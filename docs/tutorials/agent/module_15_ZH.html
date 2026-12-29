@@ -31,32 +31,35 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="en" href="module_15_EN.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI智能体</a><span class="sep">/</span><span class="crumb">模块15</span>
+  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI 智能体</a><span class="sep">/</span><span class="crumb">模块15</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 15 / 15</button>
-    <div class="dropdown-menu">
-      <a href="module_01_ZH.html">1 &mdash; 什么是AI智能体？</a>
-      <a href="module_02_ZH.html">2 &mdash; 环境搭建与API配置</a>
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">模块 15 / 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
+      <a href="module_01_ZH.html">1 &mdash; 什么是 AI 智能体？</a>
+      <a href="module_02_ZH.html">2 &mdash; 环境搭建与 API 配置</a>
       <a href="module_03_ZH.html">3 &mdash; 提示工程</a>
-      <a href="module_04_ZH.html">4 &mdash; 第一次API调用</a>
+      <a href="module_04_ZH.html">4 &mdash; 第一次 API 调用</a>
       <a href="module_05_ZH.html">5 &mdash; 构建智能体循环</a>
-      <a href="module_06_ZH.html">6 &mdash; 工具调用与Function Calling</a>
+      <a href="module_06_ZH.html">6 &mdash; 工具调用与函数调用</a>
       <a href="module_07_ZH.html">7 &mdash; 记忆与上下文管理</a>
       <a href="module_08_ZH.html">8 &mdash; RAG &mdash; 检索增强生成</a>
       <a href="module_09_ZH.html">9 &mdash; MCP &mdash; 构建你自己的服务器</a>
-      <a href="module_10_ZH.html">10 &mdash; LangChain与CrewAI</a>
+      <a href="module_10_ZH.html">10 &mdash; LangChain 与 CrewAI</a>
       <a href="module_11_ZH.html">11 &mdash; 多智能体编排</a>
-      <a href="module_12_ZH.html">12 &mdash; A2A协议</a>
+      <a href="module_12_ZH.html">12 &mdash; A2A 协议</a>
       <a href="module_13_ZH.html">13 &mdash; 安全与护栏</a>
       <a href="module_14_ZH.html">14 &mdash; 测试与评估</a>
-      <a href="module_15_ZH.html" class="active">15 &mdash; 部署与最佳实践</a>
+      <a href="module_15_ZH.html" class="active" aria-current="page">15 &mdash; 部署与最佳实践</a>
     </div>
   </div>
-  <a href="module_15_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a href="module_15_EN.html" class="lang-switch" lang="en" hreflang="en" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -67,7 +70,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
     <div class="module-hero">
       <div class="series">AI智能体系列 &mdash; Ran Wei</div>
       <h1 class="module-title">模块15: <em>部署与最佳实践</em></h1>
-      <p class="module-lead">将智能体从原型推向生产：容器化、监控、扩展、成本管理和全面的部署检查清单。</p>
+      <p class="module-lead">为图书馆助手规划小范围发布。根据模拟故障、操作轨迹和成本，判断何时重试、停止接收新任务或回滚变更。</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,387 +78,310 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>容器化</h2>
 </div>
-<p>将你的智能体容器化可以确保它在开发、预发布和生产环境中一致运行。Docker容器将你的智能体代码、依赖项和配置打包成一个可部署的单元。</p>
+<p>先试点只读的开放时间查询。使用公开目录数据和本地的模拟模型。试点中的组件都无需拥有更改预约的权限。为候选发布版本保留<a href="module_13_ZH.html">授权检查</a>和<a href="module_14_ZH.html">评估结果</a>。下文的预约示例说明了为何试点不开放写权限。</p>
 
-<h3>智能体服务的Dockerfile</h3>
-<pre><code># Dockerfile
-FROM python:3.12-slim
+<p><strong>示例使用说明。</strong> 以下两份配置模板描述一个假设的项目，仅供审阅。后续每个 Python 代码块均可单独离线运行，使用 Python 3.10 或更高版本、标准库并开启断言。无需服务、凭据或真实记录。</p>
 
+<h3>界定镜像内容</h3>
+
+<p>镜像固定某次构建的应用文件和依赖项。远端模型的行为和随时更新的目录内容仍会变化，应另行记录版本。假设项目已按摘要选定经审核的 Linux 基础镜像，内含 Python 和锁定版本的项目依赖项。由可信构建流程提供 <code>BASE_IMAGE</code>。源码包中含有 <code>src.api</code> 和 <code>src.check_ready</code>。</p>
+
+<p><strong>Dockerfile 模板</strong></p>
+<pre><code>ARG BASE_IMAGE
+FROM $BASE_IMAGE
 WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1
+COPY --chown=0:0 src/ ./src/
+USER 10001:10001
+HEALTHCHECK --interval=15s --timeout=3s --retries=3 CMD ["python", "-m", "src.check_ready"]
+CMD ["python", "-m", "src.api"]</code></pre>
 
-# Install dependencies first (cached layer)
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+<p>对照 <a href="https://docs.docker.com/reference/dockerfile/">Dockerfile 指令</a>与<a href="https://docs.docker.com/build/building/best-practices/">构建建议</a>审阅模板。服务用户要能读取包文件并进入相应目录，同时不得改写这些文件。确认基础镜像的入口点与启动命令兼容。就绪检查应在本地探测运行中的服务，成功返回退出码零，失败返回一，不调用付费模型。</p>
 
-# Copy application code
-COPY src/ ./src/
-COPY prompts/ ./prompts/
-COPY config/ ./config/
+<h3>用 Compose 协调两个服务</h3>
 
-# Non-root user for security
-RUN useradd --create-home appuser
-USER appuser
+<p>假设本地已有上面的 API 镜像和独立的目录服务镜像。两个服务均以非根用户身份运行，无需可写存储。目录服务自带健康检查，用于确认能否提供公开的模拟数据。下面的镜像名是占位符。发布前要核实实际镜像摘要。</p>
 
-# Health check endpoint
-HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
-  CMD curl -f http://localhost:8000/health || exit 1
+<p><strong>Compose YAML 模板</strong></p>
+<pre><code>services:
+  catalogue:
+    image: library-catalogue:reviewed
+    pull_policy: never
+    read_only: true
+  api:
+    image: library-api:reviewed
+    pull_policy: never
+    read_only: true
+    depends_on:
+      catalogue:
+        condition: service_healthy
+networks:
+  default:
+    internal: true</code></pre>
 
-EXPOSE 8000
-CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+<p>模板中的 <a href="https://docs.docker.com/reference/compose-file/container-spec/">Compose 容器设置</a>要求使用本地镜像和只读文件系统。<a href="https://docs.docker.com/reference/compose-file/networks/">内部网络</a>上的服务没有发布端口。同一网络中的独立测试客户端可以访问 API。<a href="https://docs.docker.com/compose/how-tos/startup-order/">启动顺序</a>使 API 等待目录服务通过健康检查。启动之后目录服务仍可能出现故障，API 必须能够处理。</p>
 
-<h3>多智能体系统的Docker Compose</h3>
-<p>当你有多个智能体作为独立服务运行时（如模块11中讨论的），Docker Compose让你可以一起定义和运行它们。</p>
-<pre><code># docker-compose.yml
-version: "3.9"
-services:
-  orchestrator:
-    build: ./orchestrator
-    ports: ["8000:8000"]
-    environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - REDIS_URL=redis://redis:6379
-    depends_on: [redis]
+<div class="callout tip"><div class="callout-label">密钥</div><p>本次试点无需模型密钥。后续版本若需要凭据，用托管密钥或 <a href="https://docs.docker.com/compose/how-tos/use-secrets/">Compose 密钥</a>仅向相应服务提供访问权。构建上下文、代码仓库和日志均应排除私密文件。定期轮换凭据并检查失败路径。</p></div>
 
-  research-agent:
-    build: ./agents/research
-    environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-
-  writer-agent:
-    build: ./agents/writer
-    environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-
-  redis:
-    image: redis:7-alpine
-    volumes: ["redis-data:/data"]
-
-volumes:
-  redis-data:</code></pre>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>永远不要将API密钥烘焙到Docker镜像中。使用环境变量或密钥管理器（AWS Secrets Manager、HashiCorp Vault等）。<code>.env</code> 文件应该在你的 <code>.gitignore</code> 和 <code>.dockerignore</code> 中。</p></div>
-
-<div class="callout pitfall"><div class="callout-label">陷阱</div><p>Python智能体容器可能很大（1GB+），因为有ML依赖项。使用多阶段构建和 <code>python:3.12-slim</code> 作为基础镜像来保持镜像精简。只安装你的智能体在生产中实际需要的包。</p></div>
+<div class="callout pitfall"><div class="callout-label">健康状态有多种含义</div><p>目录服务变慢时，API 可能无法接收任务，但进程仍然正常。重启所有副本可能增加负载。在 Kubernetes 中，就绪探测失败可使 Pod 暂停接收服务流量，存活探测连续失败则可能触发重启。参见<a href="https://kubernetes.io/docs/concepts/workloads/pods/probes/">探测指南</a>。</p></div>
 
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
   <h2>错误处理</h2>
 </div>
-<p>生产中的智能体面临各种故障：API速率限制、网络超时、格式错误的LLM响应和工具执行错误。带有重试和熔断器的健壮错误处理使你的智能体保持弹性。</p>
+<h3>同时限制重试次数与耗时</h3>
 
-<h3>带抖动的指数退避</h3>
-<pre><code>import time, random
-import anthropic
+<p>响应丢失时，操作结果仍未确定。查询开放时间可以在预算内重试。变更预约则可能已经成功。对于写操作，应记录操作标识并核对此前的结果，只有在服务能保证幂等性时才考虑重试。权限拒绝或提案无效时要先纠正问题。参见 <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS 的超时与重试说明</a>。</p>
 
-def call_with_retry(func, max_retries: int = 3, base_delay: float = 1.0):
-    """Call a function with exponential backoff and jitter on failure."""
-    for attempt in range(max_retries + 1):
-        try:
-            return func()
-        except anthropic.RateLimitError:
-            if attempt == max_retries:
-                raise
-            delay = base_delay * (2 ** attempt) + random.uniform(0, 1)
-            print(f"Rate limited. Retrying in {delay:.1f}s (attempt {attempt + 1})")
-            time.sleep(delay)
-        except anthropic.APIStatusError as e:
-            if e.status_code >= 500:  # Server errors are retryable
-                if attempt == max_retries:
-                    raise
-                time.sleep(base_delay * (2 ** attempt))
-            else:
-                raise  # Client errors (4xx) are not retryable
-        except anthropic.APIConnectionError:
-            if attempt == max_retries:
-                raise
-            time.sleep(base_delay * (2 ** attempt))
-    raise Exception("Max retries exceeded")</code></pre>
+<p>本只读练习总共最多允许尝试三次。暂时性故障发生后，在指数增长的范围内随机选取延迟，使重试分散在不同时间。这里用固定抽样值以便复现。为下一次尝试预留 200 毫秒，并遵守适配器已换算为毫秒的最短等待时间。函数仅计算延迟，不会实际等待。</p>
 
-<h3>熔断器模式</h3>
-<p>如果API持续失败，停止请求并快速失败，而不是等待重试。熔断器在达到失败阈值后"打开"，在冷却期后"关闭"。</p>
-<pre><code>import time
+<p><strong>Python 3.10+</strong></p>
+<pre><code>def delay_ms(failed_attempt, reason, remaining, minimum, draw):
+    if failed_attempt not in (1, 2) or reason not in ("busy", "timeout"):
+        return None
+    if min(remaining, minimum, draw) &lt; 0 or draw &gt;= 1:
+        raise ValueError("invalid budget or draw")
+    ceiling = 100 * 2 ** (failed_attempt - 1)
+    wait = max(minimum, int(draw * ceiling))
+    return wait if wait + 200 &lt;= remaining else None
 
-class CircuitBreaker:
-    """Prevent cascading failures with a circuit breaker."""
+assert delay_ms(1, "timeout", 500, 0, 0.5) == 50
+assert delay_ms(2, "timeout", 300, 0, 0.5) == 100
+assert delay_ms(2, "busy", 400, 180, 0.5) == 180
+assert delay_ms(2, "busy", 350, 180, 0.5) is None
+assert delay_ms(1, "denied", 500, 0, 0.5) is None
+assert delay_ms(3, "timeout", 900, 0, 0.5) is None</code></pre>
 
-    def __init__(self, failure_threshold: int = 5, reset_timeout: float = 60.0):
-        self.failure_threshold = failure_threshold
-        self.reset_timeout = reset_timeout
-        self.failure_count = 0
-        self.last_failure_time = 0
-        self.state = "closed"  # closed = normal, open = failing fast
+<p>等待 180 毫秒再预留 200 毫秒，400 毫秒够用，350 毫秒就不够。<code>None</code> 表示停止。实际服务在等待之后要重新核对截止时间，并对调用强制执行超时限制。使用 Claude 时，先查看<a href="https://platform.claude.com/docs/en/api/rate-limits">速率限制响应</a>，再判断是否为暂时性故障。<a href="https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python">Python SDK</a> 本身可以重试。若外层尝试三次，每次底层又尝试三次，总共可能发出九个请求。应指定一层统一负责重试。</p>
 
-    def call(self, func):
-        """Execute function through the circuit breaker."""
-        if self.state == "open":
-            if time.time() - self.last_failure_time > self.reset_timeout:
-                self.state = "half-open"  # Try one request
-            else:
-                raise Exception("Circuit breaker is OPEN - failing fast")
+<h3>暂停调用持续故障的依赖服务</h3>
 
-        try:
-            result = func()
-            if self.state == "half-open":
-                self.state = "closed"
-                self.failure_count = 0
-            return result
-        except Exception as e:
-            self.failure_count += 1
-            self.last_failure_time = time.time()
-            if self.failure_count >= self.failure_threshold:
-                self.state = "open"
-                print(f"Circuit breaker OPENED after {self.failure_count} failures")
-            raise
+<p><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker">熔断器</a>可在依赖服务恢复期间拒绝调用。在这个串行模拟中，连续失败两次会断开电路。五秒后允许在半开状态下探测一次。成功则闭合电路并清零计数，失败则再断开五秒。被拦截的调用绝不能执行操作。</p>
 
-# Usage
-api_breaker = CircuitBreaker(failure_threshold=5, reset_timeout=60)
-try:
-    result = api_breaker.call(lambda: client.messages.create(...))
-except Exception as e:
-    # Serve cached response or graceful fallback
-    result = fallback_response()</code></pre>
+<p><strong>Python 3.10+</strong></p>
+<pre><code>class Breaker:
+    def __init__(self):
+        self.failures = 0
+        self.until = None
 
-<div class="callout note"><div class="callout-label">注意</div><p>将重试与熔断器结合使用：重试单个瞬态故障，但如果故障累积，熔断器会阻止进一步的尝试。这既保护了你的智能体，也保护了上游API免受过载。</p></div>
+    def call(self, now, attempt):
+        if self.until is not None and now &lt; self.until:
+            return "blocked"
+        probe = self.until is not None
+        if attempt():
+            self.failures, self.until = 0, None
+            return "ok"
+        self.failures += 1
+        if probe or self.failures &gt;= 2:
+            self.until = now + 5
+        return "failed"
+
+def blocked_attempt():
+    raise AssertionError("should not have been called")
+
+breaker = Breaker()
+assert breaker.call(0, lambda: False) == "failed"
+assert breaker.call(1, lambda: True) == "ok"
+assert breaker.call(2, lambda: False) == "failed"
+assert breaker.call(3, lambda: False) == "failed"
+assert breaker.call(4, blocked_attempt) == "blocked"
+assert breaker.call(8, lambda: False) == "failed"
+assert breaker.call(9, blocked_attempt) == "blocked"
+assert breaker.call(13, lambda: True) == "ok"
+assert breaker.call(14, lambda: True) == "ok"</code></pre>
+
+<div class="callout note"><div class="callout-label">假设</div><p>时钟按秒推进。每次模拟尝试立即完成并返回布尔值。真实服务要对异常分类，从失败时刻起计算冷却时间，在并发调用之间控制探测权，并决定实例如何共享状态。服务中断时应答复“暂时无法查询开放时间”，不要猜测。</p></div>
 
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>监控与可观测性</h2>
 </div>
-<p>看不到的问题无法修复。生产中的智能体需要全面的日志记录、指标和追踪来诊断问题并跟踪长期性能。</p>
+<p>日志记录事件，轨迹把同一请求中的事件关联起来，指标则汇总多个请求的测量值。延迟上升时，对比排队耗时、模型调用耗时和工具调用耗时。一次请求可能包含多次尝试。请求数与尝试数都要统计，避免遗漏重试带来的额外工作。</p>
 
-<h3>结构化日志</h3>
-<pre><code>import logging, json, time, uuid
+<h3>只记录选定字段</h3>
 
-class AgentLogger:
-    """Structured logging for agent interactions."""
+<p>服务分配临时关联编号，其中不包含账号标识。用一组固定的、经过验证的字段构造事件。本地测试添加了一条虚构备注，以验证后来新增的字段不会进入日志。时长覆盖整个请求，包括排队时间。</p>
 
-    def __init__(self, agent_name: str):
-        self.logger = logging.getLogger(agent_name)
-        self.logger.setLevel(logging.INFO)
-        handler = logging.StreamHandler()
-        handler.setFormatter(logging.Formatter('%(message)s'))
-        self.logger.addHandler(handler)
+<p><strong>Python 3.10+</strong></p>
+<pre><code>import json
 
-    def log_llm_call(self, request_id: str, model: str, input_tokens: int,
-                     output_tokens: int, latency_ms: float, success: bool):
-        self.logger.info(json.dumps({
-            "event": "llm_call",
-            "request_id": request_id,
-            "model": model,
-            "input_tokens": input_tokens,
-            "output_tokens": output_tokens,
-            "latency_ms": round(latency_ms, 2),
-            "success": success,
-            "cost_usd": self._estimate_cost(model, input_tokens, output_tokens),
-            "timestamp": time.time(),
-        }))
+def event(record):
+    fields = ("trace", "queue_ms", "elapsed_ms", "attempts")
+    data = {key: record[key] for key in fields}
+    if any(type(v) is not int or v &lt; 0 for v in data.values()):
+        raise ValueError("invalid measurement")
+    if data["queue_ms"] &gt; data["elapsed_ms"]:
+        raise ValueError("invalid duration")
+    if record["result"] not in ("ok", "timeout", "blocked"):
+        raise ValueError("unknown result code")
+    data["result"] = record["result"]
+    return json.dumps(data, sort_keys=True)
 
-    def log_tool_call(self, request_id: str, tool_name: str,
-                      latency_ms: float, success: bool, error: str = ""):
-        self.logger.info(json.dumps({
-            "event": "tool_call",
-            "request_id": request_id,
-            "tool": tool_name,
-            "latency_ms": round(latency_ms, 2),
-            "success": success,
-            "error": error,
-            "timestamp": time.time(),
-        }))
+record = dict(trace=17, queue_ms=30, elapsed_ms=350, attempts=2,
+              result="timeout", note="synthetic text")
+line = event(record)
+print(line)
+assert "note" not in json.loads(line)
+assert "synthetic text" not in line
+assert json.loads(line)["attempts"] == 2</code></pre>
 
-    def _estimate_cost(self, model: str, input_tokens: int, output_tokens: int) -> float:
-        prices = {
-            "claude-sonnet-4-20250514": (3.0, 15.0),   # per 1M tokens
-            "claude-haiku-4-20250514":  (0.25, 1.25),
-        }
-        input_price, output_price = prices.get(model, (3.0, 15.0))
-        return (input_tokens * input_price + output_tokens * output_price) / 1_000_000</code></pre>
+<p>轨迹显示，排队之外还用了 320 毫秒。若没有各次尝试的追踪片段，就无法确定其中多少时间用来等待重试。即使是关联编号，也可能与其他记录关联。应限制访问权限和保留时间。常规遥测中应排除凭据、提示、异常原文和私人记录。参见 <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP 日志指南</a>。</p>
 
-<h3>需要跟踪的关键指标</h3>
 <div class="table-wrap"><table>
-<tr><th>指标</th><th>告诉你什么</th><th>告警阈值</th></tr>
-<tr><td>请求延迟 (p50, p95, p99)</td><td>你的智能体响应速度</td><td>p95 > 10s</td></tr>
-<tr><td>错误率</td><td>请求失败的频率</td><td>> 5%</td></tr>
-<tr><td>每请求token使用量</td><td>智能体使用了多少上下文</td><td>> 上下文窗口的80%</td></tr>
-<tr><td>每请求成本</td><td>每次交互的费用</td><td>> $0.50/请求</td></tr>
-<tr><td>工具调用成功率</td><td>工具的可靠性</td><td>< 95%</td></tr>
-<tr><td>任务完成率</td><td>智能体完成任务的频率</td><td>< 90%</td></tr>
-<tr><td>人工升级率</td><td>智能体无法处理请求的频率</td><td>> 20%</td></tr>
+<tr><th>信号</th><th>固定时间窗口内的测量</th><th>后续问题</th></tr>
+<tr><td>延迟</td><td>总耗时的中位数和第 95 百分位数，含超时</td><td>排队还是依赖服务变慢了？</td></tr>
+<tr><td>失败</td><td>超时和其他失败次数 / 已结束的请求数</td><td>还有多少请求没有结束事件？</td></tr>
+<tr><td>重试负载</td><td>尝试总数 / 已接收的请求数</td><td>客户端是否又叠加了一层重试？</td></tr>
+<tr><td>质量</td><td>复核通过的任务数 / 抽样复核任务数</td><td>是否掩盖了结果缺失或语言差异？</td></tr>
+<tr><td>策略</td><td>已确认的违规数和未处理的报告数</td><td>谁能暂停受影响的功能？</td></tr>
+<tr><td>支出</td><td>预计总成本与缺少价格信息的用量</td><td>估算是否足够完整，能否支持决策？</td></tr>
 </table></div>
 
-<div class="callout tip"><div class="callout-label">提示</div><p>将结构化日志发送到集中式系统（ELK stack、Datadog、Grafana Cloud），并设置显示实时智能体健康状况的仪表盘。为异常建立告警——token使用量的突然飙升通常意味着你的智能体陷入了循环。</p></div>
+<div class="callout tip"><div class="callout-label">告警设计</div><p>明确基线、流量和时间窗口，指定响应人和核查步骤。分母为零时将比率标为不可用。另行跟踪遥测缺失。即使流量很低，确认发生跨读者信息泄露后也要立即处理。</p></div>
 
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>扩展</h2>
 </div>
-<p>AI智能体主要是I/O密集型（等待LLM API响应），而非CPU密集型。这意味着扩展策略与传统的计算密集型应用不同。</p>
+<p>工作在哪个环节等待？如果请求的大部分时间用于等待网络响应，异步 I/O 可以让另一个任务在此期间运行。消耗大量 CPU 的排序步骤可能需要其他方案。调整进程数之前先分别测量。参见 FastAPI 关于<a href="https://fastapi.tiangolo.com/async/">异步 I/O</a>和<a href="https://fastapi.tiangolo.com/deployment/server-workers/">工作进程</a>的说明。</p>
 
-<h3>使用FastAPI的水平扩展</h3>
-<pre><code>from fastapi import FastAPI, BackgroundTasks
-from pydantic import BaseModel
-import asyncio, anthropic
+<h3>离线测试并发限制</h3>
 
-app = FastAPI()
-client = anthropic.AsyncAnthropic()
+<p><a href="https://docs.python.org/3/library/asyncio-sync.html#asyncio.Semaphore">asyncio 信号量</a>限制同时持有许可的协程数。每次模拟查询都在持有许可期间让出一次执行权。以脚本方式运行示例。五个请求都能完成，同一时刻受限区域内最多有两个请求。即使完成顺序变化，<a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.gather">asyncio.gather</a> 也会按输入顺序返回结果。</p>
 
-class AgentRequest(BaseModel):
-    user_id: str
-    message: str
+<p><strong>Python 3.10+</strong></p>
+<pre><code>import asyncio
 
-class AgentResponse(BaseModel):
-    response: str
-    latency_ms: float
+async def demo():
+    permits = asyncio.Semaphore(2)
+    active = peak = 0
 
-@app.post("/agent", response_model=AgentResponse)
-async def handle_request(req: AgentRequest):
-    """Handle agent requests asynchronously for high throughput."""
-    import time
-    start = time.time()
+    async def lookup(request):
+        nonlocal active, peak
+        async with permits:
+            active += 1
+            peak = max(peak, active)
+            try:
+                await asyncio.sleep(0)
+                return request
+            finally:
+                active -= 1
 
-    response = await client.messages.create(
-        model="claude-sonnet-4-20250514",
-        max_tokens=2048,
-        system="You are a helpful assistant.",
-        messages=[{"role": "user", "content": req.message}]
-    )
+    answers = await asyncio.gather(*(lookup(i) for i in range(5)))
+    assert answers == list(range(5))
+    assert active == 0 and peak == 2
+    return peak
 
-    latency = (time.time() - start) * 1000
-    return AgentResponse(
-        response=response.content[0].text,
-        latency_ms=latency
-    )
+print(asyncio.run(demo()))</code></pre>
 
-@app.get("/health")
-async def health():
-    return {"status": "healthy"}</code></pre>
+<p>练习一次调度五个任务。若输入流没有上限，这种做法会造成等待队列无限增长。需要另设队列上限，尽早拒绝过载请求，并将排队时间计入截止期限。</p>
 
 <div class="card-grid">
-<div class="card"><h3>异步I/O</h3><p>使用 <code>asyncio</code> 和异步API客户端。单个进程可以在等待响应的同时处理数百个并发LLM请求。</p></div>
-<div class="card"><h3>Worker进程</h3><p>在负载均衡器后面运行多个Uvicorn worker（<code>--workers 4</code>）。每个worker处理自己的异步事件循环。</p></div>
-<div class="card"><h3>基于队列</h3><p>对于长时间运行的智能体任务，使用任务队列（Celery、Redis Queue）将请求接受与处理解耦。</p></div>
-<div class="card"><h3>自动扩展</h3><p>部署在Kubernetes或云服务上，根据请求队列深度或延迟指标自动扩展。</p></div>
+<div class="card"><h3>异步 I/O</h3><p>等待时间较长的操作使用非阻塞客户端。测量事件循环被阻塞的时间。</p></div>
+<div class="card"><h3>工作进程</h3><p>三个进程各有两张本地许可，最多可同时执行六次查询。计算每个进程占用的内存。</p></div>
+<div class="card"><h3>队列</h3><p>限制深度和等待时间。处理延迟任务前再次核查权限。</p></div>
+<div class="card"><h3>扩容</h3><p>先检查共享配额与依赖服务状态，再增加容量。比较扩容前后队列的增长速度。</p></div>
 </div>
 
-<div class="callout note"><div class="callout-label">注意</div><p>瓶颈几乎总是在LLM API，而不是你的应用代码。如果LLM提供商对你进行速率限制，水平扩展你的智能体没有帮助。在扩展基础设施之前，先监控你的API速率限制并向提供商申请更高的限制。</p></div>
+<div class="callout note"><div class="callout-label">两项独立限制</div><p>两路并发调用可能在一秒内完成许多轮。并发限制无法保证每分钟最多启动十次。还要配合共享的<a href="module_13_ZH.html">速率限制</a>，并为每个请求设置词元预算。</p></div>
 
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>成本管理</h2>
 </div>
-<p>在生产中，LLM API成本可以迅速升级，特别是在多智能体系统中，每个用户请求会触发多个API调用。主动的成本管理至关重要。</p>
+<p>按任务估算成本时，对所有计费尝试求和，包含已记录计费用量的失败尝试。不同词元类别分别计价。根据实际模型、地区、缓存规则和其他服务核对<a href="https://platform.claude.com/docs/en/about-claude/pricing">供应商价格</a>。以下<strong>虚构费率</strong>只用于计算练习，计价单位为虚构的点数。</p>
 
 <div class="table-wrap"><table>
-<tr><th>模型</th><th>输入（每1M token）</th><th>输出（每1M token）</th><th>每任务典型成本</th></tr>
-<tr><td>Claude Opus 4</td><td>$15.00</td><td>$75.00</td><td>$0.10 - $1.00</td></tr>
-<tr><td>Claude Sonnet 4</td><td>$3.00</td><td>$15.00</td><td>$0.02 - $0.15</td></tr>
-<tr><td>Claude Haiku 4</td><td>$0.25</td><td>$1.25</td><td>$0.001 - $0.01</td></tr>
-<tr><td>GPT-4o</td><td>$2.50</td><td>$10.00</td><td>$0.01 - $0.10</td></tr>
-<tr><td>GPT-4o-mini</td><td>$0.15</td><td>$0.60</td><td>$0.001 - $0.01</td></tr>
+<tr><th>路线</th><th>每百万未缓存输入词元</th><th>每百万缓存读取词元</th><th>每百万输出词元</th></tr>
+<tr><td>小型模型</td><td>2 点</td><td>0.5 点</td><td>8 点</td></tr>
+<tr><td>大型模型</td><td>6 点</td><td>1.5 点</td><td>24 点</td></tr>
 </table></div>
 
-<h3>成本优化策略</h3>
-<pre><code>class CostOptimiser:
-    """Route requests to the cheapest capable model."""
+<h3>计入失败尝试与重试</h3>
 
-    def __init__(self):
-        self.client = anthropic.Anthropic()
-        self.model_tiers = {
-            "simple":  "claude-haiku-4-20250514",    # Classification, extraction
-            "medium":  "claude-sonnet-4-20250514",   # Analysis, writing
-            "complex": "claude-opus-4-20250514",     # Complex reasoning
-        }
+<p>首次尝试在超时前记录了 1,000 个未缓存输入词元。第二次记录了 400 个未缓存输入词元、600 个缓存读取词元以及 100 个输出词元。示例假设已有缓存，未发生缓存写入。两类输入没有重叠。某类用量确实为零时记实测零值。若缺少用量或单价，就不能给出完整估算。</p>
 
-    def classify_complexity(self, task: str) -> str:
-        """Use a cheap model to classify task complexity."""
-        response = self.client.messages.create(
-            model="claude-haiku-4-20250514",
-            max_tokens=10,
-            system="Classify task complexity as: simple, medium, or complex. "
-                   "One word only.",
-            messages=[{"role": "user", "content": task}]
-        )
-        complexity = response.content[0].text.strip().lower()
-        return complexity if complexity in self.model_tiers else "medium"
+<p><strong>Python 3.10+</strong></p>
+<pre><code>from decimal import Decimal as D
 
-    def run(self, task: str) -> str:
-        """Route to the appropriate model based on complexity."""
-        complexity = self.classify_complexity(task)
-        model = self.model_tiers[complexity]
-        print(f"Routing to {model} (complexity: {complexity})")
+prices = {"compact": (D("2"), D("0.5"), D("8")),
+          "large": (D("6"), D("1.5"), D("24"))}
 
-        response = self.client.messages.create(
-            model=model, max_tokens=2048,
-            messages=[{"role": "user", "content": task}]
-        )
-        return response.content[0].text</code></pre>
+def charge(route, fresh, cached, output):
+    counts = (fresh, cached, output)
+    if any(type(n) is not int or n &lt; 0 for n in counts):
+        raise ValueError("missing or invalid usage")
+    rates = prices[route]
+    return sum(n * r for n, r in zip(counts, rates, strict=True)) / D(1_000_000)
 
-<p>关键的成本节省技术：</p>
-<ol>
-  <li><strong>模型路由</strong> &mdash; 简单任务用便宜的模型，仅在需要时用昂贵的模型（节省5-50倍）</li>
-  <li><strong>提示缓存</strong> &mdash; 缓存系统提示和常用上下文以减少输入token</li>
-  <li><strong>响应缓存</strong> &mdash; 缓存相同或近似相同的查询以避免冗余API调用</li>
-  <li><strong>Token预算</strong> &mdash; 为每个任务适当设置 <code>max_tokens</code>；不要为是/否问题请求4096个token</li>
-  <li><strong>批处理</strong> &mdash; 对非时间敏感的工作负载使用批量API（通常便宜50%）</li>
-  <li><strong>支出告警</strong> &mdash; 在API密钥上设置硬性支出上限，并在接近限制时发出告警</li>
-</ol>
+attempts = [(1000, 0, 0), (400, 600, 100)]
+cost = sum(charge("compact", *row) for row in attempts)
+assert cost == D("0.0039")
+assert sum(charge("large", *row) for row in attempts) == D("0.0117")
+assert cost * 10_000 == D("39")
+print(cost)</code></pre>
 
-<div class="callout tip"><div class="callout-label">提示</div><p>模型路由器中的分类调用花费不到一分钱。即使有时路由不正确，对60-80%的请求使用更便宜模型所带来的整体节省远远超过路由调用本身的成本。</p></div>
+<p>小型模型首次尝试用去 0.002 点，第二次用去 0.0019 点。完全相同的模式重复 10,000 次，这几类费用共计 39 点。估算不含基础设施、工具和人工审核费用。应与实际账单核对。仅凭超时无法断定用量为零。</p>
+
+<ul>
+  <li><strong>路由。</strong> 计入选择模型、重试和升级处理的成本。更改路线前用同一套用例比较质量。</li>
+  <li><strong>缓存。</strong> 区分供应商提供的提示缓存和复用完整答复。有关今日开放时间的缓存答复可能失效。读者之间绝不能共享私人答复。</li>
+  <li><strong>预算。</strong> 接收任务前预留有上限的额度。限制操作步数和输出长度。跟踪缺失用量，并在账单到达后核对预留额度。</li>
+</ul>
+
+<div class="callout tip"><div class="callout-label">每次成功的成本</div><p>若一万项任务中有八千项通过所有检查，则每项成功任务的预计成本为 39 / 8,000 = 0.004875 点。其余两千项任务的费用也要计入分子。单次尝试便宜，成功完成一次任务的成本仍可能更高。</p></div>
 
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>生产检查清单</h2>
 </div>
-<p>在将智能体部署到生产之前，逐项检查这份全面的清单。每个项目都针对生产AI系统中常见的故障模式。</p>
+<p>检查清单应针对具体版本。为每项检查指定负责人，说明需要的证据和证据缺失时的处理办法。图书馆试点只查询公开的开放时间。若要变更预约，须另行审核并增加测试。</p>
 
 <div class="table-wrap"><table>
-<tr><th>类别</th><th>项目</th><th>状态</th></tr>
-<tr><td><strong>安全</strong></td><td>API密钥存储在密钥管理器中（不在代码或环境文件中）</td><td></td></tr>
-<tr><td><strong>安全</strong></td><td>输入验证和提示注入防御（模块13）</td><td></td></tr>
-<tr><td><strong>安全</strong></td><td>PII和有害内容的输出过滤</td><td></td></tr>
-<tr><td><strong>安全</strong></td><td>所有工具的最小权限</td><td></td></tr>
-<tr><td><strong>可靠性</strong></td><td>API调用的带抖动指数退避</td><td></td></tr>
-<tr><td><strong>可靠性</strong></td><td>外部依赖的熔断器</td><td></td></tr>
-<tr><td><strong>可靠性</strong></td><td>所有LLM调用的超时设置（30-120秒，取决于任务）</td><td></td></tr>
-<tr><td><strong>可靠性</strong></td><td>服务不可用时的优雅降级</td><td></td></tr>
-<tr><td><strong>可观测性</strong></td><td>所有LLM调用和工具执行的结构化日志</td><td></td></tr>
-<tr><td><strong>可观测性</strong></td><td>包含延迟、错误率和成本的指标仪表盘</td><td></td></tr>
-<tr><td><strong>可观测性</strong></td><td>错误率飙升和成本异常的告警</td><td></td></tr>
-<tr><td><strong>成本</strong></td><td>成本适当的模型路由选择</td><td></td></tr>
-<tr><td><strong>成本</strong></td><td>API密钥的硬性支出上限</td><td></td></tr>
-<tr><td><strong>成本</strong></td><td>适用时的响应缓存</td><td></td></tr>
-<tr><td><strong>测试</strong></td><td>基准测试套件通过（模块14）</td><td></td></tr>
-<tr><td><strong>测试</strong></td><td>所有提示更改的回归测试</td><td></td></tr>
-<tr><td><strong>安全</strong></td><td>高风险操作的人在回路中</td><td></td></tr>
-<tr><td><strong>安全</strong></td><td>按用户和按操作类型的速率限制</td><td></td></tr>
-<tr><td><strong>安全</strong></td><td>所有智能体决策和操作的审计追踪</td><td></td></tr>
+<tr><th>负责人</th><th>待核查的证据</th><th>以下情况须暂停试点</th></tr>
+<tr><td>服务维护者</td><td>镜像摘要、依赖清单、运行用户、密钥访问权</td><td>无法确定构建版本，或具有预约写入权限</td></tr>
+<tr><td>图书馆团队</td><td>当前公开开放时间、审核过的兜底答复和双语示例</td><td>来源缺失或冲突时仍给出肯定的猜测</td></tr>
+<tr><td>测试负责人</td><td>有版本号的评分用例、尝试记录、工具轨迹和<a href="module_14_ZH.html">配对结果</a></td><td>关键用例失败或缺少计划内的试验</td></tr>
+<tr><td>运维人员</td><td>超时、依赖中断、队列已满及恢复测试</td><td>被拦截的调用仍到达依赖服务，或重试超出预算</td></tr>
+<tr><td>隐私审核员</td><td>抽样事件字段、保留设置和访问控制</td><td>常规日志含读者原文或身份记录</td></tr>
+<tr><td>预算负责人</td><td>最坏负载假设、配额检查和成本核对</td><td>缺失价格按零处理，或并发任务超限</td></tr>
+<tr><td>发布负责人</td><td>上一个可用版本、回滚演练和升级处理渠道</td><td>回滚失败或无人能够叫停试点</td></tr>
 </table></div>
+
+<h3>扩大试点之前作出决定</h3>
+
+<ol>
+  <li><strong>离线演练。</strong> 用模拟用例让依赖服务出现故障，核对两种语言的兜底答复。演练同时恢复上一版镜像、配置、提示和目录版本。</li>
+  <li><strong>小范围比较。</strong> 获批后仅向一小组用户提供候选版本，在流量相近时与上一版比较。事先决定哪些情况必须停止试验。参见 <a href="https://sre.google/workbook/canarying-releases/">Google 的金丝雀发布指南</a>。</li>
+  <li><strong>停止或扩大。</strong> 关键条件不满足时暂停。恢复兼容的可用版本，核对未完成任务并验证恢复情况。回滚代码无法撤销已完成的外部操作。审查证据后才可逐步扩大范围。</li>
+</ol>
+
+<p><strong>决策练习。</strong> 新版本通过了 100 个开放时间用例中的 99 个。一条轨迹显示预约写入被拦截。能否扩大试点？不能，应继续暂停。即使权限检查阻止了更改，尝试本身也已超出约定范围。查明原因，补充回归用例，针对修正后的构建版本重新审核。</p>
 
 <span class="section-anchor" id="s7"></span>
 <div class="section-header">
   <span class="section-num">7</span>
   <h2>下一步</h2>
 </div>
-<p>你已经完成了AI智能体系列的全部15个模块。你现在拥有了构建、测试和部署生产级AI智能体的基础知识和实践技能。以下是继续学习的建议路径：</p>
+<p>最后为虚构图书馆撰写发布报告。使用模拟数据，实验全程离线。即使读者不同意你选定的预算，也应该能够复现判定结果。</p>
 
 <div class="card-grid">
-<div class="card"><h3>构建真实项目</h3><p>选择一个你关心的问题，构建一个端到端的智能体。客户支持机器人、研究助手或代码审查智能体都是很好的起点。</p></div>
-<div class="card"><h3>探索框架</h3><p>尝试LangChain、CrewAI或Anthropic Agent SDK，用更少的样板代码构建更复杂的多智能体系统。</p></div>
-<div class="card"><h3>深入RAG</h3><p>生产级RAG系统涉及分块策略、嵌入模型选择、重排序和混合搜索。模块8只是个开始。</p></div>
-<div class="card"><h3>贡献开源</h3><p>为MCP服务器、A2A实现或智能体框架做贡献。生态系统还很年轻，欢迎贡献者。</p></div>
+<div class="card"><h3>制定规范</h3><p>为三种情形各写中英文用例。目录给出周五开放时间、缺少对应记录或记录相互矛盾。第一种须准确给出开放时间，后两种须明确答复“未知”。</p></div>
+<div class="card"><h3>测量</h3><p>六个用例在正常和中断两种条件下各运行一次。保留 12 个试验编号。中断时须明确答复不可用。所有试验的预约操作数均应为零。</p></div>
+<div class="card"><h3>检验</h3><p>向一条轨迹加入模拟的违规尝试。即便 12 条答复都合理，<a href="module_14_ZH.html">评分器</a>也须阻止发布。再确认缺失证据同样会阻止发布。</p></div>
+<div class="card"><h3>决策</h3><p>核算所有尝试、第 95 百分位延迟和成本。报告未满足的要求、暂停发布的负责人，以及可以证明已经恢复的测试。</p></div>
 </div>
 
-<ul>
-  <li>通过关注 <a href="https://docs.anthropic.com" style="color:var(--blue)">Anthropic</a>、<a href="https://modelcontextprotocol.io" style="color:var(--blue)">MCP</a> 和 <a href="https://github.com/google/A2A" style="color:var(--blue)">A2A</a> 的官方文档，保持对快速发展的智能体生态系统的了解</li>
-  <li>加入社区论坛和Discord服务器，分享模式并向其他构建智能体的人学习</li>
-  <li>阅读关于智能体架构、工具使用和安全的研究论文——学术前沿发展很快</li>
-</ul>
+<p>下一轮可对照 <a href="https://platform.claude.com/docs/en/api/messages/create">Claude Messages 请求格式</a>、<a href="https://modelcontextprotocol.io/docs/getting-started/intro">MCP 文档</a>和 <a href="https://a2a-protocol.org/latest/">A2A 协议</a>。选择一个接口，接入服务前先在本地为字段缺失、超时和未授权操作编写契约测试。</p>
 
-<div class="callout tip"><div class="callout-label">恭喜</div><p>你已经完成了AI智能体系列的全部15个模块。你现在已具备构建生产级AI智能体的基础。这个领域正在快速发展——保持好奇心，继续构建，始终优先考虑安全。</p></div>
+<div class="callout tip"><div class="callout-label">课程完成</div><p>你已学完全部 15 个模块。除了通过的示例，还请保留一条失败轨迹，让下一位维护者准确了解检查必须捕捉哪一种行为。</p></div>
+
+    <p><a href="../artificial-intelligence/study-path/zh/">返回人工智能学习路线</a></p>
   </main>
 </div>
 <script>

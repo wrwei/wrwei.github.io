@@ -8,17 +8,20 @@
   <meta name="description" content="十五个模块从智能体的基本概念讲起，循序练习模型 API、工具调用、记忆、RAG 和 MCP，再学习多智能体协作，以及系统的安全、测试、评估和部署。">
   <link rel="alternate" hreflang="en" href="index.html">
   <link rel="stylesheet" href="../series-landing.css">
+<link rel="stylesheet" href="course.css">
 </head>
 <body>
   <nav class="series-nav" aria-label="教程导航">
     <a class="series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
-    <a class="series-catalogue" href="../">全部教程</a>
+    <a class="series-catalogue" href="../artificial-intelligence/zh/">人工智能</a>
     <a class="series-language" href="index.html" hreflang="en" lang="en">English</a>
   </nav>
   <main class="series-main">
     <header class="series-hero">
       <h1>构建 AI 智能体</h1>
       <p>十五个模块从智能体的基本概念讲起，循序练习模型 API、工具调用、记忆、RAG 和 MCP，再学习多智能体协作，以及系统的安全、测试、评估和部署。</p>
+      <p class="lab-files"><strong>从图书馆咨询开始。</strong>模块 1–4 只需 Python 基础，全部练习都可以离线完成。<a href="library-agent.zip" download>下载四个 Python 程序</a>，或先在浏览器里<a href="module_01_ZH.html#s3">改变分馆查询上限</a>。在线调用可能产生费用。</p>
+      <p class="lab-files">已有基础？从<a href="module_05_ZH.html">工具循环</a>、<a href="module_08_ZH.html">检索</a>或<a href="module_13_ZH.html">安全检查</a>开始。也可以返回<a href="../artificial-intelligence/study-path/zh/">人工智能学习路线</a>。</p>
     </header>
     <section class="series-modules" aria-labelledby="modules">
       <h2 id="modules">课程目录</h2>
@@ -27,28 +30,28 @@
           <a class="series-card" href="module_01_ZH.html">
             <span class="series-number">模块 01</span>
             <h3>什么是 AI 智能体？</h3>
-            <p>比较智能体和聊天机器人，认识模型、工具、状态等基本组成。</p>
+            <p>判断在哪里检查权限、校验输出和请求审批。</p>
           </a>
         </li>
         <li>
           <a class="series-card" href="module_02_ZH.html">
             <span class="series-number">模块 02</span>
             <h3>环境搭建与 API 配置</h3>
-            <p>准备 Python 环境、安装 SDK、配置 API 密钥并测试连接。</p>
+            <p>配置 Python，分开管理凭据与代码，不用账号也能测试配置。</p>
           </a>
         </li>
         <li>
           <a class="series-card" href="module_03_ZH.html">
             <span class="series-number">模块 03</span>
             <h3>提示工程</h3>
-            <p>练习编写系统指令和示例，使用提示模板并检查输出。</p>
+            <p>对读者请求进行分类、处理歧义，分别统计判断错误和格式错误。</p>
           </a>
         </li>
         <li>
           <a class="series-card" href="module_04_ZH.html">
             <span class="series-number">模块 04</span>
             <h3>第一次 API 调用</h3>
-            <p>发送聊天消息，理解消息角色、温度和 token 用量。</p>
+            <p>比较 OpenAI Responses 和 Anthropic Messages。先离线测试回复校验，再按需发送真实请求。</p>
           </a>
         </li>
         <li>
@@ -62,14 +65,14 @@
           <a class="series-card" href="module_06_ZH.html">
             <span class="series-number">模块 06</span>
             <h3>工具调用与函数调用</h3>
-            <p>定义工具接口，理解模型请求与工具返回结果之间的交互。</p>
+            <p>描述工具、校验参数，将结果与对应的调用匹配。</p>
           </a>
         </li>
         <li>
           <a class="series-card" href="module_07_ZH.html">
             <span class="series-number">模块 07</span>
             <h3>记忆与上下文管理</h3>
-            <p>区分短期上下文和长期记忆，管理上下文窗口和持久化状态。</p>
+            <p>选择要保留的对话轮次，判断哪些内容需要长期存储。</p>
           </a>
         </li>
         <li>
@@ -83,28 +86,28 @@
           <a class="series-card" href="module_09_ZH.html">
             <span class="series-number">模块 09</span>
             <h3>MCP 服务器</h3>
-            <p>了解 MCP 如何向智能体提供工具、资源和提示模板。</p>
+            <p>学习 MCP 服务器如何向客户端提供工具、资源和提示模板。</p>
           </a>
         </li>
         <li>
           <a class="series-card" href="module_10_ZH.html">
             <span class="series-number">模块 10</span>
             <h3>LangChain 与 CrewAI</h3>
-            <p>比较通用智能体框架与按角色组织的协作框架。</p>
+            <p>比较 LangChain 智能体与 CrewAI 中按角色组织的智能体团队。</p>
           </a>
         </li>
         <li>
           <a class="series-card" href="module_11_ZH.html">
             <span class="series-number">模块 11</span>
             <h3>多智能体编排</h3>
-            <p>了解任务委派、监督协调和智能体之间的协作模式。</p>
+            <p>委派部分任务，再检查协调者如何处理结果。</p>
           </a>
         </li>
         <li>
           <a class="series-card" href="module_12_ZH.html">
             <span class="series-number">模块 12</span>
             <h3>A2A 协议</h3>
-            <p>认识 Agent-to-Agent 协议如何描述智能体之间的通信与任务。</p>
+            <p>用 Agent2Agent 协议描述能力、交换消息和跟踪任务。</p>
           </a>
         </li>
         <li>
@@ -118,14 +121,14 @@
           <a class="series-card" href="module_14_ZH.html">
             <span class="series-number">模块 14</span>
             <h3>测试与评估</h3>
-            <p>编写单元测试，设计评估用例和指标，衡量智能体的表现。</p>
+            <p>编写可重复的测试，选择指标并分析失败原因。</p>
           </a>
         </li>
         <li>
           <a class="series-card" href="module_15_ZH.html">
             <span class="series-number">模块 15</span>
             <h3>部署与最佳实践</h3>
-            <p>了解上线后的监控、运行安全和成本管理。</p>
+            <p>规划服务出错时的处理方式，监控部署并估算使用成本。</p>
           </a>
         </li>
       </ol>

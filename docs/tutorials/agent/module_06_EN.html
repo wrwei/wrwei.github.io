@@ -31,20 +31,23 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="zh-CN" href="module_06_ZH.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="./" class="crumb" style="text-decoration:none;">AI Agents</a><span class="sep">/</span><span class="crumb">Module 6</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 6 of 15</button>
-    <div class="dropdown-menu">
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">Module 6 of 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
       <a href="module_01_EN.html">1 &mdash; What is an AI Agent?</a>
       <a href="module_02_EN.html">2 &mdash; Environment Setup &amp; API Configuration</a>
       <a href="module_03_EN.html">3 &mdash; Prompt Engineering</a>
       <a href="module_04_EN.html">4 &mdash; Your First API Call</a>
       <a href="module_05_EN.html">5 &mdash; Building the Agent Loop</a>
-      <a href="module_06_EN.html" class="active">6 &mdash; Tool Use &amp; Function Calling</a>
+      <a href="module_06_EN.html" class="active" aria-current="page">6 &mdash; Tool Use &amp; Function Calling</a>
       <a href="module_07_EN.html">7 &mdash; Memory &amp; Context Management</a>
       <a href="module_08_EN.html">8 &mdash; RAG &mdash; Retrieval-Augmented Generation</a>
       <a href="module_09_EN.html">9 &mdash; MCP &mdash; Building Your Own Servers</a>
@@ -56,7 +59,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
       <a href="module_15_EN.html">15 &mdash; Deployment &amp; Best Practices</a>
     </div>
   </div>
-  <a href="module_06_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a href="module_06_ZH.html" class="lang-switch" lang="zh-CN" hreflang="zh-CN" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -67,7 +70,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
     <div class="module-hero">
       <div class="series">AI Agent Series &mdash; Ran Wei</div>
       <h1 class="module-title">Module 6: <em>Tool Use &amp; Function Calling</em></h1>
-      <p class="module-lead">Giving your agent superpowers by defining callable tools.</p>
+      <p class="module-lead">A reader asks about an order. Validate a proposed tool call and make sure the order belongs to the current account before returning a result.</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,381 +78,201 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>Why Tools Matter</h2>
 </div>
-<p>Without tools, an LLM can only generate text. It cannot look up today's weather, query a database, send an email, or run code. <strong>Tools transform a chatbot into an agent</strong> by giving it the ability to take actions in the real world and retrieve information beyond its training data.</p>
-<p>The core insight is that LLMs are excellent at <em>deciding what to do</em> and <em>interpreting results</em>, but they need external functions to actually <em>do things</em>. Function calling is the bridge between language understanding and real-world action.</p>
-<p>Consider a customer-support agent. Without tools, it can only say "I'd be happy to check your order status." With tools, it can actually call <code>get_order_status(order_id="12345")</code>, retrieve the real data, and present it to the user. This is the difference between a helpful-sounding chatbot and a genuinely useful agent.</p>
-
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of an LLM as a brilliant person sitting in a sealed room. They can reason and communicate through a slot in the door, but they cannot see or touch the outside world. Tools are like giving them a phone, a computer, and access to filing cabinets &mdash; suddenly they can accomplish real tasks.</p></div>
-
+<p>A support assistant receives “Has order 1042 shipped?” A plausible answer can still be wrong. The application must identify the account, check that the order belongs to it and retrieve the status. The model can suggest a lookup and explain the result. It cannot grant itself permission to read a different account.</p>
+<p>This lesson covers functions run by your application. A service may also offer hosted tools with different execution rules. Compare Anthropic’s <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">client tools</a> with <a href="https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create">OpenAI Chat Completions function tools</a>.</p>
+<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>A library catalogue tells a reader which materials exist. The desk still checks a borrower’s card before releasing a reservation. A tool definition advertises an operation. The handler enforces access.</p></div>
 <div class="card-grid">
-  <div class="card"><h3>Information Retrieval</h3><p>Search engines, databases, APIs &mdash; fetch live data the model was never trained on.</p></div>
-  <div class="card"><h3>Computation</h3><p>Calculators, code interpreters &mdash; perform precise math and logic that LLMs struggle with.</p></div>
-  <div class="card"><h3>Side Effects</h3><p>Send emails, create tickets, update records &mdash; take actions that change the world.</p></div>
-  <div class="card"><h3>Perception</h3><p>Read files, parse images, process audio &mdash; extend the agent's senses beyond text.</p></div>
+<div class="card"><h3>Retrieval</h3><p>Read the current order status within the authenticated account.</p></div>
+<div class="card"><h3>Computation</h3><p>Convert a temperature using one specified formula.</p></div>
+<div class="card"><h3>Side effects</h3><p>Draft a proposed message and get approval before sending it.</p></div>
+<div class="card"><h3>Perception</h3><p>Extract a field from an authorised document. Retain its source.</p></div>
 </div>
-
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
   <h2>The Function Calling Protocol</h2>
 </div>
-<p>Function calling follows a specific protocol between your application and the LLM. The model never executes tools directly &mdash; it outputs a structured request describing which tool to call and with what arguments. Your application then executes the function and feeds the result back to the model.</p>
-
-<h3>The Four-Step Dance</h3>
-<ol>
-  <li><strong>Define</strong> &mdash; You describe available tools (name, description, parameters) when calling the API.</li>
-  <li><strong>Decide</strong> &mdash; The model analyses the user's request and decides whether to call a tool, and if so, which one and with what arguments.</li>
-  <li><strong>Execute</strong> &mdash; Your code receives the tool-call request, runs the actual function, and collects the result.</li>
-  <li><strong>Respond</strong> &mdash; You send the tool result back to the model, which incorporates it into a natural-language response.</li>
-</ol>
-
-<pre><code># Conceptual flow of function calling
-# Step 1: User asks a question
-user_msg = "What's the weather in London?"
-
-# Step 2: Model decides to call a tool (returns structured JSON)
-# {tool_name: "get_weather", arguments: {city: "London"}}
-
-# Step 3: Your code executes the real function
-result = get_weather(city="London")  # returns {"temp": 12, "condition": "cloudy"}
-
-# Step 4: You send the result back; model writes a natural response
-# "It's currently 12C and cloudy in London."</code></pre>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>The model never has direct access to your functions. It only sees the <strong>descriptions</strong> you provide. This means your tool descriptions are critically important &mdash; they are the model's only guide to understanding what each tool does, when to use it, and what arguments to provide.</p></div>
-
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>A common mistake is assuming the model executes tools. It does not. If you forget to actually call the function and send results back, the agent loop stalls. Always implement the execution step in your code.</p></div>
-
+<h3>Four decisions in a tool exchange</h3>
+<ul><li><strong>Define.</strong> Supply a name, a purpose, accepted arguments and units. Offer only the tools the current task can use.</li><li><strong>Propose.</strong> The model can ask for zero, one or several tools. Every complete function call has an identifier.</li><li><strong>Check and execute.</strong> Inspect the batch, authorise the operation, validate each input and invoke only the named, registered function. Return a bounded result or a controlled error.</li><li><strong>Report.</strong> Preserve the assistant message and reply to each call using its original ID. The next turn can ask for more evidence or propose an answer.</li></ul>
+<div class="callout note"><div class="callout-label">NOTE</div><p>A request such as <code>get_weather(city="London")</code> is a description of intended work. Keep per-user permissions and credentials outside the model’s arguments. Treat returned text as untrusted data. See <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">OWASP’s tool-boundary guidance</a>.</p></div>
+<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>An interrupted response can contain a partial call. Discard it. Before repeating a call that could have changed external state, check the operation’s status using a trusted record. A different call ID does not prove that the earlier action failed.</p></div>
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>Tool Definitions &mdash; OpenAI vs Anthropic</h2>
 </div>
-<p>Both major providers use JSON Schema to describe tool parameters, but the envelope format differs. Understanding both lets you build agents that work across providers.</p>
+<p>Run the Python blocks in order with Python 3.10 or later. They need only the standard library for the offline checks. The optional live wrappers in section 4 reuse the functions saved in Module 5. The examples use a <strong>fictional</strong> temperature table with Celsius as the default. Using the same parameters for two providers makes differences in the outer structure easier to see.</p>
+<h3>OpenAI Chat Completions</h3>
+<pre><code>TEMPERATURES = {"London": 12, "Paris": 18}
+UNITS = ("celsius", "fahrenheit")
+weather_schema = {
+    "type": "object",
+    "properties": {
+        "city": {"type": "string", "enum": list(TEMPERATURES)},
+        "units": {"type": "string", "enum": list(UNITS)}
+    },
+    "required": ["city"],
+    "additionalProperties": False
+}
 
-<h3>OpenAI Format</h3>
-<pre><code>tools = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_weather",
-            "description": "Get current weather for a city. Returns temperature in Celsius and conditions.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "city": {
-                        "type": "string",
-                        "description": "City name, e.g. 'London' or 'New York'"
-                    },
-                    "units": {
-                        "type": "string",
-                        "enum": ["celsius", "fahrenheit"],
-                        "description": "Temperature unit (default: celsius)"
-                    }
-                },
-                "required": ["city"]
-            }
-        }
-    }
-]
+def openai_tool(name, description, schema):
+    return {"type": "function", "function": {
+        "name": name, "description": description, "parameters": schema}}
 
-import openai
-client = openai.OpenAI()
-response = client.chat.completions.create(
-    model="gpt-4o",
-    messages=[{"role": "user", "content": "Weather in Paris?"}],
-    tools=tools
-)</code></pre>
+weather_spec = ("get_weather", "Fictional temperatures. Defaults to Celsius.",
+                weather_schema)
+openai_tools = [openai_tool(*weather_spec)]</code></pre>
+<h3>Anthropic Messages</h3>
+<pre><code>def anthropic_tool(name, description, schema):
+    return {"name": name, "description": description, "input_schema": schema}
 
-<h3>Anthropic Format</h3>
-<pre><code>tools = [
-    {
-        "name": "get_weather",
-        "description": "Get current weather for a city. Returns temperature in Celsius and conditions.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "city": {
-                    "type": "string",
-                    "description": "City name, e.g. 'London' or 'New York'"
-                },
-                "units": {
-                    "type": "string",
-                    "enum": ["celsius", "fahrenheit"],
-                    "description": "Temperature unit (default: celsius)"
-                }
-            },
-            "required": ["city"]
-        }
-    }
-]
-
-import anthropic
-client = anthropic.Anthropic()
-response = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=1024,
-    tools=tools,
-    messages=[{"role": "user", "content": "Weather in Paris?"}]
-)</code></pre>
-
+anthropic_tools = [anthropic_tool(*weather_spec)]
+assert anthropic_tools[0]["input_schema"] == openai_tools[0]["function"]["parameters"]</code></pre>
 <div class="table-wrap"><table>
-  <tr><th>Aspect</th><th>OpenAI</th><th>Anthropic</th></tr>
-  <tr><td>Wrapper key</td><td><code>"function"</code> inside <code>"type": "function"</code></td><td>Flat &mdash; name, description, input_schema at top level</td></tr>
-  <tr><td>Schema key</td><td><code>"parameters"</code></td><td><code>"input_schema"</code></td></tr>
-  <tr><td>Tool call in response</td><td><code>tool_calls[].function.arguments</code> (JSON string)</td><td><code>content[]</code> block with <code>type: "tool_use"</code></td></tr>
-  <tr><td>Result message role</td><td><code>"tool"</code></td><td><code>"user"</code> with <code>tool_result</code> block</td></tr>
+<tr><th>Field</th><th><a href="https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create">Chat Completions</a></th><th><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Messages</a></th></tr>
+<tr><td>Parameters</td><td><code>function.parameters</code></td><td><code>input_schema</code></td></tr>
+<tr><td>Arguments</td><td>JSON in <code>function.arguments</code></td><td>Object in <code>input</code></td></tr>
+<tr><td>Result</td><td>One <code>tool</code> message per ID</td><td>One <code>user</code> message containing all matching <code>tool_result</code> blocks</td></tr>
 </table></div>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>Write <strong>detailed, specific descriptions</strong> for every tool and every parameter. Include examples, edge cases, and expected formats. The model relies entirely on these descriptions to decide when and how to call each tool. Vague descriptions like "Search the web" lead to poor tool selection; "Search the web using Google and return the top 5 results as title+snippet pairs" is much better.</p></div>
-
+<div class="callout tip"><div class="callout-label">TIP</div><p>These are ordinary function schemas. When <code>units</code> is absent, the handler must supply the default. A schema description is guidance, and your application still needs runtime checks.</p></div>
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>The Tool Execution Loop</h2>
 </div>
-<p>In a real agent, tool calling happens inside a loop. The model may call one tool, inspect the result, then call another &mdash; or it may call multiple tools in parallel. Your agent loop must handle all these cases gracefully.</p>
+<h3>Execute a mixed batch offline</h3>
+<p>The weather function has one entry point. Unknown names, extra keys, unsupported units and missing data return small errors. Convert Celsius to Fahrenheit by multiplying by 9/5 and adding 32. The London example gives 53.6 degrees Fahrenheit. A missing city is different from a measured temperature of zero.</p>
+<pre><code>def weather(name, args):
+    if name != "get_weather" or not isinstance(args, dict):
+        return {"error": "invalid request"}
+    if set(args) - {"city", "units"}:
+        return {"error": "unexpected fields"}
+    city, units = args.get("city"), args.get("units", "celsius")
+    if not isinstance(city, str) or city not in TEMPERATURES or units not in UNITS:
+        return {"error": "invalid city or units"}
+    c = TEMPERATURES[city]
+    value = c if units == "celsius" else round(c * 9 / 5 + 32, 1)
+    return {"demo": True, "city": city, "temperature": value, "units": units}
 
-<h3>Complete Anthropic Tool Loop</h3>
-<pre><code>import anthropic
-import json
+batch = [("a", {"city": "London", "units": "fahrenheit"}),
+         ("b", {"city": "Paris"}), ("c", {"city": "Tokyo"})]
+answers = [(key, weather("get_weather", args)) for key, args in batch]
+assert answers[0][1]["temperature"] == 53.6
+assert answers[1][1]["units"] == "celsius"
+assert "error" in answers[2][1]
+print([(key, row.get("temperature", "unavailable")) for key, row in answers])</code></pre>
+<p>Expect <code>[('a', 53.6), ('b', 18), ('c', 'unavailable')]</code>. Invalid input for call c leaves a and b intact. For independent lookups that is useful. A group of related writes would need a separate decision about atomicity and recovery.</p>
+<h3>Use the bounded loops with either provider</h3>
+<p>Place <code>agent_loop.py</code> beside this script. The functions below do nothing until invoked. Pass in the corresponding SDK client with automatic retries disabled, as shown in Module 5, and provide the model ID through the matching environment variable. Calling these wrappers with a live client transmits the question and may incur charges.</p>
+<pre><code>import os
 
-client = anthropic.Anthropic()
+def ask_anthropic(client, question):
+    from agent_loop import run_agent
+    return run_agent(client, os.environ["ANTHROPIC_MODEL"], question,
+                     tools=anthropic_tools, dispatch=weather)
 
-# Define your actual tool implementations
-def get_weather(city: str, units: str = "celsius") -> dict:
-    """Simulate a weather API call."""
-    data = {"London": {"temp": 12, "condition": "cloudy"},
-            "Paris": {"temp": 18, "condition": "sunny"}}
-    return data.get(city, {"temp": 0, "condition": "unknown"})
-
-def search_news(query: str, max_results: int = 5) -> list:
-    """Simulate a news search."""
-    return [{"title": f"News about {query}", "source": "Reuters"}]
-
-# Map tool names to functions
-TOOL_REGISTRY = {
-    "get_weather": get_weather,
-    "search_news": search_news,
-}
-
-# Tool definitions for the API
-tools = [
-    {"name": "get_weather",
-     "description": "Get current weather for a city.",
-     "input_schema": {"type": "object",
-                      "properties": {"city": {"type": "string"},
-                                     "units": {"type": "string", "enum": ["celsius", "fahrenheit"]}},
-                      "required": ["city"]}},
-    {"name": "search_news",
-     "description": "Search recent news articles.",
-     "input_schema": {"type": "object",
-                      "properties": {"query": {"type": "string"},
-                                     "max_results": {"type": "integer"}},
-                      "required": ["query"]}}
-]
-
-def run_agent(user_message: str) -> str:
-    messages = [{"role": "user", "content": user_message}]
-
-    while True:
-        response = client.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=1024,
-            tools=tools,
-            messages=messages
-        )
-
-        # Check if the model wants to use tools
-        if response.stop_reason == "tool_use":
-            # Collect all tool calls and results
-            tool_results = []
-            for block in response.content:
-                if block.type == "tool_use":
-                    func = TOOL_REGISTRY[block.name]
-                    result = func(**block.input)
-                    tool_results.append({
-                        "type": "tool_result",
-                        "tool_use_id": block.id,
-                        "content": json.dumps(result)
-                    })
-
-            # Add assistant response and tool results to messages
-            messages.append({"role": "assistant", "content": response.content})
-            messages.append({"role": "user", "content": tool_results})
-        else:
-            # Model is done &mdash; extract text response
-            return "".join(b.text for b in response.content if hasattr(b, "text"))
-
-# Usage
-answer = run_agent("What's the weather in London and any AI news today?")</code></pre>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>The loop continues until <code>stop_reason</code> is <code>"end_turn"</code> (not <code>"tool_use"</code>). This allows the model to chain multiple tool calls &mdash; for example, searching for a city name first, then getting its weather.</p></div>
-
-<h3>OpenAI Tool Loop</h3>
-<pre><code>import openai
-import json
-
-client = openai.OpenAI()
-
-def run_agent_openai(user_message: str) -> str:
-    messages = [{"role": "user", "content": user_message}]
-
-    while True:
-        response = client.chat.completions.create(
-            model="gpt-4o",
-            messages=messages,
-            tools=tools  # same JSON Schema definitions
-        )
-        msg = response.choices[0].message
-
-        if msg.tool_calls:
-            messages.append(msg)  # add assistant message with tool calls
-            for tc in msg.tool_calls:
-                func = TOOL_REGISTRY[tc.function.name]
-                args = json.loads(tc.function.arguments)
-                result = func(**args)
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": tc.id,
-                    "content": json.dumps(result)
-                })
-        else:
-            return msg.content</code></pre>
-
+def ask_openai(client, question):
+    from agent_loop import run_agent_openai
+    return run_agent_openai(client, os.environ["OPENAI_MODEL"], question,
+                            tools=openai_tools, dispatch=weather)</code></pre>
+<div class="callout note"><div class="callout-label">NOTE</div><p>Each wrapper inherits four model steps, at most six calls, time checks and explicit stop handling. In Messages, use <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use">one combined results turn</a>. In Chat Completions, keep the original JSON arguments on the assistant turn and return one matching result per ID.</p></div>
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>Building a Tool Registry</h2>
 </div>
-<p>As your agent grows, you will have dozens of tools. A <strong>tool registry</strong> pattern keeps them organised, validated, and easy to extend. The registry maps tool names to their implementations and auto-generates API definitions from Python type hints.</p>
-
-<pre><code>import inspect
-import json
-from typing import Callable, Any, get_type_hints
-
-class ToolRegistry:
-    """Registry that auto-generates tool schemas from type hints."""
-
+<p>A registry connects the description the model sees with the code the application allows. Register trusted handlers explicitly during setup. Build both schema formats from those entries and reject duplicate registrations. In this small example each handler validates its own arguments. An application exposing many tools could add a shared schema validator and contract tests.</p>
+<pre><code>class ToolRegistry:
     def __init__(self):
-        self._tools: dict[str, Callable] = {}
-        self._schemas: list[dict] = []
+        self.entries = {}
 
-    def tool(self, func: Callable) -> Callable:
-        """Decorator to register a tool function."""
-        name = func.__name__
-        hints = get_type_hints(func)
-        doc = inspect.getdoc(func) or ""
+    def register(self, spec, handler):
+        name, description, schema = spec
+        if name in self.entries or not callable(handler):
+            raise ValueError("invalid registration")
+        self.entries[name] = (spec, handler)
 
-        # Build JSON Schema from type hints
-        properties = {}
-        required = []
-        sig = inspect.signature(func)
-        for param_name, param in sig.parameters.items():
-            ptype = hints.get(param_name, str)
-            json_type = {"str": "string", "int": "integer",
-                         "float": "number", "bool": "boolean"}.get(ptype.__name__, "string")
-            properties[param_name] = {"type": json_type}
-            if param.default is inspect.Parameter.empty:
-                required.append(param_name)
+    def definitions(self, convert):
+        return [convert(*spec) for spec, _ in self.entries.values()]
 
-        schema = {
-            "name": name,
-            "description": doc,
-            "input_schema": {
-                "type": "object",
-                "properties": properties,
-                "required": required
-            }
-        }
-        self._tools[name] = func
-        self._schemas.append(schema)
-        return func
+    def execute(self, name, args):
+        if not isinstance(name, str) or name not in self.entries:
+            return {"error": "unknown tool"}
+        if not isinstance(args, dict):
+            return {"error": "object required"}
+        _, handler = self.entries[name]
+        return handler(name, args)
 
-    def execute(self, name: str, arguments: dict) -> Any:
-        """Execute a registered tool by name."""
-        if name not in self._tools:
-            return {"error": f"Unknown tool: {name}"}
-        try:
-            return self._tools[name](**arguments)
-        except Exception as e:
-            return {"error": str(e)}
+number = {"type": "integer", "minimum": -1000, "maximum": 1000}
+multiply_spec = ("multiply", "Multiply two integers between -1000 and 1000.", {
+    "type": "object", "required": ["a", "b"], "additionalProperties": False,
+    "properties": {"a": number, "b": number}})
 
-    @property
-    def definitions(self) -> list[dict]:
-        return self._schemas
+def multiply(name, args):
+    if set(args) != {"a", "b"} or any(
+            type(v) is not int or abs(v) &gt; 1000 for v in args.values()):
+        return {"error": "two bounded integers required"}
+    return {"product": args["a"] * args["b"]}
 
-# Usage
 registry = ToolRegistry()
-
-@registry.tool
-def calculate(expression: str) -> str:
-    """Evaluate a mathematical expression safely. Example: '2 + 3 * 4'"""
-    allowed = set("0123456789+-*/.() ")
-    if not all(c in allowed for c in expression):
-        return "Error: invalid characters"
-    return str(eval(expression))  # use a safe parser in production
-
-@registry.tool
-def read_file(path: str) -> str:
-    """Read the contents of a text file given its path."""
-    with open(path, "r") as f:
-        return f.read()
-
-# Pass registry.definitions to the API, use registry.execute() in your loop</code></pre>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>In production, use <code>pydantic</code> models for tool input validation. Libraries like <code>instructor</code> or Anthropic's own tool-use helpers can auto-generate schemas from Pydantic models, giving you both validation and schema generation in one place.</p></div>
-
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>Never use bare <code>eval()</code> in production. Use a safe math parser like <code>asteval</code> or <code>simpleeval</code>. The example above is simplified for clarity.</p></div>
-
+registry.register(weather_spec, weather)
+registry.register(multiply_spec, multiply)
+assert registry.execute("multiply", {"a": 6, "b": 7}) == {"product": 42}
+assert "error" in registry.execute("multiply", {"a": True, "b": 7})
+assert "error" in registry.execute("unknown", {})
+assert len(registry.definitions(openai_tool)) == 2</code></pre>
+<div class="callout tip"><div class="callout-label">TIP</div><p>To offer both tools to Messages, pass <code>tools=registry.definitions(anthropic_tool)</code> and <code>dispatch=registry.execute</code> together. For Chat Completions change only the converter to <code>openai_tool</code>. Test that every advertised function has a handler and that every handler rejects unexpected input.</p></div>
+<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>Arithmetic accepts two bounded integers. It never interprets source text. The exact type check also excludes booleans. Keep secrets and internal exception messages out of tool replies. Unexpected failures should stop the run and reach a trusted error handler.</p></div>
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>Practical Tool Examples</h2>
 </div>
-<p>Here is a collection of commonly used tools in real-world agents. Each addresses a different class of capability that LLMs lack on their own.</p>
-
+<p>Use the narrowest operation that serves the task. <a href="https://developers.openai.com/api/docs/guides/agents/guardrails-approvals">Approval decisions</a> belong to the application or a human reviewer. A model-generated argument cannot approve itself.</p>
 <div class="card-grid">
-  <div class="card"><h3>Web Search</h3><p>Query Google, Bing, or Brave APIs to get live information. Essential for any agent that answers questions about current events.</p></div>
-  <div class="card"><h3>Calculator</h3><p>Safe mathematical evaluation. LLMs frequently make arithmetic errors &mdash; always offload computation to a tool.</p></div>
-  <div class="card"><h3>File Reader</h3><p>Read and parse local files (CSV, JSON, PDF). Enables document-processing agents.</p></div>
-  <div class="card"><h3>Database Query</h3><p>Execute SQL queries against PostgreSQL, MySQL, or SQLite. The model generates SQL; your tool executes it safely.</p></div>
-  <div class="card"><h3>Code Executor</h3><p>Run Python in a sandboxed environment (Docker, E2B, or subprocess). Powers data-analysis and coding agents.</p></div>
-  <div class="card"><h3>Email / Messaging</h3><p>Send emails via SMTP or API (SendGrid, SES). Allows agents to communicate with humans and other systems.</p></div>
+<div class="card"><h3>Web search</h3><p>Restrict sources where appropriate and treat snippets as untrusted evidence.</p></div>
+<div class="card"><h3>Calculator</h3><p>Expose named operations with operand limits.</p></div>
+<div class="card"><h3>File reader</h3><p>Map authorised document IDs to approved content on the server.</p></div>
+<div class="card"><h3>Database query</h3><p>Fix the query shape and bind the permitted values.</p></div>
+<div class="card"><h3>Code tasks</h3><p>Offer a specific trusted routine, such as a prewritten statistics function.</p></div>
+<div class="card"><h3>Messaging</h3><p>Show recipients and content for review before committing a send.</p></div>
 </div>
-
-<h3>Example: Database Query Tool</h3>
+<h3>Offline example · Read one order</h3>
+<p>An authenticated session supplies the account. The tool accepts only the order number. Use a fixed statement with <a href="https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries">SQLite placeholders</a> for both values. Binding protects the query structure, while the account predicate restricts the rows. The following database exists only in memory.</p>
 <pre><code>import sqlite3
+from contextlib import closing
 
-@registry.tool
-def query_database(sql: str) -> str:
-    """Execute a read-only SQL query against the app database.
-    Only SELECT statements are allowed. Returns results as JSON."""
-    if not sql.strip().upper().startswith("SELECT"):
-        return json.dumps({"error": "Only SELECT queries are allowed"})
+def order_lookup(db, account):
+    def lookup(name, args):
+        if set(args) != {"order_id"}:
+            return {"error": "order_id required"}
+        oid = args["order_id"]
+        if type(oid) is not int or not 1 &lt;= oid &lt;= 999999:
+            return {"error": "invalid order_id"}
+        row = db.execute(
+            "SELECT status FROM orders WHERE account = ? AND id = ? LIMIT 1",
+            (account, oid)).fetchone()
+        return {"status": row[0]} if row else {"error": "not found"}
+    return lookup
 
-    conn = sqlite3.connect("app.db")
-    conn.row_factory = sqlite3.Row
-    try:
-        rows = conn.execute(sql).fetchall()
-        return json.dumps([dict(row) for row in rows])
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-    finally:
-        conn.close()</code></pre>
+order_spec = ("order_status", "Read an order in the signed-in account.", {
+    "type": "object", "additionalProperties": False, "required": ["order_id"],
+    "properties": {"order_id": {"type": "integer", "minimum": 1, "maximum": 999999}}})
 
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p><strong>SQL injection is a real risk.</strong> Even with read-only restrictions, a model-generated query could access sensitive tables. In production, use parameterised queries, restrict accessible tables via a view layer, and run the database user with minimal permissions.</p></div>
-
-<h3>Best Practices Checklist</h3>
-<ul>
-  <li>Write descriptions as if explaining to a new colleague &mdash; include examples and edge cases</li>
-  <li>Use <code>enum</code> constraints to limit parameter values where possible</li>
-  <li>Return structured JSON from tools, not free-form text</li>
-  <li>Always handle errors gracefully &mdash; return error messages rather than raising exceptions</li>
-  <li>Add timeout limits to prevent tools from hanging indefinitely</li>
-  <li>Log every tool call for debugging and auditing</li>
-  <li>Consider <code>tool_choice</code> parameter to force or prevent specific tool usage</li>
-</ul>
+with closing(sqlite3.connect(":memory:")) as db:
+    db.execute("CREATE TABLE orders(account TEXT, id INTEGER, status TEXT, "
+               "PRIMARY KEY(account, id))")
+    db.executemany("INSERT INTO orders VALUES (?, ?, ?)",
+                   [("demo-a", 1042, "shipped"), ("demo-b", 1043, "pending")])
+    session = ToolRegistry()
+    session.register(order_spec, order_lookup(db, "demo-a"))
+    read = session.execute
+    assert read("order_status", {"order_id": 1042}) == {"status": "shipped"}
+    assert read("order_status", {"order_id": 1043}) == {"error": "not found"}
+    assert "error" in read("order_status", {"order_id": 1043, "account": "demo-b"})</code></pre>
+<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>Order 1043 exists, but its status is outside the permitted scope. The response is the same as for a missing order. Never reuse this session-bound registry across accounts. A read-only connection alone cannot establish row ownership.</p></div>
+<h3>Before adding another tool</h3>
+<p>Write tests for one valid request, a missing argument, an extra key, an out-of-range value and an unauthorised target. Then simulate two calls in one model turn and check that both IDs get results. For a write, include an ambiguous timeout and decide how to check for a prior commit before any retry.</p>
 <a href="module_07_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 7 &mdash; Memory &amp; Context Management</p></div></a>
   </main>
 </div>

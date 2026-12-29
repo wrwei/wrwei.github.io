@@ -1,6 +1,6 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LangChain与CrewAI</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>LangChain 与 CrewAI</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;--slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;--green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;--red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;--purple:#7E22CE;--purple-bg:#FDF4FF;--font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;--sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1)}
@@ -31,32 +31,35 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="en" href="module_10_EN.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI智能体</a><span class="sep">/</span><span class="crumb">模块10</span>
+  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI 智能体</a><span class="sep">/</span><span class="crumb">模块10</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 10 / 15</button>
-    <div class="dropdown-menu">
-      <a href="module_01_ZH.html">1 &mdash; 什么是AI智能体？</a>
-      <a href="module_02_ZH.html">2 &mdash; 环境搭建与API配置</a>
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">模块 10 / 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
+      <a href="module_01_ZH.html">1 &mdash; 什么是 AI 智能体？</a>
+      <a href="module_02_ZH.html">2 &mdash; 环境搭建与 API 配置</a>
       <a href="module_03_ZH.html">3 &mdash; 提示工程</a>
-      <a href="module_04_ZH.html">4 &mdash; 第一次API调用</a>
+      <a href="module_04_ZH.html">4 &mdash; 第一次 API 调用</a>
       <a href="module_05_ZH.html">5 &mdash; 构建智能体循环</a>
-      <a href="module_06_ZH.html">6 &mdash; 工具调用与Function Calling</a>
+      <a href="module_06_ZH.html">6 &mdash; 工具调用与函数调用</a>
       <a href="module_07_ZH.html">7 &mdash; 记忆与上下文管理</a>
       <a href="module_08_ZH.html">8 &mdash; RAG &mdash; 检索增强生成</a>
       <a href="module_09_ZH.html">9 &mdash; MCP &mdash; 构建你自己的服务器</a>
-      <a href="module_10_ZH.html" class="active">10 &mdash; LangChain与CrewAI</a>
+      <a href="module_10_ZH.html" class="active" aria-current="page">10 &mdash; LangChain 与 CrewAI</a>
       <a href="module_11_ZH.html">11 &mdash; 多智能体编排</a>
-      <a href="module_12_ZH.html">12 &mdash; A2A协议</a>
+      <a href="module_12_ZH.html">12 &mdash; A2A 协议</a>
       <a href="module_13_ZH.html">13 &mdash; 安全与护栏</a>
       <a href="module_14_ZH.html">14 &mdash; 测试与评估</a>
       <a href="module_15_ZH.html">15 &mdash; 部署与最佳实践</a>
     </div>
   </div>
-  <a href="module_10_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a href="module_10_EN.html" class="lang-switch" lang="en" hreflang="en" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -66,8 +69,8 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <main id="main">
     <div class="module-hero">
       <div class="series">AI智能体系列 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块10: <em>LangChain与CrewAI</em></h1>
-      <p class="module-lead">使用LangChain和CrewAI加速开发。</p>
+      <h1 class="module-title">模块10: <em>LangChain 与 CrewAI</em></h1>
+      <p class="module-lead">围绕同一个会议室目录问题，比较普通函数、LangChain 工作流和 CrewAI 团队。先检验答案，再引入语言模型。</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,41 +78,53 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>为什么使用智能体框架？</h2>
 </div>
-<p>从零构建智能体（如我们在模块4-6中所做的）可以给您最大的控制和理解。但随着您构建更多智能体，您会发现自己在重复构建相同的模式：工具注册、记忆管理、提示模板、错误处理和对话循环。<strong>框架提供了这些模式的经过实战检验的实现</strong>，这样您可以专注于应用逻辑而非基础设施。</p>
-<p>Python生态系统中最流行的两个框架是<strong>LangChain</strong>（通用智能体框架）和<strong>CrewAI</strong>（多智能体编排框架）。它们服务于不同的需求，甚至可以一起使用。</p>
-<p>话虽如此，框架增加了复杂性、抽象层和依赖。并非每个项目都需要框架。关键是理解它们提供什么，以便您可以做出明智的决定。</p>
+<p>协调员需要一份供六人开会参考的简报。唯一证据是目录里记录的 Cedar 八座、Maple 四座。合格的简报要说明哪间能坐下，引用所用记录，并说明时段是否空闲还有待确认。如果声称已预订成功，即使措辞再有说服力，简报也不合格。</p>
+<p>框架可以承担重复工作，例如组织提示、连接工具或传递任务输出。哪些记录允许调用方查看、如何核验答案，仍需由应用决定。对问题中能够确定计算的部分，保留一个基准实现。</p>
+<h3>离线 Python 3.11 · room_rules.py</h3>
+<pre><code>DIRECTORY = {"cedar": ("R1", 8), "maple": ("R2", 4)}
 
-<div class="callout note"><div class="callout-label">注意</div><p>框架是工具，不是必需品。许多生产AI系统使用直接API调用加自定义代码。框架在以下情况下表现出色：需要快速原型开发、您的用例与其模式紧密匹配，或者您想要访问其集成生态系统。</p></div>
+def check_room(room: str, people: int) -&gt; dict:
+    if type(room) is not str or room not in DIRECTORY:
+        raise ValueError("unknown room")
+    if type(people) is not int or not 1 &lt;= people &lt;= 50:
+        raise ValueError("invalid group size")
+    record, seats = DIRECTORY[room]
+    return {"record": record, "room": room, "spare": seats - people}
 
-<div class="callout analogy"><div class="callout-label">类比</div><p>框架之于智能体开发，就像Web框架（Django、Flask）之于Web开发。您<em>可以</em>从原始socket构建Web服务器，有时也应该这样做。但大多数时候，框架可以在已解决的问题上为您节省数周的工作。</p></div>
+def render(result: dict) -&gt; str:
+    n = result["spare"]
+    detail = f"{n} spare" if n &gt;= 0 else f"{-n} short"
+    return f"{result['record']} {result['room']}: {detail}. Availability unknown."
+
+if __name__ == "__main__":
+    assert check_room("cedar", 8)["spare"] == 0
+    assert check_room("maple", 6)["spare"] == -2
+    for room in DIRECTORY:
+        print(render(check_room(room, 6)))</code></pre>
+<div class="callout note"><div class="callout-label">预期结果</div><p>保存文件，运行 <code>python room_rules.py</code>。R1 剩两个座位，R2 缺两个。把人数改为八人，检查容量恰好相等的边界。不需要 SDK、凭据或外部数据。</p></div>
 
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
   <h2>LangChain &mdash; 架构</h2>
 </div>
-<p>LangChain是最广泛采用的LLM应用框架。它提供模块化架构，每个组件（模型、提示、链、智能体、记忆）可以独立使用或组合在一起。该框架已经显著演进，现在以<strong>LangChain表达式语言（LCEL）</strong>为中心，用于声明式地组合链。</p>
-
+<p><a href="https://docs.langchain.com/oss/python/langchain/agents">LangChain</a> 通过 <code>create_agent</code> 提供由模型驱动的工具循环。如果流程固定，也可以用管道运算符组合可运行组件。这是两种不同的执行方式。步骤已知的计算无需交给模型选择工具。</p>
 <div class="table-wrap"><table>
-  <tr><th>包</th><th>用途</th><th>安装</th></tr>
-  <tr><td><code>langchain-core</code></td><td>基础抽象、LCEL、接口</td><td>自动安装</td></tr>
-  <tr><td><code>langchain</code></td><td>链、智能体、高级API</td><td><code>pip install langchain</code></td></tr>
-  <tr><td><code>langchain-anthropic</code></td><td>Claude模型集成</td><td><code>pip install langchain-anthropic</code></td></tr>
-  <tr><td><code>langchain-openai</code></td><td>OpenAI模型集成</td><td><code>pip install langchain-openai</code></td></tr>
-  <tr><td><code>langchain-community</code></td><td>第三方集成（工具、向量存储）</td><td><code>pip install langchain-community</code></td></tr>
-  <tr><td><code>langgraph</code></td><td>有状态的多步骤智能体工作流（图结构）</td><td><code>pip install langgraph</code></td></tr>
+  <tr><th>软件包</th><th>在本例中的作用</th></tr>
+  <tr><td><code>langchain-core</code></td><td>可运行组件、消息和提示模板</td></tr>
+  <tr><td><code>langchain</code></td><td>1.x 示例使用的智能体与工具公共 API</td></tr>
+  <tr><td><code>pydantic</code></td><td>验证带类型约束的记录</td></tr>
+  <tr><td>模型服务集成包</td><td>只有连接真实模型时才需要，按提供方选择</td></tr>
 </table></div>
-
-<pre><code>pip install langchain langchain-anthropic langchain-openai</code></pre>
-
-<h3>核心概念</h3>
+<p>可选 SDK 示例使用 <a href="https://docs.langchain.com/oss/python/langchain/install">LangChain 1.x</a> 和 Pydantic 2.x。若要试用，可在独立的 Python 3.11 环境中安装。安装时需要访问软件包源。将 <code>room_rules.py</code> 放在工作目录中。</p>
+<pre><code>python -m pip install "langchain&gt;=1,&lt;2" "pydantic&gt;=2,&lt;3"</code></pre>
 <div class="card-grid">
-  <div class="card"><h3>模型</h3><p>LLM和聊天模型的统一接口。只需修改一行即可在Claude、GPT、Gemini和本地模型之间切换。</p></div>
-  <div class="card"><h3>提示模板</h3><p>带变量的结构化模板。支持system/user/assistant消息、少样本示例和动态内容。</p></div>
-  <div class="card"><h3>输出解析器</h3><p>将模型输出解析为结构化格式（JSON、Pydantic模型、列表）。处理格式错误输出的重试。</p></div>
-  <div class="card"><h3>链（LCEL）</h3><p>使用管道操作符组合组件：<code>prompt | model | parser</code>。声明式、可流式、可批处理。</p></div>
-  <div class="card"><h3>工具与智能体</h3><p>将工具定义为Python函数。智能体使用LLM决定调用哪些工具以及调用顺序。</p></div>
-  <div class="card"><h3>记忆</h3><p>对话记忆实现：缓冲、摘要、向量支持。可插入任何链。</p></div>
+<div class="card"><h3>模型</h3><p>切换提供方之前，核对工具调用和结构化输出的支持情况。</p></div>
+<div class="card"><h3>模板</h3><p>将固定指令与外部数据、提问分开。</p></div>
+<div class="card"><h3>解析器</h3><p>提取或验证输出。显式处理验证失败。</p></div>
+<div class="card"><h3>链</h3><p>可运行组件将输出传给下一环节。逐个检查交界处的类型。</p></div>
+<div class="card"><h3>工具</h3><p>工具公开一项有名称的操作，并限定输入结构。</p></div>
+<div class="card"><h3>记忆</h3><p>要<a href="https://docs.langchain.com/oss/python/langchain/short-term-memory">按会话持久化</a>，需配置检查点存储，并分别控制每个会话的访问权限。</p></div>
 </div>
 
 <span class="section-anchor" id="s3"></span>
@@ -117,164 +132,85 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">3</span>
   <h2>使用LangChain构建</h2>
 </div>
-<p>让我们使用LangChain逐步构建越来越复杂的应用，从简单的链开始，逐步到完整的工具调用智能体。</p>
+<h3>固定的 LCEL 链 · 本地 SDK 示例</h3>
+<p>在 <a href="https://reference.langchain.com/python/langchain-core/runnables/base/RunnableSequence">LangChain 表达式语言</a>中，下面第一步把请求映射为记录，第二步格式化记录。此例不调用模型。</p>
+<pre><code>from langchain_core.runnables import RunnableLambda
+from room_rules import check_room, render
 
-<h3>使用LCEL的简单链</h3>
-<pre><code>from langchain_anthropic import ChatAnthropic
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
+lookup = RunnableLambda(lambda x: check_room(x["room"], x["people"]))
+chain = lookup | RunnableLambda(render)
+text = chain.invoke({"room": "cedar", "people": 6})
+assert text == "R1 cedar: 2 spare. Availability unknown."</code></pre>
+<h3>结构化输出 · 本地 Pydantic 示例</h3>
+<p>JSON 对象即使结构正确，内容也可能出错。下面的 <a href="https://docs.pydantic.dev/latest/concepts/models/">Pydantic 验证</a>检查结构、类型和范围。另一步是根据原始请求进行可信计算并比对结果。</p>
+<pre><code>from typing import Literal
+from pydantic import BaseModel, ConfigDict, Field
+from room_rules import check_room
 
-# Create a simple chain: prompt -> model -> parse output
-llm = ChatAnthropic(model="claude-sonnet-4-20250514")
-prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are an expert {domain} consultant."),
-    ("human", "{question}")
-])
-parser = StrOutputParser()
+class Capacity(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    record: str
+    room: Literal["cedar", "maple"]
+    spare: int = Field(ge=-46, le=7)
 
-# Compose with the pipe operator (LCEL)
-chain = prompt | llm | parser
-
-# Invoke
-answer = chain.invoke({
-    "domain": "cybersecurity",
-    "question": "What are the top 3 threats for small businesses?"
-})
-print(answer)</code></pre>
-
-<h3>使用Pydantic的结构化输出</h3>
-<pre><code>from pydantic import BaseModel, Field
-from langchain_core.output_parsers import JsonOutputParser
-
-class MovieReview(BaseModel):
-    title: str = Field(description="Movie title")
-    rating: float = Field(description="Rating out of 10")
-    summary: str = Field(description="One-sentence summary")
-    recommend: bool = Field(description="Whether to recommend")
-
-parser = JsonOutputParser(pydantic_object=MovieReview)
-
-prompt = ChatPromptTemplate.from_messages([
-    ("system", "Analyse the movie and respond in JSON.\n{format_instructions}"),
-    ("human", "Review the movie: {movie}")
-])
-
-chain = prompt | llm | parser
-review = chain.invoke({
-    "movie": "Inception",
-    "format_instructions": parser.get_format_instructions()
-})
-print(f"{review['title']}: {review['rating']}/10 - {review['summary']}")</code></pre>
-
-<h3>工具调用智能体</h3>
-<pre><code>from langchain_anthropic import ChatAnthropic
-from langchain.agents import create_tool_calling_agent, AgentExecutor
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.tools import tool
-import requests
-
-@tool
-def search_web(query: str) -> str:
-    """Search the web for current information about a topic.
-    Use this when you need up-to-date information."""
-    # In production, use a real search API
-    return f"Top results for '{query}': [simulated search results]"
-
-@tool
-def calculate(expression: str) -> str:
-    """Evaluate a mathematical expression. Use Python syntax.
-    Example: '2 ** 10' returns '1024'."""
-    try:
-        result = eval(expression, {"__builtins__": {}})
-        return str(result)
-    except Exception as e:
-        return f"Error: {e}"
-
-@tool
-def get_weather(city: str) -> str:
-    """Get the current weather for a city."""
-    # Simulated
-    return f"Weather in {city}: 18C, partly cloudy, humidity 65%"
-
-# Set up the agent
-llm = ChatAnthropic(model="claude-sonnet-4-20250514")
-tools = [search_web, calculate, get_weather]
-
-prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are a helpful assistant with access to tools. "
-               "Use tools when needed to provide accurate answers."),
-    ("human", "{input}"),
-    ("placeholder", "{agent_scratchpad}")
-])
-
-agent = create_tool_calling_agent(llm, tools, prompt)
-executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
-
-# Run the agent
-result = executor.invoke({
-    "input": "What's 2^16 and what's the weather in Tokyo?"
-})
-print(result["output"])</code></pre>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>在开发期间为AgentExecutor设置 <code>verbose=True</code>。这会打印每次工具调用和中间步骤，便于调试智能体的推理和工具选择。</p></div>
-
-<h3>使用LangChain的RAG链</h3>
-<pre><code>from langchain_anthropic import ChatAnthropic
-from langchain_community.vectorstores import Chroma
-from langchain_openai import OpenAIEmbeddings
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import RunnablePassthrough
-from langchain_core.output_parsers import StrOutputParser
-
-# Set up vector store
-embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
-vectorstore = Chroma(persist_directory="./chroma_db",
-                     embedding_function=embeddings)
-retriever = vectorstore.as_retriever(search_kwargs={"k": 5})
-
-# RAG prompt
-prompt = ChatPromptTemplate.from_messages([
-    ("system", """Answer based only on the following context.
-If the context doesn't contain the answer, say so.
-
-Context: {context}"""),
-    ("human", "{question}")
-])
-
-# Format retrieved docs
-def format_docs(docs):
-    return "\n\n".join(doc.page_content for doc in docs)
-
-# Compose the RAG chain
-rag_chain = (
-    {"context": retriever | format_docs, "question": RunnablePassthrough()}
-    | prompt
-    | ChatAnthropic(model="claude-sonnet-4-20250514")
-    | StrOutputParser()
+candidate = Capacity.model_validate_json(
+    '{"record":"R1","room":"cedar","spare":3}'
 )
+assert candidate.model_dump() != check_room("cedar", 6)</code></pre>
+<p>座位差最小为四座减 50 人，最大为八座减一人。三虽然在范围内，却与六个人使用 R1 的结果不符。为兼容的 LangChain 智能体配置 <code>response_format=Capacity</code> 后，可从 <code>structured_response</code> 读取通过验证的结果。仍应独立核算。参见<a href="https://docs.langchain.com/oss/python/langchain/structured-output">结构化输出</a>。</p>
+<h3>调用工具的智能体 · 集成示例</h3>
+<p>下面的函数需要已配置且支持<a href="https://docs.langchain.com/oss/python/langchain/tools">工具调用</a>的聊天模型。定义函数不会请求模型服务，调用时可能向提供方发送对话及工具结果并产生费用。请使用模拟数据。</p>
+<pre><code>from langchain.agents import create_agent
+from langchain.tools import tool
+from room_rules import check_room, render
 
-answer = rag_chain.invoke("What is the vacation policy?")</code></pre>
+@tool
+def room_capacity(room: str, people: int) -&gt; str:
+    """Check seating only for cedar or maple, for groups of 1 to 50."""
+    return render(check_room(room, people))
 
-<div class="callout pitfall"><div class="callout-label">陷阱</div><p>LangChain的抽象可能使调试变得困难。当出现问题时，堆栈跟踪通常会穿过许多层框架代码。始终使用 <code>verbose=True</code> 开始，并考虑使用LangSmith（LangChain的可观测性平台）进行生产监控。</p></div>
+def ask(model, question: str):
+    agent = create_agent(
+        model=model, tools=[room_capacity],
+        system_prompt="Use room_capacity for seating. Cite the record ID."
+    )
+    return agent.invoke(
+        {"messages": [{"role": "user", "content": question}]},
+        config={"recursion_limit": 8},
+    )</code></pre>
+<div class="callout tip"><div class="callout-label">检查轨迹</div><p><a href="https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT">步数限制</a>约束图的执行步数，无法限制单次模型请求的时长。还要设置服务请求时限和费用预算。检查脱敏消息中的工具名、参数、结果和最终结论。模型也可能跳过工具。</p></div>
+<h3>先检索再生成 · 集成示例</h3>
+<p>做<a href="https://docs.langchain.com/oss/python/langchain/retrieval">两阶段检索增强生成</a>时，先建立以会议室名为键的小型索引，便于测试记录缺失情况。这里通过精确匹配检索。只有最后的生成步骤需要传入模型。</p>
+<pre><code>from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from room_rules import DIRECTORY
+
+def explain(model, room: str):
+    if type(room) is not str or room not in DIRECTORY:
+        return "No directory record."
+    record, seats = DIRECTORY[room]
+    prompt = ChatPromptTemplate.from_messages([
+        ("system", "Summarise the supplied seating record. Cite its ID."),
+        ("human", "Record {record}, room {room}, seats {seats}")
+    ])
+    chain = prompt | model | StrOutputParser()
+    return chain.invoke({"record": record, "room": room, "seats": seats})</code></pre>
+<div class="callout pitfall"><div class="callout-label">先检查输入</div><p>文本解析器只能给出文本，无法保证模型使用了所提供的证据。检索前先按权限筛选受保护记录，把检索文本视为不可信数据，使用结论前先核实。若只需要一个数字，直接查询即可。</p></div>
 
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>CrewAI &mdash; 基于角色的团队</h2>
 </div>
-<p><strong>CrewAI</strong>采用与LangChain根本不同的方法。不是构建单独的链和智能体，而是定义一个由具有不同角色、目标和背景故事的<strong>智能体团队</strong>，然后为它们分配任务。CrewAI处理编排 &mdash; 决定哪个智能体处理哪个任务，在智能体之间传递结果，并管理整体工作流。</p>
-<p>这自然地映射到现实世界的团队动态。就像一个产品团队有研究员、设计师和工程师一样，一个CrewAI团队可以有研究智能体、分析智能体和写作智能体，各自专注于自己的角色。</p>
-
-<pre><code>pip install crewai crewai-tools</code></pre>
-
-<div class="callout analogy"><div class="callout-label">类比</div><p>如果LangChain像是雇用了一个能做很多事的多面手员工，CrewAI就像是组建了一个项目团队。每个团队成员都有特定的角色、专长和职责。项目经理（CrewAI）协调工作流程，确保任务按正确顺序完成。</p></div>
-
-<h3>CrewAI核心概念</h3>
+<p><a href="https://docs.crewai.com/en/concepts/crews">CrewAI</a> 可以将工作分配给智能体，并描述任务依赖。顺序流程中，我们指定各项工作的负责人。<a href="https://docs.crewai.com/en/concepts/processes">层次流程</a>需要管理模型或管理智能体。选择的流程会影响报告出错时需要检查的环节。</p>
+<p>可选示例请另用 Python 3.11 环境，并参考 <a href="https://docs.crewai.com/en/installation">CrewAI 安装指南</a>。模型服务集成取决于项目配置。</p>
+<pre><code>python -m pip install "crewai&gt;=1,&lt;2"</code></pre>
+<div class="callout analogy"><div class="callout-label">工作交接</div><p>如果研究员写“Cedar 有八个座位”，撰稿人却写成“Cedar 可以预订”，最终句子就多出一项断言。交接时保留原始记录，方便审查者定位变化。</p></div>
 <div class="card-grid">
-  <div class="card"><h3>Agent</h3><p>一个自主单元，具有<strong>角色</strong>（职位头衔）、<strong>目标</strong>（试图实现的目标）和<strong>背景故事</strong>（专长和个性）。</p></div>
-  <div class="card"><h3>Task</h3><p>一个具体的任务，带有描述、预期输出格式和指定的智能体。任务可以依赖于其他任务。</p></div>
-  <div class="card"><h3>Crew</h3><p>一组智能体及一组任务和流程类型（顺序或层次）。调用 <code>kickoff()</code> 运行整个工作流。</p></div>
-  <div class="card"><h3>工具</h3><p>智能体可以使用的函数。CrewAI支持LangChain工具、自定义工具和内置工具（网络搜索、文件I/O等）。</p></div>
+<div class="card"><h3>智能体</h3><p>角色、目标、背景和允许使用的工具共同引导模型。</p></div>
+<div class="card"><h3>任务</h3><p>描述和预期输出界定工作。通过 <code>context</code> 提供前序任务的输出。</p></div>
+<div class="card"><h3>团队</h3><p>按选定流程协调智能体与任务。</p></div>
+<div class="card"><h3>工具</h3><p>范围明确的函数赋予执行者一项具体能力。</p></div>
 </div>
 
 <span class="section-anchor" id="s5"></span>
@@ -282,172 +218,70 @@ answer = rag_chain.invoke("What is the vacation policy?")</code></pre>
   <span class="section-num">5</span>
   <h2>构建Crew</h2>
 </div>
-<p>让我们构建一个实用的CrewAI应用：一个分析主题并生成报告的内容研究团队。</p>
+<h3>自定义 CrewAI 工具 · 可选 SDK</h3>
+<p>定义一个只接受两个字段的<a href="https://docs.crewai.com/en/learn/create-custom-tools">自定义工具</a>。计算由应用完成。Python 文档提醒，<a href="https://docs.python.org/3/library/functions.html#eval">把任意文本作为代码求值</a>可能执行不可信指令。若改用数据库，工具应使用经过授权的固定查询和<a href="https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries">绑定参数</a>，限制数据库权限和返回量。只检查查询开头的单词无法实施这些控制。</p>
+<pre><code>from typing import Literal
+from crewai.tools import BaseTool
+from pydantic import BaseModel, ConfigDict, Field
+from room_rules import check_room, render
 
+class LookupInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    room: Literal["cedar", "maple"]
+    people: int = Field(ge=1, le=50)
+
+class LookupTool(BaseTool):
+    name: str = "room_capacity"
+    description: str = "Check seats in cedar or maple. No booking access."
+    args_schema: type[BaseModel] = LookupInput
+
+    def _run(self, room: str, people: int) -&gt; str:
+        return render(check_room(room, people))</code></pre>
+<h3>顺序生成报告 · 集成示例</h3>
+<p>在同一文件中继续。<a href="https://docs.crewai.com/en/concepts/agents">研究员</a>获得查询工具，<a href="https://docs.crewai.com/en/concepts/tasks">写作任务</a>接收笔记。调用 <code>report</code> 需要配置好的 CrewAI 模型，可能产生服务费用。示例只定义函数，不启动团队。</p>
 <pre><code>from crewai import Agent, Task, Crew, Process
-from crewai_tools import SerperDevTool  # web search tool
 
-# --- Define Agents ---
-
-researcher = Agent(
-    role="Senior Research Analyst",
-    goal="Uncover cutting-edge developments and key data points about {topic}",
-    backstory="""You are an expert research analyst with 15 years of experience.
-    You excel at finding reliable sources, identifying trends, and
-    synthesising complex information into clear insights. You always
-    verify facts from multiple sources.""",
-    tools=[SerperDevTool()],
-    verbose=True,
-    allow_delegation=False
-)
-
-analyst = Agent(
-    role="Data Analyst",
-    goal="Analyse research findings and identify key patterns and implications",
-    backstory="""You are a skilled data analyst who specialises in
-    interpreting qualitative and quantitative information. You create
-    clear comparisons and identify trends that others miss. You are
-    known for your balanced, objective analysis.""",
-    verbose=True,
-    allow_delegation=False
-)
-
-writer = Agent(
-    role="Technical Writer",
-    goal="Create a compelling, well-structured report about {topic}",
-    backstory="""You are an award-winning technical writer who transforms
-    complex research into accessible, engaging content. You write in a
-    clear, professional style with strong structure and flow.""",
-    verbose=True,
-    allow_delegation=False
-)
-
-# --- Define Tasks ---
-
-research_task = Task(
-    description="""Research the topic: {topic}
-
-    Find:
-    1. Current state and recent developments (last 6 months)
-    2. Key players and their market positions
-    3. Technical innovations and breakthroughs
-    4. Challenges and limitations
-    5. Market size and growth projections
-
-    Compile your findings with sources.""",
-    agent=researcher,
-    expected_output="Detailed research notes with sources and key data points"
-)
-
-analysis_task = Task(
-    description="""Analyse the research findings about {topic}.
-
-    Produce:
-    1. SWOT analysis (Strengths, Weaknesses, Opportunities, Threats)
-    2. Trend analysis with timeline
-    3. Competitive landscape comparison
-    4. Risk assessment
-    5. Three possible future scenarios (optimistic, realistic, pessimistic)""",
-    agent=analyst,
-    expected_output="Structured analysis with SWOT, trends, and scenarios",
-    context=[research_task]  # depends on research results
-)
-
-report_task = Task(
-    description="""Write a professional report about {topic}.
-
-    The report should include:
-    - Executive summary (200 words)
-    - Introduction and background
-    - Key findings (from research)
-    - Analysis and implications
-    - Recommendations
-    - Conclusion
-
-    Target audience: C-level executives.
-    Tone: Professional but accessible. No jargon without explanation.""",
-    agent=writer,
-    expected_output="A polished report in markdown format, 1500-2000 words",
-    context=[research_task, analysis_task]  # depends on both
-)
-
-# --- Assemble and Run the Crew ---
-
-crew = Crew(
-    agents=[researcher, analyst, writer],
-    tasks=[research_task, analysis_task, report_task],
-    process=Process.sequential,  # tasks run in order
-    verbose=True
-)
-
-# Kick off the crew
-result = crew.kickoff(inputs={"topic": "AI agents in enterprise software"})
-print(result)</code></pre>
-
-<div class="callout tip"><div class="callout-label">提示</div><p><code>backstory</code> 字段出人意料地重要。它塑造了智能体处理工作的方式 &mdash; 提到"注重细节"的背景故事会产生比没有提到的更加细致的输出。把它想象成详细的职位描述加个性档案。</p></div>
-
-<h3>CrewAI中的自定义工具</h3>
-<pre><code>from crewai.tools import BaseTool
-from pydantic import BaseModel, Field
-
-class DatabaseQueryInput(BaseModel):
-    query: str = Field(description="SQL SELECT query to execute")
-
-class DatabaseQueryTool(BaseTool):
-    name: str = "query_database"
-    description: str = "Execute a read-only SQL query against the analytics database."
-    args_schema: type[BaseModel] = DatabaseQueryInput
-
-    def _run(self, query: str) -> str:
-        import sqlite3
-        if not query.strip().upper().startswith("SELECT"):
-            return "Error: Only SELECT queries allowed"
-        conn = sqlite3.connect("analytics.db")
-        try:
-            rows = conn.execute(query).fetchall()
-            return str(rows[:50])  # limit output
-        finally:
-            conn.close()
-
-# Give the tool to an agent
-data_agent = Agent(
-    role="Data Engineer",
-    goal="Query databases to find requested information",
-    backstory="Expert in SQL and data analysis.",
-    tools=[DatabaseQueryTool()]
-)</code></pre>
+def report(llm):
+    researcher = Agent(
+        role="Directory researcher", goal="Check both rooms for six people.",
+        backstory="You record source IDs and seat counts.",
+        llm=llm, tools=[LookupTool()], allow_delegation=False, max_iter=5
+    )
+    writer = Agent(
+        role="Brief writer", goal="Explain the evidence to the coordinator.",
+        backstory="You separate seating from calendar availability.",
+        llm=llm, allow_delegation=False, max_iter=3
+    )
+    notes = Task(
+        description="Use room_capacity for cedar and maple with six people.",
+        expected_output="Two records with IDs and seat balances.",
+        agent=researcher
+    )
+    brief = Task(
+        description="Compare the rooms. State what remains unknown.",
+        expected_output="Two sentences with record IDs and no booking claim.",
+        agent=writer, context=[notes]
+    )
+    crew = Crew(agents=[researcher, writer], tasks=[notes, brief],
+                process=Process.sequential)
+    return crew.kickoff()</code></pre>
+<div class="callout tip"><div class="callout-label">测试交接</div><p>预期输出只是描述。检查交接后两条记录的标识和座位数是否都保留。若 R2 消失了，依次查工具是否调用、笔记是否包含 R2、最终稿是否遗漏。每个环节的故障都需要不同的修复。</p></div>
 
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>选择正确的方法</h2>
 </div>
-<p>没有单一最好的框架。正确的选择取决于您的用例、团队经验和需求。以下是详细的比较，帮助您做出决定。</p>
-
+<p>选择之前，用相同案例测试每种设计，判断额外编排带来了什么价值。</p>
 <div class="table-wrap"><table>
-  <tr><th>因素</th><th>LangChain</th><th>CrewAI</th><th>自定义（直接API）</th></tr>
-  <tr><td>最适合</td><td>通用LLM应用、RAG、单智能体工作流</td><td>多智能体协作、基于角色的工作流</td><td>最大控制、简单用例、性能关键场景</td></tr>
-  <tr><td>学习曲线</td><td>中高（大量API接口）</td><td>中低（直观的智能体/任务模型）</td><td>高（需自己构建一切）</td></tr>
-  <tr><td>抽象级别</td><td>中（可组合组件）</td><td>高（定义角色和目标，框架处理其余）</td><td>无（您编写每一行）</td></tr>
-  <tr><td>调试</td><td>可能困难（深层调用栈）</td><td>中等（verbose模式有帮助）</td><td>容易（您控制一切）</td></tr>
-  <tr><td>生态系统</td><td>最大：700+集成</td><td>增长中：内置工具 + LangChain兼容</td><td>您自己构建的</td></tr>
-  <tr><td>多模型</td><td>优秀（一行切换模型）</td><td>良好（支持主要提供商）</td><td>您自己实现提供商切换</td></tr>
-  <tr><td>生产就绪度</td><td>高（LangSmith用于监控）</td><td>中等（较新，快速演进）</td><td>取决于您的工程能力</td></tr>
+  <tr><th>问题</th><th>普通 Python</th><th>LangChain</th><th>CrewAI</th></tr>
+  <tr><td>谁选下一步？</td><td>函数作者</td><td>固定链或智能体循环</td><td>任务顺序或管理者</td></tr>
+  <tr><td>先测什么？</td><td>边界计算</td><td>各步的输入输出</td><td>任务依赖和交接</td></tr>
+  <tr><td>测量什么？</td><td>错误结果</td><td>证据缺失和工具调用</td><td>事实遗漏和额外调用</td></tr>
 </table></div>
+<div class="callout tip"><div class="callout-label">对比练习</div><p>测试四人、六人、八人和九人。统计容量判断错误、缺少出处的说法、无依据的预订声明、用时和模型调用次数。再加一间目录中没有的会议室。逐一对照原始目录。</p></div>
+<div class="callout pitfall"><div class="callout-label">控制比较条件</div><p>固定目录记录和评分规则。若还更换了模型或提示，也应注明。单次回答更好无法确定是哪种框架导致了变化。</p></div>
 
-<div class="callout tip"><div class="callout-label">提示</div><p><strong>从直接API调用开始</strong>构建您的第一个智能体。理解每一步发生了什么。然后，如果您发现自己在不同项目中重复构建相同的模式，再采用框架。如果您的用例是单智能体工具调用工作流，LangChain是自然的选择。如果您需要多个智能体协作，CrewAI正是为此而构建的。对于许多生产系统，围绕API的薄自定义封装就是您所需要的全部。</p></div>
-
-<div class="callout pitfall"><div class="callout-label">陷阱</div><p>避免在项目早期出现"框架锁定"。LangChain和CrewAI都在快速演进，并伴随着破坏性变更。如果您的整个应用紧密耦合到框架的内部实现，升级将变得痛苦。保持业务逻辑和框架特定代码之间的清晰分离。</p></div>
-
-<h3>决策流程图</h3>
-<ul>
-  <li><strong>简单聊天机器人或问答？</strong> &rarr; 直接API调用或LangChain</li>
-  <li><strong>文档上的RAG？</strong> &rarr; LangChain（优秀的检索器生态系统）</li>
-  <li><strong>带工具的单智能体？</strong> &rarr; LangChain或直接API</li>
-  <li><strong>多智能体协作？</strong> &rarr; CrewAI或LangGraph</li>
-  <li><strong>复杂的有状态工作流？</strong> &rarr; LangGraph（基于图的智能体编排）</li>
-  <li><strong>需要最大性能和控制？</strong> &rarr; 直接API调用</li>
-</ul>
 <a href="module_11_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一模块</div><p>模块11 &mdash; 多智能体编排</p></div></a>
   </main>
 </div>

@@ -1,6 +1,6 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第一次API调用</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>第一次 API 调用</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;--slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;--green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;--red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;--purple:#7E22CE;--purple-bg:#FDF4FF;--font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;--sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1)}
@@ -31,296 +31,173 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="en" href="module_04_EN.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI智能体</a><span class="sep">/</span><span class="crumb">模块4</span>
+  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI 智能体</a><span class="sep">/</span><span class="crumb">模块4</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 4 / 15</button>
-    <div class="dropdown-menu">
-      <a href="module_01_ZH.html">1 &mdash; 什么是AI智能体？</a>
-      <a href="module_02_ZH.html">2 &mdash; 环境搭建与API配置</a>
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">模块 4 / 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
+      <a href="module_01_ZH.html">1 &mdash; 什么是 AI 智能体？</a>
+      <a href="module_02_ZH.html">2 &mdash; 环境搭建与 API 配置</a>
       <a href="module_03_ZH.html">3 &mdash; 提示工程</a>
-      <a href="module_04_ZH.html" class="active">4 &mdash; 第一次API调用</a>
+      <a href="module_04_ZH.html" class="active" aria-current="page">4 &mdash; 第一次 API 调用</a>
       <a href="module_05_ZH.html">5 &mdash; 构建智能体循环</a>
-      <a href="module_06_ZH.html">6 &mdash; 工具调用与Function Calling</a>
+      <a href="module_06_ZH.html">6 &mdash; 工具调用与函数调用</a>
       <a href="module_07_ZH.html">7 &mdash; 记忆与上下文管理</a>
       <a href="module_08_ZH.html">8 &mdash; RAG &mdash; 检索增强生成</a>
       <a href="module_09_ZH.html">9 &mdash; MCP &mdash; 构建你自己的服务器</a>
-      <a href="module_10_ZH.html">10 &mdash; LangChain与CrewAI</a>
+      <a href="module_10_ZH.html">10 &mdash; LangChain 与 CrewAI</a>
       <a href="module_11_ZH.html">11 &mdash; 多智能体编排</a>
-      <a href="module_12_ZH.html">12 &mdash; A2A协议</a>
+      <a href="module_12_ZH.html">12 &mdash; A2A 协议</a>
       <a href="module_13_ZH.html">13 &mdash; 安全与护栏</a>
       <a href="module_14_ZH.html">14 &mdash; 测试与评估</a>
       <a href="module_15_ZH.html">15 &mdash; 部署与最佳实践</a>
     </div>
   </div>
-  <a href="module_04_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a href="module_04_EN.html" class="lang-switch" lang="en" hreflang="en" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
     <div class="sidebar-label">目录</div>
-    <nav><a href="#s1"><span class="num">1</span>OpenAI第一次调用</a><a href="#s2"><span class="num">2</span>Anthropic第一次调用</a><a href="#s3"><span class="num">3</span>API关键差异</a></nav>
+    <nav><a href="#s1"><span class="num">1</span>OpenAI Responses</a><a href="#s2"><span class="num">2</span>Anthropic Messages</a><a href="#s3"><span class="num">3</span>测试与费用</a></nav>
   </aside>
   <main id="main">
     <div class="module-hero">
       <div class="series">AI智能体系列 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块4: <em>第一次API调用</em></h1>
-      <p class="module-lead">向OpenAI和Anthropic发起第一次API调用。</p>
+      <h1 class="module-title">模块4: <em>第一次 API 调用</em></h1>
+      <p class="module-lead">发送一条简短的图书馆咨询，或离线复现同一决策。区分请求完成、回答可用和判断正确这三件事。</p>
+      <p class="lab-files"><a href="library-agent.zip" download>下载图书馆练习</a> · 四个 Python 程序，解压后按 README.txt 说明离线运行。</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
 <div class="section-header">
   <span class="section-num">1</span>
-  <h2>OpenAI &mdash; 第一次调用 (GPT-4o)</h2>
+  <h2>第一次调用 OpenAI Responses</h2>
 </div>
-<p>让我们从最基本的API调用开始。OpenAI Chat Completions API接收一个消息列表（每条消息包含角色和内容），并返回模型生成的响应。这是你将构建的每个智能体的基础。</p>
+<p>读者问：“《Atlas》现在有书可借吗？”程序只负责分类，并没有访问库存的权限。按<a href="module_03_ZH.html">模块 3</a> 的规则，期望标签为 <code>LOOKUP</code>。如果直接声称有书可借，就超出了现有证据的范围。</p>
+<p>将四段 Python 代码按顺序保存到 <code>first_call.py</code>，与模块 2 和 3 的 <code>settings.py</code>、<code>routing.py</code> 放在同一目录。只有调用对应的在线函数时才导入服务商的库。不加命令行选项运行时，程序只做离线测试。</p>
+<pre data-lab="first_call"><code class="language-python">from routing import messages_fields, parse_label, responses_fields
+from settings import live_model
 
-<h3>最小示例</h3>
-<pre><code>from openai import OpenAI
+QUESTION = "Are any copies of Atlas available?"
 
-# Client automatically reads OPENAI_API_KEY from environment
-client = OpenAI()
 
-response = client.chat.completions.create(
-    model="gpt-4o",
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "What is an AI agent?"}
-    ]
-)
+def read_response(response):
+    if response.status != "completed":
+        raise ValueError("response did not complete")
+    messages = [v for v in response.output if v.type == "message"]
+    if len(messages) != 1:
+        raise ValueError("expected one assistant message")
+    parts = messages[0].content
+    if len(parts) != 1 or parts[0].type != "output_text":
+        raise ValueError("expected one text answer")
+    return parse_label(parts[0].text)
 
-# Extract the response text
-print(response.choices[0].message.content)</code></pre>
-<p><code>messages</code> 数组是核心概念。它代表一段对话历史，包含三种可能的角色：</p>
-<div class="table-wrap"><table><tr><th>角色</th><th>用途</th><th>使用时机</th></tr><tr><td><code>system</code></td><td>设定智能体的身份、规则和行为</td><td>一次，在messages数组的开头</td></tr><tr><td><code>user</code></td><td>来自人类用户的消息</td><td>每次用户输入（问题、指令、后续跟进）</td></tr><tr><td><code>assistant</code></td><td>之前的模型响应（用于上下文）</td><td>构建多轮对话时</td></tr></table></div>
 
-<h3>理解响应对象</h3>
-<p>OpenAI的响应包含的不仅仅是文本。以下是如何检查它：</p>
-<pre><code># Full response inspection
-response = client.chat.completions.create(
-    model="gpt-4o",
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Explain AI agents in one sentence."}
-    ]
-)
-
-# The response text
-print(response.choices[0].message.content)
-
-# Why the model stopped generating
-print(response.choices[0].finish_reason)  # "stop", "length", or "tool_calls"
-
-# Token usage (important for cost tracking!)
-print(f"Prompt tokens:     {response.usage.prompt_tokens}")
-print(f"Completion tokens: {response.usage.completion_tokens}")
-print(f"Total tokens:      {response.usage.total_tokens}")
-
-# Model used
-print(f"Model: {response.model}")</code></pre>
-<div class="callout note"><div class="callout-label">注意</div><p><code>finish_reason</code> 字段对智能体至关重要。值为 <code>"stop"</code> 表示模型自然结束。<code>"length"</code> 表示达到了token限制（你的响应被截断了！）。<code>"tool_calls"</code> 表示模型想要调用工具——这是模块6中介绍的智能体行为的基础。</p></div>
-
-<h3>使用Temperature和Max Tokens控制输出</h3>
-<p><strong>Temperature</strong>控制随机性。对于智能体，你几乎总是希望低temperature（确定性、可靠的输出）。<strong>Max tokens</strong>限制响应长度。</p>
-<pre><code>response = client.chat.completions.create(
-    model="gpt-4o",
-    messages=[
-        {"role": "system", "content": "You are a precise data analyst."},
-        {"role": "user", "content": "What is 15% of 847?"}
-    ],
-    temperature=0.0,    # Deterministic output (best for agents)
-    max_tokens=100,     # Limit response length
-)
-print(response.choices[0].message.content)
-# Output: "15% of 847 is 127.05."</code></pre>
-<div class="table-wrap"><table><tr><th>Temperature</th><th>行为</th><th>最适合</th></tr><tr><td>0.0</td><td>确定性——相同输入总是给出相同输出</td><td>智能体、数据提取、计算</td></tr><tr><td>0.3&ndash;0.5</td><td>略有创意但大致一致</td><td>客户支持、结构化写作</td></tr><tr><td>0.7&ndash;1.0</td><td>创意性和多样性</td><td>头脑风暴、创意写作、探索</td></tr><tr><td>1.5&ndash;2.0</td><td>高度随机，通常不连贯</td><td>实践中很少有用</td></tr></table></div>
-<div class="callout tip"><div class="callout-label">提示</div><p>对于智能体应用，在开发和测试期间设置 <code>temperature=0</code> 以确保结果可复现。之后可以针对特定创意任务增加它。</p></div>
-
-<h3>多轮对话</h3>
-<p>要进行来回对话，你需要将助手的响应和用户的后续跟进都追加到messages数组中：</p>
-<pre><code>messages = [
-    {"role": "system", "content": "You are a helpful maths tutor."},
-    {"role": "user", "content": "What is a derivative?"},
-]
-
-# First turn
-response = client.chat.completions.create(model="gpt-4o", messages=messages)
-assistant_reply = response.choices[0].message.content
-print(f"Assistant: {assistant_reply}")
-
-# Append assistant reply and user follow-up
-messages.append({"role": "assistant", "content": assistant_reply})
-messages.append({"role": "user", "content": "Can you give me a simple example?"})
-
-# Second turn - model has full context of the conversation
-response = client.chat.completions.create(model="gpt-4o", messages=messages)
-print(f"Assistant: {response.choices[0].message.content}")</code></pre>
-<div class="callout analogy"><div class="callout-label">类比</div><p>messages数组就像一份对话记录。模型在API调用之间没有记忆——你必须每次都发送完整的记录。这就是为什么智能体循环（模块5）会持续追加到这个数组。</p></div>
+def ask_openai():
+    from openai import OpenAI
+    model = live_model("openai")
+    with OpenAI(timeout=30.0, max_retries=0) as client:
+        response = client.responses.create(
+            model=model, max_output_tokens=256, store=False,
+            **responses_fields(QUESTION)
+        )
+    return read_response(response)</code></pre>
+<p>由内向外阅读这次调用。辅助函数提供 <code>instructions</code> 和 <code>input</code>。<a href="https://github.com/openai/openai-python">OpenAI Python SDK</a> 发送请求，返回包含多个输出项的响应。消息前可能有推理项，因此直接读取 <code>output[0]</code> 可能选错对象。</p>
+<p><a href="https://developers.openai.com/api/docs/guides/text">文本生成指南</a>也介绍了用于汇集输出文本的便捷属性 <code>response.output_text</code>。这里直接检查消息，以拒绝拒答、缺少回答或包含多个文本片段的情况。这种严格的结构要求是为当前分类器设定的。</p>
+<details class="exercise"><summary>响应尚未完成，但已经包含 LOOKUP。程序可以接受吗？</summary>
+<p>不能。回答可能被截断。程序会先在状态检查处失败。应检查未完成的原因和输出额度，再决定是否值得重新请求。</p></details>
 
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
-  <h2>Anthropic &mdash; 第一次调用 (Claude Sonnet 4)</h2>
+  <h2>用 Anthropic Messages 处理同一请求</h2>
 </div>
-<p>Anthropic的Messages API遵循类似的概念，但语法不同。最大的区别是系统提示是一个<strong>独立参数</strong>，而不是messages数组的一部分。</p>
+<p>使用相同的分类规则和输入。在 <a href="https://github.com/anthropics/anthropic-sdk-python">Anthropic Python SDK</a> 中，指令放在顶层的 <code>system</code> 字段。读者请求放在用户消息中。即使回合正常结束，也要检查实际内容。</p>
+<pre data-lab="first_call"><code class="language-python">def read_message(message):
+    if message.stop_reason != "end_turn":
+        raise ValueError("expected a finished text turn")
+    parts = message.content
+    if len(parts) != 1 or parts[0].type != "text":
+        raise ValueError("expected one text answer")
+    return parse_label(parts[0].text)
 
-<h3>最小示例</h3>
-<pre><code>import anthropic
 
-# Client automatically reads ANTHROPIC_API_KEY from environment
-client = anthropic.Anthropic()
-
-message = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=1024,                              # Required (not optional!)
-    system="You are a helpful assistant.",         # Separate from messages
-    messages=[
-        {"role": "user", "content": "What is an AI agent?"}
-    ]
-)
-
-# Extract the response text
-print(message.content[0].text)</code></pre>
-
-<h3>理解Anthropic响应</h3>
-<pre><code>message = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=1024,
-    system="You are a helpful assistant.",
-    messages=[{"role": "user", "content": "Explain AI agents in one sentence."}]
-)
-
-# The response text (Anthropic returns a list of content blocks)
-print(message.content[0].text)
-
-# Stop reason
-print(message.stop_reason)  # "end_turn", "max_tokens", or "tool_use"
-
-# Token usage
-print(f"Input tokens:  {message.usage.input_tokens}")
-print(f"Output tokens: {message.usage.output_tokens}")
-
-# Model used
-print(f"Model: {message.model}")</code></pre>
-<div class="callout note"><div class="callout-label">注意</div><p>Anthropic的 <code>stop_reason</code> 使用与OpenAI不同的值。OpenAI的 <code>"stop"</code> 对应的是 <code>"end_turn"</code>。<code>"tool_calls"</code> 对应的是 <code>"tool_use"</code>。请务必查看供应商的文档以获取确切值。</p></div>
-
-<h3>Anthropic的多轮对话</h3>
-<pre><code>messages = [
-    {"role": "user", "content": "What is a derivative in calculus?"},
-]
-
-# First turn
-response = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=1024,
-    system="You are a helpful maths tutor.",
-    messages=messages
-)
-assistant_reply = response.content[0].text
-
-# Append and continue
-messages.append({"role": "assistant", "content": assistant_reply})
-messages.append({"role": "user", "content": "Can you give me a simple example?"})
-
-response = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=1024,
-    system="You are a helpful maths tutor.",
-    messages=messages
-)
-print(response.content[0].text)</code></pre>
-
-<h3>Anthropic的结构化输出</h3>
-<p>对于智能体用例，你经常需要模型返回结构化数据（JSON）而不是自由格式文本。以下是如何请求和解析结构化输出：</p>
-<pre><code>import json
-
-message = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=1024,
-    system="""You are a data extraction assistant.
-Always respond with valid JSON. No other text.""",
-    messages=[{
-        "role": "user",
-        "content": "Extract the key details: 'Meeting with Sarah on Tuesday at 3pm to discuss Q4 budget. Location: Room 204.'"
-    }]
-)
-
-# Parse the JSON response
-data = json.loads(message.content[0].text)
-print(json.dumps(data, indent=2))
-# {
-#   "event": "Meeting",
-#   "attendee": "Sarah",
-#   "day": "Tuesday",
-#   "time": "3:00 PM",
-#   "topic": "Q4 budget",
-#   "location": "Room 204"
-# }</code></pre>
+def ask_anthropic():
+    from anthropic import Anthropic
+    model = live_model("anthropic")
+    with Anthropic(timeout=30.0, max_retries=0) as client:
+        message = client.messages.create(
+            model=model, max_tokens=256,
+            **messages_fields(QUESTION)
+        )
+    return read_message(message)</code></pre>
+<p><a href="https://platform.claude.com/docs/en/api/handling-stop-reasons">停止原因</a>说明模型为什么停止生成。这个单标签任务不接受达到生成上限、请求工具或拒答的响应。真正的工具循环还需要单独判断是否允许执行工具请求。</p>
+<details class="exercise"><summary>两个文本块拼在一起恰好是 LOOKUP，为什么仍要拒绝？</summary>
+<p>本例的契约要求一个完整的文本块，便于发现意外输出。其他应用可以明确规定如何拼接文本块，并专门测试这种行为。</p></details>
 
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
-  <h2>API关键差异</h2>
+  <h2>比较接口并在本地测试</h2>
 </div>
-<p>构建智能体时，你通常会希望支持多个LLM供应商（用于成本优化、故障转移或能力差异）。以下是两个API的详细对比：</p>
-<div class="table-wrap"><table><tr><th>特性</th><th>OpenAI</th><th>Anthropic</th></tr><tr><td>系统提示</td><td>在 <code>messages</code> 数组中作为 <code>role: "system"</code></td><td>独立的 <code>system</code> 参数</td></tr><tr><td>响应文本</td><td><code>response.choices[0].message.content</code></td><td><code>message.content[0].text</code></td></tr><tr><td>最大token</td><td>可选（默认为模型最大值）</td><td><strong>必需</strong>——必须始终指定</td></tr><tr><td>停止原因</td><td><code>"stop"</code>、<code>"length"</code>、<code>"tool_calls"</code></td><td><code>"end_turn"</code>、<code>"max_tokens"</code>、<code>"tool_use"</code></td></tr><tr><td>Token使用量</td><td><code>usage.prompt_tokens</code> / <code>usage.completion_tokens</code></td><td><code>usage.input_tokens</code> / <code>usage.output_tokens</code></td></tr><tr><td>工具格式</td><td>包裹在 <code>type: "function"</code> 中</td><td>直接在顶层使用 <code>input_schema</code></td></tr><tr><td>流式传输</td><td><code>stream=True</code> 配合SSE事件</td><td><code>stream=True</code> 或 <code>client.messages.stream()</code></td></tr></table></div>
+<div class="table-wrap"><table>
+<tr><th>问题</th><th>OpenAI Responses</th><th>Anthropic Messages</th></tr>
+<tr><td>规则放在哪里？</td><td><code>instructions</code></td><td><code>system</code></td></tr>
+<tr><td>请求放在哪里？</td><td><code>input</code></td><td><code>messages</code></td></tr>
+<tr><td>哪个参数限制输出？</td><td><code>max_output_tokens</code></td><td><code>max_tokens</code></td></tr>
+<tr><td>本例接受什么？</td><td>已完成且只有一个文本回答的响应</td><td>回合结束且只有一个文本回答的消息</td></tr>
+</table></div>
+<p>下一段代码构造小型测试对象，只包含解析函数会读取的字段。这样无需接入服务商即可测试契约。我们特意放入一个错误标签，提醒读者解析器本身无法确定原问题的意图。</p>
+<pre data-lab="first_call"><code class="language-python">from types import SimpleNamespace as Item
 
-<h3>编写供应商无关的包装器</h3>
-<p>由于概念相同但语法不同，常见的模式是编写一个薄包装器来统一两个API：</p>
-<pre><code>from openai import OpenAI
-import anthropic
 
-class LLMClient:
-    """Unified wrapper for OpenAI and Anthropic APIs."""
+def offline():
+    answer = Item(type="output_text", text="LOOKUP")
+    output = [Item(type="reasoning"), Item(type="message", content=[answer])]
+    assert read_response(Item(status="completed", output=output)) == "LOOKUP"
+    parts = [Item(type="text", text="LOOKUP")]
+    assert read_message(Item(stop_reason="end_turn", content=parts)) == "LOOKUP"
+    for read, value in [
+        (read_response, Item(status="incomplete", output=output)),
+        (read_response, Item(status="completed", output=[])),
+        (read_message, Item(stop_reason="max_tokens", content=parts)),
+        (read_message, Item(stop_reason="end_turn", content=[])),
+        (read_message, Item(stop_reason="end_turn", content=parts * 2)),
+    ]:
+        try:
+            read(value)
+        except ValueError:
+            continue
+        raise AssertionError("unexpected acceptance")
+    answer.text = "STAFF"
+    assert read_response(Item(status="completed", output=output)) != "LOOKUP"
+    print("Offline checks passed")</code></pre>
+<pre data-lab="first_call"><code class="language-python">if __name__ == "__main__":
+    import argparse
 
-    def __init__(self, provider: str = "openai"):
-        self.provider = provider
-        if provider == "openai":
-            self.client = OpenAI()
-            self.model = "gpt-4o"
-        elif provider == "anthropic":
-            self.client = anthropic.Anthropic()
-            self.model = "claude-sonnet-4-20250514"
-
-    def chat(self, system: str, user_message: str,
-             temperature: float = 0.0, max_tokens: int = 1024) -> str:
-        """Send a message and return the response text."""
-        if self.provider == "openai":
-            response = self.client.chat.completions.create(
-                model=self.model,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                messages=[
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user_message},
-                ],
-            )
-            return response.choices[0].message.content
-
-        elif self.provider == "anthropic":
-            message = self.client.messages.create(
-                model=self.model,
-                max_tokens=max_tokens,
-                system=system,
-                messages=[{"role": "user", "content": user_message}],
-            )
-            return message.content[0].text
-
-# Usage - switch providers with one parameter
-llm = LLMClient(provider="anthropic")
-answer = llm.chat(
-    system="You are a helpful assistant.",
-    user_message="What is an AI agent?"
-)
-print(answer)</code></pre>
-<div class="callout tip"><div class="callout-label">提示</div><p>两个API都支持流式传输、工具使用、视觉（图像输入）和多轮对话。概念完全相同——只是语法不同。学会一个就能轻松使用另一个。在本教程系列中，我们尽可能展示两者，以便你选择偏好的供应商。</p></div>
-
-<h3>成本意识</h3>
-<p>API调用需要花钱。理解token定价对于构建不会让你破产的智能体至关重要：</p>
-<div class="table-wrap"><table><tr><th>模型</th><th>输入（每100万token）</th><th>输出（每100万token）</th><th>最适合</th></tr><tr><td>GPT-4o mini</td><td>$0.15</td><td>$0.60</td><td>简单任务、分类、廉价测试</td></tr><tr><td>GPT-4o</td><td>$2.50</td><td>$10.00</td><td>复杂推理、智能体核心</td></tr><tr><td>Claude Haiku</td><td>$0.25</td><td>$1.25</td><td>快速、简单任务、高吞吐量</td></tr><tr><td>Claude Sonnet 4</td><td>$3.00</td><td>$15.00</td><td>复杂推理、智能体核心</td></tr></table></div>
-<div class="callout pitfall"><div class="callout-label">陷阱</div><p>一个运行10步的智能体循环，每步都发送完整的对话历史，可以迅速消耗数千个token。始终监控 <code>usage.total_tokens</code>（或 <code>usage.input_tokens + usage.output_tokens</code>）并在开发期间设置预算限制。失控的智能体循环可能在几分钟内花费数十美元。</p></div>
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--live", choices=["openai", "anthropic"])
+    provider = parser.parse_args().live
+    if provider is None:
+        offline()
+    else:
+        label = ask_openai() if provider == "openai" else ask_anthropic()
+        print(label, "match" if label == "LOOKUP" else "review")</code></pre>
+<p>开启断言运行 <code>python first_call.py</code>，应输出 <code>Offline checks passed</code>。若要在线试验，先检查<a href="module_02_ZH.html#s4">所选账号和模型</a>。从 <code>python first_call.py --live openai</code> 和 <code>python first_call.py --live anthropic</code> 中选一条命令。命令会把示例发给相应的服务商，可能产生费用。</p>
+<h3>重试之前先分析失败原因</h3>
+<p>缺少变量会导致本地检查失败。身份验证或访问权限错误需要核对配置。遇到限流时可能需要等待或减少请求。超时后，实际结果可能仍不明确。本例关闭 SDK 自动重试，便于追踪每次在线试验。超时设置限制网络等待，但无法保证整个操作的总用时。</p>
+<p>两个客户端都没有设置采样参数。模型支持的参数各不相同。即使模型支持低温度设置，也无法保证每次回答完全相同。保留测试集，统计多轮试验中的错误。继续对话时，需按所选端点的格式提供相关上下文。仅创建客户端对象不会自动保留对话。</p>
+<h3>运行前估算费用</h3>
+<p>假设某虚构服务每百万输入词元收费 2 个单位，每百万输出词元收费 8 个单位。输入 500 个词元、输出 100 个词元时，估计费用为 <code>(500 × 2 + 100 × 8) / 1,000,000 = 0.0018</code> 个单位。实际请求应按计费词元数和适用价格计算。对话历史增加后，每轮输入也可能变长。</p>
+<details class="exercise"><summary>若第二次请求有 800 个输入词元、100 个输出词元，费率不变，两次总费用是多少？</summary>
+<p>第二次费用为 0.0024 个单位，两次共 0.0042 个单位。直接把第一次的费用乘以二会漏掉额外的 300 个输入词元。</p></details>
+<div class="callout note"><div class="callout-label">要点</div><p>模块 5 还会用 Chat Completions 格式演示工具调用。它的响应结构有所不同。要把针对具体接口的解析函数与需要测试的决策规则分开。</p></div>
 <a href="module_05_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一模块</div><p>模块5 &mdash; 构建智能体循环</p></div></a>
   </main>
 </div>

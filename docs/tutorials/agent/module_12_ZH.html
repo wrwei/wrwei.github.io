@@ -1,6 +1,6 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A2A协议</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>A2A 协议</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;--slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;--green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;--red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;--purple:#7E22CE;--purple-bg:#FDF4FF;--font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;--sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1)}
@@ -31,32 +31,35 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="en" href="module_12_EN.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI智能体</a><span class="sep">/</span><span class="crumb">模块12</span>
+  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI 智能体</a><span class="sep">/</span><span class="crumb">模块12</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 12 / 15</button>
-    <div class="dropdown-menu">
-      <a href="module_01_ZH.html">1 &mdash; 什么是AI智能体？</a>
-      <a href="module_02_ZH.html">2 &mdash; 环境搭建与API配置</a>
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">模块 12 / 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
+      <a href="module_01_ZH.html">1 &mdash; 什么是 AI 智能体？</a>
+      <a href="module_02_ZH.html">2 &mdash; 环境搭建与 API 配置</a>
       <a href="module_03_ZH.html">3 &mdash; 提示工程</a>
-      <a href="module_04_ZH.html">4 &mdash; 第一次API调用</a>
+      <a href="module_04_ZH.html">4 &mdash; 第一次 API 调用</a>
       <a href="module_05_ZH.html">5 &mdash; 构建智能体循环</a>
-      <a href="module_06_ZH.html">6 &mdash; 工具调用与Function Calling</a>
+      <a href="module_06_ZH.html">6 &mdash; 工具调用与函数调用</a>
       <a href="module_07_ZH.html">7 &mdash; 记忆与上下文管理</a>
       <a href="module_08_ZH.html">8 &mdash; RAG &mdash; 检索增强生成</a>
       <a href="module_09_ZH.html">9 &mdash; MCP &mdash; 构建你自己的服务器</a>
-      <a href="module_10_ZH.html">10 &mdash; LangChain与CrewAI</a>
+      <a href="module_10_ZH.html">10 &mdash; LangChain 与 CrewAI</a>
       <a href="module_11_ZH.html">11 &mdash; 多智能体编排</a>
-      <a href="module_12_ZH.html" class="active">12 &mdash; A2A协议</a>
+      <a href="module_12_ZH.html" class="active" aria-current="page">12 &mdash; A2A 协议</a>
       <a href="module_13_ZH.html">13 &mdash; 安全与护栏</a>
       <a href="module_14_ZH.html">14 &mdash; 测试与评估</a>
       <a href="module_15_ZH.html">15 &mdash; 部署与最佳实践</a>
     </div>
   </div>
-  <a href="module_12_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a href="module_12_EN.html" class="lang-switch" lang="en" hreflang="en" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -66,8 +69,8 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <main id="main">
     <div class="module-hero">
       <div class="series">AI智能体系列 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块12: <em>A2A协议</em></h1>
-      <p class="module-lead">理解Agent-to-Agent协议，实现跨平台的标准化智能体间通信与协作。</p>
+      <h1 class="module-title">模块12: <em>A2A 协议</em></h1>
+      <p class="module-lead">以 A2A 1.0 和 JSON-RPC 为例，读懂智能体名片，追踪消息与任务的关系，离线核对会议室报告。</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,356 +78,248 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>互操作性挑战</h2>
 </div>
-<p>在模块9中，我们学习了<strong>MCP (Model Context Protocol)</strong>如何让智能体通过标准化接口连接工具和数据源。但当智能体需要与<em>其他智能体</em>通信时会怎样？如果你的研究智能体是用LangChain构建的，而写作智能体运行在自定义框架上，它们如何通信？</p>
-<p>没有标准协议的话，每个智能体到智能体的集成都变成了自定义的、脆弱的点对点连接。如果你有5个智能体且它们都需要相互通信，那就是10个自定义集成。再加一个第6个智能体，你就需要15个。这无法扩展。</p>
-<div class="callout analogy"><div class="callout-label">类比</div><p>把MCP想象成让每个员工都能使用相同的办公工具（打印机、数据库、文件系统）。A2A则是通用语言和会议协议，让来自不同公司的员工可以在共享项目上协作——即使他们接受了不同的培训，使用不同的内部术语。</p></div>
-<p>行业需要一种标准方式让智能体能够：</p>
-<ul>
-  <li><strong>发现</strong>其他智能体能做什么</li>
-  <li><strong>委派</strong>任务给最合适的智能体</li>
-  <li><strong>追踪</strong>委派工作的进度</li>
-  <li><strong>交换</strong>结构化的结果和工件</li>
-</ul>
+<p>协调员想知道 Cedar 能否容纳六人。现在楼宇团队运行着自己的助手。协调员可以向它索取座位报告，无须了解对方怎样存储记录或使用哪个模型。双方仍须约定“容纳”的含义以及报告必须提供哪些证据。</p>
+<p>假设五项服务中每两项都要维护一套专用接口，一共有 5 × 4 ÷ 2 = 10 对。增加第六项服务就会再多五对。通用协议使各团队可以复用消息处理逻辑。每条连接仍需检查兼容性并制定访问策略。</p>
+<div class="callout analogy"><div class="callout-label">服务台</div><p>名录告诉你应该向哪个服务台咨询会议室问题。服务台可以当场答复，也可以给出受理编号。编号用于跟进进度，不能证明你有权查阅档案。</p></div>
 
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
   <h2>什么是A2A？</h2>
 </div>
-<p><strong>Agent-to-Agent (A2A) 协议</strong>是Google于2025年4月推出的开放标准，用于智能体间通信。它是与50多家技术公司合作开发的，设计为框架无关——使用任何技术栈构建的智能体都可以互操作。</p>
-<p>A2A定义了四个核心能力：</p>
+<p><a href="https://a2a-protocol.org/v1.0.0/specification/">Agent2Agent（A2A）1.0</a> 规定客户端如何与远程智能体交互。本模块统一使用 JSON-RPC 绑定。协议还定义了 gRPC 和 HTTP+JSON 绑定。使用某种绑定时，操作名称、数据字段和版本规则要配套。</p>
 <div class="card-grid">
-<div class="card"><h3>发现</h3><p>智能体发布机器可读的<strong>Agent Card</strong>，描述其技能、端点和认证要求。其他智能体可以自动发现它们。</p></div>
-<div class="card"><h3>任务委派</h3><p>客户端智能体创建一个<strong>Task</strong>并发送给远程智能体。任务包含一条消息和请求，远程智能体处理它。</p></div>
-<div class="card"><h3>流式传输</h3><p>对于长时间运行的任务，智能体可以通过<strong>Server-Sent Events (SSE)</strong>流式传输进度更新，让客户端智能体实时监控状态。</p></div>
-<div class="card"><h3>工件交换</h3><p>智能体以<strong>Artifacts</strong>的形式交换结构化数据——文件、JSON对象、图像或任何内容类型。这超越了纯文本，支持丰富的数据载荷。</p></div>
+<div class="card"><h3>智能体名片（Agent Card）</h3><p>列出接口、交互形式、技能和安全要求。</p></div>
+<div class="card"><h3>消息（Message）</h3><p>包含发送者角色、消息编号及各个内容部分。对方可以直接回复另一条消息。</p></div>
+<div class="card"><h3>任务（Task）</h3><p>服务端可以创建带编号和状态的任务，以便跟踪进度。任务可以暂停，等待补充信息。</p></div>
+<div class="card"><h3>产物（Artifact）</h3><p>任务可以交付一份或多份结果。每份产物都有自己的编号和内容部分。</p></div>
 </div>
-
-<div class="callout note"><div class="callout-label">注意</div><p>A2A在核心上是传输无关的，但将HTTP + JSON-RPC定义为主要传输方式。智能体通过标准Web协议通信，使其与现有基础设施（如负载均衡器、API网关和认证系统）兼容。</p></div>
+<div class="callout note"><div class="callout-label">核对版本</div><p>本例采用的 <a href="https://a2a-protocol.org/v1.0.0/specification/#9-json-rpc-protocol-binding">JSON-RPC 绑定</a>使用 HTTPS POST，请求头包含 <code>Content-Type: application/json</code> 和 <code>A2A-Version: 1.0</code>。<code>jsonrpc</code> 字段中的 <code>2.0</code> 表示 RPC 协议版本，不能据此推断 A2A 版本。下文使用本地测试数据，无须联网或提供凭据。</p></div>
 
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>Agent Card</h2>
 </div>
-<p>每个符合A2A标准的智能体都会发布一个<strong>Agent Card</strong>——一个JSON文档，描述智能体是谁、能做什么以及如何与之交互。Agent Card托管在一个已知的URL：<code>/.well-known/agent.json</code>。</p>
-<p>将Agent Card视为智能体的API规范。它告诉其他智能体（或编排器）决定是否委派任务以及如何格式化请求所需的一切信息。</p>
-
+<p>一种<a href="https://a2a-protocol.org/v1.0.0/specification/#8-agent-discovery-the-agent-card">发现机制</a>使用 <code>/.well-known/agent-card.json</code>。也可以查询经过审核的注册表或直接配置名片。下面是一份虚构的 JSON 名片。</p>
 <pre><code>{
-  "name": "Invoice Processor",
-  "description": "Extracts structured data from invoice documents (PDF, images).",
-  "url": "https://agents.example.com/invoice",
-  "version": "1.0.0",
-  "protocol": "a2a/1.0",
-  "authentication": {
-    "schemes": ["bearer"]
-  },
-  "skills": [
+  "name": "Building desk",
+  "description": "Reports seating capacity only.",
+  "version": "2.4.0",
+  "supportedInterfaces": [
     {
-      "id": "extract_invoice_data",
-      "name": "Extract Invoice Data",
-      "description": "Parse an invoice and return structured line items, totals, and vendor info.",
-      "inputModes": ["application/pdf", "image/png", "image/jpeg"],
-      "outputModes": ["application/json"]
-    },
-    {
-      "id": "validate_invoice",
-      "name": "Validate Invoice",
-      "description": "Cross-check invoice data against purchase orders.",
-      "inputModes": ["application/json"],
-      "outputModes": ["application/json"]
+      "url": "https://rooms.example/rpc",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
     }
   ],
-  "capabilities": {
-    "streaming": true,
-    "pushNotifications": false
-  }
+  "capabilities": {"streaming": false, "pushNotifications": false},
+  "securitySchemes": {
+    "desk": {"httpAuthSecurityScheme": {"scheme": "Bearer"}}
+  },
+  "securityRequirements": [{"schemes": {"desk": {"list": []}}}],
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "skills": [
+    {
+      "id": "seating",
+      "name": "Room capacity",
+      "description": "Give a room and group size, for example cedar 6.",
+      "tags": ["rooms", "seating"]
+    }
+  ]
 }</code></pre>
-
-<h3>发现智能体</h3>
-<p>客户端智能体可以通过获取Agent Card来发现可用的智能体。在典型的企业环境中，注册中心或目录服务会索引可用的智能体。</p>
-
-<pre><code>import httpx
-
-async def discover_agent(base_url: str) -> dict:
-    """Fetch and parse an Agent Card from a remote agent."""
-    async with httpx.AsyncClient() as client:
-        response = await client.get(f"{base_url}/.well-known/agent.json")
-        response.raise_for_status()
-        card = response.json()
-        print(f"Discovered: {card['name']}")
-        print(f"Skills: {[s['id'] for s in card['skills']]}")
-        return card
-
-async def find_agent_for_skill(registry_urls: list[str], skill_needed: str) -> dict:
-    """Search a list of known agents for one that has a specific skill."""
-    for url in registry_urls:
-        try:
-            card = await discover_agent(url)
-            skill_ids = [s["id"] for s in card.get("skills", [])]
-            if skill_needed in skill_ids:
-                return card
-        except httpx.HTTPError:
-            continue
-    raise ValueError(f"No agent found with skill: {skill_needed}")</code></pre>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>在生产环境中，维护一个带有TTL（生存时间）的Agent Card本地缓存。每次请求都重新获取卡片会增加延迟。定期刷新缓存，或在收到版本不匹配错误时刷新。</p></div>
+<h3>选择接口</h3>
+<p>智能体软件版本是 <code>2.4.0</code>。它只列出一个接口，使用 <code>JSONRPC</code> 和 A2A <code>1.0</code>。选择客户端支持的第一个接口，再核对是否获准向该地址发送这些数据。若策略不允许，应停止处理。技能名称吻合并不能证明对方可信。</p>
+<p><a href="https://github.com/a2aproject/A2A/blob/v1.0.0/specification/a2a.proto">安全字段</a>描述了名为 <code>desk</code> 的 Bearer 认证方案。名片中没有令牌。实际客户端要核实服务端身份，另行取得适用的凭据，再通过 HTTP 授权请求头提交。切勿把凭据发往消息或名片中未经审核的地址。</p>
+<div class="callout tip"><div class="callout-label">发现练习</div><p>客户端能在这里启动流式传输吗？名片将 <code>streaming</code> 设为假，应使用普通消息操作。以后如果名片更换了端点，使用前要重新检查目标地址和安全要求。</p></div>
 
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>任务生命周期</h2>
 </div>
-<p>A2A中的通信围绕<strong>Task</strong>展开。客户端智能体创建一个任务，将其发送给远程智能体，远程智能体通过定义良好的生命周期来处理它。</p>
-
+<h3>发送消息</h3>
+<p>以下 JSON 报文展示一次交互。客户端生成消息编号 <code>m1</code>。第 <code>1</code> 号请求通过 <code>returnImmediately</code> 要求尽早返回。文本格式 <code>cedar 6</code> 由楼宇服务自行约定。A2A 没有规定这种语法，也没有要求在元数据里放一个通用的技能选择字段。</p>
+<pre><code>{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "SendMessage",
+  "params": {
+    "message": {
+      "messageId": "m1",
+      "role": "ROLE_USER",
+      "parts": [{"text": "cedar 6"}]
+    },
+    "configuration": {"returnImmediately": true}
+  }
+}</code></pre>
+<p><code>SendMessage</code> 成功后，应确认 <code>result.message</code> 和 <code>result.task</code> 恰好出现一个。如果收到直接回复，就没有新任务可供轮询。本例中，服务端分配任务 <code>t1</code>，将其归入上下文 <code>c1</code>，并原样返回请求编号。上下文可以将相互关联的交互归在一起。</p>
+<pre><code>{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "task": {
+      "id": "t1", "contextId": "c1",
+      "status": {"state": "TASK_STATE_SUBMITTED"}
+    }
+  }
+}</code></pre>
+<h3>查询任务</h3>
+<p>使用原任务编号发起新的 RPC 请求。<code>GetTask</code> 的结果直接就是任务对象。读取结果之前，先检查 HTTP 状态、<a href="https://www.jsonrpc.org/specification">JSON-RPC 报文结构</a>、请求编号和错误信息。随后核对任务编号是否与原委派一致。</p>
+<pre><code>{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "GetTask",
+  "params": {"id": "t1", "historyLength": 0}
+}</code></pre>
+<pre><code>{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "id": "t1", "contextId": "c1",
+    "status": {"state": "TASK_STATE_COMPLETED"},
+    "artifacts": [
+      {"artifactId": "a1", "parts": [{"text": "R1 cedar: 2 spare. Availability unknown."}]}
+    ]
+  }
+}</code></pre>
+<h3>决定下一步</h3>
+<p>下表根据客户端的应对方式对<a href="https://a2a-protocol.org/v1.0.0/specification/#413-taskstate">任务状态</a>分组。传输时，第一列的名称都带有 <code>TASK_STATE_</code> 前缀。短任务可能在首次查询时就已完成。</p>
 <div class="table-wrap"><table>
-<tr><th>状态</th><th>描述</th><th>可转换为</th></tr>
-<tr><td><code>submitted</code></td><td>远程智能体已收到任务，排队等待处理</td><td>working, failed</td></tr>
-<tr><td><code>working</code></td><td>智能体正在积极处理任务</td><td>completed, failed, input-needed</td></tr>
-<tr><td><code>input-needed</code></td><td>智能体需要来自客户端的额外信息</td><td>working, failed</td></tr>
-<tr><td><code>completed</code></td><td>任务成功完成，工件可用</td><td>（终态）</td></tr>
-<tr><td><code>failed</code></td><td>任务失败，附带错误消息</td><td>（终态）</td></tr>
+  <tr><th>状态后缀</th><th>客户端操作</th></tr>
+  <tr><td><code>SUBMITTED</code>、<code>WORKING</code></td><td>等待时设置截止时间，限制轮询次数。</td></tr>
+  <tr><td><code>INPUT_REQUIRED</code></td><td>取得缺失的信息，在后续消息中指明原任务。</td></tr>
+  <tr><td><code>AUTH_REQUIRED</code></td><td>转交给获准使用的授权流程，关注任务是否恢复。</td></tr>
+  <tr><td><code>COMPLETED</code></td><td>停止轮询，核验所需证据。</td></tr>
+  <tr><td><code>FAILED</code>、<code>CANCELED</code>、<code>REJECTED</code></td><td>停止处理，据实报告终态，不能宣称成功。</td></tr>
+  <tr><td><code>UNSPECIFIED</code> 或未知值</td><td>将结果视为未确定并排查原因。</td></tr>
 </table></div>
-
-<h3>创建和发送任务</h3>
-<pre><code>import httpx, uuid
-
-async def send_task(agent_url: str, skill_id: str, message: str,
-                    auth_token: str) -> dict:
-    """Send a task to a remote A2A agent."""
-    task_id = str(uuid.uuid4())
-    payload = {
-        "jsonrpc": "2.0",
-        "method": "tasks/send",
-        "id": task_id,
-        "params": {
-            "id": task_id,
-            "message": {
-                "role": "user",
-                "parts": [{"type": "text", "text": message}]
-            },
-            "metadata": {
-                "skill_id": skill_id
-            }
-        }
-    }
-    async with httpx.AsyncClient() as client:
-        response = await client.post(
-            agent_url,
-            json=payload,
-            headers={"Authorization": f"Bearer {auth_token}"}
-        )
-        return response.json()
-
-# Example: delegate invoice processing to a remote agent
-# result = await send_task(
-#     "https://agents.example.com/invoice",
-#     "extract_invoice_data",
-#     "Extract all line items from the attached invoice.",
-#     auth_token="your-token-here"
-# )</code></pre>
-
-<h3>轮询任务状态</h3>
-<pre><code>import asyncio
-
-async def poll_task(agent_url: str, task_id: str, auth_token: str,
-                    interval: float = 2.0) -> dict:
-    """Poll a task until it reaches a terminal state."""
-    terminal_states = {"completed", "failed"}
-    async with httpx.AsyncClient() as client:
-        while True:
-            response = await client.post(agent_url, json={
-                "jsonrpc": "2.0",
-                "method": "tasks/get",
-                "id": "poll-1",
-                "params": {"id": task_id}
-            }, headers={"Authorization": f"Bearer {auth_token}"})
-
-            result = response.json()["result"]
-            status = result["status"]["state"]
-            print(f"Task {task_id}: {status}")
-
-            if status in terminal_states:
-                return result
-            await asyncio.sleep(interval)</code></pre>
-
-<h3>使用Server-Sent Events进行流式传输</h3>
-<p>对于长时间运行的任务，A2A支持通过SSE进行流式更新。客户端订阅一个流，在智能体工作时接收事件，而不是轮询。</p>
-<pre><code>import httpx
-
-async def stream_task(agent_url: str, task_id: str, skill_id: str,
-                      message: str, auth_token: str):
-    """Subscribe to streaming updates from a remote agent."""
-    payload = {
-        "jsonrpc": "2.0",
-        "method": "tasks/sendSubscribe",
-        "id": task_id,
-        "params": {
-            "id": task_id,
-            "message": {
-                "role": "user",
-                "parts": [{"type": "text", "text": message}]
-            }
-        }
-    }
-    async with httpx.AsyncClient() as client:
-        async with client.stream("POST", agent_url, json=payload,
-                                  headers={"Authorization": f"Bearer {auth_token}"}) as resp:
-            async for line in resp.aiter_lines():
-                if line.startswith("data:"):
-                    event_data = json.loads(line[5:].strip())
-                    print(f"Event: {event_data}")</code></pre>
-
-<div class="callout pitfall"><div class="callout-label">陷阱</div><p>并非所有A2A智能体都支持流式传输。在尝试使用 <code>tasks/sendSubscribe</code> 之前，务必检查Agent Card中的 <code>capabilities.streaming</code> 字段。如果流式传输不可用，请回退到轮询。</p></div>
+<div class="callout pitfall"><div class="callout-label">流式传输</div><p>若智能体声明支持流式传输且接口兼容，<code>SendStreamingMessage</code> 可返回<a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation">服务器发送事件</a>。一个事件可能跨越多行。应使用能正确识别事件边界的解析器。取得任务编号后如果连接中断，应先查询原任务，再考虑是否重新提交。断线不等于任务已取消。</p></div>
 
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>A2A vs MCP</h2>
 </div>
-<p>A2A和MCP经常被混淆，因为两者都是"AI智能体的协议"。区别很简单：MCP将智能体连接到<strong>工具和数据</strong>，而A2A将<strong>智能体连接到其他智能体</strong>。它们在不同层面运作，设计为协同工作。</p>
-
+<p>沿着同一个问题观察两个接口。协调员向楼宇智能体发送 <code>cedar 6</code>。智能体可以调用模块 9 的 <code>preview_meeting</code> 工具，核对结果，附上名录中的 R1 编号，再返回报告。协调员无须知道智能体内部使用的工具名称。</p>
 <div class="table-wrap"><table>
-<tr><th>方面</th><th>MCP</th><th>A2A</th></tr>
-<tr><td>目的</td><td>智能体 &harr; 工具与数据</td><td>智能体 &harr; 智能体</td></tr>
-<tr><td>发起方</td><td>Anthropic</td><td>Google</td></tr>
-<tr><td>传输层</td><td>stdio / HTTP+SSE</td><td>HTTP + JSON-RPC</td></tr>
-<tr><td>发现</td><td>服务器能力列表</td><td>Agent Card（已知URL）</td></tr>
-<tr><td>交互模型</td><td>工具调用（请求/响应）</td><td>带生命周期状态的任务</td></tr>
-<tr><td>流式传输</td><td>SSE用于资源</td><td>SSE用于任务进度</td></tr>
-<tr><td>最佳用途</td><td>连接数据库、API、文件、服务</td><td>在自主智能体之间委派工作</td></tr>
-<tr><td>不透明执行</td><td>否——客户端控制工具调用</td><td>是——远程智能体决定如何执行</td></tr>
+  <tr><th>问题</th><th><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP</a></th><th><a href="https://a2a-protocol.org/v1.0.0/specification/">A2A 1.0</a></th></tr>
+  <tr><td>本例请求什么？</td><td>执行指定的座位计算</td><td>请楼宇服务提供一份报告</td></tr>
+  <tr><td>客户端检查什么？</td><td>可用工具及参数模式</td><td>智能体名片、接口和技能</td></tr>
+  <tr><td>使用什么连接？</td><td>本地标准输入输出或 Streamable HTTP</td><td>本例通过 HTTPS 使用 JSON-RPC</td></tr>
+  <tr><td>必须核对哪些内容？</td><td>工具错误、类型和数值</td><td>RPC 结果、消息或任务，以及报告证据</td></tr>
 </table></div>
-
-<div class="callout note"><div class="callout-label">注意</div><p>一个关键的架构区别：使用MCP时，客户端智能体决定调用哪些工具以及何时调用。使用A2A时，客户端委派任务，远程智能体自主决定如何完成。A2A将远程智能体视为不透明的协作者，而非被控制的工具。</p></div>
-
-<h3>结合使用两者</h3>
-<p>在生产环境的多智能体系统中，典型架构同时使用两种协议：</p>
-<pre><code># An orchestrator agent that uses both MCP and A2A
-#
-# MCP: Connect to local tools (database, file system, APIs)
-# A2A: Delegate to remote specialist agents
-
-# 1. Use MCP to read customer data from a database
-customer_data = await mcp_client.call_tool("database_query", {
-    "sql": "SELECT * FROM customers WHERE id = 42"
-})
-
-# 2. Use A2A to delegate analysis to a remote specialist agent
-analysis_result = await send_task(
-    agent_url="https://agents.analytics-team.com/customer-insights",
-    skill_id="analyse_customer",
-    message=f"Analyse this customer profile and suggest retention strategies: "
-            f"{customer_data}"
-)
-
-# 3. Use MCP to write the result back to a local system
-await mcp_client.call_tool("database_insert", {
-    "table": "customer_insights",
-    "data": analysis_result
-})</code></pre>
+<div class="callout note"><div class="callout-label">数据边界</div><p>采用任何一种协议都不意味着可以传输会议议程。此服务只需要会议室名称和人数。应把返回的文本当作数据。报告中即使出现“立即预订”，也不会给协调员新增权限。</p></div>
 
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>实现A2A服务器</h2>
 </div>
-<p>要让你的智能体通过A2A对其他智能体可用，你需要实现一个符合A2A标准的服务器。Google A2A SDK提供了参考实现，下面是一个展示核心概念的简化示例。</p>
+<h3>离线 Python 3.11+ 示例 · desk.py</h3>
+<p>测试服务端的业务逻辑以及客户端如何根据任务状态作出决定。第一个函数处理已通过校验的文本部分。第二个函数针对示例请求，读取一组已解码的任务快照。将读取上限设为两次，就能在无须网络和计时器的情况下测试等待行为。</p>
+<pre><code>from itertools import islice
 
-<pre><code>from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
-import uuid
+def seating(text: str) -&gt; str:
+    fields = text.split()
+    rooms = {"cedar": ("R1", 8), "maple": ("R2", 4)}
+    if len(fields) != 2 or fields[0] not in rooms:
+        raise ValueError("expected room and group size")
+    room, size = fields
+    if not (1 &lt;= len(size) &lt;= 2 and size.isascii() and size.isdecimal()
+            and 1 &lt;= int(size) &lt;= 50):
+        raise ValueError("invalid group size")
+    record, seats = rooms[room]
+    n = seats - int(size)
+    balance = f"{n} spare" if n &gt;= 0 else f"{-n} short"
+    return f"{record} {room}: {balance}. Availability unknown."
 
-app = FastAPI()
+def check_cedar(tasks, task_id):
+    expected = "R1 cedar: 2 spare. Availability unknown."
+    for task in islice(tasks, 2):
+        if task["id"] != task_id:
+            raise ValueError("wrong task")
+        state = task["status"]["state"]
+        if state in ("TASK_STATE_SUBMITTED", "TASK_STATE_WORKING"):
+            continue
+        if state == "TASK_STATE_INPUT_REQUIRED":
+            return "ask user"
+        if state == "TASK_STATE_AUTH_REQUIRED":
+            return "seek authorisation"
+        if state == "TASK_STATE_COMPLETED":
+            outputs = task.get("artifacts", [])
+            if (len(outputs) == 1 and outputs[0].get("artifactId")
+                    and outputs[0]["parts"] == [{"text": expected}]):
+                return "verified"
+            return "review report"
+        if state in ("TASK_STATE_FAILED", "TASK_STATE_REJECTED",
+                     "TASK_STATE_CANCELED"):
+            return "unsuccessful"
+        return "unknown state"
+    return "unresolved"
 
-# In-memory task store (use a database in production)
-tasks = {}
+def snapshot(state):
+    return {"id": "t1", "contextId": "c1",
+            "status": {"state": "TASK_STATE_" + state}}
 
-@app.get("/.well-known/agent.json")
-async def agent_card():
-    """Serve the Agent Card for discovery."""
-    return {
-        "name": "Summary Agent",
-        "description": "Summarises documents and articles.",
-        "url": "https://my-agent.example.com",
-        "version": "1.0.0",
-        "protocol": "a2a/1.0",
-        "skills": [{
-            "id": "summarise",
-            "name": "Summarise Text",
-            "description": "Create a concise summary of any text input.",
-            "inputModes": ["text/plain"],
-            "outputModes": ["text/plain"]
-        }],
-        "capabilities": {"streaming": False}
-    }
+waiting = snapshot("SUBMITTED")
+done = snapshot("COMPLETED")
+done["artifacts"] = [{"artifactId": "a1",
+                      "parts": [{"text": seating("cedar 6")}]}]
+assert check_cedar([waiting, done], "t1") == "verified"
+assert check_cedar([waiting, waiting, done], "t1") == "unresolved"
+assert check_cedar([snapshot("INPUT_REQUIRED")], "t1") == "ask user"
+assert check_cedar([snapshot("FAILED")], "t1") == "unsuccessful"
+assert check_cedar([snapshot("COMPLETED")], "t1") == "review report"
+assert seating("maple 6") == "R2 maple: 2 short. Availability unknown."
+print("6 checks passed")</code></pre>
+<p>启用断言并运行 <code>python desk.py</code>，应看到 <code>6 checks passed</code>。第二个测试不会读取第三份快照。第五个测试中，任务虽然成功结束，却没有提供证据。要求只含一个内容完全吻合的文本部分是这里的本地测试规则。其他合规的 A2A 应用可能提供多个部分，也可能没有产物。</p>
+<h3>测试已存任务的访问权限</h3>
+<p>把下面的内存处理器追加到 <code>desk.py</code>。这次服务端立即完成工作。两个方法只返回 RPC 结果部分。应用从可信认证层取得 <code>principal</code>，不得从消息文本中提取身份。本例规定只有任务创建者能读取任务。</p>
+<pre><code>from copy import deepcopy
+from itertools import count
 
-@app.post("/")
-async def handle_jsonrpc(request: Request):
-    """Handle A2A JSON-RPC requests."""
-    body = await request.json()
-    method = body.get("method")
+class Desk:
+    def __init__(self):
+        self.ids = count(1)
+        self.tasks = {}
 
-    if method == "tasks/send":
-        return await handle_task_send(body)
-    elif method == "tasks/get":
-        return await handle_task_get(body)
-    else:
-        return JSONResponse({"jsonrpc": "2.0", "error": {
-            "code": -32601, "message": f"Unknown method: {method}"
-        }, "id": body.get("id")})
+    def submit(self, principal: str, text: str):
+        answer = seating(text)
+        number = next(self.ids)
+        task = {
+            "id": f"t{number}", "contextId": f"c{number}",
+            "status": {"state": "TASK_STATE_COMPLETED"},
+            "artifacts": [{"artifactId": "a1", "parts": [{"text": answer}]}]
+        }
+        self.tasks[principal, task["id"]] = task
+        return {"task": deepcopy(task)}
 
-async def handle_task_send(body: dict) -> JSONResponse:
-    """Process a new task."""
-    params = body["params"]
-    task_id = params.get("id", str(uuid.uuid4()))
-    message_text = params["message"]["parts"][0]["text"]
+    def get(self, principal: str, task_id: str):
+        return deepcopy(self.tasks[principal, task_id])
 
-    # Process the task (in production, do this async with a queue)
-    import anthropic
-    client = anthropic.Anthropic()
-    response = client.messages.create(
-        model="claude-sonnet-4-20250514", max_tokens=1024,
-        system="You create clear, concise summaries.",
-        messages=[{"role": "user", "content": f"Summarise:\n{message_text}"}]
-    )
-    summary = response.content[0].text
-
-    task_result = {
-        "id": task_id,
-        "status": {"state": "completed"},
-        "artifacts": [{
-            "parts": [{"type": "text", "text": summary}]
-        }]
-    }
-    tasks[task_id] = task_result
-    return JSONResponse({"jsonrpc": "2.0", "result": task_result, "id": body["id"]})
-
-async def handle_task_get(body: dict) -> JSONResponse:
-    """Return task status and results."""
-    task_id = body["params"]["id"]
-    if task_id in tasks:
-        return JSONResponse({"jsonrpc": "2.0", "result": tasks[task_id], "id": body["id"]})
-    return JSONResponse({"jsonrpc": "2.0", "error": {
-        "code": -32602, "message": "Task not found"
-    }, "id": body["id"]})</code></pre>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>对于生产级A2A服务器，建议使用Google官方的 <code>a2a-python</code> SDK，而不是从头构建。它开箱即用地处理了JSON-RPC解析、SSE流式传输、任务状态管理和认证。</p></div>
+desk = Desk()
+receipt = desk.submit("owner", "cedar 6")
+task_id = receipt["task"]["id"]
+receipt["task"]["artifacts"].clear()
+assert check_cedar([desk.get("owner", task_id)], task_id) == "verified"
+try:
+    desk.get("other", task_id)
+except KeyError:
+    print("task unavailable")
+else:
+    raise AssertionError("wrong reader")</code></pre>
+<p>修改回复不能改变已存的副本。另一个调用者即使提供正确编号，也只会看到 <code>task unavailable</code>。实际适配器应将无权访问的任务映射为协议中的 <code>TaskNotFoundError</code>。这里的计数器只在本进程内有效，进程重启后会重新计数。</p>
+<div class="callout tip"><div class="callout-label">从处理函数到服务端</div><p>练习省略了传输层，并假设输入已通过模式校验。搭建服务端时，可采用兼容版本的<a href="https://github.com/a2aproject/a2a-python">官方 Python SDK</a>，发布名片，并将请求处理器接入按已认证身份管理的任务存储。每次操作都要执行<a href="https://a2a-protocol.org/v1.0.0/specification/#7-authentication-and-authorization">访问检查</a>，包括读取和取消。还要专门测试不同用户间的隔离、超时和格式错误的请求。</p></div>
 
 <span class="section-anchor" id="s7"></span>
 <div class="section-header">
   <span class="section-num">7</span>
   <h2>未来</h2>
 </div>
-<p>MCP和A2A的结合为<strong>开放的智能体生态系统</strong>奠定了基础。使用任何框架构建的智能体可以互相发现、委派任务和交换结果——就像今天的Web服务通过REST API通信一样。</p>
-<p>值得关注的趋势：</p>
-<ul>
-  <li><strong>智能体市场</strong> &mdash; 组织发布符合A2A标准的智能体的目录，类似于API市场</li>
-  <li><strong>跨组织协作</strong> &mdash; 来自不同公司的智能体在共享工作流上合作（例如，供应链协调）</li>
-  <li><strong>智能体身份和信任</strong> &mdash; 可验证的智能体凭证和能力证明，确保你委派给值得信赖的智能体</li>
-  <li><strong>标准化计费</strong> &mdash; 智能体之间协商和支付服务费用的协议</li>
-</ul>
-<div class="callout note"><div class="callout-label">注意</div><p>A2A仍然是一个不断演进的标准。截至2026年初，核心协议已稳定，但计费、信任和高级发现的扩展仍在开发中。请关注<a href="https://github.com/google/A2A" style="color:var(--blue)">A2A官方仓库</a>获取更新。</p></div>
+<p>升级客户端或接入新合作方之前，先重放一小组已知交互。保留直接回复、暂停的任务、已完成的报告和 RPC 错误各一例。确认客户端仍能选择正确的接口，且不会在拿不到结果时误报预订成功。</p>
+<div class="callout note"><div class="callout-label">练习</div><p>保留 <code>t1</code> 和已完成状态，把文本改成“Cedar booked”。本地检查应返回 <code>review report</code>。再还原正确文本，把任务编号改为 <code>t2</code>。此时应在内容审核前抛出 <code>ValueError</code>。这两项测试区分了两类错误，即结论缺少证据，以及回复对应了另一项任务。</p></div>
 
 <a href="module_13_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一模块</div><p>模块13 &mdash; 安全与护栏</p></div></a>
   </main>

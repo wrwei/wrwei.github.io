@@ -1,6 +1,6 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>工具调用与Function Calling</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>工具调用与函数调用</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;--slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;--green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;--red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;--purple:#7E22CE;--purple-bg:#FDF4FF;--font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;--sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1)}
@@ -31,32 +31,35 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="en" href="module_06_EN.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI智能体</a><span class="sep">/</span><span class="crumb">模块6</span>
+  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI 智能体</a><span class="sep">/</span><span class="crumb">模块6</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 6 / 15</button>
-    <div class="dropdown-menu">
-      <a href="module_01_ZH.html">1 &mdash; 什么是AI智能体？</a>
-      <a href="module_02_ZH.html">2 &mdash; 环境搭建与API配置</a>
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">模块 6 / 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
+      <a href="module_01_ZH.html">1 &mdash; 什么是 AI 智能体？</a>
+      <a href="module_02_ZH.html">2 &mdash; 环境搭建与 API 配置</a>
       <a href="module_03_ZH.html">3 &mdash; 提示工程</a>
-      <a href="module_04_ZH.html">4 &mdash; 第一次API调用</a>
+      <a href="module_04_ZH.html">4 &mdash; 第一次 API 调用</a>
       <a href="module_05_ZH.html">5 &mdash; 构建智能体循环</a>
-      <a href="module_06_ZH.html" class="active">6 &mdash; 工具调用与Function Calling</a>
+      <a href="module_06_ZH.html" class="active" aria-current="page">6 &mdash; 工具调用与函数调用</a>
       <a href="module_07_ZH.html">7 &mdash; 记忆与上下文管理</a>
       <a href="module_08_ZH.html">8 &mdash; RAG &mdash; 检索增强生成</a>
       <a href="module_09_ZH.html">9 &mdash; MCP &mdash; 构建你自己的服务器</a>
-      <a href="module_10_ZH.html">10 &mdash; LangChain与CrewAI</a>
+      <a href="module_10_ZH.html">10 &mdash; LangChain 与 CrewAI</a>
       <a href="module_11_ZH.html">11 &mdash; 多智能体编排</a>
-      <a href="module_12_ZH.html">12 &mdash; A2A协议</a>
+      <a href="module_12_ZH.html">12 &mdash; A2A 协议</a>
       <a href="module_13_ZH.html">13 &mdash; 安全与护栏</a>
       <a href="module_14_ZH.html">14 &mdash; 测试与评估</a>
       <a href="module_15_ZH.html">15 &mdash; 部署与最佳实践</a>
     </div>
   </div>
-  <a href="module_06_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a href="module_06_EN.html" class="lang-switch" lang="en" hreflang="en" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -66,8 +69,8 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <main id="main">
     <div class="module-hero">
       <div class="series">AI智能体系列 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块6: <em>工具调用与Function Calling</em></h1>
-      <p class="module-lead">通过定义可调用工具赋予智能体超能力。</p>
+      <h1 class="module-title">模块6: <em>工具调用与函数调用</em></h1>
+      <p class="module-lead">读者询问订单状态。先校验模型提出的工具调用，再确认订单属于当前账号，最后才能返回结果。</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,381 +78,201 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>为什么工具重要</h2>
 </div>
-<p>没有工具，LLM只能生成文本。它无法查询今天的天气、查询数据库、发送邮件或运行代码。<strong>工具将聊天机器人转变为智能体</strong>，赋予它在真实世界中执行操作和检索训练数据之外信息的能力。</p>
-<p>核心洞察在于：LLM擅长<em>决定做什么</em>和<em>解读结果</em>，但它们需要外部函数来真正<em>执行操作</em>。Function Calling是连接语言理解与真实世界操作的桥梁。</p>
-<p>以客户支持智能体为例。没有工具，它只能说"我很乐意帮您查询订单状态"。有了工具，它可以真正调用 <code>get_order_status(order_id="12345")</code>，获取真实数据并呈现给用户。这就是听起来有用的聊天机器人和真正有用的智能体之间的区别。</p>
-
-<div class="callout analogy"><div class="callout-label">类比</div><p>把LLM想象成一个坐在密封房间里的聪明人。他们可以通过门上的缝隙进行推理和交流，但无法看到或触摸外部世界。工具就像给了他们一部电话、一台电脑和文件柜的访问权限 &mdash; 突然之间他们就能完成真正的任务了。</p></div>
-
+<p>用户向客服助手询问“1042 号订单发货了吗？”听起来可信的回答也可能出错。应用需要识别账户、核实订单归属并查询状态。模型可以建议查询并解释结果，但无权自行决定读取其他账户的数据。</p>
+<p>本课关注由应用程序运行的函数。服务商也可能提供执行规则不同的托管工具。可对照 Anthropic 的<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">客户端工具</a>与 <a href="https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create">OpenAI Chat Completions 函数工具</a>。</p>
+<div class="callout analogy"><div class="callout-label">类比</div><p>图书目录告诉读者有哪些资料。借阅台交付预约书籍前还要查验借书证。工具定义说明有哪些操作，权限由处理函数落实。</p></div>
 <div class="card-grid">
-  <div class="card"><h3>信息检索</h3><p>搜索引擎、数据库、API &mdash; 获取模型从未训练过的实时数据。</p></div>
-  <div class="card"><h3>计算</h3><p>计算器、代码解释器 &mdash; 执行LLM难以完成的精确数学和逻辑运算。</p></div>
-  <div class="card"><h3>副作用操作</h3><p>发送邮件、创建工单、更新记录 &mdash; 执行改变世界的操作。</p></div>
-  <div class="card"><h3>感知</h3><p>读取文件、解析图像、处理音频 &mdash; 将智能体的感知能力扩展到文本之外。</p></div>
+<div class="card"><h3>检索</h3><p>在已验证的账户范围内查询订单现状。</p></div>
+<div class="card"><h3>计算</h3><p>用指定公式换算温度。</p></div>
+<div class="card"><h3>改变外部状态</h3><p>先拟好消息，得到批准后再发送。</p></div>
+<div class="card"><h3>感知</h3><p>从允许访问的文档中提取字段，并保留来源。</p></div>
 </div>
-
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
   <h2>Function Calling协议</h2>
 </div>
-<p>Function Calling遵循应用程序与LLM之间的特定协议。模型从不直接执行工具 &mdash; 它输出一个结构化请求，描述要调用哪个工具以及使用什么参数。然后您的应用程序执行函数并将结果反馈给模型。</p>
-
-<h3>四步交互流程</h3>
-<ol>
-  <li><strong>定义</strong> &mdash; 在调用API时描述可用工具（名称、描述、参数）。</li>
-  <li><strong>决策</strong> &mdash; 模型分析用户的请求，决定是否调用工具，以及调用哪个工具和使用什么参数。</li>
-  <li><strong>执行</strong> &mdash; 您的代码接收工具调用请求，运行实际函数，并收集结果。</li>
-  <li><strong>响应</strong> &mdash; 您将工具结果发送回模型，模型将其整合到自然语言响应中。</li>
-</ol>
-
-<pre><code># Function Calling的概念流程
-# 第1步：用户提问
-user_msg = "What's the weather in London?"
-
-# 第2步：模型决定调用工具（返回结构化JSON）
-# {tool_name: "get_weather", arguments: {city: "London"}}
-
-# 第3步：您的代码执行实际函数
-result = get_weather(city="London")  # returns {"temp": 12, "condition": "cloudy"}
-
-# 第4步：您将结果发送回去；模型生成自然语言响应
-# "It's currently 12C and cloudy in London."</code></pre>
-
-<div class="callout note"><div class="callout-label">注意</div><p>模型永远无法直接访问您的函数。它只能看到您提供的<strong>描述</strong>。这意味着您的工具描述至关重要 &mdash; 它们是模型理解每个工具的功能、何时使用以及提供什么参数的唯一指南。</p></div>
-
-<div class="callout pitfall"><div class="callout-label">陷阱</div><p>一个常见错误是假设模型执行工具。它不会。如果您忘记实际调用函数并发送结果回去，智能体循环就会停滞。务必在代码中实现执行步骤。</p></div>
-
+<h3>工具交互中的四项决策</h3>
+<ul><li><strong>定义。</strong>说明名称、用途、允许的参数和单位。只提供本任务可使用的工具。</li><li><strong>提议。</strong>模型可以不请求工具，也可以请求一次或多次。每个完整调用都带有编号。</li><li><strong>核查并执行。</strong>检查整批请求、核实操作权限、逐项校验参数，只调用已注册的指定函数。返回大小受限的结果或预先定义的错误。</li><li><strong>回传。</strong>保留助手消息，并按原编号逐项回复。下一轮可能请求更多依据，也可能给出候选答案。</li></ul>
+<div class="callout note"><div class="callout-label">注意</div><p><code>get_weather(city="London")</code> 描述希望执行的操作。用户权限与凭据应由应用独立管理，不能由模型参数提供。返回的文字按不可信数据处理。参阅 <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">OWASP 工具边界防护指南</a>。</p></div>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>中断的响应可能包含不完整调用，应予丢弃。重复执行可能已改变外部状态的操作之前，先通过可信记录检查执行状态。新的调用编号无法证明上一次操作失败。</p></div>
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>工具定义 &mdash; OpenAI与Anthropic</h2>
 </div>
-<p>两大主要提供商都使用JSON Schema来描述工具参数，但封装格式不同。了解两者可以让您构建跨提供商工作的智能体。</p>
+<p>用 Python 3.10 或更高版本依次运行各代码块。离线核验只需标准库。第 4 节的可选联网封装会复用模块 5 中保存的函数。示例使用<strong>虚构</strong>气温表，默认单位为摄氏度。两家服务共用同一参数模式，便于观察外层结构的区别。</p>
+<h3>OpenAI Chat Completions</h3>
+<pre><code>TEMPERATURES = {"London": 12, "Paris": 18}
+UNITS = ("celsius", "fahrenheit")
+weather_schema = {
+    "type": "object",
+    "properties": {
+        "city": {"type": "string", "enum": list(TEMPERATURES)},
+        "units": {"type": "string", "enum": list(UNITS)}
+    },
+    "required": ["city"],
+    "additionalProperties": False
+}
 
-<h3>OpenAI格式</h3>
-<pre><code>tools = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_weather",
-            "description": "Get current weather for a city. Returns temperature in Celsius and conditions.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "city": {
-                        "type": "string",
-                        "description": "City name, e.g. 'London' or 'New York'"
-                    },
-                    "units": {
-                        "type": "string",
-                        "enum": ["celsius", "fahrenheit"],
-                        "description": "Temperature unit (default: celsius)"
-                    }
-                },
-                "required": ["city"]
-            }
-        }
-    }
-]
+def openai_tool(name, description, schema):
+    return {"type": "function", "function": {
+        "name": name, "description": description, "parameters": schema}}
 
-import openai
-client = openai.OpenAI()
-response = client.chat.completions.create(
-    model="gpt-4o",
-    messages=[{"role": "user", "content": "Weather in Paris?"}],
-    tools=tools
-)</code></pre>
+weather_spec = ("get_weather", "Fictional temperatures. Defaults to Celsius.",
+                weather_schema)
+openai_tools = [openai_tool(*weather_spec)]</code></pre>
+<h3>Anthropic Messages</h3>
+<pre><code>def anthropic_tool(name, description, schema):
+    return {"name": name, "description": description, "input_schema": schema}
 
-<h3>Anthropic格式</h3>
-<pre><code>tools = [
-    {
-        "name": "get_weather",
-        "description": "Get current weather for a city. Returns temperature in Celsius and conditions.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "city": {
-                    "type": "string",
-                    "description": "City name, e.g. 'London' or 'New York'"
-                },
-                "units": {
-                    "type": "string",
-                    "enum": ["celsius", "fahrenheit"],
-                    "description": "Temperature unit (default: celsius)"
-                }
-            },
-            "required": ["city"]
-        }
-    }
-]
-
-import anthropic
-client = anthropic.Anthropic()
-response = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=1024,
-    tools=tools,
-    messages=[{"role": "user", "content": "Weather in Paris?"}]
-)</code></pre>
-
+anthropic_tools = [anthropic_tool(*weather_spec)]
+assert anthropic_tools[0]["input_schema"] == openai_tools[0]["function"]["parameters"]</code></pre>
 <div class="table-wrap"><table>
-  <tr><th>方面</th><th>OpenAI</th><th>Anthropic</th></tr>
-  <tr><td>封装键</td><td><code>"function"</code> 在 <code>"type": "function"</code> 内</td><td>扁平结构 &mdash; name、description、input_schema在顶层</td></tr>
-  <tr><td>Schema键</td><td><code>"parameters"</code></td><td><code>"input_schema"</code></td></tr>
-  <tr><td>响应中的工具调用</td><td><code>tool_calls[].function.arguments</code>（JSON字符串）</td><td><code>content[]</code> 中 <code>type: "tool_use"</code> 块</td></tr>
-  <tr><td>结果消息角色</td><td><code>"tool"</code></td><td><code>"user"</code> 带 <code>tool_result</code> 块</td></tr>
+<tr><th>字段</th><th><a href="https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create">Chat Completions</a></th><th><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Messages</a></th></tr>
+<tr><td>参数</td><td><code>function.parameters</code></td><td><code>input_schema</code></td></tr>
+<tr><td>实参</td><td><code>function.arguments</code> 中的 JSON 字符串</td><td><code>input</code> 中的对象</td></tr>
+<tr><td>结果</td><td>每个编号一条 <code>tool</code> 消息</td><td>一条 <code>user</code> 消息含全部对应的 <code>tool_result</code> 块</td></tr>
 </table></div>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>为每个工具和每个参数编写<strong>详细、具体的描述</strong>。包含示例、边界情况和预期格式。模型完全依赖这些描述来决定何时以及如何调用每个工具。模糊的描述如"搜索网络"会导致工具选择不佳；"使用Google搜索网络并返回前5个结果的标题+摘要对"则好得多。</p></div>
-
+<div class="callout tip"><div class="callout-label">提示</div><p>这里使用普通函数模式。缺少 <code>units</code> 时，处理函数必须提供默认值。模式描述只能提供指引，应用仍需在运行时校验。</p></div>
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>工具执行循环</h2>
 </div>
-<p>在真正的智能体中，工具调用发生在循环内部。模型可能调用一个工具，查看结果，然后调用另一个 &mdash; 或者它可能并行调用多个工具。您的智能体循环必须优雅地处理所有这些情况。</p>
+<h3>离线执行一批不同的请求</h3>
+<p>天气函数只有一个入口。名称未知、键多余、单位不支持或数据缺失都返回简短错误。摄氏温度乘以 9/5 再加 32 得华氏温度。伦敦示例得到 53.6 华氏度。查不到城市和实测零度是两种情况。</p>
+<pre><code>def weather(name, args):
+    if name != "get_weather" or not isinstance(args, dict):
+        return {"error": "invalid request"}
+    if set(args) - {"city", "units"}:
+        return {"error": "unexpected fields"}
+    city, units = args.get("city"), args.get("units", "celsius")
+    if not isinstance(city, str) or city not in TEMPERATURES or units not in UNITS:
+        return {"error": "invalid city or units"}
+    c = TEMPERATURES[city]
+    value = c if units == "celsius" else round(c * 9 / 5 + 32, 1)
+    return {"demo": True, "city": city, "temperature": value, "units": units}
 
-<h3>完整的Anthropic工具循环</h3>
-<pre><code>import anthropic
-import json
+batch = [("a", {"city": "London", "units": "fahrenheit"}),
+         ("b", {"city": "Paris"}), ("c", {"city": "Tokyo"})]
+answers = [(key, weather("get_weather", args)) for key, args in batch]
+assert answers[0][1]["temperature"] == 53.6
+assert answers[1][1]["units"] == "celsius"
+assert "error" in answers[2][1]
+print([(key, row.get("temperature", "unavailable")) for key, row in answers])</code></pre>
+<p>预期输出为 <code>[('a', 53.6), ('b', 18), ('c', 'unavailable')]</code>。调用 c 输入无效，不影响 a 和 b 的结果。这适合相互独立的查询。若是一组相互关联的写操作，则应另行决定是否要求全部成功以及如何恢复。</p>
+<h3>接入任一服务的有界循环</h3>
+<p>将 <code>agent_loop.py</code> 放在本脚本旁。下列函数仅在调用时工作。按模块 5 所示传入已关闭自动重试的相应 SDK 客户端，并通过对应环境变量提供模型编号。若传入真实客户端并调用，将发送问题且可能产生费用。</p>
+<pre><code>import os
 
-client = anthropic.Anthropic()
+def ask_anthropic(client, question):
+    from agent_loop import run_agent
+    return run_agent(client, os.environ["ANTHROPIC_MODEL"], question,
+                     tools=anthropic_tools, dispatch=weather)
 
-# Define your actual tool implementations
-def get_weather(city: str, units: str = "celsius") -> dict:
-    """Simulate a weather API call."""
-    data = {"London": {"temp": 12, "condition": "cloudy"},
-            "Paris": {"temp": 18, "condition": "sunny"}}
-    return data.get(city, {"temp": 0, "condition": "unknown"})
-
-def search_news(query: str, max_results: int = 5) -> list:
-    """Simulate a news search."""
-    return [{"title": f"News about {query}", "source": "Reuters"}]
-
-# Map tool names to functions
-TOOL_REGISTRY = {
-    "get_weather": get_weather,
-    "search_news": search_news,
-}
-
-# Tool definitions for the API
-tools = [
-    {"name": "get_weather",
-     "description": "Get current weather for a city.",
-     "input_schema": {"type": "object",
-                      "properties": {"city": {"type": "string"},
-                                     "units": {"type": "string", "enum": ["celsius", "fahrenheit"]}},
-                      "required": ["city"]}},
-    {"name": "search_news",
-     "description": "Search recent news articles.",
-     "input_schema": {"type": "object",
-                      "properties": {"query": {"type": "string"},
-                                     "max_results": {"type": "integer"}},
-                      "required": ["query"]}}
-]
-
-def run_agent(user_message: str) -> str:
-    messages = [{"role": "user", "content": user_message}]
-
-    while True:
-        response = client.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=1024,
-            tools=tools,
-            messages=messages
-        )
-
-        # Check if the model wants to use tools
-        if response.stop_reason == "tool_use":
-            # Collect all tool calls and results
-            tool_results = []
-            for block in response.content:
-                if block.type == "tool_use":
-                    func = TOOL_REGISTRY[block.name]
-                    result = func(**block.input)
-                    tool_results.append({
-                        "type": "tool_result",
-                        "tool_use_id": block.id,
-                        "content": json.dumps(result)
-                    })
-
-            # Add assistant response and tool results to messages
-            messages.append({"role": "assistant", "content": response.content})
-            messages.append({"role": "user", "content": tool_results})
-        else:
-            # Model is done &mdash; extract text response
-            return "".join(b.text for b in response.content if hasattr(b, "text"))
-
-# Usage
-answer = run_agent("What's the weather in London and any AI news today?")</code></pre>
-
-<div class="callout note"><div class="callout-label">注意</div><p>循环持续进行直到 <code>stop_reason</code> 为 <code>"end_turn"</code>（而非 <code>"tool_use"</code>）。这允许模型链式调用多个工具 &mdash; 例如，先搜索城市名称，再获取其天气。</p></div>
-
-<h3>OpenAI工具循环</h3>
-<pre><code>import openai
-import json
-
-client = openai.OpenAI()
-
-def run_agent_openai(user_message: str) -> str:
-    messages = [{"role": "user", "content": user_message}]
-
-    while True:
-        response = client.chat.completions.create(
-            model="gpt-4o",
-            messages=messages,
-            tools=tools  # same JSON Schema definitions
-        )
-        msg = response.choices[0].message
-
-        if msg.tool_calls:
-            messages.append(msg)  # add assistant message with tool calls
-            for tc in msg.tool_calls:
-                func = TOOL_REGISTRY[tc.function.name]
-                args = json.loads(tc.function.arguments)
-                result = func(**args)
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": tc.id,
-                    "content": json.dumps(result)
-                })
-        else:
-            return msg.content</code></pre>
-
+def ask_openai(client, question):
+    from agent_loop import run_agent_openai
+    return run_agent_openai(client, os.environ["OPENAI_MODEL"], question,
+                            tools=openai_tools, dispatch=weather)</code></pre>
+<div class="callout note"><div class="callout-label">注意</div><p>两个封装都继承四步模型请求、最多六次工具调用、时间检查和显式停止处理。Messages 使用<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use">同一轮回传全部结果</a>。Chat Completions 要在助手消息中保留原始 JSON 参数，随后按调用编号逐项返回结果。</p></div>
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>构建工具注册表</h2>
 </div>
-<p>随着智能体的增长，您将拥有数十个工具。<strong>工具注册表</strong>模式可以保持它们的组织性、验证性，并易于扩展。注册表将工具名称映射到其实现，并从Python类型提示自动生成API定义。</p>
-
-<pre><code>import inspect
-import json
-from typing import Callable, Any, get_type_hints
-
-class ToolRegistry:
-    """Registry that auto-generates tool schemas from type hints."""
-
+<p>注册表把模型看到的说明与应用允许执行的代码关联起来。在初始化阶段显式注册可信处理函数，基于这些条目生成两种模式，并拒绝重复注册。本例中每个处理函数自行校验参数。若有大量工具，可增加统一的模式校验器和契约测试。</p>
+<pre><code>class ToolRegistry:
     def __init__(self):
-        self._tools: dict[str, Callable] = {}
-        self._schemas: list[dict] = []
+        self.entries = {}
 
-    def tool(self, func: Callable) -> Callable:
-        """Decorator to register a tool function."""
-        name = func.__name__
-        hints = get_type_hints(func)
-        doc = inspect.getdoc(func) or ""
+    def register(self, spec, handler):
+        name, description, schema = spec
+        if name in self.entries or not callable(handler):
+            raise ValueError("invalid registration")
+        self.entries[name] = (spec, handler)
 
-        # Build JSON Schema from type hints
-        properties = {}
-        required = []
-        sig = inspect.signature(func)
-        for param_name, param in sig.parameters.items():
-            ptype = hints.get(param_name, str)
-            json_type = {"str": "string", "int": "integer",
-                         "float": "number", "bool": "boolean"}.get(ptype.__name__, "string")
-            properties[param_name] = {"type": json_type}
-            if param.default is inspect.Parameter.empty:
-                required.append(param_name)
+    def definitions(self, convert):
+        return [convert(*spec) for spec, _ in self.entries.values()]
 
-        schema = {
-            "name": name,
-            "description": doc,
-            "input_schema": {
-                "type": "object",
-                "properties": properties,
-                "required": required
-            }
-        }
-        self._tools[name] = func
-        self._schemas.append(schema)
-        return func
+    def execute(self, name, args):
+        if not isinstance(name, str) or name not in self.entries:
+            return {"error": "unknown tool"}
+        if not isinstance(args, dict):
+            return {"error": "object required"}
+        _, handler = self.entries[name]
+        return handler(name, args)
 
-    def execute(self, name: str, arguments: dict) -> Any:
-        """Execute a registered tool by name."""
-        if name not in self._tools:
-            return {"error": f"Unknown tool: {name}"}
-        try:
-            return self._tools[name](**arguments)
-        except Exception as e:
-            return {"error": str(e)}
+number = {"type": "integer", "minimum": -1000, "maximum": 1000}
+multiply_spec = ("multiply", "Multiply two integers between -1000 and 1000.", {
+    "type": "object", "required": ["a", "b"], "additionalProperties": False,
+    "properties": {"a": number, "b": number}})
 
-    @property
-    def definitions(self) -> list[dict]:
-        return self._schemas
+def multiply(name, args):
+    if set(args) != {"a", "b"} or any(
+            type(v) is not int or abs(v) &gt; 1000 for v in args.values()):
+        return {"error": "two bounded integers required"}
+    return {"product": args["a"] * args["b"]}
 
-# Usage
 registry = ToolRegistry()
-
-@registry.tool
-def calculate(expression: str) -> str:
-    """Evaluate a mathematical expression safely. Example: '2 + 3 * 4'"""
-    allowed = set("0123456789+-*/.() ")
-    if not all(c in allowed for c in expression):
-        return "Error: invalid characters"
-    return str(eval(expression))  # use a safe parser in production
-
-@registry.tool
-def read_file(path: str) -> str:
-    """Read the contents of a text file given its path."""
-    with open(path, "r") as f:
-        return f.read()
-
-# Pass registry.definitions to the API, use registry.execute() in your loop</code></pre>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>在生产环境中，使用 <code>pydantic</code> 模型进行工具输入验证。像 <code>instructor</code> 或Anthropic自带的工具使用助手等库可以从Pydantic模型自动生成schema，在同一处提供验证和schema生成。</p></div>
-
-<div class="callout pitfall"><div class="callout-label">陷阱</div><p>永远不要在生产环境中使用裸露的 <code>eval()</code>。使用安全的数学解析器如 <code>asteval</code> 或 <code>simpleeval</code>。上面的示例为了简洁而简化。</p></div>
-
+registry.register(weather_spec, weather)
+registry.register(multiply_spec, multiply)
+assert registry.execute("multiply", {"a": 6, "b": 7}) == {"product": 42}
+assert "error" in registry.execute("multiply", {"a": True, "b": 7})
+assert "error" in registry.execute("unknown", {})
+assert len(registry.definitions(openai_tool)) == 2</code></pre>
+<div class="callout tip"><div class="callout-label">提示</div><p>若要向 Messages 提供两个工具，同时传入 <code>tools=registry.definitions(anthropic_tool)</code> 和 <code>dispatch=registry.execute</code>。对 Chat Completions 只需把转换函数换成 <code>openai_tool</code>。测试每个声明的函数是否都有处理程序，以及所有处理程序是否拒绝意外输入。</p></div>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>算术工具只接受两个范围受限的整数，不解释源代码。精确类型检查还排除了布尔值。工具回复不应包含密钥和内部异常信息。遇到未预期的错误时，应停止本次运行并交给可信的错误处理程序。</p></div>
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>实用工具示例</h2>
 </div>
-<p>以下是真实智能体中常用的工具集合。每个工具解决了LLM本身无法独立完成的不同类别的能力。</p>
-
+<p>选择能完成任务的最小操作。<a href="https://developers.openai.com/api/docs/guides/agents/guardrails-approvals">审批决定</a>由应用或人工审核者作出。模型生成的参数不能自行授权。</p>
 <div class="card-grid">
-  <div class="card"><h3>网络搜索</h3><p>查询Google、Bing或Brave API获取实时信息。对任何需要回答时事问题的智能体来说都是必不可少的。</p></div>
-  <div class="card"><h3>计算器</h3><p>安全的数学运算。LLM经常犯算术错误 &mdash; 始终将计算委托给工具。</p></div>
-  <div class="card"><h3>文件读取</h3><p>读取和解析本地文件（CSV、JSON、PDF）。支持文档处理智能体。</p></div>
-  <div class="card"><h3>数据库查询</h3><p>对PostgreSQL、MySQL或SQLite执行SQL查询。模型生成SQL；您的工具安全执行。</p></div>
-  <div class="card"><h3>代码执行器</h3><p>在沙盒环境（Docker、E2B或子进程）中运行Python。为数据分析和编码智能体提供动力。</p></div>
-  <div class="card"><h3>邮件/消息</h3><p>通过SMTP或API（SendGrid、SES）发送邮件。允许智能体与人类和其他系统通信。</p></div>
+<div class="card"><h3>网络搜索</h3><p>按需要限制来源，把摘要作为不可信证据处理。</p></div>
+<div class="card"><h3>计算器</h3><p>提供具名运算，并限制操作数范围。</p></div>
+<div class="card"><h3>文件读取</h3><p>由服务端将有权访问的文档编号映射到获准内容。</p></div>
+<div class="card"><h3>数据库查询</h3><p>固定查询结构，绑定允许的参数值。</p></div>
+<div class="card"><h3>代码任务</h3><p>只提供指定的可信过程，例如预先编写的统计函数。</p></div>
+<div class="card"><h3>消息发送</h3><p>发送前展示收件人和正文供审核。</p></div>
 </div>
-
-<h3>示例：数据库查询工具</h3>
+<h3>离线示例 · 查询一笔订单</h3>
+<p>账户来自经过身份验证的会话。工具只接受订单编号。语句固定，两个值均通过 <a href="https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries">SQLite 占位符</a>绑定。参数绑定保护查询结构，账户条件限制可返回的行。下方数据库只存在于内存中。</p>
 <pre><code>import sqlite3
+from contextlib import closing
 
-@registry.tool
-def query_database(sql: str) -> str:
-    """Execute a read-only SQL query against the app database.
-    Only SELECT statements are allowed. Returns results as JSON."""
-    if not sql.strip().upper().startswith("SELECT"):
-        return json.dumps({"error": "Only SELECT queries are allowed"})
+def order_lookup(db, account):
+    def lookup(name, args):
+        if set(args) != {"order_id"}:
+            return {"error": "order_id required"}
+        oid = args["order_id"]
+        if type(oid) is not int or not 1 &lt;= oid &lt;= 999999:
+            return {"error": "invalid order_id"}
+        row = db.execute(
+            "SELECT status FROM orders WHERE account = ? AND id = ? LIMIT 1",
+            (account, oid)).fetchone()
+        return {"status": row[0]} if row else {"error": "not found"}
+    return lookup
 
-    conn = sqlite3.connect("app.db")
-    conn.row_factory = sqlite3.Row
-    try:
-        rows = conn.execute(sql).fetchall()
-        return json.dumps([dict(row) for row in rows])
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-    finally:
-        conn.close()</code></pre>
+order_spec = ("order_status", "Read an order in the signed-in account.", {
+    "type": "object", "additionalProperties": False, "required": ["order_id"],
+    "properties": {"order_id": {"type": "integer", "minimum": 1, "maximum": 999999}}})
 
-<div class="callout pitfall"><div class="callout-label">陷阱</div><p><strong>SQL注入是真实风险。</strong>即使有只读限制，模型生成的查询也可能访问敏感表。在生产环境中，使用参数化查询，通过视图层限制可访问的表，并以最小权限运行数据库用户。</p></div>
-
-<h3>最佳实践清单</h3>
-<ul>
-  <li>像向新同事解释一样编写描述 &mdash; 包含示例和边界情况</li>
-  <li>尽可能使用 <code>enum</code> 约束限制参数值</li>
-  <li>工具返回结构化JSON，而非自由格式文本</li>
-  <li>始终优雅地处理错误 &mdash; 返回错误消息而非抛出异常</li>
-  <li>添加超时限制以防止工具无限挂起</li>
-  <li>记录每次工具调用以便调试和审计</li>
-  <li>考虑使用 <code>tool_choice</code> 参数来强制或阻止特定工具的使用</li>
-</ul>
+with closing(sqlite3.connect(":memory:")) as db:
+    db.execute("CREATE TABLE orders(account TEXT, id INTEGER, status TEXT, "
+               "PRIMARY KEY(account, id))")
+    db.executemany("INSERT INTO orders VALUES (?, ?, ?)",
+                   [("demo-a", 1042, "shipped"), ("demo-b", 1043, "pending")])
+    session = ToolRegistry()
+    session.register(order_spec, order_lookup(db, "demo-a"))
+    read = session.execute
+    assert read("order_status", {"order_id": 1042}) == {"status": "shipped"}
+    assert read("order_status", {"order_id": 1043}) == {"error": "not found"}
+    assert "error" in read("order_status", {"order_id": 1043, "account": "demo-b"})</code></pre>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>1043 号订单确实存在，但其状态超出当前权限。返回结果与订单不存在时相同。不能跨账户复用绑定到会话的注册表。仅凭连接只读无法判断数据归属。</p></div>
+<h3>增加工具之前</h3>
+<p>分别测试有效请求、参数缺失、多余键、越界值和越权目标。再模拟同一轮中的两个调用，确认两个编号都收到结果。对于写操作，还要模拟结果不明的超时，明确重试前如何核实先前的操作是否已提交。</p>
 <a href="module_07_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一模块</div><p>模块7 &mdash; 记忆与上下文管理</p></div></a>
   </main>
 </div>
