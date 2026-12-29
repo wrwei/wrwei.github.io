@@ -18,8 +18,10 @@
 | [复分析](../../complex-analysis/index_ZH.html) | 复分析 |
 | [测度论](../../measure-theory/index_ZH.html) | 测度论 |
 | [泛函分析](../../functional-analysis/index_ZH.html) | 泛函分析 |
+| [傅里叶分析](../../fourier-analysis/index_ZH.html) | 傅里叶分析 |
 | [线性代数](../../linear-algebra/index_ZH.html) | 线性代数 |
 | [抽象代数](../../abstract-algebra/index_ZH.html) | 抽象代数 |
+| [域扩张与伽罗瓦理论](../../galois-theory/index_ZH.html) | 伽罗瓦理论 |
 | [几何与拓扑](../../geometry-topology/index_ZH.html) | 几何与拓扑 |
 | [概率论与数理统计](../../probability-statistics/index_ZH.html) | 概率与统计 |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | AI 数学 |
@@ -148,6 +150,19 @@
 | 一致有界原理与开映射定理 | 泛函分析 [7](../../functional-analysis/module_07_ZH.html) |
 | 紧算子与有限秩逼近 | 泛函分析 [8](../../functional-analysis/module_08_ZH.html) |
 
+## 傅里叶分析
+
+| 主题 | 讲授位置 |
+|---|---|
+| 三角多项式与傅里叶系数 | 傅里叶分析 [1](../../fourier-analysis/module_01_ZH.html) |
+| 部分和与狄利克雷核 | 傅里叶分析 [2](../../fourier-analysis/module_02_ZH.html) |
+| 逐点收敛与费耶尔平均 | 傅里叶分析 [3](../../fourier-analysis/module_03_ZH.html) |
+| 均方收敛与帕塞瓦尔恒等式 | 傅里叶分析 [4](../../fourier-analysis/module_04_ZH.html) |
+| 实线上的傅里叶变换 | 傅里叶分析 [5](../../fourier-analysis/module_05_ZH.html) |
+| 卷积与傅里叶反演 | 傅里叶分析 [6](../../fourier-analysis/module_06_ZH.html) |
+| 采样与离散傅里叶变换 | 傅里叶分析 [7](../../fourier-analysis/module_07_ZH.html) |
+| 圆环上的热传导 | 傅里叶分析 [8](../../fourier-analysis/module_08_ZH.html) |
+
 ## 线性代数
 
 | 主题 | 讲授位置 |
@@ -173,7 +188,20 @@
 | 同态与商群 | 抽象代数 [4](../../abstract-algebra/module_04_ZH.html) |
 | 群作用与计数 | 抽象代数 [5](../../abstract-algebra/module_05_ZH.html) |
 | 环、单位、理想与商环 | 抽象代数 [6](../../abstract-algebra/module_06_ZH.html), [7](../../abstract-algebra/module_07_ZH.html) |
-| 多项式与扩域 | 抽象代数 [8](../../abstract-algebra/module_08_ZH.html) |
+| 多项式与扩域 | 伽罗瓦理论 [1](../../galois-theory/module_01_ZH.html) · 抽象代数 [8](../../abstract-algebra/module_08_ZH.html) |
+
+## 域扩张与伽罗瓦理论
+
+| 主题 | 讲授位置 |
+|---|---|
+| 向域中添加一个根 | 伽罗瓦理论 [1](../../galois-theory/module_01_ZH.html) |
+| 扩张次数与域塔 | 伽罗瓦理论 [2](../../galois-theory/module_02_ZH.html) |
+| 分裂域与可分性 | 伽罗瓦理论 [3](../../galois-theory/module_03_ZH.html) |
+| 嵌入与共轭根 | 伽罗瓦理论 [4](../../galois-theory/module_04_ZH.html) |
+| 作为置换群的伽罗瓦群 | 伽罗瓦理论 [5](../../galois-theory/module_05_ZH.html) |
+| 伽罗瓦对应 | 伽罗瓦理论 [6](../../galois-theory/module_06_ZH.html) |
+| 三次多项式分裂域的所有中间域 | 伽罗瓦理论 [7](../../galois-theory/module_07_ZH.html) |
+| 尺规作图 | 伽罗瓦理论 [8](../../galois-theory/module_08_ZH.html) |
 
 ## 几何与拓扑
 

@@ -18,8 +18,10 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Complex Analysis](../complex-analysis/index.html) | Complex Analysis |
 | [Measure Theory](../measure-theory/index.html) | Measure Theory |
 | [Functional Analysis](../functional-analysis/index.html) | Functional Analysis |
+| [Fourier Analysis](../fourier-analysis/index.html) | Fourier Analysis |
 | [Linear Algebra](../linear-algebra/index.html) | Linear Algebra |
 | [Abstract Algebra](../abstract-algebra/index.html) | Abstract Algebra |
+| [Field Extensions and Galois Theory](../galois-theory/index.html) | Galois Theory |
 | [Geometry and Topology](../geometry-topology/index.html) | Geometry and Topology |
 | [Probability and Mathematical Statistics](../probability-statistics/index.html) | Probability and Statistics |
 | [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
@@ -148,6 +150,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Uniform boundedness and open mapping | Functional Analysis [7](../functional-analysis/module_07_EN.html) |
 | Compact operators and finite-rank approximation | Functional Analysis [8](../functional-analysis/module_08_EN.html) |
 
+## Fourier analysis
+
+| Topic | Where it is taught |
+|---|---|
+| Trigonometric polynomials and Fourier coefficients | Fourier Analysis [1](../fourier-analysis/module_01_EN.html) |
+| Partial sums and the Dirichlet kernel | Fourier Analysis [2](../fourier-analysis/module_02_EN.html) |
+| Pointwise convergence and Fejér means | Fourier Analysis [3](../fourier-analysis/module_03_EN.html) |
+| Mean-square convergence and Parseval’s identity | Fourier Analysis [4](../fourier-analysis/module_04_EN.html) |
+| The Fourier transform on the line | Fourier Analysis [5](../fourier-analysis/module_05_EN.html) |
+| Convolution and Fourier inversion | Fourier Analysis [6](../fourier-analysis/module_06_EN.html) |
+| Sampling and the discrete Fourier transform | Fourier Analysis [7](../fourier-analysis/module_07_EN.html) |
+| Heat flow on a ring | Fourier Analysis [8](../fourier-analysis/module_08_EN.html) |
+
 ## Linear algebra
 
 | Topic | Where it is taught |
@@ -173,7 +188,20 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Homomorphisms and quotient groups | Abstract Algebra [4](../abstract-algebra/module_04_EN.html) |
 | Group actions and counting | Abstract Algebra [5](../abstract-algebra/module_05_EN.html) |
 | Rings, units, ideals and quotient rings | Abstract Algebra [6](../abstract-algebra/module_06_EN.html), [7](../abstract-algebra/module_07_EN.html) |
-| Polynomials and field extensions | Abstract Algebra [8](../abstract-algebra/module_08_EN.html) |
+| Polynomials and field extensions | Galois Theory [1](../galois-theory/module_01_EN.html) · Abstract Algebra [8](../abstract-algebra/module_08_EN.html) |
+
+## Field extensions and Galois theory
+
+| Topic | Where it is taught |
+|---|---|
+| Adjoining a root to a field | Galois Theory [1](../galois-theory/module_01_EN.html) |
+| Extension degrees and towers of fields | Galois Theory [2](../galois-theory/module_02_EN.html) |
+| Splitting fields and separability | Galois Theory [3](../galois-theory/module_03_EN.html) |
+| Embeddings and conjugates | Galois Theory [4](../galois-theory/module_04_EN.html) |
+| Galois groups as permutation groups | Galois Theory [5](../galois-theory/module_05_EN.html) |
+| The Galois correspondence | Galois Theory [6](../galois-theory/module_06_EN.html) |
+| Every subfield of a cubic splitting field | Galois Theory [7](../galois-theory/module_07_EN.html) |
+| Straightedge and compass constructions | Galois Theory [8](../galois-theory/module_08_EN.html) |
 
 ## Geometry and topology
 

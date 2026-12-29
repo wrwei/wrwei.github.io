@@ -55,9 +55,9 @@ algebra in [Functional Analysis](../../functional-analysis/index.html) to study 
 
 Pick a question you want to answer. You can follow one of these routes or combine them.
 
-- **Algebra and number theory.** Group actions, field extensions, Galois theory, algebraic number theory and algebraic geometry.
+- **Algebra and number theory.** Group actions, [field extensions and Galois theory](../../galois-theory/index.html), algebraic number theory and algebraic geometry.
 - **Geometry and topology.** Manifolds, differential geometry, algebraic topology and Lie groups.
-- **Analysis.** Measure theory, Lebesgue integration, functional analysis, Fourier analysis and partial differential equations.
+- **Analysis.** Measure theory, Lebesgue integration, functional analysis, [Fourier analysis](../../fourier-analysis/index.html) and partial differential equations.
 - **Probability and statistics.** Measure-theoretic probability, stochastic processes, martingales, mathematical statistics and time series.
 - **Discrete mathematics and foundations.** Combinatorics, graph theory, [mathematical logic and set theory](../../set-theory-logic/index.html), computability and proof theory.
 - **Applied and computational mathematics.** Mechanics, modelling, dynamical systems, [numerical analysis](../../numerical-analysis/index.html), [optimisation](../../optimisation/index.html) and scientific computing. Explore applications in [Control Theory](../../control/index.html) and [Maths for AI and LLMs](../../ai-maths/index.html).

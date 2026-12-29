@@ -97,6 +97,13 @@ After Linear Algebra and Real Analysis, study spaces of functions, fixed points 
 operators. Prove the projection theorem and investigate why small errors in measurements
 can have large effects when reconstructing a signal.
 
+### Fourier Analysis
+
+**8 modules** · [English](../fourier-analysis/index.html) · [中文](../fourier-analysis/index_ZH.html)
+
+Approximate a periodic function by waves, analyse what happens near a jump and solve the heat equation on a ring. Review complex exponentials and [Real Analysis](../real-analysis/index.html) first.
+Modules 4–8 also draw on [Measure Theory](../measure-theory/index.html).
+
 ## Algebra and geometry
 
 ### Linear Algebra
@@ -114,6 +121,12 @@ analysis. You can start with school algebra and the Pythagorean theorem.
 Compose symmetries of a triangle, count colourings with group actions and build a field from
 polynomials. You will need functions, equivalence relations and some proof experience.
 [Modular arithmetic](../math/module_08_EN.html) provides useful examples of rings.
+
+### Field Extensions and Galois Theory
+
+**8 modules** · [English](../galois-theory/index.html) · [中文](../galois-theory/index_ZH.html)
+
+Find the symmetries of the roots of a cubic and use the degrees of field extensions to explain why a cube cannot be doubled with straightedge and compass. Start after [Abstract Algebra](../abstract-algebra/index.html).
 
 ### Geometry and Topology
 
