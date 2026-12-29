@@ -1,0 +1,89 @@
+/* The lesson text and the examples must fit inside a narrow viewport. */
+#layout > #main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#main pre {
+  overflow-wrap: normal;
+  white-space: pre;
+  tab-size: 4;
+}
+#main pre code { font-size: inherit; }
+#main :is(h2, h3, .section-header, .card) { min-width: 0; }
+#main .section-num { flex-shrink: 0; }
+#topbar .lang-switch { white-space: nowrap; }
+#main .exercise {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: .7rem;
+  margin: 1rem 0;
+}
+#main .exercise summary {
+  padding: .9rem 1.2rem;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+#main .exercise p { margin: 0 1.2rem 1rem; }
+#main .exercise summary::marker { color: var(--blue); }
+.agent-lab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.2rem;
+  background: var(--sky-pale);
+  border: 1px solid var(--sky-light);
+  border-radius: .7rem;
+  padding: 1rem;
+}
+.agent-lab label { font-weight: 600; }
+.agent-lab select {
+  font: inherit;
+  color: var(--navy);
+  background: white;
+  border: 1px solid var(--slate);
+  border-radius: .35rem;
+  padding: .3rem;
+  margin-inline-start: .5rem;
+}
+.agent-lab output {
+  flex: 1 0 100%;
+  min-width: 0;
+  border-top: 1px solid var(--sky-light);
+  padding-top: .8rem;
+  font-family: var(--font-mono);
+}
+#main .lab-files, .series-hero .lab-files, .index-hero .lab-files {
+  line-height: 1.7;
+  margin-top: 1rem;
+  max-width: 68ch;
+  color: var(--slate);
+}
+#main a, .lab-files a, .index-hero a { text-underline-offset: .17em; }
+#main a:not([style]), .lab-files a, .index-hero a { color: #174db4; }
+@media (max-width: 46rem) {
+  #topbar { padding-inline: .75rem; gap: .5rem; }
+  #topbar span.crumb, #topbar .sep { display: none; }
+  #topbar .module-dropdown .dropdown-menu {
+    position: fixed;
+    top: 56px;
+    right: .75rem;
+    min-width: min(19rem, calc(100vw - 1.5rem));
+    max-width: calc(100vw - 1.5rem);
+    max-height: calc(100dvh - 4rem);
+  }
+}
+@media (max-width: 32rem) {
+  #topbar .brand { display: none; }
+  #topbar .module-dropdown .badge { padding-inline: .6rem; }
+  #layout > #main { padding: 1.75rem 1rem 3rem; }
+  #main .module-title { font-size: 1.95rem; }
+  #main pre { padding: .9rem; }
+  #main .section-header h2 { font-size: 1.3rem; }
+  #main .section-header { gap: .7rem; }
+  .site-nav { padding-inline: .75rem; gap: .35rem; }
+  .site-nav .nav-crumb { white-space: normal; line-height: 1.2; }
+  .index-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

@@ -31,14 +31,17 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="zh-CN" href="module_12_ZH.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="./" class="crumb" style="text-decoration:none;">AI Agents</a><span class="sep">/</span><span class="crumb">Module 12</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 12 of 15</button>
-    <div class="dropdown-menu">
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">Module 12 of 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
       <a href="module_01_EN.html">1 &mdash; What is an AI Agent?</a>
       <a href="module_02_EN.html">2 &mdash; Environment Setup &amp; API Configuration</a>
       <a href="module_03_EN.html">3 &mdash; Prompt Engineering</a>
@@ -50,13 +53,13 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
       <a href="module_09_EN.html">9 &mdash; MCP &mdash; Building Your Own Servers</a>
       <a href="module_10_EN.html">10 &mdash; LangChain &amp; CrewAI</a>
       <a href="module_11_EN.html">11 &mdash; Multi-Agent Orchestration</a>
-      <a href="module_12_EN.html" class="active">12 &mdash; A2A Protocol</a>
+      <a href="module_12_EN.html" class="active" aria-current="page">12 &mdash; A2A Protocol</a>
       <a href="module_13_EN.html">13 &mdash; Safety &amp; Guardrails</a>
       <a href="module_14_EN.html">14 &mdash; Testing &amp; Evaluation</a>
       <a href="module_15_EN.html">15 &mdash; Deployment &amp; Best Practices</a>
     </div>
   </div>
-  <a href="module_12_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a href="module_12_ZH.html" class="lang-switch" lang="zh-CN" hreflang="zh-CN" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -67,7 +70,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
     <div class="module-hero">
       <div class="series">AI Agent Series &mdash; Ran Wei</div>
       <h1 class="module-title">Module 12: <em>A2A Protocol</em></h1>
-      <p class="module-lead">Understanding the Agent-to-Agent protocol for standardised inter-agent communication and collaboration across platforms.</p>
+      <p class="module-lead">Read an Agent Card, follow a message through a task and verify a room report offline using A2A 1.0 and JSON-RPC.</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,356 +78,248 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>The Interoperability Challenge</h2>
 </div>
-<p>In Module 9, we learned how <strong>MCP (Model Context Protocol)</strong> lets agents connect to tools and data sources through a standardised interface. But what happens when agents need to talk to <em>each other</em>? If your research agent is built with LangChain and your writing agent runs on a custom framework, how do they communicate?</p>
-<p>Without a standard protocol, every agent-to-agent integration becomes a custom, fragile point-to-point connection. If you have 5 agents and they all need to talk to each other, that is 10 custom integrations. Add a 6th agent and you need 15. This does not scale.</p>
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of MCP as giving every worker access to the same office tools (printers, databases, file systems). A2A is the common language and meeting protocol that lets workers from different companies collaborate on shared projects &mdash; even if they were trained differently and speak different internal jargons.</p></div>
-<p>The industry needed a standard way for agents to:</p>
-<ul>
-  <li><strong>Discover</strong> what other agents can do</li>
-  <li><strong>Delegate</strong> tasks to the best-suited agent</li>
-  <li><strong>Track</strong> progress on delegated work</li>
-  <li><strong>Exchange</strong> structured results and artifacts</li>
-</ul>
+<p>A coordinator needs to know whether Cedar seats six people. The building team now runs its own assistant. The coordinator can ask it for a seating report without learning how it stores records or which model it uses. Both teams still have to agree on the meaning of “fits” and the evidence a report must contain.</p>
+<p>Suppose every pair of five services maintains one bespoke interface. There are 5 × 4 ÷ 2 = 10 pairs. A sixth service adds five. A common protocol lets the teams reuse message handling. Each connection still needs a compatibility check and an access policy.</p>
+<div class="callout analogy"><div class="callout-label">A service desk</div><p>The directory tells you which desk handles room questions. The desk can reply immediately or give you a reference number. A number lets you follow the case. It does not prove you have permission to read the file.</p></div>
 
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
   <h2>What is A2A?</h2>
 </div>
-<p>The <strong>Agent-to-Agent (A2A) protocol</strong> is an open standard introduced by Google in April 2025 for inter-agent communication. It was developed in collaboration with over 50 technology companies and is designed to be framework-agnostic &mdash; agents built with any stack can interoperate.</p>
-<p>A2A defines four core capabilities:</p>
+<p><a href="https://a2a-protocol.org/v1.0.0/specification/">Agent2Agent (A2A) 1.0</a> defines how a client interacts with a remote agent. We use the JSON-RPC binding throughout. The protocol also defines gRPC and HTTP+JSON bindings. Keep the operation names, data fields and version rules for the chosen binding together.</p>
 <div class="card-grid">
-<div class="card"><h3>Discovery</h3><p>Agents publish machine-readable <strong>Agent Cards</strong> describing their skills, endpoints, and authentication requirements. Other agents can discover them automatically.</p></div>
-<div class="card"><h3>Task Delegation</h3><p>A client agent creates a <strong>Task</strong> and sends it to a remote agent. The task contains a message with the request, and the remote agent processes it.</p></div>
-<div class="card"><h3>Streaming</h3><p>For long-running tasks, agents can stream progress updates via <strong>Server-Sent Events (SSE)</strong>, letting the client agent monitor status in real time.</p></div>
-<div class="card"><h3>Artifact Exchange</h3><p>Agents exchange structured data as <strong>Artifacts</strong> &mdash; files, JSON objects, images, or any content type. This goes beyond plain text to rich data payloads.</p></div>
+<div class="card"><h3>Agent Card</h3><p>Advertises interfaces, interaction modes, skills and security requirements.</p></div>
+<div class="card"><h3>Message</h3><p>Carries a sender role, message ID and content parts. A direct reply may be another message.</p></div>
+<div class="card"><h3>Task</h3><p>A server can create a trackable unit of work with an ID and status. It may pause for more information.</p></div>
+<div class="card"><h3>Artifact</h3><p>A task can deliver one or more outputs. Each has its own identifier and content parts.</p></div>
 </div>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>A2A is transport-agnostic at its core but defines HTTP + JSON-RPC as the primary transport. Agents communicate over standard web protocols, making them compatible with existing infrastructure like load balancers, API gateways, and authentication systems.</p></div>
+<div class="callout note"><div class="callout-label">Version check</div><p>For this <a href="https://a2a-protocol.org/v1.0.0/specification/#9-json-rpc-protocol-binding">JSON-RPC binding</a>, use an HTTPS POST with <code>Content-Type: application/json</code> and <code>A2A-Version: 1.0</code>. The <code>jsonrpc</code> value <code>2.0</code> identifies the RPC protocol. It says nothing about the A2A version. The following examples are local fixtures. No connection or credential is needed.</p></div>
 
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>Agent Cards</h2>
 </div>
-<p>Every A2A-compliant agent publishes an <strong>Agent Card</strong> &mdash; a JSON document that describes who the agent is, what it can do, and how to interact with it. Agent Cards are hosted at a well-known URL: <code>/.well-known/agent.json</code>.</p>
-<p>Think of an Agent Card as an API specification for an agent. It tells other agents (or orchestrators) everything they need to know to decide whether to delegate a task and how to format the request.</p>
-
+<p>One <a href="https://a2a-protocol.org/v1.0.0/specification/#8-agent-discovery-the-agent-card">discovery mechanism</a> uses <code>/.well-known/agent-card.json</code>. A curated registry or directly configured card can serve the same purpose. Read this fictional card as JSON data.</p>
 <pre><code>{
-  "name": "Invoice Processor",
-  "description": "Extracts structured data from invoice documents (PDF, images).",
-  "url": "https://agents.example.com/invoice",
-  "version": "1.0.0",
-  "protocol": "a2a/1.0",
-  "authentication": {
-    "schemes": ["bearer"]
-  },
-  "skills": [
+  "name": "Building desk",
+  "description": "Reports seating capacity only.",
+  "version": "2.4.0",
+  "supportedInterfaces": [
     {
-      "id": "extract_invoice_data",
-      "name": "Extract Invoice Data",
-      "description": "Parse an invoice and return structured line items, totals, and vendor info.",
-      "inputModes": ["application/pdf", "image/png", "image/jpeg"],
-      "outputModes": ["application/json"]
-    },
-    {
-      "id": "validate_invoice",
-      "name": "Validate Invoice",
-      "description": "Cross-check invoice data against purchase orders.",
-      "inputModes": ["application/json"],
-      "outputModes": ["application/json"]
+      "url": "https://rooms.example/rpc",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
     }
   ],
-  "capabilities": {
-    "streaming": true,
-    "pushNotifications": false
-  }
+  "capabilities": {"streaming": false, "pushNotifications": false},
+  "securitySchemes": {
+    "desk": {"httpAuthSecurityScheme": {"scheme": "Bearer"}}
+  },
+  "securityRequirements": [{"schemes": {"desk": {"list": []}}}],
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "skills": [
+    {
+      "id": "seating",
+      "name": "Room capacity",
+      "description": "Give a room and group size, for example cedar 6.",
+      "tags": ["rooms", "seating"]
+    }
+  ]
 }</code></pre>
-
-<h3>Discovering Agents</h3>
-<p>A client agent can discover available agents by fetching their Agent Cards. In a typical enterprise setup, a registry or directory service indexes available agents.</p>
-
-<pre><code>import httpx
-
-async def discover_agent(base_url: str) -> dict:
-    """Fetch and parse an Agent Card from a remote agent."""
-    async with httpx.AsyncClient() as client:
-        response = await client.get(f"{base_url}/.well-known/agent.json")
-        response.raise_for_status()
-        card = response.json()
-        print(f"Discovered: {card['name']}")
-        print(f"Skills: {[s['id'] for s in card['skills']]}")
-        return card
-
-async def find_agent_for_skill(registry_urls: list[str], skill_needed: str) -> dict:
-    """Search a list of known agents for one that has a specific skill."""
-    for url in registry_urls:
-        try:
-            card = await discover_agent(url)
-            skill_ids = [s["id"] for s in card.get("skills", [])]
-            if skill_needed in skill_ids:
-                return card
-        except httpx.HTTPError:
-            continue
-    raise ValueError(f"No agent found with skill: {skill_needed}")</code></pre>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>In production, maintain a local cache of Agent Cards with a TTL (time-to-live). Re-fetching cards on every request adds latency. Refresh the cache periodically or when you get a version mismatch error.</p></div>
+<h3>Select an interface</h3>
+<p>The agent software is version <code>2.4.0</code>. Its first and only interface speaks <code>JSONRPC</code> using A2A <code>1.0</code>. Select the first interface the client supports, then check that the destination is authorised for the data. If policy rejects it, stop. A matching skill name alone cannot establish trust.</p>
+<p>The <a href="https://github.com/a2aproject/A2A/blob/v1.0.0/specification/a2a.proto">security fields</a> describe a Bearer scheme named <code>desk</code>. The card contains no token. A real client verifies the server identity and obtains an appropriate credential separately, then supplies it in the HTTP authorisation header. Never send a credential to an unreviewed endpoint found in a message or card.</p>
+<div class="callout tip"><div class="callout-label">Discovery exercise</div><p>Can this client start a stream? The card says <code>streaming</code> is false. Use the ordinary message operation. If a future card changes the endpoint, repeat the destination and security checks before using it.</p></div>
 
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>Task Lifecycle</h2>
 </div>
-<p>Communication in A2A revolves around <strong>Tasks</strong>. A client agent creates a task, sends it to a remote agent, and the remote agent processes it through a well-defined lifecycle.</p>
-
+<h3>Send a message</h3>
+<p>These JSON bodies show a single exchange. The client creates the message ID <code>m1</code>. Request <code>1</code> asks for an early response through <code>returnImmediately</code>. The text format <code>cedar 6</code> belongs to the building service. A2A does not impose that syntax or require a universal skill selector in the metadata.</p>
+<pre><code>{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "SendMessage",
+  "params": {
+    "message": {
+      "messageId": "m1",
+      "role": "ROLE_USER",
+      "parts": [{"text": "cedar 6"}]
+    },
+    "configuration": {"returnImmediately": true}
+  }
+}</code></pre>
+<p>On a successful <code>SendMessage</code>, check for exactly one of <code>result.message</code> and <code>result.task</code>. With a direct message there is no new task to poll. Here the server allocates task <code>t1</code> in context <code>c1</code> and echoes the request ID. A context can group related interactions.</p>
+<pre><code>{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "task": {
+      "id": "t1", "contextId": "c1",
+      "status": {"state": "TASK_STATE_SUBMITTED"}
+    }
+  }
+}</code></pre>
+<h3>Get the task</h3>
+<p>Send a new RPC request with the existing task ID. The <code>GetTask</code> result contains the task directly. Check the HTTP outcome, <a href="https://www.jsonrpc.org/specification">JSON-RPC envelope</a>, request ID and any error before reading the result. Then match the task ID to the original assignment.</p>
+<pre><code>{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "GetTask",
+  "params": {"id": "t1", "historyLength": 0}
+}</code></pre>
+<pre><code>{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "id": "t1", "contextId": "c1",
+    "status": {"state": "TASK_STATE_COMPLETED"},
+    "artifacts": [
+      {"artifactId": "a1", "parts": [{"text": "R1 cedar: 2 spare. Availability unknown."}]}
+    ]
+  }
+}</code></pre>
+<h3>Decide what to do next</h3>
+<p>The table groups <a href="https://a2a-protocol.org/v1.0.0/specification/#413-taskstate">task states</a> by client action. All names in the first column have the prefix <code>TASK_STATE_</code> on the wire. A short task may be complete when first observed.</p>
 <div class="table-wrap"><table>
-<tr><th>State</th><th>Description</th><th>Transitions To</th></tr>
-<tr><td><code>submitted</code></td><td>Task received by remote agent, queued for processing</td><td>working, failed</td></tr>
-<tr><td><code>working</code></td><td>Agent is actively processing the task</td><td>completed, failed, input-needed</td></tr>
-<tr><td><code>input-needed</code></td><td>Agent needs additional information from the client</td><td>working, failed</td></tr>
-<tr><td><code>completed</code></td><td>Task finished successfully, artifacts available</td><td>(terminal)</td></tr>
-<tr><td><code>failed</code></td><td>Task failed with an error message</td><td>(terminal)</td></tr>
+  <tr><th>State suffix</th><th>Client action</th></tr>
+  <tr><td><code>SUBMITTED</code>, <code>WORKING</code></td><td>Wait with a deadline and limited polling attempts.</td></tr>
+  <tr><td><code>INPUT_REQUIRED</code></td><td>Obtain the missing information and address the follow-up message to the existing task.</td></tr>
+  <tr><td><code>AUTH_REQUIRED</code></td><td>Route the request to an approved authorisation process. Monitor for resumption.</td></tr>
+  <tr><td><code>COMPLETED</code></td><td>Stop polling and check the requested evidence.</td></tr>
+  <tr><td><code>FAILED</code>, <code>CANCELED</code>, <code>REJECTED</code></td><td>Stop. Report the terminal outcome without claiming success.</td></tr>
+  <tr><td><code>UNSPECIFIED</code> or unrecognised</td><td>Treat the outcome as unresolved and investigate.</td></tr>
 </table></div>
-
-<h3>Creating and Sending a Task</h3>
-<pre><code>import httpx, uuid
-
-async def send_task(agent_url: str, skill_id: str, message: str,
-                    auth_token: str) -> dict:
-    """Send a task to a remote A2A agent."""
-    task_id = str(uuid.uuid4())
-    payload = {
-        "jsonrpc": "2.0",
-        "method": "tasks/send",
-        "id": task_id,
-        "params": {
-            "id": task_id,
-            "message": {
-                "role": "user",
-                "parts": [{"type": "text", "text": message}]
-            },
-            "metadata": {
-                "skill_id": skill_id
-            }
-        }
-    }
-    async with httpx.AsyncClient() as client:
-        response = await client.post(
-            agent_url,
-            json=payload,
-            headers={"Authorization": f"Bearer {auth_token}"}
-        )
-        return response.json()
-
-# Example: delegate invoice processing to a remote agent
-# result = await send_task(
-#     "https://agents.example.com/invoice",
-#     "extract_invoice_data",
-#     "Extract all line items from the attached invoice.",
-#     auth_token="your-token-here"
-# )</code></pre>
-
-<h3>Polling for Task Status</h3>
-<pre><code>import asyncio
-
-async def poll_task(agent_url: str, task_id: str, auth_token: str,
-                    interval: float = 2.0) -> dict:
-    """Poll a task until it reaches a terminal state."""
-    terminal_states = {"completed", "failed"}
-    async with httpx.AsyncClient() as client:
-        while True:
-            response = await client.post(agent_url, json={
-                "jsonrpc": "2.0",
-                "method": "tasks/get",
-                "id": "poll-1",
-                "params": {"id": task_id}
-            }, headers={"Authorization": f"Bearer {auth_token}"})
-
-            result = response.json()["result"]
-            status = result["status"]["state"]
-            print(f"Task {task_id}: {status}")
-
-            if status in terminal_states:
-                return result
-            await asyncio.sleep(interval)</code></pre>
-
-<h3>Streaming with Server-Sent Events</h3>
-<p>For long-running tasks, A2A supports streaming updates via SSE. Instead of polling, the client subscribes to a stream and receives events as the agent works.</p>
-<pre><code>import httpx
-
-async def stream_task(agent_url: str, task_id: str, skill_id: str,
-                      message: str, auth_token: str):
-    """Subscribe to streaming updates from a remote agent."""
-    payload = {
-        "jsonrpc": "2.0",
-        "method": "tasks/sendSubscribe",
-        "id": task_id,
-        "params": {
-            "id": task_id,
-            "message": {
-                "role": "user",
-                "parts": [{"type": "text", "text": message}]
-            }
-        }
-    }
-    async with httpx.AsyncClient() as client:
-        async with client.stream("POST", agent_url, json=payload,
-                                  headers={"Authorization": f"Bearer {auth_token}"}) as resp:
-            async for line in resp.aiter_lines():
-                if line.startswith("data:"):
-                    event_data = json.loads(line[5:].strip())
-                    print(f"Event: {event_data}")</code></pre>
-
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>Not all A2A agents support streaming. Always check the <code>capabilities.streaming</code> field in the Agent Card before attempting to use <code>tasks/sendSubscribe</code>. Fall back to polling if streaming is unavailable.</p></div>
+<div class="callout pitfall"><div class="callout-label">Streaming</div><p>For a compatible agent that advertises streaming, <code>SendStreamingMessage</code> can return <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation">Server-Sent Events</a>. One event may span several lines. Use a framing-aware parser. If the stream breaks after receiving a task ID, check that task before considering a fresh submission. A lost connection does not imply cancellation.</p></div>
 
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>A2A vs MCP</h2>
 </div>
-<p>A2A and MCP are frequently confused because both are "protocols for AI agents." The distinction is straightforward: MCP connects agents to <strong>tools and data</strong>, while A2A connects <strong>agents to other agents</strong>. They operate at different layers and are designed to work together.</p>
-
+<p>Follow one question across both interfaces. The coordinator sends <code>cedar 6</code> to the building agent. The agent may call the <code>preview_meeting</code> tool from Module 9. It checks the result, attaches R1 from its directory and returns a report. The coordinator need not know the agent’s internal tool names.</p>
 <div class="table-wrap"><table>
-<tr><th>Aspect</th><th>MCP</th><th>A2A</th></tr>
-<tr><td>Purpose</td><td>Agent &harr; Tools &amp; Data</td><td>Agent &harr; Agent</td></tr>
-<tr><td>Originated by</td><td>Anthropic</td><td>Google</td></tr>
-<tr><td>Transport</td><td>stdio / HTTP+SSE</td><td>HTTP + JSON-RPC</td></tr>
-<tr><td>Discovery</td><td>Server capabilities list</td><td>Agent Cards at well-known URL</td></tr>
-<tr><td>Interaction model</td><td>Tool calls (request/response)</td><td>Tasks with lifecycle states</td></tr>
-<tr><td>Streaming</td><td>SSE for resources</td><td>SSE for task progress</td></tr>
-<tr><td>Best for</td><td>Connecting to databases, APIs, files, services</td><td>Delegating work between autonomous agents</td></tr>
-<tr><td>Opaque execution</td><td>No &mdash; client controls tool calls</td><td>Yes &mdash; remote agent decides how to execute</td></tr>
+  <tr><th>Question</th><th><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP</a></th><th><a href="https://a2a-protocol.org/v1.0.0/specification/">A2A 1.0</a></th></tr>
+  <tr><td>What is requested here?</td><td>A specific capacity calculation</td><td>A report from the building service</td></tr>
+  <tr><td>What does the client inspect?</td><td>Available tools and their schemas</td><td>Agent Card, interface and skills</td></tr>
+  <tr><td>Which connection is used?</td><td>Local stdio or Streamable HTTP</td><td>JSON-RPC over HTTPS in this example</td></tr>
+  <tr><td>What must be checked?</td><td>Tool errors, types and values</td><td>RPC outcome, message or task, and report evidence</td></tr>
 </table></div>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>A key architectural difference: with MCP, the client agent decides which tools to call and when. With A2A, the client delegates a task and the remote agent autonomously decides how to accomplish it. A2A treats remote agents as opaque collaborators, not as tools to be controlled.</p></div>
-
-<h3>Using Both Together</h3>
-<p>In a production multi-agent system, a typical architecture uses both protocols:</p>
-<pre><code># An orchestrator agent that uses both MCP and A2A
-#
-# MCP: Connect to local tools (database, file system, APIs)
-# A2A: Delegate to remote specialist agents
-
-# 1. Use MCP to read customer data from a database
-customer_data = await mcp_client.call_tool("database_query", {
-    "sql": "SELECT * FROM customers WHERE id = 42"
-})
-
-# 2. Use A2A to delegate analysis to a remote specialist agent
-analysis_result = await send_task(
-    agent_url="https://agents.analytics-team.com/customer-insights",
-    skill_id="analyse_customer",
-    message=f"Analyse this customer profile and suggest retention strategies: "
-            f"{customer_data}"
-)
-
-# 3. Use MCP to write the result back to a local system
-await mcp_client.call_tool("database_insert", {
-    "table": "customer_insights",
-    "data": analysis_result
-})</code></pre>
+<div class="callout note"><div class="callout-label">Data boundary</div><p>Neither protocol authorises the transfer of a meeting agenda. This service needs just the room name and group size. Treat the returned text as data. A report that says “book now” gives the coordinator no new permissions.</p></div>
 
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>Implementing an A2A Server</h2>
 </div>
-<p>To make your agent available to other agents via A2A, you need to implement an A2A-compliant server. The Google A2A SDK provides reference implementations, but here is a simplified example showing the core concepts.</p>
+<h3>Offline Python 3.11+ · desk.py</h3>
+<p>Test the application logic behind the server and the client’s decision about a task. The first function handles a validated text part. The second consumes a sequence of already decoded task snapshots for the one example request. The two-read budget makes the waiting case testable without a network or clock.</p>
+<pre><code>from itertools import islice
 
-<pre><code>from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
-import uuid
+def seating(text: str) -&gt; str:
+    fields = text.split()
+    rooms = {"cedar": ("R1", 8), "maple": ("R2", 4)}
+    if len(fields) != 2 or fields[0] not in rooms:
+        raise ValueError("expected room and group size")
+    room, size = fields
+    if not (1 &lt;= len(size) &lt;= 2 and size.isascii() and size.isdecimal()
+            and 1 &lt;= int(size) &lt;= 50):
+        raise ValueError("invalid group size")
+    record, seats = rooms[room]
+    n = seats - int(size)
+    balance = f"{n} spare" if n &gt;= 0 else f"{-n} short"
+    return f"{record} {room}: {balance}. Availability unknown."
 
-app = FastAPI()
+def check_cedar(tasks, task_id):
+    expected = "R1 cedar: 2 spare. Availability unknown."
+    for task in islice(tasks, 2):
+        if task["id"] != task_id:
+            raise ValueError("wrong task")
+        state = task["status"]["state"]
+        if state in ("TASK_STATE_SUBMITTED", "TASK_STATE_WORKING"):
+            continue
+        if state == "TASK_STATE_INPUT_REQUIRED":
+            return "ask user"
+        if state == "TASK_STATE_AUTH_REQUIRED":
+            return "seek authorisation"
+        if state == "TASK_STATE_COMPLETED":
+            outputs = task.get("artifacts", [])
+            if (len(outputs) == 1 and outputs[0].get("artifactId")
+                    and outputs[0]["parts"] == [{"text": expected}]):
+                return "verified"
+            return "review report"
+        if state in ("TASK_STATE_FAILED", "TASK_STATE_REJECTED",
+                     "TASK_STATE_CANCELED"):
+            return "unsuccessful"
+        return "unknown state"
+    return "unresolved"
 
-# In-memory task store (use a database in production)
-tasks = {}
+def snapshot(state):
+    return {"id": "t1", "contextId": "c1",
+            "status": {"state": "TASK_STATE_" + state}}
 
-@app.get("/.well-known/agent.json")
-async def agent_card():
-    """Serve the Agent Card for discovery."""
-    return {
-        "name": "Summary Agent",
-        "description": "Summarises documents and articles.",
-        "url": "https://my-agent.example.com",
-        "version": "1.0.0",
-        "protocol": "a2a/1.0",
-        "skills": [{
-            "id": "summarise",
-            "name": "Summarise Text",
-            "description": "Create a concise summary of any text input.",
-            "inputModes": ["text/plain"],
-            "outputModes": ["text/plain"]
-        }],
-        "capabilities": {"streaming": False}
-    }
+waiting = snapshot("SUBMITTED")
+done = snapshot("COMPLETED")
+done["artifacts"] = [{"artifactId": "a1",
+                      "parts": [{"text": seating("cedar 6")}]}]
+assert check_cedar([waiting, done], "t1") == "verified"
+assert check_cedar([waiting, waiting, done], "t1") == "unresolved"
+assert check_cedar([snapshot("INPUT_REQUIRED")], "t1") == "ask user"
+assert check_cedar([snapshot("FAILED")], "t1") == "unsuccessful"
+assert check_cedar([snapshot("COMPLETED")], "t1") == "review report"
+assert seating("maple 6") == "R2 maple: 2 short. Availability unknown."
+print("6 checks passed")</code></pre>
+<p>Run <code>python desk.py</code> with assertions enabled. Expect <code>6 checks passed</code>. The third snapshot in the second test is never read. The fifth test has a successful task but no evidence. Requiring one exact text part is our local test rule. Other valid A2A applications may produce several parts or no artifacts.</p>
+<h3>Test access to a stored task</h3>
+<p>Append this in-memory handler to <code>desk.py</code>. Here the server finishes the work immediately. The methods return just the RPC result bodies. The application receives <code>principal</code> from a trusted authentication layer, never from the message text. For this example only the creator can read a task.</p>
+<pre><code>from copy import deepcopy
+from itertools import count
 
-@app.post("/")
-async def handle_jsonrpc(request: Request):
-    """Handle A2A JSON-RPC requests."""
-    body = await request.json()
-    method = body.get("method")
+class Desk:
+    def __init__(self):
+        self.ids = count(1)
+        self.tasks = {}
 
-    if method == "tasks/send":
-        return await handle_task_send(body)
-    elif method == "tasks/get":
-        return await handle_task_get(body)
-    else:
-        return JSONResponse({"jsonrpc": "2.0", "error": {
-            "code": -32601, "message": f"Unknown method: {method}"
-        }, "id": body.get("id")})
+    def submit(self, principal: str, text: str):
+        answer = seating(text)
+        number = next(self.ids)
+        task = {
+            "id": f"t{number}", "contextId": f"c{number}",
+            "status": {"state": "TASK_STATE_COMPLETED"},
+            "artifacts": [{"artifactId": "a1", "parts": [{"text": answer}]}]
+        }
+        self.tasks[principal, task["id"]] = task
+        return {"task": deepcopy(task)}
 
-async def handle_task_send(body: dict) -> JSONResponse:
-    """Process a new task."""
-    params = body["params"]
-    task_id = params.get("id", str(uuid.uuid4()))
-    message_text = params["message"]["parts"][0]["text"]
+    def get(self, principal: str, task_id: str):
+        return deepcopy(self.tasks[principal, task_id])
 
-    # Process the task (in production, do this async with a queue)
-    import anthropic
-    client = anthropic.Anthropic()
-    response = client.messages.create(
-        model="claude-sonnet-4-20250514", max_tokens=1024,
-        system="You create clear, concise summaries.",
-        messages=[{"role": "user", "content": f"Summarise:\n{message_text}"}]
-    )
-    summary = response.content[0].text
-
-    task_result = {
-        "id": task_id,
-        "status": {"state": "completed"},
-        "artifacts": [{
-            "parts": [{"type": "text", "text": summary}]
-        }]
-    }
-    tasks[task_id] = task_result
-    return JSONResponse({"jsonrpc": "2.0", "result": task_result, "id": body["id"]})
-
-async def handle_task_get(body: dict) -> JSONResponse:
-    """Return task status and results."""
-    task_id = body["params"]["id"]
-    if task_id in tasks:
-        return JSONResponse({"jsonrpc": "2.0", "result": tasks[task_id], "id": body["id"]})
-    return JSONResponse({"jsonrpc": "2.0", "error": {
-        "code": -32602, "message": "Task not found"
-    }, "id": body["id"]})</code></pre>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>For production A2A servers, use the official <code>a2a-python</code> SDK from Google rather than building from scratch. It handles JSON-RPC parsing, SSE streaming, task state management, and authentication out of the box.</p></div>
+desk = Desk()
+receipt = desk.submit("owner", "cedar 6")
+task_id = receipt["task"]["id"]
+receipt["task"]["artifacts"].clear()
+assert check_cedar([desk.get("owner", task_id)], task_id) == "verified"
+try:
+    desk.get("other", task_id)
+except KeyError:
+    print("task unavailable")
+else:
+    raise AssertionError("wrong reader")</code></pre>
+<p>Modifying the reply must leave the stored copy intact. A different caller gets <code>task unavailable</code> even with the correct ID. A real adapter maps an inaccessible task to the protocol’s <code>TaskNotFoundError</code>. The counter is local to this one process and restarts with it.</p>
+<div class="callout tip"><div class="callout-label">From handler to server</div><p>This exercise omits the transport and assumes schema-checked inputs. To build a server, use a compatible version of the <a href="https://github.com/a2aproject/a2a-python">official Python SDK</a>, publish the card and connect a request handler to authenticated task storage. Enforce <a href="https://a2a-protocol.org/v1.0.0/specification/#7-authentication-and-authorization">access checks</a> on each operation, including reads and cancellation. Test cross-user isolation, deadlines and malformed requests explicitly.</p></div>
 
 <span class="section-anchor" id="s7"></span>
 <div class="section-header">
   <span class="section-num">7</span>
   <h2>The Future</h2>
 </div>
-<p>The combination of MCP and A2A creates the foundation for an <strong>open agent ecosystem</strong>. Agents built with any framework can discover each other, delegate tasks, and exchange results &mdash; just as web services communicate via REST APIs today.</p>
-<p>Key trends to watch:</p>
-<ul>
-  <li><strong>Agent marketplaces</strong> &mdash; directories where organisations publish A2A-compliant agents, similar to API marketplaces</li>
-  <li><strong>Cross-organisation collaboration</strong> &mdash; agents from different companies working together on shared workflows (e.g., supply chain coordination)</li>
-  <li><strong>Agent identity and trust</strong> &mdash; verifiable agent credentials and capability attestations to ensure you are delegating to a trustworthy agent</li>
-  <li><strong>Standardised billing</strong> &mdash; protocols for agents to negotiate and pay for services rendered by other agents</li>
-</ul>
-<div class="callout note"><div class="callout-label">NOTE</div><p>A2A is still an evolving standard. As of early 2026, the core protocol is stable, but extensions for billing, trust, and advanced discovery are still being developed. Follow the <a href="https://github.com/google/A2A" style="color:var(--blue)">official A2A repository</a> for updates.</p></div>
+<p>Before upgrading a client or accepting a new partner, replay a small set of known exchanges. Retain a direct message, an interrupted task, a completed report and an RPC error. Confirm that the client still chooses the right interface and never treats an unavailable result as a successful booking.</p>
+<div class="callout note"><div class="callout-label">Exercise</div><p>Keep <code>t1</code> and the completed status but change the text to “Cedar booked”. The local check should return <code>review report</code>. Now restore the correct text and change the task ID to <code>t2</code>. You should get <code>ValueError</code> before content review. These tests distinguish an unsupported claim from a reply to the wrong assignment.</p></div>
 
 <a href="module_13_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 13 &mdash; Safety &amp; Guardrails</p></div></a>
   </main>

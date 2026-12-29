@@ -31,32 +31,35 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="en" href="module_09_EN.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI智能体</a><span class="sep">/</span><span class="crumb">模块9</span>
+  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI 智能体</a><span class="sep">/</span><span class="crumb">模块9</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 9 / 15</button>
-    <div class="dropdown-menu">
-      <a href="module_01_ZH.html">1 &mdash; 什么是AI智能体？</a>
-      <a href="module_02_ZH.html">2 &mdash; 环境搭建与API配置</a>
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">模块 9 / 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
+      <a href="module_01_ZH.html">1 &mdash; 什么是 AI 智能体？</a>
+      <a href="module_02_ZH.html">2 &mdash; 环境搭建与 API 配置</a>
       <a href="module_03_ZH.html">3 &mdash; 提示工程</a>
-      <a href="module_04_ZH.html">4 &mdash; 第一次API调用</a>
+      <a href="module_04_ZH.html">4 &mdash; 第一次 API 调用</a>
       <a href="module_05_ZH.html">5 &mdash; 构建智能体循环</a>
-      <a href="module_06_ZH.html">6 &mdash; 工具调用与Function Calling</a>
+      <a href="module_06_ZH.html">6 &mdash; 工具调用与函数调用</a>
       <a href="module_07_ZH.html">7 &mdash; 记忆与上下文管理</a>
       <a href="module_08_ZH.html">8 &mdash; RAG &mdash; 检索增强生成</a>
-      <a href="module_09_ZH.html" class="active">9 &mdash; MCP &mdash; 构建你自己的服务器</a>
-      <a href="module_10_ZH.html">10 &mdash; LangChain与CrewAI</a>
+      <a href="module_09_ZH.html" class="active" aria-current="page">9 &mdash; MCP &mdash; 构建你自己的服务器</a>
+      <a href="module_10_ZH.html">10 &mdash; LangChain 与 CrewAI</a>
       <a href="module_11_ZH.html">11 &mdash; 多智能体编排</a>
-      <a href="module_12_ZH.html">12 &mdash; A2A协议</a>
+      <a href="module_12_ZH.html">12 &mdash; A2A 协议</a>
       <a href="module_13_ZH.html">13 &mdash; 安全与护栏</a>
       <a href="module_14_ZH.html">14 &mdash; 测试与评估</a>
       <a href="module_15_ZH.html">15 &mdash; 部署与最佳实践</a>
     </div>
   </div>
-  <a href="module_09_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a href="module_09_EN.html" class="lang-switch" lang="en" hreflang="en" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -67,7 +70,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
     <div class="module-hero">
       <div class="series">AI智能体系列 &mdash; Ran Wei</div>
       <h1 class="module-title">模块9: <em>MCP &mdash; 构建你自己的服务器</em></h1>
-      <p class="module-lead">构建自己的MCP服务器。</p>
+      <p class="module-lead">为助手提供会议室目录和会议预览功能。追踪宿主能发现哪些能力、获准调用哪些工具，并检查服务器确实不会预订会议室。</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,18 +78,14 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>什么是MCP？</h2>
 </div>
-<p><strong>模型上下文协议（MCP）</strong>是Anthropic创建的开放标准，用于将AI智能体连接到外部工具和数据源。在MCP之前，每个AI应用都必须为每个工具构建自定义集成 &mdash; 一个应用的Slack集成和另一个应用的Slack集成完全不同。MCP标准化了这些连接，使得一次构建的工具集成可以与任何兼容MCP的主机一起工作。</p>
-<p>可以把它想象成<strong>AI的USB-C</strong>。就像USB-C在设备和外设之间提供通用连接器一样，MCP在AI智能体和工具之间提供通用协议。Anthropic于2025年12月将MCP捐赠给Linux基金会，目前所有语言的SDK月下载量已超过9700万次。</p>
-<p>MCP之所以重要，是因为它解决了<strong>N x M集成问题</strong>。没有MCP时，N个AI应用各需要M个自定义集成，总共N*M个集成。有了MCP，每个工具构建一个服务器，每个应用构建一个客户端，总共只需N+M个集成。</p>
-
-<div class="callout analogy"><div class="callout-label">类比</div><p>在USB出现之前，每台打印机、扫描仪和键盘都有不同的连接器。您需要为每种组合准备特定的电缆和驱动程序。USB统一了这一切 &mdash; 任何设备都能与任何电脑配合使用。MCP对AI工具做了同样的事情：为您的数据库构建一个MCP服务器，它就能与Claude Desktop、VS Code、Cursor以及任何其他MCP主机一起工作。</p></div>
-
+<p>团队希望几个助手都能回答同一个问题：“六个人能在 Cedar 会议室开 45 分钟的会吗？”每个助手都需要发现会议室服务、说明输入并读取回复。<a href="https://modelcontextprotocol.io/docs/learn/architecture">模型上下文协议</a>（MCP）规定了宿主应用与服务器之间的交互方式。</p>
+<p>假设三个应用都要连接五项服务，分别编写适配器可能需要 15 套集成。若每个应用复用一套协议实现、每项服务各有一个服务器，则共有八个组件。常见的 <strong>N × M 与 N + M</strong> 比较统计的是实现数量。每条实际使用的连接仍需配置、授权和测试。</p>
+<div class="callout analogy"><div class="callout-label">类比</div><p>通用接头能帮助设备通信，还要检查双方都支持哪些功能。MCP 宿主可能列出会议室工具，却没有选择提示模板的界面。</p></div>
 <div class="table-wrap"><table>
-  <tr><th>没有MCP</th><th>有MCP</th></tr>
-  <tr><td>每个应用每个工具都需要自定义集成</td><td>每个工具一个服务器，到处都能用</td></tr>
-  <tr><td>不同的API、格式、认证方法</td><td>标准化的协议和消息格式</td></tr>
-  <tr><td>智能体与工具紧耦合</td><td>通过协议松耦合</td></tr>
-  <tr><td>难以在项目间共享工具</td><td>可复用服务器的社区注册表</td></tr>
+  <tr><th>设计问题</th><th>专用适配器</th><th>MCP</th></tr>
+  <tr><td>如何发现可用工具？</td><td>查阅各服务文档</td><td>向服务器请求 <code>tools/list</code></td></tr>
+  <tr><td>如何调用工具？</td><td>构造服务专用请求</td><td>通过 <code>tools/call</code> 传入工具名和参数</td></tr>
+  <tr><td>谁能预订会议室？</td><td>由服务策略决定</td><td>仍由服务策略决定</td></tr>
 </table></div>
 
 <span class="section-anchor" id="s2"></span>
@@ -94,260 +93,145 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">2</span>
   <h2>架构</h2>
 </div>
-<p>MCP遵循客户端-服务器架构，有三个不同的角色。理解这些角色是正确构建和集成MCP服务器的关键。</p>
-
+<p>从界面发出的提问一直追踪到返回结果。模型可以建议调用，宿主可以拒绝。即使请求并非来自模型，服务器也必须检查访问权限和输入。</p>
 <div class="card-grid">
-  <div class="card"><h3>MCP主机</h3><p>用户交互的AI应用。例如：Claude Desktop、带Copilot的VS Code、Cursor，或您自己的自定义智能体应用。主机管理一个或多个MCP客户端。</p></div>
-  <div class="card"><h3>MCP客户端</h3><p>一个协议客户端（由MCP SDK提供），与单个MCP服务器保持1:1连接。主机为其连接的每个服务器创建一个客户端。</p></div>
-  <div class="card"><h3>MCP服务器</h3><p>一个轻量级程序，通过MCP协议暴露功能。每个服务器提供<strong>工具</strong>、<strong>资源</strong>和<strong>提示</strong>的某种组合。</p></div>
+<div class="card"><h3>MCP 宿主</h3><p>应用向用户展示请求，管理客户端，并决定哪些结果可以进入对话。</p></div>
+<div class="card"><h3>MCP 客户端</h3><p>宿主为各个服务器连接使用相应的客户端。客户端处理协议消息并向宿主报告错误。</p></div>
+<div class="card"><h3>MCP 服务器</h3><p>程序只公开选定的操作和数据。本例使用固定目录，无须日历凭据。</p></div>
 </div>
-
-<p>通信流程为：<strong>用户 &rarr; 主机 &rarr; 客户端 &rarr; 服务器 &rarr; 外部系统</strong>。主机内的LLM决定调用哪些工具，客户端将请求发送到相应的服务器，服务器执行操作并返回结果，客户端将结果传回主机。</p>
-
-<h3>MCP原语</h3>
+<h3>MCP 原语</h3>
+<p>表中列出典型的发起方。<a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">工具规范</a>允许宿主自行设计交互。对于影响重大的操作，清晰可见的确认步骤尤其重要。</p>
 <div class="table-wrap"><table>
-  <tr><th>原语</th><th>描述</th><th>控制方</th><th>示例</th></tr>
-  <tr><td>工具</td><td>模型可以调用的函数以执行操作</td><td>模型控制（LLM决定何时调用）</td><td>发送邮件、查询数据库、创建文件</td></tr>
-  <tr><td>资源</td><td>应用可以访问的只读数据</td><td>应用控制（主机决定何时读取）</td><td>文件内容、数据库schema、API文档</td></tr>
-  <tr><td>提示</td><td>带参数的可复用提示模板</td><td>用户控制（用户选择使用哪个提示）</td><td>"总结此文档"、"审查此PR"</td></tr>
+  <tr><th>原语</th><th>典型发起方</th><th>目录示例</th></tr>
+  <tr><td>工具</td><td>模型建议执行操作</td><td>计算剩余座位</td></tr>
+  <tr><td>资源</td><td>应用选择上下文</td><td>按 URI 读取会议室说明</td></tr>
+  <tr><td>提示模板</td><td>用户选择模板</td><td>准备会议简报</td></tr>
 </table></div>
-
-<div class="callout note"><div class="callout-label">注意</div><p>MCP支持两种传输机制：<strong>stdio</strong>（标准输入/输出，用于本地服务器）和<strong>SSE</strong>（HTTP上的Server-Sent Events，用于远程服务器）。Stdio更简单，更常用于本地开发；SSE支持将MCP服务器作为Web服务托管。</p></div>
+<div class="callout note"><div class="callout-label">传输</div><p><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports">标准传输方式</a>包括 <strong>stdio</strong> 和 <strong>Streamable HTTP</strong>。本地宿主可以启动子进程，通过标准输入输出交换消息。HTTP 可用 JSON 或服务器发送事件（SSE）流回复。采用独立 HTTP+SSE 传输的旧示例遵循较早的协议版本。</p></div>
 
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>构建MCP服务器</h2>
 </div>
-<p>Python MCP SDK提供了 <code>FastMCP</code>，一个高级API，使构建服务器像编写带装饰器的Python函数一样简单。每个装饰过的函数都成为任何MCP主机可以发现和使用的工具、资源或提示。</p>
+<h3>离线 Python 3.11+ · meeting.py</h3>
+<p>先实现操作本身。两间虚构会议室各有固定容量，会议时长以 15 分钟为单位，最长两小时。座位差为负是有效结果。查询未知会议室属于无效请求。两种结果都无法说明某个时段会议室是否空闲。</p>
+<pre><code>ROOMS = {"cedar": 8, "maple": 4}
 
-<pre><code>pip install mcp[cli]</code></pre>
+def preview(room: str, people: int, minutes: int = 45) -&gt; dict[str, int]:
+    """Return spare seats and duration. No availability check or booking."""
+    if type(room) is not str or room not in ROOMS:
+        raise ValueError("unknown room")
+    if type(people) is not int or not 1 &lt;= people &lt;= 50:
+        raise ValueError("expected 1 to 50 people")
+    if type(minutes) is not int or minutes not in range(15, 121, 15):
+        raise ValueError("invalid duration")
+    return {"spare_seats": ROOMS[room] - people, "minutes": minutes}
 
-<h3>完整的示例服务器</h3>
-<pre><code>from mcp.server.fastmcp import FastMCP
-import json
-import sqlite3
-from datetime import datetime
+if __name__ == "__main__":
+    assert preview("cedar", 6) == {"spare_seats": 2, "minutes": 45}
+    assert preview("maple", 6)["spare_seats"] == -2
+    for args in [("oak", 1, 15), ("cedar", 0, 15), ("maple", 2, 20)]:
+        try:
+            preview(*args)
+        except ValueError:
+            continue
+        raise AssertionError(args)
+    print("5 checks passed")</code></pre>
+<p>保存文件，开启断言并运行 <code>python meeting.py</code>。Cedar 还剩两个座位。试试八人在 Cedar 开 120 分钟的会，再把时长改为 135 分钟。前者应刚好坐满，后者应引发错误。</p>
+<h3>SDK 示例 · server.py</h3>
+<p>下面的适配器使用<a href="https://py.sdk.modelcontextprotocol.io/">官方 Python SDK 2.x</a>。<a href="https://py.sdk.modelcontextprotocol.io/migration/">迁移指南</a>说明了旧示例为何导入 <code>FastMCP</code>。如需试用适配器，请使用 Python 3.11 或更高版本的新虚拟环境。安装命令需要访问软件包源。将代码与 <code>meeting.py</code> 放在同一目录。</p>
+<pre><code>python -m pip install "mcp[cli]&gt;=2,&lt;3"</code></pre>
+<pre><code>from mcp.server import MCPServer
+from meeting import ROOMS, preview
 
-# Create the MCP server
-mcp = FastMCP("Company Tools", version="1.0.0")
-
-# --- TOOLS (model-controlled) ---
-
-@mcp.tool()
-def get_stock_price(symbol: str) -> str:
-    """Get the current stock price for a given ticker symbol.
-
-    Args:
-        symbol: Stock ticker symbol, e.g., 'AAPL', 'GOOGL', 'MSFT'
-
-    Returns:
-        Current price and daily change as a formatted string.
-    """
-    # In production, call a real API like Alpha Vantage or Yahoo Finance
-    prices = {
-        "AAPL": {"price": 227.50, "change": +1.2},
-        "GOOGL": {"price": 178.30, "change": -0.8},
-        "MSFT": {"price": 445.20, "change": +2.1},
-    }
-    data = prices.get(symbol.upper())
-    if not data:
-        return f"Unknown symbol: {symbol}"
-    sign = "+" if data["change"] >= 0 else ""
-    return f"{symbol.upper()}: ${data['price']:.2f} ({sign}{data['change']}%)"
+mcp = MCPServer("Company Tools")
 
 @mcp.tool()
-def query_employees(department: str = "", role: str = "") -> str:
-    """Search the employee directory by department and/or role.
-
-    Args:
-        department: Filter by department name (optional)
-        role: Filter by job role (optional)
-
-    Returns:
-        JSON array of matching employees with name, role, department, email.
+def preview_meeting(room: str, people: int, minutes: int = 45) -&gt; dict[str, int]:
+    """Check spare seats in cedar or maple for 1–50 people.
+    Duration is 15–120 minutes in 15-minute steps. Never books a room.
     """
-    conn = sqlite3.connect("company.db")
-    conn.row_factory = sqlite3.Row
-    query = "SELECT name, role, department, email FROM employees WHERE 1=1"
-    params = []
-    if department:
-        query += " AND department LIKE ?"
-        params.append(f"%{department}%")
-    if role:
-        query += " AND role LIKE ?"
-        params.append(f"%{role}%")
-    rows = conn.execute(query, params).fetchall()
-    conn.close()
-    return json.dumps([dict(r) for r in rows], indent=2)
+    return preview(room, people, minutes)
 
-@mcp.tool()
-def create_calendar_event(
-    title: str, date: str, time: str, duration_minutes: int = 60
-) -> str:
-    """Create a new calendar event.
-
-    Args:
-        title: Event title
-        date: Date in YYYY-MM-DD format
-        time: Start time in HH:MM format (24-hour)
-        duration_minutes: Duration in minutes (default: 60)
-    """
-    # In production, call Google Calendar or Outlook API
-    return json.dumps({
-        "status": "created",
-        "event": {"title": title, "date": date, "time": time,
-                  "duration": duration_minutes}
-    })
-
-# Run the server
 if __name__ == "__main__":
     mcp.run(transport="stdio")</code></pre>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>为每个工具编写<strong>详细的文档字符串</strong>。MCP SDK将这些提取为LLM读取的工具描述。包括参数描述、预期格式和返回值文档。文档字符串的质量直接决定了LLM使用工具的效果。</p></div>
-
-<div class="callout pitfall"><div class="callout-label">陷阱</div><p>MCP工具必须返回<strong>字符串</strong>。如果您的函数返回dict或list，请先序列化为JSON。MCP协议通过文本通信，非字符串返回值会导致错误。</p></div>
+<div class="callout tip"><div class="callout-label">测试边界</div><p>SDK 通过函数签名和文档字符串描述<a href="https://py.sdk.modelcontextprotocol.io/servers/tools/">工具</a>。检查发布的模式，除了在 Python 中直接测试，也要通过客户端测试无效参数。模式验证器可能在调用处理函数前转换输入。</p></div>
+<div class="callout pitfall"><div class="callout-label">输出类型</div><p>SDK 支持从带类型标注的返回值生成<a href="https://py.sdk.modelcontextprotocol.io/servers/structured-output/">结构化输出</a>。先检查结果是否报错、字段是否符合预期，再使用 <code>structuredContent</code>。手动将所有字典序列化为字符串会丢失这种区分。</p></div>
 
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>资源与提示</h2>
 </div>
-<p>除了工具之外，MCP服务器还暴露<strong>资源</strong>（只读数据）和<strong>提示</strong>（可复用模板）。资源让主机应用可以浏览和读取数据，而无需LLM决定这样做。提示提供用户可以触发的预构建交互模式。</p>
-
+<p>将下面两段代码都插入 <code>server.py</code> 末尾 <code>if __name__</code> 代码块的<strong>上方</strong>。<a href="https://py.sdk.modelcontextprotocol.io/run/">服务器循环</a>在运行期间会阻塞，因此要先注册处理函数。</p>
 <h3>资源</h3>
-<pre><code>@mcp.resource("company://docs/{doc_name}")
-def get_document(doc_name: str) -> str:
-    """Read a company document by name.
-
-    Exposes documents like:
-      company://docs/vacation-policy
-      company://docs/expense-guidelines
-    """
-    docs_dir = "./company_docs"
-    path = f"{docs_dir}/{doc_name}.md"
-    try:
-        with open(path, "r") as f:
-            return f.read()
-    except FileNotFoundError:
-        return f"Document '{doc_name}' not found."
-
-@mcp.resource("company://metrics/dashboard")
-def get_dashboard_metrics() -> str:
-    """Get current company metrics dashboard data."""
-    # In production, query your metrics database
-    return json.dumps({
-        "revenue_mtd": "$2.4M",
-        "active_users": 15420,
-        "uptime": "99.97%",
-        "open_tickets": 23
-    }, indent=2)</code></pre>
-
+<p>应用可以读取 <code>company://rooms/cedar</code>。<a href="https://py.sdk.modelcontextprotocol.io/servers/resources/">资源模板</a>从固定映射中选取记录。会议室名称不会被拼成文件路径。</p>
+<pre><code>@mcp.resource("company://rooms/{room}")
+def room_info(room: str) -&gt; str:
+    """Read a room's seating capacity."""
+    if type(room) is not str or room not in ROOMS:
+        raise ValueError("unknown room")
+    return f"{room}: {ROOMS[room]} seats"</code></pre>
 <h3>提示模板</h3>
-<pre><code>from mcp.server.fastmcp import Context
-
-@mcp.prompt()
-def review_code(language: str, code: str) -> str:
-    """Review code for bugs, style issues, and improvements."""
-    return f"""Please review the following {language} code for:
-1. Bugs and potential errors
-2. Style and readability issues
-3. Performance improvements
-4. Security concerns
-
-Code to review:
-```{language}
-{code}
-```
-
-Provide specific, actionable feedback with code examples for each issue found."""
-
-@mcp.prompt()
-def summarise_meeting(notes: str) -> str:
-    """Summarise meeting notes into action items and decisions."""
-    return f"""Analyse these meeting notes and produce:
-1. A 2-3 sentence summary
-2. Key decisions made
-3. Action items with owners and deadlines
-
-Meeting notes:
-{notes}"""</code></pre>
-
-<div class="callout note"><div class="callout-label">注意</div><p>工具、资源和提示之间的区别在于<strong>谁来控制它们</strong>。工具是模型控制的（LLM决定调用它们）。资源是应用控制的（主机根据需要读取它们）。提示是用户控制的（用户从菜单中选择它们）。</p></div>
+<p><a href="https://py.sdk.modelcontextprotocol.io/servers/prompts/">提示模板</a>向宿主返回可用的消息。获取模板本身不会运行模型。本模板复用同一目录。</p>
+<pre><code>@mcp.prompt()
+def meeting_brief(room: str) -&gt; str:
+    """Prepare a capacity brief for one room."""
+    if type(room) is not str or room not in ROOMS:
+        raise ValueError("unknown room")
+    return (f"Describe {room}, which seats {ROOMS[room]} people. "
+            "Explain that availability still needs checking.")</code></pre>
+<div class="callout note"><div class="callout-label">信任边界</div><p>外部资源或提示模板可能包含误导性指令。应在文本之外实施授权，限制可用工具，并在真正预订前取得明确同意。本服务器不提供预订操作。</p></div>
 
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>连接Claude Desktop</h2>
 </div>
-<p>Claude Desktop是测试和个人使用中最常见的MCP主机。要连接您的服务器，您需要编辑Claude Desktop配置文件并添加您的服务器定义。</p>
-
-<h3>配置文件位置</h3>
+<h3>可选的本地配置</h3>
+<p><a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">本地服务器指南</a>介绍了如何编辑 Claude Desktop 配置。先核对本地策略。注册命令意味着允许宿主以本地权限运行程序。只注册可信的代码和依赖。</p>
 <ul>
-  <li><strong>macOS:</strong> <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></li>
-  <li><strong>Windows:</strong> <code>%APPDATA%\Claude\claude_desktop_config.json</code></li>
+<li>macOS · <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></li>
+<li>Windows · <code>%APPDATA%\Claude\claude_desktop_config.json</code></li>
+<li>Linux · <code>~/.config/Claude/claude_desktop_config.json</code></li>
 </ul>
-
-<h3>配置格式</h3>
+<p>将条目合并到已有的 <code>mcpServers</code> 对象中。把示例中的两条路径换成虚拟环境内 Python 解释器和脚本的绝对路径。Windows 下要转义 JSON 中的反斜杠。此服务器不需要密钥。</p>
 <pre><code>{
   "mcpServers": {
     "company-tools": {
-      "command": "python",
-      "args": ["/absolute/path/to/server.py"],
-      "env": {
-        "DATABASE_URL": "sqlite:///company.db",
-        "API_KEY": "your-api-key-here"
-      }
-    },
-    "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxxxx"
-      }
+      "command": "/absolute/path/.venv/bin/python",
+      "args": ["/absolute/path/server.py"]
     }
   }
 }</code></pre>
-
-<p>保存配置并重启Claude Desktop后，您的工具将出现在工具菜单中（锤子图标）。Claude会自动发现您服务器暴露的所有工具、资源和提示。</p>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>在连接到Claude Desktop之前，使用<strong>MCP Inspector</strong>调试您的服务器。运行 <code>mcp dev server.py</code> 启动一个交互式Web UI，让您直接测试每个工具、资源和提示。</p></div>
-
-<h3>使用MCP Inspector测试</h3>
-<pre><code># Install the CLI tools
-pip install "mcp[cli]"
-
-# Launch the inspector (opens a web UI)
-mcp dev server.py
-
-# Or test from the command line
-mcp run server.py</code></pre>
+<h3>使用 MCP Inspector 测试</h3>
+<p>启用宿主集成之前，可选用 <a href="https://modelcontextprotocol.io/docs/tools/inspector">MCP Inspector</a> 测试三类原语。在已激活的 SDK 环境中，下面的<a href="https://py.sdk.modelcontextprotocol.io/run/">开发命令</a>通过 Node.js 的 <code>npx</code> 和 <a href="https://github.com/modelcontextprotocol/python-sdk/blob/main/src/mcp/cli/cli.py"><code>uv</code></a> 启动 Inspector 和服务器。确保两者都在 <code>PATH</code> 中。命令可能下载软件包，请先审查依赖，将测试环境限制在本机。</p>
+<pre><code>mcp dev server.py</code></pre>
+<div class="callout tip"><div class="callout-label">追踪一次请求</div><p>列出工具，找到 <code>preview_meeting</code>。使用 <code>{"room":"cedar","people":6}</code> 调用它。预期剩两个座位，时长 45 分钟。再分别读取会议室 URI 和获取提示模板。重启宿主后，核对其界面提供了哪些功能。普通日志不要写到标准输出，因为 stdio 将该通道留给协议消息。</p></div>
 
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>MCP生态</h2>
 </div>
-<p>MCP生态系统自协议发布以来增长迅速。有大量用于常见集成的预构建服务器、多种语言的SDK，以及不断壮大的开发者社区在构建和共享服务器。</p>
-
+<p>复用服务器可以节省工作量，但引入目录查询服务和引入能写入日历的服务需要不同的审查。<a href="https://modelcontextprotocol.io/registry/about">MCP 注册表</a>发布服务器元数据。仅凭收录信息无法判断程序是否适用于你的数据。</p>
 <div class="card-grid">
-  <div class="card"><h3>预构建服务器</h3><p>GitHub、Slack、PostgreSQL、SQLite、文件系统、Google Drive、Brave Search、Puppeteer等，均可从官方注册表获取。</p></div>
-  <div class="card"><h3>多语言SDK</h3><p>Python、TypeScript、Java、C#、Go和Kotlin的官方SDK。用您选择的语言构建MCP服务器。</p></div>
-  <div class="card"><h3>MCP Inspector</h3><p>内置调试工具。在连接到主机之前，通过Web UI与服务器的工具、资源和提示进行交互。</p></div>
-  <div class="card"><h3>社区注册表</h3><p>在官方注册表中浏览和共享MCP服务器。只需一条命令即可安装社区服务器。</p></div>
+<div class="card"><h3>发布者</h3><p>核实谁维护软件包、可执行文件来自何处。</p></div>
+<div class="card"><h3>依赖</h3><p>记录审查过的版本，隔离测试升级。</p></div>
+<div class="card"><h3>权限</h3><p>让目录查询只能访问当前调用方所需的记录。</p></div>
+<div class="card"><h3>可观测性</h3><p>记录结果和耗时，避免在日志中保留私人会议记录。</p></div>
 </div>
-
 <div class="table-wrap"><table>
-  <tr><th>预构建服务器</th><th>功能</th><th>安装</th></tr>
-  <tr><td>Filesystem</td><td>在允许的目录中读取、写入、搜索文件</td><td><code>npx @modelcontextprotocol/server-filesystem</code></td></tr>
-  <tr><td>GitHub</td><td>仓库、Issue、PR、代码搜索</td><td><code>npx @modelcontextprotocol/server-github</code></td></tr>
-  <tr><td>PostgreSQL</td><td>查询数据库、检查schema</td><td><code>npx @modelcontextprotocol/server-postgres</code></td></tr>
-  <tr><td>Brave Search</td><td>通过Brave API进行网络搜索</td><td><code>npx @modelcontextprotocol/server-brave-search</code></td></tr>
-  <tr><td>Puppeteer</td><td>浏览器自动化、截图</td><td><code>npx @modelcontextprotocol/server-puppeteer</code></td></tr>
+  <tr><th>测试</th><th>预期结果</th><th>检查目标</th></tr>
+  <tr><td>Cedar，八人</td><td>零个空位</td><td>容量边界是否含等号</td></tr>
+  <tr><td>Maple，六人</td><td>缺两个座位</td><td>负数结果是否得到保留</td></tr>
+  <tr><td>未知会议室</td><td>报错且不返回目录内容</td><td>错误处理</td></tr>
+  <tr><td>重复相同调用</td><td>相同预览，没有预订</td><td>无外部影响</td></tr>
 </table></div>
+<div class="callout note"><div class="callout-label">设计练习</div><p>如果要增加预订功能，哪些地方需要改变？将预览和提交分开。让审批对应具体会议室、时间和参会者，在提交时重新核对空闲情况和权限，用请求标识识别重试。参见 <a href="https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices">MCP 安全指南</a>。</p></div>
 
-<div class="callout note"><div class="callout-label">注意</div><p>构建生产级MCP服务器时，始终验证输入、优雅处理错误，并考虑安全影响。MCP服务器本质上是一个AI可以调用的API &mdash; 应用与任何API相同的安全实践（身份验证、速率限制、输入净化、最小权限原则）。</p></div>
-<a href="module_10_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一模块</div><p>模块10 &mdash; LangChain与CrewAI</p></div></a>
+<a href="module_10_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一模块</div><p>模块10 &mdash; LangChain 与 CrewAI</p></div></a>
   </main>
 </div>
 <script>

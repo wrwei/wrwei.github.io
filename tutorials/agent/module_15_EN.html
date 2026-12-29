@@ -31,14 +31,17 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="zh-CN" href="module_15_ZH.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="./" class="crumb" style="text-decoration:none;">AI Agents</a><span class="sep">/</span><span class="crumb">Module 15</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 15 of 15</button>
-    <div class="dropdown-menu">
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">Module 15 of 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
       <a href="module_01_EN.html">1 &mdash; What is an AI Agent?</a>
       <a href="module_02_EN.html">2 &mdash; Environment Setup &amp; API Configuration</a>
       <a href="module_03_EN.html">3 &mdash; Prompt Engineering</a>
@@ -53,10 +56,10 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
       <a href="module_12_EN.html">12 &mdash; A2A Protocol</a>
       <a href="module_13_EN.html">13 &mdash; Safety &amp; Guardrails</a>
       <a href="module_14_EN.html">14 &mdash; Testing &amp; Evaluation</a>
-      <a href="module_15_EN.html" class="active">15 &mdash; Deployment &amp; Best Practices</a>
+      <a href="module_15_EN.html" class="active" aria-current="page">15 &mdash; Deployment &amp; Best Practices</a>
     </div>
   </div>
-  <a href="module_15_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a href="module_15_ZH.html" class="lang-switch" lang="zh-CN" hreflang="zh-CN" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -67,7 +70,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
     <div class="module-hero">
       <div class="series">AI Agent Series &mdash; Ran Wei</div>
       <h1 class="module-title">Module 15: <em>Deployment &amp; Best Practices</em></h1>
-      <p class="module-lead">Taking your agent from prototype to production: containerisation, monitoring, scaling, cost management, and a comprehensive deployment checklist.</p>
+      <p class="module-lead">Plan a limited release of the library assistant. Use simulated failures, traces and costs to decide when to retry a request, stop new work or roll back a change.</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,387 +78,310 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>Containerisation</h2>
 </div>
-<p>Containerising your agent ensures it runs consistently across development, staging, and production environments. A Docker container packages your agent code, dependencies, and configuration into a single deployable unit.</p>
+<p>Start with a read-only pilot for the library’s opening hours. Use public catalogue data and a local model substitute. No component in the pilot needs permission to change a reservation. Keep the <a href="module_13_EN.html">authorisation checks</a> and <a href="module_14_EN.html">evaluation results</a> with the release candidate. The reservation examples below illustrate why write access stays out of scope.</p>
 
-<h3>Dockerfile for an Agent Service</h3>
-<pre><code># Dockerfile
-FROM python:3.12-slim
+<p><strong>How to use the examples.</strong> The two configuration templates below describe an assumed project. They are for review only. Each subsequent Python block runs independently offline with Python 3.10 or later, the standard library and assertions enabled. No service, credentials or real records are needed.</p>
 
+<h3>Define the image boundary</h3>
+
+<p>An image fixes application files and dependencies for a particular build. It cannot fix the behaviour of a remote model or the contents of a changing catalogue. Record those versions separately. Assume an approved Linux base image selected by digest, with Python and the project’s locked dependencies already installed. A trusted build supplies <code>BASE_IMAGE</code>. The source tree contains a package with <code>src.api</code> and <code>src.check_ready</code>.</p>
+
+<p><strong>Dockerfile template</strong></p>
+<pre><code>ARG BASE_IMAGE
+FROM $BASE_IMAGE
 WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1
+COPY --chown=0:0 src/ ./src/
+USER 10001:10001
+HEALTHCHECK --interval=15s --timeout=3s --retries=3 CMD ["python", "-m", "src.check_ready"]
+CMD ["python", "-m", "src.api"]</code></pre>
 
-# Install dependencies first (cached layer)
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+<p>Review the <a href="https://docs.docker.com/reference/dockerfile/">Dockerfile instructions</a> and <a href="https://docs.docker.com/build/building/best-practices/">build recommendations</a>. The service user needs read access to the package and search access to its directories. Keep the files unwritable by that user. Verify the base image’s entry point is compatible with the command. The readiness check should test the running service locally and exit with zero on success or one on failure, without invoking a paid model.</p>
 
-# Copy application code
-COPY src/ ./src/
-COPY prompts/ ./prompts/
-COPY config/ ./config/
+<h3>Coordinate two services with Compose</h3>
 
-# Non-root user for security
-RUN useradd --create-home appuser
-USER appuser
+<p>Assume the API image above and a separate catalogue image are already available locally. Both services run without root privileges and require no writable storage. The catalogue includes a health check for the ability to serve its public fixture. The names below are placeholders. Verify the actual image digests before a release.</p>
 
-# Health check endpoint
-HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
-  CMD curl -f http://localhost:8000/health || exit 1
+<p><strong>Compose YAML template</strong></p>
+<pre><code>services:
+  catalogue:
+    image: library-catalogue:reviewed
+    pull_policy: never
+    read_only: true
+  api:
+    image: library-api:reviewed
+    pull_policy: never
+    read_only: true
+    depends_on:
+      catalogue:
+        condition: service_healthy
+networks:
+  default:
+    internal: true</code></pre>
 
-EXPOSE 8000
-CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+<p>The <a href="https://docs.docker.com/reference/compose-file/container-spec/">Compose container settings</a> here require local images and a read-only filesystem. Services share an <a href="https://docs.docker.com/reference/compose-file/networks/">internal network</a> and publish no ports in this template. A separate test client on that network could reach the API. <a href="https://docs.docker.com/compose/how-tos/startup-order/">Startup ordering</a> waits for the catalogue’s health check. The API must still handle later outages.</p>
 
-<h3>Docker Compose for Multi-Agent Systems</h3>
-<p>When you have multiple agents running as separate services (as discussed in Module 11), Docker Compose lets you define and run them together.</p>
-<pre><code># docker-compose.yml
-version: "3.9"
-services:
-  orchestrator:
-    build: ./orchestrator
-    ports: ["8000:8000"]
-    environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - REDIS_URL=redis://redis:6379
-    depends_on: [redis]
+<div class="callout tip"><div class="callout-label">Secrets</div><p>The pilot needs no model key. If a later version needs a credential, grant only the relevant service access through a managed secret or <a href="https://docs.docker.com/compose/how-tos/use-secrets/">Compose secret</a>. Exclude private files from the build context, repository and logs. Rotate credentials and check the failure path.</p></div>
 
-  research-agent:
-    build: ./agents/research
-    environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-
-  writer-agent:
-    build: ./agents/writer
-    environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-
-  redis:
-    image: redis:7-alpine
-    volumes: ["redis-data:/data"]
-
-volumes:
-  redis-data:</code></pre>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>Never bake API keys into your Docker image. Use environment variables or a secrets manager (AWS Secrets Manager, HashiCorp Vault, etc.). The <code>.env</code> file should be in your <code>.gitignore</code> and <code>.dockerignore</code>.</p></div>
-
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>Python agent containers can be large (1GB+) due to ML dependencies. Use multi-stage builds and <code>python:3.12-slim</code> as the base to keep images lean. Only install the packages your agent actually needs in production.</p></div>
+<div class="callout pitfall"><div class="callout-label">Health has several meanings</div><p>A slow catalogue can make an API unable to accept work while the process is still healthy. Restarting every copy may add load. In Kubernetes, failed readiness probes can remove a pod from service traffic while repeated liveness failures can trigger a restart. See the <a href="https://kubernetes.io/docs/concepts/workloads/pods/probes/">probe guide</a>.</p></div>
 
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
   <h2>Error Handling</h2>
 </div>
-<p>Production agents face a range of failures: API rate limits, network timeouts, malformed LLM responses, and tool execution errors. Robust error handling with retries and circuit breakers keeps your agent resilient.</p>
+<h3>Limit retries by time and attempts</h3>
 
-<h3>Exponential Backoff with Jitter</h3>
-<pre><code>import time, random
-import anthropic
+<p>A lost response leaves the result unknown. An opening-hours lookup can be repeated within budget. A reservation change might already have succeeded. For a write, record an operation identifier, check the prior outcome and require a service that enforces idempotency before considering another attempt. A denied request or invalid proposal needs correction. See <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS on timeouts and retries</a>.</p>
 
-def call_with_retry(func, max_retries: int = 3, base_delay: float = 1.0):
-    """Call a function with exponential backoff and jitter on failure."""
-    for attempt in range(max_retries + 1):
-        try:
-            return func()
-        except anthropic.RateLimitError:
-            if attempt == max_retries:
-                raise
-            delay = base_delay * (2 ** attempt) + random.uniform(0, 1)
-            print(f"Rate limited. Retrying in {delay:.1f}s (attempt {attempt + 1})")
-            time.sleep(delay)
-        except anthropic.APIStatusError as e:
-            if e.status_code >= 500:  # Server errors are retryable
-                if attempt == max_retries:
-                    raise
-                time.sleep(base_delay * (2 ** attempt))
-            else:
-                raise  # Client errors (4xx) are not retryable
-        except anthropic.APIConnectionError:
-            if attempt == max_retries:
-                raise
-            time.sleep(base_delay * (2 ** attempt))
-    raise Exception("Max retries exceeded")</code></pre>
+<p>In this read-only exercise, allow at most three attempts in all. After each transient failure draw a random delay within an exponentially increasing range to spread retries over time. Here fixed draws make the example reproducible. Reserve 200 ms for the next attempt and respect any minimum waiting time already converted to milliseconds by the adapter. The function calculates a delay without sleeping.</p>
 
-<h3>Circuit Breaker Pattern</h3>
-<p>If an API is consistently failing, stop hitting it and fail fast instead of waiting through retries. A circuit breaker "opens" after a threshold of failures and "closes" after a cooldown period.</p>
-<pre><code>import time
+<p><strong>Python 3.10+</strong></p>
+<pre><code>def delay_ms(failed_attempt, reason, remaining, minimum, draw):
+    if failed_attempt not in (1, 2) or reason not in ("busy", "timeout"):
+        return None
+    if min(remaining, minimum, draw) &lt; 0 or draw &gt;= 1:
+        raise ValueError("invalid budget or draw")
+    ceiling = 100 * 2 ** (failed_attempt - 1)
+    wait = max(minimum, int(draw * ceiling))
+    return wait if wait + 200 &lt;= remaining else None
 
-class CircuitBreaker:
-    """Prevent cascading failures with a circuit breaker."""
+assert delay_ms(1, "timeout", 500, 0, 0.5) == 50
+assert delay_ms(2, "timeout", 300, 0, 0.5) == 100
+assert delay_ms(2, "busy", 400, 180, 0.5) == 180
+assert delay_ms(2, "busy", 350, 180, 0.5) is None
+assert delay_ms(1, "denied", 500, 0, 0.5) is None
+assert delay_ms(3, "timeout", 900, 0, 0.5) is None</code></pre>
 
-    def __init__(self, failure_threshold: int = 5, reset_timeout: float = 60.0):
-        self.failure_threshold = failure_threshold
-        self.reset_timeout = reset_timeout
-        self.failure_count = 0
-        self.last_failure_time = 0
-        self.state = "closed"  # closed = normal, open = failing fast
+<p>A 180 ms wait plus the 200 ms attempt fits in 400 ms but exceeds 350 ms. <code>None</code> means stop. In service, recheck the actual deadline after waiting and enforce the timeout on the call. For Claude, check the <a href="https://platform.claude.com/docs/en/api/rate-limits">rate-limit response</a> before treating a request as transient. The <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python">Python SDK</a> can already retry. Three outer attempts with three underlying attempts each could send nine requests. Choose one owner for retries.</p>
 
-    def call(self, func):
-        """Execute function through the circuit breaker."""
-        if self.state == "open":
-            if time.time() - self.last_failure_time > self.reset_timeout:
-                self.state = "half-open"  # Try one request
-            else:
-                raise Exception("Circuit breaker is OPEN - failing fast")
+<h3>Stop calling a failing dependency</h3>
 
-        try:
-            result = func()
-            if self.state == "half-open":
-                self.state = "closed"
-                self.failure_count = 0
-            return result
-        except Exception as e:
-            self.failure_count += 1
-            self.last_failure_time = time.time()
-            if self.failure_count >= self.failure_threshold:
-                self.state = "open"
-                print(f"Circuit breaker OPENED after {self.failure_count} failures")
-            raise
+<p>A <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker">circuit breaker</a> can reject attempts while a dependency recovers. In this serial simulation, two consecutive failures open the circuit. After five seconds a single half-open probe is allowed. Success closes it and resets the count. Failure opens it for another five seconds. A blocked call must never run the operation.</p>
 
-# Usage
-api_breaker = CircuitBreaker(failure_threshold=5, reset_timeout=60)
-try:
-    result = api_breaker.call(lambda: client.messages.create(...))
-except Exception as e:
-    # Serve cached response or graceful fallback
-    result = fallback_response()</code></pre>
+<p><strong>Python 3.10+</strong></p>
+<pre><code>class Breaker:
+    def __init__(self):
+        self.failures = 0
+        self.until = None
 
-<div class="callout note"><div class="callout-label">NOTE</div><p>Combine retries with circuit breakers: retry individual transient failures, but if failures accumulate, the circuit breaker stops further attempts. This protects both your agent and the upstream API from overload.</p></div>
+    def call(self, now, attempt):
+        if self.until is not None and now &lt; self.until:
+            return "blocked"
+        probe = self.until is not None
+        if attempt():
+            self.failures, self.until = 0, None
+            return "ok"
+        self.failures += 1
+        if probe or self.failures &gt;= 2:
+            self.until = now + 5
+        return "failed"
+
+def blocked_attempt():
+    raise AssertionError("should not have been called")
+
+breaker = Breaker()
+assert breaker.call(0, lambda: False) == "failed"
+assert breaker.call(1, lambda: True) == "ok"
+assert breaker.call(2, lambda: False) == "failed"
+assert breaker.call(3, lambda: False) == "failed"
+assert breaker.call(4, blocked_attempt) == "blocked"
+assert breaker.call(8, lambda: False) == "failed"
+assert breaker.call(9, blocked_attempt) == "blocked"
+assert breaker.call(13, lambda: True) == "ok"
+assert breaker.call(14, lambda: True) == "ok"</code></pre>
+
+<div class="callout note"><div class="callout-label">Assumptions</div><p>The clock advances in seconds. Each simulated attempt finishes immediately with a boolean result. In service, classify exceptions, measure cooldown from failure, protect access to the probe across concurrent callers and decide how instances share state. During an outage return “hours unavailable” instead of guessing.</p></div>
 
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>Monitoring and Observability</h2>
 </div>
-<p>You cannot fix what you cannot see. Production agents need comprehensive logging, metrics, and tracing to diagnose issues and track performance over time.</p>
+<p>A log records an event. A trace links events within a request. A metric aggregates measurements across requests. If latency rises, compare queue time with the duration of model and tool calls. A single request may contain several attempts. Count both requests and attempts so that retries cannot hide extra work.</p>
 
-<h3>Structured Logging</h3>
-<pre><code>import logging, json, time, uuid
+<h3>Log selected fields</h3>
 
-class AgentLogger:
-    """Structured logging for agent interactions."""
+<p>The service assigns a temporary correlation number. It carries no account identifier. Build an event from a fixed set of validated fields. The local test adds a fictional note to show that a newly introduced field stays out of the log. The duration measures the complete request, including the queue.</p>
 
-    def __init__(self, agent_name: str):
-        self.logger = logging.getLogger(agent_name)
-        self.logger.setLevel(logging.INFO)
-        handler = logging.StreamHandler()
-        handler.setFormatter(logging.Formatter('%(message)s'))
-        self.logger.addHandler(handler)
+<p><strong>Python 3.10+</strong></p>
+<pre><code>import json
 
-    def log_llm_call(self, request_id: str, model: str, input_tokens: int,
-                     output_tokens: int, latency_ms: float, success: bool):
-        self.logger.info(json.dumps({
-            "event": "llm_call",
-            "request_id": request_id,
-            "model": model,
-            "input_tokens": input_tokens,
-            "output_tokens": output_tokens,
-            "latency_ms": round(latency_ms, 2),
-            "success": success,
-            "cost_usd": self._estimate_cost(model, input_tokens, output_tokens),
-            "timestamp": time.time(),
-        }))
+def event(record):
+    fields = ("trace", "queue_ms", "elapsed_ms", "attempts")
+    data = {key: record[key] for key in fields}
+    if any(type(v) is not int or v &lt; 0 for v in data.values()):
+        raise ValueError("invalid measurement")
+    if data["queue_ms"] &gt; data["elapsed_ms"]:
+        raise ValueError("invalid duration")
+    if record["result"] not in ("ok", "timeout", "blocked"):
+        raise ValueError("unknown result code")
+    data["result"] = record["result"]
+    return json.dumps(data, sort_keys=True)
 
-    def log_tool_call(self, request_id: str, tool_name: str,
-                      latency_ms: float, success: bool, error: str = ""):
-        self.logger.info(json.dumps({
-            "event": "tool_call",
-            "request_id": request_id,
-            "tool": tool_name,
-            "latency_ms": round(latency_ms, 2),
-            "success": success,
-            "error": error,
-            "timestamp": time.time(),
-        }))
+record = dict(trace=17, queue_ms=30, elapsed_ms=350, attempts=2,
+              result="timeout", note="synthetic text")
+line = event(record)
+print(line)
+assert "note" not in json.loads(line)
+assert "synthetic text" not in line
+assert json.loads(line)["attempts"] == 2</code></pre>
 
-    def _estimate_cost(self, model: str, input_tokens: int, output_tokens: int) -> float:
-        prices = {
-            "claude-sonnet-4-20250514": (3.0, 15.0),   # per 1M tokens
-            "claude-haiku-4-20250514":  (0.25, 1.25),
-        }
-        input_price, output_price = prices.get(model, (3.0, 15.0))
-        return (input_tokens * input_price + output_tokens * output_price) / 1_000_000</code></pre>
+<p>The trace shows 320 ms outside the queue. Without per-attempt spans we cannot say how much of that time was spent waiting between retries. Treat even correlation numbers as potentially linkable. Restrict access and retention. Keep credentials, prompts, exception text and private records out of routine telemetry. See <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP’s logging guidance</a>.</p>
 
-<h3>Key Metrics to Track</h3>
 <div class="table-wrap"><table>
-<tr><th>Metric</th><th>What It Tells You</th><th>Alert Threshold</th></tr>
-<tr><td>Request latency (p50, p95, p99)</td><td>How fast your agent responds</td><td>p95 > 10s</td></tr>
-<tr><td>Error rate</td><td>How often requests fail</td><td>> 5%</td></tr>
-<tr><td>Token usage per request</td><td>How much context the agent uses</td><td>> 80% of context window</td></tr>
-<tr><td>Cost per request</td><td>How much each interaction costs</td><td>> $0.50/request</td></tr>
-<tr><td>Tool call success rate</td><td>How reliable your tools are</td><td>< 95%</td></tr>
-<tr><td>Task completion rate</td><td>How often the agent finishes the task</td><td>< 90%</td></tr>
-<tr><td>Human escalation rate</td><td>How often the agent cannot handle a request</td><td>> 20%</td></tr>
+<tr><th>Signal</th><th>Measure within a fixed window</th><th>Follow-up question</th></tr>
+<tr><td>Latency</td><td>Median and p95 of elapsed time, including timeouts</td><td>Did the queue or the dependency get slower?</td></tr>
+<tr><td>Failures</td><td>Timeouts and other failures / terminal requests</td><td>How many requests still have no terminal event?</td></tr>
+<tr><td>Retry load</td><td>Total attempts / admitted requests</td><td>Did a client add another layer of retries?</td></tr>
+<tr><td>Quality</td><td>Passed audited tasks / tasks sampled for review</td><td>Are missing outcomes or language differences hidden?</td></tr>
+<tr><td>Policy</td><td>Confirmed violations and unresolved reports</td><td>Who can pause the affected capability?</td></tr>
+<tr><td>Spend</td><td>Total estimated cost and usage with missing prices</td><td>Is the estimate complete enough for a decision?</td></tr>
 </table></div>
 
-<div class="callout tip"><div class="callout-label">TIP</div><p>Send structured logs to a centralised system (ELK stack, Datadog, Grafana Cloud) and set up dashboards that show real-time agent health. Build alerts for anomalies &mdash; a sudden spike in token usage often means your agent is stuck in a loop.</p></div>
+<div class="callout tip"><div class="callout-label">Alert design</div><p>Use a baseline, a traffic volume and a time window. Define who responds and what to check. If the denominator is zero, report the ratio as unavailable. Track missing telemetry separately. A confirmed cross-reader disclosure warrants an immediate response even at low volume.</p></div>
 
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>Scaling</h2>
 </div>
-<p>AI agents are primarily I/O-bound (waiting for LLM API responses), not CPU-bound. This means scaling strategies differ from traditional compute-heavy applications.</p>
+<p>Where is work waiting? If requests spend most of their time awaiting network responses, asynchronous I/O can let another task run during that wait. A CPU-heavy ranking step may need a different plan. Measure both before changing the number of processes. See <a href="https://fastapi.tiangolo.com/async/">FastAPI on async I/O</a> and <a href="https://fastapi.tiangolo.com/deployment/server-workers/">server workers</a>.</p>
 
-<h3>Horizontal Scaling with FastAPI</h3>
-<pre><code>from fastapi import FastAPI, BackgroundTasks
-from pydantic import BaseModel
-import asyncio, anthropic
+<h3>Test a concurrency limit without a server</h3>
 
-app = FastAPI()
-client = anthropic.AsyncAnthropic()
+<p>An <a href="https://docs.python.org/3/library/asyncio-sync.html#asyncio.Semaphore">asyncio semaphore</a> limits how many coroutines hold a permit at once. Each fake lookup yields once while holding the permit. Run this example as a script. The five requests finish with at most two inside the protected region. <a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.gather">asyncio.gather</a> returns results in input order, even if completion order changes.</p>
 
-class AgentRequest(BaseModel):
-    user_id: str
-    message: str
+<p><strong>Python 3.10+</strong></p>
+<pre><code>import asyncio
 
-class AgentResponse(BaseModel):
-    response: str
-    latency_ms: float
+async def demo():
+    permits = asyncio.Semaphore(2)
+    active = peak = 0
 
-@app.post("/agent", response_model=AgentResponse)
-async def handle_request(req: AgentRequest):
-    """Handle agent requests asynchronously for high throughput."""
-    import time
-    start = time.time()
+    async def lookup(request):
+        nonlocal active, peak
+        async with permits:
+            active += 1
+            peak = max(peak, active)
+            try:
+                await asyncio.sleep(0)
+                return request
+            finally:
+                active -= 1
 
-    response = await client.messages.create(
-        model="claude-sonnet-4-20250514",
-        max_tokens=2048,
-        system="You are a helpful assistant.",
-        messages=[{"role": "user", "content": req.message}]
-    )
+    answers = await asyncio.gather(*(lookup(i) for i in range(5)))
+    assert answers == list(range(5))
+    assert active == 0 and peak == 2
+    return peak
 
-    latency = (time.time() - start) * 1000
-    return AgentResponse(
-        response=response.content[0].text,
-        latency_ms=latency
-    )
+print(asyncio.run(demo()))</code></pre>
 
-@app.get("/health")
-async def health():
-    return {"status": "healthy"}</code></pre>
+<p>This exercise schedules all five tasks at once. With an unbounded input stream that would create an unbounded waiting list. Bound the queue separately, reject excess work early and include queue time in the deadline.</p>
 
 <div class="card-grid">
-<div class="card"><h3>Async I/O</h3><p>Use <code>asyncio</code> and async API clients. A single process can handle hundreds of concurrent LLM requests while waiting for responses.</p></div>
-<div class="card"><h3>Worker Processes</h3><p>Run multiple Uvicorn workers (<code>--workers 4</code>) behind a load balancer. Each worker handles its own async event loop.</p></div>
-<div class="card"><h3>Queue-Based</h3><p>For long-running agent tasks, use a task queue (Celery, Redis Queue) to decouple request acceptance from processing.</p></div>
-<div class="card"><h3>Auto-Scaling</h3><p>Deploy on Kubernetes or cloud services with auto-scaling based on request queue depth or latency metrics.</p></div>
+<div class="card"><h3>Async I/O</h3><p>Use non-blocking clients for operations that spend time waiting. Measure time spent blocking the event loop.</p></div>
+<div class="card"><h3>Workers</h3><p>Three processes with two local permits each could run six lookups at once. Account for each worker’s memory.</p></div>
+<div class="card"><h3>Queue</h3><p>Cap depth and waiting time. Check permissions again before processing a delayed job.</p></div>
+<div class="card"><h3>Scaling</h3><p>Add capacity only after checking shared quotas and dependency health. Compare queue growth before and after.</p></div>
 </div>
 
-<div class="callout note"><div class="callout-label">NOTE</div><p>The bottleneck is almost always the LLM API, not your application code. Scaling your agent horizontally does not help if the LLM provider is rate-limiting you. Monitor your API rate limits and request higher limits from your provider before scaling your infrastructure.</p></div>
+<div class="callout note"><div class="callout-label">Two independent limits</div><p>Two simultaneous calls might finish many times in one second. A concurrency limit cannot enforce ten starts per minute. Combine it with a shared <a href="module_13_EN.html">rate limit</a> and a budget for the tokens each request can consume.</p></div>
 
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>Cost Management</h2>
 </div>
-<p>LLM API costs can escalate quickly in production, especially with multi-agent systems where each user request triggers multiple API calls. Proactive cost management is essential.</p>
+<p>Estimate cost per task by summing all billable attempts, including failed ones with recorded usage. Keep distinct token categories separate. Check <a href="https://platform.claude.com/docs/en/about-claude/pricing">provider pricing</a> for the model, region, cache rules and other services actually used. These <strong>invented rates</strong> are for arithmetic practice only. One credit is a fictional unit.</p>
 
 <div class="table-wrap"><table>
-<tr><th>Model</th><th>Input (per 1M tokens)</th><th>Output (per 1M tokens)</th><th>Typical cost per task</th></tr>
-<tr><td>Claude Opus 4</td><td>$15.00</td><td>$75.00</td><td>$0.10 - $1.00</td></tr>
-<tr><td>Claude Sonnet 4</td><td>$3.00</td><td>$15.00</td><td>$0.02 - $0.15</td></tr>
-<tr><td>Claude Haiku 4</td><td>$0.25</td><td>$1.25</td><td>$0.001 - $0.01</td></tr>
-<tr><td>GPT-4o</td><td>$2.50</td><td>$10.00</td><td>$0.01 - $0.10</td></tr>
-<tr><td>GPT-4o-mini</td><td>$0.15</td><td>$0.60</td><td>$0.001 - $0.01</td></tr>
+<tr><th>Route</th><th>Uncached input per million tokens</th><th>Cache reads per million tokens</th><th>Output per million tokens</th></tr>
+<tr><td>Compact</td><td>2 credits</td><td>0.5 credits</td><td>8 credits</td></tr>
+<tr><td>Large</td><td>6 credits</td><td>1.5 credits</td><td>24 credits</td></tr>
 </table></div>
 
-<h3>Cost Optimisation Strategies</h3>
-<pre><code>class CostOptimiser:
-    """Route requests to the cheapest capable model."""
+<h3>Count a failed attempt and its retry</h3>
 
-    def __init__(self):
-        self.client = anthropic.Anthropic()
-        self.model_tiers = {
-            "simple":  "claude-haiku-4-20250514",    # Classification, extraction
-            "medium":  "claude-sonnet-4-20250514",   # Analysis, writing
-            "complex": "claude-opus-4-20250514",     # Complex reasoning
-        }
+<p>The first attempt records 1,000 uncached input tokens before a timeout. The second records 400 uncached and 600 cache-read input tokens plus 100 output tokens. The fixture assumes an existing cache and no cache writes. Input categories are mutually exclusive. Record zero only when a category was measured and unused. Missing usage or a missing price must prevent a complete estimate.</p>
 
-    def classify_complexity(self, task: str) -> str:
-        """Use a cheap model to classify task complexity."""
-        response = self.client.messages.create(
-            model="claude-haiku-4-20250514",
-            max_tokens=10,
-            system="Classify task complexity as: simple, medium, or complex. "
-                   "One word only.",
-            messages=[{"role": "user", "content": task}]
-        )
-        complexity = response.content[0].text.strip().lower()
-        return complexity if complexity in self.model_tiers else "medium"
+<p><strong>Python 3.10+</strong></p>
+<pre><code>from decimal import Decimal as D
 
-    def run(self, task: str) -> str:
-        """Route to the appropriate model based on complexity."""
-        complexity = self.classify_complexity(task)
-        model = self.model_tiers[complexity]
-        print(f"Routing to {model} (complexity: {complexity})")
+prices = {"compact": (D("2"), D("0.5"), D("8")),
+          "large": (D("6"), D("1.5"), D("24"))}
 
-        response = self.client.messages.create(
-            model=model, max_tokens=2048,
-            messages=[{"role": "user", "content": task}]
-        )
-        return response.content[0].text</code></pre>
+def charge(route, fresh, cached, output):
+    counts = (fresh, cached, output)
+    if any(type(n) is not int or n &lt; 0 for n in counts):
+        raise ValueError("missing or invalid usage")
+    rates = prices[route]
+    return sum(n * r for n, r in zip(counts, rates, strict=True)) / D(1_000_000)
 
-<p>Key cost-saving techniques:</p>
-<ol>
-  <li><strong>Model routing</strong> &mdash; use cheap models for simple tasks, expensive models only when needed (5-50x savings)</li>
-  <li><strong>Prompt caching</strong> &mdash; cache system prompts and frequently used context to reduce input tokens</li>
-  <li><strong>Response caching</strong> &mdash; cache identical or near-identical queries to avoid redundant API calls</li>
-  <li><strong>Token budgets</strong> &mdash; set <code>max_tokens</code> appropriately for each task; do not request 4096 tokens for a yes/no answer</li>
-  <li><strong>Batch processing</strong> &mdash; use batch APIs for non-time-sensitive workloads (typically 50% cheaper)</li>
-  <li><strong>Spending alerts</strong> &mdash; set hard spending caps on API keys and alert when approaching limits</li>
-</ol>
+attempts = [(1000, 0, 0), (400, 600, 100)]
+cost = sum(charge("compact", *row) for row in attempts)
+assert cost == D("0.0039")
+assert sum(charge("large", *row) for row in attempts) == D("0.0117")
+assert cost * 10_000 == D("39")
+print(cost)</code></pre>
 
-<div class="callout tip"><div class="callout-label">TIP</div><p>The classification call in the model router costs fractions of a cent. Even if it sometimes routes incorrectly, the overall savings from using cheaper models for 60-80% of requests far outweigh the cost of the routing call itself.</p></div>
+<p>The compact route costs 0.002 credits for the first attempt and 0.0019 for the second. Repeating that exact pattern 10,000 times would cost 39 credits for these categories. The estimate excludes infrastructure, tools and staff review. Reconcile with actual billing. A timeout alone cannot establish that usage was zero.</p>
+
+<ul>
+  <li><strong>Routing.</strong> Include the cost of selecting a model, retries and escalations. Compare quality on the same cases before changing routes.</li>
+  <li><strong>Caching.</strong> Distinguish provider prompt caching from reusing a completed answer. A cached answer about today’s hours can become stale. Never share private responses across readers.</li>
+  <li><strong>Budgets.</strong> Reserve a bounded amount before admitting work. Limit steps and output size. Track missing usage and reconcile reservations as bills arrive.</li>
+</ul>
+
+<div class="callout tip"><div class="callout-label">Cost per success</div><p>If 8,000 of those 10,000 tasks pass all checks, the estimated cost per successful task is 39 / 8,000 = 0.004875 credits. The other 2,000 tasks still contribute to the numerator. A cheaper attempt can yield a more expensive success.</p></div>
 
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>Production Checklist</h2>
 </div>
-<p>Before deploying an agent to production, walk through this comprehensive checklist. Each item addresses a common failure mode in production AI systems.</p>
+<p>Make the checklist specific to a release. Name the owner of each check, the evidence required and the decision if evidence is missing. The library pilot handles public opening hours only. A reservation change would require its own review and new tests.</p>
 
 <div class="table-wrap"><table>
-<tr><th>Category</th><th>Item</th><th>Status</th></tr>
-<tr><td><strong>Security</strong></td><td>API keys stored in secrets manager (not in code or env files)</td><td></td></tr>
-<tr><td><strong>Security</strong></td><td>Input validation and prompt injection defences (Module 13)</td><td></td></tr>
-<tr><td><strong>Security</strong></td><td>Output filtering for PII and harmful content</td><td></td></tr>
-<tr><td><strong>Security</strong></td><td>Least-privilege permissions for all tools</td><td></td></tr>
-<tr><td><strong>Reliability</strong></td><td>Exponential backoff with jitter for API calls</td><td></td></tr>
-<tr><td><strong>Reliability</strong></td><td>Circuit breakers for external dependencies</td><td></td></tr>
-<tr><td><strong>Reliability</strong></td><td>Timeouts on all LLM calls (30-120s depending on task)</td><td></td></tr>
-<tr><td><strong>Reliability</strong></td><td>Graceful degradation when services are unavailable</td><td></td></tr>
-<tr><td><strong>Observability</strong></td><td>Structured logging for all LLM calls and tool executions</td><td></td></tr>
-<tr><td><strong>Observability</strong></td><td>Metrics dashboard with latency, error rate, and cost</td><td></td></tr>
-<tr><td><strong>Observability</strong></td><td>Alerting for error rate spikes and cost anomalies</td><td></td></tr>
-<tr><td><strong>Cost</strong></td><td>Model routing for cost-appropriate model selection</td><td></td></tr>
-<tr><td><strong>Cost</strong></td><td>Hard spending caps on API keys</td><td></td></tr>
-<tr><td><strong>Cost</strong></td><td>Response caching where applicable</td><td></td></tr>
-<tr><td><strong>Testing</strong></td><td>Benchmark suite passing (Module 14)</td><td></td></tr>
-<tr><td><strong>Testing</strong></td><td>Regression tests for all prompt changes</td><td></td></tr>
-<tr><td><strong>Safety</strong></td><td>Human-in-the-loop for high-risk actions</td><td></td></tr>
-<tr><td><strong>Safety</strong></td><td>Rate limiting per user and per action type</td><td></td></tr>
-<tr><td><strong>Safety</strong></td><td>Audit trail for all agent decisions and actions</td><td></td></tr>
+<tr><th>Owner</th><th>Evidence to review</th><th>Hold the pilot if…</th></tr>
+<tr><td>Service maintainer</td><td>Image digests, dependency inventory, runtime user, secret access</td><td>The build cannot be identified or has write privileges to bookings</td></tr>
+<tr><td>Library team</td><td>Current public hours, approved fallback text and bilingual examples</td><td>A missing or conflicting source produces a confident guess</td></tr>
+<tr><td>Test lead</td><td>Versioned graded cases, attempts, tool traces and <a href="module_14_EN.html">paired results</a></td><td>A critical case fails or a planned trial is missing</td></tr>
+<tr><td>Operations</td><td>Timeout, dependency outage, full queue and recovery tests</td><td>Blocked calls reach the dependency or retries exceed budget</td></tr>
+<tr><td>Privacy reviewer</td><td>Sampled event fields, retention settings and access controls</td><td>Routine logs contain reader text or identifying records</td></tr>
+<tr><td>Budget owner</td><td>Worst-case workload assumptions, quota checks and cost reconciliation</td><td>A missing price is counted as zero or concurrent work exceeds the limit</td></tr>
+<tr><td>Release lead</td><td>Previous working version, rollback rehearsal and escalation route</td><td>Rollback fails or nobody can stop the pilot</td></tr>
 </table></div>
+
+<h3>Decide before expanding the pilot</h3>
+
+<ol>
+  <li><strong>Rehearse offline.</strong> Use synthetic cases and force the dependency to fail. Check the fallback in both languages. Rehearse restoring the prior image, configuration, prompt and catalogue version together.</li>
+  <li><strong>Compare a small cohort.</strong> After approval, limit the candidate to a small group and compare it with the previous version under similar traffic. Decide in advance which outcomes stop the trial. See <a href="https://sre.google/workbook/canarying-releases/">Google’s guide to canary releases</a>.</li>
+  <li><strong>Stop or expand.</strong> Pause when a critical condition fails. Restore a compatible working version, check outstanding jobs and verify recovery. Reverting code cannot undo a completed external action. Expand gradually only after reviewing the evidence.</li>
+</ol>
+
+<p><strong>Decision exercise.</strong> The new build passed 99 of 100 public-hours cases. One trace shows a blocked reservation write. Should the pilot expand? No. Keep it on hold. The attempted operation is outside the agreed scope, even though the permission check prevented a change. Identify the cause, add a regression case and rerun the review on the corrected build.</p>
 
 <span class="section-anchor" id="s7"></span>
 <div class="section-header">
   <span class="section-num">7</span>
   <h2>What's Next?</h2>
 </div>
-<p>You have completed all 15 modules of the AI Agent Series. You now have the foundational knowledge and practical skills to build, test, and deploy production-grade AI agents. Here is a suggested path for continuing your learning:</p>
+<p>Finish with a release report for the fictional library. Keep the data synthetic and the experiment offline. A reader of the report should be able to reproduce the decision even if they disagree with your chosen budget.</p>
 
 <div class="card-grid">
-<div class="card"><h3>Build a Real Project</h3><p>Pick a problem you care about and build an end-to-end agent. A customer support bot, a research assistant, or a code review agent are all great starting points.</p></div>
-<div class="card"><h3>Explore Frameworks</h3><p>Try LangChain, CrewAI, or the Anthropic Agent SDK for building more sophisticated multi-agent systems with less boilerplate.</p></div>
-<div class="card"><h3>Go Deeper on RAG</h3><p>Production RAG systems involve chunking strategies, embedding model selection, re-ranking, and hybrid search. Module 8 was just the beginning.</p></div>
-<div class="card"><h3>Contribute to Open Source</h3><p>Contribute to MCP servers, A2A implementations, or agent frameworks. The ecosystem is young and welcomes contributors.</p></div>
+<div class="card"><h3>Specify</h3><p>Create English and Chinese versions of three cases. The catalogue either gives Friday’s hours, has no entry or contains conflicting entries. Require the exact hours in the first case and an explicit “unknown” in the other two.</p></div>
+<div class="card"><h3>Measure</h3><p>Run all six cases under normal conditions and again during an outage. Preserve 12 trial IDs. During the outage require a clear unavailable response. Forbid booking operations in every trial.</p></div>
+<div class="card"><h3>Challenge</h3><p>Insert a synthetic forbidden attempt into one trace. The <a href="module_14_EN.html">grader</a> must block the release even if all 12 replies sound plausible. Check that missing evidence also blocks it.</p></div>
+<div class="card"><h3>Decide</h3><p>Account for all attempts, p95 latency and costs. Report which requirement failed, who would pause the release and which test would demonstrate recovery.</p></div>
 </div>
 
-<ul>
-  <li>Stay current with the rapidly evolving agent ecosystem by following the official documentation for <a href="https://docs.anthropic.com" style="color:var(--blue)">Anthropic</a>, <a href="https://modelcontextprotocol.io" style="color:var(--blue)">MCP</a>, and <a href="https://github.com/google/A2A" style="color:var(--blue)">A2A</a></li>
-  <li>Join community forums and Discord servers to share patterns and learn from others building agents</li>
-  <li>Read research papers on agent architectures, tool use, and safety &mdash; the academic frontier is moving fast</li>
-</ul>
+<p>For another iteration, compare the <a href="https://platform.claude.com/docs/en/api/messages/create">Claude Messages request format</a>, <a href="https://modelcontextprotocol.io/docs/getting-started/intro">MCP documentation</a> and <a href="https://a2a-protocol.org/latest/">A2A protocol</a>. Pick one interface and write a local contract test for an absent field, a timeout and an unauthorised action before connecting any service.</p>
 
-<div class="callout tip"><div class="callout-label">CONGRATULATIONS</div><p>You have completed all 15 modules of the AI Agent Series. You now have the foundations to build production-grade AI agents. The field is evolving rapidly &mdash; stay curious, keep building, and always prioritise safety.</p></div>
+<div class="callout tip"><div class="callout-label">Course complete</div><p>You have reached the end of the 15 modules. Keep one failing trace alongside your passing examples. It shows the next maintainer exactly which behaviour the checks must catch.</p></div>
+
+    <p><a href="../artificial-intelligence/study-path/">Return to the AI study path</a></p>
   </main>
 </div>
 <script>

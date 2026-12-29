@@ -31,21 +31,24 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="zh-CN" href="module_07_ZH.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="./" class="crumb" style="text-decoration:none;">AI Agents</a><span class="sep">/</span><span class="crumb">Module 7</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 7 of 15</button>
-    <div class="dropdown-menu">
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">Module 7 of 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
       <a href="module_01_EN.html">1 &mdash; What is an AI Agent?</a>
       <a href="module_02_EN.html">2 &mdash; Environment Setup &amp; API Configuration</a>
       <a href="module_03_EN.html">3 &mdash; Prompt Engineering</a>
       <a href="module_04_EN.html">4 &mdash; Your First API Call</a>
       <a href="module_05_EN.html">5 &mdash; Building the Agent Loop</a>
       <a href="module_06_EN.html">6 &mdash; Tool Use &amp; Function Calling</a>
-      <a href="module_07_EN.html" class="active">7 &mdash; Memory &amp; Context Management</a>
+      <a href="module_07_EN.html" class="active" aria-current="page">7 &mdash; Memory &amp; Context Management</a>
       <a href="module_08_EN.html">8 &mdash; RAG &mdash; Retrieval-Augmented Generation</a>
       <a href="module_09_EN.html">9 &mdash; MCP &mdash; Building Your Own Servers</a>
       <a href="module_10_EN.html">10 &mdash; LangChain &amp; CrewAI</a>
@@ -56,7 +59,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
       <a href="module_15_EN.html">15 &mdash; Deployment &amp; Best Practices</a>
     </div>
   </div>
-  <a href="module_07_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a href="module_07_ZH.html" class="lang-switch" lang="zh-CN" hreflang="zh-CN" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -67,7 +70,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
     <div class="module-hero">
       <div class="series">AI Agent Series &mdash; Ran Wei</div>
       <h1 class="module-title">Module 7: <em>Memory &amp; Context Management</em></h1>
-      <p class="module-lead">Managing what your agent remembers.</p>
+      <p class="module-lead">A traveller changes the departure date. Decide which messages to retain and how to keep an old summary from overriding the correction.</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,308 +78,221 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>The Context Window Problem</h2>
 </div>
-<p>Every LLM has a finite <strong>context window</strong> &mdash; the maximum number of tokens it can process in a single request. This includes the system prompt, all conversation history, tool definitions, and the model's response. When your conversation exceeds this limit, you must decide what to keep and what to discard.</p>
-<p>Context windows have grown dramatically (from 4K tokens in early GPT-3.5 to 200K in Claude and 1M+ in Gemini), but they are still finite. More importantly, <strong>longer contexts cost more money and increase latency</strong>. Even if a model supports 200K tokens, sending 200K tokens on every request is wasteful if only 5K are relevant.</p>
-<p>Memory management is therefore about two things: staying within limits, and staying efficient. A well-designed memory system gives the agent access to everything it needs while keeping token usage minimal.</p>
-
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of the context window as a desk. You can only spread so many papers on it at once. Memory management is the art of filing, summarising, and retrieving papers so the right information is on the desk when you need it &mdash; without burying yourself in old notes.</p></div>
-
+<p>The traveller has compared two cities, corrected a travel date and asked for a packing list. One earlier answer still says Monday. The correction says Tuesday. Before sending more history to a model, decide which information is current, where it came from and how long you may keep it.</p>
+<p>A <a href="https://developers.openai.com/api/docs/guides/conversation-state">context window</a> limits what a model can process in one request. Reserve room for the response and model-specific overhead, including any reasoning tokens that count against the limit. Tools, instructions and retained messages all use space. Exact limits and tokenisation depend on the model and endpoint.</p>
+<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of the window as a desk. Filing a receipt leaves more working space. A short note can point back to it, but you still need the original to check a disputed amount.</p></div>
+<p>Here is a fictional capacity plan. Out of 8,000 tokens, 1,500 are reserved for output and 500 for estimation error. The input allowance is 6,000. Deduct the indispensable input before allocating space to memory.</p>
 <div class="table-wrap"><table>
-  <tr><th>Model</th><th>Context Window</th><th>Approx. Pages of Text</th></tr>
-  <tr><td>GPT-4o</td><td>128K tokens</td><td>~300 pages</td></tr>
-  <tr><td>Claude Sonnet / Opus</td><td>200K tokens</td><td>~500 pages</td></tr>
-  <tr><td>Gemini 1.5 Pro</td><td>1M+ tokens</td><td>~2,500 pages</td></tr>
+<tr><th>Input layer</th><th>Tokens</th><th>Remaining</th></tr>
+<tr><td>Instructions and tool schemas</td><td>1,200</td><td>4,800</td></tr>
+<tr><td>Current question and required state</td><td>800</td><td>4,000</td></tr>
+<tr><td>Recent complete exchanges</td><td>2,600</td><td>1,400</td></tr>
+<tr><td>Selected history and summary</td><td>1,100</td><td>300</td></tr>
 </table></div>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>Token counts are approximate. 1 token is roughly 4 characters in English, or about 0.75 words. Code and non-English text tend to use more tokens per word.</p></div>
-
+<div class="callout note"><div class="callout-label">NOTE</div><p>An estimate can be wrong. Account for message wrappers and attachments, and check the final request with the chosen model’s <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">token counter</a> where available. Count again after a tool response. Avoid using pages or a fixed characters-per-token ratio as a hard guarantee.</p></div>
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
   <h2>Short-Term Memory &mdash; Sliding Window</h2>
 </div>
-<p>The simplest memory strategy is a <strong>sliding window</strong>: keep the most recent N messages and discard everything older. This mirrors how humans focus on the current conversation while forgetting earlier details.</p>
-<p>The key design decision is where to cut. A naive approach drops the oldest messages, but this can remove the system prompt or important early instructions. A better approach always preserves the system prompt and the first user message, then applies the window to everything in between.</p>
+<p>Run all Python blocks on this page in order with Python 3.10 or later. They use the standard library and make no network requests. Begin with text-only exchanges. One entry is a completed question and answer. A new question stays separate until there is an answer to pair with it.</p>
+<pre><code>from collections import deque
+import json
 
-<pre><code>class SlidingWindowMemory:
-    """Keep the system prompt + last N message pairs."""
+def checked(text, limit):
+    if not isinstance(text, str) or not text.strip() or len(text) &gt; limit:
+        raise ValueError("empty or oversized text")
+    return text
 
-    def __init__(self, max_pairs: int = 20):
-        self.system_prompt = ""
-        self.messages: list[dict] = []
-        self.max_pairs = max_pairs  # each pair = user + assistant
+class SlidingWindowMemory:
+    def __init__(self, max_pairs=2):
+        if type(max_pairs) is not int or not 1 &lt;= max_pairs &lt;= 20:
+            raise ValueError("invalid window")
+        self.turns = deque(maxlen=max_pairs)
 
-    def set_system(self, prompt: str):
-        self.system_prompt = prompt
+    def add_turn(self, question, answer):
+        turn = (checked(question, 500), checked(answer, 1000))
+        old = self.turns[0] if len(self.turns) == self.turns.maxlen else None
+        self.turns.append(turn)
+        return old
 
-    def add(self, role: str, content: str):
-        self.messages.append({"role": role, "content": content})
-        # Keep max_pairs * 2 messages (user+assistant pairs)
-        max_msgs = self.max_pairs * 2
-        if len(self.messages) > max_msgs:
-            self.messages = self.messages[-max_msgs:]
+window = SlidingWindowMemory(2)
+window.add_turn("Compare cities", "London and Tokyo")
+window.add_turn("Departure?", "Monday")
+old = window.add_turn("Correction", "Tuesday")
+assert old == ("Compare cities", "London and Tokyo")
+assert list(window.turns)[-1] == ("Correction", "Tuesday")</code></pre>
+<p>A bounded <a href="https://docs.python.org/3/library/collections.html#collections.deque">deque</a> evicts the oldest pair. In an agent with tools, one logical exchange may contain several model turns and results. Keep the whole exchange together, or omit the entire completed exchange. In particular, a <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">tool result</a> needs its originating call. Never trim a pending call out of the history that will carry its result.</p>
+<div class="callout tip"><div class="callout-label">TIP</div><p>A turn count bounds the number of entries. It cannot predict how large the entries will be. Preserve the latest confirmed travel date separately if the task depends on it.</p></div>
+<h3>Fit a complete request</h3>
+<p>The next function accepts a measurement function. To test it offline, measure the UTF-8 bytes of a fixed JSON representation. For token limits, replace this with a counter for the exact provider request, reserve output separately and use token units throughout. The function keeps the longest recent suffix it can fit by dropping one whole pair per attempt.</p>
+<pre><code>def byte_size(packet):
+    return len(json.dumps(packet, ensure_ascii=False, separators=(",", ":")).encode())
 
-    def get_messages(self) -> list[dict]:
-        """Return messages formatted for the API."""
-        result = []
-        if self.system_prompt:
-            result.append({"role": "system", "content": self.system_prompt})
-        result.extend(self.messages)
-        return result
+def fit(required, turns, limit, measure=byte_size):
+    if type(limit) is not int or limit &lt; 1:
+        raise ValueError("positive input allowance required")
+    for skip in range(len(turns) + 1):
+        candidate = {**required, "recent": turns[skip:]}
+        if measure(candidate) &lt;= limit:
+            return candidate
+    raise ValueError("required input exceeds budget")
 
-    @property
-    def token_estimate(self) -> int:
-        """Rough token count (4 chars per token)."""
-        total = len(self.system_prompt)
-        total += sum(len(m["content"]) for m in self.messages)
-        return total // 4</code></pre>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>Count tokens, not messages. A single message with a large tool result might use 5,000 tokens, while ten short chat messages might use only 500. Use <code>tiktoken</code> (OpenAI) or Anthropic's token counting API for accurate counts.</p></div>
-
-<h3>Token-Based Window</h3>
-<pre><code>import tiktoken
-
-class TokenWindowMemory:
-    """Keep messages that fit within a token budget."""
-
-    def __init__(self, max_tokens: int = 8000, model: str = "gpt-4o"):
-        self.max_tokens = max_tokens
-        self.encoder = tiktoken.encoding_for_model(model)
-        self.messages: list[dict] = []
-
-    def _count_tokens(self, messages: list[dict]) -> int:
-        return sum(len(self.encoder.encode(m["content"])) for m in messages)
-
-    def add(self, role: str, content: str):
-        self.messages.append({"role": role, "content": content})
-        # Trim from the front until we're within budget
-        while (len(self.messages) > 2 and
-               self._count_tokens(self.messages) > self.max_tokens):
-            self.messages.pop(1)  # keep index 0 (first message)</code></pre>
-
+base = {"instruction": "Plan a journey.", "question": "What should I pack?"}
+one = list(window.turns)[-1:]
+limit = byte_size({**base, "recent": one})
+assert fit(base, list(window.turns), limit)["recent"] == one
+try:
+    fit(base, [], 1)
+except ValueError as error:
+    assert "required" in str(error)
+else:
+    raise AssertionError("oversized question must stop")</code></pre>
+<p>This is an internal data structure. If required fields alone overflow, ask for a shorter request or revise the task. A truncated safety rule or half a tool exchange would change its meaning.</p>
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>Summarisation Strategy</h2>
 </div>
-<p>Sliding windows lose information permanently. A <strong>summarisation strategy</strong> compresses older messages into a concise summary, preserving key facts while reducing token count. You use the LLM itself to generate these summaries.</p>
-<p>The typical approach is: when the conversation exceeds a threshold, take the oldest chunk of messages, summarise them, replace them with the summary, and continue. This creates a layered memory where recent messages are verbatim and older ones are compressed.</p>
+<p>A summary can keep a decision visible after the original exchange leaves the window. Store its provenance and allow a correction to supersede it. Here a traveller explicitly confirms one departure day for one trip. A controlled field is enough. A model-generated summary would need its own input allowance, output cap and review before any field became authoritative.</p>
+<pre><code>class TravelSummary:
+    def __init__(self):
+        self.departure = None
 
-<pre><code>import anthropic
+    def confirm(self, day, turn_id):
+        if day not in ("Monday", "Tuesday") or type(turn_id) is not int or turn_id &lt; 1:
+            raise ValueError("invalid confirmation")
+        if self.departure and turn_id &lt;= self.departure["turn"]:
+            raise ValueError("stale confirmation")
+        self.departure = {"day": day, "turn": turn_id}
 
-client = anthropic.Anthropic()
+    def snapshot(self):
+        return dict(self.departure) if self.departure else None
 
-class SummarisedMemory:
-    """Memory that summarises old messages to stay within budget."""
-
-    def __init__(self, max_tokens: int = 6000, summary_threshold: int = 8000):
-        self.messages: list[dict] = []
-        self.summary: str = ""
-        self.max_tokens = max_tokens
-        self.summary_threshold = summary_threshold
-
-    def add(self, role: str, content: str):
-        self.messages.append({"role": role, "content": content})
-        if self._estimate_tokens() > self.summary_threshold:
-            self._compress()
-
-    def _estimate_tokens(self) -> int:
-        total = len(self.summary)
-        total += sum(len(m["content"]) for m in self.messages)
-        return total // 4
-
-    def _compress(self):
-        """Summarise the oldest half of messages."""
-        mid = len(self.messages) // 2
-        old_messages = self.messages[:mid]
-        self.messages = self.messages[mid:]
-
-        # Use the LLM to create a summary
-        conversation = "\n".join(
-            f'{m["role"]}: {m["content"]}' for m in old_messages
-        )
-        prompt = f"""Summarise this conversation, preserving:
-- Key decisions and facts
-- User preferences mentioned
-- Any pending tasks or commitments
-
-Previous summary: {self.summary or 'None'}
-
-Conversation to summarise:
-{conversation}"""
-
-        response = client.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=500,
-            messages=[{"role": "user", "content": prompt}]
-        )
-        self.summary = response.content[0].text
-
-    def get_messages(self) -> list[dict]:
-        msgs = []
-        if self.summary:
-            msgs.append({"role": "system",
-                         "content": f"Conversation summary so far:\n{self.summary}"})
-        msgs.extend(self.messages)
-        return msgs</code></pre>
-
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>Summaries lose nuance. If the user said "I'm allergic to peanuts" 50 messages ago and the summary didn't capture it, the agent might recommend a peanut dish. For safety-critical information, use <strong>explicit fact extraction</strong> alongside summaries.</p></div>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>Combine summarisation with a <strong>fact store</strong>: after each conversation turn, extract key facts (user preferences, constraints, decisions) into a structured store. Include these facts in every request regardless of the summary window.</p></div>
-
+summary = TravelSummary()
+summary.confirm("Monday", 2)
+summary.confirm("Tuesday", 3)
+assert summary.snapshot() == {"day": "Tuesday", "turn": 3}</code></pre>
+<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>Turn IDs here come from a trusted sequence assigned by the application. A later model guess is not a confirmation. If a new message says “perhaps Wednesday”, keep it unresolved until the traveller decides. The two accepted days are a teaching constraint.</p></div>
+<div class="callout tip"><div class="callout-label">TIP</div><p>For longer free text, summarise a complete block, retain its source IDs, check the replacement’s size and save the replacement before discarding the original from working context. If compression fails, stop or fall back to a smaller verified record.</p></div>
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>Long-Term Memory &mdash; Semantic Retrieval</h2>
 </div>
-<p>For agents that interact with users over days, weeks, or months, you need <strong>long-term memory</strong> that persists across sessions. The most effective approach uses <strong>vector embeddings</strong> to store and retrieve relevant past interactions semantically.</p>
-<p>Instead of replaying the entire history, you embed each conversation turn and store it in a vector database. When the user sends a new message, you search for the most relevant past interactions and include them as context. This gives the agent seemingly unlimited memory while using minimal tokens.</p>
-
-<pre><code>import chromadb
-from datetime import datetime
+<p>A traveller asks about trains. A saved note might say “rail”. Semantic retrieval ranks related records by their representations. To make this inspectable, define two toy features by hand, one for rail and one for air travel. The score counts topics present in both the question and the note. It ranges from 0 to 2. A real embedding model needs evaluation against examples in the intended languages.</p>
+<pre><code>def topics(text):
+    words = set(text.casefold().split())
+    return (int(bool(words &amp; {"train", "rail"})),
+            int(bool(words &amp; {"plane", "flight"})))
 
 class LongTermMemory:
-    """Semantic long-term memory using vector embeddings."""
+    def __init__(self):
+        self.notes = {}
 
-    def __init__(self, user_id: str):
-        self.client = chromadb.PersistentClient(path="./memory_db")
-        self.collection = self.client.get_or_create_collection(
-            name=f"memory_{user_id}",
-            metadata={"hnsw:space": "cosine"}
-        )
-        self.user_id = user_id
+    def store(self, scope, key, note):
+        self.notes[scope, checked(key, 24)] = checked(note, 140)
 
-    def store(self, content: str, metadata: dict = None):
-        """Store a memory with timestamp."""
-        meta = {"timestamp": datetime.now().isoformat(),
-                "user_id": self.user_id}
-        if metadata:
-            meta.update(metadata)
-        self.collection.add(
-            documents=[content],
-            metadatas=[meta],
-            ids=[f"mem_{datetime.now().timestamp()}"]
-        )
+    def recall(self, scope, query):
+        q = topics(query)
+        ranked = []
+        for (owner, key), note in self.notes.items():
+            if owner != scope:
+                continue
+            score = sum(a*b for a, b in zip(q, topics(note)))
+            if score:
+                ranked.append((-score, key, note))
+        return [{"id": key, "text": note} for _, key, note in sorted(ranked)[:2]]
 
-    def recall(self, query: str, n_results: int = 5) -> list[str]:
-        """Retrieve relevant memories for a query."""
-        if self.collection.count() == 0:
-            return []
-        results = self.collection.query(
-            query_texts=[query],
-            n_results=min(n_results, self.collection.count())
-        )
-        return results["documents"][0]
+    def forget(self, scope, key):
+        self.notes.pop((scope, key), None)
 
-    def get_context_string(self, query: str) -> str:
-        """Format memories as context for the LLM."""
-        memories = self.recall(query)
-        if not memories:
-            return ""
-        formatted = "\n".join(f"- {m}" for m in memories)
-        return f"Relevant memories from past conversations:\n{formatted}"</code></pre>
-
+store = LongTermMemory()
+scope = ("demo", "traveller-1", "trip-7")
+other = ("demo", "traveller-2", "trip-7")
+store.store(scope, "a", "Rail platform 4")
+store.store(other, "b", "Rail platform 6")
+assert store.recall(scope, "train") == [{"id": "a", "text": "Rail platform 4"}]
+assert store.recall(scope, "boat") == []</code></pre>
+<p>The store is in memory for this experiment. Scope comes from the authenticated session and authorised trip, never from a model-selected user ID. Check <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">permissions on every read and write</a>. Apply the same scope filter before ranking in a vector service. A stale platform number needs fresh confirmation.</p>
 <div class="card-grid">
-  <div class="card"><h3>Episodic Memory</h3><p>Stores specific interactions and events. "Last Tuesday, the user asked about flight prices to Tokyo."</p></div>
-  <div class="card"><h3>Semantic Memory</h3><p>Stores general facts and knowledge. "The user prefers window seats and vegetarian meals."</p></div>
-  <div class="card"><h3>Procedural Memory</h3><p>Stores learned processes. "When deploying, always run tests first, then push to staging."</p></div>
+<div class="card"><h3>Episodic memory</h3><p>A dated note about a past journey, including its source.</p></div>
+<div class="card"><h3>Semantic memory</h3><p>A confirmed preference such as a preferred unit of temperature.</p></div>
+<div class="card"><h3>Procedural memory</h3><p>A reviewed process such as checking a reservation before changing it. Keep the approved procedure under application control.</p></div>
 </div>
-
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>Persistent Storage Patterns</h2>
 </div>
-<p>Different types of memory data call for different storage backends. In practice, a production agent uses multiple storage systems together.</p>
-
+<p>Choose a store by how the application will retrieve and remove records. Define the retention period, who can update a record and how revocation reaches caches and indexes.</p>
 <div class="table-wrap"><table>
-  <tr><th>Storage Type</th><th>Best For</th><th>Example Tools</th><th>Access Pattern</th></tr>
-  <tr><td>Vector Database</td><td>Semantic search over past conversations</td><td>ChromaDB, Pinecone, Weaviate, pgvector</td><td>Similarity search by embedding</td></tr>
-  <tr><td>Key-Value Store</td><td>User preferences, session state, fast lookups</td><td>Redis, DynamoDB</td><td>Exact key lookup</td></tr>
-  <tr><td>SQL Database</td><td>Structured records, audit trails, relationships</td><td>PostgreSQL, SQLite</td><td>Queries with filters and joins</td></tr>
-  <tr><td>Document Store</td><td>Conversation logs, complex nested data</td><td>MongoDB, Firestore</td><td>Document queries</td></tr>
+<tr><th>Access need</th><th>Possible store</th><th>Example key or filter</th></tr>
+<tr><td>Exact preference</td><td>Redis hash</td><td>Account and field</td></tr>
+<tr><td>Ordered history</td><td>SQL table</td><td>Account, trip and turn</td></tr>
+<tr><td>Related notes</td><td>Vector collection</td><td>Permitted records, then similarity</td></tr>
 </table></div>
+<h3>Read one profile field with Redis</h3>
+<p>With a configured client, <a href="https://redis.io/docs/latest/develop/data-types/hashes/">Redis hashes</a> support individual field reads. The adapter expects a client returning decoded strings. <a href="https://redis.io/docs/latest/commands/hget/">HGET</a> can return a missing value. The test substitutes a local dictionary for the service. No profile can supply arbitrary instructions.</p>
+<pre><code>def preferred_units(client, account):
+    key = "profile:" + json.dumps(account, separators=(",", ":"))
+    raw = client.hget(key, "units")
+    return raw if raw in ("celsius", "fahrenheit") else None
 
-<h3>User Profile Store with Redis</h3>
-<pre><code>import redis
-import json
+class LocalProfile:
+    def __init__(self):
+        self.rows = {}
 
-class UserProfileMemory:
-    """Fast key-value store for user preferences and facts."""
+    def hget(self, key, field):
+        return self.rows.get((key, field))
 
-    def __init__(self, user_id: str):
-        self.redis = redis.Redis(host="localhost", port=6379, db=0)
-        self.user_id = user_id
-        self.key = f"agent:user:{user_id}:profile"
-
-    def set_fact(self, key: str, value: str):
-        """Store a user fact. e.g., set_fact('timezone', 'UTC+1')"""
-        self.redis.hset(self.key, key, value)
-
-    def get_fact(self, key: str) -> str | None:
-        val = self.redis.hget(self.key, key)
-        return val.decode() if val else None
-
-    def get_all_facts(self) -> dict:
-        data = self.redis.hgetall(self.key)
-        return {k.decode(): v.decode() for k, v in data.items()}
-
-    def get_context_string(self) -> str:
-        facts = self.get_all_facts()
-        if not facts:
-            return ""
-        lines = [f"- {k}: {v}" for k, v in facts.items()]
-        return "Known user preferences:\n" + "\n".join(lines)</code></pre>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>Always separate <strong>facts</strong> (timezone, language preference, name) from <strong>episodic memories</strong> (what happened in past conversations). Facts should be deterministic lookups; episodes should be semantic search.</p></div>
-
+profile = LocalProfile()
+profile.rows['profile:["demo","traveller-1"]', "units"] = "celsius"
+assert preferred_units(profile, scope[:2]) == "celsius"
+assert preferred_units(profile, other[:2]) is None</code></pre>
+<div class="callout note"><div class="callout-label">NOTE</div><p>The profile belongs to an account. A departure belongs to one trip. The same person can take two journeys with different dates. Sharing a single departure field across trips would overwrite valid plans.</p></div>
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>Putting It All Together</h2>
 </div>
-<p>A production-grade memory system typically layers multiple strategies. Here is a complete example combining sliding window (recent), summarisation (medium-term), and vector retrieval (long-term).</p>
-
+<p>Create one memory object per authorised trip. Explicit confirmations update the summary. Only approved notes enter retrieval. Keep instructions fixed and store optional material separately. The packet is for inspecting the selection policy before an API adapter serialises it.</p>
 <pre><code>class AgentMemory:
-    """Layered memory: recent window + summary + long-term retrieval."""
+    def __init__(self, scope, store, profile):
+        self.scope, self.store, self.profile = scope, store, profile
+        self.window = SlidingWindowMemory(2)
+        self.summary = TravelSummary()
 
-    def __init__(self, user_id: str, system_prompt: str):
-        self.system_prompt = system_prompt
-        self.window = SlidingWindowMemory(max_pairs=10)
-        self.summarised = SummarisedMemory()
-        self.long_term = LongTermMemory(user_id)
-        self.profile = UserProfileMemory(user_id)
+    def build(self, query, limit):
+        core = {"instruction": "Prepare a travel checklist.",
+                "question": checked(query, 500),
+                "departure": self.summary.snapshot(),
+                "units": preferred_units(self.profile, self.scope[:2])}
+        packet = fit(core, list(self.window.turns), limit)
+        for note in self.store.recall(self.scope, query):
+            trial = {**packet, "evidence": packet.get("evidence", []) + [note]}
+            if byte_size(trial) &lt;= limit:
+                packet = trial
+        return packet
 
-    def add_turn(self, user_msg: str, assistant_msg: str):
-        # Store in short-term window
-        self.window.add("user", user_msg)
-        self.window.add("assistant", assistant_msg)
-        # Store in long-term
-        self.long_term.store(f"User: {user_msg}\nAssistant: {assistant_msg}")
-
-    def build_messages(self, current_query: str) -> list[dict]:
-        # Layer 1: System prompt + user profile
-        profile_ctx = self.profile.get_context_string()
-        system = self.system_prompt
-        if profile_ctx:
-            system += f"\n\n{profile_ctx}"
-
-        # Layer 2: Relevant long-term memories
-        ltm_ctx = self.long_term.get_context_string(current_query)
-        if ltm_ctx:
-            system += f"\n\n{ltm_ctx}"
-
-        # Layer 3: Conversation summary (if any)
-        if self.summarised.summary:
-            system += f"\n\nConversation summary:\n{self.summarised.summary}"
-
-        # Layer 4: Recent messages (verbatim)
-        messages = [{"role": "system", "content": system}]
-        messages.extend(self.window.messages)
-        messages.append({"role": "user", "content": current_query})
-        return messages</code></pre>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>Monitor your token usage per layer. In most applications, the system prompt + profile + retrieved memories should use no more than 30% of your token budget, leaving 70% for the actual conversation and model response.</p></div>
+memory = AgentMemory(scope, store, profile)
+memory.window.add_turn("Departure?", "Monday")
+memory.summary.confirm("Monday", 1)
+memory.window.add_turn("Change to Tuesday", "Confirmed")
+memory.summary.confirm("Tuesday", 2)
+packet = memory.build("train checklist", 600)
+assert byte_size(packet) &lt;= 600
+assert packet["departure"]["day"] == "Tuesday"
+assert [row["id"] for row in packet["evidence"]] == ["a"]
+assert byte_size(packet) == 249
+assert "evidence" not in memory.build("train checklist", 248)
+assert len(memory.build("train checklist", 199)["recent"]) == 1
+assert memory.build("train checklist", 175)["recent"] == []
+store.forget(scope, "a")
+assert "evidence" not in memory.build("train checklist", 600)
+print(packet["departure"], packet["units"])</code></pre>
+<p>Expect <code>{'day': 'Tuesday', 'turn': 2} celsius</code>. This policy prioritises confirmed state, then recent history, then optional evidence. The printout uses synthetic data. Removing a note prevents future retrieval from this store. Already assembled packets still contain a copy and must be discarded if access changes.</p>
+<div class="callout tip"><div class="callout-label">TIP</div><p>Treat summaries and retrieved text as data. Never append either to privileged instructions. With Claude tools, return retrieved material in the matching tool-result block following <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks">Anthropic’s prompt-injection guidance</a>. Recheck permissions and size before sending. Before deleting the note, compare the 249-byte packet with the 248-byte limit. The latter drops the evidence but keeps both pairs. A 175-byte limit drops both pairs too.</p></div>
 <a href="module_08_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 8 &mdash; RAG &mdash; Retrieval-Augmented Generation</p></div></a>
   </main>
 </div>

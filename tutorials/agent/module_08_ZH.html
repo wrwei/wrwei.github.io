@@ -31,32 +31,35 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="en" href="module_08_EN.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI智能体</a><span class="sep">/</span><span class="crumb">模块8</span>
+  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">AI 智能体</a><span class="sep">/</span><span class="crumb">模块8</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 8 / 15</button>
-    <div class="dropdown-menu">
-      <a href="module_01_ZH.html">1 &mdash; 什么是AI智能体？</a>
-      <a href="module_02_ZH.html">2 &mdash; 环境搭建与API配置</a>
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">模块 8 / 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
+      <a href="module_01_ZH.html">1 &mdash; 什么是 AI 智能体？</a>
+      <a href="module_02_ZH.html">2 &mdash; 环境搭建与 API 配置</a>
       <a href="module_03_ZH.html">3 &mdash; 提示工程</a>
-      <a href="module_04_ZH.html">4 &mdash; 第一次API调用</a>
+      <a href="module_04_ZH.html">4 &mdash; 第一次 API 调用</a>
       <a href="module_05_ZH.html">5 &mdash; 构建智能体循环</a>
-      <a href="module_06_ZH.html">6 &mdash; 工具调用与Function Calling</a>
+      <a href="module_06_ZH.html">6 &mdash; 工具调用与函数调用</a>
       <a href="module_07_ZH.html">7 &mdash; 记忆与上下文管理</a>
-      <a href="module_08_ZH.html" class="active">8 &mdash; RAG &mdash; 检索增强生成</a>
+      <a href="module_08_ZH.html" class="active" aria-current="page">8 &mdash; RAG &mdash; 检索增强生成</a>
       <a href="module_09_ZH.html">9 &mdash; MCP &mdash; 构建你自己的服务器</a>
-      <a href="module_10_ZH.html">10 &mdash; LangChain与CrewAI</a>
+      <a href="module_10_ZH.html">10 &mdash; LangChain 与 CrewAI</a>
       <a href="module_11_ZH.html">11 &mdash; 多智能体编排</a>
-      <a href="module_12_ZH.html">12 &mdash; A2A协议</a>
+      <a href="module_12_ZH.html">12 &mdash; A2A 协议</a>
       <a href="module_13_ZH.html">13 &mdash; 安全与护栏</a>
       <a href="module_14_ZH.html">14 &mdash; 测试与评估</a>
       <a href="module_15_ZH.html">15 &mdash; 部署与最佳实践</a>
     </div>
   </div>
-  <a href="module_08_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a href="module_08_EN.html" class="lang-switch" lang="en" hreflang="en" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -67,7 +70,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
     <div class="module-hero">
       <div class="series">AI智能体系列 &mdash; Ran Wei</div>
       <h1 class="module-title">模块8: <em>RAG &mdash; 检索增强生成</em></h1>
-      <p class="module-lead">通过RAG为智能体提供外部知识。</p>
+      <p class="module-lead">员工手册中有两段文字，各自回答了同一问题的一部分。找出这两段内容，并核对最终回答引用的依据。</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,307 +78,239 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>知识问题</h2>
 </div>
-<p>LLM有一个<strong>知识截止日期</strong> &mdash; 它们只知道训练数据中包含的内容。它们无法回答关于截止日期之后的事件、您公司的内部文档或任何从未训练过的私有数据的问题。它们在不确定的时候还会自信地产生幻觉。</p>
-<p><strong>检索增强生成（RAG）</strong>通过在查询时检索相关文档并将其注入LLM的上下文来解决这个问题。模型不是依赖记忆中的知识，而是阅读实际的源材料并生成基于该材料的答案。</p>
-<p>RAG是生产AI系统中部署最广泛的模式，因为它比微调更简单、更便宜，可以即时更新（只需添加或删除文档），并且提供回溯到源材料的引用。</p>
-
-<div class="callout analogy"><div class="callout-label">类比</div><p>没有RAG的LLM就像一个仅凭记忆参加考试的医生。RAG让他们在考试期间可以查阅最新的医学期刊 &mdash; 他们仍然需要专业知识来解读材料，但他们的答案基于当前证据而非可能过时的知识。</p></div>
-
+<p>一位新同事想知道虚构旅行社每年的年假天数和审批人。额度和审批规则在手册的不同章节。只找回额度时，数字可能完全正确，答案却不完整。</p>
+<p><strong>检索增强生成</strong>（RAG）为问题筛选证据，再将证据交给答案生成器。它可以使用训练时没有的资料，便于核实答案。可靠性仍取决于文档时效、访问控制、检索过程以及生成器使用证据的方式。参阅 <a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview">Microsoft 的 RAG 概述</a>。</p>
+<div class="callout analogy"><div class="callout-label">类比</div><p>同事递给你两页画了重点的手册。起草回复前应检查手册版本，辨明每页能回答哪个问题。收到一页材料不代表回复中的每句话都出自该页。</p></div>
 <div class="card-grid">
-  <div class="card"><h3>最新答案</h3><p>查询实时数据源，而非依赖可能过时数月或数年的训练数据知识。</p></div>
-  <div class="card"><h3>领域专业性</h3><p>将答案基于您公司的内部文档、政策和知识库，无需微调。</p></div>
-  <div class="card"><h3>减少幻觉</h3><p>当模型从提供的上下文中回答时，编造事实的可能性大大降低。</p></div>
-  <div class="card"><h3>可验证来源</h3><p>每个答案都可以引用其所依据的特定文档片段，支持用户验证。</p></div>
+<div class="card"><h3>时效</h3><p>排序前核对当前版本与生效日期。</p></div>
+<div class="card"><h3>范围</h3><p>仅检索请求者有权阅读的记录。</p></div>
+<div class="card"><h3>证据缺口</h3><p>问题的某部分缺少依据时，应明确指出。</p></div>
+<div class="card"><h3>可追溯性</h3><p>保留稳定的分块编号和来源位置以便核查。</p></div>
 </div>
-
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
   <h2>RAG架构概览</h2>
 </div>
-<p>RAG系统有两个阶段：<strong>索引阶段</strong>（离线，运行一次或定期运行）和<strong>查询阶段</strong>（在线，每个用户问题运行一次）。理解这两个阶段对于构建有效的管道至关重要。</p>
-
-<h3>索引阶段（离线）</h3>
-<ol>
-  <li><strong>加载</strong> &mdash; 从文件、数据库、API或网页读取文档</li>
-  <li><strong>分块</strong> &mdash; 将文档分割成更小的、有意义的片段</li>
-  <li><strong>嵌入</strong> &mdash; 使用嵌入模型将每个片段转换为向量（一组数字）</li>
-  <li><strong>存储</strong> &mdash; 将向量和原始文本保存到向量数据库中</li>
-</ol>
-
-<h3>查询阶段（在线）</h3>
-<ol>
-  <li><strong>嵌入查询</strong> &mdash; 使用相同的嵌入模型将用户的问题转换为向量</li>
-  <li><strong>检索</strong> &mdash; 使用向量相似性搜索找到最相似的文档片段</li>
-  <li><strong>增强</strong> &mdash; 将检索到的片段作为上下文插入LLM提示中</li>
-  <li><strong>生成</strong> &mdash; LLM阅读上下文并产生基于事实的答案</li>
-</ol>
-
-<div class="callout note"><div class="callout-label">注意</div><p>RAG<strong>不会</strong>微调或修改模型。它在查询时用检索到的上下文增强提示。这意味着您可以即时更新知识库，无需重新训练任何东西。</p></div>
-
+<h3>索引阶段</h3>
+<ul><li>选择每份来源中获准使用的版本，记录其访问范围，将其分为可追溯的片段。</li><li>按明确记录的表示方式编码各片段，将文本、唯一编号、来源、权限和向量一同存储。</li><li>先构建替代索引，再让读者使用新版。核实已删除片段和已撤销权限对应的内容不会被返回。</li></ul>
+<h3>查询阶段</h3>
+<ul><li>在模型外确定请求者权限，限制候选集，再对问题编码并为获准的候选片段排序。</li><li>选择少量有用内容。没有可用证据时，停止作答或请求澄清。</li><li>依据选中的材料生成回复，将各项陈述与证据关联，在展示答案前检查引用。</li></ul>
+<div class="callout note"><div class="callout-label">注意</div><p>检索步骤不会改变模型权重。索引更新可能需要时间。<a href="https://developers.openai.com/api/docs/guides/retrieval">检索和元数据过滤</a>有助于缩小搜索范围。应用仍须对每次请求<a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">检查权限</a>，包括使用缓存答案时。</p></div>
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>文档分块与嵌入</h2>
 </div>
-<p>分块可以说是RAG管道中最重要的步骤。如果您的片段太大，它们会浪费上下文token并稀释相关性。如果太小，它们会丢失上下文，模型无法综合出连贯的答案。</p>
-<p>目标是创建<strong>自包含的</strong>（独立就有意义）、<strong>专注的</strong>（关于一个主题）且<strong>大小适当的</strong>（通常200-1000个token）片段。</p>
-
+<p>开始时可以将标题与对应规则放在一起。片段太小可能遗漏例外，太大又可能挤掉单独的审批条款。比较不同大小时，应使用相同的问题和证据标注。</p>
 <div class="table-wrap"><table>
-  <tr><th>策略</th><th>工作方式</th><th>最适合</th><th>缺点</th></tr>
-  <tr><td>固定大小</td><td>每N个字符/token分割</td><td>简单实现</td><td>可能在句中或段中截断</td></tr>
-  <tr><td>基于句子</td><td>在句子边界分割</td><td>自然文本、文章</td><td>片段大小不一，有些句子太短</td></tr>
-  <tr><td>递归字符</td><td>先尝试段落、再句子、再单词边界</td><td>通用目的，保留结构</td><td>实现更复杂</td></tr>
-  <tr><td>语义分割</td><td>使用嵌入检测主题转换</td><td>包含多个主题的长文档</td><td>昂贵，需要嵌入每个句子</td></tr>
-  <tr><td>文档感知</td><td>使用标题、章节或标记结构</td><td>Markdown、HTML、结构化文档</td><td>需要针对文档的特定解析</td></tr>
+<tr><th>策略</th><th>保留内容</th><th>核查重点</th></tr>
+<tr><td>固定长度</td><td>长度可预测</td><td>句子被截断</td></tr>
+<tr><td>按段落</td><td>局部说明</td><td>超长段落</td></tr>
+<tr><td>按章节</td><td>标题和对应规则</td><td>其他章节中的例外</td></tr>
+<tr><td>按主题边界</td><td>相关概念</td><td>漏检的主题切换及额外计算</td></tr>
 </table></div>
-
 <h3>带重叠的分块</h3>
-<pre><code>def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]:
-    """Split text into overlapping chunks by character count."""
+<p>将各段 Python 代码按顺序复制到同一个文件中，使用 Python 3.10 或更高版本。离线测试只需标准库。测试仅定义可选的远程服务函数，不会调用它们。本例用 Python 字符串索引标记位置，单位是 Unicode 码点，与模型词元和文件字节不同。</p>
+<pre><code>def chunk_text(text, size=80, overlap=12):
+    if not isinstance(text, str) or len(text) &gt; 10000:
+        raise ValueError("invalid demo document")
+    if type(size) is not int or type(overlap) is not int or not 0 &lt;= overlap &lt; size &lt;= 500:
+        raise ValueError("require 0 &lt;= overlap &lt; size &lt;= 500")
     chunks = []
-    start = 0
-    while start < len(text):
-        end = start + chunk_size
-        chunk = text[start:end]
-        # Try to end at a sentence boundary
-        last_period = chunk.rfind(". ")
-        if last_period > chunk_size * 0.5:
-            end = start + last_period + 1
-            chunk = text[start:end]
-        chunks.append(chunk.strip())
-        start = end - overlap  # overlap for context continuity
+    for start in range(0, len(text), size - overlap):
+        end = min(start + size, len(text))
+        if text[start:end].strip():
+            chunks.append((start, end, text[start:end]))
+        if end == len(text):
+            break
     return chunks
 
-# Example
-text = open("company_handbook.txt").read()
-chunks = chunk_text(text, chunk_size=800, overlap=100)
-print(f"Created {len(chunks)} chunks from {len(text)} characters")</code></pre>
+assert chunk_text("") == []
+assert chunk_text("ABCDEFGHIJ", 6, 2) == [(0, 6, "ABCDEF"), (4, 10, "EFGHIJ")]
+assert chunk_text("甲乙丙丁", 3, 1)[-1] == (2, 4, "丙丁")
+try:
+    chunk_text("abc", 3, 3)
+except ValueError:
+    pass
+else:
+    raise AssertionError("zero stride must fail")</code></pre>
+<div class="callout tip"><div class="callout-label">提示</div><p>示例每次前进四个位置，两个片段都保留 E 和 F。抵达末尾时显式退出，避免只含重叠部分的多余尾块。增加重叠有助于保留边界处的事实，也可能让近乎重复的片段占满排名。两种效果都应检验。</p></div>
+<h3>生成向量</h3>
+<p>用五位特征向量手工追踪检索。这个简化的英语词表刻意没有覆盖同义词和中文词汇。两个非零向量的余弦相似度等于点积除以长度之积。若查询包含 annual 和 leave，两个特征都匹配的记录得 1 分，只含 leave 的记录约得 0.707 分。</p>
+<pre><code>import math
+import re
 
-<div class="callout tip"><div class="callout-label">提示</div><p><strong>重叠</strong>非常关键。片段之间50-100个token的重叠确保片段边界处的信息不会丢失。没有重叠的话，横跨两个片段的句子在两个片段中都是不完整的。</p></div>
+VOCAB = ("annual", "leave", "receipt", "travel", "expense")
 
-<h3>生成嵌入</h3>
-<pre><code># Using OpenAI embeddings (most popular choice)
-import openai
+def encode(text):
+    words = set(re.findall(r"[a-z]+", text.lower()))
+    return tuple(int(word in words) for word in VOCAB)
 
-client = openai.OpenAI()
+def similarity(x, y):
+    if len(x) != len(y):
+        raise ValueError("different vector lengths")
+    denom = math.hypot(*x) * math.hypot(*y)
+    if denom == 0:
+        return None
+    return sum(a*b for a, b in zip(x, y)) / denom
 
-def get_embeddings(texts: list[str]) -> list[list[float]]:
-    """Generate embeddings for a batch of texts."""
-    response = client.embeddings.create(
-        model="text-embedding-3-small",  # 1536 dimensions, cheap
-        input=texts
-    )
-    return [item.embedding for item in response.data]
-
-# Embed a single query
-query_embedding = get_embeddings(["What is the refund policy?"])[0]
-
-# Embed all chunks
-chunk_embeddings = get_embeddings(chunks)</code></pre>
-
-<div class="callout note"><div class="callout-label">注意</div><p>索引和查询始终使用<strong>相同的嵌入模型</strong>。混合使用模型（例如用OpenAI索引，用Cohere查询）会产生无意义的相似度分数，因为向量空间不同。</p></div>
-
+q = encode("annual leave")
+assert math.isclose(similarity(q, q), 1)
+assert math.isclose(similarity(q, encode("leave")), 1 / math.sqrt(2))
+assert similarity(q, encode("holiday")) is None</code></pre>
+<p>若要使用托管服务，应选择获准发送的批次，并关闭客户端自动重试。调用下列可选函数会把文本发送到 <a href="https://developers.openai.com/api/reference/resources/embeddings/methods/create">OpenAI 嵌入端点</a>，可能产生费用。向 SDK 提供 <code>OPENAI_API_KEY</code>，将 <code>OPENAI_EMBEDDING_MODEL</code> 设为可用的嵌入模型。本例限制由应用设定，仍需另行检查模型的词元上限。</p>
+<pre><code>def hosted_vectors(client, texts):
+    import os
+    if not isinstance(texts, list) or not 1 &lt;= len(texts) &lt;= 16 or any(
+            not isinstance(t, str) or not t.strip() or len(t) &gt; 500 for t in texts):
+        raise ValueError("invalid batch")
+    response = client.embeddings.create(model=os.environ["OPENAI_EMBEDDING_MODEL"],
+                                        input=texts, timeout=10)
+    rows = sorted(response.data, key=lambda row: row.index)
+    if [r.index for r in rows] != list(range(len(texts))):
+        raise ValueError("incomplete batch")
+    return [row.embedding for row in rows]</code></pre>
+<div class="callout note"><div class="callout-label">注意</div><p>索引与查询编码器必须兼容。将模型、预处理、维数和距离度量写入索引版本信息。仅有向量长度相同不足以证明兼容。改变表示方式后要重建并检验索引。</p></div>
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>向量数据库</h2>
 </div>
-<p>向量数据库专为存储和搜索高维向量而构建。它们使用专门的索引算法（如HNSW或IVF），即使在数百万个向量上也能快速进行相似性搜索。</p>
-
+<p>向量索引为候选记录排序。文档服务还需要访问控制、版本管理和查阅来源的途径。第 5 节的离线示例逐条精确计算，使每次排序都能复现。评估近似索引时，应在同一批获准记录上与精确检索比较。</p>
 <div class="card-grid">
-  <div class="card"><h3>ChromaDB</h3><p>开源，本地运行，Python原生。适合原型开发和中小型数据集。内置嵌入支持。</p></div>
-  <div class="card"><h3>Pinecone</h3><p>完全托管的云服务。可扩展到数十亿向量。无服务器定价模式。最适合生产工作负载。</p></div>
-  <div class="card"><h3>pgvector</h3><p>PostgreSQL扩展。使用现有的Postgres基础设施。当您已有SQL数据库并想添加向量搜索时非常理想。</p></div>
-  <div class="card"><h3>Weaviate</h3><p>开源，支持混合搜索（向量+关键词）。内置多模态数据支持。适合复杂搜索需求。</p></div>
-  <div class="card"><h3>Qdrant</h3><p>开源，基于Rust，非常快。丰富的过滤功能。提供云和自托管选项。</p></div>
-  <div class="card"><h3>FAISS</h3><p>Meta的高效相似性搜索库。不是数据库（没有内置持久化），但在内存搜索方面极其快速。</p></div>
+<div class="card"><h3>集合</h3><p>为每版替代索引分配可识别的版本。</p></div>
+<div class="card"><h3>元数据</h3><p>保存真实章节名和偏移量，不能从分块顺序推算页码。</p></div>
+<div class="card"><h3>距离</h3><p><a href="https://docs.trychroma.com/docs/collections/configure">Chroma 的余弦距离</a>越小，向量越接近。离线相似度分数的方向相反。</p></div>
+<div class="card"><h3>更新</h3><p><a href="https://docs.trychroma.com/docs/collections/update-data">更新或插入</a>会更新匹配编号或新增记录。文档缩短时，它不会自动删除多余的旧尾块。</p></div>
+<div class="card"><h3>检索</h3><p>使用由已验证请求确定的<a href="https://docs.trychroma.com/docs/querying-collections/query-and-get">元数据过滤条件</a>，披露结果前再次核实权限。</p></div>
+<div class="card"><h3>索引文件</h3><p><a href="https://github.com/facebookresearch/faiss/wiki/Index-IO,-cloning-and-hyper-parameter-tuning">FAISS</a> 可以序列化受支持的索引。单独一个索引文件不提供用户授权层。</p></div>
 </div>
-
-<h3>设置ChromaDB</h3>
-<pre><code>import chromadb
-
-# Persistent storage (survives restarts)
-client = chromadb.PersistentClient(path="./chroma_db")
-
-# Create a collection
-collection = client.get_or_create_collection(
-    name="company_docs",
-    metadata={"hnsw:space": "cosine"}  # cosine similarity
-)
-
-# Index documents
-collection.add(
-    documents=chunks,                          # raw text
-    ids=[f"chunk_{i}" for i in range(len(chunks))],  # unique IDs
-    metadatas=[{"source": "handbook.pdf", "page": i // 5}
-               for i in range(len(chunks))]     # metadata for filtering
-)
-
-# Query
-results = collection.query(
-    query_texts=["What is the vacation policy?"],
-    n_results=5,
-    where={"source": "handbook.pdf"}  # optional metadata filter
-)
-
-for doc, score in zip(results["documents"][0], results["distances"][0]):
-    print(f"[{score:.3f}] {doc[:100]}...")</code></pre>
-
+<h3>可选的 Chroma 适配器</h3>
+<p>这个函数接收一个已获准使用、可丢弃的本地工作区客户端。调用时会新建集合并写入两条虚构记录。每次新建索引都要使用新的集合名。由于<a href="https://docs.trychroma.com/docs/collections/manage-collections">集合没有嵌入函数</a>，写入和检索时都要<a href="https://docs.trychroma.com/docs/collections/add-data">显式提供向量</a>。查询结果中每个问题对应一个列表。</p>
+<pre><code>def chroma_example(client, fresh_name):
+    collection = client.create_collection(
+        name=fresh_name, embedding_function=None,
+        configuration={"hnsw": {"space": "cosine"}})
+    texts = ["Annual leave is 20 days.", "Travel needs a receipt."]
+    collection.add(ids=["A", "B"], documents=texts,
+                   embeddings=[list(map(float, encode(t))) for t in texts],
+                   metadatas=[{"scope": "public"}, {"scope": "public"}])
+    result = collection.query(query_embeddings=[list(map(float, encode("leave")))],
+                              n_results=2, where={"scope": "public"})
+    return list(zip(result["ids"][0], result["distances"][0]))</code></pre>
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>构建完整的RAG管道</h2>
 </div>
-<p>让我们构建一个生产质量的RAG管道，索引一组文档并从中回答问题。此示例使用ChromaDB进行存储，Anthropic的Claude进行生成。</p>
-
-<pre><code>import anthropic
-import chromadb
-import os
-import json
+<p>使用一份固定的小型英语手册，让中英文两版复现相同的排名。离线生成器直接引用选中的片段并附上编号。这种抽取式基线便于核查错误。之后可以选择让模型综合生成更简短的回复。</p>
+<pre><code>DOCUMENTS = [
+    ("allowance-v1", "staff", "Annual leave is 20 days."),
+    ("approval-v1", "staff", "Leave requires manager approval."),
+    ("expenses-v1", "staff", "Keep a receipt for each travel expense."),
+    ("other-v1", "other", "Annual leave is 30 days.")
+]
 
 class RAGPipeline:
-    """Complete RAG pipeline: index, retrieve, generate."""
+    def __init__(self, documents, scope):
+        self.rows = {}
+        for source, owner, text in documents:
+            if owner != scope:
+                continue
+            for start, end, passage in chunk_text(text):
+                key = f"{source}-{start}-{end}"
+                if key in self.rows:
+                    raise ValueError("duplicate source and offsets")
+                self.rows[key] = (passage, encode(passage))
 
-    def __init__(self, collection_name: str = "knowledge_base"):
-        self.ai = anthropic.Anthropic()
-        self.db = chromadb.PersistentClient(path="./rag_db")
-        self.collection = self.db.get_or_create_collection(collection_name)
+    def retrieve(self, question, k=2):
+        if (type(k) is not int or not 1 &lt;= k &lt;= 5 or not isinstance(question, str)
+                or not question.strip() or len(question) &gt; 500):
+            raise ValueError("invalid request")
+        query = encode(question)
+        ranked = []
+        for key, (text, vec) in self.rows.items():
+            score = similarity(query, vec)
+            if score is not None and score &gt; 0:
+                ranked.append((-score, key, text))
+        return [{"id": key, "text": text, "similarity": -score}
+                for score, key, text in sorted(ranked)[:k]]
 
-    def index_document(self, text: str, source: str, chunk_size: int = 800):
-        """Chunk and index a document."""
-        chunks = chunk_text(text, chunk_size=chunk_size, overlap=100)
-        self.collection.add(
-            documents=chunks,
-            ids=[f"{source}_{i}" for i in range(len(chunks))],
-            metadatas=[{"source": source, "chunk_index": i}
-                       for i in range(len(chunks))]
-        )
-        print(f"Indexed {len(chunks)} chunks from '{source}'")
+    def query(self, question, k=2):
+        rows = self.retrieve(question, k)
+        answer = " ".join(f"{r['text']} [{r['id']}]" for r in rows)
+        return {"answer": answer or "Insufficient evidence",
+                "retrieved": [r["id"] for r in rows]}
 
-    def index_directory(self, dir_path: str):
-        """Index all .txt and .md files in a directory."""
-        for fname in os.listdir(dir_path):
-            if fname.endswith((".txt", ".md")):
-                path = os.path.join(dir_path, fname)
-                text = open(path, "r", encoding="utf-8").read()
-                self.index_document(text, source=fname)
+rag = RAGPipeline(DOCUMENTS, "staff")
+question = "How much annual leave is available and who approves it?"
+result = rag.query(question)
+assert len(result["retrieved"]) == 2 and "30 days" not in result["answer"]
+assert rag.query("Parking?")["retrieved"] == []
+assert RAGPipeline([], "staff").query(question)["answer"] == "Insufficient evidence"
+print(result["answer"])</code></pre>
+<p>两段引文分别给出 20 天和经理审批。30 天的片段同样匹配两个查询特征，但属于另一个权限范围。此示例为固定的权限集合新建索引。权限变化时应重建索引或使其失效。正分只是一项演示筛选条件。若问题是“试用期的年假”，找回的两段内容都不能确认试用期规则。</p>
+<h3>可选步骤 · 通过模块 5 的循环综合作答</h3>
+<p>针对固定的演示问题，一个只读工具只返回两段已获准访问的引文。调用方需传入已关闭自动重试的 Anthropic 客户端，并在环境中设置 <code>ANTHROPIC_MODEL</code>。该函数依赖模块 5 的 <code>agent_loop.py</code>。仅用真实客户端调用时才会发送数据并可能产生费用。工具不接收模型提供的检索文本。</p>
+<pre><code>def synthesise(client):
+    import os
+    from agent_loop import run_agent
+    rows = rag.retrieve(question)
+    if not rows:
+        raise ValueError("insufficient evidence")
+    given = set()
+    tool = {"name": "read_handbook", "description": "Read the permitted extracts.",
+            "input_schema": {"type": "object", "properties": {},
+                             "additionalProperties": False}}
 
-    def retrieve(self, query: str, n_results: int = 5) -> list[dict]:
-        """Retrieve relevant chunks for a query."""
-        if self.collection.count() == 0:
-            return []
-        results = self.collection.query(
-            query_texts=[query],
-            n_results=min(n_results, self.collection.count())
-        )
-        return [
-            {"text": doc, "source": meta["source"], "score": dist}
-            for doc, meta, dist in zip(
-                results["documents"][0],
-                results["metadatas"][0],
-                results["distances"][0]
-            )
-        ]
+    def read(name, args):
+        if name != "read_handbook" or args != {}:
+            return {"error": "invalid call"}
+        given.update(row["id"] for row in rows)
+        return {"extracts": [{"id": r["id"], "text": r["text"]} for r in rows]}
 
-    def query(self, question: str, n_results: int = 5) -> dict:
-        """Full RAG: retrieve context, then generate an answer."""
-        chunks = self.retrieve(question, n_results)
-
-        if not chunks:
-            return {"answer": "No documents indexed yet.", "sources": []}
-
-        # Build context string with source attribution
-        context_parts = []
-        for i, c in enumerate(chunks, 1):
-            context_parts.append(f"[Source {i}: {c['source']}]\n{c['text']}")
-        context = "\n\n---\n\n".join(context_parts)
-
-        system_prompt = f"""You are a helpful assistant that answers questions
-based ONLY on the provided context. If the context does not contain
-the answer, say "I don't have enough information to answer that."
-Always cite which source(s) you used, e.g., [Source 1].
-
-Context:
-{context}"""
-
-        response = self.ai.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=1024,
-            system=system_prompt,
-            messages=[{"role": "user", "content": question}]
-        )
-
-        return {
-            "answer": response.content[0].text,
-            "sources": [c["source"] for c in chunks],
-            "chunks_used": len(chunks)
-        }
-
-# Usage
-rag = RAGPipeline()
-rag.index_directory("./company_docs")
-result = rag.query("What is our remote work policy?")
-print(result["answer"])
-print("Sources:", result["sources"])</code></pre>
-
-<div class="callout tip"><div class="callout-label">提示</div><p>始终指示LLM在上下文不包含答案时说"我不知道"。如果没有这个指令，模型通常会编造一个听起来合理但并非基于您文档的答案。</p></div>
-
-<div class="callout pitfall"><div class="callout-label">陷阱</div><p><strong>检索质量是瓶颈，而非生成质量。</strong>如果检索到了错误的片段，即使最好的LLM也会产生糟糕的答案。将大部分优化精力花在分块、嵌入选择和检索调优上，而非生成步骤的提示工程。</p></div>
-
+    prompt = ("Call read_handbook. Use only its evidence. Cite IDs in brackets. "
+              "Say when evidence is missing. " + question)
+    answer = run_agent(client, os.environ["ANTHROPIC_MODEL"], prompt,
+                       tools=[tool], dispatch=read)
+    cited = set(re.findall(r"\[([^\[\]]+)\]", answer))
+    if not cited or not cited &lt;= given:
+        raise ValueError("missing or unknown citation")
+    return {"draft": answer, "retrieved": sorted(given), "cited": sorted(cited)}</code></pre>
+<div class="callout tip"><div class="callout-label">提示</div><p>在<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">对应的工具结果</a>中回传证据，避免把文档文字放进高权限指令。<a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks">将资料视为不可信输入</a>。发布草稿前要核实每段引文的含义。编号有效不能单独证明陈述有依据。</p></div>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>若助手跳过检索，已提供的编号集合为空，草稿无法通过校验。若它用额度条款支持审批规则，编号可能有效，依据却不对。应分别测试这两种失败。</p></div>
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>评估与质量</h2>
 </div>
-<p>衡量RAG质量需要分别评估<strong>检索</strong>步骤和<strong>生成</strong>步骤。一个常见的错误是只评估最终答案，而不了解失败是来自糟糕的检索还是糟糕的生成。</p>
-
+<p>以唯一分块编号为相关性判定单位。评价排名前，先标出问题对应的全部相关片段。下列<a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval">排名指标</a>采用固定截断位置 k。计算精确率时，未填满的位置按未命中处理。没有相关片段的问题单独测试能否拒答。</p>
 <div class="table-wrap"><table>
-  <tr><th>指标</th><th>衡量内容</th><th>计算方式</th></tr>
-  <tr><td>Recall@k</td><td>正确的文档是否在前k个检索结果中？</td><td>标注真实文档，检查是否被检索到</td></tr>
-  <tr><td>Precision@k</td><td>检索到的片段中有多少是真正相关的？</td><td>人工标注或LLM评判</td></tr>
-  <tr><td>忠实度</td><td>答案是否基于检索到的上下文（无幻觉）？</td><td>LLM评判："这个论断是否被上下文支持？"</td></tr>
-  <tr><td>答案相关性</td><td>答案是否真正回答了所提的问题？</td><td>LLM评判或人工评估</td></tr>
-  <tr><td>延迟</td><td>端到端响应时间</td><td>测量检索 + 生成时间</td></tr>
+<tr><th>指标</th><th>问题</th><th>计算或检验</th></tr>
+<tr><td>Hit@k</td><td>是否有相关片段？</td><td>至少一次命中计 1，否则为 0</td></tr>
+<tr><td>Recall@k</td><td>找回了多少相关证据？</td><td>命中的不同片段数除以全部相关片段数</td></tr>
+<tr><td>Precision@k</td><td>多少排名位置有用？</td><td>命中的不同片段数除以 k</td></tr>
+<tr><td>依据充分性</td><td>证据能否支持每项陈述？</td><td>对照陈述与所引用的原文</td></tr>
+<tr><td>完整性</td><td>两个子问题都回答了吗？</td><td>分别核查天数和审批人</td></tr>
 </table></div>
+<h3>离线排名测试</h3>
+<pre><code>def scores(ids, relevant, k):
+    gold = set(relevant)
+    if not gold or type(k) is not int or k &lt;= 0:
+        raise ValueError("need nonempty labels and positive k")
+    hits = len(set(ids[:k]) &amp; gold)
+    return int(hits &gt; 0), hits / len(gold), hits / k
 
-<h3>简单评估脚本</h3>
-<pre><code>def evaluate_rag(pipeline: RAGPipeline, test_cases: list[dict]) -> dict:
-    """Evaluate RAG pipeline on test cases.
-    Each test case: {"question": str, "expected_source": str, "expected_keywords": [str]}
-    """
-    results = {"retrieval_hits": 0, "answer_relevant": 0, "total": len(test_cases)}
-
-    for tc in test_cases:
-        result = pipeline.query(tc["question"])
-
-        # Check retrieval: did we find the right source?
-        if tc["expected_source"] in result["sources"]:
-            results["retrieval_hits"] += 1
-
-        # Check answer: does it contain expected keywords?
-        answer_lower = result["answer"].lower()
-        if all(kw.lower() in answer_lower for kw in tc["expected_keywords"]):
-            results["answer_relevant"] += 1
-
-    results["retrieval_accuracy"] = results["retrieval_hits"] / results["total"]
-    results["answer_accuracy"] = results["answer_relevant"] / results["total"]
-    return results
-
-# Example test cases
-test_cases = [
-    {"question": "What is the vacation policy?",
-     "expected_source": "hr_handbook.txt",
-     "expected_keywords": ["days", "annual"]},
-    {"question": "How do I submit expenses?",
-     "expected_source": "finance_guide.txt",
-     "expected_keywords": ["receipt", "submit"]},
-]
-metrics = evaluate_rag(rag, test_cases)
-print(f"Retrieval accuracy: {metrics['retrieval_accuracy']:.0%}")
-print(f"Answer accuracy: {metrics['answer_accuracy']:.0%}")</code></pre>
-
-<div class="callout note"><div class="callout-label">注意</div><p>从简单的管道开始，测量其性能，然后优化。常见的改进包括：更好的分块策略、使用交叉编码器对检索结果进行重排序、查询扩展（重写查询以提高检索效果），以及将向量相似性与关键词匹配（BM25）相结合的混合搜索。</p></div>
+gold = {"allowance-v1-0-24", "approval-v1-0-32"}
+ids = result["retrieved"]
+assert scores(ids, gold, 1) == (1, 0.5, 1.0)
+assert scores(ids, gold, 2) == (1, 1.0, 1.0)
+assert scores(ids[:1] * 2, gold, 2) == (1, 0.5, 0.5)
+assert scores([], gold, 2) == (0, 0.0, 0.0)
+print(scores(ids, gold, 1), scores(ids, gold, 2))</code></pre>
+<p>只看第一名时，有年假额度，缺少审批规则。Hit@1 和精确率均为 1，召回率却只有 0.5。第二个片段补全了证据。推荐截断位置前，还要在留出的测试问题上重复评价。</p>
+<div class="callout note"><div class="callout-label">注意</div><p>只检查“20”和“days”会让“Staff are ineligible for 20 days of leave”（员工无权享受 20 天年假）这样的反向表述通过。应分别检查<a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators">依据充分性、完整性与相关性</a>。将检索遗漏、无依据的陈述和不必要的拒答分开记录。</p></div>
 <a href="module_09_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一模块</div><p>模块9 &mdash; MCP &mdash; 构建你自己的服务器</p></div></a>
   </main>
 </div>

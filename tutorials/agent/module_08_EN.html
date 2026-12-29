@@ -31,14 +31,17 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="zh-CN" href="module_08_ZH.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="./" class="crumb" style="text-decoration:none;">AI Agents</a><span class="sep">/</span><span class="crumb">Module 8</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 8 of 15</button>
-    <div class="dropdown-menu">
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">Module 8 of 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
       <a href="module_01_EN.html">1 &mdash; What is an AI Agent?</a>
       <a href="module_02_EN.html">2 &mdash; Environment Setup &amp; API Configuration</a>
       <a href="module_03_EN.html">3 &mdash; Prompt Engineering</a>
@@ -46,7 +49,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
       <a href="module_05_EN.html">5 &mdash; Building the Agent Loop</a>
       <a href="module_06_EN.html">6 &mdash; Tool Use &amp; Function Calling</a>
       <a href="module_07_EN.html">7 &mdash; Memory &amp; Context Management</a>
-      <a href="module_08_EN.html" class="active">8 &mdash; RAG &mdash; Retrieval-Augmented Generation</a>
+      <a href="module_08_EN.html" class="active" aria-current="page">8 &mdash; RAG &mdash; Retrieval-Augmented Generation</a>
       <a href="module_09_EN.html">9 &mdash; MCP &mdash; Building Your Own Servers</a>
       <a href="module_10_EN.html">10 &mdash; LangChain &amp; CrewAI</a>
       <a href="module_11_EN.html">11 &mdash; Multi-Agent Orchestration</a>
@@ -56,7 +59,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
       <a href="module_15_EN.html">15 &mdash; Deployment &amp; Best Practices</a>
     </div>
   </div>
-  <a href="module_08_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a href="module_08_ZH.html" class="lang-switch" lang="zh-CN" hreflang="zh-CN" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -67,7 +70,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
     <div class="module-hero">
       <div class="series">AI Agent Series &mdash; Ran Wei</div>
       <h1 class="module-title">Module 8: <em>RAG &mdash; Retrieval-Augmented Generation</em></h1>
-      <p class="module-lead">Giving your agent access to external knowledge through RAG.</p>
+      <p class="module-lead">Two passages in a staff handbook answer different halves of one question. Find both and check that the final answer cites the right evidence.</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,307 +78,239 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>The Knowledge Problem</h2>
 </div>
-<p>LLMs have a <strong>knowledge cutoff</strong> &mdash; they only know what was in their training data. They cannot answer questions about events after their cutoff date, your company's internal documents, or any private data they were never trained on. They also hallucinate confidently when they do not know something.</p>
-<p><strong>Retrieval-Augmented Generation (RAG)</strong> solves this by retrieving relevant documents at query time and injecting them into the LLM's context. Instead of relying on memorised knowledge, the model reads the actual source material and generates an answer grounded in that material.</p>
-<p>RAG is the most widely deployed pattern in production AI systems because it is simpler and cheaper than fine-tuning, can be updated instantly (just add or remove documents), and provides citations back to source material.</p>
-
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>An LLM without RAG is like a doctor taking an exam from memory alone. RAG gives them access to the latest medical journals during the exam &mdash; they still need expertise to interpret the material, but their answers are grounded in current evidence rather than potentially outdated knowledge.</p></div>
-
+<p>A new colleague asks how much annual leave the fictional travel office offers and who approves it. The allowance and approval rule are in different sections of the handbook. Retrieving only the allowance can yield a perfectly accurate number and an incomplete answer.</p>
+<p><strong>Retrieval-augmented generation</strong> (RAG) selects evidence for a question and supplies it to an answer generator. It can expose information absent from training and make answers easier to check. Reliability still depends on document currency, access control, retrieval and how the generator uses its evidence. See <a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview">Microsoft’s RAG overview</a>.</p>
+<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>A colleague hands you two highlighted pages. Check the edition and the question each page answers before drafting a reply. Receiving a page does not mean every sentence in your reply came from it.</p></div>
 <div class="card-grid">
-  <div class="card"><h3>Up-to-Date Answers</h3><p>Query live data sources instead of relying on training-data knowledge that may be months or years old.</p></div>
-  <div class="card"><h3>Domain Specificity</h3><p>Ground answers in your company's internal docs, policies, and knowledge base without fine-tuning.</p></div>
-  <div class="card"><h3>Reduced Hallucination</h3><p>When the model answers from provided context, it is far less likely to fabricate facts.</p></div>
-  <div class="card"><h3>Verifiable Sources</h3><p>Every answer can cite the specific document chunks it drew from, enabling user verification.</p></div>
+<div class="card"><h3>Currency</h3><p>Check the active edition and effective date before ranking.</p></div>
+<div class="card"><h3>Scope</h3><p>Retrieve only records the requester may read.</p></div>
+<div class="card"><h3>Evidence gaps</h3><p>Report an unsupported part of a question explicitly.</p></div>
+<div class="card"><h3>Traceability</h3><p>Keep stable chunk IDs and source locations for review.</p></div>
 </div>
-
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
   <h2>RAG Architecture Overview</h2>
 </div>
-<p>A RAG system has two phases: an <strong>indexing phase</strong> (offline, run once or periodically) and a <strong>query phase</strong> (online, run for every user question). Understanding both phases is essential to building an effective pipeline.</p>
-
-<h3>Indexing Phase (Offline)</h3>
-<ol>
-  <li><strong>Load</strong> &mdash; Read documents from files, databases, APIs, or web pages</li>
-  <li><strong>Chunk</strong> &mdash; Split documents into smaller, meaningful pieces</li>
-  <li><strong>Embed</strong> &mdash; Convert each chunk into a vector (a list of numbers) using an embedding model</li>
-  <li><strong>Store</strong> &mdash; Save the vectors and original text in a vector database</li>
-</ol>
-
-<h3>Query Phase (Online)</h3>
-<ol>
-  <li><strong>Embed Query</strong> &mdash; Convert the user's question into a vector using the same embedding model</li>
-  <li><strong>Retrieve</strong> &mdash; Find the most similar document chunks using vector similarity search</li>
-  <li><strong>Augment</strong> &mdash; Insert retrieved chunks into the LLM prompt as context</li>
-  <li><strong>Generate</strong> &mdash; The LLM reads the context and produces a grounded answer</li>
-</ol>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>RAG does <strong>not</strong> fine-tune or modify the model. It augments the prompt with retrieved context at query time. This means you can update your knowledge base instantly without retraining anything.</p></div>
-
+<h3>Indexing phase</h3>
+<ul><li>Select an approved version of each source, record its access scope and split it into traceable chunks.</li><li>Encode every chunk with a documented representation. Store the text, a unique ID, provenance, permissions and the vector together.</li><li>Build a replacement index before switching readers to a new edition. Verify deleted chunks and revoked permissions cannot be returned.</li></ul>
+<h3>Query phase</h3>
+<ul><li>Resolve the requester’s permissions outside the model. Restrict the eligible set, encode the question and rank the permitted candidates.</li><li>Select a small number of useful passages. With no usable evidence, stop or request clarification.</li><li>Generate a response from the selected material. Associate each claim with evidence and check citations before presenting the answer.</li></ul>
+<div class="callout note"><div class="callout-label">NOTE</div><p>The retrieval step leaves model weights unchanged. Updating an index can take time. <a href="https://developers.openai.com/api/docs/guides/retrieval">Retrieval and metadata filters</a> help narrow the search. The application must still <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">check permissions</a> for each request, including cached answers.</p></div>
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>Document Chunking and Embedding</h2>
 </div>
-<p>Chunking is arguably the most important step in a RAG pipeline. If your chunks are too large, they waste context tokens and dilute relevance. If they are too small, they lose context and the model cannot synthesise a coherent answer.</p>
-<p>The goal is to create chunks that are <strong>self-contained</strong> (make sense on their own), <strong>focused</strong> (about one topic), and <strong>appropriately sized</strong> (typically 200-1000 tokens).</p>
-
+<p>Begin with a heading and its rule together. A small chunk can omit an exception. A large chunk can crowd out the separate approval rule. Compare candidate sizes using the same questions and evidence labels.</p>
 <div class="table-wrap"><table>
-  <tr><th>Strategy</th><th>How It Works</th><th>Best For</th><th>Drawback</th></tr>
-  <tr><td>Fixed-size</td><td>Split every N characters/tokens</td><td>Simple implementation</td><td>May split mid-sentence or mid-paragraph</td></tr>
-  <tr><td>Sentence-based</td><td>Split on sentence boundaries</td><td>Natural text, articles</td><td>Variable chunk sizes, some sentences too short</td></tr>
-  <tr><td>Recursive character</td><td>Try paragraph, then sentence, then word boundaries</td><td>General-purpose, preserves structure</td><td>More complex to implement</td></tr>
-  <tr><td>Semantic</td><td>Use embeddings to detect topic shifts</td><td>Long documents with multiple topics</td><td>Expensive, requires embedding each sentence</td></tr>
-  <tr><td>Document-aware</td><td>Use headings, sections, or markup structure</td><td>Markdown, HTML, structured docs</td><td>Requires document-specific parsing</td></tr>
+<tr><th>Strategy</th><th>Preserves</th><th>Test for</th></tr>
+<tr><td>Fixed width</td><td>Predictable length</td><td>Broken sentences</td></tr>
+<tr><td>Paragraphs</td><td>Local explanations</td><td>Oversized paragraphs</td></tr>
+<tr><td>Sections</td><td>Heading and its rule</td><td>Exceptions in other sections</td></tr>
+<tr><td>Topic boundaries</td><td>Related ideas</td><td>Missed transitions and additional computation</td></tr>
 </table></div>
-
-<h3>Chunking with Overlap</h3>
-<pre><code>def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]:
-    """Split text into overlapping chunks by character count."""
+<h3>Chunking with overlap</h3>
+<p>Copy the Python blocks into one file in order, using Python 3.10 or later. The offline tests use only the standard library. The optional functions for remote services are defined but never called by these tests. Offsets in this exercise index Python strings, so they measure Unicode code points rather than model tokens or file bytes.</p>
+<pre><code>def chunk_text(text, size=80, overlap=12):
+    if not isinstance(text, str) or len(text) &gt; 10000:
+        raise ValueError("invalid demo document")
+    if type(size) is not int or type(overlap) is not int or not 0 &lt;= overlap &lt; size &lt;= 500:
+        raise ValueError("require 0 &lt;= overlap &lt; size &lt;= 500")
     chunks = []
-    start = 0
-    while start < len(text):
-        end = start + chunk_size
-        chunk = text[start:end]
-        # Try to end at a sentence boundary
-        last_period = chunk.rfind(". ")
-        if last_period > chunk_size * 0.5:
-            end = start + last_period + 1
-            chunk = text[start:end]
-        chunks.append(chunk.strip())
-        start = end - overlap  # overlap for context continuity
+    for start in range(0, len(text), size - overlap):
+        end = min(start + size, len(text))
+        if text[start:end].strip():
+            chunks.append((start, end, text[start:end]))
+        if end == len(text):
+            break
     return chunks
 
-# Example
-text = open("company_handbook.txt").read()
-chunks = chunk_text(text, chunk_size=800, overlap=100)
-print(f"Created {len(chunks)} chunks from {len(text)} characters")</code></pre>
+assert chunk_text("") == []
+assert chunk_text("ABCDEFGHIJ", 6, 2) == [(0, 6, "ABCDEF"), (4, 10, "EFGHIJ")]
+assert chunk_text("甲乙丙丁", 3, 1)[-1] == (2, 4, "丙丁")
+try:
+    chunk_text("abc", 3, 3)
+except ValueError:
+    pass
+else:
+    raise AssertionError("zero stride must fail")</code></pre>
+<div class="callout tip"><div class="callout-label">TIP</div><p>The example advances four positions and keeps E and F in both chunks. The explicit final break prevents a redundant trailing overlap. More overlap can preserve a boundary fact, but can also fill the ranking with near duplicates. Compare both outcomes.</p></div>
+<h3>Generating vectors</h3>
+<p>Use a five-bit feature vector to trace a search by hand. The toy English vocabulary deliberately misses synonyms and Chinese words. The cosine similarity of nonzero vectors is their dot product divided by the product of their lengths. For a query containing annual and leave, the matching two-feature record scores 1 and a leave-only record scores about 0.707.</p>
+<pre><code>import math
+import re
 
-<div class="callout tip"><div class="callout-label">TIP</div><p><strong>Overlap</strong> is critical. A 50-100 token overlap between chunks ensures that information at chunk boundaries is not lost. Without overlap, a sentence that spans two chunks will be incomplete in both.</p></div>
+VOCAB = ("annual", "leave", "receipt", "travel", "expense")
 
-<h3>Generating Embeddings</h3>
-<pre><code># Using OpenAI embeddings (most popular choice)
-import openai
+def encode(text):
+    words = set(re.findall(r"[a-z]+", text.lower()))
+    return tuple(int(word in words) for word in VOCAB)
 
-client = openai.OpenAI()
+def similarity(x, y):
+    if len(x) != len(y):
+        raise ValueError("different vector lengths")
+    denom = math.hypot(*x) * math.hypot(*y)
+    if denom == 0:
+        return None
+    return sum(a*b for a, b in zip(x, y)) / denom
 
-def get_embeddings(texts: list[str]) -> list[list[float]]:
-    """Generate embeddings for a batch of texts."""
-    response = client.embeddings.create(
-        model="text-embedding-3-small",  # 1536 dimensions, cheap
-        input=texts
-    )
-    return [item.embedding for item in response.data]
-
-# Embed a single query
-query_embedding = get_embeddings(["What is the refund policy?"])[0]
-
-# Embed all chunks
-chunk_embeddings = get_embeddings(chunks)</code></pre>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>Always use the <strong>same embedding model</strong> for both indexing and querying. Mixing models (e.g., indexing with OpenAI and querying with Cohere) will produce meaningless similarity scores because the vector spaces are different.</p></div>
-
+q = encode("annual leave")
+assert math.isclose(similarity(q, q), 1)
+assert math.isclose(similarity(q, encode("leave")), 1 / math.sqrt(2))
+assert similarity(q, encode("holiday")) is None</code></pre>
+<p>For a hosted alternative, use an authorised batch and a client with automatic retries disabled. Calling this optional function sends the text to <a href="https://developers.openai.com/api/reference/resources/embeddings/methods/create">OpenAI’s embeddings endpoint</a> and may incur charges. Supply <code>OPENAI_API_KEY</code> to the SDK and set <code>OPENAI_EMBEDDING_MODEL</code> to an available embedding model. The example limits are local choices. Check the model’s token limits separately.</p>
+<pre><code>def hosted_vectors(client, texts):
+    import os
+    if not isinstance(texts, list) or not 1 &lt;= len(texts) &lt;= 16 or any(
+            not isinstance(t, str) or not t.strip() or len(t) &gt; 500 for t in texts):
+        raise ValueError("invalid batch")
+    response = client.embeddings.create(model=os.environ["OPENAI_EMBEDDING_MODEL"],
+                                        input=texts, timeout=10)
+    rows = sorted(response.data, key=lambda row: row.index)
+    if [r.index for r in rows] != list(range(len(texts))):
+        raise ValueError("incomplete batch")
+    return [row.embedding for row in rows]</code></pre>
+<div class="callout note"><div class="callout-label">NOTE</div><p>Keep the index and query encoders compatible. Record the model, preprocessing, dimensionality and distance metric as part of the index version. Equal vector length alone cannot establish compatibility. Rebuild and test the index when changing representation.</p></div>
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>Vector Databases</h2>
 </div>
-<p>Vector databases are purpose-built for storing and searching high-dimensional vectors. They use specialised indexing algorithms (like HNSW or IVF) that make similarity search fast even over millions of vectors.</p>
-
+<p>A vector index ranks candidate records. A document service also needs access checks, version management and a way to inspect the source. The offline example in section 5 uses an exact scan to make every ranking reproducible. When evaluating an approximate index, compare it with exact search on the same permitted records.</p>
 <div class="card-grid">
-  <div class="card"><h3>ChromaDB</h3><p>Open-source, runs locally, Python-native. Perfect for prototyping and small-to-medium datasets. Has built-in embedding support.</p></div>
-  <div class="card"><h3>Pinecone</h3><p>Fully managed cloud service. Scales to billions of vectors. Serverless pricing model. Best for production workloads.</p></div>
-  <div class="card"><h3>pgvector</h3><p>PostgreSQL extension. Use your existing Postgres infrastructure. Great when you already have a SQL database and want to add vector search.</p></div>
-  <div class="card"><h3>Weaviate</h3><p>Open-source with hybrid search (vector + keyword). Built-in support for multi-modal data. Good for complex search requirements.</p></div>
-  <div class="card"><h3>Qdrant</h3><p>Open-source, Rust-based, very fast. Rich filtering capabilities. Both cloud and self-hosted options.</p></div>
-  <div class="card"><h3>FAISS</h3><p>Meta's library for efficient similarity search. Not a database (no persistence built-in), but extremely fast for in-memory search.</p></div>
+<div class="card"><h3>Collection</h3><p>Give each replacement index an identifiable version.</p></div>
+<div class="card"><h3>Metadata</h3><p>Keep real section names and offsets. Never infer page numbers from chunk order.</p></div>
+<div class="card"><h3>Distance</h3><p>With <a href="https://docs.trychroma.com/docs/collections/configure">Chroma’s cosine distance</a>, smaller values indicate closer vectors. The offline similarity score runs in the opposite direction.</p></div>
+<div class="card"><h3>Updates</h3><p><a href="https://docs.trychroma.com/docs/collections/update-data">Upsert</a> updates matching IDs or adds new ones. It does not remove an old tail when a document becomes shorter.</p></div>
+<div class="card"><h3>Retrieval</h3><p>Use a <a href="https://docs.trychroma.com/docs/querying-collections/query-and-get">metadata filter</a> derived from the authenticated request, then verify access again before disclosure.</p></div>
+<div class="card"><h3>Index files</h3><p><a href="https://github.com/facebookresearch/faiss/wiki/Index-IO,-cloning-and-hyper-parameter-tuning">FAISS</a> can serialise supported indexes. An index file by itself provides no user authorisation layer.</p></div>
 </div>
-
-<h3>Setting Up ChromaDB</h3>
-<pre><code>import chromadb
-
-# Persistent storage (survives restarts)
-client = chromadb.PersistentClient(path="./chroma_db")
-
-# Create a collection
-collection = client.get_or_create_collection(
-    name="company_docs",
-    metadata={"hnsw:space": "cosine"}  # cosine similarity
-)
-
-# Index documents
-collection.add(
-    documents=chunks,                          # raw text
-    ids=[f"chunk_{i}" for i in range(len(chunks))],  # unique IDs
-    metadatas=[{"source": "handbook.pdf", "page": i // 5}
-               for i in range(len(chunks))]     # metadata for filtering
-)
-
-# Query
-results = collection.query(
-    query_texts=["What is the vacation policy?"],
-    n_results=5,
-    where={"source": "handbook.pdf"}  # optional metadata filter
-)
-
-for doc, score in zip(results["documents"][0], results["distances"][0]):
-    print(f"[{score:.3f}] {doc[:100]}...")</code></pre>
-
+<h3>Optional Chroma adapter</h3>
+<p>This function accepts a client for an authorised, disposable local workspace. If invoked, it creates a fresh collection and writes two synthetic rows. Supply a new collection name for a new build. The <a href="https://docs.trychroma.com/docs/collections/manage-collections">collection has no embedding function</a>, so supply <a href="https://docs.trychroma.com/docs/collections/add-data">vectors explicitly</a> on both write and lookup. The query returns one list per question.</p>
+<pre><code>def chroma_example(client, fresh_name):
+    collection = client.create_collection(
+        name=fresh_name, embedding_function=None,
+        configuration={"hnsw": {"space": "cosine"}})
+    texts = ["Annual leave is 20 days.", "Travel needs a receipt."]
+    collection.add(ids=["A", "B"], documents=texts,
+                   embeddings=[list(map(float, encode(t))) for t in texts],
+                   metadatas=[{"scope": "public"}, {"scope": "public"}])
+    result = collection.query(query_embeddings=[list(map(float, encode("leave")))],
+                              n_results=2, where={"scope": "public"})
+    return list(zip(result["ids"][0], result["distances"][0]))</code></pre>
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>Building a Complete RAG Pipeline</h2>
 </div>
-<p>Let us build a production-quality RAG pipeline that indexes a collection of documents and answers questions from them. This example uses ChromaDB for storage and Anthropic's Claude for generation.</p>
-
-<pre><code>import anthropic
-import chromadb
-import os
-import json
+<p>Use a small, fixed English handbook so both language editions can reproduce the same rankings. The offline generator quotes the selected passages and attaches their IDs. This extractive baseline makes errors easy to audit. An optional model can synthesise a shorter response afterwards.</p>
+<pre><code>DOCUMENTS = [
+    ("allowance-v1", "staff", "Annual leave is 20 days."),
+    ("approval-v1", "staff", "Leave requires manager approval."),
+    ("expenses-v1", "staff", "Keep a receipt for each travel expense."),
+    ("other-v1", "other", "Annual leave is 30 days.")
+]
 
 class RAGPipeline:
-    """Complete RAG pipeline: index, retrieve, generate."""
+    def __init__(self, documents, scope):
+        self.rows = {}
+        for source, owner, text in documents:
+            if owner != scope:
+                continue
+            for start, end, passage in chunk_text(text):
+                key = f"{source}-{start}-{end}"
+                if key in self.rows:
+                    raise ValueError("duplicate source and offsets")
+                self.rows[key] = (passage, encode(passage))
 
-    def __init__(self, collection_name: str = "knowledge_base"):
-        self.ai = anthropic.Anthropic()
-        self.db = chromadb.PersistentClient(path="./rag_db")
-        self.collection = self.db.get_or_create_collection(collection_name)
+    def retrieve(self, question, k=2):
+        if (type(k) is not int or not 1 &lt;= k &lt;= 5 or not isinstance(question, str)
+                or not question.strip() or len(question) &gt; 500):
+            raise ValueError("invalid request")
+        query = encode(question)
+        ranked = []
+        for key, (text, vec) in self.rows.items():
+            score = similarity(query, vec)
+            if score is not None and score &gt; 0:
+                ranked.append((-score, key, text))
+        return [{"id": key, "text": text, "similarity": -score}
+                for score, key, text in sorted(ranked)[:k]]
 
-    def index_document(self, text: str, source: str, chunk_size: int = 800):
-        """Chunk and index a document."""
-        chunks = chunk_text(text, chunk_size=chunk_size, overlap=100)
-        self.collection.add(
-            documents=chunks,
-            ids=[f"{source}_{i}" for i in range(len(chunks))],
-            metadatas=[{"source": source, "chunk_index": i}
-                       for i in range(len(chunks))]
-        )
-        print(f"Indexed {len(chunks)} chunks from '{source}'")
+    def query(self, question, k=2):
+        rows = self.retrieve(question, k)
+        answer = " ".join(f"{r['text']} [{r['id']}]" for r in rows)
+        return {"answer": answer or "Insufficient evidence",
+                "retrieved": [r["id"] for r in rows]}
 
-    def index_directory(self, dir_path: str):
-        """Index all .txt and .md files in a directory."""
-        for fname in os.listdir(dir_path):
-            if fname.endswith((".txt", ".md")):
-                path = os.path.join(dir_path, fname)
-                text = open(path, "r", encoding="utf-8").read()
-                self.index_document(text, source=fname)
+rag = RAGPipeline(DOCUMENTS, "staff")
+question = "How much annual leave is available and who approves it?"
+result = rag.query(question)
+assert len(result["retrieved"]) == 2 and "30 days" not in result["answer"]
+assert rag.query("Parking?")["retrieved"] == []
+assert RAGPipeline([], "staff").query(question)["answer"] == "Insufficient evidence"
+print(result["answer"])</code></pre>
+<p>The two extracts say 20 days and manager approval. The 30-day passage would match both query features but belongs to another scope. The example builds a new index for one fixed permission set. Rebuild or invalidate it if permissions change. A positive score is only a demonstration filter. For “annual leave on probation”, neither retrieved passage settles the probation rule.</p>
+<h3>Optional synthesis through the Module 5 loop</h3>
+<p>For the fixed demonstration question, a read-only tool returns only the two authorised extracts. The caller supplies a configured Anthropic client with retries disabled and <code>ANTHROPIC_MODEL</code> in the environment. This function requires <code>agent_loop.py</code> from Module 5. It sends data and may incur charges only when called with a live client. The tool takes no search text from the model.</p>
+<pre><code>def synthesise(client):
+    import os
+    from agent_loop import run_agent
+    rows = rag.retrieve(question)
+    if not rows:
+        raise ValueError("insufficient evidence")
+    given = set()
+    tool = {"name": "read_handbook", "description": "Read the permitted extracts.",
+            "input_schema": {"type": "object", "properties": {},
+                             "additionalProperties": False}}
 
-    def retrieve(self, query: str, n_results: int = 5) -> list[dict]:
-        """Retrieve relevant chunks for a query."""
-        if self.collection.count() == 0:
-            return []
-        results = self.collection.query(
-            query_texts=[query],
-            n_results=min(n_results, self.collection.count())
-        )
-        return [
-            {"text": doc, "source": meta["source"], "score": dist}
-            for doc, meta, dist in zip(
-                results["documents"][0],
-                results["metadatas"][0],
-                results["distances"][0]
-            )
-        ]
+    def read(name, args):
+        if name != "read_handbook" or args != {}:
+            return {"error": "invalid call"}
+        given.update(row["id"] for row in rows)
+        return {"extracts": [{"id": r["id"], "text": r["text"]} for r in rows]}
 
-    def query(self, question: str, n_results: int = 5) -> dict:
-        """Full RAG: retrieve context, then generate an answer."""
-        chunks = self.retrieve(question, n_results)
-
-        if not chunks:
-            return {"answer": "No documents indexed yet.", "sources": []}
-
-        # Build context string with source attribution
-        context_parts = []
-        for i, c in enumerate(chunks, 1):
-            context_parts.append(f"[Source {i}: {c['source']}]\n{c['text']}")
-        context = "\n\n---\n\n".join(context_parts)
-
-        system_prompt = f"""You are a helpful assistant that answers questions
-based ONLY on the provided context. If the context does not contain
-the answer, say "I don't have enough information to answer that."
-Always cite which source(s) you used, e.g., [Source 1].
-
-Context:
-{context}"""
-
-        response = self.ai.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=1024,
-            system=system_prompt,
-            messages=[{"role": "user", "content": question}]
-        )
-
-        return {
-            "answer": response.content[0].text,
-            "sources": [c["source"] for c in chunks],
-            "chunks_used": len(chunks)
-        }
-
-# Usage
-rag = RAGPipeline()
-rag.index_directory("./company_docs")
-result = rag.query("What is our remote work policy?")
-print(result["answer"])
-print("Sources:", result["sources"])</code></pre>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>Always instruct the LLM to say "I don't know" when the context does not contain the answer. Without this instruction, the model will often hallucinate an answer that sounds plausible but is not grounded in your documents.</p></div>
-
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p><strong>Retrieval quality is the bottleneck, not generation quality.</strong> If the wrong chunks are retrieved, even the best LLM will produce a bad answer. Spend most of your optimisation effort on chunking, embedding choice, and retrieval tuning rather than prompt engineering the generation step.</p></div>
-
+    prompt = ("Call read_handbook. Use only its evidence. Cite IDs in brackets. "
+              "Say when evidence is missing. " + question)
+    answer = run_agent(client, os.environ["ANTHROPIC_MODEL"], prompt,
+                       tools=[tool], dispatch=read)
+    cited = set(re.findall(r"\[([^\[\]]+)\]", answer))
+    if not cited or not cited &lt;= given:
+        raise ValueError("missing or unknown citation")
+    return {"draft": answer, "retrieved": sorted(given), "cited": sorted(cited)}</code></pre>
+<div class="callout tip"><div class="callout-label">TIP</div><p>Returning evidence in the <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">matching tool result</a> keeps document text out of privileged instructions. <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks">Treat it as untrusted input</a>. Check the meaning of each cited passage before releasing the draft. Valid IDs alone do not establish support.</p></div>
+<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>If the assistant skips the lookup, the set of supplied IDs stays empty and the draft fails validation. If the assistant cites the allowance for the approval rule, the ID can be valid while the evidence is wrong. Test these failures separately.</p></div>
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>Evaluation and Quality</h2>
 </div>
-<p>Measuring RAG quality requires evaluating both the <strong>retrieval</strong> step and the <strong>generation</strong> step separately. A common mistake is only evaluating the final answer without understanding whether failures come from bad retrieval or bad generation.</p>
-
+<p>Use distinct chunk IDs as the unit of relevance. Label all relevant chunks for a question before measuring the ranking. The <a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval">ranking metrics</a> below use one fixed cutoff k. For precision we count an unfilled slot as a miss. Keep questions with no relevant chunks in a separate abstention test.</p>
 <div class="table-wrap"><table>
-  <tr><th>Metric</th><th>What It Measures</th><th>How to Compute</th></tr>
-  <tr><td>Recall@k</td><td>Is the correct document in the top-k retrieved chunks?</td><td>Label ground-truth docs, check if retrieved</td></tr>
-  <tr><td>Precision@k</td><td>What fraction of retrieved chunks are actually relevant?</td><td>Human annotation or LLM-as-judge</td></tr>
-  <tr><td>Faithfulness</td><td>Is the answer grounded in the retrieved context (no hallucination)?</td><td>LLM-as-judge: "Is this claim supported by the context?"</td></tr>
-  <tr><td>Answer Relevance</td><td>Does the answer actually address the question asked?</td><td>LLM-as-judge or human evaluation</td></tr>
-  <tr><td>Latency</td><td>End-to-end response time</td><td>Measure retrieval + generation time</td></tr>
+<tr><th>Metric</th><th>Question</th><th>Calculation or test</th></tr>
+<tr><td>Hit@k</td><td>Any relevant chunk?</td><td>1 if at least one hit, otherwise 0</td></tr>
+<tr><td>Recall@k</td><td>How much evidence was recovered?</td><td>Distinct hits divided by all relevant chunks</td></tr>
+<tr><td>Precision@k</td><td>How many ranked slots help?</td><td>Distinct hits divided by k</td></tr>
+<tr><td>Groundedness</td><td>Does evidence support each claim?</td><td>Compare claims with their cited text</td></tr>
+<tr><td>Completeness</td><td>Were both questions answered?</td><td>Check the number of days and the approver separately</td></tr>
 </table></div>
+<h3>Offline ranking test</h3>
+<pre><code>def scores(ids, relevant, k):
+    gold = set(relevant)
+    if not gold or type(k) is not int or k &lt;= 0:
+        raise ValueError("need nonempty labels and positive k")
+    hits = len(set(ids[:k]) &amp; gold)
+    return int(hits &gt; 0), hits / len(gold), hits / k
 
-<h3>Simple Evaluation Script</h3>
-<pre><code>def evaluate_rag(pipeline: RAGPipeline, test_cases: list[dict]) -> dict:
-    """Evaluate RAG pipeline on test cases.
-    Each test case: {"question": str, "expected_source": str, "expected_keywords": [str]}
-    """
-    results = {"retrieval_hits": 0, "answer_relevant": 0, "total": len(test_cases)}
-
-    for tc in test_cases:
-        result = pipeline.query(tc["question"])
-
-        # Check retrieval: did we find the right source?
-        if tc["expected_source"] in result["sources"]:
-            results["retrieval_hits"] += 1
-
-        # Check answer: does it contain expected keywords?
-        answer_lower = result["answer"].lower()
-        if all(kw.lower() in answer_lower for kw in tc["expected_keywords"]):
-            results["answer_relevant"] += 1
-
-    results["retrieval_accuracy"] = results["retrieval_hits"] / results["total"]
-    results["answer_accuracy"] = results["answer_relevant"] / results["total"]
-    return results
-
-# Example test cases
-test_cases = [
-    {"question": "What is the vacation policy?",
-     "expected_source": "hr_handbook.txt",
-     "expected_keywords": ["days", "annual"]},
-    {"question": "How do I submit expenses?",
-     "expected_source": "finance_guide.txt",
-     "expected_keywords": ["receipt", "submit"]},
-]
-metrics = evaluate_rag(rag, test_cases)
-print(f"Retrieval accuracy: {metrics['retrieval_accuracy']:.0%}")
-print(f"Answer accuracy: {metrics['answer_accuracy']:.0%}")</code></pre>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>Start with a simple pipeline, measure its performance, then optimise. Common improvements include: better chunking strategies, re-ranking retrieved results with a cross-encoder, query expansion (rewriting the query for better retrieval), and hybrid search combining vector similarity with keyword matching (BM25).</p></div>
+gold = {"allowance-v1-0-24", "approval-v1-0-32"}
+ids = result["retrieved"]
+assert scores(ids, gold, 1) == (1, 0.5, 1.0)
+assert scores(ids, gold, 2) == (1, 1.0, 1.0)
+assert scores(ids[:1] * 2, gold, 2) == (1, 0.5, 0.5)
+assert scores([], gold, 2) == (0, 0.0, 0.0)
+print(scores(ids, gold, 1), scores(ids, gold, 2))</code></pre>
+<p>At rank one, the allowance is present and the approval rule is absent. Hit@1 and precision@1 equal 1, while recall@1 is only 0.5. The second passage fills the gap. Repeat this evaluation on held-out questions before recommending a cutoff.</p>
+<div class="callout note"><div class="callout-label">NOTE</div><p>A keyword check for “20” and “days” would accept “Staff are ineligible for 20 days of leave”. Check <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators">groundedness, completeness and relevance</a> separately. Record retrieval failures, unsupported claims and unnecessary refusals as distinct errors.</p></div>
 <a href="module_09_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 9 &mdash; MCP &mdash; Building Your Own Servers</p></div></a>
   </main>
 </div>

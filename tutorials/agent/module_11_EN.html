@@ -31,14 +31,17 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="zh-CN" href="module_11_ZH.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="./" class="crumb" style="text-decoration:none;">AI Agents</a><span class="sep">/</span><span class="crumb">Module 11</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 11 of 15</button>
-    <div class="dropdown-menu">
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">Module 11 of 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
       <a href="module_01_EN.html">1 &mdash; What is an AI Agent?</a>
       <a href="module_02_EN.html">2 &mdash; Environment Setup &amp; API Configuration</a>
       <a href="module_03_EN.html">3 &mdash; Prompt Engineering</a>
@@ -49,14 +52,14 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
       <a href="module_08_EN.html">8 &mdash; RAG &mdash; Retrieval-Augmented Generation</a>
       <a href="module_09_EN.html">9 &mdash; MCP &mdash; Building Your Own Servers</a>
       <a href="module_10_EN.html">10 &mdash; LangChain &amp; CrewAI</a>
-      <a href="module_11_EN.html" class="active">11 &mdash; Multi-Agent Orchestration</a>
+      <a href="module_11_EN.html" class="active" aria-current="page">11 &mdash; Multi-Agent Orchestration</a>
       <a href="module_12_EN.html">12 &mdash; A2A Protocol</a>
       <a href="module_13_EN.html">13 &mdash; Safety &amp; Guardrails</a>
       <a href="module_14_EN.html">14 &mdash; Testing &amp; Evaluation</a>
       <a href="module_15_EN.html">15 &mdash; Deployment &amp; Best Practices</a>
     </div>
   </div>
-  <a href="module_11_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a href="module_11_ZH.html" class="lang-switch" lang="zh-CN" hreflang="zh-CN" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -67,7 +70,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
     <div class="module-hero">
       <div class="series">AI Agent Series &mdash; Ran Wei</div>
       <h1 class="module-title">Module 11: <em>Multi-Agent Orchestration</em></h1>
-      <p class="module-lead">Coordinating multiple specialised agents to tackle complex tasks that no single agent can handle alone.</p>
+      <p class="module-lead">Coordinate two room checks, catch a faulty handover and measure which steps can overlap. Test the orchestration offline before letting a model propose work.</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,374 +78,183 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>Why Multiple Agents?</h2>
 </div>
-<p>A single AI agent can handle simple, well-scoped tasks. But as complexity grows &mdash; multi-step research, code generation with testing, customer support across domains &mdash; a single agent hits its limits. It struggles to maintain focus, its system prompt becomes bloated, and error rates climb.</p>
-<p><strong>Multi-agent systems</strong> solve this by decomposing work across specialised agents. Each agent has a focused system prompt, a targeted set of tools, and a clear area of responsibility. This mirrors how human organisations work: you don't ask your accountant to write marketing copy.</p>
-<p>The benefits of multi-agent architectures include:</p>
-<ul>
-  <li><strong>Specialisation</strong> &mdash; each agent excels at a narrow task with optimised prompts and tools</li>
-  <li><strong>Modularity</strong> &mdash; swap, upgrade, or debug individual agents without touching others</li>
-  <li><strong>Scalability</strong> &mdash; run agents in parallel for throughput; add new agents for new capabilities</li>
-  <li><strong>Reliability</strong> &mdash; isolate failures to a single agent rather than losing the whole pipeline</li>
-  <li><strong>Cost efficiency</strong> &mdash; use cheaper models for simple sub-tasks, expensive models only where needed</li>
-</ul>
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of a newsroom. An editor-in-chief (orchestrator) assigns stories to reporters (research agents), who hand drafts to editors (writing agents), then to fact-checkers (validation agents). No single person does everything.</p></div>
+<p>The coordinator now wants a comparison for six people. Cedar has eight seats and Maple has four. Neither record includes a calendar. If a single function already answers the question, why split the work?</p>
+<p>Imagine each building has a separate directory managed by a different team. Each specialist can consult its own records. A writer needs just the room names, counts and record IDs. A reviewer can then check the claims without inheriting both teams’ access rights. The extra handovers can also lose records, delay the answer or repeat the same mistake.</p>
+<p><a href="https://www.anthropic.com/research/building-effective-agents">Anthropic’s examples</a> distinguish a workflow whose steps are set by code from an agent that can choose its next action. Here we test a workflow with deterministic substitutes for the workers. The points at which a planner or writer could use a model are explicit.</p>
+<div class="callout analogy"><div class="callout-label">In a newsroom</div><p>An editor can assign two reporters separate interviews and check their notes against the final copy. Two reporters quoting the same press release still provide only one source.</p></div>
 
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
   <h2>Agent Communication</h2>
 </div>
-<p>Before agents can collaborate, they need a way to exchange information. The simplest approach is <strong>message passing</strong> &mdash; one agent's output becomes another agent's input. More sophisticated systems use shared memory, event buses, or structured protocols.</p>
+<h3>A direct handover</h3>
+<p>Save the Python blocks in sections 2, 3, 5 and 6 in order as <code>compare.py</code>. Use Python 3.11+ with assertions enabled. The first worker returns a small immutable record. Its caller can pass that record directly to the writer.</p>
+<pre><code>from dataclasses import dataclass
 
-<h3>Direct Message Passing</h3>
-<p>The most straightforward pattern: Agent A produces output, which is injected into Agent B's prompt as context. This is synchronous and easy to debug.</p>
-<pre><code>import anthropic
+@dataclass(frozen=True)
+class Evidence:
+    room: str
+    record: str
+    seats: int
 
-client = anthropic.Anthropic()
+DIRECTORY = {"cedar": ("R1", 8), "maple": ("R2", 4)}
 
-def run_agent(system_prompt: str, task: str, context: str = "") -> str:
-    """Run a single agent with optional context from previous agents."""
-    messages = [{"role": "user", "content": f"{task}\n\nContext:\n{context}" if context else task}]
-    response = client.messages.create(
-        model="claude-sonnet-4-20250514",
-        max_tokens=2048,
-        system=system_prompt,
-        messages=messages
-    )
-    return response.content[0].text
+def lookup(room: str) -&gt; Evidence:
+    return Evidence(room, *DIRECTORY[room])
 
-# Agent A produces research
-research = run_agent(
-    system_prompt="You are a market research analyst. Provide data-driven insights.",
-    task="Analyse the current state of the AI agent market in 2025."
-)
+def describe(row: Evidence) -&gt; str:
+    return f"{row.record} {row.room}: {row.seats - 6:+d}"
 
-# Agent B consumes research to write a report
-report = run_agent(
-    system_prompt="You are a technical writer. Write clear, structured reports.",
-    task="Write an executive summary based on this research.",
-    context=research
-)</code></pre>
-
-<h3>Shared State via a Blackboard</h3>
-<p>For more complex workflows, agents can read from and write to a shared data structure. This <strong>blackboard pattern</strong> allows agents to operate independently while staying coordinated.</p>
-<pre><code>class Blackboard:
-    """Shared state that all agents can read and write."""
-    def __init__(self):
-        self.state = {}
-        self.history = []
-
-    def write(self, agent_name: str, key: str, value: str):
-        self.state[key] = value
-        self.history.append({"agent": agent_name, "key": key, "timestamp": time.time()})
-
-    def read(self, key: str) -> str:
-        return self.state.get(key, "")
-
-    def get_summary(self) -> str:
-        return "\n".join(f"{k}: {v[:200]}..." for k, v in self.state.items())
-
-# Usage
-board = Blackboard()
-board.write("researcher", "market_data", research_output)
-board.write("analyst", "trends", analyst_output)
-# Writer agent reads everything it needs
-summary = board.get_summary()</code></pre>
-<div class="callout tip"><div class="callout-label">TIP</div><p>Start with direct message passing. Only introduce shared state when you have 3+ agents that need to read each other's outputs in non-linear ways.</p></div>
-
+assert describe(lookup("cedar")) == "R1 cedar: +2"</code></pre>
+<h3>A shared blackboard</h3>
+<p>When more than one stage needs both records, keep a board for this run. Give each assignment a separate ID. The coordinator is the sole writer, so a failed or late assignment cannot silently replace the first result through this function. A shared database would need atomic writes and access controls.</p>
+<pre><code>def put(board: dict[str, Evidence], step: str, row: Evidence):
+    if step in board:
+        raise ValueError("duplicate step")
+    board[step] = row</code></pre>
 <div class="table-wrap"><table>
-<tr><th>Communication Pattern</th><th>Complexity</th><th>Best For</th><th>Drawback</th></tr>
-<tr><td>Direct message passing</td><td>Low</td><td>Linear pipelines (A &rarr; B &rarr; C)</td><td>Rigid ordering</td></tr>
-<tr><td>Shared blackboard</td><td>Medium</td><td>Collaborative analysis, parallel work</td><td>Potential conflicts</td></tr>
-<tr><td>Event bus / pub-sub</td><td>High</td><td>Reactive systems, real-time workflows</td><td>Debugging complexity</td></tr>
-<tr><td>Structured protocol (A2A)</td><td>High</td><td>Cross-organisation, interoperability</td><td>Setup overhead</td></tr>
+  <tr><th>Pattern</th><th>Good fit</th><th>Question to resolve</th></tr>
+  <tr><td>Direct message</td><td>One writer needs one result</td><td>Who handles a missing reply?</td></tr>
+  <tr><td>Shared blackboard</td><td>Several roles reuse evidence</td><td>Who may read or replace it?</td></tr>
+  <tr><td>Event bus</td><td>Subscribers react as work finishes</td><td>How are repeated events detected?</td></tr>
+  <tr><td>A2A protocol</td><td>A different service owns a task</td><td>How are identities and task IDs checked?</td></tr>
 </table></div>
+<div class="callout tip"><div class="callout-label">Handling model replies</div><p>For a text-only Claude worker, inspect the <a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">stop reason</a> before reading blocks. Even <code>end_turn</code> can be empty. Require non-empty text and reject unexpected block types. Handle truncation separately. A <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">tool request</a> needs a separate authorisation path.</p></div>
 
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>Orchestrator Pattern</h2>
 </div>
-<p>The <strong>orchestrator pattern</strong> is the most common multi-agent architecture. A central orchestrator agent receives a task, decomposes it into sub-tasks, delegates each to a specialist agent, and assembles the results. The orchestrator acts as a project manager.</p>
-<p>This pattern is powerful because the orchestrator can dynamically decide which agents to call, in what order, and how to combine their outputs. It can also handle errors by retrying or re-routing tasks.</p>
+<p>A planner could suggest an order for the two lookups. The application decides which assignments are permitted. Here <code>a</code> belongs to Cedar and <code>b</code> to Maple. Check the whole proposal before either worker starts. The plan can express neither a third room nor a booking.</p>
+<pre><code>EXPECTED = {"a": "cedar", "b": "maple"}
 
-<pre><code>import anthropic
-from dataclasses import dataclass
+def validate(plan: object) -&gt; list[tuple[str, str]]:
+    if type(plan) is not list or len(plan) != len(EXPECTED):
+        raise ValueError("expected two assignments")
+    seen = set()
+    jobs = []
+    for item in plan:
+        if type(item) is not dict or set(item) != {"id", "room"}:
+            raise ValueError("unexpected fields")
+        key, room = item["id"], item["room"]
+        if (type(key) is not str or type(room) is not str
+                or key in seen or EXPECTED.get(key) != room):
+            raise ValueError("invalid assignment")
+        seen.add(key)
+        jobs.append((key, room))
+    return jobs
 
-@dataclass
-class Agent:
-    name: str
-    system_prompt: str
-    description: str  # Used by orchestrator to decide delegation
+def collect(plan):
+    board = {}
+    for key, room in validate(plan):
+        put(board, key, lookup(room))
+    return board
 
-    def run(self, task: str) -> str:
-        client = anthropic.Anthropic()
-        response = client.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=2048,
-            system=self.system_prompt,
-            messages=[{"role": "user", "content": task}]
-        )
-        return response.content[0].text
-
-class Orchestrator:
-    def __init__(self, agents: list[Agent]):
-        self.agents = {a.name: a for a in agents}
-        self.client = anthropic.Anthropic()
-
-    def plan(self, task: str) -> list[dict]:
-        """Ask the LLM to decompose a task into sub-tasks."""
-        agent_descriptions = "\n".join(
-            f"- {a.name}: {a.description}" for a in self.agents.values()
-        )
-        response = self.client.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=1024,
-            system="You are a task planner. Decompose tasks into steps. "
-                   "Return JSON: [{\"agent\": \"name\", \"task\": \"description\"}]",
-            messages=[{"role": "user",
-                       "content": f"Task: {task}\n\nAvailable agents:\n{agent_descriptions}"}]
-        )
-        import json
-        return json.loads(response.content[0].text)
-
-    def execute(self, task: str) -> str:
-        plan = self.plan(task)
-        results = {}
-        for step in plan:
-            agent = self.agents[step["agent"]]
-            context = "\n".join(f"[{k}]: {v}" for k, v in results.items())
-            result = agent.run(f"{step['task']}\n\nPrevious results:\n{context}")
-            results[step["agent"]] = result
-        return results
-
-# Create specialist agents
-researcher = Agent("Researcher",
-    "You are a research specialist. Find facts, data, and evidence.",
-    "Gathers information and data on any topic")
-writer = Agent("Writer",
-    "You are a technical writer. Write clear, well-structured content.",
-    "Writes reports, summaries, and documentation")
-critic = Agent("Critic",
-    "You are a critical reviewer. Find flaws, gaps, and improvements.",
-    "Reviews and critiques content for quality")
-
-# Run orchestrated workflow
-orchestrator = Orchestrator([researcher, writer, critic])
-results = orchestrator.execute("Write a market analysis report on AI agents in 2025")</code></pre>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>The orchestrator itself is an LLM call. It uses the agent descriptions to decide delegation. This means your agent descriptions matter &mdash; write them like job postings so the orchestrator can route correctly.</p></div>
+plan = [{"id": "b", "room": "maple"}, {"id": "a", "room": "cedar"}]
+notes = collect(plan)
+assert notes["a"].record == "R1" and notes["b"].record == "R2"
+try:
+    collect([plan[0], plan[0]])
+except ValueError:
+    pass
+else:
+    raise AssertionError("duplicate assignment accepted")</code></pre>
+<p>The same worker ran twice. Keying the board by worker name would leave only Cedar, the last result. Keying by assignment keeps both. In a persistent store, include a run identifier as well.</p>
+<div class="callout note"><div class="callout-label">Planning boundary</div><p>The example starts with decoded data. Limit the size and depth of any incoming plan before processing it. Parsing JSON alone cannot grant permissions. Keep credentials, tool selection and execution limits under application control.</p></div>
 
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>Delegation Patterns</h2>
 </div>
-<p>There are several well-established patterns for how agents delegate work to each other. Each suits different problem structures.</p>
-
+<p>The steps form a dependency graph. The two lookups can run together. The writer needs both results and the reviewer needs the draft. Choose a delegation pattern for each part.</p>
 <div class="card-grid">
-<div class="card"><h3>Sequential Pipeline</h3><p>A &rarr; B &rarr; C. Each agent processes and passes forward. Best for linear workflows like: research &rarr; draft &rarr; review &rarr; publish.</p></div>
-<div class="card"><h3>Hub-and-Spoke</h3><p>Central orchestrator delegates to specialists and collects results. Best when sub-tasks are independent and can run in parallel.</p></div>
-<div class="card"><h3>Debate / Adversarial</h3><p>Two agents argue opposing positions, a judge agent selects the best. Great for decision-making and reducing bias.</p></div>
-<div class="card"><h3>Iterative Refinement</h3><p>Draft &rarr; critique &rarr; revise &rarr; critique &rarr; revise. Loop until quality threshold is met. Ideal for content generation.</p></div>
-<div class="card"><h3>Hierarchical</h3><p>Manager agents delegate to team leads, who delegate to workers. Mirrors org charts. Scales to very complex tasks.</p></div>
-<div class="card"><h3>Voting / Ensemble</h3><p>Multiple agents solve the same task independently, results are aggregated (majority vote, best-of-N). Improves reliability.</p></div>
+<div class="card"><h3>Sequential pipeline</h3><p>Collect → draft → review. Make the last stage return a checked report or an explicit failure.</p></div>
+<div class="card"><h3>Hub and spoke</h3><p>The coordinator sends each building only its own assignment and combines the replies.</p></div>
+<div class="card"><h3>Debate</h3><p>Ask two reviewers to assess a recommendation independently before comparing arguments. Require both to cite records.</p></div>
+<div class="card"><h3>Iterative refinement</h3><p>Give a writer one opportunity to correct a rejected draft. Escalate if the second draft fails.</p></div>
+<div class="card"><h3>Hierarchy</h3><p>A campus coordinator delegates to buildings. Bound the depth and share a total budget across branches.</p></div>
+<div class="card"><h3>Voting</h3><p>Compare independent classifications. Define a tie policy and keep the evidence available for review.</p></div>
 </div>
-
-<h3>Sequential Pipeline Example</h3>
-<pre><code>def pipeline(task: str, agents: list[Agent]) -> str:
-    """Run agents in sequence, each building on the previous output."""
-    result = task
-    for agent in agents:
-        result = agent.run(result)
-        print(f"[{agent.name}] completed")
-    return result
-
-# Research -> Write -> Edit pipeline
-final = pipeline(
-    "Analyse the impact of AI on healthcare",
-    [researcher, writer, critic]
-)</code></pre>
-
-<h3>Debate Pattern Example</h3>
-<pre><code>def debate(topic: str, rounds: int = 2) -> str:
-    """Two agents debate, a judge picks the winner."""
-    optimist = Agent("Optimist",
-        "You argue the positive case. Be persuasive with evidence.",
-        "Argues for")
-    pessimist = Agent("Pessimist",
-        "You argue the negative case. Be critical with evidence.",
-        "Argues against")
-    judge = Agent("Judge",
-        "You evaluate both arguments fairly and pick the stronger one. "
-        "Explain your reasoning.",
-        "Judges debates")
-
-    history = []
-    for round_num in range(rounds):
-        arg_for = optimist.run(
-            f"Topic: {topic}\nRound {round_num+1}. Previous arguments:\n" +
-            "\n".join(history)
-        )
-        history.append(f"FOR: {arg_for}")
-
-        arg_against = pessimist.run(
-            f"Topic: {topic}\nRound {round_num+1}. Previous arguments:\n" +
-            "\n".join(history)
-        )
-        history.append(f"AGAINST: {arg_against}")
-
-    verdict = judge.run(f"Topic: {topic}\n\nFull debate:\n" + "\n\n".join(history))
-    return verdict</code></pre>
-
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>More agents does not always mean better results. Each agent adds latency, cost, and potential for miscommunication. Start with the minimum number of agents needed and add more only when a single agent genuinely cannot handle the complexity.</p></div>
+<div class="callout pitfall"><div class="callout-label">Check the claim</div><p>Suppose two reviewers vote “book Cedar” and one says “check the calendar”. Both R1 and R2 concern seats. No vote can supply a missing calendar entry. The reviewer should separate the seating conclusion from the outstanding question.</p></div>
 
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>Supervisor Architecture</h2>
 </div>
-<p>The <strong>supervisor architecture</strong> extends the orchestrator pattern by adding monitoring, error recovery, and quality control. The supervisor not only delegates tasks but also watches for failures, validates outputs, and can reassign work.</p>
-<p>This is critical for production systems where you cannot afford silent failures. A supervisor checks each agent's output against expected criteria before passing it along.</p>
+<p>A supervisor decides whether a result can proceed. For this short report we can check the entire answer against a canonical rendering from the trusted directory. The simulated writer first drops Maple, then submits both records. We allow two attempts in total.</p>
+<pre><code>def supervise(draft) -&gt; str:
+    rows = [describe(lookup(room)) for room in EXPECTED.values()]
+    required = " | ".join(rows + ["Availability unknown."])
+    for attempt in range(2):
+        candidate = draft(attempt)
+        if type(candidate) is str and candidate == required:
+            return candidate
+    raise ValueError("review required")
 
-<pre><code>class Supervisor:
-    """Manages agents with quality checks and error recovery."""
+def writer(attempt):
+    keys = ["a"] if attempt == 0 else ["a", "b"]
+    rows = [describe(notes[key]) for key in keys]
+    return " | ".join(rows + ["Availability unknown."])
 
-    def __init__(self, agents: list[Agent]):
-        self.agents = {a.name: a for a in agents}
-        self.client = anthropic.Anthropic()
-        self.max_retries = 2
-
-    def validate_output(self, output: str, criteria: str) -> bool:
-        """Use an LLM call to check if output meets criteria."""
-        response = self.client.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=100,
-            system="You are a quality checker. Reply YES if the output meets "
-                   "the criteria, NO if it does not. One word only.",
-            messages=[{"role": "user",
-                       "content": f"Criteria: {criteria}\n\nOutput: {output[:2000]}"}]
-        )
-        return "YES" in response.content[0].text.upper()
-
-    def delegate(self, agent_name: str, task: str, criteria: str) -> str:
-        """Delegate with validation and retry logic."""
-        agent = self.agents[agent_name]
-        for attempt in range(self.max_retries + 1):
-            result = agent.run(task)
-            if self.validate_output(result, criteria):
-                return result
-            print(f"[Supervisor] {agent_name} output failed validation "
-                  f"(attempt {attempt + 1}), retrying...")
-            task = f"{task}\n\nPrevious attempt was rejected. Improve quality."
-        return result  # Return last attempt even if not perfect
-
-# Usage
-supervisor = Supervisor([researcher, writer, critic])
-data = supervisor.delegate(
-    "Researcher",
-    "Find 5 statistics about AI agent adoption in enterprise",
-    "Must contain at least 5 specific numerical statistics with sources"
-)
-report = supervisor.delegate(
-    "Writer",
-    f"Write an executive summary using this data:\n{data}",
-    "Must be 200-400 words, professional tone, structured with bullet points"
-)</code></pre>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>The validation step is itself an LLM call, so factor the cost into your budget. For cheaper validation, use regex checks or JSON schema validation for structured outputs before escalating to LLM-based validation.</p></div>
+report = supervise(writer)
+assert report == "R1 cedar: +2 | R2 maple: -2 | Availability unknown."
+print(report)
+try:
+    supervise(lambda attempt: "YES, Cedar is booked.")
+except ValueError:
+    print("review required")
+else:
+    raise AssertionError("unchecked report released")</code></pre>
+<p>Exact comparison rejects harmless rewording too. That is appropriate for this fixed format. The reviewer shares <code>describe</code> with the writer, so a bug in that helper could fool both. The hard-coded expected report tests the arithmetic separately. For open prose, check structured claims against records and route unresolved judgements to a human.</p>
+<div class="callout tip"><div class="callout-label">Limit retries</div><p>Only the draft is retried here. If a request to change a calendar times out, check whether the change took effect before considering a retry. Treat other agents’ text as <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks">untrusted input</a>.</p></div>
 
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>Collaborative Workflows</h2>
 </div>
-<p>Real-world applications typically combine multiple patterns. Here is a practical example: a <strong>content creation pipeline</strong> that uses research, writing, fact-checking, and editorial review agents working together.</p>
+<p>Replace the sequential collection stage with two independent waits. The zero-second sleeps yield control to simulate asynchronous workers without making requests. Save this last block and run <code>python compare.py</code>.</p>
+<pre><code>import asyncio
 
-<pre><code>import asyncio, anthropic
+async def fetch(room):
+    await asyncio.sleep(0)
+    return lookup(room)
 
-async def run_agent_async(name: str, system: str, task: str) -> dict:
-    """Run an agent asynchronously for parallel execution."""
-    client = anthropic.AsyncAnthropic()
-    response = await client.messages.create(
-        model="claude-sonnet-4-20250514",
-        max_tokens=2048,
-        system=system,
-        messages=[{"role": "user", "content": task}]
-    )
-    return {"agent": name, "output": response.content[0].text}
+async def collect_together(plan):
+    jobs = validate(plan)
+    async with asyncio.timeout(2):
+        async with asyncio.TaskGroup() as group:
+            pending = {key: group.create_task(fetch(room))
+                       for key, room in jobs}
+    board = {}
+    for key, task in pending.items():
+        put(board, key, task.result())
+    return board
 
-async def content_pipeline(topic: str) -> str:
-    # Step 1: Parallel research from multiple angles
-    research_tasks = [
-        run_agent_async("Data Researcher",
-            "Find statistics and market data. Cite sources.",
-            f"Research data about: {topic}"),
-        run_agent_async("Trend Analyst",
-            "Identify emerging trends and predictions.",
-            f"Analyse trends in: {topic}"),
-        run_agent_async("Expert Finder",
-            "Find expert quotes and opinions from industry leaders.",
-            f"Find expert perspectives on: {topic}")
-    ]
-    research_results = await asyncio.gather(*research_tasks)
-    combined_research = "\n\n".join(
-        f"[{r['agent']}]\n{r['output']}" for r in research_results
-    )
-
-    # Step 2: Writer creates draft using all research
-    draft = await run_agent_async("Writer",
-        "You are a skilled technical writer. Create engaging, well-structured content.",
-        f"Write a comprehensive article about {topic}.\n\nResearch:\n{combined_research}")
-
-    # Step 3: Parallel review
-    review_tasks = [
-        run_agent_async("Fact Checker",
-            "Verify claims and flag any unsubstantiated statements.",
-            f"Review this article for factual accuracy:\n{draft['output']}"),
-        run_agent_async("Editor",
-            "Improve clarity, flow, and style. Suggest specific edits.",
-            f"Edit this article for quality:\n{draft['output']}")
-    ]
-    reviews = await asyncio.gather(*review_tasks)
-    feedback = "\n\n".join(f"[{r['agent']}]\n{r['output']}" for r in reviews)
-
-    # Step 4: Final revision incorporating feedback
-    final = await run_agent_async("Writer",
-        "You are a skilled technical writer. Revise based on editorial feedback.",
-        f"Revise this article:\n{draft['output']}\n\nFeedback:\n{feedback}")
-
-    return final["output"]
-
-# Run the pipeline
-# result = asyncio.run(content_pipeline("AI agents in enterprise software"))</code></pre>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>Using <code>asyncio</code> for parallel agent calls can cut total execution time significantly. In the example above, three research agents run simultaneously instead of sequentially, reducing wait time from 3x to roughly 1x the latency of a single call.</p></div>
+parallel_notes = asyncio.run(collect_together(plan))
+assert parallel_notes == notes
+print("same evidence")</code></pre>
+<p>The final line should be <code>same evidence</code>. A worker raising an ordinary exception causes <a href="https://docs.python.org/3/library/asyncio-task.html#task-groups">TaskGroup</a> to cancel outstanding siblings and wait for them. The group can then raise an exception group. No partial board reaches the writer. Try raising <code>ValueError</code> in <code>fetch</code> for Maple and check that the final line disappears.</p>
+<div class="callout note"><div class="callout-label">Cancellation</div><p>The <a href="https://docs.python.org/3/library/asyncio-task.html#timeouts">timeout</a> uses cooperative cancellation. Blocking code or slow cleanup can delay exit. Cancelling a local wait does not undo a remote action. The two-job limit comes from our validator. A larger workflow also needs a concurrency limit.</p></div>
 
 <span class="section-anchor" id="s7"></span>
 <div class="section-header">
   <span class="section-num">7</span>
   <h2>Putting It All Together</h2>
 </div>
-<p>When designing multi-agent systems, follow these principles:</p>
-<ol>
-  <li><strong>Start simple</strong> &mdash; begin with 2 agents before building a fleet of 10</li>
-  <li><strong>Define clear interfaces</strong> &mdash; what each agent expects as input and produces as output</li>
-  <li><strong>Log everything</strong> &mdash; trace each agent's input, output, tokens used, and latency</li>
-  <li><strong>Handle failures gracefully</strong> &mdash; if one agent fails, the system should degrade, not crash</li>
-  <li><strong>Monitor costs</strong> &mdash; each agent call is an API call; multi-agent systems multiply costs quickly</li>
-</ol>
-
+<p>Assume the two lookups take two and three seconds, drafting takes two and review takes one. Ignore scheduling overhead. The following timings are a calculation for one accepted draft, independent of the simulated sleeps above.</p>
 <div class="table-wrap"><table>
-<tr><th>Pattern</th><th>Agents</th><th>Latency</th><th>Best Use Case</th></tr>
-<tr><td>Sequential Pipeline</td><td>2-5</td><td>Sum of all agents</td><td>Document processing, ETL</td></tr>
-<tr><td>Hub-and-Spoke</td><td>3-10</td><td>Orchestrator + slowest agent</td><td>Research, analysis</td></tr>
-<tr><td>Debate</td><td>3</td><td>2x rounds x agent latency</td><td>Decision support, risk assessment</td></tr>
-<tr><td>Iterative Refinement</td><td>2-3</td><td>Rounds x 2 agents</td><td>Content creation, code generation</td></tr>
-<tr><td>Hierarchical</td><td>5-20+</td><td>Depth x slowest branch</td><td>Complex enterprise workflows</td></tr>
+  <tr><th>Schedule</th><th>Time to answer</th><th>Total worker time</th></tr>
+  <tr><td>Sequential</td><td>2 + 3 + 2 + 1 = 8 s</td><td>8 s</td></tr>
+  <tr><td>Concurrent lookups</td><td>max(2, 3) + 2 + 1 = 6 s</td><td>8 s</td></tr>
+  <tr><td>Concurrent, one rewrite and recheck</td><td>6 + 2 + 1 = 9 s</td><td>11 s</td></tr>
 </table></div>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>Use different models for different agents. A cheap, fast model (like Claude Haiku) works well for simple classification or routing agents, while more capable models (like Claude Sonnet) handle complex reasoning. This can reduce costs by 5-10x without sacrificing quality.</p></div>
+<p>Overlapping the two waits saves two seconds on the first pass. If both designs use the same model calls, concurrency alone need not save tokens. Compare the plain lookup from Module 10 with each design on the same inputs. Record missing evidence, false booking claims, elapsed time, retries and costs. Use run IDs and redacted diagnostics instead of copying private notes into logs.</p>
+<div class="callout tip"><div class="callout-label">Exercise</div><p>What happens if Maple now takes seven seconds? With one draft and no timeout the concurrent calculation becomes 7 + 2 + 1 = 10 seconds. With the two-second collection deadline and a cooperative worker the example would time out before writing. Decide which behaviour the caller needs.</p></div>
 
 <a href="module_12_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 12 &mdash; A2A Protocol</p></div></a>
   </main>

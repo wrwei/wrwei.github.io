@@ -31,14 +31,17 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
 .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}.card{background:var(--white);border-radius:12px;padding:1.25rem;border:1px solid var(--border);transition:all 0.2s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.06)}.card h3{font-size:.95rem;color:var(--navy);margin:0 0 .3rem;display:block}.card h3::before{display:none}.card p{font-size:.88rem;color:var(--slate);margin:0}
 .next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}.next-box p{margin:0;font-weight:500;color:var(--navy)}
 @media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}</style><link rel="stylesheet" href="../lesson-layout.css">
+<link rel="alternate" hreflang="zh-CN" href="module_09_ZH.html">
+<link rel="stylesheet" href="course.css">
+<script src="course.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="./" class="crumb" style="text-decoration:none;">AI Agents</a><span class="sep">/</span><span class="crumb">Module 9</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 9 of 15</button>
-    <div class="dropdown-menu">
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">Module 9 of 15</button>
+    <div class="dropdown-menu" id="moduleLinks">
       <a href="module_01_EN.html">1 &mdash; What is an AI Agent?</a>
       <a href="module_02_EN.html">2 &mdash; Environment Setup &amp; API Configuration</a>
       <a href="module_03_EN.html">3 &mdash; Prompt Engineering</a>
@@ -47,7 +50,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
       <a href="module_06_EN.html">6 &mdash; Tool Use &amp; Function Calling</a>
       <a href="module_07_EN.html">7 &mdash; Memory &amp; Context Management</a>
       <a href="module_08_EN.html">8 &mdash; RAG &mdash; Retrieval-Augmented Generation</a>
-      <a href="module_09_EN.html" class="active">9 &mdash; MCP &mdash; Building Your Own Servers</a>
+      <a href="module_09_EN.html" class="active" aria-current="page">9 &mdash; MCP &mdash; Building Your Own Servers</a>
       <a href="module_10_EN.html">10 &mdash; LangChain &amp; CrewAI</a>
       <a href="module_11_EN.html">11 &mdash; Multi-Agent Orchestration</a>
       <a href="module_12_EN.html">12 &mdash; A2A Protocol</a>
@@ -56,7 +59,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
       <a href="module_15_EN.html">15 &mdash; Deployment &amp; Best Practices</a>
     </div>
   </div>
-  <a href="module_09_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a href="module_09_ZH.html" class="lang-switch" lang="zh-CN" hreflang="zh-CN" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
 </header>
 <div id="layout">
   <aside id="sidebar">
@@ -67,7 +70,7 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
     <div class="module-hero">
       <div class="series">AI Agent Series &mdash; Ran Wei</div>
       <h1 class="module-title">Module 9: <em>MCP &mdash; Building Your Own Servers</em></h1>
-      <p class="module-lead">Building your own MCP servers.</p>
+      <p class="module-lead">Give an assistant a room directory and a meeting preview. Trace what the host can discover, what it may call and how to check that the server never books a room.</p>
     </div>
 
 <span class="section-anchor" id="s1"></span>
@@ -75,18 +78,14 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">1</span>
   <h2>What is MCP?</h2>
 </div>
-<p>The <strong>Model Context Protocol (MCP)</strong> is an open standard created by Anthropic for connecting AI agents to external tools and data sources. Before MCP, every AI application had to build custom integrations for every tool &mdash; a Slack integration for one app, a completely different Slack integration for another. MCP standardises these connections so that a tool integration built once works with any MCP-compatible host.</p>
-<p>Think of it as <strong>USB-C for AI</strong>. Just as USB-C provides a universal connector between devices and peripherals, MCP provides a universal protocol between AI agents and their tools. Anthropic donated MCP to the Linux Foundation in December 2025, and it has grown to over 97 million monthly SDK downloads across all languages.</p>
-<p>MCP matters because it solves the <strong>N x M integration problem</strong>. Without MCP, N AI applications need M custom integrations each, yielding N*M total integrations. With MCP, each tool builds one server and each application builds one client, yielding N+M total integrations.</p>
-
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Before USB, every printer, scanner, and keyboard had a different connector. You needed a specific cable and driver for each combination. USB unified this &mdash; any device works with any computer. MCP does the same for AI tools: build one MCP server for your database, and it works with Claude Desktop, VS Code, Cursor, and any other MCP host.</p></div>
-
+<p>A team wants several assistants to answer the same question. “Can six people fit in Cedar for a 45-minute meeting?” Each assistant needs a way to discover the room service, describe its inputs and read its reply. The <a href="https://modelcontextprotocol.io/docs/learn/architecture">Model Context Protocol</a> (MCP) standardises that exchange between a host application and servers.</p>
+<p>In a fully connected example with three applications and five services, writing every adapter separately could mean 15 integrations. Reusing one protocol implementation per application and one server per service gives eight components. The familiar <strong>N × M versus N + M</strong> comparison counts implementations. You still need to configure, authorise and test each connection you use.</p>
+<div class="callout analogy"><div class="callout-label">Analogy</div><p>A shared connector helps two devices communicate. You still have to check which features both ends support. An MCP host might list the room tool without offering a prompt picker.</p></div>
 <div class="table-wrap"><table>
-  <tr><th>Without MCP</th><th>With MCP</th></tr>
-  <tr><td>Custom integration per app per tool</td><td>One server per tool, works everywhere</td></tr>
-  <tr><td>Different APIs, formats, auth methods</td><td>Standardised protocol and message format</td></tr>
-  <tr><td>Tight coupling between agent and tools</td><td>Loose coupling via protocol</td></tr>
-  <tr><td>Hard to share tools between projects</td><td>Community registry of reusable servers</td></tr>
+  <tr><th>Design question</th><th>Separate adapters</th><th>MCP</th></tr>
+  <tr><td>How do I find available tools?</td><td>Read service-specific documentation</td><td>Ask the server for <code>tools/list</code></td></tr>
+  <tr><td>How do I invoke one?</td><td>Build a service-specific request</td><td>Use <code>tools/call</code> with a tool name and arguments</td></tr>
+  <tr><td>Who can book a room?</td><td>Service policy</td><td>Service policy still applies</td></tr>
 </table></div>
 
 <span class="section-anchor" id="s2"></span>
@@ -94,259 +93,144 @@ code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padd
   <span class="section-num">2</span>
   <h2>Architecture</h2>
 </div>
-<p>MCP follows a client-server architecture with three distinct roles. Understanding these roles is key to building and integrating MCP servers correctly.</p>
-
+<p>Follow the question from the interface to a result. The model can suggest a call. The host can decline it, and the server must enforce access and input rules even for calls made without a model.</p>
 <div class="card-grid">
-  <div class="card"><h3>MCP Host</h3><p>The AI application the user interacts with. Examples: Claude Desktop, VS Code with Copilot, Cursor, or your own custom agent application. The host manages one or more MCP clients.</p></div>
-  <div class="card"><h3>MCP Client</h3><p>A protocol client (provided by the MCP SDK) that maintains a 1:1 connection with a single MCP server. The host creates one client per server it connects to.</p></div>
-  <div class="card"><h3>MCP Server</h3><p>A lightweight programme that exposes capabilities via the MCP protocol. Each server provides some combination of <strong>tools</strong>, <strong>resources</strong>, and <strong>prompts</strong>.</p></div>
+<div class="card"><h3>MCP host</h3><p>The application presents the request to the user, manages clients and decides which results may enter the conversation.</p></div>
+<div class="card"><h3>MCP client</h3><p>A host uses a client for each server connection. It handles protocol messages and reports errors back to the host.</p></div>
+<div class="card"><h3>MCP server</h3><p>The program exposes selected operations and data. Ours uses a fixed directory and needs no calendar credentials.</p></div>
 </div>
-
-<p>The communication flow is: <strong>User &rarr; Host &rarr; Client &rarr; Server &rarr; External System</strong>. The LLM inside the host decides which tools to call, the client sends the request to the appropriate server, the server executes the action and returns results, and the client passes them back to the host.</p>
-
-<h3>MCP Primitives</h3>
+<h3>MCP primitives</h3>
+<p>The table gives typical initiators. The <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">tools specification</a> leaves host interaction design open. A visible confirmation step is particularly important for consequential actions.</p>
 <div class="table-wrap"><table>
-  <tr><th>Primitive</th><th>Description</th><th>Control</th><th>Example</th></tr>
-  <tr><td>Tools</td><td>Functions the model can call to take actions</td><td>Model-controlled (LLM decides when to call)</td><td>Send email, query database, create file</td></tr>
-  <tr><td>Resources</td><td>Read-only data the application can access</td><td>Application-controlled (host decides when to read)</td><td>File contents, database schemas, API docs</td></tr>
-  <tr><td>Prompts</td><td>Reusable prompt templates with arguments</td><td>User-controlled (user selects which prompt)</td><td>"Summarise this document", "Review this PR"</td></tr>
+  <tr><th>Primitive</th><th>Typical initiator</th><th>Directory example</th></tr>
+  <tr><td>Tool</td><td>Model proposes an operation</td><td>Calculate spare seats</td></tr>
+  <tr><td>Resource</td><td>Application chooses context</td><td>Read a room description by URI</td></tr>
+  <tr><td>Prompt</td><td>User selects a template</td><td>Prepare a meeting brief</td></tr>
 </table></div>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>MCP supports two transport mechanisms: <strong>stdio</strong> (standard input/output, for local servers) and <strong>SSE</strong> (Server-Sent Events over HTTP, for remote servers). Stdio is simpler and more common for local development; SSE enables hosting MCP servers as web services.</p></div>
+<div class="callout note"><div class="callout-label">Transport</div><p>The <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports">standard transports</a> are <strong>stdio</strong> and <strong>Streamable HTTP</strong>. A local host can launch a subprocess and exchange messages over its standard streams. HTTP replies can use JSON or a Server-Sent Events (SSE) stream. Older examples using a separate HTTP+SSE transport follow an earlier protocol revision.</p></div>
 
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
   <h2>Building an MCP Server</h2>
 </div>
-<p>The Python MCP SDK provides <code>FastMCP</code>, a high-level API that makes building servers as easy as writing decorated Python functions. Each decorated function becomes a tool, resource, or prompt that any MCP host can discover and use.</p>
+<h3>Offline Python 3.11+ · meeting.py</h3>
+<p>Start with the operation itself. Store capacities for two fictional rooms and allow meetings in 15-minute steps up to two hours. A negative seat balance is a valid result. An unknown room is an invalid request. Neither result says whether the room is free at a particular time.</p>
+<pre><code>ROOMS = {"cedar": 8, "maple": 4}
 
-<pre><code>pip install mcp[cli]</code></pre>
+def preview(room: str, people: int, minutes: int = 45) -&gt; dict[str, int]:
+    """Return spare seats and duration. No availability check or booking."""
+    if type(room) is not str or room not in ROOMS:
+        raise ValueError("unknown room")
+    if type(people) is not int or not 1 &lt;= people &lt;= 50:
+        raise ValueError("expected 1 to 50 people")
+    if type(minutes) is not int or minutes not in range(15, 121, 15):
+        raise ValueError("invalid duration")
+    return {"spare_seats": ROOMS[room] - people, "minutes": minutes}
 
-<h3>A Complete Example Server</h3>
-<pre><code>from mcp.server.fastmcp import FastMCP
-import json
-import sqlite3
-from datetime import datetime
+if __name__ == "__main__":
+    assert preview("cedar", 6) == {"spare_seats": 2, "minutes": 45}
+    assert preview("maple", 6)["spare_seats"] == -2
+    for args in [("oak", 1, 15), ("cedar", 0, 15), ("maple", 2, 20)]:
+        try:
+            preview(*args)
+        except ValueError:
+            continue
+        raise AssertionError(args)
+    print("5 checks passed")</code></pre>
+<p>Save the file and run <code>python meeting.py</code> with assertions enabled. Cedar has two spare seats. Try eight people in Cedar for 120 minutes, then change the duration to 135. The first result should have zero spare seats and the second should raise an error.</p>
+<h3>SDK example · server.py</h3>
+<p>The following adapter targets the <a href="https://py.sdk.modelcontextprotocol.io/">official Python SDK 2.x</a>. The <a href="https://py.sdk.modelcontextprotocol.io/migration/">migration guide</a> explains why older examples import <code>FastMCP</code>. To try the adapter, use a fresh virtual environment with Python 3.11 or later. The installation command needs package access. Save the code beside <code>meeting.py</code>.</p>
+<pre><code>python -m pip install "mcp[cli]&gt;=2,&lt;3"</code></pre>
+<pre><code>from mcp.server import MCPServer
+from meeting import ROOMS, preview
 
-# Create the MCP server
-mcp = FastMCP("Company Tools", version="1.0.0")
-
-# --- TOOLS (model-controlled) ---
-
-@mcp.tool()
-def get_stock_price(symbol: str) -> str:
-    """Get the current stock price for a given ticker symbol.
-
-    Args:
-        symbol: Stock ticker symbol, e.g., 'AAPL', 'GOOGL', 'MSFT'
-
-    Returns:
-        Current price and daily change as a formatted string.
-    """
-    # In production, call a real API like Alpha Vantage or Yahoo Finance
-    prices = {
-        "AAPL": {"price": 227.50, "change": +1.2},
-        "GOOGL": {"price": 178.30, "change": -0.8},
-        "MSFT": {"price": 445.20, "change": +2.1},
-    }
-    data = prices.get(symbol.upper())
-    if not data:
-        return f"Unknown symbol: {symbol}"
-    sign = "+" if data["change"] >= 0 else ""
-    return f"{symbol.upper()}: ${data['price']:.2f} ({sign}{data['change']}%)"
+mcp = MCPServer("Company Tools")
 
 @mcp.tool()
-def query_employees(department: str = "", role: str = "") -> str:
-    """Search the employee directory by department and/or role.
-
-    Args:
-        department: Filter by department name (optional)
-        role: Filter by job role (optional)
-
-    Returns:
-        JSON array of matching employees with name, role, department, email.
+def preview_meeting(room: str, people: int, minutes: int = 45) -&gt; dict[str, int]:
+    """Check spare seats in cedar or maple for 1–50 people.
+    Duration is 15–120 minutes in 15-minute steps. Never books a room.
     """
-    conn = sqlite3.connect("company.db")
-    conn.row_factory = sqlite3.Row
-    query = "SELECT name, role, department, email FROM employees WHERE 1=1"
-    params = []
-    if department:
-        query += " AND department LIKE ?"
-        params.append(f"%{department}%")
-    if role:
-        query += " AND role LIKE ?"
-        params.append(f"%{role}%")
-    rows = conn.execute(query, params).fetchall()
-    conn.close()
-    return json.dumps([dict(r) for r in rows], indent=2)
+    return preview(room, people, minutes)
 
-@mcp.tool()
-def create_calendar_event(
-    title: str, date: str, time: str, duration_minutes: int = 60
-) -> str:
-    """Create a new calendar event.
-
-    Args:
-        title: Event title
-        date: Date in YYYY-MM-DD format
-        time: Start time in HH:MM format (24-hour)
-        duration_minutes: Duration in minutes (default: 60)
-    """
-    # In production, call Google Calendar or Outlook API
-    return json.dumps({
-        "status": "created",
-        "event": {"title": title, "date": date, "time": time,
-                  "duration": duration_minutes}
-    })
-
-# Run the server
 if __name__ == "__main__":
     mcp.run(transport="stdio")</code></pre>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>Write <strong>detailed docstrings</strong> for every tool. The MCP SDK extracts these as the tool description that the LLM reads. Include argument descriptions, expected formats, and return value documentation. The quality of your docstrings directly determines how well the LLM uses your tools.</p></div>
-
-<div class="callout pitfall"><div class="callout-label">PITFALL</div><p>MCP tools must return <strong>strings</strong>. If your function returns a dict or list, serialise it to JSON first. The MCP protocol communicates via text, so non-string return values will cause errors.</p></div>
+<div class="callout tip"><div class="callout-label">Test the boundary</div><p>The SDK uses the signature and docstring to describe the <a href="https://py.sdk.modelcontextprotocol.io/servers/tools/">tool</a>. Check the published schema and test invalid arguments through a client as well as directly in Python. A schema validator may convert an input before the handler sees it.</p></div>
+<div class="callout pitfall"><div class="callout-label">Output types</div><p>The SDK supports <a href="https://py.sdk.modelcontextprotocol.io/servers/structured-output/">structured output</a> from typed returns. Inspect the result for errors and verify its fields before using <code>structuredContent</code>. Serialising every dictionary into a string by hand would lose this useful distinction.</p></div>
 
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
   <h2>Resources and Prompts</h2>
 </div>
-<p>Beyond tools, MCP servers expose <strong>resources</strong> (read-only data) and <strong>prompts</strong> (reusable templates). Resources let the host application browse and read data without the LLM deciding to do so. Prompts provide pre-built interaction patterns that users can trigger.</p>
-
+<p>Insert both snippets in <code>server.py</code> <strong>above</strong> the final <code>if __name__</code> block. The <a href="https://py.sdk.modelcontextprotocol.io/run/">server loop</a> blocks while serving, so register the handlers first.</p>
 <h3>Resources</h3>
-<pre><code>@mcp.resource("company://docs/{doc_name}")
-def get_document(doc_name: str) -> str:
-    """Read a company document by name.
-
-    Exposes documents like:
-      company://docs/vacation-policy
-      company://docs/expense-guidelines
-    """
-    docs_dir = "./company_docs"
-    path = f"{docs_dir}/{doc_name}.md"
-    try:
-        with open(path, "r") as f:
-            return f.read()
-    except FileNotFoundError:
-        return f"Document '{doc_name}' not found."
-
-@mcp.resource("company://metrics/dashboard")
-def get_dashboard_metrics() -> str:
-    """Get current company metrics dashboard data."""
-    # In production, query your metrics database
-    return json.dumps({
-        "revenue_mtd": "$2.4M",
-        "active_users": 15420,
-        "uptime": "99.97%",
-        "open_tickets": 23
-    }, indent=2)</code></pre>
-
+<p>The application can read <code>company://rooms/cedar</code>. The <a href="https://py.sdk.modelcontextprotocol.io/servers/resources/">resource template</a> selects from a fixed mapping. The room name never becomes a filesystem path.</p>
+<pre><code>@mcp.resource("company://rooms/{room}")
+def room_info(room: str) -&gt; str:
+    """Read a room's seating capacity."""
+    if type(room) is not str or room not in ROOMS:
+        raise ValueError("unknown room")
+    return f"{room}: {ROOMS[room]} seats"</code></pre>
 <h3>Prompts</h3>
-<pre><code>from mcp.server.fastmcp import Context
-
-@mcp.prompt()
-def review_code(language: str, code: str) -> str:
-    """Review code for bugs, style issues, and improvements."""
-    return f"""Please review the following {language} code for:
-1. Bugs and potential errors
-2. Style and readability issues
-3. Performance improvements
-4. Security concerns
-
-Code to review:
-```{language}
-{code}
-```
-
-Provide specific, actionable feedback with code examples for each issue found."""
-
-@mcp.prompt()
-def summarise_meeting(notes: str) -> str:
-    """Summarise meeting notes into action items and decisions."""
-    return f"""Analyse these meeting notes and produce:
-1. A 2-3 sentence summary
-2. Key decisions made
-3. Action items with owners and deadlines
-
-Meeting notes:
-{notes}"""</code></pre>
-
-<div class="callout note"><div class="callout-label">NOTE</div><p>The difference between tools, resources, and prompts is about <strong>who controls them</strong>. Tools are model-controlled (the LLM decides to call them). Resources are application-controlled (the host reads them as needed). Prompts are user-controlled (the user selects them from a menu).</p></div>
+<p>A <a href="https://py.sdk.modelcontextprotocol.io/servers/prompts/">prompt template</a> returns messages for the host to consider. Retrieving it does not run the model. This template reuses the same directory.</p>
+<pre><code>@mcp.prompt()
+def meeting_brief(room: str) -&gt; str:
+    """Prepare a capacity brief for one room."""
+    if type(room) is not str or room not in ROOMS:
+        raise ValueError("unknown room")
+    return (f"Describe {room}, which seats {ROOMS[room]} people. "
+            "Explain that availability still needs checking.")</code></pre>
+<div class="callout note"><div class="callout-label">Trust boundary</div><p>An external resource or prompt can contain misleading instructions. Keep authorisation outside the text, restrict which tools are available and request explicit approval before any real booking. Our server exposes no booking operation.</p></div>
 
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
   <span class="section-num">5</span>
   <h2>Connecting to Claude Desktop</h2>
 </div>
-<p>Claude Desktop is the most common MCP host for testing and personal use. To connect your server, you edit the Claude Desktop configuration file and add your server definition.</p>
-
-<h3>Configuration File Location</h3>
+<h3>Optional local configuration</h3>
+<p>The <a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">local server guide</a> describes how to edit Claude Desktop’s configuration. Check local policy first. Registering a command allows the host to run a program with local permissions. Only register code and dependencies you trust.</p>
 <ul>
-  <li><strong>macOS:</strong> <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></li>
-  <li><strong>Windows:</strong> <code>%APPDATA%\Claude\claude_desktop_config.json</code></li>
+<li>macOS · <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></li>
+<li>Windows · <code>%APPDATA%\Claude\claude_desktop_config.json</code></li>
+<li>Linux · <code>~/.config/Claude/claude_desktop_config.json</code></li>
 </ul>
-
-<h3>Configuration Format</h3>
+<p>Merge the entry into the existing <code>mcpServers</code> object. Replace the two example paths with absolute paths to the virtual environment’s Python interpreter and the script. On Windows escape backslashes in JSON. This server needs no keys.</p>
 <pre><code>{
   "mcpServers": {
     "company-tools": {
-      "command": "python",
-      "args": ["/absolute/path/to/server.py"],
-      "env": {
-        "DATABASE_URL": "sqlite:///company.db",
-        "API_KEY": "your-api-key-here"
-      }
-    },
-    "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxxxx"
-      }
+      "command": "/absolute/path/.venv/bin/python",
+      "args": ["/absolute/path/server.py"]
     }
   }
 }</code></pre>
-
-<p>After saving the configuration and restarting Claude Desktop, your tools will appear in the tools menu (the hammer icon). Claude will automatically discover all tools, resources, and prompts exposed by your server.</p>
-
-<div class="callout tip"><div class="callout-label">TIP</div><p>Use the <strong>MCP Inspector</strong> to debug your server before connecting it to Claude Desktop. Run <code>mcp dev server.py</code> to launch an interactive web UI that lets you test every tool, resource, and prompt directly.</p></div>
-
-<h3>Testing with the MCP Inspector</h3>
-<pre><code># Install the CLI tools
-pip install "mcp[cli]"
-
-# Launch the inspector (opens a web UI)
-mcp dev server.py
-
-# Or test from the command line
-mcp run server.py</code></pre>
+<h3>Test with the MCP Inspector</h3>
+<p>Before enabling a host integration, the optional <a href="https://modelcontextprotocol.io/docs/tools/inspector">MCP Inspector</a> can exercise all three primitives. In the activated SDK environment, the <a href="https://py.sdk.modelcontextprotocol.io/run/">development command</a> uses <code>npx</code> from Node.js and <a href="https://github.com/modelcontextprotocol/python-sdk/blob/main/src/mcp/cli/cli.py"><code>uv</code></a> to launch the Inspector and server. Check that both are on your <code>PATH</code>. It may download packages. Review dependencies and keep local tests private.</p>
+<pre><code>mcp dev server.py</code></pre>
+<div class="callout tip"><div class="callout-label">Trace one request</div><p>List tools and find <code>preview_meeting</code>. Call it with <code>{"room":"cedar","people":6}</code>. Expect two spare seats and 45 minutes. Read the room URI and retrieve the prompt independently. After restarting the host, check which of those features its interface exposes. Keep ordinary log messages off stdout because stdio reserves that stream for protocol traffic.</p></div>
 
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
   <h2>The MCP Ecosystem</h2>
 </div>
-<p>The MCP ecosystem has grown rapidly since the protocol's release. There is a large library of pre-built servers for common integrations, SDKs in multiple languages, and a growing community of developers building and sharing servers.</p>
-
+<p>A reusable server can save work, but introducing a directory service and introducing a calendar writer require different reviews. The <a href="https://modelcontextprotocol.io/registry/about">MCP Registry</a> publishes metadata about servers. A listing alone provides no assurance that a program is suitable for your data.</p>
 <div class="card-grid">
-  <div class="card"><h3>Pre-Built Servers</h3><p>GitHub, Slack, PostgreSQL, SQLite, filesystem, Google Drive, Brave Search, Puppeteer, and dozens more available from the official registry.</p></div>
-  <div class="card"><h3>Multi-Language SDKs</h3><p>Official SDKs for Python, TypeScript, Java, C#, Go, and Kotlin. Build MCP servers in your language of choice.</p></div>
-  <div class="card"><h3>MCP Inspector</h3><p>Built-in debugging tool. Interact with your server's tools, resources, and prompts through a web UI before connecting to a host.</p></div>
-  <div class="card"><h3>Community Registry</h3><p>Browse and share MCP servers at the official registry. Install community servers with a single command.</p></div>
+<div class="card"><h3>Publisher</h3><p>Check who maintains the package and where the executable comes from.</p></div>
+<div class="card"><h3>Dependencies</h3><p>Record reviewed versions and test upgrades in isolation.</p></div>
+<div class="card"><h3>Permissions</h3><p>Give a directory lookup access only to the records needed by that caller.</p></div>
+<div class="card"><h3>Observability</h3><p>Record outcomes and timings without logging private meeting notes.</p></div>
 </div>
-
 <div class="table-wrap"><table>
-  <tr><th>Pre-Built Server</th><th>Capabilities</th><th>Install</th></tr>
-  <tr><td>Filesystem</td><td>Read, write, search files in allowed directories</td><td><code>npx @modelcontextprotocol/server-filesystem</code></td></tr>
-  <tr><td>GitHub</td><td>Repos, issues, PRs, code search</td><td><code>npx @modelcontextprotocol/server-github</code></td></tr>
-  <tr><td>PostgreSQL</td><td>Query databases, inspect schemas</td><td><code>npx @modelcontextprotocol/server-postgres</code></td></tr>
-  <tr><td>Brave Search</td><td>Web search via Brave API</td><td><code>npx @modelcontextprotocol/server-brave-search</code></td></tr>
-  <tr><td>Puppeteer</td><td>Browser automation, screenshots</td><td><code>npx @modelcontextprotocol/server-puppeteer</code></td></tr>
+  <tr><th>Test</th><th>Expected observation</th><th>What it checks</th></tr>
+  <tr><td>Cedar, eight attendees</td><td>Zero spare seats</td><td>Inclusive capacity boundary</td></tr>
+  <tr><td>Maple, six attendees</td><td>Two seats short</td><td>Valid negative result</td></tr>
+  <tr><td>Unknown room</td><td>Error without directory contents</td><td>Failure handling</td></tr>
+  <tr><td>Repeat the same call</td><td>Same preview, no booking</td><td>No external effect</td></tr>
 </table></div>
+<div class="callout note"><div class="callout-label">Design exercise</div><p>What changes if a booking is added? Separate preview from commitment. Bind approval to the room, time and attendees, recheck availability and permissions at commitment, and use a request identifier to recognise retries. See the <a href="https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices">MCP security guidance</a>.</p></div>
 
-<div class="callout note"><div class="callout-label">NOTE</div><p>When building production MCP servers, always validate inputs, handle errors gracefully, and consider security implications. An MCP server is essentially an API that an AI can call &mdash; apply the same security practices you would to any API (authentication, rate limiting, input sanitisation, principle of least privilege).</p></div>
 <a href="module_10_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 10 &mdash; LangChain &amp; CrewAI</p></div></a>
   </main>
 </div>
