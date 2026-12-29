@@ -77,7 +77,7 @@ body {
 #topbar .crumb { color: var(--slate); font-size: 0.85rem; font-weight: 500; }
 #topbar .module-dropdown { margin-left: auto; position: relative; }
 #topbar .module-dropdown .badge { background: var(--sky-light); color: var(--blue); font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.65rem 0.2rem 0.8rem; border-radius: 999px; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 0.3rem; border: none; font-family: inherit; }
-#topbar .module-dropdown .badge::after { content: '25BE'; font-size: 0.7rem; }
+#topbar .module-dropdown .badge::after { content: '\25BE'; font-size: 0.7rem; }
 #topbar .module-dropdown .dropdown-menu { display: none; position: absolute; top: calc(100% + 6px); right: 0; background: var(--white); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); min-width: 220px; padding: 0.4rem; z-index: 200; }
 #topbar .module-dropdown.open .dropdown-menu { display: block; }
 #topbar .module-dropdown .dropdown-menu a { display: block; padding: 0.5rem 0.75rem; border-radius: 7px; font-size: 0.82rem; font-weight: 500; color: var(--slate); text-decoration: none; transition: var(--transition); }
@@ -447,14 +447,16 @@ pre {
 .section:nth-child(8) { animation-delay: 0.4s; }
 </style>
 <link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="course.css">
+<script src="navigation.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
   <span class="sep">/</span><a href="./" class="crumb" style="text-decoration:none;">Object-Oriented Design</a><span class="sep">/</span><span class="crumb">Module 8</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 8 of 9</button>
-    <div class="dropdown-menu">
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">Module 8 of 9</button>
+    <div class="dropdown-menu" id="moduleLinks">
       <a href="OOD_Module1_Objects_Classes.html">1 &mdash; Objects &amp; Classes</a>
       <a href="OOD_Module2_Encapsulation_EN.html">2 &mdash; Encapsulation</a>
       <a href="OOD_Module3_Inheritance_EN.html">3 &mdash; Inheritance &amp; Hierarchies</a>
@@ -473,7 +475,7 @@ pre {
     <div class="sidebar-label">Contents</div>
     <nav><a href="#s1" class="nav-link"><span class="num">1</span> SOLID Principles</a><a href="#s2" class="nav-link"><span class="num">2</span> Complete Domain Model</a><a href="#s3" class="nav-link"><span class="num">3</span> Refactoring Anti-Patterns</a><a href="#s4" class="nav-link"><span class="num">4</span> Testing OOD Code</a><a href="#s5" class="nav-link"><span class="num">5</span> Series Retrospective</a><a href="#s6" class="nav-link"><span class="num">6</span> Summary</a></nav>
     <div class="meta">
-      <div>Language <span>Python 3</span></div>
+      <div>Language <span>Python 3.10+</span></div>
       <div>Notation <span>UML 2.5</span></div>
       <div>Prereqs <span>OOD Module 7</span></div>
     </div>
@@ -483,7 +485,7 @@ pre {
       <div class="series">Object-Oriented Design &mdash; Ran Wei</div>
       <h1>Module 8: <em>OOD in Practice</em></h1>
       <p class="subtitle">SOLID principles, the complete domain model, refactoring anti-patterns, and testing strategy &mdash; putting it all together.</p>
-      <div class="hero-chips"><span class="chip blue">Prereq: OOD Module 7</span><span class="chip">Python 3</span><span class="chip">UML 2.5</span><span class="chip">SysML v2</span></div>
+      <div class="hero-chips"><span class="chip blue">Prereq: OOD Module 7</span><span class="chip">Python 3.10+</span><span class="chip">UML 2.5</span><span class="chip">SysML v2</span></div>
     </div>
 <section class="section" id="s1"><div class="section-header"><div class="num-badge">1</div><h2>SOLID Principles</h2></div><p>SOLID is a mnemonic for five principles that, applied together, produce code that is easy to understand, extend, and test. All five have been applied throughout this series; here we name and systematise them.</p><figure class="figure"><svg style="max-width:900px;width:100%;display:block;margin:0 auto" width="100%"
  viewBox="45.00 30.00 1386.00 1091.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -526,20 +528,20 @@ pre {
 <text xml:space="preserve" text-anchor="start" x="21.6" y="-18.3" font-family="Courier New" font-size="13.00">Order depends on Book (not DigitalBook). PricingStrategy (not StandardPricing).</text>
 </g>
 </g>
-</svg><figcaption><strong>Figure 2</strong> &mdash; The five SOLID principles and how they apply to our bookshop domain.</figcaption></figure><h3>S &mdash; Single Responsibility Principle</h3><p>A class should have <em>one reason to change</em>. Book handles data and validation. Order handles lifecycle. Payment handles transactions. Each changes for its own reason.</p><div class="callout warning"><div class="callout-title">&#x26a0;&#xfe0f; Pitfall</div>A GodBook that holds data AND processes payments AND manages stock AND sends emails violates SRP. Changes to email format require touching book data logic &mdash; unrelated concerns coupled together.</div><h3>O &mdash; Open/Closed Principle</h3><p>Open for extension, closed for modification. Adding AudioBook only requires a new subclass &mdash; no existing code changes:</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre># Open for extension: add AudioBook without touching existing code
-class AudioBook(Book):
+</svg><figcaption><strong>Figure 1</strong> &mdash; The five SOLID principles and how they apply to our bookshop domain.</figcaption></figure><h3>S &mdash; Single Responsibility Principle</h3><p>A class should have <em>one reason to change</em>. Book handles data and validation. Order handles lifecycle. Payment handles transactions. Each changes for its own reason.</p><div class="callout warning"><div class="callout-title">&#x26a0;&#xfe0f; Pitfall</div>A GodBook that holds data AND processes payments AND manages stock AND sends emails violates SRP. Changes to email format require touching book data logic &mdash; unrelated concerns coupled together.</div><h3>O &mdash; Open/Closed Principle</h3><p>Open for extension, closed for modification. An AudioBook works with the existing display loop. Module 7’s simple factory still needs an audio branch to construct one from a record.</p><p>Run the examples with Python 3.10+ and the classes from Modules 3 and 7. For the discount contract in Module 6, add the following methods inside the Module 3 <code>Book</code> class, replacing any earlier versions, before defining the subclasses.</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>    def apply_discount(self, percentage):
+        if not 0 &lt;= percentage &lt;= 100:
+            raise ValueError("Discount must be 0–100")
+        self.price = round(self.price * (1 - percentage / 100), 2)
+        self._discount = percentage
+
+    def get_discount_rate(self):
+        return getattr(self, "_discount", 0)</pre></div><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>class AudioBook(Book):
     def __init__(self, isbn, title, author, price, narrator, duration_hrs):
         super().__init__(isbn, title, author, price)
         self.narrator=narrator; self.duration_hrs=duration_hrs
 
-    def get_details(self) -> str:
-        return f"{self.title} by {self.author} | Audiobook ({self.duration_hrs}h) £{self.price:.2f}"
-
-# No changes needed to:
-#   BookFactory  — just add "audio" case
-#   Inventory    — aggregates Book[*], already compatible
-#   ShoppingCart — aggregates Book[*], already compatible
-#   print loop   — polymorphism handles it automatically</pre></div><h3>L &mdash; Liskov Substitution Principle</h3><p>Subtypes must be usable wherever the parent type is expected, without breaking the program:</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre># LSP test: this function must work correctly with ANY Book subtype
+    def get_details(self) -&gt; str:
+        return f"{self.title} by {self.author} | Audiobook ({self.duration_hrs}h) £{self.price:.2f}"</pre></div><h3>L &mdash; Liskov Substitution Principle</h3><p>Subtypes must be usable wherever the parent type is expected, without breaking the program:</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre># LSP test: this function must work correctly with ANY Book subtype
 def apply_sale(books: list[Book], pct: float) -> None:
     for b in books:
         b.apply_discount(pct)          # contract: reduces price by pct%
@@ -548,15 +550,22 @@ def apply_sale(books: list[Book], pct: float) -> None:
 
 # DigitalBook  PASSES: honours all Book contracts
 # PhysicalBook PASSES: honours all Book contracts
-# BadBook that ignores apply_discount() VIOLATES LSP</pre></div><h3>I &mdash; Interface Segregation Principle</h3><p>Prefer many small interfaces over one large one. We have Payable (2 methods), Discountable (2 methods), Serialisable (2 methods) &mdash; not one 20-method IBook. A payment processor depends only on Payable, never sees discount or serialisation methods.</p><h3>D &mdash; Dependency Inversion Principle</h3><p>Depend on abstractions, not concretions. Inject dependencies through constructors:</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre># DIP: inject abstractions, not concrete classes
+# BadBook that ignores apply_discount() VIOLATES LSP</pre></div><h3>I &mdash; Interface Segregation Principle</h3><p>Prefer many small interfaces over one large one. We have Payable (2 methods), Discountable (2 methods), Serialisable (2 methods) &mdash; not one 20-method IBook. A payment processor depends only on Payable, never sees discount or serialisation methods.</p><h3>D &mdash; Dependency Inversion Principle</h3><p>Depend on abstractions, not concretions. Inject dependencies through constructors:</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>from typing import Protocol
+
+class StockLookup(Protocol):
+    def get_book(self, isbn: str) -&gt; Book: ...
+
 class Order:
-    def __init__(self, order_id: str, customer: Customer,
-                 pricing: PricingStrategy | None = None,
-                 inventory: Inventory | None = None):
-        self._pricing   = pricing   or StandardPricing()
-        self._inventory = inventory or Inventory.get_instance()
-        # Order depends on PricingStrategy (abstract), not StandardPricing
-        # In tests: inject MockPricing() and InMemoryInventory()</pre></div></section>
+    def __init__(self, order_id, customer,
+                 pricing: PricingStrategy, inventory: StockLookup):
+        self.order_id, self.customer = order_id, customer
+        self._pricing = pricing
+        self._inventory = inventory
+
+    def quote(self, isbn):
+        return self._pricing.calculate(self._inventory.get_book(isbn).price)
+
+order = Order("O-001", "Sam", StandardPricing(), Inventory.get_instance())</pre></div></section>
 <section class="section" id="s2"><div class="section-header"><div class="num-badge">2</div><h2>The Complete Domain Model</h2></div><p>All eight modules integrated into one coherent model:</p><figure class="figure"><svg style="max-width:900px;width:100%;display:block;margin:0 auto" width="100%"
  viewBox="45.00 30.00 2637.00 939.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="design-graph0" class="graph" transform="scale(2.08333 2.08333) rotate(0) translate(25.6 446.9)">
@@ -732,59 +741,63 @@ class Order:
 <text xml:space="preserve" text-anchor="middle" x="1027.42" y="-124.5" font-family="Courier New" font-size="10.00">extends</text>
 </g>
 </g>
-</svg><figcaption><strong>Figure 1</strong> &mdash; Complete bookshop domain: inheritance hierarchies (Book, Customer), composition (Order&#x25c6;OrderItem, Order&#x25c6;Payment), aggregation (Cart&#x25c7;Book, Inventory&#x25c7;Book), interfaces (Payable, Discountable, Serialisable), Observer, and Strategy &mdash; all visible in one model.</figcaption></figure><p>Reading top to bottom: <strong>Book</strong> is the abstract centre. DigitalBook and PhysicalBook specialise it. Customer and PremiumCustomer form a second hierarchy. ShoppingCart aggregates Books. Order composes OrderItem and Payment (which implements Payable). Inventory aggregates Books and notifies StockObservers. Order uses a PricingStrategy.</p></section>
+</svg><figcaption><strong>Figure 2</strong> &mdash; Complete bookshop domain: inheritance hierarchies (Book, Customer), composition (Order&#x25c6;OrderItem, Order&#x25c6;Payment), aggregation (Cart&#x25c7;Book, Inventory&#x25c7;Book), interfaces (Payable, Discountable, Serialisable), Observer, and Strategy &mdash; all visible in one model.</figcaption></figure><p>Reading top to bottom: <strong>Book</strong> is the abstract centre. DigitalBook and PhysicalBook specialise it. Customer and PremiumCustomer form a second hierarchy. ShoppingCart aggregates Books. Order composes OrderItem and Payment (which implements Payable). Inventory aggregates Books and notifies StockObservers. Order uses a PricingStrategy.</p></section>
 <section class="section" id="s3"><div class="section-header"><div class="num-badge">3</div><h2>Refactoring Anti-Patterns</h2></div><div class="table-wrap"><table><thead><tr><th>Anti-pattern</th><th>Symptom</th><th>Refactoring</th></tr></thead><tbody><tr><td><strong style="color:#dc2626">God Class</strong></td><td>One class with 50+ methods spanning multiple concerns.</td><td>Extract to separate classes by responsibility (SRP).</td></tr><tr><td><strong style="color:#dc2626">Primitive Obsession</strong></td><td>ISBN as raw str, price as float with no validation scattered everywhere.</td><td>Introduce value objects: ISBN, Money(amount, currency).</td></tr><tr><td><strong style="color:#dc2626">Shotgun Surgery</strong></td><td>Adding one feature requires changing 10 different classes.</td><td>Move related behaviour into one class (OCP, DIP).</td></tr><tr><td><strong style="color:#dc2626">Feature Envy</strong></td><td>A method in Order constantly calls methods on Customer.</td><td>Move the method to Customer (SRP).</td></tr><tr><td><strong style="color:#dc2626">Magic if/elif Chains</strong></td><td><code>if book_type=="digital"... elif book_type=="physical"...</code></td><td>Replace with polymorphism or Factory Method (OCP).</td></tr></tbody></table></div></section>
-<section class="section" id="s4"><div class="section-header"><div class="num-badge">4</div><h2>Testing OOD Code</h2></div><p>Unit tests, contract tests (LSP enforcement), and integration tests with mock observers:</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>import pytest
-from unittest.mock import MagicMock
+<section class="section" id="s4"><div class="section-header"><div class="num-badge">4</div><h2>Testing OOD Code</h2></div><p>Save the definitions and tests together in a Python file and run it with assertions enabled. The standard library test runner exercises both book types. The observer test temporarily replaces the shared catalogue and subscriber list and restores both on exit.</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>from unittest import TestCase, main
+from unittest.mock import MagicMock, patch
 
 # Unit test: test one class in isolation
-class TestBook:
-    def setup_method(self):
+class TestBook(TestCase):
+    def setUp(self):
         self.book = DigitalBook("978","Clean Code","Martin",29.99,"PDF",5.2,"url")
 
     def test_apply_discount(self):
         self.book.apply_discount(10)
-        assert self.book.price == pytest.approx(26.99)
-        assert self.book.get_discount_rate() == 10
+        self.assertAlmostEqual(self.book.price, 26.99)
+        self.assertEqual(self.book.get_discount_rate(), 10)
 
     def test_discount_out_of_range(self):
-        with pytest.raises(ValueError): self.book.apply_discount(150)
+        with self.assertRaises(ValueError): self.book.apply_discount(150)
 
 # Contract test mixin: any Book implementation must pass these
 class BookContractTests:
-    book: Book   # set in subclass setup_method
+    book: Book   # set in subclass setUp
 
     def test_get_details_non_empty(self):
-        assert len(self.book.get_details()) > 0
+        self.assertTrue(self.book.get_details())
 
     def test_price_non_negative(self):
-        assert self.book.price >= 0
+        self.assertGreaterEqual(self.book.price, 0)
 
     def test_apply_discount_contract(self):
         old = self.book.price
         self.book.apply_discount(20)
-        assert self.book.price == pytest.approx(old * 0.8)
+        self.assertAlmostEqual(self.book.price, round(old * 0.8, 2))
 
-class TestDigitalBookContracts(BookContractTests):
-    def setup_method(self):
+class TestDigitalBookContracts(BookContractTests, TestCase):
+    def setUp(self):
         self.book = DigitalBook("978","T","A",30.0,"EPUB",3.0,"url")
 
-class TestPhysicalBookContracts(BookContractTests):
-    def setup_method(self):
-        self.book = PhysicalBook("978","T","A",30.0,0.5,"A4","WH1")
+class TestPhysicalBookContracts(BookContractTests, TestCase):
+    def setUp(self):
+        self.book = PhysicalBook("978","T","A",30.0,5,500,"A4","WH1")
 
 # Integration test with mock Observer
-class TestInventoryObserver:
+class TestInventoryObserver(TestCase):
     def test_notifies_on_stock_change(self):
-        inv = Inventory(); inv._observers.clear()
-        observer = MagicMock()
-        inv.subscribe(observer)
-        book = DigitalBook("978","Clean Code","Martin",29.99,"PDF",5.2,"url")
-        book.stock=10; inv.add_book(book)
-        inv.update_stock("978", -3)
-        observer.on_stock_change.assert_called_once_with("978", 7)</pre></div><div class="callout tip"><div class="callout-title">&#x1f4a1; CONTRACT TESTS = LSP ENFORCEMENT</div>The BookContractTests mixin is the direct mechanical payoff of LSP: if every Book implementation passes the same contract suite, they are all safely substitutable. Add the mixin to every new Book subclass test.</div></section>
+        inv = Inventory()
+        with patch.object(inv, "_catalogue", {}), patch.object(inv, "_observers", []):
+            observer = MagicMock()
+            inv.subscribe(observer)
+            book = PhysicalBook("978","Patterns","Lee",29.99,10,500,"A4","WH1")
+            inv.add_book(book)
+            inv.update_stock("978", -3)
+            observer.on_stock_change.assert_called_once_with("978", 7)
+
+if __name__ == "__main__":
+    main()</pre></div><div class="callout tip"><div class="callout-title">&#x1f4a1; Checking substitutability</div>The BookContractTests catches violations for the inputs and behaviour exercised. Passing the suite provides evidence for substitutability. Add boundary cases and test every new subtype.</div></section>
 <section class="section" id="s5"><div class="section-header"><div class="num-badge">5</div><h2>Series Retrospective</h2></div><p>What you have built across the eight modules:</p><div class="table-wrap"><table><thead><tr><th>Module</th><th>Concept</th><th>Applied to</th></tr></thead><tbody><tr><td>1</td><td>Objects &amp; Classes</td><td>Book, Customer, ShoppingCart</td></tr><tr><td>2</td><td>Encapsulation</td><td>Private attrs, @property, validation</td></tr><tr><td>3</td><td>Inheritance</td><td>DigitalBook, PhysicalBook, PremiumCustomer</td></tr><tr><td>4</td><td>Polymorphism</td><td>get_details(), dunder methods, duck typing</td></tr><tr><td>5</td><td>Composition &amp; Aggregation</td><td>Order&#x25c6;OrderItem, Cart&#x25c7;Book</td></tr><tr><td>6</td><td>Interfaces &amp; Contracts</td><td>Payable, Discountable, Protocol</td></tr><tr><td>7</td><td>Design Patterns</td><td>Factory, Singleton, Observer, Strategy</td></tr><tr><td>8</td><td>SOLID &amp; Practice</td><td>Full integration, testing, refactoring</td></tr></tbody></table></div><div class="callout info"><div class="callout-title">&#x2139;&#xfe0f; NEXT STEPS</div>Natural continuations: concurrency and thread-safety for Inventory, persistence via the Repository pattern, REST API design over the domain, and advanced static analysis with mypy/Pyright.</div></section>
-<section class="section" id="s6"><div class="section-header"><div class="num-badge">6</div><h2>Summary</h2></div><div class="summary-grid"><div class="summary-card"><div class="sk">SRP</div><p>Each class has one reason to change. Group related behaviour; separate unrelated concerns.</p></div><div class="summary-card"><div class="sk">OCP</div><p>Extend by adding new classes, not modifying existing ones. Polymorphism and Strategy are the mechanisms.</p></div><div class="summary-card"><div class="sk">LSP</div><p>Every subtype must honour the parent contract. Contract tests enforce this mechanically.</p></div><div class="summary-card"><div class="sk">ISP</div><p>Prefer many small interfaces. Clients depend only on what they use.</p></div><div class="summary-card"><div class="sk">DIP</div><p>Depend on abstractions. Inject through constructors. Enables testing with mock implementations.</p></div><div class="summary-card"><div class="sk">Contract Tests</div><p>The BookContractTests mixin is the direct mechanical enforcement of LSP.</p></div></div></section>
+<section class="section" id="s6"><div class="section-header"><div class="num-badge">6</div><h2>Summary</h2></div><div class="summary-grid"><div class="summary-card"><div class="sk">SRP</div><p>Each class has one reason to change. Group related behaviour; separate unrelated concerns.</p></div><div class="summary-card"><div class="sk">OCP</div><p>Use polymorphism to extend behaviour while protecting stable client code.</p></div><div class="summary-card"><div class="sk">LSP</div><p>Every subtype must honour the parent contract. Contract tests check selected cases.</p></div><div class="summary-card"><div class="sk">ISP</div><p>Prefer many small interfaces. Clients depend only on what they use.</p></div><div class="summary-card"><div class="sk">DIP</div><p>Depend on abstractions. Inject through constructors. Enables testing with mock implementations.</p></div><div class="summary-card"><div class="sk">Contract Tests</div><p>Reuse BookContractTests to check the same promises across implementations.</p></div></div></section>
 
     <a href="OOD_Module9_SOLID_EN.html" class="next-banner" style="text-decoration:none;color:inherit;display:flex;">
       <div class="icon">&#x1F3AF;</div>
@@ -818,10 +831,6 @@ secs.forEach(function(s){obs.observe(s);});
 </script>
 
 <script>
-document.addEventListener('click', e => {
-  const dd = document.getElementById('moduleDropdown');
-  if (dd && !dd.contains(e.target)) dd.classList.remove('open');
-});
 </script>
 
 <footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">

@@ -419,6 +419,8 @@ pre {
 .section:nth-child(8) { animation-delay: 0.4s; }
 </style>
 <link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="course.css">
+<script src="navigation.js" defer></script>
 </head>
 <body>
 
@@ -431,8 +433,8 @@ pre {
   <span class="sep">/</span>
   <span class="crumb">模块 9</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 9 / 9</button>
-    <div class="dropdown-menu">
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">模块 9 / 9</button>
+    <div class="dropdown-menu" id="moduleLinks">
       <a href="OOD_Module1_Objects_Classes_ZH.html">1 &mdash; 对象与类</a>
       <a href="OOD_Module2_Encapsulation_ZH.html">2 &mdash; 封装</a>
       <a href="OOD_Module3_Inheritance_ZH.html">3 &mdash; 继承与层次结构</a>
@@ -462,7 +464,7 @@ pre {
       <a href="#s8" class="nav-link"><span class="num">8</span> 总结</a>
     </nav>
     <div class="meta">
-      <div>语言 <span>Python 3</span></div>
+      <div>语言 <span>Python 3.10+</span></div>
       <div>标记法 <span>UML 2.5</span></div>
       <div>前置条件 <span>OOD 模块 1–8</span></div>
     </div>
@@ -476,10 +478,10 @@ pre {
     <div class="hero section">
       <div class="series">面向对象设计 &mdash; Ran Wei</div>
       <h1>模块 9: <em>SOLID 原则</em></h1>
-      <p class="subtitle">五个设计原则，让面向对象系统更灵活、更易维护、更具变化韧性。</p>
+      <p class="subtitle">用五项设计原则分析需求变更对书店系统的影响。</p>
       <div class="hero-chips">
         <span class="chip blue">前置条件: OOD 模块 1–8</span>
-        <span class="chip">Python 3</span>
+        <span class="chip">Python 3.10+</span>
         <span class="chip">SRP</span>
         <span class="chip">OCP</span>
         <span class="chip">LSP</span>
@@ -499,7 +501,7 @@ pre {
 
       <p>在前面的八个模块中，我们学习了面向对象设计的核心概念：类与对象、封装、继承、多态、组合、接口和设计模式。然而，仅仅了解这些概念还不够 —— 我们需要一套<strong>指导原则</strong>来确保我们的设计是健壮的、灵活的和可维护的。</p>
 
-      <p>SOLID 是由 Robert C. Martin（"Uncle Bob"）在 2000 年代初提出的五个面向对象设计原则的首字母缩写。这些原则相互补充，共同帮助开发者构建更好的软件系统。</p>
+      <p>SOLID 是五项面向对象设计原则的首字母缩写。Robert C. Martin 推广了这组原则。这些原则相互补充，共同帮助开发者构建更好的软件系统。</p>
 
       <div class="table-wrap">
         <table>
@@ -540,7 +542,7 @@ pre {
 
       <h3>违反 SRP 的示例</h3>
 
-      <p>考虑一个 <code>Order</code> 类，它同时负责订单数据管理、价格计算、数据库持久化和邮件通知：</p>
+      <p>下文的数据库、邮件与 PDF 服务调用是说明职责的伪代码。考虑一个 <code>Order</code> 类，它同时负责价格计算、数据库持久化、邮件通知和 PDF 发票生成：</p>
 
       <div class="code-wrap">
         <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div>
@@ -642,10 +644,10 @@ pre {
         <span class="kw">if</span> discount_type == <span class="st">"percentage"</span>:
             <span class="kw">return</span> total * <span class="nb">0.9</span>
         <span class="kw">elif</span> discount_type == <span class="st">"fixed"</span>:
-            <span class="kw">return</span> total - <span class="nb">10.0</span>
-        <span class="kw">elif</span> discount_type == <span class="st">"buy_two_get_one"</span>:
-            <span class="cm"># 买二送一逻辑...</span>
-            <span class="kw">return</span> total * <span class="nb">0.67</span>
+            <span class="kw">return</span> max(0, total - <span class="nb">5.0</span>)
+        <span class="kw">elif</span> discount_type == <span class="st">"member"</span>:
+            <span class="cm"># 会员享八五折</span>
+            <span class="kw">return</span> total * <span class="nb">0.85</span>
         <span class="cm"># 每次新增折扣类型都要在这里添加分支！</span>
         <span class="kw">return</span> total</pre>
       </div>
@@ -733,7 +735,7 @@ pre {
         <span class="nb">super</span>().__init__(title, price, weight=<span class="nb">0</span>)
 
     <span class="kw">def</span> <span class="fn">get_shipping_cost</span>(<span class="nb">self</span>) -> <span class="nb">float</span>:
-        <span class="cm"># 数字图书没有运费，但如果调用方期望正数呢？</span>
+        <span class="cm"># 调用方有权要求返回非负运费，零也合法。</span>
         <span class="kw">raise</span> <span class="nb">NotImplementedError</span>(<span class="st">"数字图书不需要运费"</span>)</pre>
       </div>
 
@@ -744,7 +746,7 @@ pre {
 
       <h3>遵循 LSP 的重构</h3>
 
-      <p>正确的做法是重新设计继承层次结构，使用抽象基类：</p>
+      <p>明确约定所有产品均返回非负运费，电子书返回零。以下假定重量非负，抽象基类声明接口，具体实现仍需遵守行为契约。</p>
 
       <div class="code-wrap">
         <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div>
@@ -823,7 +825,7 @@ pre {
     <span class="kw">def</span> <span class="fn">manage_inventory</span>(<span class="nb">self</span>, book_id: <span class="nb">str</span>, qty: <span class="nb">int</span>): <span class="kw">pass</span>
 
 
-<span class="cm"># 问题：一个只需要搜索功能的客户端也被迫实现所有方法</span>
+<span class="cm"># 问题：只提供搜索功能的实现类也被迫定义所有方法</span>
 <span class="kw">class</span> <span class="fn">BookSearchWidget</span>(BookstoreService):
     <span class="kw">def</span> <span class="fn">search_books</span>(<span class="nb">self</span>, query):
         <span class="kw">return</span> [<span class="st">"结果..."</span>]
@@ -873,7 +875,7 @@ pre {
     <span class="kw">def</span> <span class="fn">manage_inventory</span>(<span class="nb">self</span>, book_id: <span class="nb">str</span>, qty: <span class="nb">int</span>): <span class="kw">pass</span>
 
 
-<span class="cm"># 现在客户端只需实现它真正需要的接口</span>
+<span class="cm"># 现在实现类只需提供它支持的接口</span>
 <span class="kw">class</span> <span class="fn">BookSearchWidget</span>(Searchable):
     <span class="kw">def</span> <span class="fn">search_books</span>(<span class="nb">self</span>, query: <span class="nb">str</span>) -> <span class="nb">list</span>:
         <span class="kw">return</span> [<span class="st">"结果..."</span>]
@@ -888,7 +890,7 @@ pre {
 
       <div class="callout info">
         <div class="callout-title">ISP 与 Python</div>
-        <p>Python 支持多重继承，因此可以通过让类继承多个小型 ABC 来组合接口。这种做法有时也叫做 <strong>mixin</strong> 模式。关键是：客户端代码只应依赖于它实际使用的方法集合。</p>
+        <p>Python 支持多重继承，因此可以通过让类继承多个小型 ABC 来组合接口。混入类（mixin）还可以提供复用的行为。关键是：客户端代码只应依赖于它实际使用的方法集合。</p>
       </div>
     </section>
 
@@ -920,15 +922,15 @@ pre {
     <span class="kw">def</span> <span class="fn">__init__</span>(<span class="nb">self</span>):
         <span class="nb">self</span>.db = MySQLDatabase()  <span class="cm"># 紧耦合！</span>
 
-    <span class="kw">def</span> <span class="fn">create_order</span>(<span class="nb">self</span>, customer: Customer, items: <span class="nb">list</span>):
-        order = Order(customer, items)
-        <span class="nb">self</span>.db.save_order(order.to_dict())
+    <span class="kw">def</span> <span class="fn">create_order</span>(<span class="nb">self</span>, order_id: str, items: <span class="nb">list</span>):
+        order = Order(order_id, items)
+        <span class="nb">self</span>.db.save_order({"id": order.order_id, "items": list(order.items)})
         <span class="kw">return</span> order</pre>
       </div>
 
       <div class="callout warning">
         <div class="callout-title">紧耦合的危害</div>
-        <p>如果我们想从 MySQL 切换到 PostgreSQL 或 MongoDB，就必须修改 <code>OrderService</code> 的代码。更糟糕的是，我们无法在不连接真实数据库的情况下测试 <code>OrderService</code>。</p>
+        <p>如果我们想从 MySQL 切换到 PostgreSQL 或 MongoDB，就必须修改 <code>OrderService</code> 的代码。本例用打印模拟写入。接入真实数据库后，若要隔离测试，就需要替换内部创建的依赖。</p>
       </div>
 
       <h3>遵循 DIP 的重构</h3>
@@ -943,26 +945,16 @@ pre {
     <span class="kw">def</span> <span class="fn">save</span>(<span class="nb">self</span>, order_data: <span class="nb">dict</span>):
         <span class="kw">pass</span>
 
-    <span class="op">@</span>abstractmethod
-    <span class="kw">def</span> <span class="fn">find_by_id</span>(<span class="nb">self</span>, order_id: <span class="nb">str</span>) -> <span class="nb">dict</span>:
-        <span class="kw">pass</span>
-
 
 <span class="cm"># 低层实现 —— 依赖于抽象</span>
 <span class="kw">class</span> <span class="fn">MySQLOrderRepository</span>(OrderRepository):
     <span class="kw">def</span> <span class="fn">save</span>(<span class="nb">self</span>, order_data: <span class="nb">dict</span>):
         <span class="nb">print</span>(<span class="st">f"保存到 MySQL: </span>{order_data}<span class="st">"</span>)
 
-    <span class="kw">def</span> <span class="fn">find_by_id</span>(<span class="nb">self</span>, order_id: <span class="nb">str</span>) -> <span class="nb">dict</span>:
-        <span class="kw">return</span> {<span class="st">"id"</span>: order_id}
-
 
 <span class="kw">class</span> <span class="fn">MongoOrderRepository</span>(OrderRepository):
     <span class="kw">def</span> <span class="fn">save</span>(<span class="nb">self</span>, order_data: <span class="nb">dict</span>):
         <span class="nb">print</span>(<span class="st">f"保存到 MongoDB: </span>{order_data}<span class="st">"</span>)
-
-    <span class="kw">def</span> <span class="fn">find_by_id</span>(<span class="nb">self</span>, order_id: <span class="nb">str</span>) -> <span class="nb">dict</span>:
-        <span class="kw">return</span> {<span class="st">"_id"</span>: order_id}
 
 
 <span class="cm"># 高层模块 —— 通过构造函数注入依赖于抽象</span>
@@ -970,9 +962,9 @@ pre {
     <span class="kw">def</span> <span class="fn">__init__</span>(<span class="nb">self</span>, repo: OrderRepository):
         <span class="nb">self</span>.repo = repo  <span class="cm"># 依赖于抽象，而非具体实现</span>
 
-    <span class="kw">def</span> <span class="fn">create_order</span>(<span class="nb">self</span>, customer: Customer, items: <span class="nb">list</span>):
-        order = Order(customer, items)
-        <span class="nb">self</span>.repo.save(order.to_dict())
+    <span class="kw">def</span> <span class="fn">create_order</span>(<span class="nb">self</span>, order_id: str, items: <span class="nb">list</span>):
+        order = Order(order_id, items)
+        <span class="nb">self</span>.repo.save({"id": order.order_id, "items": list(order.items)})
         <span class="kw">return</span> order
 
 
@@ -1001,15 +993,12 @@ service = OrderService(MongoOrderRepository())</pre>
     <span class="kw">def</span> <span class="fn">save</span>(<span class="nb">self</span>, order_data: <span class="nb">dict</span>):
         <span class="nb">self</span>.saved_orders.append(order_data)
 
-    <span class="kw">def</span> <span class="fn">find_by_id</span>(<span class="nb">self</span>, order_id: <span class="nb">str</span>) -> <span class="nb">dict</span>:
-        <span class="kw">return</span> <span class="nb">next</span>(o <span class="kw">for</span> o <span class="kw">in</span> <span class="nb">self</span>.saved_orders <span class="kw">if</span> o[<span class="st">"id"</span>] == order_id)
-
 
 <span class="cm"># 单元测试 —— 无需数据库连接</span>
 <span class="kw">def</span> <span class="fn">test_create_order</span>():
     fake_repo = FakeOrderRepository()
     service = OrderService(fake_repo)
-    service.create_order(customer, items)
+    service.create_order("O-001", [])
     <span class="kw">assert</span> <span class="nb">len</span>(fake_repo.saved_orders) == <span class="nb">1</span></pre>
       </div>
     </section>
@@ -1054,7 +1043,7 @@ service = OrderService(MongoOrderRepository())</pre>
 <span class="kw">from</span> typing <span class="kw">import</span> Protocol
 
 
-<span class="cm"># ── LSP：使用抽象基类确保子类可替换 ──</span>
+<span class="cm"># ── LSP：各子类均按契约返回非负运费 ──</span>
 <span class="kw">class</span> <span class="fn">Product</span>(ABC):
     <span class="kw">def</span> <span class="fn">__init__</span>(<span class="nb">self</span>, title: <span class="nb">str</span>, price: <span class="nb">float</span>):
         <span class="nb">self</span>.title = title
@@ -1164,9 +1153,43 @@ service = OrderService(MongoOrderRepository())</pre>
         <span class="kw">return</span> <span class="nb">False</span></pre>
       </div>
 
+      <h3>练习两种结账结果</h3>
+      <p>一位顾客购买一本原价 100 元的电子书，享受八五折，免运费。支付网关应收到多少金额？如果扣款失败，哪些状态应保持不变？在上面的结账类定义之后运行以下代码。两次试验各自从头开始，使用测试替身模拟外部服务。</p>
+      <div class="code-wrap">
+        <div class="code-header"><span class="lang">Python</span></div>
+        <pre>from unittest.mock import create_autospec
+
+for approved in (False, True):
+    gateway = create_autospec(PaymentGateway, instance=True)
+    gateway.charge.return_value = approved
+    notifier = create_autospec(Notifier, instance=True)
+    repo = create_autospec(OrderRepository, instance=True)
+    cart = ShoppingCart()
+    cart.add(DigitalBook("设计入门", 100.0))
+    service = CheckoutService(
+        gateway, repo, notifier, SeasonalDiscount(0.15)
+    )
+    result = service.checkout(cart, "reader@example.org")
+
+    gateway.charge.assert_called_once_with(85.0)
+    assert result is approved
+    if approved:
+        repo.save.assert_called_once_with({"total": 85.0, "items": 1})
+        notifier.send.assert_called_once()
+        assert notifier.send.call_args.args[1] == "reader@example.org"
+    else:
+        repo.save.assert_not_called()
+        notifier.send.assert_not_called()</pre>
+      </div>
+      <p>两种情况下请求扣款的金额都是 85 元。扣款失败时，系统既不保存订单，也不发送消息。<a href="OOD_Module9_SOLID_EN.html#s7" hreflang="en">英文案例</a>采用会员折扣，通过检查订单仍处于待支付状态来验证同一条规则。两组测试都没有涉及扣款成功后的重试。假如确认消息发送失败，怎样才能避免重试时重复扣款？</p>
+      <details>
+        <summary>一种处理重试的思路</summary>
+        <p>为同一笔支付的所有重试使用同一个幂等键，前提是网关支持这种去重机制。保存支付结果，单独重试通知。若支付结果不明确，应先向网关核对，避免重复扣款。</p>
+      </details>
+
       <div class="callout tip">
         <div class="callout-title">五项原则的协同作用</div>
-        <p>注意这个设计如何同时满足所有 SOLID 原则：<strong>SRP</strong> &mdash; 每个类只有一个职责；<strong>OCP</strong> &mdash; 新的折扣策略不需修改现有代码；<strong>LSP</strong> &mdash; PhysicalBook 和 DigitalBook 可互换使用；<strong>ISP</strong> &mdash; PaymentGateway、Notifier、OrderRepository 都是小接口；<strong>DIP</strong> &mdash; CheckoutService 依赖抽象而非具体实现。</p>
+        <p>修改运费规则时，哪段代码应该保持不变？计算运费和协调结账的职责分开了（SRP）。结账流程依赖小而明确的接口（ISP、DIP）。只要新的折扣策略遵守原有契约（LSP），就可以在不改动结账流程的前提下增加优惠方式（OCP）。试着换成 <code>NoDiscount()</code>，把测试中预期的金额改为 100。发送消息的条件会改变吗？</p>
       </div>
 
       <h3>SOLID 原则之间的关系</h3>
@@ -1182,7 +1205,7 @@ service = OrderService(MongoOrderRepository())</pre>
         <div class="bridge-row hi">
           <div class="b-left">SRP</div>
           <div class="b-arrow">&harr;</div>
-          <div class="b-right">ISP：拆分职责 = 拆分接口</div>
+          <div class="b-right">ISP：按使用方划分接口</div>
         </div>
         <div class="bridge-row">
           <div class="b-left">OCP</div>
@@ -1246,10 +1269,13 @@ service = OrderService(MongoOrderRepository())</pre>
         <p>SOLID 原则是指导方针，而非铁律。在实际开发中，应根据项目规模和复杂度灵活运用。过度设计和欠设计同样有害。关键是在代码开始变得难以维护时，识别出违反了哪个原则，并进行有针对性的重构。</p>
       </div>
 
-      <div class="next-banner">
+      <a class="next-banner" href="../software-engineering/index_ZH.html" style="text-decoration:none;color:inherit;display:flex;">
         <div class="icon">&#x1F4DA;</div>
-        <div class="text"><div class="label">系列完成 &mdash; 下一步？</div><p>探索高级模式、领域驱动设计、整洁架构和测试驱动开发，进一步提升您的 OOD 技能。</p></div>
-      </div>
+        <div class="text">
+          <div class="label">继续学习软件工程</div>
+          <p>将结账重试规则写成需求，设计验收测试，再根据测试结果决定是否发布。</p>
+        </div>
+      </a>
     </section>
 
   </main>
@@ -1274,10 +1300,6 @@ const observer = new IntersectionObserver(entries => {
 }, { rootMargin: '-20% 0px -70% 0px' });
 sections.forEach(s => observer.observe(s));
 
-document.addEventListener('click', e => {
-  const dd = document.getElementById('moduleDropdown');
-  if (dd && !dd.contains(e.target)) dd.classList.remove('open');
-});
 </script>
 
 <footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
