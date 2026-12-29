@@ -1,0 +1,127 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目实践：安排归还时段 · 建模与仿真</title>
+  <meta name="description" content="器材室可以增派一名检查员，也可以错开两名学生的预约。找出能应对检查时长不确定性的方案，并说明如何在现场检验。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-simulation" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">建模与仿真</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>一次仿真代表什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>存量、流量与时间步长<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>小房间的事件日历<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用两种方法验证排队程序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用一个班校准，用另一个班确认<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>用配对班次比较人员配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目实践：安排归还时段<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">仿真速查表</a><a href="glossary_ZH.html">仿真术语表</a><a href="mistakes_ZH.html">仿真中的常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#project"><span class="num">1</span><span class="side-t">登记研究方案</span></a><a href="#paths"><span class="num">2</span><span class="side-t">审核所有输入路径</span></a><a href="#deliver"><span class="num">3</span><span class="side-t">编写证据说明</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">仿真速查表</a><a href="glossary_ZH.html">仿真术语表</a><a href="mistakes_ZH.html">仿真中的常见错误</a><a href="systems-simulation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">建模与仿真 · 决策所需的证据</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目实践：安排归还时段</h1>
+  <p class="module-lead">器材室可以增派一名检查员，也可以错开两名学生的预约。找出能应对检查时长不确定性的方案，并说明如何在现场检验。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 事件模型、确认证据与配对实验</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>设定班次层面的验收准则</li><li>精确枚举有限输入分布</li><li>区分仿真结果与现场应用结论</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>登记研究方案</h2></div>
+<p>保持三个位置，比较一名和两名检查员。预约可沿用紧凑安排，也可把第 3 分钟的两次到达都移到第 5 分钟。只要<strong>任一</strong>学生被拒或到达后等待严格超过四分钟，该班次就算失败。器材室要求长检查概率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 分别为 0.3、0.5、0.7 时，失败概率均不超过 0.10。假定检查时长独立，人人准时赴约。预约开始前的等待未纳入指标。</p>
+<p>潜在时长向量只有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>6</mn></msup><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">2^6=64</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">64</span></span></span></span> 种。某个含 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个长任务的特定向量的概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mi>k</mi></msup><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mrow><mn>6</mn><mo>−</mo><mi>k</mi></mrow></msup><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">p^k(1-p)^{6-k}\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>即使某项任务后来被拒，也枚举其时长，未使用的抽样值会在求和中消去。这样可以消除给定模型的蒙特卡洛误差。</p>
+<span class="section-anchor" id="paths"></span>
+<div class="section-header"><span class="section-num">2</span><h2>审核所有输入路径</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">发现首次违规即停止</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+from math import isclose
+
+def fails(crew, slot, durations):
+    free = [0]*crew
+    ends = []
+    for a,d in zip([0,1,2,slot,slot,9], durations):
+        if sum(f &gt; a for f in ends) &gt;= 3:
+            return True
+        i = free.index(min(free))
+        start = max(a, free[i])
+        if start - a &gt; 4:
+            return True
+        free[i] = start + d
+        ends.append(free[i])
+    return False
+
+def probability(crew, slot, p):
+    total = loss = 0
+    for durations in product([2,4], repeat=6):
+        k = durations.count(4)
+        mass = p**k * (1-p)**(6-k)
+        total += mass
+        if fails(crew, slot, durations):
+            loss += mass
+    assert isclose(total, 1)
+    return loss
+
+for crew,slot in product([1,2],[3,5]):
+    values = [probability(crew, slot, p) for p in [.3,.5,.7]]
+    print(crew, slot, [round(v,4) for v in values], max(values) &lt;= .10)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+<span class="py-kw">from</span> math <span class="py-kw">import</span> isclose
+
+<span class="py-kw">def</span> <span class="py-def">fails</span>(crew, slot, durations):
+    free = [<span class="py-num">0</span>]*crew
+    ends = []
+    <span class="py-kw">for</span> a,d <span class="py-kw">in</span> <span class="py-bi">zip</span>([<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">2</span>,slot,slot,<span class="py-num">9</span>], durations):
+        <span class="py-kw">if</span> <span class="py-bi">sum</span>(f &gt; a <span class="py-kw">for</span> f <span class="py-kw">in</span> ends) &gt;= <span class="py-num">3</span>:
+            <span class="py-kw">return</span> <span class="py-kw">True</span>
+        i = free.<span class="py-fn">index</span>(<span class="py-bi">min</span>(free))
+        start = <span class="py-bi">max</span>(a, free[i])
+        <span class="py-kw">if</span> start - a &gt; <span class="py-num">4</span>:
+            <span class="py-kw">return</span> <span class="py-kw">True</span>
+        free[i] = start + d
+        ends.<span class="py-fn">append</span>(free[i])
+    <span class="py-kw">return</span> <span class="py-kw">False</span>
+
+<span class="py-kw">def</span> <span class="py-def">probability</span>(crew, slot, p):
+    total = loss = <span class="py-num">0</span>
+    <span class="py-kw">for</span> durations <span class="py-kw">in</span> <span class="py-fn">product</span>([<span class="py-num">2</span>,<span class="py-num">4</span>], repeat=<span class="py-num">6</span>):
+        k = durations.<span class="py-fn">count</span>(<span class="py-num">4</span>)
+        mass = p**k * (<span class="py-num">1</span>-p)**(<span class="py-num">6</span>-k)
+        total += mass
+        <span class="py-kw">if</span> <span class="py-fn">fails</span>(crew, slot, durations):
+            loss += mass
+    <span class="py-kw">assert</span> <span class="py-fn">isclose</span>(total, <span class="py-num">1</span>)
+    <span class="py-kw">return</span> loss
+
+<span class="py-kw">for</span> crew,slot <span class="py-kw">in</span> <span class="py-fn">product</span>([<span class="py-num">1</span>,<span class="py-num">2</span>],[<span class="py-num">3</span>,<span class="py-num">5</span>]):
+    values = [<span class="py-fn">probability</span>(crew, slot, p) <span class="py-kw">for</span> p <span class="py-kw">in</span> [<span class="py-num">.3</span>,<span class="py-num">.5</span>,<span class="py-num">.7</span>]]
+    <span class="py-bi">print</span>(crew, slot, [<span class="py-bi">round</span>(v,<span class="py-num">4</span>) <span class="py-kw">for</span> v <span class="py-kw">in</span> values], <span class="py-bi">max</span>(values) &lt;= <span class="py-num">.10</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>1 3 [1.0, 1.0, 1.0] False
+1 5 [0.7599, 0.9375, 0.9919] False
+2 3 [0.51, 0.75, 0.91] False
+2 5 [0, 0, 0] True</code></pre></div>
+<p>只有增派检查员并推迟两次预约才符合准则。两人检查时，即使 1、2 号都耗时四分钟，也分别在第 4 和第 5 分钟前或当时结束。3 号最晚在第 4 分钟开始。第 5 分钟两名新来者都能进入，较晚的一人最迟第 8 分钟开始。第 9 分钟又有空位。这个最长时长推理解释了表中的零。</p>
+</div>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">3</span><h2>编写证据说明</h2></div>
+<p>提交四行结果表、一次失败的手算过程、一个同时事件的边界测试及决策建议。再做压力测试，假设有 20% 的日子两人都改回第 3 分钟到达，且与时长独立。说明建议是否仍成立。试点时记录新班级的预约及实际到达时刻、检查时长、拒收尝试。先固定预测，再与日志比较。在<a href="../decision-analysis/index_ZH.html">方案权衡</a>中单独考虑推迟预约造成的不便。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算一条路径的权重</span></div>
+<p>取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.5</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">p=0.5\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>全是长任务的路径概率是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>由独立性得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><msup><mo stretchy="false">)</mo><mn>6</mn></msup><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>64</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(1/2)^6=1/64\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1/2</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/64</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>另外 63 条路径各自也具有相同的概率。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">手算一行</span></div>
+<p>两人检查、紧凑预约时，怎样才能在第 3 分钟不拒收？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>前两个任务都必须是短任务，这样才有两个空位。第三个任务随即在第 2 分钟开始，之后的等待也符合规则。失败概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1-(1-p)^2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>中心输入下为 0.75。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">检验建议的承受能力</span></div>
+<p>在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">p=0.7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.7</span></span></span></span> 下，混入 20% 提前到达的日子还合格吗？这种日子的比例最高可达多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>混合后的失败概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mo stretchy="false">(</mo><mn>0.91</mn><mo stretchy="false">)</mo><mo>+</mo><mn>0.8</mn><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.182</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.2(0.91)+0.8(0)=0.182\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.2</span><span class="mopen">(</span><span class="mord">0.91</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.8</span><span class="mopen">(</span><span class="mord">0</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.182</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>允许的占比至多为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.10</mn><mi mathvariant="normal">/</mi><mn>0.91</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">0.10/0.91\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.10/0.91</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>约 11.0%。声称方案达标前需核查准时赴约情况。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>本例为何可在第一次拒收时停止仿真？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">拒收不耗时。</button></li><li><button type="button" class="quiz-opt" data-i="1">班次失败指标已经确定。</button></li><li><button type="button" class="quiz-opt" data-i="2">之后的学生不会被拒。</button></li></ol><div class="quiz-expl" hidden>后续事件无法撤销违规。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>精确枚举消除了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">抽取时长路径的抽样误差</button></li><li><button type="button" class="quiz-opt" data-i="1">出席情况的不确定性</button></li><li><button type="button" class="quiz-opt" data-i="2">所有结构错误</button></li></ol><div class="quiz-expl" hidden>给定分布的所有路径均已纳入。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪项现场记录可以检验是否准时赴约？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">平均检查时长</button></li><li><button type="button" class="quiz-opt" data-i="1">工资单</button></li><li><button type="button" class="quiz-opt" data-i="2">配对的预约与实际到达时刻</button></li></ol><div class="quiz-expl" hidden>差值能显示提前或迟到。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">用配对班次比较人员配置</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

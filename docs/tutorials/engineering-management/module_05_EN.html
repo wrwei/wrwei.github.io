@@ -1,0 +1,153 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Report progress at a common cut-off · Technical Planning, Risk and Change</title>
+  <meta name="description" content="The scanner team has spent less than planned, yet the enclosure is late. Reconcile the accounts with the work actually accepted on day 9.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Technical Planning, Risk and Change</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Plan the handover before the work<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Find the path that sets the date<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>One engineer, two parallel jobs<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A risk register that changes the plan<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Report progress at a common cut-off<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Change a controlled configuration<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — chair a readiness review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#status"><span class="num">1</span><span class="side-t">Freeze the measurement rule</span></a><a href="#earned"><span class="num">2</span><span class="side-t">Reconcile three totals</span></a><a href="#forecast"><span class="num">3</span><span class="side-t">Forecast and track performance</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a><a href="engineering-management-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Technical Planning, Risk and Change · Monitoring, change and review</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Report progress at a common cut-off</h1>
+  <p class="module-lead">The scanner team has spent less than planned, yet the enclosure is late. Reconcile the accounts with the work actually accepted on day 9.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The B-first plan and budget arithmetic</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate planned value, earned value and actual cost</li><li>Forecast from remaining dependencies</li><li>Track a technical measure alongside progress</li></ul></section>
+  <div class="content"><span class="section-anchor" id="status"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Freeze the measurement rule</h2></div>
+<p>At the end boundary of day 9, include work finishing exactly at 9. Use fictional cost units. Credit each short package with zero until its stated evidence is accepted, then credit its full budget. This 0/100 rule is simple but can hide progress inside a long package. Split lengthy work at verifiable intermediate products when planning.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Planned finish</th>
+<th>Budget</th>
+<th>Accepted at cut-off</th>
+<th>Actual spend</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>2</td>
+<td>20</td>
+<td>Yes</td>
+<td>20</td>
+</tr>
+<tr>
+<td>B</td>
+<td>6</td>
+<td>40</td>
+<td>Yes</td>
+<td>42</td>
+</tr>
+<tr>
+<td>C</td>
+<td>9</td>
+<td>30</td>
+<td>No</td>
+<td>20</td>
+</tr>
+<tr>
+<td>D</td>
+<td>9</td>
+<td>30</td>
+<td>Yes</td>
+<td>28</td>
+</tr>
+<tr>
+<td>E</td>
+<td>11</td>
+<td>20</td>
+<td>No</td>
+<td>0</td>
+</tr>
+<tr>
+<td>F</td>
+<td>13</td>
+<td>20</td>
+<td>No</td>
+<td>0</td>
+</tr>
+<tr>
+<td>G</td>
+<td>14</td>
+<td>10</td>
+<td>No</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="earned"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Reconcile three totals</h2></div>
+<p>Planned value (PV) is the budget for work scheduled to be complete. Earned value (EV) uses the same budget rates for accepted work. Actual cost (AC) includes spending on unfinished work as well.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Calculate variances and a fresh finish date</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="planned = dict(A=2, B=6, C=9, D=9, E=11, F=13, G=14)
+budget = dict(A=20, B=40, C=30, D=30, E=20, F=20, G=10)
+spent = dict(A=20, B=42, C=20, D=28, E=0, F=0, G=0)
+accepted = set('ABD')
+cut = 9
+pv = sum(budget[j] for j in planned if planned[j] &lt;= cut)
+ev = sum(budget[j] for j in accepted)
+ac = sum(spent.values())
+print(pv, ev, ac, ev-pv, ev-ac)
+print(round(ev/pv, 3), round(ev/ac, 3))
+fit_end = cut + 2 + 2
+finish = max(9, fit_end) + 2 + 1
+print(finish, 16-finish)">Copy</button></div><pre class="pycode-body"><code>planned = <span class="py-bi">dict</span>(A=<span class="py-num">2</span>, B=<span class="py-num">6</span>, C=<span class="py-num">9</span>, D=<span class="py-num">9</span>, E=<span class="py-num">11</span>, F=<span class="py-num">13</span>, G=<span class="py-num">14</span>)
+budget = <span class="py-bi">dict</span>(A=<span class="py-num">20</span>, B=<span class="py-num">40</span>, C=<span class="py-num">30</span>, D=<span class="py-num">30</span>, E=<span class="py-num">20</span>, F=<span class="py-num">20</span>, G=<span class="py-num">10</span>)
+spent = <span class="py-bi">dict</span>(A=<span class="py-num">20</span>, B=<span class="py-num">42</span>, C=<span class="py-num">20</span>, D=<span class="py-num">28</span>, E=<span class="py-num">0</span>, F=<span class="py-num">0</span>, G=<span class="py-num">0</span>)
+accepted = <span class="py-bi">set</span>(<span class="py-str">'ABD'</span>)
+cut = <span class="py-num">9</span>
+pv = <span class="py-bi">sum</span>(budget[j] <span class="py-kw">for</span> j <span class="py-kw">in</span> planned <span class="py-kw">if</span> planned[j] &lt;= cut)
+ev = <span class="py-bi">sum</span>(budget[j] <span class="py-kw">for</span> j <span class="py-kw">in</span> accepted)
+ac = <span class="py-bi">sum</span>(spent.<span class="py-fn">values</span>())
+<span class="py-bi">print</span>(pv, ev, ac, ev-pv, ev-ac)
+<span class="py-bi">print</span>(<span class="py-bi">round</span>(ev/pv, <span class="py-num">3</span>), <span class="py-bi">round</span>(ev/ac, <span class="py-num">3</span>))
+fit_end = cut + <span class="py-num">2</span> + <span class="py-num">2</span>
+finish = <span class="py-bi">max</span>(<span class="py-num">9</span>, fit_end) + <span class="py-num">2</span> + <span class="py-num">1</span>
+<span class="py-bi">print</span>(finish, <span class="py-num">16</span>-finish)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>120 90 110 -30 -20
+0.75 0.818
+16 0</code></pre></div>
+<p>Spending is 10 below the time-phased plan, but accepted work is 30 behind in budget terms. The cost variance <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>V</mi><mo>−</mo><mi>A</mi><mi>C</mi><mo>=</mo><mo>−</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">EV-AC=-20</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">20</span></span></span></span> includes the 20 spent on C without credit. Ratios <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>V</mi><mi mathvariant="normal">/</mi><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">EV/PV</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>V</mi><mi mathvariant="normal">/</mi><mi>A</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">EV/AC</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord">/</span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> compare earned work to plan and spending. Use only nonzero denominators.</p>
+</div>
+<span class="section-anchor" id="forecast"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Forecast and track performance</h2></div>
+<p>The designer now estimates two more days for C. With D accepted, E still takes two days after C, followed by F and G. Finish moves to day 16 with no reserve left. The schedule variance of −30 is in budget units. Only the remaining network gives the two-day slip. Keep the original baseline available for comparison.</p>
+<p>Also track offline capacity on the same labelled input set. The route needs 500 records and the team’s early warning level is 550. A build holding 520 passes the minimum but triggers analysis of the declining margin. Name the build, input revision and engineer responsible for the next run.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Read the cost ledger</span></div>
+<p>Which package explains the missing planned value at day 9?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>C was due for 30 but has earned zero. All other packages due by the cut-off are accepted.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A later cut-off</span></div>
+<p>At day 11 C is accepted after spending a further 12. E has yet to start. No other spending or acceptance changes. Find the three totals.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>E was planned to finish at 11, so PV rises to 140. C adds 30 to EV, giving 120. AC rises to 122. The cost variance improves to −2 without undoing the delay.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A misleading performance trend</span></div>
+<p>The next build holds 560 records, but the test used shorter labels. Can the warning be closed? Propose a controlled comparison.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A smaller record can increase capacity with unchanged memory. Re-run both builds with the same label set, starting storage and stop condition. Compare counts and recovered IDs before closing the warning against 550.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which includes spending on unfinished C?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">EV</button></li><li><button type="button" class="quiz-opt" data-i="1">AC</button></li><li><button type="button" class="quiz-opt" data-i="2">PV alone</button></li></ol><div class="quiz-expl" hidden>Spending is recorded as incurred.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What units does the schedule variance use?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Days</button></li><li><button type="button" class="quiz-opt" data-i="1">Records</button></li><li><button type="button" class="quiz-opt" data-i="2">Budget units</button></li></ol><div class="quiz-expl" hidden>It subtracts planned value from earned value.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which date should be used for the current forecast?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">16</button></li><li><button type="button" class="quiz-opt" data-i="1">14</button></li><li><button type="button" class="quiz-opt" data-i="2">12</button></li></ol><div class="quiz-expl" hidden>Remaining work after day 9 takes seven days.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">A risk register that changes the plan</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Change a controlled configuration</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

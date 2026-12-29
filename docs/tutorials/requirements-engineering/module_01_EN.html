@@ -1,0 +1,111 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Who gets a say in collection? · Requirements Engineering</title>
+  <meta name="description" content="A lecturer asks for collection by phone. A student arrives with a flat battery. Find out which part of the proposal really matters to each person.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Requirements Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Who gets a say in collection?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What happens when the bay stays silent?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Write one testable obligation at a time<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many late responses are too many?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Would the test catch a bad release?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which evidence expires after a change?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — chair the acceptance review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#listen"><span class="num">1</span><span class="side-t">Ask for the last difficult morning</span></a><a href="#conflict"><span class="num">2</span><span class="side-t">Try a deliberately small decision space</span></a><a href="#validation"><span class="num">3</span><span class="side-t">Return the need to its source</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a><a href="requirements-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Requirements Engineering · People and operations</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Who gets a say in collection?</h1>
+  <p class="module-lead">A lecturer asks for collection by phone. A student arrives with a flat battery. Find out which part of the proposal really matters to each person.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Simple sets and a willingness to question a design proposal</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate a stakeholder need from a suggested mechanism</li><li>Plan interviews around concrete incidents</li><li>Find conflicting proposals and missing voices</li></ul></section>
+  <div class="content"><span class="section-anchor" id="listen"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Ask for the last difficult morning</h2></div>
+<p>A university lends recording kits before class. The budget holder proposes a phone application. A <strong>stakeholder</strong> can influence the service or be affected by it. The budget holder can authorise spending, yet the student with a flat battery bears a consequence that never appears in a purchase order. Observe one busy collection, then interview each role separately to avoid silently adopting the most senior person’s solution.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Incident to reconstruct</th>
+<th>Candidate need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Student</td>
+<td>Battery ran out in the queue</td>
+<td>N1. Know promptly whether to collect or seek help, including without a phone</td>
+</tr>
+<tr>
+<td>Custodian</td>
+<td>Two receipts appeared for one booking</td>
+<td>N2. Keep one accountable handover per booking</td>
+</tr>
+<tr>
+<td>Clerk</td>
+<td>Someone waited beside a silent bay</td>
+<td>N3. Recover a stalled collection under supervision</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ask the student “What did you do next and how did you know where to go?” Ask the clerk to demonstrate the last intervention and compare its timestamps with the student’s account. Record disagreements. Two receipts could mean a reprint. Observe physical custody before inferring two handovers.</p>
+<span class="section-anchor" id="conflict"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Try a deliberately small decision space</h2></div>
+<p>Consider three candidate routes to start collection. Treat each interview response as a set of acceptable routes for this exercise. An intersection tests compatibility within these choices. A refusal calls for a follow-up about the reason and the authority behind it.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Reopen a proposed constraint</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+
+views = {'buyer': {'phone'}, 'student': {'card', 'desk'},
+         'clerk': {'phone', 'card'}}
+for a, b in combinations(views, 2):
+    if views[a].isdisjoint(views[b]):
+        print(a, b)
+print(sorted(set.intersection(*views.values())))
+views['buyer'].add('card')
+print(sorted(set.intersection(*views.values())))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+
+views = {<span class="py-str">'buyer'</span>: {<span class="py-str">'phone'</span>}, <span class="py-str">'student'</span>: {<span class="py-str">'card'</span>, <span class="py-str">'desk'</span>},
+         <span class="py-str">'clerk'</span>: {<span class="py-str">'phone'</span>, <span class="py-str">'card'</span>}}
+<span class="py-kw">for</span> a, b <span class="py-kw">in</span> <span class="py-fn">combinations</span>(views, <span class="py-num">2</span>):
+    <span class="py-kw">if</span> views[a].<span class="py-fn">isdisjoint</span>(views[b]):
+        <span class="py-bi">print</span>(a, b)
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(set.<span class="py-fn">intersection</span>(*views.<span class="py-fn">values</span>())))
+views[<span class="py-str">'buyer'</span>].<span class="py-fn">add</span>(<span class="py-str">'card'</span>)
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(set.<span class="py-fn">intersection</span>(*views.<span class="py-fn">values</span>())))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>buyer student
+[]
+['card']</code></pre></div>
+<p>The buyer initially insists on phone collection to avoid staffing another desk. A card route using the existing kiosk also avoids an extra desk, so the buyer agrees to consider it. The intersection now contains the card route. Its accessibility and cost remain open questions.</p>
+</div>
+<span class="section-anchor" id="validation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Return the need to its source</h2></div>
+<p>Keep the speaker, observed event, interpretation and confirmation date separately. Read N1 back to the student using a lost-card scenario. Ask the lecturer how much time a referral can consume before a recording exercise is missed. Ask the workshop technician about returned equipment. An agreeable collection method leaves maintenance and the meaning of “promptly” unresolved.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A proposal in disguise</span></div>
+<p>Which words in “I need a QR code so I can see where to collect” suggest a mechanism? Rewrite the need.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A QR code is one mechanism. “I need to identify the right collection point before leaving the queue” gives an outcome. Check the timing with the speaker.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A missing interview</span></div>
+<p>The card option now satisfies three interviewees. Give a concrete observation that could invalidate it for another group.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Watch a visiting student who has a valid booking but has not yet received a campus card. If the route excludes them, return to the accepted population and negotiate a staffed alternative.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Pairwise peace</span></div>
+<p>Can every pair agree while all three fail to agree? Give three sets using the original routes.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Let the buyer accept phone or desk, the student card or desk and the clerk phone or card. Each pair shares one route. No route belongs to all three. Check the full intersection before declaring consensus.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which records a need?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Locate the assigned bay</button></li><li><button type="button" class="quiz-opt" data-i="1">Install a specific screen</button></li><li><button type="button" class="quiz-opt" data-i="2">Print a particular barcode</button></li></ol><div class="quiz-expl" hidden>Several designs may help locate the bay.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What would clarify two receipts?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Their paper size</button></li><li><button type="button" class="quiz-opt" data-i="1">The supplier’s preference</button></li><li><button type="button" class="quiz-opt" data-i="2">A custody check</button></li></ol><div class="quiz-expl" hidden>Reprinting can leave the kit in the same hands.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which option survives the revised intersection?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Phone</button></li><li><button type="button" class="quiz-opt" data-i="1">Card</button></li><li><button type="button" class="quiz-opt" data-i="2">Desk</button></li></ol><div class="quiz-expl" hidden>All three now permit the card route.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Requirements Engineering</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">What happens when the bay stays silent?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

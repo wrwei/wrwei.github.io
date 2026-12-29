@@ -1,0 +1,154 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — defend a six-kiosk design · System Architecture and Interfaces</title>
+  <meta name="description" content="Six students present their cards together. A duplicate reply consumes link time even when the receiver ignores it. Choose a design for a witnessed trial and defend its limits.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-architecture" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Architecture and Interfaces</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What has to happen before a bay can open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Who owns the decision?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Can two teams implement the same interface?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where did the two seconds go?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Can a lightly used link still miss its budget?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What survives a shared failure?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — defend a six-kiosk design<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Architecture reference sheet</a><a href="glossary_EN.html">Architecture and interfaces glossary</a><a href="mistakes_EN.html">Common architecture mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">Agree a release envelope</span></a><a href="#replay"><span class="num">2</span><span class="side-t">Preserve both service and allocation verdicts</span></a><a href="#decision"><span class="num">3</span><span class="side-t">Defend the selected design</span></a><a href="#deliver"><span class="num">4</span><span class="side-t">Submit a review package</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Architecture reference sheet</a><a href="glossary_EN.html">Architecture and interfaces glossary</a><a href="mistakes_EN.html">Common architecture mistakes</a><a href="systems-architecture-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Architecture and Interfaces · Failure and design review</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — defend a six-kiosk design</h1>
+  <p class="module-lead">Six students present their cards together. A duplicate reply consumes link time even when the receiver ignores it. Choose a design for a witnessed trial and defend its limits.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need Function allocation, receiver rules, budgets and degraded routes</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Integrate physical allocation with timing and message semantics</li><li>Compare candidate links under the same burst and fault cases</li><li>Write a decision record with residual risks and verification steps</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Agree a release envelope</h2></div>
+<p>Retain plan K at each kiosk. All six share the registry’s outgoing link. Assume all six booking replies are ready simultaneously on an idle link. Each frame occupies 1,000 bytes including overhead. Test both an ordinary burst and one with an exact duplicate of the first reply immediately behind it. For this exercise the registry protocol also carries the attempt identity and suppresses duplicate effects at the receiver. The duplicate still consumes capacity.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pilot condition</th>
+<th>Pass rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Healthy burst, with or without the duplicate</td>
+<td>All six stay within B’s 1,050 ms allocation and reach normal permission</td>
+</tr>
+<tr>
+<td>Sixth kiosk receives only a stale bay reply</td>
+<td>Kiosk 6 refers, never grants permission, other five proceed normally</td>
+</tr>
+<tr>
+<td>Every displayed direction</td>
+<td>Complete by 2,000 ms including equality</td>
+</tr>
+</tbody>
+</table></div>
+<p>B includes 750 ms outside the link. C takes 700 ms for a valid observation. The stale case has no matching C result. Keep P at 120 ms, D at 180 ms and M at 300 ms. Checks overlap. The independent timeout commits referral at 1,600 ms. B’s allocation applies even in the stale case. Assume all other inputs would authorise collection and the communication hardware handles the stated load.</p>
+<span class="section-anchor" id="replay"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Preserve both service and allocation verdicts</h2></div>
+<p>Before running the programme, predict the last kiosk’s booking delay at 160 kbit/s for six and seven frames. Use decimal kilobits. Assume price increases with rate and choose the lowest listed rate satisfying all three cases. The programme models one burst at a time and records the first usable booking reply per kiosk.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Replay the same burst at three rates</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+
+def burst(rate, duplicate=False, stale=False):
+    order = [1, 2, 3, 4, 5, 6]
+    if duplicate:
+        order.insert(1, 1)
+    first = {}
+    for position, kiosk in enumerate(order, 1):
+        end = Fraction(position*8000, rate)
+        first.setdefault(kiosk, end)
+    rows = []
+    for kiosk, link in sorted(first.items()):
+        booking = 750 + link
+        valid = not (stale and kiosk == 6)
+        decision = 120 + max(booking, 700) + 180
+        normal = valid and decision &lt; 1600
+        visible = (decision if normal else 1600) + 300
+        rows.append((kiosk, booking, normal, visible))
+    expected = {6} if stale else set()
+    referrals = {k for k, b, normal, v in rows if not normal}
+    within = all(b &lt;= 1050 for _, b, _, _ in rows)
+    prompt = all(v &lt;= 2000 for _, _, _, v in rows)
+    return (float(rows[-1][1]), sorted(referrals),
+            float(rows[-1][3]), within and prompt and referrals == expected)
+
+for rate in [80, 160, 200]:
+    for copy, stale in [(False, False), (True, False), (True, True)]:
+        print(rate, copy, stale, burst(rate, copy, stale))
+assert burst(200, True, True) == (1030, [6], 1900, True)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+<span class="py-kw">def</span> <span class="py-def">burst</span>(rate, duplicate=<span class="py-kw">False</span>, stale=<span class="py-kw">False</span>):
+    order = [<span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>, <span class="py-num">4</span>, <span class="py-num">5</span>, <span class="py-num">6</span>]
+    <span class="py-kw">if</span> duplicate:
+        order.<span class="py-fn">insert</span>(<span class="py-num">1</span>, <span class="py-num">1</span>)
+    first = {}
+    <span class="py-kw">for</span> position, kiosk <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(order, <span class="py-num">1</span>):
+        end = <span class="py-fn">Fraction</span>(position*<span class="py-num">8000</span>, rate)
+        first.<span class="py-fn">setdefault</span>(kiosk, end)
+    rows = []
+    <span class="py-kw">for</span> kiosk, link <span class="py-kw">in</span> <span class="py-bi">sorted</span>(first.<span class="py-fn">items</span>()):
+        booking = <span class="py-num">750</span> + link
+        valid = <span class="py-kw">not</span> (stale <span class="py-kw">and</span> kiosk == <span class="py-num">6</span>)
+        decision = <span class="py-num">120</span> + <span class="py-bi">max</span>(booking, <span class="py-num">700</span>) + <span class="py-num">180</span>
+        normal = valid <span class="py-kw">and</span> decision &lt; <span class="py-num">1600</span>
+        visible = (decision <span class="py-kw">if</span> normal <span class="py-kw">else</span> <span class="py-num">1600</span>) + <span class="py-num">300</span>
+        rows.<span class="py-fn">append</span>((kiosk, booking, normal, visible))
+    expected = {<span class="py-num">6</span>} <span class="py-kw">if</span> stale <span class="py-kw">else</span> <span class="py-bi">set</span>()
+    referrals = {k <span class="py-kw">for</span> k, b, normal, v <span class="py-kw">in</span> rows <span class="py-kw">if</span> <span class="py-kw">not</span> normal}
+    within = <span class="py-bi">all</span>(b &lt;= <span class="py-num">1050</span> <span class="py-kw">for</span> _, b, _, _ <span class="py-kw">in</span> rows)
+    prompt = <span class="py-bi">all</span>(v &lt;= <span class="py-num">2000</span> <span class="py-kw">for</span> _, _, _, v <span class="py-kw">in</span> rows)
+    <span class="py-kw">return</span> (<span class="py-bi">float</span>(rows[-<span class="py-num">1</span>][<span class="py-num">1</span>]), <span class="py-bi">sorted</span>(referrals),
+            <span class="py-bi">float</span>(rows[-<span class="py-num">1</span>][<span class="py-num">3</span>]), within <span class="py-kw">and</span> prompt <span class="py-kw">and</span> referrals == expected)
+
+<span class="py-kw">for</span> rate <span class="py-kw">in</span> [<span class="py-num">80</span>, <span class="py-num">160</span>, <span class="py-num">200</span>]:
+    <span class="py-kw">for</span> copy, stale <span class="py-kw">in</span> [(<span class="py-kw">False</span>, <span class="py-kw">False</span>), (<span class="py-kw">True</span>, <span class="py-kw">False</span>), (<span class="py-kw">True</span>, <span class="py-kw">True</span>)]:
+        <span class="py-bi">print</span>(rate, copy, stale, <span class="py-fn">burst</span>(rate, copy, stale))
+<span class="py-kw">assert</span> <span class="py-fn">burst</span>(<span class="py-num">200</span>, <span class="py-kw">True</span>, <span class="py-kw">True</span>) == (<span class="py-num">1030</span>, [<span class="py-num">6</span>], <span class="py-num">1900</span>, <span class="py-kw">True</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>80 False False (1350.0, [6], 1900.0, False)
+80 True False (1450.0, [5, 6], 1900.0, False)
+80 True True (1450.0, [5, 6], 1900.0, False)
+160 False False (1050.0, [], 1650.0, True)
+160 True False (1100.0, [], 1700.0, False)
+160 True True (1100.0, [6], 1900.0, False)
+200 False False (990.0, [], 1590.0, True)
+200 True False (1030.0, [], 1630.0, True)
+200 True True (1030.0, [6], 1900.0, True)</code></pre></div>
+<p>Each result gives the last B duration, referred kiosk IDs, last visible time and combined verdict. At 160 kbit/s the seventh frame pushes B to 1,100 ms. All six can still get ordinary permission, but the allocation fails. At 200 kbit/s seven frames take 280 ms, leaving 20 ms of B margin. The stale case intentionally waits for timeout. A separate command log must confirm that no automatic release follows referral.</p>
+</div>
+<span class="section-anchor" id="decision"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Defend the selected design</h2></div>
+<p>Advance 200 kbit/s to a witnessed trial for this traffic envelope. The model assumes immediate access to an idle link and no competing traffic. Check the prior frame, actual wire length and independent timer dispatch using synchronised captures. Keep the printed direction under review for power loss. No result here establishes that students actually collect a working kit.</p>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Submit a review package</h2></div>
+<p>Include a functional dependency diagram, physical owners and directed crossings, a versioned reply contract and a table of margins for all nine runs. Add a trace with two competing frames before the burst. Mark the first budget it violates and propose an interface or scheduling change. List the observations needed during <a href="../systems-integration/index.html">systems integration</a> to distinguish a wrong timer, a queue and an unrecognised reply.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A healthy last kiosk</span></div>
+<p>At 200 kbit/s with one duplicate and no stale reply, calculate the last decision and visible response.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>B takes 1,030 ms and dominates C. The decision completes at 1,330 ms. Another 300 gives 1,630 ms, leaving 370 ms to the visible limit.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A hidden frame</span></div>
+<p>One other full frame precedes the seven at 200 kbit/s. Which claim fails first?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Eight frames need 320 ms. B reaches 1,070 ms, 20 over its allocation. Decision at 1,370 ms still beats the cutoff and display ends at 1,670 ms. A timely display would hide the allocation breach.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Two competing frames</span></div>
+<p>Allow two full competing frames before the seven. Keep the 300 ms link budget. Find a sufficient minimum rate and an alternative at 200 kbit/s.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Nine frames carry 72,000 bits. Divide by 300 ms to get 240 kbit/s, with no margin. At 200 kbit/s reserve a transmission window free of competing frames, including any residual frame at its start. Verify that the reservation adds no unbudgeted wait before the burst.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why model an ignored duplicate?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To issue a second permission</button></li><li><button type="button" class="quiz-opt" data-i="1">It still occupies link time</button></li><li><button type="button" class="quiz-opt" data-i="2">It changes the bay sensor</button></li></ol><div class="quiz-expl" hidden>Suppression occurs after transmission.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What fails at 160 kbit/s with seven frames and healthy bays?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">B’s allocation</button></li><li><button type="button" class="quiz-opt" data-i="1">The visible limit</button></li><li><button type="button" class="quiz-opt" data-i="2">Every normal permission</button></li></ol><div class="quiz-expl" hidden>A branch can exceed its allocation before the external deadline is lost.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which observation tests the stale case beyond the model?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Link price</button></li><li><button type="button" class="quiz-opt" data-i="1">Number of labels</button></li><li><button type="button" class="quiz-opt" data-i="2">Commands after referral</button></li></ol><div class="quiz-expl" hidden>A timely message cannot rule out a later erroneous release.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">What survives a shared failure?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

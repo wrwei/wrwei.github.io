@@ -1,0 +1,114 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>技术管理术语表 · 技术规划、风险与变更</title>
+  <meta name="description" content="结合扫描器项目理解下列术语。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">技术规划、风险与变更</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>先规划交付，再安排工作<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>找出决定工期的路径<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一名工程师，两项并行工作<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>让风险登记册指导计划<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在统一时点报告进展<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更受控配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：主持就绪评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#work"><span class="num">1</span><span class="side-t">工作与日期</span></a><a href="#control"><span class="num">2</span><span class="side-t">控制与证据</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a><a href="engineering-management-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">技术规划、风险与变更 · 参考</div>
+  <h1 class="module-title">技术管理术语表</h1>
+  <p class="module-lead">结合扫描器项目理解下列术语。</p></div>
+  <div class="content"><span class="section-anchor" id="work"></span>
+<div class="section-header"><span class="section-num">1</span><h2>工作与日期</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Work package</td>
+<td>工作包</td>
+<td>有责任人和完成证据的可管理工作单元</td>
+</tr>
+<tr>
+<td>Dependency</td>
+<td>依赖关系</td>
+<td>限制后续工作何时可开展的条件</td>
+</tr>
+<tr>
+<td>Critical path</td>
+<td>关键路径</td>
+<td>决定最早完工时间的最长路径</td>
+</tr>
+<tr>
+<td>Total float</td>
+<td>总时差</td>
+<td>给定完工目标下最迟与最早开始时间之差</td>
+</tr>
+<tr>
+<td>Resource levelling</td>
+<td>资源平衡</td>
+<td>调整日期以满足资源限制</td>
+</tr>
+<tr>
+<td>Schedule reserve</td>
+<td>进度储备</td>
+<td>为应对不确定性明确预留的时间</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="control"></span>
+<div class="section-header"><span class="section-num">2</span><h2>控制与证据</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Risk trigger</td>
+<td>风险触发条件</td>
+<td>启动约定应对措施的可观测条件</td>
+</tr>
+<tr>
+<td>Planned value</td>
+<td>计划价值</td>
+<td>截止时点应完成工作的预算额</td>
+</tr>
+<tr>
+<td>Earned value</td>
+<td>挣值</td>
+<td>已完成工作按预算计取的价值</td>
+</tr>
+<tr>
+<td>Actual cost</td>
+<td>实际成本</td>
+<td>截至统计时点已发生的费用</td>
+</tr>
+<tr>
+<td>Configuration baseline</td>
+<td>配置基线</td>
+<td>经认可并标明修订版本的参照组合</td>
+</tr>
+<tr>
+<td>Change control</td>
+<td>变更控制</td>
+<td>评估、授权并核对变更的过程</td>
+</tr>
+<tr>
+<td>Readiness review</td>
+<td>就绪评审</td>
+<td>用规定证据决定能否进入某项活动的评审</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">技术规划、风险与变更</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

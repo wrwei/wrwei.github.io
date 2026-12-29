@@ -1,0 +1,122 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Support glossary · Operations and Life Cycle Support</title>
+  <meta name="description" content="Name the service and its clock before comparing plans.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="lifecycle-support" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Operations and Life Cycle Support</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Can the museum take over the fleet?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Can high availability hide unmet demand?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How many spares should the depot hold?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Why did a two-hour repair take a day?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Replace at a set age or wait for failure?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>When can we retire the old player?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — keep the exhibition open<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Service and support reference sheet</a><a href="glossary_EN.html">Support glossary</a><a href="mistakes_EN.html">Where a support plan can fail</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#fleet"><span class="num">1</span><span class="side-t">Service records</span></a><a href="#depot"><span class="num">2</span><span class="side-t">Supply and repair</span></a><a href="#end"><span class="num">3</span><span class="side-t">Renewal and withdrawal</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Service and support reference sheet</a><a href="glossary_EN.html">Support glossary</a><a href="mistakes_EN.html">Where a support plan can fail</a><a href="lifecycle-support-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Operations and Life Cycle Support · Reference</div>
+  <h1 class="module-title">Support glossary</h1>
+  <p class="module-lead">Name the service and its clock before comparing plans.</p></div>
+  <div class="content"><span class="section-anchor" id="fleet"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Service records</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Handover</td>
+<td>移交</td>
+<td>Transfer of responsibility with evidence of readiness.</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>配置</td>
+<td>Identified combination of a unit and its installed versions.</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td>可用度</td>
+<td>Here, usable unit-time divided by scheduled unit-time.</td>
+</tr>
+<tr>
+<td>Fulfilment</td>
+<td>需求满足率</td>
+<td>Proportion of requests served.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="depot"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Supply and repair</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lead time</td>
+<td>提前期</td>
+<td>Time between placing an order and usable receipt.</td>
+</tr>
+<tr>
+<td>Cycle service level</td>
+<td>周期服务水平</td>
+<td>Probability that the interval has no shortage.</td>
+</tr>
+<tr>
+<td>Shortfall</td>
+<td>缺口</td>
+<td>Amount by which demand exceeds service.</td>
+</tr>
+<tr>
+<td>Turnaround time</td>
+<td>周转时间</td>
+<td>Time from removal to readiness for issue.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="end"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Renewal and withdrawal</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Age replacement</td>
+<td>按龄更换</td>
+<td>Replacement at failure or a set age, whichever comes first.</td>
+</tr>
+<tr>
+<td>Obsolescence</td>
+<td>淘汰风险</td>
+<td>Loss of supply or support for a part or technology still in use.</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td>迁移</td>
+<td>Moving an operational capability to a replacement.</td>
+</tr>
+<tr>
+<td>Retirement</td>
+<td>退役</td>
+<td>Controlled withdrawal from service and closure of support obligations.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Operations and Life Cycle Support</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,155 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：决定还书机能否开放 · 人因工程</title>
+  <meta name="description" content="试用报告称大多数读者都已完成任务。重建每次交接，分别应用三条验收规则，决定下一步还要测试什么。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="human-factors" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">人因工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>怎样才算还书成功？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>异常应该交给谁处理？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>何时应该弹出警告？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>读者能判断刚才发生了什么吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>同一个人能完成全部步骤吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>改版真的有帮助吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：决定还书机能否开放<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">人因工程速查表</a><a href="glossary_ZH.html">人因工程术语表</a><a href="mistakes_ZH.html">人因工程常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#rules"><span class="num">1</span><span class="side-t">查看结果前约定规则</span></a><a href="#records"><span class="num">2</span><span class="side-t">核查试用记录</span></a><a href="#review"><span class="num">3</span><span class="side-t">提交有明确边界的决策</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">人因工程速查表</a><a href="glossary_ZH.html">人因工程术语表</a><a href="mistakes_ZH.html">人因工程常见错误</a><a href="human-factors-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">人因工程 · 设计决策的证据</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：决定还书机能否开放</h1>
+  <p class="module-lead">试用报告称大多数读者都已完成任务。重建每次交接，分别应用三条验收规则，决定下一步还要测试什么。</p><div class="hero-chips"><span class="chip chip-time">75 分钟</span><span class="chip chip-needs">开始之前 模块 1 至 6 的任务计划、提示检验与试验方法</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把观察结果追溯到明确规则</li><li>独立于完成率检出误导性的成功提示</li><li>为需要协助的读者规划复测</li></ul></section>
+  <div class="content"><span class="section-anchor" id="rules"></span>
+<div class="section-header"><span class="section-num">1</span><h2>查看结果前约定规则</h2></div>
+<p>六人试用分成两组，每组三人，分别使用常规控件和<a href="module_05_ZH.html">模块 5</a>的替代控件。每人尝试一次。本次试用中，若异常得到处理，且读者清楚图书由谁保管、下一步该做什么，就算结果正确。这样既考察正常完成，也考察异常恢复。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>可观察条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>显示“已结清”时，相应的借阅记录必须已结清</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>每组至少两人在六十秒内说明正确结果，且未提出求助</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>每次求助均在十秒内有人接手</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些是示例性的试用门槛。按本地计划，达标可以进入下一轮试用，不能据此保证所有人都能成功。R1 在显示时与馆藏记录核对，R2 在结束时由观察员判定，R3 用两个时间戳配对计算。即使一条规则失败，也要保留其他规则的记录。</p>
+<span class="section-anchor" id="records"></span>
+<div class="section-header"><span class="section-num">2</span><h2>核查试用记录</h2></div>
+<p>每行依次为试验编号、操作路径、实际状态与显示状态、报告用时、理解正确标志和求助到接手的秒数。最后一项为 <code>None</code> 表示没有求助。若一直观察到截止时，确认仍无人接手，用 <code>float('inf')</code> 表示。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">保留各项判定背后的证据</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="rows = [
+    (1,'usual','cleared','cleared',38,True,None),
+    (2,'usual','pending','cleared',18,False,None),
+    (3,'usual','rejected','rejected',45,True,None),
+    (4,'audio','cleared','cleared',60,True,None),
+    (5,'audio','pending','pending',44,True,12),
+    (6,'audio','cleared','cleared',49,True,8)
+]
+
+def assess(records):
+    assert len({r[0] for r in records}) == len(records) == 6
+    independent = {'usual':[], 'audio':[]}
+    misleading, late = [], []
+    for i,route,actual,shown,t,correct,wait in records:
+        if shown == 'cleared' and actual != 'cleared':
+            misleading.append(i)
+        if correct and t &lt;= 60 and wait is None:
+            independent[route].append(i)
+        if wait is not None and wait &gt; 10:
+            late.append(i)
+    assert all(sum(r[1] == k for r in records) == 3 for k in independent)
+    passes = not misleading and not late and min(map(len,independent.values())) &gt;= 2
+    return misleading, independent, late, passes
+
+print(assess(rows))
+assert assess(rows)[3] is False
+
+# Test the rules on hypothetical observations.
+control = rows.copy()
+control[1] = (2,'usual','pending','pending',18,True,None)
+control[4] = (5,'audio','pending','pending',44,True,None)
+control[5] = (*control[5][:-1],10)
+assert assess(control)[3]
+control[5] = (*control[5][:-1],float('inf'))
+assert not assess(control)[3]">复制</button></div><pre class="pycode-body"><code>rows = [
+    (<span class="py-num">1</span>,<span class="py-str">'usual'</span>,<span class="py-str">'cleared'</span>,<span class="py-str">'cleared'</span>,<span class="py-num">38</span>,<span class="py-kw">True</span>,<span class="py-kw">None</span>),
+    (<span class="py-num">2</span>,<span class="py-str">'usual'</span>,<span class="py-str">'pending'</span>,<span class="py-str">'cleared'</span>,<span class="py-num">18</span>,<span class="py-kw">False</span>,<span class="py-kw">None</span>),
+    (<span class="py-num">3</span>,<span class="py-str">'usual'</span>,<span class="py-str">'rejected'</span>,<span class="py-str">'rejected'</span>,<span class="py-num">45</span>,<span class="py-kw">True</span>,<span class="py-kw">None</span>),
+    (<span class="py-num">4</span>,<span class="py-str">'audio'</span>,<span class="py-str">'cleared'</span>,<span class="py-str">'cleared'</span>,<span class="py-num">60</span>,<span class="py-kw">True</span>,<span class="py-kw">None</span>),
+    (<span class="py-num">5</span>,<span class="py-str">'audio'</span>,<span class="py-str">'pending'</span>,<span class="py-str">'pending'</span>,<span class="py-num">44</span>,<span class="py-kw">True</span>,<span class="py-num">12</span>),
+    (<span class="py-num">6</span>,<span class="py-str">'audio'</span>,<span class="py-str">'cleared'</span>,<span class="py-str">'cleared'</span>,<span class="py-num">49</span>,<span class="py-kw">True</span>,<span class="py-num">8</span>)
+]
+
+<span class="py-kw">def</span> <span class="py-def">assess</span>(records):
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>({r[<span class="py-num">0</span>] <span class="py-kw">for</span> r <span class="py-kw">in</span> records}) == <span class="py-bi">len</span>(records) == <span class="py-num">6</span>
+    independent = {<span class="py-str">'usual'</span>:[], <span class="py-str">'audio'</span>:[]}
+    misleading, late = [], []
+    <span class="py-kw">for</span> i,route,actual,shown,t,correct,wait <span class="py-kw">in</span> records:
+        <span class="py-kw">if</span> shown == <span class="py-str">'cleared'</span> <span class="py-kw">and</span> actual != <span class="py-str">'cleared'</span>:
+            misleading.<span class="py-fn">append</span>(i)
+        <span class="py-kw">if</span> correct <span class="py-kw">and</span> t &lt;= <span class="py-num">60</span> <span class="py-kw">and</span> wait <span class="py-kw">is</span> <span class="py-kw">None</span>:
+            independent[route].<span class="py-fn">append</span>(i)
+        <span class="py-kw">if</span> wait <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> wait &gt; <span class="py-num">10</span>:
+            late.<span class="py-fn">append</span>(i)
+    <span class="py-kw">assert</span> <span class="py-bi">all</span>(<span class="py-bi">sum</span>(r[<span class="py-num">1</span>] == k <span class="py-kw">for</span> r <span class="py-kw">in</span> records) == <span class="py-num">3</span> <span class="py-kw">for</span> k <span class="py-kw">in</span> independent)
+    passes = <span class="py-kw">not</span> misleading <span class="py-kw">and</span> <span class="py-kw">not</span> late <span class="py-kw">and</span> <span class="py-bi">min</span>(<span class="py-bi">map</span>(len,independent.<span class="py-fn">values</span>())) &gt;= <span class="py-num">2</span>
+    <span class="py-kw">return</span> misleading, independent, late, passes
+
+<span class="py-bi">print</span>(<span class="py-fn">assess</span>(rows))
+<span class="py-kw">assert</span> <span class="py-fn">assess</span>(rows)[<span class="py-num">3</span>] <span class="py-kw">is</span> <span class="py-kw">False</span>
+
+<span class="py-com"># Test the rules on hypothetical observations.</span>
+control = rows.<span class="py-fn">copy</span>()
+control[<span class="py-num">1</span>] = (<span class="py-num">2</span>,<span class="py-str">'usual'</span>,<span class="py-str">'pending'</span>,<span class="py-str">'pending'</span>,<span class="py-num">18</span>,<span class="py-kw">True</span>,<span class="py-kw">None</span>)
+control[<span class="py-num">4</span>] = (<span class="py-num">5</span>,<span class="py-str">'audio'</span>,<span class="py-str">'pending'</span>,<span class="py-str">'pending'</span>,<span class="py-num">44</span>,<span class="py-kw">True</span>,<span class="py-kw">None</span>)
+control[<span class="py-num">5</span>] = (*control[<span class="py-num">5</span>][:-<span class="py-num">1</span>],<span class="py-num">10</span>)
+<span class="py-kw">assert</span> <span class="py-fn">assess</span>(control)[<span class="py-num">3</span>]
+control[<span class="py-num">5</span>] = (*control[<span class="py-num">5</span>][:-<span class="py-num">1</span>],<span class="py-bi">float</span>(<span class="py-str">'inf'</span>))
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">assess</span>(control)[<span class="py-num">3</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>([2], {'usual': [1, 3], 'audio': [4]}, [5], False)</code></pre></div>
+<p>第 2 次违反 R1。常规组第 1、3 次使该组满足 R2。语音组只有第 4 次合格。第 5 次违反 R3。第 6 次虽及时获得帮助，仍属协助完成。五人解释正确，三条规则却都没通过。</p>
+</div>
+<span class="section-anchor" id="review"></span>
+<div class="section-header"><span class="section-num">3</span><h2>提交有明确边界的决策</h2></div>
+<p>暂缓开放。重现馆藏响应延迟，确保屏幕保持处理中状态。先观察人们怎样找到语音选项，再判断是否需要培训。根据工作人员的实际位置重放两次求助。提交记录、设计改进建议、新一轮六人试用计划，并说明何种结果会让你修改建议。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">临界时间</span></div>
+<p>若第 4 次用时 61 秒，还合格吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不合格。恰好 60 秒符合要求，改成 61 秒后语音组就没有合格记录。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">仅解决排队问题</span></div>
+<p>将第 5 次求助延迟降至九秒。有何变化？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>R3 通过。R1、R2 仍失败，因为第 2 次提示未改，第 5 次仍需帮助。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">证据缺失</span></div>
+<p>第 6 次试验中求助日志记录器故障。能把缺失的等待时间写作 <code>None</code> 吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>这样会把证据缺失误当作独立完成。应标记未知，寻找独立观察记录，或按预先约定的规则重测后再决定是否通过。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项观察检验 R1？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">平均服务时间</button></li><li><button type="button" class="quiz-opt" data-i="1">显示“已结清”时的实际借阅状态</button></li><li><button type="button" class="quiz-opt" data-i="2">参与人数</button></li></ol><div class="quiz-expl" hidden>应比较同一时刻的状态。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>有几次独立成功？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">三次</button></li><li><button type="button" class="quiz-opt" data-i="1">五次</button></li><li><button type="button" class="quiz-opt" data-i="2">六次</button></li></ol><div class="quiz-expl" hidden>第 1、3、4 次满足全部条件。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>按本计划，以后试用全部达标可支持什么决定？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">假设人人都会使用</button></li><li><button type="button" class="quiz-opt" data-i="1">取消求助途径</button></li><li><button type="button" class="quiz-opt" data-i="2">进入下一轮试用</button></li></ol><div class="quiz-expl" hidden>结论受试用范围限制。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">改版真的有帮助吗？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

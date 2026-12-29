@@ -1,0 +1,95 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Can the museum take over the fleet? · Operations and Life Cycle Support</title>
+  <meta name="description" content="A supplier delivers six audio guides. All switch on, but only some can go to the gallery. Build a handover record that the next shift can trust.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="lifecycle-support" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Operations and Life Cycle Support</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Can the museum take over the fleet?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Can high availability hide unmet demand?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How many spares should the depot hold?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Why did a two-hour repair take a day?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Replace at a set age or wait for failure?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>When can we retire the old player?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — keep the exhibition open<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Service and support reference sheet</a><a href="glossary_EN.html">Support glossary</a><a href="mistakes_EN.html">Where a support plan can fail</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#handover"><span class="num">1</span><span class="side-t">What must be handed over?</span></a><a href="#evidence"><span class="num">2</span><span class="side-t">Join by identity and version</span></a><a href="#rehearsal"><span class="num">3</span><span class="side-t">Test the receiving team</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Service and support reference sheet</a><a href="glossary_EN.html">Support glossary</a><a href="mistakes_EN.html">Where a support plan can fail</a><a href="lifecycle-support-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Operations and Life Cycle Support · From handover to service</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Can the museum take over the fleet?</h1>
+  <p class="module-lead">A supplier delivers six audio guides. All switch on, but only some can go to the gallery. Build a handover record that the next shift can trust.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Sets and simple Python dictionaries</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish physical delivery from operational readiness</li><li>Match evidence to a specific installed configuration</li><li>Identify missing support at fleet level</li></ul></section>
+  <div class="content"><span class="section-anchor" id="handover"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What must be handed over?</h2></div>
+<p>The museum promises an audio tour even when the supplier is away. Someone must charge each unit, check today’s recordings, issue it, clean it after use and route a fault to the workshop. These activities require licences, chargers, instructions, trained staff and a fault record that survives a change of shift. <strong>Transition</strong> moves both the equipment and the ability to operate it into the receiving organisation.</p>
+<p>A <strong>configuration baseline</strong> records an agreed reference. Here the approved player and content pairs are (P1,C4) and (P2,C5). Each unit needs an inspection recorded for its current pair. An earlier pass on P1 gives no evidence about a newly fitted P2. A current pass still leaves fleet-wide conditions to check.</p>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Join by identity and version</h2></div>
+<p>Treat an absent record as unknown. For the opening decision set such units aside until the evidence has been obtained. The table of inspections below contains only successful inspections, with at most one row per unit.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Find the units the desk may count</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="p = ('P1','C4')
+q = ('P2','C5')
+installed = {1:p, 2:q, 3:q, 4:('P1','C5'), 5:p, 6:q}
+passed = {1:p, 2:p, 3:q, 4:installed[4], 6:q}
+
+def reasons(i):
+    pair = installed[i]
+    if pair not in {p,q}:
+        return 'unapproved'
+    if i not in passed:
+        return 'unknown'
+    return 'ready' if passed[i] == pair else 'retest'
+
+status = {i:reasons(i) for i in installed}
+print(status)
+assert {i for i in status if status[i]=='ready'} == {1,3,6}">Copy</button></div><pre class="pycode-body"><code>p = (<span class="py-str">'P1'</span>,<span class="py-str">'C4'</span>)
+q = (<span class="py-str">'P2'</span>,<span class="py-str">'C5'</span>)
+installed = {<span class="py-num">1</span>:p, <span class="py-num">2</span>:q, <span class="py-num">3</span>:q, <span class="py-num">4</span>:(<span class="py-str">'P1'</span>,<span class="py-str">'C5'</span>), <span class="py-num">5</span>:p, <span class="py-num">6</span>:q}
+passed = {<span class="py-num">1</span>:p, <span class="py-num">2</span>:p, <span class="py-num">3</span>:q, <span class="py-num">4</span>:installed[<span class="py-num">4</span>], <span class="py-num">6</span>:q}
+
+<span class="py-kw">def</span> <span class="py-def">reasons</span>(i):
+    pair = installed[i]
+    <span class="py-kw">if</span> pair <span class="py-kw">not</span> <span class="py-kw">in</span> {p,q}:
+        <span class="py-kw">return</span> <span class="py-str">'unapproved'</span>
+    <span class="py-kw">if</span> i <span class="py-kw">not</span> <span class="py-kw">in</span> passed:
+        <span class="py-kw">return</span> <span class="py-str">'unknown'</span>
+    <span class="py-kw">return</span> <span class="py-str">'ready'</span> <span class="py-kw">if</span> passed[i] == pair <span class="py-kw">else</span> <span class="py-str">'retest'</span>
+
+status = {i:<span class="py-fn">reasons</span>(i) <span class="py-kw">for</span> i <span class="py-kw">in</span> installed}
+<span class="py-bi">print</span>(status)
+<span class="py-kw">assert</span> {i <span class="py-kw">for</span> i <span class="py-kw">in</span> status <span class="py-kw">if</span> status[i]==<span class="py-str">'ready'</span>} == {<span class="py-num">1</span>,<span class="py-num">3</span>,<span class="py-num">6</span>}</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>{1: 'ready', 2: 'retest', 3: 'ready', 4: 'unapproved', 5: 'unknown', 6: 'ready'}</code></pre></div>
+<p>Unit 4 has a test result for a combination the museum has not approved. Unit 2 has an approved combination but stale evidence. Unit 5 needs a record search or an inspection. The same decision to withhold a unit leads to three different work orders.</p>
+</div>
+<span class="section-anchor" id="rehearsal"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Test the receiving team</h2></div>
+<p>The desk needs three units, a trained operator and a working charger. Ask the receiving team to issue one guide, report a playback fault and demonstrate a replacement while the supplier observes silently. Record who owns each open discrepancy, a deadline and the condition for closure. The rehearsal checks a chain of actions that no inventory count can establish.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">One working charger?</span></div>
+<p>The desk has three ready guides and an operator. The charger fails the rehearsal. Can the desk declare readiness under this rule?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>No. The shared charger is a separate necessary condition even if all batteries are currently full.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Recover a record</span></div>
+<p>A valid inspection of unit 5 on P1,C4 is found. What is the new count?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Four. Nothing physical changed. The evidence available for the decision changed.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Return to an old version</span></div>
+<p>Unit 2 returns to its earlier pair after a repair. Is the saved pair alone enough to reuse its old pass?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The simple program would accept it. In a repairable fleet require inspection after the last relevant intervention, for example by matching an installation event number as well as the pair.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which unit has stale evidence?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Unit 1</button></li><li><button type="button" class="quiz-opt" data-i="1">Unit 2</button></li><li><button type="button" class="quiz-opt" data-i="2">Unit 6</button></li></ol><div class="quiz-expl" hidden>The inspection predates a change of player.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does a missing inspection establish?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Readiness remains unconfirmed.</button></li><li><button type="button" class="quiz-opt" data-i="1">The unit is broken.</button></li><li><button type="button" class="quiz-opt" data-i="2">The unit has passed.</button></li></ol><div class="quiz-expl" hidden>An absent record leaves more than one possibility.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What tests the handover beyond the hardware?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Counting cartons</button></li><li><button type="button" class="quiz-opt" data-i="1">Checking the delivery date alone</button></li><li><button type="button" class="quiz-opt" data-i="2">An unaided issue and replacement rehearsal</button></li></ol><div class="quiz-expl" hidden>The receiving team must be able to run the service.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Operations and Life Cycle Support</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Can high availability hide unmet demand?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

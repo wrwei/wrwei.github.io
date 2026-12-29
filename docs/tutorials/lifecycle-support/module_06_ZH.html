@@ -1,0 +1,91 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>何时可以让旧播放器退役？ · 运行与全生命周期保障</title>
+  <meta name="description" content="供应商停产一种接头。新播放器运转正常，但一个展览仍依赖旧字幕。规划最后的保障日。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="lifecycle-support" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">运行与全生命周期保障</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>博物馆能接管这批设备吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>高可用度会掩盖未满足的需求吗？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>仓库该备多少件备件？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>修理只需两小时，为什么等了一整天？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>按龄更换还是等到故障？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>何时可以让旧播放器退役？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：保障展览持续开放<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#supply"><span class="num">1</span><span class="side-t">供应商的日期只是一个时间点</span></a><a href="#bridge"><span class="num">2</span><span class="side-t">覆盖同时发生的请求</span></a><a href="#withdraw"><span class="num">3</span><span class="side-t">完成保障收尾工作</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a><a href="lifecycle-support-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">运行与全生命周期保障 · 更新与退役</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>何时可以让旧播放器退役？</h1>
+  <p class="module-lead">供应商停产一种接头。新播放器运转正常，但一个展览仍依赖旧字幕。规划最后的保障日。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 的配置记录和集合基础</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分断供与功能丧失</li><li>检查新旧设备混用期间的覆盖情况</li><li>规定可回退移交与最终退役所需的证据</li></ul></section>
+  <div class="content"><span class="section-anchor" id="supply"></span>
+<div class="section-header"><span class="section-num">1</span><h2>供应商的日期只是一个时间点</h2></div>
+<p>末次订货日后旧播放器仍能工作。立即变化的是更换损坏接头的渠道。把受影响的零件号关联到在用设备序列号、库存、工具、培训和依赖它的展览。采用第二供应商要检查适配性和性能。末次采购能争取时间，也可能带来库存闲置和老化。</p>
+<p>决策记录应列明末次订货日、责任人和复核需求的触发条件。翻译与检查字幕的周期可能长于采购周期。应从展览首次需要字幕的日期倒推。</p>
+<span class="section-anchor" id="bridge"></span>
+<div class="section-header"><span class="section-num">2</span><h2>覆盖同时发生的请求</h2></div>
+<p>有四个设备名额。旧机支持旧版和通用内容，新机支持通用和新版内容。迁移前每团同时需要一份旧版、两份通用、一份新版。旧版字幕在两类机器上都通过验收后，那一份也变成通用。每台机器只能分配一次。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">为每种设备组合寻找实际分配</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+supports = {'O':set('LC'), 'N':set('CN')}
+def witness(old, jobs):
+    fleet = 'O'*old + 'N'*(4-old)
+    for order in permutations(fleet):
+        if all(j in supports[p] for p,j in zip(order,jobs,strict=True)):
+            return ''.join(order)
+    return '-'
+
+for old in range(5):
+    print(old, witness(old,'LCCN'), witness(old,'CCCN'))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+supports = {<span class="py-str">'O'</span>:<span class="py-bi">set</span>(<span class="py-str">'LC'</span>), <span class="py-str">'N'</span>:<span class="py-bi">set</span>(<span class="py-str">'CN'</span>)}
+<span class="py-kw">def</span> <span class="py-def">witness</span>(old, jobs):
+    fleet = <span class="py-str">'O'</span>*old + <span class="py-str">'N'</span>*(<span class="py-num">4</span>-old)
+    <span class="py-kw">for</span> order <span class="py-kw">in</span> <span class="py-fn">permutations</span>(fleet):
+        <span class="py-kw">if</span> <span class="py-bi">all</span>(j <span class="py-kw">in</span> supports[p] <span class="py-kw">for</span> p,j <span class="py-kw">in</span> <span class="py-bi">zip</span>(order,jobs,strict=<span class="py-kw">True</span>)):
+            <span class="py-kw">return</span> <span class="py-str">''</span>.<span class="py-fn">join</span>(order)
+    <span class="py-kw">return</span> <span class="py-str">'-'</span>
+
+<span class="py-kw">for</span> old <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">5</span>):
+    <span class="py-bi">print</span>(old, <span class="py-fn">witness</span>(old,<span class="py-str">'LCCN'</span>), <span class="py-fn">witness</span>(old,<span class="py-str">'CCCN'</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0 - NNNN
+1 ONNN ONNN
+2 OONN OONN
+3 OOON OOON
+4 - -</code></pre></div>
+<p>答案的字母按任务顺序表示机型，短横线表示无可行分配。在过渡阶段，保留一台、两台或三台旧机都可行，两种单一机型的组合却都不行。库存报告始终显示四台，看不出这个限制。</p>
+</div>
+<span class="section-anchor" id="withdraw"></span>
+<div class="section-header"><span class="section-num">3</span><h2>完成保障收尾工作</h2></div>
+<p>在演练覆盖两套字幕和下一团的需求之前，保留经过测试的旧镜像，指定掌握恢复方法的责任人。验收后用移交回执核对序列号。验证需留存记录的导出和检索，记录经授权清除其余数据的过程，再终止保障合同并登记每台设备去向。不可逆步骤要单独决策。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">最后一台旧机</span></div>
+<p>迁移前为什么要保留一台旧机？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>只有这种机型可以满足旧版请求。该能力的替代方案通过测试后才能退出。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">两份特殊请求</span></div>
+<p>迁移前需求改成两份旧版和两份新版，要几台旧机？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>恰好两台。每份特殊请求占用一台对应机型，没有剩余名额。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">恢复演练</span></div>
+<p>档案校验和一致。放弃旧工具前还要测什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>用替代工具检索一个指定展览，显示字幕，核对时间并与验收样本比较。字节相同无法证明仍可读。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>末次订货日改变了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">向该渠道继续订购零件的能力</button></li><li><button type="button" class="quiz-opt" data-i="1">所有在用零件失效。</button></li><li><button type="button" class="quiz-opt" data-i="2">所有库存到期。</button></li></ol><div class="quiz-expl" hidden>应区分供应事件和设备状态。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么枚举排列？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">预测失效日期</button></li><li><button type="button" class="quiz-opt" data-i="1">测量字幕延迟</button></li><li><button type="button" class="quiz-opt" data-i="2">避免将同一个位置分配两次</button></li></ol><div class="quiz-expl" hidden>每个排列都给出一种候选分配。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪项证据可以核实单台移交？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">采购预测</button></li><li><button type="button" class="quiz-opt" data-i="1">与序列号匹配的回执</button></li><li><button type="button" class="quiz-opt" data-i="2">迁移计划</button></li></ol><div class="quiz-expl" hidden>计划记录意图，还要追踪实际移交的设备。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">按龄更换还是等到故障？</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目：保障展览持续开放</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,91 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>When can we retire the old player? · Operations and Life Cycle Support</title>
+  <meta name="description" content="The supplier stops making a connector. The new player works, but an exhibition still depends on the old captions. Plan the last day of support.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="lifecycle-support" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Operations and Life Cycle Support</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Can the museum take over the fleet?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Can high availability hide unmet demand?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How many spares should the depot hold?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Why did a two-hour repair take a day?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Replace at a set age or wait for failure?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>When can we retire the old player?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — keep the exhibition open<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Service and support reference sheet</a><a href="glossary_EN.html">Support glossary</a><a href="mistakes_EN.html">Where a support plan can fail</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#supply"><span class="num">1</span><span class="side-t">The supplier’s date is one clock</span></a><a href="#bridge"><span class="num">2</span><span class="side-t">Cover simultaneous requests</span></a><a href="#withdraw"><span class="num">3</span><span class="side-t">Close the support chain</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Service and support reference sheet</a><a href="glossary_EN.html">Support glossary</a><a href="mistakes_EN.html">Where a support plan can fail</a><a href="lifecycle-support-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Operations and Life Cycle Support · Renewal and withdrawal</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>When can we retire the old player?</h1>
+  <p class="module-lead">The supplier stops making a connector. The new player works, but an exhibition still depends on the old captions. Plan the last day of support.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The configuration record in Module 1 and basic sets</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish loss of supply from loss of function</li><li>Test coverage through a mixed fleet transition</li><li>Specify evidence for a reversible handover and final withdrawal</li></ul></section>
+  <div class="content"><span class="section-anchor" id="supply"></span>
+<div class="section-header"><span class="section-num">1</span><h2>The supplier’s date is one clock</h2></div>
+<p>The old player continues to work after the last order date. What changes immediately is the option to replace a broken connector. Link each affected part number to installed serial numbers, stock, tools, training and the exhibitions that rely on it. A second supplier needs a fit and performance check. A last purchase buys time but exposes the museum to unused inventory and deterioration.</p>
+<p>Write a decision record with a last order date, an owner and a trigger for reviewing demand. The lead time for translating and checking captions can exceed the procurement lead time. Work backwards from the first day an exhibition needs them.</p>
+<span class="section-anchor" id="bridge"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Cover simultaneous requests</h2></div>
+<p>There are four positions. Old players handle legacy and common titles. New players handle common and new titles. Before migration each tour needs one legacy, two common and one new loan simultaneously. Once the legacy captions are accepted on both types, that loan becomes common. A player can take exactly one assignment.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Find an actual assignment for each fleet mix</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+supports = {'O':set('LC'), 'N':set('CN')}
+def witness(old, jobs):
+    fleet = 'O'*old + 'N'*(4-old)
+    for order in permutations(fleet):
+        if all(j in supports[p] for p,j in zip(order,jobs,strict=True)):
+            return ''.join(order)
+    return '-'
+
+for old in range(5):
+    print(old, witness(old,'LCCN'), witness(old,'CCCN'))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+supports = {<span class="py-str">'O'</span>:<span class="py-bi">set</span>(<span class="py-str">'LC'</span>), <span class="py-str">'N'</span>:<span class="py-bi">set</span>(<span class="py-str">'CN'</span>)}
+<span class="py-kw">def</span> <span class="py-def">witness</span>(old, jobs):
+    fleet = <span class="py-str">'O'</span>*old + <span class="py-str">'N'</span>*(<span class="py-num">4</span>-old)
+    <span class="py-kw">for</span> order <span class="py-kw">in</span> <span class="py-fn">permutations</span>(fleet):
+        <span class="py-kw">if</span> <span class="py-bi">all</span>(j <span class="py-kw">in</span> supports[p] <span class="py-kw">for</span> p,j <span class="py-kw">in</span> <span class="py-bi">zip</span>(order,jobs,strict=<span class="py-kw">True</span>)):
+            <span class="py-kw">return</span> <span class="py-str">''</span>.<span class="py-fn">join</span>(order)
+    <span class="py-kw">return</span> <span class="py-str">'-'</span>
+
+<span class="py-kw">for</span> old <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">5</span>):
+    <span class="py-bi">print</span>(old, <span class="py-fn">witness</span>(old,<span class="py-str">'LCCN'</span>), <span class="py-fn">witness</span>(old,<span class="py-str">'CCCN'</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0 - NNNN
+1 ONNN ONNN
+2 OONN OONN
+3 OOON OOON
+4 - -</code></pre></div>
+<p>The letters in each answer identify player types in job order. A dash means no feasible assignment. There is a period when one, two or three old players work, but neither homogeneous fleet does. An inventory report showing four players throughout conceals this restriction.</p>
+</div>
+<span class="section-anchor" id="withdraw"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Close the support chain</h2></div>
+<p>Keep a tested old image and a named person able to restore it until a rehearsal covers both caption sets and the next tour. After acceptance, reconcile serial numbers with transfer receipts. Verify export and retrieval of records that must survive, document the authorised removal of remaining data, then close support contracts and record the destination of each unit. Treat irreversible steps as separate decisions.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Last old unit</span></div>
+<p>Why retain one old player before migration?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Only that type can serve the legacy request. A tested replacement for that capability is the exit condition.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Two special requests</span></div>
+<p>If the pre-migration demand changes to two legacy and two new loans, how many old players are needed?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Exactly two. Each special request consumes one of its own type, leaving no position for another.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Restore drill</span></div>
+<p>The archive checksum agrees. What would you test before releasing the old tools?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Retrieve a named exhibition using the replacement tools, render its captions, check timing and compare with the accepted reference. Matching bytes do not establish readability.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What changes at the last order date?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The ability to order more parts from that source</button></li><li><button type="button" class="quiz-opt" data-i="1">Every installed part fails.</button></li><li><button type="button" class="quiz-opt" data-i="2">All existing stock expires.</button></li></ol><div class="quiz-expl" hidden>Separate the supply event from equipment condition.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why try permutations?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To forecast failure dates</button></li><li><button type="button" class="quiz-opt" data-i="1">To measure caption latency</button></li><li><button type="button" class="quiz-opt" data-i="2">To avoid assigning the same position twice</button></li></ol><div class="quiz-expl" hidden>Each ordering supplies a possible allocation.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What evidence closes an individual transfer?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A purchase forecast</button></li><li><button type="button" class="quiz-opt" data-i="1">A receipt matched to the serial number</button></li><li><button type="button" class="quiz-opt" data-i="2">A plan for migration</button></li></ol><div class="quiz-expl" hidden>A plan records intent. Track what actually moved.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Replace at a set age or wait for failure?</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — keep the exhibition open</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

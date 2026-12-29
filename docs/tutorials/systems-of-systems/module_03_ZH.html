@@ -1,0 +1,87 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>何时会错过接驳？ · 体系工程与韧性</title>
+  <meta name="description" content="三分钟的晚点到剧院时变成了十五分钟的延误。沿着两张时刻表跟踪一位乘客。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-of-systems" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">体系工程与韧性</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>谁能保障一趟艺术节行程？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>两张有效票，一次入场争议<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>何时会错过接驳？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>队伍移到哪里去了？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>服务何时算恢复？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>哪一方先升级？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：协商艺术节服务协议<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#clock"><span class="num">1</span><span class="side-t">使用同一条时间轴</span></a><a href="#step"><span class="num">2</span><span class="side-t">下一班可乘的车</span></a><a href="#negotiate"><span class="num">3</span><span class="side-t">谁能同意等候？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a><a href="systems-of-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">体系工程与韧性 · 相互作用与扰动</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>何时会错过接驳？</h1>
+  <p class="module-lead">三分钟的晚点到剧院时变成了十五分钟的延误。沿着两张时刻表跟踪一位乘客。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 2 的时间约定与最小值</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>寻找符合各项服务时间顺序的路径</li><li>区分换乘余量与终点余量</li><li>根据对其他乘客的承诺检验接驳等候方案</li></ul></section>
+  <div class="content"><span class="section-anchor" id="clock"></span>
+<div class="section-header"><span class="section-num">1</span><h2>使用同一条时间轴</h2></div>
+<p>以剧院时钟的 19:00 为起点按分钟计时。火车第 6 分钟到达换乘点，步行到接驳站需四分钟。渡轮乘客在第 13 分钟直接到达同一接驳站。接驳车在第 12、27、42 分钟发车，行驶十分钟。入场办理需三分钟，必须严格早于第 30 分钟完成。暂时假设各时间确定。</p>
+<p>乘客在发车时刻到站仍可上车。因此火车乘客有两分钟的换乘余量。乘首班接驳车可在第 25 分钟办完入场，离截止还有五分钟。两种余量保障不同事件。若在换乘点把五分钟都用掉，就会错过车。</p>
+<span class="section-anchor" id="step"></span>
+<div class="section-header"><span class="section-num">2</span><h2>下一班可乘的车</h2></div>
+<p>准备就绪时刻为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 时，选择满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≥</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">d\ge r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 的最早班次。这里各班次耗时相同、座位充足，后车不会早到，因此这样选可行。没有后续班次时要明确说明。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">只改变到达时刻，保持时刻表不变</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def journey(ready, hold=0):
+    for dep in [12+hold,27,42]:
+        if dep &gt;= ready:
+            finish = dep + 10 + 3
+            return dep, finish, finish &lt; 30
+    return None
+
+for delay in (0,2,3,33):
+    print(delay, journey(6+delay+4))
+print(&quot;ferry&quot;, journey(13), journey(13,1))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">journey</span>(ready, hold=<span class="py-num">0</span>):
+    <span class="py-kw">for</span> dep <span class="py-kw">in</span> [<span class="py-num">12</span>+hold,<span class="py-num">27</span>,<span class="py-num">42</span>]:
+        <span class="py-kw">if</span> dep &gt;= ready:
+            finish = dep + <span class="py-num">10</span> + <span class="py-num">3</span>
+            <span class="py-kw">return</span> dep, finish, finish &lt; <span class="py-num">30</span>
+    <span class="py-kw">return</span> <span class="py-kw">None</span>
+
+<span class="py-kw">for</span> delay <span class="py-kw">in</span> (<span class="py-num">0</span>,<span class="py-num">2</span>,<span class="py-num">3</span>,<span class="py-num">33</span>):
+    <span class="py-bi">print</span>(delay, <span class="py-fn">journey</span>(<span class="py-num">6</span>+delay+<span class="py-num">4</span>))
+<span class="py-bi">print</span>(<span class="py-str">&quot;ferry&quot;</span>, <span class="py-fn">journey</span>(<span class="py-num">13</span>), <span class="py-fn">journey</span>(<span class="py-num">13</span>,<span class="py-num">1</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0 (12, 25, True)
+2 (12, 25, True)
+3 (27, 40, False)
+33 None
+ferry (27, 40, False) (13, 26, True)</code></pre></div>
+<p>晚点的第三分钟让乘客跨过了时刻表中的班次间隔。第 43 分钟已无班车。首班车多等一分钟，渡轮乘客就可在第 26 分钟办完入场，已经在车上的乘客也会晚到一分钟。</p>
+</div>
+<span class="section-anchor" id="negotiate"></span>
+<div class="section-header"><span class="section-num">3</span><h2>谁能同意等候？</h2></div>
+<p>接驳方还承诺最迟在第 22 分钟把一位演员送到侧门。正常十分钟车程恰好满足。要推迟首班发车，就得重新商定或另派车辆。对单个乘客可行的路径可能与其他任务冲突。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">最晚火车到达时刻</span></div>
+<p>保持首班车不变，火车最晚何时到达？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第 8 分钟。走四分钟，正好在发车时到站。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">等候上限</span></div>
+<p>先忽略演员，若乘首班车仍要及时入场，最长可等几个整分钟？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>四分钟。等五分钟将恰在截止时办完，不合格。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">增加快车</span></div>
+<p>另一班车在第 15 分钟出发，耗时五分钟。渡轮乘客能入场吗？现在最早发车是否一定最早到达？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>能，第 23 分钟办完。即使第 12 分钟就绪的乘客，等快车也能更早到。应比较各可行班次的到达时刻。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>火车晚点两分钟会怎样？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">赶得上首班车。</button></li><li><button type="button" class="quiz-opt" data-i="1">错过首班车。</button></li><li><button type="button" class="quiz-opt" data-i="2">剧院提前关门。</button></li></ol><div class="quiz-expl" hidden>发车时刻可以上车。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪个不等式约束办理完成时刻？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">不晚于 30</button></li><li><button type="button" class="quiz-opt" data-i="1">晚于 30 发车</button></li><li><button type="button" class="quiz-opt" data-i="2">严格早于 30</button></li></ol><div class="quiz-expl" hidden>入场窗口不含截止时刻。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>接驳车等候会耽误谁？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">已结束行程的上一班火车</button></li><li><button type="button" class="quiz-opt" data-i="1">已经上车的乘客</button></li><li><button type="button" class="quiz-opt" data-i="2">没有人</button></li></ol><div class="quiz-expl" hidden>决策时要计入其他承诺。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">两张有效票，一次入场争议</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">队伍移到哪里去了？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

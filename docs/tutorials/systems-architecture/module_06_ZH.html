@@ -1,0 +1,106 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>共用要素故障后还能提供什么？ · 系统架构与接口</title>
+  <meta name="description" content="两块屏幕同时熄灭，原来它们共用电源。比较各备选方案在故障后仍能提供的功能。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-architecture" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统架构与接口</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>允许开柜前必须发生什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>谁负责作出决定？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>两个团队能实现同一份接口约定吗？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>两秒钟花在了哪里？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>链路负载很低也会超预算吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>共用要素故障后还能提供什么？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——评审六台终端的设计<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#claim"><span class="num">1</span><span class="side-t">指明要保住哪项结果</span></a><a href="#cuts"><span class="num">2</span><span class="side-t">逐一移除支撑要素</span></a><a href="#assumptions"><span class="num">3</span><span class="side-t">尝试推翻独立性主张</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a><a href="systems-architecture-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统架构与接口 · 故障与设计评审</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>共用要素故障后还能提供什么？</h1>
+  <p class="module-lead">两块屏幕同时熄灭，原来它们共用电源。比较各备选方案在故障后仍能提供的功能。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 物理分配与转人工路径</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分完整服务与降级能力</li><li>揭示替代路径中的共用依赖</li><li>找出使主张失效的极小不可用要素集合</li></ul></section>
+  <div class="content"><span class="section-anchor" id="claim"></span>
+<div class="section-header"><span class="section-num">1</span><h2>指明要保住哪项结果</h2></div>
+<p>预约链路正常时可以自动领取。链路故障时，只要本地定时器、显示器与电源正常，终端仍能指引学生去服务台。站点断电时连这条途径也会消失。教师又提出另一个问题。任一单个要素不可用时，刚到达的学生能否仍找到有人值守的服务台？这个寻路目标没有两秒时限，也不赋予放行权限。</p>
+<p>假设服务台始终有人值守且可到达。把每条路径表示为必须全部正常的一组要素。本地指引需要电源 P、含定时器的终端 K 和屏幕 A。第二套带屏幕的独立指示控制器 B 共用 P。提议中的印刷指示牌 S 固定在入口，靠环境光可读。其可见性有待检验。</p>
+<span class="section-anchor" id="cuts"></span>
+<div class="section-header"><span class="section-num">2</span><h2>逐一移除支撑要素</h2></div>
+<p>一组故障如果与每条路径都有交集，就会使所有路径失效。若从故障集合中移除任一成员都能恢复至少一条路径，就称为<strong>最小割集</strong>。这里按包含关系取极小。有些最小割集的成员数可能比另一些多。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">枚举三种设计中使路径全部失效的故障组合</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+
+def cuts(routes):
+    parts = sorted(set().union(*routes))
+    found = []
+    for size in range(1, len(parts)+1):
+        for choice in combinations(parts, size):
+            down = set(choice)
+            if any(old &lt;= down for old in found):
+                continue
+            if all(down &amp; route for route in routes):
+                found.append(down)
+    return [''.join(sorted(group)) for group in found]
+
+main = set('PKA')
+shared = set('PB')
+sign = {'S'}
+for paths in [[main], [main, shared], [main, shared, sign]]:
+    print(cuts(paths))
+assert all(len(c) &gt;= 2 for c in cuts([main, shared, sign]))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+
+<span class="py-kw">def</span> <span class="py-def">cuts</span>(routes):
+    parts = <span class="py-bi">sorted</span>(<span class="py-bi">set</span>().<span class="py-fn">union</span>(*routes))
+    found = []
+    <span class="py-kw">for</span> size <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-bi">len</span>(parts)+<span class="py-num">1</span>):
+        <span class="py-kw">for</span> choice <span class="py-kw">in</span> <span class="py-fn">combinations</span>(parts, size):
+            down = <span class="py-bi">set</span>(choice)
+            <span class="py-kw">if</span> <span class="py-bi">any</span>(old &lt;= down <span class="py-kw">for</span> old <span class="py-kw">in</span> found):
+                <span class="py-kw">continue</span>
+            <span class="py-kw">if</span> <span class="py-bi">all</span>(down &amp; route <span class="py-kw">for</span> route <span class="py-kw">in</span> routes):
+                found.<span class="py-fn">append</span>(down)
+    <span class="py-kw">return</span> [<span class="py-str">''</span>.<span class="py-fn">join</span>(<span class="py-bi">sorted</span>(group)) <span class="py-kw">for</span> group <span class="py-kw">in</span> found]
+
+main = <span class="py-bi">set</span>(<span class="py-str">'PKA'</span>)
+shared = <span class="py-bi">set</span>(<span class="py-str">'PB'</span>)
+sign = {<span class="py-str">'S'</span>}
+<span class="py-kw">for</span> paths <span class="py-kw">in</span> [[main], [main, shared], [main, shared, sign]]:
+    <span class="py-bi">print</span>(<span class="py-fn">cuts</span>(paths))
+<span class="py-kw">assert</span> <span class="py-bi">all</span>(<span class="py-bi">len</span>(c) &gt;= <span class="py-num">2</span> <span class="py-kw">for</span> c <span class="py-kw">in</span> <span class="py-fn">cuts</span>([main, shared, sign]))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>['A', 'K', 'P']
+['P', 'AB', 'BK']
+['PS', 'ABS', 'BKS']</code></pre></div>
+<p>两块有源显示器仍会因 P 单独失效而同时停用。A 与 B 同时失效也能使两者停用，K 与 B 同时失效亦然。增加印刷指示牌后，每个割集都必须再包含 S。搜索由小到大进行，已知割集的严格超集都可跳过。</p>
+</div>
+<span class="section-anchor" id="assumptions"></span>
+<div class="section-header"><span class="section-num">3</span><h2>尝试推翻独立性主张</h2></div>
+<p>如果 S 的唯一照明也使用 P，会怎样？把它的路径改为 P 和 S，单点故障就重新出现。如果所有指引都采用过期房号呢？物理图遗漏了共用信息源。要明确更新指示牌的负责人，检查服务台搬迁情况，并邀请初访者实走路线。路径计算在给定假设下说明连通性，无法给出故障频率或保证人能理解指引。</p>
+<p>要把指引能力与完成领取的能力分开。指示牌可以保住前者，管理员却可能拿不到当前的预约记录。降级流程应在核实预约与实物归属前暂停放行。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">一块屏幕失效</span></div>
+<p>在两条有源路径的设计中，A 不可用，其余正常。哪条路径仍可用？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>第二条路径使用 P 和 B，不依赖 A，仍能指引学生去服务台。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">非极小的割</span></div>
+<p>没有印刷指示牌时，P 与 K 同时失效是两条有源路径的最小割集吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>它能使两条路径都失效，但仅 P 就足够。从故障集合中移除 K 后两条仍然失效，因此较大集合含有冗余成员。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">把服务台纳入主张</span></div>
+<p>把目标扩展到能找到值班人员。三条路径都以同一名管理员 H 为终点。最小割集清单如何改变？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>把 H 加到每条路径。仅 H 失效就形成新的最小割集。原有割集都不含 H，因而仍是极小的。含 H 的更大集合不再极小。增加第二个有人值守的地点需要另加路径，重新分析。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪个单独故障会使两条有源路径同时停用？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A</button></li><li><button type="button" class="quiz-opt" data-i="1">K</button></li><li><button type="button" class="quiz-opt" data-i="2">P</button></li></ol><div class="quiz-expl" hidden>两者依赖同一电源。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>割集必须与什么相交？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每一条路径</button></li><li><button type="button" class="quiz-opt" data-i="1">仅最短路径</button></li><li><button type="button" class="quiz-opt" data-i="2">仅昂贵设备</button></li></ol><div class="quiz-expl" hidden>完全未受影响的路径仍可工作。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪项主张需要路径可用性之外的证据？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">P 是否属于第一条路径</button></li><li><button type="button" class="quiz-opt" data-i="1">初访者能否理解指示牌</button></li><li><button type="button" class="quiz-opt" data-i="2">A 与 B 的标签是否不同</button></li></ol><div class="quiz-expl" hidden>理解程度需要观察真实使用。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">链路负载很低也会超预算吗？</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目实战——评审六台终端的设计</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

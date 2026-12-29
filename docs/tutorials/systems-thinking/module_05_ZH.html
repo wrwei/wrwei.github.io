@@ -1,0 +1,77 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>试点要回答什么问题？ · 系统思维与生命周期</title>
+  <meta name="description" content="整备间可以在订购十个柜位前先试一个。估算保留更改设计机会的价值，并找出试验也无法逆转的决策。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-thinking" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统思维与生命周期</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>按谁的时钟衡量成效？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>责任边界在哪里？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>为什么两个架子都满了，周转反而停了？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用昨天的队列安排今天的班次<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>试点要回答什么问题？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>最后一套由谁接收？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——服务台要调班吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">系统思维速查表</a><a href="glossary_ZH.html">系统思维术语表</a><a href="mistakes_ZH.html">系统思维中的常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#lives"><span class="num">1</span><span class="side-t">把交付之后也纳入考虑</span></a><a href="#option"><span class="num">2</span><span class="side-t">在方案锁定前量化选择</span></a><a href="#gate"><span class="num">3</span><span class="side-t">规定决策关口</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">系统思维速查表</a><a href="glossary_ZH.html">系统思维术语表</a><a href="mistakes_ZH.html">系统思维中的常见错误</a><a href="systems-thinking-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统思维与生命周期 · 系统的动态行为</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>试点要回答什么问题？</h1>
+  <p class="module-lead">整备间可以在订购十个柜位前先试一个。估算保留更改设计机会的价值，并找出试验也无法逆转的决策。</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 基本平均数与模块 2 的服务边界</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>比较顺序、迭代与增量式工作方式</li><li>明确作出承诺所需的证据</li><li>在明确假设下评估信息价值</li></ul></section>
+  <div class="content"><span class="section-anchor" id="lives"></span>
+<div class="section-header"><span class="section-num">1</span><h2>把交付之后也纳入考虑</h2></div>
+<p><strong>生命周期</strong>涵盖从识别需要到开发、生产、过渡、使用、保障和退役的全过程。在概念阶段先问，把服务台移近教室是否已经够用。开发时用最大的设备箱试放。运行期间要有人更换损坏的托盘。退役时要有人清点未结借用。廉价的封闭式柜位可能增加整个使用期内的更换成本。</p>
+<p>安排工作顺序时，先判断什么时候获得新信息还来得及改变决策。框架尺寸批准并固定后再下料，适合顺序安排。用同一个原型反复修改锁扣，直到使用者能够操作，属于迭代。先开放一个可用柜位，随后再加九个，属于增量交付。无法出借设备的样机可以支持迭代，却没有增加可用服务。</p>
+<span class="section-anchor" id="option"></span>
+<div class="section-header"><span class="section-num">2</span><h2>在方案锁定前量化选择</h2></div>
+<p>在相同运营期内以千个预算单位计价，不折现。标准方案为 100，已含共用保障与拆除费用。若下一批设备箱过大，后期改装要再花 40。可调柜位总计 114，两种型号都适用。设大箱出现的概率为 30%。花费六个计价单位的试验能在订购前准确识别型号，且不会耽误工期。这些都是教学假设。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较不同情形中的成本</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="plans = {'standard': (100, 140), 'adjustable': (114, 114),
+         'trial': (106, 120)}
+for chance in (0, 30, 80):
+    costs = {name: ((100-chance)*small + chance*large)/100
+             for name, (small, large) in plans.items()}
+    print(chance, costs, min(costs, key=costs.get))">复制</button></div><pre class="pycode-body"><code>plans = {<span class="py-str">'standard'</span>: (<span class="py-num">100</span>, <span class="py-num">140</span>), <span class="py-str">'adjustable'</span>: (<span class="py-num">114</span>, <span class="py-num">114</span>),
+         <span class="py-str">'trial'</span>: (<span class="py-num">106</span>, <span class="py-num">120</span>)}
+<span class="py-kw">for</span> chance <span class="py-kw">in</span> (<span class="py-num">0</span>, <span class="py-num">30</span>, <span class="py-num">80</span>):
+    costs = {name: ((<span class="py-num">100</span>-chance)*small + chance*large)/<span class="py-num">100</span>
+             <span class="py-kw">for</span> name, (small, large) <span class="py-kw">in</span> plans.<span class="py-fn">items</span>()}
+    <span class="py-bi">print</span>(chance, costs, <span class="py-bi">min</span>(costs, key=costs.get))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0 {'standard': 100.0, 'adjustable': 114.0, 'trial': 106.0} standard
+30 {'standard': 112.0, 'adjustable': 114.0, 'trial': 110.2} trial
+80 {'standard': 132.0, 'adjustable': 114.0, 'trial': 117.2} adjustable</code></pre></div>
+<p>若是大箱，试验后就直接选可调柜位。概率为 30% 时，立即决策的最佳方案平均花费 112。若事先免费获得完全信息，平均成本为 104.2，因此最多值得支付 7.8。概率为 80% 时，立即订购可调柜位更省。仅看期望费用会忽略硬性支出上限。</p>
+</div>
+<span class="section-anchor" id="gate"></span>
+<div class="section-header"><span class="section-num">3</span><h2>规定决策关口</h2></div>
+<p>付款前写明负责人、证据、备选方案与期限。采购负责人只有在供应方确认设备箱版本，且下单截止前有见证的放入和取出试验成功时，才批准标准方案。如果版本不明，完全信息假设就不成立。可以争取推迟下单，也可以对照预算上限评估可调柜位。每次承诺都要安排后续检查，参见 <a href="../mbse/MBSE_Module2_SELifecycle_ZH.html">MBSE 生命周期课程</a>。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">大箱到货</span></div>
+<p>在这个情形里，相比改装标准方案，试验策略节省多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>试验用六，可调柜位用 114。相对 140 节省 20。这个结果以大箱到货为条件。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">支出上限</span></div>
+<p>任何情况下费用都不得超过 115。哪项策略可行？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>三者的最高费用分别为 140、114 和 120。即使在 30% 时试验策略均值更低，也只有立即选择可调柜位满足上限。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">型号误判</span></div>
+<p>概率仍为 30%，四分之一的大箱误判为小箱，小箱均判对。试验费不变。按平均成本决策，选择是否改变？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>误判大箱比直接选可调柜位多花 26，发生概率为 0.075。把 1.95 加到 110.2 上得到 112.15。立即选择标准方案的费用 112 略低于试验策略。决策前要核实误判率估计。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>什么交付了一项服务增量？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">锁扣草图</button></li><li><button type="button" class="quiz-opt" data-i="1">能处理真实预约的一个柜位</button></li><li><button type="button" class="quiz-opt" data-i="2">供应商会议</button></li></ol><div class="quiz-expl" hidden>增量增加可用能力。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>试验为何有价值？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">订单还能改</button></li><li><button type="button" class="quiz-opt" data-i="1">每种情形都一定更省</button></li><li><button type="button" class="quiz-opt" data-i="2">可以免去保障职责</button></li></ol><div class="quiz-expl" hidden>还有行动选择时，信息才可能产生价值。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>退役规划中要考虑哪项费用？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅采购费</button></li><li><button type="button" class="quiz-opt" data-i="1">仅原型费</button></li><li><button type="button" class="quiz-opt" data-i="2">拆除与对账费</button></li></ol><div class="quiz-expl" hidden>停止运行仍会消耗资源。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">用昨天的队列安排今天的班次</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">最后一套由谁接收？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

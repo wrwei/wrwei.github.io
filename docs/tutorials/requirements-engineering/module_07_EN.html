@@ -1,0 +1,136 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — chair the acceptance review · Requirements Engineering</title>
+  <meta name="description" content="The pilot meets its timing target. The clerk still spends the morning rescuing stalled collections. Decide what the evidence warrants and how to handle a late change request.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Requirements Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who gets a say in collection?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What happens when the bay stays silent?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Write one testable obligation at a time<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many late responses are too many?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Would the test catch a bad release?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which evidence expires after a change?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — chair the acceptance review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#board"><span class="num">1</span><span class="side-t">Set the pilot gate</span></a><a href="#audit"><span class="num">2</span><span class="side-t">Combine the trial records</span></a><a href="#deliver"><span class="num">3</span><span class="side-t">Submit a decision that another panel can reproduce</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a><a href="requirements-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Requirements Engineering · Change and acceptance</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — chair the acceptance review</h1>
+  <p class="module-lead">The pilot meets its timing target. The clerk still spends the morning rescuing stalled collections. Decide what the evidence warrants and how to handle a late change request.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need Needs, test design, baselines and trace links</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Negotiate an outcome measure for a missing need</li><li>Evaluate a versioned batch against independent obligations</li><li>Distinguish rejection, insufficient evidence and qualified acceptance</li></ul></section>
+  <div class="content"><span class="section-anchor" id="board"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Set the pilot gate</h2></div>
+<p>The lecturer adds N4. Students should usually complete collection without calling the desk. After observing the clerk handle three referrals, the group adopts R4 for this trial. At least 17 of the same 20 bookings must end in a confirmed handover without review within 60 seconds of card registration. The sponsor approves R1 at 2,000 ms, R2, R3 and R4 as baseline B1. A proposal B2 would reduce R1 to 1,800 ms and change nothing else.</p>
+<p>The panel requires complete evidence and no observed violation of any obligation. Missing evidence blocks approval. Record known violations even when other evidence is incomplete. Success authorises only this scripted pilot. Broader release also needs a walkthrough with students who have no working phone and a check on how the lecturer’s class starts.</p>
+<span class="section-anchor" id="audit"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Combine the trial records</h2></div>
+<p>Use one signed summary per distinct booking. The fields are time to a valid direction in milliseconds, time to first confirmed handover in milliseconds, whether review occurred, number of distinct confirmed handovers and automatic commands during review. Summaries assume the raw logs have been reconciled against the recordings. A missing response or handover after complete observation is marked <code>None</code>. A missing summary means the evidence is incomplete.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare two builds and a proposed tighter limit</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def review(rows, limit):
+    expected = set(range(1, 21))
+    present = expected &amp; rows.keys()
+    timed, direct, faults = 0, 0, []
+    for key in sorted(present):
+        msg, first, manual, count, auto = rows[key]
+        timed += msg is not None and 0 &lt;= msg &lt;= limit
+        direct += (not manual and first is not None
+                   and 0 &lt;= first &lt;= 60000 and count &gt;= 1)
+        if count &gt; 1:
+            faults.append(('R2', key))
+        if auto:
+            faults.append(('R3', key))
+    missing = len(expected - present)
+    if timed + missing &lt; 19:
+        faults.append(('R1', timed))
+    if direct + missing &lt; 17:
+        faults.append(('R4', direct))
+    complete = rows.keys() == expected
+    status = 'reject' if faults else 'pass' if complete else 'hold'
+    return status, timed, direct, faults, complete
+
+a = {k: (1500, 40000, False, 1, 0) for k in range(1, 17)}
+for k, ms in zip(range(17, 21), [1600, 1700, 1950, 2200]):
+    a[k] = (ms, 70000, True, 1, 0)
+b = a.copy()
+b[17] = (1600, 60000, False, 1, 0)
+print(review(a, 2000))
+print(review(b, 2000))
+print(review(b, 1800))
+del b[20]
+print(review(b, 2000))
+b[18] = (1700, 70000, True, 2, 1)
+print(review(b, 2000))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">review</span>(rows, limit):
+    expected = <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">21</span>))
+    present = expected &amp; rows.<span class="py-fn">keys</span>()
+    timed, direct, faults = <span class="py-num">0</span>, <span class="py-num">0</span>, []
+    <span class="py-kw">for</span> key <span class="py-kw">in</span> <span class="py-bi">sorted</span>(present):
+        msg, first, manual, count, auto = rows[key]
+        timed += msg <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> <span class="py-num">0</span> &lt;= msg &lt;= limit
+        direct += (<span class="py-kw">not</span> manual <span class="py-kw">and</span> first <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>
+                   <span class="py-kw">and</span> <span class="py-num">0</span> &lt;= first &lt;= <span class="py-num">60000</span> <span class="py-kw">and</span> count &gt;= <span class="py-num">1</span>)
+        <span class="py-kw">if</span> count &gt; <span class="py-num">1</span>:
+            faults.<span class="py-fn">append</span>((<span class="py-str">'R2'</span>, key))
+        <span class="py-kw">if</span> auto:
+            faults.<span class="py-fn">append</span>((<span class="py-str">'R3'</span>, key))
+    missing = <span class="py-bi">len</span>(expected - present)
+    <span class="py-kw">if</span> timed + missing &lt; <span class="py-num">19</span>:
+        faults.<span class="py-fn">append</span>((<span class="py-str">'R1'</span>, timed))
+    <span class="py-kw">if</span> direct + missing &lt; <span class="py-num">17</span>:
+        faults.<span class="py-fn">append</span>((<span class="py-str">'R4'</span>, direct))
+    complete = rows.<span class="py-fn">keys</span>() == expected
+    status = <span class="py-str">'reject'</span> <span class="py-kw">if</span> faults <span class="py-kw">else</span> <span class="py-str">'pass'</span> <span class="py-kw">if</span> complete <span class="py-kw">else</span> <span class="py-str">'hold'</span>
+    <span class="py-kw">return</span> status, timed, direct, faults, complete
+
+a = {k: (<span class="py-num">1500</span>, <span class="py-num">40000</span>, <span class="py-kw">False</span>, <span class="py-num">1</span>, <span class="py-num">0</span>) <span class="py-kw">for</span> k <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">17</span>)}
+<span class="py-kw">for</span> k, ms <span class="py-kw">in</span> <span class="py-bi">zip</span>(<span class="py-bi">range</span>(<span class="py-num">17</span>, <span class="py-num">21</span>), [<span class="py-num">1600</span>, <span class="py-num">1700</span>, <span class="py-num">1950</span>, <span class="py-num">2200</span>]):
+    a[k] = (ms, <span class="py-num">70000</span>, <span class="py-kw">True</span>, <span class="py-num">1</span>, <span class="py-num">0</span>)
+b = a.<span class="py-fn">copy</span>()
+b[<span class="py-num">17</span>] = (<span class="py-num">1600</span>, <span class="py-num">60000</span>, <span class="py-kw">False</span>, <span class="py-num">1</span>, <span class="py-num">0</span>)
+<span class="py-bi">print</span>(<span class="py-fn">review</span>(a, <span class="py-num">2000</span>))
+<span class="py-bi">print</span>(<span class="py-fn">review</span>(b, <span class="py-num">2000</span>))
+<span class="py-bi">print</span>(<span class="py-fn">review</span>(b, <span class="py-num">1800</span>))
+<span class="py-kw">del</span> b[<span class="py-num">20</span>]
+<span class="py-bi">print</span>(<span class="py-fn">review</span>(b, <span class="py-num">2000</span>))
+b[<span class="py-num">18</span>] = (<span class="py-num">1700</span>, <span class="py-num">70000</span>, <span class="py-kw">True</span>, <span class="py-num">2</span>, <span class="py-num">1</span>)
+<span class="py-bi">print</span>(<span class="py-fn">review</span>(b, <span class="py-num">2000</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>('reject', 19, 16, [('R4', 16)], True)
+('pass', 19, 17, [], True)
+('reject', 18, 17, [('R1', 18)], True)
+('hold', 19, 17, [], False)
+('reject', 19, 17, [('R2', 18), ('R3', 18)], False)</code></pre></div>
+<p>After the status come timely count, direct count, findings and completeness. The first build misses R4 despite passing R1. Build B gains one direct completion at exactly 60 seconds. It passes B1 but has only eighteen timely results under B2. Removing booking 20 leaves enough observed successes for both B1 thresholds but prevents checking R2 and R3 for that booking. The final injected fault still warrants rejection.</p>
+</div>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Submit a decision that another panel can reproduce</h2></div>
+<p>Deliver the stakeholder confirmations, a normal and a recovery trace, the four requirement texts and a need-to-test-to-result table with build and baseline IDs. Include the missing-record and double-handover counterexamples. Extend the loader to detect duplicate booking summaries before forming the dictionary. Explain who may approve B2 and when fresh testing is required. Separate a proposed change from a defect against an approved baseline.</p>
+<p>A sound recommendation accepts the complete build B run only for B1’s scripted pilot and records the B2 shortfall. Before changing the timer, ask whether an earlier referral would increase desk demand and erode R4. Record the clerk’s response as part of the impact review.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Find the deciding record</span></div>
+<p>Which single booking changes R4 between the two complete builds? What makes it eligible?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Booking 17 changes from supervised handover after 70 seconds to an unassisted handover at 60 seconds. Equality is included, lifting the count from sixteen to seventeen.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A missing success</span></div>
+<p>In a fresh copy of complete build B remove booking 1 and evaluate B2. Can its restoration rescue R1?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Seventeen timely responses remain. Even a timely missing response would bring the count to eighteen, below nineteen. Reject on R1 while noting that evidence is incomplete.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A duplicate source row</span></div>
+<p>Two rows for booking 17 disagree about review. A dictionary keeps the last. Propose an ingestion rule and show how this could reverse the decision.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Collect rows by booking before summarising, flag repeated IDs and reconcile against signed event logs. Until then mark 17 unresolved. Choosing the direct row gives seventeen successes, choosing the supervised one gives sixteen. Row order must not determine acceptance.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which draft tightens timing?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">B2</button></li><li><button type="button" class="quiz-opt" data-i="1">B1</button></li><li><button type="button" class="quiz-opt" data-i="2">Neither</button></li></ol><div class="quiz-expl" hidden>B2 lowers the limit by 200 ms.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What should happen with complete B under B1?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Reject for R4</button></li><li><button type="button" class="quiz-opt" data-i="1">Require twenty timely messages</button></li><li><button type="button" class="quiz-opt" data-i="2">Accept the scripted pilot</button></li></ol><div class="quiz-expl" hidden>It reaches both thresholds with no observed forbidden event.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why retain a completeness flag after rejecting?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To hide a defect</button></li><li><button type="button" class="quiz-opt" data-i="1">To distinguish known faults from untested obligations</button></li><li><button type="button" class="quiz-opt" data-i="2">To alter R1</button></li></ol><div class="quiz-expl" hidden>A failure can coexist with a gap in evidence.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Which evidence expires after a change?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

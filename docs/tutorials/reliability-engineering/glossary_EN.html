@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reliability glossary · Reliability and Maintainability</title>
+  <meta name="description" content="Distinguish a failure event, a failed state and time spent recovering.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="reliability-engineering" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Reliability and Maintainability</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Does the whole show have to run?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>From an hourly rate to a mission probability<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>What can a second renderer save?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How long until the sky moves again?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A repairable gallery over time<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What do surviving units tell us?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — bid for a gallery upgrade<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Reliability and repair formula sheet</a><a href="glossary_EN.html">Reliability glossary</a><a href="mistakes_EN.html">Common reliability mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#failure"><span class="num">1</span><span class="side-t">Mission measures</span></a><a href="#restore"><span class="num">2</span><span class="side-t">Recovery measures</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Reliability and repair formula sheet</a><a href="glossary_EN.html">Reliability glossary</a><a href="mistakes_EN.html">Common reliability mistakes</a><a href="reliability-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Reliability and Maintainability · Reference</div>
+  <h1 class="module-title">Reliability glossary</h1>
+  <p class="module-lead">Distinguish a failure event, a failed state and time spent recovering.</p></div>
+  <div class="content"><span class="section-anchor" id="failure"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Mission measures</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Failure</td>
+<td>失效</td>
+<td>Loss of a required function</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>可靠度</td>
+<td>Probability of continuous required service for a stated mission</td>
+</tr>
+<tr>
+<td>Hazard rate</td>
+<td>失效率</td>
+<td>Instantaneous failure rate conditional on survival</td>
+</tr>
+<tr>
+<td>Mean time to failure</td>
+<td>平均失效前时间</td>
+<td>Expected operating life until first failure</td>
+</tr>
+<tr>
+<td>Common cause</td>
+<td>共因</td>
+<td>Single cause affecting several functions or copies</td>
+</tr>
+<tr>
+<td>Right censoring</td>
+<td>右删失</td>
+<td>Observation ends while the lifetime continues</td>
+</tr>
+<tr>
+<td>Exposure</td>
+<td>暴露量</td>
+<td>Accumulated operating time at risk</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="restore"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Recovery measures</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Availability</td>
+<td>可用度</td>
+<td>Probability of being able to serve at a specified instant</td>
+</tr>
+<tr>
+<td>Maintainability</td>
+<td>维修度</td>
+<td>Probability of completing specified maintenance by a deadline under stated conditions</td>
+</tr>
+<tr>
+<td>Mean time between failures</td>
+<td>平均故障间隔时间</td>
+<td>Mean operating time between successive failures under the course convention</td>
+</tr>
+<tr>
+<td>Downtime</td>
+<td>停机时间</td>
+<td>Time during which the required service is unavailable</td>
+</tr>
+<tr>
+<td>Restoration</td>
+<td>恢复</td>
+<td>Return to required service</td>
+</tr>
+<tr>
+<td>Empirical quantile</td>
+<td>经验分位数</td>
+<td>Smallest observed duration reaching a chosen cumulative fraction</td>
+</tr>
+<tr>
+<td>Changeover</td>
+<td>切换</td>
+<td>Transfer of service to another unit</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Reliability and Maintainability</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

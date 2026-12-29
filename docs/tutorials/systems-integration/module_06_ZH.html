@@ -1,0 +1,96 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>变更后哪些结果仍然有效？ · 集成、验证与确认</title>
+  <meta name="description" content="诗社改用唯一艺名，较长的标签换到了第二行。哪些通过标记属于昨天的设计？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-integration" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">集成、验证与确认</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>字幕板兑现了哪项承诺？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>按什么顺序集成？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>让测试准确暴露缺陷<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>296 毫秒够快吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>谁看懂了字幕标签？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>变更后哪些结果仍然有效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——推荐彩排版本<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#record"><span class="num">1</span><span class="side-t">变更前先复现</span></a><a href="#impact"><span class="num">2</span><span class="side-t">追踪间接影响</span></a><a href="#closure"><span class="num">3</span><span class="side-t">交代未决事项</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a><a href="systems-integration-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">集成、验证与确认 · 证据与验收</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>变更后哪些结果仍然有效？</h1>
+  <p class="module-lead">诗社改用唯一艺名，较长的标签换到了第二行。哪些通过标记属于昨天的设计？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 观众试验与 Python 集合</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>将证据绑定到特定配置</li><li>沿依赖关系追踪受影响的检查</li><li>区分修复复测与回归测试</li></ul></section>
+  <div class="content"><span class="section-anchor" id="record"></span>
+<div class="section-header"><span class="section-num">1</span><h2>变更前先复现</h2></div>
+<p>把事件 A17 关联到版本 1、脚本 S4、字幕板布局 L2 和后排试验。记录预期姓名、实际回答、时间、提示和画面。区分观察与解释。观众需要帮助是观察结果，首字母含糊只是可能的原因。即使假设后来被推翻，独立读者仍应能还原事件。</p>
+<p>诗社将 R3 修订为显示与脚本一致且唯一的艺名。新需求记作 R3b，对应检查为 I3b。旧 R3 和 I3 随历史基线保留。先复现旧版重名问题，再核对两个新艺名并安排新观众试验。复测 A17 检查修复是否奏效，<strong>回归测试</strong>寻找其他地方受到的影响，例如换行导致最后一行出现过晚。</p>
+<span class="section-anchor" id="impact"></span>
+<div class="section-header"><span class="section-num">2</span><h2>追踪间接影响</h2></div>
+<p>从变更项向每个可能需要复查的项目画箭头。姓名会影响布局，布局又影响绘制时间与观众任务。此处将 T2 限定为仅检查转发器发出的事件。若转发器及事件约定不变，这份证据仍可能适用。要覆盖完整的 R2，还需保留独立的字幕板级重放测试。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">迭代求出完整复查清单</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="edges = {'name': {'layout', 'I3b'}, 'layout': {'draw', 'V1'},
+         'draw': {'T1', 'replay'}, 'relay': {'T2', 'replay'}}
+checks = {'I3b', 'V1', 'T1', 'T2', 'replay'}
+
+def affected(item):
+    seen, todo = set(), [item]
+    while todo:
+        node = todo.pop()
+        if node not in seen:
+            seen.add(node)
+            todo.extend(edges.get(node, ()))
+    return sorted(seen &amp; checks)
+
+for change in ['name', 'relay']:
+    print(change, affected(change))
+assert 'T1' in affected('name')">复制</button></div><pre class="pycode-body"><code>edges = {<span class="py-str">'name'</span>: {<span class="py-str">'layout'</span>, <span class="py-str">'I3b'</span>}, <span class="py-str">'layout'</span>: {<span class="py-str">'draw'</span>, <span class="py-str">'V1'</span>},
+         <span class="py-str">'draw'</span>: {<span class="py-str">'T1'</span>, <span class="py-str">'replay'</span>}, <span class="py-str">'relay'</span>: {<span class="py-str">'T2'</span>, <span class="py-str">'replay'</span>}}
+checks = {<span class="py-str">'I3b'</span>, <span class="py-str">'V1'</span>, <span class="py-str">'T1'</span>, <span class="py-str">'T2'</span>, <span class="py-str">'replay'</span>}
+
+<span class="py-kw">def</span> <span class="py-def">affected</span>(item):
+    seen, todo = <span class="py-bi">set</span>(), [item]
+    <span class="py-kw">while</span> todo:
+        node = todo.<span class="py-fn">pop</span>()
+        <span class="py-kw">if</span> node <span class="py-kw">not</span> <span class="py-kw">in</span> seen:
+            seen.<span class="py-fn">add</span>(node)
+            todo.<span class="py-fn">extend</span>(edges.<span class="py-fn">get</span>(node, ()))
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(seen &amp; checks)
+
+<span class="py-kw">for</span> change <span class="py-kw">in</span> [<span class="py-str">'name'</span>, <span class="py-str">'relay'</span>]:
+    <span class="py-bi">print</span>(change, <span class="py-fn">affected</span>(change))
+<span class="py-kw">assert</span> <span class="py-str">'T1'</span> <span class="py-kw">in</span> <span class="py-fn">affected</span>(<span class="py-str">'name'</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>name ['I3b', 'T1', 'V1', 'replay']
+relay ['T2', 'replay']</code></pre></div>
+<p>即使箭头成环，每项也只展开一次。漏画箭头可能遗漏必要检查。应询问转发器负责人现在是否要序列化完整姓名。若是，就补上依赖并重新分析。</p>
+</div>
+<span class="section-anchor" id="closure"></span>
+<div class="section-header"><span class="section-num">3</span><h2>交代未决事项</h2></div>
+<p>为每项可达的检查指定负责人，记录需要重做、有依据可复用或等待复审三种状态之一。保留失败轨迹，把它与通过的新轨迹一起关联到变更。若 I3b 通过而 V1 待做，可报告标签需求进展，观众使用效果仍待确认。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">沿箭头追踪</span></div>
+<p>从姓名到 T1 给出一条路径。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>姓名影响布局，布局影响绘制，绘制影响 T1 的计时结果。这是一条间接依赖。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">载荷改变</span></div>
+<p>加入姓名指向转发器的边。新增哪项检查？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>复查清单增加 T2。字幕板重放已可经绘制到达。通往同一检查的多条路径不会增加证据份数。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">复用录像</span></div>
+<p>版本没变，房间进深却加倍了。T1 与 V1 哪些可复用？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>若记录的是相同字幕板与负载下完成绘制的时间，计时仍有参考价值。原后排代表另一种观看距离，应保留历史记录并在新座位重做 V1。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>什么决定旧结果的含义？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅看今天的需求</button></li><li><button type="button" class="quiz-opt" data-i="1">记录的基线</button></li><li><button type="button" class="quiz-opt" data-i="2">最新通过率</button></li></ol><div class="quiz-expl" hidden>版本和条件决定实际测试的对象。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪项测试能检查改用姓名的副作用？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">测量换行字幕的时延</button></li><li><button type="button" class="quiz-opt" data-i="1">阅读变更标题</button></li><li><button type="button" class="quiz-opt" data-i="2">统计事件编号</button></li></ol><div class="quiz-expl" hidden>换行可能延迟绘制。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>可达性分析会漏掉什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">已列出的直接边</button></li><li><button type="button" class="quiz-opt" data-i="1">已访问的环</button></li><li><button type="button" class="quiz-opt" data-i="2">未记录的依赖</button></li></ol><div class="quiz-expl" hidden>遍历只知道给出的边。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">谁看懂了字幕标签？</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目——推荐彩排版本</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

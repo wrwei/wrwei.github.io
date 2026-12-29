@@ -1,0 +1,150 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>What happens when the bay stays silent? · Requirements Engineering</title>
+  <meta name="description" content="The student sees no result and tries again. Walk through a normal collection, a timeout and a supervised recovery before writing requirements.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Requirements Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who gets a say in collection?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>What happens when the bay stays silent?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Write one testable obligation at a time<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many late responses are too many?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Would the test catch a bad release?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which evidence expires after a change?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — chair the acceptance review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#scenario"><span class="num">1</span><span class="side-t">Walk the bay with the people involved</span></a><a href="#replay"><span class="num">2</span><span class="side-t">Reject an unexpected event</span></a><a href="#walk"><span class="num">3</span><span class="side-t">Review the gaps with the clerk</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a><a href="requirements-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Requirements Engineering · People and operations</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>What happens when the bay stays silent?</h1>
+  <p class="module-lead">The student sees no result and tries again. Walk through a normal collection, a timeout and a supervised recovery before writing requirements.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need Needs N1 to N3 from Module 1</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Describe an operational concept in the users’ terms</li><li>Specify entry conditions, roles and postconditions</li><li>Check forbidden transitions and unresolved cases</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scenario"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Walk the bay with the people involved</h2></div>
+<p>A <strong>concept of operations</strong> explains how people expect to use the service in its environment. Start with one valid booking, an assigned kit and a staffed help desk. A student presents a campus card. The service registers the request and either directs the student to collect or refers them to the desk. A clerk can check physical possession independently. The booking ends with a confirmed handover or an explicitly cancelled attempt with the kit accounted for.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Current state</th>
+<th>Event and actor</th>
+<th>Next state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Idle</td>
+<td>Student presents card</td>
+<td>Waiting</td>
+</tr>
+<tr>
+<td>Waiting</td>
+<td>Service gives permission to collect</td>
+<td>Ready</td>
+</tr>
+<tr>
+<td>Waiting</td>
+<td>Service times out and refers</td>
+<td>Review</td>
+</tr>
+<tr>
+<td>Ready</td>
+<td>Custodian confirms possession</td>
+<td>Issued</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>Clerk finds kit still secured</td>
+<td>Cancelled</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>Clerk confirms student has kit</td>
+<td>Issued</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="replay"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Reject an unexpected event</h2></div>
+<p>An <strong>event trace</strong> is an ordered account for one booking. A late permission after timeout must leave the student in supervised review. A second presentation must not start an independent release. Model these as rejected events that leave the current state unchanged and make them visible in a log.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Replay four possible mornings</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="steps = {
+    ('idle', 'card'): 'waiting',
+    ('waiting', 'permit'): 'ready',
+    ('waiting', 'timeout'): 'review',
+    ('ready', 'taken'): 'issued',
+    ('review', 'secured'): 'cancelled',
+    ('review', 'confirmed'): 'issued'
+}
+
+def walk(events):
+    state, refused = 'idle', []
+    for event in events.split():
+        if (state, event) in steps:
+            state = steps[state, event]
+        else:
+            refused.append(event)
+    return state, refused
+
+for story in ['card permit taken', 'card timeout permit secured',
+              'card card timeout confirmed', 'card permit']:
+    print(story, walk(story))
+assert walk('card timeout permit')[0] == 'review'">Copy</button></div><pre class="pycode-body"><code>steps = {
+    (<span class="py-str">'idle'</span>, <span class="py-str">'card'</span>): <span class="py-str">'waiting'</span>,
+    (<span class="py-str">'waiting'</span>, <span class="py-str">'permit'</span>): <span class="py-str">'ready'</span>,
+    (<span class="py-str">'waiting'</span>, <span class="py-str">'timeout'</span>): <span class="py-str">'review'</span>,
+    (<span class="py-str">'ready'</span>, <span class="py-str">'taken'</span>): <span class="py-str">'issued'</span>,
+    (<span class="py-str">'review'</span>, <span class="py-str">'secured'</span>): <span class="py-str">'cancelled'</span>,
+    (<span class="py-str">'review'</span>, <span class="py-str">'confirmed'</span>): <span class="py-str">'issued'</span>
+}
+
+<span class="py-kw">def</span> <span class="py-def">walk</span>(events):
+    state, refused = <span class="py-str">'idle'</span>, []
+    <span class="py-kw">for</span> event <span class="py-kw">in</span> events.<span class="py-fn">split</span>():
+        <span class="py-kw">if</span> (state, event) <span class="py-kw">in</span> steps:
+            state = steps[state, event]
+        <span class="py-kw">else</span>:
+            refused.<span class="py-fn">append</span>(event)
+    <span class="py-kw">return</span> state, refused
+
+<span class="py-kw">for</span> story <span class="py-kw">in</span> [<span class="py-str">'card permit taken'</span>, <span class="py-str">'card timeout permit secured'</span>,
+              <span class="py-str">'card card timeout confirmed'</span>, <span class="py-str">'card permit'</span>]:
+    <span class="py-bi">print</span>(story, <span class="py-fn">walk</span>(story))
+<span class="py-kw">assert</span> <span class="py-fn">walk</span>(<span class="py-str">'card timeout permit'</span>)[<span class="py-num">0</span>] == <span class="py-str">'review'</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>card permit taken ('issued', [])
+card timeout permit secured ('cancelled', ['permit'])
+card card timeout confirmed ('issued', ['card'])
+card permit ('ready', [])</code></pre></div>
+<p>The second story prevents a late permission from reversing a referral. The last story has no forbidden event but lacks a final custody decision. A permitted prefix can be incomplete. Ask who checks a ready bay when a student walks away.</p>
+</div>
+<span class="section-anchor" id="walk"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Review the gaps with the clerk</h2></div>
+<p>The state table assumes one actor can settle possession. If the bay appears empty and the student denies collection, neither review outcome has adequate evidence. Keep the booking in review, record a discrepancy and escalate to the custodian. Agree on time and responsibility for escalation before adding an automatic expiry. Later lessons evaluate a bounded subset of this service.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A card twice</span></div>
+<p>Predict the result of <code>card card permit taken</code>. How many handovers are confirmed?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The first card enters waiting. The second card is refused. Permission and possession then lead to issued with one handover.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">An impossible cancellation</span></div>
+<p>Does <code>card permit secured</code> close the attempt? Which assumption is missing?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>It stays ready and refuses the last event. Evidence that the kit is secured currently closes only a review. An authorised transition from ready to review would enable supervised reconciliation.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Simultaneous events</span></div>
+<p>A timeout and a permit share a timestamp. Show why the table needs a priority rule and propose one with an observable result.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Permit first reaches ready and rejects timeout. Timeout first reaches review and rejects permit. Choose timeout first on equality and record a single referral with the late permission logged. Ask the clerk to validate this trade-off.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is the initial condition?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An open door</button></li><li><button type="button" class="quiz-opt" data-i="1">An expired booking</button></li><li><button type="button" class="quiz-opt" data-i="2">A valid booking with an assigned kit</button></li></ol><div class="quiz-expl" hidden>The scenario begins before presentation.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What follows a timeout in waiting?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Issued</button></li><li><button type="button" class="quiz-opt" data-i="1">Review</button></li><li><button type="button" class="quiz-opt" data-i="2">Idle</button></li></ol><div class="quiz-expl" hidden>Possession must still be settled.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which trace ends without resolution?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Card then permit</button></li><li><button type="button" class="quiz-opt" data-i="1">Card then timeout then secured</button></li><li><button type="button" class="quiz-opt" data-i="2">Card then permit then taken</button></li></ol><div class="quiz-expl" hidden>Permission alone leaves the booking ready.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Who gets a say in collection?</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Write one testable obligation at a time</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

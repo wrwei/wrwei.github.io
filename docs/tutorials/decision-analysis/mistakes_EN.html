@@ -1,0 +1,33 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common trade study mistakes · Engineering Decisions and Trade Studies</title>
+  <meta name="description" content="A short audit before the order goes out.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="decision-analysis" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Engineering Decisions and Trade Studies</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which designs deserve a comparison?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Put costs on one date<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How much is another hour worth?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When does the ranking change?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Choose before demand is known<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Is the timetable pilot worth running?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — sign a conditional recommendation<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Trade study reference sheet</a><a href="glossary_EN.html">Decision glossary</a><a href="mistakes_EN.html">Common trade study mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#inputs"><span class="num">1</span><span class="side-t">Inspect the rows</span></a><a href="#decision"><span class="num">2</span><span class="side-t">Inspect the decision rule</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Trade study reference sheet</a><a href="glossary_EN.html">Decision glossary</a><a href="mistakes_EN.html">Common trade study mistakes</a><a href="decision-analysis-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Engineering Decisions and Trade Studies · Reference</div>
+  <h1 class="module-title">Common trade study mistakes</h1>
+  <p class="module-lead">A short audit before the order goes out.</p></div>
+  <div class="content"><span class="section-anchor" id="inputs"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Inspect the rows</h2></div>
+<p><strong>The largest bank wins on points.</strong> Check its <a href="module_01_EN.html#screen">space margin</a>. Extra storage cannot buy floor space in a fixed room.</p>
+<p><strong>The sale receipt appears twice.</strong> If the removal invoice is net of salvage, enter zero in the separate salvage column. Reconcile each amount to one dated event.</p>
+<p><strong>Adding an irrelevant design reverses the ranking.</strong> Look for automatic rescaling to the latest minimum and maximum. Restore the agreed <a href="module_03_EN.html#curve">anchors</a> or ask the panel to approve new swings.</p>
+<span class="section-anchor" id="decision"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Inspect the decision rule</h2></div>
+<p><strong>Every point on the frontier should win somewhere.</strong> Try the <a href="module_04_EN.html#switch">45% midpoint</a>. A weighted sum can skip a nondominated point.</p>
+<p><strong>The pilot saves as much as perfect information.</strong> Check the order chosen in each branch. If it depends on the unobserved state as well as the signal, the calculation has given the pilot foresight.</p>
+<p><strong>The average fits the cap.</strong> A bill of 54 can exceed a limit of 40 despite a mean of 39.6. Apply hard limits to the states covered by the agreement.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Engineering Decisions and Trade Studies</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

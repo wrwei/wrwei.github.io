@@ -1,0 +1,111 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>谁参与决定领取方式？ · 需求工程</title>
+  <meta name="description" content="教师提出用手机领取，学生到场时手机却没电了。查明提议中哪些内容是每个人真正在意的。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">需求工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>谁参与决定领取方式？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>柜位没有反应时怎么办？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一次写清一项可检验的义务<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>允许多少次响应超时？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>测试能发现错误放行吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更后哪些证据会失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——主持验收评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#listen"><span class="num">1</span><span class="side-t">请对方回忆最近一次遇到困难的早晨</span></a><a href="#conflict"><span class="num">2</span><span class="side-t">先在小范围内寻找冲突</span></a><a href="#validation"><span class="num">3</span><span class="side-t">把需要交回提出者确认</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a><a href="requirements-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">需求工程 · 相关方与运行方式</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>谁参与决定领取方式？</h1>
+  <p class="module-lead">教师提出用手机领取，学生到场时手机却没电了。查明提议中哪些内容是每个人真正在意的。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 集合基础与分析设计提议的意愿</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分利益相关方的需要与建议手段</li><li>围绕具体事件安排访谈</li><li>识别提议冲突与尚未征询的意见</li></ul></section>
+  <div class="content"><span class="section-anchor" id="listen"></span>
+<div class="section-header"><span class="section-num">1</span><h2>请对方回忆最近一次遇到困难的早晨</h2></div>
+<p>某大学在课前出借录音套件。预算负责人建议使用手机应用。<strong>利益相关方</strong>能影响服务或受其影响。预算负责人有权批准支出，但手机没电的学生承担的后果不会写进采购单。先观察一次繁忙时段的领取活动，再分别访谈各个角色，避免不加讨论就采用职位最高者的方案。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th>要还原的事件</th>
+<th>候选需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>学生</td>
+<td>排队时电池耗尽</td>
+<td>N1。及时知道能否领取或应求助，即使没有手机也能获知</td>
+</tr>
+<tr>
+<td>保管员</td>
+<td>一份预约出现两张回执</td>
+<td>N2。每份预约只对应一次可追责的交付</td>
+</tr>
+<tr>
+<td>管理员</td>
+<td>有人在没反应的柜位旁一直等</td>
+<td>N3。在有人监督的情况下恢复停滞的领取流程</td>
+</tr>
+</tbody>
+</table></div>
+<p>问学生“你接下来做了什么，怎么知道该去哪里？”请管理员演示上次干预过程，把时间戳与学生的叙述对照。记下分歧。两张回执可能只是重印。推断发生两次交付前，先核查实物去向。</p>
+<span class="section-anchor" id="conflict"></span>
+<div class="section-header"><span class="section-num">2</span><h2>先在小范围内寻找冲突</h2></div>
+<p>考虑三种启动领取的候选方式。本练习把每份访谈答复当作一组可接受方式。求交集可以检查给定选项能否同时满足各方。有人拒绝时，还要追问原因以及谁有权作出限制。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">重新讨论一项拟定的限制</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+
+views = {'buyer': {'phone'}, 'student': {'card', 'desk'},
+         'clerk': {'phone', 'card'}}
+for a, b in combinations(views, 2):
+    if views[a].isdisjoint(views[b]):
+        print(a, b)
+print(sorted(set.intersection(*views.values())))
+views['buyer'].add('card')
+print(sorted(set.intersection(*views.values())))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+
+views = {<span class="py-str">'buyer'</span>: {<span class="py-str">'phone'</span>}, <span class="py-str">'student'</span>: {<span class="py-str">'card'</span>, <span class="py-str">'desk'</span>},
+         <span class="py-str">'clerk'</span>: {<span class="py-str">'phone'</span>, <span class="py-str">'card'</span>}}
+<span class="py-kw">for</span> a, b <span class="py-kw">in</span> <span class="py-fn">combinations</span>(views, <span class="py-num">2</span>):
+    <span class="py-kw">if</span> views[a].<span class="py-fn">isdisjoint</span>(views[b]):
+        <span class="py-bi">print</span>(a, b)
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(set.<span class="py-fn">intersection</span>(*views.<span class="py-fn">values</span>())))
+views[<span class="py-str">'buyer'</span>].<span class="py-fn">add</span>(<span class="py-str">'card'</span>)
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(set.<span class="py-fn">intersection</span>(*views.<span class="py-fn">values</span>())))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>buyer student
+[]
+['card']</code></pre></div>
+<p>采购方起初坚持手机领取，目的是避免再给一个服务台配人。利用现有终端刷卡也无需另设服务台，因此采购方同意考虑。交集现在包含刷卡方式，其可用性与成本仍有待调查。</p>
+</div>
+<span class="section-anchor" id="validation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>把需要交回提出者确认</h2></div>
+<p>分别记录发言人、观察到的事件、解释和确认日期。用丢卡情景把 N1 复述给学生确认。问教师转人工处理最多可以用多久才不会错过录音练习。向整备技术员了解归还情况。即使领取方式得到各方同意，维护问题和“及时”的含义仍未解决。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">隐藏的方案</span></div>
+<p>“我需要二维码，这样才知道去哪里领”中的哪些词指定了手段？改写这项需要。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>二维码是一种手段。“我需要在离开队伍前认出正确的领取地点”描述了结果。还要向提出者确认时间条件。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">遗漏的访谈</span></div>
+<p>刷卡方案已得到三位受访者同意。给出一个可能说明它不适合另一群体的具体观察。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>观察一名预约有效但尚未领到校园卡的访学学生。如果这种方式把他们排除在外，就要重新核对服务人群，协商人工替代途径。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">两两都能达成一致</span></div>
+<p>各方两两都能达成一致，三方却无法一致，这可能吗？用原有方式给出三个集合。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>采购方接受手机或服务台，学生接受刷卡或服务台，管理员接受手机或刷卡。每一对都共享一种方式，却没有三方都接受的方式。宣布一致前要检查完整交集。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项记录了需要？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">找到分配的柜位</button></li><li><button type="button" class="quiz-opt" data-i="1">安装特定屏幕</button></li><li><button type="button" class="quiz-opt" data-i="2">打印某种条码</button></li></ol><div class="quiz-expl" hidden>多种设计都可以帮助定位柜位。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>什么有助于解释两张回执？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">纸张大小</button></li><li><button type="button" class="quiz-opt" data-i="1">供应商偏好</button></li><li><button type="button" class="quiz-opt" data-i="2">核查实物去向</button></li></ol><div class="quiz-expl" hidden>重印并不会改变实物由谁持有。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>修改后交集里还剩哪种选项？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">手机</button></li><li><button type="button" class="quiz-opt" data-i="1">刷卡</button></li><li><button type="button" class="quiz-opt" data-i="2">服务台</button></li></ol><div class="quiz-expl" hidden>三方现在都接受刷卡。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">需求工程</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">柜位没有反应时怎么办？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

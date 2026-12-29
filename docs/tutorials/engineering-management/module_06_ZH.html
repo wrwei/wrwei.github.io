@@ -1,0 +1,103 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>变更受控配置 · 技术规划、风险与变更</title>
+  <meta name="description" content="运营方希望每条导出记录增加路线代码。旧台架报告真实有效，但它还能支持拟议中的扫描器吗？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">技术规划、风险与变更</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>先规划交付，再安排工作<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>找出决定工期的路径<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一名工程师，两项并行工作<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>让风险登记册指导计划<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在统一时点报告进展<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>变更受控配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：主持就绪评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#baseline"><span class="num">1</span><span class="side-t">识别起点</span></a><a href="#impact"><span class="num">2</span><span class="side-t">沿依赖关系追踪</span></a><a href="#control"><span class="num">3</span><span class="side-t">决策并记录变更</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a><a href="engineering-management-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">技术规划、风险与变更 · 监控、变更与评审</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>变更受控配置</h1>
+  <p class="module-lead">运营方希望每条导出记录增加路线代码。旧台架报告真实有效，但它还能支持拟议中的扫描器吗？</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 第 9 天进展与工作包证据</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>识别配置基线中的各项内容</li><li>追踪直接与间接变更影响</li><li>区分批准、实施与关闭</li></ul></section>
+  <div class="content"><span class="section-anchor" id="baseline"></span>
+<div class="section-header"><span class="section-num">1</span><h2>识别起点</h2></div>
+<p><strong>配置项</strong>是作为一个单元受控的产品或记录。第 9 天的台架基线把接口 S1、构建 B1、台架规程 T1、输入标签 L1 和报告 D1 关联起来。记录准确的修订号、存放位置、状态及批准人。外壳尚待完成，将列入后续发布清单。基线明确共同获认可的版本，可涵盖软件、硬件与文档。</p>
+<p>变更请求 CR7 拟在 S2 中把路线代码设为必填项。旧导入程序可能拒绝新增字段。请运营方提供兼容的测试导入程序及代码缺失、重复、有效的样例。保留 D1 作为原配置的证据。它无法证明新构建 B2 兼容。</p>
+<span class="section-anchor" id="impact"></span>
+<div class="section-header"><span class="section-num">2</span><h2>沿依赖关系追踪</h2></div>
+<p>影响图的箭头从被依赖项指向使用它的项目。接口变化可能同时影响代码和测试。路线证据依赖台架与装配报告。台架报告发生变化时沿箭头向前追到路线试验，无须逆行追到外壳。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">找出包含间接使用者的评审集合</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="uses = {'schema': ['build','procedure','importer'],
+        'build': ['bench','guide'], 'procedure': ['bench'],
+        'labels': ['bench'], 'importer': ['bench'],
+        'shell': ['fit'], 'fit': ['route'], 'bench': ['route'],
+        'route': ['release'], 'guide': ['release']}
+
+def affected(item):
+    seen = set()
+    pending = [item]
+    while pending:
+        current = pending.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        pending.extend(uses.get(current, []))
+    return sorted(seen)
+
+print(affected('schema'))
+print(affected('shell'))">复制</button></div><pre class="pycode-body"><code>uses = {<span class="py-str">'schema'</span>: [<span class="py-str">'build'</span>,<span class="py-str">'procedure'</span>,<span class="py-str">'importer'</span>],
+        <span class="py-str">'build'</span>: [<span class="py-str">'bench'</span>,<span class="py-str">'guide'</span>], <span class="py-str">'procedure'</span>: [<span class="py-str">'bench'</span>],
+        <span class="py-str">'labels'</span>: [<span class="py-str">'bench'</span>], <span class="py-str">'importer'</span>: [<span class="py-str">'bench'</span>],
+        <span class="py-str">'shell'</span>: [<span class="py-str">'fit'</span>], <span class="py-str">'fit'</span>: [<span class="py-str">'route'</span>], <span class="py-str">'bench'</span>: [<span class="py-str">'route'</span>],
+        <span class="py-str">'route'</span>: [<span class="py-str">'release'</span>], <span class="py-str">'guide'</span>: [<span class="py-str">'release'</span>]}
+
+<span class="py-kw">def</span> <span class="py-def">affected</span>(item):
+    seen = <span class="py-bi">set</span>()
+    pending = [item]
+    <span class="py-kw">while</span> pending:
+        current = pending.<span class="py-fn">pop</span>()
+        <span class="py-kw">if</span> current <span class="py-kw">in</span> seen:
+            <span class="py-kw">continue</span>
+        seen.<span class="py-fn">add</span>(current)
+        pending.<span class="py-fn">extend</span>(uses.<span class="py-fn">get</span>(current, []))
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(seen)
+
+<span class="py-bi">print</span>(<span class="py-fn">affected</span>(<span class="py-str">'schema'</span>))
+<span class="py-bi">print</span>(<span class="py-fn">affected</span>(<span class="py-str">'shell'</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>['bench', 'build', 'guide', 'importer', 'procedure', 'release', 'route', 'schema']
+['fit', 'release', 'route', 'shell']</code></pre></div>
+<p>可达集合给出待评审清单。逐项决定修订、重取证据或说明复用理由。缺失的边可能掩盖影响。还要另查记录变长是否影响离线容量，将该测量加入复测计划。</p>
+</div>
+<span class="section-anchor" id="control"></span>
+<div class="section-header"><span class="section-num">3</span><h2>决策并记录变更</h2></div>
+<p>变更负责人登记原因、紧迫程度、受影响基线和包括暂缓在内的选项。工程师估算工作量、风险与回退步骤。站点主管和技术负责人评估接口兼容性、经费及第 16 天的承诺，再授权具体范围。记录决定与理由，包括否决的情况。</p>
+<p>获批后在单独的候选配置中构建 B2。针对指定导入程序，用 L1 和新增案例执行 T2。检查恢复功能并复测离线容量。只有实际设备、更新指南、报告和发布清单一致且授权评审人认可证据后，才关闭 CR7。尝试回退前要确保仍能读取两个版本写入的记录。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">识别证据</span></div>
+<p>D1 标注 B1 与 T1。出现 B2 后还能支持什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>它支持在 T1 条件下测试过的 B1 配置。应保留供对照，但不能直接说明 B2 的测试结果。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">追踪较小变更</span></div>
+<p>只有输入标签变化。按图哪些项目进入评审集合？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>从标签出发，依次到台架报告、路线试验与发布，共四项。没有从台架报告返回构建的反向边。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">遗漏的依赖</span></div>
+<p>指南要求员工即使使用旧构建也要手动输入路线代码。如何检验影响图和发布配置是否充分？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>把指南直接关联到它解释的模式，增加从模式到指南的边。对每种受支持的构建和导入程序逐步执行指南。若 B1 没有此字段，应提供分版本指南或将 B1 排除在该发布声明之外。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项指定获认可的组合？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">配置基线</button></li><li><button type="button" class="quiz-opt" data-i="1">文件夹中最新的文件</button></li><li><button type="button" class="quiz-opt" data-i="2">未经评审的申请</button></li></ol><div class="quiz-expl" hidden>基线共同标识相关修订版本。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>可达性说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所到文件必须全部修改。</button></li><li><button type="button" class="quiz-opt" data-i="1">所到项目应纳入评审。</button></li><li><button type="button" class="quiz-opt" data-i="2">未涉及项目绝不会失败。</button></li></ol><div class="quiz-expl" hidden>具体影响仍需工程判断。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>本例中什么条件允许关闭请求？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">写入新字段</button></li><li><button type="button" class="quiz-opt" data-i="1">仅预算获批</button></li><li><button type="button" class="quiz-opt" data-i="2">实施后的证据获认可且记录核对一致</button></li></ol><div class="quiz-expl" hidden>变更授权先于实施结果的验证。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">在统一时点报告进展</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目实践：主持就绪评审</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

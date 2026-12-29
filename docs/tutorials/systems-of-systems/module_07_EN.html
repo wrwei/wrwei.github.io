@@ -1,0 +1,143 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — negotiate a festival service agreement · Systems of Systems and Resilience</title>
+  <meta name="description" content="The festival can hire a shared coach and staff a backup desk. Decide what to reserve in advance and what a dispatcher can choose after a disruption is reported.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-of-systems" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Systems of Systems and Resilience</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who can deliver a festival journey?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Two valid tickets, one disputed entry<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When does the connection disappear?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where does the queue move?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When has service recovered?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which partner upgrades first?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — negotiate a festival service agreement<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Joint service reference sheet</a><a href="glossary_EN.html">Systems of systems glossary</a><a href="mistakes_EN.html">Mistakes at organisational boundaries</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#offer"><span class="num">1</span><span class="side-t">Negotiate with both towns</span></a><a href="#plans"><span class="num">2</span><span class="side-t">Show how the plan works</span></a><a href="#evidence"><span class="num">3</span><span class="side-t">Obtain the signatures</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Joint service reference sheet</a><a href="glossary_EN.html">Systems of systems glossary</a><a href="mistakes_EN.html">Mistakes at organisational boundaries</a><a href="systems-of-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Systems of Systems and Resilience · Evolution and recovery</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — negotiate a festival service agreement</h1>
+  <p class="module-lead">The festival can hire a shared coach and staff a backup desk. Decide what to reserve in advance and what a dispatcher can choose after a disruption is reported.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need The journey, capacity and recovery models in Modules 1–6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Write a collective target with a minimum for each community</li><li>Separate advance commitments from contingent decisions</li><li>Construct a witness for each scenario and identify an uncovered case</li></ul></section>
+  <div class="content"><span class="section-anchor" id="offer"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Negotiate with both towns</h2></div>
+<p>At a later concert 60 people travel from East and 40 from West. The towns ask for at least 90 admissions in all and at least 80% of each town’s group. Thus the separate floors are 48 and 32. Choose the least costly advance reservation that meets all three conditions in every listed scenario.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>East seats</th>
+<th>West seats</th>
+<th>Gate slots</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal</td>
+<td>60</td>
+<td>40</td>
+<td>100</td>
+</tr>
+<tr>
+<td>East disruption</td>
+<td>35</td>
+<td>40</td>
+<td>100</td>
+</tr>
+<tr>
+<td>West disruption</td>
+<td>60</td>
+<td>20</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Reader outage</td>
+<td>60</td>
+<td>40</td>
+<td>70</td>
+</tr>
+</tbody>
+</table></div>
+<p>A coach adds fifteen seats to <strong>one</strong> town for four points. A compatible fallback desk adds twenty gate slots for three points. Reserve each at most once. Timely reports allow coach dispatch to either town. All counted seats arrive before processing starts. The depot and desk each confirm staffing.</p>
+<span class="section-anchor" id="plans"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Show how the plan works</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Find a dispatch and two admission counts for each case</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+cases = [(60,40,100),(35,40,100),(60,20,100),(60,40,70)]
+def response(case, coach, desk):
+    e,w,g = case
+    for route in (['-', 'E', 'W'] if coach else ['-']):
+        east = min(60,e+15*(route == 'E'))
+        west = min(40,w+15*(route == 'W'))
+        for x in range(48,east+1):
+            for y in range(32,west+1):
+                if 90 &lt;= x+y &lt;= g+20*desk:
+                    return route,x,y
+    return None
+
+plans = []
+for c,d in product((0,1),repeat=2):
+    replies = [response(s,c,d) for s in cases]
+    print(c,d,replies)
+    if all(replies):
+        plans.append(4*c+3*d)
+assert min(plans) == 7">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+cases = [(<span class="py-num">60</span>,<span class="py-num">40</span>,<span class="py-num">100</span>),(<span class="py-num">35</span>,<span class="py-num">40</span>,<span class="py-num">100</span>),(<span class="py-num">60</span>,<span class="py-num">20</span>,<span class="py-num">100</span>),(<span class="py-num">60</span>,<span class="py-num">40</span>,<span class="py-num">70</span>)]
+<span class="py-kw">def</span> <span class="py-def">response</span>(<span class="py-kw">case</span>, coach, desk):
+    e,w,g = <span class="py-kw">case</span>
+    <span class="py-kw">for</span> route <span class="py-kw">in</span> ([<span class="py-str">'-'</span>, <span class="py-str">'E'</span>, <span class="py-str">'W'</span>] <span class="py-kw">if</span> coach <span class="py-kw">else</span> [<span class="py-str">'-'</span>]):
+        east = <span class="py-bi">min</span>(<span class="py-num">60</span>,e+<span class="py-num">15</span>*(route == <span class="py-str">'E'</span>))
+        west = <span class="py-bi">min</span>(<span class="py-num">40</span>,w+<span class="py-num">15</span>*(route == <span class="py-str">'W'</span>))
+        <span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">48</span>,east+<span class="py-num">1</span>):
+            <span class="py-kw">for</span> y <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">32</span>,west+<span class="py-num">1</span>):
+                <span class="py-kw">if</span> <span class="py-num">90</span> &lt;= x+y &lt;= g+<span class="py-num">20</span>*desk:
+                    <span class="py-kw">return</span> route,x,y
+    <span class="py-kw">return</span> <span class="py-kw">None</span>
+
+plans = []
+<span class="py-kw">for</span> c,d <span class="py-kw">in</span> <span class="py-fn">product</span>((<span class="py-num">0</span>,<span class="py-num">1</span>),repeat=<span class="py-num">2</span>):
+    replies = [<span class="py-fn">response</span>(s,c,d) <span class="py-kw">for</span> s <span class="py-kw">in</span> cases]
+    <span class="py-bi">print</span>(c,d,replies)
+    <span class="py-kw">if</span> <span class="py-bi">all</span>(replies):
+        plans.<span class="py-fn">append</span>(<span class="py-num">4</span>*c+<span class="py-num">3</span>*d)
+<span class="py-kw">assert</span> <span class="py-bi">min</span>(plans) == <span class="py-num">7</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0 0 [('-', 50, 40), None, None, None]
+0 1 [('-', 50, 40), None, None, ('-', 50, 40)]
+1 0 [('-', 50, 40), ('E', 50, 40), ('W', 55, 35), None]
+1 1 [('-', 50, 40), ('E', 50, 40), ('W', 55, 35), ('-', 50, 40)]</code></pre></div>
+<p>The search stops at the first sufficient allocation. Extra seats need not go unused in operation. Without the desk the outage caps entry at 70. Without the coach either town can fall below its floor. Even with both resources, a fixed coach destination would fail one disruption.</p>
+</div>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Obtain the signatures</h2></div>
+<p>Submit the reservations, scenario responses, the latest dispatch notice supported by a timed rehearsal and the authority to redirect the coach. Ask the desk to demonstrate both ticket versions. Include a joint exercise with late reports and a review trigger for the next timetable change. State which outcomes the agreement excludes.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Total alone</span></div>
+<p>Would 60 East and 30 West pass?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The total is 90 but West needs 32. The agreement fails.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Two simultaneous losses</span></div>
+<p>Test the unlisted case with 35 East seats, 20 West seats and 100 gate slots.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Even with a coach only <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>35</mn><mo>+</mo><mn>20</mn><mo>+</mo><mn>15</mn><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">35+20+15=70</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">35</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">70</span></span></span></span> people can travel. More gate capacity cannot help.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Lose the information</span></div>
+<p>Reports now arrive after dispatch. Which part of the argument breaks?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>We used a different dispatch for each observed case. Now a single dispatch must cover indistinguishable cases. Sending East leaves West at 20 in its disruption. Sending West leaves East at 35 in its disruption.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is fixed before any report?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Which disruption occurs</button></li><li><button type="button" class="quiz-opt" data-i="1">Resource reservations</button></li><li><button type="button" class="quiz-opt" data-i="2">Which town needs the coach</button></li></ol><div class="quiz-expl" hidden>Dispatch may depend on a timely report.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why test the desk’s message versions?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only usable slots count towards the plan.</button></li><li><button type="button" class="quiz-opt" data-i="1">Testing creates coach seats.</button></li><li><button type="button" class="quiz-opt" data-i="2">The desk controls the weather.</button></li></ol><div class="quiz-expl" hidden>Interoperability underpins the capacity assumption.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What has the search established?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A guarantee under every possible disruption</button></li><li><button type="button" class="quiz-opt" data-i="1">A probability of future success</button></li><li><button type="button" class="quiz-opt" data-i="2">Feasibility for every listed case under the assumptions</button></li></ol><div class="quiz-expl" hidden>The scenario list limits the claim.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Which partner upgrades first?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

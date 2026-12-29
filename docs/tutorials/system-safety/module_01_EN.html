@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A lost mosaic and a hazardous state · System Safety and Assurance</title>
+  <meta name="description" content="A tabletop mosaic survives an incorrect permission to clear it. What should the club record when nothing was lost?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Safety and Assurance</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>A lost mosaic and a hazardous state<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Follow one failure through the club<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Which combinations open the gate?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How often could a pattern disappear?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When correct actions come in the wrong order<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What would make the argument fail?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — challenge the mosaic handover<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#boundary"><span class="num">1</span><span class="side-t">Choose what matters</span></a><a href="#chain"><span class="num">2</span><span class="side-t">Name the links</span></a><a href="#trace"><span class="num">3</span><span class="side-t">Inspect snapshots just before action</span></a><a href="#compete"><span class="num">4</span><span class="side-t">A competing loss</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a><a href="system-safety-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Safety and Assurance · Losses and causes</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>A lost mosaic and a hazardous state</h1>
+  <p class="module-lead">A tabletop mosaic survives an incorrect permission to clear it. What should the club record when nothing was lost?</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Boolean logic and simple event sequences</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate a loss, a hazard and a cause</li><li>State a constraint at the system boundary</li><li>Detect exposure even when nobody acts</li></ul></section>
+  <div class="content"><span class="section-anchor" id="boundary"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Choose what matters</h2></div>
+<p>In a fictional puzzle club, a player arranges coloured tiles on a virtual board. Each edit creates a new revision. A scrapbook can hold a complete copy of the current pattern. The next player wants a blank board. A facilitator may press Clear only when a panel offers that action. Clearing removes the board contents immediately. The player values the latest pattern, even if an earlier one survives.</p>
+<p>The club treats loss of a pattern and loss of a turn as the only consequences in this classroom model. Its boundary includes players, facilitator, board, scrapbook and panel. No real equipment or physical hazards are modelled.</p>
+<span class="section-anchor" id="chain"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Name the links</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Description</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>The last copy of the current pattern disappears</td>
+<td>Loss the club wishes to prevent</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>Clear is enabled while the current pattern has no complete scrapbook copy</td>
+<td>Hazardous state that can lead to L1</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>Enable Clear only with a complete current copy</td>
+<td>Constraint excluding H1</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>A delayed receipt refers to a previous revision</td>
+<td>Possible cause of H1 if accepted</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>hazard</strong> is a system state or condition that can lead to loss in a relevant context. L1 can follow H1 when the facilitator presses Clear before any correction. A receipt can be late without H1 if the panel checks its revision. Follow the chain in both directions before proposing controls.</p>
+<span class="section-anchor" id="trace"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Inspect snapshots just before action</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Find a hazardous opportunity without a loss</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def classify(revision, complete, enabled, pressed):
+    assert not pressed or enabled
+    hazard = enabled and revision not in complete
+    return hazard, hazard and pressed
+
+turns = [(3, {2}, True, False), (3, {2}, True, True),
+         (3, {2, 3}, True, True), (3, set(), False, False)]
+for turn in turns:
+    print(*classify(*turn))
+assert sum(classify(*x)[0] for x in turns) == 2">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">classify</span>(revision, complete, enabled, pressed):
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> pressed <span class="py-kw">or</span> enabled
+    hazard = enabled <span class="py-kw">and</span> revision <span class="py-kw">not</span> <span class="py-kw">in</span> complete
+    <span class="py-kw">return</span> hazard, hazard <span class="py-kw">and</span> pressed
+
+turns = [(<span class="py-num">3</span>, {<span class="py-num">2</span>}, <span class="py-kw">True</span>, <span class="py-kw">False</span>), (<span class="py-num">3</span>, {<span class="py-num">2</span>}, <span class="py-kw">True</span>, <span class="py-kw">True</span>),
+         (<span class="py-num">3</span>, {<span class="py-num">2</span>, <span class="py-num">3</span>}, <span class="py-kw">True</span>, <span class="py-kw">True</span>), (<span class="py-num">3</span>, <span class="py-bi">set</span>(), <span class="py-kw">False</span>, <span class="py-kw">False</span>)]
+<span class="py-kw">for</span> turn <span class="py-kw">in</span> turns:
+    <span class="py-bi">print</span>(*<span class="py-fn">classify</span>(*turn))
+<span class="py-kw">assert</span> <span class="py-bi">sum</span>(<span class="py-fn">classify</span>(*x)[<span class="py-num">0</span>] <span class="py-kw">for</span> x <span class="py-kw">in</span> turns) == <span class="py-num">2</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>True False
+True True
+False False
+False False</code></pre></div>
+<p>Each row is a separate turn with no changes between the snapshot and possible press. The first violates S1 although the facilitator abstains. The second ends in L1. The third destroys the board but preserves the pattern. The fourth blocks the action.</p>
+</div>
+<span class="section-anchor" id="compete"></span>
+<div class="section-header"><span class="section-num">4</span><h2>A competing loss</h2></div>
+<p>Permanently hiding Clear would satisfy S1 in this model. It would also prevent the next player starting. Record L2 as a lost turn and H2 as a panel that stays blocked despite a complete current copy and a pending handover until the turn deadline. Investigate both constraints when judging a change.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">An old copy</span></div>
+<p>Revision 8 is on the board. Only revision 7 is saved and Clear is enabled. Name the hazard and the loss if nobody acts.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>H1 is present because revision 8 lacks a copy. No L1 occurs while nobody clears or otherwise changes the board.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A backwards implication</span></div>
+<p>Does S1 require Clear to be enabled whenever a copy exists?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>No. S1 states that permission implies a copy. The converse would require a separate rule, with timing and handover conditions to address H2.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">An omitted path</span></div>
+<p>A new shortcut can clear a board while the panel is blocked. Show why S1 no longer covers L1 and revise the constraint.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Start with no current copy and a blocked panel, then invoke the shortcut. S1 holds for the panel but L1 occurs. Require every clearing path to check for a complete current copy at the moment of removal and inventory all such paths.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which item describes an actual loss?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">H1</button></li><li><button type="button" class="quiz-opt" data-i="1">C1</button></li><li><button type="button" class="quiz-opt" data-i="2">L1</button></li></ol><div class="quiz-expl" hidden>The pattern has disappeared in L1.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What establishes H1?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Permission without a current copy</button></li><li><button type="button" class="quiz-opt" data-i="1">A delayed receipt alone</button></li><li><button type="button" class="quiz-opt" data-i="2">A saved current copy</button></li></ol><div class="quiz-expl" hidden>The dangerous combination includes permission.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why track L2?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It changes the colour of a tile</button></li><li><button type="button" class="quiz-opt" data-i="1">Blocking every handover sacrifices turns</button></li><li><button type="button" class="quiz-opt" data-i="2">It makes H1 impossible</button></li></ol><div class="quiz-expl" hidden>A control can create a different loss.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">System Safety and Assurance</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Follow one failure through the club</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

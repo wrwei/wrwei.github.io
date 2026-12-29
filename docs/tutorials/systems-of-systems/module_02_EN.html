@@ -1,0 +1,97 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Two valid tickets, one disputed entry · Systems of Systems and Resilience</title>
+  <meta name="description" content="The exchange accepts a ticket at the same instant the theatre refuses it. Both systems parsed the message successfully. Locate the disagreement.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-of-systems" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Systems of Systems and Resilience</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who can deliver a festival journey?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Two valid tickets, one disputed entry<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When does the connection disappear?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where does the queue move?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When has service recovered?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which partner upgrades first?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — negotiate a festival service agreement<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Joint service reference sheet</a><a href="glossary_EN.html">Systems of systems glossary</a><a href="mistakes_EN.html">Mistakes at organisational boundaries</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#schema"><span class="num">1</span><span class="side-t">Can both sides read the fields?</span></a><a href="#instant"><span class="num">2</span><span class="side-t">One instant, two clocks</span></a><a href="#joint"><span class="num">3</span><span class="side-t">What happens after a rejection?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Joint service reference sheet</a><a href="glossary_EN.html">Systems of systems glossary</a><a href="mistakes_EN.html">Mistakes at organisational boundaries</a><a href="systems-of-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Systems of Systems and Resilience · Independent systems, shared outcomes</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Two valid tickets, one disputed entry</h1>
+  <p class="module-lead">The exchange accepts a ticket at the same instant the theatre refuses it. Both systems parsed the message successfully. Locate the disagreement.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The ticket exchange in Module 1 and basic time arithmetic</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish structure from meaning and agreed action</li><li>Preserve identity and time when crossing a boundary</li><li>Design boundary cases that test both operators</li></ul></section>
+  <div class="content"><span class="section-anchor" id="schema"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Can both sides read the fields?</h2></div>
+<p>A booking carries an issuer, a local reference, a performance and two times. The exchange treats a reference as text scoped to the issuer. The theatre imports it as a number. Both accept <code>007</code>. Trouble arrives when issuer A also sells <code>7</code> or issuer B sells <code>007</code>. A local key has escaped its namespace.</p>
+<p>Use the pair of issuer and exact reference for an issuer that promises never to reuse a reference. If references restart per performance, include performance too. Agree who publishes that rule, how an update supersedes an earlier record and what a missing issuer means. A valid message shape settles none of these decisions.</p>
+<span class="section-anchor" id="instant"></span>
+<div class="section-header"><span class="section-num">2</span><h2>One instant, two clocks</h2></div>
+<p>Set admission to the half-open interval <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[a,b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span> of actual instants. Include the opening instant and exclude the closing instant. Require an explicit numeric offset from UTC on each timestamp. This example uses whole seconds on a single date. A recurring local-time event also needs rules for seasonal clock changes.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Test the two boundaries using different clock offsets</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from datetime import datetime, timezone
+
+def instant(s):
+    t = datetime.fromisoformat(s)
+    if t.utcoffset() is None:
+        raise ValueError(&quot;missing offset&quot;)
+    return t.astimezone(timezone.utc)
+
+a = instant(&quot;2026-06-10T19:00:00+02:00&quot;)
+b = instant(&quot;2026-06-10T19:30:00+02:00&quot;)
+for clock in (&quot;16:59:59&quot;,&quot;17:00:00&quot;,&quot;17:29:59&quot;,&quot;17:30:00&quot;):
+    t = instant(&quot;2026-06-10T&quot;+clock+&quot;+00:00&quot;)
+    print(clock, a &lt;= t &lt; b)
+keys = [('A','007'),('A','7'),('B','007')]
+print(len(set(keys)), len({int(k) for _,k in keys}))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> datetime <span class="py-kw">import</span> datetime, timezone
+
+<span class="py-kw">def</span> <span class="py-def">instant</span>(s):
+    t = datetime.<span class="py-fn">fromisoformat</span>(s)
+    <span class="py-kw">if</span> t.<span class="py-fn">utcoffset</span>() <span class="py-kw">is</span> <span class="py-kw">None</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;missing offset&quot;</span>)
+    <span class="py-kw">return</span> t.<span class="py-fn">astimezone</span>(timezone.utc)
+
+a = <span class="py-fn">instant</span>(<span class="py-str">&quot;2026-06-10T19:00:00+02:00&quot;</span>)
+b = <span class="py-fn">instant</span>(<span class="py-str">&quot;2026-06-10T19:30:00+02:00&quot;</span>)
+<span class="py-kw">for</span> clock <span class="py-kw">in</span> (<span class="py-str">&quot;16:59:59&quot;</span>,<span class="py-str">&quot;17:00:00&quot;</span>,<span class="py-str">&quot;17:29:59&quot;</span>,<span class="py-str">&quot;17:30:00&quot;</span>):
+    t = <span class="py-fn">instant</span>(<span class="py-str">&quot;2026-06-10T&quot;</span>+clock+<span class="py-str">&quot;+00:00&quot;</span>)
+    <span class="py-bi">print</span>(clock, a &lt;= t &lt; b)
+keys = [(<span class="py-str">'A'</span>,<span class="py-str">'007'</span>),(<span class="py-str">'A'</span>,<span class="py-str">'7'</span>),(<span class="py-str">'B'</span>,<span class="py-str">'007'</span>)]
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(<span class="py-bi">set</span>(keys)), <span class="py-bi">len</span>({<span class="py-bi">int</span>(k) <span class="py-kw">for</span> _,k <span class="py-kw">in</span> keys}))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>16:59:59 False
+17:00:00 True
+17:29:59 True
+17:30:00 False
+3 1</code></pre></div>
+<p>An inclusive end at either site changes exactly the last verdict in this test. Dropping both the issuer and leading zeros collapses three references into one. Keep both tests even if the current sample contains a single issuer.</p>
+</div>
+<span class="section-anchor" id="joint"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What happens after a rejection?</h2></div>
+<p>Give both organisations the same four timestamped cases and expected outcomes. Compare the decisions at the gate with the exchange log. If an offset is absent, refer the ticket for review under a named desk procedure. Rehearse the handoff, including what the visitor hears and who may override a result. This tests the work that follows a message.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Last valid second</span></div>
+<p>Which whole second in UTC is the last acceptable one?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>17:29:59. At 17:30:00 the interval has ended.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Keep the issuer only</span></div>
+<p>How many distinct keys survive if references become numbers but issuers are kept?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Two. A’s two identifiers coincide. B’s remains distinct.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">When day changes</span></div>
+<p>An event starts at 00:10 with an offset of two hours ahead of UTC. How can a date-only join fail?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>It is 22:10 on the previous UTC date. Match a performance identifier and compare instants, keeping the local display date separately.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does successful parsing establish?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Admission is guaranteed.</button></li><li><button type="button" class="quiz-opt" data-i="1">The reference is globally unique.</button></li><li><button type="button" class="quiz-opt" data-i="2">The parser accepted the representation.</button></li></ol><div class="quiz-expl" hidden>Meaning needs additional agreement.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why preserve leading zeros?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">All identifiers are quantities.</button></li><li><button type="button" class="quiz-opt" data-i="1">The issuer distinguishes the text forms.</button></li><li><button type="button" class="quiz-opt" data-i="2">They change the clock offset.</button></li></ol><div class="quiz-expl" hidden>The issuer defines identity.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What is the agreed response to an absent offset?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Refer to the desk for review</button></li><li><button type="button" class="quiz-opt" data-i="1">Assume the gate clock’s zone</button></li><li><button type="button" class="quiz-opt" data-i="2">Admit automatically</button></li></ol><div class="quiz-expl" hidden>The contract includes the exception path.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Who can deliver a festival journey?</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">When does the connection disappear?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

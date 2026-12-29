@@ -1,0 +1,125 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目实战——服务台要调班吗？ · 系统思维与生命周期</title>
+  <meta name="description" content="两周的预约总数相同，只有其中一周在周一迎来六名学生。为试点提出一项整备间和教师都能核查的建议。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-thinking" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统思维与生命周期</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>按谁的时钟衡量成效？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>责任边界在哪里？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>为什么两个架子都满了，周转反而停了？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用昨天的队列安排今天的班次<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>试点要回答什么问题？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>最后一套由谁接收？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目实战——服务台要调班吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">系统思维速查表</a><a href="glossary_ZH.html">系统思维术语表</a><a href="mistakes_ZH.html">系统思维中的常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">试验前先约定问题</span></a><a href="#trial"><span class="num">2</span><span class="side-t">先预测周一</span></a><a href="#recommendation"><span class="num">3</span><span class="side-t">限定建议的适用范围</span></a><a href="#submission"><span class="num">4</span><span class="side-t">提交决策记录</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">系统思维速查表</a><a href="glossary_ZH.html">系统思维术语表</a><a href="mistakes_ZH.html">系统思维中的常见错误</a><a href="systems-thinking-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统思维与生命周期 · 从试点到退役</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目实战——服务台要调班吗？</h1>
+  <p class="module-lead">两周的预约总数相同，只有其中一周在周一迎来六名学生。为试点提出一项整备间和教师都能核查的建议。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 使命指标、周转和决策关口</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在相同的需求序列上比较策略</li><li>同时检验周末义务和吞吐量</li><li>规定启动及撤回试点所需的证据</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>试验前先约定问题</h2></div>
+<p>在不超过每周 16 次检查额度的条件下，学校能否在两种四天情景中满足每份预约？整备间每天早上最多完成六次检查，周四结束时接受的待检积压最多为六套。白天的存放空间足以容纳全部九套。在这个简化模型中，借出就算按时就绪，因为我们假定所有借出的套件都能在课前通过学生的试录。现场要验证这层联系。</p>
+<p>每周初有一套待领、四套外借、四套待检。每笔在外借用都在下一次检查班前归还。依次处理归还、整备和借出。未满足的预约在上课时失效。固定排班每天计划检查四套。弹性排班读取当天预约，按预约数加一套备用来补足待领量，同时受处理能力与可检查存量限制。</p>
+<span class="section-anchor" id="trial"></span>
+<div class="section-header"><span class="section-num">2</span><h2>先预测周一</h2></div>
+<p>有六份预约时，周一固定方案只能提供五套。弹性方案已有一套待领，因此还需检查六套。在运行四天试验之前，分别写出两种方案的日末状态。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">同时保留每日记录与结论</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def trial(bookings, flexible):
+    ready, out, queue = 1, 4, 4
+    history = []
+    for count in bookings:
+        queue += out
+        out = 0
+        plan = max(0, count + 1 - ready) if flexible else 4
+        done = min(plan, 6, queue)
+        ready += done
+        queue -= done
+        out = min(ready, count)
+        ready -= out
+        assert ready + out + queue == 9
+        assert min(ready, out, queue) &gt;= 0
+        history.append((done, out, ready, queue))
+    work = sum(row[0] for row in history)
+    served = sum(row[1] for row in history)
+    passed = served == sum(bookings) and work &lt;= 16 and queue &lt;= 6
+    return history, work, served, passed
+
+for week in [[4]*4, [6,2,6,2]]:
+    for flex in (False, True):
+        trail, work, served, ok = trial(week, flex)
+        print(flex, trail)
+        print('inspections', work, 'served', served, 'pass', ok)
+assert not trial([8, 2, 4, 2], True)[-1]">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">trial</span>(bookings, flexible):
+    ready, out, queue = <span class="py-num">1</span>, <span class="py-num">4</span>, <span class="py-num">4</span>
+    history = []
+    <span class="py-kw">for</span> count <span class="py-kw">in</span> bookings:
+        queue += out
+        out = <span class="py-num">0</span>
+        plan = <span class="py-bi">max</span>(<span class="py-num">0</span>, count + <span class="py-num">1</span> - ready) <span class="py-kw">if</span> flexible <span class="py-kw">else</span> <span class="py-num">4</span>
+        done = <span class="py-bi">min</span>(plan, <span class="py-num">6</span>, queue)
+        ready += done
+        queue -= done
+        out = <span class="py-bi">min</span>(ready, count)
+        ready -= out
+        <span class="py-kw">assert</span> ready + out + queue == <span class="py-num">9</span>
+        <span class="py-kw">assert</span> <span class="py-bi">min</span>(ready, out, queue) &gt;= <span class="py-num">0</span>
+        history.<span class="py-fn">append</span>((done, out, ready, queue))
+    work = <span class="py-bi">sum</span>(row[<span class="py-num">0</span>] <span class="py-kw">for</span> row <span class="py-kw">in</span> history)
+    served = <span class="py-bi">sum</span>(row[<span class="py-num">1</span>] <span class="py-kw">for</span> row <span class="py-kw">in</span> history)
+    passed = served == <span class="py-bi">sum</span>(bookings) <span class="py-kw">and</span> work &lt;= <span class="py-num">16</span> <span class="py-kw">and</span> queue &lt;= <span class="py-num">6</span>
+    <span class="py-kw">return</span> history, work, served, passed
+
+<span class="py-kw">for</span> week <span class="py-kw">in</span> [[<span class="py-num">4</span>]*<span class="py-num">4</span>, [<span class="py-num">6</span>,<span class="py-num">2</span>,<span class="py-num">6</span>,<span class="py-num">2</span>]]:
+    <span class="py-kw">for</span> flex <span class="py-kw">in</span> (<span class="py-kw">False</span>, <span class="py-kw">True</span>):
+        trail, work, served, ok = <span class="py-fn">trial</span>(week, flex)
+        <span class="py-bi">print</span>(flex, trail)
+        <span class="py-bi">print</span>(<span class="py-str">'inspections'</span>, work, <span class="py-str">'served'</span>, served, <span class="py-str">'pass'</span>, ok)
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">trial</span>([<span class="py-num">8</span>, <span class="py-num">2</span>, <span class="py-num">4</span>, <span class="py-num">2</span>], <span class="py-kw">True</span>)[-<span class="py-num">1</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>False [(4, 4, 1, 4), (4, 4, 1, 4), (4, 4, 1, 4), (4, 4, 1, 4)]
+inspections 16 served 16 pass True
+True [(4, 4, 1, 4), (4, 4, 1, 4), (4, 4, 1, 4), (4, 4, 1, 4)]
+inspections 16 served 16 pass True
+False [(4, 5, 0, 4), (4, 2, 2, 5), (4, 6, 0, 3), (4, 2, 2, 5)]
+inspections 16 served 15 pass False
+True [(6, 6, 1, 2), (2, 2, 1, 6), (6, 6, 1, 2), (2, 2, 1, 6)]
+inspections 16 served 16 pass True</code></pre></div>
+<p>每行依次为检查量、借出量、待领存量和待检存量。需求不均的那周，固定方案最后有两套待领，却漏掉了周一的预约。富余能力来得太晚。弹性方案把工作移到两个高峰日，最后剩六套待检。它用完了全部额度，再增加一次检查就要挤占其他工作。</p>
+</div>
+<span class="section-anchor" id="recommendation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>限定建议的适用范围</h2></div>
+<p>若排课团队能在人员排定前发送最终人数，就建议针对这两种时间表试行可撤回的弹性排班。即使信息完全准确，周一八份预约也超过了最多借出七套的能力。暂不作普遍承诺。试点中记录人数时间戳、人员可用情况、套件编号和首次成功录音。若人数迟报，暂停新增预约，先由服务台安排替代方案，再于下一班恢复原排班。</p>
+<span class="section-anchor" id="submission"></span>
+<div class="section-header"><span class="section-num">4</span><h2>提交决策记录</h2></div>
+<p>提交标明排课交接的边界图、两种排班的每日平衡表和一页决策说明。再模拟周一有两套未归还的情况。把它们与新借出量分开，周二再收回。指出哪项结论依赖归还假设。评审者应能复现结论、找出第一次未满足预约的日期，并解释试点结束后由谁接收最后一笔未结借用。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">核对周一</span></div>
+<p>按待领、外借、待检的顺序，列出需求不均那周的周一结束状态。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>归还后有八套待检。固定方案检查四套、借出五套，余 (0,5,4)。弹性方案检查六套、借出六套，余 (1,6,2)。两者总数都是九。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">两套迟还</span></div>
+<p>提交任务中的两套迟还会改变需求不均那周的弹性服务结果吗？解释存量变化。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>周一仍有六套可检查。日末状态变为 (1,8,0)，其中包括两套逾期件。周二八套全部归还，恢复原先的检查前状态。服务结论不变，但归还假设已被打破。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">取消备用量</span></div>
+<p>需求不均那周只按预约数备货。按约定的关口条件，这样节省的检查量足以支持替换弹性方案吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>检查量依次变为 5、2、6、2，所有预约都能满足。周四结束时零套待领、两套外借。由守恒可得七套待检，超出上限一套。省下的一次检查转移到了试点之后，未达到关口条件。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>两周有什么相同之处？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">预约总数</button></li><li><button type="button" class="quiz-opt" data-i="1">每日需求</button></li><li><button type="button" class="quiz-opt" data-i="2">峰值需求</button></li></ol><div class="quiz-expl" hidden>两种安排的总数都是十六。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪项观察使就绪情况的替代指标受到质疑？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">周四待检积压达到上限</button></li><li><button type="button" class="quiz-opt" data-i="1">提前归还</button></li><li><button type="button" class="quiz-opt" data-i="2">学生领到故障套件</button></li></ol><div class="quiz-expl" hidden>借出无法再保证录音成功。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>什么条件让弹性策略可以执行？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">周四汇总</button></li><li><button type="button" class="quiz-opt" data-i="1">每次锁定排班前拿到人数</button></li><li><button type="button" class="quiz-opt" data-i="2">取消归还台账</button></li></ol><div class="quiz-expl" hidden>计划按当日需求安排能力。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">最后一套由谁接收？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

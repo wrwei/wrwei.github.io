@@ -1,0 +1,97 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>找出决定工期的路径 · 技术规划、风险与变更</title>
+  <meta name="description" content="路线试验需要两份报告。把全部工期相加会重复计算并行时段。求最早完成时刻与可调整的空间。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">技术规划、风险与变更</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>先规划交付，再安排工作<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>找出决定工期的路径<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一名工程师，两项并行工作<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>让风险登记册指导计划<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在统一时点报告进展<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更受控配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：主持就绪评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#network"><span class="num">1</span><span class="side-t">标记工作日边界</span></a><a href="#passes"><span class="num">2</span><span class="side-t">计算两个边界</span></a><a href="#critical"><span class="num">3</span><span class="side-t">核查声称节约的工期</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a><a href="engineering-management-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">技术规划、风险与变更 · 工作分解与依赖关系</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>找出决定工期的路径</h1>
+  <p class="module-lead">路线试验需要两份报告。把全部工期相加会重复计算并行时段。求最早完成时刻与可调整的空间。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 的七个工作包</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>构建完成至开始的依赖网络</li><li>做正向与逆向计算</li><li>解释总时差与多条关键路径</li></ul></section>
+  <div class="content"><span class="section-anchor" id="network"></span>
+<div class="section-header"><span class="section-num">1</span><h2>标记工作日边界</h2></div>
+<p>第 0 天是起点。此时开始的两天任务占用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">[0,2)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>到 2 时交出结果。每条边表示前项必须在后项开始前或开始时完成。假定连续工作，无额外滞后，独立工作包有足够人手并行。</p>
+<p>A 用两天。A 后固件 B 需四天、外壳 C 需三天。B 后的台架测试 D 用三天，C 后的装配 E 用两天。路线试验 F 等 D 和 E 都完成后再用两天，交接 G 接着用一天。两条分支分别在第 9 天和第 7 天到达 F，因此 F 在第 9 天开始。</p>
+<span class="section-anchor" id="passes"></span>
+<div class="section-header"><span class="section-num">2</span><h2>计算两个边界</h2></div>
+<p>最早开始时间取紧前任务完成时刻的<strong>最大值</strong>。逆算时固定项目最早完成时刻。每个工作包必须在所有紧后任务最迟开始时间的<strong>最小值</strong>之前或当时完成。减去自身工期即得最迟开始时间。字典中紧前任务均排在紧后任务之前。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">打印最早开始、最早完成、最迟开始与总时差</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="days = dict(A=2, B=4, C=3, D=3, E=2, F=2, G=1)
+pred = dict(A='', B='A', C='A', D='B', E='C', F='DE', G='F')
+early, end, late = {}, {}, {}
+for j in days:
+    early[j] = max((end[i] for i in pred[j]), default=0)
+    end[j] = early[j] + days[j]
+
+finish = max(end.values())
+for j in reversed(days):
+    bound = min((late[k] for k in days if j in pred[k]), default=finish)
+    late[j] = bound - days[j]
+
+for j in days:
+    print(j, early[j], end[j], late[j], late[j]-early[j])">复制</button></div><pre class="pycode-body"><code>days = <span class="py-bi">dict</span>(A=<span class="py-num">2</span>, B=<span class="py-num">4</span>, C=<span class="py-num">3</span>, D=<span class="py-num">3</span>, E=<span class="py-num">2</span>, F=<span class="py-num">2</span>, G=<span class="py-num">1</span>)
+pred = <span class="py-bi">dict</span>(A=<span class="py-str">''</span>, B=<span class="py-str">'A'</span>, C=<span class="py-str">'A'</span>, D=<span class="py-str">'B'</span>, E=<span class="py-str">'C'</span>, F=<span class="py-str">'DE'</span>, G=<span class="py-str">'F'</span>)
+early, end, late = {}, {}, {}
+<span class="py-kw">for</span> j <span class="py-kw">in</span> days:
+    early[j] = <span class="py-bi">max</span>((end[i] <span class="py-kw">for</span> i <span class="py-kw">in</span> pred[j]), default=<span class="py-num">0</span>)
+    end[j] = early[j] + days[j]
+
+finish = <span class="py-bi">max</span>(end.<span class="py-fn">values</span>())
+<span class="py-kw">for</span> j <span class="py-kw">in</span> <span class="py-bi">reversed</span>(days):
+    bound = <span class="py-bi">min</span>((late[k] <span class="py-kw">for</span> k <span class="py-kw">in</span> days <span class="py-kw">if</span> j <span class="py-kw">in</span> pred[k]), default=finish)
+    late[j] = bound - days[j]
+
+<span class="py-kw">for</span> j <span class="py-kw">in</span> days:
+    <span class="py-bi">print</span>(j, early[j], end[j], late[j], late[j]-early[j])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>A 0 2 0 0
+B 2 6 2 0
+C 2 5 4 2
+D 6 9 6 0
+E 5 7 7 2
+F 9 11 9 0
+G 11 12 11 0</code></pre></div>
+<p>总时差为零的路径 A–B–D–F–G 长 12 天。C 最晚可在第 4 天开始，若如此，E 被迫在第 7 天开始，恰为自身最迟开始时间。该分支的两个任务共用两天机动时间。</p>
+</div>
+<span class="section-anchor" id="critical"></span>
+<div class="section-header"><span class="section-num">3</span><h2>核查声称节约的工期</h2></div>
+<p>若 D 只用一天，两条分支均在第 7 天到达 F，因而都是关键路径。即使再单独省掉 D 的最后一天，F 仍须等 E。控制工期的路径改变后应重新计算。若又让 A 依赖 F，就会形成环，计划无法排序。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">读取完成时刻</span></div>
+<p>台架测试最早何时完成？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>A 与 B 共六天，D 再用三天，在第 9 天完成。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">消耗时差</span></div>
+<p>C 在第 3 天开始，用四天。F 何时能开始？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>C 在 7 完成，E 在 9 完成。D 也在 9 完成。F 在 9 开始，分支时差已用尽。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">缩短承诺工期</span></div>
+<p>若原网络必须在第 11 天完成，逆算得到 A 与 C 的最迟开始时刻是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>所有最迟开始时刻均提前一天。A 必须在 −1 开始，C 最晚在 3 开始。相对于承诺，A 的时差为负。若起点固定为 0，控制工期的路径至少须缩短一天。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>正算时汇合点采用什么运算？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">求和</button></li><li><button type="button" class="quiz-opt" data-i="1">最小值</button></li><li><button type="button" class="quiz-opt" data-i="2">最大值</button></li></ol><div class="quiz-expl" hidden>所有输入都须就绪。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪个工作包接在两份报告之后？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">F</button></li><li><button type="button" class="quiz-opt" data-i="1">D</button></li><li><button type="button" class="quiz-opt" data-i="2">E</button></li></ol><div class="quiz-expl" hidden>路线试验需要台架与装配证据。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>C 与 E 能否各延长两天而不延期？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">能，时差可以相加。</button></li><li><button type="button" class="quiz-opt" data-i="1">不能，该分支共用两天。</button></li><li><button type="button" class="quiz-opt" data-i="2">能，因为 C 先开始。</button></li></ol><div class="quiz-expl" hidden>同一路径上的延迟会累积。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">先规划交付，再安排工作</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">一名工程师，两项并行工作</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

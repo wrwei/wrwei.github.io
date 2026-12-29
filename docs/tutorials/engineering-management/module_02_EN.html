@@ -1,0 +1,97 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Find the path that sets the date · Technical Planning, Risk and Change</title>
+  <meta name="description" content="The route trial needs both reports. Adding the duration of every package would count parallel work twice in elapsed time. Compute the earliest finish and the room to move.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Technical Planning, Risk and Change</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Plan the handover before the work<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Find the path that sets the date<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>One engineer, two parallel jobs<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A risk register that changes the plan<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Report progress at a common cut-off<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Change a controlled configuration<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — chair a readiness review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#network"><span class="num">1</span><span class="side-t">Mark boundaries between days</span></a><a href="#passes"><span class="num">2</span><span class="side-t">Compute both bounds</span></a><a href="#critical"><span class="num">3</span><span class="side-t">Check a claimed saving</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a><a href="engineering-management-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Technical Planning, Risk and Change · Work and dependencies</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Find the path that sets the date</h1>
+  <p class="module-lead">The route trial needs both reports. Adding the duration of every package would count parallel work twice in elapsed time. Compute the earliest finish and the room to move.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The seven work packages in Module 1</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Construct a finish-to-start network</li><li>Run forward and backward passes</li><li>Interpret total float and multiple critical paths</li></ul></section>
+  <div class="content"><span class="section-anchor" id="network"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Mark boundaries between days</h2></div>
+<p>Day 0 is the opening boundary. A two-day job starting at 0 occupies <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[0,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span> and releases its result at 2. Every edge here means the predecessor must finish before or exactly when the successor starts. Assume constant working days, no extra lag and enough people for independent packages.</p>
+<p>A takes 2 days. After A, firmware B needs 4 and enclosure C needs 3. Bench D follows B for 3 days. Fit E follows C for 2. Route F needs both D and E, then takes 2. Handover G follows F for 1. The branches arrive at F on days 9 and 7, so F starts on day 9.</p>
+<span class="section-anchor" id="passes"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Compute both bounds</h2></div>
+<p>The earliest start is the <strong>maximum</strong> predecessor finish. For latest dates hold the earliest project finish fixed. Each package must finish by the <strong>minimum</strong> latest start among its successors. Subtract its duration to get its latest start. The dictionary lists each predecessor before its successors.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Print earliest start, finish, latest start and float</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="days = dict(A=2, B=4, C=3, D=3, E=2, F=2, G=1)
+pred = dict(A='', B='A', C='A', D='B', E='C', F='DE', G='F')
+early, end, late = {}, {}, {}
+for j in days:
+    early[j] = max((end[i] for i in pred[j]), default=0)
+    end[j] = early[j] + days[j]
+
+finish = max(end.values())
+for j in reversed(days):
+    bound = min((late[k] for k in days if j in pred[k]), default=finish)
+    late[j] = bound - days[j]
+
+for j in days:
+    print(j, early[j], end[j], late[j], late[j]-early[j])">Copy</button></div><pre class="pycode-body"><code>days = <span class="py-bi">dict</span>(A=<span class="py-num">2</span>, B=<span class="py-num">4</span>, C=<span class="py-num">3</span>, D=<span class="py-num">3</span>, E=<span class="py-num">2</span>, F=<span class="py-num">2</span>, G=<span class="py-num">1</span>)
+pred = <span class="py-bi">dict</span>(A=<span class="py-str">''</span>, B=<span class="py-str">'A'</span>, C=<span class="py-str">'A'</span>, D=<span class="py-str">'B'</span>, E=<span class="py-str">'C'</span>, F=<span class="py-str">'DE'</span>, G=<span class="py-str">'F'</span>)
+early, end, late = {}, {}, {}
+<span class="py-kw">for</span> j <span class="py-kw">in</span> days:
+    early[j] = <span class="py-bi">max</span>((end[i] <span class="py-kw">for</span> i <span class="py-kw">in</span> pred[j]), default=<span class="py-num">0</span>)
+    end[j] = early[j] + days[j]
+
+finish = <span class="py-bi">max</span>(end.<span class="py-fn">values</span>())
+<span class="py-kw">for</span> j <span class="py-kw">in</span> <span class="py-bi">reversed</span>(days):
+    bound = <span class="py-bi">min</span>((late[k] <span class="py-kw">for</span> k <span class="py-kw">in</span> days <span class="py-kw">if</span> j <span class="py-kw">in</span> pred[k]), default=finish)
+    late[j] = bound - days[j]
+
+<span class="py-kw">for</span> j <span class="py-kw">in</span> days:
+    <span class="py-bi">print</span>(j, early[j], end[j], late[j], late[j]-early[j])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>A 0 2 0 0
+B 2 6 2 0
+C 2 5 4 2
+D 6 9 6 0
+E 5 7 7 2
+F 9 11 9 0
+G 11 12 11 0</code></pre></div>
+<p>The zero-float path A–B–D–F–G lasts 12 days. C may start as late as day 4. Moving it there forces E to start at 7, its own latest start. The branch has two days of flexibility shared between its jobs.</p>
+</div>
+<span class="section-anchor" id="critical"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Check a claimed saving</h2></div>
+<p>If D takes one day, both branches reach F at 7. Both paths are critical. Eliminating the last day of D alone would leave F waiting for E. Recompute after changes to the controlling path. A cycle such as making A depend on F would leave the original plan without a valid order.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Read a finish</span></div>
+<p>When can the bench test finish at the earliest?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>A and B together take six days. D then takes three, finishing at day 9.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Consume float</span></div>
+<p>C starts on day 3 and takes four days. When can F start?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>C ends at 7 and E at 9. D also ends at 9. F starts at 9 with no remaining branch float.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A shorter commitment</span></div>
+<p>Impose a finish at 11 on the original network. What do the backward dates say for A and C?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Move each latest start one day earlier. A would have to start at −1 and C at 3. A has negative float relative to the commitment. With day 0 fixed, at least one day must be saved on the controlling path.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which operation handles a join in the forward pass?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Sum</button></li><li><button type="button" class="quiz-opt" data-i="1">Minimum</button></li><li><button type="button" class="quiz-opt" data-i="2">Maximum</button></li></ol><div class="quiz-expl" hidden>Every input must be ready.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which package follows both reports?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">F</button></li><li><button type="button" class="quiz-opt" data-i="1">D</button></li><li><button type="button" class="quiz-opt" data-i="2">E</button></li></ol><div class="quiz-expl" hidden>Route testing needs bench and fit evidence.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Can C and E each spend two extra days without a slip?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Yes, their floats add.</button></li><li><button type="button" class="quiz-opt" data-i="1">No, the branch shares two days.</button></li><li><button type="button" class="quiz-opt" data-i="2">Yes, because C starts first.</button></li></ol><div class="quiz-expl" hidden>Delays accumulate along the same path.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Plan the handover before the work</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">One engineer, two parallel jobs</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

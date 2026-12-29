@@ -1,0 +1,138 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>让测试准确暴露缺陷 · 集成、验证与确认</title>
+  <meta name="description" content="字幕板要忽略重传，可诗人稍后会有意重复同一句诗。如何分辨这两种事件？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-integration" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">集成、验证与确认</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>字幕板兑现了哪项承诺？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>按什么顺序集成？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>让测试准确暴露缺陷<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>296 毫秒够快吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>谁看懂了字幕标签？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更后哪些结果仍然有效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——推荐彩排版本<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#state"><span class="num">1</span><span class="side-t">状态也是输入的一部分</span></a><a href="#oracle"><span class="num">2</span><span class="side-t">运行前先预测</span></a><a href="#limits"><span class="num">3</span><span class="side-t">检查分类之外的情形</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a><a href="systems-integration-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">集成、验证与确认 · 测试与观察</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>让测试准确暴露缺陷</h1>
+  <p class="module-lead">字幕板要忽略重传，可诗人稍后会有意重复同一句诗。如何分辨这两种事件？</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 接口、有序列表与相等判断</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>按预期行为划分输入</li><li>定义独立于实现的测试判据</li><li>用故意引入的缺陷检验测试集</li></ul></section>
+  <div class="content"><span class="section-anchor" id="state"></span>
+<div class="section-header"><span class="section-num">1</span><h2>状态也是输入的一部分</h2></div>
+<p>本次彩排中，操作台从 1 开始给点按编号。每次送达都带点按序号和脚本键，重传时两者不变。新点按即使用同一个键，也领取下一个序号。假定按序送达、脚本有效且初始字幕板为空。可观测历史记录每次新增的诗句，包括相同的诗句。若只拍最后一行就可能漏掉重复。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>初态</th>
+<th>送达</th>
+<th>预期变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首次</td>
+<td>空</td>
+<td>(1, A)</td>
+<td>新增一次 A</td>
+</tr>
+<tr>
+<td>重传</td>
+<td>上次为 (1, A)</td>
+<td>(1, A)</td>
+<td>无</td>
+</tr>
+<tr>
+<td>复诵</td>
+<td>上次为 (1, A)</td>
+<td>(2, A)</td>
+<td>再增一次 A</td>
+</tr>
+<tr>
+<td>前进</td>
+<td>上次为 (1, A)</td>
+<td>(2, B)</td>
+<td>新增 B</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="oracle"></span>
+<div class="section-header"><span class="section-num">2</span><h2>运行前先预测</h2></div>
+<p><strong>测试判据</strong>用于判断结果是否正确。从表中推导预期历史，不调用字幕板的过滤规则。用键指代各不相同的显示内容。用两个错误版本检验测试集，一个按键去重，另一个照单全收。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">哪个测试能发现哪种改动？</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def render(events, mode):
+    history, last = [], None
+    for number, key in events:
+        token = key if mode == 'key' else number
+        if mode == 'all' or token != last:
+            history.append(key)
+        last = token
+    return ''.join(history)
+
+a = (1, 'A')
+cases = {'retry': ([a, a], 'A'),
+         'repeat': ([a, (2, 'A')], 'AA'),
+         'next': ([a, (2, 'B')], 'AB')}
+
+for mode in ['key', 'all', 'number']:
+    failed = [name for name, (seq, expected) in cases.items()
+              if render(seq, mode) != expected]
+    print(mode, failed)
+    assert bool(failed) == (mode != 'number')">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">render</span>(events, mode):
+    history, last = [], <span class="py-kw">None</span>
+    <span class="py-kw">for</span> number, key <span class="py-kw">in</span> events:
+        token = key <span class="py-kw">if</span> mode == <span class="py-str">'key'</span> <span class="py-kw">else</span> number
+        <span class="py-kw">if</span> mode == <span class="py-str">'all'</span> <span class="py-kw">or</span> token != last:
+            history.<span class="py-fn">append</span>(key)
+        last = token
+    <span class="py-kw">return</span> <span class="py-str">''</span>.<span class="py-fn">join</span>(history)
+
+a = (<span class="py-num">1</span>, <span class="py-str">'A'</span>)
+cases = {<span class="py-str">'retry'</span>: ([a, a], <span class="py-str">'A'</span>),
+         <span class="py-str">'repeat'</span>: ([a, (<span class="py-num">2</span>, <span class="py-str">'A'</span>)], <span class="py-str">'AA'</span>),
+         <span class="py-str">'next'</span>: ([a, (<span class="py-num">2</span>, <span class="py-str">'B'</span>)], <span class="py-str">'AB'</span>)}
+
+<span class="py-kw">for</span> mode <span class="py-kw">in</span> [<span class="py-str">'key'</span>, <span class="py-str">'all'</span>, <span class="py-str">'number'</span>]:
+    failed = [name <span class="py-kw">for</span> name, (seq, expected) <span class="py-kw">in</span> cases.<span class="py-fn">items</span>()
+              <span class="py-kw">if</span> <span class="py-fn">render</span>(seq, mode) != expected]
+    <span class="py-bi">print</span>(mode, failed)
+    <span class="py-kw">assert</span> <span class="py-bi">bool</span>(failed) == (mode != <span class="py-str">'number'</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>key ['repeat']
+all ['retry']
+number []</code></pre></div>
+<p>只测重传会放过按键去重的缺陷，只测前进会放过两种缺陷。重传与复诵配合就能区分这里的三个实现。仍要保留前进测试，以检查内容变化时的诗句选择。</p>
+</div>
+<span class="section-anchor" id="limits"></span>
+<div class="section-header"><span class="section-num">3</span><h2>检查分类之外的情形</h2></div>
+<p>在第 2 次点按后送入迟到的第 1 次点按副本。按序号过滤的程序只记住紧邻的上一次，因此又加了一行。保留反例，先查传输机制是否保证有序，并明确 R2 是否要扩展到早先的提示，再判断是否违规。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">预测历史</span></div>
+<p>依次送达 (1, A)、(1, A)、(2, A)、(3, B)。按序号过滤会显示什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>只有第二次送达的序号与上一次相同，历史为 AAB。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">观测不足</span></div>
+<p>日志只记最后可见的键。两种错误版本中哪些能通过三个用例？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>都能通过。每个用例中各版本最后都显示最后送达的键。记录新增次数或完整历史才能揭示缺行或多行。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">新场次</span></div>
+<p>新版过滤器丢弃所有见过的序号。构造跨两次彩排的故障，并修订约定。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>若记忆保留，第一场的 1 号会使下一场的 1 号消失。在标识中加入唯一场次编号，拒绝已结束场次的迟到消息。将新场首条提示与旧场迟到消息放在一起测试。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>什么能区分有意复诵？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">新的点按序号</button></li><li><button type="button" class="quiz-opt" data-i="1">必须换键</button></li><li><button type="button" class="quiz-opt" data-i="2">文本变长</button></li></ol><div class="quiz-expl" hidden>重复内容也可能合理。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪个版本无法通过重传测试？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">按键过滤</button></li><li><button type="button" class="quiz-opt" data-i="1">按序号过滤</button></li><li><button type="button" class="quiz-opt" data-i="2">照单全收</button></li></ol><div class="quiz-expl" hidden>它把两个副本都加进去了。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>什么会削弱判据？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">明确初态</button></li><li><button type="button" class="quiz-opt" data-i="1">用同一过滤器预测答案</button></li><li><button type="button" class="quiz-opt" data-i="2">手工推导轨迹</button></li></ol><div class="quiz-expl" hidden>相同的缺陷会使两边结果一致。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">按什么顺序集成？</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">296 毫秒够快吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

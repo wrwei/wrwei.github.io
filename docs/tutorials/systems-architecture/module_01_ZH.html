@@ -1,0 +1,143 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>允许开柜前必须发生什么？ · 系统架构与接口</title>
+  <meta name="description" content="学校收到两种方案，一台智能柜机，或多台小柜机联网。先描述两种方案都必须完成的工作，再比较硬件。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-architecture" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统架构与接口</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>允许开柜前必须发生什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>谁负责作出决定？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>两个团队能实现同一份接口约定吗？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>两秒钟花在了哪里？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>链路负载很低也会超预算吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>共用要素故障后还能提供什么？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——评审六台终端的设计<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#views"><span class="num">1</span><span class="side-t">让每个视图回答一个问题</span></a><a href="#functions"><span class="num">2</span><span class="side-t">写出转换过程与输出</span></a><a href="#boundary"><span class="num">3</span><span class="side-t">改动一项假设</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a><a href="systems-architecture-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统架构与接口 · 功能与职责</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>允许开柜前必须发生什么？</h1>
+  <p class="module-lead">学校收到两种方案，一台智能柜机，或多台小柜机联网。先描述两种方案都必须完成的工作，再比较硬件。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 集合与 Python 字典基础</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分逻辑功能与物理实现</li><li>表示信息依赖与汇合</li><li>检查缺失的提供方与循环依赖</li></ul></section>
+  <div class="content"><span class="section-anchor" id="views"></span>
+<div class="section-header"><span class="section-num">1</span><h2>让每个视图回答一个问题</h2></div>
+<p>学生刷卡领取录音套件。教师希望学生及时得到有用的指引。保管员只允许预约有效且柜位已就绪的学生领取。<strong>架构</strong>描述主要要素、它们之间的关系及决定其行为的设计决策。逻辑视图解释需要哪些工作。物理视图指出执行这些工作的人员、硬件与软件。时序视图解释结果何时能够出现。</p>
+<p>本课研究读卡器登记刷卡后的一次正常尝试。请求已经带有预约分配时确定的候选柜位编号。这项假设很重要。有了它，才能在核对预约的同时检查柜位。仅凭柜位就绪不能放行。</p>
+<span class="section-anchor" id="functions"></span>
+<div class="section-header"><span class="section-num">2</span><h2>写出转换过程与输出</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>所需输入</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P。登记尝试</td>
+<td>刷卡</td>
+<td>尝试编号与候选柜位</td>
+</tr>
+<tr>
+<td>B。核对预约</td>
+<td>P 的结果</td>
+<td>有效性与获准柜位</td>
+</tr>
+<tr>
+<td>C。检查柜位</td>
+<td>P 的结果</td>
+<td>候选柜位的就绪情况</td>
+</tr>
+<tr>
+<td>D。决策</td>
+<td>相互匹配的 B 与 C 结果</td>
+<td>许可或转人工决定</td>
+</tr>
+<tr>
+<td>M。通知学生</td>
+<td>D 的结果</td>
+<td>完整可见的指引</td>
+</tr>
+</tbody>
+</table></div>
+<p>D 是一个<strong>汇合点</strong>。放行前，两份回复必须属于本次尝试，且获准柜位要与检查的柜位一致。超时也可能引起转人工。我们在<a href="module_04_ZH.html">时序分析</a>中加入这条单独路径。实际放行和实物交付确认在本指引模型的范围之外。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">提取最早可执行的依赖层次</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="needs = {'P': set(), 'B': {'P'}, 'C': {'P'},
+         'D': {'B', 'C'}, 'M': {'D'}}
+
+def layers(graph):
+    missing = set().union(*graph.values()) - graph.keys()
+    if missing:
+        return 'unknown ' + ','.join(sorted(missing))
+    done, result = set(), []
+    while len(done) &lt; len(graph):
+        ready = sorted(f for f, deps in graph.items()
+                       if f not in done and deps &lt;= done)
+        if not ready:
+            return 'blocked ' + ','.join(sorted(graph.keys()-done))
+        done.update(ready)
+        result.append(ready)
+    return result
+
+print(layers(needs))
+print(layers({**needs, 'C': {'X'}}))
+print(layers({**needs, 'B': {'D'}}))
+assert layers(needs)[1] == ['B', 'C']">复制</button></div><pre class="pycode-body"><code>needs = {<span class="py-str">'P'</span>: <span class="py-bi">set</span>(), <span class="py-str">'B'</span>: {<span class="py-str">'P'</span>}, <span class="py-str">'C'</span>: {<span class="py-str">'P'</span>},
+         <span class="py-str">'D'</span>: {<span class="py-str">'B'</span>, <span class="py-str">'C'</span>}, <span class="py-str">'M'</span>: {<span class="py-str">'D'</span>}}
+
+<span class="py-kw">def</span> <span class="py-def">layers</span>(graph):
+    missing = <span class="py-bi">set</span>().<span class="py-fn">union</span>(*graph.<span class="py-fn">values</span>()) - graph.<span class="py-fn">keys</span>()
+    <span class="py-kw">if</span> missing:
+        <span class="py-kw">return</span> <span class="py-str">'unknown '</span> + <span class="py-str">','</span>.<span class="py-fn">join</span>(<span class="py-bi">sorted</span>(missing))
+    done, result = <span class="py-bi">set</span>(), []
+    <span class="py-kw">while</span> <span class="py-bi">len</span>(done) &lt; <span class="py-bi">len</span>(graph):
+        ready = <span class="py-bi">sorted</span>(f <span class="py-kw">for</span> f, deps <span class="py-kw">in</span> graph.<span class="py-fn">items</span>()
+                       <span class="py-kw">if</span> f <span class="py-kw">not</span> <span class="py-kw">in</span> done <span class="py-kw">and</span> deps &lt;= done)
+        <span class="py-kw">if</span> <span class="py-kw">not</span> ready:
+            <span class="py-kw">return</span> <span class="py-str">'blocked '</span> + <span class="py-str">','</span>.<span class="py-fn">join</span>(<span class="py-bi">sorted</span>(graph.<span class="py-fn">keys</span>()-done))
+        done.<span class="py-fn">update</span>(ready)
+        result.<span class="py-fn">append</span>(ready)
+    <span class="py-kw">return</span> result
+
+<span class="py-bi">print</span>(<span class="py-fn">layers</span>(needs))
+<span class="py-bi">print</span>(<span class="py-fn">layers</span>({**needs, <span class="py-str">'C'</span>: {<span class="py-str">'X'</span>}}))
+<span class="py-bi">print</span>(<span class="py-fn">layers</span>({**needs, <span class="py-str">'B'</span>: {<span class="py-str">'D'</span>}}))
+<span class="py-kw">assert</span> <span class="py-fn">layers</span>(needs)[<span class="py-num">1</span>] == [<span class="py-str">'B'</span>, <span class="py-str">'C'</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[['P'], ['B', 'C'], ['D'], ['M']]
+unknown X
+blocked B,D,M</code></pre></div>
+<p>第一次显示潜在的并发性。计算没有涉及耗时和处理器数量。第二次指出缺失的提供方。第三次停滞，因为 B 等 D，D 又等 B。M 虽不在环内，也会在下游受阻。</p>
+</div>
+<span class="section-anchor" id="boundary"></span>
+<div class="section-header"><span class="section-num">3</span><h2>改动一项假设</h2></div>
+<p>如果只有 B 能确定分配的柜位，C 就须等待 B。即使设备完全相同，依赖变化也会改变响应时间。把这项决策与图一起记录。否则，“并行检查”的标注会掩盖对卡片请求内容的依赖。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">两份回复到达</span></div>
+<p>B 确认 7 号柜位，C 报告同一次尝试的 8 号柜位已就绪。D 能放行吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不能。汇合时既要匹配尝试，也要匹配柜位。若剩余时间允许就检查 7 号柜位，否则转人工。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">增加一项依赖</span></div>
+<p>把 C 的前置条件改为 B。列出新的层次与层数。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>P、B、C、D 和 M 现在分别处于五层。除 C 的就绪情况外，D 仍需使用 B 的有效性结果。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">依赖图中的反馈</span></div>
+<p>服务台希望本次显示结果能影响下一次尝试。把 M 加为 P 的前置条件会阻塞图。怎么保留原意？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>明确标出尝试序号。让下一次 P 从存储的历史中读取前一次 M。首次历史初始化为空，并规定默认行为。这样就没有同一次尝试内的循环。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项功能使用两份独立检查结果？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">P</button></li><li><button type="button" class="quiz-opt" data-i="1">D</button></li><li><button type="button" class="quiz-opt" data-i="2">M</button></li></ol><div class="quiz-expl" hidden>决策汇合预约与柜位结果。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>B 和 C 为何可以重叠？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">其中一个总先完成</button></li><li><button type="button" class="quiz-opt" data-i="1">两者使用相同硬件</button></li><li><button type="button" class="quiz-opt" data-i="2">P 提供候选柜位</button></li></ol><div class="quiz-expl" hidden>在该模型中，两者都无需对方输出。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>依赖层次没有说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">实际执行时间</button></li><li><button type="button" class="quiz-opt" data-i="1">哪个功能在 M 之前</button></li><li><button type="button" class="quiz-opt" data-i="2">已列出的提供方</button></li></ol><div class="quiz-expl" hidden>仅靠先后关系得不到持续时间。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">系统架构与接口</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">谁负责作出决定？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

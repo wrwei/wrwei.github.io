@@ -1,0 +1,128 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Where did the two seconds go? · System Architecture and Interfaces</title>
+  <meta name="description" content="Both checking teams want a full second. The display team needs another 300 ms. Decide whether they can all be right and when the student will see a referral.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="systems-architecture" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Architecture and Interfaces</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What has to happen before a bay can open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Who owns the decision?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Can two teams implement the same interface?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Where did the two seconds go?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Can a lightly used link still miss its budget?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What survives a shared failure?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — defend a six-kiosk design<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Architecture reference sheet</a><a href="glossary_EN.html">Architecture and interfaces glossary</a><a href="mistakes_EN.html">Common architecture mistakes</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#path"><span class="num">1</span><span class="side-t">Follow a single request</span></a><a href="#cutoff"><span class="num">2</span><span class="side-t">Protect the fallback path</span></a><a href="#evidence"><span class="num">3</span><span class="side-t">Budget the right property</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Architecture reference sheet</a><a href="glossary_EN.html">Architecture and interfaces glossary</a><a href="mistakes_EN.html">Common architecture mistakes</a><a href="systems-architecture-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Architecture and Interfaces · Interfaces and budgets</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Where did the two seconds go?</h1>
+  <p class="module-lead">Both checking teams want a full second. The display team needs another 300 ms. Decide whether they can all be right and when the student will see a referral.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The join, message contract and elapsed milliseconds</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Allocate a response budget along serial and parallel paths</li><li>Separate an internal decision deadline from a visible response limit</li><li>Estimate margin and identify changes that affect it</li></ul></section>
+  <div class="content"><span class="section-anchor" id="path"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Follow a single request</h2></div>
+<p>Use a 2,000 ms visible response target, including equality. This is the time from reader registration to a complete direction on screen. The <a href="../requirements-engineering/module_03_EN.html#obligations">requirements course</a> applies it to nineteen of twenty attempts. Here the design team aims to keep every attempt within it under a specified load. Component budgets below are assumed upper bounds for that load. They include scheduling and communication. They are not sample averages or percentiles.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Budget in ms</th>
+<th>Start event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P</td>
+<td>120</td>
+<td>Registration at reader</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1,050</td>
+<td>P completes</td>
+</tr>
+<tr>
+<td>C</td>
+<td>700</td>
+<td>P completes</td>
+</tr>
+<tr>
+<td>D</td>
+<td>180</td>
+<td>Both replies available</td>
+</tr>
+<tr>
+<td>M</td>
+<td>300</td>
+<td>Decision committed or timeout</td>
+</tr>
+</tbody>
+</table></div>
+<p>If B and C start together with independent resources, D waits for the slower one. The normal completion bound before display is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mi>P</mi><mo>+</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>B</mi><mo separator="true">,</mo><mi>C</mi><mo stretchy="false">)</mo><mo>+</mo><mi>D</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">J=P+\max(B,C)+D\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Here <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mn>1350</mn></mrow><annotation encoding="application/x-tex">J=1350</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1350</span></span></span></span> ms and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>+</mo><mi>M</mi><mo>=</mo><mn>1650</mn></mrow><annotation encoding="application/x-tex">J+M=1650</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1650</span></span></span></span> ms. The critical path passes through B. Shortening C by 100 ms does nothing to this bound.</p>
+<span class="section-anchor" id="cutoff"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Protect the fallback path</h2></div>
+<p>The kiosk reserves a timeout at 1,600 ms. A decision must commit strictly earlier to win. At equality the kiosk commits REFER, ignores the normal result and starts M. We assume the timeout can run even if a check hangs and all display work after the cutoff fits in M. A timer queued behind a blocked decision would break this argument.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare the critical path with the fallback</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def budget(booking, bay, parallel=True, display=300):
+    checks = max(booking, bay) if parallel else booking + bay
+    decision = 120 + checks + 180
+    route = 'normal' if decision &lt; 1600 else 'refer'
+    visible = min(decision, 1600) + display
+    return decision, route, visible, 2000-visible
+
+for b, c, overlap in [(1050,700,True), (1050,600,True),
+                      (1050,700,False), (1299,700,True), (1300,700,True)]:
+    print(budget(b, c, overlap))
+assert budget(1300, 700, display=401)[-1] == -1">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">budget</span>(booking, bay, parallel=<span class="py-kw">True</span>, display=<span class="py-num">300</span>):
+    checks = <span class="py-bi">max</span>(booking, bay) <span class="py-kw">if</span> parallel <span class="py-kw">else</span> booking + bay
+    decision = <span class="py-num">120</span> + checks + <span class="py-num">180</span>
+    route = <span class="py-str">'normal'</span> <span class="py-kw">if</span> decision &lt; <span class="py-num">1600</span> <span class="py-kw">else</span> <span class="py-str">'refer'</span>
+    visible = <span class="py-bi">min</span>(decision, <span class="py-num">1600</span>) + display
+    <span class="py-kw">return</span> decision, route, visible, <span class="py-num">2000</span>-visible
+
+<span class="py-kw">for</span> b, c, overlap <span class="py-kw">in</span> [(<span class="py-num">1050</span>,<span class="py-num">700</span>,<span class="py-kw">True</span>), (<span class="py-num">1050</span>,<span class="py-num">600</span>,<span class="py-kw">True</span>),
+                      (<span class="py-num">1050</span>,<span class="py-num">700</span>,<span class="py-kw">False</span>), (<span class="py-num">1299</span>,<span class="py-num">700</span>,<span class="py-kw">True</span>), (<span class="py-num">1300</span>,<span class="py-num">700</span>,<span class="py-kw">True</span>)]:
+    <span class="py-bi">print</span>(<span class="py-fn">budget</span>(b, c, overlap))
+<span class="py-kw">assert</span> <span class="py-fn">budget</span>(<span class="py-num">1300</span>, <span class="py-num">700</span>, display=<span class="py-num">401</span>)[-<span class="py-num">1</span>] == -<span class="py-num">1</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(1350, 'normal', 1650, 350)
+(1350, 'normal', 1650, 350)
+(2050, 'refer', 1900, 100)
+(1599, 'normal', 1899, 101)
+(1600, 'refer', 1900, 100)</code></pre></div>
+<p>These runs set durations equal to budgets and assume both checks would approve. With serial checks the normal decision would take 2,050 ms. The timeout still displays a direction in 1,900 ms, but the student now needs assistance. If budgets are upper bounds, a computed referral means the normal path is no longer guaranteed. Some real attempts may still finish earlier.</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="direction-budget"></div><div class="widget-caption">
+<p>Move the booking check from 1,299 to 1,300 ms using the arrow keys for single steps. Then shorten only the bay check in 50 ms steps. Increase display time in 25 ms steps until even the referral misses the target.</p>
+</div></div>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Budget the right property</h2></div>
+<p>The normal calculation has 350 ms visible margin yet only 249 whole milliseconds can be added to B before losing normal permission. At timeout the visible margin is 100 ms. Ask the display team to measure both rendering paths. If only separate percentile claims are available, capture joint traces before predicting the fraction of timely directions.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Which branch matters?</span></div>
+<p>B takes 900 ms and C takes 1,100 ms. Calculate the normal decision and complete display times.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>C governs the join. Add 120 and 180 to 1,100 to obtain 1,400 ms. Display completes at 1,700 ms.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Reserve the worst case</span></div>
+<p>The fallback display now requires 440 ms. What is the latest acceptable timeout for the visible target?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Subtract 440 from 2,000 to get 1,560 ms. The normal decision must finish strictly before this new cutoff. Reserve additional time if timer dispatch is outside the 440 ms.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Two reassuring percentiles</span></div>
+<p>In twenty attempts each check individually exceeds its budget only once. Can the parallel pair exceed the larger budget twice?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Yes. Let B take 1,400 ms on attempt 1 and C take 1,400 ms on attempt 2, with all other checks within their budgets. The maximum exceeds 1,050 twice. Per-branch results do not locate simultaneous or disjoint misses.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What combines genuinely overlapping checks?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Their maximum</button></li><li><button type="button" class="quiz-opt" data-i="1">Their sum</button></li><li><button type="button" class="quiz-opt" data-i="2">Their mean</button></li></ol><div class="quiz-expl" hidden>D needs the later reply.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What happens if D would commit at 1,600 ms?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Normal approval</button></li><li><button type="button" class="quiz-opt" data-i="1">Referral</button></li><li><button type="button" class="quiz-opt" data-i="2">No display</button></li></ol><div class="quiz-expl" hidden>Timeout wins equality.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>How much display time can the current fallback afford?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">300 ms at most</button></li><li><button type="button" class="quiz-opt" data-i="1">1,600 ms</button></li><li><button type="button" class="quiz-opt" data-i="2">400 ms at most</button></li></ol><div class="quiz-expl" hidden>The visible limit allows equality at 2,000 ms.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Can two teams implement the same interface?</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Can a lightly used link still miss its budget?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

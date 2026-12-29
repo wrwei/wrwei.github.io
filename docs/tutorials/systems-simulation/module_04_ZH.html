@@ -1,0 +1,107 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用两种方法验证排队程序 · 建模与仿真</title>
+  <meta name="description" content="事件日历即使偷偷放进第四名学生，输出看起来也可能合理。设计几种能区分实现错误的检查。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-simulation" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">建模与仿真</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>一次仿真代表什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>存量、流量与时间步长<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>小房间的事件日历<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>用两种方法验证排队程序<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用一个班校准，用另一个班确认<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>用配对班次比较人员配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：安排归还时段<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">仿真速查表</a><a href="glossary_ZH.html">仿真术语表</a><a href="mistakes_ZH.html">仿真中的常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#verify"><span class="num">1</span><span class="side-t">先验证规则，再使用结果</span></a><a href="#oracle"><span class="num">2</span><span class="side-t">对照过程与总量</span></a><a href="#fault"><span class="num">3</span><span class="side-t">主动制造一次测试失败</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">仿真速查表</a><a href="glossary_ZH.html">仿真术语表</a><a href="mistakes_ZH.html">仿真中的常见错误</a><a href="systems-simulation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">建模与仿真 · 事件与实现验证</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>用两种方法验证排队程序</h1>
+  <p class="module-lead">事件日历即使偷偷放进第四名学生，输出看起来也可能合理。设计几种能区分实现错误的检查。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 3 与区间求和</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分验证与确认</li><li>为受限情形构造第二种算法</li><li>设计能暴露同时事件错误的测试</li></ul></section>
+  <div class="content"><span class="section-anchor" id="verify"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先验证规则，再使用结果</h2></div>
+<p><strong>验证</strong>检查实现是否遵循规定的模型。<strong>确认</strong>检查模型是否适合真实柜台的预期用途。用手算核对程序回答前一个问题，观察工作人员实际如何处理同时到达与离开则回答后一个问题。</p>
+<p>单人按到达顺序检查时，任务一获接纳就能算出将来结束的时刻，因为后到者不能插队。统计此前任务中结束时间严格晚于本次到达的个数，就能恢复在场人数。这种做法无须事件堆或显式队列。若紧急任务可插队，就要修改算法。</p>
+<span class="section-anchor" id="oracle"></span>
+<div class="section-header"><span class="section-num">2</span><h2>对照过程与总量</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">分别检查容量与时序</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def reference(arrivals, places):
+    admitted, refused = [], []
+    for j,a in enumerate(arrivals, 1):
+        occupied = sum(f &gt; a for _,_,f in admitted)
+        if occupied &gt;= places:
+            refused.append(j)
+            continue
+        start = max(a, admitted[-1][2] if admitted else 0)
+        admitted.append((j,a,start+3))
+    return admitted, refused
+
+assert reference([], 1) == ([], [])
+assert reference([0, 3], 1) == ([(1,0,3),(2,3,6)], [])
+assert reference([0, 0], 1)[1] == [2]
+jobs, refused = reference([0,1,2,5,5,9], 3)
+assert refused == [5]
+assert [f for _,_,f in jobs] == [3,6,9,12,15]
+levels = [sum(a &lt;= t &lt; f for _,a,f in jobs) for t in range(15)]
+assert max(levels) &lt;= 3
+assert sum(levels) == sum(f-a for _,a,f in jobs)
+print(jobs, refused)
+print(levels, sum(levels))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">reference</span>(arrivals, places):
+    admitted, refused = [], []
+    <span class="py-kw">for</span> j,a <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(arrivals, <span class="py-num">1</span>):
+        occupied = <span class="py-bi">sum</span>(f &gt; a <span class="py-kw">for</span> _,_,f <span class="py-kw">in</span> admitted)
+        <span class="py-kw">if</span> occupied &gt;= places:
+            refused.<span class="py-fn">append</span>(j)
+            <span class="py-kw">continue</span>
+        start = <span class="py-bi">max</span>(a, admitted[-<span class="py-num">1</span>][<span class="py-num">2</span>] <span class="py-kw">if</span> admitted <span class="py-kw">else</span> <span class="py-num">0</span>)
+        admitted.<span class="py-fn">append</span>((j,a,start+<span class="py-num">3</span>))
+    <span class="py-kw">return</span> admitted, refused
+
+<span class="py-kw">assert</span> <span class="py-fn">reference</span>([], <span class="py-num">1</span>) == ([], [])
+<span class="py-kw">assert</span> <span class="py-fn">reference</span>([<span class="py-num">0</span>, <span class="py-num">3</span>], <span class="py-num">1</span>) == ([(<span class="py-num">1</span>,<span class="py-num">0</span>,<span class="py-num">3</span>),(<span class="py-num">2</span>,<span class="py-num">3</span>,<span class="py-num">6</span>)], [])
+<span class="py-kw">assert</span> <span class="py-fn">reference</span>([<span class="py-num">0</span>, <span class="py-num">0</span>], <span class="py-num">1</span>)[<span class="py-num">1</span>] == [<span class="py-num">2</span>]
+jobs, refused = <span class="py-fn">reference</span>([<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">5</span>,<span class="py-num">5</span>,<span class="py-num">9</span>], <span class="py-num">3</span>)
+<span class="py-kw">assert</span> refused == [<span class="py-num">5</span>]
+<span class="py-kw">assert</span> [f <span class="py-kw">for</span> _,_,f <span class="py-kw">in</span> jobs] == [<span class="py-num">3</span>,<span class="py-num">6</span>,<span class="py-num">9</span>,<span class="py-num">12</span>,<span class="py-num">15</span>]
+levels = [<span class="py-bi">sum</span>(a &lt;= t &lt; f <span class="py-kw">for</span> _,a,f <span class="py-kw">in</span> jobs) <span class="py-kw">for</span> t <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">15</span>)]
+<span class="py-kw">assert</span> <span class="py-bi">max</span>(levels) &lt;= <span class="py-num">3</span>
+<span class="py-kw">assert</span> <span class="py-bi">sum</span>(levels) == <span class="py-bi">sum</span>(f-a <span class="py-kw">for</span> _,a,f <span class="py-kw">in</span> jobs)
+<span class="py-bi">print</span>(jobs, refused)
+<span class="py-bi">print</span>(levels, <span class="py-bi">sum</span>(levels))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[(1, 0, 3), (2, 1, 6), (3, 2, 9), (4, 5, 12), (6, 9, 15)] [5]
+[1, 2, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 1, 1, 1] 28</code></pre></div>
+<p>每一项是整整一分钟内的在场人数。这里所有边界都是整数，因此可这样计算。对照<a href="module_03_ZH.html#calendar">事件日历记录</a>中的结束时刻与拒收编号。人数逐分钟求和与个人逗留时间求和均为 28 人分钟。</p>
+</div>
+<span class="section-anchor" id="fault"></span>
+<div class="section-header"><span class="section-num">3</span><h2>主动制造一次测试失败</h2></div>
+<p>在副本中把 <code>f &gt; a</code> 改成 <code>f &gt;= a</code>。容量为一、两人于 0 和 3 到达的测试一定失败。六人案例仍可能通过，因为第 9 分钟前房间还有余位。恢复原规则，再让两人同时在另一人离开时到达。运行前先记录预期编号。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算空位</span></div>
+<p>第 6 分钟的事件处理后有几人在场？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>3、4 号还在场。5 号没有进入，所以空一位。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">比较两种平均值</span></div>
+<p>求完整 15 分钟内的平均在场人数与每名获接待者的平均逗留时间。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>28 人分钟除以 15 分钟约得 1.87 人。除以五名获接待者则得每人 5.6 分钟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">看不见的编号互换</span></div>
+<p>容量为一，到达时刻为 0、3、3。若程序颠倒了同时到达者的次序，哪些检查仍通过？如何抓住错误？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>人数、峰值、结束时刻与累计人分钟都相同。正确过程接待 1、2 号，拒收 3 号。应比较有序编号或拒收名单，错误版本会拒收 2 号。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪一项属于验证测试？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">用手工记录核对离开事件。</button></li><li><button type="button" class="quiz-opt" data-i="1">访谈工作人员了解实际优先规则。</button></li><li><button type="button" class="quiz-opt" data-i="2">测量下学期需求。</button></li></ol><div class="quiz-expl" hidden>手工记录按规定规则计算。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>为何比较之前的结束时刻时要用严格不等式？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">避免浮点运算</button></li><li><button type="button" class="quiz-opt" data-i="1">同时刻离开者已释放位置。</button></li><li><button type="button" class="quiz-opt" data-i="2">保持满员</button></li></ol><div class="quiz-expl" hidden>它体现了事件优先规则。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪项改变会使入场时预定全部结束时刻的做法失效？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">房间扩大</button></li><li><button type="button" class="quiz-opt" data-i="1">延长开放时段</button></li><li><button type="button" class="quiz-opt" data-i="2">后来的任务可越过正在等候的任务。</button></li></ol><div class="quiz-expl" hidden>等候者将来的开始时间可能改变。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">小房间的事件日历</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">用一个班校准，用另一个班确认</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

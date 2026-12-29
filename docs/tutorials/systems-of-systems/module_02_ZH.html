@@ -1,0 +1,97 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>两张有效票，一次入场争议 · 体系工程与韧性</title>
+  <meta name="description" content="同一时刻，平台接受了一张票，剧院却拒绝了。两套系统都成功解析了消息。找出分歧所在。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-of-systems" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">体系工程与韧性</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>谁能保障一趟艺术节行程？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>两张有效票，一次入场争议<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>何时会错过接驳？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>队伍移到哪里去了？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>服务何时算恢复？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>哪一方先升级？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：协商艺术节服务协议<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#schema"><span class="num">1</span><span class="side-t">双方都能读取字段吗？</span></a><a href="#instant"><span class="num">2</span><span class="side-t">同一时刻，两种钟面读数</span></a><a href="#joint"><span class="num">3</span><span class="side-t">拒绝后怎么办？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">联合服务速查表</a><a href="glossary_ZH.html">体系工程术语表</a><a href="mistakes_ZH.html">组织边界上的常见错误</a><a href="systems-of-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">体系工程与韧性 · 独立系统与共同目标</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>两张有效票，一次入场争议</h1>
+  <p class="module-lead">同一时刻，平台接受了一张票，剧院却拒绝了。两套系统都成功解析了消息。找出分歧所在。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 的票务平台与时间运算基础</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分结构、含义与约定动作</li><li>跨边界保持身份和时刻一致</li><li>设计能同时检验两家运营方的边界用例</li></ul></section>
+  <div class="content"><span class="section-anchor" id="schema"></span>
+<div class="section-header"><span class="section-num">1</span><h2>双方都能读取字段吗？</h2></div>
+<p>预订记录带有签发方、本地编号、场次和两个时刻。平台把编号视作签发方范围内的文本。剧院却按数字导入。双方都接受 <code>007</code>。一旦签发方 A 还卖出 <code>7</code>，或签发方 B 卖出 <code>007</code>，就会出问题。本地键脱离了自己的命名空间。</p>
+<p>若签发方承诺编号永不复用，可用签发方和原样保留的编号作为联合键。若每场重新编号，还应加入场次。约定由谁发布规则、更新如何取代旧记录以及缺失签发方意味着什么。仅凭消息结构正确无法确定这些决定。</p>
+<span class="section-anchor" id="instant"></span>
+<div class="section-header"><span class="section-num">2</span><h2>同一时刻，两种钟面读数</h2></div>
+<p>将入场时间定为实际时刻构成的半开区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">[a,b)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>包括开始，不包括结束。每个时间戳都要明确相对 UTC 的数值偏移。本例只考虑同一天内的整秒时刻。按当地时间重复的活动还需约定季节性调钟规则。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用不同时钟偏移检验两端边界</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from datetime import datetime, timezone
+
+def instant(s):
+    t = datetime.fromisoformat(s)
+    if t.utcoffset() is None:
+        raise ValueError(&quot;missing offset&quot;)
+    return t.astimezone(timezone.utc)
+
+a = instant(&quot;2026-06-10T19:00:00+02:00&quot;)
+b = instant(&quot;2026-06-10T19:30:00+02:00&quot;)
+for clock in (&quot;16:59:59&quot;,&quot;17:00:00&quot;,&quot;17:29:59&quot;,&quot;17:30:00&quot;):
+    t = instant(&quot;2026-06-10T&quot;+clock+&quot;+00:00&quot;)
+    print(clock, a &lt;= t &lt; b)
+keys = [('A','007'),('A','7'),('B','007')]
+print(len(set(keys)), len({int(k) for _,k in keys}))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> datetime <span class="py-kw">import</span> datetime, timezone
+
+<span class="py-kw">def</span> <span class="py-def">instant</span>(s):
+    t = datetime.<span class="py-fn">fromisoformat</span>(s)
+    <span class="py-kw">if</span> t.<span class="py-fn">utcoffset</span>() <span class="py-kw">is</span> <span class="py-kw">None</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;missing offset&quot;</span>)
+    <span class="py-kw">return</span> t.<span class="py-fn">astimezone</span>(timezone.utc)
+
+a = <span class="py-fn">instant</span>(<span class="py-str">&quot;2026-06-10T19:00:00+02:00&quot;</span>)
+b = <span class="py-fn">instant</span>(<span class="py-str">&quot;2026-06-10T19:30:00+02:00&quot;</span>)
+<span class="py-kw">for</span> clock <span class="py-kw">in</span> (<span class="py-str">&quot;16:59:59&quot;</span>,<span class="py-str">&quot;17:00:00&quot;</span>,<span class="py-str">&quot;17:29:59&quot;</span>,<span class="py-str">&quot;17:30:00&quot;</span>):
+    t = <span class="py-fn">instant</span>(<span class="py-str">&quot;2026-06-10T&quot;</span>+clock+<span class="py-str">&quot;+00:00&quot;</span>)
+    <span class="py-bi">print</span>(clock, a &lt;= t &lt; b)
+keys = [(<span class="py-str">'A'</span>,<span class="py-str">'007'</span>),(<span class="py-str">'A'</span>,<span class="py-str">'7'</span>),(<span class="py-str">'B'</span>,<span class="py-str">'007'</span>)]
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(<span class="py-bi">set</span>(keys)), <span class="py-bi">len</span>({<span class="py-bi">int</span>(k) <span class="py-kw">for</span> _,k <span class="py-kw">in</span> keys}))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>16:59:59 False
+17:00:00 True
+17:29:59 True
+17:30:00 False
+3 1</code></pre></div>
+<p>若任一方将截止时刻算在内，本组测试恰好只有最后一条判定会改变。丢掉签发方和前导零会把三个编号合为一个。即使现有样本只有一个签发方，也要保留两种测试。</p>
+</div>
+<span class="section-anchor" id="joint"></span>
+<div class="section-header"><span class="section-num">3</span><h2>拒绝后怎么办？</h2></div>
+<p>将同样四个带时间戳的用例和期望结果交给两家单位。对比入口判定与平台日志。若缺失偏移量，按明确的服务台流程转交复核。演练交接，包括如何告知观众以及谁有权改判。这样才能检验消息之后的工作。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">最后一个有效秒</span></div>
+<p>按 UTC 计，最后一个可接受的整秒是什么？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>17:29:59。到 17:30:00 区间已结束。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">只保留签发方</span></div>
+<p>若保留签发方但将编号转为数字，还剩几个不同键？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>两个。A 的两个标识合并，B 的仍不同。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">跨日情况</span></div>
+<p>活动在当地 00:10 开始，当地时间比 UTC 快两小时。只按日期关联为何会失败？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>按 UTC 是前一天的 22:10。应匹配场次标识并比较实际时刻，单独保留当地显示日期。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>解析成功说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">保证入场。</button></li><li><button type="button" class="quiz-opt" data-i="1">编号全局唯一。</button></li><li><button type="button" class="quiz-opt" data-i="2">解析器接受了该表达形式。</button></li></ol><div class="quiz-expl" hidden>含义需要另行约定。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么保留前导零？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">标识都是数值量。</button></li><li><button type="button" class="quiz-opt" data-i="1">签发方区分不同文本形式。</button></li><li><button type="button" class="quiz-opt" data-i="2">它们改变时钟偏移。</button></li></ol><div class="quiz-expl" hidden>由签发方定义标识规则。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>偏移缺失时约定如何处理？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">转服务台复核</button></li><li><button type="button" class="quiz-opt" data-i="1">假定为闸机时区</button></li><li><button type="button" class="quiz-opt" data-i="2">自动放行</button></li></ol><div class="quiz-expl" hidden>约定包含异常处理路径。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">谁能保障一趟艺术节行程？</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">何时会错过接驳？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

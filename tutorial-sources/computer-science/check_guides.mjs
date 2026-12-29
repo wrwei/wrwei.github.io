@@ -4,6 +4,9 @@ import path from 'node:path'
 import {launch, localTab, origin} from '../maths/local_browser.mjs'
 
 const site = path.resolve(process.argv[2] || 'site')
+const category = process.argv[3] || 'computer-science'
+const courseCount = {'computer-science':17, 'systems-engineering':15}[category]
+assert.ok(courseCount, 'Unknown guide: ' + category)
 const browser = await launch()
 const errors = []
 try {
@@ -11,7 +14,7 @@ try {
   for (const width of [390, 1360]) {
     await tab.setViewport({width, height:900})
     await tab.goto(origin + '/tutorials/', {waitUntil:'load'})
-    const menu = await tab.$$eval('#computer-science .rw-branch', groups => {
+    const menu = await tab.$$eval('#' + category + ' .rw-branch', groups => {
       for (const g of groups) g.querySelector('summary').click()
       return groups.map(g => [...g.querySelectorAll('li')].map(item => {
         const links = [...item.querySelectorAll('a')]
@@ -21,11 +24,11 @@ try {
     })
     assert.equal(menu.length, 5)
     const courses = menu.flat(2)
-    assert.equal(new Set(courses).size, 34)
+    assert.equal(new Set(courses).size, 2 * courseCount)
     let english
     for (const lang of ['en','zh']) {
       const suffix = lang === 'zh' ? 'zh/' : ''
-      const home = origin + '/tutorials/computer-science/'
+      const home = origin + '/tutorials/' + category + '/'
       await tab.goto(home + suffix, {waitUntil:'load'})
       const targets = await tab.$$eval('article a', links => links.map(a => a.pathname))
       for (const url of courses) assert(targets.includes(url), url)
@@ -62,4 +65,4 @@ try {
   await browser.close()
 }
 assert.deepEqual(errors, [])
-console.log('Checked 17 catalogue entries, 6 problems and 84 lesson links in both languages at two widths')
+console.log('Checked ' + courseCount + ' catalogue entries, 6 problems and 84 lesson links in both languages at two widths')

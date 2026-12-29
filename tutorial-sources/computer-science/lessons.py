@@ -22,9 +22,9 @@ COURSES = (
 MARKER = "<!-- course links -->"
 
 
-def links(lang):
+def links(lang, courses=COURSES):
     prefix, unit = ("../../../", "分钟") if lang == "zh" else ("../../", "min")
-    for course in COURSES:
+    for course in courses:
         folder = SOURCES / course
         title = json.loads((folder / "course.json").read_text(encoding="utf-8"))[lang]["title"]
         yield f'<details class="rw-path-check" markdown="1">\n<summary>{title}</summary>\n'
@@ -35,12 +35,12 @@ def links(lang):
         yield "\n</details>\n"
 
 
-def updated(lang):
-    path = PATH / ("zh" if lang == "zh" else "") / "index.md"
+def updated(lang, directory=PATH, courses=COURSES):
+    path = directory / ("zh" if lang == "zh" else "") / "index.md"
     before, sep, _ = path.read_text(encoding="utf-8").partition(MARKER)
     if not sep:
         raise ValueError(f"Expected {MARKER} in {path}")
-    return path, before + MARKER + "\n\n" + "\n".join(links(lang))
+    return path, before + MARKER + "\n\n" + "\n".join(links(lang, courses))
 
 
 if __name__ == "__main__":

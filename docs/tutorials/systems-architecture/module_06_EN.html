@@ -1,0 +1,106 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>What survives a shared failure? · System Architecture and Interfaces</title>
+  <meta name="description" content="Two display units go dark together. A second screen shares a supply with the first. Compare the functions each alternative can still provide.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-architecture" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Architecture and Interfaces</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What has to happen before a bay can open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Who owns the decision?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Can two teams implement the same interface?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where did the two seconds go?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Can a lightly used link still miss its budget?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>What survives a shared failure?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — defend a six-kiosk design<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Architecture reference sheet</a><a href="glossary_EN.html">Architecture and interfaces glossary</a><a href="mistakes_EN.html">Common architecture mistakes</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#claim"><span class="num">1</span><span class="side-t">Specify which outcome must survive</span></a><a href="#cuts"><span class="num">2</span><span class="side-t">Remove one support at a time</span></a><a href="#assumptions"><span class="num">3</span><span class="side-t">Try to break the independence claim</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Architecture reference sheet</a><a href="glossary_EN.html">Architecture and interfaces glossary</a><a href="mistakes_EN.html">Common architecture mistakes</a><a href="systems-architecture-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Architecture and Interfaces · Failure and design review</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>What survives a shared failure?</h1>
+  <p class="module-lead">Two display units go dark together. A second screen shares a supply with the first. Compare the functions each alternative can still provide.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Physical allocation and the referral path</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate full service from a degraded capability</li><li>Expose common dependencies in alternative paths</li><li>Find minimal sets of unavailable elements that defeat a claim</li></ul></section>
+  <div class="content"><span class="section-anchor" id="claim"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Specify which outcome must survive</h2></div>
+<p>A working booking link allows normal automated collection. When it fails, the kiosk can still point students to the help desk if the local timer, display and supply work. During a site outage even that route disappears. The lecturer now asks a separate question. Can an arriving student still find the staffed desk if any single element is unavailable? This wayfinding objective has no two-second timing claim and confers no authority to release a kit.</p>
+<p>Assume the desk remains staffed and reachable. Model each route as a set of elements that must all work. The local direction requires power P, kiosk K including timer and screen A. A second independent sign controller B with its own screen shares P. A proposed printed direction S is fixed at the entrance and legible under ambient light. Its visibility must be tested.</p>
+<span class="section-anchor" id="cuts"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Remove one support at a time</h2></div>
+<p>A set of failures disables all routes if it intersects every route. It is a <strong>minimal cut set</strong> when removing any member from the failure set would restore at least one route. Minimal refers to inclusion. Some minimal sets can contain more failures than others.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Enumerate disabled routes in three designs</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+
+def cuts(routes):
+    parts = sorted(set().union(*routes))
+    found = []
+    for size in range(1, len(parts)+1):
+        for choice in combinations(parts, size):
+            down = set(choice)
+            if any(old &lt;= down for old in found):
+                continue
+            if all(down &amp; route for route in routes):
+                found.append(down)
+    return [''.join(sorted(group)) for group in found]
+
+main = set('PKA')
+shared = set('PB')
+sign = {'S'}
+for paths in [[main], [main, shared], [main, shared, sign]]:
+    print(cuts(paths))
+assert all(len(c) &gt;= 2 for c in cuts([main, shared, sign]))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+
+<span class="py-kw">def</span> <span class="py-def">cuts</span>(routes):
+    parts = <span class="py-bi">sorted</span>(<span class="py-bi">set</span>().<span class="py-fn">union</span>(*routes))
+    found = []
+    <span class="py-kw">for</span> size <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-bi">len</span>(parts)+<span class="py-num">1</span>):
+        <span class="py-kw">for</span> choice <span class="py-kw">in</span> <span class="py-fn">combinations</span>(parts, size):
+            down = <span class="py-bi">set</span>(choice)
+            <span class="py-kw">if</span> <span class="py-bi">any</span>(old &lt;= down <span class="py-kw">for</span> old <span class="py-kw">in</span> found):
+                <span class="py-kw">continue</span>
+            <span class="py-kw">if</span> <span class="py-bi">all</span>(down &amp; route <span class="py-kw">for</span> route <span class="py-kw">in</span> routes):
+                found.<span class="py-fn">append</span>(down)
+    <span class="py-kw">return</span> [<span class="py-str">''</span>.<span class="py-fn">join</span>(<span class="py-bi">sorted</span>(group)) <span class="py-kw">for</span> group <span class="py-kw">in</span> found]
+
+main = <span class="py-bi">set</span>(<span class="py-str">'PKA'</span>)
+shared = <span class="py-bi">set</span>(<span class="py-str">'PB'</span>)
+sign = {<span class="py-str">'S'</span>}
+<span class="py-kw">for</span> paths <span class="py-kw">in</span> [[main], [main, shared], [main, shared, sign]]:
+    <span class="py-bi">print</span>(<span class="py-fn">cuts</span>(paths))
+<span class="py-kw">assert</span> <span class="py-bi">all</span>(<span class="py-bi">len</span>(c) &gt;= <span class="py-num">2</span> <span class="py-kw">for</span> c <span class="py-kw">in</span> <span class="py-fn">cuts</span>([main, shared, sign]))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>['A', 'K', 'P']
+['P', 'AB', 'BK']
+['PS', 'ABS', 'BKS']</code></pre></div>
+<p>With two powered displays the single loss of P still disables both. A and B together also defeat them, as do K and B. The printed sign forces every cut to contain S as well. The search tests increasing sizes so every strict superset of an existing cut can be skipped.</p>
+</div>
+<span class="section-anchor" id="assumptions"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Try to break the independence claim</h2></div>
+<p>What if the only lighting for S also uses P? Replace its route with P and S. The single point of failure returns. What if every direction uses an obsolete room number? The physical drawing omits a shared information source. Assign ownership of sign updates, inspect a desk relocation and walk the route with first-time visitors. A path calculation establishes connectivity under its assumptions. It provides no frequency of failure or guarantee of comprehension.</p>
+<p>Keep the direction claim distinct from the ability to complete collection. A sign can preserve the first while the clerk still lacks a current booking record. The degraded procedure should withhold release until booking and custody can be checked.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">One failed screen</span></div>
+<p>In the two-powered-route design, A is unavailable and all other elements work. Which path survives?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The second path uses P and B and has no dependence on A. It can still direct students to the desk.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A non-minimal cut</span></div>
+<p>When the printed sign is absent, does loss of P and K form a minimal cut for the two powered routes?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>It disables both routes, but P alone already does that. Removing K from the failure set leaves both disabled, so the larger set is redundant.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Make the desk part of the claim</span></div>
+<p>Extend the objective to reaching a staffed person. All three routes terminate at the same clerk H. How does the list of minimal cuts change?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Add H to each route. Loss of H alone becomes a new minimal cut. All old cuts remain minimal because none contains H. No larger set containing H is minimal. A second staffed destination would require a new route and a fresh analysis.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which single loss defeats both powered routes?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A</button></li><li><button type="button" class="quiz-opt" data-i="1">K</button></li><li><button type="button" class="quiz-opt" data-i="2">P</button></li></ol><div class="quiz-expl" hidden>Both rely on the same supply.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What must a cut intersect?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every route</button></li><li><button type="button" class="quiz-opt" data-i="1">Only the shortest route</button></li><li><button type="button" class="quiz-opt" data-i="2">Only expensive equipment</button></li></ol><div class="quiz-expl" hidden>Any completely untouched route would still work.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which claim needs evidence beyond route availability?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Whether P belongs to the first path</button></li><li><button type="button" class="quiz-opt" data-i="1">Whether a visitor understands the sign</button></li><li><button type="button" class="quiz-opt" data-i="2">Whether A and B have different labels</button></li></ol><div class="quiz-expl" hidden>Comprehension requires observation of actual use.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Can a lightly used link still miss its budget?</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — defend a six-kiosk design</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

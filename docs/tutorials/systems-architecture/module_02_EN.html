@@ -1,0 +1,122 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Who owns the decision? · System Architecture and Interfaces</title>
+  <meta name="description" content="A kiosk and a controller both think they can authorise a release. Allocate the functions to equipment and check what must cross each connection.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-architecture" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Architecture and Interfaces</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What has to happen before a bay can open?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Who owns the decision?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Can two teams implement the same interface?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where did the two seconds go?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Can a lightly used link still miss its budget?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What survives a shared failure?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — defend a six-kiosk design<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Architecture reference sheet</a><a href="glossary_EN.html">Architecture and interfaces glossary</a><a href="mistakes_EN.html">Common architecture mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#allocate"><span class="num">1</span><span class="side-t">Choose the authority rule</span></a><a href="#compare"><span class="num">2</span><span class="side-t">Derive the directed crossings</span></a><a href="#record"><span class="num">3</span><span class="side-t">Record the design trade</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Architecture reference sheet</a><a href="glossary_EN.html">Architecture and interfaces glossary</a><a href="mistakes_EN.html">Common architecture mistakes</a><a href="systems-architecture-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Architecture and Interfaces · Functions and responsibilities</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Who owns the decision?</h1>
+  <p class="module-lead">A kiosk and a controller both think they can authorise a release. Allocate the functions to equipment and check what must cross each connection.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need The logical dependency graph in Module 1</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Construct a function-to-element allocation</li><li>Distinguish authority from a replicated observation</li><li>Compare two physical arrangements by their crossings</li></ul></section>
+  <div class="content"><span class="section-anchor" id="allocate"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Choose the authority rule</h2></div>
+<p>An <strong>allocation</strong> relates a required function to the elements that realise it. A physical element may host several functions. One function may use several elements. Here each function has exactly one accountable decision owner for a given attempt. Others can display a copy or supply measurements. If two elements independently issue permission, a late disagreement can produce two contradictory instructions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Equipment and responsibility in plan K</th>
+<th>Evidence to request</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K</td>
+<td>Kiosk reader, decision process and screen perform P, D, M</td>
+<td>One decision per attempt</td>
+</tr>
+<tr>
+<td>R</td>
+<td>Registry service performs B</td>
+<td>Matching booking and revision</td>
+</tr>
+<tr>
+<td>L</td>
+<td>Locker controller and sensor perform C</td>
+<td>Bay ID and recent observation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The clerk handles a referral outside these five functions. The allocation leaves that handover visible as a requirement on the wider service. A sensor supplies data to C. It cannot independently issue a positive decision.</p>
+<span class="section-anchor" id="compare"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Derive the directed crossings</h2></div>
+<p>Compare plan K with plan L, which moves only D into the locker controller. For each logical dependency, substitute the physical owners at its ends. Count a crossing whenever the owners differ. Keep the logical flow name because two messages on one connection can carry different meanings.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Derive an interface list for each plan</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="flows = ['PB', 'PC', 'BD', 'CD', 'DM']
+kiosk = dict(P='K', B='R', C='L', D='K', M='K')
+
+def crossings(owners):
+    assert set(owners) == set('PBCDM')
+    result = []
+    for src, dst in flows:
+        if owners[src] != owners[dst]:
+            result.append((src + dst, owners[src] + owners[dst]))
+    return result
+
+for site in ('K', 'L'):
+    routes = crossings({**kiosk, 'D': site})
+    pairs = {tuple(sorted(route)) for _, route in routes}
+    print(site, routes, len(pairs))
+assert len(crossings(kiosk)) == 4">Copy</button></div><pre class="pycode-body"><code>flows = [<span class="py-str">'PB'</span>, <span class="py-str">'PC'</span>, <span class="py-str">'BD'</span>, <span class="py-str">'CD'</span>, <span class="py-str">'DM'</span>]
+kiosk = <span class="py-bi">dict</span>(P=<span class="py-str">'K'</span>, B=<span class="py-str">'R'</span>, C=<span class="py-str">'L'</span>, D=<span class="py-str">'K'</span>, M=<span class="py-str">'K'</span>)
+
+<span class="py-kw">def</span> <span class="py-def">crossings</span>(owners):
+    <span class="py-kw">assert</span> <span class="py-bi">set</span>(owners) == <span class="py-bi">set</span>(<span class="py-str">'PBCDM'</span>)
+    result = []
+    <span class="py-kw">for</span> src, dst <span class="py-kw">in</span> flows:
+        <span class="py-kw">if</span> owners[src] != owners[dst]:
+            result.<span class="py-fn">append</span>((src + dst, owners[src] + owners[dst]))
+    <span class="py-kw">return</span> result
+
+<span class="py-kw">for</span> site <span class="py-kw">in</span> (<span class="py-str">'K'</span>, <span class="py-str">'L'</span>):
+    routes = <span class="py-fn">crossings</span>({**kiosk, <span class="py-str">'D'</span>: site})
+    pairs = {<span class="py-bi">tuple</span>(<span class="py-bi">sorted</span>(route)) <span class="py-kw">for</span> _, route <span class="py-kw">in</span> routes}
+    <span class="py-bi">print</span>(site, routes, <span class="py-bi">len</span>(pairs))
+<span class="py-kw">assert</span> <span class="py-bi">len</span>(<span class="py-fn">crossings</span>(kiosk)) == <span class="py-num">4</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>K [('PB', 'KR'), ('PC', 'KL'), ('BD', 'RK'), ('CD', 'LK')] 2
+L [('PB', 'KR'), ('PC', 'KL'), ('BD', 'RL'), ('DM', 'LK')] 3</code></pre></div>
+<p>Both plans have four directed logical crossings. Plan K requires two communicating pairs of elements. Plan L introduces an R to L reply, internalises C to D and sends D’s result back to K. It requires three communicating pairs. The count excludes acknowledgements, retries and physical routing through intermediate devices.</p>
+</div>
+<span class="section-anchor" id="record"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Record the design trade</h2></div>
+<p>Choose plan K for the pilot if the registry only communicates with the kiosk and no extra relay is available. Record the disadvantage too. A kiosk failure now loses both decision and display. Moving D later would also move the timeout owner, change the path of booking evidence and require a new message agreement. A <a href="../sysml/SysMLv2_Module3_StructureModelling_EN.html">structure model</a> can preserve the physical view alongside the allocation.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Internal or external?</span></div>
+<p>Which logical flow stays within the kiosk in plan K and which becomes internal to L in plan L?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>D to M is internal to K in the first plan. C to D is internal to L in the second. Both still need an agreed data meaning.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Count directions and pairs</span></div>
+<p>K sends two requests and receives two replies in plan K. Why is the communicating pair count only two?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The K and R exchange uses the same pair in both directions, as does the K and L exchange. Grouping unordered endpoint pairs collapses each request and reply into one pair.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A concealed duplicate</span></div>
+<p>An allocation spreadsheet repeats D twice, once for K and once for L. Why would a dictionary check miss this, and how would you repair it?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Building a dictionary can overwrite the first row. Group original rows by function and require exactly one authoritative assignment for each required function before conversion. Tag advisory replicas separately and verify that only the designated owner can commit the decision.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which physical element hosts B?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">K</button></li><li><button type="button" class="quiz-opt" data-i="1">R</button></li><li><button type="button" class="quiz-opt" data-i="2">L</button></li></ol><div class="quiz-expl" hidden>The registry validates the booking.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which new pair does plan L require?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Registry and controller</button></li><li><button type="button" class="quiz-opt" data-i="1">Kiosk and controller</button></li><li><button type="button" class="quiz-opt" data-i="2">Kiosk and registry</button></li></ol><div class="quiz-expl" hidden>The booking reply now goes to the controller.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does a crossing count omit?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Its two owners in the input</button></li><li><button type="button" class="quiz-opt" data-i="1">Logical dependencies in the input</button></li><li><button type="button" class="quiz-opt" data-i="2">Actual network traffic volume</button></li></ol><div class="quiz-expl" hidden>Retries and payload sizes need a separate analysis.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">What has to happen before a bay can open?</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Can two teams implement the same interface?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

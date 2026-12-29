@@ -1,0 +1,127 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — chair a readiness review · Technical Planning, Risk and Change</title>
+  <meta name="description" content="A change can fit the calendar if a second engineer joins today. Decide what to authorise now and whether a particular scanner is ready to enter the field trial.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Technical Planning, Risk and Change</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Plan the handover before the work<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Find the path that sets the date<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>One engineer, two parallel jobs<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A risk register that changes the plan<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Report progress at a common cut-off<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Change a controlled configuration<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — chair a readiness review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#project"><span class="num">1</span><span class="side-t">Separate the decisions</span></a><a href="#gate"><span class="num">2</span><span class="side-t">Test the entry criteria</span></a><a href="#deliver"><span class="num">3</span><span class="side-t">Deliver the minutes</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a><a href="engineering-management-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Technical Planning, Risk and Change · Monitoring, change and review</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — chair a readiness review</h1>
+  <p class="module-lead">A change can fit the calendar if a second engineer joins today. Decide what to authorise now and whether a particular scanner is ready to enter the field trial.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need The resource plan, progress ledger and CR7 impact map</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Compare change options at the status date</li><li>Evaluate evidence against review criteria</li><li>Record actions, owners and release conditions</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Separate the decisions</h2></div>
+<p>At day 9, A, B and D are accepted on the original configuration. C needs the shared engineer until day 11 and E takes two more days. Handover is due on day 16. Operations can accept the original format for this pilot. CR7 would remove manual route annotation, so the reviewer wants three options.</p>
+<ul>
+<li>Defer CR7 and use the existing bench evidence.</li>
+<li>Implement CR7 with the shared engineer after C.</li>
+<li>Bring in a qualified second engineer on day 9 for an extra 8 cost units.</li>
+</ul>
+<p>The interface update and build take two engineer-days together. Revised bench work then takes two days with a separate team, including capacity and recovery checks. Assume inputs, importer and revised guide are available when needed and no extra rework. The route needs two days after both reports. Handover takes one more.</p>
+<span class="section-anchor" id="gate"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Test the entry criteria</h2></div>
+<p>Assume the second engineer is authorised. At the day 13 review, require matching bench and fit reports, a recovery demonstration, at least 500 stored records and a recorded disposition of any capacity warning below 550. The submitted bench attachment still names B1. The test lead says a replacement exists. Evaluate the evidence actually available.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Evaluate dates and review blockers separately</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="fit_end = 11 + 2
+for option, bench_end in [('defer',9), ('shared',11+2+2), ('extra',9+2+2)]:
+    entry = max(fit_end, bench_end)
+    print(option, entry, entry+3, 16-entry-3)
+
+def blockers(unit, report):
+    issues = []
+    for key in ['schema','build','shell']:
+        if report.get(key) != unit[key]:
+            issues.append(key)
+    if not report.get('recovered'):
+        issues.append('recovery')
+    count = report.get('records', 0)
+    if count &lt; 500:
+        issues.append('capacity')
+    elif count &lt; 550 and not report.get('disposition'):
+        issues.append('warning')
+    return issues
+
+unit = dict(schema='S2', build='B2', shell='C1')
+submitted = dict(schema='S1', build='B1', shell='C1',
+                 recovered=True, records=520, disposition=False)
+print(blockers(unit, submitted))
+verified = dict(schema='S2', build='B2', shell='C1',
+                recovered=True, records=535, disposition=True)
+print(blockers(unit, verified))
+assert blockers(unit, dict(verified, records=499)) == ['capacity']">Copy</button></div><pre class="pycode-body"><code>fit_end = <span class="py-num">11</span> + <span class="py-num">2</span>
+<span class="py-kw">for</span> option, bench_end <span class="py-kw">in</span> [(<span class="py-str">'defer'</span>,<span class="py-num">9</span>), (<span class="py-str">'shared'</span>,<span class="py-num">11</span>+<span class="py-num">2</span>+<span class="py-num">2</span>), (<span class="py-str">'extra'</span>,<span class="py-num">9</span>+<span class="py-num">2</span>+<span class="py-num">2</span>)]:
+    entry = <span class="py-bi">max</span>(fit_end, bench_end)
+    <span class="py-bi">print</span>(option, entry, entry+<span class="py-num">3</span>, <span class="py-num">16</span>-entry-<span class="py-num">3</span>)
+
+<span class="py-kw">def</span> <span class="py-def">blockers</span>(unit, report):
+    issues = []
+    <span class="py-kw">for</span> key <span class="py-kw">in</span> [<span class="py-str">'schema'</span>,<span class="py-str">'build'</span>,<span class="py-str">'shell'</span>]:
+        <span class="py-kw">if</span> report.<span class="py-fn">get</span>(key) != unit[key]:
+            issues.<span class="py-fn">append</span>(key)
+    <span class="py-kw">if</span> <span class="py-kw">not</span> report.<span class="py-fn">get</span>(<span class="py-str">'recovered'</span>):
+        issues.<span class="py-fn">append</span>(<span class="py-str">'recovery'</span>)
+    count = report.<span class="py-fn">get</span>(<span class="py-str">'records'</span>, <span class="py-num">0</span>)
+    <span class="py-kw">if</span> count &lt; <span class="py-num">500</span>:
+        issues.<span class="py-fn">append</span>(<span class="py-str">'capacity'</span>)
+    <span class="py-kw">elif</span> count &lt; <span class="py-num">550</span> <span class="py-kw">and</span> <span class="py-kw">not</span> report.<span class="py-fn">get</span>(<span class="py-str">'disposition'</span>):
+        issues.<span class="py-fn">append</span>(<span class="py-str">'warning'</span>)
+    <span class="py-kw">return</span> issues
+
+unit = <span class="py-bi">dict</span>(schema=<span class="py-str">'S2'</span>, build=<span class="py-str">'B2'</span>, shell=<span class="py-str">'C1'</span>)
+submitted = <span class="py-bi">dict</span>(schema=<span class="py-str">'S1'</span>, build=<span class="py-str">'B1'</span>, shell=<span class="py-str">'C1'</span>,
+                 recovered=<span class="py-kw">True</span>, records=<span class="py-num">520</span>, disposition=<span class="py-kw">False</span>)
+<span class="py-bi">print</span>(<span class="py-fn">blockers</span>(unit, submitted))
+verified = <span class="py-bi">dict</span>(schema=<span class="py-str">'S2'</span>, build=<span class="py-str">'B2'</span>, shell=<span class="py-str">'C1'</span>,
+                recovered=<span class="py-kw">True</span>, records=<span class="py-num">535</span>, disposition=<span class="py-kw">True</span>)
+<span class="py-bi">print</span>(<span class="py-fn">blockers</span>(unit, verified))
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, records=<span class="py-num">499</span>)) == [<span class="py-str">'capacity'</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>defer 13 16 0
+shared 15 18 -2
+extra 13 16 0
+['schema', 'build', 'warning']
+[]</code></pre></div>
+<p>The dictionaries summarise several records. A matching shell comes from the fit report. The first result blocks entry. For the second, assume the test lead retrieved a separate record of a completed S2/B2 run and the reviewer accepted a documented warning response. Relabelling the old file would supply no evidence. The reviewer must inspect the underlying results.</p>
+</div>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Deliver the minutes</h2></div>
+<p>Submit the three dates, resource assumptions, known premium and a signed decision line for each review. One defensible day 9 decision is to defer unless the benefit warrants the premium and the new engineer is confirmed. If CR7 proceeds in parallel, hold trial entry on the submitted day 13 evidence. Assign the test lead to retrieve or repeat the run and the field lead to verify the actual unit before dispatch. State what happens if this takes another day.</p>
+<p>A successful entry review permits F only. At handover reconcile the scan list, final unit, guide, recovery evidence, outstanding actions and depot receipt. Record any approved schedule change alongside the original commitment and current forecast.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Compute the shortfall</span></div>
+<p>How late is the shared-engineer option?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The revised bench finishes at 15. Trial and handover take three more days, ending at 18, two days late.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A late evidence package</span></div>
+<p>Valid evidence is accepted only at 14. Can the field lead still promise day 16 without any other changes?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>No. Earliest entry is now 14, so the finish is 17. Escalate a one-day slip or seek an approved recovery plan. A forecast update alone cannot authorise skipping checks.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Test the gate itself</span></div>
+<p>A matching B2 report contains 499 records, with the warning signed off. What should the reviewer do? How would a 535-record report differ?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>499 violates the minimum. A warning disposition addresses only the margin. Hold entry, assign corrective work and repeat the capacity test. At 535 the minimum is met and an accepted disposition can address the warning, provided all other evidence matches.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which option implements CR7 and can meet 16 in the stated plan?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Defer</button></li><li><button type="button" class="quiz-opt" data-i="1">Extra engineer</button></li><li><button type="button" class="quiz-opt" data-i="2">Shared engineer only</button></li></ol><div class="quiz-expl" hidden>Parallel work makes the two report dates coincide.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does a matching build ID establish by itself?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The cited build identifier agrees.</button></li><li><button type="button" class="quiz-opt" data-i="1">The fit report is correct.</button></li><li><button type="button" class="quiz-opt" data-i="2">The route trial is complete.</button></li></ol><div class="quiz-expl" hidden>Other claims require their own evidence.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Who can close the handover on trial entry alone?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The second engineer</button></li><li><button type="button" class="quiz-opt" data-i="1">The supplier</button></li><li><button type="button" class="quiz-opt" data-i="2">Nobody under the agreed scope</button></li></ol><div class="quiz-expl" hidden>The route evidence and receipt are still outstanding.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Change a controlled configuration</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,153 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>在统一时点报告进展 · 技术规划、风险与变更</title>
+  <meta name="description" content="扫描器团队花费低于计划，外壳却延误了。把账目与第 9 天实际验收的工作对照起来。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">技术规划、风险与变更</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>先规划交付，再安排工作<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>找出决定工期的路径<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一名工程师，两项并行工作<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>让风险登记册指导计划<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>在统一时点报告进展<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更受控配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：主持就绪评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#status"><span class="num">1</span><span class="side-t">事先确定计量规则</span></a><a href="#earned"><span class="num">2</span><span class="side-t">核对三个总额</span></a><a href="#forecast"><span class="num">3</span><span class="side-t">预测工期并跟踪性能</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a><a href="engineering-management-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">技术规划、风险与变更 · 监控、变更与评审</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>在统一时点报告进展</h1>
+  <p class="module-lead">扫描器团队花费低于计划，外壳却延误了。把账目与第 9 天实际验收的工作对照起来。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 B 优先计划与预算计算</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分计划价值、挣值和实际成本</li><li>依据剩余依赖关系预测工期</li><li>在跟踪进度的同时监控技术指标</li></ul></section>
+  <div class="content"><span class="section-anchor" id="status"></span>
+<div class="section-header"><span class="section-num">1</span><h2>事先确定计量规则</h2></div>
+<p>在第 9 天这一边界统计，恰在 9 完成的工作计入。使用虚拟费用单位。每个短工作包在证据获认可前计零，获认可时按预算全额计入。这种 0/100 规则简单，但可能掩盖长工作包的内部进展。计划时可按可验证的中间成果拆分长期工作。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>工作包</th>
+<th>计划完成时刻</th>
+<th>预算</th>
+<th>截止时已认可</th>
+<th>实际支出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>2</td>
+<td>20</td>
+<td>是</td>
+<td>20</td>
+</tr>
+<tr>
+<td>B</td>
+<td>6</td>
+<td>40</td>
+<td>是</td>
+<td>42</td>
+</tr>
+<tr>
+<td>C</td>
+<td>9</td>
+<td>30</td>
+<td>否</td>
+<td>20</td>
+</tr>
+<tr>
+<td>D</td>
+<td>9</td>
+<td>30</td>
+<td>是</td>
+<td>28</td>
+</tr>
+<tr>
+<td>E</td>
+<td>11</td>
+<td>20</td>
+<td>否</td>
+<td>0</td>
+</tr>
+<tr>
+<td>F</td>
+<td>13</td>
+<td>20</td>
+<td>否</td>
+<td>0</td>
+</tr>
+<tr>
+<td>G</td>
+<td>14</td>
+<td>10</td>
+<td>否</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="earned"></span>
+<div class="section-header"><span class="section-num">2</span><h2>核对三个总额</h2></div>
+<p>计划价值（PV）按应完成工作计算预算额。挣值（EV）按同一预算标准计算已认可的工作。实际成本（AC）还包括未完工作的支出。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">计算偏差并更新完工预测</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="planned = dict(A=2, B=6, C=9, D=9, E=11, F=13, G=14)
+budget = dict(A=20, B=40, C=30, D=30, E=20, F=20, G=10)
+spent = dict(A=20, B=42, C=20, D=28, E=0, F=0, G=0)
+accepted = set('ABD')
+cut = 9
+pv = sum(budget[j] for j in planned if planned[j] &lt;= cut)
+ev = sum(budget[j] for j in accepted)
+ac = sum(spent.values())
+print(pv, ev, ac, ev-pv, ev-ac)
+print(round(ev/pv, 3), round(ev/ac, 3))
+fit_end = cut + 2 + 2
+finish = max(9, fit_end) + 2 + 1
+print(finish, 16-finish)">复制</button></div><pre class="pycode-body"><code>planned = <span class="py-bi">dict</span>(A=<span class="py-num">2</span>, B=<span class="py-num">6</span>, C=<span class="py-num">9</span>, D=<span class="py-num">9</span>, E=<span class="py-num">11</span>, F=<span class="py-num">13</span>, G=<span class="py-num">14</span>)
+budget = <span class="py-bi">dict</span>(A=<span class="py-num">20</span>, B=<span class="py-num">40</span>, C=<span class="py-num">30</span>, D=<span class="py-num">30</span>, E=<span class="py-num">20</span>, F=<span class="py-num">20</span>, G=<span class="py-num">10</span>)
+spent = <span class="py-bi">dict</span>(A=<span class="py-num">20</span>, B=<span class="py-num">42</span>, C=<span class="py-num">20</span>, D=<span class="py-num">28</span>, E=<span class="py-num">0</span>, F=<span class="py-num">0</span>, G=<span class="py-num">0</span>)
+accepted = <span class="py-bi">set</span>(<span class="py-str">'ABD'</span>)
+cut = <span class="py-num">9</span>
+pv = <span class="py-bi">sum</span>(budget[j] <span class="py-kw">for</span> j <span class="py-kw">in</span> planned <span class="py-kw">if</span> planned[j] &lt;= cut)
+ev = <span class="py-bi">sum</span>(budget[j] <span class="py-kw">for</span> j <span class="py-kw">in</span> accepted)
+ac = <span class="py-bi">sum</span>(spent.<span class="py-fn">values</span>())
+<span class="py-bi">print</span>(pv, ev, ac, ev-pv, ev-ac)
+<span class="py-bi">print</span>(<span class="py-bi">round</span>(ev/pv, <span class="py-num">3</span>), <span class="py-bi">round</span>(ev/ac, <span class="py-num">3</span>))
+fit_end = cut + <span class="py-num">2</span> + <span class="py-num">2</span>
+finish = <span class="py-bi">max</span>(<span class="py-num">9</span>, fit_end) + <span class="py-num">2</span> + <span class="py-num">1</span>
+<span class="py-bi">print</span>(finish, <span class="py-num">16</span>-finish)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>120 90 110 -30 -20
+0.75 0.818
+16 0</code></pre></div>
+<p>支出比截至此时的计划少 10，但已认可工作按预算计落后 30。成本偏差 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>V</mi><mo>−</mo><mi>A</mi><mi>C</mi><mo>=</mo><mo>−</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">EV-AC=-20</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">20</span></span></span></span> 包含 C 已花掉却尚未取得挣值的 20。两个比率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>V</mi><mi mathvariant="normal">/</mi><mi>P</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">EV/PV</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>V</mi><mi mathvariant="normal">/</mi><mi>A</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">EV/AC</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord">/</span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> 分别把挣值同计划价值和实际支出比较。分母必须非零。</p>
+</div>
+<span class="section-anchor" id="forecast"></span>
+<div class="section-header"><span class="section-num">3</span><h2>预测工期并跟踪性能</h2></div>
+<p>设计人员估计 C 还需两天。D 已获认可，C 后的 E 仍需两天，再接 F 与 G。预测完工推至第 16 天，储备耗尽。进度偏差 −30 的单位是预算单位。两天的延期来自剩余工作网络。保留原基准以供对照。</p>
+<p>还要用同一组有标识的输入监测离线容量。路线需要容纳 500 条记录，团队把预警线设为 550。某构建版本能装 520 条，达到下限但已触发裕量分析。写清构建版本、输入修订号和负责下次试验的工程师。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">读取成本台账</span></div>
+<p>第 9 天计划价值与挣值之差来自哪个工作包？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>C 到期应计 30，实际挣值为零。其余到期工作包均已认可。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">推迟统计时点</span></div>
+<p>到第 11 天，C 又花了 12 后获认可。E 尚未开始，其他支出与验收状态不变。求三个总额。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>E 计划在 11 完成，因此 PV 增至 140。C 贡献 30，使 EV 达到 120。AC 增至 122。成本偏差改善为 −2，进度延迟依然存在。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">误导性的性能趋势</span></div>
+<p>新构建能装 560 条记录，但测试标签更短。可以解除预警吗？提出受控对比方法。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>即使内存不变，记录变小也可提升容量。用同一标签集、初始存储状态和停止规则重测两个版本。核对数量与恢复出的编号后，再按 550 的预警线决定能否解除。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项计入未完成的 C 已发生的支出？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">EV</button></li><li><button type="button" class="quiz-opt" data-i="1">AC</button></li><li><button type="button" class="quiz-opt" data-i="2">仅 PV</button></li></ol><div class="quiz-expl" hidden>实际支出在发生时记录。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>进度偏差使用什么单位？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">天</button></li><li><button type="button" class="quiz-opt" data-i="1">记录条数</button></li><li><button type="button" class="quiz-opt" data-i="2">预算单位</button></li></ol><div class="quiz-expl" hidden>进度偏差等于挣值减计划价值。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>当前完工预测应使用哪个日期？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">16</button></li><li><button type="button" class="quiz-opt" data-i="1">14</button></li><li><button type="button" class="quiz-opt" data-i="2">12</button></li></ol><div class="quiz-expl" hidden>第 9 天后的剩余工作需要七天。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">让风险登记册指导计划</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">变更受控配置</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

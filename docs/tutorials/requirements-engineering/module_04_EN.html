@@ -1,0 +1,109 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How many late responses are too many? · Requirements Engineering</title>
+  <meta name="description" content="Nineteen prompt responses and a silent kiosk produce a perfect report if the observer drops the silence. Build a batch rule that preserves every attempt.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Requirements Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who gets a say in collection?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What happens when the bay stays silent?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Write one testable obligation at a time<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>How many late responses are too many?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Would the test catch a bad release?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which evidence expires after a change?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — chair the acceptance review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#population"><span class="num">1</span><span class="side-t">Freeze the batch</span></a><a href="#count"><span class="num">2</span><span class="side-t">Round the requirement in the right direction</span></a><a href="#scope"><span class="num">3</span><span class="side-t">Interpret a pass carefully</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a><a href="requirements-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Requirements Engineering · From need to evidence</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>How many late responses are too many?</h1>
+  <p class="module-lead">Nineteen prompt responses and a silent kiosk produce a perfect report if the observer drops the silence. Build a batch rule that preserves every attempt.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The R1 timing definition and percentages</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Translate a proportion into an integer threshold</li><li>Handle missing responses without confusing them with missing evidence</li><li>Explain what a finite acceptance batch establishes</li></ul></section>
+  <div class="content"><span class="section-anchor" id="population"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Freeze the batch</h2></div>
+<p>Before a trial issue twenty distinct booking IDs. Replay them in the agreed order on one staffed kiosk, one at a time, starting each from the same idle condition. Observe each for at least 5,000 ms using a continuous display recording synchronised to the reader. Define a timely result as a valid first direction at or before 2,000 ms after registration. A confirmed silence for the full observation window is a miss. A broken camera leaves evidence incomplete and blocks the decision until the test team resolves it.</p>
+<span class="section-anchor" id="count"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Round the requirement in the right direction</h2></div>
+<p>For an agreed proportion <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> and a positive number <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> of attempts, successes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> must satisfy <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi mathvariant="normal">/</mi><mi>n</mi><mo>≥</mo><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">k/n\ge p\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord">/</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The least admissible integer is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>p</mi><mi>n</mi><mo stretchy="false">⌉</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\lceil pn\rceil\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal">p</span><span class="mord mathnormal">n</span><span class="mclose">⌉</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> At 95% the limit is 19 of 20 but 20 of 21. This second batch is a what-if calculation. R1 fixes the actual batch at twenty.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Distinguish late, silent and unobserved attempts</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def assess(readings, limit=2000):
+    if set(readings) != set(range(1, 21)):
+        return 'incomplete'
+    if any(v is not None and (type(v) is not int or v &lt; 0)
+           for v in readings.values()):
+        return 'invalid'
+    times = sorted(float('inf') if v is None else v
+                   for v in readings.values())
+    rank = (95*len(times) + 99)//100
+    count = sum(v &lt;= limit for v in times)
+    assert (times[rank-1] &lt;= limit) == (count &gt;= rank)
+    return count, times[rank-1], count &gt;= rank
+
+batch = {i: 900 for i in range(1, 19)}
+batch[19] = 2000
+batch[20] = None
+print(assess(batch))
+batch[19] += 1
+print(assess(batch))
+del batch[20]
+print(assess(batch))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">assess</span>(readings, limit=<span class="py-num">2000</span>):
+    <span class="py-kw">if</span> <span class="py-bi">set</span>(readings) != <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">21</span>)):
+        <span class="py-kw">return</span> <span class="py-str">'incomplete'</span>
+    <span class="py-kw">if</span> <span class="py-bi">any</span>(v <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> (<span class="py-bi">type</span>(v) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> v &lt; <span class="py-num">0</span>)
+           <span class="py-kw">for</span> v <span class="py-kw">in</span> readings.<span class="py-fn">values</span>()):
+        <span class="py-kw">return</span> <span class="py-str">'invalid'</span>
+    times = <span class="py-bi">sorted</span>(<span class="py-bi">float</span>(<span class="py-str">'inf'</span>) <span class="py-kw">if</span> v <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">else</span> v
+                   <span class="py-kw">for</span> v <span class="py-kw">in</span> readings.<span class="py-fn">values</span>())
+    rank = (<span class="py-num">95</span>*<span class="py-bi">len</span>(times) + <span class="py-num">99</span>)//<span class="py-num">100</span>
+    count = <span class="py-bi">sum</span>(v &lt;= limit <span class="py-kw">for</span> v <span class="py-kw">in</span> times)
+    <span class="py-kw">assert</span> (times[rank-<span class="py-num">1</span>] &lt;= limit) == (count &gt;= rank)
+    <span class="py-kw">return</span> count, times[rank-<span class="py-num">1</span>], count &gt;= rank
+
+batch = {i: <span class="py-num">900</span> <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">19</span>)}
+batch[<span class="py-num">19</span>] = <span class="py-num">2000</span>
+batch[<span class="py-num">20</span>] = <span class="py-kw">None</span>
+<span class="py-bi">print</span>(<span class="py-fn">assess</span>(batch))
+batch[<span class="py-num">19</span>] += <span class="py-num">1</span>
+<span class="py-bi">print</span>(<span class="py-fn">assess</span>(batch))
+<span class="py-kw">del</span> batch[<span class="py-num">20</span>]
+<span class="py-bi">print</span>(<span class="py-fn">assess</span>(batch))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(19, 2000, True)
+(18, 2001, False)
+incomplete</code></pre></div>
+<p>Here <code>None</code> means observed silence, represented by infinity in a sorted list. A missing ID means missing evidence. The nearest-rank 95th percentile is the nineteenth smallest time, counting from one. Its comparison with the limit gives the same decision as the count. Interpolating between observations defines a different statistic.</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="batch-rule"></div><div class="widget-caption">
+<p>Start with 20 trials, one miss and 95%. Move to 19 trials without changing the miss count. Find the first batch size that tolerates two misses at this target.</p>
+</div></div>
+<span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Interpret a pass carefully</h2></div>
+<p>A pass verifies the agreed finite test under its stated load. It gives no guarantee of 95% for future rush hours. A different question about the underlying success probability needs a sampling design, assumptions about dependence and an uncertainty calculation. Also inspect the slowest case. R1 permits one attempt to wait indefinitely without further requirements.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Nineteen trials</span></div>
+<p>How many misses does a 95% target allow among nineteen trials?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The product is 18.05. Round up to nineteen successes, leaving zero permitted misses.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A tempting average</span></div>
+<p>Eighteen times are 500 ms and two are 4,000 ms. Calculate the mean and the R1 verdict.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The mean is 850 ms. The nineteenth observation in order is 4,000 ms. Only eighteen are timely, so the batch fails despite a small mean.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Pooling a failure away</span></div>
+<p>The first twenty attempts have eighteen timely results. The next twenty are all timely. Does pooling preserve the requirement?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Pooling gives 38 of 40 and reaches 95%. The first batch still fails. The word “each” fixes a separate decision for every agreed batch. Preserve batch identifiers and store both verdicts.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>How should a filmed silence be treated?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Remove the trial</button></li><li><button type="button" class="quiz-opt" data-i="1">Count a miss</button></li><li><button type="button" class="quiz-opt" data-i="2">Call it a zero time</button></li></ol><div class="quiz-expl" hidden>Observation confirms the absence of timely direction.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What blocks an evidence decision?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A missing recording</button></li><li><button type="button" class="quiz-opt" data-i="1">A response at 2,000 ms</button></li><li><button type="button" class="quiz-opt" data-i="2">A filmed late response</button></li></ol><div class="quiz-expl" hidden>A missing recording leaves the outcome unknown.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does the passing batch establish?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A guarantee for every future student</button></li><li><button type="button" class="quiz-opt" data-i="1">A mean latency limit</button></li><li><button type="button" class="quiz-opt" data-i="2">Conformance on the agreed batch</button></li></ol><div class="quiz-expl" hidden>Wider claims need a wider evidence plan.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Write one testable obligation at a time</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Would the test catch a bad release?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

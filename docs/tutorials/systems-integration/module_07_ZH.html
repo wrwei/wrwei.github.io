@@ -1,0 +1,148 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目——推荐彩排版本 · 集成、验证与确认</title>
+  <meta name="description" content="开场前制作人需要一个决定。一项测试缺失，另一项结果处在判定边界附近。旧版两项都通过了。准备一份他人能够复核的建议。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-integration" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">集成、验证与确认</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>字幕板兑现了哪项承诺？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>按什么顺序集成？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>让测试准确暴露缺陷<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>296 毫秒够快吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>谁看懂了字幕标签？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更后哪些结果仍然有效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目——推荐彩排版本<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">约定范围</span></a><a href="#run"><span class="num">2</span><span class="side-t">编制小型评审程序</span></a><a href="#deliver"><span class="num">3</span><span class="side-t">撰写建议</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a><a href="systems-integration-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">集成、验证与确认 · 证据与验收</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目——推荐彩排版本</h1>
+  <p class="module-lead">开场前制作人需要一个决定。一项测试缺失，另一项结果处在判定边界附近。旧版两项都通过了。准备一份他人能够复核的建议。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 集成顺序、测量界限、观众试验与基线</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>针对指定配置编制证据登记表</li><li>分别应用测试与试验的判据</li><li>说明哪些新观察能改变决定</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>约定范围</h2></div>
+<p>只评估两排座位彩排，使用版本 2、脚本 S5、布局 L3，提示相隔五秒。S5 有两条记录，A 对应 Sam，B 对应 Sue，两人的旧首字母都是 SL。制作人要求取得该配置下的以下证据再作推荐。复测时规程保持不变。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>主张</th>
+<th>记录</th>
+<th>本次评审规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>T1 按 A、B 顺序</td>
+<td>两条正确诗句均需满足 300 毫秒界限</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>依次发送 A、重传 A、新发 A、B 的画面历史</td>
+<td>恰为 AAB</td>
+</tr>
+<tr>
+<td>R3b</td>
+<td>A 与 B 的姓名截图</td>
+<td>依次符合脚本中的不同姓名</td>
+</tr>
+<tr>
+<td>U1</td>
+<td>V1 两组各五人的成功人数</td>
+<td>每组至少四人</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="run"></span>
+<div class="section-header"><span class="section-num">2</span><h2>编制小型评审程序</h2></div>
+<p>以下虚构记录为摘要。T1 两条诗句均正确，每个标记的误差界均为 3 毫秒。V1 记录独立评分后的计数。除缺失标记外，各项记录完整。布局 L2 下通过的旧重放记录已排除。运行前先预测第一次报告。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">区分不通过、缺测和读数待定</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def review(record):
+    delays, history, names, groups = record
+    results = {}
+    for key, data, test in [
+        ('R2', history, lambda h: h == 'AAB'),
+        ('R3b', names, lambda pair: pair == ['Sam', 'Sue']),
+        ('U1', groups, lambda g: len(g) == 2 and min(g) &gt;= 4)
+    ]:
+        results[key] = ('missing' if data is None else
+                        'pass' if test(data) else 'fail')
+    if delays is None or len(delays) != 2:
+        results['R1'] = 'missing'
+    else:
+        worst = max(delays)
+        results['R1'] = ('pass' if worst + 6 &lt;= 300 else
+                         'fail' if worst - 6 &gt; 300 else 'open')
+    issues = sorted((key, v) for key, v in results.items() if v != 'pass')
+    return ('hold' if issues else 'recommend'), issues
+
+names = ['Sam', 'Sue']
+first = ([288, 296], None, names, [5, 4])
+repeat = ([288, 294], 'AAB', names, [5, 4])
+for record in [first, repeat, ([270, 310], 'AB', names, [5, 3])]:
+    print(review(record))
+assert review(first)[0] == 'hold'
+assert review(repeat)[0] == 'recommend'">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">review</span>(record):
+    delays, history, names, groups = record
+    results = {}
+    <span class="py-kw">for</span> key, data, test <span class="py-kw">in</span> [
+        (<span class="py-str">'R2'</span>, history, <span class="py-kw">lambda</span> h: h == <span class="py-str">'AAB'</span>),
+        (<span class="py-str">'R3b'</span>, names, <span class="py-kw">lambda</span> pair: pair == [<span class="py-str">'Sam'</span>, <span class="py-str">'Sue'</span>]),
+        (<span class="py-str">'U1'</span>, groups, <span class="py-kw">lambda</span> g: <span class="py-bi">len</span>(g) == <span class="py-num">2</span> <span class="py-kw">and</span> <span class="py-bi">min</span>(g) &gt;= <span class="py-num">4</span>)
+    ]:
+        results[key] = (<span class="py-str">'missing'</span> <span class="py-kw">if</span> data <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">else</span>
+                        <span class="py-str">'pass'</span> <span class="py-kw">if</span> <span class="py-fn">test</span>(data) <span class="py-kw">else</span> <span class="py-str">'fail'</span>)
+    <span class="py-kw">if</span> delays <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">or</span> <span class="py-bi">len</span>(delays) != <span class="py-num">2</span>:
+        results[<span class="py-str">'R1'</span>] = <span class="py-str">'missing'</span>
+    <span class="py-kw">else</span>:
+        worst = <span class="py-bi">max</span>(delays)
+        results[<span class="py-str">'R1'</span>] = (<span class="py-str">'pass'</span> <span class="py-kw">if</span> worst + <span class="py-num">6</span> &lt;= <span class="py-num">300</span> <span class="py-kw">else</span>
+                         <span class="py-str">'fail'</span> <span class="py-kw">if</span> worst - <span class="py-num">6</span> &gt; <span class="py-num">300</span> <span class="py-kw">else</span> <span class="py-str">'open'</span>)
+    issues = <span class="py-bi">sorted</span>((key, v) <span class="py-kw">for</span> key, v <span class="py-kw">in</span> results.<span class="py-fn">items</span>() <span class="py-kw">if</span> v != <span class="py-str">'pass'</span>)
+    <span class="py-kw">return</span> (<span class="py-str">'hold'</span> <span class="py-kw">if</span> issues <span class="py-kw">else</span> <span class="py-str">'recommend'</span>), issues
+
+names = [<span class="py-str">'Sam'</span>, <span class="py-str">'Sue'</span>]
+first = ([<span class="py-num">288</span>, <span class="py-num">296</span>], <span class="py-kw">None</span>, names, [<span class="py-num">5</span>, <span class="py-num">4</span>])
+repeat = ([<span class="py-num">288</span>, <span class="py-num">294</span>], <span class="py-str">'AAB'</span>, names, [<span class="py-num">5</span>, <span class="py-num">4</span>])
+<span class="py-kw">for</span> record <span class="py-kw">in</span> [first, repeat, ([<span class="py-num">270</span>, <span class="py-num">310</span>], <span class="py-str">'AB'</span>, names, [<span class="py-num">5</span>, <span class="py-num">3</span>])]:
+    <span class="py-bi">print</span>(<span class="py-fn">review</span>(record))
+<span class="py-kw">assert</span> <span class="py-fn">review</span>(first)[<span class="py-num">0</span>] == <span class="py-str">'hold'</span>
+<span class="py-kw">assert</span> <span class="py-fn">review</span>(repeat)[<span class="py-num">0</span>] == <span class="py-str">'recommend'</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>('hold', [('R1', 'open'), ('R2', 'missing')])
+('recommend', [])
+('hold', [('R1', 'fail'), ('R2', 'fail'), ('U1', 'fail')])</code></pre></div>
+<p>第一次暂缓推荐。B 可能用了 302 毫秒，而且没有当前版本的字幕板重放记录。第二次是假设的一轮完整复测，最坏上界为 300 毫秒，两组都通过。第三次故意组合三处失败，检查程序会不会提前返回而漏报。</p>
+</div>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">3</span><h2>撰写建议</h2></div>
+<p>三轮记录是独立的练习情景。实际评审中，一次有利的复测不能自行消除先前的异常。针对第一种情景，提交范围、含退出条件的集成顺序、把四项主张与原始记录关联的登记表，以及简短的暂缓建议。由计时调查人复查标记误差，字幕板操作员录制重放。说明关闭各问题需要哪些依据。</p>
+<p>扩展程序以拒绝配置不符及组内人数越界的记录。为每项防护条件各给一个反例。评审人应能复现结论，并指出尚未测试的情形，包括第三排座位与乱序提示。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">补一条记录</span></div>
+<p>只把第一轮的重放补成 AAB，能改变建议吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>R2 通过，但 296 加 6 超过 300，R1 仍待定。继续暂缓。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">检查输入</span></div>
+<p>若第二轮计数为 [6, 4]，为什么会被放过？给出防护条件。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>下限判据会接受 6，但每组只有五人。要求恰有两个计数，评分前检查 <code>all(type(x) is int and 0 &lt;= x &lt;= 5 for x in groups)</code>。单独标记无效数据。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">运行结果冲突</span></div>
+<p>若第三轮在第二轮之前发生且版本相同，应怎样决定？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>暂缓并调查。保留 310 毫秒轨迹、缺少的复诵诗句及未成功的观众任务。比较负载、录制和试验条件，修复缺陷后重做受影响的检查。后来通过本身没有解释这些差异。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪份记录能检查新发的 A？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有姓名</button></li><li><button type="button" class="quiz-opt" data-i="1">AAB 历史</button></li><li><button type="button" class="quiz-opt" data-i="2">观众计数</button></li></ol><div class="quiz-expl" hidden>内容相同也应再次显示 A。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>按此误差界，哪个最坏标记时长能通过？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">296</button></li><li><button type="button" class="quiz-opt" data-i="1">295</button></li><li><button type="button" class="quiz-opt" data-i="2">294</button></li></ol><div class="quiz-expl" hidden>加六得到上界。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>建议适用范围是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">已评审的两排座位彩排</button></li><li><button type="button" class="quiz-opt" data-i="1">所有房间</button></li><li><button type="button" class="quiz-opt" data-i="2">所有脚本版本</button></li></ol><div class="quiz-expl" hidden>新情境需重新评估证据的适用性。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">变更后哪些结果仍然有效？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,122 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>An event calendar for a small room · Modelling and Simulation</title>
+  <meta name="description" content="A student turns up exactly as another leaves. The room has three places. Which event gets the last place?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="systems-simulation" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Modelling and Simulation</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What should one run represent?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Stock, flow and the clock step<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>An event calendar for a small room<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Verify a queue two ways<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Calibrate on one class and validate on another<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Compare crews on matched classes<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — plan a return window<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Simulation reference sheet</a><a href="glossary_EN.html">Simulation glossary</a><a href="mistakes_EN.html">Common simulation mistakes</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#state"><span class="num">1</span><span class="side-t">Describe the state</span></a><a href="#calendar"><span class="num">2</span><span class="side-t">Jump to the next event</span></a><a href="#area"><span class="num">3</span><span class="side-t">Count time at each level</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Simulation reference sheet</a><a href="glossary_EN.html">Simulation glossary</a><a href="mistakes_EN.html">Common simulation mistakes</a><a href="systems-simulation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Modelling and Simulation · Events and implementation checks</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>An event calendar for a small room</h1>
+  <p class="module-lead">A student turns up exactly as another leaves. The room has three places. Which event gets the last place?</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need The arrival history and the difference between work and people</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Schedule arrivals and departures</li><li>Specify priorities at equal timestamps</li><li>Compute occupancy and rejection counts</li></ul></section>
+  <div class="content"><span class="section-anchor" id="state"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Describe the state</h2></div>
+<p>One inspector serves the first student in line. The room holds three people <strong>including</strong> the one being served. A student who finds it full leaves and does not retry in this run. The state consists of the current job, an ordered waiting list and a calendar of future events. Between events the head count is constant.</p>
+<p>A departure releases its place first. At equal times process departures, then arrivals by student number. At minute 5 students 2 and 3 are inside. Number 4 takes the last place and 5 is turned away. At minute 9 student 3 departs before 6 arrives.</p>
+<span class="section-anchor" id="calendar"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Jump to the next event</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Schedule a finish only when service starts</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import deque
+from heapq import heapify, heappop, heappush
+
+arrivals = [0, 1, 2, 5, 5, 9]
+calendar = [(t, 1, j) for j,t in enumerate(arrivals, 1)]
+heapify(calendar)
+line = deque()
+current = None
+missed = []
+while calendar:
+    time, kind, job = heappop(calendar)
+    if kind == 0:
+        assert job == current
+        current = None
+    elif len(line) + (current is not None) &lt; 3:
+        line.append(job)
+    else:
+        missed.append(job)
+    if current is None and line:
+        current = line.popleft()
+        heappush(calendar, (time + 3, 0, current))
+    print(time, 'out' if kind == 0 else 'in', job, current, list(line))
+print('missed', missed)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> deque
+<span class="py-kw">from</span> heapq <span class="py-kw">import</span> heapify, heappop, heappush
+
+arrivals = [<span class="py-num">0</span>, <span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">5</span>, <span class="py-num">5</span>, <span class="py-num">9</span>]
+calendar = [(t, <span class="py-num">1</span>, j) <span class="py-kw">for</span> j,t <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(arrivals, <span class="py-num">1</span>)]
+<span class="py-fn">heapify</span>(calendar)
+line = <span class="py-fn">deque</span>()
+current = <span class="py-kw">None</span>
+missed = []
+<span class="py-kw">while</span> calendar:
+    time, kind, job = <span class="py-fn">heappop</span>(calendar)
+    <span class="py-kw">if</span> kind == <span class="py-num">0</span>:
+        <span class="py-kw">assert</span> job == current
+        current = <span class="py-kw">None</span>
+    <span class="py-kw">elif</span> <span class="py-bi">len</span>(line) + (current <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>) &lt; <span class="py-num">3</span>:
+        line.<span class="py-fn">append</span>(job)
+    <span class="py-kw">else</span>:
+        missed.<span class="py-fn">append</span>(job)
+    <span class="py-kw">if</span> current <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">and</span> line:
+        current = line.<span class="py-fn">popleft</span>()
+        <span class="py-fn">heappush</span>(calendar, (time + <span class="py-num">3</span>, <span class="py-num">0</span>, current))
+    <span class="py-bi">print</span>(time, <span class="py-str">'out'</span> <span class="py-kw">if</span> kind == <span class="py-num">0</span> <span class="py-kw">else</span> <span class="py-str">'in'</span>, job, current, <span class="py-bi">list</span>(line))
+<span class="py-bi">print</span>(<span class="py-str">'missed'</span>, missed)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0 in 1 1 []
+1 in 2 1 [2]
+2 in 3 1 [2, 3]
+3 out 1 2 [3]
+5 in 4 2 [3, 4]
+5 in 5 2 [3, 4]
+6 out 2 3 [4]
+9 out 3 4 []
+9 in 6 4 [6]
+12 out 4 6 []
+15 out 6 None []
+missed [5]</code></pre></div>
+<p>The heap returns the smallest tuple, comparing time, event kind and job in order. Kind 0 wins a tie. The printed arrival label means an attempt. Check both the job in service and the waiting list to see whether the student entered. At the last departure both the server and the queue are empty.</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="return-room"></div><div class="widget-caption">
+<p>Set the room capacity to two. At five minutes per inspection, which student takes the vacancy at minute 5? Increase the duration to six minutes and check how many students now leave without service.</p>
+</div></div>
+<span class="section-anchor" id="area"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Count time at each level</h2></div>
+<p>Multiply the occupancy immediately after each event by the time until the next. Same-time events contribute zero between them. The resulting person-minutes must equal the sum of accepted students’ times inside over a complete run. Each student contributes one to the count for exactly that interval. We will use this identity to verify the implementation.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Read the log</span></div>
+<p>Who starts service at minute 6 with three places?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Student 2 leaves and the oldest waiting job, student 3, starts. Student 4 remains in line.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Count person-minutes</span></div>
+<p>How much occupancy accumulates on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>?</mtext></mo></mrow><annotation encoding="application/x-tex">[0,3)\mathclose{\text{?}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">?</span></span></span></span></span></span></p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The one-minute intervals have counts 1, 2 and 3. Their total is six person-minutes.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Change the priority</span></div>
+<p>Reduce capacity to two. Which students are refused under the stated rule? What if arrivals precede departures at minute 9?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Student 3 finds 1 and 2 inside. At 5, student 4 joins 2, filling the room before 5 arrives. Student 4 finishes at 9 and frees a place for 6. Even with reversed priority there is already one spare place just before 9. Both rules refuse only 3 and 5. To expose a difference, try one place with arrivals at 0 and 3.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>What occupies a place?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only a waiting student</button></li><li><button type="button" class="quiz-opt" data-i="1">Only the student in service</button></li><li><button type="button" class="quiz-opt" data-i="2">Either student</button></li></ol><div class="quiz-expl" hidden>Capacity counts everyone inside.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>When is a departure scheduled?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">At service start</button></li><li><button type="button" class="quiz-opt" data-i="1">At every arrival attempt</button></li><li><button type="button" class="quiz-opt" data-i="2">At the end of the run</button></li></ol><div class="quiz-expl" hidden>A rejected job never enters service.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What is the time integral of the head count measured in?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Students per minute</button></li><li><button type="button" class="quiz-opt" data-i="1">Person-minutes</button></li><li><button type="button" class="quiz-opt" data-i="2">Cameras</button></li></ol><div class="quiz-expl" hidden>Multiply a count by elapsed time.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Stock, flow and the clock step</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Verify a queue two ways</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

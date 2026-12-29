@@ -1,0 +1,113 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Whose clock measures success? · Systems Thinking and Life Cycles</title>
+  <meta name="description" content="A faster locker has a worse morning. Follow a class of ten students to see how the university could buy a better machine and deliver a poorer service.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-thinking" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Systems Thinking and Life Cycles</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Whose clock measures success?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Where does responsibility stop?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Why two full shelves can halt circulation<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When yesterday’s queue drives today’s shift<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>What should the pilot decide?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Who accepts the last return?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the desk change its shifts?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Systems thinking reference sheet</a><a href="glossary_EN.html">Systems thinking glossary</a><a href="mistakes_EN.html">Common errors in systems thinking</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#mission"><span class="num">1</span><span class="side-t">What must be true before class?</span></a><a href="#measure"><span class="num">2</span><span class="side-t">Keep the denominator visible</span></a><a href="#decision"><span class="num">3</span><span class="side-t">What can the numbers support?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Systems thinking reference sheet</a><a href="glossary_EN.html">Systems thinking glossary</a><a href="mistakes_EN.html">Common errors in systems thinking</a><a href="systems-thinking-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Systems Thinking and Life Cycles · Purpose and boundaries</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Whose clock measures success?</h1>
+  <p class="module-lead">A faster locker has a worse morning. Follow a class of ten students to see how the university could buy a better machine and deliver a poorer service.</p><div class="hero-chips"><span class="chip chip-time">40 min</span><span class="chip chip-needs">You need Fractions and basic Python lists</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Define a mission in terms of an observable outcome</li><li>Separate equipment performance from service effectiveness</li><li>Compare two designs on a common population</li></ul></section>
+  <div class="content"><span class="section-anchor" id="mission"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What must be true before class?</h2></div>
+<p>A university lends field recording kits. A department proposes to halve the time taken by each locker door. Ask what the purchase is meant to achieve. The lecturer wants every booked student to start a recording exercise at 09:00. A student who collects a kit without a microphone is still unable to start.</p>
+<p>A <strong>system</strong> is a set of interacting elements considered together for a purpose. Include people, procedures and equipment when explaining this outcome. A technician prepares a kit, a clerk assigns it and a student collects and tries it. The first successful recording at or before the deadline is our observable proxy for readiness. It also depends on the student’s actions. Agree to use a common scripted trial before comparing designs.</p>
+<span class="section-anchor" id="measure"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Keep the denominator visible</h2></div>
+<p>A <strong>measure of performance</strong> describes an element’s behaviour, such as seconds from an accepted command to an open door. A <strong>measure of effectiveness</strong> tests achievement of the mission. Freeze ten bookings before the trial, count each once and divide the number ready by ten. A student who never receives a kit stays in this denominator. Keep the two measures side by side to diagnose losses.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>Allotted a kit</th>
+<th>Opened</th>
+<th>Recorded on time</th>
+<th>Seconds per opening</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>10</td>
+<td>9</td>
+<td>8</td>
+<td>4</td>
+</tr>
+<tr>
+<td>B</td>
+<td>8</td>
+<td>8</td>
+<td>7</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Reconstruct both trials by booking</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def report(allocated, opened, ready):
+    cohort = set(range(1, 11))
+    assert ready &lt;= opened &lt;= allocated &lt;= cohort
+    losses = [cohort - allocated, allocated - opened, opened - ready]
+    print([sorted(group) for group in losses])
+    print(f'{len(ready)/len(cohort):.0%}', 'ready')
+
+all_ids = set(range(1, 11))
+report(all_ids, all_ids - {5}, all_ids - {5, 9})
+report(all_ids - {2, 4}, all_ids - {2, 4}, all_ids - {2, 4, 7})">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">report</span>(allocated, opened, ready):
+    cohort = <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">11</span>))
+    <span class="py-kw">assert</span> ready &lt;= opened &lt;= allocated &lt;= cohort
+    losses = [cohort - allocated, allocated - opened, opened - ready]
+    <span class="py-bi">print</span>([<span class="py-bi">sorted</span>(group) <span class="py-kw">for</span> group <span class="py-kw">in</span> losses])
+    <span class="py-bi">print</span>(<span class="py-str">f'{len(ready)/len(cohort):.0%}'</span>, <span class="py-str">'ready'</span>)
+
+all_ids = <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">11</span>))
+<span class="py-fn">report</span>(all_ids, all_ids - {<span class="py-num">5</span>}, all_ids - {<span class="py-num">5</span>, <span class="py-num">9</span>})
+<span class="py-fn">report</span>(all_ids - {<span class="py-num">2</span>, <span class="py-num">4</span>}, all_ids - {<span class="py-num">2</span>, <span class="py-num">4</span>}, all_ids - {<span class="py-num">2</span>, <span class="py-num">4</span>, <span class="py-num">7</span>})</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[[], [5], [9]]
+80% ready
+[[2, 4], [], [7]]
+70% ready</code></pre></div>
+<p>In B both missing allocations occur before the door could help. The nested sets encode the agreed sequence. The assertion would flag a student counted as ready without opening a locker. Investigate an alternative collection route before discarding such a record.</p>
+</div>
+<span class="section-anchor" id="decision"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What can the numbers support?</h2></div>
+<p>Door success rose from 9 out of 10 allocations to 8 out of 8. Readiness fell by ten percentage points. These trials show a ranking reversal. They cannot attribute the decline to the new doors. Check the preparation roster and arrival pattern, then repeat with the same prepared stock and release schedule. If preparation is the limiting step, shortening door travel may have little effect.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the missing students</span></div>
+<p>How many students did A lose after allocation, and at which steps?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Two. Booking 5 never opened a door and booking 9 opened one but failed to record by the deadline. The two sets do not overlap.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Repair a flattering report</span></div>
+<p>The supplier quotes 87.5% for B and compares it with A’s 80% readiness. Reconstruct the first percentage and make a fair comparison.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Seven of eight recipients recorded on time. Reintroduce bookings 2 and 4 to obtain 70% across all bookings. On this measure A leads by ten percentage points.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A spare at the desk</span></div>
+<p>Booking 2 receives a spare directly and records on time in B. How should the programme and the verdict change?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Track a separate set for desk handovers. Require readiness to be a subset of the union of door and desk recipients. Take a union of successful booking IDs too, in case somebody uses both. B reaches 8 out of 10 and ties A. Its door count stays at eight.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which directly measures the agreed outcome?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Commands accepted</button></li><li><button type="button" class="quiz-opt" data-i="1">Timely successful recordings per booking</button></li><li><button type="button" class="quiz-opt" data-i="2">Shortest opening time</button></li></ol><div class="quiz-expl" hidden>The lecturer needs the class to start equipped.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Where did B lose two bookings at once?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">After recording</button></li><li><button type="button" class="quiz-opt" data-i="1">During opening</button></li><li><button type="button" class="quiz-opt" data-i="2">Before allocation completed</button></li></ol><div class="quiz-expl" hidden>Only eight received an allocation.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which check would help isolate the door effect?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Match prepared stock</button></li><li><button type="button" class="quiz-opt" data-i="1">Drop late students</button></li><li><button type="button" class="quiz-opt" data-i="2">Count retries as new bookings</button></li></ol><div class="quiz-expl" hidden>Preparation can change the number reaching the door.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Systems Thinking and Life Cycles</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Where does responsibility stop?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

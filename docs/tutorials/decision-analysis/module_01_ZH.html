@@ -1,0 +1,132 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>哪些方案值得比较？ · 工程决策与方案权衡</title>
+  <meta name="description" content="校园印务室需要增设取件点。先找出能完成同一任务的组合，再比较优劣。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="decision-analysis" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">工程决策与方案权衡</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>哪些方案值得比较？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>把成本折算到同一天<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>多开一小时值多少？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>排序何时会改变？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在需求揭晓前作选择<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>值得试排课表吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：签署附条件的方案建议<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">方案权衡速查表</a><a href="glossary_ZH.html">决策术语表</a><a href="mistakes_ZH.html">方案权衡中的常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#frame"><span class="num">1</span><span class="side-t">写出要做的决定</span></a><a href="#generate"><span class="num">2</span><span class="side-t">组合不同的工作方式</span></a><a href="#screen"><span class="num">3</span><span class="side-t">保留未通过的记录</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">方案权衡速查表</a><a href="glossary_ZH.html">决策术语表</a><a href="mistakes_ZH.html">方案权衡中的常见错误</a><a href="decision-analysis-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">工程决策与方案权衡 · 可行方案与全寿命周期成本</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>哪些方案值得比较？</h1>
+  <p class="module-lead">校园印务室需要增设取件点。先找出能完成同一任务的组合，再比较优劣。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 比例、不等式与 Python 循环</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分约束与偏好</li><li>按功能组合生成备选方案</li><li>记录淘汰每个方案的理由</li></ul></section>
+  <div class="content"><span class="section-anchor" id="frame"></span>
+<div class="section-header"><span class="section-num">1</span><h2>写出要做的决定</h2></div>
+<p>印务主管有一间可用两年的房间，须在下装修订单前决定学生如何领取封装好的印件。打印与付款仍由上游负责。房间内存放和通行占用的面积都要算，员工装柜和交接花的时间也都要算。取件柜把工作从学生到访时转移到了员工集中装柜时。若漏掉装柜工作，比较就会偏向自动化。</p>
+<p>场地面积上限为 12 平方米，约定测试日内至少要交付 100 包印件，按实际领取计数，每包只算一次。测试规定印件尺寸、取件规律及人员配置。学生还希望延长每日开放时间。多开几小时或许值得多花钱，却无法增加场地面积。测试条件的写法可参阅<a href="../requirements-engineering/index_ZH.html">需求工程</a>。</p>
+<span class="section-anchor" id="generate"></span>
+<div class="section-header"><span class="section-num">2</span><h2>组合不同的工作方式</h2></div>
+<p>列出<strong>存放</strong>方式（货架、独立柜格）和<strong>交付</strong>方式（人工、取件码）。若只在入口设密码锁，开放货架上的其他印件仍会暴露，因此设计评审时排除这种搭配。再考虑分流方案，由人工交付大件，普通件凭码开柜。两条路径共用装柜人员，容量取自联合试验。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>方案</th>
+<th>交付包数</th>
+<th>面积（平方米）</th>
+<th>开放小时数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R</td>
+<td>现有柜台</td>
+<td>84</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>A</td>
+<td>延时柜台</td>
+<td>100</td>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr>
+<td>B</td>
+<td>整组取件柜</td>
+<td>120</td>
+<td>12</td>
+<td>18</td>
+</tr>
+<tr>
+<td>C</td>
+<td>分流服务</td>
+<td>110</td>
+<td>11</td>
+<td>14</td>
+</tr>
+<tr>
+<td>D</td>
+<td>人工管理柜格</td>
+<td>105</td>
+<td>12</td>
+<td>12</td>
+</tr>
+<tr>
+<td>E</td>
+<td>两组取件柜</td>
+<td>160</td>
+<td>16</td>
+<td>18</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="screen"></span>
+<div class="section-header"><span class="section-num">3</span><h2>保留未通过的记录</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">列出带符号的裕量</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="designs = {'R': (84, 8), 'A': (100, 10), 'B': (120, 12),
+           'C': (110, 11), 'D': (105, 12), 'E': (160, 16)}
+for name, (packs, area) in designs.items():
+    margins = (packs - 100, 12 - area)
+    print(name, margins, all(m &gt;= 0 for m in margins))">复制</button></div><pre class="pycode-body"><code>designs = {<span class="py-str">'R'</span>: (<span class="py-num">84</span>, <span class="py-num">8</span>), <span class="py-str">'A'</span>: (<span class="py-num">100</span>, <span class="py-num">10</span>), <span class="py-str">'B'</span>: (<span class="py-num">120</span>, <span class="py-num">12</span>),
+           <span class="py-str">'C'</span>: (<span class="py-num">110</span>, <span class="py-num">11</span>), <span class="py-str">'D'</span>: (<span class="py-num">105</span>, <span class="py-num">12</span>), <span class="py-str">'E'</span>: (<span class="py-num">160</span>, <span class="py-num">16</span>)}
+<span class="py-kw">for</span> name, (packs, area) <span class="py-kw">in</span> designs.<span class="py-fn">items</span>():
+    margins = (packs - <span class="py-num">100</span>, <span class="py-num">12</span> - area)
+    <span class="py-bi">print</span>(name, margins, <span class="py-bi">all</span>(m &gt;= <span class="py-num">0</span> <span class="py-kw">for</span> m <span class="py-kw">in</span> margins))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>R (-16, 4) False
+A (0, 2) True
+B (20, 0) True
+C (10, 1) True
+D (5, 0) True
+E (60, -4) False</code></pre></div>
+<p>两项裕量都以正数表示富余。保留各自单位，不能用富余的包数抵消面积缺口。裕量为零也合格，但值得复核测量方法。缺少试验结果时，把方案标为待定，并写明需要补充什么证据。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">读懂裕量</span></div>
+<p>E 为什么没有通过？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>尽管交付能力富余 60 包，占地仍超出上限 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>−</mo><mn>12</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">16-12=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 平方米。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">考虑测量误差</span></div>
+<p>测量可能把各方案面积低估了至多 0.4 平方米。合格的方案中，哪些一定放得下？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>按上界复核。A 和 C 最多需要 10.4 和 11.4 平方米。B 和 D 可能需要 12.4 平方米，需复测后才能确认可行。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">质疑测试条件</span></div>
+<p>分流试验交付了 20 包大件和 90 包普通件。新测试日需交付 30 包大件和 70 包普通件。总数能否证明 C 合格？设计一个能辨别差异的测试。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>即使柜格有余，人工柜台也可能只能交付 20 包大件。按约定到达时间与新比例重做试验，保持装柜人员共用。分别核对两类数量，并记录每次未成功取件。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>本例中哪一项属于偏好？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">允许的最大面积</button></li><li><button type="button" class="quiz-opt" data-i="1">每日开放时长</button></li><li><button type="button" class="quiz-opt" data-i="2">最低交付量</button></li></ol><div class="quiz-expl" hidden>开放时长可以与费用权衡。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪个方案恰好达到交付量下限？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A</button></li><li><button type="button" class="quiz-opt" data-i="1">R</button></li><li><button type="button" class="quiz-opt" data-i="2">C</button></li></ol><div class="quiz-expl" hidden>达到 100 包即合格。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>为什么保留 R 的记录？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只要最便宜就应选它。</button></li><li><button type="button" class="quiz-opt" data-i="1">它通过了两项检查。</button></li><li><button type="button" class="quiz-opt" data-i="2">它说明了现有服务的缺口。</button></li></ol><div class="quiz-expl" hidden>现有方案少交付了 16 包。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">工程决策与方案权衡</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">把成本折算到同一天</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

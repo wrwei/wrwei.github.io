@@ -1,0 +1,89 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>296 毫秒够快吗？ · 集成、验证与确认</title>
+  <meta name="description" content="两位评审人看到同一份 296 毫秒的记录。一位签字通过，另一位询问相机的时间分辨率。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="systems-integration" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">集成、验证与确认</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>字幕板兑现了哪项承诺？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>按什么顺序集成？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>让测试准确暴露缺陷<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>296 毫秒够快吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>谁看懂了字幕标签？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更后哪些结果仍然有效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——推荐彩排版本<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#clock"><span class="num">1</span><span class="side-t">一段录像，两个事件</span></a><a href="#decision"><span class="num">2</span><span class="side-t">三种判定</span></a><a href="#budget"><span class="num">3</span><span class="side-t">用分析交叉核对</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a><a href="systems-integration-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">集成、验证与确认 · 测试与观察</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>296 毫秒够快吗？</h1>
+  <p class="module-lead">两位评审人看到同一份 296 毫秒的记录。一位签字通过，另一位询问相机的时间分辨率。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 区间、不等式与计时需求</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>将端到端时限转化为测试</li><li>推导时间戳误差界</li><li>区分不通过与无法判定</li></ul></section>
+  <div class="content"><span class="section-anchor" id="clock"></span>
+<div class="section-header"><span class="section-num">1</span><h2>一段录像，两个事件</h2></div>
+<p>T1 要用同一时间基准记录操作台和整块字幕板。标出实际点按时刻，以及正确诗句首次完整可见的时刻。应答可能早于绘制完成，部分显示也为时过早。记下预期诗句和观测窗口，以免始终未出现的字幕悄然从样本中消失。</p>
+<p>假设每个事件的时刻与标记值之差至多为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span> 毫秒，且已计入所有相关误差。对本例中标记时长 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">d\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>真实时长在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>d</mi><mo>−</mo><mn>2</mn><mi>e</mi><mo separator="true">,</mo><mi>d</mi><mo>+</mo><mn>2</mn><mi>e</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[d-2e,d+2e]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal">e</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mord mathnormal">e</span><span class="mclose">]</span></span></span></span> 内。一个端点可能偏早，另一个可能偏晚。这个最坏情况界限无需独立性假设。若只有共同的时钟加性偏移，则相减后会抵消。</p>
+<span class="section-anchor" id="decision"></span>
+<div class="section-header"><span class="section-num">2</span><h2>三种判定</h2></div>
+<p>时限为 300 毫秒。上界不超过 300 时该次提示通过，下界超过 300 时不通过，其余情形待定。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>296</mn></mrow><annotation encoding="application/x-tex">d=296</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">296</span></span></span></span> 且 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">e=3\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>真实时长可能为 290，也可能为 302。此时无论判通过还是不通过都超出了证据支持的范围。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">检查待定区域的两个边界</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def classify(d, e):
+    low, high = d - 2*e, d + 2*e
+    verdict = 'pass' if high &lt;= 300 else 'fail' if low &gt; 300 else 'open'
+    return low, high, verdict
+
+for d in [294, 296, 306, 307]:
+    print(d, *classify(d, 3))
+
+assert classify(300, 0)[2] == 'pass'
+assert classify(296, 2)[2] == 'pass'">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">classify</span>(d, e):
+    low, high = d - <span class="py-num">2</span>*e, d + <span class="py-num">2</span>*e
+    verdict = <span class="py-str">'pass'</span> <span class="py-kw">if</span> high &lt;= <span class="py-num">300</span> <span class="py-kw">else</span> <span class="py-str">'fail'</span> <span class="py-kw">if</span> low &gt; <span class="py-num">300</span> <span class="py-kw">else</span> <span class="py-str">'open'</span>
+    <span class="py-kw">return</span> low, high, verdict
+
+<span class="py-kw">for</span> d <span class="py-kw">in</span> [<span class="py-num">294</span>, <span class="py-num">296</span>, <span class="py-num">306</span>, <span class="py-num">307</span>]:
+    <span class="py-bi">print</span>(d, *<span class="py-fn">classify</span>(d, <span class="py-num">3</span>))
+
+<span class="py-kw">assert</span> <span class="py-fn">classify</span>(<span class="py-num">300</span>, <span class="py-num">0</span>)[<span class="py-num">2</span>] == <span class="py-str">'pass'</span>
+<span class="py-kw">assert</span> <span class="py-fn">classify</span>(<span class="py-num">296</span>, <span class="py-num">2</span>)[<span class="py-num">2</span>] == <span class="py-str">'pass'</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>294 288 300 pass
+296 290 302 open
+306 300 312 open
+307 301 313 fail</code></pre></div>
+<p>测得 306 时，下界恰为 300，仍有可能符合要求。测得 307 时，所有可能值均超时。改用更高分辨率录像时，要说明新误差界的依据以及是否记录了同一事件。</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="caption-window"></div><div class="widget-caption">
+<p>将标记时长固定为 296 毫秒。每个端点的误差最大为多少时仍可判通过？再把标记时长移到时限另一侧。</p>
+</div></div>
+<span class="section-anchor" id="budget"></span>
+<div class="section-header"><span class="section-num">3</span><h2>用分析交叉核对</h2></div>
+<p>假设操作台、转发和绘制依次至多需要 45、85 和 150 毫秒，所有未计入的延迟只剩 20 毫秒预算。若排队时间上界为 30 毫秒，总上界变成 310 毫秒，这种推导就无法证明符合要求。但各项最坏情况可能不会同时发生，仅凭这个和也无法证明实际超时。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">误差不等</span></div>
+<p>点按标记误差至多 1 毫秒，画面标记至多 4 毫秒。判断 295 毫秒的结果。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>绝对误差界相加得到区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>290</mn><mo separator="true">,</mo><mn>300</mn><mo stretchy="false">]</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">[290,300]\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">290</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">300</span><span class="mclose">]</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>本次观测通过。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">设计测量</span></div>
+<p>测得 296 毫秒时，两端相同的误差界多大才够？可用样本标准差吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>解 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>296</mn><mo>+</mo><mn>2</mn><mi>e</mi><mo>≤</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">296+2e\le300</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">296</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">2</span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">300</span></span></span></span> 得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>≤</mo><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">e\le2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>标准差描述离散程度，无法约束每次误差。应从测量过程论证界限。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">缺帧</span></div>
+<p>330 毫秒才看到正确诗句，但 270 至 329 毫秒的录像缺失。能判不通过吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>首次显示可能在缺口中，既可能早于也可能晚于 300 毫秒。保留损坏的记录，将本次标为待定并连续录像重测。这里误差有界的前提失效了。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>T1 计时何时结束？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">转发器应答</button></li><li><button type="button" class="quiz-opt" data-i="1">正确诗句完整可见</button></li><li><button type="button" class="quiz-opt" data-i="2">首字出现</button></li></ol><div class="quiz-expl" hidden>需求针对观众看到的结果。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪个区间能证明超时？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">301 至 305</button></li><li><button type="button" class="quiz-opt" data-i="1">300 至 304</button></li><li><button type="button" class="quiz-opt" data-i="2">298 至 300</button></li></ol><div class="quiz-expl" hidden>所有可能时长都要超过 300。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>保守上界之和超过时限，能推出什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">已测得超时</button></li><li><button type="button" class="quiz-opt" data-i="1">保证通过</button></li><li><button type="button" class="quiz-opt" data-i="2">该和无法证明达标</button></li></ol><div class="quiz-expl" hidden>各上界未必同时达到。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">让测试准确暴露缺陷</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">谁看懂了字幕标签？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,4 +1,4 @@
-"""Check the Computer Science study paths, course pairs and trusted local lab downloads."""
+"""Check bilingual study paths, course pairs and trusted local lab downloads."""
 from collections import Counter
 from pathlib import Path
 import re
@@ -36,15 +36,15 @@ def lesson_signature(text, lang, name):
     return details
 
 
-def check(site):
+def check(site, category="computer-science", courses=COURSES, existing=()):
     root = site.resolve()
     base = root / "tutorials"
-    cs = base / "computer-science"
+    subject = base / category
     issues, totals = [], Counter()
     require, verify = page_checks(root, issues, totals)
     menu = base / "index.html"
-    catalogue = cs / "index.html"
-    expected = Outline(menu, menu=True, category="computer-science").items
+    catalogue = subject / "index.html"
+    expected = Outline(menu, menu=True, category=category).items
     require(expected and expected == Outline(catalogue).items, catalogue, "menu and headings differ")
 
     def destinations(page):
@@ -57,16 +57,16 @@ def check(site):
         return targets
 
     directory = destinations(menu)
-    guide = [destinations(catalogue), destinations(cs / "zh/index.html")]
+    guide = [destinations(catalogue), destinations(subject / "zh/index.html")]
     paths = {}
     for lang, folder in (("en", ""), ("zh", "zh")):
-        source, text = updated(lang)
+        source, text = updated(lang, SOURCES.parent / "docs/tutorials" / category / "study-path", courses)
         if source.read_text(encoding="utf-8") != text:
-            issues.append(f"Run lessons.py to update {source}")
-        paths[lang] = destinations(cs / "study-path" / folder / "index.html")
+            issues.append(f"Refresh lesson links in {source}")
+        paths[lang] = destinations(subject / "study-path" / folder / "index.html")
 
     files = []
-    for course in COURSES:
+    for course in (*existing, *courses):
         folder = base / course
         source = SOURCES / course / "src"
         pair = {}
@@ -76,9 +76,13 @@ def check(site):
                     menu, f"missing {first.name} for {course}")
             for links in guide:
                 require(first in links, catalogue, f"missing {first.name} for {course}")
-            require(first in paths[lang], cs, f"study path missing {course} in {lang}")
+            require(first in paths[lang], subject, f"study path missing {course} in {lang}")
+            if course in existing:
+                continue
             pair[lang] = {p.stem: p for p in (source / lang).glob("*.md")}
             files.extend(pair[lang].values())
+        if course in existing:
+            continue
         require(pair["en"].keys() == pair["zh"].keys(), folder, "unpaired Markdown")
         modules = {k for k in pair["en"] if k.startswith("module_")}
         require(modules == {f"module_{i:02}" for i in range(1, 8)}, folder, "module sequence")
@@ -109,7 +113,7 @@ def check(site):
     if issues:
         raise SystemExit("\n".join(issues))
     check_tables.check(sorted(files))
-    check_examples.check(base, COURSES)
+    check_examples.check(base, courses)
 
 
 if __name__ == "__main__":

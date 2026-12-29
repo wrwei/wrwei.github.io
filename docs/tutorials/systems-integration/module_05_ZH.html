@@ -1,0 +1,86 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>谁看懂了字幕标签？ · 集成、验证与确认</title>
+  <meta name="description" content="前排人人都认出了诗人，后排一位初次到场的观众只看到了 SL。怎样让试验反映两种体验？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-integration" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">集成、验证与确认</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>字幕板兑现了哪项承诺？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>按什么顺序集成？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>让测试准确暴露缺陷<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>296 毫秒够快吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>谁看懂了字幕标签？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更后哪些结果仍然有效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——推荐彩排版本<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#trial"><span class="num">1</span><span class="side-t">先明确要做的决策</span></a><a href="#rows"><span class="num">2</span><span class="side-t">保留分母</span></a><a href="#redesign"><span class="num">3</span><span class="side-t">检验一种解释</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a><a href="systems-integration-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">集成、验证与确认 · 测试与观察</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>谁看懂了字幕标签？</h1>
+  <p class="module-lead">前排人人都认出了诗人，后排一位初次到场的观众只看到了 SL。怎样让试验反映两种体验？</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 验证与确认的区别及简单分数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>将需要转化为可观察的任务</li><li>控制试验中的学习效应与帮助</li><li>解读分组结果并限定结论范围</li></ul></section>
+  <div class="content"><span class="section-anchor" id="trial"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先明确要做的决策</h2></div>
+<p>U1 关注初次到场的观众能否在下次点按前认出朗诵者。诗社要决定在两排座位的房间里是否保留首字母。给每位新观众发一份列有两位诗人姓名的节目单。播放受试者不熟悉的声音，每次点按相隔五秒，诗人均不露面。在预先选好的切换处记录观众指向的姓名、点按后的用时及是否接受提示。</p>
+<p>成功需满足姓名正确、<strong>独立完成</strong>、用时严格小于五秒。若观察完整但没有回答，算作未成功。秒表损坏则计时无效，需查明原因。此次探索性试验约定每排五人至少四人成功。这是针对十次观察的本地决策规则，无法保证未来观众的表现。</p>
+<span class="section-anchor" id="rows"></span>
+<div class="section-header"><span class="section-num">2</span><h2>保留分母</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">每位观众记录一次完整观察并评分</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="front = [(True, t, False) for t in [2, 3, 2, 4, 3]]
+back = [(True, t, False) for t in [3, 4, 4, 5]] + [(True, 3, True)]
+
+def count(group):
+    return sum(right and t &lt; 5 and not helped
+               for right, t, helped in group)
+
+for group in [front, back, front + back]:
+    print(count(group), '/', len(group))
+assert count(front + back) == 8
+assert min(count(front), count(back)) &lt; 4">复制</button></div><pre class="pycode-body"><code>front = [(<span class="py-kw">True</span>, t, <span class="py-kw">False</span>) <span class="py-kw">for</span> t <span class="py-kw">in</span> [<span class="py-num">2</span>, <span class="py-num">3</span>, <span class="py-num">2</span>, <span class="py-num">4</span>, <span class="py-num">3</span>]]
+back = [(<span class="py-kw">True</span>, t, <span class="py-kw">False</span>) <span class="py-kw">for</span> t <span class="py-kw">in</span> [<span class="py-num">3</span>, <span class="py-num">4</span>, <span class="py-num">4</span>, <span class="py-num">5</span>]] + [(<span class="py-kw">True</span>, <span class="py-num">3</span>, <span class="py-kw">True</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">count</span>(group):
+    <span class="py-kw">return</span> <span class="py-bi">sum</span>(right <span class="py-kw">and</span> t &lt; <span class="py-num">5</span> <span class="py-kw">and</span> <span class="py-kw">not</span> helped
+               <span class="py-kw">for</span> right, t, helped <span class="py-kw">in</span> group)
+
+<span class="py-kw">for</span> group <span class="py-kw">in</span> [front, back, front + back]:
+    <span class="py-bi">print</span>(<span class="py-fn">count</span>(group), <span class="py-str">'/'</span>, <span class="py-bi">len</span>(group))
+<span class="py-kw">assert</span> <span class="py-fn">count</span>(front + back) == <span class="py-num">8</span>
+<span class="py-kw">assert</span> <span class="py-bi">min</span>(<span class="py-fn">count</span>(front), <span class="py-fn">count</span>(back)) &lt; <span class="py-num">4</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>5 / 5
+3 / 5
+8 / 10</code></pre></div>
+<p>合计成功率达 80%，但后排未达约定门槛。一次回答恰好赶上下次点按，另一次需要帮助。若只看姓名是否正确，就会得到十次成功并掩盖两个困难。应在任务失败记录中保留观察细节。</p>
+</div>
+<span class="section-anchor" id="redesign"></span>
+<div class="section-header"><span class="section-num">3</span><h2>检验一种解释</h2></div>
+<p>结果有多种可能解释，包括标签含糊、字样难辨。事后询问观众看清了什么。比较首字母与唯一姓名时，在每排内将新观众随机分配给一种方案，并平衡朗诵者的出场安排。保持节目单与节奏不变。同一个人依次看两种设计，会让第二种设计受益于练习。录像还消除了现场干扰，之后需在彩排中检查结果能否迁移。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">边界时刻</span></div>
+<p>观众独立答对，恰好用了五秒。如何评分？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>未达到严格判据。五秒时下一次点按已发生。R1 中包含端点的时限针对另一事件。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">记录缺失</span></div>
+<p>后排三条成功记录中有一条计时丢失。仅恢复它能使这一排通过吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>已知两次成功，加上最多一次恢复的成功仍只有三次。数据问题与两次已观察到的任务失败应分开记录。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">混杂因素</span></div>
+<p>前排全看姓名，后排全看首字母。姓名胜出，能归因于姓名吗？重新设计比较。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>距离与标签一起变化，两种解释都说得通。每排内把两种设计分别分给不同的新观众，先在排内比较，再检查效果是否随距离而变。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>谁最能代表 U1？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">熟悉脚本的志愿者</button></li><li><button type="button" class="quiz-opt" data-i="1">拿着节目单的新观众</button></li><li><button type="button" class="quiz-opt" data-i="2">字幕板开发者</button></li></ol><div class="quiz-expl" hidden>先验知识会改变任务。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>判断较弱的一排是否通过应看哪个分数？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">8/10</button></li><li><button type="button" class="quiz-opt" data-i="1">5/5</button></li><li><button type="button" class="quiz-opt" data-i="2">3/5</button></li></ol><div class="quiz-expl" hidden>约定的规则按排分别应用。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>提示会改变什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">任务是否算独立完成</button></li><li><button type="button" class="quiz-opt" data-i="1">R1 时限</button></li><li><button type="button" class="quiz-opt" data-i="2">座位数量</button></li></ol><div class="quiz-expl" hidden>即使最终答对也要记录帮助。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">296 毫秒够快吗？</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">变更后哪些结果仍然有效？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

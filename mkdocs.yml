@@ -169,9 +169,27 @@ nav:
       # DevOps stays offline while the series is being revised.
     - Systems Engineering:
       - tutorials/systems-engineering/index.md
-      - Model-Based Systems Engineering: tutorials/mbse/index.html
-      - SysML v2: tutorials/sysml/index.html
-      - Model-Driven Engineering with Eclipse Epsilon: tutorials/mde/index.html
+      - A path through systems engineering: tutorials/systems-engineering/study-path/index.md
+      - Foundations and design:
+        - Systems Thinking and Life Cycles: tutorials/systems-thinking/index.html
+        - Requirements Engineering: tutorials/requirements-engineering/index.html
+        - System Architecture and Interfaces: tutorials/systems-architecture/index.html
+      - Models and languages:
+        - Model-Based Systems Engineering: tutorials/mbse/index.html
+        - SysML v2: tutorials/sysml/index.html
+        - Model-Driven Engineering with Eclipse Epsilon: tutorials/mde/index.html
+      - Decisions and technical management:
+        - Engineering Decisions and Trade Studies: tutorials/decision-analysis/index.html
+        - Modelling and Simulation: tutorials/systems-simulation/index.html
+        - Technical Planning, Risk and Change: tutorials/engineering-management/index.html
+      - Integration and assurance:
+        - Integration, Verification and Validation: tutorials/systems-integration/index.html
+        - Reliability and Maintainability: tutorials/reliability-engineering/index.html
+        - System Safety and Assurance: tutorials/system-safety/index.html
+      - People, operations and resilience:
+        - Human Factors Engineering: tutorials/human-factors/index.html
+        - Operations and Life Cycle Support: tutorials/lifecycle-support/index.html
+        - Systems of Systems and Resilience: tutorials/systems-of-systems/index.html
     - Artificial Intelligence:
       - tutorials/artificial-intelligence/index.md
       - "AI: From Machine Learning to Large Language Models": tutorials/ai/index.html

@@ -1,0 +1,91 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Who can deliver a festival journey? · Systems of Systems and Resilience</title>
+  <meta name="description" content="A regional pass promises a journey and admission to a concert. Each operator has met its own target. A passenger still misses the performance. Find who can change the outcome.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-of-systems" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Systems of Systems and Resilience</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Who can deliver a festival journey?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Two valid tickets, one disputed entry<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When does the connection disappear?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where does the queue move?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When has service recovered?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which partner upgrades first?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — negotiate a festival service agreement<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Joint service reference sheet</a><a href="glossary_EN.html">Systems of systems glossary</a><a href="mistakes_EN.html">Mistakes at organisational boundaries</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#owners"><span class="num">1</span><span class="side-t">Draw a boundary around a promise</span></a><a href="#paths"><span class="num">2</span><span class="side-t">Write the smallest working coalitions</span></a><a href="#test"><span class="num">3</span><span class="side-t">Challenge the abstraction</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Joint service reference sheet</a><a href="glossary_EN.html">Systems of systems glossary</a><a href="mistakes_EN.html">Mistakes at organisational boundaries</a><a href="systems-of-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Systems of Systems and Resilience · Independent systems, shared outcomes</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Who can deliver a festival journey?</h1>
+  <p class="module-lead">A regional pass promises a journey and admission to a concert. Each operator has met its own target. A passenger still misses the performance. Find who can change the outcome.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Sets, logical conjunction and disjunction</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Identify operational and managerial independence</li><li>Write minimal combinations that provide a capability</li><li>Match a change request to the organisation that can accept it</li></ul></section>
+  <div class="content"><span class="section-anchor" id="owners"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Draw a boundary around a promise</h2></div>
+<p>The railway sells ordinary tickets. A ferry carries commuters. A theatre stages concerts for its own subscribers. A ticket exchange serves several venues. Each can deliver useful services outside the festival. This is <strong>operational independence</strong>. Each also controls its own budget, maintenance and release decisions. This is <strong>managerial independence</strong>. Look for evidence of both before describing the arrangement as a system of systems.</p>
+<p>A coordinating office can publish a shared timetable. It cannot move the last ferry by editing the timetable. Record who can approve a sailing change, how long approval takes and which passengers outside the festival it affects. A constituent can have good reasons to decline.</p>
+<span class="section-anchor" id="paths"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Write the smallest working coalitions</h2></div>
+<p>For one passenger at a stop served by both modes, assume either train R or ferry F can arrive in time. The theatre T must be open. The festival requires either a working exchange X or an accepted advance list at the theatre desk D. D denotes a fallback capability within T. A desk can be in the model without being an independent system.</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi>R</mi><mo>∨</mo><mi>F</mi><mo stretchy="false">)</mo><mo>∧</mo><mi>T</mi><mo>∧</mo><mo stretchy="false">(</mo><mi>X</mi><mo>∨</mo><mi>D</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(R\lor F)\land T\land (X\lor D) </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span></span></span></span></span></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Enumerate minimal sufficient sets</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+
+def works(s):
+    return bool(s &amp; set('RF') and 'T' in s and s &amp; set('XD'))
+
+minimal = []
+for size in range(6):
+    for items in combinations('RFTXD',size):
+        s = set(items)
+        if works(s) and all(not works(s-{x}) for x in s):
+            minimal.append(s)
+print(sorted(''.join(sorted(s)) for s in minimal))
+print(sorted(set.intersection(*minimal)))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+
+<span class="py-kw">def</span> <span class="py-def">works</span>(s):
+    <span class="py-kw">return</span> <span class="py-bi">bool</span>(s &amp; <span class="py-bi">set</span>(<span class="py-str">'RF'</span>) <span class="py-kw">and</span> <span class="py-str">'T'</span> <span class="py-kw">in</span> s <span class="py-kw">and</span> s &amp; <span class="py-bi">set</span>(<span class="py-str">'XD'</span>))
+
+minimal = []
+<span class="py-kw">for</span> size <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">6</span>):
+    <span class="py-kw">for</span> items <span class="py-kw">in</span> <span class="py-fn">combinations</span>(<span class="py-str">'RFTXD'</span>,size):
+        s = <span class="py-bi">set</span>(items)
+        <span class="py-kw">if</span> <span class="py-fn">works</span>(s) <span class="py-kw">and</span> <span class="py-bi">all</span>(<span class="py-kw">not</span> <span class="py-fn">works</span>(s-{x}) <span class="py-kw">for</span> x <span class="py-kw">in</span> s):
+            minimal.<span class="py-fn">append</span>(s)
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(<span class="py-str">''</span>.<span class="py-fn">join</span>(<span class="py-bi">sorted</span>(s)) <span class="py-kw">for</span> s <span class="py-kw">in</span> minimal))
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(set.<span class="py-fn">intersection</span>(*minimal)))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>['DFT', 'DRT', 'FTX', 'RTX']
+['T']</code></pre></div>
+<p>Removing any member breaks a minimal set. For this monotone rule adding capabilities never hurts, so checking all single deletions suffices. T appears in every working coalition. Buying the ferry option cannot compensate for a closed theatre.</p>
+</div>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Challenge the abstraction</h2></div>
+<p>The timetable assumption hides an interaction. An earlier curtain time can leave every transport target unchanged and make the joint trip impossible. Add an end-to-end trial from boarding to the accepted ticket. Log changes at each owner between trials.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A missing option</span></div>
+<p>With no desk fallback, how many minimal sets remain?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Two. Pair T and X with either R or F.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Break both routes</span></div>
+<p>Give a minimal pair of lost capabilities that blocks transport but leaves admission intact.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Lose R and F. Restoring either enables transport under the timing assumption.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Test independence</span></div>
+<p>A festival office owns and dispatches two dedicated coaches. Does their number alone establish a system of systems?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>No. Ask what useful services continue outside the event and who owns operational and investment decisions. Two vehicles can be components of one transport service.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Who can approve a ferry timetable change here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A theatre visitor</button></li><li><button type="button" class="quiz-opt" data-i="1">The ferry operator</button></li><li><button type="button" class="quiz-opt" data-i="2">The timetable printer</button></li></ol><div class="quiz-expl" hidden>Publishing and operating have different owners.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which element appears in every minimal set?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">T</button></li><li><button type="button" class="quiz-opt" data-i="1">X</button></li><li><button type="button" class="quiz-opt" data-i="2">R</button></li></ol><div class="quiz-expl" hidden>All journeys require the theatre.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What is still untested by the logic?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Whether T is required</button></li><li><button type="button" class="quiz-opt" data-i="1">Whether X has a stated alternative</button></li><li><button type="button" class="quiz-opt" data-i="2">Whether the connections work in time</button></li></ol><div class="quiz-expl" hidden>Feasible timing was assumed.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Systems of Systems and Resilience</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Two valid tickets, one disputed entry</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,104 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：保障展览持续开放 · 运行与全生命周期保障</title>
+  <meta name="description" content="策展人希望展览首日有服务保证。用两份扰动记录检验一项有限承诺，说明哪些变动会使结论失效。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="lifecycle-support" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">运行与全生命周期保障</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>博物馆能接管这批设备吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>高可用度会掩盖未满足的需求吗？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>仓库该备多少件备件？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>修理只需两小时，为什么等了一整天？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>按龄更换还是等到故障？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>何时可以让旧播放器退役？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：保障展览持续开放<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">估算成本前先约定服务</span></a><a href="#search"><span class="num">2</span><span class="side-t">在报告里保留失败方案</span></a><a href="#handover"><span class="num">3</span><span class="side-t">写出晨会简报</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">运行与保障速查表</a><a href="glossary_ZH.html">保障术语表</a><a href="mistakes_ZH.html">保障计划容易出错的地方</a><a href="lifecycle-support-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">运行与全生命周期保障 · 更新与退役</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：保障展览持续开放</h1>
+  <p class="module-lead">策展人希望展览首日有服务保证。用两份扰动记录检验一项有限承诺，说明哪些变动会使结论失效。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 模块 1 至 6 的服务、备件与退役记录</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把保障方案转化为时间表和库存决策</li><li>在多种扰动记录下寻找可行计划</li><li>说明监测对象与重启决策的条件</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>估算成本前先约定服务</h2></div>
+<p>五个团依次需要 3、4、4、2、3 台导览器。四台常用设备可调用至多两台备用播放器。每次借出后下一团即可再次使用。所有内容都通过了<a href="module_06_ZH.html">模块 6</a>的迁移检查。要求每种指定情形下，各团出发时全部满足需求。服务台每团能办四次借用。</p>
+<p>须在第 2、3、4 团中选一团的时段，为一台正常的常用设备做充电测试。预约成本依次为 0、1、2 分。另一台设备在第 2、3 团或第 3 至 5 团期间故障。每台备用机当天计四分且始终可用。须在得知扰动前决定。</p>
+<span class="section-anchor" id="search"></span>
+<div class="section-header"><span class="section-num">2</span><h2>在报告里保留失败方案</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">求两份记录都不漏借的最低成本</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="requests = (3,4,4,2,3)
+outages = [(0,1,1,0,0),(0,0,1,1,1)]
+def missed(stock, slot, down, desk=4):
+    return tuple(d-min(d, desk, 4+stock-f-(i == slot))
+                 for i,(d,f) in enumerate(zip(requests,down,strict=True),1))
+
+feasible = []
+for s in range(3):
+    for j in (2,3,4):
+        deficits = [sum(missed(s,j,f)) for f in outages]
+        cost = 4*s + j-2
+        print(s,j,cost,deficits)
+        if max(deficits) == 0:
+            feasible.append((cost,s,j))
+assert min(feasible) == (6,1,4)
+print(missed(1,4,outages[0],desk=3))">复制</button></div><pre class="pycode-body"><code>requests = (<span class="py-num">3</span>,<span class="py-num">4</span>,<span class="py-num">4</span>,<span class="py-num">2</span>,<span class="py-num">3</span>)
+outages = [(<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">0</span>,<span class="py-num">0</span>),(<span class="py-num">0</span>,<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">1</span>)]
+<span class="py-kw">def</span> <span class="py-def">missed</span>(stock, slot, down, desk=<span class="py-num">4</span>):
+    <span class="py-kw">return</span> <span class="py-bi">tuple</span>(d-<span class="py-bi">min</span>(d, desk, <span class="py-num">4</span>+stock-f-(i == slot))
+                 <span class="py-kw">for</span> i,(d,f) <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(<span class="py-bi">zip</span>(requests,down,strict=<span class="py-kw">True</span>),<span class="py-num">1</span>))
+
+feasible = []
+<span class="py-kw">for</span> s <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">3</span>):
+    <span class="py-kw">for</span> j <span class="py-kw">in</span> (<span class="py-num">2</span>,<span class="py-num">3</span>,<span class="py-num">4</span>):
+        deficits = [<span class="py-bi">sum</span>(<span class="py-fn">missed</span>(s,j,f)) <span class="py-kw">for</span> f <span class="py-kw">in</span> outages]
+        cost = <span class="py-num">4</span>*s + j-<span class="py-num">2</span>
+        <span class="py-bi">print</span>(s,j,cost,deficits)
+        <span class="py-kw">if</span> <span class="py-bi">max</span>(deficits) == <span class="py-num">0</span>:
+            feasible.<span class="py-fn">append</span>((cost,s,j))
+<span class="py-kw">assert</span> <span class="py-bi">min</span>(feasible) == (<span class="py-num">6</span>,<span class="py-num">1</span>,<span class="py-num">4</span>)
+<span class="py-bi">print</span>(<span class="py-fn">missed</span>(<span class="py-num">1</span>,<span class="py-num">4</span>,outages[<span class="py-num">0</span>],desk=<span class="py-num">3</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0 2 0 [3, 2]
+0 3 1 [3, 2]
+0 4 2 [2, 1]
+1 2 4 [1, 0]
+1 3 5 [1, 1]
+1 4 6 [0, 0]
+2 2 8 [0, 0]
+2 3 9 [0, 0]
+2 4 10 [0, 0]
+(0, 1, 1, 0, 0)</code></pre></div>
+<p>一台备用机时，选第 2 团测试会与第一种停机冲突，选第 3 团则与两种都冲突。选第 4 团时，即便同时停机，也有三台供两人使用。两台备用机允许提早测试，但最低成本更高。服务台能力降到三次则所有方案都失败。</p>
+</div>
+<span class="section-anchor" id="handover"></span>
+<div class="section-header"><span class="section-num">3</span><h2>写出晨会简报</h2></div>
+<p>提交选定时段、合格设备序列号、服务台人员配置、最坏缺口表及一个被否决的低成本方案。指定值班经理在每团前核对需求与可用库存。备用机送修或出现不支持的内容都会改变输入。应重新计算，并告知策展人哪些团可能受影响。</p>
+<p>这些记录用于检验计划。没有给出概率，因此无法得出年度可用度或年度期望成本。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">一次冲突</span></div>
+<p>一台备用机，选第 2 团测试，第一种情形中该团缺多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>缺一台。五台停用两台，剩三台满足四份需求。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">少一个时段</span></div>
+<p>若第 4 个时段取消，最低成本方案是什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>两台备用机选第 2 团，成本为八。选第 3 团成本为九。两种剩余时段在第一种停机下都需要两台备用机。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">质疑迁移结果</span></div>
+<p>第 4 团有位访客的内容只有受测设备能播放。推荐方案还通过吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不通过。用兼容性分配替代总容量计算，让另一台设备通过资格检查或移动测试，再重跑两种情形。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>扰动前选定什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">实际停机情况</button></li><li><button type="button" class="quiz-opt" data-i="1">库存和测试时间</button></li><li><button type="button" class="quiz-opt" data-i="2">事后观察到的故障次数</button></li></ol><div class="quiz-expl" hidden>同一方案要应对两条记录。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么保留缺口向量？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">之后的富余无法弥补错过的出发。</button></li><li><button type="button" class="quiz-opt" data-i="1">它保证预测精确。</button></li><li><button type="button" class="quiz-opt" data-i="2">各项都是概率。</button></li></ol><div class="quiz-expl" hidden>要在需求发生时检验承诺。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪项观察要求重启决策？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">报告加了页码。</button></li><li><button type="button" class="quiz-opt" data-i="1">表格行换了颜色。</button></li><li><button type="button" class="quiz-opt" data-i="2">一台备用机不再合格。</button></li></ol><div class="quiz-expl" hidden>可用容量是计算输入。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">何时可以让旧播放器退役？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

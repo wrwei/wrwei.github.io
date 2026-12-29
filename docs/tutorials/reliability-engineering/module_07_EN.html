@@ -1,0 +1,146 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — bid for a gallery upgrade · Reliability and Maintainability</title>
+  <meta name="description" content="The curator can buy a second renderer, a faster recovery kit or both. Decide which promises the gallery could defend and where another trial matters most.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="reliability-engineering" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Reliability and Maintainability</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Does the whole show have to run?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>From an hourly rate to a mission probability<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>What can a second renderer save?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How long until the sky moves again?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A repairable gallery over time<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What do surviving units tell us?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — bid for a gallery upgrade<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Reliability and repair formula sheet</a><a href="glossary_EN.html">Reliability glossary</a><a href="mistakes_EN.html">Common reliability mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">Read the bid conditions</span></a><a href="#screen"><span class="num">2</span><span class="side-t">Check every design</span></a><a href="#deliver"><span class="num">3</span><span class="side-t">Defend a conditional decision</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Reliability and repair formula sheet</a><a href="glossary_EN.html">Reliability glossary</a><a href="mistakes_EN.html">Common reliability mistakes</a><a href="reliability-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Reliability and Maintainability · Data and decisions</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — bid for a gallery upgrade</h1>
+  <p class="module-lead">The curator can buy a second renderer, a faster recovery kit or both. Decide which promises the gallery could defend and where another trial matters most.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need Parallel reliability, repair distributions, cycle means and uncertainty</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Evaluate three distinct service targets</li><li>Screen affordable designs under two common-cause scenarios</li><li>Write a conditional recommendation and a data plan</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Read the bid conditions</h2></div>
+<p>The fictional gallery has three credits. Another renderer costs two. A kit costs one. The curator wants at least 0.975 reliability for a fresh one-hour show, at least 0.99 long-run time availability during continuous opening, and at least four of five recorded restoration drills completed within ten minutes. Apply all three rules separately. The last rule scores these drills only.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Base</th>
+<th>Alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mission display success</td>
+<td>0.99</td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Local failure given a good file</td>
+<td>0.04</td>
+<td>Two conditionally independent copies, seamless selection</td>
+</tr>
+<tr>
+<td>File failure per show</td>
+<td>0.01</td>
+<td>Stress case 0.02</td>
+</tr>
+<tr>
+<td>Mean up hours in continuous trials</td>
+<td>15</td>
+<td>24 with two copies</td>
+</tr>
+<tr>
+<td>Restoration minutes</td>
+<td>8, 9, 30, 13, 22</td>
+<td>6, 7, 10, 9, 18 with kit</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use mission probabilities as scenario inputs. Use a separate cycle model fitted to continuous trials, where shows are not reset every hour. Treat drill averages as provisional mean downtimes for either architecture. This assumes the kit affects only recovery and that maintaining two copies adds no extra downtime. Challenge both assumptions in the report.</p>
+<span class="section-anchor" id="screen"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Check every design</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Print cost, reliability, availability, drill count and decision</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+from statistics import mean
+
+def evaluate(c, copies, kit):
+    cost = 2*(copies-1) + int(kit)
+    reliability = 0.99*(1-c)*(1-0.04**copies)
+    up = {1: 15, 2: 24}[copies]
+    drills = [6, 7, 10, 9, 18] if kit else [8, 9, 30, 13, 22]
+    down = mean(drills)/60
+    availability = up/(up+down)
+    quick = sum(d &lt;= 10 for d in drills)
+    ok = (cost &lt;= 3 and reliability &gt;= 0.975
+          and availability &gt;= 0.99 and quick &gt;= 4)
+    return cost, reliability, availability, quick, ok
+
+for c in [0.01, 0.02]:
+    for n, kit in product((1, 2), (False, True)):
+        cost, r, a, quick, ok = evaluate(c, n, kit)
+        print(c, cost, round(r, 6), round(a, 6), quick, ok)
+assert [c for c in [0.01, 0.02] if evaluate(c, 2, True)[-1]] == [0.01]">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+<span class="py-kw">from</span> statistics <span class="py-kw">import</span> mean
+
+<span class="py-kw">def</span> <span class="py-def">evaluate</span>(c, copies, kit):
+    cost = <span class="py-num">2</span>*(copies-<span class="py-num">1</span>) + <span class="py-bi">int</span>(kit)
+    reliability = <span class="py-num">0.99</span>*(<span class="py-num">1</span>-c)*(<span class="py-num">1</span>-<span class="py-num">0.04</span>**copies)
+    up = {<span class="py-num">1</span>: <span class="py-num">15</span>, <span class="py-num">2</span>: <span class="py-num">24</span>}[copies]
+    drills = [<span class="py-num">6</span>, <span class="py-num">7</span>, <span class="py-num">10</span>, <span class="py-num">9</span>, <span class="py-num">18</span>] <span class="py-kw">if</span> kit <span class="py-kw">else</span> [<span class="py-num">8</span>, <span class="py-num">9</span>, <span class="py-num">30</span>, <span class="py-num">13</span>, <span class="py-num">22</span>]
+    down = <span class="py-fn">mean</span>(drills)/<span class="py-num">60</span>
+    availability = up/(up+down)
+    quick = <span class="py-bi">sum</span>(d &lt;= <span class="py-num">10</span> <span class="py-kw">for</span> d <span class="py-kw">in</span> drills)
+    ok = (cost &lt;= <span class="py-num">3</span> <span class="py-kw">and</span> reliability &gt;= <span class="py-num">0.975</span>
+          <span class="py-kw">and</span> availability &gt;= <span class="py-num">0.99</span> <span class="py-kw">and</span> quick &gt;= <span class="py-num">4</span>)
+    <span class="py-kw">return</span> cost, reliability, availability, quick, ok
+
+<span class="py-kw">for</span> c <span class="py-kw">in</span> [<span class="py-num">0.01</span>, <span class="py-num">0.02</span>]:
+    <span class="py-kw">for</span> n, kit <span class="py-kw">in</span> <span class="py-fn">product</span>((<span class="py-num">1</span>, <span class="py-num">2</span>), (<span class="py-kw">False</span>, <span class="py-kw">True</span>)):
+        cost, r, a, quick, ok = <span class="py-fn">evaluate</span>(c, n, kit)
+        <span class="py-bi">print</span>(c, cost, <span class="py-bi">round</span>(r, <span class="py-num">6</span>), <span class="py-bi">round</span>(a, <span class="py-num">6</span>), quick, ok)
+<span class="py-kw">assert</span> [c <span class="py-kw">for</span> c <span class="py-kw">in</span> [<span class="py-num">0.01</span>, <span class="py-num">0.02</span>] <span class="py-kw">if</span> <span class="py-fn">evaluate</span>(c, <span class="py-num">2</span>, <span class="py-kw">True</span>)[-<span class="py-num">1</span>]] == [<span class="py-num">0.01</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0.01 0 0.940896 0.982104 2 False
+0.01 1 0.940896 0.989011 4 False
+0.01 2 0.978532 0.988739 2 False
+0.01 3 0.978532 0.993103 4 True
+0.02 0 0.931392 0.982104 2 False
+0.02 1 0.931392 0.989011 4 False
+0.02 2 0.968648 0.988739 2 False
+0.02 3 0.968648 0.993103 4 False</code></pre></div>
+<p>Cost three is the only passing base design. Its predicted availability uses ten minutes down per 24 up hours. Without the kit, 16.4 minutes down gives less than 0.99 even with two copies. In the stress case the file and display ceiling is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.99</mn><mo stretchy="false">(</mo><mn>0.98</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.9702</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.99(0.98)=0.9702\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.99</span><span class="mopen">(</span><span class="mord">0.98</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.9702</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> No number of renderers can deliver 0.975 under those assumptions.</p>
+</div>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Defend a conditional decision</h2></div>
+<p>Submit both decision tables with units and unrounded comparisons. Recommend a two-copy kit trial only if the base inputs are credible. If the curator demands success in both scenarios, document the gap. Keep the continuous trial inputs fixed in this sensitivity exercise. A file problem affecting continuous use would also require refitting the up times.</p>
+<p>Starting from the full bid, reduce changeover success to 0.90. Separately add one minute of restoration logging per drill. Identify which target each change puts at risk. Plan an independent file sample, instrumented changeovers and timed two-copy repairs. Distinguish a scenario calculation from a guarantee about the next show.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A missing minute</span></div>
+<p>Add one minute to every kit drill. How many meet ten minutes?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The times become 7, 8, 11, 10 and 19. Only three pass, so even the full bid misses the drill requirement.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">File limit</span></div>
+<p>For two perfect-changeover copies, find the greatest allowed file failure probability.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Solve <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.99</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mn>0.04</mn><mn>2</mn></msup><mo stretchy="false">)</mo><mo>≥</mo><mn>0.975</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.99(1-c)(1-0.04^2)\ge0.975\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.99</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">0.0</span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.975</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> This gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>≤</mo><mn>1</mn><mo>−</mo><mn>0.975</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>0.99</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mn>0.04</mn><mn>2</mn></msup><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">c\le1-0.975/(0.99(1-0.04^2))\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.975/</span><span class="mopen">(</span><span class="mord">0.99</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">0.0</span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">))</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> about 0.0136. The base and stress assumptions lie on opposite sides.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Imperfect transfer</span></div>
+<p>With base file probability and original drills, would changeover success 0.90 suffice given local primary failure and backup survival?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Use <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.99</mn><mn>2</mn></msup><mo stretchy="false">(</mo><mn>0.96</mn><mo>+</mo><mn>0.04</mn><mo stretchy="false">(</mo><mn>0.96</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>0.90</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>≈</mo><mn>0.9748</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.99^2(0.96+0.04(0.96)(0.90))\approx0.9748\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">0.9</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">0.96</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.04</span><span class="mopen">(</span><span class="mord">0.96</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">0.90</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.9748</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The reliability target is missed even if the cycle inputs still hold. Rounding to three decimals before comparing would conceal the miss.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which design meets all base screens?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Kit only</button></li><li><button type="button" class="quiz-opt" data-i="1">Second renderer only</button></li><li><button type="button" class="quiz-opt" data-i="2">Both purchases</button></li></ol><div class="quiz-expl" hidden>Each purchase addresses a different shortfall.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What caps stress-case reliability?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">File and display survival</button></li><li><button type="button" class="quiz-opt" data-i="1">Kit price</button></li><li><button type="button" class="quiz-opt" data-i="2">Mean downtime</button></li></ol><div class="quiz-expl" hidden>Every successful path needs both shared functions.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which data challenge equal repair times across designs?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">File names</button></li><li><button type="button" class="quiz-opt" data-i="1">Timed repairs on both architectures</button></li><li><button type="button" class="quiz-opt" data-i="2">Only show durations</button></li></ol><div class="quiz-expl" hidden>Compare the complete restoration task under both designs.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">What do surviving units tell us?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,121 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Where does responsibility stop? · Systems Thinking and Life Cycles</title>
+  <meta name="description" content="A cancelled class leaves kits locked away. Draw two boundaries around the same service and find the handover that each team must negotiate.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-thinking" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Systems Thinking and Life Cycles</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Whose clock measures success?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Where does responsibility stop?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Why two full shelves can halt circulation<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When yesterday’s queue drives today’s shift<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>What should the pilot decide?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Who accepts the last return?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the desk change its shifts?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Systems thinking reference sheet</a><a href="glossary_EN.html">Systems thinking glossary</a><a href="mistakes_EN.html">Common errors in systems thinking</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#context"><span class="num">1</span><span class="side-t">Two valid drawings</span></a><a href="#assumption"><span class="num">2</span><span class="side-t">Negotiate the cancellation handover</span></a><a href="#scope"><span class="num">3</span><span class="side-t">The cost of a convenient assumption</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Systems thinking reference sheet</a><a href="glossary_EN.html">Systems thinking glossary</a><a href="mistakes_EN.html">Common errors in systems thinking</a><a href="systems-thinking-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Systems Thinking and Life Cycles · Purpose and boundaries</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Where does responsibility stop?</h1>
+  <p class="module-lead">A cancelled class leaves kits locked away. Draw two boundaries around the same service and find the handover that each team must negotiate.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need The recording trial in Module 1</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Select a system of interest for a decision</li><li>Classify incoming and outgoing interactions</li><li>Assign an owner and a test to an assumption</li></ul></section>
+  <div class="content"><span class="section-anchor" id="context"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Two valid drawings</h2></div>
+<p>A <strong>system of interest</strong> is the part under study. Its environment includes external actors and services that affect it or experience its effects. For the supplier choosing a controller, the locker alone is a useful boundary. For the university redesigning collection, include the desk and workshop too. Students participate in the wider mission. Here we place them outside the delivery service so that every handover to a student is explicit.</p>
+<p>List directed interactions as source, destination and item. A cut through the drawing selects exactly the interactions with one end inside. Record physical transfers and information separately. A door status report cannot stand in for a returned kit.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Move the boundary without moving the equipment</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="flows = [
+    ('timetable', 'desk', 'cancellation'),
+    ('desk', 'locker', 'release'),
+    ('locker', 'desk', 'status'),
+    ('bench', 'locker', 'prepared kit'),
+    ('locker', 'student', 'issued kit'),
+    ('student', 'bench', 'return'),
+    ('power', 'locker', 'electricity')
+]
+
+def cut(inside):
+    return [(item, 'in' if dst in inside else 'out')
+            for src, dst, item in flows
+            if (src in inside) != (dst in inside)]
+
+for group in [{'locker'}, {'desk', 'locker', 'bench'}]:
+    boundary = cut(group)
+    print(len(boundary), boundary)">Copy</button></div><pre class="pycode-body"><code>flows = [
+    (<span class="py-str">'timetable'</span>, <span class="py-str">'desk'</span>, <span class="py-str">'cancellation'</span>),
+    (<span class="py-str">'desk'</span>, <span class="py-str">'locker'</span>, <span class="py-str">'release'</span>),
+    (<span class="py-str">'locker'</span>, <span class="py-str">'desk'</span>, <span class="py-str">'status'</span>),
+    (<span class="py-str">'bench'</span>, <span class="py-str">'locker'</span>, <span class="py-str">'prepared kit'</span>),
+    (<span class="py-str">'locker'</span>, <span class="py-str">'student'</span>, <span class="py-str">'issued kit'</span>),
+    (<span class="py-str">'student'</span>, <span class="py-str">'bench'</span>, <span class="py-str">'return'</span>),
+    (<span class="py-str">'power'</span>, <span class="py-str">'locker'</span>, <span class="py-str">'electricity'</span>)
+]
+
+<span class="py-kw">def</span> <span class="py-def">cut</span>(inside):
+    <span class="py-kw">return</span> [(item, <span class="py-str">'in'</span> <span class="py-kw">if</span> dst <span class="py-kw">in</span> inside <span class="py-kw">else</span> <span class="py-str">'out'</span>)
+            <span class="py-kw">for</span> src, dst, item <span class="py-kw">in</span> flows
+            <span class="py-kw">if</span> (src <span class="py-kw">in</span> inside) != (dst <span class="py-kw">in</span> inside)]
+
+<span class="py-kw">for</span> group <span class="py-kw">in</span> [{<span class="py-str">'locker'</span>}, {<span class="py-str">'desk'</span>, <span class="py-str">'locker'</span>, <span class="py-str">'bench'</span>}]:
+    boundary = <span class="py-fn">cut</span>(group)
+    <span class="py-bi">print</span>(<span class="py-bi">len</span>(boundary), boundary)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>5 [('release', 'in'), ('status', 'out'), ('prepared kit', 'in'), ('issued kit', 'out'), ('electricity', 'in')]
+4 [('cancellation', 'in'), ('issued kit', 'out'), ('return', 'in'), ('electricity', 'in')]</code></pre></div>
+<p>Moving the desk inside makes release and status internal. Cancellation now crosses the boundary. The smaller list of four still contains a dependency on power. A drawing can omit a dependency even if the cut calculation is perfect.</p>
+</div>
+<span class="section-anchor" id="assumption"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Negotiate the cancellation handover</h2></div>
+<p>A class is cancelled at 08:40. The desk reallocates kits at 08:45 and needs two minutes to check a change. The latest useful arrival is 08:43, including equality. The timetable team owns dispatch and the desk owns receipt logging. The desk must also decide what to do about a late message. Keep the old reservation until a clerk confirms whether a kit has already gone out.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Check at the boundary</th>
+<th>If it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Notice reaches desk in three minutes</td>
+<td>Replay a timed cancellation using one clock</td>
+<td>Flag manual review</td>
+</tr>
+<tr>
+<td>Return reaches workshop complete</td>
+<td>Compare kit ID and parts at receipt</td>
+<td>Quarantine incomplete returns</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">3</span><h2>The cost of a convenient assumption</h2></div>
+<p>If the timetable team promises only five minutes, place the discrepancy on the decision record. Moving the timetable box inside the diagram gives the designer a new responsibility. It does not shorten delivery by two minutes. Change the release time, fund a quicker route or retain the old allocation when a change arrives too late.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Follow the return</span></div>
+<p>Why is the return absent from the locker cut?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Both student and workshop lie outside that boundary. The workshop still affects tomorrow’s supply through the prepared kit input.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Move just one actor</span></div>
+<p>Put the desk and locker inside and leave the workshop outside. Count the crossing interactions.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Cancellation, prepared kit and electricity enter. Issued kit leaves. Status and release are internal, and the return is wholly outside. The total equals the wider cut but one item differs.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A clock discrepancy</span></div>
+<p>The desk clock may lag true time by 30 seconds. Dispatch at 08:40 is exact. Which displayed arrival guarantees the old deadline and what must happen to uncertain cases?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>At displayed 08:42:30 true time is at most 08:43. Later readings could still be timely, so route those without a defensible time bound to review before releasing a kit.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which interaction enters the wider service?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Status</button></li><li><button type="button" class="quiz-opt" data-i="1">Issued kit</button></li><li><button type="button" class="quiz-opt" data-i="2">Electricity</button></li></ol><div class="quiz-expl" hidden>The supply stays outside both drawings.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>How many minutes remain for transport after reserving checking time?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Three</button></li><li><button type="button" class="quiz-opt" data-i="1">Five</button></li><li><button type="button" class="quiz-opt" data-i="2">Two</button></li></ol><div class="quiz-expl" hidden>The five-minute window includes two minutes of checking.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What can the cut algorithm establish?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every dependency is known</button></li><li><button type="button" class="quiz-opt" data-i="1">Which listed flows cross</button></li><li><button type="button" class="quiz-opt" data-i="2">Every crossing has a contract</button></li></ol><div class="quiz-expl" hidden>It operates on the supplied list alone.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Whose clock measures success?</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Why two full shelves can halt circulation</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

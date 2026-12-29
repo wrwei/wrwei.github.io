@@ -1,0 +1,146 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>先规划交付，再安排工作 · 技术规划、风险与变更</title>
+  <meta name="description" content="外业队需要一台便携扫描器，能离线记录器材标签并在回到站点后同步。项目到底要交付什么？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">技术规划、风险与变更</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>先规划交付，再安排工作<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>找出决定工期的路径<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一名工程师，两项并行工作<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>让风险登记册指导计划<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在统一时点报告进展<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更受控配置<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：主持就绪评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#scope"><span class="num">1</span><span class="side-t">明确承诺</span></a><a href="#coverage"><span class="num">2</span><span class="side-t">核查证据覆盖</span></a><a href="#outside"><span class="num">3</span><span class="side-t">管理范围边界</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">规划速查表</a><a href="glossary_ZH.html">技术管理术语表</a><a href="mistakes_ZH.html">规划中的常见错误</a><a href="engineering-management-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">技术规划、风险与变更 · 工作分解与依赖关系</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>先规划交付，再安排工作</h1>
+  <p class="module-lead">外业队需要一台便携扫描器，能离线记录器材标签并在回到站点后同步。项目到底要交付什么？</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 Python 字典与集合基础</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>划定范围并明确接口</li><li>把交付物分解为责任明确的工作包</li><li>将完成判据与可观察证据关联</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">1</span><h2>明确承诺</h2></div>
+<p>站点主管验收一台试用设备、一份台架测试记录、一次有监督的路线试验和一份恢复指南。标签打印与站点数据库仍由运营方管理。项目负责对接约定导入接口的导出适配器。运营方须在开工前提供导入样例和测试账户。将两者记为外部依赖，并在计划评审时核查。</p>
+<p>工作分解结构用于组织交付物，进度计划随后再安排工作次序。设备分为接口协议、固件与外壳。证据包括台架报告、装配报告和路线试验。另设交接工作包，涵盖指南与签收单。订购密封垫这样的小任务归入外壳工作包，工作量只计一次。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>工作包</th>
+<th>责任角色</th>
+<th>完成证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>接口</td>
+<td>技术负责人</td>
+<td>双方认可的记录样例</td>
+</tr>
+<tr>
+<td>B</td>
+<td>固件</td>
+<td>开发人员</td>
+<td>带版本的离线构建产物</td>
+</tr>
+<tr>
+<td>C</td>
+<td>外壳</td>
+<td>设计人员</td>
+<td>有编号的样件</td>
+</tr>
+<tr>
+<td>D</td>
+<td>台架测试</td>
+<td>测试负责人</td>
+<td>导入比对报告</td>
+</tr>
+<tr>
+<td>E</td>
+<td>装配</td>
+<td>技术员</td>
+<td>对应该样件的装配报告</td>
+</tr>
+<tr>
+<td>F</td>
+<td>路线试验</td>
+<td>外业负责人</td>
+<td>已核对的扫描清单</td>
+</tr>
+<tr>
+<td>G</td>
+<td>交接</td>
+<td>站点主管</td>
+<td>指南与签收单</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="coverage"></span>
+<div class="section-header"><span class="section-num">2</span><h2>核查证据覆盖</h2></div>
+<p>下列台账草案把同一报告分配了两次，又遗漏了签收单。检查要求每项证据只有一个主责工作包，参与人仍可有多位。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">核对工作分解草案</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import Counter
+
+required = set('schema build shell bench fit scans guide receipt'.split())
+draft = {'A':['schema'], 'B':['build'], 'C':['shell'], 'D':['bench'],
+         'E':['fit'], 'F':['scans', 'bench'], 'G':['guide']}
+
+def audit(ledger):
+    counts = Counter(x for items in ledger.values() for x in items)
+    return sorted(required-counts.keys()), sorted(x for x in counts if counts[x]&gt;1)
+
+print(audit(draft))
+draft['F'].remove('bench')
+draft['G'].append('receipt')
+print(audit(draft))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+
+required = <span class="py-bi">set</span>(<span class="py-str">'schema build shell bench fit scans guide receipt'</span>.<span class="py-fn">split</span>())
+draft = {<span class="py-str">'A'</span>:[<span class="py-str">'schema'</span>], <span class="py-str">'B'</span>:[<span class="py-str">'build'</span>], <span class="py-str">'C'</span>:[<span class="py-str">'shell'</span>], <span class="py-str">'D'</span>:[<span class="py-str">'bench'</span>],
+         <span class="py-str">'E'</span>:[<span class="py-str">'fit'</span>], <span class="py-str">'F'</span>:[<span class="py-str">'scans'</span>, <span class="py-str">'bench'</span>], <span class="py-str">'G'</span>:[<span class="py-str">'guide'</span>]}
+
+<span class="py-kw">def</span> <span class="py-def">audit</span>(ledger):
+    counts = <span class="py-fn">Counter</span>(x <span class="py-kw">for</span> items <span class="py-kw">in</span> ledger.<span class="py-fn">values</span>() <span class="py-kw">for</span> x <span class="py-kw">in</span> items)
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(required-counts.<span class="py-fn">keys</span>()), <span class="py-bi">sorted</span>(x <span class="py-kw">for</span> x <span class="py-kw">in</span> counts <span class="py-kw">if</span> counts[x]&gt;<span class="py-num">1</span>)
+
+<span class="py-bi">print</span>(<span class="py-fn">audit</span>(draft))
+draft[<span class="py-str">'F'</span>].<span class="py-fn">remove</span>(<span class="py-str">'bench'</span>)
+draft[<span class="py-str">'G'</span>].<span class="py-fn">append</span>(<span class="py-str">'receipt'</span>)
+<span class="py-bi">print</span>(<span class="py-fn">audit</span>(draft))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>(['receipt'], ['bench'])
+([], [])</code></pre></div>
+<p>清单无误只能证明列明的项目均已分配。关闭 F 前，外业负责人还须把试验扫描的编号与顺序同站点导入结果逐项比对，查清无故缺失的记录。一个文件名正确的空文件不能作为完成依据。</p>
+</div>
+<span class="section-anchor" id="outside"></span>
+<div class="section-header"><span class="section-num">3</span><h2>管理范围边界</h2></div>
+<p>若有人提出分发十台设备，数量、培训与证据需求都会改变。单独登记申请人和决策日期，避免把它悄悄塞进试用任务。估算扩展工作前可用<a href="../requirements-engineering/index_ZH.html">需求工程</a>细化可测量的行为。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">找出无人负责的事项</span></div>
+<p>草案漏了什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>缺少签收单。指南写好时设备未必已获接收，因此需要两项独立证据。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">核查工作量</span></div>
+<p>C 需 18 小时，其中已含订购密封垫的四小时。B 需 24 小时。报告把三个数都相加了。请更正。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>订购任务属于 C。B 和 C 各算一次，共 42 小时，原报告多算了四小时。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">制定可核查的完成规则</span></div>
+<p>重连后可能发生重复导入。规定 D 如何才算完成，以及谁提供对照输入。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>运营方提供约定样例和账户。测试负责人记录构建版本与数据库初始状态，中断传输后重试，再按样例比对导入编号和数量。消除重复或正式记录处置决定后，才可申报完成。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项超出试用范围？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">导出适配器</button></li><li><button type="button" class="quiz-opt" data-i="1">更换站点数据库</button></li><li><button type="button" class="quiz-opt" data-i="2">恢复指南</button></li></ol><div class="quiz-expl" hidden>数据库仍由运营方负责。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪项用于组织交付物？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">工作分解结构</button></li><li><button type="button" class="quiz-opt" data-i="1">单个完成日期</button></li><li><button type="button" class="quiz-opt" data-i="2">时钟读数</button></li></ol><div class="quiz-expl" hidden>这里先分组，再排先后。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>台账检查能证明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">扫描器可用。</button></li><li><button type="button" class="quiz-opt" data-i="1">所有风险都已关闭。</button></li><li><button type="button" class="quiz-opt" data-i="2">修正后列明的证据没有漏分或重复分配。</button></li></ol><div class="quiz-expl" hidden>内容仍须评审。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">技术规划、风险与变更</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">找出决定工期的路径</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

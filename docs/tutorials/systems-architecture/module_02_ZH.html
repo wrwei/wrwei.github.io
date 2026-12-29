@@ -1,0 +1,122 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>谁负责作出决定？ · 系统架构与接口</title>
+  <meta name="description" content="终端和控制器都认为自己有权放行。将功能分配给设备，再检查每条连接要传递什么。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-architecture" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统架构与接口</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>允许开柜前必须发生什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>谁负责作出决定？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>两个团队能实现同一份接口约定吗？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>两秒钟花在了哪里？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>链路负载很低也会超预算吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>共用要素故障后还能提供什么？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——评审六台终端的设计<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#allocate"><span class="num">1</span><span class="side-t">选择授权规则</span></a><a href="#compare"><span class="num">2</span><span class="side-t">推导有方向的跨界交互</span></a><a href="#record"><span class="num">3</span><span class="side-t">记录设计取舍</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a><a href="systems-architecture-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统架构与接口 · 功能与职责</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>谁负责作出决定？</h1>
+  <p class="module-lead">终端和控制器都认为自己有权放行。将功能分配给设备，再检查每条连接要传递什么。</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 模块 1 的逻辑依赖图</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>建立功能到要素的分配关系</li><li>区分决策权限和复制的观测信息</li><li>借助跨界交互比较两种物理布置</li></ul></section>
+  <div class="content"><span class="section-anchor" id="allocate"></span>
+<div class="section-header"><span class="section-num">1</span><h2>选择授权规则</h2></div>
+<p><strong>分配</strong>把必要功能与实现它的要素联系起来。一个物理要素可以承载多项功能，一个功能也可以使用多个要素。这里约定，对一次尝试中的每项功能，只有一个负最终责任的主体。其他要素可显示副本或提供测量值。若两个要素独立发放许可，迟到的分歧可能产生两条矛盾指引。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>要素</th>
+<th>K 方案中的设备与职责</th>
+<th>需索取的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K</td>
+<td>终端读卡器、决策进程与屏幕执行 P、D、M</td>
+<td>每次尝试一个决定</td>
+</tr>
+<tr>
+<td>R</td>
+<td>登记服务执行 B</td>
+<td>预约与版本匹配</td>
+</tr>
+<tr>
+<td>L</td>
+<td>柜机控制器与传感器执行 C</td>
+<td>柜位编号和近期观测</td>
+</tr>
+</tbody>
+</table></div>
+<p>管理员在这五项功能之外处理转人工事项。这项分配保留了对更大范围服务的交接要求。传感器向 C 提供数据，无权独立作出放行决定。</p>
+<span class="section-anchor" id="compare"></span>
+<div class="section-header"><span class="section-num">2</span><h2>推导有方向的跨界交互</h2></div>
+<p>将 K 方案与只把 D 移入柜机控制器的 L 方案比较。对于每条逻辑依赖，用两端的物理负责方替换功能。两端不同时计一次跨界。保留逻辑流名称，因为同一连接上的两条消息可能含义不同。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">为两种方案推导接口清单</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="flows = ['PB', 'PC', 'BD', 'CD', 'DM']
+kiosk = dict(P='K', B='R', C='L', D='K', M='K')
+
+def crossings(owners):
+    assert set(owners) == set('PBCDM')
+    result = []
+    for src, dst in flows:
+        if owners[src] != owners[dst]:
+            result.append((src + dst, owners[src] + owners[dst]))
+    return result
+
+for site in ('K', 'L'):
+    routes = crossings({**kiosk, 'D': site})
+    pairs = {tuple(sorted(route)) for _, route in routes}
+    print(site, routes, len(pairs))
+assert len(crossings(kiosk)) == 4">复制</button></div><pre class="pycode-body"><code>flows = [<span class="py-str">'PB'</span>, <span class="py-str">'PC'</span>, <span class="py-str">'BD'</span>, <span class="py-str">'CD'</span>, <span class="py-str">'DM'</span>]
+kiosk = <span class="py-bi">dict</span>(P=<span class="py-str">'K'</span>, B=<span class="py-str">'R'</span>, C=<span class="py-str">'L'</span>, D=<span class="py-str">'K'</span>, M=<span class="py-str">'K'</span>)
+
+<span class="py-kw">def</span> <span class="py-def">crossings</span>(owners):
+    <span class="py-kw">assert</span> <span class="py-bi">set</span>(owners) == <span class="py-bi">set</span>(<span class="py-str">'PBCDM'</span>)
+    result = []
+    <span class="py-kw">for</span> src, dst <span class="py-kw">in</span> flows:
+        <span class="py-kw">if</span> owners[src] != owners[dst]:
+            result.<span class="py-fn">append</span>((src + dst, owners[src] + owners[dst]))
+    <span class="py-kw">return</span> result
+
+<span class="py-kw">for</span> site <span class="py-kw">in</span> (<span class="py-str">'K'</span>, <span class="py-str">'L'</span>):
+    routes = <span class="py-fn">crossings</span>({**kiosk, <span class="py-str">'D'</span>: site})
+    pairs = {<span class="py-bi">tuple</span>(<span class="py-bi">sorted</span>(route)) <span class="py-kw">for</span> _, route <span class="py-kw">in</span> routes}
+    <span class="py-bi">print</span>(site, routes, <span class="py-bi">len</span>(pairs))
+<span class="py-kw">assert</span> <span class="py-bi">len</span>(<span class="py-fn">crossings</span>(kiosk)) == <span class="py-num">4</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>K [('PB', 'KR'), ('PC', 'KL'), ('BD', 'RK'), ('CD', 'LK')] 2
+L [('PB', 'KR'), ('PC', 'KL'), ('BD', 'RL'), ('DM', 'LK')] 3</code></pre></div>
+<p>两种方案都有四条有向逻辑跨界交互。K 方案要求两对要素通信。L 方案增加从 R 到 L 的回复，把 C 到 D 变为内部交互，再把 D 的结果送回 K。它要求三对要素通信。计数不含确认、重试和通过中间设备的物理路由。</p>
+</div>
+<span class="section-anchor" id="record"></span>
+<div class="section-header"><span class="section-num">3</span><h2>记录设计取舍</h2></div>
+<p>如果登记服务只能与终端通信，也没有额外中继，试点可选择 K 方案。同时记录缺点。终端故障会同时失去决策和显示。日后移动 D 也会改变超时责任方和预约证据路径，还需要新的消息约定。可以用<a href="../sysml/SysMLv2_Module3_StructureModelling_ZH.html">结构模型</a>保留与分配关系对应的物理视图。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">内部还是跨界？</span></div>
+<p>K 方案中哪条逻辑流留在终端内部？L 方案中哪条变成 L 的内部交互？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>第一种方案中 D 到 M 留在 K 内部。第二种方案中 C 到 D 留在 L 内部。两者仍需约定数据含义。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">数方向和要素对</span></div>
+<p>K 方案中 K 发出两个请求、接收两个回复，为什么通信要素对只有两对？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>K 与 R 的双向交互使用同一对要素，K 与 L 也一样。按无序端点对分组会把每组请求与回复合为一对。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">隐藏的重复授权</span></div>
+<p>一份分配表把 D 写了两次，分别归 K 和 L。字典检查为何可能漏掉，怎样修复？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>创建字典可能覆盖第一行。转换前按功能对原始行分组，要求每项必要功能恰有一个权威分配。另行标注参考副本，验证只有指定负责方能正式提交决定。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪个物理要素承载 B？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">K</button></li><li><button type="button" class="quiz-opt" data-i="1">R</button></li><li><button type="button" class="quiz-opt" data-i="2">L</button></li></ol><div class="quiz-expl" hidden>登记服务核对预约。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>L 方案新增哪一对通信关系？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">登记服务与控制器</button></li><li><button type="button" class="quiz-opt" data-i="1">终端与控制器</button></li><li><button type="button" class="quiz-opt" data-i="2">终端与登记服务</button></li></ol><div class="quiz-expl" hidden>预约回复现在送往控制器。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>跨界次数没有给出什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">输入中的两位负责方</button></li><li><button type="button" class="quiz-opt" data-i="1">输入中的逻辑依赖</button></li><li><button type="button" class="quiz-opt" data-i="2">实际网络流量</button></li></ol><div class="quiz-expl" hidden>重试和载荷大小需另作分析。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">允许开柜前必须发生什么？</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">两个团队能实现同一份接口约定吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

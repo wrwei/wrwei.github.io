@@ -1,0 +1,120 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which combinations open the gate? · System Safety and Assurance</title>
+  <meta name="description" content="Two checks guard the Clear button. A single shared preview can still fool them together. Build a fault tree and find combinations that are just sufficient.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Safety and Assurance</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>A lost mosaic and a hazardous state<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Follow one failure through the club<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>Which combinations open the gate?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How often could a pattern disappear?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When correct actions come in the wrong order<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What would make the argument fail?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — challenge the mosaic handover<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#top"><span class="num">1</span><span class="side-t">Start with an unwanted result</span></a><a href="#gates"><span class="num">2</span><span class="side-t">Expand the gates</span></a><a href="#enumerate"><span class="num">3</span><span class="side-t">Check by exhaustive search</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a><a href="system-safety-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Safety and Assurance · Combinations and interactions</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>Which combinations open the gate?</h1>
+  <p class="module-lead">Two checks guard the Clear button. A single shared preview can still fool them together. Build a fault tree and find combinations that are just sufficient.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Sets, Boolean AND and OR, and the mosaic handover</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Define a top event with its operating context</li><li>Translate a gate structure into Boolean logic</li><li>Enumerate and minimise cut sets</li></ul></section>
+  <div class="content"><span class="section-anchor" id="top"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Start with an unwanted result</h2></div>
+<p>A <strong>fault tree</strong> works backwards from a top event through sufficient combinations of causes. Fix one handover request with an incomplete current copy. The top event T is a false permission on that request. This is H1 in the chosen context. A subsequent press and loss belong to a separate question. Keep the board fixed while evaluating this static tree. For background see the <a href="https://s3vi.ndc.nasa.gov/ssri-kb/static/resources/Fault%20Tree%20Handbook_NASA.pdf" target="_blank" rel="noopener">Fault Tree Handbook</a>.</p>
+<p>The revised panel requires both a revision check and a cell comparison. A legacy mode can omit the first check. Both checks can also be misled by a shared preview. Model four basic events. Each letter refers to one event wherever it appears.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Meaning under the fixed request</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Revision check accepts despite incomplete saving</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Local cell comparison wrongly accepts</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Shared preview forces both checks to accept</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Legacy mode skips the revision check</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="gates"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Expand the gates</h2></div>
+<p>An OR gate needs any input. An AND gate needs every input. Revision approval is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∨</mo><mi>C</mi><mo>∨</mo><mi>D</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">A\lor C\lor D\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> cell approval is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>∨</mo><mi>C</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">B\lor C\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The panel requires both. Distribute AND over OR, use <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>∧</mo><mi>C</mi><mo>=</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">C\land C=C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> and absorb every term that contains C together with other events.</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>T</mi><mo>=</mo><mo stretchy="false">(</mo><mi>A</mi><mo>∨</mo><mi>C</mi><mo>∨</mo><mi>D</mi><mo stretchy="false">)</mo><mo>∧</mo><mo stretchy="false">(</mo><mi>B</mi><mo>∨</mo><mi>C</mi><mo stretchy="false">)</mo><mo>=</mo><mi>C</mi><mo>∨</mo><mo stretchy="false">(</mo><mi>A</mi><mo>∧</mo><mi>B</mi><mo stretchy="false">)</mo><mo>∨</mo><mo stretchy="false">(</mo><mi>B</mi><mo>∧</mo><mi>D</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">T=(A\lor C\lor D)\land(B\lor C)=C\lor(A\land B)\lor(B\land D).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>A <strong>cut set</strong> is a set of basic events sufficient for T. A minimal cut set has no sufficient proper subset. The pair AB remains minimal even though C is a smaller cut elsewhere. No probability assumptions enter this reduction.</p>
+<span class="section-anchor" id="enumerate"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Check by exhaustive search</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Inspect all sixteen subsets in increasing size</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+
+def top(events):
+    return bool(events &amp; set('ACD')) and bool(events &amp; set('BC'))
+
+minimal = []
+for size in range(5):
+    for members in combinations('ABCD', size):
+        events = set(members)
+        if top(events) and not any(cut &lt;= events for cut in minimal):
+            minimal.append(events)
+            print(''.join(members))
+
+assert minimal == [set('C'), set('AB'), set('BD')]">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+
+<span class="py-kw">def</span> <span class="py-def">top</span>(events):
+    <span class="py-kw">return</span> <span class="py-bi">bool</span>(events &amp; <span class="py-bi">set</span>(<span class="py-str">'ACD'</span>)) <span class="py-kw">and</span> <span class="py-bi">bool</span>(events &amp; <span class="py-bi">set</span>(<span class="py-str">'BC'</span>))
+
+minimal = []
+<span class="py-kw">for</span> size <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">5</span>):
+    <span class="py-kw">for</span> members <span class="py-kw">in</span> <span class="py-fn">combinations</span>(<span class="py-str">'ABCD'</span>, size):
+        events = <span class="py-bi">set</span>(members)
+        <span class="py-kw">if</span> <span class="py-fn">top</span>(events) <span class="py-kw">and</span> <span class="py-kw">not</span> <span class="py-bi">any</span>(cut &lt;= events <span class="py-kw">for</span> cut <span class="py-kw">in</span> minimal):
+            minimal.<span class="py-fn">append</span>(events)
+            <span class="py-bi">print</span>(<span class="py-str">''</span>.<span class="py-fn">join</span>(members))
+
+<span class="py-kw">assert</span> minimal == [<span class="py-bi">set</span>(<span class="py-str">'C'</span>), <span class="py-bi">set</span>(<span class="py-str">'AB'</span>), <span class="py-bi">set</span>(<span class="py-str">'BD'</span>)]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>C
+AB
+BD</code></pre></div>
+<p>This tree is monotone. Adding a basic event cannot turn T off. Therefore a true row with only the listed events active identifies a sufficient set. Searching smaller sets first lets us discard every superset of a recorded cut. A rule containing a negated event would need separate reasoning.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A single event</span></div>
+<p>Activate only D. Which check stops T?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The revision check is skipped, but neither B nor C holds. Cell comparison still rejects.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">An extra event</span></div>
+<p>Is ABC a minimal cut set? Show two reductions.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>It suffices, but deleting A and B leaves C. Alternatively delete C to obtain AB. Both reduced sets still cause T.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Remove the legacy path</span></div>
+<p>Fix D false. Now suppose an independent observation makes C impossible too. Derive cuts after each change and state a remaining limitation.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>With D removed the cuts are C and AB. With C also excluded only AB remains. This relies on the assumptions actually eliminating these paths. The tree does not cover an edit after approval.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is the top event?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Actual loss of a turn</button></li><li><button type="button" class="quiz-opt" data-i="1">False permission on the fixed request</button></li><li><button type="button" class="quiz-opt" data-i="2">Any edit</button></li></ol><div class="quiz-expl" hidden>The request already lacks a complete copy.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which set is minimal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">AC</button></li><li><button type="button" class="quiz-opt" data-i="1">ABD</button></li><li><button type="button" class="quiz-opt" data-i="2">BD</button></li></ol><div class="quiz-expl" hidden>Removing either B or D stops this combination.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>How many distinct shared preview events occur in the model?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">One</button></li><li><button type="button" class="quiz-opt" data-i="1">Two</button></li><li><button type="button" class="quiz-opt" data-i="2">Four</button></li></ol><div class="quiz-expl" hidden>Both uses of C denote the same event.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Follow one failure through the club</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">How often could a pattern disappear?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

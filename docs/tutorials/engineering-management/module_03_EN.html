@@ -1,0 +1,92 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>One engineer, two parallel jobs · Technical Planning, Risk and Change</title>
+  <meta name="description" content="The developer and enclosure designer turn out to be the same person. Rebuild the schedule without double-booking the engineer.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="engineering-management" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Technical Planning, Risk and Change</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Plan the handover before the work<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Find the path that sets the date<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>One engineer, two parallel jobs<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A risk register that changes the plan<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Report progress at a common cut-off<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Change a controlled configuration<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — chair a readiness review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#load"><span class="num">1</span><span class="side-t">Find the overload</span></a><a href="#orders"><span class="num">2</span><span class="side-t">Exhaust the feasible orders</span></a><a href="#baseline"><span class="num">3</span><span class="side-t">Record the assignment</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Planning reference sheet</a><a href="glossary_EN.html">Technical management glossary</a><a href="mistakes_EN.html">Common planning mistakes</a><a href="engineering-management-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Technical Planning, Risk and Change · Resources and project risk</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>One engineer, two parallel jobs</h1>
+  <p class="module-lead">The developer and enclosure designer turn out to be the same person. Rebuild the schedule without double-booking the engineer.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need The network and dates from Module 2</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish effort, duration and availability</li><li>Compare resource-feasible sequences</li><li>Justify the best finish under explicit assumptions</li></ul></section>
+  <div class="content"><span class="section-anchor" id="load"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Find the overload</h2></div>
+<p>B requires four full engineer-days and C three. Neither can be interrupted or shared. Under the earliest schedule B occupies days 2 to 6 and C days 2 to 5. The overlap <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>5</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[2,5)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span> needs two engineers. A single person cannot supply six engineer-days in three working days. The two report teams are separate and can work while the engineer is busy.</p>
+<p>A resource order can be represented by one extra dependency. If B precedes C, the latter starts at 6 and ends at 9. D also ends at 9. E then takes two days and controls the route start at 11. This order moves the finish to day 14. The added edge describes an assignment decision and may be removed if a second qualified engineer appears.</p>
+<span class="section-anchor" id="orders"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Exhaust the feasible orders</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare the two assignments</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def schedule(order, bench=3, fit=2):
+    clock = 2
+    slots = {}
+    for job in order:
+        start = clock
+        clock += {'B':4, 'C':3}[job]
+        slots[job] = (start, clock)
+    d = slots['B'][1] + bench
+    e = slots['C'][1] + fit
+    return slots, d, e, max(d, e) + 3
+
+for order in ['BC','CB']:
+    print(order, *schedule(order))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">schedule</span>(order, bench=<span class="py-num">3</span>, fit=<span class="py-num">2</span>):
+    clock = <span class="py-num">2</span>
+    slots = {}
+    <span class="py-kw">for</span> job <span class="py-kw">in</span> order:
+        start = clock
+        clock += {<span class="py-str">'B'</span>:<span class="py-num">4</span>, <span class="py-str">'C'</span>:<span class="py-num">3</span>}[job]
+        slots[job] = (start, clock)
+    d = slots[<span class="py-str">'B'</span>][<span class="py-num">1</span>] + bench
+    e = slots[<span class="py-str">'C'</span>][<span class="py-num">1</span>] + fit
+    <span class="py-kw">return</span> slots, d, e, <span class="py-bi">max</span>(d, e) + <span class="py-num">3</span>
+
+<span class="py-kw">for</span> order <span class="py-kw">in</span> [<span class="py-str">'BC'</span>,<span class="py-str">'CB'</span>]:
+    <span class="py-bi">print</span>(order, *<span class="py-fn">schedule</span>(order))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>BC {'B': (2, 6), 'C': (6, 9)} 9 11 14
+CB {'C': (2, 5), 'B': (5, 9)} 12 7 15</code></pre></div>
+<p>For a fixed sequence and fixed durations, deliberate idle time cannot bring either report forward. Both jobs are ready at 2. Starting each as soon as possible minimises the finish for that sequence. Since the jobs cannot overlap or be split, the two orders exhaust the possibilities. The 14-day result is optimal under these assumptions.</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="crew-order"></div><div class="widget-caption">
+<p>Lengthen the fit test from two to five days. Which assignment now finishes earlier? Find the durations at which either assignment works equally well.</p>
+</div></div>
+<span class="section-anchor" id="baseline"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Record the assignment</h2></div>
+<p>Adopt the B-first plan at the original durations. The earliest unconstrained finish of 12 remains a useful lower bound. The extra two days are a consequence of known resource limits. Treating them as spare contingency would promise the same time twice. If an engineer works half days, recalculate calendar durations and check availability at each handoff.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the load</span></div>
+<p>How many engineer-days must B and C share?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Four plus three gives seven. Working alone from day 2, the engineer cannot finish both before 9.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Reverse the order</span></div>
+<p>If the fit report takes five days, compare the finishes with the original three-day bench.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>B first gives report dates 9 and 14, finishing at 17. C first gives dates 12 and 10, finishing at 15. The longer follow-on work now belongs to C.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Justify a second engineer</span></div>
+<p>A second qualified engineer can work on C only from day 3. Can the project still finish at 12 with original test durations? Give an assignment and a bound.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Keep B on days 2 to 6. Run C from 3 to 6, then E to 8. D ends at 9 and F and G finish at 12. The unconstrained path via B and D still takes 12, proving optimality.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What caused the extra edge?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The shared engineer</button></li><li><button type="button" class="quiz-opt" data-i="1">A change in import format</button></li><li><button type="button" class="quiz-opt" data-i="2">A new handover report</button></li></ol><div class="quiz-expl" hidden>C does not technically consume B’s result.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which is effort?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Day 9</button></li><li><button type="button" class="quiz-opt" data-i="1">Seven engineer-days</button></li><li><button type="button" class="quiz-opt" data-i="2">One engineer</button></li></ol><div class="quiz-expl" hidden>Effort combines time with labour input.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why are two orders sufficient here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">All projects have two orders.</button></li><li><button type="button" class="quiz-opt" data-i="1">The two jobs are identical.</button></li><li><button type="button" class="quiz-opt" data-i="2">The only shared jobs are indivisible and both are ready at day 2.</button></li></ol><div class="quiz-expl" hidden>Waiting cannot advance a successor in this case.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Find the path that sets the date</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">A risk register that changes the plan</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

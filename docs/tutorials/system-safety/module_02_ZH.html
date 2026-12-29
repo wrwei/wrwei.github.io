@@ -1,0 +1,114 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>追踪一次失效如何传遍社团 · 系统安全与安全保障</title>
+  <meta name="description" content="回执缺失与回执错误看似都是图册问题。一个会耽误下一位玩家，另一个却可能使图案消失。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统安全与安全保障</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>拼图丢失与危险状态<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>追踪一次失效如何传遍社团<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>哪些组合会放行？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>图案丢失可能有多频繁？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>正确的动作以错误的顺序发生<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>什么会使论证失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——质疑拼图交接方案<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">安全分析速查表</a><a href="glossary_ZH.html">系统安全术语表</a><a href="mistakes_ZH.html">安全分析常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#bottom"><span class="num">1</span><span class="side-t">从预期功能出发</span></a><a href="#inject"><span class="num">2</span><span class="side-t">只检查版本能发现所有问题吗？</span></a><a href="#blind"><span class="num">3</span><span class="side-t">审查检测手段</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">安全分析速查表</a><a href="glossary_ZH.html">系统安全术语表</a><a href="mistakes_ZH.html">安全分析常见错误</a><a href="system-safety-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统安全与安全保障 · 损失与成因</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>追踪一次失效如何传遍社团</h1>
+  <p class="module-lead">回执缺失与回执错误看似都是图册问题。一个会耽误下一位玩家，另一个却可能使图案消失。</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 拼图损失登记表与布尔条件</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>根据功能描述失效模式</li><li>沿接口追踪局部影响直至可能的损失</li><li>检验一项控制措施及其盲点</li></ul></section>
+  <div class="content"><span class="section-anchor" id="bottom"></span>
+<div class="section-header"><span class="section-num">1</span><h2>从预期功能出发</h2></div>
+<p><strong>失效模式与影响分析</strong>（FMEA）从各项功能出发，考察偏差怎样传播。明确运行阶段、失效模式、可能原因、局部影响、上一级影响和最终后果，再补充检测方式、建议措施以及检查该措施的办法。可参阅 <a href="https://swehb.nasa.gov/pages/viewpage.action?pageId=72024564" target="_blank" rel="noopener">NASA 对各层影响的解释</a>。</p>
+<p>交接时，记录器应在保存所有方块后返回标有准确版本的回执。原面板收到任何回执都允许清空。每次考虑一种偏差，并假设主持人获准后就清空。分析整条路径，包括取决于时序的影响。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模式与可能原因</th>
+<th>局部影响</th>
+<th>对面板和玩家的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>应答丢失导致遗漏</td>
+<td>有副本却无回执</td>
+<td>阻止交接直到期限，可能发生 L2</td>
+</tr>
+<tr>
+<td>再次编辑后旧应答迟到</td>
+<td>收到旧版本</td>
+<td>误许可，出现 H1，可能发生 L1</td>
+</tr>
+<tr>
+<td>未保存最后一块便提前应答</td>
+<td>当前版本看似已完整</td>
+<td>若副本不完整则出现 H1，可能发生 L1</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="inject"></span>
+<div class="section-header"><span class="section-num">2</span><h2>只检查版本能发现所有问题吗？</h2></div>
+<p>依次试三种检查。第一种信任任何回执，第二种匹配版本 8，第三种还要重新读取副本并与棋盘比较。例中用布尔值表示比较结果。在拼图模型中真正比较时，要逐格核对并检查版本。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">在交接中逐个注入失效模式</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="cases = [('ok', 8, True), ('missing', None, True),
+         ('old', 7, False), ('early', 8, False)]
+
+def policies(receipt, matches):
+    current = receipt == 8
+    return receipt is not None, current, current and matches
+
+for mode, receipt, matches in cases:
+    grants = policies(receipt, matches)
+    print(mode, *grants)
+    assert not grants[-1] or matches">复制</button></div><pre class="pycode-body"><code>cases = [(<span class="py-str">'ok'</span>, <span class="py-num">8</span>, <span class="py-kw">True</span>), (<span class="py-str">'missing'</span>, <span class="py-kw">None</span>, <span class="py-kw">True</span>),
+         (<span class="py-str">'old'</span>, <span class="py-num">7</span>, <span class="py-kw">False</span>), (<span class="py-str">'early'</span>, <span class="py-num">8</span>, <span class="py-kw">False</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">policies</span>(receipt, matches):
+    current = receipt == <span class="py-num">8</span>
+    <span class="py-kw">return</span> receipt <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>, current, current <span class="py-kw">and</span> matches
+
+<span class="py-kw">for</span> mode, receipt, matches <span class="py-kw">in</span> cases:
+    grants = <span class="py-fn">policies</span>(receipt, matches)
+    <span class="py-bi">print</span>(mode, *grants)
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> grants[-<span class="py-num">1</span>] <span class="py-kw">or</span> matches</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>ok True True True
+missing False False False
+old True False False
+early True True False</code></pre></div>
+<p>匹配版本能发现迟到回执，却会接受提前回执。若比较准确，回读副本能发现两者。两种改动都无法补回缺失的回执。可提出重新请求已保存版本，再检查能否在回合期限前完成。</p>
+</div>
+<span class="section-anchor" id="blind"></span>
+<div class="section-header"><span class="section-num">3</span><h2>审查检测手段</h2></div>
+<p>若回读与记录器使用同一份过期预览，两者可能对不完整图案给出一致判断。应登记该依赖，寻找独立观察，并保留问题直到经过检验。逐个分析失效模式可能遗漏组合故障和顺序错误的正常操作。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">命名模式</span></div>
+<p>最后一块尚未复制就收到成功回执。“图案丢失”是失效模式吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>失效模式是过早应答，副本不完整是局部情况。若清空棋盘，图案丢失是可能的最终影响。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">重复回执</span></div>
+<p>版本 8 刚创建且无副本，回执 7 送达两次。比较前两种策略。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>信任任何回执的策略第一次收到就可能允许清空。核对当前版本会拒绝两次。第二份回执没有提供版本 8 的新证据。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">检测器测试</span></div>
+<p>怎样区分只检查方块总数与检查完整图案？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>保存相同数量的方块，但互换两块不同的颜色。计数通过，逐位置核对能发现两处变化。预期棋盘应独立于保存的图案记录。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>FMEA 从哪里开始？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">回合价格</button></li><li><button type="button" class="quiz-opt" data-i="1">功能及其可能偏差</button></li><li><button type="button" class="quiz-opt" data-i="2">只有最终概率</button></li></ol><div class="quiz-expl" hidden>从模式向上追踪影响。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪种情况会骗过版本匹配？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">旧回执</button></li><li><button type="button" class="quiz-opt" data-i="1">回执缺失</button></li><li><button type="button" class="quiz-opt" data-i="2">过早回执</button></li></ol><div class="quiz-expl" hidden>版本号正确无法证明内容完整。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>第三种策略仍未解决什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">回执缺失</button></li><li><button type="button" class="quiz-opt" data-i="1">编号不同的旧回执</button></li><li><button type="button" class="quiz-opt" data-i="2">准确读出的不完整副本</button></li></ol><div class="quiz-expl" hidden>这项策略仍要求收到回执。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">拼图丢失与危险状态</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">哪些组合会放行？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

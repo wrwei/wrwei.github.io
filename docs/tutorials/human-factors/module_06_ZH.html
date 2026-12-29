@@ -1,0 +1,86 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>改版真的有帮助吗？ · 人因工程</title>
+  <meta name="description" content="新版界面看起来更快。团队只给成功的还书计时，而且总是把新版放在第二轮。设计一次能揭示这两个问题的比较。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="human-factors" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">人因工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>怎样才算还书成功？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>异常应该交给谁处理？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>何时应该弹出警告？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>读者能判断刚才发生了什么吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>同一个人能完成全部步骤吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>改版真的有帮助吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：决定还书机能否开放<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">人因工程速查表</a><a href="glossary_ZH.html">人因工程术语表</a><a href="mistakes_ZH.html">人因工程常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#design"><span class="num">1</span><span class="side-t">每人都试两版</span></a><a href="#pairs"><span class="num">2</span><span class="side-t">在可比条件下比较</span></a><a href="#interpret"><span class="num">3</span><span class="side-t">查看顺序标签</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">人因工程速查表</a><a href="glossary_ZH.html">人因工程术语表</a><a href="mistakes_ZH.html">人因工程常见错误</a><a href="human-factors-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">人因工程 · 设计决策的证据</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>改版真的有帮助吗？</h1>
+  <p class="module-lead">新版界面看起来更快。团队只给成功的还书计时，而且总是把新版放在第二轮。设计一次能揭示这两个问题的比较。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 配对观察、中位数与简单实验</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分任务完成情况和成功任务耗时</li><li>保留配对关系并平衡呈现顺序</li><li>将结论限定在试验条件内</li></ul></section>
+  <div class="content"><span class="section-anchor" id="design"></span>
+<div class="section-header"><span class="section-num">1</span><h2>每人都试两版</h2></div>
+<p>A 是原界面，B 是新版。预先规定成功条件为六十秒内独立完成正确的还书操作并说清状态。从第一条指令开始计时，报告状态时停止。计算成功率时分母包含失败尝试，将其完成时间标为缺失。超时说明截止时仍未观察到完成。</p>
+<p>以同一人作为自身对照，可以减少既往经验差异带来的变异，但也会引入学习和疲劳效应。随机安排一半人先 A 后 B，另一半先 B 后 A，使用难度相当的图书和相同提示。这种<strong>顺序平衡</strong>便于检查顺序效应，不能消除所有前一轮留下的影响。</p>
+<span class="section-anchor" id="pairs"></span>
+<div class="section-header"><span class="section-num">2</span><h2>在可比条件下比较</h2></div>
+<p>每行依次记录试用顺序、A 耗时、B 耗时，先用 B 的人也按此列序记录。差值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>−</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">B-A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 为负说明 B 耗时较短。两次都成功的参与者贡献一个差值。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">将成败变化与耗时变化分开</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from statistics import median
+
+rows = [('AB',40,28), ('AB',39,31), ('AB',None,42),
+        ('BA',30,33), ('BA',33,34), ('BA',29,None)]
+for col in (1,2):
+    values = [row[col] for row in rows if row[col] is not None]
+    print(col, len(values), 'of', len(rows), median(values))
+paired = [(o,b-a) for o,a,b in rows if None not in (a,b)]
+print(paired)
+print(median(d for _,d in paired))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> statistics <span class="py-kw">import</span> median
+
+rows = [(<span class="py-str">'AB'</span>,<span class="py-num">40</span>,<span class="py-num">28</span>), (<span class="py-str">'AB'</span>,<span class="py-num">39</span>,<span class="py-num">31</span>), (<span class="py-str">'AB'</span>,<span class="py-kw">None</span>,<span class="py-num">42</span>),
+        (<span class="py-str">'BA'</span>,<span class="py-num">30</span>,<span class="py-num">33</span>), (<span class="py-str">'BA'</span>,<span class="py-num">33</span>,<span class="py-num">34</span>), (<span class="py-str">'BA'</span>,<span class="py-num">29</span>,<span class="py-kw">None</span>)]
+<span class="py-kw">for</span> col <span class="py-kw">in</span> (<span class="py-num">1</span>,<span class="py-num">2</span>):
+    values = [row[col] <span class="py-kw">for</span> row <span class="py-kw">in</span> rows <span class="py-kw">if</span> row[col] <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>]
+    <span class="py-bi">print</span>(col, <span class="py-bi">len</span>(values), <span class="py-str">'of'</span>, <span class="py-bi">len</span>(rows), <span class="py-fn">median</span>(values))
+paired = [(o,b-a) <span class="py-kw">for</span> o,a,b <span class="py-kw">in</span> rows <span class="py-kw">if</span> <span class="py-kw">None</span> <span class="py-kw">not</span> <span class="py-kw">in</span> (a,b)]
+<span class="py-bi">print</span>(paired)
+<span class="py-bi">print</span>(<span class="py-fn">median</span>(d <span class="py-kw">for</span> _,d <span class="py-kw">in</span> paired))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>1 5 of 6 33
+2 5 of 6 33
+[('AB', -12), ('AB', -8), ('BA', 3), ('BA', 1)]
+-3.5</code></pre></div>
+<p>每版都成功五次。一人由失败变成功，另一人由成功变失败。两版成功耗时的中位数都是 33 秒，但四个配对差值的中位数为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>8</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mo>−</mo><mn>3.5</mn></mrow><annotation encoding="application/x-tex">(-8+1)/2=-3.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">3.5</span></span></span></span> 秒。两个中位数相减与先求配对差值再取中位数，回答的问题不同。</p>
+</div>
+<span class="section-anchor" id="interpret"></span>
+<div class="section-header"><span class="section-num">3</span><h2>查看顺序标签</h2></div>
+<p>两组完整的 AB 配对中都是 B 较快，两组完整的 BA 配对中都是 A 较快。第二次操作占优就可能解释这些正负号。应检查失败记录，招募经验水平各异的参与者，并用新任务复测。若学习效应很大，可用独立分组比较首次操作。应征得同意并使用虚构账户。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">还原差值</span></div>
+<p>按升序列出四个配对差值。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>依次为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>12</mn><mo separator="true">,</mo><mo>−</mo><mn>8</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">-12,-8,1,3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord">12</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">8</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>两次失败都不能提供实测差值。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">缺失值怎么处理？</span></div>
+<p>能把两个缺失时间都填成 60 秒吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>可以另设每次失败计 60 个单位的评分规则，并明确报告该规则。没有证据表明这两人恰在 60 秒完成。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">区分两种解释</span></div>
+<p>怎样区分对界面的熟悉与对某本书的记忆？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>将界面顺序与第二本书是否重复交叉安排，平衡图书难度。分别比较两种图书条件下的顺序效应，并保留首次使用组作为参照。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>几人提供了成对的完成时间？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">四人</button></li><li><button type="button" class="quiz-opt" data-i="1">五人</button></li><li><button type="button" class="quiz-opt" data-i="2">六人</button></li></ol><div class="quiz-expl" hidden>两次都须观察到完成。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪些试验计入任务完成情况的统计？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅快速完成的记录</button></li><li><button type="button" class="quiz-opt" data-i="1">仅完整配对</button></li><li><button type="button" class="quiz-opt" data-i="2">试验定义下的所有开始记录</button></li></ol><div class="quiz-expl" hidden>失败也是任务结果。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪种现象值得进一步研究？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">B 总是更快。</button></li><li><button type="button" class="quiz-opt" data-i="1">完整配对中总是后试的界面更快。</button></li><li><button type="button" class="quiz-opt" data-i="2">每次都成功。</button></li></ol><div class="quiz-expl" hidden>顺序标签提示可能有学习效应。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">同一个人能完成全部步骤吗？</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目：决定还书机能否开放</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

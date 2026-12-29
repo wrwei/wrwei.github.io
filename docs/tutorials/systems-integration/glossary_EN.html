@@ -1,0 +1,109 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Integration glossary · Integration, Verification and Validation</title>
+  <meta name="description" content="Use the caption board to distinguish similar terms.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-integration" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Integration, Verification and Validation</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which promise did the board keep?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>In what order should parts meet?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>A test that can fail for the right reason<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Is 296 milliseconds fast enough?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Who really understood the label?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which results survive a change?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — recommend a rehearsal build<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Integration and review sheet</a><a href="glossary_EN.html">Integration glossary</a><a href="mistakes_EN.html">Common mistakes in integration reviews</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#plan"><span class="num">1</span><span class="side-t">From parts to observations</span></a><a href="#review"><span class="num">2</span><span class="side-t">From records to decisions</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Integration and review sheet</a><a href="glossary_EN.html">Integration glossary</a><a href="mistakes_EN.html">Common mistakes in integration reviews</a><a href="systems-integration-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Integration, Verification and Validation · Reference</div>
+  <h1 class="module-title">Integration glossary</h1>
+  <p class="module-lead">Use the caption board to distinguish similar terms.</p></div>
+  <div class="content"><span class="section-anchor" id="plan"></span>
+<div class="section-header"><span class="section-num">1</span><h2>From parts to observations</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Integration</td>
+<td>集成</td>
+<td>Combining parts and checking their interactions</td>
+</tr>
+<tr>
+<td>Interface contract</td>
+<td>接口约定</td>
+<td>Agreed meaning, timing and handling of messages</td>
+</tr>
+<tr>
+<td>Driver</td>
+<td>驱动程序</td>
+<td>Substitute supplying calls to a component</td>
+</tr>
+<tr>
+<td>Stub</td>
+<td>桩程序</td>
+<td>Substitute responding in place of a called component</td>
+</tr>
+<tr>
+<td>Test oracle</td>
+<td>测试判据</td>
+<td>Basis for judging the observed result</td>
+</tr>
+<tr>
+<td>Traceability</td>
+<td>可追溯性</td>
+<td>Ability to follow a claim through checks and results in both directions</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="review"></span>
+<div class="section-header"><span class="section-num">2</span><h2>From records to decisions</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Verification</td>
+<td>验证</td>
+<td>Checking conformity to specified requirements</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>确认</td>
+<td>Checking suitability for intended use</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td>基线</td>
+<td>Agreed reference configuration for comparison</td>
+</tr>
+<tr>
+<td>Regression testing</td>
+<td>回归测试</td>
+<td>Checking for unwanted effects of a change</td>
+</tr>
+<tr>
+<td>Anomaly</td>
+<td>异常</td>
+<td>Observation departing from an expectation</td>
+</tr>
+<tr>
+<td>Acceptance criterion</td>
+<td>验收判据</td>
+<td>Agreed rule for accepting an outcome</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Integration, Verification and Validation</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

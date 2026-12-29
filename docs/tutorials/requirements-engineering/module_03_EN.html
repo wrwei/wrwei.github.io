@@ -1,0 +1,122 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Write one testable obligation at a time · Requirements Engineering</title>
+  <meta name="description" content="“Make it quick and never lose a kit” sounds clear until a fast refusal leaves a student stranded. Divide the sentence into obligations with separate evidence.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Requirements Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who gets a say in collection?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What happens when the bay stays silent?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>Write one testable obligation at a time<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many late responses are too many?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Would the test catch a bad release?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which evidence expires after a change?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — chair the acceptance review<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#vocabulary"><span class="num">1</span><span class="side-t">Give the observer a dictionary</span></a><a href="#obligations"><span class="num">2</span><span class="side-t">Split the claims</span></a><a href="#gap"><span class="num">3</span><span class="side-t">Challenge the whole set</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Requirements review sheet</a><a href="glossary_EN.html">Requirements engineering glossary</a><a href="mistakes_EN.html">Common requirements mistakes</a><a href="requirements-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Requirements Engineering · From need to evidence</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>Write one testable obligation at a time</h1>
+  <p class="module-lead">“Make it quick and never lose a kit” sounds clear until a fast refusal leaves a student stranded. Divide the sentence into obligations with separate evidence.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need The collection states in Module 2</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Define a trigger, population, response and limit</li><li>Distinguish behaviour, performance and constraints</li><li>Construct counterexamples to incomplete wording</li></ul></section>
+  <div class="content"><span class="section-anchor" id="vocabulary"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Give the observer a dictionary</h2></div>
+<p>A <strong>requirement</strong> here is an agreed, checkable obligation on the collection service. The teaching pilot includes only valid, assigned bookings presented by card at a staffed site. Each starts one attempt. Start timing at the reader’s first registration of that presentation. Stop at the first complete message visible at the kiosk. Record both events on a common millisecond clock. A request that fails to register must be logged separately as a failure to enter the service and investigated before sign-off.</p>
+<p>The message READY identifies the assigned bay and permits collection. REFER points to the staffed desk and puts the attempt in review. A blank, a spinner and an internal reply are none of these. For this exercise use whole milliseconds with negligible measurement error. The student and clerk propose 2,000 ms as a trial target. A referral can follow an immediate problem or a timeout. Its suitability remains a validation question.</p>
+<span class="section-anchor" id="obligations"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Split the claims</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Draft obligation on the service</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>In each agreed 20-attempt batch, display READY or REFER within 2,000 ms for at least 19 attempts</td>
+<td>N1, prompt direction</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>For each booking, record at most one confirmed handover over its lifetime</td>
+<td>N2, accountability</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>From entry to review until supervised resolution, issue no automatic release command for that booking</td>
+<td>N3, supervised recovery</td>
+</tr>
+</tbody>
+</table></div>
+<p>R1 is a performance requirement. R2 and R3 restrict behaviour. Use of a particular existing card reader would be a design constraint if the sponsor mandated it. Record that decision separately from the student’s need. For R2, count distinct confirmed transactions after removing exact log replays. Keep a separate check against physical handovers.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Try to satisfy one draft while defeating another</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def inspect(message, elapsed, confirmations, review_events):
+    timely = message in {'READY', 'REFER'} and 0 &lt;= elapsed &lt;= 2000
+    single = len(set(confirmations)) &lt;= 1
+    supervised = 'auto' not in review_events
+    return timely, single, supervised
+
+cases = [
+    ('READY', 2000, ['h1','h1'], []),
+    ('REFER', 800, [], ['auto']),
+    ('READY', 700, ['h2','h3'], []),
+    ('SPINNER', 2, [], [])
+]
+for case in cases:
+    print(inspect(*case))
+assert inspect('REFER', 900, [], []) == (True, True, True)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">inspect</span>(message, elapsed, confirmations, review_events):
+    timely = message <span class="py-kw">in</span> {<span class="py-str">'READY'</span>, <span class="py-str">'REFER'</span>} <span class="py-kw">and</span> <span class="py-num">0</span> &lt;= elapsed &lt;= <span class="py-num">2000</span>
+    single = <span class="py-bi">len</span>(<span class="py-bi">set</span>(confirmations)) &lt;= <span class="py-num">1</span>
+    supervised = <span class="py-str">'auto'</span> <span class="py-kw">not</span> <span class="py-kw">in</span> review_events
+    <span class="py-kw">return</span> timely, single, supervised
+
+cases = [
+    (<span class="py-str">'READY'</span>, <span class="py-num">2000</span>, [<span class="py-str">'h1'</span>,<span class="py-str">'h1'</span>], []),
+    (<span class="py-str">'REFER'</span>, <span class="py-num">800</span>, [], [<span class="py-str">'auto'</span>]),
+    (<span class="py-str">'READY'</span>, <span class="py-num">700</span>, [<span class="py-str">'h2'</span>,<span class="py-str">'h3'</span>], []),
+    (<span class="py-str">'SPINNER'</span>, <span class="py-num">2</span>, [], [])
+]
+<span class="py-kw">for</span> <span class="py-kw">case</span> <span class="py-kw">in</span> cases:
+    <span class="py-bi">print</span>(<span class="py-fn">inspect</span>(*<span class="py-kw">case</span>))
+<span class="py-kw">assert</span> <span class="py-fn">inspect</span>(<span class="py-str">'REFER'</span>, <span class="py-num">900</span>, [], []) == (<span class="py-kw">True</span>, <span class="py-kw">True</span>, <span class="py-kw">True</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(True, True, True)
+(True, True, False)
+(True, False, True)
+(False, True, True)</code></pre></div>
+<p>The first column gives one contribution to R1. It cannot decide the whole batch. The second case violates R3 despite a fast referral. Assume the observer checked the message contents and tagged events occurring in review. The code cannot infer either from timing alone.</p>
+</div>
+<span class="section-anchor" id="gap"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Challenge the whole set</h2></div>
+<p>Imagine all twenty attempts receive REFER at once, all kits stay locked and no handover is recorded. Each draft can pass. Ask the lecturer for a minimum successful collection outcome and the clerk for a referral workload limit. Carry this gap into the <a href="module_07_EN.html">acceptance review</a>.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Find the stop event</span></div>
+<p>An internal decision arrives at 300 ms. The complete READY message appears at 2,010 ms. Does this contribute a success?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>No. The observed stop is the visible message, ten milliseconds over the limit. The earlier decision helps locate the delay.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">One identity, two log lines</span></div>
+<p>Two records share a transaction ID but disagree on kit serial. Can the set of confirmation IDs establish R2?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>No. The set loses the discrepancy. Compare the full records before deduplication, flag the conflict and reconcile custody. The lab assumes equal IDs stand for exact replays.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A stronger but wrong rewrite</span></div>
+<p>Replace “at most one” with “exactly one” in R2. Find a legitimate trace that now fails and repair the wording.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A timeout followed by finding the kit secured ends in cancellation with zero handovers. Retain the upper bound for every booking. Add a separate obligation for each completed issue to have one matching confirmation.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>What satisfies the response definition?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A spinner</button></li><li><button type="button" class="quiz-opt" data-i="1">A server timestamp</button></li><li><button type="button" class="quiz-opt" data-i="2">A complete REFER directing the student to the desk</button></li></ol><div class="quiz-expl" hidden>The student must see a usable instruction.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which requirement forbids an automatic release in review?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">R3</button></li><li><button type="button" class="quiz-opt" data-i="1">R2</button></li><li><button type="button" class="quiz-opt" data-i="2">R1</button></li></ol><div class="quiz-expl" hidden>It applies from review entry to supervised resolution.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What remains possible under all three drafts?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Two different confirmed handovers for a booking</button></li><li><button type="button" class="quiz-opt" data-i="1">Twenty quick referrals</button></li><li><button type="button" class="quiz-opt" data-i="2">An automatic release during review</button></li></ol><div class="quiz-expl" hidden>No minimum number of collections appears yet.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">What happens when the bay stays silent?</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">How many late responses are too many?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

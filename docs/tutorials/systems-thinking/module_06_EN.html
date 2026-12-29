@@ -1,0 +1,140 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Who accepts the last return? · Systems Thinking and Life Cycles</title>
+  <meta name="description" content="The new lockers open on Monday. A student still holds a kit from Friday. Design a handover that survives a change of desk and a failed launch.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-thinking" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Systems Thinking and Life Cycles</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Whose clock measures success?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Where does responsibility stop?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Why two full shelves can halt circulation<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When yesterday’s queue drives today’s shift<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>What should the pilot decide?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Who accepts the last return?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the desk change its shifts?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Systems thinking reference sheet</a><a href="glossary_EN.html">Systems thinking glossary</a><a href="mistakes_EN.html">Common errors in systems thinking</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#transfer"><span class="num">1</span><span class="side-t">A service can outlive its equipment</span></a><a href="#compare"><span class="num">2</span><span class="side-t">An equal count hides two errors</span></a><a href="#rollback"><span class="num">3</span><span class="side-t">When can we go back?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Systems thinking reference sheet</a><a href="glossary_EN.html">Systems thinking glossary</a><a href="mistakes_EN.html">Common errors in systems thinking</a><a href="systems-thinking-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Systems Thinking and Life Cycles · From trial to retirement</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Who accepts the last return?</h1>
+  <p class="module-lead">The new lockers open on Monday. A student still holds a kit from Friday. Design a handover that survives a change of desk and a failed launch.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need Stock conservation and life-cycle decisions</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish transition from final retirement</li><li>Reconcile identities across two registers</li><li>Set a rollback point and a closure condition</li></ul></section>
+  <div class="content"><span class="section-anchor" id="transfer"></span>
+<div class="section-header"><span class="section-num">1</span><h2>A service can outlive its equipment</h2></div>
+<p>An old desk stops new lending at 17:00 on Friday. Three loans remain open. On Monday a replacement desk issues kits through lockers. Removing the old terminal at 17:01 would leave a question unanswered. Who has authority to accept a return for an old loan, and where is the evidence? <strong>Transition</strong> transfers operating responsibility. <strong>Retirement</strong> closes or transfers remaining obligations before removing a capability.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Who may change the record?</th>
+<th>Exit evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Freeze</td>
+<td>Neither desk, returns held with numbered slips</td>
+<td>Signed snapshot and slip count</td>
+</tr>
+<tr>
+<td>Rehearsal</td>
+<td>New desk on a copy only</td>
+<td>Every open ID and kit agrees</td>
+</tr>
+<tr>
+<td>Switch</td>
+<td>New desk alone</td>
+<td>Slips processed once and receipts checked</td>
+</tr>
+<tr>
+<td>Close</td>
+<td>Old desk read-only until release</td>
+<td>Custodian accepts records and open obligations</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="compare"></span>
+<div class="section-header"><span class="section-num">2</span><h2>An equal count hides two errors</h2></div>
+<p>Use immutable loan IDs as keys and kit serial numbers as values. Look for missing and unexpected IDs in both directions, then compare assignments on their intersection. Check duplicate IDs before converting rows into a dictionary, since a later row could otherwise overwrite the first.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Rehearse the switch and process a delayed slip</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def register(rows):
+    data = dict(rows)
+    if len(data) != len(rows) or len(set(data.values())) != len(data):
+        raise ValueError('duplicate loan or kit')
+    return data
+
+def differences(old, new):
+    changed = [k for k in old.keys() &amp; new.keys() if old[k] != new[k]]
+    return sorted(old.keys()-new.keys()), sorted(new.keys()-old.keys()), sorted(changed)
+
+old = register([(21,'A'), (22,'B'), (23,'C')])
+trial = register([(21,'A'), (22,'D'), (24,'C')])
+print(differences(old, trial))
+live = old.copy()
+assert differences(old, live) == ([], [], [])
+for number, kit in [(22,'B'), (22,'B')]:
+    if live.get(number) == kit:
+        del live[number]
+        print('received', number)
+    else:
+        print('review', number)
+print(sorted(live))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">register</span>(rows):
+    data = <span class="py-bi">dict</span>(rows)
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(data) != <span class="py-bi">len</span>(rows) <span class="py-kw">or</span> <span class="py-bi">len</span>(<span class="py-bi">set</span>(data.<span class="py-fn">values</span>())) != <span class="py-bi">len</span>(data):
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'duplicate loan or kit'</span>)
+    <span class="py-kw">return</span> data
+
+<span class="py-kw">def</span> <span class="py-def">differences</span>(old, new):
+    changed = [k <span class="py-kw">for</span> k <span class="py-kw">in</span> old.<span class="py-fn">keys</span>() &amp; new.<span class="py-fn">keys</span>() <span class="py-kw">if</span> old[k] != new[k]]
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(old.<span class="py-fn">keys</span>()-new.<span class="py-fn">keys</span>()), <span class="py-bi">sorted</span>(new.<span class="py-fn">keys</span>()-old.<span class="py-fn">keys</span>()), <span class="py-bi">sorted</span>(changed)
+
+old = <span class="py-fn">register</span>([(<span class="py-num">21</span>,<span class="py-str">'A'</span>), (<span class="py-num">22</span>,<span class="py-str">'B'</span>), (<span class="py-num">23</span>,<span class="py-str">'C'</span>)])
+trial = <span class="py-fn">register</span>([(<span class="py-num">21</span>,<span class="py-str">'A'</span>), (<span class="py-num">22</span>,<span class="py-str">'D'</span>), (<span class="py-num">24</span>,<span class="py-str">'C'</span>)])
+<span class="py-bi">print</span>(<span class="py-fn">differences</span>(old, trial))
+live = old.<span class="py-fn">copy</span>()
+<span class="py-kw">assert</span> <span class="py-fn">differences</span>(old, live) == ([], [], [])
+<span class="py-kw">for</span> number, kit <span class="py-kw">in</span> [(<span class="py-num">22</span>,<span class="py-str">'B'</span>), (<span class="py-num">22</span>,<span class="py-str">'B'</span>)]:
+    <span class="py-kw">if</span> live.<span class="py-fn">get</span>(number) == kit:
+        <span class="py-kw">del</span> live[number]
+        <span class="py-bi">print</span>(<span class="py-str">'received'</span>, number)
+    <span class="py-kw">else</span>:
+        <span class="py-bi">print</span>(<span class="py-str">'review'</span>, number)
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(live))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>([23], [24], [22])
+received 22
+review 22
+[21, 23]</code></pre></div>
+<p>The rehearsal loses 23, creates 24 and changes 22’s kit. Stop and restore the signed snapshot. The corrected copy accepts one slip for 22 and flags the duplicate. In operation retain a history of processed slips and investigate a mismatch against physical custody. The dictionary represents open loans only.</p>
+</div>
+<span class="section-anchor" id="rollback"></span>
+<div class="section-header"><span class="section-num">3</span><h2>When can we go back?</h2></div>
+<p>Before the switch, the old snapshot plus all slips can reconstruct the state. After the first new issue, restoring Friday’s snapshot alone would make a borrowed kit appear available. Freeze again and reconcile all new transactions against custody before choosing the authoritative register. Keep a staffed return point until both the data owner and the person taking physical custody confirm transfer.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count open obligations</span></div>
+<p>Three loans were open. Two identical slips arrive for 22. With no other changes how many loans should remain?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Two. A slip copy represents no extra physical return. Close 22 once and retain 21 and 23.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A swap with no missing IDs</span></div>
+<p>The trial lists 21 with B, 22 with A and 23 with C. Which comparison catches it?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Both ID sets and both serial sets agree. Pairwise comparison under each loan ID marks 21 and 22. Neither the counts nor uniqueness checks reveal a swap.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A failed Monday</span></div>
+<p>Loan 25 for kit B opens after 22 closes. Explain why replaying only the return into Friday’s register is dangerous and propose a recovery check.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>That replay releases B while the borrower of 25 still holds it. Keep new issues paused, replay the ordered return and issue, then compare active pairs (21,A), (23,C), (25,B) against receipts. Reopen only one writable register.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which choice preserves the original during rehearsal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An erased register</button></li><li><button type="button" class="quiz-opt" data-i="1">Two live writers</button></li><li><button type="button" class="quiz-opt" data-i="2">An isolated copy of a signed snapshot</button></li></ol><div class="quiz-expl" hidden>A copy allows rehearsal while preserving the original.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which trial loan changed serial?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">22</button></li><li><button type="button" class="quiz-opt" data-i="1">23</button></li><li><button type="button" class="quiz-opt" data-i="2">24</button></li></ol><div class="quiz-expl" hidden>Loan 22 changes from B to D.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which obligation can survive a terminal shutdown?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Its screen refresh</button></li><li><button type="button" class="quiz-opt" data-i="1">Accepting an old loan back</button></li><li><button type="button" class="quiz-opt" data-i="2">A running fan</button></li></ol><div class="quiz-expl" hidden>Borrowers still need a return point.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">What should the pilot decide?</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — should the desk change its shifts?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>架构设计中的常见错误 · 系统架构与接口</title>
+  <meta name="description" content="跨视图追踪一份预约、一条消息与一次故障。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-architecture" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统架构与接口</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>允许开柜前必须发生什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>谁负责作出决定？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>两个团队能实现同一份接口约定吗？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>两秒钟花在了哪里？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>链路负载很低也会超预算吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>共用要素故障后还能提供什么？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——评审六台终端的设计<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#structure"><span class="num">1</span><span class="side-t">核对静态视图</span></a><a href="#behaviour"><span class="num">2</span><span class="side-t">核对动态视图</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">架构速查表</a><a href="glossary_ZH.html">架构与接口术语表</a><a href="mistakes_ZH.html">架构设计中的常见错误</a><a href="systems-architecture-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统架构与接口 · 参考</div>
+  <h1 class="module-title">架构设计中的常见错误</h1>
+  <p class="module-lead">跨视图追踪一份预约、一条消息与一次故障。</p></div>
+  <div class="content"><span class="section-anchor" id="structure"></span>
+<div class="section-header"><span class="section-num">1</span><h2>核对静态视图</h2></div>
+<p><strong>给方框标上控制器就解释了功能。</strong> 先问哪项观测支持决定，与预约不符时怎么办。选物理负责方之前先记录<a href="module_01_ZH.html#functions">逻辑汇合</a>。</p>
+<p><strong>两个方案都只有四条跨界交互。</strong> 移动 D 后，重新统计通信端点对。新增的登记服务到控制器的回复可能需要一条从未存在的路径。</p>
+<p><strong>状态有效就够了。</strong> 重启后回放昨天的 READY。对照<a href="module_03_ZH.html#contract">接收方契约</a>检查尝试编号唯一性、柜位标识、时序与权限。</p>
+<span class="section-anchor" id="behaviour"></span>
+<div class="section-header"><span class="section-num">2</span><h2>核对动态视图</h2></div>
+<p><strong>把方框并排画就能取最大值。</strong> 检查一项结果是否提供另一项的输入，或两项是否等待同一处理器。还原实际开始时间。</p>
+<p><strong>重复回复会被忽略，所以没有代价。</strong> 先找出在哪里抑制重复。<a href="module_07_ZH.html#replay">突发计算</a>计入去重之前传输的每一帧。</p>
+<p><strong>增加一块显示器就有了独立路径。</strong> 在模型中断开共用电源。再检查谁维护共用房号，以及无电时指示牌能否看清。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">系统架构与接口</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,107 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>When should a warning interrupt? · Human Factors Engineering</title>
+  <meta name="description" content="A sensor flags nearly every case missing a disc. Most of its warnings interrupt a perfectly ordinary return. Both observations can be true.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="human-factors" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Human Factors Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What counts as a successful return?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Who should handle an exception?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>When should a warning interrupt?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Can a visitor tell what happened?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Can the same person complete every step?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Did the redesign help?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — decide whether to open the kiosk<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Human factors reference sheet</a><a href="glossary_EN.html">Human factors glossary</a><a href="mistakes_EN.html">Common human factors mistakes</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#rates"><span class="num">1</span><span class="side-t">Start with the actual condition</span></a><a href="#threshold"><span class="num">2</span><span class="side-t">Price the consequences</span></a><a href="#response"><span class="num">3</span><span class="side-t">A signal is only the first step</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Human factors reference sheet</a><a href="glossary_EN.html">Human factors glossary</a><a href="mistakes_EN.html">Common human factors mistakes</a><a href="human-factors-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Human Factors Engineering · Attention, action and access</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>When should a warning interrupt?</h1>
+  <p class="module-lead">A sensor flags nearly every case missing a disc. Most of its warnings interrupt a perfectly ordinary return. Both observations can be true.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Conditional fractions and counts in a table</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Build a table of hits, misses and false alarms</li><li>Distinguish sensitivity from the fraction of warnings that are correct</li><li>Compare two thresholds using explicit consequences</li></ul></section>
+  <div class="content"><span class="section-anchor" id="rates"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Start with the actual condition</h2></div>
+<p>A kiosk estimates whether an inserted case is missing a disc. A librarian independently opens every case in a trial, including those that raised no warning. Treat that inspection as the reference. A warning on an incomplete case is a <strong>hit</strong>. Silence on that case is a <strong>miss</strong>. A warning on a complete case is a <strong>false alarm</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Warn</th>
+<th>Stay silent</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Missing</td>
+<td>18</td>
+<td>2</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Complete</td>
+<td>49</td>
+<td>931</td>
+<td>980</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Sensitivity</strong> is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mi mathvariant="normal">/</mi><mn>20</mn><mo>=</mo><mn>0.90</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">18/20=0.90\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">18/20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.90</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The false alarm rate among complete cases is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>49</mn><mi mathvariant="normal">/</mi><mn>980</mn><mo>=</mo><mn>0.05</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">49/980=0.05\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">49/980</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A librarian facing a warning asks a different question. Only <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mi mathvariant="normal">/</mi><mn>67</mn></mrow><annotation encoding="application/x-tex">18/67</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">18/67</span></span></span></span> of warnings identify a missing disc. Conditioning on the warning changes the denominator.</p>
+<span class="section-anchor" id="threshold"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Price the consequences</h2></div>
+<p>Compare the current setting with a stricter one giving 14 hits and 10 false alarms on the same cases. Suppose each interruption costs one unit of staff time, including a correct warning. Each missed case adds a later search costing <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> units. Ignore other differences. The total is warnings plus <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> times misses. These units express a local decision model.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Locate the switch in preference</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def burden(hits, false, cost):
+    assert 0 &lt;= hits &lt;= 20 and 0 &lt;= false &lt;= 980
+    return hits + false + cost*(20-hits)
+
+for c in (5,10,11,20):
+    print(c, burden(18,49,c), burden(14,10,c))
+assert 67 + 2*10.75 == 24 + 6*10.75">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">burden</span>(hits, false, cost):
+    <span class="py-kw">assert</span> <span class="py-num">0</span> &lt;= hits &lt;= <span class="py-num">20</span> <span class="py-kw">and</span> <span class="py-num">0</span> &lt;= false &lt;= <span class="py-num">980</span>
+    <span class="py-kw">return</span> hits + false + cost*(<span class="py-num">20</span>-hits)
+
+<span class="py-kw">for</span> c <span class="py-kw">in</span> (<span class="py-num">5</span>,<span class="py-num">10</span>,<span class="py-num">11</span>,<span class="py-num">20</span>):
+    <span class="py-bi">print</span>(c, <span class="py-fn">burden</span>(<span class="py-num">18</span>,<span class="py-num">49</span>,c), <span class="py-fn">burden</span>(<span class="py-num">14</span>,<span class="py-num">10</span>,c))
+<span class="py-kw">assert</span> <span class="py-num">67</span> + <span class="py-num">2</span>*<span class="py-num">10.75</span> == <span class="py-num">24</span> + <span class="py-num">6</span>*<span class="py-num">10.75</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>5 77 54
+10 87 84
+11 89 90
+20 107 144</code></pre></div>
+<p>Equating <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>67</mn><mo>+</mo><mn>2</mn><mi>c</mi></mrow><annotation encoding="application/x-tex">67+2c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">67</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mord mathnormal">c</span></span></span></span> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mo>+</mo><mn>6</mn><mi>c</mi></mrow><annotation encoding="application/x-tex">24+6c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">24</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mord mathnormal">c</span></span></span></span> gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>43</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">c=43/4\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">43/4</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Above that value the four extra misses outweigh the 43 interruptions saved. A change in the mix of returns can also change the decision.</p>
+</div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="warning-mix"></div><div class="widget-caption">
+<p>Keep sensitivity at 90% and the false alarm rate at 5%. At which slider setting do hits first outnumber false alarms in 1,000 returns?</p>
+</div></div>
+<span class="section-anchor" id="response"></span>
+<div class="section-header"><span class="section-num">3</span><h2>A signal is only the first step</h2></div>
+<p>Ask whether the message identifies the case, explains the next action and allows correction. Observe how many warnings are noticed and acted upon. A detector trial alone cannot show that repeated alerts change attention. Checking only alerted cases also hides misses, making sensitivity impossible to estimate from that subset alone.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the quiet cases</span></div>
+<p>How many silent cases are incomplete? What fraction of silent cases does that represent?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Two are incomplete among 933 silent cases. The fraction is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>933</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2/933\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/933</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Change the mix</span></div>
+<p>At the original rates, what happens if 100 of 1,000 cases are incomplete?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Expect 90 hits and 45 false alarms. Two thirds of warnings now correspond to missing discs. The calculation assumes both conditional rates transfer.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Include a hard constraint</span></div>
+<p>The desk can handle 30 alerts per batch and permits at most three missed cases on this trial. Which setting qualifies?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Neither. The current setting exceeds the alert limit. The stricter setting misses six cases. Ranking by total time cannot rescue an infeasible setting.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which denominator gives sensitivity?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">All incomplete cases</button></li><li><button type="button" class="quiz-opt" data-i="1">All warnings</button></li><li><button type="button" class="quiz-opt" data-i="2">All complete cases</button></li></ol><div class="quiz-expl" hidden>It asks how many actual problems were detected.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does the stricter setting reduce here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Misses</button></li><li><button type="button" class="quiz-opt" data-i="1">The number of missing discs in the batch</button></li><li><button type="button" class="quiz-opt" data-i="2">False alarms</button></li></ol><div class="quiz-expl" hidden>The underlying cases stay fixed.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why inspect some silent cases in a field study?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">To increase the number of recorded warnings</button></li><li><button type="button" class="quiz-opt" data-i="1">To look for misses</button></li><li><button type="button" class="quiz-opt" data-i="2">To eliminate sampling uncertainty completely</button></li></ol><div class="quiz-expl" hidden>A representative sample can reveal problems outside the alert stream.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Who should handle an exception?</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Can a visitor tell what happened?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

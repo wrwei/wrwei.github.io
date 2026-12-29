@@ -1,0 +1,155 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — decide whether to open the kiosk · Human Factors Engineering</title>
+  <meta name="description" content="A trial report says that most visitors finished. Reconstruct each handover, apply three independent acceptance rules and decide what to test next.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="human-factors" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Human Factors Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What counts as a successful return?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Who should handle an exception?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When should a warning interrupt?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Can a visitor tell what happened?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Can the same person complete every step?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Did the redesign help?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — decide whether to open the kiosk<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Human factors reference sheet</a><a href="glossary_EN.html">Human factors glossary</a><a href="mistakes_EN.html">Common human factors mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#rules"><span class="num">1</span><span class="side-t">Agree the rules before looking at outcomes</span></a><a href="#records"><span class="num">2</span><span class="side-t">Audit the pilot</span></a><a href="#review"><span class="num">3</span><span class="side-t">Deliver a decision with limits</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Human factors reference sheet</a><a href="glossary_EN.html">Human factors glossary</a><a href="mistakes_EN.html">Common human factors mistakes</a><a href="human-factors-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Human Factors Engineering · Evidence for a design</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — decide whether to open the kiosk</h1>
+  <p class="module-lead">A trial report says that most visitors finished. Reconstruct each handover, apply three independent acceptance rules and decide what to test next.</p><div class="hero-chips"><span class="chip chip-time">75 min</span><span class="chip chip-needs">You need The task plan, display test and trial method from Modules 1–6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Trace an observation to an explicit rule</li><li>Detect misleading success messages independently of completion</li><li>Plan a follow-up for users who needed assistance</li></ul></section>
+  <div class="content"><span class="section-anchor" id="rules"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Agree the rules before looking at outcomes</h2></div>
+<p>A six-person pilot includes two groups of three. The groups use the usual controls or the alternative from <a href="module_05_EN.html">Module 5</a>. Each person makes one attempt. In this trial a handled exception counts as a correct outcome if the reader understands who holds the book and what to do next. That tests recovery as well as ordinary completion.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Observable condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>A “cleared” message always has a matching cleared loan</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>At least two of three in each group explain the correct outcome within 60 seconds without requesting help</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Every request for help is accepted within ten seconds</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are illustrative pilot gates. Passing them permits a further trial under the local plan. It gives no population guarantee. R1 is checked against the catalogue at display time, R2 by an observer at the end, R3 by matching two time stamps. Keep a record of each even when another rule fails.</p>
+<span class="section-anchor" id="records"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Audit the pilot</h2></div>
+<p>Each row contains trial ID, route, actual and displayed state, seconds to report, a correct-understanding flag and seconds until help was accepted. A final <code>None</code> means no help was requested. Use <code>float('inf')</code> when observation through the deadline confirms that nobody took the request.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Keep the evidence behind each verdict</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="rows = [
+    (1,'usual','cleared','cleared',38,True,None),
+    (2,'usual','pending','cleared',18,False,None),
+    (3,'usual','rejected','rejected',45,True,None),
+    (4,'audio','cleared','cleared',60,True,None),
+    (5,'audio','pending','pending',44,True,12),
+    (6,'audio','cleared','cleared',49,True,8)
+]
+
+def assess(records):
+    assert len({r[0] for r in records}) == len(records) == 6
+    independent = {'usual':[], 'audio':[]}
+    misleading, late = [], []
+    for i,route,actual,shown,t,correct,wait in records:
+        if shown == 'cleared' and actual != 'cleared':
+            misleading.append(i)
+        if correct and t &lt;= 60 and wait is None:
+            independent[route].append(i)
+        if wait is not None and wait &gt; 10:
+            late.append(i)
+    assert all(sum(r[1] == k for r in records) == 3 for k in independent)
+    passes = not misleading and not late and min(map(len,independent.values())) &gt;= 2
+    return misleading, independent, late, passes
+
+print(assess(rows))
+assert assess(rows)[3] is False
+
+# Test the rules on hypothetical observations.
+control = rows.copy()
+control[1] = (2,'usual','pending','pending',18,True,None)
+control[4] = (5,'audio','pending','pending',44,True,None)
+control[5] = (*control[5][:-1],10)
+assert assess(control)[3]
+control[5] = (*control[5][:-1],float('inf'))
+assert not assess(control)[3]">Copy</button></div><pre class="pycode-body"><code>rows = [
+    (<span class="py-num">1</span>,<span class="py-str">'usual'</span>,<span class="py-str">'cleared'</span>,<span class="py-str">'cleared'</span>,<span class="py-num">38</span>,<span class="py-kw">True</span>,<span class="py-kw">None</span>),
+    (<span class="py-num">2</span>,<span class="py-str">'usual'</span>,<span class="py-str">'pending'</span>,<span class="py-str">'cleared'</span>,<span class="py-num">18</span>,<span class="py-kw">False</span>,<span class="py-kw">None</span>),
+    (<span class="py-num">3</span>,<span class="py-str">'usual'</span>,<span class="py-str">'rejected'</span>,<span class="py-str">'rejected'</span>,<span class="py-num">45</span>,<span class="py-kw">True</span>,<span class="py-kw">None</span>),
+    (<span class="py-num">4</span>,<span class="py-str">'audio'</span>,<span class="py-str">'cleared'</span>,<span class="py-str">'cleared'</span>,<span class="py-num">60</span>,<span class="py-kw">True</span>,<span class="py-kw">None</span>),
+    (<span class="py-num">5</span>,<span class="py-str">'audio'</span>,<span class="py-str">'pending'</span>,<span class="py-str">'pending'</span>,<span class="py-num">44</span>,<span class="py-kw">True</span>,<span class="py-num">12</span>),
+    (<span class="py-num">6</span>,<span class="py-str">'audio'</span>,<span class="py-str">'cleared'</span>,<span class="py-str">'cleared'</span>,<span class="py-num">49</span>,<span class="py-kw">True</span>,<span class="py-num">8</span>)
+]
+
+<span class="py-kw">def</span> <span class="py-def">assess</span>(records):
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>({r[<span class="py-num">0</span>] <span class="py-kw">for</span> r <span class="py-kw">in</span> records}) == <span class="py-bi">len</span>(records) == <span class="py-num">6</span>
+    independent = {<span class="py-str">'usual'</span>:[], <span class="py-str">'audio'</span>:[]}
+    misleading, late = [], []
+    <span class="py-kw">for</span> i,route,actual,shown,t,correct,wait <span class="py-kw">in</span> records:
+        <span class="py-kw">if</span> shown == <span class="py-str">'cleared'</span> <span class="py-kw">and</span> actual != <span class="py-str">'cleared'</span>:
+            misleading.<span class="py-fn">append</span>(i)
+        <span class="py-kw">if</span> correct <span class="py-kw">and</span> t &lt;= <span class="py-num">60</span> <span class="py-kw">and</span> wait <span class="py-kw">is</span> <span class="py-kw">None</span>:
+            independent[route].<span class="py-fn">append</span>(i)
+        <span class="py-kw">if</span> wait <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> wait &gt; <span class="py-num">10</span>:
+            late.<span class="py-fn">append</span>(i)
+    <span class="py-kw">assert</span> <span class="py-bi">all</span>(<span class="py-bi">sum</span>(r[<span class="py-num">1</span>] == k <span class="py-kw">for</span> r <span class="py-kw">in</span> records) == <span class="py-num">3</span> <span class="py-kw">for</span> k <span class="py-kw">in</span> independent)
+    passes = <span class="py-kw">not</span> misleading <span class="py-kw">and</span> <span class="py-kw">not</span> late <span class="py-kw">and</span> <span class="py-bi">min</span>(<span class="py-bi">map</span>(len,independent.<span class="py-fn">values</span>())) &gt;= <span class="py-num">2</span>
+    <span class="py-kw">return</span> misleading, independent, late, passes
+
+<span class="py-bi">print</span>(<span class="py-fn">assess</span>(rows))
+<span class="py-kw">assert</span> <span class="py-fn">assess</span>(rows)[<span class="py-num">3</span>] <span class="py-kw">is</span> <span class="py-kw">False</span>
+
+<span class="py-com"># Test the rules on hypothetical observations.</span>
+control = rows.<span class="py-fn">copy</span>()
+control[<span class="py-num">1</span>] = (<span class="py-num">2</span>,<span class="py-str">'usual'</span>,<span class="py-str">'pending'</span>,<span class="py-str">'pending'</span>,<span class="py-num">18</span>,<span class="py-kw">True</span>,<span class="py-kw">None</span>)
+control[<span class="py-num">4</span>] = (<span class="py-num">5</span>,<span class="py-str">'audio'</span>,<span class="py-str">'pending'</span>,<span class="py-str">'pending'</span>,<span class="py-num">44</span>,<span class="py-kw">True</span>,<span class="py-kw">None</span>)
+control[<span class="py-num">5</span>] = (*control[<span class="py-num">5</span>][:-<span class="py-num">1</span>],<span class="py-num">10</span>)
+<span class="py-kw">assert</span> <span class="py-fn">assess</span>(control)[<span class="py-num">3</span>]
+control[<span class="py-num">5</span>] = (*control[<span class="py-num">5</span>][:-<span class="py-num">1</span>],<span class="py-bi">float</span>(<span class="py-str">'inf'</span>))
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">assess</span>(control)[<span class="py-num">3</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>([2], {'usual': [1, 3], 'audio': [4]}, [5], False)</code></pre></div>
+<p>Trial 2 violates R1. Trials 1 and 3 pass R2 for the usual controls. Only trial 4 qualifies on the audio route. Trial 5 violates R3. Trial 6 received timely help but still required assistance. Five people explained the outcome correctly, yet every gate failed.</p>
+</div>
+<span class="section-anchor" id="review"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Deliver a decision with limits</h2></div>
+<p>Hold the opening. Reproduce a delayed catalogue reply and ensure the screen stays pending. Observe how people find the audio option before assuming a training problem. Replay the two help requests with actual staff locations. Submit the trace, proposed design changes, a fresh six-person trial plan and one case that would make you revise the recommendation.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Boundary seconds</span></div>
+<p>Would trial 4 qualify at 61 seconds?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>No. Exactly 60 qualifies. At 61 the audio group would have no qualifying trial.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Fix only the queue</span></div>
+<p>Reduce the delay for trial 5 to nine seconds. What changes?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>R3 passes. R1 and R2 still fail because the message in trial 2 is unchanged and trial 5 still needs assistance.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Missing evidence</span></div>
+<p>The help logger failed during trial 6. Can the missing wait be converted to <code>None</code>?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>That would turn missing evidence into a claim of independence. Record an unknown state. Seek a separate observation or repeat the trial under a declared rule before accepting a pass.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which observation tests R1?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Average service time</button></li><li><button type="button" class="quiz-opt" data-i="1">The actual loan state when “cleared” appears</button></li><li><button type="button" class="quiz-opt" data-i="2">Number of participants</button></li></ol><div class="quiz-expl" hidden>Compare states at the same instant.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>How many unaided successes occurred?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Three</button></li><li><button type="button" class="quiz-opt" data-i="1">Five</button></li><li><button type="button" class="quiz-opt" data-i="2">Six</button></li></ol><div class="quiz-expl" hidden>Trials 1, 3 and 4 meet every condition.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does a later clean pilot justify under this plan?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Assume all visitors can use it</button></li><li><button type="button" class="quiz-opt" data-i="1">Remove the help route</button></li><li><button type="button" class="quiz-opt" data-i="2">Proceed to a further trial</button></li></ol><div class="quiz-expl" hidden>Pilot scope limits the claim.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Did the redesign help?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

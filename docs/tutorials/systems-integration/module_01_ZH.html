@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>字幕板兑现了哪项承诺？ · 集成、验证与确认</title>
+  <meta name="description" content="字幕在 240 毫秒内出现，两位诗人的姓名首字母却相同。观众知道是谁在朗诵吗？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-integration" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">集成、验证与确认</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>字幕板兑现了哪项承诺？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>按什么顺序集成？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>让测试准确暴露缺陷<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>296 毫秒够快吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>谁看懂了字幕标签？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更后哪些结果仍然有效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——推荐彩排版本<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#purpose"><span class="num">1</span><span class="side-t">先坐到观众席上</span></a><a href="#plan"><span class="num">2</span><span class="side-t">预先约定判据</span></a><a href="#gaps"><span class="num">3</span><span class="side-t">审查计划</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">集成与评审速查表</a><a href="glossary_ZH.html">集成术语表</a><a href="mistakes_ZH.html">集成评审常见错误</a><a href="systems-integration-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">集成、验证与确认 · 主张与接口</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>字幕板兑现了哪项承诺？</h1>
+  <p class="module-lead">字幕在 240 毫秒内出现，两位诗人的姓名首字母却相同。观众知道是谁在朗诵吗？</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 需求基础与 Python 字典</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分产品验证与使用情境下的确认</li><li>为每项主张选定观察量</li><li>从计划中的检查追溯到目的</li></ul></section>
+  <div class="content"><span class="section-anchor" id="purpose"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先坐到观众席上</h2></div>
+<p>诗社把当前诗句和朗诵者的姓名首字母投到屏幕上。志愿者在操作台点按提示，转发器查找诗句，再由字幕板显示。系统边界内有这三个部件和诗社的脚本文件，边界外有观众和现场朗诵。从点按开始计时的测试无法衡量志愿者是否跟上了朗诵者。</p>
+<p><strong>验证</strong>考察产品是否符合规定的需求，<strong>确认</strong>考察产品在预期用途下是否满足利益相关方的需要。一次彩排可以同时研究两者，但要分别记录屏幕画面与听众回答。即使听众猜错了姓名，显示正确首字母的照片仍能支持前一项判断。两者的区别可参阅 <a href="https://www.nasa.gov/reference/5-0-product-realization/" target="_blank" rel="noopener">NASA 关于产品实现的说明</a>。</p>
+<span class="section-anchor" id="plan"></span>
+<div class="section-header"><span class="section-num">2</span><h2>预先约定判据</h2></div>
+<p>今晚彩排时先载入脚本，每次只发一条提示，两次点按相隔五秒。给每条需求分配稳定的编号，另用 U1 表示一项使用需要。在看到结果前，写明方法与需保留的记录。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>判据</th>
+<th>计划收集的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>从点按到正确诗句完整可见不超过 300 毫秒</td>
+<td>T1 带时间信息的录像</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>重复送达当前提示时不新增诗句</td>
+<td>T2 重放并计数</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>显示的首字母与脚本一致</td>
+<td>I3 对照脚本检查画面</td>
+</tr>
+<tr>
+<td>U1</td>
+<td>初次到场的观众能在下次点按前认出朗诵者</td>
+<td>V1 观察观众辨认陌生朗诵者的过程</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>追溯矩阵</strong>把主张与方法、规程以及最终结果联系起来。演示可以展示志愿者怎样切换诗句，计时测试还要提供经过校准的观测值，分析则可以合成已证实的时延上界。选方法时要看它能区分哪些情况。</p>
+<span class="section-anchor" id="gaps"></span>
+<div class="section-header"><span class="section-num">3</span><h2>审查计划</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">找出遗漏和来历不明的关联</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="claims = {'R1', 'R2', 'R3', 'U1'}
+plan = {'T1': {'R1'}, 'T2': {'R2'}, 'I3': {'R3'}, 'I4': {'R4'}}
+
+def audit():
+    linked = set().union(*plan.values())
+    return sorted(claims - linked), sorted(linked - claims)
+
+print(audit())
+plan['V1'] = {'U1'}
+del plan['I4']
+print(audit())
+assert audit() == ([], [])">复制</button></div><pre class="pycode-body"><code>claims = {<span class="py-str">'R1'</span>, <span class="py-str">'R2'</span>, <span class="py-str">'R3'</span>, <span class="py-str">'U1'</span>}
+plan = {<span class="py-str">'T1'</span>: {<span class="py-str">'R1'</span>}, <span class="py-str">'T2'</span>: {<span class="py-str">'R2'</span>}, <span class="py-str">'I3'</span>: {<span class="py-str">'R3'</span>}, <span class="py-str">'I4'</span>: {<span class="py-str">'R4'</span>}}
+
+<span class="py-kw">def</span> <span class="py-def">audit</span>():
+    linked = <span class="py-bi">set</span>().<span class="py-fn">union</span>(*plan.<span class="py-fn">values</span>())
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(claims - linked), <span class="py-bi">sorted</span>(linked - claims)
+
+<span class="py-bi">print</span>(<span class="py-fn">audit</span>())
+plan[<span class="py-str">'V1'</span>] = {<span class="py-str">'U1'</span>}
+<span class="py-kw">del</span> plan[<span class="py-str">'I4'</span>]
+<span class="py-bi">print</span>(<span class="py-fn">audit</span>())
+<span class="py-kw">assert</span> <span class="py-fn">audit</span>() == ([], [])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>(['U1'], ['R4'])
+([], [])</code></pre></div>
+<p>初稿漏掉了观众，还引用了已撤销的颜色需求 R4。删去 I4 前先查变更记录。第二稿的主张都有了关联，但还没有结果。取得证据后逐项补上运行编号、版本、输入、观察与评审结论。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">起点偏晚</span></div>
+<p>开口后 600 毫秒才点按，再过 240 毫秒显示正确字幕。判断 R1 并计算从开口算起的时延。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>本次提示符合 R1。观众等待了 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>600</mn><mo>+</mo><mn>240</mn><mo>=</mo><mn>840</mn></mrow><annotation encoding="application/x-tex">600+240=840</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">600</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">240</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">840</span></span></span></span> 毫秒，这段时间包含志愿者的反应，需要另定判据。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">一次运行两项主张</span></div>
+<p>T1 能否也支持 R3？还要记录什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>可以，前提是画面中的首字母清晰可辨。保留提示编号及独立的脚本版本，便于评审人核对画面和预期标签。只有时长无法核对。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">通过却看不懂</span></div>
+<p>举反例说明 R1 至 R3 无法推出 U1。提出一项变更并指出受影响的证据。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>Sam Lee 与 Sue Lin 都显示为 SL。字幕即使及时、准确且没有重复，仍有歧义。可试用唯一艺名，修订 R3 和对应的检查，并重新测试计时和观众辨认，因为多出的文字可能导致换行。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项证据最直接地对应 U1？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">追溯链接</button></li><li><button type="button" class="quiz-opt" data-i="1">计时记录的观众辨认结果</button></li><li><button type="button" class="quiz-opt" data-i="2">首字母查询结果</button></li></ol><div class="quiz-expl" hidden>任务结果涵盖了观众的表现。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>有提示重复送达，应做哪项检查？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">T1</button></li><li><button type="button" class="quiz-opt" data-i="1">V1</button></li><li><button type="button" class="quiz-opt" data-i="2">T2</button></li></ol><div class="quiz-expl" hidden>重放后统计新增的诗句。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>第二次审查能说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每项主张都有计划中的关联</button></li><li><button type="button" class="quiz-opt" data-i="1">当前版本已通过</button></li><li><button type="button" class="quiz-opt" data-i="2">观众看到了字幕板</button></li></ol><div class="quiz-expl" hidden>此次审查没有运行任何测试。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">集成、验证与确认</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">按什么顺序集成？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

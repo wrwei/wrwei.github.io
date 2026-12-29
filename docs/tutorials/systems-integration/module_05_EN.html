@@ -1,0 +1,86 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Who really understood the label? · Integration, Verification and Validation</title>
+  <meta name="description" content="Everyone at the front recognises the poet. A visitor at the back sees only SL. Design a trial that keeps both experiences visible.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-integration" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Integration, Verification and Validation</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which promise did the board keep?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>In what order should parts meet?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>A test that can fail for the right reason<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Is 296 milliseconds fast enough?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Who really understood the label?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which results survive a change?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — recommend a rehearsal build<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Integration and review sheet</a><a href="glossary_EN.html">Integration glossary</a><a href="mistakes_EN.html">Common mistakes in integration reviews</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#trial"><span class="num">1</span><span class="side-t">Start with the decision</span></a><a href="#rows"><span class="num">2</span><span class="side-t">Keep the denominator</span></a><a href="#redesign"><span class="num">3</span><span class="side-t">Test an explanation</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Integration and review sheet</a><a href="glossary_EN.html">Integration glossary</a><a href="mistakes_EN.html">Common mistakes in integration reviews</a><a href="systems-integration-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Integration, Verification and Validation · Tests and observations</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Who really understood the label?</h1>
+  <p class="module-lead">Everyone at the front recognises the poet. A visitor at the back sees only SL. Design a trial that keeps both experiences visible.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need Verification versus validation and simple fractions</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Turn a need into an observable task</li><li>Control learning and assistance during a trial</li><li>Interpret subgroup results without overgeneralising</li></ul></section>
+  <div class="content"><span class="section-anchor" id="trial"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Start with the decision</h2></div>
+<p>U1 asks whether a first-time visitor can identify the speaker before the next tap. The club is deciding whether to retain initials in a two-row room. Give each newcomer a programme listing both poets. Use a recorded reading with voices unfamiliar to participants, five seconds between taps and both poets out of sight. At one preselected switch, record which name the visitor points to, the elapsed time from the tap and any prompt.</p>
+<p>Define success as the correct name <strong>without help</strong> in strictly less than five seconds. A missing answer counts as unsuccessful when the observation is complete. A broken stopwatch invalidates the timing and calls for investigation. For this exploratory trial agree on at least four successes out of five in each row. This is a local decision rule for ten observations, with no guarantee about future audiences.</p>
+<span class="section-anchor" id="rows"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Keep the denominator</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Score one complete observation per visitor</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="front = [(True, t, False) for t in [2, 3, 2, 4, 3]]
+back = [(True, t, False) for t in [3, 4, 4, 5]] + [(True, 3, True)]
+
+def count(group):
+    return sum(right and t &lt; 5 and not helped
+               for right, t, helped in group)
+
+for group in [front, back, front + back]:
+    print(count(group), '/', len(group))
+assert count(front + back) == 8
+assert min(count(front), count(back)) &lt; 4">Copy</button></div><pre class="pycode-body"><code>front = [(<span class="py-kw">True</span>, t, <span class="py-kw">False</span>) <span class="py-kw">for</span> t <span class="py-kw">in</span> [<span class="py-num">2</span>, <span class="py-num">3</span>, <span class="py-num">2</span>, <span class="py-num">4</span>, <span class="py-num">3</span>]]
+back = [(<span class="py-kw">True</span>, t, <span class="py-kw">False</span>) <span class="py-kw">for</span> t <span class="py-kw">in</span> [<span class="py-num">3</span>, <span class="py-num">4</span>, <span class="py-num">4</span>, <span class="py-num">5</span>]] + [(<span class="py-kw">True</span>, <span class="py-num">3</span>, <span class="py-kw">True</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">count</span>(group):
+    <span class="py-kw">return</span> <span class="py-bi">sum</span>(right <span class="py-kw">and</span> t &lt; <span class="py-num">5</span> <span class="py-kw">and</span> <span class="py-kw">not</span> helped
+               <span class="py-kw">for</span> right, t, helped <span class="py-kw">in</span> group)
+
+<span class="py-kw">for</span> group <span class="py-kw">in</span> [front, back, front + back]:
+    <span class="py-bi">print</span>(<span class="py-fn">count</span>(group), <span class="py-str">'/'</span>, <span class="py-bi">len</span>(group))
+<span class="py-kw">assert</span> <span class="py-fn">count</span>(front + back) == <span class="py-num">8</span>
+<span class="py-kw">assert</span> <span class="py-bi">min</span>(<span class="py-fn">count</span>(front), <span class="py-fn">count</span>(back)) &lt; <span class="py-num">4</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>5 / 5
+3 / 5
+8 / 10</code></pre></div>
+<p>The pooled result reaches 80%. The back row misses the agreed threshold. One answer arrived at the next tap, the other needed help. Counting every correct name would give ten successes and erase both difficulties. Keep those observations attached to the failed task.</p>
+</div>
+<span class="section-anchor" id="redesign"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Test an explanation</h2></div>
+<p>The result suggests several explanations, including label ambiguity and poor legibility. Ask afterwards what people could read. To compare initials with unique names, assign new visitors randomly within each row to one design and balance which poet speaks. Hold the programme and pace fixed. Showing both designs to the same person in fixed order would let the second benefit from practice. A recording also removes live distractions. Check transfer at a later rehearsal.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">The boundary</span></div>
+<p>A visitor answers correctly at exactly five seconds without help. Score the trial.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>It fails the strict rule. At five seconds the next tap has occurred. The inclusive limit in R1 concerns a different event.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A missing record</span></div>
+<p>One of three successful back-row timings is lost. Can recovering it alone make the row pass?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Two known successes plus at most one recovered success still gives three. Preserve the data issue separately from the two observed unsuccessful tasks.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A confounded comparison</span></div>
+<p>All front visitors see names and all back visitors see initials. Names win. Can the difference be attributed to names? Redesign the comparison.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Distance varies with label, so both explanations fit. Assign both designs within each row to distinct newcomers. Compare results within row and retain a check for an effect that differs by distance.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Who best represents U1?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Volunteer who knows the script</button></li><li><button type="button" class="quiz-opt" data-i="1">A newcomer with the programme</button></li><li><button type="button" class="quiz-opt" data-i="2">The board developer</button></li></ol><div class="quiz-expl" hidden>Prior knowledge changes the task.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which score determines whether the weaker row passes?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">8/10</button></li><li><button type="button" class="quiz-opt" data-i="1">5/5</button></li><li><button type="button" class="quiz-opt" data-i="2">3/5</button></li></ol><div class="quiz-expl" hidden>The agreed rule applies separately.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What can a prompt change?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Whether the task counts as independent</button></li><li><button type="button" class="quiz-opt" data-i="1">The R1 limit</button></li><li><button type="button" class="quiz-opt" data-i="2">The number of seats</button></li></ol><div class="quiz-expl" hidden>Record help even if the final answer is correct.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Is 296 milliseconds fast enough?</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Which results survive a change?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

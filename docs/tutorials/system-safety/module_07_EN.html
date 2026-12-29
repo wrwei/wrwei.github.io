@@ -1,0 +1,166 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — challenge the mosaic handover · System Safety and Assurance</title>
+  <meta name="description" content="Three panels compete for the next puzzle session. One loses a pattern, one offers a misleading action and one withdraws permission on every edit. Find the shortest witnesses.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="system-safety" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">System Safety and Assurance</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>A lost mosaic and a hazardous state<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Follow one failure through the club<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Which combinations open the gate?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How often could a pattern disappear?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When correct actions come in the wrong order<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What would make the argument fail?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — challenge the mosaic handover<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#scope"><span class="num">1</span><span class="side-t">Agree the model with the club</span></a><a href="#explore"><span class="num">2</span><span class="side-t">Search short traces first</span></a><a href="#argue"><span class="num">3</span><span class="side-t">Go beyond the bound carefully</span></a><a href="#deliver"><span class="num">4</span><span class="side-t">Submit a review, including objections</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Safety analysis reference sheet</a><a href="glossary_EN.html">System safety glossary</a><a href="mistakes_EN.html">Common safety analysis mistakes</a><a href="system-safety-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">System Safety and Assurance · Arguments and challenges</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — challenge the mosaic handover</h1>
+  <p class="module-lead">Three panels compete for the next puzzle session. One loses a pattern, one offers a misleading action and one withdraws permission on every edit. Find the shortest witnesses.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need Minimal cuts, unsafe interactions and assurance claims</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Explore a bounded set of action sequences</li><li>Separate an incorrect invitation from an actual loss</li><li>Present a scoped assurance argument and unresolved questions</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Agree the model with the club</h2></div>
+<p>Start with an unsaved revision 0 and a blocked panel. An edit creates the next revision. Save creates a complete record of the current revision. Check offers Clear only when the saved revision matches. Press attempts to clear and ends the trace on removal. Actions are indivisible. The model retains the latest save, assumes unique revisions within a single session and excludes damaged copies. The full club still needs evidence for those assumptions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>After an edit</th>
+<th>At a press</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>latch</td>
+<td>Retain invitation</td>
+<td>Trust invitation</td>
+</tr>
+<tr>
+<td>recheck</td>
+<td>Retain invitation</td>
+<td>Also compare the saved revision</td>
+</tr>
+<tr>
+<td>revoke</td>
+<td>Withdraw invitation</td>
+<td>Also compare the saved revision</td>
+</tr>
+</tbody>
+</table></div>
+<p>The code abbreviates edit, save, check and press as E, S, C and P. For H1 record the first misleading invitation. For L1 record actual removal without a copy. For L2 use a narrower progress check. Immediately after saving a stable board, a check followed by a press must complete the handover. This does not establish a time deadline if actions can be delayed indefinitely.</p>
+<span class="section-anchor" id="explore"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Search short traces first</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Enumerate all words of up to five actions</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+def replay(word, policy):
+    current, saved, offered = 0, None, False
+    hazard = False
+    for action in word:
+        if action == 'E':
+            current += 1
+            if policy == 'revoke':
+                offered = False
+        elif action == 'S':
+            saved = current
+        elif action == 'C':
+            offered = current == saved
+        elif action == 'P' and offered:
+            if policy == 'latch' or current == saved:
+                return hazard, current != saved, True
+        hazard |= offered and current != saved
+    return hazard, False, False
+
+def shortest(policy):
+    found = [None, None]
+    for length in range(6):
+        for steps in product('ESCP', repeat=length):
+            word = ''.join(steps)
+            h1, l1, _ = replay(word, policy)
+            for i, seen in enumerate([h1, l1]):
+                if seen and found[i] is None:
+                    found[i] = word
+    return found
+
+for policy in ('latch', 'recheck', 'revoke'):
+    print(policy, shortest(policy))
+    assert replay('SCP', policy) == (False, False, True)
+assert shortest('latch') == ['SCE', 'SCEP']
+assert shortest('revoke') == [None, None]">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+<span class="py-kw">def</span> <span class="py-def">replay</span>(word, policy):
+    current, saved, offered = <span class="py-num">0</span>, <span class="py-kw">None</span>, <span class="py-kw">False</span>
+    hazard = <span class="py-kw">False</span>
+    <span class="py-kw">for</span> action <span class="py-kw">in</span> word:
+        <span class="py-kw">if</span> action == <span class="py-str">'E'</span>:
+            current += <span class="py-num">1</span>
+            <span class="py-kw">if</span> policy == <span class="py-str">'revoke'</span>:
+                offered = <span class="py-kw">False</span>
+        <span class="py-kw">elif</span> action == <span class="py-str">'S'</span>:
+            saved = current
+        <span class="py-kw">elif</span> action == <span class="py-str">'C'</span>:
+            offered = current == saved
+        <span class="py-kw">elif</span> action == <span class="py-str">'P'</span> <span class="py-kw">and</span> offered:
+            <span class="py-kw">if</span> policy == <span class="py-str">'latch'</span> <span class="py-kw">or</span> current == saved:
+                <span class="py-kw">return</span> hazard, current != saved, <span class="py-kw">True</span>
+        hazard |= offered <span class="py-kw">and</span> current != saved
+    <span class="py-kw">return</span> hazard, <span class="py-kw">False</span>, <span class="py-kw">False</span>
+
+<span class="py-kw">def</span> <span class="py-def">shortest</span>(policy):
+    found = [<span class="py-kw">None</span>, <span class="py-kw">None</span>]
+    <span class="py-kw">for</span> length <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">6</span>):
+        <span class="py-kw">for</span> steps <span class="py-kw">in</span> <span class="py-fn">product</span>(<span class="py-str">'ESCP'</span>, repeat=length):
+            word = <span class="py-str">''</span>.<span class="py-fn">join</span>(steps)
+            h1, l1, _ = <span class="py-fn">replay</span>(word, policy)
+            <span class="py-kw">for</span> i, seen <span class="py-kw">in</span> <span class="py-bi">enumerate</span>([h1, l1]):
+                <span class="py-kw">if</span> seen <span class="py-kw">and</span> found[i] <span class="py-kw">is</span> <span class="py-kw">None</span>:
+                    found[i] = word
+    <span class="py-kw">return</span> found
+
+<span class="py-kw">for</span> policy <span class="py-kw">in</span> (<span class="py-str">'latch'</span>, <span class="py-str">'recheck'</span>, <span class="py-str">'revoke'</span>):
+    <span class="py-bi">print</span>(policy, <span class="py-fn">shortest</span>(policy))
+    <span class="py-kw">assert</span> <span class="py-fn">replay</span>(<span class="py-str">'SCP'</span>, policy) == (<span class="py-kw">False</span>, <span class="py-kw">False</span>, <span class="py-kw">True</span>)
+<span class="py-kw">assert</span> <span class="py-fn">shortest</span>(<span class="py-str">'latch'</span>) == [<span class="py-str">'SCE'</span>, <span class="py-str">'SCEP'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">shortest</span>(<span class="py-str">'revoke'</span>) == [<span class="py-kw">None</span>, <span class="py-kw">None</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>latch ['SCE', 'SCEP']
+recheck ['SCE', None]
+revoke [None, None]</code></pre></div>
+<p>SCE saves, checks and edits. The first two policies still show an invitation. Appending P makes the first lose the pattern, while the second refuses the press. The third avoids both witnesses up to length five. The progress assertion examines one specific stable sequence. Try prefixing it with every two-action history that has not already completed removal.</p>
+</div>
+<span class="section-anchor" id="argue"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Go beyond the bound carefully</h2></div>
+<p>For revoke, consider the invariant “an invitation implies the current revision is saved”. Initially there is no invitation. Editing removes it, saving makes the consequent true, checking sets it from equality and a refused press changes nothing. A successful press ends the trace after checking equality. These cases extend the argument to all finite traces of this model. They rely on the model’s definition of a save and its treatment of editing as indivisible with withdrawal.</p>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Submit a review, including objections</h2></div>
+<p>Submit the three witness pairs and a step-by-step state table for SCEP. Recommend a policy for further club trials. Attach a hazard register for both losses, a failure-mode row for an incomplete save, the minimal cuts from the earlier panel and a note on which paths the model excludes. Explain why the code alone cannot retire the shared-preview cut C. In the program the letter C denotes a check action, separate from that fault-tree event.</p>
+<p>Give an owner and a challenge test for each open claim. Introduce a partial-save action that records the right number but omits a tile. Keep a separate truth flag for completeness and show which inference fails. Retain the successful handover test after any proposed change.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Replay the prefix</span></div>
+<p>What is the state after SCE for recheck?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Current revision is 1, saved revision 0, invitation true. H1 has occurred, but no press has removed anything.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Why shortest?</span></div>
+<p>Explain why latch cannot lose a pattern in three actions from the initial state.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A save and a check are needed to offer permission. A subsequent edit must invalidate it. Only a fourth action can press while it is stale.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A broken premise</span></div>
+<p>Use F for an incomplete save carrying the correct number. Give a losing trace for revoke if comparison still uses revision alone. Repair the argument.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>FCP makes the numbers agree but leaves no complete record. Checking and pressing both accept. Strengthen the guard to compare actual stored content as well as identity, then establish that the compared record remains intact through removal.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which policy shows a stale invitation but blocks the loss on SCEP?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">latch</button></li><li><button type="button" class="quiz-opt" data-i="1">recheck</button></li><li><button type="button" class="quiz-opt" data-i="2">revoke</button></li></ol><div class="quiz-expl" hidden>The second guard still compares revisions at the press.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which claim needs timing evidence?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The length of SCE</button></li><li><button type="button" class="quiz-opt" data-i="1">A single equality check</button></li><li><button type="button" class="quiz-opt" data-i="2">Handover before a deadline</button></li></ol><div class="quiz-expl" hidden>Action order alone gives no elapsed time.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What extends the result to longer model traces?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An invariant preserved by every action</button></li><li><button type="button" class="quiz-opt" data-i="1">Five passing tests</button></li><li><button type="button" class="quiz-opt" data-i="2">An extra copy of the log</button></li></ol><div class="quiz-expl" hidden>The initial case and transition cases support induction.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">What would make the argument fail?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,150 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>柜位没有反应时怎么办？ · 需求工程</title>
+  <meta name="description" content="学生没有看到结果，于是再次尝试。编写需求前，先推演正常领取、超时和有人监督的恢复。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="requirements-engineering" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">需求工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>谁参与决定领取方式？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>柜位没有反应时怎么办？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>一次写清一项可检验的义务<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>允许多少次响应超时？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>测试能发现错误放行吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>变更后哪些证据会失效？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——主持验收评审<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#scenario"><span class="num">1</span><span class="side-t">和当事人一起走一遍流程</span></a><a href="#replay"><span class="num">2</span><span class="side-t">拒绝预期外的事件</span></a><a href="#walk"><span class="num">3</span><span class="side-t">与管理员核对缺口</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">需求评审速查表</a><a href="glossary_ZH.html">需求工程术语表</a><a href="mistakes_ZH.html">需求工程中的常见错误</a><a href="requirements-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">需求工程 · 相关方与运行方式</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>柜位没有反应时怎么办？</h1>
+  <p class="module-lead">学生没有看到结果，于是再次尝试。编写需求前，先推演正常领取、超时和有人监督的恢复。</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 模块 1 的 N1 至 N3</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>用使用者的语言描述运行概念</li><li>规定进入条件、角色和后置条件</li><li>检查禁止的转移与未解决的情况</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scenario"></span>
+<div class="section-header"><span class="section-num">1</span><h2>和当事人一起走一遍流程</h2></div>
+<p><strong>运行概念</strong>描述人们期望在具体环境中如何使用服务。起点是一份有效预约、一套已分配设备和有人值守的求助台。学生出示校园卡，服务登记请求并提示学生领取或去服务台。管理员能独立核实实物去向。预约以确认交付结束，或在核清套件后明确取消本次尝试。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>当前状态</th>
+<th>事件及参与者</th>
+<th>下一状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空闲</td>
+<td>学生出示卡片</td>
+<td>等待</td>
+</tr>
+<tr>
+<td>等待</td>
+<td>服务允许领取</td>
+<td>可领取</td>
+</tr>
+<tr>
+<td>等待</td>
+<td>服务超时并转人工</td>
+<td>复核</td>
+</tr>
+<tr>
+<td>可领取</td>
+<td>保管员确认学生已持有</td>
+<td>已借出</td>
+</tr>
+<tr>
+<td>复核</td>
+<td>管理员确认套件仍在柜中锁好</td>
+<td>已取消</td>
+</tr>
+<tr>
+<td>复核</td>
+<td>管理员确认学生已拿到套件</td>
+<td>已借出</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="replay"></span>
+<div class="section-header"><span class="section-num">2</span><h2>拒绝预期外的事件</h2></div>
+<p><strong>事件轨迹</strong>是针对一份预约按顺序记录的事件。超时后才来的许可必须让学生继续处于人工复核流程。第二次出示卡片不得启动独立放行。把这些事件建模为被拒绝的事件，保持当前状态，并在日志中留下记录。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">回放四种早晨的经历</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="steps = {
+    ('idle', 'card'): 'waiting',
+    ('waiting', 'permit'): 'ready',
+    ('waiting', 'timeout'): 'review',
+    ('ready', 'taken'): 'issued',
+    ('review', 'secured'): 'cancelled',
+    ('review', 'confirmed'): 'issued'
+}
+
+def walk(events):
+    state, refused = 'idle', []
+    for event in events.split():
+        if (state, event) in steps:
+            state = steps[state, event]
+        else:
+            refused.append(event)
+    return state, refused
+
+for story in ['card permit taken', 'card timeout permit secured',
+              'card card timeout confirmed', 'card permit']:
+    print(story, walk(story))
+assert walk('card timeout permit')[0] == 'review'">复制</button></div><pre class="pycode-body"><code>steps = {
+    (<span class="py-str">'idle'</span>, <span class="py-str">'card'</span>): <span class="py-str">'waiting'</span>,
+    (<span class="py-str">'waiting'</span>, <span class="py-str">'permit'</span>): <span class="py-str">'ready'</span>,
+    (<span class="py-str">'waiting'</span>, <span class="py-str">'timeout'</span>): <span class="py-str">'review'</span>,
+    (<span class="py-str">'ready'</span>, <span class="py-str">'taken'</span>): <span class="py-str">'issued'</span>,
+    (<span class="py-str">'review'</span>, <span class="py-str">'secured'</span>): <span class="py-str">'cancelled'</span>,
+    (<span class="py-str">'review'</span>, <span class="py-str">'confirmed'</span>): <span class="py-str">'issued'</span>
+}
+
+<span class="py-kw">def</span> <span class="py-def">walk</span>(events):
+    state, refused = <span class="py-str">'idle'</span>, []
+    <span class="py-kw">for</span> event <span class="py-kw">in</span> events.<span class="py-fn">split</span>():
+        <span class="py-kw">if</span> (state, event) <span class="py-kw">in</span> steps:
+            state = steps[state, event]
+        <span class="py-kw">else</span>:
+            refused.<span class="py-fn">append</span>(event)
+    <span class="py-kw">return</span> state, refused
+
+<span class="py-kw">for</span> story <span class="py-kw">in</span> [<span class="py-str">'card permit taken'</span>, <span class="py-str">'card timeout permit secured'</span>,
+              <span class="py-str">'card card timeout confirmed'</span>, <span class="py-str">'card permit'</span>]:
+    <span class="py-bi">print</span>(story, <span class="py-fn">walk</span>(story))
+<span class="py-kw">assert</span> <span class="py-fn">walk</span>(<span class="py-str">'card timeout permit'</span>)[<span class="py-num">0</span>] == <span class="py-str">'review'</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>card permit taken ('issued', [])
+card timeout permit secured ('cancelled', ['permit'])
+card card timeout confirmed ('issued', ['card'])
+card permit ('ready', [])</code></pre></div>
+<p>第二种情形阻止迟到的许可推翻转人工决定。最后一种没有被禁止的事件，却缺少最终的实物归属决定。允许的前缀也可能不完整。应追问，学生走开后，由谁检查已允许领取的柜位。</p>
+</div>
+<span class="section-anchor" id="walk"></span>
+<div class="section-header"><span class="section-num">3</span><h2>与管理员核对缺口</h2></div>
+<p>状态表假定有人能判明实物归属。如果柜位看似空了，学生却否认领取，复核的两个出口都缺乏证据。应让预约保持复核状态，记录差异并交保管员处理。在增加自动到期功能前，要商定上报时间与责任人。后续课程只评估这项服务中界定好的一部分。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">刷卡两次</span></div>
+<p>预测 <code>card card permit taken</code> 的结果。确认了几次交付？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>第一次刷卡进入等待，第二次被拒绝。许可和持有确认随后使状态进入已借出，只交付一次。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">无法执行的取消</span></div>
+<p><code>card permit secured</code> 能结束本次尝试吗？缺少什么条件？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>停留在可领取状态，拒绝最后一个事件。目前确认套件锁好的证据只能结束复核。可增加从可领取到复核的授权转移，以便在监督下核实。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">事件同时发生</span></div>
+<p>超时与许可的时间戳相同。说明为什么表格需要优先规则，并提出一条有可观察结果的规则。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>先处理许可会进入可领取并拒绝超时。先处理超时会进入复核并拒绝许可。可约定同一时刻超时优先，只记录一次转人工，另记迟到许可。请管理员确认该取舍。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>初始条件是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">柜门已开</button></li><li><button type="button" class="quiz-opt" data-i="1">预约已过期</button></li><li><button type="button" class="quiz-opt" data-i="2">有效预约且已分配套件</button></li></ol><div class="quiz-expl" hidden>情景从刷卡前开始。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>等待期间发生超时后进入什么状态？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">已借出</button></li><li><button type="button" class="quiz-opt" data-i="1">复核</button></li><li><button type="button" class="quiz-opt" data-i="2">空闲</button></li></ol><div class="quiz-expl" hidden>实物去向还有待查明。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪条轨迹结束时尚未解决？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">刷卡、许可</button></li><li><button type="button" class="quiz-opt" data-i="1">刷卡、超时、确认锁好</button></li><li><button type="button" class="quiz-opt" data-i="2">刷卡、许可、取走</button></li></ol><div class="quiz-expl" hidden>仅获得许可时预约仍处于可领取状态。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">谁参与决定领取方式？</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">一次写清一项可检验的义务</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

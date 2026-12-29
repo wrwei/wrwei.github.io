@@ -1,0 +1,121 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>责任边界在哪里？ · 系统思维与生命周期</title>
+  <meta name="description" content="课程取消后套件还锁在柜里。为同一项服务画出两种边界，找出各团队需要协商的交接事项。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="systems-thinking" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">系统思维与生命周期</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>按谁的时钟衡量成效？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>责任边界在哪里？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>为什么两个架子都满了，周转反而停了？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用昨天的队列安排今天的班次<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>试点要回答什么问题？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>最后一套由谁接收？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——服务台要调班吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">系统思维速查表</a><a href="glossary_ZH.html">系统思维术语表</a><a href="mistakes_ZH.html">系统思维中的常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#context"><span class="num">1</span><span class="side-t">两种边界都能成立</span></a><a href="#assumption"><span class="num">2</span><span class="side-t">约定如何交接取消通知</span></a><a href="#scope"><span class="num">3</span><span class="side-t">简化假设的代价</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">系统思维速查表</a><a href="glossary_ZH.html">系统思维术语表</a><a href="mistakes_ZH.html">系统思维中的常见错误</a><a href="systems-thinking-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">系统思维与生命周期 · 目的与边界</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>责任边界在哪里？</h1>
+  <p class="module-lead">课程取消后套件还锁在柜里。为同一项服务画出两种边界，找出各团队需要协商的交接事项。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 模块 1 的录音试验</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>根据决策选定关注系统</li><li>区分流入与流出的交互</li><li>为假设指定负责人和检验方法</li></ul></section>
+  <div class="content"><span class="section-anchor" id="context"></span>
+<div class="section-header"><span class="section-num">1</span><h2>两种边界都能成立</h2></div>
+<p><strong>关注系统</strong>是本次研究的对象。环境包括影响它或受它影响的外部参与者与服务。供应商选控制器时，可以只把柜机划入边界。学校重新设计领取流程时，还要纳入服务台与整备间。学生参与整体任务。这里将学生放在交付服务之外，以便明确标出每一次向学生的交付。</p>
+<p>按来源、去向、传递内容列出有方向的交互。边界切到的恰好是只有一端在内部的交互。实物交接与信息传递分开记录。柜门状态报告无法代替归还的套件。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">改动边界，设备保持原位</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="flows = [
+    ('timetable', 'desk', 'cancellation'),
+    ('desk', 'locker', 'release'),
+    ('locker', 'desk', 'status'),
+    ('bench', 'locker', 'prepared kit'),
+    ('locker', 'student', 'issued kit'),
+    ('student', 'bench', 'return'),
+    ('power', 'locker', 'electricity')
+]
+
+def cut(inside):
+    return [(item, 'in' if dst in inside else 'out')
+            for src, dst, item in flows
+            if (src in inside) != (dst in inside)]
+
+for group in [{'locker'}, {'desk', 'locker', 'bench'}]:
+    boundary = cut(group)
+    print(len(boundary), boundary)">复制</button></div><pre class="pycode-body"><code>flows = [
+    (<span class="py-str">'timetable'</span>, <span class="py-str">'desk'</span>, <span class="py-str">'cancellation'</span>),
+    (<span class="py-str">'desk'</span>, <span class="py-str">'locker'</span>, <span class="py-str">'release'</span>),
+    (<span class="py-str">'locker'</span>, <span class="py-str">'desk'</span>, <span class="py-str">'status'</span>),
+    (<span class="py-str">'bench'</span>, <span class="py-str">'locker'</span>, <span class="py-str">'prepared kit'</span>),
+    (<span class="py-str">'locker'</span>, <span class="py-str">'student'</span>, <span class="py-str">'issued kit'</span>),
+    (<span class="py-str">'student'</span>, <span class="py-str">'bench'</span>, <span class="py-str">'return'</span>),
+    (<span class="py-str">'power'</span>, <span class="py-str">'locker'</span>, <span class="py-str">'electricity'</span>)
+]
+
+<span class="py-kw">def</span> <span class="py-def">cut</span>(inside):
+    <span class="py-kw">return</span> [(item, <span class="py-str">'in'</span> <span class="py-kw">if</span> dst <span class="py-kw">in</span> inside <span class="py-kw">else</span> <span class="py-str">'out'</span>)
+            <span class="py-kw">for</span> src, dst, item <span class="py-kw">in</span> flows
+            <span class="py-kw">if</span> (src <span class="py-kw">in</span> inside) != (dst <span class="py-kw">in</span> inside)]
+
+<span class="py-kw">for</span> group <span class="py-kw">in</span> [{<span class="py-str">'locker'</span>}, {<span class="py-str">'desk'</span>, <span class="py-str">'locker'</span>, <span class="py-str">'bench'</span>}]:
+    boundary = <span class="py-fn">cut</span>(group)
+    <span class="py-bi">print</span>(<span class="py-bi">len</span>(boundary), boundary)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>5 [('release', 'in'), ('status', 'out'), ('prepared kit', 'in'), ('issued kit', 'out'), ('electricity', 'in')]
+4 [('cancellation', 'in'), ('issued kit', 'out'), ('return', 'in'), ('electricity', 'in')]</code></pre></div>
+<p>纳入服务台后，放行指令与状态都变成内部交互，取消通知则穿过边界。缩短到四项的清单仍包含供电依赖。即使边界计算完全正确，原图也可能漏掉依赖。</p>
+</div>
+<span class="section-anchor" id="assumption"></span>
+<div class="section-header"><span class="section-num">2</span><h2>约定如何交接取消通知</h2></div>
+<p>课程在 08:40 取消。服务台于 08:45 重新分配套件，核对变更需两分钟。通知最晚要在 08:43 到达，恰好到达也可以。排课团队负责发出，服务台记录收到时间。服务台还要决定如何处理迟到的消息。先保留原预约，等管理员核实套件是否已借出。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>主张</th>
+<th>边界处如何检查</th>
+<th>失败后的处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通知三分钟内到达服务台</td>
+<td>用同一时钟回放带时间戳的取消事件</td>
+<td>标记人工复核</td>
+</tr>
+<tr>
+<td>归还物品完整到达整备间</td>
+<td>接收时核对套件编号和部件</td>
+<td>不完整的归还物品单独存放</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">3</span><h2>简化假设的代价</h2></div>
+<p>若排课团队只能承诺五分钟，就把差距记入决策记录。把排课系统画进边界会给设计者增加一项职责，却不会自动缩短两分钟。可调整放行时刻、出资加快通知，或在变更来得太晚时保留原分配。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">追踪归还</span></div>
+<p>为什么柜机边界清单里没有归还？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>学生与整备间都在该边界之外。整备间仍会通过备好的套件这个输入影响明天的供给。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">只移动一个参与者</span></div>
+<p>把服务台和柜机放在内部，整备间留在外面。数一数跨界交互。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>取消通知、备好的套件与电力流入，借出的套件流出。状态与放行指令在内部传递，归还全在外部。总数与较大边界相同，但其中一项不同。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">时钟偏差</span></div>
+<p>服务台时钟最多慢 30 秒，08:40 发出通知的时间准确。显示的到达时间最晚是多少才能保证满足原期限？如何处理不确定情况？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>显示 08:42:30 时，真实时间最晚是 08:43。更晚的读数也可能按时到达，因此对无法证明时限的情况，放行套件前要先复核。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项交互流入较大的服务系统？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">状态</button></li><li><button type="button" class="quiz-opt" data-i="1">借出的套件</button></li><li><button type="button" class="quiz-opt" data-i="2">电力</button></li></ol><div class="quiz-expl" hidden>两种画法都把电源放在外面。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>留出核对时间后传递还能用几分钟？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">三分钟</button></li><li><button type="button" class="quiz-opt" data-i="1">五分钟</button></li><li><button type="button" class="quiz-opt" data-i="2">两分钟</button></li></ol><div class="quiz-expl" hidden>五分钟窗口内包括两分钟核对。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>边界算法能确定什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有依赖都已列明</button></li><li><button type="button" class="quiz-opt" data-i="1">已列交互中哪些跨界</button></li><li><button type="button" class="quiz-opt" data-i="2">每个跨界交互都有约定</button></li></ol><div class="quiz-expl" hidden>计算只依据给出的清单。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">按谁的时钟衡量成效？</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">为什么两个架子都满了，周转反而停了？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
