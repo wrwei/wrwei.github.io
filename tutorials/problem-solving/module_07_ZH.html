@@ -52,7 +52,7 @@ good = []
 9 []
 97 [4]
 100 []</code></pre></div>
-<p>观察到的必败堆大小每隔七个就重复出现一对。无论有限表格多长，在解释规律之前，它都不能单凭已有数据判定下一个大小。</p>
+<p>观察到的必败堆大小每隔七个就重复出现一对。递推规则可以算出下一项，但仅凭有限个例子无法证明这一规律永远持续下去。</p>
 </div>
 <span class="section-anchor" id="proof"></span>
 <div class="section-header"><span class="section-num">2</span><h2>对七种余数做两项检验</h2></div>
@@ -131,7 +131,7 @@ good = []
 <div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>在原规则下怎样证明一个局面必胜？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">给出一步通向必败局面的操作。</button></li><li><button type="button" class="quiz-opt" data-i="1">给出一步通向必胜局面的操作。</button></li><li><button type="button" class="quiz-opt" data-i="2">统计已经取走多少枚。</button></li></ol><div class="quiz-expl" hidden>你行动之后轮到对手。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>每次取 1、3、4 枚时，哪一堆必败？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">24</button></li><li><button type="button" class="quiz-opt" data-i="1">25</button></li><li><button type="button" class="quiz-opt" data-i="2">23</button></li></ol><div class="quiz-expl" hidden>三个余数依次是 2、3、4。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>每次取 1、3、4 枚时，哪一堆必败？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">24</button></li><li><button type="button" class="quiz-opt" data-i="1">25</button></li><li><button type="button" class="quiz-opt" data-i="2">23</button></li></ol><div class="quiz-expl" hidden>23 除以 7 余 2，属于必败局面。24 和 25 分别余 3 和 4，都是必胜局面。</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>什么保证两堆棋子的归纳论证有效？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每一步都让两堆相等。</button></li><li><button type="button" class="quiz-opt" data-i="1">每一步都减少棋子总数。</button></li><li><button type="button" class="quiz-opt" data-i="2">两堆开始时都必须非空。</button></li></ol><div class="quiz-expl" hidden>无论选哪一堆，总数都是一个严格递减的非负整数。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 </div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">对所有次序取平均</span></a>

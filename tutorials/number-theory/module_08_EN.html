@@ -81,7 +81,7 @@
 </table></div>
 </div>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Two independent lists</span></div>
-<p>The first search follows the proof. The second chooses both legs directly and checks whether the remaining square root is integral. Sorting the legs gives the same convention for both lists.</p>
+<p>The first search follows the proof. The second chooses both legs directly and checks whether the remaining square root is integral. Sorting the legs gives the same convention for both lists. The program prints the total number of triples and the number of primitive triples, then lists the triangles whose perimeter equals the limit.</p>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from math import gcd, isqrt
 
 limit = 60
@@ -102,8 +102,8 @@ for a in range(1, limit):
         if c*c == a*a + b*b and a+b+c &lt;= limit:
             direct.append((a, b, c))
 assert sorted(by_formula) == direct
-print(len(direct))
-print([t for t in direct if sum(t) == 60])">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> math <span class="py-kw">import</span> gcd, isqrt
+print(len(direct), sum(gcd(*t) == 1 for t in direct))
+print([t for t in direct if sum(t) == limit])">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> math <span class="py-kw">import</span> gcd, isqrt
 
 limit = <span class="py-num">60</span>
 by_formula = []
@@ -123,9 +123,9 @@ direct = []
         <span class="py-kw">if</span> c*c == a*a + b*b <span class="py-kw">and</span> a+b+c &lt;= limit:
             direct.<span class="py-fn">append</span>((a, b, c))
 <span class="py-kw">assert</span> <span class="py-bi">sorted</span>(by_formula) == direct
-<span class="py-bi">print</span>(<span class="py-bi">len</span>(direct))
-<span class="py-bi">print</span>([t <span class="py-kw">for</span> t <span class="py-kw">in</span> direct <span class="py-kw">if</span> <span class="py-bi">sum</span>(t) == <span class="py-num">60</span>])</code></pre></div>
-<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>9
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(direct), <span class="py-bi">sum</span>(<span class="py-fn">gcd</span>(*t) == <span class="py-num">1</span> <span class="py-kw">for</span> t <span class="py-kw">in</span> direct))
+<span class="py-bi">print</span>([t <span class="py-kw">for</span> t <span class="py-kw">in</span> direct <span class="py-kw">if</span> <span class="py-bi">sum</span>(t) == limit])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>9 4
 [(10, 24, 26), (15, 20, 25)]</code></pre></div>
 <p>Explain why there are nine triples and only four shapes. Then change the limit to 120 and justify the new upper bound on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> before running the program. Submit your parameter table, your completeness argument and the two counts.</p>
 </div>
@@ -141,7 +141,7 @@ direct = []
 </div></details>
 </div>
 <div class="exercise" id="ex-8-2"><div class="ex-label"><span class="ex-num">Exercise 8.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Two triangles from one rope</span></div>
-<p>Which triangles have perimeter exactly 60? Prove there are no more.</p>
+<p>Which right triangles with positive integer sides have perimeter exactly 60? Prove there are no more.</p>
 <details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
 <p>Only 12 and 30 among the primitive perimeters divide 60. The scale factors 5 and 2 give <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>15</mn><mo separator="true">,</mo><mn>20</mn><mo separator="true">,</mo><mn>25</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(15,20,25)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">15</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">20</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">25</span><span class="mclose">)</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>10</mn><mo separator="true">,</mo><mn>24</mn><mo separator="true">,</mo><mn>26</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(10,24,26)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">10</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">24</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">26</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Every such triangle must reduce to a row of the table.</p>
 </div></details>
