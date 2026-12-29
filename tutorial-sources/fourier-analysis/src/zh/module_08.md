@@ -82,7 +82,7 @@ $$
 取 $N=0$，平衡温度为 $\bar f=c_0(f)$，且 $\norm{u-\bar f}_2\le e^{-\kappa t}\norm{f-\bar f}_2$。初温 $\cos x$ 可以取到等号。对方波初温和 $\kappa=1$，只要 $t\ge\log 100$，与平衡值的均方根距离就至多为 $0.01$。
 
 ::: compute 在三个时刻选择截断阶数
-取 $\kappa=1$ 和 $\norm q_2=1$。要使均方根截断误差至多为 $\varepsilon$，只需 $N+1\ge\sqrt{\log(1/\varepsilon)/t}$。同时计算初始较热半圆中心的近似温度。
+取 $\kappa=1$ 和 $\norm q_2=1$。当 $0<\varepsilon<1$ 时，要使均方根截断误差至多为 $\varepsilon$，只需 $N+1\ge\sqrt{\log(1/\varepsilon)/t}$。同时计算初始较热半圆中心的近似温度。
 ```python
 from math import pi, exp, log, ceil, sqrt, fsum
 

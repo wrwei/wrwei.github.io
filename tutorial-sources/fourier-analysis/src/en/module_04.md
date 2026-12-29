@@ -12,7 +12,7 @@ goals:
 
 ## Which error are we minimising? {#energy}
 
-A spike of height one over an arc of length $h$ has maximum one and mean squared magnitude $h/(2\pi)$. As the arc shrinks, the two error measures tell different stories. This is the distinction we need for a square wave.
+A rectangular pulse of height one over an arc of length $h$ has maximum one and mean squared magnitude $h/(2\pi)$. As the arc shrinks, the two error measures tell different stories. This is the distinction we need for a square wave.
 
 Work in $L^2(\mathbb T,m)$, the space of complex measurable functions with $\norm f_2^2=\int_{\mathbb T}\abs f^2\,\dd m<\infty$, identifying functions equal almost everywhere. We call this squared norm the **energy per period** in our normalisation. The norm itself is the root mean square. Cauchy–Schwarz with the constant one gives $\int\abs f\,\dd m\le\norm f_2$, so each Fourier coefficient exists.
 

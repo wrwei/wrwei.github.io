@@ -82,7 +82,7 @@ $$
 With $N=0$, the equilibrium is $\bar f=c_0(f)$ and $\norm{u-\bar f}_2\le e^{-\kappa t}\norm{f-\bar f}_2$. The initial profile $\cos x$ attains this bound. For square-wave data and $\kappa=1$, time $t\ge\log 100$ is sufficient for root mean squared distance at most $0.01$ from equilibrium.
 
 ::: compute Choose a cutoff at three times
-Use $\kappa=1$ and $\norm q_2=1$. To guarantee root mean squared truncation error at most $\varepsilon$, it suffices that $N+1\ge\sqrt{\log(1/\varepsilon)/t}$. Also compute the approximate temperature at the hottest initial semicircle's centre.
+Use $\kappa=1$ and $\norm q_2=1$. For $0<\varepsilon<1$, to guarantee root mean squared truncation error at most $\varepsilon$, it suffices that $N+1\ge\sqrt{\log(1/\varepsilon)/t}$. Also compute the approximate temperature at the hottest initial semicircle's centre.
 ```python
 from math import pi, exp, log, ceil, sqrt, fsum
 

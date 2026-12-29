@@ -117,6 +117,12 @@ True
 The tolerance in the last line accommodates rounded exponentials. Equality of the ideal samples follows exactly from the integer shift by $16$.
 :::
 
+::: widget name=alias-leakage
+For $\alpha=2$ switch the second tone from $\alpha$ to $\alpha+N$. The upper graph shows only the **real parts** between the first four samples. The lower graph uses all $N$ **complex** samples. Each bar is $\abs{X_r}^2/N^2$ because the input has unit magnitude and the DFT energy is $N^2$.
+
+Now set both tones to $\alpha=2.5$. Two bins tie for the largest share and even the smallest bins are nonzero. Add $N$ turns to the second tone again. Which control creates a second continuous signal with the same samples, and which changes the leakage?
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise Four samples {#ex-7-1} ★

@@ -104,6 +104,12 @@ for n in (8, 32, 128, 512):
 A nonnegative kernel of unit mass cannot send a real signal outside its original bounds. The averaged approximation stays within $[-1,1]$ but still has a transition layer. The uniform convergence theorem assumes continuity.
 :::
 
+::: widget name=moving-peak
+Compare $S_{N-1}q$ and $\sigma_N q$ with the probe halfway across the plot. On the fixed arc this tests $x=\pi/4$. Following the peak tests $x=\pi/N$. Raise $N$ in each view and decide which observation is relevant to pointwise convergence. The peak excess is $S_{N-1}q(\pi/N)-1$.
+
+Does avoiding overshoot guarantee uniform convergence? At zero, oddness gives $\sigma_Nq(0)=0$. With $N$ fixed, continuity implies $\sigma_Nq(x)\to0$ as $x\downarrow0$, yet $q(x)=1$ just to the right. Even on $(0,\pi)$ the supremum error is at least one for every $N$.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise Count appearances {#ex-3-1} ★

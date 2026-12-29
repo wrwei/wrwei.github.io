@@ -5,6 +5,7 @@ function close(value, expected, places = 5) {
 }
 
 export function checkAnalysis(load, lang) {
+  fourier(load, lang)
   functional(load, lang)
   measure(load, lang)
   sequences(load, lang)
@@ -140,5 +141,49 @@ function functional(load, lang) {
     close(noise,error(r,false))
     close(bound,error(n,true))
     assert.ok(+actual<=+bound)
+  }
+}
+
+function fourier(load,lang) {
+  const wave=load('fourier-analysis','moving-peak',lang)
+  for(const view of ['peak','full']) for(let N=4;N<=64;N+=2){
+    // Reconstruct every partial sum separately and average in the original
+    // order. The widget instead weights each mode by a triangle.
+    function reference(z) {
+      let p=0,average=0
+      for(let j=0;j<N;j++){
+        if(j%2) p+=4*Math.sin(Math.PI*z*j)/(Math.PI*j)
+        average+=p/N
+      }
+      return [p,average]
+    }
+    for(const u of [0,1,5,15,20,27,31,40]){
+      const position=view==='peak'?u/(20*N):u/80
+      const [at,sum,mean,excess]=wave({view,N,u})
+      const [ordinary,fejer]=reference(position)
+      close(at,position)
+      close(sum,ordinary)
+      close(mean,fejer)
+      close(excess,reference(1/N)[0]-1)
+      assert.ok(Math.abs(+mean)<=1 && +excess>0)
+    }
+  }
+  const dft=load('fourier-analysis','alias-leakage',lang)
+  for(const n of [8,12,16,20]) for(let a=-12;a<=12;a++){
+    // The geometric-series formula for the first tone predicts the DFT of
+    // every aliased second tone. Handle removable singularities separately.
+    const powers=Array.from({length:n},(_,r)=>{
+      const z=(a/4-r)/n
+      return Number.isInteger(z)?1:(Math.sin(Math.PI*n*z)/(n*Math.sin(Math.PI*z)))**2
+    })
+    const high=Math.max(...powers)
+    const peak=powers.flatMap((p,r)=>Math.abs(p-high)<1e-9?[r]:[]).join(', ')
+    for(const shift of ['-1','0','1','2']){
+      const [turns,bins,energy,nonzero]=dft({N:String(n),a,shift})
+      assert.equal(+turns,a/4+n*shift)
+      assert.equal(bins,peak)
+      close(energy,high)
+      assert.equal(+nonzero,a%4===0?1:n)
+    }
   }
 }
