@@ -1,0 +1,177 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bilingual glossary · Set Theory and Mathematical Logic</title>
+  <meta name="description" content="Use each term to locate the construction, example or proof that gives it meaning.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="set-theory-logic" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Set Theory and Mathematical Logic</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Sets, families and constructions<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Functions, equivalence and size<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Countable sets and diagonal arguments<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Comparing infinities with Cantor–Bernstein<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Orders, maximality and choice<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>First-order languages and structures<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Deduction and soundness<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Compactness and infinite graph colouring<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#sets"><span class="num">1</span><span class="side-t">Sets and infinity</span></a><a href="#orders"><span class="num">2</span><span class="side-t">Order and selection</span></a><a href="#logic"><span class="num">3</span><span class="side-t">Syntax, meaning and proof</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="set-theory-logic-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Set Theory and Mathematical Logic · Reference</div>
+  <h1 class="module-title">Bilingual glossary</h1>
+  <p class="module-lead">Use each term to locate the construction, example or proof that gives it meaning.</p></div>
+  <div class="content"><span class="section-anchor" id="sets"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Sets and infinity</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_01_EN.html#membership">Extensionality</a></td>
+<td>外延公理</td>
+<td>Sets with the same elements are equal.</td>
+</tr>
+<tr>
+<td><a href="module_01_EN.html#construction">Separation</a></td>
+<td>分离</td>
+<td>Keep the members of a given set satisfying a formula.</td>
+</tr>
+<tr>
+<td><a href="module_01_EN.html#construction">Power set</a></td>
+<td>幂集</td>
+<td>The set of all subsets, including the empty and full subsets.</td>
+</tr>
+<tr>
+<td><a href="module_02_EN.html#maps">Fibre</a></td>
+<td>纤维</td>
+<td>All inputs yielding one specified output.</td>
+</tr>
+<tr>
+<td><a href="module_02_EN.html#quotient">Equivalence class</a></td>
+<td>等价类</td>
+<td>The elements related to a given element by an equivalence relation.</td>
+</tr>
+<tr>
+<td><a href="module_02_EN.html#quotient">Quotient set</a></td>
+<td>商集</td>
+<td>The set whose elements are the distinct equivalence classes.</td>
+</tr>
+<tr>
+<td><a href="module_02_EN.html#cardinality">Cardinality</a></td>
+<td>基数</td>
+<td>Size measured up to bijection.</td>
+</tr>
+<tr>
+<td><a href="module_03_EN.html#countable">Countably infinite</a></td>
+<td>可数无穷</td>
+<td>In bijection with the natural numbers.</td>
+</tr>
+<tr>
+<td><a href="module_03_EN.html#cantor">Diagonal set</a></td>
+<td>对角集</td>
+<td>The set that disagrees with each proposed subset at its own index.</td>
+</tr>
+<tr>
+<td><a href="module_04_EN.html#continuum">Continuum</a></td>
+<td>连续统</td>
+<td>Here the size of the real line, equal to the size of the power set of the naturals.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="orders"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Order and selection</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_05_EN.html#orders">Chain</a></td>
+<td>链</td>
+<td>A subset whose elements are pairwise comparable.</td>
+</tr>
+<tr>
+<td><a href="module_05_EN.html#orders">Maximal element</a></td>
+<td>极大元</td>
+<td>No element lies strictly above it.</td>
+</tr>
+<tr>
+<td><a href="module_05_EN.html#orders">Greatest element</a></td>
+<td>最大元</td>
+<td>Above or equal to every element.</td>
+</tr>
+<tr>
+<td><a href="module_05_EN.html#choice">Choice function</a></td>
+<td>选择函数</td>
+<td>Selects one member of every indexed set.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="logic"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Syntax, meaning and proof</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_06_EN.html#syntax">Signature</a></td>
+<td>符号表</td>
+<td>Constant, function and relation symbols with prescribed arities.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#syntax">Sentence</a></td>
+<td>句子</td>
+<td>A formula with no free variable occurrences.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#semantics">Structure</a></td>
+<td>结构</td>
+<td>A domain with interpretations of the signature.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#semantics">Satisfaction</a></td>
+<td>满足</td>
+<td>Truth of a formula under a structure and assignment.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#substitution">Variable capture</a></td>
+<td>变量捕获</td>
+<td>A free variable in an inserted term becomes bound by a surrounding quantifier.</td>
+</tr>
+<tr>
+<td><a href="module_07_EN.html#consequence">Consequence</a></td>
+<td>语义后承</td>
+<td>The conclusion holds whenever all premises hold.</td>
+</tr>
+<tr>
+<td><a href="module_07_EN.html#rules">Derivation</a></td>
+<td>推导</td>
+<td>A finite proof tree built from permitted rules.</td>
+</tr>
+<tr>
+<td><a href="module_07_EN.html#soundness">Soundness</a></td>
+<td>可靠性</td>
+<td>Every derivable conclusion follows semantically from its open assumptions.</td>
+</tr>
+<tr>
+<td><a href="module_08_EN.html#compactness">Compactness</a></td>
+<td>紧致性</td>
+<td>Finite satisfiability implies satisfiability.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Set Theory and Mathematical Logic</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
