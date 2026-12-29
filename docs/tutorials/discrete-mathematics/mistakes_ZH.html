@@ -1,0 +1,35 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用小例子检查论证 · 离散数学与组合数学</title>
+  <meta name="description" content="每次只改变一个假设，找出论证中需要修正的步骤。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="discrete-mathematics" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">离散数学与组合数学</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>到底在数什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>容斥原理与禁位排列<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>至少有一个盒子会有多满？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>从最后一步建立递推式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用生成函数记录计数<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>度、游走与欧拉回路<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>人与位置的匹配<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>网络流、割与排班项目<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">如何选择计数或图论方法</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">用小例子检查论证</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#symmetry"><span class="num">1</span><span class="side-t">除数选错了</span></a><a href="#empty"><span class="num">2</span><span class="side-t">忘了空条带</span></a><a href="#hall"><span class="num">3</span><span class="side-t">只逐人检查</span></a><a href="#residual"><span class="num">4</span><span class="side-t">过早认定流量已最大</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">如何选择计数或图论方法</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">用小例子检查论证</a><a href="discrete-mathematics-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">离散数学与组合数学 · 参考</div>
+  <h1 class="module-title">用小例子检查论证</h1>
+  <p class="module-lead">每次只改变一个假设，找出论证中需要修正的步骤。</p></div>
+  <div class="content"><span class="section-anchor" id="symmetry"></span>
+<div class="section-header"><span class="section-num">1</span><h2>除数选错了</h2></div>
+<p>从两个字母中可重复地选两个，不计顺序。能用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">2^2/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/2</span></span></span></span> 吗？列出四个词 AA、AB、BA、BB。只有 AB 与 BA 合并，所以共有三种结果。只有当每个结果的表示方式一样多时，才能把总数除以统一的倍数。</p>
+<span class="section-anchor" id="empty"></span>
+<div class="section-header"><span class="section-num">2</span><h2>忘了空条带</h2></div>
+<p>在<a href="module_04_ZH.html#tiles">铺砖问题</a>中，长度为 2 的条带可用两块短砖或一块长砖覆盖。如果令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">T_0=0\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>递推式只能算出一种铺法。取走那块长砖后，余下的是一种已经完成且不含砖的铺法，应计一次。</p>
+<span class="section-anchor" id="hall"></span>
+<div class="section-header"><span class="section-num">3</span><h2>只逐人检查</h2></div>
+<p>两位申请人可能各有一个可用时段，却恰好需要同一时段。由两人组成的集合只有一个邻点。应对包括全集在内的子集检查<a href="module_07_ZH.html#hall">霍尔条件</a>。</p>
+<span class="section-anchor" id="residual"></span>
+<div class="section-header"><span class="section-num">4</span><h2>过早认定流量已最大</h2></div>
+<p>试试<a href="module_08_ZH.html#residual">五条弧的网络</a>。早先的选择可能堵住所有正向路径，但撤回一条弧上的流又能多送一个单位。断言流量最大之前，应先检查剩余网络。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">离散数学与组合数学</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

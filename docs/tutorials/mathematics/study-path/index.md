@@ -23,12 +23,12 @@ include subjects beyond this collection.
   and vector fields. Start with [Calculus](../../calculus/index.html).
 - **Linear algebra.** Study vector spaces, bases, linear maps, eigenvalues and inner products.
   In [Linear Algebra](../../linear-algebra/index.html), ask how a change of basis affects a matrix.
-- **Discrete mathematics and number theory.** Learn [counting](../../math/module_05_EN.html),
-  [recurrences](../../math/module_06_EN.html), [graphs](../../math/module_07_EN.html) and
-  [modular arithmetic](../../math/module_08_EN.html). Continue with divisibility, primes and congruences.
+- **Discrete mathematics.** Learn to count, solve recurrences and reason about graphs in
+  [Discrete Mathematics and Combinatorics](../../discrete-mathematics/index.html).
+- **Number theory.** Review [modular arithmetic](../../math/module_08_EN.html). Continue with divisibility, primes and congruences.
 - **Probability and statistics.** Work from [conditional probability](../../probability-statistics/module_01_EN.html)
   through random variables, expectation and limit theorems to [statistical inference](../../probability-statistics/module_06_EN.html).
-- **Applied mathematics.** Model change with [ordinary differential equations](../../calculus/module_13_EN.html).
+- **Applied mathematics.** Model change with [Differential Equations](../../differential-equations/index.html).
   Study [optimisation](../../math/module_19_EN.html) and learn how to estimate
   [numerical error](../../math/module_29_EN.html).
 
@@ -42,9 +42,10 @@ hypotheses matter and work out which step breaks if one is dropped.
 - [**Abstract Algebra**](../../abstract-algebra/index.html) builds on linear algebra and modular arithmetic. Study groups, rings, fields,
   homomorphisms and quotients. Find the symmetries of a square and prove that they form a group.
 
-Next, explore **metric spaces and topology** through open sets, compactness and connectedness.
-Study **geometry** through transformations, curves and surfaces, and **complex analysis** through
-holomorphic functions, contour integrals and residues.
+Next, explore [Geometry and Topology](../../geometry-topology/index.html) through transformations,
+curves, metric spaces and surfaces. After Real Analysis, study [Measure Theory](../../measure-theory/index.html)
+to understand the Lebesgue integral, or explore **complex analysis** through holomorphic functions,
+contour integrals and residues.
 
 ## 4. Choose a direction
 

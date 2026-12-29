@@ -32,6 +32,14 @@ Learn to choose a witness, disprove a universal claim and write direct, indirect
 proofs. The final project asks when counting tracks tells you whether a rail network is a tree.
 Start here if you want more practice writing arguments before Real Analysis or Abstract Algebra.
 
+### Discrete Mathematics and Combinatorics
+
+**8 modules** · [English](../discrete-mathematics/index.html) · [中文](../discrete-mathematics/index_ZH.html)
+
+Count the same objects in two ways. Derive recurrences and generating functions, then prove when a
+route can cover every street once. Use matchings and network flows to decide where an extra shift
+would let more people work.
+
 ## Calculus and analysis
 
 ### Calculus
@@ -50,6 +58,14 @@ After calculus and a first course in proof, investigate what makes the real numb
 Prove convergence, continuity and integration results, then decide when a sequence of continuous
 functions can have a discontinuous limit.
 
+### Measure Theory
+
+**8 modules** · [English](../measure-theory/index.html) · [中文](../measure-theory/index_ZH.html)
+
+Start with Real Analysis. Construct Lebesgue measure, integrate using simple functions and learn
+when you can exchange a limit with an integral. Use product measures and densities to compare
+probability laws.
+
 ## Algebra and geometry
 
 ### Linear Algebra
@@ -67,6 +83,14 @@ analysis. You can start with school algebra and the Pythagorean theorem.
 Compose symmetries of a triangle, count colourings with group actions and build a field from
 polynomials. You will need functions, equivalence relations and some proof experience.
 [Modular arithmetic](../math/module_08_EN.html) provides useful examples of rings.
+
+### Geometry and Topology
+
+**8 modules** · [English](../geometry-topology/index.html) · [中文](../geometry-topology/index_ZH.html)
+
+Explore distances and curvature, then use open sets to define continuity. Learn how compactness
+and connectedness distinguish spaces. Compare a sphere with a torus by counting vertices, edges
+and faces. You can start the topology sequence at Module 3.
 
 ## Probability and AI
 
@@ -87,6 +111,14 @@ Then explore diffusion, attention, reinforcement learning and the numerical cost
 serving models. Each topic links to applications in the [AI series](../ai/index.html).
 
 ## Applied mathematics
+
+### Differential Equations
+
+**8 modules** · [English](../differential-equations/index.html) · [中文](../differential-equations/index_ZH.html)
+
+Model cooling and vibrations, find equilibria and analyse how they change. Compare what happens
+to the same initial shape in a heat equation and a wave equation. Review derivatives and integrals
+before starting, and eigenvectors before studying systems.
 
 ### Control Theory
 

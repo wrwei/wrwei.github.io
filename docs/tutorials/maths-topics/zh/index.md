@@ -10,12 +10,16 @@
 |---|---|
 | [计算机科学与人工智能的数学基础](../../math/index_ZH.html) | 数学基础 |
 | [数学推理与证明](../../mathematical-proof/index_ZH.html) | 数学证明 |
+| [离散数学与组合数学](../../discrete-mathematics/index_ZH.html) | 离散数学 |
 | [微积分](../../calculus/index_ZH.html) | 微积分 |
 | [实分析](../../real-analysis/index_ZH.html) | 实分析 |
+| [测度论](../../measure-theory/index_ZH.html) | 测度论 |
 | [线性代数](../../linear-algebra/index_ZH.html) | 线性代数 |
 | [抽象代数](../../abstract-algebra/index_ZH.html) | 抽象代数 |
+| [几何与拓扑](../../geometry-topology/index_ZH.html) | 几何与拓扑 |
 | [概率论与数理统计](../../probability-statistics/index_ZH.html) | 概率与统计 |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | AI 数学 |
+| [微分方程](../../differential-equations/index_ZH.html) | 微分方程 |
 | [控制理论](../../control/index_ZH.html) | 控制理论 |
 
 | 相关系列 | 简称 |
@@ -26,7 +30,7 @@
 | [从机器学习到大语言模型](../../ai/index_ZH.html) | AI |
 | [AI 系统](../../ai-systems/index_ZH.html) | AI 系统 |
 
-## 数学语言、逻辑与离散数学
+## 数学语言、逻辑与证明
 
 | 主题 | 讲授位置 |
 |---|---|
@@ -39,6 +43,11 @@
 | 反证法与最小反例 | 数学证明 [5](../../mathematical-proof/module_05_ZH.html) |
 | 存在性与唯一性 | 数学证明 [6](../../mathematical-proof/module_06_ZH.html) |
 | 证明与归纳 | 数学证明 [7](../../mathematical-proof/module_07_ZH.html) · 形式化方法 [5](../../formal-methods/module_05_ZH.html), [6](../../formal-methods/module_06_ZH.html), [11](../../formal-methods/module_11_ZH.html) · 数学基础 [4](../../math/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
+
+## 离散数学与组合数学
+
+| 主题 | 讲授位置 |
+|---|---|
 | 计数与有限概率 | 数学基础 [5](../../math/module_05_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
 | 数列、求和、递推与增长率 | 数学基础 [6](../../math/module_06_ZH.html) · 计算机科学基础 [5](../../cs/module_05_ZH.html) |
 | 图、树与最短路径 | 数学基础 [7](../../math/module_07_ZH.html) · 计算机科学基础 [7](../../cs/module_07_ZH.html) |
@@ -48,6 +57,12 @@
 | 模运算与代数结构 | 数学基础 [8](../../math/module_08_ZH.html) |
 | 可计算性与形式语言 | 计算机科学基础 [13](../../cs/module_13_ZH.html) |
 | 机器检验的证明 | 形式化方法 [7](../../formal-methods/module_07_ZH.html), [8](../../formal-methods/module_08_ZH.html), [9](../../formal-methods/module_09_ZH.html), [10](../../formal-methods/module_10_ZH.html), [11](../../formal-methods/module_11_ZH.html), [12](../../formal-methods/module_12_ZH.html), [13](../../formal-methods/module_13_ZH.html), [14](../../formal-methods/module_14_ZH.html) |
+| 双射与双计数 | 离散数学 [1](../../discrete-mathematics/module_01_ZH.html) |
+| 容斥原理与抽屉原理 | 离散数学 [2](../../discrete-mathematics/module_02_ZH.html), [3](../../discrete-mathematics/module_03_ZH.html) |
+| 递推关系与生成函数 | 离散数学 [4](../../discrete-mathematics/module_04_ZH.html), [5](../../discrete-mathematics/module_05_ZH.html) |
+| 度数与欧拉回路 | 离散数学 [6](../../discrete-mathematics/module_06_ZH.html) |
+| 匹配与霍尔定理 | 离散数学 [7](../../discrete-mathematics/module_07_ZH.html) |
+| 最大流与最小割 | 离散数学 [8](../../discrete-mathematics/module_08_ZH.html) |
 
 ## 微积分与分析
 
@@ -63,13 +78,24 @@
 | 导数 | 微积分 [4](../../calculus/module_04_ZH.html), [5](../../calculus/module_05_ZH.html), [6](../../calculus/module_06_ZH.html), [7](../../calculus/module_07_ZH.html) · 数学基础 [16](../../math/module_16_ZH.html) |
 | 函数图像与一元优化 | 微积分 [8](../../calculus/module_08_ZH.html) |
 | 积分 | 微积分 [9](../../calculus/module_09_ZH.html), [10](../../calculus/module_10_ZH.html), [11](../../calculus/module_11_ZH.html), [12](../../calculus/module_12_ZH.html) · 数学基础 [17](../../math/module_17_ZH.html) |
-| 常微分方程 | 微积分 [13](../../calculus/module_13_ZH.html) · 控制理论 [2](../../control/module_02_ZH.html) · 数学基础 [17](../../math/module_17_ZH.html#s6) |
+| 常微分方程 | 微分方程 [1](../../differential-equations/module_01_ZH.html), [2](../../differential-equations/module_02_ZH.html), [3](../../differential-equations/module_03_ZH.html) · 微积分 [13](../../calculus/module_13_ZH.html) · 控制理论 [2](../../control/module_02_ZH.html) · 数学基础 [17](../../math/module_17_ZH.html#s6) |
 | 数列、级数与泰勒级数 | 微积分 [14](../../calculus/module_14_ZH.html), [15](../../calculus/module_15_ZH.html) · 数学基础 [15](../../math/module_15_ZH.html), [16](../../math/module_16_ZH.html) |
 | 复数与欧拉公式 | 微积分 [15](../../calculus/module_15_ZH.html#euler) · 控制理论 [3](../../control/module_03_ZH.html#complex) |
 | 不动点与压缩映射 | 数学基础 [15](../../math/module_15_ZH.html#s6) · 强化学习 [3](../../rl/module_03_ZH.html#contraction) |
 | 曲线、偏导数与重积分 | 微积分 [16](../../calculus/module_16_ZH.html), [17](../../calculus/module_17_ZH.html), [18](../../calculus/module_18_ZH.html), [19](../../calculus/module_19_ZH.html) · 数学基础 [18](../../math/module_18_ZH.html) |
 | 向量微积分 | 微积分 [20](../../calculus/module_20_ZH.html) |
 | 矩阵微积分与自动微分 | 数学基础 [18](../../math/module_18_ZH.html) |
+
+## 测度论
+
+| 主题 | 讲授位置 |
+|---|---|
+| σ 代数与测度 | 测度论 [1](../../measure-theory/module_01_ZH.html), [2](../../measure-theory/module_02_ZH.html) |
+| 外测度与勒贝格测度 | 测度论 [3](../../measure-theory/module_03_ZH.html) |
+| 可测函数与几乎处处 | 测度论 [4](../../measure-theory/module_04_ZH.html) |
+| 勒贝格积分、单调收敛与控制收敛 | 测度论 [5](../../measure-theory/module_05_ZH.html), [6](../../measure-theory/module_06_ZH.html) |
+| 乘积测度与累次积分 | 测度论 [7](../../measure-theory/module_07_ZH.html) |
+| 密度与测度变换 | 测度论 [8](../../measure-theory/module_08_ZH.html) |
 
 ## 线性代数
 
@@ -97,6 +123,16 @@
 | 群作用与计数 | 抽象代数 [5](../../abstract-algebra/module_05_ZH.html) |
 | 环、单位、理想与商环 | 抽象代数 [6](../../abstract-algebra/module_06_ZH.html), [7](../../abstract-algebra/module_07_ZH.html) |
 | 多项式与扩域 | 抽象代数 [8](../../abstract-algebra/module_08_ZH.html) |
+
+## 几何与拓扑
+
+| 主题 | 讲授位置 |
+|---|---|
+| 欧氏运动、曲线与曲率 | 几何与拓扑 [1](../../geometry-topology/module_01_ZH.html), [2](../../geometry-topology/module_02_ZH.html) |
+| 度量空间与拓扑 | 几何与拓扑 [3](../../geometry-topology/module_03_ZH.html), [4](../../geometry-topology/module_04_ZH.html) |
+| 连续性与同胚 | 几何与拓扑 [5](../../geometry-topology/module_05_ZH.html) |
+| 紧致性与连通性 | 几何与拓扑 [6](../../geometry-topology/module_06_ZH.html), [7](../../geometry-topology/module_07_ZH.html) |
+| 曲面与欧拉示性数 | 几何与拓扑 [8](../../geometry-topology/module_08_ZH.html) |
 
 ## 概率、统计与信息论
 
@@ -151,12 +187,23 @@
 | 策略梯度 | AI 数学 [12](../../ai-maths/module_12_ZH.html) · 强化学习 [9](../../rl/module_09_ZH.html) |
 | PPO、KL 估计与偏好优化 | AI 数学 [13](../../ai-maths/module_13_ZH.html), [14](../../ai-maths/module_14_ZH.html) · 强化学习 [10](../../rl/module_10_ZH.html) |
 
+## 微分方程
+
+| 主题 | 讲授位置 |
+|---|---|
+| 初值、唯一性与外力 | 微分方程 [1](../../differential-equations/module_01_ZH.html), [2](../../differential-equations/module_02_ZH.html) |
+| 振动与共振 | 微分方程 [3](../../differential-equations/module_03_ZH.html) |
+| 线性系统、相线与分岔 | 微分方程 [4](../../differential-equations/module_04_ZH.html), [5](../../differential-equations/module_05_ZH.html) |
+| 边值与特征函数 | 微分方程 [6](../../differential-equations/module_06_ZH.html) |
+| 傅里叶级数与热方程 | 微分方程 [7](../../differential-equations/module_07_ZH.html) |
+| 输运与波动方程 | 微分方程 [8](../../differential-equations/module_08_ZH.html) |
+
 ## 动态系统与控制
 
 | 主题 | 讲授位置 |
 |---|---|
 | 反馈、开环与闭环 | 控制理论 [1](../../control/module_01_ZH.html) |
-| 状态空间模型与线性化 | 控制理论 [2](../../control/module_02_ZH.html) |
+| 状态空间模型与线性化 | 微分方程 [4](../../differential-equations/module_04_ZH.html), [5](../../differential-equations/module_05_ZH.html) · 控制理论 [2](../../control/module_02_ZH.html) |
 | 传递函数、极点与拉普拉斯变换 | 控制理论 [3](../../control/module_03_ZH.html) |
 | PID 控制 | 控制理论 [4](../../control/module_04_ZH.html) |
 | 频率响应与伯德图 | 控制理论 [5](../../control/module_05_ZH.html) |

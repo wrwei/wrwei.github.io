@@ -1,0 +1,38 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 测度论</title>
+  <meta name="description" content="从术语回到最初引入它的课程。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="measure-theory" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">测度论</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>σ 代数与可测集<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>测度与可数可加性<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>外测度与勒贝格测度<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>可测函数与几乎处处<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>非负函数的积分与单调收敛<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>可积性与控制收敛<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>乘积测度与累次积分<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>密度与换测度<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式与收敛判据</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#sets"><span class="num">1</span><span class="side-t">集合</span></a><a href="#functions"><span class="num">2</span><span class="side-t">函数与测度</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式与收敛判据</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="measure-theory-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">测度论 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">从术语回到最初引入它的课程。</p></div>
+  <div class="content"><span class="section-anchor" id="sets"></span>
+<div class="section-header"><span class="section-num">1</span><h2>集合</h2></div>
+<p><strong><a href="module_01_ZH.html#sensor">σ 代数</a></strong>是包含全空间并对补与可数并封闭的子集族。</p>
+<p><strong><a href="module_01_ZH.html#borel">博雷尔集</a></strong>是开集生成的 σ 代数中的元素。</p>
+<p><strong><a href="module_02_ZH.html#measure">测度</a></strong>是可测集上的非负可数可加集合函数，在空集上取零。</p>
+<p><strong><a href="module_03_ZH.html#outer">外测度</a></strong>定义在所有子集上，非负、单调、具有可数次可加性，在空集上取零。勒贝格外测度使用区间覆盖。</p>
+<p><strong><a href="module_03_ZH.html#null">零测集与完备性</a></strong>。零测集是测度为零的可测集。若每个零测集的所有子集都可测，则称测度完备。</p>
+<span class="section-anchor" id="functions"></span>
+<div class="section-header"><span class="section-num">2</span><h2>函数与测度</h2></div>
+<p><strong><a href="module_04_ZH.html#thresholds">可测函数</a></strong>指对每个实数阈值，严格超过该阈值的点所成集合都可测的函数。</p>
+<p><strong><a href="module_04_ZH.html#simple">简单函数</a></strong>是只取有限多个值的可测实函数。示性函数只取零或一。</p>
+<p><strong><a href="module_04_ZH.html#ae">几乎处处</a></strong>指某个可测零测集之外的所有点，所用的测度必须明确。</p>
+<p><strong><a href="module_06_ZH.html#signed">可积</a></strong>表示绝对值的积分有限。按几乎处处相等划分所得的等价类组成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mn>1</mn></msup><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">L^1\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+<p><strong><a href="module_07_ZH.html#product">σ 有限测度</a></strong>允许把空间用可数个有限测度的可测集覆盖。</p>
+<p><strong><a href="module_08_ZH.html#density">密度</a></strong>是非负可测函数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">h\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>其在每个可测集上关于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span></span></span></span> 的积分等于该集合的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi></mrow><annotation encoding="application/x-tex">\nu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0637em;">ν</span></span></span></span> 测度。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">测度论</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

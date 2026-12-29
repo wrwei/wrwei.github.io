@@ -1,0 +1,41 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 离散数学与组合数学</title>
+  <meta name="description" content="每个术语都配有在题目中识别它的办法。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="discrete-mathematics" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">离散数学与组合数学</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>到底在数什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>容斥原理与禁位排列<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>至少有一个盒子会有多满？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>从最后一步建立递推式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用生成函数记录计数<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>度、游走与欧拉回路<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>人与位置的匹配<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>网络流、割与排班项目<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">如何选择计数或图论方法</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">用小例子检查论证</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#counting"><span class="num">1</span><span class="side-t">计数</span></a><a href="#graphs"><span class="num">2</span><span class="side-t">图</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">如何选择计数或图论方法</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">用小例子检查论证</a><a href="discrete-mathematics-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">离散数学与组合数学 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">每个术语都配有在题目中识别它的办法。</p></div>
+  <div class="content"><span class="section-anchor" id="counting"></span>
+<div class="section-header"><span class="section-num">1</span><h2>计数</h2></div>
+<ul>
+<li><strong>双射</strong>。两边每个对象都恰好有一个搭档。试着写出逆映射。</li>
+<li><strong>错排</strong>。每个对象都离开原位的排列。</li>
+<li><strong>前缀和</strong>。前若干项的总和。别忘了空前缀的和为零。</li>
+<li><strong>递推关系</strong>。由前面的项求后面项的规则。应给出足够的初值以唯一确定数列。</li>
+<li><strong>普通生成函数</strong>。一种形式幂级数，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">x^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> 的系数就是规模为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 时的计数。</li>
+</ul>
+<span class="section-anchor" id="graphs"></span>
+<div class="section-header"><span class="section-num">2</span><h2>图</h2></div>
+<ul>
+<li><strong>迹</strong>。边不重复的游走。经过全部边的闭迹就是欧拉回路。</li>
+<li><strong>匹配</strong>。所选的任意两条边都没有公共端点。</li>
+<li><strong>匹配的增广路</strong>。连接两个不同未匹配顶点的路径，未选边和已选边交替出现，首尾都是未选边。</li>
+<li><strong>剩余容量</strong>。还能沿弧增加的流量，或者沿反向撤回的流量。</li>
+<li><strong>割</strong>。把顶点分成两侧，使源点与汇点分居两侧。割容量等于从源点侧指向汇点侧的所有原始弧的容量之和。</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">离散数学与组合数学</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

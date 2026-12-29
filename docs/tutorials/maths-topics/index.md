@@ -10,12 +10,16 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 |---|---|
 | [Mathematical Foundations for Computer Science and AI](../math/index.html) | Mathematical Foundations |
 | [Mathematical Reasoning and Proof](../mathematical-proof/index.html) | Proof |
+| [Discrete Mathematics and Combinatorics](../discrete-mathematics/index.html) | Discrete Maths |
 | [Calculus](../calculus/index.html) | Calculus |
 | [Real Analysis](../real-analysis/index.html) | Real Analysis |
+| [Measure Theory](../measure-theory/index.html) | Measure Theory |
 | [Linear Algebra](../linear-algebra/index.html) | Linear Algebra |
 | [Abstract Algebra](../abstract-algebra/index.html) | Abstract Algebra |
+| [Geometry and Topology](../geometry-topology/index.html) | Geometry and Topology |
 | [Probability and Mathematical Statistics](../probability-statistics/index.html) | Probability and Statistics |
 | [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
+| [Differential Equations](../differential-equations/index.html) | Differential Equations |
 | [Control Theory](../control/index.html) | Control Theory |
 
 | Related series | Short name |
@@ -26,7 +30,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [From Machine Learning to Large Language Models](../ai/index.html) | AI |
 | [Systems for AI](../ai-systems/index.html) | Systems for AI |
 
-## Language, logic and discrete mathematics
+## Language, logic and proof
 
 | Topic | Where it is taught |
 |---|---|
@@ -39,6 +43,11 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Contradiction and least counterexamples | Proof [5](../mathematical-proof/module_05_EN.html) |
 | Existence and uniqueness | Proof [6](../mathematical-proof/module_06_EN.html) |
 | Proof and induction | Proof [7](../mathematical-proof/module_07_EN.html) · Formal Methods [5](../formal-methods/module_05_EN.html), [6](../formal-methods/module_06_EN.html), [11](../formal-methods/module_11_EN.html) · Mathematical Foundations [4](../math/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+
+## Discrete mathematics and combinatorics
+
+| Topic | Where it is taught |
+|---|---|
 | Counting and finite probability | Mathematical Foundations [5](../math/module_05_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
 | Sequences, sums, recurrences and growth rates | Mathematical Foundations [6](../math/module_06_EN.html) · CS Fundamentals [5](../cs/module_05_EN.html) |
 | Graphs, trees and shortest paths | Mathematical Foundations [7](../math/module_07_EN.html) · CS Fundamentals [7](../cs/module_07_EN.html) |
@@ -48,6 +57,12 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Modular arithmetic and algebraic structures | Mathematical Foundations [8](../math/module_08_EN.html) |
 | Computability and formal languages | CS Fundamentals [13](../cs/module_13_EN.html) |
 | Machine-checked proof | Formal Methods [7](../formal-methods/module_07_EN.html), [8](../formal-methods/module_08_EN.html), [9](../formal-methods/module_09_EN.html), [10](../formal-methods/module_10_EN.html), [11](../formal-methods/module_11_EN.html), [12](../formal-methods/module_12_EN.html), [13](../formal-methods/module_13_EN.html), [14](../formal-methods/module_14_EN.html) |
+| Bijections and double counting | Discrete Maths [1](../discrete-mathematics/module_01_EN.html) |
+| Inclusion–exclusion and the pigeonhole principle | Discrete Maths [2](../discrete-mathematics/module_02_EN.html), [3](../discrete-mathematics/module_03_EN.html) |
+| Recurrences and generating functions | Discrete Maths [4](../discrete-mathematics/module_04_EN.html), [5](../discrete-mathematics/module_05_EN.html) |
+| Degrees and Euler tours | Discrete Maths [6](../discrete-mathematics/module_06_EN.html) |
+| Matchings and Hall's theorem | Discrete Maths [7](../discrete-mathematics/module_07_EN.html) |
+| Maximum flows and minimum cuts | Discrete Maths [8](../discrete-mathematics/module_08_EN.html) |
 
 ## Calculus and analysis
 
@@ -63,13 +78,24 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Derivatives | Calculus [4](../calculus/module_04_EN.html), [5](../calculus/module_05_EN.html), [6](../calculus/module_06_EN.html), [7](../calculus/module_07_EN.html) · Mathematical Foundations [16](../math/module_16_EN.html) |
 | The shape of a graph and optimisation in one variable | Calculus [8](../calculus/module_08_EN.html) |
 | Integrals | Calculus [9](../calculus/module_09_EN.html), [10](../calculus/module_10_EN.html), [11](../calculus/module_11_EN.html), [12](../calculus/module_12_EN.html) · Mathematical Foundations [17](../math/module_17_EN.html) |
-| Ordinary differential equations | Calculus [13](../calculus/module_13_EN.html) · Control Theory [2](../control/module_02_EN.html) · Mathematical Foundations [17](../math/module_17_EN.html#s6) |
+| Ordinary differential equations | Differential Equations [1](../differential-equations/module_01_EN.html), [2](../differential-equations/module_02_EN.html), [3](../differential-equations/module_03_EN.html) · Calculus [13](../calculus/module_13_EN.html) · Control Theory [2](../control/module_02_EN.html) · Mathematical Foundations [17](../math/module_17_EN.html#s6) |
 | Sequences, series and Taylor series | Calculus [14](../calculus/module_14_EN.html), [15](../calculus/module_15_EN.html) · Mathematical Foundations [15](../math/module_15_EN.html), [16](../math/module_16_EN.html) |
 | Complex numbers and Euler's formula | Calculus [15](../calculus/module_15_EN.html#euler) · Control Theory [3](../control/module_03_EN.html#complex) |
 | Fixed points and contraction mappings | Mathematical Foundations [15](../math/module_15_EN.html#s6) · Reinforcement Learning [3](../rl/module_03_EN.html#contraction) |
 | Curves, partial derivatives and multiple integrals | Calculus [16](../calculus/module_16_EN.html), [17](../calculus/module_17_EN.html), [18](../calculus/module_18_EN.html), [19](../calculus/module_19_EN.html) · Mathematical Foundations [18](../math/module_18_EN.html) |
 | Vector calculus | Calculus [20](../calculus/module_20_EN.html) |
 | Matrix calculus and automatic differentiation | Mathematical Foundations [18](../math/module_18_EN.html) |
+
+## Measure theory
+
+| Topic | Where it is taught |
+|---|---|
+| Sigma-algebras and measures | Measure Theory [1](../measure-theory/module_01_EN.html), [2](../measure-theory/module_02_EN.html) |
+| Outer measure and Lebesgue measure | Measure Theory [3](../measure-theory/module_03_EN.html) |
+| Measurable functions and almost everywhere | Measure Theory [4](../measure-theory/module_04_EN.html) |
+| Lebesgue integrals, monotone and dominated convergence | Measure Theory [5](../measure-theory/module_05_EN.html), [6](../measure-theory/module_06_EN.html) |
+| Product measures and iterated integrals | Measure Theory [7](../measure-theory/module_07_EN.html) |
+| Densities and changes of measure | Measure Theory [8](../measure-theory/module_08_EN.html) |
 
 ## Linear algebra
 
@@ -97,6 +123,16 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Group actions and counting | Abstract Algebra [5](../abstract-algebra/module_05_EN.html) |
 | Rings, units, ideals and quotient rings | Abstract Algebra [6](../abstract-algebra/module_06_EN.html), [7](../abstract-algebra/module_07_EN.html) |
 | Polynomials and field extensions | Abstract Algebra [8](../abstract-algebra/module_08_EN.html) |
+
+## Geometry and topology
+
+| Topic | Where it is taught |
+|---|---|
+| Euclidean motions, curves and curvature | Geometry and Topology [1](../geometry-topology/module_01_EN.html), [2](../geometry-topology/module_02_EN.html) |
+| Metric spaces and topologies | Geometry and Topology [3](../geometry-topology/module_03_EN.html), [4](../geometry-topology/module_04_EN.html) |
+| Continuity and homeomorphisms | Geometry and Topology [5](../geometry-topology/module_05_EN.html) |
+| Compactness and connectedness | Geometry and Topology [6](../geometry-topology/module_06_EN.html), [7](../geometry-topology/module_07_EN.html) |
+| Surfaces and the Euler characteristic | Geometry and Topology [8](../geometry-topology/module_08_EN.html) |
 
 ## Probability, statistics and information
 
@@ -151,12 +187,23 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Policy gradients | Maths for AI [12](../ai-maths/module_12_EN.html) · Reinforcement Learning [9](../rl/module_09_EN.html) |
 | PPO, estimating KL and preference optimisation | Maths for AI [13](../ai-maths/module_13_EN.html), [14](../ai-maths/module_14_EN.html) · Reinforcement Learning [10](../rl/module_10_EN.html) |
 
+## Differential equations
+
+| Topic | Where it is taught |
+|---|---|
+| Initial values, uniqueness and forcing | Differential Equations [1](../differential-equations/module_01_EN.html), [2](../differential-equations/module_02_EN.html) |
+| Oscillations and resonance | Differential Equations [3](../differential-equations/module_03_EN.html) |
+| Linear systems, phase lines and bifurcations | Differential Equations [4](../differential-equations/module_04_EN.html), [5](../differential-equations/module_05_EN.html) |
+| Boundary values and eigenfunctions | Differential Equations [6](../differential-equations/module_06_EN.html) |
+| Fourier series and the heat equation | Differential Equations [7](../differential-equations/module_07_EN.html) |
+| Transport and the wave equation | Differential Equations [8](../differential-equations/module_08_EN.html) |
+
 ## Dynamics and control
 
 | Topic | Where it is taught |
 |---|---|
 | Feedback, open and closed loops | Control Theory [1](../control/module_01_EN.html) |
-| State-space models and linearisation | Control Theory [2](../control/module_02_EN.html) |
+| State-space models and linearisation | Differential Equations [4](../differential-equations/module_04_EN.html), [5](../differential-equations/module_05_EN.html) · Control Theory [2](../control/module_02_EN.html) |
 | Transfer functions, poles and the Laplace transform | Control Theory [3](../control/module_03_EN.html) |
 | PID control | Control Theory [4](../control/module_04_EN.html) |
 | Frequency response and Bode plots | Control Theory [5](../control/module_05_EN.html) |

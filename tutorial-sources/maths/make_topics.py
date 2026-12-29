@@ -8,12 +8,16 @@ MATHS = {  # key: (folder, English short name, Chinese short name, English full 
     "F": ("math", "Mathematical Foundations", "数学基础",
           "Mathematical Foundations for Computer Science and AI", "计算机科学与人工智能的数学基础"),
     "P": ("mathematical-proof", "Proof", "数学证明", "Mathematical Reasoning and Proof", "数学推理与证明"),
+    "DM": ("discrete-mathematics", "Discrete Maths", "离散数学", "Discrete Mathematics and Combinatorics", "离散数学与组合数学"),
     "C": ("calculus", "Calculus", "微积分", "Calculus", "微积分"),
     "RA": ("real-analysis", "Real Analysis", "实分析", "Real Analysis", "实分析"),
+    "MT": ("measure-theory", "Measure Theory", "测度论", "Measure Theory", "测度论"),
     "LA": ("linear-algebra", "Linear Algebra", "线性代数", "Linear Algebra", "线性代数"),
     "AA": ("abstract-algebra", "Abstract Algebra", "抽象代数", "Abstract Algebra", "抽象代数"),
+    "GT": ("geometry-topology", "Geometry and Topology", "几何与拓扑", "Geometry and Topology", "几何与拓扑"),
     "PS": ("probability-statistics", "Probability and Statistics", "概率与统计", "Probability and Mathematical Statistics", "概率论与数理统计"),
     "AIM": ("ai-maths", "Maths for AI", "AI 数学", "Maths for AI and LLMs", "AI 与大语言模型的数学基础"),
+    "DE": ("differential-equations", "Differential Equations", "微分方程", "Differential Equations", "微分方程"),
     "CT": ("control", "Control Theory", "控制理论", "Control Theory", "控制理论"),
 }
 RELATED = {
@@ -28,7 +32,7 @@ SERIES = {**MATHS, **RELATED}
 # (English section, Chinese section, [(English topic, Chinese topic, [(series, [modules]), ...]), ...])
 # Use a module number for a whole lesson or (number, section ID) for a specific topic.
 TABLE = [
-    ("Language, logic and discrete mathematics", "数学语言、逻辑与离散数学", [
+    ("Language, logic and proof", "数学语言、逻辑与证明", [
         ("Algebra refresher", "代数复习", [("F", [0])]),
         ("Mathematical language, numbers and functions", "数学语言、数与函数", [("F", [1]), ("C", [1])]),
         ("Logic and quantifiers", "逻辑与量词", [("P", [1]), ("I", [2, 3]), ("F", [2]), ("CS", [4])]),
@@ -38,6 +42,8 @@ TABLE = [
         ("Contradiction and least counterexamples", "反证法与最小反例", [("P", [5])]),
         ("Existence and uniqueness", "存在性与唯一性", [("P", [6])]),
         ("Proof and induction", "证明与归纳", [("P", [7]), ("I", [5, 6, 11]), ("F", [4]), ("CS", [4])]),
+    ]),
+    ("Discrete mathematics and combinatorics", "离散数学与组合数学", [
         ("Counting and finite probability", "计数与有限概率", [("F", [5]), ("CS", [4])]),
         ("Sequences, sums, recurrences and growth rates", "数列、求和、递推与增长率", [("F", [6]), ("CS", [5])]),
         ("Graphs, trees and shortest paths", "图、树与最短路径", [("F", [7]), ("CS", [7])]),
@@ -47,6 +53,12 @@ TABLE = [
         ("Modular arithmetic and algebraic structures", "模运算与代数结构", [("F", [8])]),
         ("Computability and formal languages", "可计算性与形式语言", [("CS", [13])]),
         ("Machine-checked proof", "机器检验的证明", [("I", [7, 8, 9, 10, 11, 12, 13, 14])]),
+        ("Bijections and double counting", "双射与双计数", [("DM", [1])]),
+        ("Inclusion–exclusion and the pigeonhole principle", "容斥原理与抽屉原理", [("DM", [2, 3])]),
+        ("Recurrences and generating functions", "递推关系与生成函数", [("DM", [4, 5])]),
+        ("Degrees and Euler tours", "度数与欧拉回路", [("DM", [6])]),
+        ("Matchings and Hall's theorem", "匹配与霍尔定理", [("DM", [7])]),
+        ("Maximum flows and minimum cuts", "最大流与最小割", [("DM", [8])]),
     ]),
     ("Calculus and analysis", "微积分与分析", [
         ("Bounds, completeness and Cauchy sequences", "上下界、完备性与柯西序列", [("RA", [1, 2])]),
@@ -59,13 +71,21 @@ TABLE = [
         ("Derivatives", "导数", [("C", [4, 5, 6, 7]), ("F", [16])]),
         ("The shape of a graph and optimisation in one variable", "函数图像与一元优化", [("C", [8])]),
         ("Integrals", "积分", [("C", [9, 10, 11, 12]), ("F", [17])]),
-        ("Ordinary differential equations", "常微分方程", [("C", [13]), ("CT", [2]), ("F", [(17, "s6")])]),
+        ("Ordinary differential equations", "常微分方程", [("DE", [1, 2, 3]), ("C", [13]), ("CT", [2]), ("F", [(17, "s6")])]),
         ("Sequences, series and Taylor series", "数列、级数与泰勒级数", [("C", [14, 15]), ("F", [15, 16])]),
         ("Complex numbers and Euler's formula", "复数与欧拉公式", [("C", [(15, "euler")]), ("CT", [(3, "complex")])]),
         ("Fixed points and contraction mappings", "不动点与压缩映射", [("F", [(15, "s6")]), ("RL", [(3, "contraction")])]),
         ("Curves, partial derivatives and multiple integrals", "曲线、偏导数与重积分", [("C", [16, 17, 18, 19]), ("F", [18])]),
         ("Vector calculus", "向量微积分", [("C", [20])]),
         ("Matrix calculus and automatic differentiation", "矩阵微积分与自动微分", [("F", [18])]),
+    ]),
+    ("Measure theory", "测度论", [
+        ("Sigma-algebras and measures", "σ 代数与测度", [("MT", [1, 2])]),
+        ("Outer measure and Lebesgue measure", "外测度与勒贝格测度", [("MT", [3])]),
+        ("Measurable functions and almost everywhere", "可测函数与几乎处处", [("MT", [4])]),
+        ("Lebesgue integrals, monotone and dominated convergence", "勒贝格积分、单调收敛与控制收敛", [("MT", [5, 6])]),
+        ("Product measures and iterated integrals", "乘积测度与累次积分", [("MT", [7])]),
+        ("Densities and changes of measure", "密度与测度变换", [("MT", [8])]),
     ]),
     ("Linear algebra", "线性代数", [
         ("Vectors and dot products", "向量与点积", [("LA", [1]), ("F", [9])]),
@@ -87,6 +107,13 @@ TABLE = [
         ("Group actions and counting", "群作用与计数", [("AA", [5])]),
         ("Rings, units, ideals and quotient rings", "环、单位、理想与商环", [("AA", [6, 7])]),
         ("Polynomials and field extensions", "多项式与扩域", [("AA", [8])]),
+    ]),
+    ("Geometry and topology", "几何与拓扑", [
+        ("Euclidean motions, curves and curvature", "欧氏运动、曲线与曲率", [("GT", [1, 2])]),
+        ("Metric spaces and topologies", "度量空间与拓扑", [("GT", [3, 4])]),
+        ("Continuity and homeomorphisms", "连续性与同胚", [("GT", [5])]),
+        ("Compactness and connectedness", "紧致性与连通性", [("GT", [6, 7])]),
+        ("Surfaces and the Euler characteristic", "曲面与欧拉示性数", [("GT", [8])]),
     ]),
     ("Probability, statistics and information", "概率、统计与信息论", [
         ("Conditional probability and independence", "条件概率与独立性", [("PS", [1])]),
@@ -132,9 +159,17 @@ TABLE = [
         ("Policy gradients", "策略梯度", [("AIM", [12]), ("RL", [9])]),
         ("PPO, estimating KL and preference optimisation", "PPO、KL 估计与偏好优化", [("AIM", [13, 14]), ("RL", [10])]),
     ]),
+    ("Differential equations", "微分方程", [
+        ("Initial values, uniqueness and forcing", "初值、唯一性与外力", [("DE", [1, 2])]),
+        ("Oscillations and resonance", "振动与共振", [("DE", [3])]),
+        ("Linear systems, phase lines and bifurcations", "线性系统、相线与分岔", [("DE", [4, 5])]),
+        ("Boundary values and eigenfunctions", "边值与特征函数", [("DE", [6])]),
+        ("Fourier series and the heat equation", "傅里叶级数与热方程", [("DE", [7])]),
+        ("Transport and the wave equation", "输运与波动方程", [("DE", [8])]),
+    ]),
     ("Dynamics and control", "动态系统与控制", [
         ("Feedback, open and closed loops", "反馈、开环与闭环", [("CT", [1])]),
-        ("State-space models and linearisation", "状态空间模型与线性化", [("CT", [2])]),
+        ("State-space models and linearisation", "状态空间模型与线性化", [("DE", [4, 5]), ("CT", [2])]),
         ("Transfer functions, poles and the Laplace transform", "传递函数、极点与拉普拉斯变换", [("CT", [3])]),
         ("PID control", "PID 控制", [("CT", [4])]),
         ("Frequency response and Bode plots", "频率响应与伯德图", [("CT", [5])]),
