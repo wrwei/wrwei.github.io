@@ -1,0 +1,57 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Measure-Theoretic Probability</title>
+  <meta name="description" content="Use these terms to identify the sample space, the available information and the strength of a convergence claim.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="measure-probability" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Measure-Theoretic Probability</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Probability spaces and distributions<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Independence and tail events<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Modes of convergence and uniform integrability<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Conditional expectation<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Martingale convergence<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Independent sums and strong laws<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Characteristic functions and the central limit theorem<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Changing probability measures<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#laws"><span class="num">1</span><span class="side-t">Outcomes and information</span></a><a href="#convergence"><span class="num">2</span><span class="side-t">Limits</span></a><a href="#applications"><span class="num">3</span><span class="side-t">Sums and changes of law</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="measure-probability-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Measure-Theoretic Probability · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Use these terms to identify the sample space, the available information and the strength of a convergence claim.</p></div>
+  <div class="content"><span class="section-anchor" id="laws"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Outcomes and information</h2></div>
+<ul>
+<li><strong><a href="module_01_EN.html#space">Probability space</a> · 概率空间.</strong> A set of outcomes with a sigma-algebra of events and a probability measure of total mass one.</li>
+<li><strong><a href="module_01_EN.html#space">Random variable</a> · 随机变量.</strong> A measurable map from outcomes to a value space, usually the real line here.</li>
+<li><strong><a href="module_01_EN.html#space">Pushforward law</a> · 推前分布.</strong> The probability measure on observed values obtained by taking preimages of measurable sets.</li>
+<li><strong><a href="module_01_EN.html#cdf">Atom of a real law</a> · 实值分布的原子.</strong> A point receiving positive probability, detected by a jump of the distribution function.</li>
+<li><strong><a href="module_01_EN.html#quantile">Quantile function</a> · 分位数函数.</strong> The first threshold where the distribution function reaches or exceeds a specified probability strictly between zero and one.</li>
+<li><strong><a href="module_02_EN.html#blocks">Cylinder event</a> · 柱集事件.</strong> An event specified by finitely many coordinates of a sequence.</li>
+<li><strong><a href="module_02_EN.html#tail">Tail event</a> · 尾事件.</strong> An event measurable from the remaining observations after deleting any finite prefix.</li>
+</ul>
+<span class="section-anchor" id="convergence"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Limits</h2></div>
+<ul>
+<li><strong><a href="module_03_EN.html#modes">Almost sure convergence</a> · 几乎必然收敛.</strong> Pointwise convergence away from one exceptional event of probability zero.</li>
+<li><strong><a href="module_03_EN.html#modes">Convergence in probability</a> · 依概率收敛.</strong> At every fixed positive tolerance, the chance of exceeding that error tends to zero.</li>
+<li><strong><a href="module_03_EN.html#modes">Convergence in distribution</a> · 依分布收敛.</strong> For real laws, convergence of distribution functions at every continuity point of the limiting distribution function.</li>
+<li><strong><a href="module_03_EN.html#tails">Uniform integrability</a> · 一致可积性.</strong> Expected absolute contributions beyond a growing cutoff vanish uniformly over the family.</li>
+<li><strong><a href="module_04_EN.html#existence">Version</a> · 版本.</strong> A measurable representative of a conditional expectation, specified only up to almost sure equality.</li>
+<li><strong><a href="module_04_EN.html#prediction">Orthogonal projection</a> · 正交投影.</strong> In square-integrable prediction the residual is orthogonal to every square-integrable variable measurable from the available information.</li>
+<li><strong><a href="module_05_EN.html#forecasts">Filtration</a> · 滤过.</strong> Increasing family of sigma-algebras recording information through time.</li>
+<li><strong><a href="module_05_EN.html#forecasts">Martingale</a> · 鞅.</strong> An integrable adapted process whose current value predicts the next value in conditional mean.</li>
+<li><strong><a href="module_05_EN.html#upcrossings">Upcrossing</a> · 上穿.</strong> A completed traversal from at or below a lower level to at or above a higher one.</li>
+</ul>
+<span class="section-anchor" id="applications"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Sums and changes of law</h2></div>
+<ul>
+<li><strong><a href="module_06_EN.html#truncate">Truncation</a> · 截断.</strong> Here, replacing observations above a specified absolute size by zero to control large contributions.</li>
+<li><strong><a href="module_07_EN.html#transform">Characteristic function</a> · 特征函数.</strong> The mean complex exponential as a function of frequency. It determines the probability law.</li>
+<li><strong><a href="module_07_EN.html#continuity">Gaussian smoothing</a> · 高斯平滑.</strong> Adding an independent Gaussian perturbation to obtain a density before taking a limit.</li>
+<li><strong><a href="module_08_EN.html#direction">Absolute continuity</a> · 绝对连续性.</strong> The target gives zero probability to every event given zero probability by the reference law.</li>
+<li><strong><a href="module_08_EN.html#infinity">Mutual singularity</a> · 相互奇异.</strong> Two laws concentrate on disjoint measurable sets.</li>
+<li><strong><a href="module_08_EN.html#sample">Importance sampling</a> · 重要性抽样.</strong> Drawing under a proposal distribution and reweighting contributions to estimate a target integral.</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Measure-Theoretic Probability</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
