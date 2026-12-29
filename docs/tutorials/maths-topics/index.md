@@ -36,6 +36,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Abstract Algebra](../abstract-algebra/index.html) | <span data-alias="抽象代数">Abstract Algebra</span> |
 | [Field Extensions and Galois Theory](../galois-theory/index.html) | <span data-alias="域扩张与伽罗瓦理论">Galois Theory</span> |
 | [Algebraic Geometry](../algebraic-geometry/index.html) | <span data-alias="代数几何">Algebraic Geometry</span> |
+| [Euclidean Geometry](../euclidean-geometry/index.html) | <span data-alias="欧氏几何">Euclidean Geometry</span> |
 | [Geometry and Topology](../geometry-topology/index.html) | <span data-alias="几何与拓扑">Geometry and Topology</span> |
 | [Differential Geometry](../differential-geometry/index.html) | <span data-alias="微分几何">Differential Geometry</span> |
 | [Algebraic Topology](../algebraic-topology/index.html) | <span data-alias="代数拓扑">Algebraic Topology</span> |
@@ -45,6 +46,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Measure-Theoretic Probability](../measure-probability/index.html) | <span data-alias="测度概率论">Probability Theory</span> |
 | [Stochastic Processes](../stochastic-processes/index.html) | <span data-alias="随机过程">Stochastic Processes</span> |
 | [Statistical Inference](../statistical-inference/index.html) | <span data-alias="统计推断">Inference</span> |
+| [Bayesian Statistics](../bayesian-statistics/index.html) | <span data-alias="贝叶斯统计">Bayesian Statistics</span> |
 | [Time Series](../time-series/index.html) | <span data-alias="时间序列">Time Series</span> |
 | [Maths for AI and LLMs](../ai-maths/index.html) | <span data-alias="AI 与大语言模型的数学基础">Maths for AI</span> |
 | [Mathematical Modelling](../mathematical-modelling/index.html) | <span data-alias="数学建模">Modelling</span> |
@@ -78,7 +80,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="方程、不等式与遗漏的解">Equations, inequalities and missing solutions</span> | Precalculus [1](../precalculus/module_01_EN.html) |
 | <span data-alias="二次函数、多项式与根">Quadratics, polynomials and their roots</span> | Precalculus [2](../precalculus/module_02_EN.html) |
 | <span data-alias="函数、反函数与图像变换">Functions, inverses and graph transformations</span> | Precalculus [3](../precalculus/module_03_EN.html) |
-| <span data-alias="解析几何、直线与圆">Coordinate geometry, lines and circles</span> | Precalculus [4](../precalculus/module_04_EN.html) |
+| <span data-alias="解析几何、直线与圆">Coordinate geometry, lines and circles</span> | Euclidean Geometry [3](../euclidean-geometry/module_03_EN.html), [5](../euclidean-geometry/module_05_EN.html), [6](../euclidean-geometry/module_06_EN.html) · Precalculus [4](../precalculus/module_04_EN.html) |
 | <span data-alias="角与单位圆">Angles and the unit circle</span> | Precalculus [5](../precalculus/module_05_EN.html) |
 | <span data-alias="和角公式与正弦型运动">Angle addition and sinusoidal motion</span> | Precalculus [6](../precalculus/module_06_EN.html) |
 | <span data-alias="指数增长与对数">Exponential growth and logarithms</span> | Precalculus [7](../precalculus/module_07_EN.html) |
@@ -418,6 +420,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 </section>
 
+<section class="rw-topic-group" data-alias="欧氏几何" markdown="1">
+
+## Euclidean geometry
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="角、平行线与三角形内角和">Angles, parallels and the triangle sum</span> | Euclidean Geometry [1](../euclidean-geometry/module_01_EN.html) |
+| <span data-alias="全等与垂直平分线">Congruence and perpendicular bisectors</span> | Euclidean Geometry [2](../euclidean-geometry/module_02_EN.html) |
+| <span data-alias="面积与勾股定理">Area and the Pythagorean theorem</span> | Euclidean Geometry [3](../euclidean-geometry/module_03_EN.html) |
+| <span data-alias="相似、比例与间接测量">Similarity, scale and indirect measurement</span> | Euclidean Geometry [4](../euclidean-geometry/module_04_EN.html) |
+| <span data-alias="弦、弧与圆周角">Chords, arcs and inscribed angles</span> | Euclidean Geometry [5](../euclidean-geometry/module_05_EN.html) |
+| <span data-alias="点的幂与切线长">Power of a point and tangent lengths</span> | Euclidean Geometry [6](../euclidean-geometry/module_06_EN.html) |
+| <span data-alias="反射与最短路径">Reflections and shortest routes</span> | Euclidean Geometry [7](../euclidean-geometry/module_07_EN.html) |
+| <span data-alias="覆盖三座城镇的最小圆盘">The smallest disk covering three towns</span> | Euclidean Geometry [8](../euclidean-geometry/module_08_EN.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="几何与拓扑" markdown="1">
 
 ## Geometry and topology
@@ -509,13 +528,13 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="条件概率与独立性">Conditional probability and independence</span> | Probability and Statistics [1](../probability-statistics/module_01_EN.html) |
 | <span data-alias="计数、等待时间与概率分布">Counts, waiting times and distributions</span> | Probability and Statistics [2](../probability-statistics/module_02_EN.html) |
 | <span data-alias="马尔可夫链、平稳分布与首达时间">Markov chains, stationary distributions and hitting times</span> | Stochastic Processes [1](../stochastic-processes/module_01_EN.html), [2](../stochastic-processes/module_02_EN.html), [3](../stochastic-processes/module_03_EN.html) · Probability and Statistics [4](../probability-statistics/module_04_EN.html) |
-| <span data-alias="概率与贝叶斯法则">Probability and Bayes&#x27; rule</span> | Mathematical Foundations [21](../math/module_21_EN.html) · Maths for AI [1](../ai-maths/module_01_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| <span data-alias="概率与贝叶斯法则">Probability and Bayes&#x27; rule</span> | Bayesian Statistics [1](../bayesian-statistics/module_01_EN.html) · Mathematical Foundations [21](../math/module_21_EN.html) · Maths for AI [1](../ai-maths/module_01_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
 | <span data-alias="随机变量、分布与期望">Random variables, distributions and expectation</span> | Mathematical Foundations [22](../math/module_22_EN.html), [23](../math/module_23_EN.html) |
 | <span data-alias="联合分布、协方差与条件期望">Joint distributions, covariance and conditional expectation</span> | Probability Theory [4](../measure-probability/module_04_EN.html) · Probability and Statistics [3](../probability-statistics/module_03_EN.html) · Mathematical Foundations [23](../math/module_23_EN.html#s3) |
 | <span data-alias="极限定理、集中不等式与蒙特卡洛方法">Limit theorems, concentration and Monte Carlo</span> | Probability Theory [6](../measure-probability/module_06_EN.html), [7](../measure-probability/module_07_EN.html) · Probability and Statistics [5](../probability-statistics/module_05_EN.html) · Mathematical Foundations [24](../math/module_24_EN.html) |
 | <span data-alias="重要性采样与策略更新">Importance sampling and policy updates</span> | Maths for AI [13](../ai-maths/module_13_EN.html#ratio) |
 | <span data-alias="估计与似然">Estimation and likelihood</span> | Inference [2](../statistical-inference/module_02_EN.html), [4](../statistical-inference/module_04_EN.html), [6](../statistical-inference/module_06_EN.html) · Probability and Statistics [6](../probability-statistics/module_06_EN.html) · Mathematical Foundations [25](../math/module_25_EN.html) · Maths for AI [2](../ai-maths/module_02_EN.html) |
-| <span data-alias="贝叶斯更新与预测">Bayesian updating and prediction</span> | Mathematical Foundations [25](../math/module_25_EN.html#s5) · Reinforcement Learning [1](../rl/module_01_EN.html#thompson) |
+| <span data-alias="贝叶斯更新与预测">Bayesian updating and prediction</span> | Bayesian Statistics [2](../bayesian-statistics/module_02_EN.html), [5](../bayesian-statistics/module_05_EN.html), [8](../bayesian-statistics/module_08_EN.html) · Mathematical Foundations [25](../math/module_25_EN.html#s5) · Reinforcement Learning [1](../rl/module_01_EN.html#thompson) |
 | <span data-alias="置信区间、假设检验与实验设计">Confidence intervals, hypothesis tests and experiments</span> | Inference [7](../statistical-inference/module_07_EN.html), [8](../statistical-inference/module_08_EN.html) · Probability and Statistics [7](../probability-statistics/module_07_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html) |
 | <span data-alias="自助法与置换检验">Bootstrap and permutation tests</span> | Mathematical Foundations [26](../math/module_26_EN.html#s4) |
 | <span data-alias="回归、残差与预测">Regression, residuals and prediction</span> | Probability and Statistics [8](../probability-statistics/module_08_EN.html) · Mathematical Foundations [26](../math/module_26_EN.html#s5) |
@@ -577,6 +596,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="似然的渐近理论">Likelihood asymptotics</span> | Inference [6](../statistical-inference/module_06_EN.html) |
 | <span data-alias="检验与置信集">Tests and confidence sets</span> | Inference [7](../statistical-inference/module_07_EN.html) |
 | <span data-alias="删失寿命数据的统计推断">Inference with censored lifetimes</span> | Inference [8](../statistical-inference/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="贝叶斯统计" markdown="1">
+
+## Bayesian statistics
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="贝叶斯模型与条件化">Bayesian models and conditioning</span> | Bayesian Statistics [1](../bayesian-statistics/module_01_EN.html) |
+| <span data-alias="共轭先验与后验预测">Conjugacy and posterior prediction</span> | Bayesian Statistics [2](../bayesian-statistics/module_02_EN.html) |
+| <span data-alias="先验设计与敏感性">Prior design and sensitivity</span> | Bayesian Statistics [3](../bayesian-statistics/module_03_EN.html) |
+| <span data-alias="可信集与损失下的决策">Credible sets and decisions under loss</span> | Bayesian Statistics [4](../bayesian-statistics/module_04_EN.html) |
+| <span data-alias="后验预测检验">Posterior predictive checks</span> | Bayesian Statistics [5](../bayesian-statistics/module_05_EN.html) |
+| <span data-alias="分层模型与部分汇聚">Hierarchical models and partial pooling</span> | Bayesian Statistics [6](../bayesian-statistics/module_06_EN.html) |
+| <span data-alias="后验模拟与诊断">Posterior simulation and diagnostics</span> | Bayesian Statistics [7](../bayesian-statistics/module_07_EN.html) |
+| <span data-alias="预测新批次中的缺陷数">Predicting defects in a new batch</span> | Bayesian Statistics [8](../bayesian-statistics/module_08_EN.html) |
 
 </section>
 

@@ -6,7 +6,7 @@ icon: material/sigma
 
 Start with the [entry diagnostic](../math/diagnostic_EN.html). For a quick review, try the
 [algebra refresher](../math/module_00_EN.html). For more practice, work through
-[Precalculus](../precalculus/index.html). Then begin writing proofs alongside Calculus and Linear Algebra.
+[Precalculus](../precalculus/index.html) and [Euclidean Geometry](../euclidean-geometry/index.html). Then begin writing proofs alongside Calculus and Linear Algebra.
 
 - **Plan your studies** with [A path through mathematics](study-path/index.md) or
   [数学学习路线](study-path/zh/index.md), from writing your first proof to choosing a research area.
@@ -184,6 +184,12 @@ Connect polynomial equations to ideals, locate singular points and [count inters
 
 ## Geometry and topology { #geometry-and-topology-courses }
 
+### Euclidean Geometry
+
+**8 modules** · [English](../euclidean-geometry/index.html) · [中文](../euclidean-geometry/index_ZH.html)
+
+Prove the Pythagorean theorem, locate a boat using two harbour lights and find the [smallest disk covering three towns](../euclidean-geometry/module_08_EN.html#project). Each lesson has an interactive diagram. Start alongside [Precalculus](../precalculus/index.html).
+
 ### Geometry and Topology
 
 **8 modules** · [English](../geometry-topology/index.html) · [中文](../geometry-topology/index_ZH.html)
@@ -245,6 +251,12 @@ Follow a system that changes at random. Compute return times and long-run propor
 **8 modules** · [English](../statistical-inference/index.html) · [中文](../statistical-inference/index_ZH.html)
 
 Decide what the data can identify. Compare estimators, prove information bounds and see how [six surviving units change a lifetime estimate](../statistical-inference/module_08_EN.html#estimate). Start with [Probability and Mathematical Statistics](../probability-statistics/index.html) and [Measure-Theoretic Probability](../measure-probability/index.html).
+
+### Bayesian Statistics
+
+**8 modules** · [English](../bayesian-statistics/index.html) · [中文](../bayesian-statistics/index_ZH.html)
+
+Build a model for faults across batches, test its predictions and [score a decision on an unseen batch](../bayesian-statistics/module_08_EN.html#score). Begin after [Statistical Inference](../statistical-inference/index.html).
 
 ### Time Series
 

@@ -36,6 +36,7 @@ lang: zh-CN
 | [抽象代数](../../abstract-algebra/index_ZH.html) | <span data-alias="Abstract Algebra">抽象代数</span> |
 | [域扩张与伽罗瓦理论](../../galois-theory/index_ZH.html) | <span data-alias="Field Extensions and Galois Theory">伽罗瓦理论</span> |
 | [代数几何](../../algebraic-geometry/index_ZH.html) | <span data-alias="Algebraic Geometry">代数几何</span> |
+| [欧氏几何](../../euclidean-geometry/index_ZH.html) | <span data-alias="Euclidean Geometry">欧氏几何</span> |
 | [几何与拓扑](../../geometry-topology/index_ZH.html) | <span data-alias="Geometry and Topology">几何与拓扑</span> |
 | [微分几何](../../differential-geometry/index_ZH.html) | <span data-alias="Differential Geometry">微分几何</span> |
 | [代数拓扑](../../algebraic-topology/index_ZH.html) | <span data-alias="Algebraic Topology">代数拓扑</span> |
@@ -45,6 +46,7 @@ lang: zh-CN
 | [测度概率论](../../measure-probability/index_ZH.html) | <span data-alias="Measure-Theoretic Probability">测度概率</span> |
 | [随机过程](../../stochastic-processes/index_ZH.html) | <span data-alias="Stochastic Processes">随机过程</span> |
 | [统计推断](../../statistical-inference/index_ZH.html) | <span data-alias="Statistical Inference">统计推断</span> |
+| [贝叶斯统计](../../bayesian-statistics/index_ZH.html) | <span data-alias="Bayesian Statistics">贝叶斯统计</span> |
 | [时间序列](../../time-series/index_ZH.html) | <span data-alias="Time Series">时间序列</span> |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | <span data-alias="Maths for AI and LLMs">AI 数学</span> |
 | [数学建模](../../mathematical-modelling/index_ZH.html) | <span data-alias="Mathematical Modelling">数学建模</span> |
@@ -78,7 +80,7 @@ lang: zh-CN
 | <span data-alias="Equations, inequalities and missing solutions">方程、不等式与遗漏的解</span> | 微积分预备 [1](../../precalculus/module_01_ZH.html) |
 | <span data-alias="Quadratics, polynomials and their roots">二次函数、多项式与根</span> | 微积分预备 [2](../../precalculus/module_02_ZH.html) |
 | <span data-alias="Functions, inverses and graph transformations">函数、反函数与图像变换</span> | 微积分预备 [3](../../precalculus/module_03_ZH.html) |
-| <span data-alias="Coordinate geometry, lines and circles">解析几何、直线与圆</span> | 微积分预备 [4](../../precalculus/module_04_ZH.html) |
+| <span data-alias="Coordinate geometry, lines and circles">解析几何、直线与圆</span> | 欧氏几何 [3](../../euclidean-geometry/module_03_ZH.html), [5](../../euclidean-geometry/module_05_ZH.html), [6](../../euclidean-geometry/module_06_ZH.html) · 微积分预备 [4](../../precalculus/module_04_ZH.html) |
 | <span data-alias="Angles and the unit circle">角与单位圆</span> | 微积分预备 [5](../../precalculus/module_05_ZH.html) |
 | <span data-alias="Angle addition and sinusoidal motion">和角公式与正弦型运动</span> | 微积分预备 [6](../../precalculus/module_06_ZH.html) |
 | <span data-alias="Exponential growth and logarithms">指数增长与对数</span> | 微积分预备 [7](../../precalculus/module_07_ZH.html) |
@@ -418,6 +420,23 @@ lang: zh-CN
 
 </section>
 
+<section class="rw-topic-group" data-alias="Euclidean geometry" markdown="1">
+
+## 欧氏几何 { #euclidean-geometry }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Angles, parallels and the triangle sum">角、平行线与三角形内角和</span> | 欧氏几何 [1](../../euclidean-geometry/module_01_ZH.html) |
+| <span data-alias="Congruence and perpendicular bisectors">全等与垂直平分线</span> | 欧氏几何 [2](../../euclidean-geometry/module_02_ZH.html) |
+| <span data-alias="Area and the Pythagorean theorem">面积与勾股定理</span> | 欧氏几何 [3](../../euclidean-geometry/module_03_ZH.html) |
+| <span data-alias="Similarity, scale and indirect measurement">相似、比例与间接测量</span> | 欧氏几何 [4](../../euclidean-geometry/module_04_ZH.html) |
+| <span data-alias="Chords, arcs and inscribed angles">弦、弧与圆周角</span> | 欧氏几何 [5](../../euclidean-geometry/module_05_ZH.html) |
+| <span data-alias="Power of a point and tangent lengths">点的幂与切线长</span> | 欧氏几何 [6](../../euclidean-geometry/module_06_ZH.html) |
+| <span data-alias="Reflections and shortest routes">反射与最短路径</span> | 欧氏几何 [7](../../euclidean-geometry/module_07_ZH.html) |
+| <span data-alias="The smallest disk covering three towns">覆盖三座城镇的最小圆盘</span> | 欧氏几何 [8](../../euclidean-geometry/module_08_ZH.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="Geometry and topology" markdown="1">
 
 ## 几何与拓扑 { #_16 }
@@ -509,13 +528,13 @@ lang: zh-CN
 | <span data-alias="Conditional probability and independence">条件概率与独立性</span> | 概率与统计 [1](../../probability-statistics/module_01_ZH.html) |
 | <span data-alias="Counts, waiting times and distributions">计数、等待时间与概率分布</span> | 概率与统计 [2](../../probability-statistics/module_02_ZH.html) |
 | <span data-alias="Markov chains, stationary distributions and hitting times">马尔可夫链、平稳分布与首达时间</span> | 随机过程 [1](../../stochastic-processes/module_01_ZH.html), [2](../../stochastic-processes/module_02_ZH.html), [3](../../stochastic-processes/module_03_ZH.html) · 概率与统计 [4](../../probability-statistics/module_04_ZH.html) |
-| <span data-alias="Probability and Bayes&#x27; rule">概率与贝叶斯法则</span> | 数学基础 [21](../../math/module_21_ZH.html) · AI 数学 [1](../../ai-maths/module_01_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
+| <span data-alias="Probability and Bayes&#x27; rule">概率与贝叶斯法则</span> | 贝叶斯统计 [1](../../bayesian-statistics/module_01_ZH.html) · 数学基础 [21](../../math/module_21_ZH.html) · AI 数学 [1](../../ai-maths/module_01_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
 | <span data-alias="Random variables, distributions and expectation">随机变量、分布与期望</span> | 数学基础 [22](../../math/module_22_ZH.html), [23](../../math/module_23_ZH.html) |
 | <span data-alias="Joint distributions, covariance and conditional expectation">联合分布、协方差与条件期望</span> | 测度概率 [4](../../measure-probability/module_04_ZH.html) · 概率与统计 [3](../../probability-statistics/module_03_ZH.html) · 数学基础 [23](../../math/module_23_ZH.html#s3) |
 | <span data-alias="Limit theorems, concentration and Monte Carlo">极限定理、集中不等式与蒙特卡洛方法</span> | 测度概率 [6](../../measure-probability/module_06_ZH.html), [7](../../measure-probability/module_07_ZH.html) · 概率与统计 [5](../../probability-statistics/module_05_ZH.html) · 数学基础 [24](../../math/module_24_ZH.html) |
 | <span data-alias="Importance sampling and policy updates">重要性采样与策略更新</span> | AI 数学 [13](../../ai-maths/module_13_ZH.html#ratio) |
 | <span data-alias="Estimation and likelihood">估计与似然</span> | 统计推断 [2](../../statistical-inference/module_02_ZH.html), [4](../../statistical-inference/module_04_ZH.html), [6](../../statistical-inference/module_06_ZH.html) · 概率与统计 [6](../../probability-statistics/module_06_ZH.html) · 数学基础 [25](../../math/module_25_ZH.html) · AI 数学 [2](../../ai-maths/module_02_ZH.html) |
-| <span data-alias="Bayesian updating and prediction">贝叶斯更新与预测</span> | 数学基础 [25](../../math/module_25_ZH.html#s5) · 强化学习 [1](../../rl/module_01_ZH.html#thompson) |
+| <span data-alias="Bayesian updating and prediction">贝叶斯更新与预测</span> | 贝叶斯统计 [2](../../bayesian-statistics/module_02_ZH.html), [5](../../bayesian-statistics/module_05_ZH.html), [8](../../bayesian-statistics/module_08_ZH.html) · 数学基础 [25](../../math/module_25_ZH.html#s5) · 强化学习 [1](../../rl/module_01_ZH.html#thompson) |
 | <span data-alias="Confidence intervals, hypothesis tests and experiments">置信区间、假设检验与实验设计</span> | 统计推断 [7](../../statistical-inference/module_07_ZH.html), [8](../../statistical-inference/module_08_ZH.html) · 概率与统计 [7](../../probability-statistics/module_07_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html) |
 | <span data-alias="Bootstrap and permutation tests">自助法与置换检验</span> | 数学基础 [26](../../math/module_26_ZH.html#s4) |
 | <span data-alias="Regression, residuals and prediction">回归、残差与预测</span> | 概率与统计 [8](../../probability-statistics/module_08_ZH.html) · 数学基础 [26](../../math/module_26_ZH.html#s5) |
@@ -577,6 +596,23 @@ lang: zh-CN
 | <span data-alias="Likelihood asymptotics">似然的渐近理论</span> | 统计推断 [6](../../statistical-inference/module_06_ZH.html) |
 | <span data-alias="Tests and confidence sets">检验与置信集</span> | 统计推断 [7](../../statistical-inference/module_07_ZH.html) |
 | <span data-alias="Inference with censored lifetimes">删失寿命数据的统计推断</span> | 统计推断 [8](../../statistical-inference/module_08_ZH.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="Bayesian statistics" markdown="1">
+
+## 贝叶斯统计 { #bayesian-statistics }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Bayesian models and conditioning">贝叶斯模型与条件化</span> | 贝叶斯统计 [1](../../bayesian-statistics/module_01_ZH.html) |
+| <span data-alias="Conjugacy and posterior prediction">共轭先验与后验预测</span> | 贝叶斯统计 [2](../../bayesian-statistics/module_02_ZH.html) |
+| <span data-alias="Prior design and sensitivity">先验设计与敏感性</span> | 贝叶斯统计 [3](../../bayesian-statistics/module_03_ZH.html) |
+| <span data-alias="Credible sets and decisions under loss">可信集与损失下的决策</span> | 贝叶斯统计 [4](../../bayesian-statistics/module_04_ZH.html) |
+| <span data-alias="Posterior predictive checks">后验预测检验</span> | 贝叶斯统计 [5](../../bayesian-statistics/module_05_ZH.html) |
+| <span data-alias="Hierarchical models and partial pooling">分层模型与部分汇聚</span> | 贝叶斯统计 [6](../../bayesian-statistics/module_06_ZH.html) |
+| <span data-alias="Posterior simulation and diagnostics">后验模拟与诊断</span> | 贝叶斯统计 [7](../../bayesian-statistics/module_07_ZH.html) |
+| <span data-alias="Predicting defects in a new batch">预测新批次中的缺陷数</span> | 贝叶斯统计 [8](../../bayesian-statistics/module_08_ZH.html) |
 
 </section>
 

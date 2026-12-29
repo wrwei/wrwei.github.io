@@ -12,6 +12,7 @@ include subjects beyond this collection.
 - **School mathematics.** Use [Precalculus](../../precalculus/index.html) to review algebra, inequalities, functions,
   coordinate geometry, trigonometry, exponentials and logarithms. Try the [entry diagnostic](../../math/diagnostic_EN.html) to decide
   where to start.
+- **Plane geometry.** In [Euclidean Geometry](../../euclidean-geometry/index.html), prove the angle sum and the Pythagorean theorem. Then use similarity to measure a tree.
 - **Mathematical language.** Learn to use [quantifiers](../../math/module_02_EN.html),
   [sets, relations and functions](../../math/module_03_EN.html). Practise negating a statement precisely.
 - **Proof.** Work through [Mathematical Reasoning and Proof](../../mathematical-proof/index.html).
@@ -58,7 +59,7 @@ Pick a question you want to answer. You can follow one of these routes or combin
 - **Algebra and number theory.** Group actions, [field extensions and Galois theory](../../galois-theory/index.html), [algebraic number theory](../../algebraic-number-theory/index.html) and [algebraic geometry](../../algebraic-geometry/index.html).
 - **Geometry and topology.** [Smooth manifolds](../../smooth-manifolds/index.html), [differential geometry](../../differential-geometry/index.html), [algebraic topology](../../algebraic-topology/index.html) and [matrix Lie groups](../../lie-groups/index.html).
 - **Analysis.** Measure theory, Lebesgue integration, functional analysis, [Fourier analysis](../../fourier-analysis/index.html), the [calculus of variations](../../calculus-of-variations/index.html) and [partial differential equations](../../partial-differential-equations/index.html).
-- **Probability and statistics.** [Measure-theoretic probability](../../measure-probability/index.html), [stochastic processes](../../stochastic-processes/index.html), martingales, [statistical inference](../../statistical-inference/index.html) and [time series](../../time-series/index.html).
+- **Probability and statistics.** [Measure-theoretic probability](../../measure-probability/index.html), [stochastic processes](../../stochastic-processes/index.html), martingales, [statistical inference](../../statistical-inference/index.html), [Bayesian statistics](../../bayesian-statistics/index.html) and [time series](../../time-series/index.html).
 - **Discrete mathematics and foundations.** Combinatorics, [graph theory](../../graph-theory/index.html), [mathematical logic and set theory](../../set-theory-logic/index.html), [computability](../../computability/index.html) and [proof theory](../../proof-theory/index.html).
 - **Applied and computational mathematics.** [Classical mechanics](../../classical-mechanics/index.html), [mathematical modelling](../../mathematical-modelling/index.html), [dynamical systems](../../dynamical-systems/index.html), [numerical analysis](../../numerical-analysis/index.html), [optimisation](../../optimisation/index.html) and [scientific computing](../../scientific-computing/index.html). Explore applications in [Control Theory](../../control/index.html) and [Maths for AI and LLMs](../../ai-maths/index.html).
 
