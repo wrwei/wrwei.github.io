@@ -447,6 +447,127 @@ ul.rw-pub-list li:last-child {
   margin: 0 0 .35rem .9rem;
 }
 
+/* ---- Bilingual mathematics index ---- */
+.rw-topics .rw-topic-key {
+  font-size: .75rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: .25rem;
+  padding: 0 .75rem;
+  box-shadow: none;
+  margin: 1rem 0;
+}
+
+.rw-topics .rw-topic-key summary {
+  display: list-item;
+  margin: 0;
+  padding: .55rem 0;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--md-typeset-a-color);
+}
+
+.rw-topics .rw-topic-key summary::before,
+.rw-topics .rw-topic-key summary::after {
+  display: none;
+}
+
+.rw-topics .rw-topic-key[open] summary {
+  margin-bottom: .75rem;
+}
+
+.rw-topics .rw-topic-filter:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: .5rem 1rem;
+  margin: 1.1rem 0;
+}
+
+.rw-topic-filter label {
+  font-weight: 600;
+  font-size: .75rem;
+}
+
+.rw-topic-filter :is(input, select) {
+  display: block;
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 400;
+  color: var(--md-default-fg-color);
+  background-color: var(--md-default-bg-color);
+  width: 100%;
+  min-width: 0;
+  height: 2.3rem;
+  margin-top: .2rem;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: .25rem;
+  padding: .35rem .55rem;
+  text-overflow: ellipsis;
+}
+
+.rw-topic-filter input::placeholder {
+  color: var(--md-default-fg-color--light);
+}
+
+.rw-topic-filter :focus-visible {
+  outline: 2px solid var(--md-typeset-a-color);
+  outline-offset: 2px;
+}
+
+.rw-topic-results {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .7rem;
+  color: var(--md-default-fg-color--light);
+  font-variant-numeric: tabular-nums;
+}
+
+.rw-topic-results button {
+  color: var(--md-typeset-a-color);
+  white-space: nowrap;
+  min-height: 1.6rem;
+  cursor: pointer;
+}
+
+.rw-topic-results button:disabled {
+  visibility: hidden;
+}
+
+.rw-topic-group td a {
+  display: inline-block;
+  min-width: 1.25rem;
+  padding-inline: .18rem;
+  text-align: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.rw-topics .md-typeset__table, .rw-topics table:not([class]) {
+  width: 100%;
+}
+
+.rw-topics table:not([class]) {
+  display: table;
+  font-size: .7rem;
+}
+
+.rw-topic-group th:first-child {
+  width: 52%;
+}
+
+@media (max-width: 640px) {
+  .rw-topics .rw-topic-filter:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rw-topic-filter :is(input, select) {
+    font-size: 16px;
+  }
+}
+
 /* ---- Visitor counter ---- */
 .rw-visitor-counter {
   text-align: center;

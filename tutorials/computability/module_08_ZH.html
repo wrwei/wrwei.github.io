@@ -1,0 +1,171 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目——能解释结论的模拟器 · 可计算性理论</title>
+  <meta name="description" content="构造能返回有限轨迹、重复片段或证据截止位置的检查器。判断取消纸带限制后哪些结论依然成立。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="computability" data-lessons="8" data-lesson="8">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">可计算性理论</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 8 / 8</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>有限自动机与状态记录的信息<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>记忆下界与自动机的等价性<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>图灵机与终止性<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>识别器、判定器与公平搜索<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>机器描述与通用模拟<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>对角论证与停机问题<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>映射归约与赖斯定理<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html" class="active"><span class="dd-n">8</span>项目——能解释结论的模拟器<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_08_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">仪器能够保证什么？</span></a><a href="#certificate"><span class="num">2</span><span class="side-t">返回可核查的证据</span></a><a href="#limits"><span class="num">3</span><span class="side-t">哪些结论能够保持？</span></a><a href="#report"><span class="num">4</span><span class="side-t">同时提交论证与代码</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computability-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">可计算性理论 · 预测的极限</div>
+  <h1 class="module-title"><span class="title-n">模块 8</span>项目——能解释结论的模拟器</h1>
+  <p class="module-lead">构造能返回有限轨迹、重复片段或证据截止位置的检查器。判断取消纸带限制后哪些结论依然成立。</p><div class="hero-chips"><span class="chip chip-time">90 分钟</span><span class="chip chip-needs">开始之前 第 3、5、6 课、Python 字典与鸽巢原理</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>证明窗口内格局数的有限上界</li><li>给出无穷运行的可核查证据</li><li>区分越出窗口与不停机</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>仪器能够保证什么？</h2></div>
+<p>固定一台确定性机器、一个输入以及由 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b\ge1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 个连续格子组成的观察窗口，窗口包含输入和头的初始位置。其他格初始均为空白。头在窗口内时按真实指令运行。首次移到窗外的一步结束观察，但若这一步本身已经停机，则以停机为准。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>回答</th>
+<th>所需证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>接受或拒绝</td>
+<td>到达停机状态的轨迹</td>
+</tr>
+<tr>
+<td>重复</td>
+<td>同一个完整工作格局出现两次</td>
+</tr>
+<tr>
+<td>越界</td>
+<td>仍在运行时首次移出窗口的那一步</td>
+</tr>
+</tbody>
+</table></div>
+<p>若有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 个工作状态和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span> 个纸带符号，则观察期间可能的工作格局数的上界为</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mo>=</mo><mi>r</mi><mtext> </mtext><mi>b</mi><mtext> </mtext><msup><mi>g</mi><mi>b</mi></msup><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">C=r\,b\,g^b.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0935em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">b</span></span></span></span></span></span></span></span><span class="mord">.</span></span></span></span></span></div>
+<p>状态有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 种，头的位置有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 种。为求上界可给每个格子独立选取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span> 种符号之一。窗外各格仍为空白。部分组合可能根本不可达。</p>
+<span class="section-anchor" id="certificate"></span>
+<div class="section-header"><span class="section-num">2</span><h2>返回可核查的证据</h2></div>
+<p>记录每个首次出现的工作格局及其步数，初始为第零步。再次访问纸带前，先检查是否停机，再检查是否越界。若第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> 步看到旧格局，就报告它较早出现的步数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">i\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">i</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>以及连接两者的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>−</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">j-i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 次转移。</p>
+<div class="box box-theorem"><div class="box-label">定理 8.1<span class="box-title">观察器的可靠性与终止性</span></div>
+<p>至多执行 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> 次转移就会给出三类回答之一。重复格局证明原来的无限制机器会无穷运行。</p>
+</div>
+<div class="proof"><div class="proof-label">证明</div>
+<p>若做完 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> 次转移仍未停机或越界，则从时刻 0 到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> 的轨迹含有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">C+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 个窗口内工作格局。其中两个相同。由于窗外没有改动，整个纸带也相同。确定性保证相同格局有相同后继，归纳可知中间片段会无限重复。该片段中没有停机或越界的转移。若更早停机，由于观察器每步都按原表执行，结论也完全准确。</p>
+<span class="qed" aria-label="end of proof">&#8718;</span></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">在空白纸带上运行三台机器</span></div>
+<p>使用窗口 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mi>b</mi><mo>−</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0,\ldots,b-1\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>每个转移函数实现一张有限转移表。第一台机器在相邻两格之间往返。第二台在原地改变标记。第三台右移三次后才接受。轨迹在每个时刻记录状态、头位置以及整个窗口。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def observe(move, width):
+    tape = ['_'] * width
+    q, h = 0, 0
+    trace, seen = [], {}
+    while True:
+        row = (q, h, ''.join(tape))
+        step = len(trace)
+        trace.append(row)
+        if q in ('A', 'R'):
+            return q, trace
+        if not 0 &lt;= h &lt; width:
+            return 'exit', trace
+        if row in seen:
+            return ('repeat', seen[row], step), trace
+        seen[row] = step
+        q, tape[h], shift = move(q, tape[h])
+        h += shift
+
+def bounce(q, a):
+    return 1-q, a, 1 if q == 0 else -1
+
+def mark(q, a):
+    return (0, '1', 0) if a == '_' else ('A', a, 0)
+
+def delay(q, a):
+    return (q+1, a, 1) if q &lt; 3 else ('A', a, 0)
+
+for machine, b in [(bounce, 2), (mark, 1), (delay, 3), (delay, 4)]:
+    result, history = observe(machine, b)
+    print(machine.__name__, result)
+    print(history)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">observe</span>(move, width):
+    tape = [<span class="py-str">'_'</span>] * width
+    q, h = <span class="py-num">0</span>, <span class="py-num">0</span>
+    trace, seen = [], {}
+    <span class="py-kw">while</span> <span class="py-kw">True</span>:
+        row = (q, h, <span class="py-str">''</span>.<span class="py-fn">join</span>(tape))
+        step = <span class="py-bi">len</span>(trace)
+        trace.<span class="py-fn">append</span>(row)
+        <span class="py-kw">if</span> q <span class="py-kw">in</span> (<span class="py-str">'A'</span>, <span class="py-str">'R'</span>):
+            <span class="py-kw">return</span> q, trace
+        <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt;= h &lt; width:
+            <span class="py-kw">return</span> <span class="py-str">'exit'</span>, trace
+        <span class="py-kw">if</span> row <span class="py-kw">in</span> seen:
+            <span class="py-kw">return</span> (<span class="py-str">'repeat'</span>, seen[row], step), trace
+        seen[row] = step
+        q, tape[h], shift = <span class="py-fn">move</span>(q, tape[h])
+        h += shift
+
+<span class="py-kw">def</span> <span class="py-def">bounce</span>(q, a):
+    <span class="py-kw">return</span> <span class="py-num">1</span>-q, a, <span class="py-num">1</span> <span class="py-kw">if</span> q == <span class="py-num">0</span> <span class="py-kw">else</span> -<span class="py-num">1</span>
+
+<span class="py-kw">def</span> <span class="py-def">mark</span>(q, a):
+    <span class="py-kw">return</span> (<span class="py-num">0</span>, <span class="py-str">'1'</span>, <span class="py-num">0</span>) <span class="py-kw">if</span> a == <span class="py-str">'_'</span> <span class="py-kw">else</span> (<span class="py-str">'A'</span>, a, <span class="py-num">0</span>)
+
+<span class="py-kw">def</span> <span class="py-def">delay</span>(q, a):
+    <span class="py-kw">return</span> (q+<span class="py-num">1</span>, a, <span class="py-num">1</span>) <span class="py-kw">if</span> q &lt; <span class="py-num">3</span> <span class="py-kw">else</span> (<span class="py-str">'A'</span>, a, <span class="py-num">0</span>)
+
+<span class="py-kw">for</span> machine, b <span class="py-kw">in</span> [(bounce, <span class="py-num">2</span>), (mark, <span class="py-num">1</span>), (delay, <span class="py-num">3</span>), (delay, <span class="py-num">4</span>)]:
+    result, history = <span class="py-fn">observe</span>(machine, b)
+    <span class="py-bi">print</span>(machine.__name__, result)
+    <span class="py-bi">print</span>(history)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>bounce ('repeat', 0, 2)
+[(0, 0, '__'), (1, 1, '__'), (0, 0, '__')]
+mark A
+[(0, 0, '_'), (0, 0, '1'), ('A', 0, '1')]
+delay exit
+[(0, 0, '___'), (1, 1, '___'), (2, 2, '___'), (3, 3, '___')]
+delay A
+[(0, 0, '____'), (1, 1, '____'), (2, 2, '____'), (3, 3, '____'), ('A', 3, '____')]</code></pre></div>
+</div>
+<p>标记机器在第 0 步和第 1 步有相同的状态与头位置。如果在这里就判为循环，将会误判一个再走一步就接受的运行。把延迟机器的窗口从三格扩展到四格，越界报告就会消失，原来看不到的接受步骤随之出现。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="watch-tape"></div><div class="widget-caption">
+<p>哪两台机器在宽度为三时都报告越界，在宽度为四时却得到不同结论？从上往下看，每行的深色格子标出该步的头位置。</p>
+</div></div>
+<span class="section-anchor" id="limits"></span>
+<div class="section-header"><span class="section-num">3</span><h2>哪些结论能够保持？</h2></div>
+<p>只要扩大后的窗口包含原窗口，每一份停机或重复证据就仍然有效。证据结束之前，所有读写过的格子都已在原窗口内。最后一次停机移动可以把头放到窗口外紧邻的位置。新增的格子保持空白。单独的越界报告既允许以后停机，也允许无穷运行。</p>
+<p>为什么不一直向左右各扩展一格呢？每次停机运行只访问有限个格子，最终都会得到证实。然而在空白纸带上永远右移的机器会越出每个有限窗口，并且每一步都到达新的绝对位置。不存在普遍有效的界限让扩窗搜索在越界后就能断言发散。</p>
+<span class="section-anchor" id="report"></span>
+<div class="section-header"><span class="section-num">4</span><h2>同时提交论证与代码</h2></div>
+<p>选择第四台机器，让它在进入重复前至少写一次。给出完整转移规则、两个窗口大小及两条轨迹。另写验证器检查初始格局、重放每个转移，并比较你给出的两个重复下标处的完整格局。解释为什么观察步数上界适用，并给出缩小窗口使证据丢失的例子。单独说明关于无限制机器的结论。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-8-1"><div class="ex-label"><span class="ex-num">练习 8.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">上界及其代价</span></div>
+<p>若有两个工作状态和三个符号，比较 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">b=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">b=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> 时的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">C\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>两个上界分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><mn>4</mn><mo>⋅</mo><msup><mn>3</mn><mn>4</mn></msup><mo>=</mo><mn>648</mn></mrow><annotation encoding="application/x-tex">2\cdot4\cdot3^4=648</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">3</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">648</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><mn>5</mn><mo>⋅</mo><msup><mn>3</mn><mn>5</mn></msup><mo>=</mo><mn>2430</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2\cdot5\cdot3^5=2430\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">3</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2430</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>多一格使上界变成原来的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">15/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">15/4</span></span></span></span> 倍。实际轨迹可以短得多。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-2"><div class="ex-label"><span class="ex-num">练习 8.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">最后一次移动</span></div>
+<p>在一格窗口上，机器一步内写 1、左移并进入拒绝状态。观察器应给出什么结论？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>拒绝。转移完全由已观察到的格局确定。新格子不会再被读取，若报告越界就丢失了已知信息。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-8-3"><div class="ex-label"><span class="ex-num">练习 8.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">第四台机器的例子</span></div>
+<p>修改往返机器，使第一次重复片段在第零步之后才开始。给出完整证据以及会丢失证据的较小窗口。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>在状态 0 无论读到什么都写 1，右移进入状态 1。在状态 1 保留所读符号，左移进入状态 0。宽度为二时轨迹为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mi mathvariant="normal">□</mi><mi mathvariant="normal">□</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">(0,0,\square\square)\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord amsrm">□□</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mi mathvariant="normal">□</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">(1,1,1\square)\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mord amsrm">□</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mi mathvariant="normal">□</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">(0,0,1\square)\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mord amsrm">□</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mi mathvariant="normal">□</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(1,1,1\square)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mord amsrm">□</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>时刻 1 与 3 的格局相同。中间每步均符合规则，因此第一步之后以二为周期无穷运行。宽度为一时第 1 步就报告越界。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>为什么键中没有窗外格子？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有未来步骤都只需要当前符号。</button></li><li><button type="button" class="quiz-opt" data-i="1">观察期间已知它们全是空白。</button></li><li><button type="button" class="quiz-opt" data-i="2">任意两条纸带在任何窗外都相同。</button></li></ol><div class="quiz-expl" hidden>尚无转移在窗外写入。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>运行在第 7 和第 11 步重复。可以证明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这四次转移组成的片段永远重复。</button></li><li><button type="button" class="quiz-opt" data-i="1">机器在第 12 步停机。</button></li><li><button type="button" class="quiz-opt" data-i="2">机器从不改变格子。</button></li></ol><div class="quiz-expl" hidden>确定性后继使完整格局的相等性延续下去。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>测试过的每种宽度都出现越界。对无限制运行能推出什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一定永远运行。</button></li><li><button type="button" class="quiz-opt" data-i="1">下次越界后必定接受。</button></li><li><button type="button" class="quiz-opt" data-i="2">仅凭这些观察无法判定是否停机。</button></li></ol><div class="quiz-expl" hidden>足够长的有限延迟可以使机器越出有限测试中的每个窗口。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="8"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_07_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">映射归约与赖斯定理</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>
