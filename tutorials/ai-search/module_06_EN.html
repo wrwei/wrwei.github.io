@@ -1,0 +1,154 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Plan for both answers to a question · Search and Planning</title>
+  <meta name="description" content="The right slide is in a red or blue drawer. Opening the wrong one jams the tray. Decide when paying to look is worth more than a fixed loading sequence.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-search" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Search and Planning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What must the cart remember?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Fewest moves or shortest time?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When A* must revisit a room<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build a heuristic by relaxing the task<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Plan with preconditions and effects<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Plan for both answers to a question<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — open the shadow show on time<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#belief"><span class="num">1</span><span class="side-t">What is known at the arch?</span></a><a href="#branches"><span class="num">2</span><span class="side-t">Choose at an OR node, cover every AND branch</span></a><a href="#order"><span class="num">3</span><span class="side-t">Respect the order of information</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a><a href="ai-search-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Search and Planning · Actions, observations and executable plans</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Plan for both answers to a question</h1>
+  <p class="module-lead">The right slide is in a red or blue drawer. Opening the wrong one jams the tray. Decide when paying to look is worth more than a fixed loading sequence.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Action preconditions, set intersection and minimum costs</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Represent uncertainty by a set of possible worlds</li><li>Branch only on available observations</li><li>Optimise the worst-case cost of a contingent plan</li></ul></section>
+  <div class="content"><span class="section-anchor" id="belief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What is known at the arch?</h2></div>
+<p>The projector is wound and the tray empty. Replace the known slide from Module 5 with two possibilities. Exactly one drawer holds the correct slide and it stays there until loaded. The two worlds R and B look identical from the cart. In this lesson the letters refer to colours. We consider only loading at A.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Duration in minutes</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Red</td>
+<td>1</td>
+<td>Loads in R, jams in B</td>
+</tr>
+<tr>
+<td>Blue</td>
+<td>2</td>
+<td>Loads in B, jams in R</td>
+</tr>
+<tr>
+<td>Feeder</td>
+<td>4</td>
+<td>Loads in either world</td>
+</tr>
+<tr>
+<td>Scan</td>
+<td>1</td>
+<td>Reports the correct colour without loading</td>
+</tr>
+</tbody>
+</table></div>
+<p>A jam prevents completion. No probabilities are supplied. A <strong>belief state</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> is the nonempty set of worlds consistent with the observations so far. Initially <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mo stretchy="false">{</mo><mi>R</mi><mo separator="true">,</mo><mi>B</mi><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">K=\{R,B\}\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> If a scan reports red, intersect with the set of worlds yielding red, leaving <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>R</mi><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\{R\}\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> This update works because scanning does not move the slide. If an action changes the world, first predict its possible successor worlds and then filter by what was observed.</p>
+<span class="section-anchor" id="branches"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Choose at an OR node, cover every AND branch</h2></div>
+<p>The cart chooses one action at an <strong>OR</strong> node. At an <strong>AND</strong> branch the plan needs a continuation for every possible observation. For a strong plan, every allowed outcome must reach the goal in finitely many steps. In a finite acyclic decision tree, use zero cost at success, infinity for an unrecoverable jam and work backwards. For each applicable action with cost <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">c(a)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span></span></span></span> independent of the hidden world and possible observations <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>K</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(K,a)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span></span></span></span> giving new beliefs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mrow><mi>a</mi><mo separator="true">,</mo><mi>o</mi></mrow></msub><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">K_{a,o}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">o</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span></p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>V</mi><mo stretchy="false">(</mo><mi>K</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mi>a</mi></munder><mrow><mo fence="true">[</mo><mi>c</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>+</mo><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mrow><mi>o</mi><mo>∈</mo><mi>O</mi><mo stretchy="false">(</mo><mi>K</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></munder><mi>V</mi><mo stretchy="false">(</mo><msub><mi>K</mi><mrow><mi>a</mi><mo separator="true">,</mo><mi>o</mi></mrow></msub><mo stretchy="false">)</mo><mo fence="true">]</mo></mrow><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">V(K)=\min_a\left[c(a)+\max_{o\in O(K,a)}V(K_{a,o})\right].
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.416em;vertical-align:-0.966em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-2.4em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">min</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord mathnormal">c</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.4306em;"><span style="top:-2.309em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">O</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.0715em;">K</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">a</span><span class="mclose mtight">)</span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">max</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.966em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">o</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">.</span></span></span></span></span></div>
+<p>Include status such as jammed or loaded in the worlds when applying this general rule. A scan is useful at most once here. An identical repeat would add positive cost without distinguishing any new worlds.</p>
+<p>Work out one backup. With red known, opening red costs one, opening blue fails and the feeder costs four. The best continuation therefore costs one. With blue known it costs two. A plan that scans first costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1+\max(1,2)=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> in the worst case. The two continuations are alternatives, so their times do not add.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare a fixed choice with an observation policy</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from math import inf
+
+worlds = {'R','B'}
+durations = {'red':1, 'blue':2, 'feeder':4}
+
+def best_load(possible):
+    candidates = []
+    for action, minutes in durations.items():
+        def cost(world):
+            if action == 'feeder' or {'red':'R', 'blue':'B'}[action] == world:
+                return minutes
+            return inf
+        candidates.append((max(cost(w) for w in possible), action))
+    return min(candidates)
+
+fixed = best_load(worlds)
+branches = {}
+for colour in sorted(worlds):
+    after = {w for w in worlds if w == colour}
+    branches[colour] = best_load(after)
+print(fixed)
+print(branches)
+for scan in [1,2,3]:
+    contingent = scan + max(cost for cost,_ in branches.values())
+    print(scan, contingent, min(fixed[0], contingent))
+assert fixed == (4, 'feeder')">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> math <span class="py-kw">import</span> inf
+
+worlds = {<span class="py-str">'R'</span>,<span class="py-str">'B'</span>}
+durations = {<span class="py-str">'red'</span>:<span class="py-num">1</span>, <span class="py-str">'blue'</span>:<span class="py-num">2</span>, <span class="py-str">'feeder'</span>:<span class="py-num">4</span>}
+
+<span class="py-kw">def</span> <span class="py-def">best_load</span>(possible):
+    candidates = []
+    <span class="py-kw">for</span> action, minutes <span class="py-kw">in</span> durations.<span class="py-fn">items</span>():
+        <span class="py-kw">def</span> <span class="py-def">cost</span>(world):
+            <span class="py-kw">if</span> action == <span class="py-str">'feeder'</span> <span class="py-kw">or</span> {<span class="py-str">'red'</span>:<span class="py-str">'R'</span>, <span class="py-str">'blue'</span>:<span class="py-str">'B'</span>}[action] == world:
+                <span class="py-kw">return</span> minutes
+            <span class="py-kw">return</span> inf
+        candidates.<span class="py-fn">append</span>((<span class="py-bi">max</span>(<span class="py-fn">cost</span>(w) <span class="py-kw">for</span> w <span class="py-kw">in</span> possible), action))
+    <span class="py-kw">return</span> <span class="py-bi">min</span>(candidates)
+
+fixed = <span class="py-fn">best_load</span>(worlds)
+branches = {}
+<span class="py-kw">for</span> colour <span class="py-kw">in</span> <span class="py-bi">sorted</span>(worlds):
+    after = {w <span class="py-kw">for</span> w <span class="py-kw">in</span> worlds <span class="py-kw">if</span> w == colour}
+    branches[colour] = <span class="py-fn">best_load</span>(after)
+<span class="py-bi">print</span>(fixed)
+<span class="py-bi">print</span>(branches)
+<span class="py-kw">for</span> scan <span class="py-kw">in</span> [<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">3</span>]:
+    contingent = scan + <span class="py-bi">max</span>(cost <span class="py-kw">for</span> cost,_ <span class="py-kw">in</span> branches.<span class="py-fn">values</span>())
+    <span class="py-bi">print</span>(scan, contingent, <span class="py-bi">min</span>(fixed[<span class="py-num">0</span>], contingent))
+<span class="py-kw">assert</span> fixed == (<span class="py-num">4</span>, <span class="py-str">'feeder'</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(4, 'feeder')
+{'B': (2, 'blue'), 'R': (1, 'red')}
+1 3 3
+2 4 4
+3 5 4</code></pre></div>
+<p>Before observing the colour, a single drawer choice has infinite worst-case cost. The best fixed choice is the feeder. With a one-minute scan, follow red by opening red and blue by opening blue. The worst branch takes three minutes. A scan taking two minutes ties the feeder.</p>
+</div>
+<span class="section-anchor" id="order"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Respect the order of information</h2></div>
+<p>Minimising separately in each world and taking the worse of the two answers gives two minutes. That calculation grants the operator the drawer colour before acting. Without a scan the two histories are indistinguishable, so the first action must be the same. With probabilities and a different objective, the backup calculation may instead take a weighted average. Compare <a href="../rl/module_02_EN.html">value functions in reinforcement learning</a>.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Read a report</span></div>
+<p>The scan says blue. What remains possible and what is the cheapest next action?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Only <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>B</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{B\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">}</span></span></span></span> remains. The blue drawer takes two minutes and the feeder takes four. Opening red would jam the tray.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Different objectives</span></div>
+<p>Suppose red occurs with probability 0.8. Find both the mean and worst loading time for the policy with a one-minute scan.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The branches cost two and three minutes. The mean is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8</mn><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo><mo>+</mo><mn>0.2</mn><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo>=</mo><mn>2.2</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.8(2)+0.2(3)=2.2\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.8</span><span class="mopen">(</span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.2</span><span class="mopen">(</span><span class="mord">3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.2</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The worst remains three because blue is possible.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">An unreliable report</span></div>
+<p>Any finite sequence of colour reports can now occur in either world. No other observations are available. Can a strong plan still beat the four-minute feeder?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>After either report both worlds remain possible. Even a long sequence of reports cannot rule out either world. Opening either drawer could jam. Feeding immediately costs four and avoids paying for an uninformative scan.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does a belief state contain here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The most likely world alone</button></li><li><button type="button" class="quiz-opt" data-i="1">All worlds consistent with observations</button></li><li><button type="button" class="quiz-opt" data-i="2">A list of unsuccessful actions</button></li></ol><div class="quiz-expl" hidden>No probability ranking is needed for this representation.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Who chooses the colour reported by an accurate scan?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The planner at an OR node</button></li><li><button type="button" class="quiz-opt" data-i="1">The cheapest successor</button></li><li><button type="button" class="quiz-opt" data-i="2">The actual hidden placement</button></li></ol><div class="quiz-expl" hidden>The plan has to cover both possible reports.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why does a two-minute scan tie the feeder?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The blue branch takes four minutes including the scan.</button></li><li><button type="button" class="quiz-opt" data-i="1">Both branches take four minutes.</button></li><li><button type="button" class="quiz-opt" data-i="2">The drawer costs are averaged.</button></li></ol><div class="quiz-expl" hidden>The slower branch determines the worst case.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Plan with preconditions and effects</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — open the shadow show on time</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

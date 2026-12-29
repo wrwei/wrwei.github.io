@@ -1,0 +1,136 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>少一项任务会有多大影响？ · 表格数据的监督学习</title>
+  <meta name="description" content="移除唯一的四张纸样本，附近的预测便跳到了分界另一侧。将多棵重新拟合的树取平均，检查它们之间仍存在的分歧。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="tabular-learning" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">表格数据的监督学习</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>预测分钟数还是标记长任务？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪项旧任务最像新任务？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>寻找有效的第一次划分<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>树长到多大应该停止？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>少一项任务会有多大影响？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>明天的文件能改变今天的邻居吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——发布印刷耗时估计器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#draw"><span class="num">1</span><span class="side-t">从扰动过的表中学习</span></a><a href="#aggregate"><span class="num">2</span><span class="side-t">拟合后再平均</span></a><a href="#agreement"><span class="num">3</span><span class="side-t">平均何时有帮助</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a><a href="tabular-learning-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">表格数据的监督学习 · 树与集成</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>少一项任务会有多大影响？</h1>
+  <p class="module-lead">移除唯一的四张纸样本，附近的预测便跳到了分界另一侧。将多棵重新拟合的树取平均，检查它们之间仍存在的分歧。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 决策树桩、分数与有放回抽样</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分重抽样本与扰动预测值</li><li>合并回归预测与分类投票</li><li>识别可用于袋外预测的模型</li></ul></section>
+  <div class="content"><span class="section-anchor" id="draw"></span>
+<div class="section-header"><span class="section-num">1</span><h2>从扰动过的表中学习</h2></div>
+<p><strong>装袋法</strong>对不同的自助样本分别拟合预测器，再汇总输出。原有六项任务时，独立有放回地抽六次，每次各原始行等可能。重复出现相当于增加权重。要将特征与目标一起抽取。若各列独立抽样，会拼出虚构的任务。</p>
+<p>第一次记录的抽样是 A、B、B、D、E、F。C 缺席，前三项耗时平均为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>22</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">22/3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">22/3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>两张与四张之间的中点变为 3。查询四张仍向右。第二次抽样没有 D，间隙从三张到五张。新中点为 4，相等时向左。</p>
+<span class="section-anchor" id="aggregate"></span>
+<div class="section-header"><span class="section-num">2</span><h2>拟合后再平均</h2></div>
+<p>回放三种可能的抽样，按顺序列出以便检查。它们用来说明计算。若要扩大实验，用独立抽取的六个任务编号替换每个字符串并保存抽样记录。若抽出的张数全部相同，要能退回常数预测。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">每次抽样都重新拟合树桩</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction as F
+
+jobs = dict(zip('ABCDEF', enumerate([6,8,7,15,14,16], 1)))
+
+def centre(group):
+    return F(sum(group), len(group))
+
+def fit(ids):
+    rows = [jobs[i] for i in ids]
+    xs = sorted({x for x,y in rows})
+    ys = [y for x,y in rows]
+    m = centre(ys)
+    best = sum((y-m)**2 for y in ys)
+    model = (None, m, m)
+    for a,b in zip(xs,xs[1:]):
+        t = F(a+b,2)
+        u = centre([y for x,y in rows if x &lt;= t])
+        v = centre([y for x,y in rows if x &gt; t])
+        cost = sum((y-(u if x &lt;= t else v))**2 for x,y in rows)
+        if cost &lt; best:
+            best, model = cost, (t,u,v)
+    return model
+
+draws = ['ABBDEF', 'AABCEF', 'AABDDF']
+votes, omitted = [], []
+for ids in draws:
+    t,u,v = fit(ids)
+    y = u if t is None or 4 &lt;= t else v
+    print(ids, str(t), str(y))
+    votes.append(y)
+    if 'D' not in ids:
+        omitted.append(y)
+out_of_bag = centre(omitted) if omitted else None
+print('bag', str(centre(votes)), 'out of bag', str(out_of_bag))
+assert fit('AAAAAA') == (None, 6, 6)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction <span class="py-kw">as</span> F
+
+jobs = <span class="py-bi">dict</span>(<span class="py-bi">zip</span>(<span class="py-str">'ABCDEF'</span>, <span class="py-bi">enumerate</span>([<span class="py-num">6</span>,<span class="py-num">8</span>,<span class="py-num">7</span>,<span class="py-num">15</span>,<span class="py-num">14</span>,<span class="py-num">16</span>], <span class="py-num">1</span>)))
+
+<span class="py-kw">def</span> <span class="py-def">centre</span>(group):
+    <span class="py-kw">return</span> <span class="py-fn">F</span>(<span class="py-bi">sum</span>(group), <span class="py-bi">len</span>(group))
+
+<span class="py-kw">def</span> <span class="py-def">fit</span>(ids):
+    rows = [jobs[i] <span class="py-kw">for</span> i <span class="py-kw">in</span> ids]
+    xs = <span class="py-bi">sorted</span>({x <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows})
+    ys = [y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows]
+    m = <span class="py-fn">centre</span>(ys)
+    best = <span class="py-bi">sum</span>((y-m)**<span class="py-num">2</span> <span class="py-kw">for</span> y <span class="py-kw">in</span> ys)
+    model = (<span class="py-kw">None</span>, m, m)
+    <span class="py-kw">for</span> a,b <span class="py-kw">in</span> <span class="py-bi">zip</span>(xs,xs[<span class="py-num">1</span>:]):
+        t = <span class="py-fn">F</span>(a+b,<span class="py-num">2</span>)
+        u = <span class="py-fn">centre</span>([y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows <span class="py-kw">if</span> x &lt;= t])
+        v = <span class="py-fn">centre</span>([y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows <span class="py-kw">if</span> x &gt; t])
+        cost = <span class="py-bi">sum</span>((y-(u <span class="py-kw">if</span> x &lt;= t <span class="py-kw">else</span> v))**<span class="py-num">2</span> <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows)
+        <span class="py-kw">if</span> cost &lt; best:
+            best, model = cost, (t,u,v)
+    <span class="py-kw">return</span> model
+
+draws = [<span class="py-str">'ABBDEF'</span>, <span class="py-str">'AABCEF'</span>, <span class="py-str">'AABDDF'</span>]
+votes, omitted = [], []
+<span class="py-kw">for</span> ids <span class="py-kw">in</span> draws:
+    t,u,v = <span class="py-fn">fit</span>(ids)
+    y = u <span class="py-kw">if</span> t <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">or</span> <span class="py-num">4</span> &lt;= t <span class="py-kw">else</span> v
+    <span class="py-bi">print</span>(ids, <span class="py-bi">str</span>(t), <span class="py-bi">str</span>(y))
+    votes.<span class="py-fn">append</span>(y)
+    <span class="py-kw">if</span> <span class="py-str">'D'</span> <span class="py-kw">not</span> <span class="py-kw">in</span> ids:
+        omitted.<span class="py-fn">append</span>(y)
+out_of_bag = <span class="py-fn">centre</span>(omitted) <span class="py-kw">if</span> omitted <span class="py-kw">else</span> <span class="py-kw">None</span>
+<span class="py-bi">print</span>(<span class="py-str">'bag'</span>, <span class="py-bi">str</span>(<span class="py-fn">centre</span>(votes)), <span class="py-str">'out of bag'</span>, <span class="py-bi">str</span>(out_of_bag))
+<span class="py-kw">assert</span> <span class="py-fn">fit</span>(<span class="py-str">'AAAAAA'</span>) == (<span class="py-kw">None</span>, <span class="py-num">6</span>, <span class="py-num">6</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>ABBDEF 3 15
+AABCEF 4 27/4
+AABDDF 3 46/3
+bag 445/36 out of bag 27/4</code></pre></div>
+<p>对于新的四张纸任务，平均预测为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>15</mn><mo>+</mo><mn>27</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo>+</mo><mn>46</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>3</mn><mo>=</mo><mn>445</mn><mi mathvariant="normal">/</mi><mn>36</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(15+27/4+46/3)/3=445/36\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">15</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">27/4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">46/3</span><span class="mclose">)</span><span class="mord">/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">445/36</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>约 12.36 分钟。若要检验训练任务 D 自身，只能使用抽样时没选到 D 的模型。这里的<strong>袋外</strong>估计只用了一个模型。包括 A 在内，有些行没有这样的预测。若每次抽样都包含 D，程序也会将 D 的袋外预测标为 <code>None</code>。计算误差时应排除没有袋外预测的任务。汇总误差前应报告覆盖情况。</p>
+</div>
+<span class="section-anchor" id="agreement"></span>
+<div class="section-header"><span class="section-num">3</span><h2>平均何时有帮助</h2></div>
+<p>记预测均值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">m\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">m</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>把误差平方和恒等式用于各个预测值，相对同一真值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span> 的单模型平均损失等于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(m-y)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> 加上各预测值围绕 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 的平均平方偏差。相对单模型平均损失，差异带来收益。共同偏差仍然存在，集成仍可能输给最佳成员。分类时需明确，是合并硬投票还是先平均评分再决策。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">不用 D 预测 D</span></div>
+<p>D 的袋外估计绝对误差是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>只有第二次抽样符合条件。左均值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>27</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">27/4\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">27/4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>D 实际耗时 15，绝对误差为 8.25 分钟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">某行未被抽中</span></div>
+<p>随机有放回抽六次，求某项指定任务一次也没出现的概率与不同任务数的期望。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>每次未选中它的概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi mathvariant="normal">/</mi><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">5/6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5/6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>由独立性得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>5</mn><mi mathvariant="normal">/</mi><mn>6</mn><msup><mo stretchy="false">)</mo><mn>6</mn></msup><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(5/6)^6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5/6</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>把六个入样概率相加得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>5</mn><mi mathvariant="normal">/</mi><mn>6</mn><msup><mo stretchy="false">)</mo><mn>6</mn></msup><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">6(1-(5/6)^6)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">6</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5/6</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>约 3.99。各入样指示变量无需独立。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">两种投票</span></div>
+<p>三个分类器对同一查询给出长任务评分 0.51、0.51 与 0.03。以 0.5 为界，汇总次序能否颠倒决策？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>先判类别得到两票正一票负。平均评分为 0.35，会判为负类。第一条规则丢掉了各评分的强弱信息。选择前应在验证集上比较两种规则。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>每次抽样要保留什么对应关系？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">某类别的所有任务</button></li><li><button type="button" class="quiz-opt" data-i="1">一项任务的特征与目标</button></li><li><button type="button" class="quiz-opt" data-i="2">全部六个任务编号</button></li></ol><div class="quiz-expl" hidden>以整行为单位重抽。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>每次抽样都有 A 会怎样？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A 没有袋外估计</button></li><li><button type="button" class="quiz-opt" data-i="1">A 的误差为零</button></li><li><button type="button" class="quiz-opt" data-i="2">所有树相同</button></li></ol><div class="quiz-expl" hidden>所有拟合的树都见过 A。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>每棵树都多估两分钟会怎样？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">误差抵消</button></li><li><button type="button" class="quiz-opt" data-i="1">平均会使误差翻倍</button></li><li><button type="button" class="quiz-opt" data-i="2">均值也多估两分钟</button></li></ol><div class="quiz-expl" hidden>平均会保留共同偏移。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">树长到多大应该停止？</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">明天的文件能改变今天的邻居吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

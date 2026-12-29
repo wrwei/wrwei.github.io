@@ -1,0 +1,212 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目实战——发布印刷耗时估计器 · 表格数据的监督学习</title>
+  <meta name="description" content="社团准备在新提交的任务旁显示估时。按时间顺序演练，锁定模型选择，并测试实际准备上线的规则。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="tabular-learning" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">表格数据的监督学习</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>预测分钟数还是标记长任务？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪项旧任务最像新任务？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>寻找有效的第一次划分<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>树长到多大应该停止？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>少一项任务会有多大影响？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>明天的文件能改变今天的邻居吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目实战——发布印刷耗时估计器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">先约定发布规则</span></a><a href="#run"><span class="num">2</span><span class="side-t">分开选择和测试</span></a><a href="#report"><span class="num">3</span><span class="side-t">核查试点建议</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a><a href="tabular-learning-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">表格数据的监督学习 · 验证与预测器实战</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目实战——发布印刷耗时估计器</h1>
+  <p class="module-lead">社团准备在新提交的任务旁显示估时。按时间顺序演练，锁定模型选择，并测试实际准备上线的规则。</p><div class="hero-chips"><span class="chip chip-time">90 分钟</span><span class="chip chip-needs">开始之前 拟合变换、树桩和独立验证</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在相同记录上比较三套完整学习流程</li><li>重新拟合选定流程，逐项核查测试预测</li><li>规定试点的适用范围、后备办法与证据要求</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先约定发布规则</h2></div>
+<p>提交时估计从开始打印到完成的分钟数。采用模块 6 中 E 缺失文件大小的六条记录，另有稍后的四项验证任务和再后来的四项测试任务。假设设计互不重复，打印机不变。这里的批次与深度练习分开。张数必须为正整数。文件大小以 kB 计，允许缺失。本练习中，社团把一至六张范围以外的任务交给人工估时。</p>
+<p>查看测试结果之前，按验证误差平方和给常数均值、张数树桩和缩放后的单近邻排序。平局时依上述次序选择。用十行开发数据重新拟合获胜者及常数基准。仅当测试损失严格优于该基准，且每项测试绝对误差都不超过两分钟时，才进行有限试点。上述示例条件只允许对这台打印机进一步收集证据。</p>
+<span class="section-anchor" id="run"></span>
+<div class="section-header"><span class="section-num">2</span><h2>分开选择和测试</h2></div>
+<p>先读到选出获胜者为止，预测哪个模型在新的三张纸任务上表现不佳。每个拟合函数都保留所需状态。近邻平局时选择较早的行。树桩代价使用精确分数，发布边界的比较也不会受到估时取整影响。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">运行冻结方案的演练</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction as F
+from statistics import median
+
+train = [(1,400,6), (2,100,8), (3,1000,7),
+         (4,450,15), (5,None,14), (6,800,16)]
+valid = [(2,120,8), (3,400,7), (4,None,14), (5,300,15)]
+
+def avg(rows):
+    return F(sum(y for s,b,y in rows),len(rows))
+
+def score(model, rows):
+    return sum((model(s,b)-y)**2 for s,b,y in rows)
+
+def fit(kind, rows):
+    m = avg(rows)
+    best = lambda s,b: m
+    if kind == 'mean':
+        return best
+    sheets = sorted({s for s,b,y in rows})
+    if kind == 'stump':
+        cost = score(best, rows)
+        for a,c in zip(sheets,sheets[1:]):
+            t = F(a+c,2)
+            l = avg([r for r in rows if r[0] &lt;= t])
+            h = avg([r for r in rows if r[0] &gt; t])
+            def candidate(s,b,t=t,l=l,h=h):
+                return l if s &lt;= t else h
+            loss = score(candidate, rows)
+            if loss &lt; cost:
+                best, cost = candidate, loss
+        return best
+    assert kind == 'nearest'
+    sizes = [b for s,b,y in rows if b is not None]
+    if not sizes:
+        raise ValueError('no observed file sizes')
+    fill = F(median(sizes))
+    spans = (max(sheets)-min(sheets), max(sizes)-min(sizes))
+    def point(s,b):
+        return s, fill if b is None else b
+    def predict(s,b):
+        def distance(row):
+            return sum((F(u-v)/r)**2 for u,v,r in zip(
+                point(s,b), point(*row[:2]), spans) if r)
+        return min(rows, key=distance)[2]
+    return predict
+
+choices = ['mean','stump','nearest']
+losses = [score(fit(k,train),valid) for k in choices]
+winner = choices[losses.index(min(losses))]
+print('validation', list(map(str,losses)), winner)
+dev = train + valid
+model, base = fit(winner,dev), fit('mean',dev)
+
+test = [(1,140,7), (2,None,8), (4,600,15), (6,910,16)]
+errors = []
+for s,b,y in test:
+    quote = model(s,b)
+    errors.append(abs(quote-y))
+    print(s, float(quote), y, float(errors[-1]))
+loss, reference = score(model,test), score(base,test)
+print('test', str(loss), str(reference))
+print('trial', loss &lt; reference and max(errors) &lt;= 2)
+assert winner == 'stump' and loss == F(54,25)
+
+def estimate(s,b):
+    if type(s) is not int or not 1 &lt;= s &lt;= 6:
+        return 'manual'
+    return model(s,b)
+
+assert estimate(7,None) == 'manual'
+assert estimate(4,None) == F(74,5)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction <span class="py-kw">as</span> F
+<span class="py-kw">from</span> statistics <span class="py-kw">import</span> median
+
+train = [(<span class="py-num">1</span>,<span class="py-num">400</span>,<span class="py-num">6</span>), (<span class="py-num">2</span>,<span class="py-num">100</span>,<span class="py-num">8</span>), (<span class="py-num">3</span>,<span class="py-num">1000</span>,<span class="py-num">7</span>),
+         (<span class="py-num">4</span>,<span class="py-num">450</span>,<span class="py-num">15</span>), (<span class="py-num">5</span>,<span class="py-kw">None</span>,<span class="py-num">14</span>), (<span class="py-num">6</span>,<span class="py-num">800</span>,<span class="py-num">16</span>)]
+valid = [(<span class="py-num">2</span>,<span class="py-num">120</span>,<span class="py-num">8</span>), (<span class="py-num">3</span>,<span class="py-num">400</span>,<span class="py-num">7</span>), (<span class="py-num">4</span>,<span class="py-kw">None</span>,<span class="py-num">14</span>), (<span class="py-num">5</span>,<span class="py-num">300</span>,<span class="py-num">15</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">avg</span>(rows):
+    <span class="py-kw">return</span> <span class="py-fn">F</span>(<span class="py-bi">sum</span>(y <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> rows),<span class="py-bi">len</span>(rows))
+
+<span class="py-kw">def</span> <span class="py-def">score</span>(model, rows):
+    <span class="py-kw">return</span> <span class="py-bi">sum</span>((<span class="py-fn">model</span>(s,b)-y)**<span class="py-num">2</span> <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> rows)
+
+<span class="py-kw">def</span> <span class="py-def">fit</span>(kind, rows):
+    m = <span class="py-fn">avg</span>(rows)
+    best = <span class="py-kw">lambda</span> s,b: m
+    <span class="py-kw">if</span> kind == <span class="py-str">'mean'</span>:
+        <span class="py-kw">return</span> best
+    sheets = <span class="py-bi">sorted</span>({s <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> rows})
+    <span class="py-kw">if</span> kind == <span class="py-str">'stump'</span>:
+        cost = <span class="py-fn">score</span>(best, rows)
+        <span class="py-kw">for</span> a,c <span class="py-kw">in</span> <span class="py-bi">zip</span>(sheets,sheets[<span class="py-num">1</span>:]):
+            t = <span class="py-fn">F</span>(a+c,<span class="py-num">2</span>)
+            l = <span class="py-fn">avg</span>([r <span class="py-kw">for</span> r <span class="py-kw">in</span> rows <span class="py-kw">if</span> r[<span class="py-num">0</span>] &lt;= t])
+            h = <span class="py-fn">avg</span>([r <span class="py-kw">for</span> r <span class="py-kw">in</span> rows <span class="py-kw">if</span> r[<span class="py-num">0</span>] &gt; t])
+            <span class="py-kw">def</span> <span class="py-def">candidate</span>(s,b,t=t,l=l,h=h):
+                <span class="py-kw">return</span> l <span class="py-kw">if</span> s &lt;= t <span class="py-kw">else</span> h
+            loss = <span class="py-fn">score</span>(candidate, rows)
+            <span class="py-kw">if</span> loss &lt; cost:
+                best, cost = candidate, loss
+        <span class="py-kw">return</span> best
+    <span class="py-kw">assert</span> kind == <span class="py-str">'nearest'</span>
+    sizes = [b <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> rows <span class="py-kw">if</span> b <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>]
+    <span class="py-kw">if</span> <span class="py-kw">not</span> sizes:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'no observed file sizes'</span>)
+    fill = <span class="py-fn">F</span>(<span class="py-fn">median</span>(sizes))
+    spans = (<span class="py-bi">max</span>(sheets)-<span class="py-bi">min</span>(sheets), <span class="py-bi">max</span>(sizes)-<span class="py-bi">min</span>(sizes))
+    <span class="py-kw">def</span> <span class="py-def">point</span>(s,b):
+        <span class="py-kw">return</span> s, fill <span class="py-kw">if</span> b <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">else</span> b
+    <span class="py-kw">def</span> <span class="py-def">predict</span>(s,b):
+        <span class="py-kw">def</span> <span class="py-def">distance</span>(row):
+            <span class="py-kw">return</span> <span class="py-bi">sum</span>((<span class="py-fn">F</span>(u-v)/r)**<span class="py-num">2</span> <span class="py-kw">for</span> u,v,r <span class="py-kw">in</span> <span class="py-bi">zip</span>(
+                <span class="py-fn">point</span>(s,b), <span class="py-fn">point</span>(*row[:<span class="py-num">2</span>]), spans) <span class="py-kw">if</span> r)
+        <span class="py-kw">return</span> <span class="py-bi">min</span>(rows, key=distance)[<span class="py-num">2</span>]
+    <span class="py-kw">return</span> predict
+
+choices = [<span class="py-str">'mean'</span>,<span class="py-str">'stump'</span>,<span class="py-str">'nearest'</span>]
+losses = [<span class="py-fn">score</span>(<span class="py-fn">fit</span>(k,train),valid) <span class="py-kw">for</span> k <span class="py-kw">in</span> choices]
+winner = choices[losses.<span class="py-fn">index</span>(<span class="py-bi">min</span>(losses))]
+<span class="py-bi">print</span>(<span class="py-str">'validation'</span>, <span class="py-bi">list</span>(<span class="py-bi">map</span>(str,losses)), winner)
+dev = train + valid
+model, base = <span class="py-fn">fit</span>(winner,dev), <span class="py-fn">fit</span>(<span class="py-str">'mean'</span>,dev)
+
+test = [(<span class="py-num">1</span>,<span class="py-num">140</span>,<span class="py-num">7</span>), (<span class="py-num">2</span>,<span class="py-kw">None</span>,<span class="py-num">8</span>), (<span class="py-num">4</span>,<span class="py-num">600</span>,<span class="py-num">15</span>), (<span class="py-num">6</span>,<span class="py-num">910</span>,<span class="py-num">16</span>)]
+errors = []
+<span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> test:
+    quote = <span class="py-fn">model</span>(s,b)
+    errors.<span class="py-fn">append</span>(<span class="py-bi">abs</span>(quote-y))
+    <span class="py-bi">print</span>(s, <span class="py-bi">float</span>(quote), y, <span class="py-bi">float</span>(errors[-<span class="py-num">1</span>]))
+loss, reference = <span class="py-fn">score</span>(model,test), <span class="py-fn">score</span>(base,test)
+<span class="py-bi">print</span>(<span class="py-str">'test'</span>, <span class="py-bi">str</span>(loss), <span class="py-bi">str</span>(reference))
+<span class="py-bi">print</span>(<span class="py-str">'trial'</span>, loss &lt; reference <span class="py-kw">and</span> <span class="py-bi">max</span>(errors) &lt;= <span class="py-num">2</span>)
+<span class="py-kw">assert</span> winner == <span class="py-str">'stump'</span> <span class="py-kw">and</span> loss == <span class="py-fn">F</span>(<span class="py-num">54</span>,<span class="py-num">25</span>)
+
+<span class="py-kw">def</span> <span class="py-def">estimate</span>(s,b):
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(s) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">1</span> &lt;= s &lt;= <span class="py-num">6</span>:
+        <span class="py-kw">return</span> <span class="py-str">'manual'</span>
+    <span class="py-kw">return</span> <span class="py-fn">model</span>(s,b)
+
+<span class="py-kw">assert</span> <span class="py-fn">estimate</span>(<span class="py-num">7</span>,<span class="py-kw">None</span>) == <span class="py-str">'manual'</span>
+<span class="py-kw">assert</span> <span class="py-fn">estimate</span>(<span class="py-num">4</span>,<span class="py-kw">None</span>) == <span class="py-fn">F</span>(<span class="py-num">74</span>,<span class="py-num">5</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>validation ['50', '2', '66'] stump
+1 7.2 7 0.2
+2 7.2 8 0.8
+4 14.8 15 0.2
+6 14.8 16 1.2
+test 54/25 66
+trial True</code></pre></div>
+<p>验证时树桩有两次误差为一分钟。新三张纸任务的最近邻是 D。实际耗时 7 分钟却预测为 15 分钟，单这一项就贡献了近邻模型 66 平方分钟中的 64。重新拟合后，分界仍为 3.5，但小任务均值变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><mi mathvariant="normal">/</mi><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">36/5\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">36/5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>大任务均值变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>74</mn><mi mathvariant="normal">/</mi><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">74/5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">74/5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span><code>candidate</code> 的默认参数在循环继续时保留各次的阈值与两个均值。若省去这些参数，保存的函数可能悄悄改用最后一个候选方案。</p>
+</div>
+<span class="section-anchor" id="report"></span>
+<div class="section-header"><span class="section-num">3</span><h2>核查试点建议</h2></div>
+<p>测试误差平方和为 2.16 平方分钟，基准为 66。最大绝对误差为 1.2 分钟。两项条件都通过。四个样本中没有三张或五张纸的任务，结论仍属初步。记录提交特征、拟合版本、估时和最终耗时。若更换打印机，在获得新证据之前恢复人工估时。</p>
+<p>提交注明可用时点的数据字典、三批数据的示意图、拟合规则与逐项误差表。测试预测器的外层检查，覆盖两个端点、刚刚越界和张数缺失的情况。添加一个仅破坏一项条件的假想测试样本。解释为什么看过该样本再修改规则需要新证据。附上试点期间比较文件大小缺失与完整两组任务误差的计划。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">还原小任务估时</span></div>
+<p>最终左叶节点包含哪些耗时？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>原有 6、8、7，加上验证集的 8 和 7。36 除以五得到 7.2 分钟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">再加一项任务</span></div>
+<p>作为敏感性检查，给冻结测试另加一项耗时 18 分钟的五张纸任务。哪项条件失败？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>预测 14.8，相差 3.2。损失增至 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.16</mn><mo>+</mo><msup><mn>3.2</mn><mn>2</mn></msup><mo>=</mo><mn>12.4</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2.16+3.2^2=12.4\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2.16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">3.</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">12.4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>基准增至 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>66</mn><mo>+</mo><msup><mn>7</mn><mn>2</mn></msup><mo>=</mo><mn>115</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">66+7^2=115\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">66</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">7</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">115</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>相对表现仍通过，但单项误差限值未通过。应另行保存原始报告。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">隐藏重复设计</span></div>
+<p>两份测试文件原来是训练设计的轻微修订版。试点面向未见设计，怎样修复实验？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>评分前依据来源建立设计家族标识。每个时点检查该家族是否已出现。在后续提交中单独评估新家族，另行报告修订版。若先前验证混合了这两类任务，则按新规则重新选择并留出新的测试期。只删最大误差会按结果筛选样本。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>本例何时可把验证行加入拟合？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">比较候选方案之前</button></li><li><button type="button" class="quiz-opt" data-i="1">锁定模型选择后</button></li><li><button type="button" class="quiz-opt" data-i="2">只能在阅读测试结果后</button></li></ol><div class="quiz-expl" hidden>最终比较使用独立批次。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>七张纸的查询应得到什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">人工估时</button></li><li><button type="button" class="quiz-opt" data-i="1">自动估时 14.8 分钟</button></li><li><button type="button" class="quiz-opt" data-i="2">测试中的最长耗时</button></li></ol><div class="quiz-expl" hidden>使用规则限定了支持的范围。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>通过条件支持什么行动？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">承诺以后每次误差都小</button></li><li><button type="button" class="quiz-opt" data-i="1">在任意打印机上线</button></li><li><button type="button" class="quiz-opt" data-i="2">开展保留记录的有限试点</button></li></ol><div class="quiz-expl" hidden>四次观测仍未覆盖许多工作负载。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">明天的文件能改变今天的邻居吗？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

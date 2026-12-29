@@ -1,0 +1,144 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tabular learning glossary · Supervised Learning for Tabular Data</title>
+  <meta name="description" content="Read each term as an operation on the print log.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="tabular-learning" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Supervised Learning for Tabular Data</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Minutes or a long-job flag?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which old job resembles a new one?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Find a useful first split<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When should the tree stop growing?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>How much does one missing job matter?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can tomorrow's file change today's neighbour?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a print-time estimator<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Tabular prediction reference sheet</a><a href="glossary_EN.html">Tabular learning glossary</a><a href="mistakes_EN.html">Common errors in tabular learning</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#rows"><span class="num">1</span><span class="side-t">Rows and rules</span></a><a href="#fit"><span class="num">2</span><span class="side-t">Fitting and checking</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Tabular prediction reference sheet</a><a href="glossary_EN.html">Tabular learning glossary</a><a href="mistakes_EN.html">Common errors in tabular learning</a><a href="tabular-learning-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Supervised Learning for Tabular Data · Reference</div>
+  <h1 class="module-title">Tabular learning glossary</h1>
+  <p class="module-lead">Read each term as an operation on the print log.</p></div>
+  <div class="content"><span class="section-anchor" id="rows"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Rows and rules</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feature</td>
+<td>特征</td>
+<td>Input available when making the prediction</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>目标变量</td>
+<td>Outcome to predict for a job</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>回归</td>
+<td>Predicting a numerical quantity such as minutes</td>
+</tr>
+<tr>
+<td>Classification</td>
+<td>分类</td>
+<td>Predicting a category such as long or short</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td>基准</td>
+<td>Reference rule against which a candidate is compared</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>损失</td>
+<td>Penalty for the discrepancy between prediction and outcome</td>
+</tr>
+<tr>
+<td>Neighbour</td>
+<td>近邻</td>
+<td>Stored example close to a query under a chosen distance</td>
+</tr>
+<tr>
+<td>Imputation</td>
+<td>缺失值填补</td>
+<td>Supplying a value when a field is missing</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Fitting and checking</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decision stump</td>
+<td>决策树桩</td>
+<td>Tree with a single split</td>
+</tr>
+<tr>
+<td>Leaf</td>
+<td>叶节点</td>
+<td>Terminal node supplying a prediction</td>
+</tr>
+<tr>
+<td>Split gain</td>
+<td>划分收益</td>
+<td>Reduction in the chosen cost from separating children</td>
+</tr>
+<tr>
+<td>Overfitting</td>
+<td>过拟合</td>
+<td>Learning sample details that harm prediction on fresh examples</td>
+</tr>
+<tr>
+<td>Bootstrap sample</td>
+<td>自助样本</td>
+<td>Rows drawn with replacement from the original table</td>
+</tr>
+<tr>
+<td>Bagging</td>
+<td>装袋法</td>
+<td>Combining predictors fitted on bootstrap samples</td>
+</tr>
+<tr>
+<td>Out-of-bag prediction</td>
+<td>袋外预测</td>
+<td>Estimate from fits that omitted a given training row</td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td>流水线</td>
+<td>Ordered transformations and prediction rule fitted together</td>
+</tr>
+<tr>
+<td>Leakage</td>
+<td>信息泄漏</td>
+<td>Using information excluded by the intended prediction protocol</td>
+</tr>
+<tr>
+<td>Validation set</td>
+<td>验证集</td>
+<td>Separate examples used to choose a procedure</td>
+</tr>
+<tr>
+<td>Test set</td>
+<td>测试集</td>
+<td>Reserved examples for checking the locked choice</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Supervised Learning for Tabular Data</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,140 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>树长到多大应该停止？ · 表格数据的监督学习</title>
+  <meta name="description" content="更大的树能复现所有观测耗时。第二批任务揭示哪些细节值得学习。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="tabular-learning" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">表格数据的监督学习</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>预测分钟数还是标记长任务？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪项旧任务最像新任务？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>寻找有效的第一次划分<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>树长到多大应该停止？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>少一项任务会有多大影响？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>明天的文件能改变今天的邻居吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——发布印刷耗时估计器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#repeat"><span class="num">1</span><span class="side-t">在局部重复提问</span></a><a href="#compare"><span class="num">2</span><span class="side-t">预测第二批任务</span></a><a href="#interpret"><span class="num">3</span><span class="side-t">什么会改变选择？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a><a href="tabular-learning-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">表格数据的监督学习 · 树与集成</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>树长到多大应该停止？</h1>
+  <p class="module-lead">更大的树能复现所有观测耗时。第二批任务揭示哪些细节值得学习。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 树桩收益、递归与元组</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>用递归划分构造树</li><li>区分深度上限和叶节点最小样本数</li><li>在独立批次上识别过拟合</li></ul></section>
+  <div class="content"><span class="section-anchor" id="repeat"></span>
+<div class="section-header"><span class="section-num">1</span><h2>在局部重复提问</h2></div>
+<p>第一次在 3.5 处划分后，小任务耗时为 6、8、7。共同预测 7 时误差平方和为两平方分钟。若在第一项后切分，预测为 6 和 7.5，只剩 0.5 平方分钟。在第二项后切分仍为二。选择第一种切法，再考虑对子节点划分。这种<strong>贪心</strong>搜索只看当前节点的即时改善，可能错过后续更好的提问序列。</p>
+<p>从根开始按边数计算深度。深度为零只能给一种预测，深度为一至多有两个叶节点。若叶节点至少要有两个样本，即便还可增加深度，三个任务也无法再分。若没有合规划分能严格降低代价，也停止生长。</p>
+<span class="section-anchor" id="compare"></span>
+<div class="section-header"><span class="section-num">2</span><h2>预测第二批任务</h2></div>
+<p>用按张数排序的原始任务拟合。另取一个验证批次，每种张数各有一个新文件，耗时为 7、7、7、15、15、15。特意选择简单数值，以便单独观察追随组内波动的代价。这里只使用张数。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">生长、沿树预测并比较四种上限</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from statistics import mean
+
+def loss(rows):
+    m = mean(y for x,y in rows)
+    return sum((y-m)**2 for x,y in rows)
+
+def grow(rows, depth, minimum=1):
+    best, cut = loss(rows), None
+    if depth:
+        for i in range(minimum, len(rows)-minimum+1):
+            if rows[i-1][0] == rows[i][0]:
+                continue
+            cost = loss(rows[:i]) + loss(rows[i:])
+            if cost &lt; best:
+                best, cut = cost, i
+    if cut is None:
+        return mean(y for x,y in rows)
+    t = (rows[cut-1][0] + rows[cut][0])/2
+    return (t, grow(rows[:cut], depth-1, minimum),
+            grow(rows[cut:], depth-1, minimum))
+
+def predict(node, x):
+    while isinstance(node, tuple):
+        t, left, right = node
+        node = left if x &lt;= t else right
+    return node
+
+train = list(enumerate([6,8,7,15,14,16], 1))
+valid = list(enumerate([7,7,7,15,15,15], 1))
+for d in range(4):
+    tree = grow(train, d)
+    print(d, tree)
+    print([sum((predict(tree,x)-y)**2 for x,y in batch)
+           for batch in (train, valid)])
+assert grow(train, 3, 2) == grow(train, 1)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> statistics <span class="py-kw">import</span> mean
+
+<span class="py-kw">def</span> <span class="py-def">loss</span>(rows):
+    m = <span class="py-fn">mean</span>(y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows)
+    <span class="py-kw">return</span> <span class="py-bi">sum</span>((y-m)**<span class="py-num">2</span> <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows)
+
+<span class="py-kw">def</span> <span class="py-def">grow</span>(rows, depth, minimum=<span class="py-num">1</span>):
+    best, cut = <span class="py-fn">loss</span>(rows), <span class="py-kw">None</span>
+    <span class="py-kw">if</span> depth:
+        <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(minimum, <span class="py-bi">len</span>(rows)-minimum+<span class="py-num">1</span>):
+            <span class="py-kw">if</span> rows[i-<span class="py-num">1</span>][<span class="py-num">0</span>] == rows[i][<span class="py-num">0</span>]:
+                <span class="py-kw">continue</span>
+            cost = <span class="py-fn">loss</span>(rows[:i]) + <span class="py-fn">loss</span>(rows[i:])
+            <span class="py-kw">if</span> cost &lt; best:
+                best, cut = cost, i
+    <span class="py-kw">if</span> cut <span class="py-kw">is</span> <span class="py-kw">None</span>:
+        <span class="py-kw">return</span> <span class="py-fn">mean</span>(y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows)
+    t = (rows[cut-<span class="py-num">1</span>][<span class="py-num">0</span>] + rows[cut][<span class="py-num">0</span>])/<span class="py-num">2</span>
+    <span class="py-kw">return</span> (t, <span class="py-fn">grow</span>(rows[:cut], depth-<span class="py-num">1</span>, minimum),
+            <span class="py-fn">grow</span>(rows[cut:], depth-<span class="py-num">1</span>, minimum))
+
+<span class="py-kw">def</span> <span class="py-def">predict</span>(node, x):
+    <span class="py-kw">while</span> <span class="py-bi">isinstance</span>(node, tuple):
+        t, left, right = node
+        node = left <span class="py-kw">if</span> x &lt;= t <span class="py-kw">else</span> right
+    <span class="py-kw">return</span> node
+
+train = <span class="py-bi">list</span>(<span class="py-bi">enumerate</span>([<span class="py-num">6</span>,<span class="py-num">8</span>,<span class="py-num">7</span>,<span class="py-num">15</span>,<span class="py-num">14</span>,<span class="py-num">16</span>], <span class="py-num">1</span>))
+valid = <span class="py-bi">list</span>(<span class="py-bi">enumerate</span>([<span class="py-num">7</span>,<span class="py-num">7</span>,<span class="py-num">7</span>,<span class="py-num">15</span>,<span class="py-num">15</span>,<span class="py-num">15</span>], <span class="py-num">1</span>))
+<span class="py-kw">for</span> d <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">4</span>):
+    tree = <span class="py-fn">grow</span>(train, d)
+    <span class="py-bi">print</span>(d, tree)
+    <span class="py-bi">print</span>([<span class="py-bi">sum</span>((<span class="py-fn">predict</span>(tree,x)-y)**<span class="py-num">2</span> <span class="py-kw">for</span> x,y <span class="py-kw">in</span> batch)
+           <span class="py-kw">for</span> batch <span class="py-kw">in</span> (train, valid)])
+<span class="py-kw">assert</span> <span class="py-fn">grow</span>(train, <span class="py-num">3</span>, <span class="py-num">2</span>) == <span class="py-fn">grow</span>(train, <span class="py-num">1</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0 11
+[100, 96]
+1 (3.5, 7, 15)
+[4, 0]
+2 (3.5, (1.5, 6, 7.5), (5.5, 14.5, 16))
+[1.0, 3.0]
+3 (3.5, (1.5, 6, (2.5, 8, 7)), (5.5, (4.5, 15, 14), 16))
+[0, 4]</code></pre></div>
+<p>元组依次存储阈值、左子节点和右子节点。叶节点是数值。每行两个代价依次为训练与验证误差平方和。深度三记住了全部六个训练值。深度一在验证集上获胜。两个批次大小相同，比较总和与比较均值的排序一致。</p>
+</div>
+<span class="section-anchor" id="interpret"></span>
+<div class="section-header"><span class="section-num">3</span><h2>什么会改变选择？</h2></div>
+<p>本例训练损失继续下降而验证损失上升，是<strong>过拟合</strong>的证据。若重复运行恰好复现第一批耗时，最深的候选树就会胜出。要记录第二批的采集方式。它一旦用于选择，就无法再独立测试选出的深度。应另留一批后续任务。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">跟踪分支</span></div>
+<p>深度为二时预测两张纸的耗时。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>在 3.5 处向左，在 1.5 处向右。余下耗时为 8 和 7，返回 7.5。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">重建验证损失</span></div>
+<p>为什么深度二的验证误差平方和为三平方分钟？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>预测为 6、7.5、7.5、14.5、14.5、16。两个误差的绝对值为一，四个为二分之一。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">贪心搜索的盲点</span></div>
+<p>两个二元设计特征的四种组合各出现一次。两特征不同时耗时 12，相同时为 8。说明要求严格改善为何使双特征树过早停止。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>根节点预测 10。无论先问哪一个特征，每个子节点都有一个 8 和一个 12，总误差平方和仍为 16。再问另一个特征便能分开每对样本，使损失为零。这里允许零收益的划分会有帮助，但也增加了拟合噪声的机会。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项设置强制输出常数？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">叶节点最少一个样本</button></li><li><button type="button" class="quiz-opt" data-i="1">深度零</button></li><li><button type="button" class="quiz-opt" data-i="2">六个不同输入</button></li></ol><div class="quiz-expl" hidden>第一个问题也需要通往子节点的边。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>为何跳过张数相同的相邻位置？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它们表示相同任务</button></li><li><button type="button" class="quiz-opt" data-i="1">它们会使递归失效</button></li><li><button type="button" class="quiz-opt" data-i="2">阈值无法分开它们</button></li></ol><div class="quiz-expl" hidden>训练分组在预测时必须可以复现。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>本例依据什么选择深度？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">验证批次的误差</button></li><li><button type="button" class="quiz-opt" data-i="1">仅看最低训练误差</button></li><li><button type="button" class="quiz-opt" data-i="2">打印数字的位数</button></li></ol><div class="quiz-expl" hidden>应将后续测试与该选择分开。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">寻找有效的第一次划分</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">少一项任务会有多大影响？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

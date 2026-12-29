@@ -1,0 +1,154 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>为两种观测结果分别规划 · 搜索与规划</title>
+  <meta name="description" content="所需幻灯片藏在红色或蓝色抽屉中。开错抽屉会卡住片盘。比较先付出代价查看再行动与采用固定装片流程的效果。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-search" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">搜索与规划</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>小车必须记住什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>步数最少还是时间最短？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>A* 搜索何时必须重访房间<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>通过放宽任务条件构造启发式函数<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用前提条件与效果规划<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>为两种观测结果分别规划<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：让皮影戏准时开演<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">搜索与规划速查表</a><a href="glossary_ZH.html">搜索与规划术语表</a><a href="mistakes_ZH.html">搜索与规划常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#belief"><span class="num">1</span><span class="side-t">到达拱门时知道什么？</span></a><a href="#branches"><span class="num">2</span><span class="side-t">在或节点选择，在与节点覆盖全部分支</span></a><a href="#order"><span class="num">3</span><span class="side-t">遵守信息到达的顺序</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">搜索与规划速查表</a><a href="glossary_ZH.html">搜索与规划术语表</a><a href="mistakes_ZH.html">搜索与规划常见错误</a><a href="ai-search-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">搜索与规划 · 动作、观测与可执行计划</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>为两种观测结果分别规划</h1>
+  <p class="module-lead">所需幻灯片藏在红色或蓝色抽屉中。开错抽屉会卡住片盘。比较先付出代价查看再行动与采用固定装片流程的效果。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 动作前提、集合交集与最小代价</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>用可能世界的集合表示不确定性</li><li>仅根据可获得的观测分支</li><li>优化条件计划的最坏情况代价</li></ul></section>
+  <div class="content"><span class="section-anchor" id="belief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>到达拱门时知道什么？</h2></div>
+<p>放映机发条已上紧，片盘为空。把模块 5 中位置已知的幻灯片改成两种可能。恰好一个抽屉放有正确的幻灯片，装片前位置不变。在小车看来，R 与 B 两个世界外观相同。本课的字母表示颜色，只研究在 A 装片的问题。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>动作</th>
+<th>分钟数</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>开红抽屉</td>
+<td>1</td>
+<td>在 R 装片成功，在 B 卡住</td>
+</tr>
+<tr>
+<td>开蓝抽屉</td>
+<td>2</td>
+<td>在 B 装片成功，在 R 卡住</td>
+</tr>
+<tr>
+<td>自动送片</td>
+<td>4</td>
+<td>两个世界都能装片</td>
+</tr>
+<tr>
+<td>扫描</td>
+<td>1</td>
+<td>准确报告颜色，不装片</td>
+</tr>
+</tbody>
+</table></div>
+<p>卡住后任务无法完成。这里不给出概率。<strong>信念状态</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> 是与迄今观测相容的可能世界所成的非空集合。初始 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mo stretchy="false">{</mo><mi>R</mi><mo separator="true">,</mo><mi>B</mi><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">K=\{R,B\}\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>若扫描报告红色，就与会产生红色报告的世界集合求交，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>R</mi><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\{R\}\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这种更新成立是因为扫描不会移动幻灯片。若动作会改变世界，须先预测可能的后继世界，再按实际观测筛选。</p>
+<span class="section-anchor" id="branches"></span>
+<div class="section-header"><span class="section-num">2</span><h2>在或节点选择，在与节点覆盖全部分支</h2></div>
+<p>小车在<strong>或节点</strong>选择一个动作。遇到<strong>与分支</strong>时，计划要为每种可能的观测提供后续方案。强计划必须在所有允许的结果下都能经有限步达到目标。对有限无环决策树，成功时取零代价，片盘卡住且不可恢复取无穷大，然后逆向计算。设可执行动作的代价 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">c(a)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span></span></span></span> 不随隐藏的世界变化，可能观测集合为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>K</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">O(K,a)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>更新后的信念状态为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mrow><mi>a</mi><mo separator="true">,</mo><mi>o</mi></mrow></msub><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">K_{a,o}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">o</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>则</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>V</mi><mo stretchy="false">(</mo><mi>K</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mi>a</mi></munder><mrow><mo fence="true">[</mo><mi>c</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>+</mo><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mrow><mi>o</mi><mo>∈</mo><mi>O</mi><mo stretchy="false">(</mo><mi>K</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></munder><mi>V</mi><mo stretchy="false">(</mo><msub><mi>K</mi><mrow><mi>a</mi><mo separator="true">,</mo><mi>o</mi></mrow></msub><mo stretchy="false">)</mo><mo fence="true">]</mo></mrow><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">V(K)=\min_a\left[c(a)+\max_{o\in O(K,a)}V(K_{a,o})\right].
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.416em;vertical-align:-0.966em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-2.4em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">min</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord mathnormal">c</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.4306em;"><span style="top:-2.309em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">O</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.0715em;">K</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">a</span><span class="mclose mtight">)</span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">max</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.966em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">o</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">.</span></span></span></span></span></div>
+<p>使用这条一般规则时，世界状态还要包含卡住或已装片等信息。本例最多只需扫描一次。重复相同的扫描只会增加正代价，不能进一步区分可能世界。</p>
+<p>先做一次反向计算。已知红色时，开红抽屉需一分钟，开蓝抽屉失败，自动送片需四分钟，故最佳后续代价为一。已知蓝色时，最佳后续代价为二。先扫描的计划在最坏情况下需 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1+\max(1,2)=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> 分钟。两条后续分支只会执行其中一条，不能把它们的时间相加。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">比较固定选择与依观测行动的策略</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from math import inf
+
+worlds = {'R','B'}
+durations = {'red':1, 'blue':2, 'feeder':4}
+
+def best_load(possible):
+    candidates = []
+    for action, minutes in durations.items():
+        def cost(world):
+            if action == 'feeder' or {'red':'R', 'blue':'B'}[action] == world:
+                return minutes
+            return inf
+        candidates.append((max(cost(w) for w in possible), action))
+    return min(candidates)
+
+fixed = best_load(worlds)
+branches = {}
+for colour in sorted(worlds):
+    after = {w for w in worlds if w == colour}
+    branches[colour] = best_load(after)
+print(fixed)
+print(branches)
+for scan in [1,2,3]:
+    contingent = scan + max(cost for cost,_ in branches.values())
+    print(scan, contingent, min(fixed[0], contingent))
+assert fixed == (4, 'feeder')">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> math <span class="py-kw">import</span> inf
+
+worlds = {<span class="py-str">'R'</span>,<span class="py-str">'B'</span>}
+durations = {<span class="py-str">'red'</span>:<span class="py-num">1</span>, <span class="py-str">'blue'</span>:<span class="py-num">2</span>, <span class="py-str">'feeder'</span>:<span class="py-num">4</span>}
+
+<span class="py-kw">def</span> <span class="py-def">best_load</span>(possible):
+    candidates = []
+    <span class="py-kw">for</span> action, minutes <span class="py-kw">in</span> durations.<span class="py-fn">items</span>():
+        <span class="py-kw">def</span> <span class="py-def">cost</span>(world):
+            <span class="py-kw">if</span> action == <span class="py-str">'feeder'</span> <span class="py-kw">or</span> {<span class="py-str">'red'</span>:<span class="py-str">'R'</span>, <span class="py-str">'blue'</span>:<span class="py-str">'B'</span>}[action] == world:
+                <span class="py-kw">return</span> minutes
+            <span class="py-kw">return</span> inf
+        candidates.<span class="py-fn">append</span>((<span class="py-bi">max</span>(<span class="py-fn">cost</span>(w) <span class="py-kw">for</span> w <span class="py-kw">in</span> possible), action))
+    <span class="py-kw">return</span> <span class="py-bi">min</span>(candidates)
+
+fixed = <span class="py-fn">best_load</span>(worlds)
+branches = {}
+<span class="py-kw">for</span> colour <span class="py-kw">in</span> <span class="py-bi">sorted</span>(worlds):
+    after = {w <span class="py-kw">for</span> w <span class="py-kw">in</span> worlds <span class="py-kw">if</span> w == colour}
+    branches[colour] = <span class="py-fn">best_load</span>(after)
+<span class="py-bi">print</span>(fixed)
+<span class="py-bi">print</span>(branches)
+<span class="py-kw">for</span> scan <span class="py-kw">in</span> [<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">3</span>]:
+    contingent = scan + <span class="py-bi">max</span>(cost <span class="py-kw">for</span> cost,_ <span class="py-kw">in</span> branches.<span class="py-fn">values</span>())
+    <span class="py-bi">print</span>(scan, contingent, <span class="py-bi">min</span>(fixed[<span class="py-num">0</span>], contingent))
+<span class="py-kw">assert</span> fixed == (<span class="py-num">4</span>, <span class="py-str">'feeder'</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>(4, 'feeder')
+{'B': (2, 'blue'), 'R': (1, 'red')}
+1 3 3
+2 4 4
+3 5 4</code></pre></div>
+<p>观测颜色前，固定开一个抽屉的最坏代价为无穷大。最佳固定方案是自动送片。扫描若用一分钟，报红开红，报蓝开蓝，最慢分支耗时三分钟。若扫描用两分钟，就与自动送片持平。</p>
+</div>
+<span class="section-anchor" id="order"></span>
+<div class="section-header"><span class="section-num">3</span><h2>遵守信息到达的顺序</h2></div>
+<p>若在每个世界分别取最小代价，再取两者中较大者，会得到两分钟。这相当于允许操作员在行动前就知道抽屉颜色。没有扫描时两段历史无法区分，所以首个动作必须相同。若给出概率并改变目标，反向计算也可能采用加权平均。可对照<a href="../rl/module_02_ZH.html">强化学习中的价值函数</a>。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">读取报告</span></div>
+<p>扫描报告蓝色。还剩哪些可能？下一步怎样最省时？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>只剩 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>B</mi><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\{B\}\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>开蓝抽屉需两分钟，自动送片需四分钟，开红抽屉则会卡住。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">不同目标</span></div>
+<p>若红色出现概率为 0.8，求包含一分钟扫描的策略的平均与最坏装片时间。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两个分支分别需两分钟和三分钟。平均为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8</mn><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo><mo>+</mo><mn>0.2</mn><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo>=</mo><mn>2.2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.8(2)+0.2(3)=2.2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.8</span><span class="mopen">(</span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.2</span><span class="mopen">(</span><span class="mord">3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2.2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>蓝色仍可能出现，所以最坏仍是三分钟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">不可靠的报告</span></div>
+<p>现在任一有限的颜色报告序列都可能在两个世界出现，没有其他观测。强计划还能优于四分钟的自动送片吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>收到任一报告后两个世界都仍可能。无论扫描多少次都无法排除任一世界。开任一个抽屉都可能卡住。立即自动送片只需四分钟，省去了无法排除任何可能性的扫描。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>这里的信念状态包含什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅概率最高的世界</button></li><li><button type="button" class="quiz-opt" data-i="1">与观测相容的全部世界</button></li><li><button type="button" class="quiz-opt" data-i="2">失败动作清单</button></li></ol><div class="quiz-expl" hidden>这种表示不需要按概率排序。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>准确扫描报告的颜色由谁决定？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">或节点上的规划器</button></li><li><button type="button" class="quiz-opt" data-i="1">最便宜的后继</button></li><li><button type="button" class="quiz-opt" data-i="2">实际隐藏的摆放位置</button></li></ol><div class="quiz-expl" hidden>计划必须覆盖两种可能报告。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>为何扫描用两分钟时会与自动送片持平？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">蓝色分支含扫描共四分钟。</button></li><li><button type="button" class="quiz-opt" data-i="1">两个分支都要四分钟。</button></li><li><button type="button" class="quiz-opt" data-i="2">对抽屉耗时取了平均。</button></li></ol><div class="quiz-expl" hidden>较慢的分支决定最坏情况。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">用前提条件与效果规划</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目实践：让皮影戏准时开演</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

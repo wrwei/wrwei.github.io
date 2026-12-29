@@ -1,0 +1,188 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目——挑选两次待复现的行程 · 无监督学习</title>
+  <meta name="description" content="维修间恰好能复现两条真实行程。在打开下一批记录之前完成挑选，再决定是否扩大试点。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="unsupervised-learning" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">无监督学习</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>怎样的骑行算相似？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>七次行程的两个中心<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>分层组织复现清单<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>稠密的簇在哪里结束？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>投影后保留了什么？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>没有标签，怎样检验分组？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目——挑选两次待复现的行程<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">无监督学习公式速查</a><a href="glossary_ZH.html">无监督学习术语表</a><a href="mistakes_ZH.html">无监督学习常见误区</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">先写决策规则</span></a><a href="#fit"><span class="num">2</span><span class="side-t">锁定代表</span></a><a href="#audit"><span class="num">3</span><span class="side-t">打开后续批次</span></a><a href="#memo"><span class="num">4</span><span class="side-t">移交证据</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">无监督学习公式速查</a><a href="glossary_ZH.html">无监督学习术语表</a><a href="mistakes_ZH.html">无监督学习常见误区</a><a href="unsupervised-learning-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">无监督学习 · 从证据到试点</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目——挑选两次待复现的行程</h1>
+  <p class="module-lead">维修间恰好能复现两条真实行程。在打开下一批记录之前完成挑选，再决定是否扩大试点。</p><div class="hero-chips"><span class="chip chip-time">70 分钟</span><span class="chip chip-needs">开始之前 距离缩放、分组与新数据评价</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>将覆盖要求转化为优化问题</li><li>在不使用未来记录的前提下搜索全部组合</li><li>报告敏感性并给出有依据的试点决定</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先写决策规则</h2></div>
+<p>给维修间写一页备忘录。选取参照期内<strong>两条不同的真实借车记录</strong>。每条参照记录取到较近代表的距离，再使这些距离中的最大值尽可能小。并列时按编号对的字母顺序选择。时间以十分钟为单位，里程以公里为单位。后续行程距离代表不超过 2 即为覆盖，恰好等于 2 也算。团队要求后续四条记录全部覆盖才能扩大试点。这次小规模演练无法保证总体覆盖率。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>借车记录</th>
+<th>分钟</th>
+<th>公里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>10</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>20</td>
+<td>1</td>
+</tr>
+<tr>
+<td>C</td>
+<td>10</td>
+<td>2</td>
+</tr>
+<tr>
+<td>D</td>
+<td>50</td>
+<td>5</td>
+</tr>
+<tr>
+<td>E</td>
+<td>40</td>
+<td>5</td>
+</tr>
+<tr>
+<td>F</td>
+<td>50</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">2</span><h2>锁定代表</h2></div>
+<p>这个离散双中心问题有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>6</mn><mn>2</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">\binom62=15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span></span></span></span> 种可能组合。逐一枚举，对每个候选对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mrow><mi>max</mi><mo>⁡</mo></mrow><mi>i</mi></msub><msub><mrow><mi>min</mi><mo>⁡</mo></mrow><mrow><mi>p</mi><mo>∈</mo><mi>P</mi></mrow></msub><mi>d</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>x</mi><mi>p</mi></msub><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">R(P)=\max_i\min_{p\in P}d(x_i,x_p)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop"><span class="mop">max</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">min</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight" style="margin-right:0.1389em;">P</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>A 和 D 各覆盖两条距离为 1 的其他记录以及距离为零的自身。不同记录之间至少相距 1，因此半径小于 1 时不可能覆盖全部记录。运行代码之前就可以证明最优半径。</p>
+<p>写下所选编号、尺度、并列处理规则和半径。按均值拟合可能给出虚构行程，优化平均距离则可能牺牲罕见行程。限定代表来自实际记录并最小化最坏距离，直接对应维修间的要求。</p>
+<span class="section-anchor" id="audit"></span>
+<div class="section-header"><span class="section-num">3</span><h2>打开后续批次</h2></div>
+<p>G、H、I、J 依次到达。固定已选代表，将每条记录分给最近的代表，保留距离并注明等距情况。分别用五分钟和二十分钟作为时间单位做压力测试。本次试点只按事先约定的十分钟尺度作决定。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">选择、固定与核查</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+from math import dist
+
+reference = dict(A=(10,1), B=(20,1), C=(10,2), D=(50,5), E=(40,5), F=(50,4))
+
+def nearest(row, pair, scale):
+    def point(x):
+        return x[0]/scale, x[1]
+    ranked = sorted((dist(point(row), point(reference[k])), k) for k in pair)
+    best = ranked[0][0]
+    return best, ''.join(k for d,k in ranked if d == best)
+
+def radius(pair):
+    return max(nearest(row, pair, 10)[0] for row in reference.values())
+
+r, pair = min((radius(p), p) for p in combinations(sorted(reference), 2))
+print(pair, r)
+assert pair == ('A', 'D') and r == 1
+
+later = dict(G=(20,4), H=(20,2), I=(40,4), J=(10,3))
+for scale in (10, 5, 20):
+    audit = {k: nearest(row, pair, scale) for k, row in later.items()}
+    count = sum(d &lt;= 2 for d, ids in audit.values())
+    print(scale, count, [(k, ids, round(d, 3)) for k, (d, ids) in audit.items()])
+    if scale == 10:
+        assert count == 3 and audit['G'][1] == 'AD'">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+<span class="py-kw">from</span> math <span class="py-kw">import</span> dist
+
+reference = <span class="py-bi">dict</span>(A=(<span class="py-num">10</span>,<span class="py-num">1</span>), B=(<span class="py-num">20</span>,<span class="py-num">1</span>), C=(<span class="py-num">10</span>,<span class="py-num">2</span>), D=(<span class="py-num">50</span>,<span class="py-num">5</span>), E=(<span class="py-num">40</span>,<span class="py-num">5</span>), F=(<span class="py-num">50</span>,<span class="py-num">4</span>))
+
+<span class="py-kw">def</span> <span class="py-def">nearest</span>(row, pair, scale):
+    <span class="py-kw">def</span> <span class="py-def">point</span>(x):
+        <span class="py-kw">return</span> x[<span class="py-num">0</span>]/scale, x[<span class="py-num">1</span>]
+    ranked = <span class="py-bi">sorted</span>((<span class="py-fn">dist</span>(<span class="py-fn">point</span>(row), <span class="py-fn">point</span>(reference[k])), k) <span class="py-kw">for</span> k <span class="py-kw">in</span> pair)
+    best = ranked[<span class="py-num">0</span>][<span class="py-num">0</span>]
+    <span class="py-kw">return</span> best, <span class="py-str">''</span>.<span class="py-fn">join</span>(k <span class="py-kw">for</span> d,k <span class="py-kw">in</span> ranked <span class="py-kw">if</span> d == best)
+
+<span class="py-kw">def</span> <span class="py-def">radius</span>(pair):
+    <span class="py-kw">return</span> <span class="py-bi">max</span>(<span class="py-fn">nearest</span>(row, pair, <span class="py-num">10</span>)[<span class="py-num">0</span>] <span class="py-kw">for</span> row <span class="py-kw">in</span> reference.<span class="py-fn">values</span>())
+
+r, pair = <span class="py-bi">min</span>((<span class="py-fn">radius</span>(p), p) <span class="py-kw">for</span> p <span class="py-kw">in</span> <span class="py-fn">combinations</span>(<span class="py-bi">sorted</span>(reference), <span class="py-num">2</span>))
+<span class="py-bi">print</span>(pair, r)
+<span class="py-kw">assert</span> pair == (<span class="py-str">'A'</span>, <span class="py-str">'D'</span>) <span class="py-kw">and</span> r == <span class="py-num">1</span>
+
+later = <span class="py-bi">dict</span>(G=(<span class="py-num">20</span>,<span class="py-num">4</span>), H=(<span class="py-num">20</span>,<span class="py-num">2</span>), I=(<span class="py-num">40</span>,<span class="py-num">4</span>), J=(<span class="py-num">10</span>,<span class="py-num">3</span>))
+<span class="py-kw">for</span> scale <span class="py-kw">in</span> (<span class="py-num">10</span>, <span class="py-num">5</span>, <span class="py-num">20</span>):
+    audit = {k: <span class="py-fn">nearest</span>(row, pair, scale) <span class="py-kw">for</span> k, row <span class="py-kw">in</span> later.<span class="py-fn">items</span>()}
+    count = <span class="py-bi">sum</span>(d &lt;= <span class="py-num">2</span> <span class="py-kw">for</span> d, ids <span class="py-kw">in</span> audit.<span class="py-fn">values</span>())
+    <span class="py-bi">print</span>(scale, count, [(k, ids, <span class="py-bi">round</span>(d, <span class="py-num">3</span>)) <span class="py-kw">for</span> k, (d, ids) <span class="py-kw">in</span> audit.<span class="py-fn">items</span>()])
+    <span class="py-kw">if</span> scale == <span class="py-num">10</span>:
+        <span class="py-kw">assert</span> count == <span class="py-num">3</span> <span class="py-kw">and</span> audit[<span class="py-str">'G'</span>][<span class="py-num">1</span>] == <span class="py-str">'AD'</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>('A', 'D') 1.0
+10 3 [('G', 'AD', 3.162), ('H', 'A', 1.414), ('I', 'D', 1.414), ('J', 'A', 2.0)]
+5 1 [('G', 'A', 3.606), ('H', 'A', 2.236), ('I', 'D', 2.236), ('J', 'A', 2.0)]
+20 4 [('G', 'D', 1.803), ('H', 'A', 1.118), ('I', 'D', 1.118), ('J', 'A', 2.0)]</code></pre></div>
+<p>G 用时 20 分钟、行驶 4 公里。在约定尺度下，它到两个代表等距，距离平方均为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>9</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>10</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1+9=9+1=10\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">10</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>H 和 I 到各自代表的距离均为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\sqrt2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;">2</span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>J 恰好为 2。覆盖了四条中的三条，应暂缓扩大试点。若时间单位改为二十分钟，G 就能通过。看过漏掉的记录后再选择尺度，就把核查变成了调参。</p>
+</div>
+<span class="section-anchor" id="memo"></span>
+<div class="section-header"><span class="section-num">4</span><h2>移交证据</h2></div>
+<p>备忘录应列出参照表、代表编号、参照期最坏距离、四条核查距离以及决定。补充一项局限和一项后续行动。例如另选独立时段，采集速度快、里程长的行程。还应核查时间和里程接近时，试验台负载是否也接近。核实前只将结果称为特征覆盖。若下一版设计参考了 G，本次核查应作为开发证据存档。</p>
+<p>决定部分可写成下面这样。</p>
+<blockquote>
+<p>维持当前试点规模。A 和 D 在一个单位内覆盖了全部参照行程。按约定尺度，四条后续行程中三条通过。G 到两个代表的距离均为 3.162 个单位。将时间单位加倍，四条都能覆盖。若减半，则只能覆盖 J。维修间在试验台上核实时间与里程的换算关系之前，沿用原尺度。</p>
+</blockquote>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">严格不等式</span></div>
+<p>若把“不超过 2”改为“小于 2”，原判定和覆盖率怎样变化？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>J 不再通过。仅剩 H 和 I，覆盖率从 75% 降为 50%。仍暂缓扩大试点。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">求 G 的临界尺度</span></div>
+<p>时间尺度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">u\ge10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span> 分钟时，求固定代表对能够覆盖 G 的最小 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">u\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">u</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>A 的里程已相差 3 公里，超过容差。D 相差 30 分钟和 1 公里。解 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>30</mn><mi mathvariant="normal">/</mi><mi>u</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mn>1</mn><mo>≤</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">(30/u)^2+1\le4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">30/</span><span class="mord mathnormal">u</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>10</mn><msqrt><mn>3</mn></msqrt><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">u\ge10\sqrt3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord">10</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;">3</span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这个敏感性边界并不能证明应该改变尺度。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">增加旧记录名额有用吗？</span></div>
+<p>在约定尺度下，从六条参照记录中任意增加代表，能覆盖 G 吗？如果不能，提出新的测试方案。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>按字母顺序，距离平方为 10、9、5、10、5、9。最小值也超过容差平方 4。补充接近 G 的候选行程，在约定的名额预算下重新选择，再用未参与选择的新批次评价。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项约束能保证复现真实行程？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">时间尺度为十分钟</button></li><li><button type="button" class="quiz-opt" data-i="1">中心只能从实际记录编号中选取</button></li><li><button type="button" class="quiz-opt" data-i="2">采用欧氏距离</button></li></ol><div class="quiz-expl" hidden>候选集合只含实际借车记录。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>为何分母中要保留 G？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有 A 离它最近</button></li><li><button type="button" class="quiz-opt" data-i="1">等距一定通过</button></li><li><button type="button" class="quiz-opt" data-i="2">试点考察全部后续行程，包括等距者</button></li></ol><div class="quiz-expl" hidden>最近编号存在歧义，测得的距离仍然有效。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>备忘录应写入哪项表述？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">四条后续行程中三条满足固定容差</button></li><li><button type="button" class="quiz-opt" data-i="1">所有未来负载均已覆盖</button></li><li><button type="button" class="quiz-opt" data-i="2">维修间恰好存在两种天然的行程类型</button></li></ol><div class="quiz-expl" hidden>结论针对这一批记录及指定度量。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">没有标签，怎样检验分组？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,144 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Unsupervised learning glossary · Unsupervised Learning</title>
+  <meta name="description" content="Terms for describing ride records, groups and the evidence behind a trial.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="unsupervised-learning" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Unsupervised Learning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What counts as a similar ride?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Two centres for seven journeys<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>A hierarchy of replay sets<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Where does a dense group end?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>What survives a projection?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can we trust a grouping without labels?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — choose two journeys to replay<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Unsupervised learning reference sheet</a><a href="glossary_EN.html">Unsupervised learning glossary</a><a href="mistakes_EN.html">Common mistakes in unsupervised learning</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#group"><span class="num">1</span><span class="side-t">Data and grouping</span></a><a href="#evidence"><span class="num">2</span><span class="side-t">Projection and evidence</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Unsupervised learning reference sheet</a><a href="glossary_EN.html">Unsupervised learning glossary</a><a href="mistakes_EN.html">Common mistakes in unsupervised learning</a><a href="unsupervised-learning-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Unsupervised Learning · Reference</div>
+  <h1 class="module-title">Unsupervised learning glossary</h1>
+  <p class="module-lead">Terms for describing ride records, groups and the evidence behind a trial.</p></div>
+  <div class="content"><span class="section-anchor" id="group"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Data and grouping</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observation</td>
+<td>观测</td>
+<td>One sampled unit such as a loan</td>
+</tr>
+<tr>
+<td>Feature</td>
+<td>特征</td>
+<td>A measured or derived attribute</td>
+</tr>
+<tr>
+<td>Scale</td>
+<td>尺度</td>
+<td>Magnitude used to express one feature unit</td>
+</tr>
+<tr>
+<td>Centroid</td>
+<td>质心</td>
+<td>Arithmetic mean of group vectors</td>
+</tr>
+<tr>
+<td>Inertia</td>
+<td>簇内离差平方和</td>
+<td>Sum of squared distances to assigned centroids</td>
+</tr>
+<tr>
+<td>Linkage</td>
+<td>链接准则</td>
+<td>Rule for measuring separation between clusters</td>
+</tr>
+<tr>
+<td>Dendrogram</td>
+<td>树状图</td>
+<td>Tree of merges with heights</td>
+</tr>
+<tr>
+<td>Diameter</td>
+<td>直径</td>
+<td>Greatest pairwise distance in a group</td>
+</tr>
+<tr>
+<td>Core point</td>
+<td>核心点</td>
+<td>Observation meeting the neighbourhood count threshold</td>
+</tr>
+<tr>
+<td>Border point</td>
+<td>边界点</td>
+<td>Non-core observation in a core neighbourhood</td>
+</tr>
+<tr>
+<td>Noise point</td>
+<td>噪声点</td>
+<td>Observation outside all core neighbourhoods</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Projection and evidence</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Centring</td>
+<td>中心化</td>
+<td>Subtracting a fitted column mean</td>
+</tr>
+<tr>
+<td>Principal axis</td>
+<td>主轴</td>
+<td>Unit eigenvector of the covariance matrix</td>
+</tr>
+<tr>
+<td>Score</td>
+<td>主成分得分</td>
+<td>Coordinate along a fitted axis</td>
+</tr>
+<tr>
+<td>Residual</td>
+<td>残差</td>
+<td>Original vector minus its reconstruction</td>
+</tr>
+<tr>
+<td>Silhouette</td>
+<td>轮廓系数</td>
+<td>Relative contrast of within-group and alternative distances</td>
+</tr>
+<tr>
+<td>Co-membership</td>
+<td>同簇关系</td>
+<td>Two distinct records assigned to the same group</td>
+</tr>
+<tr>
+<td>Stability</td>
+<td>稳定性</td>
+<td>Persistence under a specified perturbation</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td>覆盖率</td>
+<td>Share of eligible rides within a declared tolerance</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Unsupervised Learning</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

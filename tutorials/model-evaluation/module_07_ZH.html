@@ -1,0 +1,130 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：图书馆该启用自动转介吗？ · 机器学习模型评估</title>
+  <meta name="description" content="节约一小时看起来很有希望。打开先前封存的分馆报告，判断服务是否兑现了对两家分馆的承诺。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">机器学习模型评估</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>图书馆为哪种错误付出了代价？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>什么才算新请求？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>谁排在队首？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>柜台能接多少份转介？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>0.75 的分数意味着四次中有三次吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少错误从未到过柜台？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：图书馆该启用自动转介吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#protocol"><span class="num">1</span><span class="side-t">书面固定决策</span></a><a href="#breakdown"><span class="num">2</span><span class="side-t">核对观测结果</span></a><a href="#next"><span class="num">3</span><span class="side-t">保留测试记录</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">模型评估速查表</a><a href="glossary_ZH.html">评估术语表</a><a href="mistakes_ZH.html">评估中的常见错误</a><a href="model-evaluation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">机器学习模型评估 · 评估不确定性与部署</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：图书馆该启用自动转介吗？</h1>
+  <p class="module-lead">节约一小时看起来很有希望。打开先前封存的分馆报告，判断服务是否兑现了对两家分馆的承诺。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 模块 1 至 6 的计数、数据划分方案与代价规则</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>实现预先规定的发布规则</li><li>用分馆计数核对公布的总体数据</li><li>为拟议变更安排独立复测</li></ul></section>
+  <div class="content"><span class="section-anchor" id="protocol"></span>
+<div class="section-header"><span class="section-num">1</span><h2>书面固定决策</h2></div>
+<p>回到<a href="module_01_ZH.html">模块 1</a>中全部核查过的 1,000 份请求，把该表视为此前未使用的测试周汇总。团队在更早的数据上固定规则。选择阈值时既看不到汇总结果，也看不到分馆结果。六个案例的验证练习使用了不同量表来说明方法。</p>
+<p>提案要进入有人监督的试运行，须在测试周同时满足三个条件。转人工不超过 30 份，按原代价计算额外时间不超过 50 分钟，在<strong>每家</strong>分馆，目录中查不到书目的请求至少有一半要转人工。某馆若无正例，最后一项证据不足。这些是本地试运行标准，不能保证每周表现。</p>
+<span class="section-anchor" id="breakdown"></span>
+<div class="section-header"><span class="section-num">2</span><h2>核对观测结果</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>分馆</th>
+<th>命中</th>
+<th>误报</th>
+<th>漏报</th>
+<th>正确自动查询</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>东馆</td>
+<td>14</td>
+<td>10</td>
+<td>2</td>
+<td>774</td>
+</tr>
+<tr>
+<td>西馆</td>
+<td>1</td>
+<td>5</td>
+<td>3</td>
+<td>191</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">即使一项失败，也检查所有条件</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+
+rows = {'East':(14,10,2,774), 'West':(1,5,3,191)}
+totals = tuple(map(sum,zip(*rows.values())))
+assert totals == (15,15,5,965)
+
+def recall(row):
+    hit,_,miss,_ = row
+    return Fraction(hit,hit+miss) if hit+miss else None
+
+h,f,m,_ = totals
+print(h+f, f+5*m, recall(totals))
+gates = [h+f &lt;= 30, f+5*m &lt;= 50]
+for branch,row in rows.items():
+    r = recall(row)
+    print(branch,r)
+    gates.append(r is not None and r &gt;= Fraction(1,2))
+print(gates, all(gates))
+assert recall((0,1,0,9)) is None">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+rows = {<span class="py-str">'East'</span>:(<span class="py-num">14</span>,<span class="py-num">10</span>,<span class="py-num">2</span>,<span class="py-num">774</span>), <span class="py-str">'West'</span>:(<span class="py-num">1</span>,<span class="py-num">5</span>,<span class="py-num">3</span>,<span class="py-num">191</span>)}
+totals = <span class="py-bi">tuple</span>(<span class="py-bi">map</span>(sum,<span class="py-bi">zip</span>(*rows.<span class="py-fn">values</span>())))
+<span class="py-kw">assert</span> totals == (<span class="py-num">15</span>,<span class="py-num">15</span>,<span class="py-num">5</span>,<span class="py-num">965</span>)
+
+<span class="py-kw">def</span> <span class="py-def">recall</span>(row):
+    hit,_,miss,_ = row
+    <span class="py-kw">return</span> <span class="py-fn">Fraction</span>(hit,hit+miss) <span class="py-kw">if</span> hit+miss <span class="py-kw">else</span> <span class="py-kw">None</span>
+
+h,f,m,_ = totals
+<span class="py-bi">print</span>(h+f, f+<span class="py-num">5</span>*m, <span class="py-fn">recall</span>(totals))
+gates = [h+f &lt;= <span class="py-num">30</span>, f+<span class="py-num">5</span>*m &lt;= <span class="py-num">50</span>]
+<span class="py-kw">for</span> branch,row <span class="py-kw">in</span> rows.<span class="py-fn">items</span>():
+    r = <span class="py-fn">recall</span>(row)
+    <span class="py-bi">print</span>(branch,r)
+    gates.<span class="py-fn">append</span>(r <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> r &gt;= <span class="py-fn">Fraction</span>(<span class="py-num">1</span>,<span class="py-num">2</span>))
+<span class="py-bi">print</span>(gates, <span class="py-bi">all</span>(gates))
+<span class="py-kw">assert</span> <span class="py-fn">recall</span>((<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">0</span>,<span class="py-num">9</span>)) <span class="py-kw">is</span> <span class="py-kw">None</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>30 40 3/4
+East 7/8
+West 1/4
+[True, True, True, False] False</code></pre></div>
+<p>总体召回率以两馆的实际缺书请求数 16 和 4 为权重作加权平均。东馆占五分之四的权重，较高的召回率掩盖了西馆只找出四分之一的情况。容量和时间均达标，提案仍须暂缓。</p>
+</div>
+<span class="section-anchor" id="next"></span>
+<div class="section-header"><span class="section-num">3</span><h2>保留测试记录</h2></div>
+<p>与当地工作人员一起检查西馆的三次漏报，核对目录日期、标识符以及同一作品是否重复出现。若据此改进，这一批就成了开发依据。应在另一周测试前固定修订后的策略，包括超量处理规则。提交表格、代码、决策和后续试运行中抽查自动查询的计划。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">分馆总数</span></div>
+<p>西馆处理多少份请求，转人工的精确率是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>西馆处理 200 份，转人工六份，其中一份确实缺书，精确率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1/6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">只纠正一次漏报</span></div>
+<p>把西馆一次漏报改为命中，其余不变。决策会改变吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>西馆达到一半，代价降到 35，转介数却升到 31。仍需暂缓。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">改进后复测</span></div>
+<p>分析员在此测试集上又选了一项改动，修正东馆一次误报。凭这两次纠正能否进入试运行？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>这样会得到 30 次转介、34 分钟代价，两家分馆都达到下限。但选择过程用了测试结果。应把它看作设计目标，在独立数据上评估固定后的替代方案。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>总体召回率用哪些权重？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">各馆请求总数</button></li><li><button type="button" class="quiz-opt" data-i="1">实际缺书请求数</button></li><li><button type="button" class="quiz-opt" data-i="2">分馆等权</button></li></ol><div class="quiz-expl" hidden>召回率以真实正例为条件。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>原方案哪项不合格？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">西馆召回率</button></li><li><button type="button" class="quiz-opt" data-i="1">总转介数</button></li><li><button type="button" class="quiz-opt" data-i="2">总代价</button></li></ol><div class="quiz-expl" hidden>上限允许恰好三十次转介。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>按此规则，西馆一周没有正例时如何处理？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">按召回率 100% 自动通过</button></li><li><button type="button" class="quiz-opt" data-i="1">用东馆正例代替</button></li><li><button type="button" class="quiz-opt" data-i="2">该馆证据不足</button></li></ol><div class="quiz-expl" hidden>该馆的分母会是零。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">多少错误从未到过柜台？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,99 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>分层组织复现清单 · 无监督学习</title>
+  <meta name="description" content="试验台可能有两个或三个名额。构造一棵能按两种需求切分的树，看看一串短距离怎样掩盖两端的大差距。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="unsupervised-learning" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">无监督学习</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>怎样的骑行算相似？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>七次行程的两个中心<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>分层组织复现清单<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>稠密的簇在哪里结束？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>投影后保留了什么？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>没有标签，怎样检验分组？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——挑选两次待复现的行程<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">无监督学习公式速查</a><a href="glossary_ZH.html">无监督学习术语表</a><a href="mistakes_ZH.html">无监督学习常见误区</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#link"><span class="num">1</span><span class="side-t">合并意味着什么？</span></a><a href="#cut"><span class="num">2</span><span class="side-t">在高度四处切分</span></a><a href="#exercises"><span class="num">3</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">4</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">无监督学习公式速查</a><a href="glossary_ZH.html">无监督学习术语表</a><a href="mistakes_ZH.html">无监督学习常见误区</a><a href="unsupervised-learning-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">无监督学习 · 从记录到分组</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>分层组织复现清单</h1>
+  <p class="module-lead">试验台可能有两个或三个名额。构造一棵能按两种需求切分的树，看看一串短距离怎样掩盖两端的大差距。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 两两距离与列表的最小值</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>构建凝聚型聚类树</li><li>比较三种簇间距离规则</li><li>将切割高度与维修间的约束联系起来</li></ul></section>
+  <div class="content"><span class="section-anchor" id="link"></span>
+<div class="section-header"><span class="section-num">1</span><h2>合并意味着什么？</h2></div>
+<p>把四次行程的里程排序，得到 1、3、6 和 10 公里。起初每次行程单独成簇。<strong>凝聚型聚类</strong>每次合并簇间距离最小的两个簇，直到只剩一个。把每次合并画在对应的距离高度，就得到了树状图。合并高度要看数值轴，翻转分支可以改变叶节点的横向顺序。</p>
+<p>给定两个不相交的簇，列出所有跨簇点对的距离，每对只计一次。<strong>单链接</strong>取最小值，<strong>全链接</strong>取最大值，<strong>平均链接</strong>取算术平均数。在高度 2 合并 1 和 3 之后，它们到 6 的距离分别是 5 和 3。三种规则分别得到 3、5、4。而 6 到 10 的距离为 4，所以平均链接此时存在并列，需要说明如何选择。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">记录每次合并</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+from statistics import mean
+
+def tree(link):
+    parts = [(1,), (3,), (6,), (10,)]
+    while len(parts) &gt; 1:
+        h, a, b = min((link([abs(x-y) for x in a for y in b]), a, b)
+                      for a, b in combinations(parts, 2))
+        yield h, a, b
+        parts.remove(a)
+        parts.remove(b)
+        parts.append(tuple(sorted(a+b)))
+        parts.sort()
+
+for link in (min, max, mean):
+    joins = list(tree(link))
+    print(link.__name__, joins)
+    assert [h for h, a, b in joins] == sorted(h for h, a, b in joins)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+<span class="py-kw">from</span> statistics <span class="py-kw">import</span> mean
+
+<span class="py-kw">def</span> <span class="py-def">tree</span>(link):
+    parts = [(<span class="py-num">1</span>,), (<span class="py-num">3</span>,), (<span class="py-num">6</span>,), (<span class="py-num">10</span>,)]
+    <span class="py-kw">while</span> <span class="py-bi">len</span>(parts) &gt; <span class="py-num">1</span>:
+        h, a, b = <span class="py-bi">min</span>((<span class="py-fn">link</span>([<span class="py-bi">abs</span>(x-y) <span class="py-kw">for</span> x <span class="py-kw">in</span> a <span class="py-kw">for</span> y <span class="py-kw">in</span> b]), a, b)
+                      <span class="py-kw">for</span> a, b <span class="py-kw">in</span> <span class="py-fn">combinations</span>(parts, <span class="py-num">2</span>))
+        <span class="py-kw">yield</span> h, a, b
+        parts.<span class="py-fn">remove</span>(a)
+        parts.<span class="py-fn">remove</span>(b)
+        parts.<span class="py-fn">append</span>(<span class="py-bi">tuple</span>(<span class="py-bi">sorted</span>(a+b)))
+        parts.<span class="py-fn">sort</span>()
+
+<span class="py-kw">for</span> link <span class="py-kw">in</span> (min, max, mean):
+    joins = <span class="py-bi">list</span>(<span class="py-fn">tree</span>(link))
+    <span class="py-bi">print</span>(link.__name__, joins)
+    <span class="py-kw">assert</span> [h <span class="py-kw">for</span> h, a, b <span class="py-kw">in</span> joins] == <span class="py-bi">sorted</span>(h <span class="py-kw">for</span> h, a, b <span class="py-kw">in</span> joins)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>min [(2, (1,), (3,)), (3, (1, 3), (6,)), (4, (1, 3, 6), (10,))]
+max [(2, (1,), (3,)), (4, (6,), (10,)), (9, (1, 3), (6, 10))]
+mean [(2, (1,), (3,)), (4, (1, 3), (6,)), (6.666666666666667, (1, 3, 6), (10,))]</code></pre></div>
+<p>按单链接规则，剩余跨簇点对中最短的一对把 6 连到第一簇。全链接接着合并 6 和 10，最后的合并高度为 9。并列时，程序按字典序比较由成员构成的有序元组。本例里程互异，可以直接用作标识。若读数重复，就应另设行编号。</p>
+</div>
+<span class="section-anchor" id="cut"></span>
+<div class="section-header"><span class="section-num">2</span><h2>在高度四处切分</h2></div>
+<p>保留高度<strong>不超过</strong> 4 的所有合并。单链接保留间隔为 2、3、4 的链，形成一个直径为 9 的簇。全链接留下两个簇，直径分别为 2 和 4。全链接能保证簇内任意两点距离不超过 4，因为两个子簇的直径以及全部跨簇距离都必须满足上限。对每个保留的合并重复这个推理即可。</p>
+<p>若按固定名额切分，就在完成规定次数的合并后停止。若多个合并高度相同，可能没有一个数值阈值能产生所需的簇数。贪心合并无法撤销，在把这棵树用作行程分类目录之前，要检查早期合并是否合理。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">3</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">再合并一次</span></div>
+<p>阈值为 3 时，两种取极值的规则各留下几个簇？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>单链接保留高度 2 和 3 的合并，剩两个簇。全链接只保留高度 2 的合并，剩三个簇。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">选对平均的对象</span></div>
+<p>平均链接合并 1 和 3 后，若先合并 6 和 10，最终高度是多少？与另一种并列选择比较。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>四个跨簇距离 5、9、3、7 的均值为 6。若先让 6 加入左侧一对，最后三个距离为 9、7、4，均值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">20/3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20/3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>并列选择能影响后续高度。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">贪心切分会浪费名额吗？</span></div>
+<p>对 1、4、6、9 采用全链接，直径上限为 3。找出一个可行的分组方案，簇数比树状图切分结果更少。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>最近的 4 和 6 先合并。再加入任一端点都会使直径达到 5，因而剩下三个簇。把 1 和 4、6 和 9 分别配对，只需两个直径为 3 的簇。满足直径限制并不保证名额用得最少。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">4</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>全链接合并高度由什么决定？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">最大跨簇距离</button></li><li><button type="button" class="quiz-opt" data-i="1">最近的一对中心</button></li><li><button type="button" class="quiz-opt" data-i="2">叶节点数</button></li></ol><div class="quiz-expl" hidden>所有跨越两个子簇的点对都参与求最大值。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>低阈值下仍有一条长链。哪种规则容易出现这种情况？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">最大直径</button></li><li><button type="button" class="quiz-opt" data-i="1">强制各簇等大</button></li><li><button type="button" class="quiz-opt" data-i="2">单链接</button></li></ol><div class="quiz-expl" hidden>每次只要有一对点足够近即可连接。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>两张图仅交换了某次合并的左右子树。什么一定不变？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">最左边的叶节点</button></li><li><button type="button" class="quiz-opt" data-i="1">该合并下的成员</button></li><li><button type="button" class="quiz-opt" data-i="2">从左到右的标签顺序</button></li></ol><div class="quiz-expl" hidden>仍是原来的两个子树在同一高度会合。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">七次行程的两个中心</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">稠密的簇在哪里结束？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

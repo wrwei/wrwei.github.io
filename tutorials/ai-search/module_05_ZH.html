@@ -1,0 +1,155 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用前提条件与效果规划 · 搜索与规划</title>
+  <meta name="description" content="操作员在离开拱门前加了一次预演。预演成功，到舞台却无法开演。找出破坏计划的早期动作。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-search" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">搜索与规划</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>小车必须记住什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>步数最少还是时间最短？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>A* 搜索何时必须重访房间<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>通过放宽任务条件构造启发式函数<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>用前提条件与效果规划<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>为两种观测结果分别规划<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实践：让皮影戏准时开演<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">搜索与规划速查表</a><a href="glossary_ZH.html">搜索与规划术语表</a><a href="mistakes_ZH.html">搜索与规划常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#facts"><span class="num">1</span><span class="side-t">列出可能变化的事实</span></a><a href="#forward"><span class="num">2</span><span class="side-t">根据规则生成后继</span></a><a href="#regress"><span class="num">3</span><span class="side-t">沿动作反推目标条件</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">搜索与规划速查表</a><a href="glossary_ZH.html">搜索与规划术语表</a><a href="mistakes_ZH.html">搜索与规划常见错误</a><a href="ai-search-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">搜索与规划 · 动作、观测与可执行计划</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>用前提条件与效果规划</h1>
+  <p class="module-lead">操作员在离开拱门前加了一次预演。预演成功，到舞台却无法开演。找出破坏计划的早期动作。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 集合与模块 4 的准备任务</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>用明确的前提条件与效果表示动作</li><li>搜索由事实集合隐式定义的图</li><li>从未满足的目标反向推理</li></ul></section>
+  <div class="content"><span class="section-anchor" id="facts"></span>
+<div class="section-header"><span class="section-num">1</span><h2>列出可能变化的事实</h2></div>
+<p>使用有限个布尔事实。状态 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 恰好包含所有为真的事实。例如初始集合包含 <code>atS</code>、<code>slack</code>、<code>empty</code> 和 <code>idle</code>。应恰有一个位置为真。<code>wound</code> 与 <code>slack</code> 也应恰有一个为真。这些是动作描述必须保持的<strong>不变式</strong>。单靠集合这种数据结构并不能排除同时有两个位置。</p>
+<p>每个动作用前提条件 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">P\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span>添加集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo lspace="0em" rspace="0em"><mtext>、</mtext></mo></mrow><annotation encoding="application/x-tex">A\mathclose{\text{、}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">、</span></span></span></span></span></span>删除集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> 和代价表示，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∩</mo><mi>D</mi><mo>=</mo><mi mathvariant="normal">∅</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">A\cap D=\varnothing\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.765em;vertical-align:-0.0817em;"></span><span class="mord amsrm">∅</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>只有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⊆</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">P\subseteq s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 时才能执行。效果未涉及的事实保持不变。后继状态为</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mo stretchy="false">(</mo><mi>s</mi><mo>∖</mo><mi>D</mi><mo stretchy="false">)</mo><mo>∪</mo><mi>A</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">s&#x27;=(s\setminus D)\cup A.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8019em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mord">.</span></span></span></span></span></div>
+<p>在 A 增加耗时一分钟的预演。预演要求已装片且发条已上紧，会耗尽发条能量，但保留幻灯片。唯一的上弦台在已经经过的 B。能够预演和预演后仍能开演是两件事。</p>
+<span class="section-anchor" id="forward"></span>
+<div class="section-header"><span class="section-num">2</span><h2>根据规则生成后继</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">先规划开演，再增加预演要求</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from heapq import heappush, heappop
+from itertools import count
+from math import inf
+
+actions = {}
+def add(name, needs, makes, loses, cost):
+    pre = set(needs.split()) | {'idle'}
+    plus, minus = set(makes.split()), set(loses.split())
+    assert not plus &amp; minus
+    actions[name] = (pre, plus, minus, cost)
+
+for move,cost in [('SG',11), ('SA',4), ('SB',1),
+                  ('BA',1), ('BG',10), ('AG',4)]:
+    add(move, 'at'+move[0], 'at'+move[1], 'at'+move[0], cost)
+add('wind', 'atB slack', 'wound', 'slack', 2)
+add('load', 'atA empty', 'loaded', 'empty', 1)
+add('preview', 'atA loaded wound', 'previewed slack', 'wound', 1)
+add('start', 'atG loaded wound', 'live', 'idle', 2)
+
+def plan(goal, ignore_deletes=False):
+    initial = frozenset('atS idle slack empty'.split())
+    serial = count()
+    heap = [(0, next(serial), initial, [])]
+    best = {initial:0}
+    while heap:
+        g, _, state, prefix = heappop(heap)
+        if g != best[state]:
+            continue
+        if goal &lt;= state:
+            return g, prefix
+        for name,(pre,plus,minus,cost) in actions.items():
+            if not pre &lt;= state:
+                continue
+            child = (state if ignore_deletes else state-minus) | plus
+            if g+cost &lt; best.get(child, inf):
+                best[child] = g+cost
+                heappush(heap, (g+cost, next(serial), child, prefix+[name]))
+    return None
+
+print(plan({'live'}))
+both = {'live', 'previewed'}
+print(plan(both))
+print(plan(both, ignore_deletes=True))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> heapq <span class="py-kw">import</span> heappush, heappop
+<span class="py-kw">from</span> itertools <span class="py-kw">import</span> count
+<span class="py-kw">from</span> math <span class="py-kw">import</span> inf
+
+actions = {}
+<span class="py-kw">def</span> <span class="py-def">add</span>(name, needs, makes, loses, cost):
+    pre = <span class="py-bi">set</span>(needs.<span class="py-fn">split</span>()) | {<span class="py-str">'idle'</span>}
+    plus, minus = <span class="py-bi">set</span>(makes.<span class="py-fn">split</span>()), <span class="py-bi">set</span>(loses.<span class="py-fn">split</span>())
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> plus &amp; minus
+    actions[name] = (pre, plus, minus, cost)
+
+<span class="py-kw">for</span> move,cost <span class="py-kw">in</span> [(<span class="py-str">'SG'</span>,<span class="py-num">11</span>), (<span class="py-str">'SA'</span>,<span class="py-num">4</span>), (<span class="py-str">'SB'</span>,<span class="py-num">1</span>),
+                  (<span class="py-str">'BA'</span>,<span class="py-num">1</span>), (<span class="py-str">'BG'</span>,<span class="py-num">10</span>), (<span class="py-str">'AG'</span>,<span class="py-num">4</span>)]:
+    <span class="py-fn">add</span>(move, <span class="py-str">'at'</span>+move[<span class="py-num">0</span>], <span class="py-str">'at'</span>+move[<span class="py-num">1</span>], <span class="py-str">'at'</span>+move[<span class="py-num">0</span>], cost)
+<span class="py-fn">add</span>(<span class="py-str">'wind'</span>, <span class="py-str">'atB slack'</span>, <span class="py-str">'wound'</span>, <span class="py-str">'slack'</span>, <span class="py-num">2</span>)
+<span class="py-fn">add</span>(<span class="py-str">'load'</span>, <span class="py-str">'atA empty'</span>, <span class="py-str">'loaded'</span>, <span class="py-str">'empty'</span>, <span class="py-num">1</span>)
+<span class="py-fn">add</span>(<span class="py-str">'preview'</span>, <span class="py-str">'atA loaded wound'</span>, <span class="py-str">'previewed slack'</span>, <span class="py-str">'wound'</span>, <span class="py-num">1</span>)
+<span class="py-fn">add</span>(<span class="py-str">'start'</span>, <span class="py-str">'atG loaded wound'</span>, <span class="py-str">'live'</span>, <span class="py-str">'idle'</span>, <span class="py-num">2</span>)
+
+<span class="py-kw">def</span> <span class="py-def">plan</span>(goal, ignore_deletes=<span class="py-kw">False</span>):
+    initial = <span class="py-fn">frozenset</span>(<span class="py-str">'atS idle slack empty'</span>.<span class="py-fn">split</span>())
+    serial = <span class="py-fn">count</span>()
+    heap = [(<span class="py-num">0</span>, <span class="py-bi">next</span>(serial), initial, [])]
+    best = {initial:<span class="py-num">0</span>}
+    <span class="py-kw">while</span> heap:
+        g, _, state, prefix = <span class="py-fn">heappop</span>(heap)
+        <span class="py-kw">if</span> g != best[state]:
+            <span class="py-kw">continue</span>
+        <span class="py-kw">if</span> goal &lt;= state:
+            <span class="py-kw">return</span> g, prefix
+        <span class="py-kw">for</span> name,(pre,plus,minus,cost) <span class="py-kw">in</span> actions.<span class="py-fn">items</span>():
+            <span class="py-kw">if</span> <span class="py-kw">not</span> pre &lt;= state:
+                <span class="py-kw">continue</span>
+            child = (state <span class="py-kw">if</span> ignore_deletes <span class="py-kw">else</span> state-minus) | plus
+            <span class="py-kw">if</span> g+cost &lt; best.<span class="py-fn">get</span>(child, inf):
+                best[child] = g+cost
+                <span class="py-fn">heappush</span>(heap, (g+cost, <span class="py-bi">next</span>(serial), child, prefix+[name]))
+    <span class="py-kw">return</span> <span class="py-kw">None</span>
+
+<span class="py-bi">print</span>(<span class="py-fn">plan</span>({<span class="py-str">'live'</span>}))
+both = {<span class="py-str">'live'</span>, <span class="py-str">'previewed'</span>}
+<span class="py-bi">print</span>(<span class="py-fn">plan</span>(both))
+<span class="py-bi">print</span>(<span class="py-fn">plan</span>(both, ignore_deletes=<span class="py-kw">True</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>(11, ['SB', 'wind', 'BA', 'load', 'AG', 'start'])
+None
+(12, ['SB', 'BA', 'load', 'wind', 'preview', 'AG', 'start'])</code></pre></div>
+<p>序号用来打破同代价平局。普通目标的方案达到了<a href="module_04_ZH.html#partition">十一分钟的下界</a>。真实规则下，联合目标无法实现。忽略删除效果得到一个松弛问题，其中旧位置与发条能量都会保留。把最后的方案当作候选，在纸上按原规则重放。哪一项前提最先失效？</p>
+</div>
+<p>在这个模型中，忽略删除效果会保留每个真实解。从同一组事实出发。每一步松弛状态都包含所有真实事实，所以要求某些事实为真的动作前提仍然满足。两边添加同一组事实，只有真实动作删除事实。由归纳可知包含关系一直成立。若某个动作要求一个事实不成立，保留多余事实就可能阻止这个动作，以上论证便会失效。</p>
+<span class="section-anchor" id="regress"></span>
+<div class="section-header"><span class="section-num">3</span><h2>沿动作反推目标条件</h2></div>
+<p>要让一组目标事实 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> 在动作后立即成立，若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>∩</mo><mi>Q</mi><mo mathvariant="normal">≠</mo><mi mathvariant="normal">∅</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">D\cap Q\ne\varnothing\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.765em;vertical-align:-0.0817em;"></span><span class="mord amsrm">∅</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>则排除这个动作。否则前一状态必须满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>∪</mo><mo stretchy="false">(</mo><mi>Q</mi><mo>∖</mo><mi>A</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">P\cup(Q\setminus A)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>前提条件使动作可以执行，动作未提供的每个目标事实都须事先成立。这一步反推称为<strong>目标回归</strong>。</p>
+<p>从 <code>live</code> 经 <code>start</code> 和 <code>AG</code> 依次反推。在 A 需要 <code>idle</code>、<code>atA</code>、<code>loaded</code> 和 <code>wound</code>。若在出发前预演，最后一项将被删除，而 A 没有能恢复它的动作。反向规划器无须生成所有早先行程就能排除这段后缀。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">更新状态</span></div>
+<p>在 A 时为真的事实为 <code>atA idle loaded wound</code>。预演后哪些事实为真？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>删除 <code>wound</code>，添加 <code>previewed</code> 与 <code>slack</code>，保留 <code>atA idle loaded</code>。放映机仍装着片，但发条已松。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">找出冲突动作</span></div>
+<p>重放输出的松弛方案。最先在哪里受阻？把上弦移到离开 B 之前再试。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>输出的方案在 A 尝试 <code>wind</code>，因为松弛移动保留了 <code>atB</code>。把这一步提前后，真实预演又会删除 <code>wound</code>。仍可移至 G，但 <code>start</code> 受阻。修复第一个冲突便暴露出第二个。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">给拱门增配设备</span></div>
+<p>在 A 增加一台耗时三分钟的上弦设备，发条效果与 B 相同。找出同时实现两个目标的最便宜方案并说明依据。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>经 B 行驶共六分钟。在 B 上弦，在 A 装片、预演并再次上弦，最后到 G 启动。总计 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>15</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">6+2+1+1+3+2=15\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">15</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>任何解至少行驶六分钟，且上弦两次。首次至少两分钟，预演后唯一可达的上弦设备需要三分钟。其余三项操作也不可少。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>移动时为何删除旧位置？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">降低动作代价</button></li><li><button type="button" class="quiz-opt" data-i="1">维持唯一当前位置</button></li><li><button type="button" class="quiz-opt" data-i="2">阻止日后再来</button></li></ol><div class="quiz-expl" hidden>否则已离开房间中的动作可能仍能执行。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>直接执行松弛问题的解有何风险？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它可能使用真实动作已删除的事实。</button></li><li><button type="button" class="quiz-opt" data-i="1">它一定比合法方案贵。</button></li><li><button type="button" class="quiz-opt" data-i="2">它的目标一定包含更多事实。</button></li></ol><div class="quiz-expl" hidden>忽略删除效果会产生不可能的组合。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>若动作不删除任何所需事实，哪项给出了完整的回归目标？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅动作的添加集</button></li><li><button type="button" class="quiz-opt" data-i="1">动作删除的全部事实</button></li><li><button type="button" class="quiz-opt" data-i="2">前提条件及需前一状态提供的目标事实</button></li></ol><div class="quiz-expl" hidden>动作必须能执行，其效果与保留的事实共同满足目标。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">通过放宽任务条件构造启发式函数</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">为两种观测结果分别规划</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

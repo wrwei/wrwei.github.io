@@ -1,0 +1,171 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Build a heuristic by relaxing the task · Search and Planning</title>
+  <meta name="description" content="The cart can reach the stage in six minutes. It still has to wind the projector, load a slide and start the show. Which lower bounds can we safely add?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-search" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Search and Planning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What must the cart remember?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Fewest moves or shortest time?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When A* must revisit a room<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Build a heuristic by relaxing the task<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Plan with preconditions and effects<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Plan for both answers to a question<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — open the shadow show on time<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#relax"><span class="num">1</span><span class="side-t">Two simpler problems</span></a><a href="#partition"><span class="num">2</span><span class="side-t">Check the cost allocation</span></a><a href="#maximum"><span class="num">3</span><span class="side-t">If costs overlap</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a><a href="ai-search-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Search and Planning · Heuristics and lower bounds</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Build a heuristic by relaxing the task</h1>
+  <p class="module-lead">The cart can reach the stage in six minutes. It still has to wind the projector, load a slide and start the show. Which lower bounds can we safely add?</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Admissibility, consistency and the directed hall map</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Solve a simpler problem to bound a harder one</li><li>Prove consistency by checking projected actions</li><li>Avoid charging twice for one action</li></ul></section>
+  <div class="content"><span class="section-anchor" id="relax"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Two simpler problems</h2></div>
+<p>Return to the <a href="module_02_EN.html#map">hall map</a>. The cart starts at S with the spring slack and the slide tray empty. Winding takes two minutes at B. Loading the known slide takes one at A. Starting the show takes two at G and requires both preparations. Each preparation persists. Perform one action at a time.</p>
+<p>A <strong>relaxation</strong> removes restrictions or reduces costs so that every original solution has a corresponding relaxed solution costing no more. Its optimal cost is a lower bound. We can project this task onto two smaller descriptions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Projection</th>
+<th>Keep</th>
+<th>Make free or ignore</th>
+<th>Bound at S</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Travel</td>
+<td>Directed movement to G</td>
+<td>All projector operations</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Work</td>
+<td>Outstanding preparations and starting</td>
+<td>Movement and room restrictions</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>For travel, start from G with distance zero and process rooms backwards. At B take the cheaper of going straight to G or going via A. This gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>10</mn><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo stretchy="false">)</mo><mo>=</mo><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\min(10,1+4)=5\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord">10</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> If the spring and slide flags are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo separator="true">,</mo><mi>l</mi></mrow><annotation encoding="application/x-tex">w,l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span> in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\{0,1\}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> work remaining before the show starts costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>l</mi><mo stretchy="false">)</mo><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2(1-w)+(1-l)+2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> in its relaxation.</p>
+<span class="section-anchor" id="partition"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Check the cost allocation</h2></div>
+<p>For any real completion, the two bounds apply to disjoint portions of its cost. Their sum is admissible. More generally, allocate to each projection a nonnegative share <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">c_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> of every real step costing <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">c\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">c</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub><mo>≤</mo><mi>c</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\sum_i c_i\le c\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> If projected steps satisfy <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>≤</mo><msub><mi>c</mi><mi>i</mi></msub><mo>+</mo><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">h_i(x)\le c_i+h_i(y)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> adding the inequalities proves consistency of the sum. This works here because a move never finishes a preparation and a preparation never moves the cart.</p>
+<p>Why does an exact projected distance satisfy its inequality? From the projected state, first take the projected action, then use a cheapest completion from the successor. The optimum cannot cost more than this route. A real step that changes nothing in the projection can simply be omitted there. In the travel projection, for example, B–A lowers the distance from five to four and costs one. Winding at B leaves five unchanged and gets a travel allocation of zero.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare the bound with exact completion costs</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from functools import cache
+from itertools import product
+from math import inf
+
+roads = {'S': [('G',11), ('A',4), ('B',1)],
+         'B': [('A',1), ('G',10)], 'A': [('G',4)], 'G': []}
+travel = {'G':0}
+for x in 'ABS':
+    travel[x] = min(c + travel[y] for y,c in roads[x])
+
+def bound(state):
+    if state is None:
+        return 0
+    room, wound, loaded = state
+    return travel[room] + 2*(1-wound) + (1-loaded) + 2
+
+def steps(state):
+    room, w, l = state
+    for dest,c in roads[room]:
+        yield c, (dest,w,l)
+    if room == 'B' and not w:
+        yield 2, ('B',1,l)
+    if room == 'A' and not l:
+        yield 1, ('A',w,1)
+    if room == 'G' and w and l:
+        yield 2, None
+
+@cache
+def exact(state):
+    if state is None:
+        return 0
+    return min((c+exact(y) for c,y in steps(state)), default=inf)
+
+for x in product('SBAG', [0,1], [0,1]):
+    assert bound(x) &lt;= exact(x)
+    assert all(bound(x) &lt;= c+bound(y) for c,y in steps(x))
+print(travel)
+for x in [('S',0,0), ('B',1,0), ('A',0,1), ('G',1,1)]:
+    print(x, bound(x), exact(x))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> functools <span class="py-kw">import</span> cache
+<span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+<span class="py-kw">from</span> math <span class="py-kw">import</span> inf
+
+roads = {<span class="py-str">'S'</span>: [(<span class="py-str">'G'</span>,<span class="py-num">11</span>), (<span class="py-str">'A'</span>,<span class="py-num">4</span>), (<span class="py-str">'B'</span>,<span class="py-num">1</span>)],
+         <span class="py-str">'B'</span>: [(<span class="py-str">'A'</span>,<span class="py-num">1</span>), (<span class="py-str">'G'</span>,<span class="py-num">10</span>)], <span class="py-str">'A'</span>: [(<span class="py-str">'G'</span>,<span class="py-num">4</span>)], <span class="py-str">'G'</span>: []}
+travel = {<span class="py-str">'G'</span>:<span class="py-num">0</span>}
+<span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-str">'ABS'</span>:
+    travel[x] = <span class="py-bi">min</span>(c + travel[y] <span class="py-kw">for</span> y,c <span class="py-kw">in</span> roads[x])
+
+<span class="py-kw">def</span> <span class="py-def">bound</span>(state):
+    <span class="py-kw">if</span> state <span class="py-kw">is</span> <span class="py-kw">None</span>:
+        <span class="py-kw">return</span> <span class="py-num">0</span>
+    room, wound, loaded = state
+    <span class="py-kw">return</span> travel[room] + <span class="py-num">2</span>*(<span class="py-num">1</span>-wound) + (<span class="py-num">1</span>-loaded) + <span class="py-num">2</span>
+
+<span class="py-kw">def</span> <span class="py-def">steps</span>(state):
+    room, w, l = state
+    <span class="py-kw">for</span> dest,c <span class="py-kw">in</span> roads[room]:
+        <span class="py-kw">yield</span> c, (dest,w,l)
+    <span class="py-kw">if</span> room == <span class="py-str">'B'</span> <span class="py-kw">and</span> <span class="py-kw">not</span> w:
+        <span class="py-kw">yield</span> <span class="py-num">2</span>, (<span class="py-str">'B'</span>,<span class="py-num">1</span>,l)
+    <span class="py-kw">if</span> room == <span class="py-str">'A'</span> <span class="py-kw">and</span> <span class="py-kw">not</span> l:
+        <span class="py-kw">yield</span> <span class="py-num">1</span>, (<span class="py-str">'A'</span>,w,<span class="py-num">1</span>)
+    <span class="py-kw">if</span> room == <span class="py-str">'G'</span> <span class="py-kw">and</span> w <span class="py-kw">and</span> l:
+        <span class="py-kw">yield</span> <span class="py-num">2</span>, <span class="py-kw">None</span>
+
+@cache
+<span class="py-kw">def</span> <span class="py-def">exact</span>(state):
+    <span class="py-kw">if</span> state <span class="py-kw">is</span> <span class="py-kw">None</span>:
+        <span class="py-kw">return</span> <span class="py-num">0</span>
+    <span class="py-kw">return</span> <span class="py-bi">min</span>((c+<span class="py-fn">exact</span>(y) <span class="py-kw">for</span> c,y <span class="py-kw">in</span> <span class="py-fn">steps</span>(state)), default=inf)
+
+<span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-fn">product</span>(<span class="py-str">'SBAG'</span>, [<span class="py-num">0</span>,<span class="py-num">1</span>], [<span class="py-num">0</span>,<span class="py-num">1</span>]):
+    <span class="py-kw">assert</span> <span class="py-fn">bound</span>(x) &lt;= <span class="py-fn">exact</span>(x)
+    <span class="py-kw">assert</span> <span class="py-bi">all</span>(<span class="py-fn">bound</span>(x) &lt;= c+<span class="py-fn">bound</span>(y) <span class="py-kw">for</span> c,y <span class="py-kw">in</span> <span class="py-fn">steps</span>(x))
+<span class="py-bi">print</span>(travel)
+<span class="py-kw">for</span> x <span class="py-kw">in</span> [(<span class="py-str">'S'</span>,<span class="py-num">0</span>,<span class="py-num">0</span>), (<span class="py-str">'B'</span>,<span class="py-num">1</span>,<span class="py-num">0</span>), (<span class="py-str">'A'</span>,<span class="py-num">0</span>,<span class="py-num">1</span>), (<span class="py-str">'G'</span>,<span class="py-num">1</span>,<span class="py-num">1</span>)]:
+    <span class="py-bi">print</span>(x, <span class="py-fn">bound</span>(x), <span class="py-fn">exact</span>(x))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>{'G': 0, 'A': 4, 'B': 5, 'S': 6}
+('S', 0, 0) 11 11
+('B', 1, 0) 8 8
+('A', 0, 1) 8 inf
+('G', 1, 1) 2 2</code></pre></div>
+<p>Here <code>None</code> means the show has started. The exact recursion terminates because the map is acyclic and each non-travel action completes a new step. It checks all sixteen pre-show combinations, even ones unreachable from S. The initial bound 11 is attainable. At A with an unwound spring, the bound remains finite although no legal route returns to B. A relaxation can hide a dead end.</p>
+</div>
+<span class="section-anchor" id="maximum"></span>
+<div class="section-header"><span class="section-num">3</span><h2>If costs overlap</h2></div>
+<p>Suppose two estimates both charge for reaching G. Even if each is admissible, adding them can exceed the cost of a shared route. Taking their maximum is always admissible. It is also consistent when both estimates are consistent, since each successor estimate is at most their maximum there.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A partial preparation</span></div>
+<p>At B the projector is wound but the tray is empty. Compute the sum bound.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Travel costs at least five. Loading and starting cost three. The total is eight and the B–A–G route with these operations attains it.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Duplicate charging</span></div>
+<p>At S with both preparations complete, use travel alone and travel plus starting as two estimates. Which combination is admissible here?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>They give 6 and 8. Their sum 14 double-counts travel and exceeds the actual 8. Their maximum is 8.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A combined action</span></div>
+<p>A new mechanism winds the projector during B–A in two minutes total. Exhibit a failure of the old sum and repair the allocation.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>At B with neither preparation complete the old estimate is 10. The combined move, load, move and start take <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>9</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2+1+4+2=9\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Allocate one minute of the combined action to travel and one to winding. Lower the work estimate for outstanding winding to one everywhere. This also fits the original two-minute action.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why does removing location constraints help form a lower bound?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every relaxed plan becomes legal.</button></li><li><button type="button" class="quiz-opt" data-i="1">Every real plan remains representable without higher cost.</button></li><li><button type="button" class="quiz-opt" data-i="2">All relaxed plans have the same cost.</button></li></ol><div class="quiz-expl" hidden>The relaxed optimum cannot cost more than a projected real solution.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which operation is always safe for two admissible bounds?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Maximum</button></li><li><button type="button" class="quiz-opt" data-i="1">Sum</button></li><li><button type="button" class="quiz-opt" data-i="2">Twice the smaller one</button></li></ol><div class="quiz-expl" hidden>Each bound separately lies below or at the optimum.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>For the printed state <code>('A', 0, 1)</code>, what does the bound of 8 conceal when the exact cost is infinite?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only an expensive solution</button></li><li><button type="button" class="quiz-opt" data-i="1">A necessarily consistent sum</button></li><li><button type="button" class="quiz-opt" data-i="2">An unreachable real goal</button></li></ol><div class="quiz-expl" hidden>Ignoring locations permits winding after leaving B.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">When A* must revisit a room</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Plan with preconditions and effects</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

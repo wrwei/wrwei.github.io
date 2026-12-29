@@ -1,0 +1,136 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>明天的文件能改变今天的邻居吗？ · 表格数据的监督学习</title>
+  <meta name="description" content="一次导出丢失了一个文件大小。明天又来了一份大文件。拟合完整变换，找出一种不使用未来标签也会发生的信息泄漏。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="tabular-learning" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">表格数据的监督学习</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>预测分钟数还是标记长任务？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪项旧任务最像新任务？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>寻找有效的第一次划分<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>树长到多大应该停止？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>少一项任务会有多大影响？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>明天的文件能改变今天的邻居吗？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——发布印刷耗时估计器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#fit"><span class="num">1</span><span class="side-t">只从拟合数据学习变换</span></a><a href="#leak"><span class="num">2</span><span class="side-t">未来记录改变了量尺</span></a><a href="#folds"><span class="num">3</span><span class="side-t">让比较可以复现</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">表格预测速查表</a><a href="glossary_ZH.html">表格学习术语表</a><a href="mistakes_ZH.html">表格学习中的常见错误</a><a href="tabular-learning-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">表格数据的监督学习 · 验证与预测器实战</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>明天的文件能改变今天的邻居吗？</h1>
+  <p class="module-lead">一次导出丢失了一个文件大小。明天又来了一份大文件。拟合完整变换，找出一种不使用未来标签也会发生的信息泄漏。</p><div class="hero-chips"><span class="chip chip-time">65 分钟</span><span class="chip chip-needs">开始之前 极差缩放、最近邻与中位数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分拟合得到的状态与变换过程</li><li>一致处理缺失的数值特征</li><li>在每次验证划分内重建完整预测器</li></ul></section>
+  <div class="content"><span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">1</span><h2>只从拟合数据学习变换</h2></div>
+<p>假设六条记录的这个副本中，任务 E 的文件大小丢失。保留其五张纸和 14 分钟的耗时。用训练集中观测到的文件大小 100、400、450、800 和 1000 拟合简单填补器。训练与后续查询中的缺失大小均用中位数 450 填补。然后用填补后的训练行计算两个极差。此处中位数在观测范围内，填补不会改变端点。</p>
+<p>把填补、缩放和学习器串起来称为<strong>流水线</strong>。为近邻模型保存填充值、极差和训练行。未报告文件大小的查询也使用同一填充值。缺失可能意味着提交工具不同。采用统一规则前，要单独比较这些任务的误差。</p>
+<span class="section-anchor" id="leak"></span>
+<div class="section-header"><span class="section-num">2</span><h2>未来记录改变了量尺</h2></div>
+<p>每次只估计一项任务，并约定模型冻结一周。第一份查询为三张纸、400 kB。稍后有一份四张纸、10,000 kB 的文件。仅为诊断，故意让未来文件影响预处理，同时保持每个训练目标不变。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">对同一查询比较两种拟合</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from statistics import median
+from fractions import Fraction as F
+
+jobs = [(1,400,6), (2,100,8), (3,1000,7),
+        (4,450,15), (5,None,14), (6,800,16)]
+
+def fit_transform_parameters(features):
+    observed = [b for s,b in features if b is not None]
+    if not observed:
+        raise ValueError('no observed file sizes')
+    sheets = [s for s,b in features]
+    return (median(observed), max(sheets)-min(sheets),
+            max(observed)-min(observed))
+
+def fit(rows):
+    rows = tuple(rows)
+    params = fit_transform_parameters([(s,b) for s,b,y in rows])
+    return rows, params
+
+def nearest(state, query):
+    rows, (fill, width, size) = state
+    def transform(s,b):
+        return (s, fill if b is None else b)
+    def dist(row):
+        return sum((F(x-y)/r)**2 for x,y,r in zip(
+            transform(*row[:2]), transform(*query), (width,size)) if r)
+    return min(enumerate(rows), key=lambda entry: (dist(entry[1]), entry[0]))
+
+clean = fit(jobs)
+features = [(s,b) for s,b,y in jobs]
+leaked = (clean[0], fit_transform_parameters(features + [(4,10000)]))
+for state in (clean, leaked):
+    pos, row = nearest(state, (3,400))
+    print(state[1], 'job', 'ABCDEF'[pos], 'prediction', row[2])
+assert nearest(clean, (5,None))[0] == 4
+assert nearest(fit(jobs[:3]), (3,400))[1] == jobs[1]">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> statistics <span class="py-kw">import</span> median
+<span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction <span class="py-kw">as</span> F
+
+jobs = [(<span class="py-num">1</span>,<span class="py-num">400</span>,<span class="py-num">6</span>), (<span class="py-num">2</span>,<span class="py-num">100</span>,<span class="py-num">8</span>), (<span class="py-num">3</span>,<span class="py-num">1000</span>,<span class="py-num">7</span>),
+        (<span class="py-num">4</span>,<span class="py-num">450</span>,<span class="py-num">15</span>), (<span class="py-num">5</span>,<span class="py-kw">None</span>,<span class="py-num">14</span>), (<span class="py-num">6</span>,<span class="py-num">800</span>,<span class="py-num">16</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">fit_transform_parameters</span>(features):
+    observed = [b <span class="py-kw">for</span> s,b <span class="py-kw">in</span> features <span class="py-kw">if</span> b <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>]
+    <span class="py-kw">if</span> <span class="py-kw">not</span> observed:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'no observed file sizes'</span>)
+    sheets = [s <span class="py-kw">for</span> s,b <span class="py-kw">in</span> features]
+    <span class="py-kw">return</span> (<span class="py-fn">median</span>(observed), <span class="py-bi">max</span>(sheets)-<span class="py-bi">min</span>(sheets),
+            <span class="py-bi">max</span>(observed)-<span class="py-bi">min</span>(observed))
+
+<span class="py-kw">def</span> <span class="py-def">fit</span>(rows):
+    rows = <span class="py-bi">tuple</span>(rows)
+    params = <span class="py-fn">fit_transform_parameters</span>([(s,b) <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> rows])
+    <span class="py-kw">return</span> rows, params
+
+<span class="py-kw">def</span> <span class="py-def">nearest</span>(state, query):
+    rows, (fill, width, size) = state
+    <span class="py-kw">def</span> <span class="py-def">transform</span>(s,b):
+        <span class="py-kw">return</span> (s, fill <span class="py-kw">if</span> b <span class="py-kw">is</span> <span class="py-kw">None</span> <span class="py-kw">else</span> b)
+    <span class="py-kw">def</span> <span class="py-def">dist</span>(row):
+        <span class="py-kw">return</span> <span class="py-bi">sum</span>((<span class="py-fn">F</span>(x-y)/r)**<span class="py-num">2</span> <span class="py-kw">for</span> x,y,r <span class="py-kw">in</span> <span class="py-bi">zip</span>(
+            <span class="py-fn">transform</span>(*row[:<span class="py-num">2</span>]), <span class="py-fn">transform</span>(*query), (width,size)) <span class="py-kw">if</span> r)
+    <span class="py-kw">return</span> <span class="py-bi">min</span>(<span class="py-bi">enumerate</span>(rows), key=<span class="py-kw">lambda</span> entry: (<span class="py-fn">dist</span>(entry[<span class="py-num">1</span>]), entry[<span class="py-num">0</span>]))
+
+clean = <span class="py-fn">fit</span>(jobs)
+features = [(s,b) <span class="py-kw">for</span> s,b,y <span class="py-kw">in</span> jobs]
+leaked = (clean[<span class="py-num">0</span>], <span class="py-fn">fit_transform_parameters</span>(features + [(<span class="py-num">4</span>,<span class="py-num">10000</span>)]))
+<span class="py-kw">for</span> state <span class="py-kw">in</span> (clean, leaked):
+    pos, row = <span class="py-fn">nearest</span>(state, (<span class="py-num">3</span>,<span class="py-num">400</span>))
+    <span class="py-bi">print</span>(state[<span class="py-num">1</span>], <span class="py-str">'job'</span>, <span class="py-str">'ABCDEF'</span>[pos], <span class="py-str">'prediction'</span>, row[<span class="py-num">2</span>])
+<span class="py-kw">assert</span> <span class="py-fn">nearest</span>(clean, (<span class="py-num">5</span>,<span class="py-kw">None</span>))[<span class="py-num">0</span>] == <span class="py-num">4</span>
+<span class="py-kw">assert</span> <span class="py-fn">nearest</span>(<span class="py-fn">fit</span>(jobs[:<span class="py-num">3</span>]), (<span class="py-num">3</span>,<span class="py-num">400</span>))[<span class="py-num">1</span>] == jobs[<span class="py-num">1</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>(450, 5, 900) job D prediction 15
+(625.0, 5, 9900) job C prediction 7</code></pre></div>
+<p>每个拟合状态都保存可选的邻居及预处理参数。故意引入的泄漏只改变预处理参数。未泄漏时选中 D。文件大小极差从 900 增至 9,900 后，C 的距离平方降至 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>600</mn><mi mathvariant="normal">/</mi><mn>9900</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(600/9900)^2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">600/9900</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>低于 D 仅张数一项的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>25</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1/25\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/25</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>后来那项任务本身从未成为邻居，C 却因此获胜。中位数也发生了改变，但 C 与 D 都无需填补。评分变好还是变差不能说明过程是否合法。</p>
+</div>
+<span class="section-anchor" id="folds"></span>
+<div class="section-header"><span class="section-num">3</span><h2>让比较可以复现</h2></div>
+<p>滚动演练的第一轮用第一周训练、第二周验证。第二轮用截至第二周的数据训练，在第三周验证。第三轮将第三周纳入训练，预测第四周。每个起点都要重算中位数和两个极差，并更新存储的邻居。最后一条断言只用 A、B、C 拟合，最近邻为 B。D 不能参与这次搜索。在相同的验证任务上比较不同邻居数。选定后用全部开发数据重新拟合。最终测试周不参加任何拟合。若任务间有关联，可继续学习<a href="../model-evaluation/index_ZH.html">机器学习模型评估</a>中的划分设计。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">文件大小缺失</span></div>
+<p>解释五张纸且大小缺失的查询所对应的断言。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>查询与 E 都变成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>5</mn><mo separator="true">,</mo><mn>450</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(5,450)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">450</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>距离为零。E 是第五行，从零开始编号时位置为四。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">量化泄漏</span></div>
+<p>大文件参与拟合后，新填充值是多少？如果训练文件大小全部缺失呢？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>六个观测值中间两个为 450 与 800，填充值变为 625。若无观测值，实验程序停止。也可预先约定该折改用只看张数的规则。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">新模板</span></div>
+<p>社团新增模板名。说明在这个距离中把三个名称编码成 1、2、3 的问题，并设计未见名称的处理办法。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>该编码毫无依据地让两个名称的距离变成相邻名称的两倍。用训练名称建立词表，未见名称映射到预留类别，每类用一个二元列表示。对这一组独热编码列，包括预留列在内，各列的尺度都固定为一。预留列的训练极差为零，若套用数值特征的缩放规则就会被丢弃。保留所有列后，任意两个不同类别恰有两个坐标不同，加权前对距离平方的贡献均为二。用验证任务选择这组特征的权重。编码会合并未知名称，因此要监测其出现情况。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪些量属于拟合状态？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">训练集的中位数与极差</button></li><li><button type="button" class="quiz-opt" data-i="1">下周最大的文件</button></li><li><button type="button" class="quiz-opt" data-i="2">测试结果</button></li></ol><div class="quiz-expl" hidden>后续任务到来前冻结的预测器就应可用。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么 C 变近了？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">耗时改变</button></li><li><button type="button" class="quiz-opt" data-i="1">文件大小的分母增大</button></li><li><button type="button" class="quiz-opt" data-i="2">张数改变</button></li></ol><div class="quiz-expl" hidden>分母越大，缩放后的差值越小。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>训练窗口扩大时应做什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">用最终测试周缩放</button></li><li><button type="button" class="quiz-opt" data-i="1">复用所有未来极差</button></li><li><button type="button" class="quiz-opt" data-i="2">用扩大的训练窗口重新拟合预处理</button></li></ol><div class="quiz-expl" hidden>模型此时可以使用新增的历史任务。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">少一项任务会有多大影响？</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目实战——发布印刷耗时估计器</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

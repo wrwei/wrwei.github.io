@@ -1,0 +1,130 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — should the library switch on referrals? · Evaluating Machine Learning Models</title>
+  <meta name="description" content="A one-hour saving looks promising. Open a previously sealed branch report and decide whether the service kept its promise to both branches.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Evaluating Machine Learning Models</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which error did the library pay for?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What is a genuinely new request?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who goes to the front of the queue?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many referrals can the desk accept?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Does a score of 0.75 mean three in four?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How many errors never reach the desk?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — should the library switch on referrals?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#protocol"><span class="num">1</span><span class="side-t">Freeze the decision in writing</span></a><a href="#breakdown"><span class="num">2</span><span class="side-t">Reconcile the observations</span></a><a href="#next"><span class="num">3</span><span class="side-t">Preserve the test record</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a><a href="model-evaluation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Evaluating Machine Learning Models · Assess uncertainty and deployment</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — should the library switch on referrals?</h1>
+  <p class="module-lead">A one-hour saving looks promising. Open a previously sealed branch report and decide whether the service kept its promise to both branches.</p><div class="hero-chips"><span class="chip chip-time">80 min</span><span class="chip chip-needs">You need The counts, split plan and cost rule in Modules 1–6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Implement a predeclared release rule</li><li>Reconcile branch counts with the published aggregate</li><li>Specify an independent repeat test after a proposed change</li></ul></section>
+  <div class="content"><span class="section-anchor" id="protocol"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Freeze the decision in writing</h2></div>
+<p>Return to the fully audited 1,000 requests in <a href="module_01_EN.html">Module 1</a>. Treat that table as the summary of an untouched test week. The team fixed the rule on earlier data. Neither the aggregate nor the branch results were available when choosing the threshold. The six-case validation exercise illustrated the method on a different scale.</p>
+<p>To open a supervised pilot the proposal must meet all three conditions on the test week. Refer at most 30 requests. Spend at most 50 extra minutes at the original costs. Refer at least half of all requests for missing titles in <strong>each</strong> branch. A branch without positive cases supplies insufficient evidence for this last check. These are local trial criteria and say nothing about guaranteed weekly performance.</p>
+<span class="section-anchor" id="breakdown"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Reconcile the observations</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Branch</th>
+<th>Hit</th>
+<th>False alarm</th>
+<th>Miss</th>
+<th>Correct automatic lookup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>East</td>
+<td>14</td>
+<td>10</td>
+<td>2</td>
+<td>774</td>
+</tr>
+<tr>
+<td>West</td>
+<td>1</td>
+<td>5</td>
+<td>3</td>
+<td>191</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Check every gate even after the first failure</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+
+rows = {'East':(14,10,2,774), 'West':(1,5,3,191)}
+totals = tuple(map(sum,zip(*rows.values())))
+assert totals == (15,15,5,965)
+
+def recall(row):
+    hit,_,miss,_ = row
+    return Fraction(hit,hit+miss) if hit+miss else None
+
+h,f,m,_ = totals
+print(h+f, f+5*m, recall(totals))
+gates = [h+f &lt;= 30, f+5*m &lt;= 50]
+for branch,row in rows.items():
+    r = recall(row)
+    print(branch,r)
+    gates.append(r is not None and r &gt;= Fraction(1,2))
+print(gates, all(gates))
+assert recall((0,1,0,9)) is None">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+rows = {<span class="py-str">'East'</span>:(<span class="py-num">14</span>,<span class="py-num">10</span>,<span class="py-num">2</span>,<span class="py-num">774</span>), <span class="py-str">'West'</span>:(<span class="py-num">1</span>,<span class="py-num">5</span>,<span class="py-num">3</span>,<span class="py-num">191</span>)}
+totals = <span class="py-bi">tuple</span>(<span class="py-bi">map</span>(sum,<span class="py-bi">zip</span>(*rows.<span class="py-fn">values</span>())))
+<span class="py-kw">assert</span> totals == (<span class="py-num">15</span>,<span class="py-num">15</span>,<span class="py-num">5</span>,<span class="py-num">965</span>)
+
+<span class="py-kw">def</span> <span class="py-def">recall</span>(row):
+    hit,_,miss,_ = row
+    <span class="py-kw">return</span> <span class="py-fn">Fraction</span>(hit,hit+miss) <span class="py-kw">if</span> hit+miss <span class="py-kw">else</span> <span class="py-kw">None</span>
+
+h,f,m,_ = totals
+<span class="py-bi">print</span>(h+f, f+<span class="py-num">5</span>*m, <span class="py-fn">recall</span>(totals))
+gates = [h+f &lt;= <span class="py-num">30</span>, f+<span class="py-num">5</span>*m &lt;= <span class="py-num">50</span>]
+<span class="py-kw">for</span> branch,row <span class="py-kw">in</span> rows.<span class="py-fn">items</span>():
+    r = <span class="py-fn">recall</span>(row)
+    <span class="py-bi">print</span>(branch,r)
+    gates.<span class="py-fn">append</span>(r <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span> <span class="py-kw">and</span> r &gt;= <span class="py-fn">Fraction</span>(<span class="py-num">1</span>,<span class="py-num">2</span>))
+<span class="py-bi">print</span>(gates, <span class="py-bi">all</span>(gates))
+<span class="py-kw">assert</span> <span class="py-fn">recall</span>((<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">0</span>,<span class="py-num">9</span>)) <span class="py-kw">is</span> <span class="py-kw">None</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>30 40 3/4
+East 7/8
+West 1/4
+[True, True, True, False] False</code></pre></div>
+<p>The pooled recall is a weighted average with weights 16 and 4, the numbers of requests for missing titles. East accounts for four fifths of the weight. Its high recall masks West’s one in four. The capacity and time limits pass but the proposal must wait.</p>
+</div>
+<span class="section-anchor" id="next"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Preserve the test record</h2></div>
+<p>Inspect the three West misses with local staff. Check catalogue dates, identifiers and whether the same work reappears. Changes prompted by these cases make this batch development evidence. Freeze the revised policy, including an overflow rule, before testing it on another week. Submit the table, code, decision and a plan for auditing automatic lookups during any later pilot.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Branch totals</span></div>
+<p>How many requests did West handle and what was its referral precision?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>West handled 200 and referred six. One referral was useful, so precision is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1/6\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/6</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Repair just one miss</span></div>
+<p>Reclassify one West miss as a hit. Leave everything else fixed. Does the decision change?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>West reaches half and cost falls to 35, but referrals rise to 31. The decision remains to wait.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Redesign and retest</span></div>
+<p>One analyst picks a second change on this test set that corrects an East false alarm. Can those two corrections justify a pilot?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>They would give 30 referrals and cost 34 with both branch floors met. But the selection used test outcomes. Treat this as a design target and evaluate the frozen replacement on independent data.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What weights produce the overall recall?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Total requests per branch</button></li><li><button type="button" class="quiz-opt" data-i="1">Counts of requests for missing titles</button></li><li><button type="button" class="quiz-opt" data-i="2">Equal branch weights</button></li></ol><div class="quiz-expl" hidden>Recall conditions on actual positives.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which original criterion fails?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">West recall</button></li><li><button type="button" class="quiz-opt" data-i="1">Total referrals</button></li><li><button type="button" class="quiz-opt" data-i="2">Total cost</button></li></ol><div class="quiz-expl" hidden>The cap permits exactly thirty referrals.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>How should a week with no West positives be treated under this rule?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Automatic pass at 100% recall</button></li><li><button type="button" class="quiz-opt" data-i="1">Count East positives instead</button></li><li><button type="button" class="quiz-opt" data-i="2">Insufficient evidence for that branch</button></li></ol><div class="quiz-expl" hidden>The branch denominator would be zero.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">How many errors never reach the desk?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

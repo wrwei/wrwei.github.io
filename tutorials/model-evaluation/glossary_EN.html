@@ -1,0 +1,122 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Evaluation glossary · Evaluating Machine Learning Models</title>
+  <meta name="description" content="Use the English and Chinese terms when reading a model report.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="model-evaluation" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Evaluating Machine Learning Models</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which error did the library pay for?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What is a genuinely new request?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Who goes to the front of the queue?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many referrals can the desk accept?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Does a score of 0.75 mean three in four?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How many errors never reach the desk?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the library switch on referrals?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#data"><span class="num">1</span><span class="side-t">Data and decisions</span></a><a href="#measure"><span class="num">2</span><span class="side-t">Performance</span></a><a href="#risk"><span class="num">3</span><span class="side-t">Evidence</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Model evaluation reference sheet</a><a href="glossary_EN.html">Evaluation glossary</a><a href="mistakes_EN.html">How evaluation goes wrong</a><a href="model-evaluation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Evaluating Machine Learning Models · Reference</div>
+  <h1 class="module-title">Evaluation glossary</h1>
+  <p class="module-lead">Use the English and Chinese terms when reading a model report.</p></div>
+  <div class="content"><span class="section-anchor" id="data"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Data and decisions</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Label</td>
+<td>标签</td>
+<td>Recorded outcome used as the reference.</td>
+</tr>
+<tr>
+<td>Feature</td>
+<td>特征</td>
+<td>Information presented to a predictor.</td>
+</tr>
+<tr>
+<td>Leakage</td>
+<td>信息泄漏</td>
+<td>Use of information unavailable under the intended evaluation or deployment conditions.</td>
+</tr>
+<tr>
+<td>Validation set</td>
+<td>验证集</td>
+<td>Data used to choose between candidate rules.</td>
+</tr>
+<tr>
+<td>Test set</td>
+<td>测试集</td>
+<td>Held-out data for assessing a frozen choice.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="measure"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Performance</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Precision</td>
+<td>精确率</td>
+<td>Positive fraction among flags.</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td>召回率</td>
+<td>Flagged fraction among positives.</td>
+</tr>
+<tr>
+<td>Threshold</td>
+<td>阈值</td>
+<td>Score boundary for taking an action.</td>
+</tr>
+<tr>
+<td>ROC curve</td>
+<td>受试者工作特征曲线</td>
+<td>True positive rate against false positive rate as the threshold varies.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="risk"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Evidence</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calibration</td>
+<td>校准</td>
+<td>Agreement of forecast probabilities with conditional event frequencies.</td>
+</tr>
+<tr>
+<td>Brier score</td>
+<td>布里尔分数</td>
+<td>Here, the mean squared error of binary probability forecasts.</td>
+</tr>
+<tr>
+<td>Inclusion probability</td>
+<td>入样概率</td>
+<td>Chance that a particular record enters the audit sample under the design.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Evaluating Machine Learning Models</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,177 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fewest moves or shortest time? · Search and Planning</title>
+  <meta name="description" content="The show moves to a hall with one-way passages. A single long ramp reaches the stage. Three short passages beat it by five minutes. Trace why two search orders give different answers.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="ai-search" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Search and Planning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What must the cart remember?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Fewest moves or shortest time?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When A* must revisit a room<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Build a heuristic by relaxing the task<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Plan with preconditions and effects<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Plan for both answers to a question<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — open the shadow show on time<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#map"><span class="num">1</span><span class="side-t">Change the venue and the objective</span></a><a href="#orders"><span class="num">2</span><span class="side-t">Run both orders on one map</span></a><a href="#proof"><span class="num">3</span><span class="side-t">Why wait until removal?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Search and planning reference sheet</a><a href="glossary_EN.html">Search and planning glossary</a><a href="mistakes_EN.html">Common mistakes in search and planning</a><a href="ai-search-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Search and Planning · From a task to a search problem</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Fewest moves or shortest time?</h1>
+  <p class="module-lead">The show moves to a hall with one-way passages. A single long ramp reaches the stage. Three short passages beat it by five minutes. Trace why two search orders give different answers.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need The state and node distinction from Module 1, queues and tuples</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Choose a frontier order to match the objective</li><li>Keep a best known path cost for each state</li><li>Justify a stopping rule for nonnegative costs</li></ul></section>
+  <div class="content"><span class="section-anchor" id="map"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Change the venue and the objective</h2></div>
+<p>The new map stays in use for the rest of the course. Add an arch A where slides can be fitted. For now the projector is ready and the only goal is reaching G from S. Each listed passage goes in one direction. Traversal times are fixed, in minutes. The cart cannot use two passages simultaneously.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>Minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S</td>
+<td>G</td>
+<td>11</td>
+</tr>
+<tr>
+<td>S</td>
+<td>A</td>
+<td>4</td>
+</tr>
+<tr>
+<td>S</td>
+<td>B</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>A</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>G</td>
+<td>10</td>
+</tr>
+<tr>
+<td>A</td>
+<td>G</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>frontier</strong> holds generated nodes waiting for consideration. Breadth-first search removes the oldest entry, so a node at depth <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> leaves before any node at depth <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>+</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">d+1\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> It minimises the number of moves. Here the direct passage wins that race. For elapsed time we need the sum of edge costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span> along a path. Finding a different route to a known room can improve the best cost recorded there.</p>
+<span class="section-anchor" id="orders"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Run both orders on one map</h2></div>
+<p>Uniform-cost search removes the node of smallest <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">g\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> On generating a cheaper arrival, store the new cost and push another entry. The old entry can stay in the heap. Discard it when removed if its cost no longer matches the best known value. The path strings below use single-letter room names.</p>
+<p>To <strong>expand</strong> a node, generate its legal successors. After expanding S, breadth-first search treats all three children as one move away. Uniform-cost search can compare 11, 4 and 1 directly. On paper, draw two columns for the frontier and the table of best arrivals. A room can appear twice in the frontier but has only one current cost in the table.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare the returned paths and clocks</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import deque
+from heapq import heappop, heappush
+from math import inf
+
+roads = {'S': [('G',11), ('A',4), ('B',1)],
+         'B': [('A',1), ('G',10)], 'A': [('G',4)], 'G': []}
+
+def breadth():
+    queue, seen = deque([('S',0)]), {'S'}
+    while queue:
+        path, g = queue.popleft()
+        if path[-1] == 'G':
+            return path, g
+        for dest, cost in roads[path[-1]]:
+            if dest not in seen:
+                seen.add(dest)
+                queue.append((path+dest, g+cost))
+
+def cheapest():
+    heap, best = [(0,'S')], {'S':0}
+    while heap:
+        g, path = heappop(heap)
+        room = path[-1]
+        if g != best[room]:
+            continue
+        if room == 'G':
+            return path, g
+        for dest, cost in roads[room]:
+            if g+cost &lt; best.get(dest, inf):
+                best[dest] = g+cost
+                heappush(heap, (g+cost, path+dest))
+
+print(breadth())
+print(cheapest())
+assert cheapest() == ('SBAG',6)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> deque
+<span class="py-kw">from</span> heapq <span class="py-kw">import</span> heappop, heappush
+<span class="py-kw">from</span> math <span class="py-kw">import</span> inf
+
+roads = {<span class="py-str">'S'</span>: [(<span class="py-str">'G'</span>,<span class="py-num">11</span>), (<span class="py-str">'A'</span>,<span class="py-num">4</span>), (<span class="py-str">'B'</span>,<span class="py-num">1</span>)],
+         <span class="py-str">'B'</span>: [(<span class="py-str">'A'</span>,<span class="py-num">1</span>), (<span class="py-str">'G'</span>,<span class="py-num">10</span>)], <span class="py-str">'A'</span>: [(<span class="py-str">'G'</span>,<span class="py-num">4</span>)], <span class="py-str">'G'</span>: []}
+
+<span class="py-kw">def</span> <span class="py-def">breadth</span>():
+    queue, seen = <span class="py-fn">deque</span>([(<span class="py-str">'S'</span>,<span class="py-num">0</span>)]), {<span class="py-str">'S'</span>}
+    <span class="py-kw">while</span> queue:
+        path, g = queue.<span class="py-fn">popleft</span>()
+        <span class="py-kw">if</span> path[-<span class="py-num">1</span>] == <span class="py-str">'G'</span>:
+            <span class="py-kw">return</span> path, g
+        <span class="py-kw">for</span> dest, cost <span class="py-kw">in</span> roads[path[-<span class="py-num">1</span>]]:
+            <span class="py-kw">if</span> dest <span class="py-kw">not</span> <span class="py-kw">in</span> seen:
+                seen.<span class="py-fn">add</span>(dest)
+                queue.<span class="py-fn">append</span>((path+dest, g+cost))
+
+<span class="py-kw">def</span> <span class="py-def">cheapest</span>():
+    heap, best = [(<span class="py-num">0</span>,<span class="py-str">'S'</span>)], {<span class="py-str">'S'</span>:<span class="py-num">0</span>}
+    <span class="py-kw">while</span> heap:
+        g, path = <span class="py-fn">heappop</span>(heap)
+        room = path[-<span class="py-num">1</span>]
+        <span class="py-kw">if</span> g != best[room]:
+            <span class="py-kw">continue</span>
+        <span class="py-kw">if</span> room == <span class="py-str">'G'</span>:
+            <span class="py-kw">return</span> path, g
+        <span class="py-kw">for</span> dest, cost <span class="py-kw">in</span> roads[room]:
+            <span class="py-kw">if</span> g+cost &lt; best.<span class="py-fn">get</span>(dest, inf):
+                best[dest] = g+cost
+                <span class="py-fn">heappush</span>(heap, (g+cost, path+dest))
+
+<span class="py-bi">print</span>(<span class="py-fn">breadth</span>())
+<span class="py-bi">print</span>(<span class="py-fn">cheapest</span>())
+<span class="py-kw">assert</span> <span class="py-fn">cheapest</span>() == (<span class="py-str">'SBAG'</span>,<span class="py-num">6</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>('SG', 11)
+('SBAG', 6)</code></pre></div>
+<p>Expanding S gives G at 11, A at 4 and B at 1. Expanding B improves A to 2. The new A offers G at 6. The obsolete A at 4 is discarded before G at 6 is removed. Marking rooms permanent on generation would prevent both improvements.</p>
+</div>
+<span class="section-anchor" id="proof"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Why wait until removal?</h2></div>
+<p>Suppose the first goal removed had a cheaper alternative. On a cheapest path, consider the first state not yet expanded at its cheapest cost. Its predecessor, if any, has already offered a cheapest prefix. The frontier must therefore contain a node for that state with cost at most the alternative’s total, since remaining edges are nonnegative. It should have left before the goal. This contradiction proves optimality. Why does the search end? Closing a cycle cannot improve on the recorded cost where that cycle began, because the cycle costs at least zero. Every strictly improving path admitted to the queue is therefore simple. A finite graph has only finitely many such paths.</p>
+<p>See <a href="../data-structures-algorithms/module_04_EN.html">Priority queues and shortest paths</a> for the heap mechanics. Here the graph may be generated one legal action at a time from a much larger state description.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Trace the first improvement</span></div>
+<p>After S and B have been expanded, what is the cheapest known arrival at A?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>S–B–A costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">1+1=2\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> replacing the direct cost of four.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Stop on discovery</span></div>
+<p>How much time would a rule returning the first generated goal waste here? Would reordering S’s neighbours fix it?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The first expansion generates G at 11 even if it is the last neighbour. No other node has been expanded yet. Returning then wastes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mo>−</mo><mn>6</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">11-6=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> minutes.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">An apparent shortcut</span></div>
+<p>Remove the direct S–G passage and change the A–G cost to 9. Now both S–B–G and S–B–A–G cost 11. Does breadth-first search necessarily return a cheapest path?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>No. With A before B, A first discovers G via S–A–G at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>13</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">4+9=13\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">13</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The two-edge route through B would cost 11, but the breadth-first seen set suppresses it. Ties in depth need not tie in cost.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which priority counts elapsed time so far?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Depth</button></li><li><button type="button" class="quiz-opt" data-i="1">Accumulated path cost</button></li><li><button type="button" class="quiz-opt" data-i="2">Duration of the last edge</button></li></ol><div class="quiz-expl" hidden>Every passage contributes to the clock.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What makes the A entry at four minutes obsolete?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The same state is now reachable in two minutes.</button></li><li><button type="button" class="quiz-opt" data-i="1">A is not the goal.</button></li><li><button type="button" class="quiz-opt" data-i="2">The cart has already seen G.</button></li></ol><div class="quiz-expl" hidden>Compare the entry with its own state’s best cost.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which rule makes a zero-cost loop harmless on this finite graph?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Keep every equal-cost path.</button></li><li><button type="button" class="quiz-opt" data-i="1">Stop at the first generated goal.</button></li><li><button type="button" class="quiz-opt" data-i="2">Enqueue only strict improvements for a state.</button></li></ol><div class="quiz-expl" hidden>Following the loop cannot lower a stored cost.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">What must the cart remember?</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">When A* must revisit a room</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
