@@ -1,0 +1,136 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：有预算限制的测试套件 · 计算复杂性</title>
+  <meta name="description" content="选出少量测试覆盖全部列出的需求。报告证据能证明什么，以及什么时候可以排除更小的套件。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computational-complexity" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">计算复杂性</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>输入长度与效率的含义<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>证书、NP 与 coNP<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>多项式时间归约与蕴含方向<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>从验证器到子句<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>空间、可达性与重复格局<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>小预算何时有用<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：有预算限制的测试套件<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">区分覆盖与正确性</span></a><a href="#reduction"><span class="num">2</span><span class="side-t">把图的边变成需求</span></a><a href="#audit"><span class="num">3</span><span class="side-t">首次收益最大可能误导</span></a><a href="#report"><span class="num">4</span><span class="side-t">用证据说明差距</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computational-complexity-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">计算复杂性 · 空间与难解实例</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：有预算限制的测试套件</h1>
+  <p class="module-lead">选出少量测试覆盖全部列出的需求。报告证据能证明什么，以及什么时候可以排除更小的套件。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 多项式时间归约、集合运算与 Python 组合枚举</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>描述覆盖判定问题</li><li>通过转换顶点覆盖证明 NP 完全性</li><li>将贪心方案与有证据的上下界比较</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>区分覆盖与正确性</h2></div>
+<p>团队有有限需求集合 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">U\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>并测得各候选测试覆盖的集合 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>S</mi><mi>m</mi></msub><mo>⊆</mo><mi>U</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">S_1,\ldots,S_m\subseteq U\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>假设覆盖集合固定，每项测试代价均为一。<strong>集合覆盖</strong>判定问题问是否存在至多 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个下标，使其对应集合的并为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">U\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>覆盖某条需求只意味着相应测试涉及了这条需求。模型没有保证需求本身正确或软件没有错误。</p>
+<p>证书列出互异的合法下标，至多 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mo separator="true">,</mo><mi>m</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\min(k,m)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">m</span><span class="mclose">)</span></span></span></span> 个。计算相应并集，再与显式给出的全集比较。即使二进制预算很大，证书的长度与验证时间也都是多项式级。</p>
+<span class="section-anchor" id="reduction"></span>
+<div class="section-header"><span class="section-num">2</span><h2>把图的边变成需求</h2></div>
+<p>给定顶点覆盖实例，为每条边建立一项需求，为每个顶点建立一项测试。该测试覆盖所有关联边。预算不变。每个顶点覆盖都给出覆盖全部边的测试，反过来只要一组测试覆盖全部需求，每条边就至少有一个端点属于相应的顶点集。在简单图中，每条边恰好出现在两份清单中。转换只需多项式时间，说明即使这种受限情形也具有 NP 困难性。结合验证器，一般判定问题是 NP 完全的。</p>
+<span class="section-anchor" id="audit"></span>
+<div class="section-header"><span class="section-num">3</span><h2>首次收益最大可能误导</h2></div>
+<p>将六项需求编号为 1 至 6。测试 A 覆盖 1、2、3、4，B 覆盖 1、2、5，C 覆盖 3、4、6。按新增覆盖最多的准则会先选 A。之后需求 5 和 6 分别迫使选入 B 和 C。若一开始就选 B 和 C，两者已经覆盖全部六项。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">既检查候选编号，也检查并集</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+def verify(u,sets,k,ids):
+    if len(ids)&gt;k or any(type(i) is not int for i in ids):
+        return False
+    if len(set(ids))!=len(ids):
+        return False
+    if any(i&lt;0 or i&gt;=len(sets) for i in ids):
+        return False
+    return set().union(*(sets[i] for i in ids)) == u
+def greedy(u,sets):
+    left,ids = u.copy(),[]
+    while left:
+        gain,i = max(((len(s &amp; left),i) for i,s in enumerate(sets)),
+                     default=(0,None))
+        if gain == 0:
+            return None
+        ids.append(i)
+        left -= sets[i]
+    return ids
+def optimum(u,sets):
+    for k in range(len(sets)+1):
+        for ids in combinations(range(len(sets)),k):
+            if verify(u,sets,k,ids):
+                return ids
+u = set(range(1,7))
+tests = [{1,2,3,4},{1,2,5},{3,4,6}]
+plan = greedy(u,tests)
+exact = optimum(u,tests)
+print(plan,exact)
+print(verify(u,tests,2,plan),verify(u,tests,2,exact))
+assert not verify(u,tests,3,[1,2,2])
+assert not verify(u,tests,2,[1.0,2])
+assert optimum(set(),[]) == ()
+assert optimum(u,tests[:2]) is None">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+<span class="py-kw">def</span> <span class="py-def">verify</span>(u,sets,k,ids):
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(ids)&gt;k <span class="py-kw">or</span> <span class="py-bi">any</span>(<span class="py-bi">type</span>(i) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">for</span> i <span class="py-kw">in</span> ids):
+        <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(<span class="py-bi">set</span>(ids))!=<span class="py-bi">len</span>(ids):
+        <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">if</span> <span class="py-bi">any</span>(i&lt;<span class="py-num">0</span> <span class="py-kw">or</span> i&gt;=<span class="py-bi">len</span>(sets) <span class="py-kw">for</span> i <span class="py-kw">in</span> ids):
+        <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">return</span> <span class="py-bi">set</span>().<span class="py-fn">union</span>(*(sets[i] <span class="py-kw">for</span> i <span class="py-kw">in</span> ids)) == u
+<span class="py-kw">def</span> <span class="py-def">greedy</span>(u,sets):
+    left,ids = u.<span class="py-fn">copy</span>(),[]
+    <span class="py-kw">while</span> left:
+        gain,i = <span class="py-bi">max</span>(((<span class="py-bi">len</span>(s &amp; left),i) <span class="py-kw">for</span> i,s <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(sets)),
+                     default=(<span class="py-num">0</span>,<span class="py-kw">None</span>))
+        <span class="py-kw">if</span> gain == <span class="py-num">0</span>:
+            <span class="py-kw">return</span> <span class="py-kw">None</span>
+        ids.<span class="py-fn">append</span>(i)
+        left -= sets[i]
+    <span class="py-kw">return</span> ids
+<span class="py-kw">def</span> <span class="py-def">optimum</span>(u,sets):
+    <span class="py-kw">for</span> k <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(sets)+<span class="py-num">1</span>):
+        <span class="py-kw">for</span> ids <span class="py-kw">in</span> <span class="py-fn">combinations</span>(<span class="py-bi">range</span>(<span class="py-bi">len</span>(sets)),k):
+            <span class="py-kw">if</span> <span class="py-fn">verify</span>(u,sets,k,ids):
+                <span class="py-kw">return</span> ids
+u = <span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>,<span class="py-num">7</span>))
+tests = [{<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">3</span>,<span class="py-num">4</span>},{<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">5</span>},{<span class="py-num">3</span>,<span class="py-num">4</span>,<span class="py-num">6</span>}]
+plan = <span class="py-fn">greedy</span>(u,tests)
+exact = <span class="py-fn">optimum</span>(u,tests)
+<span class="py-bi">print</span>(plan,exact)
+<span class="py-bi">print</span>(<span class="py-fn">verify</span>(u,tests,<span class="py-num">2</span>,plan),<span class="py-fn">verify</span>(u,tests,<span class="py-num">2</span>,exact))
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">verify</span>(u,tests,<span class="py-num">3</span>,[<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">2</span>])
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">verify</span>(u,tests,<span class="py-num">2</span>,[<span class="py-num">1.0</span>,<span class="py-num">2</span>])
+<span class="py-kw">assert</span> <span class="py-fn">optimum</span>(<span class="py-bi">set</span>(),[]) == ()
+<span class="py-kw">assert</span> <span class="py-fn">optimum</span>(u,tests[:<span class="py-num">2</span>]) <span class="py-kw">is</span> <span class="py-kw">None</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[0, 2, 1] (1, 2)
+False True</code></pre></div>
+</div>
+<p>下标从零开始。收益相同时优先选择较大下标，因为 Python 按字典序比较元组。穷举搜索在首次发现可行规模时停止，至多考虑 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>m</mi></msup></mrow><annotation encoding="application/x-tex">2^m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span></span></span></span></span></span></span></span> 个子集，所以只对小实例使用这种对照。</p>
+<span class="section-anchor" id="report"></span>
+<div class="section-header"><span class="section-num">4</span><h2>用证据说明差距</h2></div>
+<p>可行套件给出最小规模的上界。为求下界，找出一组需求，其中任意两项都不能被同一测试同时覆盖。每项都需要单独选一项测试。这里 5 和 6 给出下界二。B 和 C 恰好达到二，因此可证明最优。若仅根据预算二时贪心失败就作判定，答案会出错。</p>
+<p>提交三个实例，分别展示三种情形，即存在未覆盖的需求、贪心方案最优、贪心方案可行但并非最优。逐一报告所选下标、验证结果，以及下界证据或明确无法覆盖的需求。测试空输入、内容重复的测试、重复下标和超过候选数的预算。解释为什么在十个候选上测量指数级搜索，不能提供一般的多项式时间保证。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">枚举</span></div>
+<p>三个候选中，若大小至多为二的方案均失败，共检查多少个子集？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>有一个空集、三个单元素集和三个二元素集，共七个。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">遗漏的需求</span></div>
+<p>从例子中删除 C。加大预算还能恢复可行性吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不能。只有 C 覆盖 6。所有剩余集合的并都缺少它，任何子族都不够。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">不紧的下界</span></div>
+<p>给出一个例子，使两两不相容需求给出的最好下界为一，但最优值为二。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mo stretchy="false">{</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">U=\{1,2,3\}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>以三个二元素子集为测试。任意一对都能共同出现，故证据只能含一条需求。一个测试会漏掉一项，任意两个测试却覆盖全部三项。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪个方向能证明所需的困难性？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">集合覆盖到顶点覆盖</button></li><li><button type="button" class="quiz-opt" data-i="1">集合覆盖到自身</button></li><li><button type="button" class="quiz-opt" data-i="2">顶点覆盖到集合覆盖</button></li></ol><div class="quiz-expl" hidden>目标问题的求解器于是能判定已知困难的源问题。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>通过验证的四项测试套件能证明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">上界为四</button></li><li><button type="button" class="quiz-opt" data-i="1">下界为四</button></li><li><button type="button" class="quiz-opt" data-i="2">最优性</button></li></ol><div class="quiz-expl" hidden>仍可能存在更小的可行套件。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>贪心循环何时可断定无论预算多少都不可行？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">第一次平局后</button></li><li><button type="button" class="quiz-opt" data-i="1">尚有未覆盖需求且没有测试能增加覆盖时</button></li><li><button type="button" class="quiz-opt" data-i="2">一旦超出预算</button></li></ol><div class="quiz-expl" hidden>此时全部测试合在一起也会漏掉需求。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">小预算何时有用</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,135 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — explain a page load · Computer Networks</title>
+  <meta name="description" content="A browser fetches the same page five times. Sometimes it sends no request, sometimes only a small reply comes back, and sometimes it must transfer the entire page. Build the timeline.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-networks" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Networks</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Packets, queues and the last bit<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Prefixes and the forwarding decision<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Across a switch and a router<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Shortest routes and inconsistent maps<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Reliable delivery over a lossy link<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Windows, feedback and useful throughput<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — explain a page load<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#layers"><span class="num">1</span><span class="side-t">Three reusable resources</span></a><a href="#rules"><span class="num">2</span><span class="side-t">State the timing contract</span></a><a href="#simulation"><span class="num">3</span><span class="side-t">Keep separate clocks</span></a><a href="#report"><span class="num">4</span><span class="side-t">Challenge the freshness policy</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="computer-networks-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Networks · Rates and applications</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — explain a page load</h1>
+  <p class="module-lead">A browser fetches the same page five times. Sometimes it sends no request, sometimes only a small reply comes back, and sometimes it must transfer the entire page. Build the timeline.</p><div class="hero-chips"><span class="chip chip-time">75 min</span><span class="chip chip-needs">You need Modules 1 and 6, dictionaries and conditionals</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate name resolution, connection setup and content transfer</li><li>Determine when a copy is fresh and when a validator permits reuse</li><li>Check a timing model against an independent version history</li></ul></section>
+  <div class="content"><span class="section-anchor" id="layers"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Three reusable resources</h2></div>
+<p>Model a browser requesting one object from a single origin. A <strong>Domain Name System (DNS) cache</strong> can remember the mapping from a host name to an address for a limited time. A persistent connection can serve multiple requests without new setup. A <strong>Hypertext Transfer Protocol (HTTP) cache</strong> can store a representation, its expiry and a version label supplied by the origin. Each resource has a different lifetime. A fresh representation can be served locally even after both other resources expire.</p>
+<p>If the copy is stale, send a conditional request with its label, analogous to <code>If-None-Match</code> with a stored entity tag. A matching version gives a 304 response allowing reuse of the stored body. A different version or an empty cache gives 200 and a full body. Assume every version change receives a new label, one representation per object and caching explicitly enabled.</p>
+<span class="section-anchor" id="rules"></span>
+<div class="section-header"><span class="section-num">2</span><h2>State the timing contract</h2></div>
+<p>Use request times 0, 2, 5, 12 and 25 <strong>seconds</strong>. The origin serves version A until time 10 and B thereafter. For this simulation, test all state at request start, ignore expiry during service and anchor new deadlines at that same start. Expiry is exclusive. A network response refreshes the object for five seconds and the connection for six. A DNS lookup creates an entry lasting twenty seconds. Local hits refresh nothing. Requests never overlap.</p>
+<p>Charge 30 <strong>milliseconds</strong> for a DNS miss, 40 for new connection setup and 40 for a request and reply headers. Transfer a 12,000-byte body at a sustained 8 Mb/s, adding 12 ms. Assume serial phases, negligible local work and a large enough transport window. These costs form a controlled experiment. Real browser timings may differ.</p>
+<div class="box box-example"><div class="box-label">Example 7.1<span class="box-title">An expiry at exactly five seconds</span></div>
+<p>The cold load costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>40</mn><mo>+</mo><mn>40</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>122</mn></mrow><annotation encoding="application/x-tex">30+40+40+12=122</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">122</span></span></span></span> ms. The hit at 2 costs zero in the model. At 5 the object needs validation but the connection lives until 6. The version still matches, so a 304 costs 40 ms and extends connection availability to 11.</p>
+</div>
+<span class="section-anchor" id="simulation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Keep separate clocks</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Trace the response and cost of every visit</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def visits(times, freshness=5):
+    dns = conn = content = 0
+    cached = None
+    result = []
+    for t in times:
+        if t &lt; content:
+            result.append(('local', cached, 0))
+            continue
+        ms = 40
+        if t &gt;= conn:
+            if t &gt;= dns:
+                ms += 30
+                dns = t+20
+            ms += 40
+        current = 'A' if t &lt; 10 else 'B'
+        if cached == current:
+            status = '304'
+        else:
+            status = '200'
+            ms += 12000*8//8000
+            cached = current
+        conn, content = t+6, t+freshness
+        result.append((status, cached, ms))
+    return result
+
+times = [0, 2, 5, 12, 25]
+rows = visits(times)
+for t, row in zip(times, rows):
+    print(t, *row)
+assert [v for _, v, _ in rows] == list('AAABB')
+assert sum(ms for _, _, ms in rows) == 364">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">visits</span>(times, freshness=<span class="py-num">5</span>):
+    dns = conn = content = <span class="py-num">0</span>
+    cached = <span class="py-kw">None</span>
+    result = []
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> times:
+        <span class="py-kw">if</span> t &lt; content:
+            result.<span class="py-fn">append</span>((<span class="py-str">'local'</span>, cached, <span class="py-num">0</span>))
+            <span class="py-kw">continue</span>
+        ms = <span class="py-num">40</span>
+        <span class="py-kw">if</span> t &gt;= conn:
+            <span class="py-kw">if</span> t &gt;= dns:
+                ms += <span class="py-num">30</span>
+                dns = t+<span class="py-num">20</span>
+            ms += <span class="py-num">40</span>
+        current = <span class="py-str">'A'</span> <span class="py-kw">if</span> t &lt; <span class="py-num">10</span> <span class="py-kw">else</span> <span class="py-str">'B'</span>
+        <span class="py-kw">if</span> cached == current:
+            status = <span class="py-str">'304'</span>
+        <span class="py-kw">else</span>:
+            status = <span class="py-str">'200'</span>
+            ms += <span class="py-num">12000</span>*<span class="py-num">8</span>//<span class="py-num">8000</span>
+            cached = current
+        conn, content = t+<span class="py-num">6</span>, t+freshness
+        result.<span class="py-fn">append</span>((status, cached, ms))
+    <span class="py-kw">return</span> result
+
+times = [<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">5</span>, <span class="py-num">12</span>, <span class="py-num">25</span>]
+rows = <span class="py-fn">visits</span>(times)
+<span class="py-kw">for</span> t, row <span class="py-kw">in</span> <span class="py-bi">zip</span>(times, rows):
+    <span class="py-bi">print</span>(t, *row)
+<span class="py-kw">assert</span> [v <span class="py-kw">for</span> _, v, _ <span class="py-kw">in</span> rows] == <span class="py-bi">list</span>(<span class="py-str">'AAABB'</span>)
+<span class="py-kw">assert</span> <span class="py-bi">sum</span>(ms <span class="py-kw">for</span> _, _, ms <span class="py-kw">in</span> rows) == <span class="py-num">364</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0 200 A 122
+2 local A 0
+5 304 A 40
+12 200 B 92
+25 304 B 110</code></pre></div>
+<p>At 12 the name is cached but the connection expired at 11. The new version needs 92 ms. At 25 both expire before the request, so even a 304 costs 110 ms. A small reply can therefore be slower than a previous full transfer.</p>
+</div>
+<span class="section-anchor" id="report"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Challenge the freshness policy</h2></div>
+<p>Submit an event table with all three deadlines just before each visit. Compare freshness intervals 0, 5 and 20. Record network requests, full transfers, total milliseconds and every visit that returns an older version than the origin would supply. A locally fresh representation may legitimately lag an update. Propose a policy for a timetable that must be checked at every visit and another for immutable images. Explain what changes if the 8 Mb/s rate cannot be sustained.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Double the object</span></div>
+<p>Hold the five-second policy and bandwidth fixed. How does a 24,000-byte body change the total?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Only times 0 and 12 transfer a body. Each costs 12 ms more, so the new total is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>364</mn><mo>+</mo><mn>24</mn><mo>=</mo><mn>388</mn></mrow><annotation encoding="application/x-tex">364+24=388</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">364</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">24</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">388</span></span></span></span> ms.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Validate on every visit</span></div>
+<p>Set freshness to zero. What changes at 2 and 5, and what happens to the total?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>At 2 a conditional request on the existing connection costs 40 ms. The visit at 5 still validates on a live connection. All later network decisions agree with the original trace. Total is 404 ms.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Stale in reality</span></div>
+<p>Set freshness to 20. Which visit returns an old version, and what does the final visit cost?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Times 2, 5 and 12 all serve A locally. Only at 12 is the origin already on B. By 25 the connection and DNS have expired, and validation against A yields a full B response. That costs 122 ms, bringing the total to 244 ms with one outdated display.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which resource maps the host name to an address?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">DNS cache</button></li><li><button type="button" class="quiz-opt" data-i="1">Response body</button></li><li><button type="button" class="quiz-opt" data-i="2">Transport window</button></li></ol><div class="quiz-expl" hidden>Name resolution and object caching have separate entries.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What can the client reuse after a 304 here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An expired connection</button></li><li><button type="button" class="quiz-opt" data-i="1">Stored body</button></li><li><button type="button" class="quiz-opt" data-i="2">A new body sent with the 304</button></li></ol><div class="quiz-expl" hidden>The stored representation passed validation.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which unit is used for expiry deadlines in the script?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Milliseconds</button></li><li><button type="button" class="quiz-opt" data-i="1">Bytes</button></li><li><button type="button" class="quiz-opt" data-i="2">Seconds</button></li></ol><div class="quiz-expl" hidden>Service costs are reported separately in milliseconds.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Windows, feedback and useful throughput</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

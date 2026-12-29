@@ -1,0 +1,123 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Across a switch and a router · Computer Networks</title>
+  <meta name="description" content="A host knows the final destination’s network address but sends its first frame to a different machine. Reconstruct both headers at the next hop.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-networks" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Networks</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 3 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Packets, queues and the last bit<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Prefixes and the forwarding decision<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html" class="active"><span class="dd-n">3</span>Across a switch and a router<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Shortest routes and inconsistent maps<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Reliable delivery over a lossy link<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Windows, feedback and useful throughput<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — explain a page load<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_03_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#neighbour"><span class="num">1</span><span class="side-t">Who receives the next frame?</span></a><a href="#switch"><span class="num">2</span><span class="side-t">Learn from the source</span></a><a href="#router"><span class="num">3</span><span class="side-t">Replace the envelope</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="computer-networks-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Networks · Paths and delivery</div>
+  <h1 class="module-title"><span class="title-n">Module 3</span>Across a switch and a router</h1>
+  <p class="module-lead">A host knows the final destination’s network address but sends its first frame to a different machine. Reconstruct both headers at the next hop.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Packet encapsulation and prefix lookup from Modules 1–2</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish a final destination from a next hop</li><li>Trace learning and forwarding in a small switch</li><li>Explain why a routed packet has a changing link header</li></ul></section>
+  <div class="content"><span class="section-anchor" id="neighbour"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Who receives the next frame?</h2></div>
+<p>Use two separate local networks. H and the left interface of router R are on one. The right interface of R and server S are on the other. Label their link addresses H, L, R and S respectively. Assume fixed neighbour information, connected routes at the router, no address translation, no fragmentation and one path. Each link address is meaningful on its own local network.</p>
+<p>H’s route to the remote network selects the router’s left interface as next hop. A neighbour table supplies the link address L for that next hop’s network address. A directly connected destination would instead be its own next hop. In an IPv4 local network, address resolution can populate such a table. For this trace the entries are already supplied.</p>
+<span class="section-anchor" id="switch"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Learn from the source</h2></div>
+<p>A learning switch connects H to port 1, L to port 2 and another station X to port 3. On receiving a frame, record the source link address against its incoming port. A known unicast destination selects one output, unless it points back to the incoming port. An unknown unicast destination is flooded to all other ports in this loop-free local segment. Ignore entry ageing and assume one forwarding domain.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Learn only from observed sources</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="ports = [1, 2, 3]
+learned = {}
+
+def forward(incoming, src, dst):
+    learned[src] = incoming
+    if dst not in learned:
+        return [p for p in ports if p != incoming]
+    return [p for p in ports if p == learned[dst] and p != incoming]
+
+events = [(1, 'H', 'L'), (2, 'L', 'H'), (1, 'H', 'L')]
+for event in events:
+    print(forward(*event), dict(learned))
+assert learned == {'H': 1, 'L': 2}">Copy</button></div><pre class="pycode-body"><code>ports = [<span class="py-num">1</span>, <span class="py-num">2</span>, <span class="py-num">3</span>]
+learned = {}
+
+<span class="py-kw">def</span> <span class="py-def">forward</span>(incoming, src, dst):
+    learned[src] = incoming
+    <span class="py-kw">if</span> dst <span class="py-kw">not</span> <span class="py-kw">in</span> learned:
+        <span class="py-kw">return</span> [p <span class="py-kw">for</span> p <span class="py-kw">in</span> ports <span class="py-kw">if</span> p != incoming]
+    <span class="py-kw">return</span> [p <span class="py-kw">for</span> p <span class="py-kw">in</span> ports <span class="py-kw">if</span> p == learned[dst] <span class="py-kw">and</span> p != incoming]
+
+events = [(<span class="py-num">1</span>, <span class="py-str">'H'</span>, <span class="py-str">'L'</span>), (<span class="py-num">2</span>, <span class="py-str">'L'</span>, <span class="py-str">'H'</span>), (<span class="py-num">1</span>, <span class="py-str">'H'</span>, <span class="py-str">'L'</span>)]
+<span class="py-kw">for</span> event <span class="py-kw">in</span> events:
+    <span class="py-bi">print</span>(<span class="py-fn">forward</span>(*event), <span class="py-bi">dict</span>(learned))
+<span class="py-kw">assert</span> learned == {<span class="py-str">'H'</span>: <span class="py-num">1</span>, <span class="py-str">'L'</span>: <span class="py-num">2</span>}</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[2, 3] {'H': 1}
+[1] {'H': 1, 'L': 2}
+[2] {'H': 1, 'L': 2}</code></pre></div>
+<p>The first frame is copied to ports 2 and 3 because L is unknown. X need not accept it. The reply identifies L’s port and already has a known destination H. Sending the original frame again now uses one port.</p>
+</div>
+<span class="section-anchor" id="router"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Replace the envelope</h2></div>
+<div class="box box-example"><div class="box-label">Example 3.1<span class="box-title">Two transmissions for one delivery</span></div>
+<p>Use a teaching hop budget initially 5, decreased by one per router, like a simplified IPv4 time-to-live field. The router removes the incoming link header, decrements the budget, selects the network containing S, and builds the outgoing frame. The switch inside the first network does not consume a network-layer hop.</p>
+</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Link addresses</th>
+<th>Network endpoints</th>
+<th>Budget</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Left</td>
+<td>H → L</td>
+<td>H → S</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Right</td>
+<td>R → S</td>
+<td>H → S</td>
+<td>4</td>
+</tr>
+<tr>
+<td>A router discards a packet whose budget reaches zero. This limits the lifetime of routed loops. A loop among plain switches would leave that budget untouched, so a loop-free link topology matters independently.</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">The return path</span></div>
+<p>Give both link-address pairs when S replies along the same path.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>On the right S sends to R. On the left L sends to H. The network destination remains H.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">Exercise 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Count copies</span></div>
+<p>How many switch transmissions do the three events produce? Exclude the input links.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The unknown destination generates two copies, then two known destinations generate one each. Total four.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Can one-way traffic teach both ports?</span></div>
+<p>Start empty and repeat the first event ten times with no other traffic. Find the total output count.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>H is learned but L is never a source. All ten frames still flood to two ports each, yielding twenty transmissions. Seeing a destination alone provides no evidence of its location.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which field teaches the switch a port?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Hop budget</button></li><li><button type="button" class="quiz-opt" data-i="1">Link source</button></li><li><button type="button" class="quiz-opt" data-i="2">Link destination</button></li></ol><div class="quiz-expl" hidden>The source was observed arriving there.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Who is H’s next hop toward S?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The left router interface</button></li><li><button type="button" class="quiz-opt" data-i="1">The remote server itself</button></li><li><button type="button" class="quiz-opt" data-i="2">Station X</button></li></ol><div class="quiz-expl" hidden>The destination is off H’s local network.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which value stays the same across R here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Hop budget</button></li><li><button type="button" class="quiz-opt" data-i="1">Network destination</button></li><li><button type="button" class="quiz-opt" data-i="2">Link destination</button></li></ol><div class="quiz-expl" hidden>The endpoints are unchanged in this model.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Prefixes and the forwarding decision</span></a>
+  <a class="mnav next" href="module_04_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Shortest routes and inconsistent maps</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

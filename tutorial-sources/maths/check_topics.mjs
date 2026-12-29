@@ -9,7 +9,7 @@ const errors = []
 try {
   const tab = await localTab(browser, site, errors)
   await tab.goto(origin + '/tutorials/', {waitUntil:'load'})
-  const catalogue = await tab.$$eval('.rw-branch li > a:first-child', links =>
+  const catalogue = await tab.$$eval('#mathematics .rw-branch li > a:first-child', links =>
     links.map(link => new URL('.', link.href).pathname).sort())
   assert(catalogue.length, 'no mathematics courses listed')
   let baseline

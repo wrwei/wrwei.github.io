@@ -1,0 +1,102 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>受干扰就重试的计数器 · 并发与并行计算</title>
+  <meta name="description" content="一个闸口读到零。它还没发布新值，另一个闸口就完成了更新。用原子条件更新识别过期计算，看看谁能得到进展保证。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="concurrency" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">并发与并行计算</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>第二次加一去哪了？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>锁、不变式与死锁<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>醒来后再检查<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>这段调用历史符合队列语义吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>受干扰就重试的计数器<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少工作可以重叠执行？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：并行压紧帧并保持次序<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#attempt"><span class="num">1</span><span class="side-t">仅在值仍匹配时提交</span></a><a href="#schedule"><span class="num">2</span><span class="side-t">明确写出延迟</span></a><a href="#progress"><span class="num">3</span><span class="side-t">谁真正完成了操作？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a><a href="concurrency-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">并发与并行计算 · 协调与正确性</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>受干扰就重试的计数器</h1>
+  <p class="module-lead">一个闸口读到零。它还没发布新值，另一个闸口就完成了更新。用原子条件更新识别过期计算，看看谁能得到进展保证。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 原子步骤与线性化点</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>追踪比较并交换循环</li><li>区分安全性与不同的进展保证</li><li>构造一段能骗过相等性检查的历史</li></ul></section>
+  <div class="content"><span class="section-anchor" id="attempt"></span>
+<div class="section-header"><span class="section-num">1</span><h2>仅在值仍匹配时提交</h2></div>
+<p>强<strong>比较并交换</strong>操作 <code>CAS(x, expected, desired)</code> 原子地比较位置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 的当前值与期望值。相等时写入目标值并成功，否则保持 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 不变并失败。假定顺序一致性、原子读取、计数器无上限且只做加一。原子原语是模型的一部分，普通比较再赋值的两条语句会将它拆开。</p>
+<p>线程读出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">v\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">v+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 并尝试 <code>CAS(x,v,v+1)</code>。失败时丢弃方案，重新读取。若成功，更新前一刻计数器恰为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">v\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>选择这一时刻作为线性化点。失败尝试不改计数器，因此从零开始，对成功尝试次数归纳即可得到准确的加一次数。</p>
+<span class="section-anchor" id="schedule"></span>
+<div class="section-header"><span class="section-num">2</span><h2>明确写出延迟</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">把原子操作模拟为一个调度事件</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="x = 0
+observed = {}
+committed = []
+for who in 'ABBAAA':
+    if who not in observed:
+        observed[who] = x
+        print(who, 'read', x)
+    else:
+        v = observed.pop(who)
+        if x == v:
+            x = v + 1
+            committed.append(who)
+            print(who, 'commit', x)
+        else:
+            print(who, 'retry', x)
+assert x == 2 and committed == ['B', 'A']">复制</button></div><pre class="pycode-body"><code>x = <span class="py-num">0</span>
+observed = {}
+committed = []
+<span class="py-kw">for</span> who <span class="py-kw">in</span> <span class="py-str">'ABBAAA'</span>:
+    <span class="py-kw">if</span> who <span class="py-kw">not</span> <span class="py-kw">in</span> observed:
+        observed[who] = x
+        <span class="py-bi">print</span>(who, <span class="py-str">'read'</span>, x)
+    <span class="py-kw">else</span>:
+        v = observed.<span class="py-fn">pop</span>(who)
+        <span class="py-kw">if</span> x == v:
+            x = v + <span class="py-num">1</span>
+            committed.<span class="py-fn">append</span>(who)
+            <span class="py-bi">print</span>(who, <span class="py-str">'commit'</span>, x)
+        <span class="py-kw">else</span>:
+            <span class="py-bi">print</span>(who, <span class="py-str">'retry'</span>, x)
+<span class="py-kw">assert</span> x == <span class="py-num">2</span> <span class="py-kw">and</span> committed == [<span class="py-str">'B'</span>, <span class="py-str">'A'</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>A read 0
+B read 0
+B commit 1
+A retry 1
+A read 1
+A commit 2</code></pre></div>
+<p>模拟没有启动真实线程。每个字母对应一次读取或一次不可分割的尝试。A 的第一次尝试无法覆盖 B。重新计算目标值很重要。若只更新期望值而仍把目标设为 1，成功的重试也可能没有加一。</p>
+</div>
+<span class="section-anchor" id="progress"></span>
+<div class="section-header"><span class="section-num">3</span><h2>谁真正完成了操作？</h2></div>
+<p>在线程数有限、局部步骤有限且原子原语非阻塞时，无穷多次失败意味着其他线程成功了无穷多次。新读数在 CAS 前失效，说明期间有更新。因此循环提供系统整体的<strong>无锁</strong>进展。但它不一定<strong>无等待</strong>。后者要求每次调用无论受何种干扰，都能在有限个自身步骤内完成。另一闸口可能总在 A 读取与尝试之间插入一次更新。</p>
+<div class="callout pitfall"><div class="callout-label">注意</div>
+<p>相等很难说明历史。若允许重置，A 可能看到 0，错过从 0 到 1 再回到 0 的过程，然后成功。若方案依赖于重复值背后的身份或历史，就要考虑这种 <strong>ABA 问题</strong>。单纯的计数加一在该时刻仍可能正确。若还要发布其他共享数据，则需满足所用语言的内存顺序要求。上面的单位置论证不提供这种保证。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">计算代价</span></div>
+<p>调度中各有几次读取和 CAS 尝试？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>A 各两次，B 各一次。六步完成两次加一。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">避免重复副作用</span></div>
+<p>为何不应在读取与 CAS 之间打印票据？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>打印后提案可能失败，重试又可能为同一次加一打印第二张票。试算应保持私有，外部效果要另行处理。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">标记重置</span></div>
+<p>把（值，版本号）作为整体比较。每次修改都增加版本号。何时相等才足以说明期间没有变化？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>若任一未完成尝试期间版本号都不重复，则二元组相等可排除中间修改。若长时间暂停时有限计数器回绕，这个论证就会失效。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪一步改变共享计数？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">读取</button></li><li><button type="button" class="quiz-opt" data-i="1">失败的 CAS</button></li><li><button type="button" class="quiz-opt" data-i="2">成功的 CAS</button></li></ol><div class="quiz-expl" hidden>只有匹配才写入。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>谁可能在循环中饥饿？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有闸口都无穷次成功却全部饥饿</button></li><li><button type="button" class="quiz-opt" data-i="1">不断被抢先的闸口</button></li><li><button type="button" class="quiz-opt" data-i="2">无干扰的唯一闸口</button></li></ol><div class="quiz-expl" hidden>整体进展允许个体被延迟。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>这里哪条假设排除了回到零？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅做无上限的加一</button></li><li><button type="button" class="quiz-opt" data-i="1">两个线程</button></li><li><button type="button" class="quiz-opt" data-i="2">仅靠原子读</button></li></ol><div class="quiz-expl" hidden>每次成功都严格增加。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">这段调用历史符合队列语义吗？</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">多少工作可以重叠执行？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

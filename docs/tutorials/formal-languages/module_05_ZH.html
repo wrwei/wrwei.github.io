@@ -1,0 +1,108 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>下推自动机与尚未完成的匹配 · 形式语言与自动机</title>
+  <meta name="description" content="识别以标记为中心的回文串，再将文法变为机器，用栈记录还需要匹配的内容。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="formal-languages" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">形式语言与自动机</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>多条可能的运行，一个确定的答案<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>正则表达式与自动机的双向转换<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>封闭性、最小化与泵引理<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>上下文无关文法与二义性<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>下推自动机与尚未完成的匹配<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>上下文无关文法的能力边界<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：能解释判定结果的语法分析器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#memory"><span class="num">1</span><span class="side-t">用标记分开两项工作</span></a><a href="#invariant"><span class="num">2</span><span class="side-t">倒着读出保存的字</span></a><a href="#grammar"><span class="num">3</span><span class="side-t">预测符号栈</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="formal-languages-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">形式语言与自动机 · 嵌套与记忆</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>下推自动机与尚未完成的匹配</h1>
+  <p class="module-lead">识别以标记为中心的回文串，再将文法变为机器，用栈记录还需要匹配的内容。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 栈、非确定性与上下文无关文法</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>从状态、未读输入与栈跟踪计算</li><li>识别一个字与其反转的拼接</li><li>用栈模拟最左推导</li></ul></section>
+  <div class="content"><span class="section-anchor" id="memory"></span>
+<div class="section-header"><span class="section-num">1</span><h2>用标记分开两项工作</h2></div>
+<p><strong>下推自动机</strong>（PDA）具有有限控制和一个无界栈。一次迁移查看状态和栈顶符号，可以读一个输入符号，也可以不读，然后改变状态并把栈顶替换成有限长的串。这里约定读完全部输入且栈为空就接受。计算可以是非确定的，只要有一条有限的成功运行即可。</p>
+<p>对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>w</mi><mi mathvariant="normal">#</mi><msup><mi>w</mi><mi>R</mi></msup><mo>:</mo><mi>w</mi><mo>∈</mo><mo stretchy="false">{</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><msup><mo stretchy="false">}</mo><mo>∗</mo></msup><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\{w\#w^R:w\in\{a,b\}^*\}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0913em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mord">#</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0077em;">R</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose"><span class="mclose">}</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>初始栈中只有栈底标记 Z。将 <code>#</code> 前的每个字母压栈。在标记处从存储阶段切到匹配阶段。之后每读一个符号就弹出一个相同字母。匹配阶段若露出 Z，可通过空迁移将它移除。若移除过早，剩余输入就无法继续处理。</p>
+<span class="section-anchor" id="invariant"></span>
+<div class="section-header"><span class="section-num">2</span><h2>倒着读出保存的字</h2></div>
+<p>读 <code>ab#ba</code> 时，从栈底往上写出 Z 以上的内容，依次为 <code>a</code>、<code>ab</code>、<code>ab</code>、<code>a</code> 和空字。匹配 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 次后，弹出的符号序列必为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 最后 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个字母的逆序。这个不变式源于后进先出，既证明不匹配时应拒绝，也解释为什么只比较数量不够。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">同时检验顺序与标记</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+def accepts(word):
+    stack, matching = [], False
+    for c in word:
+        if c == '#' and not matching:
+            matching = True
+        elif c not in 'ab':
+            return False
+        elif not matching:
+            stack.append(c)
+        elif not stack or stack.pop() != c:
+            return False
+    return matching and not stack
+for word in ['#', 'ab#ba', 'ab#ab', 'a##a', 'aa']:
+    print(word, accepts(word))
+for n in range(7):
+    for chars in product('ab#',repeat=n):
+        w = ''.join(chars)
+        u, sep, v = w.partition('#')
+        assert accepts(w) == (bool(sep) and v == u[::-1])">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+<span class="py-kw">def</span> <span class="py-def">accepts</span>(word):
+    stack, matching = [], <span class="py-kw">False</span>
+    <span class="py-kw">for</span> c <span class="py-kw">in</span> word:
+        <span class="py-kw">if</span> c == <span class="py-str">'#'</span> <span class="py-kw">and</span> <span class="py-kw">not</span> matching:
+            matching = <span class="py-kw">True</span>
+        <span class="py-kw">elif</span> c <span class="py-kw">not</span> <span class="py-kw">in</span> <span class="py-str">'ab'</span>:
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+        <span class="py-kw">elif</span> <span class="py-kw">not</span> matching:
+            stack.<span class="py-fn">append</span>(c)
+        <span class="py-kw">elif</span> <span class="py-kw">not</span> stack <span class="py-kw">or</span> stack.<span class="py-fn">pop</span>() != c:
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">return</span> matching <span class="py-kw">and</span> <span class="py-kw">not</span> stack
+<span class="py-kw">for</span> word <span class="py-kw">in</span> [<span class="py-str">'#'</span>, <span class="py-str">'ab#ba'</span>, <span class="py-str">'ab#ab'</span>, <span class="py-str">'a##a'</span>, <span class="py-str">'aa'</span>]:
+    <span class="py-bi">print</span>(word, <span class="py-fn">accepts</span>(word))
+<span class="py-kw">for</span> n <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">7</span>):
+    <span class="py-kw">for</span> chars <span class="py-kw">in</span> <span class="py-fn">product</span>(<span class="py-str">'ab#'</span>,repeat=n):
+        w = <span class="py-str">''</span>.<span class="py-fn">join</span>(chars)
+        u, sep, v = w.<span class="py-fn">partition</span>(<span class="py-str">'#'</span>)
+        <span class="py-kw">assert</span> <span class="py-fn">accepts</span>(w) == (<span class="py-bi">bool</span>(sep) <span class="py-kw">and</span> v == u[::-<span class="py-num">1</span>])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code># True
+ab#ba True
+ab#ab False
+a##a False
+aa False</code></pre></div>
+</div>
+<p>程序用空 Python 列表表示露出栈底，并在结尾检查是否接受。去掉语言中的标记后得到偶数长度回文串 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><msup><mi>w</mi><mi>R</mi></msup><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">ww^R\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0077em;">R</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>非确定机器可以通过空迁移猜测切换位置。某次猜测失败时，另一次仍可能成功。</p>
+<span class="section-anchor" id="grammar"></span>
+<div class="section-header"><span class="section-num">3</span><h2>预测符号栈</h2></div>
+<p>模拟文法时，初始栈中只有开始非终结符。把栈顶写在左边。遇到非终结符，用空迁移将它替换成任意一条相应产生式的右部。终结符必须与下一个输入符号匹配，消耗该输入并弹栈。若程序逐个压入符号，就先压最右边的。</p>
+<p>每一步中，已读前缀和栈内容拼起来恰好是最左推导能得到的句型。展开栈顶对应使用下一条产生式，匹配终结符只会移动分界。因此每次成功计算都给出一个推导。反过来，跟随任意最左推导，栈顶一出现终结符就匹配，可以为推导出的字构造成功运行。不过，无限制的深度优先模拟在左递归规则上可能陷入循环。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">最大高度</span></div>
+<p>读取 <code>abba#abba</code> 时，计入 Z 的最大栈高是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>标记之前存了四个字母，计入 Z 就是五个。此后只需弹栈。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">压栈顺序</span></div>
+<p>对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>a</mi><mi>S</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">S\to aSb</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mord mathnormal">b</span></span></span></span> 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\varepsilon\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">ε</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>说明读取 <code>aabb</code> 时的第一次展开与匹配。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>将 S 替换成 <code>aSb</code>，a 在栈顶。匹配 a 后栈中剩 <code>Sb</code>，输入剩 <code>abb</code>。下一次展开会在 <code>Sbb</code> 之上再放一个 a。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">有解却可能循环</span></div>
+<p>给出能生成 <code>a</code> 的文法，使总是先尝试第一条规则的程序可能不读任何输入就无限循环。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>第一条用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>S</mi><mi>a</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">S\to Sa\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mord mathnormal">a</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>第二条用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>a</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">S\to a\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">a</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>反复展开 S 使待匹配后缀无限增长。立即选第二条便能接受 <code>a</code>。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>带标记的机器接受哪个输入？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>ab#ba#</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>a#aab</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>ba#ab</code></button></li></ol><div class="quiz-expl" hidden>一个字与其反转之间恰有一个标记。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>接受运行必须消耗什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">全部输入</button></li><li><button type="button" class="quiz-opt" data-i="1">只有标记</button></li><li><button type="button" class="quiz-opt" data-i="2">只有一个前缀</button></li></ol><div class="quiz-expl" hidden>栈空但还有输入就不能接受。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪种迁移可以展开非终结符？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">弹出匹配的终结符</button></li><li><button type="button" class="quiz-opt" data-i="1">应用产生式的空迁移</button></li><li><button type="button" class="quiz-opt" data-i="2">同时读两个符号</button></li></ol><div class="quiz-expl" hidden>展开改变预期的串，输入位置不动。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">上下文无关文法与二义性</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">上下文无关文法的能力边界</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

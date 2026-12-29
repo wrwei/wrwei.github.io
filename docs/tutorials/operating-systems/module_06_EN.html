@@ -1,0 +1,106 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Files, names and crash recovery · Operating Systems</title>
+  <meta name="description" content="Appending a block changes its contents, the allocation map and the file length. What happens when power fails after just one of those writes?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="operating-systems" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Operating Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What a process owns<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Scheduling a single core<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Blocking without losing a wake-up<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>From virtual addresses to physical frames<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Page replacement and working sets<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Files, names and crash recovery<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — a scheduler meets a page fault<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#name"><span class="num">1</span><span class="side-t">Follow the name to a block</span></a><a href="#update"><span class="num">2</span><span class="side-t">Three writes, one change</span></a><a href="#log"><span class="num">3</span><span class="side-t">Keep enough information to finish</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="operating-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Operating Systems · Storage and overlapping work</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Files, names and crash recovery</h1>
+  <p class="module-lead">Appending a block changes its contents, the allocation map and the file length. What happens when power fails after just one of those writes?</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Module 1, arrays and Python dictionaries</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Resolve a path through directory entries and file metadata</li><li>State a consistency condition for block allocation</li><li>Prove recovery correct at each durable write boundary</li></ul></section>
+  <div class="content"><span class="section-anchor" id="name"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Follow the name to a block</h2></div>
+<p>In a Unix-style file system, a directory maps each name to a file identifier. For <code>/lab/run</code>, look up <code>lab</code> in the root directory and <code>run</code> in that directory. A file record, often called an <strong>inode</strong>, stores length and a way to find the file’s blocks. One simple representation uses an array of direct block numbers. For block size 512, offset 600 uses array entry 1 and byte 88 there, provided the file extends that far.</p>
+<p>Two hard links may name the same inode. Removing one name leaves the other usable. Even after removing the last name, an already open description may keep the file accessible. Follow references separately from strings.</p>
+<span class="section-anchor" id="update"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Three writes, one change</h2></div>
+<p>Take a tiny disk with one empty file and free block 7. To append one full block of known data, initialise block 7, mark 7 allocated in a bitmap (one occupancy bit per block) and publish a new inode containing length 512 and pointer 7. Each visible file block should be allocated and initialised. Under an additional no-leak condition, every allocated data block must belong to the file.</p>
+<div class="box box-example"><div class="box-label">Example 6.1<span class="box-title">Ordering alone can leave a leak</span></div>
+<p>Write data then bitmap then inode. A crash before the last write leaves an allocated block with no owner. Reversing the last two writes risks exposing a block that the allocator can hand out again. We want recovery to select either the old state or the complete new one.</p>
+</div>
+<span class="section-anchor" id="log"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Keep enough information to finish</h2></div>
+<p>Use a fresh <strong>redo log</strong> slot for one transaction. Write the three replacement values there. Force them to durable storage before a commit marker can become durable. Wait for the marker to persist before copying values home. Clear it only after all home writes are durable. Assume each record and marker write is atomic, barriers enforce this order, and there is no concurrent transaction or slot reuse.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Crash after every prefix of the durable writes</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="old = dict(block=None, used=False, inode=(0, None))
+new = dict(block='data', used=True, inode=(512, 7))
+writes = [('log', k, v) for k, v in new.items()]
+writes += [('marker', 'commit', True)]
+writes += [('home', k, v) for k, v in new.items()]
+writes += [('marker', 'commit', False)]
+
+for stop in range(len(writes)+1):
+    disk = dict(log={}, marker={}, home=old.copy())
+    for area, key, value in writes[:stop]:
+        disk[area][key] = value
+    if disk['marker'].get('commit'):
+        for _ in range(2):
+            disk['home'].update(disk['log'])
+    assert disk['home'] == (old if stop &lt; 4 else new)
+    print(stop, disk['home']['inode'])">Copy</button></div><pre class="pycode-body"><code>old = <span class="py-bi">dict</span>(block=<span class="py-kw">None</span>, used=<span class="py-kw">False</span>, inode=(<span class="py-num">0</span>, <span class="py-kw">None</span>))
+new = <span class="py-bi">dict</span>(block=<span class="py-str">'data'</span>, used=<span class="py-kw">True</span>, inode=(<span class="py-num">512</span>, <span class="py-num">7</span>))
+writes = [(<span class="py-str">'log'</span>, k, v) <span class="py-kw">for</span> k, v <span class="py-kw">in</span> new.<span class="py-fn">items</span>()]
+writes += [(<span class="py-str">'marker'</span>, <span class="py-str">'commit'</span>, <span class="py-kw">True</span>)]
+writes += [(<span class="py-str">'home'</span>, k, v) <span class="py-kw">for</span> k, v <span class="py-kw">in</span> new.<span class="py-fn">items</span>()]
+writes += [(<span class="py-str">'marker'</span>, <span class="py-str">'commit'</span>, <span class="py-kw">False</span>)]
+
+<span class="py-kw">for</span> stop <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(writes)+<span class="py-num">1</span>):
+    disk = <span class="py-bi">dict</span>(log={}, marker={}, home=old.<span class="py-fn">copy</span>())
+    <span class="py-kw">for</span> area, key, value <span class="py-kw">in</span> writes[:stop]:
+        disk[area][key] = value
+    <span class="py-kw">if</span> disk[<span class="py-str">'marker'</span>].<span class="py-fn">get</span>(<span class="py-str">'commit'</span>):
+        <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2</span>):
+            disk[<span class="py-str">'home'</span>].<span class="py-fn">update</span>(disk[<span class="py-str">'log'</span>])
+    <span class="py-kw">assert</span> disk[<span class="py-str">'home'</span>] == (old <span class="py-kw">if</span> stop &lt; <span class="py-num">4</span> <span class="py-kw">else</span> new)
+    <span class="py-bi">print</span>(stop, disk[<span class="py-str">'home'</span>][<span class="py-str">'inode'</span>])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0 (0, None)
+1 (0, None)
+2 (0, None)
+3 (0, None)
+4 (512, 7)
+5 (512, 7)
+6 (512, 7)
+7 (512, 7)
+8 (512, 7)</code></pre></div>
+<p>Before commit, home is untouched. With the marker present, all three log values exist. Replaying assignments twice has the same effect as once, so even a crash during replay permits a fresh retry. After clearing, home is complete. A real implementation must also handle log reuse, partial media writes and errors outside these assumptions.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">The last byte</span></div>
+<p>Which block index and offset hold the last byte of a 1024-byte file at 512 bytes per block?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The last address is 1023. Dividing by 512 gives index 1, offset 511. Address 1024 is already past the end.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A premature marker</span></div>
+<p>Suppose the inode log record is missing but the marker is durable. Which condition can fail after replay?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>The bitmap may claim block 7 while the old inode remains empty. The block has no owner, violating the no-leak condition. This is why the first barrier matters.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Recover twice</span></div>
+<p>Replace the new length in the redo record by the command “increase length by 512”. Does the repeated-recovery argument survive?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Starting from zero, replaying twice gives 1024 but only one data block exists. Store the desired final length or add a reliable mechanism to detect an already applied change.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What can two hard links share?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only a file offset</button></li><li><button type="button" class="quiz-opt" data-i="1">One inode</button></li><li><button type="button" class="quiz-opt" data-i="2">Only a name string</button></li></ol><div class="quiz-expl" hidden>Each directory entry identifies the same file.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>When can copying home begin here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">After durable commit</button></li><li><button type="button" class="quiz-opt" data-i="1">Before logging</button></li><li><button type="button" class="quiz-opt" data-i="2">Only after clearing</button></li></ol><div class="quiz-expl" hidden>A crash during copying must leave committed redo data.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What makes a repeated assignment safe?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A larger disk</button></li><li><button type="button" class="quiz-opt" data-i="1">Idempotence</button></li><li><button type="button" class="quiz-opt" data-i="2">Long filenames</button></li></ol><div class="quiz-expl" hidden>Setting a field to the same value twice changes nothing further.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Page replacement and working sets</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — a scheduler meets a page fault</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

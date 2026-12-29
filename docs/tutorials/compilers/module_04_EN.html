@@ -1,0 +1,133 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Intermediate code and control flow · Compilers</title>
+  <meta name="description" content="The same result can arrive from different branches. Make the path explicit so that a later pass can tell which definition reached a use.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="compilers" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Compilers</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>From characters to tokens<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>A parser with a stopping rule<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Resolve each use to its declaration<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Intermediate code and control flow<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Optimisation under an explicit contract<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Choose an order that fits the registers<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — a compiler with two paths to the answer<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Translation rules and costs</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#lower"><span class="num">1</span><span class="side-t">Name every intermediate result</span></a><a href="#blocks"><span class="num">2</span><span class="side-t">Where can execution go?</span></a><a href="#path"><span class="num">3</span><span class="side-t">Check the definition along a path</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Translation rules and costs</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="compilers-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Compilers · Intermediate code</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Intermediate code and control flow</h1>
+  <p class="module-lead">The same result can arrive from different branches. Make the path explicit so that a later pass can tell which definition reached a use.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Resolved names from Module 3 and directed graphs</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Lower expression trees into three-address instructions</li><li>Divide a program into basic blocks and connect their exits</li><li>Choose an incoming value using the predecessor edge</li></ul></section>
+  <div class="content"><span class="section-anchor" id="lower"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Name every intermediate result</h2></div>
+<p>An <strong>intermediate representation</strong> (IR) is a language used between translation passes. For an arithmetic tree, emit instructions for the left subtree and then for the right. Each returns an operand, either an immediate integer or a temporary name. Emit one instruction assigning a fresh name to the binary operation. The instruction refers to at most three addresses, including the destination.</p>
+<div class="box box-example"><div class="box-label">Example 4.1<span class="box-title">Lower the running example</span></div>
+<p>For <code>let x = 2 + 3 in x * (x - 1)</code> emit <code>t0 = 2 + 3</code> and associate the resolved slot for <code>x</code> with <code>t0</code>. Then emit <code>t1 = t0 - 1</code> and <code>t2 = t0 * t1</code>. The sequence computes 5, 4 and 20. The two uses of <code>x</code> share a single evaluation of its initializer.</p>
+</div>
+<span class="section-anchor" id="blocks"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Where can execution go?</h2></div>
+<p>A <strong>basic block</strong> has one entry and a straight-line body ending in a transfer of control. Draw an edge to each possible successor to obtain a <strong>control-flow graph</strong>. Consider <code>(if n then n + 1 else 7) * 2</code> with <code>n</code> supplied by an enclosing binding. Label the four blocks E, T, F and J.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Instruction or action</th>
+<th>Successors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>Branch on <code>n != 0</code></td>
+<td>T, F</td>
+</tr>
+<tr>
+<td>T</td>
+<td><code>a = n + 1</code></td>
+<td>J</td>
+</tr>
+<tr>
+<td>F</td>
+<td><code>b = 7</code></td>
+<td>J</td>
+</tr>
+<tr>
+<td>J</td>
+<td><code>r = phi(T:a, F:b)</code> then return <code>r * 2</code></td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>In <strong>static single assignment</strong> form (SSA) each result name has one defining instruction. At J the <strong>phi</strong> instruction chooses the operand associated with the edge actually taken. It performs no comparison of the values. Evaluating both arguments as ordinary function arguments would try to read a name from a block that did not run.</p>
+<span class="section-anchor" id="path"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Check the definition along a path</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Record the block that produced the argument</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def execute(n):
+    values = {}
+    if n != 0:
+        values[&quot;a&quot;] = n + 1
+        previous = &quot;T&quot;
+    else:
+        values[&quot;b&quot;] = 7
+        previous = &quot;F&quot;
+    incoming = {&quot;T&quot;: &quot;a&quot;, &quot;F&quot;: &quot;b&quot;}
+    chosen = incoming[previous]
+    assert len(values) == 1 and chosen in values
+    r = values[chosen]
+    print(n, [&quot;E&quot;, previous, &quot;J&quot;], chosen, r, r * 2)
+    return r * 2
+
+for n in (0, 6, -1):
+    assert execute(n) == (n + 1 if n != 0 else 7) * 2">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">execute</span>(n):
+    values = {}
+    <span class="py-kw">if</span> n != <span class="py-num">0</span>:
+        values[<span class="py-str">&quot;a&quot;</span>] = n + <span class="py-num">1</span>
+        previous = <span class="py-str">&quot;T&quot;</span>
+    <span class="py-kw">else</span>:
+        values[<span class="py-str">&quot;b&quot;</span>] = <span class="py-num">7</span>
+        previous = <span class="py-str">&quot;F&quot;</span>
+    incoming = {<span class="py-str">&quot;T&quot;</span>: <span class="py-str">&quot;a&quot;</span>, <span class="py-str">&quot;F&quot;</span>: <span class="py-str">&quot;b&quot;</span>}
+    chosen = incoming[previous]
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(values) == <span class="py-num">1</span> <span class="py-kw">and</span> chosen <span class="py-kw">in</span> values
+    r = values[chosen]
+    <span class="py-bi">print</span>(n, [<span class="py-str">&quot;E&quot;</span>, previous, <span class="py-str">&quot;J&quot;</span>], chosen, r, r * <span class="py-num">2</span>)
+    <span class="py-kw">return</span> r * <span class="py-num">2</span>
+
+<span class="py-kw">for</span> n <span class="py-kw">in</span> (<span class="py-num">0</span>, <span class="py-num">6</span>, -<span class="py-num">1</span>):
+    <span class="py-kw">assert</span> <span class="py-fn">execute</span>(n) == (n + <span class="py-num">1</span> <span class="py-kw">if</span> n != <span class="py-num">0</span> <span class="py-kw">else</span> <span class="py-num">7</span>) * <span class="py-num">2</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0 ['E', 'F', 'J'] b 7 14
+6 ['E', 'T', 'J'] a 7 14
+-1 ['E', 'T', 'J'] a 0 0</code></pre></div>
+<p>Inputs 0 and 6 both return 14, but different edges supply 7. Input <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span> takes T because the condition tests <code>n</code>, even though its branch result is zero. The edge tells us which definition was executed.</p>
+</div>
+<p>A block <strong>dominates</strong> another if every path from the entry to the latter visits the former. For ordinary uses in reachable SSA blocks a definition must dominate its use and come first within the same block. Phi operands count as uses on their respective incoming edges. Thus T can supply <code>a</code> on T to J even though T does not dominate J.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Trace a negative input</span></div>
+<p>Find the path and result for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mo>−</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">n=-4\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The nonzero condition selects T. The path is E, T, J. The selected value is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">3</span></span></span></span> and the final answer is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">-6\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">6</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Bypass the join?</span></div>
+<p>Can we always return <code>a * 2</code> at J? Give a failing input and explain the error.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>With <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> the path is E, F, J. No definition of <code>a</code> ran. This is a use without a reaching definition, even if a leftover register happens to contain 7.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Remove phi before machine code</span></div>
+<p>Suppose the target has mutable locations and no phi instruction. Show a translation for this graph. Why does it work?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Choose a fresh location R. Copy <code>a</code> into R at the end of T and <code>b</code> into R at the end of F, before the jumps. Read R at J. Each predecessor has only J as successor, and exactly one copy runs on each path. The target need no longer be in SSA form.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What selects a phi operand?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The incoming edge</button></li><li><button type="button" class="quiz-opt" data-i="1">The larger value</button></li><li><button type="button" class="quiz-opt" data-i="2">The alphabetically first name</button></li></ol><div class="quiz-expl" hidden>The selector depends on control flow.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which block dominates J apart from J itself?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">T</button></li><li><button type="button" class="quiz-opt" data-i="1">F</button></li><li><button type="button" class="quiz-opt" data-i="2">E</button></li></ol><div class="quiz-expl" hidden>Every path begins at E and either branch can be skipped.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does static single assignment restrict?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The number of executions of a block</button></li><li><button type="button" class="quiz-opt" data-i="1">The number of defining instructions for each name</button></li><li><button type="button" class="quiz-opt" data-i="2">The number of paths</button></li></ol><div class="quiz-expl" hidden>A loop could execute one defining instruction many times.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Resolve each use to its declaration</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Optimisation under an explicit contract</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

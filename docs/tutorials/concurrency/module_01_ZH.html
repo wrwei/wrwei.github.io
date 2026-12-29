@@ -1,0 +1,136 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>第二次加一去哪了？ · 并发与并行计算</title>
+  <meta name="description" content="闸机明明放行两人，却只记了一次。枚举两个短程序的所有合法顺序，找出哪次观察决定了最终计数。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="concurrency" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">并发与并行计算</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>第二次加一去哪了？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>锁、不变式与死锁<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>醒来后再检查<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>这段调用历史符合队列语义吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>受干扰就重试的计数器<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少工作可以重叠执行？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：并行压紧帧并保持次序<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#model"><span class="num">1</span><span class="side-t">一个核心就能出问题</span></a><a href="#trace"><span class="num">2</span><span class="side-t">别忘了私有值</span></a><a href="#enumerate"><span class="num">3</span><span class="side-t">六种可能历史</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a><a href="concurrency-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">并发与并行计算 · 共享状态</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>第二次加一去哪了？</h1>
+  <p class="module-lead">闸机明明放行两人，却只记了一次。枚举两个短程序的所有合法顺序，找出哪次观察决定了最终计数。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 计算机科学基础模块 10 中的变量、函数与线程</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分并发与并行执行</li><li>写出模型假定的原子步骤</li><li>探索两个小线程的所有交错执行</li></ul></section>
+  <div class="content"><span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">1</span><h2>一个核心就能出问题</h2></div>
+<p>闸口 A、B 各报告一人进入。服务台要求最终计数等于已完成的报告数。<strong>并发</strong>活动可以在同一段时间内处于进行中。<strong>并行</strong>活动在同一时刻实际执行。单个核心可以暂停 A 让 B 运行。只要两者访问同一状态，就可能相互干扰。</p>
+<p>将一次报告分成两个<strong>原子</strong>步骤。先把共享的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 读入私有寄存器，稍后把寄存器的值加一写回 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">x\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">x</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>其他线程看不到任一步骤的内部过程。模型假定<strong>顺序一致性</strong>，所有步骤形成一个保持各线程程序次序的全序。读取得到之前最近一次写入的值，若尚未写入则读到初值零。这是明确的教学模型，实际语言可能允许更弱的顺序，也可能规定数据竞争下的行为未定义。</p>
+<span class="section-anchor" id="trace"></span>
+<div class="section-header"><span class="section-num">2</span><h2>别忘了私有值</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>动作</th>
+<th>A</th>
+<th>B</th>
+<th><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 读</td>
+<td>0</td>
+<td>—</td>
+<td>0</td>
+</tr>
+<tr>
+<td>B 读</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>A 写</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B 写</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二次读之后两个寄存器都为零。此后无论谁最后写，两个写操作都只能写一。<strong>竞态条件</strong>表示正确性取决于相对时序。通常所说的<strong>数据竞争</strong>涉及未同步的冲突内存访问。即使单独的读写是原子的，仍可能有更高层的竞态。</p>
+<span class="section-anchor" id="enumerate"></span>
+<div class="section-header"><span class="section-num">3</span><h2>六种可能历史</h2></div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="gate-trace"></div><div class="widget-caption">
+<p>在第二步后暂停。哪些调度已经注定会丢失更新？比较 A、B 保存的值与 x 的当前值。</p>
+</div></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">选择 A 占据的两个位置</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import combinations
+from collections import Counter
+
+totals = Counter()
+for slots in combinations(range(4), 2):
+    x, saved = 0, {}
+    order = ''.join('A' if i in slots else 'B' for i in range(4))
+    for gate in order:
+        if gate not in saved:
+            saved[gate] = x
+        else:
+            x = saved[gate] + 1
+    print(order, x)
+    totals[x] += 1
+assert totals == {1:4, 2:2}">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+<span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+
+totals = <span class="py-fn">Counter</span>()
+<span class="py-kw">for</span> slots <span class="py-kw">in</span> <span class="py-fn">combinations</span>(<span class="py-bi">range</span>(<span class="py-num">4</span>), <span class="py-num">2</span>):
+    x, saved = <span class="py-num">0</span>, {}
+    order = <span class="py-str">''</span>.<span class="py-fn">join</span>(<span class="py-str">'A'</span> <span class="py-kw">if</span> i <span class="py-kw">in</span> slots <span class="py-kw">else</span> <span class="py-str">'B'</span> <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">4</span>))
+    <span class="py-kw">for</span> gate <span class="py-kw">in</span> order:
+        <span class="py-kw">if</span> gate <span class="py-kw">not</span> <span class="py-kw">in</span> saved:
+            saved[gate] = x
+        <span class="py-kw">else</span>:
+            x = saved[gate] + <span class="py-num">1</span>
+    <span class="py-bi">print</span>(order, x)
+    totals[x] += <span class="py-num">1</span>
+<span class="py-kw">assert</span> totals == {<span class="py-num">1</span>:<span class="py-num">4</span>, <span class="py-num">2</span>:<span class="py-num">2</span>}</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>AABB 2
+ABAB 1
+ABBA 1
+BAAB 1
+BABA 1
+BBAA 2</code></pre></div>
+<p>每个字母首次出现表示读，第二次出现表示写。选定 A 的两个位置就能恰好枚举每个合法次序一次。六种中四种失败是计数结论。若要谈概率，还需要指定调度的分布。实际多次运行线程程序时，运行环境会使采样偏向某些次序。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">改变初始计数</span></div>
+<p>从 8 开始追踪 ABBA。哪个闸口最后写？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>双方都读到 8。B 先写 9，随后 A 又写入 9。两人进入本应得到 10。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">三份报告</span></div>
+<p>三个不同闸口各两步，保持各自次序有多少种顺序？给出一种从零开始得到一的顺序。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>先为 A 选两个位置，再从余下四个位置为 B 选两个，共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>⋅</mo><mn>6</mn><mo>=</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">15\cdot6=90</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">90</span></span></span></span> 种。ABCABC 中三次读都在首次写之前。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">选择调度器</span></div>
+<p>每步从未完成的闸口中均匀选择。两个闸口时，丢失更新的概率是多少？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>第一个闸口读后，两个闸口都还能运行。第二步换人就都读零，不换人就先完成了一次报告。失败概率为二分之一。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>从零开始 ABAB 最后是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0</button></li><li><button type="button" class="quiz-opt" data-i="1">1</button></li><li><button type="button" class="quiz-opt" data-i="2">2</button></li></ol><div class="quiz-expl" hidden>两次写都以零为依据。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>模型保持什么顺序？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">各线程自身的步骤次序</button></li><li><button type="button" class="quiz-opt" data-i="1">A 总在 B 前完成</button></li><li><button type="button" class="quiz-opt" data-i="2">字母交替</button></li></ol><div class="quiz-expl" hidden>AABB 和 ABAB 都合法。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>怎样让所有次序都计为二？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">原子读取后另行写入</button></li><li><button type="button" class="quiz-opt" data-i="1">步骤间暂停更久</button></li><li><button type="button" class="quiz-opt" data-i="2">每份报告执行一次原子加一</button></li></ol><div class="quiz-expl" hidden>不可分割的读改写使用前一步的结果。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">并发与并行计算</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">锁、不变式与死锁</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

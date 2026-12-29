@@ -1,0 +1,96 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>副本能否不靠领导者合并？ · 分布式系统</title>
+  <meta name="description" content="两扇门断连期间分别记录入场人数，随后各发送两次快照。怎样既不漏计又不重复计数？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="distributed-systems" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">分布式系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>服务执行了两次吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪个事件可能影响了这件事？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>要等几个副本响应？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>新领导者能另选座位吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>两项预订必须一起生效<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>副本能否不靠领导者合并？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：断网时卖出最后一张票<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">分布式系统速查表</a><a href="glossary_ZH.html">分布式系统术语表</a><a href="mistakes_ZH.html">分布式系统常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#scalar"><span class="num">1</span><span class="side-t">哪些增量双方都已看见？</span></a><a href="#components"><span class="num">2</span><span class="side-t">每个分量只有一个写入者</span></a><a href="#limits"><span class="num">3</span><span class="side-t">究竟什么会收敛？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">分布式系统速查表</a><a href="glossary_ZH.html">分布式系统术语表</a><a href="mistakes_ZH.html">分布式系统常见错误</a><a href="distributed-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">分布式系统 · 提交与收敛</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>副本能否不靠领导者合并？</h1>
+  <p class="module-lead">两扇门断连期间分别记录入场人数，随后各发送两次快照。怎样既不漏计又不重复计数？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 逐分量最大值与归纳法</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>说明直接相加或对总数取最大值为何失败</li><li>实现基于状态的只增计数器</li><li>证明收敛并说明需要的送达条件</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scalar"></span>
+<div class="section-header"><span class="section-num">1</span><h2>哪些增量双方都已看见？</h2></div>
+<p>两扇门都从零开始。A 放行两人，B 独立放行一人。两者取最大值得二，漏掉 B 的贡献。这次相加恰好得三。现在把 B 的快照发两次，重复相加就变成四。一个总数掩盖了两份报告中哪些事件重叠。我们需要从表示中看出重叠部分。</p>
+<span class="section-anchor" id="components"></span>
+<div class="section-header"><span class="section-num">2</span><h2>每个分量只有一个写入者</h2></div>
+<p>固定门的集合，每扇门有一个初值为零的持久分量。只有 A 给 A 分量加一，只有 B 给 B 分量加一。各副本保存已知的所有分量，合并时逐分量取最大值，查询时求和。某扇门的计数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 表示该门最先发生的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 次放行。同一扇门的两个前缀重叠部分是较短的前缀，并集是较长的前缀。不同门拥有互不相交的事件集合。与<a href="module_02_ZH.html#vectors">向量时钟</a>一样，身份很重要，但这里仅在实际放行时才加一。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">在新快照后送达旧快照</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+def merge(a,b):
+    return tuple(max(x,y) for x,y in zip(a,b))
+
+def receive(messages):
+    state = (0,0)
+    for msg in messages:
+        state = merge(state,msg)
+    return state
+
+messages = [(1,0), (2,0), (0,1), (0,1)]
+outcomes = {receive(p) for p in permutations(messages)}
+assert outcomes == {(2,1)}
+print(len(outcomes), sum(receive(messages)))
+print(receive(messages[:1] + messages[2:]))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+<span class="py-kw">def</span> <span class="py-def">merge</span>(a,b):
+    <span class="py-kw">return</span> <span class="py-bi">tuple</span>(<span class="py-bi">max</span>(x,y) <span class="py-kw">for</span> x,y <span class="py-kw">in</span> <span class="py-bi">zip</span>(a,b))
+
+<span class="py-kw">def</span> <span class="py-def">receive</span>(messages):
+    state = (<span class="py-num">0</span>,<span class="py-num">0</span>)
+    <span class="py-kw">for</span> msg <span class="py-kw">in</span> messages:
+        state = <span class="py-fn">merge</span>(state,msg)
+    <span class="py-kw">return</span> state
+
+messages = [(<span class="py-num">1</span>,<span class="py-num">0</span>), (<span class="py-num">2</span>,<span class="py-num">0</span>), (<span class="py-num">0</span>,<span class="py-num">1</span>), (<span class="py-num">0</span>,<span class="py-num">1</span>)]
+outcomes = {<span class="py-fn">receive</span>(p) <span class="py-kw">for</span> p <span class="py-kw">in</span> <span class="py-fn">permutations</span>(messages)}
+<span class="py-kw">assert</span> outcomes == {(<span class="py-num">2</span>,<span class="py-num">1</span>)}
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(outcomes), <span class="py-bi">sum</span>(<span class="py-fn">receive</span>(messages)))
+<span class="py-bi">print</span>(<span class="py-fn">receive</span>(messages[:<span class="py-num">1</span>] + messages[<span class="py-num">2</span>:]))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>1 3
+(1, 1)</code></pre></div>
+<p>第二个结果漏掉了唯一覆盖 A 第二次放行的报告。容忍乱序和重复无法补回永久缺失的增量。后来只要有快照包含该分量的新值，就能补齐。</p>
+</div>
+<span class="section-anchor" id="limits"></span>
+<div class="section-header"><span class="section-num">3</span><h2>究竟什么会收敛？</h2></div>
+<p>对数值取最大值满足结合律、交换律和幂等律。逐分量应用仍满足这三条性质。最终状态只依赖于收到的状态集合，与顺序、分批方式和重复次数无关。这是基于状态的<strong>无冲突复制数据类型</strong>。更新停止后，若每个最终分量最终都直接或间接送达每个存活副本，所有副本便收敛到最终计数向量。网络分区期间各处总数仍可能不同。</p>
+<p>若两台设备独立把同一个分量从 4 增到 5，合并只得 5 而应得 6。不能让同时运行的设备共用一个写入者标识。丢失持久状态后恢复过期分量也有类似风险。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">增加入口</span></div>
+<p>合并 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(4,0,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>3</mn><mo separator="true">,</mo><mn>5</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(3,5,1)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>总数是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>结果为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mn>5</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(4,5,2)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>总数为 11。重放任一输入都不改变结果。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">出口</span></div>
+<p>为什么不能直接把分量减一？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>旧快照中较大的值会撤销减一。可以另用只增向量记录离场，在读取时减去离场总数。仅靠它无法保证任意独立更新后读数非负。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">不直接通信</span></div>
+<p>若 A 只把最终状态发给 B，随后 B 把合并状态发给 C，C 能知道 A 的全部放行数吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>能。B 合并后保存的 A 分量包含 A 的最终计数。逐分量取最大值把信息传到 C，不必逐次重放放行事件。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>快照与自身合并会怎样？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">保持原快照</button></li><li><button type="button" class="quiz-opt" data-i="1">总数加倍</button></li><li><button type="button" class="quiz-opt" data-i="2">本地分量加一</button></li></ol><div class="quiz-expl" hidden>最大值运算幂等。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪种操作算出显示人数？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">各分量取最大</button></li><li><button type="button" class="quiz-opt" data-i="1">累加收到的快照</button></li><li><button type="button" class="quiz-opt" data-i="2">各分量求和</button></li></ol><div class="quiz-expl" hidden>各分量对应不同的门。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>什么条件支持最终收敛？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有时钟显示完全相同的时间。</button></li><li><button type="button" class="quiz-opt" data-i="1">每个最终分量都能到达各存活副本。</button></li><li><button type="button" class="quiz-opt" data-i="2">每份快照只发一次。</button></li></ol><div class="quiz-expl" hidden>较新的快照可以涵盖先前快照。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">两项预订必须一起生效</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目：断网时卖出最后一张票</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

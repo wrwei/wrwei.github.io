@@ -1,0 +1,134 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：并行压紧帧并保持次序 · 并发与并行计算</title>
+  <meta name="description" content="相机会标记损坏的帧。即使排在后面的块先处理完，也要按原顺序保留可用帧。写入结果之前先算出每一块的目标区域。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="concurrency" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">并发与并行计算</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>第二次加一去哪了？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>锁、不变式与死锁<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>醒来后再检查<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>这段调用历史符合队列语义吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>受干扰就重试的计数器<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少工作可以重叠执行？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：并行压紧帧并保持次序<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#spec"><span class="num">1</span><span class="side-t">保持用户能观察到的顺序</span></a><a href="#scan"><span class="num">2</span><span class="side-t">给每个保留项分配位置</span></a><a href="#implement"><span class="num">3</span><span class="side-t">检验阶段间的交接</span></a><a href="#analysis"><span class="num">4</span><span class="side-t">哪个阶段限制了速度？</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a><a href="concurrency-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">并发与并行计算 · 并行计算实践</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：并行压紧帧并保持次序</h1>
+  <p class="module-lead">相机会标记损坏的帧。即使排在后面的块先处理完，也要按原顺序保留可用帧。写入结果之前先算出每一块的目标区域。</p><div class="hero-chips"><span class="chip chip-time">75 分钟</span><span class="chip chip-needs">开始之前 队列、加锁规则与并行归约</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>用排他前缀和推导互不相交的输出区间</li><li>区分流水线中的并行工作与串行部分</li><li>用独立的串行参照实现检验结果</li></ul></section>
+  <div class="content"><span class="section-anchor" id="spec"></span>
+<div class="section-header"><span class="section-num">1</span><h2>保持用户能观察到的顺序</h2></div>
+<p>输入是有限的（帧编号，保留标志）序列。按输入次序输出标志为真的编号，重复编号也要保留。这称为<strong>稳定压紧</strong>。在追加每个线程的局部结果时使用互斥锁，可以避免写入重叠，却可能让第二块排在第一块之前。规约要求的比互斥更多。</p>
+<span class="section-anchor" id="scan"></span>
+<div class="section-header"><span class="section-num">2</span><h2>给每个保留项分配位置</h2></div>
+<p>将序列切成连续块，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">c_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 表示第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 块中要保留的帧数。<strong>排他前缀和</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><msub><mo>∑</mo><mrow><mi>j</mi><mo>&lt;</mo><mi>i</mi></mrow></msub><msub><mi>c</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">s_i=\sum_{j&lt;i}c_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1858em;vertical-align:-0.4358em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span><span class="mrel mtight">&lt;</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4358em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> 给出为前面所有块分配位置后的首个空位。计数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[2,0,1,2]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">]</span></span></span></span> 对应起点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">]</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">[0,2,2,3]\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">]</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>总长度为 5。若某块中的帧全部被舍弃，这一块就不占位置。第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 块分到区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><msub><mi>s</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">[s_i,s_i+c_i)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>右端点恰是下一块的起点。块内保持原次序，连接这些区间就得到串行结果。</p>
+<span class="section-anchor" id="implement"></span>
+<div class="section-header"><span class="section-num">3</span><h2>检验阶段间的交接</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">收集已完成的任务结果，按输入位置放置</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from concurrent.futures import ThreadPoolExecutor, as_completed
+from itertools import product
+
+def compact(frames, width):
+    if width &lt; 1:
+        raise ValueError('width')
+    blocks = [frames[i:i+width] for i in range(0, len(frames), width)]
+    counts = [sum(flag for _,flag in block) for block in blocks]
+    offsets, total = [], 0
+    for n in counts:
+        offsets.append(total)
+        total += n
+    result = [None] * total
+    def filter_block(i):
+        return i, [v for v,ok in blocks[i] if ok]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        jobs = [pool.submit(filter_block,i) for i in range(len(blocks))]
+        for job in as_completed(jobs):
+            i, part = job.result()
+            start = offsets[i]
+            if len(part) != counts[i]:
+                raise ValueError('changed flags')
+            result[start:start+len(part)] = part
+    return result
+
+sample = list(zip('ABCDDEFG', [1,1,0,0,1,0,1,1]))
+print(compact(sample, 2))
+assert compact([('D',1), ('E',0), ('D',1)], 2) == ['D','D']
+for size in range(6):
+    for flags in product([0,1], repeat=size):
+        items = list(zip(range(size), flags))
+        for width in (1,2,4):
+            assert compact(items,width) == [i for i in range(size) if flags[i]]
+print('small inputs passed')">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> concurrent.futures <span class="py-kw">import</span> ThreadPoolExecutor, as_completed
+<span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+<span class="py-kw">def</span> <span class="py-def">compact</span>(frames, width):
+    <span class="py-kw">if</span> width &lt; <span class="py-num">1</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'width'</span>)
+    blocks = [frames[i:i+width] <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">0</span>, <span class="py-bi">len</span>(frames), width)]
+    counts = [<span class="py-bi">sum</span>(flag <span class="py-kw">for</span> _,flag <span class="py-kw">in</span> block) <span class="py-kw">for</span> block <span class="py-kw">in</span> blocks]
+    offsets, total = [], <span class="py-num">0</span>
+    <span class="py-kw">for</span> n <span class="py-kw">in</span> counts:
+        offsets.<span class="py-fn">append</span>(total)
+        total += n
+    result = [<span class="py-kw">None</span>] * total
+    <span class="py-kw">def</span> <span class="py-def">filter_block</span>(i):
+        <span class="py-kw">return</span> i, [v <span class="py-kw">for</span> v,ok <span class="py-kw">in</span> blocks[i] <span class="py-kw">if</span> ok]
+    <span class="py-kw">with</span> <span class="py-fn">ThreadPoolExecutor</span>(max_workers=<span class="py-num">4</span>) <span class="py-kw">as</span> pool:
+        jobs = [pool.<span class="py-fn">submit</span>(filter_block,i) <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(blocks))]
+        <span class="py-kw">for</span> job <span class="py-kw">in</span> <span class="py-fn">as_completed</span>(jobs):
+            i, part = job.<span class="py-fn">result</span>()
+            start = offsets[i]
+            <span class="py-kw">if</span> <span class="py-bi">len</span>(part) != counts[i]:
+                <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'changed flags'</span>)
+            result[start:start+<span class="py-bi">len</span>(part)] = part
+    <span class="py-kw">return</span> result
+
+sample = <span class="py-bi">list</span>(<span class="py-bi">zip</span>(<span class="py-str">'ABCDDEFG'</span>, [<span class="py-num">1</span>,<span class="py-num">1</span>,<span class="py-num">0</span>,<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">0</span>,<span class="py-num">1</span>,<span class="py-num">1</span>]))
+<span class="py-bi">print</span>(<span class="py-fn">compact</span>(sample, <span class="py-num">2</span>))
+<span class="py-kw">assert</span> <span class="py-fn">compact</span>([(<span class="py-str">'D'</span>,<span class="py-num">1</span>), (<span class="py-str">'E'</span>,<span class="py-num">0</span>), (<span class="py-str">'D'</span>,<span class="py-num">1</span>)], <span class="py-num">2</span>) == [<span class="py-str">'D'</span>,<span class="py-str">'D'</span>]
+<span class="py-kw">for</span> size <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">6</span>):
+    <span class="py-kw">for</span> flags <span class="py-kw">in</span> <span class="py-fn">product</span>([<span class="py-num">0</span>,<span class="py-num">1</span>], repeat=size):
+        items = <span class="py-bi">list</span>(<span class="py-bi">zip</span>(<span class="py-bi">range</span>(size), flags))
+        <span class="py-kw">for</span> width <span class="py-kw">in</span> (<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">4</span>):
+            <span class="py-kw">assert</span> <span class="py-fn">compact</span>(items,width) == [i <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(size) <span class="py-kw">if</span> flags[i]]
+<span class="py-bi">print</span>(<span class="py-str">'small inputs passed'</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>['A', 'B', 'D', 'F', 'G']
+small inputs passed</code></pre></div>
+<p>协调者把每份结果写入预先分配的区间。工作线程读取保持不变的输入，各自返回私有列表。若已有多个任务完成，<code>as_completed</code> 可以按任意顺序交出这些任务。每份结果都带有块编号，因此收集顺序不会改变输出。若某个任务抛出异常，<code>job.result()</code> 会将异常传给协调者，协调者就不会返回只写了一部分的列表。这个设计不要求 Python 同时执行多个任务，也不保证加速。</p>
+</div>
+<span class="section-anchor" id="analysis"></span>
+<div class="section-header"><span class="section-num">4</span><h2>哪个阶段限制了速度？</h2></div>
+<p>代码按顺序计数和复制，因此协调者仍做线性工作。理想并行版本把输入等分成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 块，每块一个线程，假定 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 是二的幂。先局部计数，再按<a href="module_06_ZH.html#schedule">模块 6</a>构建求和树。从根向下传递起点零。左孩子继承起点，右孩子在此基础上加左子树计数。归纳可知每个叶结点恰好得到自己的排他前缀和。若直接写入互不相交的区间且访问为常数时间，跨度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi mathvariant="normal">/</mi><mi>b</mi><mo>+</mo><mi>log</mi><mo>⁡</mo><mi>b</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">O(n/b+\log b)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mord">/</span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>工作量为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">O(n+b)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这里忽略分配和通信代价。</p>
+<p>假设协调者按 3、0、2、1 的顺序收集示例中各块的结果。列表展示每次写入后输出数组的内容。增加一个所有编号都相同且尾块较短的测试。让一个任务抛出异常，说明调用者怎样区分执行失败和执行成功但结果为空。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">读示例</span></div>
+<p>处理第 3 块时（从零开始编号），协调者要写入哪些帧编号？分别写在哪里？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第 3 块保留 F 和 G。此前保留三项，故写入位置 3、4。即使最先完成，位置也不变。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">加强测试</span></div>
+<p>为何除测试重复编号外，穷举时还用位置作编号？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>交换相同编号看不出区别。不同位置能暴露乱序，重复编号则能暴露错误的去重操作。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">阻止发布错误结果</span></div>
+<p>某个线程返回列表前抛出异常。调用者能否看到部分结果？若改用共享输出缓冲区呢？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>这里 <code>job.result()</code> 抛出异常，局部结果不会返回。若缓冲区属于调用者，先前写入可能可见。可以私下构建，在全部成功后发布，或约定只有收到成功信号后才能读。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪种计数影响本块起点？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅后面各块的保留数</button></li><li><button type="button" class="quiz-opt" data-i="1">之前各块的保留数</button></li><li><button type="button" class="quiz-opt" data-i="2">仅本块舍弃数</button></li></ol><div class="quiz-expl" hidden>只有前面的输出要占用本块之前的空间。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>示例中谁放置最终区间？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">协调者</button></li><li><button type="button" class="quiz-opt" data-i="1">所有线程同时写入</button></li><li><button type="button" class="quiz-opt" data-i="2">仅第一个线程</button></li></ol><div class="quiz-expl" hidden>各线程返回私有结果。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>右孩子在父结点起点上加什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">右子树计数</button></li><li><button type="button" class="quiz-opt" data-i="1">总输入长度</button></li><li><button type="button" class="quiz-opt" data-i="2">左子树计数</button></li></ol><div class="quiz-expl" hidden>左子树的结果排在它之前。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">多少工作可以重叠执行？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

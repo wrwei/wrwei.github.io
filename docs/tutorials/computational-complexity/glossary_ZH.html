@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 计算复杂性</title>
+  <meta name="description" content="阅读每个定义时都要对应到具体判定问题或资源。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computational-complexity" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">计算复杂性</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>输入长度与效率的含义<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>证书、NP 与 coNP<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>多项式时间归约与蕴含方向<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>从验证器到子句<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>空间、可达性与重复格局<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>小预算何时有用<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：有预算限制的测试套件<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#language"><span class="num">1</span><span class="side-t">实例与机器</span></a><a href="#tools"><span class="num">2</span><span class="side-t">转换与搜索</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computational-complexity-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">计算复杂性 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">阅读每个定义时都要对应到具体判定问题或资源。</p></div>
+  <div class="content"><span class="section-anchor" id="language"></span>
+<div class="section-header"><span class="section-num">1</span><h2>实例与机器</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instance</td>
+<td>实例</td>
+<td>一个问题的某个编码输入</td>
+</tr>
+<tr>
+<td>Decision problem</td>
+<td>判定问题</td>
+<td>把实例分为肯定和否定两类的问题</td>
+</tr>
+<tr>
+<td>Certificate</td>
+<td>证书</td>
+<td>随实例提供、供检验的证据</td>
+</tr>
+<tr>
+<td>Soundness</td>
+<td>可靠性</td>
+<td>否定实例没有能通过的证书</td>
+</tr>
+<tr>
+<td>Completeness</td>
+<td>完备性</td>
+<td>每个肯定实例都有能通过的证书</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>格局</td>
+<td>输入固定时的机器状态、读写头位置和工作存储内容</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="tools"></span>
+<div class="section-header"><span class="section-num">2</span><h2>转换与搜索</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Literal</td>
+<td>文字</td>
+<td>布尔变量或其否定</td>
+</tr>
+<tr>
+<td>Clause</td>
+<td>子句</td>
+<td>文字的析取</td>
+</tr>
+<tr>
+<td>Reduction</td>
+<td>归约</td>
+<td>此处指保持肯定和否定答案的多项式时间转换</td>
+</tr>
+<tr>
+<td>NP-hard</td>
+<td>NP 困难</td>
+<td>每个 NP 语言都可以归约到此问题</td>
+</tr>
+<tr>
+<td>NP-complete</td>
+<td>NP 完全</td>
+<td>同时属于 NP 且为 NP 困难</td>
+</tr>
+<tr>
+<td>Matching</td>
+<td>匹配</td>
+<td>两两没有公共端点的边的集合</td>
+</tr>
+<tr>
+<td>Maximal matching</td>
+<td>极大匹配</td>
+<td>无法再加入任何边的匹配</td>
+</tr>
+<tr>
+<td>Approximation ratio</td>
+<td>近似比</td>
+<td>对这里的最小化问题，给返回代价相对于最优值的倍数上界</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">计算复杂性</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

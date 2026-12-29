@@ -1,0 +1,33 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes · Computer Architecture</title>
+  <meta name="description" content="Use a short trace to test your performance argument.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-architecture" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Architecture</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>One adder, two interpretations<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>From an instruction byte to a running loop<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When fewer instructions take longer<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Pipelines, forwarding and lost slots<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Caches and colliding addresses<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Vector lanes and the memory limit<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — explain a matrix scan<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#meaning"><span class="num">1</span><span class="side-t">Confusing representation with behaviour</span></a><a href="#units"><span class="num">2</span><span class="side-t">Comparing unlike quantities</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="computer-architecture-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Architecture · Reference</div>
+  <h1 class="module-title">Common mistakes</h1>
+  <p class="module-lead">Use a short trace to test your performance argument.</p></div>
+  <div class="content"><span class="section-anchor" id="meaning"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Confusing representation with behaviour</h2></div>
+<p><strong>A carry implies signed overflow.</strong> Add 255 and 1 as bytes. The carry is set but −1 plus 1 fits. Decode both operands before interpreting the result.</p>
+<p><strong>Four instruction bytes mean four executions.</strong> In the countdown, each backward branch revisits two addresses. Count visits including the final test.</p>
+<p><strong>A forwarded load is ready immediately.</strong> Draw its memory stage beside the consumer’s execute stage. A value arriving at the end of a cycle is late for an input needed at the start.</p>
+<span class="section-anchor" id="units"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Comparing unlike quantities</h2></div>
+<p><strong>Twice the clock means half the time.</strong> Recompute cycles for any fixed-time memory waits and check the dynamic instruction mix.</p>
+<p><strong>A small working set always fits.</strong> Alternate byte addresses 1 and 17 in the four-line direct map. Two different blocks contend for one slot.</p>
+<p><strong>Peak bandwidth predicts exact time.</strong> It gives a lower bound on transfer time. A dependency chain may prevent the processor from issuing enough requests to reach that rate.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Computer Architecture</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,247 @@
+# A path through computer science
+
+[Computer Science](../index.md) · [中文版](zh/index.md){ hreflang=zh-CN } · [Find a lesson](#lessons)
+
+**Try this first.** You have a list of arrivals `[7, 2, 7, 5, 2]`. Keep the first appearance of each badge number, in arrival order. What should come out? What information do you need to remember as you read?
+
+<details class="rw-path-check" markdown="1">
+<summary>Check your answer and choose a starting point</summary>
+
+The result is `[7, 2, 5]`. On seeing a new badge, append it to the result and mark it as seen. Skip later appearances. Before each step, the result lists the first appearances in the part already read. The set of seen badges contains exactly the entries in that result. This claim is true at the start and remains true in both cases.
+
+- New to programming? Start with [Computer Science Fundamentals](../../cs/index.html). Write the loop in [Module 3](../../cs/module_03_EN.html) and save each working version with [Git](../../git/index.html).
+- If you searched the result list on each step, count the comparisons when every badge differs. Review [efficiency](../../cs/module_05_EN.html) and [hash tables](../../cs/module_06_EN.html) to see why a set helps.
+- To practise justifying the claim about every step, start with [proof and induction](../../cs/module_04_EN.html).
+
+</details>
+
+Pick one question below. Write down your prediction before opening the answer. Each route ends with something you can test or prove. The [lesson list](#lessons) gives direct links if you already know the earlier material.
+
+## How do I know what to build?
+
+Two groups request the same room, one from slot 8 to 10 and the next from 10 to 12. Can the service accept both?
+
+<details class="rw-path-check" markdown="1">
+<summary>Test a boundary case</summary>
+
+If a booking includes its start and excludes its end, the first occupies slots 8 and 9, the second 10 and 11. Both fit. Requiring one empty slot for cleaning changes the answer. Turn both interpretations into test cases and ask which rule the room owner wants.
+
+</details>
+
+Use [Object-Oriented Design](../../ood/index.html) to decide which object owns the booking rule. Work through [Software Engineering](../../software-engineering/index.html) to turn a requirement into tests and a release decision. Review [SQL transactions](../../cs/module_12_EN.html) before testing the service across restarts.
+
+## How hard is a problem?
+
+Two talks each have value 4 and run from 0 to 2 and 2 to 4 in the same room. A third runs from 0 to 4 and has value 7. With no changeover time, does choosing the most valuable talk first work?
+
+<details class="rw-path-check" markdown="1">
+<summary>Find a counterexample</summary>
+
+The single talk gives 7, but the first two give 8. Checking that a proposed schedule fits and sums to 8 is easy. Proving that no better schedule exists takes another argument. Here the long talk excludes both short talks, so those two cases exhaust the possibilities for an optimum.
+
+</details>
+
+1. Review [trees and graphs](../../cs/module_07_EN.html) and [algorithm design](../../cs/module_08_EN.html). In [Data Structures and Algorithms](../../data-structures-algorithms/index.html), add travel time between venues.
+2. Begin with [finite automata](../../computability/module_01_EN.html) and [their memory limits](../../computability/module_02_EN.html). Use [Formal Languages and Automata](../../formal-languages/index.html) to compare machines with and without a stack.
+3. Return to [Computability, Modules 3–8](../../computability/module_03_EN.html) for Turing machines, undecidability and reductions. In [Computational Complexity](../../computational-complexity/index.html), investigate how efficiently a solution can be found or checked.
+
+## What does a program mean?
+
+A function ignores its argument and always returns 5. We call it with an expression that runs forever as its argument. Do we get 5?
+
+<details class="rw-path-check" markdown="1">
+<summary>Compare two evaluation rules</summary>
+
+Under call by value, evaluating the argument never finishes, so the function body never runs. Under call by name, the body can return 5 without using the argument. Removing the argument evaluation in a compiler for the first language would change what the caller observes.
+
+</details>
+
+Start with the [expression interpreter](../../cs/module_13_EN.html). Study evaluation and types in [Programming Language Theory](../../programming-languages/index.html), then build and test a translator in [Compilers](../../compilers/index.html). To prove that translation preserves meaning, follow [Formal Methods with Isabelle](../../formal-methods/index.html). Try the same idea on a [model of a hinged lid](../../formal-methods/model-verification/index.md).
+
+## What can run at the same time?
+
+Two workers each add one to a shared counter that starts at zero. Reads and writes are individually atomic. How could the final value be 1?
+
+<details class="rw-path-check" markdown="1">
+<summary>Write a possible schedule</summary>
+
+Both workers read 0 before either writes. Each computes 1 and stores 1. A lock around just the store still allows this sequence. A single shared lock held from before the read until after the write prevents it.
+
+</details>
+
+Review [binary representation](../../cs/module_02_EN.html), [instructions](../../cs/module_09_EN.html) and [processes](../../cs/module_10_EN.html). Follow an instruction through [Computer Architecture](../../computer-architecture/index.html), simulate a scheduler in [Operating Systems](../../operating-systems/index.html), then use [Concurrency and Parallel Computing](../../concurrency/index.html) to filter frames in parallel and preserve their order.
+
+## What happens when a reply goes missing?
+
+A customer submits a ticket request. The screen times out. Is it safe to submit the same details under a new request number?
+
+<details class="rw-path-check" markdown="1">
+<summary>Distinguish two possible histories</summary>
+
+The first request might never have arrived, or the sale might have committed and the reply been lost. A new number could buy a second ticket. Retry with the same number under a service contract that stores the number, request and outcome atomically with the sale and checks for reuse. This protection lasts only while the service remembers the request.
+
+</details>
+
+Follow a request through [networks](../../cs/module_11_EN.html) and [databases](../../cs/module_12_EN.html). In [Computer Networks](../../computer-networks/index.html) reconstruct a page load. In [Databases](../../databases/index.html) interrupt a checkout. Bring the two ideas together in [Distributed Systems](../../distributed-systems/index.html) by designing two ticket desks that can keep selling while disconnected.
+
+## Find a lesson {#lessons}
+
+Open a course to see its seven modules and estimated study times. Try running the example with a changed input before comparing your answers with the worked solutions.
+
+<!-- course links -->
+
+<details class="rw-path-check" markdown="1">
+<summary>Software Engineering</summary>
+
+1. [Turn a request into acceptance criteria](../../software-engineering/module_01_EN.html) · 50 min
+2. [Design the boundary that owns the invariant](../../software-engineering/module_02_EN.html) · 55 min
+3. [Tests with an independent oracle](../../software-engineering/module_03_EN.html) · 60 min
+4. [Change a data format while old clients still run](../../software-engineering/module_04_EN.html) · 55 min
+5. [A retry is part of the interface](../../software-engineering/module_05_EN.html) · 55 min
+6. [Release evidence and reliability budgets](../../software-engineering/module_06_EN.html) · 55 min
+7. [Project — release a rehearsal-room booking service](../../software-engineering/module_07_EN.html) · 85 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Data Structures and Algorithms</summary>
+
+1. [Binary search with duplicates](../../data-structures-algorithms/module_01_EN.html) · 50 min
+2. [Growing arrays and rebuilding tables](../../data-structures-algorithms/module_02_EN.html) · 50 min
+3. [AVL trees and rank queries](../../data-structures-algorithms/module_03_EN.html) · 65 min
+4. [Priority queues and shortest paths](../../data-structures-algorithms/module_04_EN.html) · 60 min
+5. [Minimum spanning trees and disjoint sets](../../data-structures-algorithms/module_05_EN.html) · 55 min
+6. [Weighted intervals and dynamic programming](../../data-structures-algorithms/module_06_EN.html) · 55 min
+7. [Project — a programme across venues](../../data-structures-algorithms/module_07_EN.html) · 80 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Formal Languages and Automata</summary>
+
+1. [Many possible runs, one definite answer](../../formal-languages/module_01_EN.html) · 55 min
+2. [Regular expressions in both directions](../../formal-languages/module_02_EN.html) · 55 min
+3. [Closure, minimisation and the pumping test](../../formal-languages/module_03_EN.html) · 60 min
+4. [Context-free grammars and ambiguity](../../formal-languages/module_04_EN.html) · 55 min
+5. [Pushdown automata and pending obligations](../../formal-languages/module_05_EN.html) · 55 min
+6. [How far context-free grammars reach](../../formal-languages/module_06_EN.html) · 65 min
+7. [Project — a parser that explains its answer](../../formal-languages/module_07_EN.html) · 80 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Computational Complexity</summary>
+
+1. [Input length and the meaning of efficient](../../computational-complexity/module_01_EN.html) · 50 min
+2. [Certificates, NP and coNP](../../computational-complexity/module_02_EN.html) · 50 min
+3. [Polynomial reductions and the direction of implication](../../computational-complexity/module_03_EN.html) · 60 min
+4. [From a verifier to clauses](../../computational-complexity/module_04_EN.html) · 70 min
+5. [Space, reachability and repeated configurations](../../computational-complexity/module_05_EN.html) · 55 min
+6. [When a small budget helps](../../computational-complexity/module_06_EN.html) · 60 min
+7. [Project — a test suite with a budget](../../computational-complexity/module_07_EN.html) · 80 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Programming Language Theory</summary>
+
+1. [From notation to syntax trees](../../programming-languages/module_01_EN.html) · 45 min
+2. [Names, scope and capture-free substitution](../../programming-languages/module_02_EN.html) · 50 min
+3. [Small steps and evaluation order](../../programming-languages/module_03_EN.html) · 55 min
+4. [Closures and lexical scope](../../programming-languages/module_04_EN.html) · 55 min
+5. [Type judgements and a checker](../../programming-languages/module_05_EN.html) · 60 min
+6. [Why a well-typed closed program cannot get stuck](../../programming-languages/module_06_EN.html) · 75 min
+7. [Project — add pairs without breaking safety](../../programming-languages/module_07_EN.html) · 80 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Compilers</summary>
+
+1. [From characters to tokens](../../compilers/module_01_EN.html) · 45 min
+2. [A parser with a stopping rule](../../compilers/module_02_EN.html) · 65 min
+3. [Resolve each use to its declaration](../../compilers/module_03_EN.html) · 50 min
+4. [Intermediate code and control flow](../../compilers/module_04_EN.html) · 60 min
+5. [Optimisation under an explicit contract](../../compilers/module_05_EN.html) · 60 min
+6. [Choose an order that fits the registers](../../compilers/module_06_EN.html) · 65 min
+7. [Project — a compiler with two paths to the answer](../../compilers/module_07_EN.html) · 90 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Computer Architecture</summary>
+
+1. [One adder, two interpretations](../../computer-architecture/module_01_EN.html) · 45 min
+2. [From an instruction byte to a running loop](../../computer-architecture/module_02_EN.html) · 45 min
+3. [When fewer instructions take longer](../../computer-architecture/module_03_EN.html) · 55 min
+4. [Pipelines, forwarding and lost slots](../../computer-architecture/module_04_EN.html) · 55 min
+5. [Caches and colliding addresses](../../computer-architecture/module_05_EN.html) · 55 min
+6. [Vector lanes and the memory limit](../../computer-architecture/module_06_EN.html) · 55 min
+7. [Project — explain a matrix scan](../../computer-architecture/module_07_EN.html) · 75 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Operating Systems</summary>
+
+1. [What a process owns](../../operating-systems/module_01_EN.html) · 45 min
+2. [Scheduling a single core](../../operating-systems/module_02_EN.html) · 45 min
+3. [Blocking without losing a wake-up](../../operating-systems/module_03_EN.html) · 55 min
+4. [From virtual addresses to physical frames](../../operating-systems/module_04_EN.html) · 55 min
+5. [Page replacement and working sets](../../operating-systems/module_05_EN.html) · 55 min
+6. [Files, names and crash recovery](../../operating-systems/module_06_EN.html) · 55 min
+7. [Project — a scheduler meets a page fault](../../operating-systems/module_07_EN.html) · 75 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Concurrency and Parallel Computing</summary>
+
+1. [Where did the second increment go?](../../concurrency/module_01_EN.html) · 45 min
+2. [Locks, invariants and deadlock](../../concurrency/module_02_EN.html) · 55 min
+3. [Wake up and check again](../../concurrency/module_03_EN.html) · 55 min
+4. [Did the calls behave like a queue?](../../concurrency/module_04_EN.html) · 55 min
+5. [A counter that retries](../../concurrency/module_05_EN.html) · 55 min
+6. [How much work can overlap?](../../concurrency/module_06_EN.html) · 60 min
+7. [Project — pack frames without losing their order](../../concurrency/module_07_EN.html) · 75 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Databases</summary>
+
+1. [Which camera did you borrow?](../../databases/module_01_EN.html) · 45 min
+2. [What belongs in the same table?](../../databases/module_02_EN.html) · 55 min
+3. [Counting cameras with no loans](../../databases/module_03_EN.html) · 55 min
+4. [When is a scan cheaper?](../../databases/module_04_EN.html) · 55 min
+5. [One query, several ways to join](../../databases/module_05_EN.html) · 55 min
+6. [Two clerks, one remaining camera](../../databases/module_06_EN.html) · 60 min
+7. [Project — reopen the lending desk](../../databases/module_07_EN.html) · 80 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Computer Networks</summary>
+
+1. [Packets, queues and the last bit](../../computer-networks/module_01_EN.html) · 45 min
+2. [Prefixes and the forwarding decision](../../computer-networks/module_02_EN.html) · 45 min
+3. [Across a switch and a router](../../computer-networks/module_03_EN.html) · 55 min
+4. [Shortest routes and inconsistent maps](../../computer-networks/module_04_EN.html) · 55 min
+5. [Reliable delivery over a lossy link](../../computer-networks/module_05_EN.html) · 55 min
+6. [Windows, feedback and useful throughput](../../computer-networks/module_06_EN.html) · 55 min
+7. [Project — explain a page load](../../computer-networks/module_07_EN.html) · 75 min
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Distributed Systems</summary>
+
+1. [Did the service act twice?](../../distributed-systems/module_01_EN.html) · 45 min
+2. [Which event could have influenced this one?](../../distributed-systems/module_02_EN.html) · 55 min
+3. [How many replicas must answer?](../../distributed-systems/module_03_EN.html) · 55 min
+4. [Can a new leader choose a different seat?](../../distributed-systems/module_04_EN.html) · 65 min
+5. [Two bookings must move together](../../distributed-systems/module_05_EN.html) · 55 min
+6. [Can replicas merge without a leader?](../../distributed-systems/module_06_EN.html) · 55 min
+7. [Project — sell the last ticket while disconnected](../../distributed-systems/module_07_EN.html) · 80 min
+
+</details>

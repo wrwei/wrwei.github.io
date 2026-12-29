@@ -1,0 +1,106 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>文件、名称与崩溃恢复 · 操作系统</title>
+  <meta name="description" content="追加一块数据要改变块内容、分配表和文件长度。如果只写完其中一项就断电会怎样？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="operating-systems" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">操作系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>进程拥有哪些资源<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>单核调度<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>阻塞而不丢失唤醒<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>从虚拟地址到物理页框<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>页面置换与工作集<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>文件、名称与崩溃恢复<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：当调度器遇到缺页<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#name"><span class="num">1</span><span class="side-t">从名称追到块</span></a><a href="#update"><span class="num">2</span><span class="side-t">三次写入，一次修改</span></a><a href="#log"><span class="num">3</span><span class="side-t">保留足以完成修改的信息</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="operating-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">操作系统 · 存储与工作重叠</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>文件、名称与崩溃恢复</h1>
+  <p class="module-lead">追加一块数据要改变块内容、分配表和文件长度。如果只写完其中一项就断电会怎样？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1、数组和 Python 字典</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>沿目录项与文件元数据解析路径</li><li>陈述块分配的一致性条件</li><li>在每个持久写入边界上证明恢复的正确性</li></ul></section>
+  <div class="content"><span class="section-anchor" id="name"></span>
+<div class="section-header"><span class="section-num">1</span><h2>从名称追到块</h2></div>
+<p>在类 Unix 文件系统中，目录将名称映射到文件标识符。解析 <code>/lab/run</code> 时，先在根目录找 <code>lab</code>，再在该目录找 <code>run</code>。文件记录通常称为<strong>索引结点</strong>，保存长度和定位文件块所需的信息。一种简单表示是用数组直接记录块号。若块大小为 512，且文件足够长，偏移量 600 对应数组第 1 项指向的块内字节 88。</p>
+<p>两个硬链接可以指向同一个索引结点。删除一个名称后另一个仍可用。即使最后一个名称也被删除，已经打开的文件描述仍可能使文件可访问。分析时要将引用和路径字符串分开。</p>
+<span class="section-anchor" id="update"></span>
+<div class="section-header"><span class="section-num">2</span><h2>三次写入，一次修改</h2></div>
+<p>假设小磁盘上有一个空文件和空闲块 7。追加一整块已知数据时，需要初始化块 7、在位图（每块用一位表示是否被占用）中标记 7 已分配，并发布含长度 512 与指针 7 的新索引结点。文件可见的每块都应已分配并完成初始化。若还要求无泄漏，则每个已分配的数据块都必须属于该文件。</p>
+<div class="box box-example"><div class="box-label">例 6.1<span class="box-title">只靠排序仍可能泄漏</span></div>
+<p>先写数据，再写位图，最后写索引结点。最后一次写入前崩溃会留下无主的已分配块。交换最后两次写入，则可能暴露一个分配器仍会再次分配的块。我们希望恢复后要么是旧状态，要么是完整的新状态。</p>
+</div>
+<span class="section-anchor" id="log"></span>
+<div class="section-header"><span class="section-num">3</span><h2>保留足以完成修改的信息</h2></div>
+<p>一次事务使用一块全新的<strong>重做日志</strong>区域。将三个替换值写入日志，在提交标记可以持久化之前，先强制这些值落盘。等标记持久化再将值写回原位，等所有原位写都持久化后才清除标记。假设每条记录和标记的写入具有原子性，屏障保证该顺序，且没有并发事务或日志区域重用。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">在持久写序列的每个前缀后模拟崩溃</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="old = dict(block=None, used=False, inode=(0, None))
+new = dict(block='data', used=True, inode=(512, 7))
+writes = [('log', k, v) for k, v in new.items()]
+writes += [('marker', 'commit', True)]
+writes += [('home', k, v) for k, v in new.items()]
+writes += [('marker', 'commit', False)]
+
+for stop in range(len(writes)+1):
+    disk = dict(log={}, marker={}, home=old.copy())
+    for area, key, value in writes[:stop]:
+        disk[area][key] = value
+    if disk['marker'].get('commit'):
+        for _ in range(2):
+            disk['home'].update(disk['log'])
+    assert disk['home'] == (old if stop &lt; 4 else new)
+    print(stop, disk['home']['inode'])">复制</button></div><pre class="pycode-body"><code>old = <span class="py-bi">dict</span>(block=<span class="py-kw">None</span>, used=<span class="py-kw">False</span>, inode=(<span class="py-num">0</span>, <span class="py-kw">None</span>))
+new = <span class="py-bi">dict</span>(block=<span class="py-str">'data'</span>, used=<span class="py-kw">True</span>, inode=(<span class="py-num">512</span>, <span class="py-num">7</span>))
+writes = [(<span class="py-str">'log'</span>, k, v) <span class="py-kw">for</span> k, v <span class="py-kw">in</span> new.<span class="py-fn">items</span>()]
+writes += [(<span class="py-str">'marker'</span>, <span class="py-str">'commit'</span>, <span class="py-kw">True</span>)]
+writes += [(<span class="py-str">'home'</span>, k, v) <span class="py-kw">for</span> k, v <span class="py-kw">in</span> new.<span class="py-fn">items</span>()]
+writes += [(<span class="py-str">'marker'</span>, <span class="py-str">'commit'</span>, <span class="py-kw">False</span>)]
+
+<span class="py-kw">for</span> stop <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(writes)+<span class="py-num">1</span>):
+    disk = <span class="py-bi">dict</span>(log={}, marker={}, home=old.<span class="py-fn">copy</span>())
+    <span class="py-kw">for</span> area, key, value <span class="py-kw">in</span> writes[:stop]:
+        disk[area][key] = value
+    <span class="py-kw">if</span> disk[<span class="py-str">'marker'</span>].<span class="py-fn">get</span>(<span class="py-str">'commit'</span>):
+        <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2</span>):
+            disk[<span class="py-str">'home'</span>].<span class="py-fn">update</span>(disk[<span class="py-str">'log'</span>])
+    <span class="py-kw">assert</span> disk[<span class="py-str">'home'</span>] == (old <span class="py-kw">if</span> stop &lt; <span class="py-num">4</span> <span class="py-kw">else</span> new)
+    <span class="py-bi">print</span>(stop, disk[<span class="py-str">'home'</span>][<span class="py-str">'inode'</span>])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0 (0, None)
+1 (0, None)
+2 (0, None)
+3 (0, None)
+4 (512, 7)
+5 (512, 7)
+6 (512, 7)
+7 (512, 7)
+8 (512, 7)</code></pre></div>
+<p>提交前原位内容未改。标记存在时，三项日志值都已具备。重放赋值两次与一次效果相同，因此重放中再次崩溃也能重新尝试。清除标记后原位数据完整。实际实现还需处理日志重用、介质写入不完整等假设外的错误。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">最后一个字节</span></div>
+<p>每块 512 字节时，长度 1024 字节的文件的最后一个字节位于哪个块下标和偏移量？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>最后一个地址是 1023。除以 512 得下标 1，偏移 511。地址 1024 已经越过末尾。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">过早提交</span></div>
+<p>若索引结点日志记录缺失而提交标记已经持久化，重放后可能违反哪个条件？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>位图可能占用块 7，而旧索引结点仍为空。该块没有所有者，违反无泄漏条件。这说明第一道屏障的重要性。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">恢复两次</span></div>
+<p>把重做记录中的新长度改为命令“长度增加 512”。重复恢复的论证还成立吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>从零开始重放两次会得到 1024，而数据块只有一个。可以保存目标长度，或加入可靠机制检测改动是否已经执行过。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>两个硬链接可以共享什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有文件偏移</button></li><li><button type="button" class="quiz-opt" data-i="1">同一索引结点</button></li><li><button type="button" class="quiz-opt" data-i="2">只有名称字符串</button></li></ol><div class="quiz-expl" hidden>两个目录项标识同一文件。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>这里何时可以开始写回原位？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">提交持久化后</button></li><li><button type="button" class="quiz-opt" data-i="1">记日志之前</button></li><li><button type="button" class="quiz-opt" data-i="2">只能在清除标记后</button></li></ol><div class="quiz-expl" hidden>写回时若崩溃，必须保留已提交的重做数据。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>为什么重复赋值是安全的？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">更大的磁盘</button></li><li><button type="button" class="quiz-opt" data-i="1">幂等性</button></li><li><button type="button" class="quiz-opt" data-i="2">较长文件名</button></li></ol><div class="quiz-expl" hidden>两次设为同一个值不会再改变结果。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">页面置换与工作集</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目：当调度器遇到缺页</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

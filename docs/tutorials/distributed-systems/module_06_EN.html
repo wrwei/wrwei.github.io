@@ -1,0 +1,96 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Can replicas merge without a leader? · Distributed Systems</title>
+  <meta name="description" content="Two doors count arrivals while disconnected. Each sends a snapshot twice. Recover the total without losing a visit or counting one twice.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="distributed-systems" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Distributed Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Did the service act twice?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which event could have influenced this one?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How many replicas must answer?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Can a new leader choose a different seat?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Two bookings must move together<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Can replicas merge without a leader?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — sell the last ticket while disconnected<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Distributed systems reference sheet</a><a href="glossary_EN.html">Distributed systems glossary</a><a href="mistakes_EN.html">Common distributed systems mistakes</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#scalar"><span class="num">1</span><span class="side-t">Which increments have we both seen?</span></a><a href="#components"><span class="num">2</span><span class="side-t">One writer per component</span></a><a href="#limits"><span class="num">3</span><span class="side-t">What exactly converges?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Distributed systems reference sheet</a><a href="glossary_EN.html">Distributed systems glossary</a><a href="mistakes_EN.html">Common distributed systems mistakes</a><a href="distributed-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Distributed Systems · Commit and convergence</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Can replicas merge without a leader?</h1>
+  <p class="module-lead">Two doors count arrivals while disconnected. Each sends a snapshot twice. Recover the total without losing a visit or counting one twice.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Componentwise maximum and induction</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Show why adding or maximising scalar totals fails</li><li>Implement a state-based grow-only counter</li><li>Prove convergence and state the necessary delivery condition</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scalar"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Which increments have we both seen?</h2></div>
+<p>The doors start from zero. A admits two people and B admits one independently. The maximum of their totals is two, losing B’s contribution. Adding gives three this time. Now send B’s snapshot twice. Adding it twice gives four. A single number obscures which events two reports share. We need a representation in which overlap is known.</p>
+<span class="section-anchor" id="components"></span>
+<div class="section-header"><span class="section-num">2</span><h2>One writer per component</h2></div>
+<p>Fix the doors and give each a durable component initially zero. Only A increments component A. Only B increments component B. Each replica holds its latest knowledge of all components and merges by coordinatewise maximum. Query by summing the entries. A count <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> from one door represents a prefix of its first <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> admissions. Two prefixes from the same door overlap in the shorter prefix. Their union is the longer one. Different doors own disjoint event sets. As in <a href="module_02_EN.html#vectors">vector clocks</a>, identity matters. Here only actual admissions increment a component.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Deliver an old snapshot after a newer one</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+def merge(a,b):
+    return tuple(max(x,y) for x,y in zip(a,b))
+
+def receive(messages):
+    state = (0,0)
+    for msg in messages:
+        state = merge(state,msg)
+    return state
+
+messages = [(1,0), (2,0), (0,1), (0,1)]
+outcomes = {receive(p) for p in permutations(messages)}
+assert outcomes == {(2,1)}
+print(len(outcomes), sum(receive(messages)))
+print(receive(messages[:1] + messages[2:]))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+<span class="py-kw">def</span> <span class="py-def">merge</span>(a,b):
+    <span class="py-kw">return</span> <span class="py-bi">tuple</span>(<span class="py-bi">max</span>(x,y) <span class="py-kw">for</span> x,y <span class="py-kw">in</span> <span class="py-bi">zip</span>(a,b))
+
+<span class="py-kw">def</span> <span class="py-def">receive</span>(messages):
+    state = (<span class="py-num">0</span>,<span class="py-num">0</span>)
+    <span class="py-kw">for</span> msg <span class="py-kw">in</span> messages:
+        state = <span class="py-fn">merge</span>(state,msg)
+    <span class="py-kw">return</span> state
+
+messages = [(<span class="py-num">1</span>,<span class="py-num">0</span>), (<span class="py-num">2</span>,<span class="py-num">0</span>), (<span class="py-num">0</span>,<span class="py-num">1</span>), (<span class="py-num">0</span>,<span class="py-num">1</span>)]
+outcomes = {<span class="py-fn">receive</span>(p) <span class="py-kw">for</span> p <span class="py-kw">in</span> <span class="py-fn">permutations</span>(messages)}
+<span class="py-kw">assert</span> outcomes == {(<span class="py-num">2</span>,<span class="py-num">1</span>)}
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(outcomes), <span class="py-bi">sum</span>(<span class="py-fn">receive</span>(messages)))
+<span class="py-bi">print</span>(<span class="py-fn">receive</span>(messages[:<span class="py-num">1</span>] + messages[<span class="py-num">2</span>:]))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>1 3
+(1, 1)</code></pre></div>
+<p>The second result omits the only report covering A’s second admission. Reordering and duplicate tolerance give no information about a permanently missing increment. A later snapshot containing that component would be enough.</p>
+</div>
+<span class="section-anchor" id="limits"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What exactly converges?</h2></div>
+<p>For numbers, maximum is associative, commutative and idempotent. Applying it independently in every coordinate preserves all three properties. Consequently the final state depends only on the set of received states, irrespective of order, batching and repeats. This is a state-based <strong>conflict-free replicated data type</strong>. After updates cease, if every final component eventually reaches each remaining replica directly or indirectly, all converge to the vector of final counts. During a partition the totals can differ.</p>
+<p>If two devices independently increment the same component from 4 to 5, merging yields 5 instead of 6. Never clone a writer identity across active devices. Restoring a stale component after losing durable state has a similar danger.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">More doors</span></div>
+<p>Merge <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(4,0,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>3</mn><mo separator="true">,</mo><mn>5</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(3,5,1)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> What is the total?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The result is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mn>5</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">(4,5,2)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> with total 11. Replaying either input changes nothing.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">An exit gate</span></div>
+<p>Why is decrementing an entry incompatible with this merge?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>An old larger snapshot would undo the decrement. Keep a second grow-only vector for departures and subtract its total when reading. This alone cannot enforce a nonnegative result under arbitrary independent updates.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">No direct contact</span></div>
+<p>If A sends its final state only to B and B later sends a merged state to C, can C learn all of A’s admissions?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Yes. B’s merged A component contains the final A count. Componentwise maximum carries that information to C without replaying each admission.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does merging a snapshot with itself do?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Preserves the snapshot</button></li><li><button type="button" class="quiz-opt" data-i="1">Doubles the total</button></li><li><button type="button" class="quiz-opt" data-i="2">Increments the local component</button></li></ol><div class="quiz-expl" hidden>Maximum is idempotent.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which operation computes the displayed count?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Maximum across components</button></li><li><button type="button" class="quiz-opt" data-i="1">Sum all incoming snapshots</button></li><li><button type="button" class="quiz-opt" data-i="2">Sum across components</button></li></ol><div class="quiz-expl" hidden>Each component covers a different door.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which condition supports final convergence?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">All clocks display identical times.</button></li><li><button type="button" class="quiz-opt" data-i="1">Every final component eventually reaches each survivor.</button></li><li><button type="button" class="quiz-opt" data-i="2">Snapshots are sent exactly once.</button></li></ol><div class="quiz-expl" hidden>A later snapshot can subsume an earlier one.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Two bookings must move together</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — sell the last ticket while disconnected</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

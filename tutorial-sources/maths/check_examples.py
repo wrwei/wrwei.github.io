@@ -40,11 +40,13 @@ class Output(HTMLParser):
         return [line.rstrip() for block in self.blocks for line in block.rstrip().splitlines()]
 
 
-def check(directory):
+def check(directory, folders=None):
     source = Path(__file__).resolve().parent.parent
     scripts = courses = 0
     errors = []
-    for folder, *_ in MATHS.values():
+    if folders is None:
+        folders = [row[0] for row in MATHS.values()]
+    for folder in folders:
         config = source / folder / "course.json"
         # Include courses using the shared renderer with standard-library-only examples.
         if not config.is_file() or json.loads(config.read_text())["pythonRequirements"]:

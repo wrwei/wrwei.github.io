@@ -1,0 +1,33 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes · Software Engineering</title>
+  <meta name="description" content="Use the smallest example that exposes the difference between an intended policy and the current implementation.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="software-engineering" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Software Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a request into acceptance criteria<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Design the boundary that owns the invariant<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tests with an independent oracle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Change a data format while old clients still run<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A retry is part of the interface<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Release evidence and reliability budgets<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a rehearsal-room booking service<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#design"><span class="num">1</span><span class="side-t">Policy and state</span></a><a href="#delivery"><span class="num">2</span><span class="side-t">Migration and release</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="software-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Software Engineering · Reference</div>
+  <h1 class="module-title">Common mistakes</h1>
+  <p class="module-lead">Use the smallest example that exposes the difference between an intended policy and the current implementation.</p></div>
+  <div class="content"><span class="section-anchor" id="design"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Policy and state</h2></div>
+<p><strong>Counting both endpoints.</strong> The request <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>47</mn><mo separator="true">,</mo><mn>48</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[47,48)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">47</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">48</span><span class="mclose">)</span></span></span></span> uses one slot. Treating 48 as an occupied slot would extend the day. Revisit <a href="module_01_EN.html#decision">R1</a>.</p>
+<p><strong>Trusting an earlier availability result.</strong> A second caller may book the room before the write. Check again inside <a href="module_02_EN.html#race">the atomic operation</a>.</p>
+<p><strong>Reusing the production comparison as the expected answer.</strong> Changing one inequality can break both copies. Compare with <a href="module_03_EN.html#enumerate">explicit occupied slots</a>.</p>
+<span class="section-anchor" id="delivery"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Migration and release</h2></div>
+<p><strong>Recomputing an exclusive end from itself.</strong> Repeated migrations add time to a booking. Use the original inclusive end and detect disagreements.</p>
+<p><strong>Issuing a new ID after a timeout.</strong> A new ID describes a fresh attempt. To recover an uncertain decision, retry with the <a href="module_05_EN.html#receipt">saved ID and parameters</a>.</p>
+<p><strong>Counting only received replies.</strong> A service that drops difficult requests could appear excellent. Start the denominator from requests issued and include timeouts as defined in <a href="module_06_EN.html#indicator">the release rehearsal</a>.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Software Engineering</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

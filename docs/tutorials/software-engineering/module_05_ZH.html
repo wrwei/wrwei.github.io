@@ -1,0 +1,128 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>把重试纳入接口约定 · 软件工程</title>
+  <meta name="description" content="预约已经保存，响应却没有送达。用户再次按下按钮。为了给出一致的答复，服务必须记住什么？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="software-engineering" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">软件工程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>把需求变成验收条件<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>由谁负责维护不变式<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>用独立的判定依据测试<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>旧客户端仍在运行时更改数据格式<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>把重试纳入接口约定<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>发布证据与可靠性预算<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：发布排练室预约服务<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#histories"><span class="num">1</span><span class="side-t">超时究竟说明什么？</span></a><a href="#receipt"><span class="num">2</span><span class="side-t">精确定义重复调用</span></a><a href="#failures"><span class="num">3</span><span class="side-t">评审故障发生的位置</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">软件工程 · 测试与变更</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>把重试纳入接口约定</h1>
+  <p class="module-lead">预约已经保存，响应却没有送达。用户再次按下按钮。为了给出一致的答复，服务必须记住什么？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 2 和 4，以及请求与响应消息</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>解释都可能造成超时的两种历史</li><li>区分重试和新的预约尝试</li><li>规定如何原子地持久化决策与回执</li></ul></section>
+  <div class="content"><span class="section-anchor" id="histories"></span>
+<div class="section-header"><span class="section-num">1</span><h2>超时究竟说明什么？</h2></div>
+<p>客户端请求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>6</mn><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">[6,8)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>在历史 A 中，请求在处理前丢失。在历史 B 中，服务器提交了预约，响应却丢失。两种情况下客户端都因为没有响应而停止等待。如果把重试当作新请求，A 可能得到 <code>accepted</code>，B 可能得到 <code>busy</code>，虽然在这两种预约成功的情形中使用权都归该客户端。超时意味着结果尚未确定。</p>
+<p>增加 <strong>R4</strong>。客户端在发送前为一次逻辑尝试分配请求标识。重试时沿用该标识与相同参数。新的尝试使用新标识。在单个客户端的一天记录范围内保留一张回执，将原参数与原结果关联起来。这里仅考虑合法区间。项目中还会处理不合法的整数边界。</p>
+<span class="section-anchor" id="receipt"></span>
+<div class="section-header"><span class="section-num">2</span><h2>精确定义重复调用</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>该标识的已存回执</th>
+<th>请求</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无</td>
+<td>任意合法区间</td>
+<td>作决定并保存结果</td>
+</tr>
+<tr>
+<td>有</td>
+<td>参数相同</td>
+<td>返回原结果</td>
+</tr>
+<tr>
+<td>有</td>
+<td>参数不同</td>
+<td>返回 <code>conflict</code> 并保留原记录</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">丢弃响应后重复调用</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def request(state, key, pair):
+    rows, receipts = state
+    if key in receipts:
+        old_pair, status = receipts[key]
+        return state, status if pair == old_pair else &quot;conflict&quot;
+    s, e = pair
+    busy = any(max(s, a) &lt; min(e, b) for a, b in rows)
+    status = &quot;busy&quot; if busy else &quot;accepted&quot;
+    updated = rows if busy else rows + (pair,)
+    return (updated, {**receipts, key: (pair, status)}), status
+
+state, lost = request(((), {}), &quot;A&quot;, (6, 8))
+saved = state
+for key, pair in [(&quot;A&quot;,(6,8)), (&quot;A&quot;,(8,9)), (&quot;B&quot;,(6,8)), (&quot;A&quot;,(6,8))]:
+    state, reply = request(state, key, pair)
+    print(key, pair, reply, len(state[0]), len(state[1]))
+assert state[0] == ((6,8),)
+assert request(saved, &quot;A&quot;, (6,8)) == (saved, lost)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">request</span>(state, key, pair):
+    rows, receipts = state
+    <span class="py-kw">if</span> key <span class="py-kw">in</span> receipts:
+        old_pair, status = receipts[key]
+        <span class="py-kw">return</span> state, status <span class="py-kw">if</span> pair == old_pair <span class="py-kw">else</span> <span class="py-str">&quot;conflict&quot;</span>
+    s, e = pair
+    busy = <span class="py-bi">any</span>(<span class="py-bi">max</span>(s, a) &lt; <span class="py-bi">min</span>(e, b) <span class="py-kw">for</span> a, b <span class="py-kw">in</span> rows)
+    status = <span class="py-str">&quot;busy&quot;</span> <span class="py-kw">if</span> busy <span class="py-kw">else</span> <span class="py-str">&quot;accepted&quot;</span>
+    updated = rows <span class="py-kw">if</span> busy <span class="py-kw">else</span> rows + (pair,)
+    <span class="py-kw">return</span> (updated, {**receipts, key: (pair, status)}), status
+
+state, lost = <span class="py-fn">request</span>(((), {}), <span class="py-str">&quot;A&quot;</span>, (<span class="py-num">6</span>, <span class="py-num">8</span>))
+saved = state
+<span class="py-kw">for</span> key, pair <span class="py-kw">in</span> [(<span class="py-str">&quot;A&quot;</span>,(<span class="py-num">6</span>,<span class="py-num">8</span>)), (<span class="py-str">&quot;A&quot;</span>,(<span class="py-num">8</span>,<span class="py-num">9</span>)), (<span class="py-str">&quot;B&quot;</span>,(<span class="py-num">6</span>,<span class="py-num">8</span>)), (<span class="py-str">&quot;A&quot;</span>,(<span class="py-num">6</span>,<span class="py-num">8</span>))]:
+    state, reply = <span class="py-fn">request</span>(state, key, pair)
+    <span class="py-bi">print</span>(key, pair, reply, <span class="py-bi">len</span>(state[<span class="py-num">0</span>]), <span class="py-bi">len</span>(state[<span class="py-num">1</span>]))
+<span class="py-kw">assert</span> state[<span class="py-num">0</span>] == ((<span class="py-num">6</span>,<span class="py-num">8</span>),)
+<span class="py-kw">assert</span> <span class="py-fn">request</span>(saved, <span class="py-str">&quot;A&quot;</span>, (<span class="py-num">6</span>,<span class="py-num">8</span>)) == (saved, lost)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>A (6, 8) accepted 1 1
+A (8, 9) conflict 1 1
+B (6, 8) busy 1 2
+A (6, 8) accepted 1 2</code></pre></div>
+<p>第一次重复 A 得到原来的成功结果。把 A 用于另一个区间会造成冲突，即使那个区间空闲也一样。B 是新的尝试，因此得到 <code>busy</code> 是合理的。程序返回一对新集合来模拟一次状态迁移，假设调用者原子地安装这对集合。</p>
+</div>
+<span class="section-anchor" id="failures"></span>
+<div class="section-header"><span class="section-num">3</span><h2>评审故障发生的位置</h2></div>
+<p>若分开写预约与回执，在两次写入之间崩溃，就会出现类似历史 B 的情况，却没有 A 的决策记录。若颠倒写入顺序，又可能出现成功回执对应的房间从未被预约。存储约定必须让同一个事务覆盖查找、冲突检测、预约与回执。重试时读取已提交的结果，若事务已回滚，则重新尝试。</p>
+<p>应限制重试次数，并在承诺的重试窗口内保留回执。若客户端丢失已存标识，就无法依靠原结果重放。多客户端服务还应把客户端和日期纳入回执键。事务外发送的电子邮件需要独立的投递策略。R4 只涉及预约和响应。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">统计记录</span></div>
+<p>脚本结束后有多少预约和回执？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>有一条预约。A 有一张成功回执，B 有一张拒绝回执。尝试用不同参数复用 A 既不会产生预约，也不会产生回执。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">拒绝后保留标识</span></div>
+<p>新版本允许取消预约，先前被拒绝的时段现在空闲了。原请求标识应改为返回 <code>accepted</code> 吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>在 R4 的窗口内，原标识仍返回最初的拒绝。新的逻辑尝试需要新标识。否则一次重试就可能创建用户并未打算重新申请的预约。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">保留期的边界</span></div>
+<p>服务承诺在 24 小时内可重放结果，却在午夜删除所有回执。给出失败时序和修复办法。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>在 23:59 提交，两分钟后重试，记录已经消失。每张回执至少保留到提交后 24 小时，还要处理正在进行的重试，并在键中保留原日期。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>超时能确定什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">截止时未收到响应。</button></li><li><button type="button" class="quiz-opt" data-i="1">事务失败。</button></li><li><button type="button" class="quiz-opt" data-i="2">事务已提交。</button></li></ol><div class="quiz-expl" hidden>两种历史都符合观察。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>相同标识却带有不同参数时应怎样处理？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">悄悄覆盖</button></li><li><button type="button" class="quiz-opt" data-i="1">空闲就接受</button></li><li><button type="button" class="quiz-opt" data-i="2">返回冲突</button></li></ol><div class="quiz-expl" hidden>标识已经属于原请求。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>成功时什么必须一起提交？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">页面及其颜色</button></li><li><button type="button" class="quiz-opt" data-i="1">预约与回执</button></li><li><button type="button" class="quiz-opt" data-i="2">两封独立邮件</button></li></ol><div class="quiz-expl" hidden>否则崩溃可能拆开同一次逻辑决定。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">旧客户端仍在运行时更改数据格式</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">发布证据与可靠性预算</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

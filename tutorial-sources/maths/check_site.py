@@ -15,10 +15,12 @@ from zipfile import ZipFile
 class Outline(HTMLParser):
     """Read catalogue headings or the equivalent labels in the tutorial menu."""
 
-    def __init__(self, path, menu=False):
+    def __init__(self, path, menu=False, category="mathematics"):
         super().__init__()
         self.items = []
         self.menu = menu
+        self.category = category
+        self.in_category = False
         self.in_branch = False
         self.pending = None
         self.feed(path.read_text(encoding="utf-8"))
@@ -30,6 +32,10 @@ class Outline(HTMLParser):
                 self.pending = tag
             return
         attributes = dict(attrs)
+        if tag == "section":
+            self.in_category = attributes.get("id") == self.category
+        if not self.in_category:
+            return
         if tag == "details":
             self.in_branch = "rw-branch" in attributes.get("class", "").split()
         if self.in_branch:
@@ -39,6 +45,8 @@ class Outline(HTMLParser):
                 self.pending = "h3"
 
     def handle_endtag(self, tag):
+        if tag == "section":
+            self.in_category = False
         if tag == "details":
             self.in_branch = False
 
@@ -80,11 +88,8 @@ def parse(path):
     return Page(path)
 
 
-def check_catalogue(site):
-    root = site.resolve()
-    base = root / "tutorials"
-    issues = []
-    checked = Counter()
+def page_checks(root, issues, checked):
+    """Build link and markup checks shared by subject catalogues."""
 
     def require(condition, where, problem):
         if not condition:
@@ -112,6 +117,16 @@ def check_catalogue(site):
             elif url.fragment and dest.suffix == ".html":
                 require(unquote(url.fragment) in parse(dest).ids, path, f"missing anchor {href}")
         return data
+
+    return require, verify
+
+
+def check_catalogue(site):
+    root = site.resolve()
+    base = root / "tutorials"
+    issues = []
+    checked = Counter()
+    require, verify = page_checks(root, issues, checked)
 
     # The generated topic index is the catalogue of active series. The other
     # courses linked in the index are related examples and have separate checks.

@@ -1,0 +1,126 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>在明确的约定下优化 · 编译原理</title>
+  <meta name="description" content="两条路径都会产生结果。判断能否安全地把它换成 7，再从后往前删除无人使用的计算。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="compilers" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">编译原理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从字符到词法单元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>知道何时停下的语法分析器<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>把每次名字使用关联到声明<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>中间代码与控制流<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>在明确的约定下优化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>选择适合寄存器数量的计算顺序<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：用两条路径核对编译结果<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#constants"><span class="num">1</span><span class="side-t">先证明值是什么</span></a><a href="#live"><span class="num">2</span><span class="side-t">从可观察结果出发</span></a><a href="#boundaries"><span class="num">3</span><span class="side-t">还有什么可观察的行为？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="compilers-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">编译原理 · 中间代码</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>在明确的约定下优化</h1>
+  <p class="module-lead">两条路径都会产生结果。判断能否安全地把它换成 7，再从后往前删除无人使用的计算。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 模块 4 的三地址代码与分支</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>沿可达路径把常量传播到合流点</li><li>计算直线代码中的活跃名字</li><li>找出忽略副作用的改写反例</li></ul></section>
+  <div class="content"><span class="section-anchor" id="constants"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先证明值是什么</h2></div>
+<p><strong>常量折叠</strong>在编译期对操作数已知的运算求值。<strong>常量传播</strong>把已知值传到使用处。在 <code>t0 = 2 + 3</code>、<code>t1 = t0 - 1</code>、<code>t2 = t0 * t1</code> 中，先把和折叠为 5，再把 5 代入后续运算。继续折叠依次得到 4 和 20。本模型的数学整数在编译期和运行期遵循相同的算术规则。</p>
+<div class="box box-example"><div class="box-label">例 5.1<span class="box-title">合流点的一致性</span></div>
+<p>模块 4 中的传入值是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 和 7。只知道 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 是整数，结果仍然未知。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">n=6\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>只有 T 边可达，其值为 7。若源程序保证 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>∈</mo><mo stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>6</mn><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">n\in\{0,6\}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>两条边都可能走到，但都会提供 7。此时可直接返回 14。用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 检查就能看出前提的重要性。</p>
+</div>
+<span class="section-anchor" id="live"></span>
+<div class="section-header"><span class="section-num">2</span><h2>从可观察结果出发</h2></div>
+<p>若从某处出发，存在一条路径在名字的当前值被覆盖前使用它，就说这个名字在该处<strong>活跃</strong>。对于以返回结尾的直线基本块，从返回的名字出发逆向扫描指令。若需要目标名字，就保留其定义，从所需集合中删除该名字，再加入操作数中属于名字的那些。若目标未被使用且运算无副作用又总能返回，就删除该指令，无需加入其操作数。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">对比原基本块与缩短后的基本块</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from operator import add, sub, mul
+
+ops = {&quot;+&quot;: add, &quot;-&quot;: sub, &quot;*&quot;: mul}
+code = [(&quot;a&quot;, &quot;+&quot;, &quot;n&quot;, 1), (&quot;b&quot;, &quot;*&quot;, &quot;a&quot;, 9),
+        (&quot;c&quot;, &quot;-&quot;, &quot;a&quot;, 3), (&quot;d&quot;, &quot;+&quot;, &quot;b&quot;, 2),
+        (&quot;result&quot;, &quot;*&quot;, &quot;c&quot;, 2)]
+
+def prune(block):
+    needed = {&quot;result&quot;}
+    kept = []
+    for dst, op, x, y in reversed(block):
+        if dst in needed:
+            kept.append((dst, op, x, y))
+            needed.remove(dst)
+            needed.update(v for v in (x, y) if isinstance(v, str))
+    return kept[::-1]
+
+def run(block, n):
+    env = {&quot;n&quot;: n}
+    def get(v):
+        return env[v] if isinstance(v, str) else v
+    for dst, op, x, y in block:
+        env[dst] = ops[op](get(x), get(y))
+    return env[&quot;result&quot;]
+
+short = prune(code)
+print(short)
+for n in range(-20, 21):
+    assert run(short, n) == run(code, n) == 2 * (n - 2)
+print(run(short, 8))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> operator <span class="py-kw">import</span> add, sub, mul
+
+ops = {<span class="py-str">&quot;+&quot;</span>: add, <span class="py-str">&quot;-&quot;</span>: sub, <span class="py-str">&quot;*&quot;</span>: mul}
+code = [(<span class="py-str">&quot;a&quot;</span>, <span class="py-str">&quot;+&quot;</span>, <span class="py-str">&quot;n&quot;</span>, <span class="py-num">1</span>), (<span class="py-str">&quot;b&quot;</span>, <span class="py-str">&quot;*&quot;</span>, <span class="py-str">&quot;a&quot;</span>, <span class="py-num">9</span>),
+        (<span class="py-str">&quot;c&quot;</span>, <span class="py-str">&quot;-&quot;</span>, <span class="py-str">&quot;a&quot;</span>, <span class="py-num">3</span>), (<span class="py-str">&quot;d&quot;</span>, <span class="py-str">&quot;+&quot;</span>, <span class="py-str">&quot;b&quot;</span>, <span class="py-num">2</span>),
+        (<span class="py-str">&quot;result&quot;</span>, <span class="py-str">&quot;*&quot;</span>, <span class="py-str">&quot;c&quot;</span>, <span class="py-num">2</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">prune</span>(block):
+    needed = {<span class="py-str">&quot;result&quot;</span>}
+    kept = []
+    <span class="py-kw">for</span> dst, op, x, y <span class="py-kw">in</span> <span class="py-bi">reversed</span>(block):
+        <span class="py-kw">if</span> dst <span class="py-kw">in</span> needed:
+            kept.<span class="py-fn">append</span>((dst, op, x, y))
+            needed.<span class="py-fn">remove</span>(dst)
+            needed.<span class="py-fn">update</span>(v <span class="py-kw">for</span> v <span class="py-kw">in</span> (x, y) <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(v, str))
+    <span class="py-kw">return</span> kept[::-<span class="py-num">1</span>]
+
+<span class="py-kw">def</span> <span class="py-def">run</span>(block, n):
+    env = {<span class="py-str">&quot;n&quot;</span>: n}
+    <span class="py-kw">def</span> <span class="py-def">get</span>(v):
+        <span class="py-kw">return</span> env[v] <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(v, str) <span class="py-kw">else</span> v
+    <span class="py-kw">for</span> dst, op, x, y <span class="py-kw">in</span> block:
+        env[dst] = ops[op](<span class="py-fn">get</span>(x), <span class="py-fn">get</span>(y))
+    <span class="py-kw">return</span> env[<span class="py-str">&quot;result&quot;</span>]
+
+short = <span class="py-fn">prune</span>(code)
+<span class="py-bi">print</span>(short)
+<span class="py-kw">for</span> n <span class="py-kw">in</span> <span class="py-bi">range</span>(-<span class="py-num">20</span>, <span class="py-num">21</span>):
+    <span class="py-kw">assert</span> <span class="py-fn">run</span>(short, n) == <span class="py-fn">run</span>(code, n) == <span class="py-num">2</span> * (n - <span class="py-num">2</span>)
+<span class="py-bi">print</span>(<span class="py-fn">run</span>(short, <span class="py-num">8</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[('a', '+', 'n', 1), ('c', '-', 'a', 3), ('result', '*', 'c', 2)]
+12</code></pre></div>
+<p>逆向扫描先删去 <code>d</code>。这样 <code>b</code> 的唯一使用也消失了，所以 <code>b</code> 也能删除。保留的指令链对任意整数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2((n+1)-3)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">((</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这个代数论证覆盖了 41 个测试输入之外的情况。</p>
+</div>
+<span class="section-anchor" id="boundaries"></span>
+<div class="section-header"><span class="section-num">3</span><h2>还有什么可观察的行为？</h2></div>
+<p>假设新增的 <code>read</code> 指令会推进输入流。若程序返回第二次读取的值，删去结果未使用的第一次读取，在输入流 <code>[8, 3]</code> 上结果就从 3 变成 8。类似地，删除可能失败的除法会消除可观察的错误。上面的优化只适用于有效的直线代码和总有结果的整数运算。有分支时需要合并后继信息，有循环时可能需要反复分析。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">是否活跃？</span></div>
+<p>在精简后的程序中，定义 <code>c</code> 之前需要哪些名字？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>只有 <code>a</code>。定义 <code>c</code> 使用 <code>a</code> 和字面量 3，最后的乘法只需 <code>c</code> 及一个字面量。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">错误的常量</span></div>
+<p>对合流点例子，输入 1 时直接返回 14 的误差有多大？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>非零路径返回 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(1+1)\cdot2=4\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>替换后多了 10。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">跨分支传播</span></div>
+<p>一个值在一个可能的后继中需要，在另一个中不用。保守的活跃性分析应取后继集合的并集还是交集？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>取并集。一种可能的未来使用就足以保留该值。取交集可能删除第一个后继能用到的唯一定义。φ 的使用要计入对应的传入边。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>什么是折叠？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">提前计算值已知的运算</button></li><li><button type="button" class="quiz-opt" data-i="1">给变量改名</button></li><li><button type="button" class="quiz-opt" data-i="2">随机选择路径</button></li></ol><div class="quiz-expl" hidden>这里要求两个操作数都有所需的已知值。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>这里按什么方向寻找未使用的结果？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">字母顺序</button></li><li><button type="button" class="quiz-opt" data-i="1">源代码行长度顺序</button></li><li><button type="button" class="quiz-opt" data-i="2">从返回点向前</button></li></ol><div class="quiz-expl" hidden>后面的使用使之前的结果成为必需。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪种删除需要额外论证？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">未使用的纯加法</button></li><li><button type="button" class="quiz-opt" data-i="1">未使用的流读取</button></li><li><button type="button" class="quiz-opt" data-i="2">未使用的纯乘法</button></li></ol><div class="quiz-expl" hidden>读取会改变后续观察到的结果。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">中间代码与控制流</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">选择适合寄存器数量的计算顺序</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

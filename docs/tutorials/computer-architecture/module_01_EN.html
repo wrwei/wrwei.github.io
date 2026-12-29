@@ -1,0 +1,141 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>One adder, two interpretations · Computer Architecture</title>
+  <meta name="description" content="A sensor reports 127 followed by an increment of one. Why might the display read −128 while the carry lamp stays dark?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-architecture" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Architecture</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>One adder, two interpretations<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>From an instruction byte to a running loop<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When fewer instructions take longer<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Pipelines, forwarding and lost slots<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Caches and colliding addresses<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Vector lanes and the memory limit<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — explain a matrix scan<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#bits"><span class="num">1</span><span class="side-t">Pass a bit to the next column</span></a><a href="#width"><span class="num">2</span><span class="side-t">What fits in eight bits?</span></a><a href="#check"><span class="num">3</span><span class="side-t">Check the circuit against arithmetic</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="computer-architecture-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Architecture · Bits and instructions</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>One adder, two interpretations</h1>
+  <p class="module-lead">A sensor reports 127 followed by an increment of one. Why might the display read −128 while the carry lamp stays dark?</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Binary place value and Python loops</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Construct an adder from a one-bit truth table</li><li>Decode the same bits as unsigned or signed data</li><li>Detect carry and signed overflow independently</li></ul></section>
+  <div class="content"><span class="section-anchor" id="bits"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Pass a bit to the next column</h2></div>
+<p>Wire values in our model are 0 or 1. AND returns 1 when both inputs are 1, OR when either or both are 1, XOR when exactly one is 1. Add two bits <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span></span></span></span> and a carry <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> from the column on the right. A <strong>full adder</strong> must produce the low bit <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> and the outgoing carry <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> such that <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo>=</mo><mi>s</mi><mo>+</mo><mn>2</mn><mi>d</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">a+b+c=s+2d\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">2</span><span class="mord mathnormal">d</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Grouping input rows by how many wires are high gives the whole truth table.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ones</th>
+<th><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span></th>
+<th><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>This makes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> the XOR of all three inputs. A carry is generated if <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> are both set, or propagated if exactly one is set and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">c=1\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Wire each carry to the next higher column. In a ripple adder the signal can have to travel the whole chain, for instance when incrementing a word of ones. A <strong>register</strong> holds a fixed-width value between clock edges. It captures the result after the combinational logic has had time to settle.</p>
+<span class="section-anchor" id="width"></span>
+<div class="section-header"><span class="section-num">2</span><h2>What fits in eight bits?</h2></div>
+<p>Multiplying each column equation by its place value and adding cancels all internal carries. With initial carry zero, the unsigned input sum equals the stored result plus 256 times the last carry. Discarding that carry implements arithmetic modulo 256.</p>
+<p>For <strong>two’s complement</strong>, change the weight of the top bit from 128 to −128. Decode an unsigned pattern <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">u\ge128</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128</span></span></span></span> as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>−</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">u-256</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">256</span></span></span></span> and leave smaller values alone. The range becomes −128 through 127. Changing an operand by a multiple of 256 leaves the low bits of the sum intact, so the same gates work for both readings.</p>
+<div class="box box-example"><div class="box-label">Example 1.1<span class="box-title">Two warning lamps</span></div>
+<p>127 + 1 gives <code>10000000</code> with carry 0. Two nonnegative operands have produced a negative signed reading. In contrast, <code>11111111</code> plus 1 gives zero with carry 1, exactly right for −1 + 1. Opposite signs cannot overflow a signed addition because the mathematical sum lies between the operands. With like signs a reversal of sign detects precisely the unrepresentable sums.</p>
+</div>
+<span class="section-anchor" id="check"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Check the circuit against arithmetic</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Test all pairs of input bytes</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def add(a, b):
+    carry = word = 0
+    for i in range(8):
+        x, y = (a &gt;&gt; i) &amp; 1, (b &gt;&gt; i) &amp; 1
+        word |= (x ^ y ^ carry) &lt;&lt; i
+        carry = (x &amp; y) | ((x ^ y) &amp; carry)
+    overflow = (a &lt; 128) == (b &lt; 128) != (word &lt; 128)
+    return word, carry, overflow
+
+def signed(x):
+    return x if x &lt; 128 else x - 256
+
+for x in range(256):
+    for y in range(256):
+        z, c, v = add(x, y)
+        exact = signed(x) + signed(y)
+        assert z + 256*c == x + y
+        assert v == (not -128 &lt;= exact &lt;= 127)
+
+for pair in [(127, 1), (255, 1), (128, 128)]:
+    print(pair, add(*pair))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">add</span>(a, b):
+    carry = word = <span class="py-num">0</span>
+    <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">8</span>):
+        x, y = (a &gt;&gt; i) &amp; <span class="py-num">1</span>, (b &gt;&gt; i) &amp; <span class="py-num">1</span>
+        word |= (x ^ y ^ carry) &lt;&lt; i
+        carry = (x &amp; y) | ((x ^ y) &amp; carry)
+    overflow = (a &lt; <span class="py-num">128</span>) == (b &lt; <span class="py-num">128</span>) != (word &lt; <span class="py-num">128</span>)
+    <span class="py-kw">return</span> word, carry, overflow
+
+<span class="py-kw">def</span> <span class="py-def">signed</span>(x):
+    <span class="py-kw">return</span> x <span class="py-kw">if</span> x &lt; <span class="py-num">128</span> <span class="py-kw">else</span> x - <span class="py-num">256</span>
+
+<span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">256</span>):
+    <span class="py-kw">for</span> y <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">256</span>):
+        z, c, v = <span class="py-fn">add</span>(x, y)
+        exact = <span class="py-fn">signed</span>(x) + <span class="py-fn">signed</span>(y)
+        <span class="py-kw">assert</span> z + <span class="py-num">256</span>*c == x + y
+        <span class="py-kw">assert</span> v == (<span class="py-kw">not</span> -<span class="py-num">128</span> &lt;= exact &lt;= <span class="py-num">127</span>)
+
+<span class="py-kw">for</span> pair <span class="py-kw">in</span> [(<span class="py-num">127</span>, <span class="py-num">1</span>), (<span class="py-num">255</span>, <span class="py-num">1</span>), (<span class="py-num">128</span>, <span class="py-num">128</span>)]:
+    <span class="py-bi">print</span>(pair, <span class="py-fn">add</span>(*pair))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(127, 1) (128, 0, True)
+(255, 1) (0, 1, False)
+(128, 128) (0, 1, True)</code></pre></div>
+<p>The chained comparison tests equal input signs and a different output sign. Python integers provide an independent, unbounded reference. This checks the Boolean function on every pair of bytes. No measurement here bounds the time a physical carry takes.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Recover the value</span></div>
+<p>Decode <code>11010110</code> both ways.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Its positive weights sum to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>128</mn><mo>+</mo><mn>64</mn><mo>+</mo><mn>16</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>214</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">128+64+16+4+2=214\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">128</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">64</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">214</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Replacing the leading weight gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>214</mn><mo>−</mo><mn>256</mn><mo>=</mo><mo>−</mo><mn>42</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">214-256=-42\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">214</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">256</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">42</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Both lights</span></div>
+<p>Find equal inputs with carry and signed overflow together.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Use 128 twice. The unsigned sum 256 leaves zero with carry 1. Signed, −128 + (−128) is too small and wraps to zero, flipping the sign bit.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Negation at the boundary</span></div>
+<p>Invert all eight bits of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> and add one, keeping only eight bits. Why is this negation and which nonzero pattern is its own negative?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The inverse is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>255</mn><mo>−</mo><mi>u</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">255-u\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">255</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">u</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> giving <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mo>−</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">256-u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">256</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> after adding one. Equality modulo 256 requires <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>u</mi></mrow><annotation encoding="application/x-tex">2u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mord mathnormal">u</span></span></span></span> divisible by 256. In range only 0 and 128 work. Positive 128 cannot be stored as a signed byte.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>Three high inputs produce which sum bit and carry?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">1 and 1</button></li><li><button type="button" class="quiz-opt" data-i="1">1 and 0</button></li><li><button type="button" class="quiz-opt" data-i="2">0 and 1</button></li></ol><div class="quiz-expl" hidden>Three is one plus twice one.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which signed sum fits eight bits?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">−90 − 40</button></li><li><button type="button" class="quiz-opt" data-i="1">−90 + 89</button></li><li><button type="button" class="quiz-opt" data-i="2">120 + 10</button></li></ol><div class="quiz-expl" hidden>The exact result −1 lies in range.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does the final carry report here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Negative result</button></li><li><button type="button" class="quiz-opt" data-i="1">Register timing error</button></li><li><button type="button" class="quiz-opt" data-i="2">Unsigned sum above 255</button></li></ol><div class="quiz-expl" hidden>The carry has weight 256.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Computer Architecture</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">From an instruction byte to a running loop</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

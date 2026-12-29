@@ -1,0 +1,128 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A retry is part of the interface · Software Engineering</title>
+  <meta name="description" content="A booking is saved but the reply never arrives. The user presses the button again. Decide what the service must remember to answer consistently.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="software-engineering" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Software Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a request into acceptance criteria<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Design the boundary that owns the invariant<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tests with an independent oracle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Change a data format while old clients still run<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>A retry is part of the interface<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Release evidence and reliability budgets<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — release a rehearsal-room booking service<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#histories"><span class="num">1</span><span class="side-t">What did the timeout reveal?</span></a><a href="#receipt"><span class="num">2</span><span class="side-t">Specify repeated calls precisely</span></a><a href="#failures"><span class="num">3</span><span class="side-t">Review the failure points</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="software-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Software Engineering · Testing and change</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>A retry is part of the interface</h1>
+  <p class="module-lead">A booking is saved but the reply never arrives. The user presses the button again. Decide what the service must remember to answer consistently.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Modules 2 and 4, request and response messages</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Explain two histories consistent with a timeout</li><li>Distinguish a retry from a new booking attempt</li><li>Specify atomic persistence of a decision and its receipt</li></ul></section>
+  <div class="content"><span class="section-anchor" id="histories"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What did the timeout reveal?</h2></div>
+<p>Consider a client asking for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>6</mn><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">[6,8)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> In history A the request is lost before processing. In history B the server commits the booking and the response is lost. In both cases the client stops waiting with no response. Retrying as a new request may produce <code>accepted</code> in A and <code>busy</code> in B, even though the client owns the room in either successful booking scenario. A timeout leaves the outcome uncertain.</p>
+<p>Introduce <strong>R4</strong>. Give each logical attempt a request ID before sending. The client reuses the ID and the same parameters on a retry. A new attempt gets a new ID. Within one client’s one-day record, keep a receipt that pairs the original parameters with the original outcome. Here we consider valid intervals only. The project also handles invalid integer bounds.</p>
+<span class="section-anchor" id="receipt"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Specify repeated calls precisely</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stored receipt for this ID</th>
+<th>Request</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Absent</td>
+<td>Any valid interval</td>
+<td>Decide and store the result</td>
+</tr>
+<tr>
+<td>Present</td>
+<td>Same parameters</td>
+<td>Replay the saved result</td>
+</tr>
+<tr>
+<td>Present</td>
+<td>Different parameters</td>
+<td>Return <code>conflict</code> and keep the original</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Repeat a call after discarding its reply</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def request(state, key, pair):
+    rows, receipts = state
+    if key in receipts:
+        old_pair, status = receipts[key]
+        return state, status if pair == old_pair else &quot;conflict&quot;
+    s, e = pair
+    busy = any(max(s, a) &lt; min(e, b) for a, b in rows)
+    status = &quot;busy&quot; if busy else &quot;accepted&quot;
+    updated = rows if busy else rows + (pair,)
+    return (updated, {**receipts, key: (pair, status)}), status
+
+state, lost = request(((), {}), &quot;A&quot;, (6, 8))
+saved = state
+for key, pair in [(&quot;A&quot;,(6,8)), (&quot;A&quot;,(8,9)), (&quot;B&quot;,(6,8)), (&quot;A&quot;,(6,8))]:
+    state, reply = request(state, key, pair)
+    print(key, pair, reply, len(state[0]), len(state[1]))
+assert state[0] == ((6,8),)
+assert request(saved, &quot;A&quot;, (6,8)) == (saved, lost)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">request</span>(state, key, pair):
+    rows, receipts = state
+    <span class="py-kw">if</span> key <span class="py-kw">in</span> receipts:
+        old_pair, status = receipts[key]
+        <span class="py-kw">return</span> state, status <span class="py-kw">if</span> pair == old_pair <span class="py-kw">else</span> <span class="py-str">&quot;conflict&quot;</span>
+    s, e = pair
+    busy = <span class="py-bi">any</span>(<span class="py-bi">max</span>(s, a) &lt; <span class="py-bi">min</span>(e, b) <span class="py-kw">for</span> a, b <span class="py-kw">in</span> rows)
+    status = <span class="py-str">&quot;busy&quot;</span> <span class="py-kw">if</span> busy <span class="py-kw">else</span> <span class="py-str">&quot;accepted&quot;</span>
+    updated = rows <span class="py-kw">if</span> busy <span class="py-kw">else</span> rows + (pair,)
+    <span class="py-kw">return</span> (updated, {**receipts, key: (pair, status)}), status
+
+state, lost = <span class="py-fn">request</span>(((), {}), <span class="py-str">&quot;A&quot;</span>, (<span class="py-num">6</span>, <span class="py-num">8</span>))
+saved = state
+<span class="py-kw">for</span> key, pair <span class="py-kw">in</span> [(<span class="py-str">&quot;A&quot;</span>,(<span class="py-num">6</span>,<span class="py-num">8</span>)), (<span class="py-str">&quot;A&quot;</span>,(<span class="py-num">8</span>,<span class="py-num">9</span>)), (<span class="py-str">&quot;B&quot;</span>,(<span class="py-num">6</span>,<span class="py-num">8</span>)), (<span class="py-str">&quot;A&quot;</span>,(<span class="py-num">6</span>,<span class="py-num">8</span>))]:
+    state, reply = <span class="py-fn">request</span>(state, key, pair)
+    <span class="py-bi">print</span>(key, pair, reply, <span class="py-bi">len</span>(state[<span class="py-num">0</span>]), <span class="py-bi">len</span>(state[<span class="py-num">1</span>]))
+<span class="py-kw">assert</span> state[<span class="py-num">0</span>] == ((<span class="py-num">6</span>,<span class="py-num">8</span>),)
+<span class="py-kw">assert</span> <span class="py-fn">request</span>(saved, <span class="py-str">&quot;A&quot;</span>, (<span class="py-num">6</span>,<span class="py-num">8</span>)) == (saved, lost)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>A (6, 8) accepted 1 1
+A (8, 9) conflict 1 1
+B (6, 8) busy 1 2
+A (6, 8) accepted 1 2</code></pre></div>
+<p>The first repeated A returns the original success. Reusing A for another interval is a conflict, even when that interval would be free. B is a new attempt and legitimately receives <code>busy</code>. The program models a single transition by returning a new pair of collections. It assumes the caller installs that pair atomically.</p>
+</div>
+<span class="section-anchor" id="failures"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Review the failure points</h2></div>
+<p>If bookings and receipts are written separately, a crash between them recreates history B without a record of A’s decision. Reversing the writes could leave a success receipt for a room never reserved. The storage contract must cover lookup, conflict detection, reservation and receipt in one transaction. A retry reads the committed result or tries afresh if the transaction rolled back.</p>
+<p>Bound retries and retain receipts through the promised retry window. If a client loses its saved ID it cannot rely on replay. In a multi-client service include the client and day in the receipt key. An email sent outside the transaction needs its own delivery policy. R4 concerns the booking and response only.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the records</span></div>
+<p>After the script finishes, how many bookings and receipts remain?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>There is one booking. A has one success receipt and B one refusal receipt. The attempted reuse of A with different parameters creates neither a booking nor a receipt.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A reserved key after a refusal</span></div>
+<p>A new version allows cancellations. A previously refused slot becomes free. Should the old request ID now return <code>accepted</code>?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Within R4’s window the old ID still returns the original refusal. A new logical attempt needs a fresh ID. Otherwise retrying could create a booking the user never intended to request again.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">The retention boundary</span></div>
+<p>A service promises replay for 24 hours but deletes all receipts at midnight. Give a failing schedule and a repair.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Commit at 23:59 and retry two minutes later. The record has already disappeared. Retain each receipt until at least 24 hours after its commit, account for retries in progress and keep the original day in the key.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does a timeout establish?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">No reply arrived by the deadline.</button></li><li><button type="button" class="quiz-opt" data-i="1">The transaction failed.</button></li><li><button type="button" class="quiz-opt" data-i="2">The transaction committed.</button></li></ol><div class="quiz-expl" hidden>Both histories fit the observation.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What if the same ID accompanies different parameters?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Silently overwrite</button></li><li><button type="button" class="quiz-opt" data-i="1">Accept if free</button></li><li><button type="button" class="quiz-opt" data-i="2">Return a conflict</button></li></ol><div class="quiz-expl" hidden>The ID belongs to its original request.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What must commit together for success?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The page and its colour</button></li><li><button type="button" class="quiz-opt" data-i="1">The booking and receipt</button></li><li><button type="button" class="quiz-opt" data-i="2">Two independent emails</button></li></ol><div class="quiz-expl" hidden>Otherwise a crash can split the logical decision.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Change a data format while old clients still run</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Release evidence and reliability budgets</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

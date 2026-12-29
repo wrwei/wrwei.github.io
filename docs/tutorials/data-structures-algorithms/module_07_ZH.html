@@ -1,0 +1,144 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：跨会场安排日程 · 数据结构与算法</title>
+  <meta name="description" content="选出报告，并给出能准时到达每个会场的路线。只列出精彩报告，听众可能还在城市的另一头。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="data-structures-algorithms" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">数据结构与算法</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>有重复值的二分查找<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>数组扩容与重建散列表<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>AVL 树与按秩查询<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>优先队列与最短路径<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>最小生成树与并查集<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>带权区间与动态规划<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：跨会场安排日程<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#inputs"><span class="num">1</span><span class="side-t">结束虽早，地点却远</span></a><a href="#state"><span class="num">2</span><span class="side-t">记住最后停在哪里</span></a><a href="#witness"><span class="num">3</span><span class="side-t">核对行程</span></a><a href="#deliver"><span class="num">4</span><span class="side-t">提交自己的案例</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="data-structures-algorithms-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">数据结构与算法 · 有约束的规划</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：跨会场安排日程</h1>
+  <p class="module-lead">选出报告，并给出能准时到达每个会场的路线。只列出精彩报告，听众可能还在城市的另一头。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 Dijkstra 算法与带权区间调度</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>找出前缀论证失效之处</li><li>构造可行转移的有向无环图</li><li>用独立的小规模穷举检验日程</li></ul></section>
+  <div class="content"><span class="section-anchor" id="inputs"></span>
+<div class="section-header"><span class="section-num">1</span><h2>结束虽早，地点却远</h2></div>
+<p>第零分钟你在 X。双向步行时间分别为 X 到 Y 用 3 分钟，Y 到 Z 用 2 分钟，X 到 Z 用 8 分钟。经 Y 中转能将 X 到 Z 的时间缩短到 5 分钟。可以等待，也可在报告开始时准时入场。每场持续时间为正。目标是总价值最大，不要求返回起点。</p>
+<p>X 的报告 A 在 6 结束，Z 的 B 在 7 结束。想赶上 Z 在 8 开始的 C，听完 B 没问题，听完 A 却赶不上。按结束时间排序后，相容的集合中可能有空缺。一个前缀最优方案可能结束在错误的地点。</p>
+<span class="section-anchor" id="state"></span>
+<div class="section-header"><span class="section-num">2</span><h2>记住最后停在哪里</h2></div>
+<p>令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">F[j]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose">]</span></span></span></span> 表示<strong>以报告 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> 结束</strong>的可行方案的最大价值。若且唯若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>+</mo><mi>d</mi><mo stretchy="false">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>v</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>≤</mo><msub><mi>s</mi><mi>j</mi></msub><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">f_i+d(v_i,v_j)\le s_j\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 向 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> 连边，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 为最短步行时间。加入位于 X、结束时间和价值均为 0 的虚拟起点。沿边前进时结束时间严格增加，故可按结束时间处理报告。</p>
+<p>取所有可达前驱的最大值再加 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>j</mi></msub><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">w_j\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>若没有符合条件的前驱，就保持 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> 不可达。每个非空方案都有这样的最后一步。反过来，记录的边也保证这次转移时间足够。最后将所有可达终点的价值与空方案的 0 比较。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用子集穷举核对整体最优值</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from heapq import heappop, heappush
+from itertools import combinations
+g = {'X': {'Y':3,'Z':8}, 'Y': {'X':3,'Z':2}, 'Z': {'X':8,'Y':2}}
+def distances(start):
+    todo, out = [(0,start)], {}
+    while todo:
+        cost,u = heappop(todo)
+        if u in out:
+            continue
+        out[u] = cost
+        for v,w in g[u].items():
+            if v not in out:
+                heappush(todo,(cost+w,v))
+    return out
+d = {v: distances(v) for v in g}
+jobs = [(0,0,'X',0), (1,6,'X',8), (5,7,'Z',5),
+        (8,9,'Z',9), (11,13,'Y',6)]
+def fits(i,j):
+    a,b = jobs[i],jobs[j]
+    return a[1] + d[a[2]].get(b[2], float('inf')) &lt;= b[0]
+best, prev = {0:0}, {}
+for j in range(1,len(jobs)):
+    choices = [(best[i],i) for i in best if fits(i,j)]
+    if choices:
+        score,prev[j] = max(choices)
+        best[j] = score + jobs[j][3]
+last = max(best,key=best.get)
+path = []
+while last:
+    path.append(last)
+    last = prev[last]
+print(d['X'],best,path[::-1])
+def oracle():
+    for count in range(len(jobs)):
+        for plan in combinations(range(1,len(jobs)),count):
+            pairs = zip((0,)+plan,plan)
+            if all(fits(i,j) for i,j in pairs):
+                yield sum(jobs[j][3] for j in plan)
+assert max(oracle()) == max(best.values())">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> heapq <span class="py-kw">import</span> heappop, heappush
+<span class="py-kw">from</span> itertools <span class="py-kw">import</span> combinations
+g = {<span class="py-str">'X'</span>: {<span class="py-str">'Y'</span>:<span class="py-num">3</span>,<span class="py-str">'Z'</span>:<span class="py-num">8</span>}, <span class="py-str">'Y'</span>: {<span class="py-str">'X'</span>:<span class="py-num">3</span>,<span class="py-str">'Z'</span>:<span class="py-num">2</span>}, <span class="py-str">'Z'</span>: {<span class="py-str">'X'</span>:<span class="py-num">8</span>,<span class="py-str">'Y'</span>:<span class="py-num">2</span>}}
+<span class="py-kw">def</span> <span class="py-def">distances</span>(start):
+    todo, out = [(<span class="py-num">0</span>,start)], {}
+    <span class="py-kw">while</span> todo:
+        cost,u = <span class="py-fn">heappop</span>(todo)
+        <span class="py-kw">if</span> u <span class="py-kw">in</span> out:
+            <span class="py-kw">continue</span>
+        out[u] = cost
+        <span class="py-kw">for</span> v,w <span class="py-kw">in</span> g[u].<span class="py-fn">items</span>():
+            <span class="py-kw">if</span> v <span class="py-kw">not</span> <span class="py-kw">in</span> out:
+                <span class="py-fn">heappush</span>(todo,(cost+w,v))
+    <span class="py-kw">return</span> out
+d = {v: <span class="py-fn">distances</span>(v) <span class="py-kw">for</span> v <span class="py-kw">in</span> g}
+jobs = [(<span class="py-num">0</span>,<span class="py-num">0</span>,<span class="py-str">'X'</span>,<span class="py-num">0</span>), (<span class="py-num">1</span>,<span class="py-num">6</span>,<span class="py-str">'X'</span>,<span class="py-num">8</span>), (<span class="py-num">5</span>,<span class="py-num">7</span>,<span class="py-str">'Z'</span>,<span class="py-num">5</span>),
+        (<span class="py-num">8</span>,<span class="py-num">9</span>,<span class="py-str">'Z'</span>,<span class="py-num">9</span>), (<span class="py-num">11</span>,<span class="py-num">13</span>,<span class="py-str">'Y'</span>,<span class="py-num">6</span>)]
+<span class="py-kw">def</span> <span class="py-def">fits</span>(i,j):
+    a,b = jobs[i],jobs[j]
+    <span class="py-kw">return</span> a[<span class="py-num">1</span>] + d[a[<span class="py-num">2</span>]].<span class="py-fn">get</span>(b[<span class="py-num">2</span>], <span class="py-bi">float</span>(<span class="py-str">'inf'</span>)) &lt;= b[<span class="py-num">0</span>]
+best, prev = {<span class="py-num">0</span>:<span class="py-num">0</span>}, {}
+<span class="py-kw">for</span> j <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>,<span class="py-bi">len</span>(jobs)):
+    choices = [(best[i],i) <span class="py-kw">for</span> i <span class="py-kw">in</span> best <span class="py-kw">if</span> <span class="py-fn">fits</span>(i,j)]
+    <span class="py-kw">if</span> choices:
+        score,prev[j] = <span class="py-bi">max</span>(choices)
+        best[j] = score + jobs[j][<span class="py-num">3</span>]
+last = <span class="py-bi">max</span>(best,key=best.get)
+path = []
+<span class="py-kw">while</span> last:
+    path.<span class="py-fn">append</span>(last)
+    last = prev[last]
+<span class="py-bi">print</span>(d[<span class="py-str">'X'</span>],best,path[::-<span class="py-num">1</span>])
+<span class="py-kw">def</span> <span class="py-def">oracle</span>():
+    <span class="py-kw">for</span> count <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(jobs)):
+        <span class="py-kw">for</span> plan <span class="py-kw">in</span> <span class="py-fn">combinations</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>,<span class="py-bi">len</span>(jobs)),count):
+            pairs = <span class="py-bi">zip</span>((<span class="py-num">0</span>,)+plan,plan)
+            <span class="py-kw">if</span> <span class="py-bi">all</span>(<span class="py-fn">fits</span>(i,j) <span class="py-kw">for</span> i,j <span class="py-kw">in</span> pairs):
+                <span class="py-kw">yield</span> <span class="py-bi">sum</span>(jobs[j][<span class="py-num">3</span>] <span class="py-kw">for</span> j <span class="py-kw">in</span> plan)
+<span class="py-kw">assert</span> <span class="py-bi">max</span>(<span class="py-fn">oracle</span>()) == <span class="py-bi">max</span>(best.<span class="py-fn">values</span>())</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>{'X': 0, 'Y': 3, 'Z': 5} {0: 0, 1: 8, 2: 5, 3: 14, 4: 20} [2, 3, 4]</code></pre></div>
+</div>
+<span class="section-anchor" id="witness"></span>
+<div class="section-header"><span class="section-num">3</span><h2>核对行程</h2></div>
+<p>将四场实际报告依次记为 A 到 D。先走 X–Y–Z，时刻 5 抵达，听 B 和 C。再于时刻 9 到 11 从 Z 走到 Y，听 D。价值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>9</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn>20</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">5+9+6=20\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">20</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>选 A 和 D 只有 14。穷举独立检验了选择步骤，但复用了距离表和转移判定。要另用原地图检验这两项。</p>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">4</span><h2>提交自己的案例</h2></div>
+<p>加入至少一个孤立会场、一次平局和一场必须抄近路中转才赶得上的报告。用 Dijkstra 算法保存的前驱给出每次转移的实际步行路线。独立核对沿途边权之和、时刻和价值。至少用十个小案例对照穷举结果。分别报告最短路径预处理代价与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 场报告调度阶段的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> 代价。说明何时优先采用前一课的前缀方法。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">核对余量</span></div>
+<p>听完 A 再去 C 会迟到多久？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>最快在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>5</mn><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">6+5=11</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">11</span></span></span></span> 抵达，比开始时间晚三分钟。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">关闭一条通道</span></div>
+<p>双向关闭 Y 与 Z 之间的通道。现在哪些报告构成最优方案？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>B 已不可达。可于 8 直达 C，但之后无法赶上 D。A 和 D 仍有 14，超过单独选 C。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">返程限制</span></div>
+<p>要求时刻 15 之前或正好在 15 回到 X。修改最后的选择，求解原地图。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>只考虑 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>+</mo><mi>d</mi><mo stretchy="false">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo separator="true">,</mo><mi>X</mi><mo stretchy="false">)</mo><mo>≤</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">f_i+d(v_i,X)\le15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span></span></span></span> 的终点。听完 D 要到 16 才能回来。B 加 C 得 14 分，时刻 14 返回，是可行方案中的最高分。返程只取决于最后一场，所以此前的递推表无需修改。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>为何按结束时间排序就够了？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每次转移都使结束时间增加。</button></li><li><button type="button" class="quiz-opt" data-i="1">价值递增。</button></li><li><button type="button" class="quiz-opt" data-i="2">地图无环。</button></li></ol><div class="quiz-expl" hidden>行程时间非负且报告时长为正，结束时间一定严格增加。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>状态 0 表示什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">不可达报告</button></li><li><button type="button" class="quiz-opt" data-i="1">任意会场</button></li><li><button type="button" class="quiz-opt" data-i="2">位于 X 的起点</button></li></ol><div class="quiz-expl" hidden>它为第一场参加的报告提供前驱。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪种错误可能逃过穷举校验？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅递推遗漏一个可行子集且影响最优值</button></li><li><button type="button" class="quiz-opt" data-i="1">共享的距离算错了</button></li><li><button type="button" class="quiz-opt" data-i="2">最终分数超过所有枚举结果</button></li></ol><div class="quiz-expl" hidden>两种方法都使用了同一份距离数据。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">带权区间与动态规划</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

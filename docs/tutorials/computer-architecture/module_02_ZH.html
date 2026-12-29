@@ -1,0 +1,159 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>从指令字节到循环执行 · 计算机体系结构</title>
+  <meta name="description" content="四字节的倒计时程序为什么会执行八条指令？动手构造一台能解释每一步的机器。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-architecture" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">计算机体系结构</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>一个加法器，两种解释<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>从指令字节到循环执行<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>指令更少，为什么反而更慢<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>流水线、旁路与空拍<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>缓存与地址冲突<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>向量通道与内存带宽限制<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：解释矩阵扫描的性能<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">多种实现共用的接口</span></a><a href="#decode"><span class="num">2</span><span class="side-t">取指、译码与执行</span></a><a href="#trace"><span class="num">3</span><span class="side-t">统计执行过的指令</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computer-architecture-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">计算机体系结构 · 位与指令</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>从指令字节到循环执行</h1>
+  <p class="module-lead">四字节的倒计时程序为什么会执行八条指令？动手构造一台能解释每一步的机器。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 模块 1 和十六进制记法</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>规定处理器的可见状态</li><li>解码字段并跟踪条件分支</li><li>用循环不变量推导动态指令数</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>多种实现共用的接口</h2></div>
+<p><strong>指令集体系结构</strong>（ISA）规定软件能观察哪些状态，以及每条指令如何改变状态。两款处理器可以用不同电路和时序实现同一 ISA。教学机有四位程序计数器 PC、八位累加器 A、十六字节数据区、独立的十六字节程序区和停机标志。PC 指向下一条指令。所有算术都按目标位宽回绕。</p>
+<span class="section-anchor" id="decode"></span>
+<div class="section-header"><span class="section-num">2</span><h2>取指、译码与执行</h2></div>
+<p>取出 program[PC] 并给 PC 加一。将字节拆成两个四位字段，又称半字节。高四位选择操作，低四位给出操作数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">k\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>多路选择器可以决定把哪个结果写入 A。另一个选择器把递增后的计数或分支目标送到 PC。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>高位数字</th>
+<th>递增之后的操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>停机</td>
+</tr>
+<tr>
+<td>1</td>
+<td>将立即数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 写入 A</td>
+</tr>
+<tr>
+<td>2</td>
+<td>把数据区第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 号字节加到 A</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A 减一</td>
+</tr>
+<tr>
+<td>4</td>
+<td>若 A 非零则将 PC 置为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>将 A 写入数据区第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 号字节</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box box-example"><div class="box-label">例 2.1<span class="box-title">分支跳到哪里？</span></div>
+<p>在地址 2 取出十六进制 <code>41</code>，先将 PC 推进到 3。若 A 的值为 2，再把 1 写入 PC，回到地址 1 的减一指令。若 A 为 0，保留递增后的值，下一次从地址 3 取指。</p>
+</div>
+<span class="section-anchor" id="trace"></span>
+<div class="section-header"><span class="section-num">3</span><h2>统计执行过的指令</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">跟踪倒计时</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def run(code, limit):
+    program = code + [0] * (16 - len(code))
+    data = [0] * 16
+    pc = acc = 0
+    visits = []
+    for _ in range(limit):
+        visits.append(pc)
+        op, k = divmod(program[pc], 16)
+        pc = (pc + 1) % 16
+        if op == 0:
+            return visits, data
+        elif op == 1:
+            acc = k
+        elif op == 2:
+            acc = (acc + data[k]) % 256
+        elif op == 3:
+            acc = (acc - 1) % 256
+        elif op == 4:
+            if acc:
+                pc = k
+        elif op == 5:
+            data[k] = acc
+        else:
+            raise ValueError(op)
+    raise TimeoutError
+
+for count in [1, 3]:
+    trace, _ = run([16+count, 0x30, 0x41, 0], 10)
+    assert len(trace) == 2*count + 2
+    print(trace)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">run</span>(code, limit):
+    program = code + [<span class="py-num">0</span>] * (<span class="py-num">16</span> - <span class="py-bi">len</span>(code))
+    data = [<span class="py-num">0</span>] * <span class="py-num">16</span>
+    pc = acc = <span class="py-num">0</span>
+    visits = []
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(limit):
+        visits.<span class="py-fn">append</span>(pc)
+        op, k = <span class="py-bi">divmod</span>(program[pc], <span class="py-num">16</span>)
+        pc = (pc + <span class="py-num">1</span>) % <span class="py-num">16</span>
+        <span class="py-kw">if</span> op == <span class="py-num">0</span>:
+            <span class="py-kw">return</span> visits, data
+        <span class="py-kw">elif</span> op == <span class="py-num">1</span>:
+            acc = k
+        <span class="py-kw">elif</span> op == <span class="py-num">2</span>:
+            acc = (acc + data[k]) % <span class="py-num">256</span>
+        <span class="py-kw">elif</span> op == <span class="py-num">3</span>:
+            acc = (acc - <span class="py-num">1</span>) % <span class="py-num">256</span>
+        <span class="py-kw">elif</span> op == <span class="py-num">4</span>:
+            <span class="py-kw">if</span> acc:
+                pc = k
+        <span class="py-kw">elif</span> op == <span class="py-num">5</span>:
+            data[k] = acc
+        <span class="py-kw">else</span>:
+            <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(op)
+    <span class="py-kw">raise</span> TimeoutError
+
+<span class="py-kw">for</span> count <span class="py-kw">in</span> [<span class="py-num">1</span>, <span class="py-num">3</span>]:
+    trace, _ = <span class="py-fn">run</span>([<span class="py-num">16</span>+count, 0x30, 0x41, <span class="py-num">0</span>], <span class="py-num">10</span>)
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(trace) == <span class="py-num">2</span>*count + <span class="py-num">2</span>
+    <span class="py-bi">print</span>(trace)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[0, 1, 2, 3]
+[0, 1, 2, 1, 2, 1, 2, 3]</code></pre></div>
+<p>初值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">1\le n\le15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span></span></span></span> 时，直到变成零为止，第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> 次减一后 A 等于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>j</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">n-j\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>每次减一都配一条分支，包括最后一次。初始化与停机再加两条。步数限制防止解释器一直运行，达到上限只说明预算不够。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">找出操作数</span></div>
+<p>若 A 为 250 且 data[15] 为 9，<code>0x2F</code> 有什么效果？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>操作码 2 读取第 15 号字节。和 259 回绕为 3。若误把地址拿去相加则会得到 9。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">留下结果</span></div>
+<p>写出把 14 存入第 2 号字节后停机的指令序列。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>十六进制 <code>1E 52 00</code> 装入立即数 14，保存累加器，再停机。检查 <code>run</code> 的第二个返回值。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">从零开始</span></div>
+<p>把倒计时的首条指令改为 <code>0x10</code>。它会停机吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>先减一再判断。零变成 255，接着递减，共减 256 次。预算设为 514 条才能包含最后的分支和停机。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪部分选择操作？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">低四位</button></li><li><button type="button" class="quiz-opt" data-i="1">当前 PC</button></li><li><button type="button" class="quiz-opt" data-i="2">高四位</button></li></ol><div class="quiz-expl" hidden>操作码位于高四位。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>从地址 15 取指后，顺序执行时 PC 是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">15</button></li><li><button type="button" class="quiz-opt" data-i="1">0</button></li><li><button type="button" class="quiz-opt" data-i="2">16</button></li></ol><div class="quiz-expl" hidden>四位加一发生回绕。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>在此循环中，初值改变会影响什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">分支的执行次数</button></li><li><button type="button" class="quiz-opt" data-i="1">程序长度</button></li><li><button type="button" class="quiz-opt" data-i="2">寄存器宽度</button></li></ol><div class="quiz-expl" hidden>同一条指令可以多次执行。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">一个加法器，两种解释</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">指令更少，为什么反而更慢</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

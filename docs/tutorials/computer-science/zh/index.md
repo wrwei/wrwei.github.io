@@ -1,0 +1,124 @@
+---
+icon: material/code-tags
+template: formal-methods-zh.html
+---
+
+# 计算机科学
+
+[English](../index.md){ hreflang=en } · [计算机科学学习路线](../study-path/zh/index.md)
+
+初次编程可以从《计算机科学基础》开始，写第一个程序时就用 Git 记录修改。已经能独立写出小程序的读者，可以先试做学习路线中的问题，再选择感兴趣的方向。
+
+## 程序设计与软件设计
+
+### 计算机科学基础
+
+**14 个模块** · [English](../../cs/index.html) · [中文](../../cs/index_ZH.html)
+
+从用 Python 编写第一个算法开始，逐步学习数据结构、计算机体系结构、操作系统、网络和数据库。课程包含 29 个实验和 112 道带解答的练习。最后的项目是编写一个能在退出后保留数据的目录管理程序。
+
+### 一步一步学 Git 与 GitHub
+
+**11 课** · [English](../../git/index.html) · [中文](../../git/index_ZH.html)
+
+跟踪修改、使用分支、通过 GitHub Pages 发布网页，再用拉取请求协作。最后一课练习如何从误操作中恢复。每课约 15 至 45 分钟，提供 Windows、macOS 和 Linux 的操作步骤。
+
+### 面向对象设计
+
+**9 个模块** · [English](../../ood/index.html) · [中文](../../ood/index_ZH.html)
+
+借助 Python 示例和 UML 图，判断数据该由哪个对象保存，每个操作该由哪个对象负责，进而学习封装、继承和多态。
+
+### 软件工程
+
+**7 个模块** · [English](../../software-engineering/index.html) · [中文](../../software-engineering/index_ZH.html)
+
+把预约需求写成验收测试，规划数据迁移和版本发布。最后检验排练室预约服务在崩溃或应答丢失后如何处理重试。
+
+## 算法与计算理论
+
+### 数据结构与算法
+
+**7 个模块** · [English](../../data-structures-algorithms/index.html) · [中文](../../data-structures-algorithms/index_ZH.html)
+
+分析表的扩容代价，在平衡树中维护排名，求图中的最短路径。最后把场馆间的步行时间纳入动态规划，选出能准时赶到的报告组合。
+
+### 形式语言与自动机
+
+**7 个模块** · [English](../../formal-languages/index.html) · [中文](../../formal-languages/index_ZH.html)
+
+研究有限自动机能识别哪些模式，何时需要栈。构建语法分析器，展示文法如何生成一个串，或分析为何未能找到推导。
+
+再学数学类的[可计算性理论](../../computability/index_ZH.html)，用图灵机、停机问题和归约研究算法能解决哪些问题。
+
+### 计算复杂性
+
+**7 个模块** · [English](../../computational-complexity/index.html) · [中文](../../computational-complexity/index_ZH.html)
+
+比较求解和验证解答的代价。学习多项式时间归约，利用上下界判断能否用更少的测试覆盖相同的需求。
+
+## 程序设计语言与验证
+
+### 程序设计语言理论
+
+**7 个模块** · [English](../../programming-languages/index.html) · [中文](../../programming-languages/index_ZH.html)
+
+跟踪表达式的替换、求值和类型检查过程。为一门小型语言加入有序对，并证明新规则仍能保证类型安全。
+
+### 编译原理
+
+**7 个模块** · [English](../../compilers/index.html) · [中文](../../compilers/index_ZH.html)
+
+把源代码翻译成指令，跟踪名字绑定、分支和寄存器的使用。最后用独立的求值器核对栈机的执行结果。
+
+### 用 Isabelle 学形式化方法
+
+**14 个模块** · [English](../../formal-methods/index.html) · [中文](../../formal-methods/index_ZH.html)
+
+从逻辑、集合与归纳法开始，在 Isabelle/HOL 中编写能由机器检查的证明。验证函数式程序，证明状态机的不变式，并构建经过验证的编译器。课程提供 117 道带解答的练习和可下载的 Isabelle 理论文件。
+
+### 用 Isabelle 验证模型
+
+**应用项目** · [English](../../formal-methods/model-verification/index.md) · [中文](../../formal-methods/model-verification/zh/index.md)
+
+为开启角度受限的盖子建模。研究打开操作的守卫条件，证明角度始终在允许范围内，并检查模型转换是否保持原有语义。
+
+## 计算机系统
+
+### 计算机体系结构
+
+**7 个模块** · [English](../../computer-architecture/index.html) · [中文](../../computer-architecture/index_ZH.html)
+
+跟踪循环中的指令执行、流水线和缓存访问。记录访问过的地址，解释两种遍历矩阵的顺序为什么可能耗时不同。
+
+### 操作系统
+
+**7 个模块** · [English](../../operating-systems/index.html) · [中文](../../operating-systems/index_ZH.html)
+
+研究进程怎样共享处理器核心、虚拟地址如何映射到物理内存，以及崩溃后如何恢复文件。模拟一个进程等待调页时调度器能做些什么。
+
+### 并发与并行计算
+
+**7 个模块** · [English](../../concurrency/index.html) · [中文](../../concurrency/index_ZH.html)
+
+找出丢失的更新，检查队列操作是否遵守实时先后关系，比较不同的并行调度方案。利用前缀和滤掉损坏的视频帧，保持其余帧的顺序。
+
+## 数据与网络
+
+### 数据库
+
+**7 个模块** · [English](../../databases/index.html) · [中文](../../databases/index_ZH.html)
+
+为相机借用服务台设计数据库。用键、SQL 连接和索引维护、查询记录。中途打断一次借出操作，检查服务台重新开放后留下了哪些记录。
+
+### 计算机网络
+
+**7 个模块** · [English](../../computer-networks/index.html) · [中文](../../computer-networks/index_ZH.html)
+
+跟踪数据包穿过链路、交换机和路由器的过程。分析丢包、窗口和缓存的作用，逐次还原多次加载同一网页的时间线。
+
+### 分布式系统
+
+**7 个模块** · [English](../../distributed-systems/index.html) · [中文](../../distributed-systems/index_ZH.html)
+
+分析应答丢失、事件顺序、副本一致性和原子提交。为两个售票点分配售票额度，使它们在断网时仍能各自售票，且总销量不会超过可售票数。

@@ -1,0 +1,139 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Two clerks, one remaining camera · Databases</title>
+  <meta name="description" content="Both clerks see a camera in stock. Each approves a loan, yet the counter ends at zero. Which guarantee would have ruled this out?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="databases" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Databases</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which camera did you borrow?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What belongs in the same table?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Counting cameras with no loans<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When is a scan cheaper?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>One query, several ways to join<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Two clerks, one remaining camera<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — reopen the lending desk<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Database reference sheet</a><a href="glossary_EN.html">Database glossary</a><a href="mistakes_EN.html">Common database mistakes</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#history"><span class="num">1</span><span class="side-t">What should a transaction preserve?</span></a><a href="#order"><span class="num">2</span><span class="side-t">Could any serial order explain this?</span></a><a href="#conditional"><span class="num">3</span><span class="side-t">Ask for a change and inspect its result</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Database reference sheet</a><a href="glossary_EN.html">Database glossary</a><a href="mistakes_EN.html">Common database mistakes</a><a href="databases-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Databases · Transactions and recovery</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Two clerks, one remaining camera</h1>
+  <p class="module-lead">Both clerks see a camera in stock. Each approves a loan, yet the counter ends at zero. Which guarantee would have ruled this out?</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Reading and writing one row, basic directed graphs</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Recognise a lost update in an interleaving</li><li>Build a precedence graph for a simple history</li><li>Use an atomic conditional change and handle failure</li></ul></section>
+  <div class="content"><span class="section-anchor" id="history"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What should a transaction preserve?</h2></div>
+<p>A <strong>transaction</strong> groups operations into one unit. Atomicity makes a committed unit take effect as a whole and prevents aborted changes from surviving. Durability protects a successful commit against the failures covered by the system. Isolation constrains what concurrent transactions can observe. Consistency still requires that each transaction, run alone from a legal state, respects the business rules.</p>
+<p>A pool starts with one free camera and no promises. Keep free stock nonnegative and preserve free stock plus approved loans equal to one. A clerk reads stock, then if positive writes the value read minus one and approves a loan. In a serial run one clerk succeeds and one sees zero. Consider the interleaving below in a simple single-version model.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>A</th>
+<th>B</th>
+<th>Free</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Read 1</td>
+<td></td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td>Read 1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Write 0, approve</td>
+<td></td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td></td>
+<td>Write 0, approve</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="order"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Could any serial order explain this?</h2></div>
+<p>Two operations from different transactions <strong>conflict</strong> if they access the same item and at least one writes. Draw an edge from the earlier transaction to the later one for each such pair. A’s read precedes B’s write, and B’s read precedes A’s write. The cycle prevents any serial order preserving those conflicts. Both approvals also directly contradict the serial outcomes. Checking only the final counter misses the lost update.</p>
+<p>For this read/write model an acyclic graph gives <strong>conflict serialisability</strong>. Choose a topological order. Swap adjacent operations from different transactions that are reversed relative to it. Such a pair cannot conflict, or the edge would force the opposite order. Each swap removes an inversion until transactions are grouped in serial order. Other notions of serialisability and multiversion histories need their own tests.</p>
+<span class="section-anchor" id="conditional"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Ask for a change and inspect its result</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Put the test inside the update</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import sqlite3
+
+db = sqlite3.connect(':memory:')
+db.executescript('''
+CREATE TABLE stock(free INTEGER NOT NULL CHECK(free &gt;= 0));
+INSERT INTO stock VALUES (1);
+CREATE TABLE promise(who TEXT PRIMARY KEY NOT NULL);
+''')
+for name in ['Ada', 'Ben']:
+    with db:
+        count = db.execute(
+            'UPDATE stock SET free=free-1 WHERE free&gt;0').rowcount
+        if count == 1:
+            db.execute('INSERT INTO promise VALUES(?)', (name,))
+    print(name, count)
+free, = db.execute('SELECT free FROM stock').fetchone()
+loans, = db.execute('SELECT COUNT(*) FROM promise').fetchone()
+assert free &gt;= 0 and free + loans == 1
+print(free, loans)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> sqlite3
+
+db = sqlite3.<span class="py-fn">connect</span>(<span class="py-str">':memory:'</span>)
+db.<span class="py-fn">executescript</span>(<span class="py-str">'''
+CREATE TABLE stock(free INTEGER NOT NULL CHECK(free &gt;= 0));
+INSERT INTO stock VALUES (1);
+CREATE TABLE promise(who TEXT PRIMARY KEY NOT NULL);
+'''</span>)
+<span class="py-kw">for</span> name <span class="py-kw">in</span> [<span class="py-str">'Ada'</span>, <span class="py-str">'Ben'</span>]:
+    <span class="py-kw">with</span> db:
+        count = db.<span class="py-fn">execute</span>(
+            <span class="py-str">'UPDATE stock SET free=free-1 WHERE free&gt;0'</span>).rowcount
+        <span class="py-kw">if</span> count == <span class="py-num">1</span>:
+            db.<span class="py-fn">execute</span>(<span class="py-str">'INSERT INTO promise VALUES(?)'</span>, (name,))
+    <span class="py-bi">print</span>(name, count)
+free, = db.<span class="py-fn">execute</span>(<span class="py-str">'SELECT free FROM stock'</span>).<span class="py-fn">fetchone</span>()
+loans, = db.<span class="py-fn">execute</span>(<span class="py-str">'SELECT COUNT(*) FROM promise'</span>).<span class="py-fn">fetchone</span>()
+<span class="py-kw">assert</span> free &gt;= <span class="py-num">0</span> <span class="py-kw">and</span> free + loans == <span class="py-num">1</span>
+<span class="py-bi">print</span>(free, loans)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>Ada 1
+Ben 0
+0 1</code></pre></div>
+<p>This replay uses one SQLite connection and the default transaction behaviour of Python’s sqlite3 module. The stock table has exactly one row in this example. A successful guarded update reserves the last unit. The approval is in the same transaction so an insertion error can roll both operations back. Only announce success after commit. The replay checks the serial contract. A real concurrent deployment must also handle lock conflicts or aborts, redoing the complete transaction with fresh reads when safe.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the promises</span></div>
+<p>How far is the bad history from the invariant?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Free is zero and there are two promises, so the sum exceeds the initial capacity by one. Both writes individually pass a nonnegativity check.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">One direction only</span></div>
+<p>For <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><msub><mi>w</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><msub><mi>r</mi><mi>B</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><msub><mi>w</mi><mi>B</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">r_A(x),w_A(x),r_B(x),w_B(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span> list the edges.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Every conflicting pair goes from A to B. Repeated edges collapse to one. The two reads do not conflict and the order A then B is already serial.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Stock split across two rows</span></div>
+<p>Each of two rooms has one spare camera. A and B both read the two rows. Each gives away a different camera if the total exceeds one. Can checking only for two writes to one row preserve a reserve of one?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Both can see two, then write different rows and leave zero. This is write skew. Each read of the other room precedes the corresponding write. A serialisable transaction with retry on abort, or coordinating through one shared reserve record, can prevent that history.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is lost in the first history?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">One decrement</button></li><li><button type="button" class="quiz-opt" data-i="1">Both approvals</button></li><li><button type="button" class="quiz-opt" data-i="2">The entire table</button></li></ol><div class="quiz-expl" hidden>Both write the same value computed from one old count.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which operations always commute in the simple model?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A read and a write of the same item</button></li><li><button type="button" class="quiz-opt" data-i="1">Two arbitrary writes of the same item</button></li><li><button type="button" class="quiz-opt" data-i="2">Reads of the same item by different transactions</button></li></ol><div class="quiz-expl" hidden>Neither read changes the item.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>The guarded update changes zero rows. What follows here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Grant one loan.</button></li><li><button type="button" class="quiz-opt" data-i="1">Do not add a promise.</button></li><li><button type="button" class="quiz-opt" data-i="2">Assume a crash.</button></li></ol><div class="quiz-expl" hidden>No unit was reserved.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">One query, several ways to join</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — reopen the lending desk</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

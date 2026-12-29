@@ -1,0 +1,109 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>并发术语表 · 并发与并行计算</title>
+  <meta name="description" content="辨清每项保证回答的问题。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="concurrency" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">并发与并行计算</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>第二次加一去哪了？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>锁、不变式与死锁<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>醒来后再检查<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>这段调用历史符合队列语义吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>受干扰就重试的计数器<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少工作可以重叠执行？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：并行压紧帧并保持次序<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#sharing"><span class="num">1</span><span class="side-t">共享状态</span></a><a href="#reasoning"><span class="num">2</span><span class="side-t">正确性与代价</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a><a href="concurrency-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">并发与并行计算 · 参考</div>
+  <h1 class="module-title">并发术语表</h1>
+  <p class="module-lead">辨清每项保证回答的问题。</p></div>
+  <div class="content"><span class="section-anchor" id="sharing"></span>
+<div class="section-header"><span class="section-num">1</span><h2>共享状态</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Atomic step</td>
+<td>原子步骤</td>
+<td>模型中不可分割的状态迁移</td>
+</tr>
+<tr>
+<td>Interleaving</td>
+<td>交错执行</td>
+<td>遵守规定次序的步骤合并</td>
+</tr>
+<tr>
+<td>Mutex</td>
+<td>互斥锁</td>
+<td>同一时刻至多由一人持有的锁</td>
+</tr>
+<tr>
+<td>Condition variable</td>
+<td>条件变量</td>
+<td>配合互斥锁等待共享条件变化的机制</td>
+</tr>
+<tr>
+<td>Deadlock</td>
+<td>死锁</td>
+<td>各线程都需要其他被阻塞线程而无法继续</td>
+</tr>
+<tr>
+<td>Starvation</td>
+<td>饥饿</td>
+<td>某个参与者一直得不到进展机会</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="reasoning"></span>
+<div class="section-header"><span class="section-num">2</span><h2>正确性与代价</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linearisation point</td>
+<td>线性化点</td>
+<td>调用期间代表操作生效的时刻</td>
+</tr>
+<tr>
+<td>Compare-and-swap</td>
+<td>比较并交换</td>
+<td>以旧值匹配为条件的原子更新</td>
+</tr>
+<tr>
+<td>Lock-free</td>
+<td>无锁</td>
+<td>即使个别参与者停滞，系统整体仍能进展</td>
+</tr>
+<tr>
+<td>Barrier</td>
+<td>屏障</td>
+<td>要求组内全体到达才能继续的位置</td>
+</tr>
+<tr>
+<td>Span</td>
+<td>跨度</td>
+<td>最长依赖操作链的长度</td>
+</tr>
+<tr>
+<td>Exclusive scan</td>
+<td>排他扫描</td>
+<td>不含当前元素的前缀计算</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">并发与并行计算</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

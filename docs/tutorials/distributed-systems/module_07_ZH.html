@@ -1,0 +1,125 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：断网时卖出最后一张票 · 分布式系统</title>
+  <meta name="description" content="两个售票处服务同一场馆。网络分区时两边都要继续工作，但总出票数不能超过容量。明确各处可以拒绝哪些请求。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="distributed-systems" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">分布式系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>服务执行了两次吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪个事件可能影响了这件事？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>要等几个副本响应？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>新领导者能另选座位吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>两项预订必须一起生效<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>副本能否不靠领导者合并？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：断网时卖出最后一张票<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">分布式系统速查表</a><a href="glossary_ZH.html">分布式系统术语表</a><a href="mistakes_ZH.html">分布式系统常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#failure"><span class="num">1</span><span class="side-t">会收敛的错误</span></a><a href="#rights"><span class="num">2</span><span class="side-t">把容量分成本地额度</span></a><a href="#replay"><span class="num">3</span><span class="side-t">重放一个繁忙的下午</span></a><a href="#submit"><span class="num">4</span><span class="side-t">提交论证与测试</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">分布式系统速查表</a><a href="glossary_ZH.html">分布式系统术语表</a><a href="mistakes_ZH.html">分布式系统常见错误</a><a href="distributed-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">分布式系统 · 提交与收敛</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：断网时卖出最后一张票</h1>
+  <p class="module-lead">两个售票处服务同一场馆。网络分区时两边都要继续工作，但总出票数不能超过容量。明确各处可以拒绝哪些请求。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 模块 1 的请求标识与模块 6 的计数器</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>构造能收敛却超卖的历史</li><li>用互不相交的本地额度证明上界</li><li>测试重复送达、重启和需求不均</li></ul></section>
+  <div class="content"><span class="section-anchor" id="failure"></span>
+<div class="section-header"><span class="section-num">1</span><h2>会收敛的错误</h2></div>
+<p>容量为一。A、B 最后交换的计数都是零，随后失联。双方看到的总数都小于一，于是各卖一张。重连后，<a href="module_06_ZH.html#components">只增计数器</a>合并为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(1,1)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>双方对两次销售完全一致，但已经向两人承诺入场，无法抹去这个事实。事后合并不能限制先前的决定。</p>
+<span class="section-anchor" id="rights"></span>
+<div class="section-header"><span class="section-num">2</span><h2>把容量分成本地额度</h2></div>
+<p>对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> 个不对号入座的名额，分配互不重叠的额度。A 使用前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> 个票号，B 使用剩下的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">K-q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> 个。各处按序使用自己的票号。每个逻辑订单固定归属一个售票处，重试也不换地方。在同一个本地事务内持久记录订单标识与票号。每处将检查与分配串行化。本版不允许取消、转让额度或回退已确认的销售。</p>
+<p>令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span></span></span></span> 表示各处成功的不同订单数，初始都为零。A 的新销售要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&lt;</mo><mi>q</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">a&lt;q\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>随后 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 加一。重试不改变计数。B 遵守类似规则。所以任何分区期间都有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>≤</mo><mi>q</mi><mo>+</mo><mo stretchy="false">(</mo><mi>K</mi><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">a+b\le q+(K-q)=K\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>证明不依赖消息传递速度。代价是另一处尚有余票时本地也可能拒售。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="ticket-rights"></div><div class="widget-caption">
+<p>让 A 处需求高于其额度。调整初始分配能否满足所有人？再找出任何分配方式都无法满足的需求。</p>
+</div></div>
+<span class="section-anchor" id="replay"></span>
+<div class="section-header"><span class="section-num">3</span><h2>重放一个繁忙的下午</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用回执表表示本地持久状态</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+def sell(records, key, numbers):
+    if key in records:
+        return records, records[key]
+    if len(records) == len(numbers):
+        return records, None
+    ticket = numbers[len(records)]
+    return {**records, key:ticket}, ticket
+
+def replay(split, requests):
+    pools = [range(1,split+1), range(split+1,6)]
+    desks, answers = [{}, {}], []
+    for i,key in requests:
+        desks[i], reply = sell(desks[i], key, pools[i])
+        answers.append(reply)
+        desks[i] = desks[i].copy()  # restart from committed records
+    issued = [v for desk in desks for v in desk.values()]
+    assert len(issued) == len(set(issued)) &lt;= 5
+    return answers, len(issued)
+
+events = [(0,'p'), (1,'q'), (0,'r'), (0,'p'), (0,'s')]
+print(replay(2,events))
+for q in range(6):
+    for seq in permutations(events):
+        _, count = replay(q,seq)
+        assert count == min(3,q) + min(1,5-q)
+print('all schedules passed')">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+<span class="py-kw">def</span> <span class="py-def">sell</span>(records, key, numbers):
+    <span class="py-kw">if</span> key <span class="py-kw">in</span> records:
+        <span class="py-kw">return</span> records, records[key]
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(records) == <span class="py-bi">len</span>(numbers):
+        <span class="py-kw">return</span> records, <span class="py-kw">None</span>
+    ticket = numbers[<span class="py-bi">len</span>(records)]
+    <span class="py-kw">return</span> {**records, key:ticket}, ticket
+
+<span class="py-kw">def</span> <span class="py-def">replay</span>(split, requests):
+    pools = [<span class="py-bi">range</span>(<span class="py-num">1</span>,split+<span class="py-num">1</span>), <span class="py-bi">range</span>(split+<span class="py-num">1</span>,<span class="py-num">6</span>)]
+    desks, answers = [{}, {}], []
+    <span class="py-kw">for</span> i,key <span class="py-kw">in</span> requests:
+        desks[i], reply = <span class="py-fn">sell</span>(desks[i], key, pools[i])
+        answers.<span class="py-fn">append</span>(reply)
+        desks[i] = desks[i].<span class="py-fn">copy</span>()  <span class="py-com"># restart from committed records</span>
+    issued = [v <span class="py-kw">for</span> desk <span class="py-kw">in</span> desks <span class="py-kw">for</span> v <span class="py-kw">in</span> desk.<span class="py-fn">values</span>()]
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(issued) == <span class="py-bi">len</span>(<span class="py-bi">set</span>(issued)) &lt;= <span class="py-num">5</span>
+    <span class="py-kw">return</span> answers, <span class="py-bi">len</span>(issued)
+
+events = [(<span class="py-num">0</span>,<span class="py-str">'p'</span>), (<span class="py-num">1</span>,<span class="py-str">'q'</span>), (<span class="py-num">0</span>,<span class="py-str">'r'</span>), (<span class="py-num">0</span>,<span class="py-str">'p'</span>), (<span class="py-num">0</span>,<span class="py-str">'s'</span>)]
+<span class="py-bi">print</span>(<span class="py-fn">replay</span>(<span class="py-num">2</span>,events))
+<span class="py-kw">for</span> q <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">6</span>):
+    <span class="py-kw">for</span> seq <span class="py-kw">in</span> <span class="py-fn">permutations</span>(events):
+        _, count = <span class="py-fn">replay</span>(q,seq)
+        <span class="py-kw">assert</span> count == <span class="py-bi">min</span>(<span class="py-num">3</span>,q) + <span class="py-bi">min</span>(<span class="py-num">1</span>,<span class="py-num">5</span>-q)
+<span class="py-bi">print</span>(<span class="py-str">'all schedules passed'</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>([1, 3, 2, 1, None], 3)
+all schedules passed</code></pre></div>
+<p>A 发出 1、2 号票。即使已经售罄，重试 p 仍返回 1，因为先查回执再检查容量。B 发出 3 号票。最后的请求 s 失败，尽管 B 还有两张。重新载入副本模拟已提交记录得到保留，无法检验存储引擎在崩溃时的行为。</p>
+</div>
+<span class="section-anchor" id="submit"></span>
+<div class="section-header"><span class="section-num">4</span><h2>提交论证与测试</h2></div>
+<p>让两个售票处交换已出票号的快照。通过取并集合并，测试重复送达、乱序到达和最后一份快照丢失。报告测试程序掌握的全局事实与各处的本地估计。分配票号时仍只依靠自己持有的额度。解释为何把超时请求自动改发另一处会破坏每个订单只发一张票的承诺，即使容量限制仍成立。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">选择额度</span></div>
+<p>示例中哪些分配能满足所有不同订单？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>A 至少需要三张，B 至少一张。总共五张，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">q=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 均可。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">跨分区重试</span></div>
+<p>A 的响应丢失后把 p 发到 B。哪条不变式仍成立？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>票池仍不相交，总数仍有上界。B 看不到 A 的记录，两处都可能向 p 发票。应把订单路由到原归属处，或协调这个决定。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">转让一张余票</span></div>
+<p>为什么先给 A 复制一张余票、稍后再从 B 删除不安全？设计更安全的交接。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>重叠期间双方都能出售。先让 B 持久放弃该额度，再把有唯一标识的授权发给 A。A 要持久记录且至多接受一次，即使用完该额度也要记住。若授权丢失，票暂时不可用。重发同一授权可以恢复可用性。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>一个座位的失败案例中，收敛保证什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">最多售出一张</button></li><li><button type="button" class="quiz-opt" data-i="1">双方对超卖事实一致</button></li><li><button type="button" class="quiz-opt" data-i="2">自动退款</button></li></ol><div class="quiz-expl" hidden>合并保留了两次增加。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>什么阻止两处发出相同票号？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">互不相交的票池</button></li><li><button type="button" class="quiz-opt" data-i="1">相同的时钟</button></li><li><button type="button" class="quiz-opt" data-i="2">统计消息</button></li></ol><div class="quiz-expl" hidden>每个号码只归一方。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>A 售罄时可能发生什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A 自动使用 B 的额度。</button></li><li><button type="button" class="quiz-opt" data-i="1">场馆一定已满。</button></li><li><button type="button" class="quiz-opt" data-i="2">A 拒售但 B 还有余票。</button></li></ol><div class="quiz-expl" hidden>分配额度牺牲了灵活性，换来本地可证明的安全性。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">副本能否不靠领导者合并？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

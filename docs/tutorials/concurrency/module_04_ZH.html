@@ -1,0 +1,107 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>这段调用历史符合队列语义吗？ · 并发与并行计算</title>
+  <meta name="description" content="后调用的操作先返回。寻找一种既合法又尊重实时先后关系的顺序解释，判断这段历史是否正确。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="concurrency" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">并发与并行计算</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>第二次加一去哪了？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>锁、不变式与死锁<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>醒来后再检查<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>这段调用历史符合队列语义吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>受干扰就重试的计数器<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少工作可以重叠执行？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：并行压紧帧并保持次序<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#contract"><span class="num">1</span><span class="side-t">先规定顺序对象</span></a><a href="#orders"><span class="num">2</span><span class="side-t">后来的调用赶到前面</span></a><a href="#point"><span class="num">3</span><span class="side-t">从一段历史到实现</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a><a href="concurrency-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">并发与并行计算 · 协调与正确性</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>这段调用历史符合队列语义吗？</h1>
+  <p class="module-lead">后调用的操作先返回。寻找一种既合法又尊重实时先后关系的顺序解释，判断这段历史是否正确。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 先进先出队列、递归与排列</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分时间重叠与有先后约束的调用</li><li>找出受锁保护的队列的线性化点</li><li>用枚举检验短的完整历史</li></ul></section>
+  <div class="content"><span class="section-anchor" id="contract"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先规定顺序对象</h2></div>
+<p>使用初始为空的先进先出队列。<code>put(v)</code> 追加一个整数并返回成功。<code>poll()</code> 取出并返回首值，若队列为空则保持原状并返回 <code>None</code>。与<a href="module_03_ZH.html#shutdown">阻塞取出</a>不同，轮询可以报告仍开放的队列为空。记录每次调用、响应及结果。这里所有调用均已完成，事件编号给出精确次序。</p>
+<p>若能把操作排列成合法的顺序历史，保持每个返回值，并且只要 A 返回早于 B 开始就把 A 排在 B 前面，这段历史就<strong>可线性化</strong>。直观上，每次调用都在发起与响应之间的某一时刻生效。时间上重叠的调用之间没有这种实时先后约束，但返回值仍可能限制顺序。</p>
+<span class="section-anchor" id="orders"></span>
+<div class="section-header"><span class="section-num">2</span><h2>后来的调用赶到前面</h2></div>
+<p>A 在事件 1 至 6 之间放入 4。B 在 2 至 3 之间放入 9。C 在 4 至 5 之间轮询。B 必须排在 C 之前，A 与二者都重叠。若 C 返回 4，顺序 ABC 合法。若返回 9，BCA 合法。返回空则不可能，因为 B 已经结束，且没有其他取出操作。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">列出各个返回值的所有解释</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+interval = {'A':(1,6), 'B':(2,3), 'C':(4,5)}
+values = {'A':4, 'B':9}
+
+def explains(order, answer):
+    for i, first in enumerate(order):
+        for later in order[i+1:]:
+            if interval[later][1] &lt; interval[first][0]:
+                return False
+    queue = []
+    for call in order:
+        if call in values:
+            queue.append(values[call])
+        elif (queue.pop(0) if queue else None) != answer:
+            return False
+    return True
+
+for reply in [4, 9, None]:
+    print(reply, [''.join(p) for p in permutations('ABC')
+                  if explains(p, reply)])">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+interval = {<span class="py-str">'A'</span>:(<span class="py-num">1</span>,<span class="py-num">6</span>), <span class="py-str">'B'</span>:(<span class="py-num">2</span>,<span class="py-num">3</span>), <span class="py-str">'C'</span>:(<span class="py-num">4</span>,<span class="py-num">5</span>)}
+values = {<span class="py-str">'A'</span>:<span class="py-num">4</span>, <span class="py-str">'B'</span>:<span class="py-num">9</span>}
+
+<span class="py-kw">def</span> <span class="py-def">explains</span>(order, answer):
+    <span class="py-kw">for</span> i, first <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(order):
+        <span class="py-kw">for</span> later <span class="py-kw">in</span> order[i+<span class="py-num">1</span>:]:
+            <span class="py-kw">if</span> interval[later][<span class="py-num">1</span>] &lt; interval[first][<span class="py-num">0</span>]:
+                <span class="py-kw">return</span> <span class="py-kw">False</span>
+    queue = []
+    <span class="py-kw">for</span> call <span class="py-kw">in</span> order:
+        <span class="py-kw">if</span> call <span class="py-kw">in</span> values:
+            queue.<span class="py-fn">append</span>(values[call])
+        <span class="py-kw">elif</span> (queue.<span class="py-fn">pop</span>(<span class="py-num">0</span>) <span class="py-kw">if</span> queue <span class="py-kw">else</span> <span class="py-kw">None</span>) != answer:
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">return</span> <span class="py-kw">True</span>
+
+<span class="py-kw">for</span> reply <span class="py-kw">in</span> [<span class="py-num">4</span>, <span class="py-num">9</span>, <span class="py-kw">None</span>]:
+    <span class="py-bi">print</span>(reply, [<span class="py-str">''</span>.<span class="py-fn">join</span>(p) <span class="py-kw">for</span> p <span class="py-kw">in</span> <span class="py-fn">permutations</span>(<span class="py-str">'ABC'</span>)
+                  <span class="py-kw">if</span> <span class="py-fn">explains</span>(p, reply)])</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>4 ['ABC']
+9 ['BAC', 'BCA']
+None []</code></pre></div>
+<p>内层检查排除这样的次序：排在后面的调用在前面的调用开始前就已返回。重放另行检验顺序规约。仅三次调用就有六种排列。对更长的轨迹，若必需的前驱尚未出现或结果不可能，就应及早剪枝。</p>
+</div>
+<span class="section-anchor" id="point"></span>
+<div class="section-header"><span class="section-num">3</span><h2>从一段历史到实现</h2></div>
+<p>在单锁实现中，选择保护区内的追加、取出或判空时刻作为<strong>线性化点</strong>。互斥锁为这些点排序。归纳可知，每个点后的受保护列表都与顺序队列执行相同次数操作后的结果一致。每个点都在自己的调用区间内，因此顺序尊重所有不重叠约束。证明要求所有访问都遵守该规则。能否取得进展还要另行分析。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">实时先后边</span></div>
+<p>若 C 在 B 返回前开始，并在 B 开始后结束，哪条边会消失？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>B 先于 C 这条边。两次调用会重叠，但具体返回值仍可能要求 B 先生效。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">数出见证</span></div>
+<p>多少种合法次序让 C 得到 9？逐一解释。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>BAC 和 BCA 都先放入 9。BAC 中 4 排在后面，BCA 中 4 在取出后才加入。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">一次检查，两次取出</span></div>
+<p>队列中只有 4，两次轮询重叠且都返回 4，没有其他操作。两种次序有可能成立吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不可能。无论谁先执行都取走唯一的 4，第二次必须返回空。若观察和取出没有一起受保护，就可能出现这种错误。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>见证必须保持什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">重叠调用的完成次序</button></li><li><button type="button" class="quiz-opt" data-i="1">结果与不重叠调用的次序</button></li><li><button type="button" class="quiz-opt" data-i="2">相等的耗时</button></li></ol><div class="quiz-expl" hidden>生效时刻可以早于延迟的响应。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>空轮询可以在哪里生效？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">受保护地观察到空时</button></li><li><button type="button" class="quiz-opt" data-i="1">调用之前</button></li><li><button type="button" class="quiz-opt" data-i="2">调用之后</button></li></ol><div class="quiz-expl" hidden>该观察位于调用区间内。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>有限重放成功说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">今后所有历史都正确。</button></li><li><button type="button" class="quiz-opt" data-i="1">线程不可能饥饿。</button></li><li><button type="button" class="quiz-opt" data-i="2">这段历史存在解释。</button></li></ol><div class="quiz-expl" hidden>其他调度仍需证明或另行分析。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">醒来后再检查</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">受干扰就重试的计数器</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

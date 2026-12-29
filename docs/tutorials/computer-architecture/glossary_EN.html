@@ -1,0 +1,114 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Computer Architecture</title>
+  <meta name="description" content="Locate each term in a circuit, program or timing model.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-architecture" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Architecture</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>One adder, two interpretations<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>From an instruction byte to a running loop<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>When fewer instructions take longer<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Pipelines, forwarding and lost slots<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Caches and colliding addresses<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Vector lanes and the memory limit<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — explain a matrix scan<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#state"><span class="num">1</span><span class="side-t">Bits and state</span></a><a href="#performance"><span class="num">2</span><span class="side-t">Performance</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="computer-architecture-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Architecture · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Locate each term in a circuit, program or timing model.</p></div>
+  <div class="content"><span class="section-anchor" id="state"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Bits and state</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carry</td>
+<td>进位</td>
+<td>Extra bit of the unsigned sum</td>
+</tr>
+<tr>
+<td>Two’s complement</td>
+<td>补码</td>
+<td>Signed representation with a negative leading weight</td>
+</tr>
+<tr>
+<td>Register</td>
+<td>寄存器</td>
+<td>Clocked storage for a word of state</td>
+</tr>
+<tr>
+<td>ISA</td>
+<td>指令集体系结构</td>
+<td>Software-visible machine operations and state</td>
+</tr>
+<tr>
+<td>Opcode</td>
+<td>操作码</td>
+<td>Instruction field selecting the operation</td>
+</tr>
+<tr>
+<td>Program counter</td>
+<td>程序计数器</td>
+<td>Address of the next instruction in the sequential model</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="performance"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Performance</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latency</td>
+<td>延迟</td>
+<td>Time from one request to its completion</td>
+</tr>
+<tr>
+<td>Throughput</td>
+<td>吞吐率</td>
+<td>Amount completed per unit time</td>
+</tr>
+<tr>
+<td>Forwarding</td>
+<td>旁路转发</td>
+<td>Supplying a result directly to a consumer before register writeback</td>
+</tr>
+<tr>
+<td>Cache line</td>
+<td>缓存行</td>
+<td>Storage for a memory block and associated information</td>
+</tr>
+<tr>
+<td>Associativity</td>
+<td>相联度</td>
+<td>Number of ways per set</td>
+</tr>
+<tr>
+<td>SIMD</td>
+<td>单指令多数据</td>
+<td>One instruction operating across multiple lanes</td>
+</tr>
+<tr>
+<td>Arithmetic intensity</td>
+<td>算术强度</td>
+<td>Useful operations divided by bytes moved across a specified boundary</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Computer Architecture</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,104 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prefixes and the forwarding decision · Computer Networks</title>
+  <meta name="description" content="A router has a broad route and a narrow exception. Decide which packets follow the exception and whether two entries can safely be combined.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-networks" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Networks</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Packets, queues and the last bit<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Prefixes and the forwarding decision<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Across a switch and a router<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Shortest routes and inconsistent maps<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Reliable delivery over a lossy link<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Windows, feedback and useful throughput<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — explain a page load<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#ranges"><span class="num">1</span><span class="side-t">Count free bits</span></a><a href="#lookup"><span class="num">2</span><span class="side-t">Forward one packet</span></a><a href="#aggregation"><span class="num">3</span><span class="side-t">Save a row without widening a route</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="computer-networks-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Networks · Links and addresses</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Prefixes and the forwarding decision</h1>
+  <p class="module-lead">A router has a broad route and a narrow exception. Decide which packets follow the exception and whether two entries can safely be combined.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Binary place value and Module 1</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Convert an IPv4 prefix to an aligned address interval</li><li>Choose the longest matching prefix</li><li>Prove a route aggregation preserves decisions</li></ul></section>
+  <div class="content"><span class="section-anchor" id="ranges"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Count free bits</h2></div>
+<p>An IPv4 address has 32 bits. Dotted decimal writes four successive eight-bit groups. A prefix of length <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> fixes the first <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> bits, leaving <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">32-p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">32</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> free. A canonical prefix starts with all free bits zero. Its numerical interval has size <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mn>32</mn><mo>−</mo><mi>p</mi></mrow></msup></mrow><annotation encoding="application/x-tex">2^{32-p}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">p</span></span></span></span></span></span></span></span></span></span></span></span> and the starting number must be a multiple of that size. Here we count addresses covered by routes, without assigning addresses to hosts.</p>
+<div class="box box-example"><div class="box-label">Example 2.1<span class="box-title">Read the last byte</span></div>
+<p>Within <code>192.0.2.0/24</code> the final byte ranges from 0 to 255. The narrower <code>192.0.2.128/26</code> fixes its first two bits to 10 in binary. Six free bits cover 128 through 191. The last byte 190 begins with 10, while 192 begins with 11.</p>
+</div>
+<span class="section-anchor" id="lookup"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Forward one packet</h2></div>
+<p>A forwarding table maps prefixes to outgoing choices. A packet may match several entries. Select the <strong>longest matching prefix</strong> to apply the most specific rule. Assume at most one entry per prefix. A default <code>0.0.0.0/0</code> matches every destination. If no entry matches, the model returns no route.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Test both sides of each boundary</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from ipaddress import IPv4Address, IPv4Network
+
+def choose(address, table):
+    best, result = -1, None
+    for prefix, port in table:
+        net = IPv4Network(prefix)
+        if net.prefixlen &gt; best and IPv4Address(address) in net:
+            best = net.prefixlen
+            result = port
+    return result
+
+table = [('192.0.2.128/26', 'B'), ('0.0.0.0/0', 'D'),
+         ('192.0.2.0/24', 'A')]
+for i in (127, 128, 191, 192):
+    addr = '192.0.2.' + str(i)
+    print(addr, choose(addr, table))
+assert choose('198.51.100.1', table) == 'D'
+assert choose('198.51.100.1', table[:1]) is None">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> ipaddress <span class="py-kw">import</span> IPv4Address, IPv4Network
+
+<span class="py-kw">def</span> <span class="py-def">choose</span>(address, table):
+    best, result = -<span class="py-num">1</span>, <span class="py-kw">None</span>
+    <span class="py-kw">for</span> prefix, port <span class="py-kw">in</span> table:
+        net = <span class="py-fn">IPv4Network</span>(prefix)
+        <span class="py-kw">if</span> net.prefixlen &gt; best <span class="py-kw">and</span> <span class="py-fn">IPv4Address</span>(address) <span class="py-kw">in</span> net:
+            best = net.prefixlen
+            result = port
+    <span class="py-kw">return</span> result
+
+table = [(<span class="py-str">'192.0.2.128/26'</span>, <span class="py-str">'B'</span>), (<span class="py-str">'0.0.0.0/0'</span>, <span class="py-str">'D'</span>),
+         (<span class="py-str">'192.0.2.0/24'</span>, <span class="py-str">'A'</span>)]
+<span class="py-kw">for</span> i <span class="py-kw">in</span> (<span class="py-num">127</span>, <span class="py-num">128</span>, <span class="py-num">191</span>, <span class="py-num">192</span>):
+    addr = <span class="py-str">'192.0.2.'</span> + <span class="py-bi">str</span>(i)
+    <span class="py-bi">print</span>(addr, <span class="py-fn">choose</span>(addr, table))
+<span class="py-kw">assert</span> <span class="py-fn">choose</span>(<span class="py-str">'198.51.100.1'</span>, table) == <span class="py-str">'D'</span>
+<span class="py-kw">assert</span> <span class="py-fn">choose</span>(<span class="py-str">'198.51.100.1'</span>, table[:<span class="py-num">1</span>]) <span class="py-kw">is</span> <span class="py-kw">None</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>192.0.2.127 A
+192.0.2.128 B
+192.0.2.191 B
+192.0.2.192 A</code></pre></div>
+<p>After any number of rows, <code>best</code> is the largest matching length already encountered, or −1 if none. A new row either improves that candidate or leaves it unchanged. This invariant explains why permuting these distinct entries cannot change the result.</p>
+</div>
+<span class="section-anchor" id="aggregation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Save a row without widening a route</h2></div>
+<p>Two equal-length sibling prefixes with the same port cover exactly their parent. For instance, suffixes 128–159 and 160–191 each span 32 addresses. Together they give the /26 above. Replacing them by their parent preserves the selected port if no incompatible parent entry exists and all more specific exceptions remain. A bitwise trie can implement lookup by following destination bits and remembering the last labelled node.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A smaller exception</span></div>
+<p>How many addresses does a /28 cover? What interval begins at last byte 160?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Four bits are free. There are 16 values from 160 through 175, and 160 is divisible by 16.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A nested choice</span></div>
+<p>Add <code>192.0.2.160/28</code> through C. How many addresses still use B?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The /28 lies wholly in B’s /26 and is more specific. Of B’s original 64 addresses, 48 remain.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Adjacent yet different</span></div>
+<p>Can the two /26 intervals 64–127 and 128–191 be replaced by exactly one /25?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A /25 must begin at 0 or 128 within this /24. These two intervals lie on opposite sides of that boundary. Their union has the right size but the wrong alignment.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does /0 fix?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">All address bits</button></li><li><button type="button" class="quiz-opt" data-i="1">Only the first byte</button></li><li><button type="button" class="quiz-opt" data-i="2">No address bits</button></li></ol><div class="quiz-expl" hidden>Every address shares the empty prefix.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which port serves final byte 192 in the original /24?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">D</button></li><li><button type="button" class="quiz-opt" data-i="1">A</button></li><li><button type="button" class="quiz-opt" data-i="2">B</button></li></ol><div class="quiz-expl" hidden>It falls just outside the /26.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which property permits exact aggregation here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Sibling prefixes with identical action</button></li><li><button type="button" class="quiz-opt" data-i="1">Any two adjacent ports</button></li><li><button type="button" class="quiz-opt" data-i="2">Any two prefixes of equal length</button></li></ol><div class="quiz-expl" hidden>Siblings partition a parent range.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Packets, queues and the last bit</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Across a switch and a router</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

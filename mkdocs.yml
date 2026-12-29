@@ -143,11 +143,29 @@ nav:
         - Optimisation: tutorials/optimisation/index.html
     - Computer Science:
       - tutorials/computer-science/index.md
-      - Computer Science Fundamentals: tutorials/cs/index.html
-      - Git and GitHub, Step by Step: tutorials/git/index.html
-      - Object-Oriented Design: tutorials/ood/index.html
-      - Formal Methods with Isabelle: tutorials/formal-methods/index.html
-      - Isabelle for model verification: tutorials/formal-methods/model-verification/index.md
+      - A path through computer science: tutorials/computer-science/study-path/index.md
+      - Programming and software design:
+        - Computer Science Fundamentals: tutorials/cs/index.html
+        - Git and GitHub, Step by Step: tutorials/git/index.html
+        - Object-Oriented Design: tutorials/ood/index.html
+        - Software Engineering: tutorials/software-engineering/index.html
+      - Algorithms and theory:
+        - Data Structures and Algorithms: tutorials/data-structures-algorithms/index.html
+        - Formal Languages and Automata: tutorials/formal-languages/index.html
+        - Computational Complexity: tutorials/computational-complexity/index.html
+      - Languages and verification:
+        - Programming Language Theory: tutorials/programming-languages/index.html
+        - Compilers: tutorials/compilers/index.html
+        - Formal Methods with Isabelle: tutorials/formal-methods/index.html
+        - Isabelle for model verification: tutorials/formal-methods/model-verification/index.md
+      - Computer systems:
+        - Computer Architecture: tutorials/computer-architecture/index.html
+        - Operating Systems: tutorials/operating-systems/index.html
+        - Concurrency and Parallel Computing: tutorials/concurrency/index.html
+      - Data and networks:
+        - Databases: tutorials/databases/index.html
+        - Computer Networks: tutorials/computer-networks/index.html
+        - Distributed Systems: tutorials/distributed-systems/index.html
       # DevOps stays offline while the series is being revised.
     - Systems Engineering:
       - tutorials/systems-engineering/index.md

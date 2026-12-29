@@ -1,0 +1,32 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common distributed systems mistakes · Distributed Systems</title>
+  <meta name="description" content="Challenge a protocol by delaying one message at a time.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="distributed-systems" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Distributed Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Did the service act twice?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which event could have influenced this one?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How many replicas must answer?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Can a new leader choose a different seat?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Two bookings must move together<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Can replicas merge without a leader?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — sell the last ticket while disconnected<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Distributed systems reference sheet</a><a href="glossary_EN.html">Distributed systems glossary</a><a href="mistakes_EN.html">Common distributed systems mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#knowing"><span class="num">1</span><span class="side-t">Evidence about the past</span></a><a href="#promises"><span class="num">2</span><span class="side-t">Decisions and resources</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Distributed systems reference sheet</a><a href="glossary_EN.html">Distributed systems glossary</a><a href="mistakes_EN.html">Common distributed systems mistakes</a><a href="distributed-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Distributed Systems · Reference</div>
+  <h1 class="module-title">Common distributed systems mistakes</h1>
+  <p class="module-lead">Challenge a protocol by delaying one message at a time.</p></div>
+  <div class="content"><span class="section-anchor" id="knowing"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Evidence about the past</h2></div>
+<p><strong>A timeout means no sale.</strong> Delay only the acknowledgement after a commit. The client times out while the ticket is already issued. Reuse the <a href="module_01_EN.html#identity">request ID</a>.</p>
+<p><strong>A higher clock proves dependence.</strong> Let a disconnected process do three local operations. Its scalar time can exceed another process’s without receiving anything.</p>
+<p><strong>A quorum always means the latest value.</strong> Delay all but one copy of a new write. One read can see it and the next miss it. Check the <a href="module_03_EN.html#partial">read protocol</a> as well as set intersection.</p>
+<span class="section-anchor" id="promises"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Decisions and resources</h2></div>
+<p><strong>A yes vote means commit.</strong> A different resource may still refuse. A prepared participant must preserve its ability to follow either decision.</p>
+<p><strong>Convergence prevents overselling.</strong> Replay <a href="module_07_EN.html#failure">two sales of one place</a>. Both replicas can agree on a broken invariant. Allocate rights before disconnection or coordinate before promising the place.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Distributed Systems</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

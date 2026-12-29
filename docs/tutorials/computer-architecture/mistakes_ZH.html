@@ -1,0 +1,33 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常见错误 · 计算机体系结构</title>
+  <meta name="description" content="用短轨迹检验性能论证。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-architecture" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">计算机体系结构</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>一个加法器，两种解释<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>从指令字节到循环执行<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>指令更少，为什么反而更慢<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>流水线、旁路与空拍<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>缓存与地址冲突<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>向量通道与内存带宽限制<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：解释矩阵扫描的性能<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#meaning"><span class="num">1</span><span class="side-t">混淆表示和行为</span></a><a href="#units"><span class="num">2</span><span class="side-t">比较不同口径的量</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computer-architecture-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">计算机体系结构 · 参考</div>
+  <h1 class="module-title">常见错误</h1>
+  <p class="module-lead">用短轨迹检验性能论证。</p></div>
+  <div class="content"><span class="section-anchor" id="meaning"></span>
+<div class="section-header"><span class="section-num">1</span><h2>混淆表示和行为</h2></div>
+<p><strong>有进位就有有符号溢出。</strong> 把 255 和 1 作为字节相加。虽然有进位，但 −1 加 1 能表示。解释结果前先解读两个操作数。</p>
+<p><strong>四字节程序只执行四条指令。</strong> 倒计时每次回跳都要重访两个地址。统计每次访问，包括最后一次判断。</p>
+<p><strong>转发后取数结果立即可用。</strong> 把访存级和使用者的执行级画在一起。周期末到达的值赶不上同周期开始时的需求。</p>
+<span class="section-anchor" id="units"></span>
+<div class="section-header"><span class="section-num">2</span><h2>比较不同口径的量</h2></div>
+<p><strong>频率翻倍就能耗时减半。</strong> 先把耗时固定的内存等待重新换算成周期，再检查动态指令组合。</p>
+<p><strong>工作集小就一定放得下。</strong> 在四行直接映射缓存中交替访问字节地址 1 和 17。两个不同的块争用一个位置。</p>
+<p><strong>峰值带宽能预测精确耗时。</strong> 它给出传输时间的下界。依赖链可能使处理器无法发出足够多的请求来达到该速率。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">计算机体系结构</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

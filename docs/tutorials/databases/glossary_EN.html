@@ -1,0 +1,109 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Database glossary · Databases</title>
+  <meta name="description" content="Read each term against the lending example.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="databases" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Databases</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Which camera did you borrow?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What belongs in the same table?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Counting cameras with no loans<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>When is a scan cheaper?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>One query, several ways to join<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Two clerks, one remaining camera<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — reopen the lending desk<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Database reference sheet</a><a href="glossary_EN.html">Database glossary</a><a href="mistakes_EN.html">Common database mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#design"><span class="num">1</span><span class="side-t">From a fact to a report</span></a><a href="#execution"><span class="num">2</span><span class="side-t">From storage to recovery</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Database reference sheet</a><a href="glossary_EN.html">Database glossary</a><a href="mistakes_EN.html">Common database mistakes</a><a href="databases-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Databases · Reference</div>
+  <h1 class="module-title">Database glossary</h1>
+  <p class="module-lead">Read each term against the lending example.</p></div>
+  <div class="content"><span class="section-anchor" id="design"></span>
+<div class="section-header"><span class="section-num">1</span><h2>From a fact to a report</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Candidate key</td>
+<td>候选键</td>
+<td>Minimal set of identifying columns</td>
+</tr>
+<tr>
+<td>Foreign key</td>
+<td>外键</td>
+<td>Reference to a key in the same or another table</td>
+</tr>
+<tr>
+<td>Functional dependency</td>
+<td>函数依赖</td>
+<td>Agreement on the determinant entails agreement on the dependent attributes</td>
+</tr>
+<tr>
+<td>Projection</td>
+<td>投影</td>
+<td>Choosing columns</td>
+</tr>
+<tr>
+<td>Outer join</td>
+<td>外连接</td>
+<td>Join that can also preserve unmatched rows</td>
+</tr>
+<tr>
+<td>NULL</td>
+<td>空值</td>
+<td>Marker for missing information</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="execution"></span>
+<div class="section-header"><span class="section-num">2</span><h2>From storage to recovery</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Selectivity</td>
+<td>选择率</td>
+<td>Fraction of input rows passing a condition</td>
+</tr>
+<tr>
+<td>Index</td>
+<td>索引</td>
+<td>Auxiliary access structure maintained alongside data</td>
+</tr>
+<tr>
+<td>Skew</td>
+<td>数据倾斜</td>
+<td>Uneven frequencies or workload across keys</td>
+</tr>
+<tr>
+<td>Serialisability</td>
+<td>可串行化性</td>
+<td>Equivalence to some serial execution under the stated observations</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>回滚</td>
+<td>Undoing the effects of an aborted unit of work</td>
+</tr>
+<tr>
+<td>Checkpoint</td>
+<td>检查点</td>
+<td>Recorded state and log position used in recovery</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Databases</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

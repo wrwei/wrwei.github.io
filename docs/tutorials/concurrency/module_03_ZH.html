@@ -1,0 +1,145 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>醒来后再检查 · 并发与并行计算</title>
+  <meta name="description" content="队列装入两份任务就满了。怎样让生产者等待而不妨碍消费者腾出空间？最后一份任务送出后又该如何处理？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="concurrency" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">并发与并行计算</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>第二次加一去哪了？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>锁、不变式与死锁<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>醒来后再检查<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>这段调用历史符合队列语义吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>受干扰就重试的计数器<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>多少工作可以重叠执行？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：并行压紧帧并保持次序<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#capacity"><span class="num">1</span><span class="side-t">线程在等待什么？</span></a><a href="#wake"><span class="num">2</span><span class="side-t">两个等待者和一份任务</span></a><a href="#shutdown"><span class="num">3</span><span class="side-t">完整的关闭协议</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">调度与代价速查表</a><a href="glossary_ZH.html">并发术语表</a><a href="mistakes_ZH.html">并发常见错误</a><a href="concurrency-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">并发与并行计算 · 协调与正确性</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>醒来后再检查</h1>
+  <p class="module-lead">队列装入两份任务就满了。怎样让生产者等待而不妨碍消费者腾出空间？最后一份任务送出后又该如何处理？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 2 的临界区与互斥锁</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>写出允许放入或取出任务的条件</li><li>解释等待时为什么必须释放互斥锁</li><li>设计一个关闭后仍允许消费者取完剩余任务的有界队列</li></ul></section>
+  <div class="content"><span class="section-anchor" id="capacity"></span>
+<div class="section-header"><span class="section-num">1</span><h2>线程在等待什么？</h2></div>
+<p>生产者放入编号帧，消费者取出最早的帧。容量为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>&gt;</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">C&gt;0\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>占用量为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">n\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>应保持 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mi>C</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0\le n\le C\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>消费者跟不上时，让生产者等待可以限制内存增长，这叫<strong>背压</strong>。互斥锁保护缓冲区，但若生产者持锁忙等，就会阻止自己所需的取出操作。</p>
+<p><strong>条件变量</strong>让线程在锁内检查条件，随后以原子方式进入等待并释放锁。返回时它已重新取得锁。在同一把锁内改变状态并通知，就不会在检查后、加入等待集合前漏掉一次通知。能持续观察的是状态条件，通知本身不必保存。</p>
+<span class="section-anchor" id="wake"></span>
+<div class="section-header"><span class="section-num">2</span><h2>两个等待者和一份任务</h2></div>
+<p>消费者 A、B 正在等待。生产者放入一份任务并唤醒二者。B 抢先拿到锁并取走任务。A 重新拿到锁时队列又空了。若用 <code>if</code> 只检查一次，A 就会尝试取出不存在的任务。每次醒来都要循环检查，即使状态没有变化。</p>
+<span class="section-anchor" id="shutdown"></span>
+<div class="section-header"><span class="section-num">3</span><h2>完整的关闭协议</h2></div>
+<p>关闭后禁止新的放入操作，并唤醒所有人。消费者仍可取出缓冲的任务。只有已关闭且为空才表示流结束。保留 <code>None</code> 表示这个结果。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">运行一个生产者和一个消费者</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import deque
+from threading import Condition, Thread
+
+cv, jobs, received = Condition(), deque(), []
+closed = False
+
+def put(frame):
+    if frame is None:
+        raise ValueError('reserved')
+    with cv:
+        while len(jobs) == 2 and not closed:
+            cv.wait()
+        if closed:
+            raise RuntimeError('closed')
+        jobs.append(frame)
+        cv.notify_all()
+
+def take():
+    with cv:
+        while not jobs and not closed:
+            cv.wait()
+        if not jobs:
+            return None
+        frame = jobs.popleft()
+        cv.notify_all()
+        return frame
+
+def drain():
+    for frame in iter(take, None):
+        received.append(frame)
+
+worker = Thread(target=drain)
+worker.start()
+for number in range(6):
+    put(number)
+with cv:
+    closed = True
+    cv.notify_all()
+worker.join()
+print(received)
+assert received == list(range(6))">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> deque
+<span class="py-kw">from</span> threading <span class="py-kw">import</span> Condition, Thread
+
+cv, jobs, received = <span class="py-fn">Condition</span>(), <span class="py-fn">deque</span>(), []
+closed = <span class="py-kw">False</span>
+
+<span class="py-kw">def</span> <span class="py-def">put</span>(frame):
+    <span class="py-kw">if</span> frame <span class="py-kw">is</span> <span class="py-kw">None</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'reserved'</span>)
+    <span class="py-kw">with</span> cv:
+        <span class="py-kw">while</span> <span class="py-bi">len</span>(jobs) == <span class="py-num">2</span> <span class="py-kw">and</span> <span class="py-kw">not</span> closed:
+            cv.<span class="py-fn">wait</span>()
+        <span class="py-kw">if</span> closed:
+            <span class="py-kw">raise</span> <span class="py-fn">RuntimeError</span>(<span class="py-str">'closed'</span>)
+        jobs.<span class="py-fn">append</span>(frame)
+        cv.<span class="py-fn">notify_all</span>()
+
+<span class="py-kw">def</span> <span class="py-def">take</span>():
+    <span class="py-kw">with</span> cv:
+        <span class="py-kw">while</span> <span class="py-kw">not</span> jobs <span class="py-kw">and</span> <span class="py-kw">not</span> closed:
+            cv.<span class="py-fn">wait</span>()
+        <span class="py-kw">if</span> <span class="py-kw">not</span> jobs:
+            <span class="py-kw">return</span> <span class="py-kw">None</span>
+        frame = jobs.<span class="py-fn">popleft</span>()
+        cv.<span class="py-fn">notify_all</span>()
+        <span class="py-kw">return</span> frame
+
+<span class="py-kw">def</span> <span class="py-def">drain</span>():
+    <span class="py-kw">for</span> frame <span class="py-kw">in</span> <span class="py-bi">iter</span>(take, <span class="py-kw">None</span>):
+        received.<span class="py-fn">append</span>(frame)
+
+worker = <span class="py-fn">Thread</span>(target=drain)
+worker.<span class="py-fn">start</span>()
+<span class="py-kw">for</span> number <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">6</span>):
+    <span class="py-fn">put</span>(number)
+<span class="py-kw">with</span> cv:
+    closed = <span class="py-kw">True</span>
+    cv.<span class="py-fn">notify_all</span>()
+worker.<span class="py-fn">join</span>()
+<span class="py-bi">print</span>(received)
+<span class="py-kw">assert</span> received == <span class="py-bi">list</span>(<span class="py-bi">range</span>(<span class="py-num">6</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[0, 1, 2, 3, 4, 5]</code></pre></div>
+<p>主线程充当生产者。注意它先退出保护区，再等待工作线程结束。只有一个消费者时，处理次序与取出次序一致。多个消费者即使严格按序取出，也可能乱序完成。这里的进展假定可运行的线程都有机会执行。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">只剩一个位置</span></div>
+<p>容量为二，队列为 [4]。关闭前允许哪些操作？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>放入和取出都可执行，锁使它们依次发生。连续两次放入时，第一次填满队列，第二次必须等。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">关闭时仍有任务</span></div>
+<p>关闭 [4,5] 后连续取三次，预测结果。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>先 4，再 5，最后 <code>None</code>。若发现已关闭就直接返回，会丢弃已接收的任务。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">持锁等待线程结束</span></div>
+<p>把 <code>worker.join()</code> 移到关闭代码块内，找一种失败的调度。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>工作线程正在 <code>take</code> 内等待。主线程设置关闭标志并通知，随后持锁等待。工作线程必须重新加锁才能返回，双方互相等待。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>被唤醒的线程运行前可能发生什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">另一消费者可能取走任务。</button></li><li><button type="button" class="quiz-opt" data-i="1">线程自动拥有这份任务。</button></li><li><button type="button" class="quiz-opt" data-i="2">互斥锁不再保护状态。</button></li></ol><div class="quiz-expl" hidden>唤醒让线程有机会重新检查。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>等待操作释放什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">进程的所有锁</button></li><li><button type="button" class="quiz-opt" data-i="1">队列内容</button></li><li><button type="button" class="quiz-opt" data-i="2">关联的互斥锁</button></li></ol><div class="quiz-expl" hidden>其他线程现在可以改变条件。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪种状态表示流结束？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">已满</button></li><li><button type="button" class="quiz-opt" data-i="1">关闭且为空</button></li><li><button type="button" class="quiz-opt" data-i="2">开启且为空</button></li></ol><div class="quiz-expl" hidden>关闭后仍可取出缓冲任务。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">锁、不变式与死锁</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">这段调用历史符合队列语义吗？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,122 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>新领导者能另选座位吗？ · 分布式系统</title>
+  <meta name="description" content="两个副本接受提案后，领导者就停机了。接任者没有收到任何决定通知。怎样在不依赖原领导者的情况下恢复决定？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="distributed-systems" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">分布式系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>服务执行了两次吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪个事件可能影响了这件事？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>要等几个副本响应？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>新领导者能另选座位吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>两项预订必须一起生效<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>副本能否不靠领导者合并？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：断网时卖出最后一张票<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">分布式系统速查表</a><a href="glossary_ZH.html">分布式系统术语表</a><a href="mistakes_ZH.html">分布式系统常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#slot"><span class="num">1</span><span class="side-t">一次决定，多轮尝试</span></a><a href="#rules"><span class="num">2</span><span class="side-t">承诺排除了什么？</span></a><a href="#handover"><span class="num">3</span><span class="side-t">恢复没有通知的决定</span></a><a href="#proof"><span class="num">4</span><span class="side-t">为什么后续提案都一致</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">分布式系统速查表</a><a href="glossary_ZH.html">分布式系统术语表</a><a href="mistakes_ZH.html">分布式系统常见错误</a><a href="distributed-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">分布式系统 · 副本与一致性</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>新领导者能另选座位吗？</h1>
+  <p class="module-lead">两个副本接受提案后，领导者就停机了。接任者没有收到任何决定通知。怎样在不依赖原领导者的情况下恢复决定？</p><div class="hero-chips"><span class="chip chip-time">65 分钟</span><span class="chip chip-needs">开始之前 模块 3 的法定集合相交</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分单次接受与已选定的值</li><li>追踪两阶段共识协议中的一个位置</li><li>解释跨轮次的安全性并指出进展所需假设</li></ul></section>
+  <div class="content"><span class="section-anchor" id="slot"></span>
+<div class="section-header"><span class="section-num">1</span><h2>一次决定，多轮尝试</h2></div>
+<p>对一个预约位置，从提议的座位中选定一个。<strong>一致性</strong>排除不同决定。这里的<strong>有效性</strong>要求选择提议过的值。<strong>终止性</strong>要求在给定进展假设下，正确参与者最终获悉决定。我们研究单值 Paxos，接受者固定为 A、B、C，多数为二。每次提议使用全局唯一的轮次编号，同一轮只能发出一个值。消息可以延迟或重复。接受者回复前先持久保存状态。</p>
+<span class="section-anchor" id="rules"></span>
+<div class="section-header"><span class="section-num">2</span><h2>承诺排除了什么？</h2></div>
+<p>接受者记录承诺过的最高轮次和最后接受的（轮次，值）。<strong>准备阶段</strong>中，若请求轮次不低于承诺，就把承诺更新为该轮次，并返回已接受的最后一对信息（若有）。提议者拿到本轮过半承诺后，必须采用这些回复中已接受轮次最高的值。若回复都为空，才可用自己提议的值。</p>
+<p><strong>接受阶段</strong>中，若轮次不低于承诺，接受者就接受这对信息并更新两项记录。更低的轮次被拒绝。一旦同一轮有过半接受者接受某值，该值就<strong>已选定</strong>，即使领导者还没有收到确认。仅一个节点接受并不足够。</p>
+<span class="section-anchor" id="handover"></span>
+<div class="section-header"><span class="section-num">3</span><h2>恢复没有通知的决定</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">接替提议 17 号座位的领导者</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="promised = dict.fromkeys('ABC', 0)
+last = dict.fromkeys('ABC')
+
+def prepare(group, ballot, own):
+    replies = []
+    for a in set(group):
+        if ballot &gt;= promised[a]:
+            promised[a] = ballot
+            replies.append(last[a])
+    if len(replies) &lt; 2:
+        raise RuntimeError('no majority')
+    pairs = [r for r in replies if r is not None]
+    return max(pairs)[1] if pairs else own
+
+def accept(a, ballot, value):
+    if ballot &lt; promised[a]:
+        return False
+    promised[a] = ballot
+    last[a] = (ballot, value)
+    return True
+
+v = prepare('AB', 1, 17)
+print([accept(a,1,v) for a in 'AB'])
+w = prepare('BC', 2, 23)
+print(w, accept('C',1,v))
+print([accept(a,2,w) for a in 'BC'])
+assert w == v == 17">复制</button></div><pre class="pycode-body"><code>promised = dict.<span class="py-fn">fromkeys</span>(<span class="py-str">'ABC'</span>, <span class="py-num">0</span>)
+last = dict.<span class="py-fn">fromkeys</span>(<span class="py-str">'ABC'</span>)
+
+<span class="py-kw">def</span> <span class="py-def">prepare</span>(group, ballot, own):
+    replies = []
+    <span class="py-kw">for</span> a <span class="py-kw">in</span> <span class="py-bi">set</span>(group):
+        <span class="py-kw">if</span> ballot &gt;= promised[a]:
+            promised[a] = ballot
+            replies.<span class="py-fn">append</span>(last[a])
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(replies) &lt; <span class="py-num">2</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">RuntimeError</span>(<span class="py-str">'no majority'</span>)
+    pairs = [r <span class="py-kw">for</span> r <span class="py-kw">in</span> replies <span class="py-kw">if</span> r <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>]
+    <span class="py-kw">return</span> <span class="py-bi">max</span>(pairs)[<span class="py-num">1</span>] <span class="py-kw">if</span> pairs <span class="py-kw">else</span> own
+
+<span class="py-kw">def</span> <span class="py-def">accept</span>(a, ballot, value):
+    <span class="py-kw">if</span> ballot &lt; promised[a]:
+        <span class="py-kw">return</span> <span class="py-kw">False</span>
+    promised[a] = ballot
+    last[a] = (ballot, value)
+    <span class="py-kw">return</span> <span class="py-kw">True</span>
+
+v = <span class="py-fn">prepare</span>(<span class="py-str">'AB'</span>, <span class="py-num">1</span>, <span class="py-num">17</span>)
+<span class="py-bi">print</span>([<span class="py-fn">accept</span>(a,<span class="py-num">1</span>,v) <span class="py-kw">for</span> a <span class="py-kw">in</span> <span class="py-str">'AB'</span>])
+w = <span class="py-fn">prepare</span>(<span class="py-str">'BC'</span>, <span class="py-num">2</span>, <span class="py-num">23</span>)
+<span class="py-bi">print</span>(w, <span class="py-fn">accept</span>(<span class="py-str">'C'</span>,<span class="py-num">1</span>,v))
+<span class="py-bi">print</span>([<span class="py-fn">accept</span>(a,<span class="py-num">2</span>,w) <span class="py-kw">for</span> a <span class="py-kw">in</span> <span class="py-str">'BC'</span>])
+<span class="py-kw">assert</span> w == v == <span class="py-num">17</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[True, True]
+17 False
+[True, True]</code></pre></div>
+<p>第 1 轮在 A、B 选定了 17。新领导者想选 23，但 B 报告 (1,17)。C 承诺第 2 轮后拒绝迟到的第 1 轮请求。两组多数支持相同座位。模拟用内存代表持久状态，并假定每个新轮次只调用一次准备过程。</p>
+</div>
+<span class="section-anchor" id="proof"></span>
+<div class="section-header"><span class="section-num">4</span><h2>为什么后续提案都一致</h2></div>
+<p>设第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 轮选定了 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">v\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>考虑第一个在接受阶段提出不同值的更高轮次。其准备多数与第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 轮的接受多数必相交。公共接受者必在作出更高承诺前已接受第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 轮，因为承诺之后就不能再接受它。因此回复中的最高已接受轮次至少为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 且低于新轮次。第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 轮的值是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">v\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>根据最小性，中间各轮的接受提案也都是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">v\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>规则强制新轮再次采用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">v\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>与假设矛盾。</p>
+<p>竞争的提议者可能不断在对方完成前抬高承诺。要取得进展，可以假设最终出现稳定的提议者，轮次足够高，多数可达，重发消息和决定通知最终能送达。即使进展停滞，上面的证明仍保证一致性。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">一次接受</span></div>
+<p>第 1 轮只有 A 接受。B、C 以空历史承诺第 2 轮。能提议 23 吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>可以。17 从未被选定，两份承诺也阻止第 1 轮日后取得多数。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">不同的回复</span></div>
+<p>第 7 轮收到 (4,17) 和 (6,23)。应该发什么？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>采用第 6 轮的 23。单个接受者接受 17 不表示已经选定 17。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">忘记承诺</span></div>
+<p>起初 A 在第 1 轮接受 17。随后 B、C 以空历史承诺 2。B 崩溃并忘记承诺。说明危险。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>B 可能接受迟到的 (1,17)，与 A 一同选定 17。随后 B、C 又能接受根据早先空回复选出的 (2,23)。这会选定两个不同的值。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>这里何时选定值？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">领导者偏好它。</button></li><li><button type="button" class="quiz-opt" data-i="1">同一轮有多数接受它。</button></li><li><button type="button" class="quiz-opt" data-i="2">收到一份承诺。</button></li></ol><div class="quiz-expl" hidden>无须等待宣布决定。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪条记录指导新提案？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">准备回复中已接受轮次最高的记录</button></li><li><button type="button" class="quiz-opt" data-i="1">最小座位号</button></li><li><button type="button" class="quiz-opt" data-i="2">领导者最后收到的记录</button></li></ol><div class="quiz-expl" hidden>消息到达次序不一定符合轮次次序。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>竞争的提议者可能阻止什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">多数相交</button></li><li><button type="button" class="quiz-opt" data-i="1">已接受记录带轮次号</button></li><li><button type="button" class="quiz-opt" data-i="2">进展</button></li></ol><div class="quiz-expl" hidden>更高承诺可能反复打断接受过程。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">要等几个副本响应？</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">两项预订必须一起生效</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

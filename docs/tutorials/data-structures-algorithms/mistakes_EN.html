@@ -1,0 +1,33 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes · Data Structures and Algorithms</title>
+  <meta name="description" content="Find a small input that makes a plausible shortcut fail.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="data-structures-algorithms" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Data Structures and Algorithms</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Binary search with duplicates<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Growing arrays and rebuilding tables<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>AVL trees and rank queries<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Priority queues and shortest paths<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Minimum spanning trees and disjoint sets<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Weighted intervals and dynamic programming<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — a programme across venues<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#local"><span class="num">1</span><span class="side-t">Looking in the wrong place</span></a><a href="#decisions"><span class="num">2</span><span class="side-t">Committing too soon</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="data-structures-algorithms-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Data Structures and Algorithms · Reference</div>
+  <h1 class="module-title">Common mistakes</h1>
+  <p class="module-lead">Find a small input that makes a plausible shortcut fail.</p></div>
+  <div class="content"><span class="section-anchor" id="local"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Looking in the wrong place</h2></div>
+<p><strong>Returning on equality.</strong> Searching <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,1,1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span> at the middle finds 1 but misses the first gap. Make equality shrink the right boundary in <a href="module_01_EN.html#invariant">Module 1</a>.</p>
+<p><strong>Copying buckets unchanged.</strong> Key 5 changes its slot when capacity jumps from 4 to 8. Recompute the slot of every key.</p>
+<p><strong>Updating only the root.</strong> In an AVL rotation, the former parent can lose several descendants. Recalculate its size before computing the promoted node’s size.</p>
+<span class="section-anchor" id="decisions"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Committing too soon</h2></div>
+<p><strong>Stopping at discovery.</strong> In <a href="module_04_EN.html#routes">Module 4</a>, B first has cost 8 and later 4. Wait for removal of a current minimum.</p>
+<p><strong>Buying shortest routes as a tree.</strong> In the triangle with lengths 2, 2 and 3, installing the direct edge of length 3 increases the minimum installation bill. Separate the objectives.</p>
+<p><strong>Discarding location.</strong> An earlier finish farther away may block a later event. <a href="module_07_EN.html#state">Module 7</a> saves the best value at each last talk so the next move can use its venue.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Data Structures and Algorithms</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

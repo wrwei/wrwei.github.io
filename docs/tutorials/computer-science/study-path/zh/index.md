@@ -1,0 +1,251 @@
+---
+template: formal-methods-zh.html
+---
+
+# 计算机科学学习路线
+
+[计算机科学](../../zh/index.md) · [English](../index.md){ hreflang=en } · [查找课程模块](#lessons)
+
+**先试一题。** 按到达顺序记录的入场证编号是 `[7, 2, 7, 5, 2]`。每个编号只保留第一次出现的记录，并保持到达顺序。结果是什么？从头读到尾的过程中要记住哪些信息？
+
+<details class="rw-path-check" markdown="1">
+<summary>核对思路，选择起点</summary>
+
+结果是 `[7, 2, 5]`。每遇到一个新编号，就把它追加到结果列表，并标记为已见。再次遇到时跳过。每一步开始前，结果列表都按顺序记下了已读部分中各编号的首次出现，已见集合恰好由列表中的编号组成。这一性质起初成立，遇到新旧编号时都能保持。
+
+- 刚接触编程，可以从[计算机科学基础](../../../cs/index_ZH.html)入门。在[模块 3](../../../cs/module_03_ZH.html)中写出循环，用 [Git](../../../git/index_ZH.html) 保存每个能运行的版本。
+- 如果每一步都搜索结果列表，试算所有编号互不相同时要比较多少次。复习[算法效率](../../../cs/module_05_ZH.html)和[哈希表](../../../cs/module_06_ZH.html)，想想集合为什么能帮上忙。
+- 如果想证明上述性质在每一步都成立，可以先学[证明与归纳法](../../../cs/module_04_ZH.html)。
+
+</details>
+
+从下面选一个感兴趣的问题，先写下预测，再展开答案。每条路线都有可以动手测试或证明的目标。已经熟悉前面内容的读者，可以从[模块列表](#lessons)直接进入相应课程。
+
+## 怎样确定要开发什么？
+
+两个社团预约同一间排练室，前一个从时刻 8 用到 10，后一个从 10 用到 12。能同时接受这两份预约吗？
+
+<details class="rw-path-check" markdown="1">
+<summary>检验边界情形</summary>
+
+如果预约包含开始时刻且不含结束时刻，前一个占用第 8、9 两个时段，后一个占用第 10、11 两个时段。两份预约都能接受。如果要求中间空出一个时段打扫，答案就变了。把两种解释分别写成测试用例，再向管理者确认要采用哪条规则。
+
+</details>
+
+用[面向对象设计](../../../ood/index_ZH.html)确定哪个对象负责预约规则。跟随[软件工程](../../../software-engineering/index_ZH.html)课程，从需求出发设计测试，判断能否发布。测试服务重启前后的行为之前，先复习 [SQL 事务](../../../cs/module_12_ZH.html)。
+
+## 怎样衡量问题的难度？
+
+同一会场的两场报告分别从时刻 0 到 2、从 2 到 4，价值各为 4。第三场从 0 到 4，价值为 7。假设场次之间无需预留时间，先选价值最高的一场能得到最优解吗？
+
+<details class="rw-path-check" markdown="1">
+<summary>找出反例</summary>
+
+只听长报告得到 7，连听两场短报告却能得到 8。检查一份日程是否可行、总价值是否为 8 很容易。证明没有更好的日程还需要论证。本题中，选了长报告就无法听任何一场短报告。按是否选长报告分情况，就能比较两种情况下的最优值。
+
+</details>
+
+1. 复习[树与图](../../../cs/module_07_ZH.html)和[算法设计](../../../cs/module_08_ZH.html)。在[数据结构与算法](../../../data-structures-algorithms/index_ZH.html)中，把场馆之间的路程耗时也考虑进去。
+2. 先学[有限自动机](../../../computability/module_01_ZH.html)和[记忆能力的限制](../../../computability/module_02_ZH.html)，再通过[形式语言与自动机](../../../formal-languages/index_ZH.html)比较有栈和无栈的机器。
+3. 回到[可计算性理论模块 3 至 8](../../../computability/module_03_ZH.html)，学习图灵机、不可判定性和归约。接着在[计算复杂性](../../../computational-complexity/index_ZH.html)中研究求解与验证解答的效率。
+
+## 程序的含义是什么？
+
+某个函数忽略实参，总是返回 5。调用时传入一个永远算不完的表达式，能得到 5 吗？
+
+<details class="rw-path-check" markdown="1">
+<summary>比较两种求值规则</summary>
+
+按值调用时，实参求值永远无法结束，函数体也就没有机会运行。按名调用时，函数体可以不使用实参，直接返回 5。如果编译器为第一种语言省去实参求值，就改变了调用者能观察到的行为。
+
+</details>
+
+从[表达式解释器](../../../cs/module_13_ZH.html)开始，在[程序设计语言理论](../../../programming-languages/index_ZH.html)中学习求值和类型，再到[编译原理](../../../compilers/index_ZH.html)中构建并测试翻译器。想要证明翻译保持语义，可以先学[形式化方法与 Isabelle](../../../formal-methods/index_ZH.html)，再把同样的思路用于[铰接盖子模型](../../../formal-methods/model-verification/zh/index.md)。
+
+## 哪些操作可以同时进行？
+
+共享计数器初值为零，两个工作线程各加一。每次读、写操作本身都是原子的，最终结果怎么可能是 1？
+
+<details class="rw-path-check" markdown="1">
+<summary>写出一种可能的调度顺序</summary>
+
+在任何写入发生前，两个线程都读到了 0。它们分别算出 1，再各自写入 1。只在写入时加锁仍然允许这一顺序。如果两个线程都在读取之前取得同一把锁，写完后再释放，就能避免这种情况。
+
+</details>
+
+复习[二进制表示](../../../cs/module_02_ZH.html)、[指令](../../../cs/module_09_ZH.html)和[进程](../../../cs/module_10_ZH.html)。在[计算机体系结构](../../../computer-architecture/index_ZH.html)中跟踪一条指令的执行，在[操作系统](../../../operating-systems/index_ZH.html)中模拟调度器，再通过[并发与并行计算](../../../concurrency/index_ZH.html)学习如何并行筛选视频帧并保持原有顺序。
+
+## 应答丢失后怎么办？
+
+顾客提交购票请求，屏幕显示超时。换个请求编号，重新提交相同的购票信息，安全吗？
+
+<details class="rw-path-check" markdown="1">
+<summary>区分两种可能的经过</summary>
+
+第一次请求可能根本没有送达，也可能已经售票成功，只是应答丢了。换个编号就可能多买一张票。重试时沿用原编号，前提是服务会检查编号是否用过，并在同一原子操作中完成售票、保存编号、请求内容与处理结果。这种保护仅在服务还保留请求记录时有效。
+
+</details>
+
+跟随一次请求复习[网络](../../../cs/module_11_ZH.html)和[数据库基础](../../../cs/module_12_ZH.html)。在[计算机网络](../../../computer-networks/index_ZH.html)中还原网页加载过程，在[数据库](../../../databases/index_ZH.html)中打断一次借出操作。最后在[分布式系统](../../../distributed-systems/index_ZH.html)中结合两方面的知识，设计两个断网后仍能售票的站点。
+
+## 查找课程模块 {#lessons}
+
+展开每门课程可查看七个模块及预计学习时间。先改动输入，重新运行示例，再将自己的答案与解题过程对照。
+
+<!-- course links -->
+
+<details class="rw-path-check" markdown="1">
+<summary>软件工程</summary>
+
+1. [把需求变成验收条件](../../../software-engineering/module_01_ZH.html) · 50 分钟
+2. [由谁负责维护不变式](../../../software-engineering/module_02_ZH.html) · 55 分钟
+3. [用独立的判定依据测试](../../../software-engineering/module_03_ZH.html) · 60 分钟
+4. [旧客户端仍在运行时更改数据格式](../../../software-engineering/module_04_ZH.html) · 55 分钟
+5. [把重试纳入接口约定](../../../software-engineering/module_05_ZH.html) · 55 分钟
+6. [发布证据与可靠性预算](../../../software-engineering/module_06_ZH.html) · 55 分钟
+7. [项目：发布排练室预约服务](../../../software-engineering/module_07_ZH.html) · 85 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>数据结构与算法</summary>
+
+1. [有重复值的二分查找](../../../data-structures-algorithms/module_01_ZH.html) · 50 分钟
+2. [数组扩容与重建散列表](../../../data-structures-algorithms/module_02_ZH.html) · 50 分钟
+3. [AVL 树与按秩查询](../../../data-structures-algorithms/module_03_ZH.html) · 65 分钟
+4. [优先队列与最短路径](../../../data-structures-algorithms/module_04_ZH.html) · 60 分钟
+5. [最小生成树与并查集](../../../data-structures-algorithms/module_05_ZH.html) · 55 分钟
+6. [带权区间与动态规划](../../../data-structures-algorithms/module_06_ZH.html) · 55 分钟
+7. [项目：跨会场安排日程](../../../data-structures-algorithms/module_07_ZH.html) · 80 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>形式语言与自动机</summary>
+
+1. [多条可能的运行，一个确定的答案](../../../formal-languages/module_01_ZH.html) · 55 分钟
+2. [正则表达式与自动机的双向转换](../../../formal-languages/module_02_ZH.html) · 55 分钟
+3. [封闭性、最小化与泵引理](../../../formal-languages/module_03_ZH.html) · 60 分钟
+4. [上下文无关文法与二义性](../../../formal-languages/module_04_ZH.html) · 55 分钟
+5. [下推自动机与尚未完成的匹配](../../../formal-languages/module_05_ZH.html) · 55 分钟
+6. [上下文无关文法的能力边界](../../../formal-languages/module_06_ZH.html) · 65 分钟
+7. [项目：能解释判定结果的语法分析器](../../../formal-languages/module_07_ZH.html) · 80 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>计算复杂性</summary>
+
+1. [输入长度与效率的含义](../../../computational-complexity/module_01_ZH.html) · 50 分钟
+2. [证书、NP 与 coNP](../../../computational-complexity/module_02_ZH.html) · 50 分钟
+3. [多项式时间归约与蕴含方向](../../../computational-complexity/module_03_ZH.html) · 60 分钟
+4. [从验证器到子句](../../../computational-complexity/module_04_ZH.html) · 70 分钟
+5. [空间、可达性与重复格局](../../../computational-complexity/module_05_ZH.html) · 55 分钟
+6. [小预算何时有用](../../../computational-complexity/module_06_ZH.html) · 60 分钟
+7. [项目：有预算限制的测试套件](../../../computational-complexity/module_07_ZH.html) · 80 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>程序设计语言理论</summary>
+
+1. [从记号到语法树](../../../programming-languages/module_01_ZH.html) · 45 分钟
+2. [名字、作用域与避免捕获的代换](../../../programming-languages/module_02_ZH.html) · 50 分钟
+3. [小步语义与求值顺序](../../../programming-languages/module_03_ZH.html) · 55 分钟
+4. [闭包与词法作用域](../../../programming-languages/module_04_ZH.html) · 55 分钟
+5. [类型判断与类型检查器](../../../programming-languages/module_05_ZH.html) · 60 分钟
+6. [为什么类型正确的闭程序不会卡住](../../../programming-languages/module_06_ZH.html) · 75 分钟
+7. [项目：添加有序对并保持类型安全](../../../programming-languages/module_07_ZH.html) · 80 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>编译原理</summary>
+
+1. [从字符到词法单元](../../../compilers/module_01_ZH.html) · 45 分钟
+2. [知道何时停下的语法分析器](../../../compilers/module_02_ZH.html) · 65 分钟
+3. [把每次名字使用关联到声明](../../../compilers/module_03_ZH.html) · 50 分钟
+4. [中间代码与控制流](../../../compilers/module_04_ZH.html) · 60 分钟
+5. [在明确的约定下优化](../../../compilers/module_05_ZH.html) · 60 分钟
+6. [选择适合寄存器数量的计算顺序](../../../compilers/module_06_ZH.html) · 65 分钟
+7. [项目：用两条路径核对编译结果](../../../compilers/module_07_ZH.html) · 90 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>计算机体系结构</summary>
+
+1. [一个加法器，两种解释](../../../computer-architecture/module_01_ZH.html) · 45 分钟
+2. [从指令字节到循环执行](../../../computer-architecture/module_02_ZH.html) · 45 分钟
+3. [指令更少，为什么反而更慢](../../../computer-architecture/module_03_ZH.html) · 55 分钟
+4. [流水线、旁路与空拍](../../../computer-architecture/module_04_ZH.html) · 55 分钟
+5. [缓存与地址冲突](../../../computer-architecture/module_05_ZH.html) · 55 分钟
+6. [向量通道与内存带宽限制](../../../computer-architecture/module_06_ZH.html) · 55 分钟
+7. [项目：解释矩阵扫描的性能](../../../computer-architecture/module_07_ZH.html) · 75 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>操作系统</summary>
+
+1. [进程拥有哪些资源](../../../operating-systems/module_01_ZH.html) · 45 分钟
+2. [单核调度](../../../operating-systems/module_02_ZH.html) · 45 分钟
+3. [阻塞而不丢失唤醒](../../../operating-systems/module_03_ZH.html) · 55 分钟
+4. [从虚拟地址到物理页框](../../../operating-systems/module_04_ZH.html) · 55 分钟
+5. [页面置换与工作集](../../../operating-systems/module_05_ZH.html) · 55 分钟
+6. [文件、名称与崩溃恢复](../../../operating-systems/module_06_ZH.html) · 55 分钟
+7. [项目：当调度器遇到缺页](../../../operating-systems/module_07_ZH.html) · 75 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>并发与并行计算</summary>
+
+1. [第二次加一去哪了？](../../../concurrency/module_01_ZH.html) · 45 分钟
+2. [锁、不变式与死锁](../../../concurrency/module_02_ZH.html) · 55 分钟
+3. [醒来后再检查](../../../concurrency/module_03_ZH.html) · 55 分钟
+4. [这段调用历史符合队列语义吗？](../../../concurrency/module_04_ZH.html) · 55 分钟
+5. [受干扰就重试的计数器](../../../concurrency/module_05_ZH.html) · 55 分钟
+6. [多少工作可以重叠执行？](../../../concurrency/module_06_ZH.html) · 60 分钟
+7. [项目：并行压紧帧并保持次序](../../../concurrency/module_07_ZH.html) · 75 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>数据库</summary>
+
+1. [借的是哪台相机？](../../../databases/module_01_ZH.html) · 45 分钟
+2. [哪些事实应该放在同一张表里？](../../../databases/module_02_ZH.html) · 55 分钟
+3. [统计从未借出的相机](../../../databases/module_03_ZH.html) · 55 分钟
+4. [何时扫描更便宜？](../../../databases/module_04_ZH.html) · 55 分钟
+5. [同一条查询的多种连接方法](../../../databases/module_05_ZH.html) · 55 分钟
+6. [两名工作人员与最后一台相机](../../../databases/module_06_ZH.html) · 60 分钟
+7. [项目：重开借用服务台](../../../databases/module_07_ZH.html) · 80 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>计算机网络</summary>
+
+1. [分组、队列与最后一位](../../../computer-networks/module_01_ZH.html) · 45 分钟
+2. [前缀与转发决策](../../../computer-networks/module_02_ZH.html) · 45 分钟
+3. [穿过交换机与路由器](../../../computer-networks/module_03_ZH.html) · 55 分钟
+4. [最短路由与不一致的地图](../../../computer-networks/module_04_ZH.html) · 55 分钟
+5. [在会丢包的链路上实现可靠交付](../../../computer-networks/module_05_ZH.html) · 55 分钟
+6. [窗口、反馈与有效吞吐量](../../../computer-networks/module_06_ZH.html) · 55 分钟
+7. [项目：解释网页加载时间](../../../computer-networks/module_07_ZH.html) · 75 分钟
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>分布式系统</summary>
+
+1. [服务执行了两次吗？](../../../distributed-systems/module_01_ZH.html) · 45 分钟
+2. [哪个事件可能影响了这件事？](../../../distributed-systems/module_02_ZH.html) · 55 分钟
+3. [要等几个副本响应？](../../../distributed-systems/module_03_ZH.html) · 55 分钟
+4. [新领导者能另选座位吗？](../../../distributed-systems/module_04_ZH.html) · 65 分钟
+5. [两项预订必须一起生效](../../../distributed-systems/module_05_ZH.html) · 55 分钟
+6. [副本能否不靠领导者合并？](../../../distributed-systems/module_06_ZH.html) · 55 分钟
+7. [项目：断网时卖出最后一张票](../../../distributed-systems/module_07_ZH.html) · 80 分钟
+
+</details>

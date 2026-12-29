@@ -1,0 +1,109 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Formal Languages and Automata</title>
+  <meta name="description" content="Distinguish a description, a run and the language they define.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="formal-languages" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Formal Languages and Automata</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Many possible runs, one definite answer<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Regular expressions in both directions<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Closure, minimisation and the pumping test<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Context-free grammars and ambiguity<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Pushdown automata and pending obligations<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>How far context-free grammars reach<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — a parser that explains its answer<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#finite"><span class="num">1</span><span class="side-t">Words and machines</span></a><a href="#syntax"><span class="num">2</span><span class="side-t">Grammars and parsing</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="formal-languages-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Formal Languages and Automata · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Distinguish a description, a run and the language they define.</p></div>
+  <div class="content"><span class="section-anchor" id="finite"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Words and machines</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alphabet</td>
+<td>字母表</td>
+<td>Finite set of symbols</td>
+</tr>
+<tr>
+<td>Empty word</td>
+<td>空字</td>
+<td>Unique word of length zero</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>语言</td>
+<td>Set of words</td>
+</tr>
+<tr>
+<td>Silent closure</td>
+<td>空迁移闭包</td>
+<td>All states reached using only silent steps, including zero steps</td>
+</tr>
+<tr>
+<td>Regular language</td>
+<td>正则语言</td>
+<td>Language accepted by a finite automaton</td>
+</tr>
+<tr>
+<td>Distinguishing suffix</td>
+<td>区分后缀</td>
+<td>Continuation making two states disagree</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="syntax"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Grammars and parsing</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Production</td>
+<td>产生式</td>
+<td>Rule for replacing a nonterminal</td>
+</tr>
+<tr>
+<td>Sentential form</td>
+<td>句型</td>
+<td>String of grammar symbols derived from the start</td>
+</tr>
+<tr>
+<td>Ambiguity</td>
+<td>二义性</td>
+<td>More than one parse tree for a word in a given grammar</td>
+</tr>
+<tr>
+<td>Pushdown automaton</td>
+<td>下推自动机</td>
+<td>Finite control with a stack</td>
+</tr>
+<tr>
+<td>Nullable</td>
+<td>可空</td>
+<td>Capable of deriving the empty word</td>
+</tr>
+<tr>
+<td>Span</td>
+<td>区间</td>
+<td>Part of a word between two boundaries</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Formal Languages and Automata</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

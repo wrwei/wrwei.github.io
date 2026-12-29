@@ -1,0 +1,254 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — release a rehearsal-room booking service · Software Engineering</title>
+  <meta name="description" content="A rehearsal starts tomorrow. A club has no confirmation and the service has just restarted. Build a reproducible test showing whether a retry preserves the original decision.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="software-engineering" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Software Engineering</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Turn a request into acceptance criteria<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Design the boundary that owns the invariant<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Tests with an independent oracle<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Change a data format while old clients still run<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A retry is part of the interface<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Release evidence and reliability budgets<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — release a rehearsal-room booking service<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#scope"><span class="num">1</span><span class="side-t">Design for the scenario you will test</span></a><a href="#test"><span class="num">2</span><span class="side-t">A fault on each side of commit</span></a><a href="#evidence"><span class="num">3</span><span class="side-t">What would justify a release?</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Decision rules and release measures</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="software-engineering-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Software Engineering · Delivery and reliability</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — release a rehearsal-room booking service</h1>
+  <p class="module-lead">A rehearsal starts tomorrow. A club has no confirmation and the service has just restarted. Build a reproducible test showing whether a retry preserves the original decision.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need Modules 1–6 and elementary SQL</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Connect requirements to stored facts and executable evidence</li><li>Inject a failure before commit and lose a reply after commit</li><li>Produce a release recommendation with explicit limitations</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Design for the scenario you will test</h2></div>
+<p>Build a one-room, one-day prototype for one client namespace. Accept nonempty string request IDs and integer slot boundaries that fit SQLite’s signed 64-bit integers. Reject other input shapes before entering the repository. A first request with integer bounds outside <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>s</mi><mo>&lt;</mo><mi>e</mi><mo>≤</mo><mn>48</mn></mrow><annotation encoding="application/x-tex">0\le s&lt;e\le48</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">48</span></span></span></span> gets a recorded <code>invalid</code> reply. For a previously seen ID, R4 takes precedence and distinguishes a replay from a conflict. Receipts remain for the life of this test database.</p>
+<p>A successful transaction records a booking and its receipt. A normal refusal records a receipt alone. Use an explicit write transaction before the lookup so cooperating writers cannot both observe the same room as free and then insert. Another writer may have to wait or receive a storage error. Keep that error distinct from a genuine <code>busy</code> decision about the room.</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">2</span><h2>A fault on each side of commit</h2></div>
+<div class="box box-example"><div class="box-label">Example 7.1<span class="box-title">Predict the two restarts</span></div>
+<p>Fail after inserting booking A but before writing its receipt. Rollback should remove the booking. Retry A, commit both records and discard the reply. After reopening the file, retry A again. The original success should return without another booking. A distinct overlapping request B should receive <code>busy</code>.</p>
+</div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Run the release rehearsal in a temporary directory</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import sqlite3
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from contextlib import closing
+
+def open_room(path):
+    return sqlite3.connect(path, isolation_level=None)
+
+def reserve(db, key, s, e, fail=False):
+    if not isinstance(key, str) or not key or any(
+        type(v) is not int or not -(2**63) &lt;= v &lt; 2**63 for v in (s,e)
+    ):
+        raise ValueError(&quot;bad request shape&quot;)
+    db.execute(&quot;BEGIN IMMEDIATE&quot;)
+    try:
+        row = db.execute(
+            &quot;SELECT s,e,status FROM receipt WHERE id=?&quot;, (key,)
+        ).fetchone()
+        if row is not None:
+            result = row[2] if row[:2] == (s,e) else &quot;conflict&quot;
+        else:
+            if not 0 &lt;= s &lt; e &lt;= 48:
+                result = &quot;invalid&quot;
+            elif db.execute(
+                &quot;SELECT 1 FROM booking WHERE s &lt; ? AND e &gt; ? LIMIT 1&quot;,
+                (e, s)
+            ).fetchone():
+                result = &quot;busy&quot;
+            else:
+                result = &quot;accepted&quot;
+                db.execute(&quot;INSERT INTO booking VALUES(?,?,?)&quot;, (key,s,e))
+                if fail:
+                    raise RuntimeError(&quot;interrupted&quot;)
+            db.execute(&quot;INSERT INTO receipt VALUES(?,?,?,?)&quot;,
+                       (key,s,e,result))
+        db.execute(&quot;COMMIT&quot;)
+        return result
+    except Exception:
+        if db.in_transaction:
+            db.execute(&quot;ROLLBACK&quot;)
+        raise
+
+def report(db):
+    rows = db.execute(&quot;SELECT * FROM booking ORDER BY s&quot;).fetchall()
+    records = db.execute(&quot;SELECT * FROM receipt ORDER BY id&quot;).fetchall()
+    assert all(0 &lt;= s &lt; e &lt;= 48 for _,s,e in rows)
+    assert all(x[2] &lt;= y[1] for x,y in zip(rows,rows[1:]))
+    assert set(rows) == {(k,s,e) for k,s,e,r in records if r == &quot;accepted&quot;}
+    print(rows, len(records))
+
+with TemporaryDirectory() as tmp:
+    path = Path(tmp) / &quot;room.db&quot;
+    with closing(open_room(path)) as db:
+        db.execute(&quot;CREATE TABLE booking(id TEXT PRIMARY KEY,s INT,e INT)&quot;)
+        db.execute(&quot;CREATE TABLE receipt(id TEXT PRIMARY KEY,s INT,e INT,status TEXT)&quot;)
+        try:
+            reserve(db, &quot;A&quot;, 10, 14, fail=True)
+        except RuntimeError as error:
+            print(error)
+        else:
+            raise AssertionError(&quot;fault was not reached&quot;)
+    with closing(open_room(path)) as db:
+        report(db)
+        assert db.execute(&quot;SELECT COUNT(*) FROM receipt&quot;).fetchone() == (0,)
+        reserve(db, &quot;A&quot;, 10, 14)
+    with closing(open_room(path)) as db:
+        report(db)
+        for key,s,e,want in [
+            (&quot;A&quot;,10,14,&quot;accepted&quot;), (&quot;A&quot;,14,16,&quot;conflict&quot;),
+            (&quot;B&quot;,11,12,&quot;busy&quot;), (&quot;C&quot;,14,16,&quot;accepted&quot;),
+            (&quot;D&quot;,15,15,&quot;invalid&quot;), (&quot;B&quot;,11,12,&quot;busy&quot;)
+        ]:
+            got = reserve(db, key, s, e)
+            print(key, got)
+            assert got == want
+        report(db)
+        assert db.execute(&quot;SELECT COUNT(*) FROM receipt&quot;).fetchone() == (4,)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> sqlite3
+<span class="py-kw">from</span> pathlib <span class="py-kw">import</span> Path
+<span class="py-kw">from</span> tempfile <span class="py-kw">import</span> TemporaryDirectory
+<span class="py-kw">from</span> contextlib <span class="py-kw">import</span> closing
+
+<span class="py-kw">def</span> <span class="py-def">open_room</span>(path):
+    <span class="py-kw">return</span> sqlite3.<span class="py-fn">connect</span>(path, isolation_level=<span class="py-kw">None</span>)
+
+<span class="py-kw">def</span> <span class="py-def">reserve</span>(db, key, s, e, fail=<span class="py-kw">False</span>):
+    <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-bi">isinstance</span>(key, str) <span class="py-kw">or</span> <span class="py-kw">not</span> key <span class="py-kw">or</span> <span class="py-bi">any</span>(
+        <span class="py-bi">type</span>(v) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> <span class="py-kw">not</span> -(<span class="py-num">2</span>**<span class="py-num">63</span>) &lt;= v &lt; <span class="py-num">2</span>**<span class="py-num">63</span> <span class="py-kw">for</span> v <span class="py-kw">in</span> (s,e)
+    ):
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;bad request shape&quot;</span>)
+    db.<span class="py-fn">execute</span>(<span class="py-str">&quot;BEGIN IMMEDIATE&quot;</span>)
+    <span class="py-kw">try</span>:
+        row = db.<span class="py-fn">execute</span>(
+            <span class="py-str">&quot;SELECT s,e,status FROM receipt WHERE id=?&quot;</span>, (key,)
+        ).<span class="py-fn">fetchone</span>()
+        <span class="py-kw">if</span> row <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">None</span>:
+            result = row[<span class="py-num">2</span>] <span class="py-kw">if</span> row[:<span class="py-num">2</span>] == (s,e) <span class="py-kw">else</span> <span class="py-str">&quot;conflict&quot;</span>
+        <span class="py-kw">else</span>:
+            <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt;= s &lt; e &lt;= <span class="py-num">48</span>:
+                result = <span class="py-str">&quot;invalid&quot;</span>
+            <span class="py-kw">elif</span> db.<span class="py-fn">execute</span>(
+                <span class="py-str">&quot;SELECT 1 FROM booking WHERE s &lt; ? AND e &gt; ? LIMIT 1&quot;</span>,
+                (e, s)
+            ).<span class="py-fn">fetchone</span>():
+                result = <span class="py-str">&quot;busy&quot;</span>
+            <span class="py-kw">else</span>:
+                result = <span class="py-str">&quot;accepted&quot;</span>
+                db.<span class="py-fn">execute</span>(<span class="py-str">&quot;INSERT INTO booking VALUES(?,?,?)&quot;</span>, (key,s,e))
+                <span class="py-kw">if</span> fail:
+                    <span class="py-kw">raise</span> <span class="py-fn">RuntimeError</span>(<span class="py-str">&quot;interrupted&quot;</span>)
+            db.<span class="py-fn">execute</span>(<span class="py-str">&quot;INSERT INTO receipt VALUES(?,?,?,?)&quot;</span>,
+                       (key,s,e,result))
+        db.<span class="py-fn">execute</span>(<span class="py-str">&quot;COMMIT&quot;</span>)
+        <span class="py-kw">return</span> result
+    <span class="py-kw">except</span> Exception:
+        <span class="py-kw">if</span> db.in_transaction:
+            db.<span class="py-fn">execute</span>(<span class="py-str">&quot;ROLLBACK&quot;</span>)
+        <span class="py-kw">raise</span>
+
+<span class="py-kw">def</span> <span class="py-def">report</span>(db):
+    rows = db.<span class="py-fn">execute</span>(<span class="py-str">&quot;SELECT * FROM booking ORDER BY s&quot;</span>).<span class="py-fn">fetchall</span>()
+    records = db.<span class="py-fn">execute</span>(<span class="py-str">&quot;SELECT * FROM receipt ORDER BY id&quot;</span>).<span class="py-fn">fetchall</span>()
+    <span class="py-kw">assert</span> <span class="py-bi">all</span>(<span class="py-num">0</span> &lt;= s &lt; e &lt;= <span class="py-num">48</span> <span class="py-kw">for</span> _,s,e <span class="py-kw">in</span> rows)
+    <span class="py-kw">assert</span> <span class="py-bi">all</span>(x[<span class="py-num">2</span>] &lt;= y[<span class="py-num">1</span>] <span class="py-kw">for</span> x,y <span class="py-kw">in</span> <span class="py-bi">zip</span>(rows,rows[<span class="py-num">1</span>:]))
+    <span class="py-kw">assert</span> <span class="py-bi">set</span>(rows) == {(k,s,e) <span class="py-kw">for</span> k,s,e,r <span class="py-kw">in</span> records <span class="py-kw">if</span> r == <span class="py-str">&quot;accepted&quot;</span>}
+    <span class="py-bi">print</span>(rows, <span class="py-bi">len</span>(records))
+
+<span class="py-kw">with</span> <span class="py-fn">TemporaryDirectory</span>() <span class="py-kw">as</span> tmp:
+    path = <span class="py-fn">Path</span>(tmp) / <span class="py-str">&quot;room.db&quot;</span>
+    <span class="py-kw">with</span> <span class="py-fn">closing</span>(<span class="py-fn">open_room</span>(path)) <span class="py-kw">as</span> db:
+        db.<span class="py-fn">execute</span>(<span class="py-str">&quot;CREATE TABLE booking(id TEXT PRIMARY KEY,s INT,e INT)&quot;</span>)
+        db.<span class="py-fn">execute</span>(<span class="py-str">&quot;CREATE TABLE receipt(id TEXT PRIMARY KEY,s INT,e INT,status TEXT)&quot;</span>)
+        <span class="py-kw">try</span>:
+            <span class="py-fn">reserve</span>(db, <span class="py-str">&quot;A&quot;</span>, <span class="py-num">10</span>, <span class="py-num">14</span>, fail=<span class="py-kw">True</span>)
+        <span class="py-kw">except</span> RuntimeError <span class="py-kw">as</span> error:
+            <span class="py-bi">print</span>(error)
+        <span class="py-kw">else</span>:
+            <span class="py-kw">raise</span> <span class="py-fn">AssertionError</span>(<span class="py-str">&quot;fault was not reached&quot;</span>)
+    <span class="py-kw">with</span> <span class="py-fn">closing</span>(<span class="py-fn">open_room</span>(path)) <span class="py-kw">as</span> db:
+        <span class="py-fn">report</span>(db)
+        <span class="py-kw">assert</span> db.<span class="py-fn">execute</span>(<span class="py-str">&quot;SELECT COUNT(*) FROM receipt&quot;</span>).<span class="py-fn">fetchone</span>() == (<span class="py-num">0</span>,)
+        <span class="py-fn">reserve</span>(db, <span class="py-str">&quot;A&quot;</span>, <span class="py-num">10</span>, <span class="py-num">14</span>)
+    <span class="py-kw">with</span> <span class="py-fn">closing</span>(<span class="py-fn">open_room</span>(path)) <span class="py-kw">as</span> db:
+        <span class="py-fn">report</span>(db)
+        <span class="py-kw">for</span> key,s,e,want <span class="py-kw">in</span> [
+            (<span class="py-str">&quot;A&quot;</span>,<span class="py-num">10</span>,<span class="py-num">14</span>,<span class="py-str">&quot;accepted&quot;</span>), (<span class="py-str">&quot;A&quot;</span>,<span class="py-num">14</span>,<span class="py-num">16</span>,<span class="py-str">&quot;conflict&quot;</span>),
+            (<span class="py-str">&quot;B&quot;</span>,<span class="py-num">11</span>,<span class="py-num">12</span>,<span class="py-str">&quot;busy&quot;</span>), (<span class="py-str">&quot;C&quot;</span>,<span class="py-num">14</span>,<span class="py-num">16</span>,<span class="py-str">&quot;accepted&quot;</span>),
+            (<span class="py-str">&quot;D&quot;</span>,<span class="py-num">15</span>,<span class="py-num">15</span>,<span class="py-str">&quot;invalid&quot;</span>), (<span class="py-str">&quot;B&quot;</span>,<span class="py-num">11</span>,<span class="py-num">12</span>,<span class="py-str">&quot;busy&quot;</span>)
+        ]:
+            got = <span class="py-fn">reserve</span>(db, key, s, e)
+            <span class="py-bi">print</span>(key, got)
+            <span class="py-kw">assert</span> got == want
+        <span class="py-fn">report</span>(db)
+        <span class="py-kw">assert</span> db.<span class="py-fn">execute</span>(<span class="py-str">&quot;SELECT COUNT(*) FROM receipt&quot;</span>).<span class="py-fn">fetchone</span>() == (<span class="py-num">4</span>,)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>interrupted
+[] 0
+[('A', 10, 14)] 1
+A accepted
+A conflict
+B busy
+C accepted
+D invalid
+B busy
+[('A', 10, 14), ('C', 14, 16)] 4</code></pre></div>
+<p>For an existing row <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[a,b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span> the SQL predicate reads <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&lt;</mo><mi>e</mi></mrow><annotation encoding="application/x-tex">a&lt;e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&gt;</mo><mi>s</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">b&gt;s\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> This is the equivalent overlap rule established in Module 3. The report sorts by start. If each end is at most the next start, then it is at most every later start, so checking adjacent rows suffices. The final set comparison checks the correspondence in both directions between accepted receipts and bookings.</p>
+</div>
+<span class="section-anchor" id="evidence"></span>
+<div class="section-header"><span class="section-num">3</span><h2>What would justify a release?</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence from this rehearsal</th>
+<th>Remaining risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 and R2</td>
+<td>D is invalid, B overlaps and C touches the boundary</td>
+<td>A client might convert wall time incorrectly</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Empty state after rollback and two accepted intervals at the end</td>
+<td>Direct database writes could bypass the service</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Retry after reopening and a conflict on altered input</td>
+<td>Multiple client namespaces need distinct keys</td>
+</tr>
+</tbody>
+</table></div>
+<p>This evidence supports a controlled demonstration. The exercise simulates an exception and a discarded result. It does not cut power, load-test the service, time requests or exercise concurrent clients. Before a wider release, run a two-writer test, check client time conversion, rehearse recovery on a copy of committed records and set the monitoring threshold from Module 6. Submit the script, test results and a decision explaining any unmet condition.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the receipts</span></div>
+<p>Which four request IDs have stored outcomes at the end? Why is the conflict absent as a separate row?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>A and C have <code>accepted</code>, B has <code>busy</code> and D has <code>invalid</code>. Changing the parameters of A must not overwrite or duplicate A’s original receipt.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Invert the SQL test</span></div>
+<p>If the first comparison were changed to <code>s &lt;= ?</code>, what new request would fail with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>10</mn><mo separator="true">,</mo><mn>14</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[10,14)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">10</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">14</span><span class="mclose">)</span></span></span></span> already stored?</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Try <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>8</mn><mo separator="true">,</mo><mn>10</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">[8,10)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">8</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">10</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The stored start 10 would incorrectly pass the test against the new end 10. The other comparison also passes, so an adjacent booking is rejected.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Plan a concurrent test</span></div>
+<p>Two clients with different IDs start identical valid bookings on an empty room. Specify a test accounting for temporary storage contention.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Use separate connections to the same file and a start barrier. Retry transient lock failures with the same IDs under a bound. If both complete, require one <code>accepted</code>, one <code>busy</code>, one booking and two receipts. Treat exhaustion as an availability failure, not a successful safety test. Repeat with both start orders.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which operation models a lost response?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Dropping the tables</button></li><li><button type="button" class="quiz-opt" data-i="1">Discarding a committed return value</button></li><li><button type="button" class="quiz-opt" data-i="2">Rolling back an unfinished transaction</button></li></ol><div class="quiz-expl" hidden>The committed facts remain available.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What must follow the injected pre-commit exception?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">No booking and no receipt for A</button></li><li><button type="button" class="quiz-opt" data-i="1">A booking without a receipt</button></li><li><button type="button" class="quiz-opt" data-i="2">A success receipt alone</button></li></ol><div class="quiz-expl" hidden>Rollback removes the uncommitted write.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which conclusion is supported?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">All power failures are safe.</button></li><li><button type="button" class="quiz-opt" data-i="1">Every request meets its deadline.</button></li><li><button type="button" class="quiz-opt" data-i="2">The exercised histories matched the expected results.</button></li></ol><div class="quiz-expl" hidden>Only the listed histories were observed.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Release evidence and reliability budgets</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

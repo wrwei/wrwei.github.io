@@ -4,11 +4,13 @@ icon: material/code-tags
 
 # Computer Science
 
-Start with Computer Science Fundamentals to learn how programs and computers work.
-You can study Git alongside your first programming project, then explore software design or
-learn to prove properties of programs.
+[中文](zh/index.md){ hreflang=zh-CN } · [A path through computer science](study-path/index.md) · [计算机科学学习路线](study-path/zh/index.md)
 
-## Computer Science Fundamentals
+New to programming? Start with Computer Science Fundamentals and use Git to keep track of your first project. If you can already write a small program, try the problems in the study path to choose your next course.
+
+## Programming and software design
+
+### Computer Science Fundamentals
 
 **14 modules** · [English](../cs/index.html) · [中文](../cs/index_ZH.html)
 
@@ -16,7 +18,7 @@ Write your first algorithms in Python and follow them through data structures, c
 operating systems, networks and databases. The course includes 29 labs and 112 exercises with worked
 solutions. The final project builds a catalogue that saves its data between runs.
 
-## Git and GitHub, Step by Step
+### Git and GitHub, Step by Step
 
 **11 lessons** · [English](../git/index.html) · [中文](../git/index_ZH.html)
 
@@ -24,14 +26,56 @@ Track changes, work on branches, publish a web page with GitHub Pages and collab
 requests. The last lesson shows how to recover from mistakes. The lessons take 15 to 45 minutes
 each, with instructions for Windows, macOS and Linux.
 
-## Object-Oriented Design
+### Object-Oriented Design
 
 **9 modules** · [English](../ood/index.html) · [中文](../ood/index_ZH.html)
 
 Use Python examples and UML diagrams to decide which objects should hold data and which should
 perform each operation. Explore encapsulation, inheritance and polymorphism.
 
-## Formal Methods with Isabelle
+### Software Engineering
+
+**7 modules** · [English](../software-engineering/index.html) · [中文](../software-engineering/index_ZH.html)
+
+Turn a booking request into acceptance tests. Plan a data migration and a release, then check how a rehearsal-room booking service handles a crash or a lost reply.
+
+## Algorithms and theory
+
+### Data Structures and Algorithms
+
+**7 modules** · [English](../data-structures-algorithms/index.html) · [中文](../data-structures-algorithms/index_ZH.html)
+
+Analyse the cost of growing a table, maintain ranks in a balanced tree and find shortest paths. Combine travel times with dynamic programming to choose talks across several venues.
+
+### Formal Languages and Automata
+
+**7 modules** · [English](../formal-languages/index.html) · [中文](../formal-languages/index_ZH.html)
+
+Work out which patterns a finite machine can recognise and when a stack helps. Build a parser that shows how a grammar generates a word or where the search fails.
+
+Continue with [Computability](../computability/index.html) ([中文](../computability/index_ZH.html)) in Mathematics for Turing machines, the halting problem and reductions.
+
+### Computational Complexity
+
+**7 modules** · [English](../computational-complexity/index.html) · [中文](../computational-complexity/index_ZH.html)
+
+Compare the cost of finding a solution with the cost of checking one. Use polynomial reductions and bounds to assess whether a smaller test suite could cover the same requirements.
+
+## Languages and verification
+
+### Programming Language Theory
+
+**7 modules** · [English](../programming-languages/index.html) · [中文](../programming-languages/index_ZH.html)
+
+Trace an expression through substitution, evaluation and type checking. Add pairs to a small language and show why the new rules preserve type safety.
+
+### Compilers
+
+**7 modules** · [English](../compilers/index.html) · [中文](../compilers/index_ZH.html)
+
+Turn source text into instructions. Trace names, branches and register use, then compare a stack machine’s results with an independent evaluator.
+
+### Formal Methods with Isabelle
 
 **14 modules** · [English](../formal-methods/index.html) · [中文](../formal-methods/index_ZH.html)
 
@@ -45,3 +89,43 @@ The series includes 117 exercises with solutions and downloadable Isabelle theor
 
 Model a lid with a limit on its opening angle. Explore the guard on the opening operation,
 prove that the angle stays within bounds and check that a translation preserves the model's meaning.
+
+## Computer systems
+
+### Computer Architecture
+
+**7 modules** · [English](../computer-architecture/index.html) · [中文](../computer-architecture/index_ZH.html)
+
+Follow a loop through instruction execution, the pipeline and the cache. Use a trace of memory addresses to explain why two ways of scanning a matrix can take different amounts of time.
+
+### Operating Systems
+
+**7 modules** · [English](../operating-systems/index.html) · [中文](../operating-systems/index_ZH.html)
+
+Explore how processes share a core, how virtual addresses reach memory and how files survive a crash. Simulate what the scheduler can do while a process waits for a page.
+
+### Concurrency and Parallel Computing
+
+**7 modules** · [English](../concurrency/index.html) · [中文](../concurrency/index_ZH.html)
+
+Find a lost update, check whether a queue respects real time and compare parallel schedules. Use prefix sums to filter damaged video frames while preserving the order of the rest.
+
+## Data and networks
+
+### Databases
+
+**7 modules** · [English](../databases/index.html) · [中文](../databases/index_ZH.html)
+
+Design a camera lending desk. Use keys, SQL joins and indexes to keep its records accurate, then interrupt a checkout and check what survives when the desk reopens.
+
+### Computer Networks
+
+**7 modules** · [English](../computer-networks/index.html) · [中文](../computer-networks/index_ZH.html)
+
+Follow a packet through links, switches and routers. Account for losses, windows and caching as you reconstruct the time it takes to load the same page several times.
+
+### Distributed Systems
+
+**7 modules** · [English](../distributed-systems/index.html) · [中文](../distributed-systems/index_ZH.html)
+
+Reason about missing replies, event order, replica agreement and atomic commit. Divide a ticket allocation between two desks that must keep selling during a network outage without overselling.

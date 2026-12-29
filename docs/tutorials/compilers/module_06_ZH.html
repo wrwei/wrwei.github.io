@@ -1,0 +1,146 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>选择适合寄存器数量的计算顺序 · 编译原理</title>
+  <meta name="description" content="目标机只有两个寄存器，一次减法看似需要三个。寻找一种指令顺序，使两个中间结果都能保留。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="compilers" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">编译原理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从字符到词法单元<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>知道何时停下的语法分析器<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>把每次名字使用关联到声明<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>中间代码与控制流<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在明确的约定下优化<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>选择适合寄存器数量的计算顺序<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：用两条路径核对编译结果<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#model"><span class="num">1</span><span class="side-t">指令选择决定问题的条件</span></a><a href="#recurrence"><span class="num">2</span><span class="side-t">两种候选峰值</span></a><a href="#emit"><span class="num">3</span><span class="side-t">生成调度</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测题</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">翻译规则与代价</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="compilers-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">编译原理 · 代码生成与检查</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>选择适合寄存器数量的计算顺序</h1>
+  <p class="module-lead">目标机只有两个寄存器，一次减法看似需要三个。寻找一种指令顺序，使两个中间结果都能保留。</p><div class="hero-chips"><span class="chip chip-time">65 分钟</span><span class="chip chip-needs">开始之前 二叉表达式树与活跃值</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>规定寄存器机的代价模型</li><li>推导寄存器峰值需求的递推式</li><li>先计算右子树时仍能保持减法的操作数次序</li></ul></section>
+  <div class="content"><span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">1</span><h2>指令选择决定问题的条件</h2></div>
+<p><strong>指令选择</strong>把源运算对应到目标指令。这里固定一台简单机器。每个叶结点都要装入一个寄存器。二元运算读取两个不同的寄存器，并可用结果覆盖其中任一个。不允许立即数操作数、融合运算、溢出到内存或重复计算。数值为数学整数，运算纯净，左右子树相互独立。只考虑算完一棵子树再开始另一棵的调度。</p>
+<div class="box box-example"><div class="box-label">例 6.1<span class="box-title">先计算右侧</span></div>
+<p>对于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>−</mo><mo stretchy="false">(</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">9-(2+3)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>若先装入 9，它就占用一个寄存器，而加法还需要两个。先装入 2 和 3，把和写回原来存 2 的寄存器，另一个寄存器就可用于 9。最后用 9 <strong>减去</strong>保存的和，得到 4。若最后一步颠倒操作数，就会得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">-4\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div>
+<span class="section-anchor" id="recurrence"></span>
+<div class="section-header"><span class="section-num">2</span><h2>两种候选峰值</h2></div>
+<p>用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo separator="true">,</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">L,R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 表示左右子树各自的最小需求。一个叶结点需要一个寄存器。若先算左边，峰值至少为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>L</mi><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mi>R</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\max(L,1+R)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>因为计算右侧时左侧结果始终占一个寄存器。使用最优子树调度就能达到这一界。交换左右角色可得另一候选峰值，所以二元结点的最小需求为</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false">{</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>L</mi><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mi>R</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mtext> </mtext><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>R</mi><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mi>L</mi><mo stretchy="false">)</mo><mo stretchy="false">}</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">
+\min\{\max(L,1+R),\ \max(R,1+L)\}.
+
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">{</span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">L</span><span class="mclose">)}</span><span class="mord">.</span></span></span></span></span></div>
+<p>当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>&gt;</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">L&gt;R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 时，计数是整数，因此 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>≥</mo><mi>R</mi><mo>+</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">L\ge R+1\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>先算左边恰好需要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> 个。对称地，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>&gt;</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">R&gt;L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> 时先算右边。两者相等时，不论顺序都多需要一个。对树做结构归纳即可证明这个策略在本调度模型下最优。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="register-order"></div><div class="widget-caption">
+<p>选择两棵子树的需求。哪些组合只有一种次序能在三个寄存器内完成？条形图比较先完成其中一棵子树时的峰值。</p>
+</div></div>
+<span class="section-anchor" id="emit"></span>
+<div class="section-header"><span class="section-num">3</span><h2>生成调度</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">调度后追踪操作数位置</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def need(e):
+    if type(e) is int:
+        return 1
+    _, a, b = e
+    left, right = need(a), need(b)
+    return max(left, right) + (left == right)
+
+def emit(e, pool, code):
+    if type(e) is int:
+        code.append((&quot;load&quot;, pool[0], e))
+        return pool[0]
+    op, a, b = e
+    reverse = need(a) &lt; need(b)
+    first, second = (b, a) if reverse else (a, b)
+    x = emit(first, pool, code)
+    y = emit(second, [r for r in pool if r != x], code)
+    left, right = (y, x) if reverse else (x, y)
+    code.append((op, x, left, right))
+    return x
+
+tree = (&quot;-&quot;, 9, (&quot;+&quot;, 2, 3))
+program = []
+result = emit(tree, list(range(need(tree))), program)
+reg = {}
+for item in program:
+    print(item)
+    op, dst, *args = item
+    if op == &quot;load&quot;:
+        reg[dst] = args[0]
+    else:
+        x, y = (reg[r] for r in args)
+        reg[dst] = x + y if op == &quot;+&quot; else x - y
+print(need(tree), reg[result])
+assert reg[result] == 4 and len(reg) == 2">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">need</span>(e):
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(e) <span class="py-kw">is</span> int:
+        <span class="py-kw">return</span> <span class="py-num">1</span>
+    _, a, b = e
+    left, right = <span class="py-fn">need</span>(a), <span class="py-fn">need</span>(b)
+    <span class="py-kw">return</span> <span class="py-bi">max</span>(left, right) + (left == right)
+
+<span class="py-kw">def</span> <span class="py-def">emit</span>(e, pool, code):
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(e) <span class="py-kw">is</span> int:
+        code.<span class="py-fn">append</span>((<span class="py-str">&quot;load&quot;</span>, pool[<span class="py-num">0</span>], e))
+        <span class="py-kw">return</span> pool[<span class="py-num">0</span>]
+    op, a, b = e
+    reverse = <span class="py-fn">need</span>(a) &lt; <span class="py-fn">need</span>(b)
+    first, second = (b, a) <span class="py-kw">if</span> reverse <span class="py-kw">else</span> (a, b)
+    x = <span class="py-fn">emit</span>(first, pool, code)
+    y = <span class="py-fn">emit</span>(second, [r <span class="py-kw">for</span> r <span class="py-kw">in</span> pool <span class="py-kw">if</span> r != x], code)
+    left, right = (y, x) <span class="py-kw">if</span> reverse <span class="py-kw">else</span> (x, y)
+    code.<span class="py-fn">append</span>((op, x, left, right))
+    <span class="py-kw">return</span> x
+
+tree = (<span class="py-str">&quot;-&quot;</span>, <span class="py-num">9</span>, (<span class="py-str">&quot;+&quot;</span>, <span class="py-num">2</span>, <span class="py-num">3</span>))
+program = []
+result = <span class="py-fn">emit</span>(tree, <span class="py-bi">list</span>(<span class="py-bi">range</span>(<span class="py-fn">need</span>(tree))), program)
+reg = {}
+<span class="py-kw">for</span> item <span class="py-kw">in</span> program:
+    <span class="py-bi">print</span>(item)
+    op, dst, *args = item
+    <span class="py-kw">if</span> op == <span class="py-str">&quot;load&quot;</span>:
+        reg[dst] = args[<span class="py-num">0</span>]
+    <span class="py-kw">else</span>:
+        x, y = (reg[r] <span class="py-kw">for</span> r <span class="py-kw">in</span> args)
+        reg[dst] = x + y <span class="py-kw">if</span> op == <span class="py-str">&quot;+&quot;</span> <span class="py-kw">else</span> x - y
+<span class="py-bi">print</span>(<span class="py-fn">need</span>(tree), reg[result])
+<span class="py-kw">assert</span> reg[result] == <span class="py-num">4</span> <span class="py-kw">and</span> <span class="py-bi">len</span>(reg) == <span class="py-num">2</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>('load', 0, 2)
+('load', 1, 3)
+('+', 0, 0, 1)
+('load', 1, 9)
+('-', 0, 1, 0)
+2 4</code></pre></div>
+<p>脚本支持加法和减法。递归调用的先后次序可变，但 <code>left</code> 和 <code>right</code> 仍保持原意。为方便展示，这里反复计算 <code>need</code>。实际编译器可以自底向上遍历一次，为每个结点标注需求。</p>
+</div>
+<p>当机器的寄存器太少时，可以把一个活跃结果暂存到内存，稍后重新装入，称为<strong>寄存器溢出处理</strong>。这改变了代价问题。如果两棵子树共享结果或有副作用，首先要检查调度是否保持依赖关系。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">平衡树</span></div>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1+2)+(3+4)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mclose">)</span></span></span></span> 需要几个寄存器？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两个内层和各需两个。子树需求相等，峰值只能为三个。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">换一台机器</span></div>
+<p>若二元运算必须写入与两个输入都不同的第三个寄存器，两个寄存器还能计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1+2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 吗？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>不能。运算本身同时需要三个寄存器。原递推式允许覆盖输入，所以没有这一约束。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">任意长的链</span></div>
+<p>证明在原模型中，由 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n\ge2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 个叶结点以左结合加法形成的链只需两个寄存器。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>两个叶结点时需要两个寄存器。再接一个叶结点，子树需求为 2 和 1，最优的左侧优先峰值仍为二。归纳即可覆盖所有更长的链。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>2</mn><mo separator="true">,</mo><mi>R</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">L=2,R=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> 应先算哪边？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">左边</button></li><li><button type="button" class="quiz-opt" data-i="1">右边</button></li><li><button type="button" class="quiz-opt" data-i="2">两种峰值相同。</button></li></ol><div class="quiz-expl" hidden>先右峰值为四，先左为五。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>寄存器溢出处理使用什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">临时内存位置</button></li><li><button type="button" class="quiz-opt" data-i="1">新的源程序参数</button></li><li><button type="button" class="quiz-opt" data-i="2">额外的算术运算符</button></li></ol><div class="quiz-expl" hidden>活跃结果稍后可以重新装入。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>改变调度后必须保持什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">访问次序</button></li><li><button type="button" class="quiz-opt" data-i="1">零号寄存器</button></li><li><button type="button" class="quiz-opt" data-i="2">操作数的逻辑位置</button></li></ol><div class="quiz-expl" hidden>减法区分左右操作数。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">在明确的约定下优化</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目：用两条路径核对编译结果</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>
