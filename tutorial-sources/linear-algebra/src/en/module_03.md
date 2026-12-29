@@ -85,7 +85,7 @@ same(R3*Matrix([x,y]),Matrix([y,x])); same(R3**2,eye(2))
 :::
 ::::
 
-:::: exercise Recognise a translation {#ex-3-3} ★★★
+:::: exercise Separate scaling and translation {#ex-3-3} ★★★
 Show that $F(x,y)=(x+1,2y)$ is affine. What transformation does it apply to a displacement $(h,k)$?
 ::: solution
 Write $F(\mathbf x)=\operatorname{diag}(1,2)\mathbf x+(1,0)^\mathsf T$. The difference $F(x+h,y+k)-F(x,y)$ is $(h,2k)$. The translation cancels from the difference.

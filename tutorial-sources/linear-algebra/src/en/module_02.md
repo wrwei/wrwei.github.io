@@ -14,7 +14,7 @@ goals:
 
 Each row stores the coefficients of one equation and the value on its right. The augmented matrix records both. Swap two equations, multiply an equation by a nonzero scalar, or add a multiple of another equation to it. Each operation is reversible, so it preserves the solution set.
 
-**Elimination** creates leading entries, called **pivots**, with zeros below them. In reduced row echelon form every pivot is $1$ and is the only nonzero entry in its column. Pivot columns move right as you go down the nonzero rows.
+**Elimination** puts a matrix in row echelon form. The first nonzero entry of each nonzero row is its **pivot**. Pivots move to the right as you go down, all entries below a pivot are zero, and any zero rows come last. In reduced row echelon form every pivot is $1$ and is the only nonzero entry in its column.
 
 ::: example Eliminate a variable
 For $x+2y=5$ and $3x+5y=13$, subtract three times the first equation from the second. The new second equation is $-y=-2$, so $y=2$ and the first gives $x=1$.
@@ -25,10 +25,10 @@ same(Matrix([[1,2,5],[3,5,13]]).rref()[0],Matrix([[1,0,1],[0,1,2]]))
 
 ## Read the whole solution set {#solutions}
 
-If a row says $0=1$, the system is inconsistent. Otherwise, pick arbitrary values for variables whose coefficient columns have no pivot. These **free variables** determine the remaining variables through the pivot equations.
+After elimination a row of the form $0=c$ with $c\ne0$ signals inconsistency. Otherwise, pick arbitrary values for variables whose coefficient columns have no pivot. These **free variables** determine the remaining variables through the pivot equations.
 
 ::: example An entire line of solutions
-Take $x+y+z=4$ and $x-y+z=2$. Subtract the equations to get $2y=2$. The remaining relation is $x+z=3$. Let $z=t$ and obtain $(x,y,z)=(3-t,1,t)$ for every real $t$. This line has a starting point and a direction, a description you will use again when studying the null space.
+Take $x+y+z=4$ and $x-y+z=2$. Subtract the equations to get $2y=2$. The remaining relation is $x+z=3$. Let $z=t$ and obtain $(x,y,z)=(3-t,1,t)$ for every real $t$. This line passes through $(3,1,0)$ with direction $(-1,0,1)$. We will use this description again when studying the null space.
 ```check
 A2=Matrix([[1,1,1],[1,-1,1]])
 same(A2*Matrix([3-t,1,t]),Matrix([4,2]))

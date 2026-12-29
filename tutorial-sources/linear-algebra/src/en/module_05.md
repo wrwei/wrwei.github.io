@@ -18,7 +18,7 @@ The other two spaces come from $A^\mathsf T$. Its column space is the **row spac
 
 ## Pivots and the dimension count {#rank-nullity}
 
-Row operations preserve linear relations between columns, since they amount to an invertible operation on the output. Thus the pivot indices identify independent columns in the **original** matrix. The pivots in reduced form give their count $r$, the **rank**. The nonzero rows of reduced form are a basis of the row space. The homogeneous system has $n-r$ free coordinates. Choosing one free coordinate to be one and the rest zero gives one null-space basis vector per free coordinate. Hence rank plus nullity is $n$.
+Row operations preserve linear relations between columns, since they amount to an invertible operation on the output. Thus the pivot indices identify independent columns in the **original** matrix. The pivots in reduced form give their count $r$, the **rank**. The nonzero rows of reduced form are a basis of the row space. The homogeneous system has $n-r$ free coordinates. Choosing one free coordinate to be one and the rest zero gives one null-space basis vector per free coordinate. The **nullity** is the dimension of the null space, $n-r$. Hence rank plus nullity is $n$.
 
 ::: example A map with one output direction
 Let $A=\begin{pmatrix}1&2&3\\2&4&6\end{pmatrix}$. The second row is twice the first, so there is one pivot. The first column $(1,2)^\mathsf T$ spans the image. Choosing the second and third inputs as free variables gives null-space basis $(-2,1,0)^\mathsf T$, $(-3,0,1)^\mathsf T$. The dimensions add to $1+2=3$.
@@ -55,7 +55,7 @@ print([list(v) for v in A.T.nullspace()])
 :::: exercise Left null space {#ex-5-1} ★
 For the example matrix, give a nonzero vector in the left null space.
 ::: solution
-Since the second row is twice the first, $(-2,1)^\mathsf T$ annihilates both rows in that combination. Equivalently $A^\mathsf T(-2,1)^\mathsf T=\mathbf 0$.
+The row combination $-2R_1+R_2$ is the zero row. Its coefficients give a vector in the left null space, since $A^\mathsf T(-2,1)^\mathsf T=\mathbf 0$.
 ```check
 same(A5.T*Matrix([-2,1]),zeros(3,1))
 ```

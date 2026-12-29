@@ -35,7 +35,7 @@ same(Matrix([[1,2],[1,2]]).rank(),1)
 
 ### Taking basis columns from the reduced matrix {#pivot-columns}
 
-The column space of $\begin{pmatrix}1&2\\1&2\end{pmatrix}$ is the diagonal line. After row reduction the first column is $(1,0)^\mathsf T$. Use elimination to find indices, then take columns from the original matrix. [Module 5](module_05_EN.html#rank-nullity)
+The column space of $\begin{pmatrix}1&2\\1&2\end{pmatrix}$ is the line $y=x$. After row reduction the first column is $(1,0)^\mathsf T$. Use elimination to find indices, then take columns from the original matrix. [Module 5](module_05_EN.html#rank-nullity)
 ```check
 A=Matrix([[1,2],[1,2]])
 same(A.rref()[0][:,0],Matrix([1,0]))

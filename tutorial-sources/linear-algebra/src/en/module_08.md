@@ -32,9 +32,9 @@ same(r8,Matrix([-Rational(1,6),Rational(1,3),-Rational(1,6)])); same(A8.T*r8,zer
 
 ## Solve with QR {#solve}
 
-For independent columns, write $A=QR$ and express the projection as $QQ^\mathsf T\mathbf b$. Matching coefficients in the columns of $Q$ gives $R\widehat{\mathbf x}=Q^\mathsf T\mathbf b$. This is a triangular solve. It avoids forming $A^\mathsf TA$, whose condition number is the square of that of $A$. [Module 11](module_11_EN.html#sizes) derives that ratio.
+For independent columns, write $A=QR$ and express the projection as $QQ^\mathsf T\mathbf b$. Matching coefficients in the columns of $Q$ gives $R\widehat{\mathbf x}=Q^\mathsf T\mathbf b$. This is a triangular solve. It avoids forming $A^\mathsf TA$, whose Euclidean condition number is the square of that of $A$. [Module 11](module_11_EN.html#sizes) derives that ratio.
 
-Small perturbations in observations can force a large change in coefficients when the columns are nearly dependent. For $A=\begin{pmatrix}1&1\\0&\varepsilon\end{pmatrix}$, increasing the second observation by $\varepsilon$ increases the second coefficient by $1$ and decreases the first by $1$. The prediction has only changed a little. Treat a small residual as evidence about fit to the measurements, and examine sensitivity separately.
+Small perturbations in observations can force a large change in coefficients when the columns are nearly dependent. For $A=\begin{pmatrix}1&1\\0&\varepsilon\end{pmatrix}$ with $0<\varepsilon\ll1$, increasing the second observation by $\varepsilon$ increases the second coefficient by $1$ and decreases the first by $1$. The prediction has only changed a little. Treat a small residual as evidence about fit to the measurements, and examine sensitivity separately.
 
 ::: compute Solve the line fit with QR
 ```python
@@ -74,7 +74,7 @@ rank=2, residual norm=0.408
 ```
 :::
 
-[Control Theory, Module 12](../control/module_12_EN.html#identify) identifies a service from its logs by least squares. For each candidate delay $d$ it fits $s_k=b\,n_{k-d}$, the requests served in second $k$ against the replicas requested $d$ seconds earlier; with a single column, the normal equations give $b=\sum_k n_{k-d}s_k\big/\sum_k n_{k-d}^2$. The residual is smallest at $d=31$ seconds, with $b=10.000$ requests per second per replica, while a fit that ignores the delay gives $b=9.352$ and a residual twelve times as large.
+[Control Theory, Module 12](../control/module_12_EN.html#identify) identifies a service from its logs by least squares. For each candidate delay $d$ it fits $s_k=b\,n_{k-d}$, the requests served in second $k$ against the replicas requested $d$ seconds earlier; with a single nonzero column, the normal equations give $b=\sum_k n_{k-d}s_k\big/\sum_k n_{k-d}^2$. The residual is smallest at $d=31$ seconds, with $b=10.000$ requests per second per replica, while a fit using only a one-second delay gives $b=9.352$. The root mean square residual rises from $0.40$ to $4.91$ requests per second, about twelvefold.
 
 ## Exercises {#exercises}
 
@@ -102,7 +102,7 @@ same(A8.T*Matrix([0,2]),zeros(2,1))
 ::::
 
 :::: exercise Sensitivity {#ex-8-3} ★★★
-For $A=\begin{pmatrix}1&1\\0&1/1000\end{pmatrix}$, compare the coefficient change when the second observation moves by $1/1000$ with the first observation fixed.
+For $A=\begin{pmatrix}1&1\\0&1/1000\end{pmatrix}$, compare the coefficient change when the second observation increases by $1/1000$ with the first observation fixed.
 ::: solution
 The second row forces the second coefficient to increase by $1$. The first row fixes the sum, so the first coefficient decreases by $1$.
 ```check

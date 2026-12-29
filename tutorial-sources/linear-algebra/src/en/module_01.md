@@ -37,7 +37,7 @@ $$
 \cos\theta=\frac{\mathbf u\cdot\mathbf v}{\|\mathbf u\|\|\mathbf v\|}.
 $$
 
-To see why, expand $\|\mathbf u-\mathbf v\|^2$ as a dot product, then compare with the cosine rule for the triangle. At a right angle the dot product is zero. A negative dot product means the angle is obtuse. Two vectors with zero dot product are **orthogonal**. The zero vector is orthogonal to every vector, but it has no direction and no angle with another vector.
+To see why, expand $\|\mathbf u-\mathbf v\|^2$ as a dot product, then compare with the cosine rule for the triangle. At a right angle the dot product is zero. A negative dot product means $\theta>90^\circ$. Exactly opposite directions give $\theta=180^\circ$. Two vectors with zero dot product are **orthogonal**. The zero vector is orthogonal to every vector, but it has no direction and no angle with another vector.
 
 ::: example A direction and a length
 For $\mathbf u=(1,2)^\mathsf T$ and $\mathbf v=(2,-1)^\mathsf T$, the dot product is $1\cdot2+2(-1)=0$. Both have length $\sqrt5$, so the nonzero vectors meet at a right angle.

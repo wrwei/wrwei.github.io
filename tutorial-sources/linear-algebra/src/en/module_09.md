@@ -29,7 +29,7 @@ same(A9*Matrix([1,0]),2*Matrix([1,0])); same(A9*Matrix([-1,1]),Matrix([-1,1]))
 
 If $A$ has an eigenbasis, put the eigenvectors into the columns of $P$ and the eigenvalues in the matching order on the diagonal of $D$. Then $AP=PD$, so $A=PDP^{-1}$. Convert to eigenvector coordinates, scale each coordinate independently, then convert back. In a power $A^k$ the middle factors $P^{-1}P$ cancel, leaving $PD^kP^{-1}$. A factor with magnitude below one decays as $k$ increases. For the example, $(0,1)^\mathsf T$ is the sum of the two selected eigenvectors, so after $k$ steps it is $(2^k-1,1)^\mathsf T$.
 
-Distinct eigenvalues have independent eigenvectors. In a shortest nontrivial linear relation, applying $A-\lambda I$ for one eigenvalue in the relation would remove that vector and leave a shorter nontrivial relation. Thus $n$ distinct real eigenvalues suffice for a real eigenbasis. Repetition alone gives no verdict. Some real matrices also have complex eigenpairs and no real eigenbasis.
+Distinct eigenvalues have independent eigenvectors. In a shortest nontrivial linear relation, applying $A-\lambda I$ for one eigenvalue in the relation would remove that vector and leave a shorter nontrivial relation. Thus $n$ distinct real eigenvalues suffice for a real eigenbasis. With repeated eigenvalues, find a basis for each real eigenspace and count all these basis vectors. They form an independent list, since a dependence would group into a relation between nonzero vectors from distinct eigenspaces. A real eigenbasis exists exactly when this count is $n$. Some real matrices have nonreal eigenvalues and no real eigenbasis.
 
 ::: compute A repeated eigenvalue with a missing direction
 ```python
@@ -46,7 +46,7 @@ print((A**4).tolist())
 ```
 :::
 
-[Control Theory, Module 2](../control/module_02_EN.html#state-space) diagonalises the matrix of a linear system $d\mathbf x/dt=A\mathbf x$. With $A=PDP^{-1}$, every free motion of the system is a combination of eigenvectors, each multiplied by $e^{\lambda t}$ for its eigenvalue $\lambda$: a negative eigenvalue gives a motion that decays, a positive one a motion that grows. A DC motor's eigenvalues $-2.0025$ and $-9.9975$ give two decaying motions, and the slower one sets the response. [Its Module 8](../control/module_08_EN.html#placement) drives the system with an input, $d\mathbf x/dt=A\mathbf x+Bu$, and chooses the feedback $u=-K\mathbf x$ so that $A-BK$ has eigenvalues the designer names: [for a pole balanced on a cart](../control/module_08_EN.html#cartpole), it replaces the eigenvalues $0$, $0$ and $\pm3.97$ of the cart and the falling pole by $-2$, $-3$, $-4$ and $-5$.
+[Control Theory, Module 2](../control/module_02_EN.html#state-space) diagonalises the matrix of a linear system $d\mathbf x/dt=A\mathbf x$. With $A=PDP^{-1}$, every free motion of the system is a combination of eigenvectors, each multiplied by $e^{\lambda t}$ for its eigenvalue $\lambda$: a negative eigenvalue gives a motion that decays, a positive one a motion that grows. A DC motor's eigenvalues $-2.0025$ and $-9.9975$ give two decaying motions, and the slower one dominates at late times if that mode is excited. [Its Module 8](../control/module_08_EN.html#placement) drives the system with an input, $d\mathbf x/dt=A\mathbf x+Bu$, and chooses the feedback $u=-K\mathbf x$ so that $A-BK$ has eigenvalues the designer names: [for a pole balanced on a cart](../control/module_08_EN.html#cartpole), it replaces the eigenvalues $0$, $0$ and $\pm3.97$ of the cart and the falling pole by $-2$, $-3$, $-4$ and $-5$.
 
 ## Exercises {#exercises}
 
@@ -72,7 +72,7 @@ same((Matrix([[2,1],[0,2]])-2*eye(2)).nullspace(),[Matrix([1,0])])
 ::::
 
 :::: exercise Repeated application {#ex-9-3} ★★★
-Use the eigenvectors in the worked example to find $A^5(0,1)^\mathsf T$.
+For $A=\begin{pmatrix}2&1\\0&1\end{pmatrix}$, use the eigenvectors in the worked example to find $A^5(0,1)^\mathsf T$.
 ::: solution
 The starting vector is one copy of each eigenvector. Scale the first by $2^5=32$ and keep the second. The result is $(31,1)^\mathsf T$.
 ```check

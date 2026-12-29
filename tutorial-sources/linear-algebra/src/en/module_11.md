@@ -12,10 +12,10 @@ goals:
 
 ## A rectangular map has two coordinate systems {#svd}
 
-A rectangular matrix sends inputs and outputs between different spaces. To find input directions that stretch independently, look at $A^\mathsf TA$. It is symmetric and positive semidefinite because $\mathbf x^\mathsf TA^\mathsf TA\mathbf x=\|A\mathbf x\|^2$. Its orthonormal eigenvectors $\mathbf v_i$ have nonnegative eigenvalues $\sigma_i^2$. Arrange the square roots $\sigma_i$ from largest to smallest. They are the **singular values**.
+An $m\times n$ matrix $A$ maps $\mathbb R^n$ to $\mathbb R^m$. To find input directions that stretch independently, look at $A^\mathsf TA$. It is symmetric and positive semidefinite because $\mathbf x^\mathsf TA^\mathsf TA\mathbf x=\|A\mathbf x\|^2$. Choose an orthonormal eigenbasis $\mathbf v_1,\dots,\mathbf v_n$ in decreasing order of eigenvalue, allowing ties. Write the eigenvalues as $\lambda_1\ge\cdots\ge\lambda_n\ge0$. The rectangular SVD lists $\min(m,n)$ **singular values** $\sigma_i=\sqrt{\lambda_i}$ for $1\le i\le\min(m,n)$. If $n>m$, the remaining $n-m$ eigenvalues are necessarily zero because $A$ has rank at most $m$.
 
 For each $\sigma_i>0$, take $\mathbf u_i=A\mathbf v_i/\sigma_i$. These output directions have unit length and are mutually orthogonal, since
-$(A\mathbf v_i)\cdot(A\mathbf v_j)=\sigma_j^2\mathbf v_i\cdot\mathbf v_j$. Input directions with zero eigenvalue satisfy $A\mathbf v_i=\mathbf0$. Complete the output basis orthonormally to obtain the **singular value decomposition** $A=U\Sigma V^\mathsf T$, with a rectangular diagonal matrix $\Sigma$. Keeping only the $r$ positive directions gives the compact form $A=\sum_{i=1}^r \sigma_i\mathbf u_i\mathbf v_i^\mathsf T$.
+$(A\mathbf v_i)\cdot(A\mathbf v_j)=\lambda_j\mathbf v_i\cdot\mathbf v_j$. Input directions with zero eigenvalue satisfy $A\mathbf v_i=\mathbf0$. Complete the output basis orthonormally to obtain the **singular value decomposition** $A=U\Sigma V^\mathsf T$, with a rectangular diagonal matrix $\Sigma$. Keeping only the $r$ positive directions gives the compact form $A=\sum_{i=1}^r \sigma_i\mathbf u_i\mathbf v_i^\mathsf T$.
 
 ::: example Stretch and collapse
 Take $A=\begin{pmatrix}3&0&0\\0&2&0\end{pmatrix}$. It stretches the first two coordinate directions by $3$ and $2$ and collapses the third. Its rank is $2$. The rectangular SVD lists two singular values, $3,2$. The input Gram matrix has a third eigenvalue, $0$, for the collapsed direction.
@@ -33,7 +33,7 @@ For a full-column-rank matrix, $\sigma_{\max}$ is the greatest output norm for a
 
 The pseudoinverse $A^+=\sum_{\sigma_i>0}\sigma_i^{-1}\mathbf v_i\mathbf u_i^\mathsf T$ first reads the part of $\mathbf b$ along the reachable output directions, then undoes each nonzero stretch. This produces a least-squares fit. Other coefficient vectors producing that fit add a vector in the kernel. Since the pseudoinverse gives a coefficient vector orthogonal to the kernel, adding a nonzero kernel vector increases its length. Thus $A^+\mathbf b$ is the unique least-squares solution of minimum norm.
 
-In a numerical fit a very small singular value amplifies noise. Truncating that direction changes the problem by discarding an unstable component. Choose a threshold according to scale and noise, and report it when interpreting the fit.
+In a numerical fit, a very small positive singular value amplifies the component of observation noise along $\mathbf u_i$ by $1/\sigma_i$ in the coefficient direction $\mathbf v_i$. Truncating that direction changes the problem by discarding an unstable component. Choose a threshold according to scale and noise, and report it when interpreting the fit.
 
 ::: compute Compare exact and minimum-norm fits
 ```python
@@ -101,7 +101,7 @@ same(A11.condition_number(),8); same((A11.T*A11).condition_number(),64)
 
 ? What can a very small positive singular value do in a solve?
 - [ ] Remove observation noise automatically
-- [x] Amplify noise along its corresponding output direction
+- [x] Amplify output noise in the recovered input coordinates
 - [ ] Force the prediction to be an eigenvector
-> The solve multiplies that coordinate by the reciprocal of the singular value.
+> Solving multiplies the noise component along $\mathbf u_i$ by $1/\sigma_i$ and sends it along $\mathbf v_i$.
 ```

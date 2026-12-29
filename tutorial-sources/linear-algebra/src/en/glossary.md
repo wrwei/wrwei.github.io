@@ -18,8 +18,9 @@ lead: Look up a term and follow it back to the first lesson that develops it.
 | Linear independence | Only the all-zero coefficients give a combination equal to the zero vector. [Module 4](module_04_EN.html#basis) |
 | Linear map | A map that preserves linear combinations. [Module 3](module_03_EN.html#maps) |
 | Norm | The length of a vector. The Euclidean norm uses the square root of the sum of squares. [Module 1](module_01_EN.html#dot) |
+| Nullity | The dimension of the null space. [Module 5](module_05_EN.html#rank-nullity) |
 | Null space or kernel | The set of inputs a matrix maps to zero. [Module 5](module_05_EN.html#four-spaces) |
-| Pivot | A leading entry used to eliminate a variable in other rows. [Module 2](module_02_EN.html#rows) |
+| Pivot | The first nonzero entry in a nonzero row of an echelon matrix. [Module 2](module_02_EN.html#rows) |
 | Rank | The dimension of the column space, equal to the number of pivots. [Module 5](module_05_EN.html#rank-nullity) |
 | Row space | The span of the rows regarded as vectors in the input space. [Module 5](module_05_EN.html#four-spaces) |
 | Span | The set of all linear combinations of the given vectors. [Module 4](module_04_EN.html#span) |
@@ -37,7 +38,7 @@ lead: Look up a term and follow it back to the first lesson that develops it.
 | Least squares | Fitting by minimising the sum of squared residual entries. [Module 8](module_08_EN.html#least-squares) |
 | Orthogonal | Two vectors have zero dot product. [Module 1](module_01_EN.html#dot) |
 | Orthonormal | A list of unit vectors that are pairwise orthogonal. [Module 7](module_07_EN.html#gram-schmidt) |
-| Projection | The point of a subspace closest to a given vector. [Module 7](module_07_EN.html#projection) |
+| Orthogonal projection | The point of a subspace closest to a given vector. [Module 7](module_07_EN.html#projection) |
 | QR factorisation | A product with orthonormal columns in the first factor and upper triangular structure in the second. [Module 7](module_07_EN.html#qr) |
 | Residual | The observation vector minus the fitted vector. [Module 8](module_08_EN.html#least-squares) |
 
@@ -47,7 +48,7 @@ lead: Look up a term and follow it back to the first lesson that develops it.
 |---|---|
 | Condition number | The ratio of the largest to smallest stretch for a matrix of full column rank, in Euclidean norm. [Module 11](module_11_EN.html#sizes) |
 | Diagonalisation | Expressing a matrix as a diagonal action in an eigenbasis. [Module 9](module_09_EN.html#diagonalisation) |
-| Eigenvector and eigenvalue | A nonzero direction preserved up to scaling and the scalar by which it is multiplied. [Module 9](module_09_EN.html#eigenpairs) |
+| Eigenvector and eigenvalue | A nonzero vector $\mathbf v$ and a scalar $\lambda$ satisfying $A\mathbf v=\lambda\mathbf v$. [Module 9](module_09_EN.html#eigenpairs) |
 | Eigenspace | The complete null space of $A-\lambda I$ for an eigenvalue $\lambda$. [Module 9](module_09_EN.html#eigenpairs) |
 | Frobenius norm | The square root of the sum of squares of all matrix entries. [Module 12](module_12_EN.html#low-rank) |
 | Principal component | A direction of greatest remaining sample variance, orthogonal to the earlier chosen directions. [Module 12](module_12_EN.html#pca) |

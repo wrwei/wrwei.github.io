@@ -85,7 +85,7 @@ same(R3*Matrix([x,y]),Matrix([y,x])); same(R3**2,eye(2))
 :::
 ::::
 
-:::: exercise 识别平移 {#ex-3-3} ★★★
+:::: exercise 分辨缩放与平移 {#ex-3-3} ★★★
 证明 $F(x,y)=(x+1,2y)$ 是仿射的。它对位移 $(h,k)$ 应用了什么变换？
 ::: solution
 写出 $F(\mathbf x)=\operatorname{diag}(1,2)\mathbf x+(1,0)^\mathsf T$。差值 $F(x+h,y+k)-F(x,y)$ 是 $(h,2k)$。平移在差值中相互抵消。

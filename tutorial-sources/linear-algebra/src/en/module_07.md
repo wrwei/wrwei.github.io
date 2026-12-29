@@ -35,7 +35,7 @@ Select the Euclidean inner product, then move the target and change the directio
 
 ## An orthonormal basis and Gram–Schmidt {#gram-schmidt}
 
-A list is **orthonormal** when its vectors have unit length and distinct vectors are orthogonal. If $Q$ stores an orthonormal basis as columns, $Q^\mathsf T\mathbf b$ gives coefficients of the projection. In fact, $Q^\mathsf TQ=I$ and $Q^\mathsf T(\mathbf b-QQ^\mathsf T\mathbf b)=0$.
+A list is **orthonormal** when every vector has unit length and vectors at different positions are orthogonal. If $Q$ stores an orthonormal basis as columns, $Q^\mathsf T\mathbf b$ gives coefficients of the projection. In fact, $Q^\mathsf TQ=I$ and $Q^\mathsf T(\mathbf b-QQ^\mathsf T\mathbf b)=0$.
 
 **Gram–Schmidt** turns independent columns into such a basis. At each step subtract the projection of the next column onto the preceding orthonormal columns. Normalise the residual. Its length is nonzero by independence. The new vectors span the same spaces at each step, since the subtracted vector is in the previous span.
 
@@ -97,11 +97,11 @@ same(P7**2,P7)
 ## Check yourself {#quiz}
 
 ```quiz
-? Why is there a denominator in the projection coefficient onto a non-unit vector?
-- [x] It accounts for the squared length of the direction vector
-- [ ] It makes every projection a unit vector
-- [ ] It makes the residual zero
-> Solving the perpendicularity condition divides by the vector's dot product with itself.
+? Why divide by the squared length when computing the projection coefficient for a nonzero direction vector?
+- [x] To keep the projected vector unchanged when the direction vector is rescaled by a nonzero factor
+- [ ] To make every projection a unit vector
+- [ ] To make the residual zero
+> Replacing $\mathbf u$ by $a\mathbf u$ scales the numerator by $a$ and the denominator by $a^2$. For $a\ne0$ the coefficient changes by a factor $1/a$, so the projected vector stays fixed.
 
 ? Which identity holds for a tall matrix $Q$ with orthonormal columns?
 - [ ] $QQ^\mathsf T=I$ in the output space

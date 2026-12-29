@@ -32,9 +32,9 @@ same(r8,Matrix([-Rational(1,6),Rational(1,3),-Rational(1,6)])); same(A8.T*r8,zer
 
 ## 使用 QR 分解求解 {#solve}
 
-对于独立列，写出 $A=QR$，并将投影表示为 $QQ^\mathsf T\mathbf b$。在 $Q$ 的列中匹配系数得到 $R\widehat{\mathbf x}=Q^\mathsf T\mathbf b$。这是一个三角求解。它避免了形成 $A^\mathsf TA$，其条件数是 $A$ 条件数的平方。[模块 11](module_11_ZH.html#sizes) 推导了该比例。
+对于独立列，写出 $A=QR$，并将投影表示为 $QQ^\mathsf T\mathbf b$。在 $Q$ 的列中匹配系数得到 $R\widehat{\mathbf x}=Q^\mathsf T\mathbf b$。这是一个三角求解。它避免了形成 $A^\mathsf TA$，其在欧氏范数下的条件数是 $A$ 条件数的平方。[模块 11](module_11_ZH.html#sizes) 推导了该比例。
 
-观测值的小扰动在列近似相关时可能迫使系数发生较大变化。对于 $A=\begin{pmatrix}1&1\\0&\varepsilon\end{pmatrix}$，将第二个观测值增加 $\varepsilon$，会使第二个系数增加 $1$，第一个系数减少 $1$。预测值仅发生了一点变化。将小残差视为对测量拟合的证据，并分别检查灵敏度。
+观测值的小扰动在列近似相关时可能迫使系数发生较大变化。取 $A=\begin{pmatrix}1&1\\0&\varepsilon\end{pmatrix}$，其中 $0<\varepsilon\ll1$。将第二个观测值增加 $\varepsilon$，会使第二个系数增加 $1$，第一个系数减少 $1$。预测值仅发生了一点变化。将小残差视为对测量拟合的证据，并分别检查灵敏度。
 
 ::: compute 使用 QR 分解求解线性拟合
 ```python
@@ -74,7 +74,7 @@ rank=2, residual norm=0.408
 ```
 :::
 
-[控制理论，模块 12](../control/module_12_ZH.html#identify) 用最小二乘从日志中辨识一个服务。对每个候选延迟 $d$，它拟合 $s_k=b\,n_{k-d}$：第 $k$ 秒处理的请求数，与 $d$ 秒前请求的副本数成正比；只有一列时，正规方程给出 $b=\sum_k n_{k-d}s_k\big/\sum_k n_{k-d}^2$。$d=31$ 秒时剩余量最小，此时 $b=10.000$，即每个副本每秒处理 10 个请求；忽略延迟的拟合则给出 $b=9.352$，剩余量是前者的十二倍。
+[控制理论，模块 12](../control/module_12_ZH.html#identify) 用最小二乘从日志中辨识一个服务。对每个候选延迟 $d$，它拟合 $s_k=b\,n_{k-d}$：第 $k$ 秒处理的请求数，与 $d$ 秒前请求的副本数成正比；只有一个非零设计列时，正规方程给出 $b=\sum_k n_{k-d}s_k\big/\sum_k n_{k-d}^2$。$d=31$ 秒时剩余量最小，此时 $b=10.000$，即每个副本每秒处理 10 个请求；若只取一秒的延迟，拟合结果为 $b=9.352$。残差的均方根从每秒 $0.40$ 个请求增加到 $4.91$ 个，约为原来的十二倍。
 
 ## 练习 {#exercises}
 
@@ -102,7 +102,7 @@ same(A8.T*Matrix([0,2]),zeros(2,1))
 ::::
 
 :::: exercise 敏感度 {#ex-8-3} ★★★
-对于 $A=\begin{pmatrix}1&1\\0&1/1000\end{pmatrix}$，比较当第二个观测值变化 $1/1000$ 而第一个观测值固定时，系数的变化。
+对于 $A=\begin{pmatrix}1&1\\0&1/1000\end{pmatrix}$，比较当第二个观测值增加 $1/1000$ 而第一个观测值固定时，系数的变化。
 ::: solution
 第二行强制第二个系数增加 $1$。第一行固定了总和，因此第一个系数减少 $1$。
 ```check

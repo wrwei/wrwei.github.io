@@ -12,7 +12,7 @@ goals:
 
 ## Signed area and volume {#determinant}
 
-In two dimensions the columns $(a,c)^\mathsf T$ and $(b,d)^\mathsf T$ enclose a parallelogram with signed area $ad-bc$. The magnitude gives the area. The sign records whether the linear map preserves or reverses orientation. In higher dimensions the square-matrix **determinant** measures the signed volume factor.
+In two dimensions the columns $(a,c)^\mathsf T$ and $(b,d)^\mathsf T$ enclose a parallelogram with signed area $ad-bc$. The magnitude gives the area. A positive sign means the map preserves orientation and a negative sign means it reverses orientation. Zero means the parallelogram collapses to a segment or point. In higher dimensions the square-matrix **determinant** measures the signed volume factor.
 
 Swapping rows reverses its sign, scaling a row scales it by the same factor, and adding a multiple of another row leaves it alone. These rules also follow from the determinant being alternating and linear in each row separately. A triangular matrix has determinant equal to the product of its diagonal entries. Track the row swaps and scalings while reducing.
 
@@ -26,7 +26,7 @@ same(A6.det(),2); same((Matrix([[1,0],[-2,1]])*A6).det(),2)
 
 ## Which maps have an inverse? {#inverse}
 
-For an $n\times n$ matrix the following are equivalent: rank $n$, zero kernel, a unique solution for every right-hand side, and nonzero determinant. Elimination explains the last link: there is a zero diagonal pivot in triangular form precisely when there are fewer than $n$ pivots. The inverse $A^{-1}$ reverses the map. Reducing $[A\mid I]$ gives $[I\mid A^{-1}]$ when the inverse exists.
+An $n\times n$ matrix has rank $n$ exactly when its kernel is zero, or equivalently when every right-hand side has a unique solution. These conditions also say that $\det A\ne0$. To see why, reduce to echelon form using row swaps when needed. A pivot in every column gives a triangular matrix with nonzero diagonal. Fewer than $n$ pivots leave a zero row and make the determinant zero. Reversible row operations preserve whether the determinant is zero. The inverse $A^{-1}$ reverses the map. Reducing $[A\mid I]$ gives $[I\mid A^{-1}]$ when the inverse exists.
 
 For a single numerical system, use a solver such as elimination rather than computing the inverse and multiplying by $\mathbf b$. For repeated solves with the same $A$, compute a factorisation once.
 
@@ -92,7 +92,7 @@ same(Matrix([[2,1],[0,1]])*Matrix([S.Half,2]),Matrix([3,2]))
 ## Check yourself {#quiz}
 
 ```quiz
-? What happens to a determinant after swapping two rows?
+? What happens to a nonzero determinant after swapping two rows?
 - [ ] It doubles
 - [x] Its sign changes
 - [ ] Its value stays the same

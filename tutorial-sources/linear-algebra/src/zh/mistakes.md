@@ -35,7 +35,7 @@ same(Matrix([[1,2],[1,2]]).rank(),1)
 
 ### 从简化矩阵中选取基向量 {#pivot-columns}
 
-$\begin{pmatrix}1&2\\1&2\end{pmatrix}$ 的列空间是主对角线。行简化后第一列是 $(1,0)^\mathsf T$。使用消元法找到索引，然后从原始矩阵中选取列。[模块 5](module_05_ZH.html#rank-nullity)
+$\begin{pmatrix}1&2\\1&2\end{pmatrix}$ 的列空间是直线 $y=x$。行简化后第一列是 $(1,0)^\mathsf T$。使用消元法找到索引，然后从原始矩阵中选取列。[模块 5](module_05_ZH.html#rank-nullity)
 ```check
 A=Matrix([[1,2],[1,2]])
 same(A.rref()[0][:,0],Matrix([1,0]))
@@ -68,7 +68,7 @@ same(Matrix([[1,1],[0,Rational(1,1000)]])*Matrix([-1,1]),Matrix([0,Rational(1,10
 
 ### 假设重根提供了足够的特征向量 {#repeated-root}
 
-矩阵 $\begin{pmatrix}2&1\\0&2\end{pmatrix}$ 有两个特征值 $2$，并且其特征空间的维数为一。在尝试构建特征基之前，先找到其特征空间。[模块 9](module_09_ZH.html#diagonalisation)
+矩阵 $\begin{pmatrix}2&1\\0&2\end{pmatrix}$ 的唯一特征值为 $2$，其代数重数为二，对应的特征空间却只有一维。在尝试构建特征基之前，先找到其特征空间。[模块 9](module_09_ZH.html#diagonalisation)
 ```check
 A=Matrix([[2,1],[0,2]])
 same(A.eigenvals(),{2:2})

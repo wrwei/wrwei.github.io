@@ -12,10 +12,10 @@ goals:
 
 ## Keep the strongest directions {#low-rank}
 
-The Frobenius norm $\|A\|_F$ is the square root of the sum of squared entries. The rank-$k$ truncation $A_k=\sum_{i=1}^k\sigma_i\mathbf u_i\mathbf v_i^\mathsf T$ drops the smaller singular directions. Orthogonal changes of coordinates preserve Euclidean lengths of columns, and also rows, so
+The Frobenius norm $\|A\|_F$ is the square root of the sum of squared entries. For $0\le k\le\operatorname{rank} A$, the truncation $A_k=\sum_{i=1}^k\sigma_i\mathbf u_i\mathbf v_i^\mathsf T$ keeps the $k$ largest singular values. Multiplication by an orthogonal matrix on the left preserves column lengths. Multiplication by one on the right preserves row lengths. Either operation therefore preserves the Frobenius norm. In singular coordinates this gives
 $\|A-A_k\|_F^2=\sum_{i>k}\sigma_i^2$. The truncation attains the smallest Frobenius error among matrices of rank at most $k$.
 
-To see optimality, let $P$ project onto the columns of a competing matrix $B$. The squared error is at least $\|(I-P)A\|_F^2$, since removing its component in the range of $P$ can only shorten it. The energy retained by $P$ is $\|PA\|_F^2=\sum_i \sigma_i^2\|P\mathbf u_i\|^2$. The weights lie in $[0,1]$ and sum to $\operatorname{rank}P\le k$ over a complete orthonormal output basis, by taking the trace of $P$, the sum of its diagonal entries in any orthonormal basis. The largest possible weighted sum puts weight one on each of the first $k$ directions. That choice gives $A_k$.
+To see optimality, let $P$ be the orthogonal projection onto the column space of any competing matrix $B$ of rank at most $k$. The squared error is at least $\|(I-P)A\|_F^2$, since removing its component in the range of $P$ can only shorten it. The energy retained by $P$ is $\|PA\|_F^2=\sum_i \sigma_i^2\|P\mathbf u_i\|^2$. The weights lie in $[0,1]$ and sum to $\operatorname{rank}P\le k$ over a complete orthonormal output basis, since the sum is the trace of $P$. In an orthonormal basis adapted to its image and kernel, $P$ has one diagonal $1$ per image direction and zeros elsewhere. The largest possible weighted sum puts weight one on each of the first $k$ directions. That choice gives $A_k$.
 
 ::: widget name=truncation
 Increase the retained rank. Compare the reconstruction with the original matrix and notice the error contributed by each discarded singular value.
@@ -25,7 +25,7 @@ Increase the retained rank. Compare the reconstruction with the original matrix 
 
 Store $m>1$ observations as rows. Subtract each column mean to get the centred matrix $X$. Its sample covariance matrix is $C=X^\mathsf TX/(m-1)$. A unit direction $\mathbf v$ gives scores $X\mathbf v$, with sample variance $\mathbf v^\mathsf TC\mathbf v$. In eigenvector coordinates this is a weighted average of the covariance eigenvalues. The maximum is the largest eigenvalue. Restricting each additional direction to be perpendicular to the previous ones gives the following principal components.
 
-The first $k$ right singular vectors of $X$ therefore span a principal subspace. Form the score matrix $XV_k$ and reconstruct the centred observations as $XV_k V_k^\mathsf T$. Add the mean back to recover the original coordinates. The covariance eigenvalues are the squared singular values divided by $m-1$. When the total variance is positive, the fraction explained by a component is its eigenvalue divided by their sum.
+The first $k$ right singular vectors of $X$ therefore span a principal subspace. Form the score matrix $XV_k$ and reconstruct the centred observations as $XV_k V_k^\mathsf T$. Add the mean back to recover the original coordinates. The covariance eigenvalues are the squared singular values divided by $m-1$, padded with zeros if there are more features than observations. When the total variance is positive, the fraction explained by a component is its eigenvalue divided by their sum.
 
 ::: example Four centred observations
 Take $(3,0),(-3,0),(0,1),(0,-1)$. Both means are zero. The scatter matrix $X^\mathsf TX$ has diagonal entries $18,2$ and zero off-diagonal entries. The first component lies along the first coordinate and explains $18/(18+2)=9/10$ of the variance. Reconstruction with one component sends the last two observations to the origin. The squared reconstruction error is $2$.
@@ -37,7 +37,7 @@ same(sum(v**2 for v in X12-X12*P12),2)
 ```
 :::
 
-PCA depends on units. A column measured in millimetres has larger numerical variance than the same measurements in metres. Standardise when you mean to compare relative variation across nonconstant features. Keep physical units when their relative variation is meaningful. Explained variance measures reconstruction in the chosen coordinates, so assess prediction or classification separately.
+PCA depends on units. Converting a column from metres to millimetres multiplies its numerical variance by $1000^2$. Standardise when you mean to compare relative variation across nonconstant features. Keep the original units when the absolute sizes of the deviations matter. Explained variance measures reconstruction in the chosen coordinates, so assess prediction or classification separately.
 
 ::: compute Centring, scoring and reconstructing
 ```python
@@ -91,7 +91,7 @@ squared reconstruction error = 2
 :::: exercise Discarded energy {#ex-12-1} ★
 If the singular values are $5,3,1$, find the Frobenius error of the best rank-one approximation.
 ::: solution
-Discard $3$ and $1$. Their squared sum is $10$, so the error is $\sqrt{10}$.
+Discard $3$ and $1$. The sum of their squares is $10$, so the error is $\sqrt{10}$.
 ```check
 same(sqrt(3**2+1**2),sqrt(10))
 ```
