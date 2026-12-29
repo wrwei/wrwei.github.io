@@ -21,122 +21,166 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>术语</th>
+<th>English</th>
+<th>中文</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Process</td>
 <td>进程</td>
-<td>拥有自己内存的运行中的程序。</td>
+<td>程序的一次运行实例，拥有自己的虚拟地址空间。进程之间可以显式共享内存。</td>
 </tr>
 <tr>
+<td>Thread</td>
 <td>线程</td>
 <td>在进程内被调度的一串指令，与进程共享内存。</td>
 </tr>
 <tr>
+<td>Global interpreter lock (GIL)</td>
 <td>全局解释器锁（GIL）</td>
-<td>CPython 线程运行 Python 字节码时必须持有的锁，它使同一时刻只有一个线程运行 Python 代码。</td>
+<td>在启用 GIL 的 CPython 解释器中，线程执行 Python 字节码需要持有这把锁。原生扩展可以在计算期间释放它。</td>
 </tr>
 <tr>
+<td>Free-threaded build</td>
 <td>自由线程构建</td>
-<td>一种没有 GIL 的可选 CPython 构建，在 Python 3.13 中是实验性的，从 3.14 起得到支持。</td>
+<td>可在关闭 GIL 的情况下运行的 <a href="https://docs.python.org/3/howto/free-threading-python.html" target="_blank" rel="noopener">CPython 构建版本</a>。不兼容的扩展可能使 GIL 重新启用。</td>
 </tr>
 <tr>
 <td>asyncio</td>
-<td>Python 中在一个线程里运行许多任务的库；每个任务只能在 <code>await</code> 处交出控制权。</td>
+<td>asyncio</td>
+<td>Python 的异步 I/O 库。同一事件循环中的任务通过挂起进行协作。对已经就绪的结果执行 <code>await</code> 未必会交出控制权。</td>
 </tr>
 <tr>
+<td>Event loop</td>
 <td>事件循环</td>
-<td>恢复已经准备好继续运行的 asyncio 任务的循环。</td>
+<td>运行就绪的回调，并在等待结束时恢复挂起的任务。阻塞事件循环会拖慢其他任务。</td>
 </tr>
 <tr>
+<td>Speed-up</td>
 <td>加速比</td>
-<td>在一个工作者上的时间除以在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 个工作者上的时间。</td>
+<td>单个工作者的耗时除以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 个工作者完成同一工作量的耗时。</td>
 </tr>
 <tr>
+<td>Amdahl’s law</td>
 <td>阿姆达尔定律</td>
 <td>固定规模问题的加速比，它受不能分摊的部分限制。</td>
 </tr>
 <tr>
+<td>Gustafson’s law</td>
 <td>古斯塔夫森定律</td>
-<td>问题随工作者数量增长时的扩展加速比。</td>
+<td>在用时预算固定、并行部分的工作量随工作者数量增长时计算的扩展加速比。</td>
 </tr>
 <tr>
+<td>Karp–Flatt metric</td>
+<td>Karp–Flatt 指标</td>
+<td>把实测加速比代入固定工作量的加速公式反推得到的等效串行比例。</td>
+</tr>
+<tr>
+<td>Interleaving</td>
 <td>交错</td>
-<td>几个线程的步骤可能采取的一种运行顺序。</td>
+<td>在本模型中保持每个参与线程内部顺序的一种步骤排列。</td>
 </tr>
 <tr>
+<td>Race condition</td>
 <td>竞态条件</td>
-<td>结果取决于交错的情形。</td>
+<td>程序正确性依赖于时序或执行次序，某些时序可能使结果出错。</td>
 </tr>
 <tr>
+<td>Data race</td>
+<td>数据竞争</td>
+<td>在 C++ 中，可能并发的冲突访问之间没有先行发生关系，且至少有一次是非原子访问。数据竞争导致未定义行为。</td>
+</tr>
+<tr>
+<td>Lost update</td>
 <td>丢失的更新</td>
 <td>被另一个读取了旧值的线程覆盖掉的更新。</td>
 </tr>
 <tr>
+<td>Atomic operation</td>
 <td>原子操作</td>
-<td>其他线程无法观察到它只完成了一半的操作。</td>
+<td>对作用范围内的其他参与者而言不可分割的操作。多个原子操作之间仍可能交错。</td>
 </tr>
 <tr>
+<td>Compare-and-swap (CAS)</td>
 <td>比较并交换（CAS）</td>
-<td>一种原子指令，只有当一个位置仍然保存着期望值时才写入新值。</td>
+<td>有条件的原子更新。强 CAS 在值匹配时成功，弱 CAS 即使匹配也可能出现伪失败。</td>
 </tr>
 <tr>
+<td>Fetch-and-add</td>
 <td>取并加</td>
-<td>一种原子指令，给一个位置加上一个数，并返回它的旧值。</td>
+<td>以原子方式为指定位置的值加上一个数，并返回旧值。</td>
 </tr>
 <tr>
+<td>Lock-free</td>
 <td>无锁</td>
-<td>保证无论其他线程做什么，总有某个线程能完成它的操作，因此一个被暂停的线程无法让其他线程停下来。</td>
+<td>保证系统整体取得进展。如果线程持续推进待完成的操作，必有某个操作完成。个别线程仍可能长期得不到完成机会。</td>
 </tr>
 <tr>
+<td>Wait-free</td>
+<td>无等待</td>
+<td>不论其他线程进展如何，每个操作都能在自身执行有限步后完成。</td>
+</tr>
+<tr>
+<td>Store buffer</td>
 <td>存储缓冲区</td>
-<td>核心暂存其写入的队列，在此期间后面的读取可以先执行。</td>
+<td>暂存处理器核心待完成写入的硬件。只要符合内存顺序规则，后续指令就能继续执行。</td>
 </tr>
 <tr>
+<td>Memory model</td>
 <td>内存模型</td>
-<td>规定一个线程的写入何时对另一个线程可见的规则。</td>
+<td>规定并发执行中读取操作允许观察到哪些值的一组规则。</td>
 </tr>
 <tr>
+<td>Happens-before</td>
 <td>先行发生</td>
-<td>由锁、原子操作以及线程的启动和 join 建立的、保证可见性的顺序。</td>
+<td>在 C++ 中，由线程内的先后次序和线程间同步建立的传递关系。单独一次宽松原子访问无法发布其他无关写入。</td>
 </tr>
 <tr>
 <td>Hogwild!</td>
-<td>一种无锁的异步梯度下降，它的线程不加锁地读取和更新共享参数，容忍过时的和相互冲突的更新。</td>
+<td>Hogwild!</td>
+<td>一种异步随机梯度方法，工作者无需锁住整个向量就能更新共享参数。相关分析依赖冲突稀少等假设。</td>
 </tr>
 <tr>
+<td>Producer and consumer</td>
 <td>生产者与消费者</td>
 <td>产生数据项的线程或任务，以及使用这些数据项的线程或任务。</td>
 </tr>
 <tr>
+<td>Bounded queue</td>
 <td>有界队列</td>
-<td>有最大容量的队列，队列满时它的 <code>put</code> 会阻塞。</td>
+<td>有容量上限的队列。队列满时，阻塞式 <code>put</code> 等待空位，其他接口也可能拒绝入队。</td>
 </tr>
 <tr>
+<td>Backpressure</td>
 <td>背压</td>
-<td>满的队列使生产者放慢速度，这种减速沿着流水线往回传递。</td>
+<td>下游容量受限，迫使上游阶段减速或暂停提交工作。</td>
 </tr>
 <tr>
+<td>Pipeline</td>
 <td>流水线</td>
-<td>由队列连接起来的若干阶段，它们同时处理不同的项。</td>
+<td>可以同时处理不同数据项的一系列阶段。</td>
 </tr>
 <tr>
+<td>Bottleneck</td>
 <td>瓶颈</td>
-<td>最慢的阶段，它决定流水线的吞吐量。</td>
+<td>容量限制了可持续吞吐量的阶段或资源。</td>
 </tr>
 <tr>
+<td>Throughput</td>
 <td>吞吐量</td>
 <td>单位时间内完成的项数。</td>
 </tr>
 <tr>
+<td>Latency</td>
 <td>延迟</td>
 <td>一项从进入到离开所用的时间。</td>
 </tr>
 <tr>
+<td>Little’s law</td>
 <td>Little 定律</td>
-<td>在稳态下，系统中项的平均数量等于它们的到达率乘以每一项在系统中停留的平均时间。</td>
+<td>长期平均值稳定时，系统内的平均项数等于实际进入速率乘以同一系统内的平均停留时间。</td>
 </tr>
 </tbody>
 </table></div>
@@ -145,104 +189,134 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>术语</th>
+<th>English</th>
+<th>中文</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>内核</td>
-<td>GPU 在许多线程上同时运行的函数。</td>
+<td>Kernel</td>
+<td>核函数</td>
+<td>在 GPU 网格上启动的函数。硬件可以分多批调度线程块。</td>
 </tr>
 <tr>
+<td>Grid and block</td>
 <td>网格与线程块</td>
-<td>一次内核启动的全部线程，以及其中各自在一个 SM 上运行的线程组。</td>
+<td>CUDA 网格由线程块组成，普通线程块的所有线程在同一个 SM 上执行。</td>
 </tr>
 <tr>
+<td>Streaming multiprocessor (SM)</td>
 <td>流式多处理器（SM）</td>
 <td>GPU 的处理器之一，有自己的算术单元、寄存器和共享内存。</td>
 </tr>
 <tr>
+<td>Warp</td>
 <td>线程束</td>
-<td>一起发出同一条指令的 32 个线程。</td>
+<td>由 32 个 CUDA 线程组成的组。线程束的一条指令可以只在部分活跃通道上执行。</td>
 </tr>
 <tr>
+<td>Lane</td>
 <td>通道</td>
 <td>线程束中 32 个线程位置之一。</td>
 </tr>
 <tr>
 <td>SIMT</td>
-<td>单指令多线程：线程束的运行方式。</td>
+<td>SIMT</td>
+<td>单指令多线程。硬件向活跃通道发出一条指令，各线程保有各自的状态。</td>
 </tr>
 <tr>
+<td>Register</td>
 <td>寄存器</td>
-<td>最快的存储，为单个线程私有。</td>
+<td>分配给线程的高速片上存储。寄存器溢出可能导致额外访存。</td>
 </tr>
 <tr>
+<td>Shared memory</td>
 <td>共享内存</td>
 <td>由一个线程块的线程共享、由内核管理的快速片上内存。</td>
 </tr>
 <tr>
+<td>Global memory</td>
 <td>全局内存</td>
-<td>GPU 的大容量主存（HBM），所有线程都能访问。</td>
+<td>设备范围内的内存地址空间，通常由 HBM 等 GPU 动态存储器提供后备存储。部分请求可由缓存满足。</td>
 </tr>
 <tr>
+<td>Tensor core</td>
 <td>张量核心</td>
-<td>用一条指令完成小矩阵乘法的单元。</td>
+<td>针对特定形状和数据类型加速矩阵乘加运算的硬件单元。</td>
 </tr>
 <tr>
+<td>Sector</td>
 <td>扇区</td>
-<td>读取全局内存的 32 字节单位。</td>
+<td>本课 CUDA 模型统计合并访存请求时使用的 32 字节单位。到达 HBM 的流量还取决于缓存行为。</td>
 </tr>
 <tr>
+<td>Coalesced access</td>
 <td>合并访问</td>
-<td>一个线程束的读取落在尽可能少的扇区中。</td>
+<td>把各通道的访存请求合并到尽可能少的存储事务中。</td>
 </tr>
 <tr>
+<td>Branch divergence</td>
 <td>分支发散</td>
-<td>一个线程束中的线程走不同的路径，线程束依次执行这些路径，另一条路径的线程则空闲。</td>
+<td>同一线程束中的线程走不同路径，执行某些指令时部分通道被屏蔽。</td>
 </tr>
 <tr>
+<td>Occupancy</td>
 <td>占用率</td>
-<td>驻留的线程束占一个 SM 最多能容纳的线程束的比例。</td>
+<td>驻留线程束数与 SM 最大线程束数之比。还需另看这些线程束能否发射指令。</td>
 </tr>
 <tr>
+<td>Arithmetic intensity</td>
 <td>算术强度</td>
-<td>每从内存读取或向内存写入一个字节所做的 FLOPs。</td>
+<td>在指定存储层次上，每传输一个字节所完成的浮点运算次数。</td>
 </tr>
 <tr>
+<td>Roofline ridge point</td>
+<td>屋顶线拐点</td>
+<td>计算峰值上界与带宽上界的交点。对应的算术强度等于峰值浮点吞吐量除以每秒传输字节数。</td>
+</tr>
+<tr>
+<td>Tiling</td>
 <td>分块</td>
-<td>把操作数切成保存在快速内存中的块，使取回的每个数都被复用。</td>
+<td>将数组划为小块处理，让多个运算复用快速存储中的数据。</td>
 </tr>
 <tr>
-<td>内核融合</td>
-<td>把几个运算作为一个内核运行，使中间结果留在快速内存中。</td>
+<td>Kernel fusion</td>
+<td>核函数融合</td>
+<td>在一个核函数中合并多个运算，减少中间结果写回。寄存器需求可能增加。</td>
 </tr>
 <tr>
+<td>Warm-up</td>
 <td>预热</td>
-<td>计时之前进行的运行，用来付出编译和首次访问内存等一次性代价。</td>
+<td>在测量稳态耗时前先运行若干次，消化编译等一次性开销。</td>
 </tr>
 <tr>
+<td>Synchronisation (timing)</td>
 <td>同步（计时）</td>
-<td>读取时钟之前，等待队列中的 GPU 工作完成。</td>
+<td>等待相关工作完成。使用主机计时器时需要明确计时区间的起点和终点。</td>
 </tr>
 <tr>
+<td>Interquartile range</td>
 <td>四分位距</td>
-<td>从第 25 百分位数到第 75 百分位数的范围。</td>
+<td>第 75 百分位数减去第 25 百分位数。</td>
 </tr>
 <tr>
+<td>Bootstrap</td>
 <td>自助法</td>
-<td>通过有放回地对数据重抽样来估计区间。</td>
+<td>以观测单位为整体反复进行有放回抽样，估计抽样变异。配对计时要保留配对关系。</td>
 </tr>
 <tr>
+<td>Model FLOPs utilisation (MFU)</td>
 <td>模型 FLOPs 利用率（MFU）</td>
-<td>模型每秒的 FLOPs 占硬件峰值的比例。</td>
+<td>模型每秒完成的有效浮点运算次数除以选定精度下所有设备的峰值浮点吞吐量之和。</td>
 </tr>
 <tr>
+<td>Hardware FLOPs utilisation</td>
 <td>硬件 FLOPs 利用率</td>
-<td>实际运行的全部 FLOPs（包括重算）占峰值的比例。</td>
+<td>每秒实际执行的浮点运算次数（含重算）除以相应精度下的总峰值速率。</td>
 </tr>
 <tr>
+<td>Profile</td>
 <td>性能剖析</td>
 <td>一次运行中内核、启动、数据拷贝和通信的时间线。</td>
 </tr>
@@ -253,120 +327,169 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>术语</th>
+<th>English</th>
+<th>中文</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Collective</td>
 <td>集合通信</td>
-<td>许多进程之间的一种标准通信模式。</td>
+<td>针对一组参与者定义的操作。各方必须遵循一致的调用次序并使用相容的参数。</td>
 </tr>
 <tr>
-<td>进程（rank）</td>
-<td>参与集合通信的一个进程，通常对应一个 GPU。</td>
+<td>Rank</td>
+<td>进程编号</td>
+<td>参与者在通信组中的整数编号。实验中通常每台设备对应一个进程。</td>
 </tr>
 <tr>
+<td>Broadcast</td>
 <td>广播</td>
 <td>把一个进程的数据复制到所有进程。</td>
 </tr>
 <tr>
+<td>Reduce</td>
 <td>归约（reduce）</td>
-<td>把各进程的数据求和，放到一个进程上。</td>
+<td>用求和等运算合并各进程的贡献，并将结果交给指定进程。</td>
 </tr>
 <tr>
 <td>All-reduce</td>
-<td>把各进程的数据求和，每个进程都得到这个和。</td>
+<td>全归约</td>
+<td>每个进程都得到归约结果。用求和方式计算等权平均时，还要除以进程数。</td>
 </tr>
 <tr>
 <td>All-gather</td>
-<td>每个进程最后都得到所有进程的数据块。</td>
+<td>全收集</td>
+<td>按进程编号收集各个分片，使每个进程都得到完整缓冲区。</td>
 </tr>
 <tr>
 <td>Reduce-scatter</td>
-<td>把各进程的数据求和，每个进程只保留和的一块。</td>
+<td>归约散发</td>
+<td>在各进程间做归约，再把结果的不同分片分给各进程。</td>
 </tr>
 <tr>
 <td>All-to-all</td>
-<td>每个进程向其他每个进程各发送一块不同的数据。</td>
+<td>全交换</td>
+<td>每个参与者为组内各目的进程分别提供一份数据，也包括自己。</td>
 </tr>
 <tr>
+<td>Latency (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo lspace="0em" rspace="0em"><mtext>)</mtext></mo></mrow><annotation encoding="application/x-tex">\alpha\mathclose{\text{)}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mclose"><span class="mord text"><span class="mord">)</span></span></span></span></span></span></td>
 <td>延迟（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo lspace="0em" rspace="0em"><mtext>）</mtext></mo></mrow><annotation encoding="application/x-tex">\alpha\mathclose{\text{）}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">）</span></span></span></span></span></span></td>
 <td>启动一条消息的固定代价。</td>
 </tr>
 <tr>
+<td>Bandwidth (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo lspace="0em" rspace="0em"><mtext>)</mtext></mo></mrow><annotation encoding="application/x-tex">\beta\mathclose{\text{)}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mclose"><span class="mord text"><span class="mord">)</span></span></span></span></span></span></td>
 <td>带宽（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo lspace="0em" rspace="0em"><mtext>）</mtext></mo></mrow><annotation encoding="application/x-tex">\beta\mathclose{\text{）}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">）</span></span></span></span></span></span></td>
 <td>链路搬运字节的速率。</td>
 </tr>
 <tr>
-<td>环形 all-reduce</td>
-<td>分 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2(p-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> 步完成的 all-reduce，每个进程向它的邻居发送数据块。</td>
+<td>Crossover size</td>
+<td>交叉消息大小</td>
+<td>两种代价模型预测耗时相同的正消息大小。这样的交点未必存在。</td>
 </tr>
 <tr>
+<td>Ring all-reduce</td>
+<td>环形 all-reduce</td>
+<td>本课中指 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 个进程间分 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2(p-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> 轮进行的相邻交换，包括归约散发和全收集两个阶段。</td>
+</tr>
+<tr>
+<td>Tree all-reduce</td>
 <td>树形 all-reduce</td>
 <td>先把进程两两求和，再把每两对求和，直到汇集到一个进程，然后再广播回去的 all-reduce。</td>
 </tr>
 <tr>
+<td>Hierarchical all-reduce</td>
 <td>分层 all-reduce</td>
 <td>分阶段完成的 all-reduce：在服务器内部通过快速链路进行，在服务器之间通过网络进行。</td>
 </tr>
 <tr>
 <td>NCCL</td>
-<td>NVIDIA 为 GPU 提供的集合通信库，它为每次调用选择一种算法，例如环或树。</td>
+<td>NCCL</td>
+<td>NVIDIA 的 <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html" target="_blank" rel="noopener">GPU 集合通信库</a>。算法和协议可能随硬件和消息大小而变化。</td>
 </tr>
 <tr>
 <td>NVLink</td>
-<td>NVIDIA 在一台服务器的各个 GPU 之间提供的快速链路。</td>
+<td>NVLink</td>
+<td>NVIDIA 的一种互连技术，供支持该技术的设备进行高带宽通信。</td>
 </tr>
 <tr>
+<td>InfiniBand</td>
 <td>InfiniBand</td>
 <td>GPU 集群中用于服务器之间的一种网络。</td>
 </tr>
 <tr>
+<td>Overlap</td>
 <td>重叠</td>
-<td>通信与计算同时进行，因而不增加时间。</td>
+<td>部分通信与计算同时进行。资源竞争和依赖关系可能限制节省的时间。</td>
 </tr>
 <tr>
+<td>Exposed communication</td>
 <td>暴露的通信</td>
-<td>重叠没有隐藏的那部分通信，它会增加这一步的时间。</td>
+<td>计入重叠后仍落在关键路径上的通信时间。</td>
 </tr>
 <tr>
+<td>Critical path</td>
 <td>关键路径</td>
-<td>决定总时间的一串步骤；它上面的工作无法被隐藏。</td>
+<td>调度中耗时最长的依赖链之一。缩短其中一条后，可能仍有其他同样长的链。</td>
 </tr>
 <tr>
+<td>Micro-batch</td>
 <td>微批量（micro-batch）</td>
-<td>一个副本的批量中，在一次前向和反向传播里处理的那一部分；更新之前要把几个微批量的梯度相加。</td>
+<td>一个副本的批次中，在一次前向和反向传播中处理的那一部分。</td>
 </tr>
 <tr>
+<td>Gradient accumulation</td>
 <td>梯度累积</td>
-<td>在一次更新之前把几个微批量的梯度相加。</td>
+<td>在更新前合并多个微批量的梯度。若大小不同且目标是逐词元平均，应按实际词元数加权。</td>
 </tr>
 <tr>
+<td>Data parallelism (DP)</td>
+<td>数据并行</td>
+<td>各副本处理不同数据，合并梯度用于同一次更新。</td>
+</tr>
+<tr>
+<td>ZeRO-1</td>
 <td>ZeRO-1</td>
 <td>把优化器状态分片到各个副本上的数据并行。</td>
 </tr>
 <tr>
-<td>ZeRO-2</td>
-<td>在 ZeRO-1 的基础上把梯度也分片，因此每个微批量都要对自己的梯度做 reduce-scatter。</td>
+<td>Tensor parallelism (TP)</td>
+<td>张量并行</td>
+<td>将一层内部的运算切分到多台设备上，并交换部分结果。</td>
 </tr>
 <tr>
+<td>ZeRO-2</td>
+<td>ZeRO-2</td>
+<td>在数据并行副本之间同时切分梯度和优化器状态。通信频次取决于调度。</td>
+</tr>
+<tr>
+<td>Pipeline parallelism (PP)</td>
+<td>流水线并行</td>
+<td>把连续的层分配给各个阶段，让不同阶段同时处理不同的微批量。</td>
+</tr>
+<tr>
+<td>Sequence parallelism</td>
 <td>序列并行</td>
 <td>沿序列分割张量并行留在组内每个 GPU 上的激活，例如归一化层的输入。</td>
 </tr>
 <tr>
+<td>Activation checkpointing</td>
 <td>激活检查点</td>
-<td>只保存每一层的输入，并在反向传播时重算这一层：用多三分之一的计算换取更少的内存。</td>
+<td>保存部分激活，在反向传播时重新计算其余激活。代价取决于需要重做的运算。</td>
 </tr>
 <tr>
+<td>Pipeline bubble</td>
 <td>流水线气泡</td>
 <td>流水线填充和排空时的空闲时间。</td>
 </tr>
 <tr>
+<td>One-forward-one-backward schedule</td>
 <td>一前一后调度</td>
-<td>一种流水线调度：流水线填满之后，每个阶段交替进行一个微批量的前向传播和一个更早的微批量的反向传播，因此第一个阶段最多保存 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 个微批量。</td>
+<td>预热后交替执行前向和反向计算。在均衡且非交错的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 阶段调度中，第一阶段同时保留的激活最多来自 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 个微批量。</td>
 </tr>
 <tr>
+<td>Layout</td>
 <td>布局</td>
 <td>把一次训练的 GPU 划分为数据并行、张量并行和流水线并行组的方式，写作 DP × TP × PP。</td>
 </tr>
