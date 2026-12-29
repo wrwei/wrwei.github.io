@@ -55,7 +55,7 @@ algebra in [Functional Analysis](../../functional-analysis/index.html) to study 
 
 Pick a question you want to answer. You can follow one of these routes or combine them.
 
-- **Algebra and number theory.** Group actions, [field extensions and Galois theory](../../galois-theory/index.html), algebraic number theory and algebraic geometry.
+- **Algebra and number theory.** Group actions, [field extensions and Galois theory](../../galois-theory/index.html), [algebraic number theory](../../algebraic-number-theory/index.html) and algebraic geometry.
 - **Geometry and topology.** [Smooth manifolds](../../smooth-manifolds/index.html), [differential geometry](../../differential-geometry/index.html), [algebraic topology](../../algebraic-topology/index.html) and [matrix Lie groups](../../lie-groups/index.html).
 - **Analysis.** Measure theory, Lebesgue integration, functional analysis, [Fourier analysis](../../fourier-analysis/index.html) and [partial differential equations](../../partial-differential-equations/index.html).
 - **Probability and statistics.** [Measure-theoretic probability](../../measure-probability/index.html), [stochastic processes](../../stochastic-processes/index.html), martingales, mathematical statistics and [time series](../../time-series/index.html).
@@ -70,8 +70,7 @@ graph with *n* vertices and *n* − 1 edges a tree? Try drawing a triangle and a
 What changes if you require the graph to be connected? Compare your proof with
 [the network project](../../mathematical-proof/module_08_EN.html).
 
-Turn a question like this into a short project. Look for related results, state your conjecture,
-write a proof or find a counterexample, then present your argument to someone who can challenge it.
+In [Mathematical Research and Writing](../../mathematical-research/index.html), investigate how the number of leaves limits a tree’s diameter. Test small cases, read a published result and construct a proof. Finish with a [short paper and seminar talk](../../mathematical-research/module_08_EN.html#project), then revise your argument in response to a reader’s questions.
 
 For examples of how universities sequence these subjects, compare
 [Cambridge's undergraduate courses](https://www.maths.cam.ac.uk/undergrad/full-list-undergraduate-courses)

@@ -20,9 +20,11 @@ lang: zh-CN
 | [集合论与数理逻辑](../../set-theory-logic/index_ZH.html) | <span data-alias="Set Theory and Mathematical Logic">集合与逻辑</span> |
 | [证明论](../../proof-theory/index_ZH.html) | <span data-alias="Proof Theory">证明论</span> |
 | [可计算性理论](../../computability/index_ZH.html) | <span data-alias="Computability">可计算性</span> |
+| [数学研究与写作](../../mathematical-research/index_ZH.html) | <span data-alias="Mathematical Research and Writing">研究与写作</span> |
 | [离散数学与组合数学](../../discrete-mathematics/index_ZH.html) | <span data-alias="Discrete Mathematics and Combinatorics">离散数学</span> |
 | [图论](../../graph-theory/index_ZH.html) | <span data-alias="Graph Theory">图论</span> |
 | [初等数论](../../number-theory/index_ZH.html) | <span data-alias="Number Theory">初等数论</span> |
+| [代数数论](../../algebraic-number-theory/index_ZH.html) | <span data-alias="Algebraic Number Theory">代数数论</span> |
 | [微积分](../../calculus/index_ZH.html) | <span data-alias="Calculus">微积分</span> |
 | [实分析](../../real-analysis/index_ZH.html) | <span data-alias="Real Analysis">实分析</span> |
 | [复分析](../../complex-analysis/index_ZH.html) | <span data-alias="Complex Analysis">复分析</span> |
@@ -150,6 +152,23 @@ lang: zh-CN
 
 </section>
 
+<section class="rw-topic-group" data-alias="Mathematical research and writing" markdown="1">
+
+## 数学研究与写作 { #mathematical-research-and-writing }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="From an observation to a research question">从观察到研究问题</span> | 研究与写作 [1](../../mathematical-research/module_01_ZH.html) |
+| <span data-alias="Prüfer codes and exhaustive enumeration">普吕弗编码与穷举</span> | 研究与写作 [2](../../mathematical-research/module_02_ZH.html) |
+| <span data-alias="Checking an experiment and revising a conjecture">核查实验与修正猜想</span> | 研究与写作 [3](../../mathematical-research/module_03_ZH.html) |
+| <span data-alias="Reading a paper and recording attribution">阅读论文与记录出处</span> | 研究与写作 [4](../../mathematical-research/module_04_ZH.html) |
+| <span data-alias="Leaf counts and the diameter of a tree">树的叶子数与直径</span> | 研究与写作 [5](../../mathematical-research/module_05_ZH.html) |
+| <span data-alias="Constructing trees with prescribed measurements">按指定测量值构造树</span> | 研究与写作 [6](../../mathematical-research/module_06_ZH.html) |
+| <span data-alias="Writing a proof and responding to review">撰写证明与回应评审</span> | 研究与写作 [7](../../mathematical-research/module_07_ZH.html) |
+| <span data-alias="Writing a short paper and giving a seminar">撰写短论文与研讨班报告</span> | 研究与写作 [8](../../mathematical-research/module_08_ZH.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="Discrete mathematics and combinatorics" markdown="1">
 
 ## 离散数学与组合数学 { #_5 }
@@ -181,7 +200,7 @@ lang: zh-CN
 | 主题 | 讲授位置 |
 |---|---|
 | <span data-alias="Distance layers and odd cycles">距离分层与奇圈</span> | 图论 [1](../../graph-theory/module_01_ZH.html) |
-| <span data-alias="Diameter and the centre of a tree">树的直径与中心</span> | 图论 [2](../../graph-theory/module_02_ZH.html) |
+| <span data-alias="Diameter and the centre of a tree">树的直径与中心</span> | 研究与写作 [5](../../mathematical-research/module_05_ZH.html), [6](../../mathematical-research/module_06_ZH.html), [8](../../mathematical-research/module_08_ZH.html) · 图论 [2](../../graph-theory/module_02_ZH.html) |
 | <span data-alias="Cycle and cut spaces">圈空间与割空间</span> | 图论 [3](../../graph-theory/module_03_ZH.html) |
 | <span data-alias="Disjoint paths and bottlenecks">不交路与瓶颈</span> | 图论 [4](../../graph-theory/module_04_ZH.html) |
 | <span data-alias="Plane drawings and Euler’s formula">平面嵌入与欧拉公式</span> | 图论 [5](../../graph-theory/module_05_ZH.html) |
@@ -204,6 +223,23 @@ lang: zh-CN
 | <span data-alias="Divisor sums and perfect numbers">约数和与完全数</span> | 初等数论 [6](../../number-theory/module_06_ZH.html) |
 | <span data-alias="Rational approximation and continued fractions">有理逼近与连分数</span> | 初等数论 [7](../../number-theory/module_07_ZH.html) |
 | <span data-alias="Pythagorean triples">勾股数组</span> | 初等数论 [8](../../number-theory/module_08_ZH.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="Algebraic number theory" markdown="1">
+
+## 代数数论 { #algebraic-number-theory }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Quadratic fields and conjugation">二次域与共轭</span> | 代数数论 [1](../../algebraic-number-theory/module_01_ZH.html) |
+| <span data-alias="Algebraic integers and discriminants">代数整数与判别式</span> | 代数数论 [2](../../algebraic-number-theory/module_02_ZH.html) |
+| <span data-alias="Units in quadratic rings">二次整数环中的单位</span> | 代数数论 [3](../../algebraic-number-theory/module_03_ZH.html) |
+| <span data-alias="When elements factor in two ways">元素分解不唯一的情形</span> | 代数数论 [4](../../algebraic-number-theory/module_04_ZH.html) |
+| <span data-alias="Ideals as lattices">作为格的理想</span> | 代数数论 [5](../../algebraic-number-theory/module_05_ZH.html) |
+| <span data-alias="Inverse ideals and unique factorisation">逆理想与唯一分解</span> | 代数数论 [6](../../algebraic-number-theory/module_06_ZH.html) |
+| <span data-alias="How rational primes split">有理素数的分解</span> | 代数数论 [7](../../algebraic-number-theory/module_07_ZH.html) |
+| <span data-alias="Ideal classes and the geometry of numbers">理想类与数的几何</span> | 代数数论 [8](../../algebraic-number-theory/module_08_ZH.html) |
 
 </section>
 

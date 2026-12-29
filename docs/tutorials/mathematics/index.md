@@ -59,6 +59,12 @@ Trace open assumptions, prove completeness for a classical propositional calculu
 
 Compare the memory needed by finite automata and tape machines. [Trace a computation](../computability/module_03_EN.html#proof), prove undecidability and build a simulator that explains its verdict. Start with [Mathematical Reasoning and Proof](../mathematical-proof/index.html).
 
+### Mathematical Research and Writing
+
+**8 modules** · [English](../mathematical-research/index.html) · [中文](../mathematical-research/index_ZH.html)
+
+Investigate a question about trees from the first counterexample to a [short paper and seminar talk](../mathematical-research/module_08_EN.html#project). Practise checking computations, reading a published theorem, writing proofs and responding to review. Start after [Mathematical Reasoning and Proof](../mathematical-proof/index.html).
+
 ## Discrete mathematics and number theory
 
 ### Discrete Mathematics and Combinatorics
@@ -82,6 +88,12 @@ Find the centre of a tree, prove a colouring bound and plan a [shortest inspecti
 Find the largest tile that fits a floor, prove why prime decompositions are unique and decide when
 two timetables coincide. Compare rational approximations and classify right triangles with
 integer sides. The course uses school algebra and a first experience of induction.
+
+### Algebraic Number Theory
+
+**8 modules** · [English](../algebraic-number-theory/index.html) · [中文](../algebraic-number-theory/index_ZH.html)
+
+Investigate two decompositions of six in a quadratic integer ring, prove unique factorisation of ideals and [compute a class number](../algebraic-number-theory/module_08_EN.html#classnumber). Review [Number Theory](../number-theory/index.html) and [Abstract Algebra](../abstract-algebra/index.html) first.
 
 ## Calculus and analysis
 

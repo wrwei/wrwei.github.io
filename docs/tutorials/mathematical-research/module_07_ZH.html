@@ -1,0 +1,135 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>撰写证明与回应评审 · 数学研究与写作</title>
+  <meta name="description" content="正确公式背后也可能有错误证明。评阅一份短稿，写出可以逐行检查的修订，并区分数学异议与表达方面的建议。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="mathematical-research" data-lessons="8" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">数学研究与写作</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 8</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>从观察到研究问题<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>小规模情形与可复现枚举<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>核查实验与修正猜想<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>阅读论文与记录出处<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>从图示到一般上界<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>每个中间值的存在性证明<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>撰写证明与回应评审<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>项目——短论文与研讨班报告<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">评审清单</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#structure"><span class="num">1</span><span class="side-t">改变笔记中的顺序</span></a><a href="#draft"><span class="num">2</span><span class="side-t">以评审者的眼光阅读</span></a><a href="#repair"><span class="num">3</span><span class="side-t">使修订可以核查</span></a><a href="#response"><span class="num">4</span><span class="side-t">回应评审所提的问题</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">评审清单</a><a href="mathematical-research-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">数学研究与写作 · 写作、评审与报告</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>撰写证明与回应评审</h1>
+  <p class="module-lead">正确公式背后也可能有错误证明。评阅一份短稿，写出可以逐行检查的修订，并区分数学异议与表达方面的建议。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 第 5 至 6 课的分类与构造</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>按逻辑依赖关系组织短文</li><li>找出草稿中最早缺乏依据的步骤</li><li>用明确的反例与修订回应评审意见</li></ul></section>
+  <div class="content"><span class="section-anchor" id="structure"></span>
+<div class="section-header"><span class="section-num">1</span><h2>改变笔记中的顺序</h2></div>
+<p>笔记记录你实际走过的路。读者需要其中足以说明问题为何重要的部分，也需要能核查答案的完整论证。先给一个例子，再给定义和精确结论。把促成猜想的计算放在有助于理解且不会打断证明的地方。</p>
+<p>可按以下顺序组织两页短文，让每一段完成一件事。</p>
+<ol>
+<li><strong>问题。</strong> 展示两棵有七个顶点和三个叶子但直径不同的树。问哪些测量值可以同时出现。</li>
+<li><strong>陈述。</strong> 约定有限简单无权树，定义 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo separator="true">,</mo><mi>f</mi><mo separator="true">,</mo><mi>d</mi><mo separator="true">,</mo><mi>h</mi><mo separator="true">,</mo><mi>s</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">n,f,d,h,s\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">n</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">h</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">s</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>写出含有整数范围的充要条件。</li>
+<li><strong>背景。</strong> 引用 <a href="module_04_ZH.html#search">Qiao 与 Zhan 研究的极值问题</a>，说明它与可行区间的关系。</li>
+<li><strong>必要性。</strong> 一个界用叶子和内部顶点的计数证明。另一个界给出中心论证和覆盖不等式。</li>
+<li><strong>充分性。</strong> 对任意允许的整数描述构造，证明它能够完成并保持各测量值。最后用数值例子核对。</li>
+</ol>
+<span class="section-anchor" id="draft"></span>
+<div class="section-header"><span class="section-num">2</span><h2>以评审者的眼光阅读</h2></div>
+<p>下面是为练习写的一段草稿。阅读评审意见前，先标出第一个无法论证的断言。</p>
+<blockquote>
+<p>每棵树都有一个中心顶点，每个叶子到它的距离至多是直径的一半。通往叶子的路径将边集划分开来。因此顶点数的最大值是叶子数与直径的乘积的一半向下取整后再加一。需要时随处添加顶点即可得到所有较小规模。</p>
+</blockquote>
+<div class="box box-example"><div class="box-label">例 7.1<span class="box-title">包含四个不同异议的评审</span></div>
+<p><strong>第一句。</strong> 四顶点路径的直径为三。每个中间顶点到一个端点的距离为二，不可能满足所提的距离上限 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">3/2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>需单独处理中央边。</p>
+<p><strong>第二句。</strong> 两条叶路径可以共用一段主干。<a href="module_05_ZH.html#failure">六顶点例子</a>说明即使直径为偶数也未必构成划分。要把计数等式改成不等式并证明覆盖性。</p>
+<p><strong>第三句。</strong> 给出见证后才能把上界确认为最大值。四个叶子且直径为三时最大顶点数为六，草稿却预测七。</p>
+<p><strong>最后一句。</strong> 延长一条最长路径的端点会增大直径。在内部顶点接上新叶子会增加叶子数。需要精确说明哪种操作能同时保持两个量、何时能用，以及它允许增加多少个顶点。</p>
+</div>
+<span class="section-anchor" id="repair"></span>
+<div class="section-header"><span class="section-num">3</span><h2>使修订可以核查</h2></div>
+<p>对最后一句，可以用一个短段落替换。</p>
+<blockquote>
+<p>保持长度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>+</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">h+s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span> 的两条臂不变。其余 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">f-2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 条臂初始长度为一。依次延长这些臂，每条至多加 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 条边，直到加完所需的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>n</mi><mo>−</mo><mo stretchy="false">(</mo><mi>d</mi><mo>+</mo><mi>f</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">r=n-(d+f-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> 条边。假设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>r</mi><mo>≤</mo><mo stretchy="false">(</mo><mi>f</mi><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>h</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">0\le r\le(f-2)(h-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> 保证有足够空间。每次延长都用一个新叶子替代一个原叶子。其他臂都不长于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">h\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以两条固定臂始终组成一条最长路径。</p>
+</blockquote>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用小规模情形检查修改建议</span></div>
+<p>另一位读者建议把上界改成严格不等式。用第 6 课的显式见证比较原命题和建议修改的命题。计算将检验修改是否排除了可行情形。</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def arms(n, f, d):
+    if d &lt; 2 or f &lt; 2:
+        return None
+    h, s = divmod(d,2)
+    if not d+f-1 &lt;= n &lt;= 1+s+f*h:
+        return None
+    lengths = [h+s,h]
+    extra = n-(d+f-1)
+    for _ in range(f-2):
+        increment = min(h-1,extra)
+        lengths.append(1+increment)
+        extra -= increment
+    assert extra == 0
+    return lengths
+
+for f, d in [(2, 3), (4, 4), (4, 5), (5, 7)]:
+    h, s = divmod(d,2)
+    upper = 1+s+f*h
+    witness = arms(upper,f,d)
+    size = 1+sum(witness)
+    assert len(witness) == f and sum(sorted(witness)[-2:]) == d
+    print(witness, size, size &lt;= upper, size &lt; upper)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">arms</span>(n, f, d):
+    <span class="py-kw">if</span> d &lt; <span class="py-num">2</span> <span class="py-kw">or</span> f &lt; <span class="py-num">2</span>:
+        <span class="py-kw">return</span> <span class="py-kw">None</span>
+    h, s = <span class="py-bi">divmod</span>(d,<span class="py-num">2</span>)
+    <span class="py-kw">if</span> <span class="py-kw">not</span> d+f-<span class="py-num">1</span> &lt;= n &lt;= <span class="py-num">1</span>+s+f*h:
+        <span class="py-kw">return</span> <span class="py-kw">None</span>
+    lengths = [h+s,h]
+    extra = n-(d+f-<span class="py-num">1</span>)
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(f-<span class="py-num">2</span>):
+        increment = <span class="py-bi">min</span>(h-<span class="py-num">1</span>,extra)
+        lengths.<span class="py-fn">append</span>(<span class="py-num">1</span>+increment)
+        extra -= increment
+    <span class="py-kw">assert</span> extra == <span class="py-num">0</span>
+    <span class="py-kw">return</span> lengths
+
+<span class="py-kw">for</span> f, d <span class="py-kw">in</span> [(<span class="py-num">2</span>, <span class="py-num">3</span>), (<span class="py-num">4</span>, <span class="py-num">4</span>), (<span class="py-num">4</span>, <span class="py-num">5</span>), (<span class="py-num">5</span>, <span class="py-num">7</span>)]:
+    h, s = <span class="py-bi">divmod</span>(d,<span class="py-num">2</span>)
+    upper = <span class="py-num">1</span>+s+f*h
+    witness = <span class="py-fn">arms</span>(upper,f,d)
+    size = <span class="py-num">1</span>+<span class="py-bi">sum</span>(witness)
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(witness) == f <span class="py-kw">and</span> <span class="py-bi">sum</span>(<span class="py-bi">sorted</span>(witness)[-<span class="py-num">2</span>:]) == d
+    <span class="py-bi">print</span>(witness, size, size &lt;= upper, size &lt; upper)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[2, 1] 4 True False
+[2, 2, 2, 2] 9 True False
+[3, 2, 2, 2] 10 True False
+[4, 3, 3, 3, 3] 17 True False</code></pre></div>
+</div>
+<span class="section-anchor" id="response"></span>
+<div class="section-header"><span class="section-num">4</span><h2>回应评审所提的问题</h2></div>
+<p>回复应使评审者能够定位修改并判断异议是否已解决。对数学错误，给出修正后的陈述及其成立理由。若不采纳建议，给出反例或解释。若对方要求澄清，指出相应定义或新增的中间步骤。</p>
+<div class="box box-example"><div class="box-label">例 7.2<span class="box-title">对不等式建议的回复示例</span></div>
+<p>“我们保留了定理中的非严格上界。一个中心点接四条长度为二的臂，得到九个顶点、四个叶子和直径四，恰好达到上界。我们已在证明后加入此例，并在前面的引理中明确说明取等情形。”</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">准确说明内容的标题</span></div>
+<p>为“关于网络的一个惊人定理”改拟一个切合本研究的标题。</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>“哪些顶点数、叶子数和直径能在一棵树上同时出现？”指明了对象、三个测量值以及存在性问题，也未宣称成果是新的。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">定位缺失的论证</span></div>
+<p>草稿写道“所有臂都长至多 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>+</mo><mi>s</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">h+s\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">s</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以直径至多为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>h</mi><mo>+</mo><mi>s</mi><mo lspace="0em" rspace="0em"><mtext>”。</mtext></mo></mrow><annotation encoding="application/x-tex">2h+s\mathclose{\text{”。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">s</span><span class="mclose"><span class="mord text"><span class="mord">”</span><span class="mord cjk_fallback">。</span></span></span></span></span></span>这有依据吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
+<p>当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 时，所给信息允许两条臂都长 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>+</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">h+1\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>直径就会是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>h</mi><mo>+</mo><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2h+2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>应补充说明至多有一条臂长超过 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">h\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">回应简化建议</span></div>
+<p>评审者认为两个叶子的树没有分叉顶点，建议把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">f=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 从证明删掉。如何保留它？</p>
+<details class="solution"><summary>查看解答</summary><div class="details-body">
+<p>说明中心点只是选定的两条路的公共顶点，度不必大于二。此时它位于路径上，没有额外的臂，余量也必为零。无须单独补充存在性论证。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>在顶点数至少为三的树中，哪棵最早反驳草稿的第一句？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">四顶点路径。</button></li><li><button type="button" class="quiz-opt" data-i="1">三顶点路径。</button></li><li><button type="button" class="quiz-opt" data-i="2">五顶点星形树。</button></li></ol><div class="quiz-expl" hidden>它的半径是二，而直径的一半仅为一点五。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>把上界称为最大值之前需要补上什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一个低于上界的例子。</button></li><li><button type="button" class="quiz-opt" data-i="1">上界的第二个名字。</button></li><li><button type="button" class="quiz-opt" data-i="2">指定类别中达到上界的例子。</button></li></ol><div class="quiz-expl" hidden>最大值本身必须达到。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪一种回复最直接地回应了数学异议？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">报告撰写论文花了多少时间。</button></li><li><button type="button" class="quiz-opt" data-i="1">指出有争议的步骤并给出修正论证或反例。</button></li><li><button type="button" class="quiz-opt" data-i="2">把结论用大号字体重写一遍。</button></li></ol><div class="quiz-expl" hidden>评审者需要能够核查这一步。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">每个中间值的存在性证明</span></a>
+  <a class="mnav next" href="module_08_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">项目——短论文与研讨班报告</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

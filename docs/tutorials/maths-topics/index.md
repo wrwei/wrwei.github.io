@@ -20,9 +20,11 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Set Theory and Mathematical Logic](../set-theory-logic/index.html) | <span data-alias="集合论与数理逻辑">Set Theory and Logic</span> |
 | [Proof Theory](../proof-theory/index.html) | <span data-alias="证明论">Proof Theory</span> |
 | [Computability](../computability/index.html) | <span data-alias="可计算性理论">Computability</span> |
+| [Mathematical Research and Writing](../mathematical-research/index.html) | <span data-alias="数学研究与写作">Research and Writing</span> |
 | [Discrete Mathematics and Combinatorics](../discrete-mathematics/index.html) | <span data-alias="离散数学与组合数学">Discrete Maths</span> |
 | [Graph Theory](../graph-theory/index.html) | <span data-alias="图论">Graph Theory</span> |
 | [Number Theory](../number-theory/index.html) | <span data-alias="初等数论">Number Theory</span> |
+| [Algebraic Number Theory](../algebraic-number-theory/index.html) | <span data-alias="代数数论">Algebraic Number Theory</span> |
 | [Calculus](../calculus/index.html) | <span data-alias="微积分">Calculus</span> |
 | [Real Analysis](../real-analysis/index.html) | <span data-alias="实分析">Real Analysis</span> |
 | [Complex Analysis](../complex-analysis/index.html) | <span data-alias="复分析">Complex Analysis</span> |
@@ -150,6 +152,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 </section>
 
+<section class="rw-topic-group" data-alias="数学研究与写作" markdown="1">
+
+## Mathematical research and writing
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="从观察到研究问题">From an observation to a research question</span> | Research and Writing [1](../mathematical-research/module_01_EN.html) |
+| <span data-alias="普吕弗编码与穷举">Prüfer codes and exhaustive enumeration</span> | Research and Writing [2](../mathematical-research/module_02_EN.html) |
+| <span data-alias="核查实验与修正猜想">Checking an experiment and revising a conjecture</span> | Research and Writing [3](../mathematical-research/module_03_EN.html) |
+| <span data-alias="阅读论文与记录出处">Reading a paper and recording attribution</span> | Research and Writing [4](../mathematical-research/module_04_EN.html) |
+| <span data-alias="树的叶子数与直径">Leaf counts and the diameter of a tree</span> | Research and Writing [5](../mathematical-research/module_05_EN.html) |
+| <span data-alias="按指定测量值构造树">Constructing trees with prescribed measurements</span> | Research and Writing [6](../mathematical-research/module_06_EN.html) |
+| <span data-alias="撰写证明与回应评审">Writing a proof and responding to review</span> | Research and Writing [7](../mathematical-research/module_07_EN.html) |
+| <span data-alias="撰写短论文与研讨班报告">Writing a short paper and giving a seminar</span> | Research and Writing [8](../mathematical-research/module_08_EN.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="离散数学与组合数学" markdown="1">
 
 ## Discrete mathematics and combinatorics
@@ -181,7 +200,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | Topic | Where it is taught |
 |---|---|
 | <span data-alias="距离分层与奇圈">Distance layers and odd cycles</span> | Graph Theory [1](../graph-theory/module_01_EN.html) |
-| <span data-alias="树的直径与中心">Diameter and the centre of a tree</span> | Graph Theory [2](../graph-theory/module_02_EN.html) |
+| <span data-alias="树的直径与中心">Diameter and the centre of a tree</span> | Research and Writing [5](../mathematical-research/module_05_EN.html), [6](../mathematical-research/module_06_EN.html), [8](../mathematical-research/module_08_EN.html) · Graph Theory [2](../graph-theory/module_02_EN.html) |
 | <span data-alias="圈空间与割空间">Cycle and cut spaces</span> | Graph Theory [3](../graph-theory/module_03_EN.html) |
 | <span data-alias="不交路与瓶颈">Disjoint paths and bottlenecks</span> | Graph Theory [4](../graph-theory/module_04_EN.html) |
 | <span data-alias="平面嵌入与欧拉公式">Plane drawings and Euler’s formula</span> | Graph Theory [5](../graph-theory/module_05_EN.html) |
@@ -204,6 +223,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="约数和与完全数">Divisor sums and perfect numbers</span> | Number Theory [6](../number-theory/module_06_EN.html) |
 | <span data-alias="有理逼近与连分数">Rational approximation and continued fractions</span> | Number Theory [7](../number-theory/module_07_EN.html) |
 | <span data-alias="勾股数组">Pythagorean triples</span> | Number Theory [8](../number-theory/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="代数数论" markdown="1">
+
+## Algebraic number theory
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="二次域与共轭">Quadratic fields and conjugation</span> | Algebraic Number Theory [1](../algebraic-number-theory/module_01_EN.html) |
+| <span data-alias="代数整数与判别式">Algebraic integers and discriminants</span> | Algebraic Number Theory [2](../algebraic-number-theory/module_02_EN.html) |
+| <span data-alias="二次整数环中的单位">Units in quadratic rings</span> | Algebraic Number Theory [3](../algebraic-number-theory/module_03_EN.html) |
+| <span data-alias="元素分解不唯一的情形">When elements factor in two ways</span> | Algebraic Number Theory [4](../algebraic-number-theory/module_04_EN.html) |
+| <span data-alias="作为格的理想">Ideals as lattices</span> | Algebraic Number Theory [5](../algebraic-number-theory/module_05_EN.html) |
+| <span data-alias="逆理想与唯一分解">Inverse ideals and unique factorisation</span> | Algebraic Number Theory [6](../algebraic-number-theory/module_06_EN.html) |
+| <span data-alias="有理素数的分解">How rational primes split</span> | Algebraic Number Theory [7](../algebraic-number-theory/module_07_EN.html) |
+| <span data-alias="理想类与数的几何">Ideal classes and the geometry of numbers</span> | Algebraic Number Theory [8](../algebraic-number-theory/module_08_EN.html) |
 
 </section>
 

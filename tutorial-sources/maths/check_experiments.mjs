@@ -203,7 +203,24 @@ function proofs(lang) {
   }
 }
 
+function research(lang) {
+  const tree=load('mathematical-research','balanced-arms',lang)
+  for (let f=2;f<=8;f++) for (let extra=0;extra<=16;extra++) {
+    // Grow the shortest arm rather than dividing the edge count in advance.
+    const arms=Array(f).fill(1)
+    for (let i=0;i<extra;i++) arms[arms.indexOf(Math.min(...arms))]++
+    const n=1+arms.reduce((a,b)=>a+b,0)
+    const q=Math.min(...arms)
+    const r=arms.filter(x=>x>q).length
+    let d=2
+    while (f*Math.floor(d/2)+d%2<n-1) d++
+    assert.equal(arms[0]+arms[1],d)
+    assert.deepEqual(Array.from(tree({f,extra}),Number),[n,d,q,r])
+  }
+}
+
 for (const lang of ['en','zh']) {
+  research(lang)
   proofs(lang)
   computability(lang)
   graphs(lang)

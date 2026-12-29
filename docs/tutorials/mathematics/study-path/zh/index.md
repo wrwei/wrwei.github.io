@@ -33,7 +33,7 @@
 
 从自己想解决的问题出发，可以选择一个方向，也可以结合多个方向。
 
-- **代数与数论。** 群作用、[域扩张与伽罗瓦理论](../../../galois-theory/index_ZH.html)、代数数论和代数几何。
+- **代数与数论。** 群作用、[域扩张与伽罗瓦理论](../../../galois-theory/index_ZH.html)、[代数数论](../../../algebraic-number-theory/index_ZH.html)和代数几何。
 - **几何与拓扑。** [光滑流形](../../../smooth-manifolds/index_ZH.html)、[微分几何](../../../differential-geometry/index_ZH.html)、[代数拓扑](../../../algebraic-topology/index_ZH.html)和[矩阵李群](../../../lie-groups/index_ZH.html)。
 - **分析。** 测度论、勒贝格积分、泛函分析、[傅里叶分析](../../../fourier-analysis/index_ZH.html)和[偏微分方程](../../../partial-differential-equations/index_ZH.html)。
 - **概率与统计。** [测度概率论](../../../measure-probability/index_ZH.html)、[随机过程](../../../stochastic-processes/index_ZH.html)、鞅、数理统计和[时间序列](../../../time-series/index_ZH.html)。
@@ -44,6 +44,6 @@
 
 读懂一个证明后，试着用自己的话重写一遍，再去掉一个假设，看看结论是否仍然成立。例如，一棵有 *n* 个顶点的有限树有 *n* − 1 条边。反过来，一个有 *n* 个顶点和 *n* − 1 条边的简单无向图一定是树吗？试着画一个三角形，再加一个孤立的顶点。如果要求图是连通的，答案会怎样变化？
 
-先把你的证明与[网络项目](../../../mathematical-proof/module_08_ZH.html)中的论证作比较。再把这样的问题发展成一个小课题。查阅相关文献，明确提出猜想，给出证明或构造反例，再向他人讲解你的论证，请他们指出可能的漏洞。
+先把你的证明与[网络项目](../../../mathematical-proof/module_08_ZH.html)中的论证作比较。然后在[数学研究与写作](../../../mathematical-research/index_ZH.html)中研究叶子数怎样限制树的直径。检验小规模情形，读一篇已发表的论文，再构造证明。完成[短论文与研讨班报告](../../../mathematical-research/module_08_ZH.html#project)后，根据读者的问题修改论证。
 
 想了解大学如何安排这些课程，可以对照[剑桥大学本科数学课程](https://www.maths.cam.ac.uk/undergrad/full-list-undergraduate-courses)和[麻省理工学院数学学习路线](https://math.mit.edu/academics/undergrad/roadmaps.html)。
