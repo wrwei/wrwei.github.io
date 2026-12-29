@@ -130,7 +130,7 @@ Induction gives $a_n\le4$ since averaging two numbers at most $4$ preserves this
 ::::
 
 :::: exercise Small steps, large separation {#ex-2-3} ★★★
-Prove that $a_n=\sqrt n$ has successive differences tending to zero but fails the Cauchy condition.
+Assume that each positive integer has a positive square root. Prove that $a_n=\sqrt n$ has successive differences tending to zero but fails the Cauchy condition.
 ::: solution nocheck
 Rationalising gives $a_{n+1}-a_n=1/(\sqrt{n+1}+\sqrt n)\le1/\sqrt n$, below $\varepsilon$ for $n>1/\varepsilon^2$. Yet $\abs{a_{4n}-a_n}=\sqrt n\ge1$ for arbitrarily large $n$. The tolerance $1$ fails.
 :::

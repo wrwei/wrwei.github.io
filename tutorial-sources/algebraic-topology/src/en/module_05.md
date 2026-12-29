@@ -46,7 +46,7 @@ For example take the horizontal loop $a$ of class $(1,0)$ and vertical loop $b$ 
 
 Let $A$ be a two-by-two integer matrix. With $v$ a real column vector define $f_A(q(v))=q(Av)$. If $v$ changes by an integer vector, $Av$ also changes by one, so the definition is independent of the representative. On each evenly covered neighbourhood use a local inverse of $q$ and compose with $A$ and $q$. This proves continuity. The base point $q(0)$ is fixed.
 
-A lifted loop ending at the integer vector $w$ is carried by $A$ to a lift of the image loop ending at $Aw$. Thus the induced map on $\mathbb Z^2$ is multiplication by $A$.
+Lift a loop based at $q(0)$ to a path starting at zero and ending at $w\in\mathbb Z^2$. Applying $A$ to this path gives the lift of the image loop from zero to $Aw$. Thus the induced map on $\mathbb Z^2$ is multiplication by $A$.
 
 ::: theorem Homeomorphism test for these maps
 The torus map $f_A$ is a homeomorphism exactly when $\det A=\pm1$.

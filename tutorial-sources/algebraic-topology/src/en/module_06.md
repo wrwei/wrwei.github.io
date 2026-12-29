@@ -25,7 +25,7 @@ x_v&\ge0,\qquad \sum_{v\in V}x_v=1,\\
 \end{aligned}
 $$
 
-For a point to belong to two simplices, all its positive coordinates must lie in their common vertex set. This makes the intersection exactly the common face when there is one, and empty otherwise. Drawing two edges crossing on paper creates no extra vertex in this construction.
+For a point to belong to two simplices, each vertex with a positive coordinate must belong to both simplices. This makes the intersection exactly the common face when there is one, and empty otherwise. Drawing two edges crossing on paper creates no extra vertex in this construction.
 
 ## Add by parity {#chains}
 

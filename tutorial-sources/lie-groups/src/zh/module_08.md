@@ -63,7 +63,7 @@ $$
 代回即可验证。给 $c$ 加上 $\omega$ 的任意倍数不改变速度，而且所有解均由此得到，因为 $\omega\times w=0$ 恰在 $w$ 平行于 $\omega$ 时成立。**螺旋轴**为 $c+\mathbb R\omega$。这里的**螺距参数** $h$ 表示沿 $\omega/\|\omega\|$ 方向每弧度的带符号前进距离。每转一整圈前进 $2\pi h$。
 
 ::: theorem 恒定运动旋量给出的运动
-记 $R(t)=e^{t\widehat\omega}$。从 $x_0$ 出发的点按下式运动。
+设 $\omega\ne0$，记 $R(t)=e^{t\widehat\omega}$。从 $x_0$ 出发的点按下式运动。
 
 $$
 x(t)=c+R(t)(x_0-c)+th\omega.

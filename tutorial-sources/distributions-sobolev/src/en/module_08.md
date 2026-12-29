@@ -12,7 +12,7 @@ goals:
 
 ## Replace the space of trial functions {#galerkin}
 
-Use the [composite rod](module_07_EN.html#rod) with a unit heater at $c=1/3$. Can a computation detect this source on a grid of quarters? Sampling the density away from $c$ would record nothing. The weak formulation already tells us how to apply the load to each candidate test.
+Use the [composite rod](module_07_EN.html#rod) with a unit heater at $c=1/3$. Can a computation detect this source on a grid of quarters? There is no ordinary density to sample. Even for the shrinking pulses in Module 1, all five nodes of this grid would eventually register zero since none lies at $c$. The weak formulation already tells us how to apply the load to each candidate test.
 
 Choose nodes $0=x_0<x_1<\cdots<x_n=1$ with $1/2$ among them. Write $h_i=x_i-x_{i-1}$ and $k_i$ for the constant conductivity on element $[x_{i-1},x_i]$ up to its endpoints. Let $V_h$ consist of continuous functions affine on each element with zero endpoint values. These belong to $V=H_0^1(0,1)$ because their weak derivatives are piecewise constant and the traces vanish. Seek the **Galerkin solution**
 $$

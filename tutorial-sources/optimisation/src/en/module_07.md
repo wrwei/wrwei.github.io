@@ -3,7 +3,7 @@ title: Proximal gradient and sparse fitting
 part: 3
 minutes: 85
 needs: Gradients, least squares and Modules 2 and 6
-lead: A least-squares fit uses every predictor. Add an absolute-value penalty, derive an update that can set coefficients exactly to zero, and use a lower bound to decide when to stop.
+lead: A least-squares fit can give every predictor a nonzero coefficient. Add an absolute-value penalty, derive an update that can set coefficients exactly to zero, and use a lower bound to decide when to stop.
 goals:
   - Solve the scalar proximal problem by checking all signs
   - Prove a descent inequality for a composite objective

@@ -34,7 +34,7 @@ Assume the rule table implements $G$ exactly and the certificate is a finite tre
 :::
 
 ::: proof
-Induct on the certificate. A leaf can pass only by the initial rule. The checker rejects an open leaf even though it too has zero children. At an internal node the rule and the exact number of children must match the recomputed step. The induction hypothesis gives derivations of all required premises in the required order, so the recorded rule gives a derivation of the requested sequent. Soundness of $G$ gives validity.
+We prove the stronger claim that every accepted certificate yields a derivation in $G$ of its requested sequent. Induct on the certificate. A leaf can pass only by the initial rule. The checker rejects an open leaf even though it too has zero children. At an internal node the rule and the exact number of children must match the recomputed step. The induction hypothesis gives derivations of all required premises in the required order, so the recorded rule gives a derivation of the requested sequent. Soundness of $G$ gives validity.
 :::
 
 The claim concerns certificates in this format. A different, mathematically valid order of rule applications may fail replay. The completeness proof in Module 4 shows that our fixed strategy suffices to generate a certificate for every valid sequent.

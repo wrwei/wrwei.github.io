@@ -32,7 +32,7 @@ $$
 \chi_{V\otimes W}(g)=\chi_V(g)\chi_W(g).
 $$
 
-For example tensoring with the sign representation multiplies every odd permutation matrix in the given action by $-1$ and leaves every even one unchanged. This operation preserves irreducibility because multiplication by nonzero scalars does not change which subspaces are invariant.
+For example, tensoring an $S_n$ representation with the sign representation multiplies the action matrix of each odd permutation by $-1$ and leaves that of each even permutation unchanged. This operation preserves irreducibility because multiplication by nonzero scalars does not change which subspaces are invariant.
 
 ## Exchange the positions {#squares}
 

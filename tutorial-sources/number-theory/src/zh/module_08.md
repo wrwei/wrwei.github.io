@@ -60,7 +60,7 @@ $$
 :::
 
 ::: compute 两份独立列表
-第一次搜索依照证明进行。第二次直接选取两条直角边，检查平方和的平方根是否为整数。把两条直角边按大小排列，便能统一两个列表的约定。
+第一次搜索依照证明进行。第二次直接选取两条直角边，检查平方和的平方根是否为整数。把两条直角边按大小排列，便能统一两个列表的约定。程序先输出总组数和本原数组的组数，再列出周长恰好等于上限的三角形。
 ```python
 from math import gcd, isqrt
 
@@ -82,11 +82,11 @@ for a in range(1, limit):
         if c*c == a*a + b*b and a+b+c <= limit:
             direct.append((a, b, c))
 assert sorted(by_formula) == direct
-print(len(direct))
-print([t for t in direct if sum(t) == 60])
+print(len(direct), sum(gcd(*t) == 1 for t in direct))
+print([t for t in direct if sum(t) == limit])
 ```
 ```output
-9
+9 4
 [(10, 24, 26), (15, 20, 25)]
 ```
 解释为什么有九组数组却只有四种形状。再把上限改为 120，运行程序前先证明新的 $m$ 上界。提交参数表、完备性论证和两种计数结果。
@@ -110,7 +110,7 @@ same(2*4*3,24)
 ::::
 
 :::: exercise 同一条绳子围成两种三角形 {#ex-8-2} ★★
-哪些三角形的周长恰为 60？证明没有其他可能。
+哪些三边均为正整数的直角三角形的周长恰为 60？证明没有其他可能。
 ::: solution
 表中的本原周长只有 12 和 30 能整除 60。分别放大 5 倍和 2 倍，得到 $(15,20,25)$ 和 $(10,24,26)$。任何这样的三角形都必能约化到表中的一行。
 ```check

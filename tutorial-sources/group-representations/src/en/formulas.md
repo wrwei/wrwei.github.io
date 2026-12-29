@@ -5,7 +5,7 @@ lead: All representations are finite-dimensional over the complex numbers and G 
 
 ## Conventions and averaging {#actions}
 
-For a left action on $X$, the associated permutation representation satisfies
+For a left action on a finite set $X$, the associated permutation representation satisfies
 
 $$
 \rho(g)e_x=e_{gx},\qquad (\rho(g)f)(x)=f(g^{-1}x),\qquad

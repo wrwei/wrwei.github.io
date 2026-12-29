@@ -64,7 +64,7 @@ y(t)=\begin{cases}
 \end{cases}
 $$
 
-The derivative drops by 6 at the switch. The solution is continuous and solves the equation separately on both open time intervals. A bounded input over a vanishingly short interval cannot cause a finite jump in temperature.
+At the switch the right derivative is 6 less than the left derivative, so there is no two-sided derivative. The solution is continuous and solves the equation separately on both open time intervals. A bounded input over a vanishingly short interval cannot cause a finite jump in temperature.
 ```check
 on_=3*(1-exp(-2*t))
 off_=on_.subs(t,1)*exp(-2*(t-1))
@@ -153,13 +153,13 @@ same(diff(per_,t)+2*per_,cos(t))
 ## Check yourself {#quiz}
 
 ```quiz
-? Which equation determines the integrating factor?
+? Which equation for the integrating factor works for every continuous pair $a,b$?
 - [ ] $M'=-aM$
 - [ ] $M'=bM$
 - [x] $M'=aM$
 > The extra product-rule term must be $May$.
 
-? For constant $a>0$ and input $B$, which value is the equilibrium?
+? Which formula gives the equilibrium for every constant $a>0$ and constant input $B$?
 - [x] $B/a$
 - [ ] $aB$
 - [ ] $B$

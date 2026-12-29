@@ -38,7 +38,7 @@ Take $f(\alpha)=-\sin\alpha$. Then $X_\alpha=1-t\cos\alpha>0$ for $0\le t<1$. Si
 Multiply the conservation law by a smooth function $\varphi$ supported in a bounded region of space and time, allowing a nonzero value at $t=0$. Integration by parts transfers both derivatives. The boundary term at initial time retains the prescribed data.
 
 ::: definition Weak conservation law
-A locally bounded measurable $u$ is a weak solution with locally bounded initial data $f$ if for every such test function
+A locally bounded measurable $u$ is a weak solution with locally bounded measurable initial data $f$ if for every such test function
 $$
 \int_0^\infty\int_\R(u\varphi_t+F(u)\varphi_x)\,\dd x\,\dd t
 +\int_\R f(x)\varphi(x,0)\,\dd x=0 .

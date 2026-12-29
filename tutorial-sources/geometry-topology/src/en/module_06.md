@@ -46,7 +46,7 @@ same(limit(f0,x,1,dir='-'),1)
 ```
 :::
 
-In Euclidean $\R^m$ the **Heine–Borel theorem** says that a subset is compact exactly when closed and bounded. We use the higher-dimensional statement without proof. The ambient space matters. An infinite discrete metric space is closed in itself and bounded by one, but the open cover by singletons has no finite subcover.
+In Euclidean $\R^m$ the **Heine–Borel theorem** says that a subset is compact exactly when closed and bounded. We use the higher-dimensional statement without proof. The ambient space matters. An infinite set with the discrete metric (distance one between distinct points) is closed in itself and bounded by one, but the open cover by singletons has no finite subcover.
 
 ## One tolerance everywhere {#uniform}
 

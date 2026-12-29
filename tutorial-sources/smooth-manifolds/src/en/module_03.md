@@ -84,7 +84,7 @@ for t in (0.2, 0.1, 0.05, 0.025):
 0.05 0.002500 0.102500
 0.025 0.000625 0.050625
 ```
-The skew direction cancels the linear term. The straight line $I+tK$ still leaves the group for $t\ne0$. Tangency constrains the initial velocity of a curve.
+The skew direction cancels the linear term. For $K\ne0$ the remaining term $t^2K^\top K$ is nonzero whenever $t\ne0$, so $I+tK$ leaves the group. Tangency constrains the initial velocity of a curve.
 :::
 
 ## Exercises {#exercises}

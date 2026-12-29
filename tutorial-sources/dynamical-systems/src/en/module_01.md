@@ -36,7 +36,7 @@ More generally, if $x_i=x_j$ for $i<j$, applying the same rule repeatedly gives 
 
 ## Rotation on a circle {#rotation}
 
-Represent a circle of circumference one by $[0,1)$ with its endpoints identified, and use distance $d(x,y)=\min(\abs{x-y},1-\abs{x-y})$. For rotation through $\alpha$ turns set $R_\alpha(x)=\{x+\alpha\}$, where $\{z\}=z-\lfloor z\rfloor$ denotes fractional part. The iterate is $R_\alpha^n(x)=\{x+n\alpha\}$. All distances are preserved.
+Identify the endpoints of $[0,1]$ to make a circle of circumference one. Choose representatives in $[0,1)$ and use distance $d(x,y)=\min(\abs{x-y},1-\abs{x-y})$. For rotation through $\alpha$ turns set $R_\alpha(x)=\{x+\alpha\}$, where $\{z\}=z-\lfloor z\rfloor$ denotes fractional part. The iterate is $R_\alpha^n(x)=\{x+n\alpha\}$. All distances are preserved.
 
 ::: theorem Rotation dichotomy
 If $\alpha=p/q$ in lowest terms with $q>0$, every point has least period $q$. For irrational $\alpha$ every forward orbit is dense on the circle and never repeats. A dense orbit meets every nonempty open arc.

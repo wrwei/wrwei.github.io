@@ -28,7 +28,7 @@ This explains why the osculating plane captures the bend. On a straight segment 
 
 ## Differentiating an orthonormal frame {#equations}
 
-Define **torsion** by $\tau=-B'\cdot N$. Since $B$ is a unit vector, $B'\perp B$. Differentiating $B\cdot T=0$ gives $B'\cdot T=-B\cdot\kappa N=0$, hence $B'=-\tau N$. Differentiating the two dot products $N\cdot T$ and $N\cdot B$ gives the remaining coefficients of $N'$. Its own component is zero. We obtain the Frenet–Serret equations.
+Define **torsion** by $\tau=-B'\cdot N$. Since $B$ is a unit vector, $B'\perp B$. Differentiating $B\cdot T=0$ gives $B'\cdot T=-B\cdot\kappa N=0$, hence $B'=-\tau N$. Differentiating the two dot products $N\cdot T$ and $N\cdot B$ gives the remaining coefficients of $N'$. The component of $N'$ along $N$ vanishes because $N\cdot N=1$. We obtain the Frenet–Serret equations.
 
 $$
 \begin{aligned}
@@ -137,7 +137,7 @@ At the corresponding point the first and third derivatives both change sign and 
 ```quiz
 
 ? Where is the Frenet normal defined for a regular space curve?
-- [ ] Wherever torsion vanishes
+- [ ] At every point of a constant-speed curve
 - [ ] Only along straight lines
 - [x] Wherever curvature is positive
 > The normal is the normalised arc-length derivative of the tangent.

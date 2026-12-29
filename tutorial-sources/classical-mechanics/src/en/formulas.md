@@ -21,7 +21,7 @@ $$
 \Delta\mathbf P=\int\mathbf F_{\rm ext}\,\dd t,\qquad
 K=\frac{M}{2}\norm{\mathbf V}^2+\frac{\mu}{2}\norm{\mathbf v_1-\mathbf v_2}^2 .
 $$
-In a [smooth impact](module_03_EN.html#normal) with negligible external impulse, normal closing speed $d>0$ and restitution $e$, the contact impulse magnitude is $\mu(1+e)d$ and the translational energy lost is $\mu(1-e^2)d^2/2$.
+For a [smooth impact](module_03_EN.html#normal) of disks whose centres of mass coincide with their geometric centres, with negligible external impulse on each disk, normal closing speed $d>0$ and restitution $e$, the contact impulse magnitude is $\mu(1+e)d$ and the translational energy lost is $\mu(1-e^2)d^2/2$.
 
 ## Gravitational relative motion {#gravity}
 

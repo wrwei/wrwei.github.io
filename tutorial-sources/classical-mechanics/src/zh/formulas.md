@@ -21,7 +21,7 @@ $$
 \Delta\mathbf P=\int\mathbf F_{\rm ext}\,\dd t,\qquad
 K=\frac{M}{2}\norm{\mathbf V}^2+\frac{\mu}{2}\norm{\mathbf v_1-\mathbf v_2}^2 .
 $$
-在可忽略外力冲量的[光滑碰撞](module_03_ZH.html#normal)中，若法向接近速率为 $d>0$，恢复系数为 $e$，则接触冲量大小为 $\mu(1+e)d$，平动动能损失为 $\mu(1-e^2)d^2/2$。
+对质心各自位于圆心、且各自的外力冲量均可忽略的两圆盘，在[光滑碰撞](module_03_ZH.html#normal)中，若法向接近速率为 $d>0$，恢复系数为 $e$，则接触冲量大小为 $\mu(1+e)d$，平动动能损失为 $\mu(1-e^2)d^2/2$。
 
 ## 引力下的相对运动 {#gravity}
 

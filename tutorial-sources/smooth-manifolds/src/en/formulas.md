@@ -61,4 +61,4 @@ $$
 \int_M d\omega=\int_{\partial M}i^*\omega.
 $$
 
-Here $i$ is inclusion and the [boundary orientation](module_08_EN.html#sign) puts the outward vector first. In a positive half-space chart $x^1\le0$, use the remaining coordinate order $x^2,\ldots,x^n$ on the boundary.
+Here $i$ is inclusion and the [boundary orientation](module_08_EN.html#sign) puts the outward vector first. For $n\ge2$ a positive half-space chart $x^1\le0$ induces the coordinate order $x^2,\ldots,x^n$ on the boundary. For $n=1$, give the endpoint sign $+1$ if the outward vector agrees with the orientation and $-1$ otherwise.

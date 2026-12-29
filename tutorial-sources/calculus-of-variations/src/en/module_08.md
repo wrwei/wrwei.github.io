@@ -58,7 +58,7 @@ for sufficiently small $h$. Thus the upper bounds converge with error $O(h^2)$.
 
 ## Compute a first mode {#inverse}
 
-Starting with a nonzero $q$, repeatedly solve $Kz=Mq$ and replace $q$ by $z/\sqrt{z^\mathsf T Mz}$. In an $M$-orthonormal eigenbasis the inverse step multiplies the coefficient of mode $j$ by $1/\lambda_{h,j}$. Such a basis exists by diagonalising the symmetric positive definite matrix $M^{-1/2}KM^{-1/2}$. Relative to the first mode, each higher coefficient is multiplied by $\lambda_{h,1}/\lambda_{h,j}<1$ when the lowest eigenvalue is simple.
+Choose a starting vector $q$ with a nonzero first-mode coefficient in the mass inner product. A zero coefficient would stay zero in exact arithmetic. Repeatedly solve $Kz=Mq$ and replace $q$ by $z/\sqrt{z^\mathsf T Mz}$. In an $M$-orthonormal eigenbasis the inverse step multiplies the coefficient of mode $j$ by $1/\lambda_{h,j}$. Such a basis exists by diagonalising the symmetric positive definite matrix $M^{-1/2}KM^{-1/2}$. Relative to the first mode, each higher coefficient is multiplied by $\lambda_{h,1}/\lambda_{h,j}<1$ when the lowest eigenvalue is simple.
 
 The first eigenvalue here is simple. For a fixed positive eigenvalue the tridiagonal equation determines successive values from $q_0=0$ and $q_1$, because each off-diagonal of $K-\lambda M$ is strictly negative. A first mode can be chosen nonnegative by replacing each nodal value with its absolute value. This can only decrease adjacent squared differences and increase the mass form with positive off-diagonals. Consequently the positive sine start has nonzero projection onto the first mode.
 

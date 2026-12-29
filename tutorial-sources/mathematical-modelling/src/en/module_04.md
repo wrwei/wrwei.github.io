@@ -119,7 +119,7 @@ Expand about the unconstrained minimiser. The cross term vanishes by the derivat
 - [ ] Predicting 8 when the reading is 8.2
 - [x] Predicting 1 when the reading is 1.2
 - [ ] Both have exactly equal loss
-> The first log ratio is farther from zero.
+> The two errors are equally large in mg/L, but $\log(1.2/1)>\log(8.2/8)>0$. The prediction of 1 gives the larger squared log error.
 
 ? What does the near-zero weighted residual sum establish?
 - [x] The fitted slope nearly satisfies its normal equation

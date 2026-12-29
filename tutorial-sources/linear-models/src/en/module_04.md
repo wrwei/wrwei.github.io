@@ -112,7 +112,7 @@ for contrast in ((-1, 0.5, 0.5), (0, -1, 1)):
 3.5 24.5 2.475
 1 1.5 0.612
 ```
-The omnibus p-value exceeds 0.05. A test with low evidence against a two-dimensional null can coexist with a significant preselected comparison. This is a consequence of using different rejection regions.
+The omnibus p-value exceeds 0.05. The equal-means null allows one common mean. It imposes two restrictions on the three group means. The omnibus test averages over the two contrast directions, while the planned test concentrates on one. Their rejection regions differ, so only the planned comparison is significant here.
 :::
 
 ## If many comparisons are the goal {#multiple}
@@ -157,7 +157,7 @@ same(solve([x+y-1,-x/3+y/6],[x,y]),{x:Rational(1,3),y:Rational(2,3)})
 ## Check yourself {#quiz}
 
 ```quiz
-? Which residual sum of squares estimates the noise scale in the nested F test?
+? Which residual sum of squares and divisor does the nested F test use to estimate the noise variance?
 - [x] The larger model's, divided by its residual degrees of freedom
 - [ ] The smaller model's, divided by the sample size
 - [ ] The difference of the two, with no division

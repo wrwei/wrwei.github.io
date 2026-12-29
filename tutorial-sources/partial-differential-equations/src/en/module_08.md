@@ -151,7 +151,7 @@ Apply the inverse norm bound to the difference equation. Each step increases the
 - [ ] The thermal diffusivity changes.
 > The ratio is $\kappa\tau/h^2$.
 
-? Which quantity enters the one-step global error recurrence?
+? Which term is added to $Ae^m$ to obtain $e^{m+1}$ in the explicit method?
 - [ ] $\rho^m/\tau$
 - [ ] $\rho^m$
 - [x] $\tau\rho^m$

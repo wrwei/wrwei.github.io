@@ -118,7 +118,7 @@ For small $h>0$, $v_h(x)=h\psi((x-c)/h)$ is a test on the interval. Its derivati
 ## Check yourself {#quiz}
 
 ```quiz
-? Which space acts on $H_0^1$ by bounded linear measurements?
+? Which space consists of all bounded linear functionals on $H_0^1$?
 - [ ] $C_c^\infty$ alone
 - [x] $H^{-1}$
 - [ ] Only the constants
@@ -130,7 +130,7 @@ For small $h>0$, $v_h(x)=h\psi((x-c)/h)$ is a test on the interval. Its derivati
 - [ ] A finite basis
 > A positive lower bound overcomes the quadratic step term for small steps.
 
-? Which expression is the squared norm of evaluation at $c$ with the slope norm?
+? With the slope norm, which formula gives the squared norm of evaluation at $c$ for every $0<c<1$?
 - [ ] $c^2$
 - [ ] $1$
 - [x] $c(1-c)$

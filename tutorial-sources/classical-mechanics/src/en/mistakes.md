@@ -13,7 +13,7 @@ lead: Test a prediction against its signs, units, limiting cases and physical as
 
 ## Using conserved quantities {#conserved}
 
-**Calling every root of $U=E$ a reversal.** At a [stationary point of the potential](module_02_EN.html#turning), the force also vanishes. A trajectory can approach the point only in the infinite-time limit. Inspect the time integral.
+**Calling every root of $U=E$ a reversal.** At a [stationary point of the potential](module_02_EN.html#turning), the force also vanishes. For a locally Lipschitz force a nonconstant trajectory of this energy cannot arrive there in finite time. It would arrive at rest, contradicting uniqueness backwards from equilibrium. Inspect the time integral.
 
 **Solving a collision with momentum alone.** On a line two final velocities require more information. Specify the [restitution law](module_03_EN.html#impact) or a physically justified alternative and verify that the particles separate or move together after impact.
 

@@ -104,7 +104,7 @@ for j in range(5):
 0.75 0.5j 1j True
 1.0 0j 0j True
 ```
-Python writes the complex number $i$ as 1j. These sample times are binary fractions. The proof of equality at all times comes from linearity on each of the three pieces.
+Python writes the complex number $i$ as 1j. These sample times are binary fractions. After the time change the two paths agree at both endpoints of each of the three pieces. They are affine on each piece, so they agree throughout it.
 :::
 
 ## Exercises {#exercises}
@@ -127,7 +127,7 @@ same(((1-u)*(1-Abs(2*t-1))).subs({u:Rational(3,4),t:Rational(1,2)}),Rational(1,4
 ::::
 
 :::: exercise When can a map factor through a disk? {#ex-2-3} ★★★
-If $f:X\to Y$ factors through a closed disk, show that $f_*$ sends every loop class to the identity.
+If $f:X\to Y$ factors through a closed disk by continuous maps, show that $f_*$ sends every loop class to the identity.
 ::: solution nocheck
 Write $f=h\circ g$ where $g$ maps into the disk. The disk is convex, so every loop there contracts to its base point by straight interpolation. Therefore $g_*$ has trivial image, and applying $h_*$ keeps that image trivial.
 :::

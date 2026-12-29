@@ -136,9 +136,9 @@ The identity action has the stated trace. Conversely use a unitary basis. Each c
 - [ ] Always zero
 > Averaging the action projects onto the fixed vectors.
 
-? A character has squared norm four. What could its irreducible multiplicities be?
-- [ ] A single copy of one irreducible
-- [x] Two copies of one irreducible
+? A character has squared norm four. Which option could describe its full decomposition?
+- [ ] Just one irreducible appearing once
+- [x] Just one irreducible appearing twice
 - [ ] One copy each of exactly two nonisomorphic irreducibles
 > The squared multiplicities must sum to four.
 ```

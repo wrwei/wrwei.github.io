@@ -24,7 +24,7 @@ There is one way to leave an empty strip tiled, namely using no tiles. If $T_0$ 
 
 ## A different object with the same pattern {#words}
 
-Let $B_n$ count length-$n$ strings of zeros and ones with no adjacent ones. A valid string ending in 0 comes from any shorter valid string. If it ends in 1 and $n\ge2$, the last two digits must be 01. Removing 01 gives an arbitrary valid string of length $n-2$. Appending 01 always works because its initial zero separates the ones.
+Let $B_n$ count length-$n$ strings of zeros and ones with no adjacent ones. For $n\ge1$, appending 0 to a valid string of length $n-1$ gives every valid length-$n$ string ending in 0 exactly once. If it ends in 1 and $n\ge2$, the last two digits must be 01. Removing 01 gives an arbitrary valid string of length $n-2$. Appending 01 always works because its initial zero separates the ones.
 
 The recurrence is the same but $B_0=1$ and $B_1=2$. Since $T_1=1$ and $T_2=2$, we have $B_n=T_{n+1}$. To prove this, check the first two values, then use the two preceding equalities in the recurrence.
 

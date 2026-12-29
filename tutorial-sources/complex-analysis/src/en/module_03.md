@@ -138,7 +138,7 @@ same(p1**2/sqrt(2*p1**2)/(p1*(1+I)),1/(sqrt(2)*(1+I)))
 - [ ] Holomorphicity in a disk about $p$
 > The increment is a linear term plus an error tending to zero.
 
-? Which equation is required?
+? If $f=u+iv$ is complex differentiable at a point, which identity must hold there?
 - [x] $u_y=-v_x$
 - [ ] $u_x=-v_y$ in every case
 - [ ] $u_x=v_x$ in every case

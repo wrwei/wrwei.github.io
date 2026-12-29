@@ -138,7 +138,7 @@ for p_ in [Rational(2,5),Rational(13,20)]:
 
 A state $i$ is **transient** if $P_i(T_i^+<\infty)<1$ and **recurrent** if the probability is one. A recurrent state is **positive recurrent** when the mean return time is finite and **null recurrent** otherwise.
 
-Start a fair walk at one on the entire integer line. For every $L>1$, its probability of ever reaching zero is at least the probability of reaching zero before $L$, namely $1-1/L$. Letting $L$ grow proves certain arrival. Yet the time to zero dominates the time to either zero or $L$, whose mean is $L-1$. No finite number bounds these expectations. By symmetry and a first step from zero, zero is null recurrent.
+Start a fair walk at one on the entire integer line. For every integer $L>1$, its probability of ever reaching zero is at least the probability of reaching zero before $L$, namely $1-1/L$. Letting $L$ grow proves almost sure arrival. Yet the time to zero dominates the time to either zero or $L$, whose mean is $L-1$. No finite number bounds these expectations. By symmetry and a first step from zero, zero is null recurrent.
 
 ## Exercises {#exercises}
 

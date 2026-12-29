@@ -145,7 +145,7 @@ The bounded stakes give integrability at each time. By conditioning, $E[H_k\xi_k
 ::::
 
 :::: exercise A biased walk and an exponential martingale {#ex-6-2} ★★
-For independent steps taking $+1$ with probability $p=2/3$ and $-1$ otherwise, find $r\in(0,1)$ making $r^{S_n}$ a martingale. Stop at zero or five from two.
+For independent steps taking $+1$ with probability $p=2/3$ and $-1$ otherwise, find $r\in(0,1)$ making $r^{S_n}$ a martingale. Starting from two, use this martingale to find the probability of reaching five before zero.
 ::: solution
 The conditional multiplier has mean $(2/3)r+(1/3)/r$. Setting it to one gives $r=1/2$ or the trivial root one. The stopped exponential lies between $r^5$ and one, so we may take limits. If $u$ is the upper exit probability, $r^2=(1-u)+ur^5$, giving $u=24/31$.
 ```check

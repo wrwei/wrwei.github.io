@@ -17,7 +17,7 @@ $$
 u=\tfrac12(s+t)-1-b^2=(x-1)^2+y^2-b^2,\qquad
 v=\tfrac12(s-t)=2(x-1).
 $$
-Take a deterministic tolerance box $\abs u\le d$, $\abs v\le d$, with $0<d\le1/2$. The tolerance applies **after** combining the readings. Separate bounds on $s,t$ would generally become a diamond in these coordinates. No probability distribution is assumed. Our task is to give the extreme heights and area of all consistent source positions and decide when the linearised area is accurate to five percent relative to the exact area.
+Take a deterministic tolerance box $\abs u\le d$, $\abs v\le d$, with $0<d\le1/2$. The tolerance applies **after** combining the readings. Separate bounds on $s,t$ would give a rotated rectangle. For instance, bounding each raw error by $d$ gives $\abs{u+v}\le d$ and $\abs{u-v}\le d$, a diamond described by $\abs u+\abs v\le d$. No probability distribution is assumed. Our task is to give the extreme heights and area of all consistent source positions and decide when the linearised area is accurate to five percent relative to the exact area.
 
 The forward map $F=(u,v)$ and its inverse branches satisfy
 $$

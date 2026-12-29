@@ -7,7 +7,7 @@ lead: 对环路，标明基点与拼接次序。对同调，记下系数域与�
 
 $f,g:X\to Y$ 之间的[同伦](module_01_ZH.html#homotopy)在 $X\times I$ 上连续，且 $H(x,0)=f(x)$、$H(x,1)=g(x)$。对凸目标可取 $(1-u)f(x)+ug(x)$。
 
-若 $A$ 为 $X$ 的形变收缩核，$i:A\to X$、$r:X\to A$，则
+若 $A$ 为 $X$ 的形变收缩核，记 $i:A\to X$ 为包含映射，$r:X\to A$ 为该形变给出的收缩映射，则
 
 $$
 r\circ i=\mathrm{id}_A,\quad i\circ r\simeq\mathrm{id}_X
@@ -28,7 +28,7 @@ f_*[\alpha]&=[f\circ\alpha].
 \end{aligned}
 $$
 
-对 $P(t)=e^{2\pi i t}$，以 $1$ 为基点的环路的[绕数](module_03_ZH.html#classification)等于满足 $P\circ a=\alpha$ 且 $a(0)=0$ 的提升的终值 $a(1)$。在 $m>0$ 的[幂覆叠](module_04_ZH.html#cover) $z\mapsto z^m$ 下，其提升闭合当且仅当 $m$ 整除该绕数。
+对 $P(t)=e^{2\pi i t}$，以 $1$ 为基点的环路的[绕数](module_03_ZH.html#classification)等于满足 $P\circ a=\alpha$ 且 $a(0)=0$ 的提升的终值 $a(1)$。在 $m$ 为正整数的[幂覆叠](module_04_ZH.html#cover) $z\mapsto z^m$ 下，其提升闭合当且仅当 $m$ 整除该绕数。
 
 $$
 \begin{aligned}

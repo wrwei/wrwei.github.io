@@ -59,7 +59,7 @@ A statistic $T$ is sufficient exactly when the joint probability mass can be wri
 
 ## A density proof that avoids conditioning on null fibres {#continuous}
 
-For continuous observations most exact summaries have probability zero. Here is a useful version of the factorisation theorem. Assume one law $P_*$ in the family dominates all the others, meaning $P_\theta\ll P_*$ for every $\theta$. Set $L_\theta=dP_\theta/dP_*$. Then $T$ is sufficient exactly when every $L_\theta$ has a $\sigma(T)$-measurable version. In the common-support case the density ratio $f_\theta/f_*$ is a direct way to check this.
+If the summary itself has a continuous distribution, each exact value has probability zero. Here is a useful version of the factorisation theorem. Assume one law $P_*$ in the family dominates all the others, meaning $P_\theta\ll P_*$ for every $\theta$. Set $L_\theta=dP_\theta/dP_*$. Then $T$ is sufficient exactly when every $L_\theta$ has a $\sigma(T)$-measurable version. In the common-support case the density ratio $f_\theta/f_*$ is a direct way to check this.
 
 **Sufficiency.** Write $\mathcal G=\sigma(T)$. For each data event $A$, choose $H_A=E_*[\mathbf1_A\mid\mathcal G]$. If $L_\theta$ is $\mathcal G$-measurable, then for $B\in\mathcal G$,
 
@@ -123,7 +123,7 @@ same((t/x-w).subs(x,t/w),0)
 ::::
 
 :::: exercise Keep the support indicator {#ex-2-2} ★★
-For $n$ independent uniform observations on $(0,\theta]$ with $0<\theta\le1$, show that the maximum is sufficient. Use the displayed endpoint convention for the density. What likelihood maximiser does it give for positive data?
+For $n$ independent uniform observations on $(0,\theta]$ with $0<\theta\le1$, show that the maximum is sufficient. Use the displayed endpoint convention for the density. What likelihood maximiser does it give for data with $0<x_i\le1$ for every $i$?
 ::: solution nocheck
 Take the law at $\theta=1$ as reference. For positive observations at most one, the density ratio is $\theta^{-n}\mathbf1\{\max_i x_i\le\theta\}$. It is a function of the maximum. For any such sample the likelihood decreases for $\theta$ at or above the observed maximum, with zero likelihood below it. Thus the maximum itself is the maximiser for this version.
 :::

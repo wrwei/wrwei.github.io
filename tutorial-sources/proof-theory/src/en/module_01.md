@@ -58,7 +58,7 @@ First rename any bound names that clash with the added names. Uniformly changing
 :::
 
 ::: compute Which names still need a context?
-A string represents an assumption. Tuples record a binder, a projection, a pair or an application. This calculation tracks open names only. A proof can have no open names and still use an invalid rule.
+A string represents an assumption. Tuples record a binder, a projection, a pair or an application. This calculation tracks open names only. A candidate expression can have no open names and still use an invalid rule.
 ```python
 def free(t):
     if isinstance(t, str):

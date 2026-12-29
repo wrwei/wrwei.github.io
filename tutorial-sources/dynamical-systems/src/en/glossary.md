@@ -17,7 +17,7 @@ lead: Follow each term to a worked argument or a definition.
 
 ## Stability and changes {#stability}
 
-**[Basin of attraction](module_02_EN.html#stability)**. All initial states converging to a specified attracting state or set.
+**[Basin of attraction](module_02_EN.html#stability)**. All initial states converging to a specified state or set.
 
 **[Multiplier](module_02_EN.html#cycles)**. The derivative of a scalar map at a fixed point, or of its full return at a cycle point.
 

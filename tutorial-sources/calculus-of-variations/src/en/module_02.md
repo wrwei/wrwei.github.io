@@ -138,7 +138,7 @@ same(sol-diff(sol,x)**2/2,-Rational(1,8))
 - [x] To isolate a region of one sign
 > Local tests prevent cancellation with distant regions.
 
-? Which quantity is constant when $F$ is independent of $y$?
+? Along a smooth stationary curve, which quantity is constant when $F$ is independent of $y$?
 - [x] $F_p$
 - [ ] $u$ for every problem
 - [ ] $F_x$ for every problem

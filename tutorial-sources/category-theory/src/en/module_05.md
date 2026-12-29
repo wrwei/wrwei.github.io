@@ -41,7 +41,7 @@ A **pushout** of $s,t$ has arrows $i:A\to Q$, $j:B\to Q$ with $is=jt$. For each 
 ::: proof A construction in sets
 Start from the disjoint union $A\sqcup B$. Take the least equivalence relation identifying $(0,s(d))$ with $(1,t(d))$ for each $d\in D$. It exists as the intersection of all equivalence relations containing these pairs. Equivalently, draw an undirected edge for each identified pair. Two entries are equivalent when connected by a finite path, including length zero. This is an equivalence relation and any equivalence relation containing the edges must contain the pairs joined by paths.
 
-Let $Q$ be the set of equivalence classes. The maps $i,j$ take tagged entries to their classes, so $is=jt$. A compatible pair $u,v$ defines a function on the disjoint union by cases. It is constant across every edge by $us=vt$, hence constant on every class. Its value on a representative defines $h$ independently of that representative. This gives both equations and determines $h$ uniquely because every class has a representative.
+Let $Q$ be the set of equivalence classes. Define $i(a)=[(0,a)]$ and $j(b)=[(1,b)]$. By construction $is=jt$. A compatible pair $u,v$ defines a function on the disjoint union by cases. It is constant across every edge by $us=vt$, hence constant on every class. Its value on a representative defines $h$ independently of that representative. This gives both equations and determines $h$ uniquely because every class has a representative.
 :::
 
 ::: compute A surprising merger

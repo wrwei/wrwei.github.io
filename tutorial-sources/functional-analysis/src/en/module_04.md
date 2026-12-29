@@ -45,7 +45,7 @@ Take $\alpha$ to be the supremum of the lower endpoints, finite because they are
 ::: proof Extension to the entire space
 When finitely many new directions suffice, repeat the one-dimensional argument. For general $X$ we use **Zorn’s lemma** as a set-theoretic principle. A nonempty partially ordered set in which every totally ordered subfamily has an upper bound has a maximal element.
 
-Order all extensions with norm at most $C$ by further extension, allowing domains that are subspaces containing $M$. The original $f$ is one of them. Along a chain the domains are nested and the values agree wherever they overlap. Their union is a linear subspace, and the combined functional is linear and still bounded by $C$, since any two inputs lie together in one member of the chain. A maximal extension therefore exists. If its domain omitted any $v$, the one-dimensional construction would extend it again. Thus its domain is $X$.
+Order all extensions with norm at most $C$ by further extension, allowing domains that are subspaces containing $M$. The original $f$ is one of them. This gives an upper bound for the empty chain. Along a nonempty chain the domains are nested and the values agree wherever they overlap. Their union is a linear subspace, and the combined functional is linear and still bounded by $C$, since any two inputs lie together in one member of the chain. A maximal extension therefore exists. If its domain omitted any $v$, the one-dimensional construction would extend it again. Thus its domain is $X$.
 :::
 
 ::: compute How many extensions can there be?

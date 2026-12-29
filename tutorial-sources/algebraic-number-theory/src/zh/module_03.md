@@ -62,7 +62,7 @@ $$
 
 ## 乘以单位会保持什么？ {#embed}
 
-对 $\alpha=a+b\sqrt2$，记 $\sigma_1(\alpha)=a+b\sqrt2$、$\sigma_2(\alpha)=a-b\sqrt2$。从 $\beta$ 出发乘以 $\epsilon^k$，其中 $k$ 可正可负。
+对 $\alpha=a+b\sqrt2$，记 $\sigma_1(\alpha)=a+b\sqrt2$、$\sigma_2(\alpha)=a-b\sqrt2$。从非零元 $\beta\in R$ 出发乘以 $\epsilon^k$，其中 $k$ 可正可负。
 
 ::: widget name=unit-embeddings
 取 $\beta=2+\sqrt2$ 和 $k=-1$，预测两个嵌入的符号，再改用 $1+2\sqrt2$。能否选取某个指数，将这两个初始元素之一变成单位？圆环标记初始绝对值，移动点上的符号显示当前正负。
@@ -141,7 +141,7 @@ same(expand(w**3),-1)
 - [ ] 无穷多个
 > 方程 $a^2+5b^2=1$ 迫使 $b=0$。
 
-? 哪个正单位生成 $\mathbb Z[\sqrt2]$ 中所有范数为一的正单位？
+? 哪个元素生成的子群恰为 $\mathbb Z[\sqrt2]$ 中全体范数为一的正单位？
 - [ ] $1+\sqrt2$
 - [ ] $2$
 - [x] $3+2\sqrt2$

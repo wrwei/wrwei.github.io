@@ -25,7 +25,7 @@ $$
 ::: proof
 **Necessity.** The [lower bound](module_01_EN.html#boundary) counts internal vertices of a diameter path and all leaves. The [upper bound](module_05_EN.html#bound) counts edges covered by the paths from the centre.
 
-**Sufficiency.** Begin at a hub. Attach two disjoint arms of lengths $h+s$ and $h$ and another $f-2$ arms of length one, with all arms meeting only at the hub. Their total length is $d+f-2$, so the order is $d+f-1$. There are exactly $f$ leaves. When $f=2$ the hub has degree two and simply lies inside a path.
+**Sufficiency.** Begin at a hub. Attach two arms of lengths $h+s$ and $h$ and another $f-2$ arms of length one, with all arms meeting only at the hub. Their total length is $d+f-2$, so the order is $d+f-1$. There are exactly $f$ leaves. When $f=2$ the hub has degree two and simply lies inside a path.
 
 The number of vertices still needed is $r=n-(d+f-1)$. By the stated inequalities,
 

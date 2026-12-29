@@ -74,7 +74,7 @@ for n in range(1, 6):
 
 A property holds **almost everywhere** with respect to $\mu$ if it holds outside a measurable set of measure zero. We write $f=g$ a.e. if the two functions agree there. For Lebesgue measure on $[0,1]$, $\mathbf1_{\Q}$ equals zero almost everywhere. For counting measure on the same space the only null set is empty, so equality almost everywhere means equality everywhere.
 
-A countable list of almost everywhere conclusions holds simultaneously outside the union of the exceptional sets. The countability matters. Each condition $x\ne t$ holds almost everywhere on $[0,1]$ for a fixed $t$, yet no point meets these conditions for **every** $t\in[0,1]$.
+A countable list of almost everywhere conclusions holds simultaneously outside the union of the exceptional sets. The countability matters. Returning to Lebesgue measure on $[0,1]$, each condition $x\ne t$ holds almost everywhere for a fixed $t$, yet no point meets these conditions for **every** $t\in[0,1]$.
 
 ## Exercises {#exercises}
 

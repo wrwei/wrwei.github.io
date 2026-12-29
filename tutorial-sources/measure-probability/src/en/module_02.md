@@ -115,7 +115,7 @@ same(summation(1/(n*(n+1)),(n,100,oo)),Rational(1,100))
 :::: exercise Runs of seven heads {#ex-2-2} ★★
 Prove that an infinite sequence of independent fair tosses almost surely contains infinitely many runs of at least seven consecutive heads.
 ::: solution nocheck
-Partition into consecutive disjoint blocks of length seven. The all-heads events are independent with probability $2^{-7}$ each. Their sum diverges. The second Borel–Cantelli lemma gives infinitely many such blocks almost surely. This disjoint selection avoids dependence between overlapping windows.
+Partition the tosses into disjoint blocks of length eight. The event that a block starts with a tail followed by seven heads has probability $2^{-8}$. These events are independent and their probabilities sum to infinity. By the second Borel–Cantelli lemma infinitely many such blocks occur almost surely. Each starts a distinct run of at least seven heads because the initial tail separates it from any earlier run.
 :::
 ::::
 
@@ -129,11 +129,11 @@ Let $m_N=E[C_N]\to\infty$. Pairwise independence kills covariances, so $\operato
 ## Check yourself {#quiz}
 
 ```quiz
-? What must hold to conclude that only finitely many alarms ring almost surely by the first lemma?
+? Which condition alone lets the first Borel–Cantelli lemma guarantee almost surely only finitely many alarms?
 - [ ] The alarms are independent.
 - [x] The sum of their probabilities is finite.
 - [ ] Each probability tends to zero.
-> A small tail sum bounds the chance of any later alarm.
+> A small tail sum bounds the chance of any later alarm. Probabilities tending to zero alone do not suffice. Independent alarms of probabilities $1/(n+1)$ occur infinitely often almost surely.
 
 ? Which is always a tail event of a real sequence?
 - [ ] The first observation is positive.

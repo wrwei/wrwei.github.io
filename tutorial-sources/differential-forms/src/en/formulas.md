@@ -10,7 +10,7 @@ $$
 \eta\wedge\star\omega=\langle\eta,\omega\rangle\,\mathrm{vol},\qquad
 \star^2\omega=(-1)^{k(n-k)}\omega.
 $$
-In standard planar coordinates the circulation form of $(P,Q)$ is $\alpha=P\,dx+Q\,dy$. Rightward flux is $\star\alpha=P\,dy-Q\,dx$. In oriented three-space the flux form is $P\,dy\wedge dz+Q\,dz\wedge dx+R\,dx\wedge dy$ for the field $(P,Q,R)$.
+In standard planar coordinates the circulation form of $(P,Q)$ is $\alpha=P\,dx+Q\,dy$. Rightward flux is $\star\alpha=P\,dy-Q\,dx$. In standard positively oriented orthonormal coordinates in three dimensions the flux form is $P\,dy\wedge dz+Q\,dz\wedge dx+R\,dx\wedge dy$ for the field $(P,Q,R)$.
 
 ## Integration and differentiation {#calculus}
 

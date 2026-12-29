@@ -94,7 +94,7 @@ Check why the loop includes zero water. A general planning routine should be abl
 :::
 
 ::: widget name=rinse-plan
-Start at the worst inlet concentration of 0.4 mg/L. Compare 307, 308 and 319 litres. Switch from full batches to an almost equal split at 308 litres. Which limit is binding in each case?
+Start at the worst inlet concentration of 0.4 mg/L. Compare 307, 308 and 319 litres. Switch from full batches to an almost equal split at 308 litres. Which plans meet both budgets and the concentration target? For each failed plan, identify the constraint it violates.
 :::
 
 ## Write the decision memo {#memo}

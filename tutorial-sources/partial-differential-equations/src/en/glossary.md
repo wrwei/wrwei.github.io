@@ -11,7 +11,7 @@ lead: Trace each term to a definition, proof or calculation.
 
 **[Flux](module_02_EN.html#balance)**. The rate at which a conserved quantity passes a location, with a chosen positive direction.
 
-**[Shock and rarefaction](module_02_EN.html#entropy)**. For Burgers, a compressive moving discontinuity and a continuous expanding fan respectively.
+**[Shock and rarefaction](module_02_EN.html#entropy)**. For Burgers, a compressive discontinuity (possibly stationary) and a continuous expanding fan respectively.
 
 **[Domain of dependence](module_03_EN.html#energy)**. The region of initial data that can influence a specified observation.
 

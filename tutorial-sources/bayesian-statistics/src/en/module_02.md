@@ -46,7 +46,7 @@ This identity explains why $s$ is sometimes called a prior sample size. The anal
 
 ## Predict a second inspection of the same batch {#prediction}
 
-Let $A=a+k$, $B=b+n-k$, $S=A+B$ and $u=A/S$. Write $J$ for the number of defects among $m$ additional items. Assume the new and old observations are conditionally independent given the same $p$. Integrating the new binomial mass against the posterior gives the **posterior predictive** law
+Let $A=a+k$, $B=b+n-k$, $S=A+B$ and $u=A/S$. Write $J$ for the number of defects among $m$ additional items. Given the shared $p$, assume all old and new observations are independent Bernoulli trials with that defect probability. Integrating the new binomial mass against the posterior gives the **posterior predictive** law
 
 $$
 P(J=j\mid K=k)=\binom mj\frac{B(A+j,B+m-j)}{B(A,B)}=\binom mj\frac{(A)_j(B)_{m-j}}{(S)_m}.
@@ -162,7 +162,7 @@ same(10*Rational(5,20)+100*Rational(5,20**2),Rational(15,4))
 :::: exercise Why does a uniform prior give uniform counts? {#ex-2-3} ★★★
 Take the beta prior with $a=b=1$. Prove that every count $0,\ldots,n$ is equally likely before inspection. Does that make every ordered binary sequence equally likely?
 ::: solution
-The rising factorial formula gives $\binom nk k!(n-k)!/(n+1)!=1/(n+1)$. An individual sequence with $k$ defects has probability $1/((n+1)\binom nk)$. For $n\ge2$ these differ across counts. A specific mixed sequence shares its count's probability with more orderings than a constant sequence does.
+The rising factorial formula gives $\binom nk k!(n-k)!/(n+1)!=1/(n+1)$. An individual sequence with $k$ defects has probability $1/((n+1)\binom nk)$. For $n\ge2$ the sequences are not all equally likely. The all-zero sequence is $n$ times as likely as a specified sequence with one defect. Counts $k$ and $n-k$ do give the same probability per sequence by symmetry.
 ```check
 for kk_ in range(7):
     same(binomial(6,kk_)*factorial(kk_)*factorial(6-kk_)/factorial(7),Rational(1,7))
@@ -173,9 +173,9 @@ for kk_ in range(7):
 ## Check yourself {#quiz}
 
 ```quiz
-? What must be retained to compute the probability of a binomial count?
+? Which factors give the prior predictive probability of a defect count under the beta–binomial model?
 - [ ] Only the posterior mean
-- [x] The binomial coefficient and the ratio of normalising constants
+- [x] The binomial coefficient and the ratio of updated to original beta integrals
 - [ ] Only the shape corresponding to defects
 > The count aggregates all orderings with that many defects.
 

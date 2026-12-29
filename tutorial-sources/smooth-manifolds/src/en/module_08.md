@@ -18,7 +18,7 @@ $$
 \mathbb H^n=\{x\in\mathbb R^n:x^1\le0\}.
 $$
 
-A function is smooth up to the edge if locally it extends smoothly to a Euclidean open set. Derivatives there are independent of the extension by continuity from interior points. Chart transitions and their inverses must be smooth in this sense. The boundary $\partial M$ consists of points with $x^1=0$ in such a chart.
+A function is smooth up to the edge if locally it extends smoothly to a Euclidean open set. Any two smooth extensions have the same derivatives at interior points where they agree on a neighbourhood. Since the derivatives extend continuously to the edge, their values there agree as well. Chart transitions and their inverses must be smooth in this sense. The boundary $\partial M$ consists of points with $x^1=0$ in such a chart.
 
 This description is independent of the chart. Transition derivatives remain invertible even on the edge, by differentiating the two inverse identities in the interior and extending the chain rule by continuity, or directly using local smooth extensions. An interior point cannot map to an edge point. The inverse function theorem would give an open Euclidean neighbourhood of its image entirely inside the half-space. Apply the same argument to the inverse. Boundary charts therefore restrict to ordinary charts in the remaining $n-1$ coordinates.
 
@@ -77,7 +77,7 @@ The full sphere has empty boundary. The integral of any exact two-form there is 
 
 ## A shrinking hole {#annulus}
 
-Compare the same area primitive $\omega=(x\,dy-y\,dx)/2$ with the [angular form](module_06_EN.html#angle) $\alpha=(x\,dy-y\,dx)/r^2$ on the annulus $a\le r\le2$. At $a=0$ take the closed disk.
+Compare the same area primitive $\omega=(x\,dy-y\,dx)/2$ with the [angular form](module_06_EN.html#angle) $\alpha=(x\,dy-y\,dx)/r^2$ on the annulus $a\le r\le2$ with $0<a<2$. At $a=0$ take the closed disk.
 
 ::: widget name=stokes-rims
 For $\omega+\alpha$, predict which contributions shrink with the inner circle and which stay constant. Move $a$ to zero and compare the individual forms. The entries are multiples of $\pi$.

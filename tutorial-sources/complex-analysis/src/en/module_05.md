@@ -15,7 +15,7 @@ goals:
 Module 4 found a nonzero integral of $1/z$ around the unit circle. The integrand is holomorphic near the circle, yet it fails at the centre. A theorem that cancels the contributions across a region must account for every point of that region.
 
 ::: theorem Cauchy’s integral theorem for a region
-Let a bounded plane region have a simple piecewise smooth outer boundary and possibly finitely many holes with pairwise disjoint closures strictly inside it. Each hole has a simple piecewise smooth boundary. Orient all boundaries with the region on the left. If $f$ is holomorphic on an open neighbourhood of the closure of the region, then
+Let a bounded plane region $D$ have a simple piecewise smooth outer boundary and possibly finitely many holes with pairwise disjoint closures strictly inside it. Each hole has a simple piecewise smooth boundary. Orient all boundaries with the region on the left. If $f$ is holomorphic on an open neighbourhood of the closure of the region, then
 
 $$
 \int_{\partial D}f(z)\,dz=0.
@@ -30,7 +30,7 @@ We give the proof when the first partial derivatives of $f=u+iv$ are continuous,
 Expand $f\,dz$ using $dz=dx+i\,dy$. Its real part is $u\,dx-v\,dy$ and its imaginary part is $v\,dx+u\,dy$. Green’s theorem converts a boundary integral of $P\,dx+Q\,dy$ to the area integral of $Q_x-P_y$ with the orientations above. Thus the real part becomes the area integral of $-v_x-u_y$ and the imaginary part the integral of $u_x-v_y$. Both integrands vanish by the Cauchy–Riemann equations.
 :::
 
-For one hole this says the two boundary integrals agree if both curves are traversed counterclockwise. The missing region need not support a holomorphic function. The region **between** the curves must do so.
+For one hole this says the two boundary integrals agree if both curves are traversed counterclockwise. The integrand $f$ must be holomorphic **between** the curves and in a neighbourhood of both boundaries. It may have a singularity deeper inside the hole, as $1/z$ does in an annulus centred at zero.
 
 ## Shrink a circle to read a value {#formula}
 

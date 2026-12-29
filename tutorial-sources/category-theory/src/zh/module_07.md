@@ -35,7 +35,7 @@ $$
 ## 伴随的两个变元 {#adjunction}
 
 ::: definition 伴随
-设 $L:\mathcal C\to\mathcal D$、$U:\mathcal D\to\mathcal C$。若存在关于 $X$ 与 $M$ 均自然的双射
+设 $L:\mathcal C\to\mathcal D$、$U:\mathcal D\to\mathcal C$ 是两个函子。若存在关于 $X$ 与 $M$ 均自然的双射
 
 $$
 \Phi_{X,M}:\mathcal D(LX,M)\longrightarrow\mathcal C(X,UM).
@@ -54,7 +54,7 @@ $$
 
 **单位** $\eta_X=\Phi_{X,LX}(1_{LX}):X\to ULX$ 插入一个生成元。**余单位** $\epsilon_M=\Phi^{-1}_{UM,M}(1_{UM}):LUM\to M$ 把由 $M$ 中的元素组成的字按乘法求值。这里插入和求值的描述针对自由幺半群这个例子。用恒等态射给出的定义则适用于任意伴随。
 
-由自然性可得 $\Phi(k)=Uk\circ\eta_X$ 和 $\Phi^{-1}(a)=\epsilon_M\circ La$。第一个等式来自对 $LX$ 的恒等态射后复合 $k$。第二个等式来自以 $La$ 预复合余单位后应用 $\Phi$。分别代入 $k=\epsilon_M$ 和 $a=\eta_X$，得到**三角恒等式**
+由自然性可得 $\Phi(k)=Uk\circ\eta_X$ 和 $\Phi^{-1}(a)=\epsilon_M\circ La$。对 $1_{LX}$ 后复合 $k$ 就得到第一个等式。第二个等式来自以 $La$ 预复合余单位后应用 $\Phi$。分别代入 $k=\epsilon_M$ 和 $a=\eta_X$，得到**三角恒等式**
 
 $$
 U\epsilon_M\circ\eta_{UM}=1_{UM},\qquad
@@ -154,7 +154,7 @@ same(2+5+2,9)
 - [ ] 对每个字单独选择的元素
 > 空字是连接运算的单位元。
 
-? 哪个双射表达 $L\dashv U$？
+? 哪个关于两个变元都自然的双射表达 $L\dashv U$？
 - [ ] $\mathcal D(M,LX)\cong\mathcal C(X,UM)$
 - [ ] $\mathcal D(LX,M)\cong\mathcal C(UM,X)$
 - [x] $\mathcal D(LX,M)\cong\mathcal C(X,UM)$

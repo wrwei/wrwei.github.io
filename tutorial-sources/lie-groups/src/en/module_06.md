@@ -119,7 +119,7 @@ A continuous choice of sign along this path matters. Forcing the scalar componen
 ## Exercises {#exercises}
 
 :::: exercise The order of multiplication {#ex-6-1} ★
-Compute the quaternion products of the pure basis vectors $e_1,e_2$ in both orders, then find their commutator.
+Compute the quaternion products of the pure basis vectors $e_1,e_2$ in both orders, then find their Lie bracket $e_1e_2-e_2e_1$.
 ::: solution
 The scalar parts vanish by orthogonality. The vector parts are $e_3$ and $-e_3$. Subtracting gives $2e_3$. The factor two is consistent with the differential of the covering.
 ```check

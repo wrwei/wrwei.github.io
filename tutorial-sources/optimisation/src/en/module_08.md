@@ -148,7 +148,7 @@ The new orders are $(3+\delta,4,5-\delta)$ for $0\le\delta\le5$. To reach the sa
 - [ ] 5
 > The coefficient $q-2$ becomes zero, allowing changes along the B–C cycle.
 
-? If the primal and dual values agree, what follows for a route with strictly positive price slack?
+? If a feasible plan and feasible prices give the same value, what follows for a route with strictly positive price slack?
 - [ ] It carries all available supply
 - [ ] Its depot must have zero potential
 - [x] It carries zero shipment

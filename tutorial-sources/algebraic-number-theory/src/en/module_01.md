@@ -61,7 +61,7 @@ $$
 M_\alpha=\begin{pmatrix}a&db\\ b&a\end{pmatrix}.
 $$
 
-Its matrix trace and determinant are exactly $\operatorname{Tr}(\alpha)$ and $N(\alpha)$. Changing the rational basis conjugates the matrix and preserves both quantities. Later, the absolute determinant will count how many lattice cosets an integer multiplication leaves.
+Its matrix trace and determinant are exactly $\operatorname{Tr}(\alpha)$ and $N(\alpha)$. Changing the rational basis conjugates the matrix and preserves both quantities. Later, the absolute determinant will count the cosets of the sublattice obtained by multiplying the ring of integers by a nonzero element of that ring.
 
 ::: example Rationalise a denominator
 In $K=\mathbb Q(\sqrt2)$ let $\alpha=1+\sqrt2$. Its norm is $-1$. Its inverse is $\sqrt2-1$, the negative of its conjugate. The minimal polynomial is $t^2-2t-1$.

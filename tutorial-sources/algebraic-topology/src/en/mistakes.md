@@ -13,7 +13,7 @@ The two ways of grouping three paths generally put the traveller at different pl
 
 ## Counting only the principal angle {#angle}
 
-A loop that makes one full turn returns to the same principal angle. Its [lift](module_03_EN.html#lift) gains one turn. Follow the angle continuously along the path and check that each subdivision lies in a valid angle chart.
+A loop that makes one full counterclockwise turn returns to the same principal angle. Its [lift](module_03_EN.html#lift) gains one turn. Follow the angle continuously along the path and check that each subdivision lies in a valid angle chart.
 
 ## Assuming a lifted loop must close {#covering}
 

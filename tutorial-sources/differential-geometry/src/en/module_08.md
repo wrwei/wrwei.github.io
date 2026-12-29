@@ -14,7 +14,7 @@ goals:
 
 On a sphere of radius $R>0$ centred at zero, choose three points with linearly independent position vectors. Join them by the shorter great-circle arcs. We use the convex spherical triangle enclosed by these arcs. Equivalently, take the part of the sphere consisting of nonnegative linear combinations of the three position vectors. It lies in an open hemisphere. Indeed, choose a linear functional taking the value one on each of the three basis vectors. It is strictly positive on this triangle.
 
-The interior angles $A,B,C$ lie in $(0,\pi)$ and are measured between tangent rays at the vertices, in radians. At a unit vertex $p$ the tangent direction towards a unit neighbour $q$ can be obtained by projecting $q$ onto the tangent plane.
+The interior angles $A,B,C$ lie in $(0,\pi)$ and are measured between tangent rays at the vertices, in radians. First divide the vertex vectors by $R$ to work on the unit sphere. At a vertex $p$ project the position vector of a neighbour $q$ onto the tangent space at $p$ to obtain the direction of the shorter arc.
 
 $$
 w_q=q-(p\cdot q)p.
@@ -120,7 +120,7 @@ Clamp the computed cosine to the interval $[-1,1]$ to absorb small rounding erro
 :::: exercise Read an area {#ex-8-1} ★
 A spherical triangle on a sphere of radius two has angles $\pi/2,\pi/2,\pi/3$. Find its area.
 ::: solution
-The excess is $\pi/3$. Multiplying by the squared radius gives $4\pi/3$. The triangle is one sixth of the upper hemisphere, bounded by two meridians and the equator.
+The excess is $\pi/3$. Multiplying by the squared radius gives $4\pi/3$. After a suitable rotation it occupies one sixth of the upper hemisphere, bounded by two meridians and the equator.
 ```check
 same(4*(pi/2+pi/2+pi/3-pi),4*pi/3)
 ```

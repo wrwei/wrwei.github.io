@@ -16,7 +16,7 @@ A **covering map** is a continuous surjection $p:E\to B$ such that every $b\in B
 
 Each fibre is discrete in its subspace topology because each sheet contains exactly one of its points. In the angle covering $\mathbb R\to S^1$ of [Module 3](module_03_EN.html#lift), a short open arc has infinitely many disjoint interval lifts, one per integer shift.
 
-Write $P(t)=e^{2\pi i t}$. For a positive integer $m$, the map $q_m:S^1\to S^1$ sending $z$ to $z^m$ has $m$ sheets over a short arc. Indeed, write the arc uniquely as $P(t)$ for $a<t<b$ with $b-a<1$. The inverse branches are
+Write $P(t)=e^{2\pi i t}$. For a positive integer $m$, the map $q_m:S^1\to S^1$ sending $z$ to $z^m$ has $m$ sheets over a short arc. Choose an interval $(a,b)$ of length less than one that maps onto the arc under $P$. Each point of the arc is $P(t)$ for a unique $t$ in that interval. The inverse branches are
 
 $$
 P(t)\longmapsto P((t+j)/m),\quad 0\le j<m,
@@ -32,14 +32,14 @@ We need a compactness fact for the interval and square. Given an open cover of e
 Given a covering $p:E\to B$, a path $\alpha:I\to B$ and $e_0$ over $\alpha(0)$, there is exactly one path $\widetilde\alpha$ starting at $e_0$ with $p\circ\widetilde\alpha=\alpha$.
 :::
 ::: proof
-Pull back the evenly covered neighbourhoods by $\alpha$. They cover the interval by open sets. Choose a finite partition with mesh smaller than the Lebesgue number. On each closed subinterval the image lies inside a single evenly covered neighbourhood. The starting point selects one sheet. Its inverse supplies a continuous lift on this piece and the starting point for the next. Paste the finitely many pieces. Any other lift of a piece with that starting point must stay in that sheet by connectedness, hence must coincide.
+Pull back the evenly covered neighbourhoods by $\alpha$. They cover the interval by open sets. Choose a finite partition with mesh smaller than the Lebesgue number. On each closed subinterval the image lies inside a single evenly covered neighbourhood. The starting point selects one sheet. The inverse of $p$ restricted to that sheet supplies a continuous lift on this piece and the starting point for the next. Paste the finitely many pieces. Any other lift of a piece with that starting point must stay in that sheet by connectedness, hence must coincide.
 :::
 
 ## Lift a whole square {#square}
 
-Suppose $H(t,u)$ is a homotopy of paths with fixed endpoints and we have lifted the bottom edge $H(t,0)$. Pull the evenly covered neighbourhoods back to the square. By the same lemma choose a square grid so fine that each closed cell maps into one such neighbourhood. The diagonal of a grid cell must be smaller than the Lebesgue number.
+Suppose $H(t,u)$ is a homotopy of paths with fixed endpoints and we have lifted the bottom edge $H(t,0)$. Pull the evenly covered neighbourhoods back to the square. By the same lemma choose a square grid so fine that each closed cell maps into one such neighbourhood. It suffices to make the diagonal of each cell shorter than the Lebesgue number.
 
-Work across the bottom row from left to right, then proceed upwards row by row. For each cell, the lift at its lower left corner selects a sheet over the chosen neighbourhood. Apply that inverse to the whole cell. It agrees on the bottom edge by path uniqueness, and also on any previously lifted left edge by the same argument. Pasting gives a continuous lift of the square.
+Work across the bottom row from left to right, then proceed upwards row by row. For each cell, the lift at its lower left corner selects a sheet over the chosen neighbourhood. Apply the inverse of the restriction of $p$ to that sheet to lift the whole cell. It agrees on the bottom edge by path uniqueness, and also on any previously lifted left edge by the same argument. Pasting gives a continuous lift of the square.
 
 The two vertical sides map downstairs to constant paths, so their lifts are constant by uniqueness. Thus lifts of endpoint-fixed homotopic paths from the same starting point have the same terminal point and are homotopic with endpoints fixed upstairs.
 
@@ -68,7 +68,7 @@ for k in (1, 2, -3, 6):
 -3 [3, 4, 5, 0, 1, 2] 2
 6 [0, 1, 2, 3, 4, 5] 1
 ```
-The last column counts how many repetitions return label zero to itself. Relate it to the least positive integer $r$ with $m$ dividing $rk$.
+The last column gives the first positive number of traversals after which the lift starting at label zero returns there. Relate it to the least positive integer $r$ with $m$ dividing $rk$.
 :::
 
 ## Exercises {#exercises}

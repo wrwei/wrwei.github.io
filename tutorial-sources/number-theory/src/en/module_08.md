@@ -60,7 +60,7 @@ The pair $(5,1)$ gives $(24,10,26)$, twice $(12,5,13)$. The pair $(4,3)$ also fi
 :::
 
 ::: compute Two independent lists
-The first search follows the proof. The second chooses both legs directly and checks whether the remaining square root is integral. Sorting the legs gives the same convention for both lists.
+The first search follows the proof. The second chooses both legs directly and checks whether the remaining square root is integral. Sorting the legs gives the same convention for both lists. The program prints the total number of triples and the number of primitive triples, then lists the triangles whose perimeter equals the limit.
 ```python
 from math import gcd, isqrt
 
@@ -82,11 +82,11 @@ for a in range(1, limit):
         if c*c == a*a + b*b and a+b+c <= limit:
             direct.append((a, b, c))
 assert sorted(by_formula) == direct
-print(len(direct))
-print([t for t in direct if sum(t) == 60])
+print(len(direct), sum(gcd(*t) == 1 for t in direct))
+print([t for t in direct if sum(t) == limit])
 ```
 ```output
-9
+9 4
 [(10, 24, 26), (15, 20, 25)]
 ```
 Explain why there are nine triples and only four shapes. Then change the limit to 120 and justify the new upper bound on $m$ before running the program. Submit your parameter table, your completeness argument and the two counts.
@@ -110,7 +110,7 @@ same(2*4*3,24)
 ::::
 
 :::: exercise Two triangles from one rope {#ex-8-2} ★★
-Which triangles have perimeter exactly 60? Prove there are no more.
+Which right triangles with positive integer sides have perimeter exactly 60? Prove there are no more.
 ::: solution
 Only 12 and 30 among the primitive perimeters divide 60. The scale factors 5 and 2 give $(15,20,25)$ and $(10,24,26)$. Every such triangle must reduce to a row of the table.
 ```check

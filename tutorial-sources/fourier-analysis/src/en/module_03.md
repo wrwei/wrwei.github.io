@@ -140,7 +140,7 @@ Fold the integral onto $[0,\pi]$ using evenness. Each half of the kernel has mas
 ## Check yourself {#quiz}
 
 ```quiz
-? What does the midpoint theorem give for one-sided limits $2$ and $6$?
+? For a piecewise $C^1$ periodic function with one-sided limits $2$ and $6$, what is the limit of the Fourier partial sums at the jump?
 - [x] $4$
 - [ ] $2$
 - [ ] The assigned point value in every case
@@ -154,7 +154,7 @@ Fold the integral onto $[0,\pi]$ using evenness. Each half of the kernel has mas
 
 ? What controls the integral near zero uniformly in $x$ in Fejér's theorem?
 - [ ] Differentiability of every continuous function
-- [x] Uniform continuity, positivity of the kernel and unit mass
+- [x] Uniform continuity, nonnegativity of the kernel and unit mass
 - [ ] Pointwise decay of every partial sum
 > The same neighbourhood works at every observation point.
 ```

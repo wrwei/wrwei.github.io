@@ -5,7 +5,7 @@ lead: A useful test for a proposed argument is to construct a small example wher
 
 ## Can the answer exist? {#existence}
 
-**The cost has a lower bound, so some point achieves it.** Try $f(x)=x$ on $(0,1]$. Every feasible point has a cheaper neighbour. Check [closedness and bounded sublevel sets](module_01_EN.html#projection) or supply an explicit attaining point.
+**The cost has a lower bound, so some point achieves it.** Try $f(x)=x$ on $(0,1]$. Every feasible point has a cheaper neighbour. Check for a [nonempty closed bounded sublevel set](module_01_EN.html#projection) and a continuous cost, or explicitly find a point attaining the infimum.
 
 **A corner cannot be optimal because the derivative is missing.** At zero, $|x|$ has an entire [interval of supporting slopes](module_02_EN.html#support), including zero.
 

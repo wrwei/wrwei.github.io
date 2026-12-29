@@ -19,7 +19,7 @@ G[u]=\int_0^1u\,\dd x=A.
 $$
 Without the second condition the zero curve minimises the energy. If $A\ne0$ that curve is unavailable. A compact positive bump alone is no longer an admissible direction because it changes the area. A compensating change elsewhere is needed.
 
-For a differentiable family of feasible curves $u_t$ with $u_0=u$ and velocity $\eta$, the constraint gives $\delta G[u;\eta]=0$. This is the linearised **tangency condition**. For the area constraint it suffices because $G$ is linear. For $G[u]=\int u^2\,\dd x$ and $\int u\eta\,\dd x=0$, however,
+Assume $G$ is Fréchet differentiable in the $C^1$ norm, as in the area and squared-norm examples. For a differentiable family of feasible curves $u_t$ with $u_0=u$ and velocity $\eta$, the constraint gives $\delta G[u;\eta]=0$. This is the linearised **tangency condition**. For the area constraint it suffices because $G$ is linear. For $G[u]=\int u^2\,\dd x$ and $\int u\eta\,\dd x=0$, however,
 $$
 G[u+t\eta]=G[u]+t^2\int\eta^2\,\dd x .
 $$
@@ -45,7 +45,7 @@ $$
 This fixed choice works for every $\eta$. In fact the multiplier is unique. Testing the identity with any other correcting direction $\xi$ gives the same ratio $\delta J[u;\xi]/\delta G[u;\xi]=\lambda$ whenever its denominator is nonzero.
 :::
 
-Thus the augmented functional $J-\lambda(G-A)$ is stationary under arbitrary zero-endpoint variations. For integral constraints the Euler–Lagrange equation applies to its integrand, and the original constraint supplies one additional equation for the unknown constant.
+Thus the augmented functional $J-\lambda(G-A)$ is stationary under arbitrary zero-endpoint variations. For integral constraints this gives the weak equation for the augmented integrand. Under the $C^2$ hypotheses of Module 2 it gives the classical Euler–Lagrange equation. The original constraint supplies one additional equation for the unknown constant.
 
 ## Solve the area problem {#solution-area}
 
@@ -81,7 +81,7 @@ for n in (4, 8, 16, 64):
 16 1.505882 6.023529 6.023529
 64 1.500366 6.001465 6.001465
 ```
-The nodal equations are $n^2(2u_i-u_{i-1}-u_{i+1})=\lambda_h$, obtained by differentiating the energy and area with respect to each free node. The quadratic nodal shape solves them with $\lambda_h=2c$. The costs approach $1.5$ and the multipliers approach $6$.
+The nodal equations are $n^2(2u_i-u_{i-1}-u_{i+1})=\lambda_h$, obtained by differentiating the energy and area with respect to each free node. The quadratic nodal shape solves them with $\lambda_h=2c$. To verify minimality, perturb the nodes by $v_i$ with $v_0=v_n=0$ and $\sum_{i=1}^{n-1}v_i=0$. By the nodal equations the energy cross term is $(\lambda_h/n)\sum_i v_i=0$, leaving $(n/2)\sum_{i=0}^{n-1}(v_{i+1}-v_i)^2$, strictly positive for any nonzero perturbation. The costs approach $1.5$ and the multipliers approach $6$.
 :::
 
 ## A normalisation for vibration {#normalise}

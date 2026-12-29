@@ -12,7 +12,7 @@ goals:
 
 ## A linear map between spaces of curves {#bounded}
 
-In Module 2 the iteration contained an integration operator $V$ on $C[0,1]$ with $(Vf)(t)=\int_0^t f(s)\,\dd s$. Its linearity comes from the integral. The full map $f\mapsto1+Vf/2$ is affine, since the zero function is sent to the constant one. Only the linear part acts on differences.
+In Module 2 the iteration contained an integration operator $V$ on $C[0,1]$ with $(Vf)(t)=\int_0^t f(s)\,\dd s$. Its linearity comes from the integral. The full map $f\mapsto1+Vf/2$ is affine because it adds a fixed constant function to the linear map $V/2$. Sending zero to one rules out linearity. Only the linear part acts on differences.
 
 ::: definition Bounded operator and operator norm
 A linear map $T:X\to Y$ between normed spaces is **bounded** if a finite constant $M$ satisfies $\norm{Tx}_Y\le M\norm x_X$ for all $x$. Its **operator norm** is
@@ -115,8 +115,8 @@ Testing $(0,1)$ gives $\norm A\ge5$, and $\abs{5y}\le5\max(\abs x,\abs y)$ gives
 ? Which completeness assumption guarantees that $\mathcal B(X,Y)$ is Banach?
 - [ ] Only $X$ is Banach.
 - [x] $Y$ is Banach.
-- [ ] The closed unit ball of $X$ is open.
-> Each candidate value $Tx$ is obtained by a limit in $Y$.
+- [ ] $X$ has dimension one, with no condition on $Y$.
+> Each candidate value $Tx$ is obtained by a limit in $Y$. For $X=\R$, evaluation at $1$ identifies $\mathcal B(\R,Y)$ isometrically with $Y$, which may be incomplete.
 
 ? What follows from $\norm A<1$ for a bounded operator on a Banach space?
 - [ ] $A$ itself is invertible.

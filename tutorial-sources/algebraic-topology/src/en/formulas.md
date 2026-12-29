@@ -7,7 +7,7 @@ lead: For loops, mark the base point and the order of concatenation. For homolog
 
 A [homotopy](module_01_EN.html#homotopy) between $f,g:X\to Y$ is continuous on $X\times I$ with $H(x,0)=f(x)$ and $H(x,1)=g(x)$. For a convex target a choice is $(1-u)f(x)+ug(x)$.
 
-For a deformation retract $A$ of $X$, with $i:A\to X$ and $r:X\to A$, we have
+For a deformation retract $A$ of $X$, with inclusion $i:A\to X$ and associated retraction $r:X\to A$, we have
 
 $$
 r\circ i=\mathrm{id}_A,\quad i\circ r\simeq\mathrm{id}_X
@@ -28,7 +28,7 @@ f_*[\alpha]&=[f\circ\alpha].
 \end{aligned}
 $$
 
-For $P(t)=e^{2\pi i t}$, the [winding number](module_03_EN.html#classification) of a loop based at $1$ is $a(1)$ for the lift satisfying $P\circ a=\alpha$ and $a(0)=0$. Under the [power covering](module_04_EN.html#cover) $z\mapsto z^m$ with $m>0$, its lift closes if and only if $m$ divides that winding number.
+For $P(t)=e^{2\pi i t}$, the [winding number](module_03_EN.html#classification) of a loop based at $1$ is $a(1)$ for the lift satisfying $P\circ a=\alpha$ and $a(0)=0$. Under the [power covering](module_04_EN.html#cover) $z\mapsto z^m$ with a positive integer $m$, its lift closes if and only if $m$ divides that winding number.
 
 $$
 \begin{aligned}

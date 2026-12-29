@@ -128,7 +128,7 @@ same((u+v)*(1-v/(u+v)),u)
 ## Check yourself {#quiz}
 
 ```quiz
-? For constant speed on a circle, which quantity changes?
+? For constant positive speed on a circle, which quantity changes?
 - [ ] The magnitude of velocity
 - [x] The velocity vector
 - [ ] The mass

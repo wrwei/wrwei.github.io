@@ -115,7 +115,7 @@ Cancel the common squared radius. Equality of the squared distances is equivalen
 - [x] $OP^2-r^2$
 > Inside, the radius is larger than the centre distance.
 
-? For a tangent at $T$, which angle is right when $P$ is exterior?
+? The tangent from an exterior point $P$ touches the circle at $T$. Which angle is right?
 - [ ] $\angle OPT$
 - [x] $\angle OTP$
 - [ ] $\angle TOP$

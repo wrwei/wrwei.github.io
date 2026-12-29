@@ -113,11 +113,11 @@ The remaining fraction is $(1-a)(1-b)=1-s+ab$. Since $4ab=s^2-(a-b)^2$, equal ba
 ## Check yourself {#quiz}
 
 ```quiz
-? Which step removes no recently added clear water?
+? Which procedure keeps all the clear water added during this batch in the tank?
 - [ ] Mix while filling and draining simultaneously
 - [x] Drain first and refill with the drain closed
 - [ ] Add clear water, mix and then drain
-> In the first arrangement all draining finishes before refill begins.
+> Draining finishes before the refill starts, so no water added in this batch escapes through the drain.
 
 ? What stays fixed in the continuous limit above?
 - [x] Total replacement volume

@@ -12,7 +12,7 @@ goals:
 
 ## Keeping an arrow parallel {#parallel}
 
-A tangent field along a smooth path $\gamma$ assigns a vector $V(t)\in T_{\gamma(t)}S$ to each time. Its ordinary derivative may point out of the surface. Define its **covariant derivative** along the path by projecting back to the tangent plane.
+A differentiable tangent field along a smooth path $\gamma$ assigns a vector $V(t)\in T_{\gamma(t)}S$ to each time. Its ordinary derivative may point out of the surface. Define its **covariant derivative** along the path by projecting back to the tangent plane.
 
 $$
 \nabla_t V=P(V')=V'-(V'\cdot n)n.

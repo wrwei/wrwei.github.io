@@ -20,7 +20,7 @@ $$
 
 This formula also works when one side has length zero. Moving halfway in each coordinate gives the midpoint $((p+x)/2,(q+y)/2)$. Substitute it into the distance formula. Each coordinate difference is halved, so the squared distance from either endpoint is one quarter of the original squared length.
 
-A **circle** is the set of points at a fixed positive distance $r$ from a centre $(p,q)$. The equation is $(x-p)^2+(y-q)^2=r^2$. Both distances being compared are nonnegative, so squaring here is reversible. At a given $x$ we can solve for $y$ only if $|x-p|\le r$. At interior values of $x$ the circle has two heights. Each semicircle can be graphed as a separate function.
+A **circle** is the set of points at a fixed positive distance $r$ from a centre $(p,q)$. The equation is $(x-p)^2+(y-q)^2=r^2$. Both distances being compared are nonnegative, so squaring here is reversible. At a given $x$ we can solve for $y$ only if $|x-p|\le r$. At interior values of $x$ the circle has two heights. The upper and lower semicircles are graphs of the two functions $y=q+\sqrt{r^2-(x-p)^2}$ and $y=q-\sqrt{r^2-(x-p)^2}$.
 
 ## Which line passes through both points? {#lines}
 

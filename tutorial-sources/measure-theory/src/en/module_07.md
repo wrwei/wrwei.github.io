@@ -130,7 +130,7 @@ Consider the set of $(x,t)$ with $0\le t<f(x)$. It is measurable by inserting a 
 - [ ] Only finite sets of points
 > Each factor comes from its own sigma-algebra.
 
-? Which function should be tested first for a signed integral?
+? To justify exchanging the integrals of a signed function by Fubini’s theorem, which function should you test for finite integral?
 - [x] $\abs f$
 - [ ] $-f$
 - [ ] $f^+$ alone

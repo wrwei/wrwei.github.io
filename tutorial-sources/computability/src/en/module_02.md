@@ -64,7 +64,7 @@ A blank word would be printed as two quotes. Here ```None``` reports exhaustion 
 
 Let $B=\{0^k1^k:k\ge0\}$. These words have one block of zeros and an equally long block of ones. Zero copies mean an empty block. The order matters, so $0101$ fails despite having equal counts.
 
-For any $i\ne j$, appending $1^i$ to $0^i$ gives a member, while appending it to $0^j$ does not. All prefixes $\varepsilon,0,00,\ldots$ are pairwise distinguishable. A machine with $m$ states already fails on some pair among the first $m+1$ prefixes by the pigeonhole principle. Therefore $B$ is **not regular**.
+For any $i\ne j$, appending $1^i$ to $0^i$ gives a member, while appending it to $0^j$ does not. All prefixes $\varepsilon,0,00,\ldots$ are pairwise distinguishable. By the pigeonhole principle, an $m$-state machine reaches the same state on two of the first $m+1$ prefixes. After the distinguishing suffix it gives the same answer on both words, so one answer must be wrong. Therefore $B$ is **not regular**.
 
 An ordinary algorithm can still decide membership. Count the leading zeros, subtract one for each following one, reject any late zero or underflow, then accept if the final count is zero. The count may need arbitrarily much storage across different inputs. The next lesson implements the comparison with marks on a tape.
 

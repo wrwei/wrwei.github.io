@@ -38,11 +38,11 @@ since both sides integrate to the same number on each oriented cell by Stokes. A
 
 ## Recover a potential from paths {#paths}
 
-On a connected graph choose a root and assign it value zero. Choose a spanning tree, a connected set of edges with no cycles containing all vertices. Sum $A$ along the unique tree path from the root to each vertex to define $f$. Then every tree edge satisfies $A_{ab}=f_b-f_a$. Each remaining edge gives a test. Its residual
+On a connected graph choose a root and assign it value zero. Choose a spanning tree, a connected acyclic subgraph containing every vertex. Sum $A$ along the unique tree path from the root to each vertex to define $f$. Then every tree edge satisfies $A_{ab}=f_b-f_a$. Each remaining edge gives a test. Its residual
 $$
 A_{ab}-(f_b-f_a)
 $$
-is the sum around the loop from the root to $a$, across $[a,b]$, then back from $b$. Thus $A$ is **exact** if and only if all these residuals vanish. The potential is unique up to one common additive constant. A **closed** cochain only requires $\delta_1 A=0$, a condition on the included faces.
+is the sum around the loop from the root to $a$, across $[a,b]$, then back from $b$. Thus $A$ is **exact** if and only if all these residuals vanish. The potential is unique up to one common additive constant. A **closed** one-cochain only requires $\delta_1 A=0$, a condition on the included faces.
 
 For a concrete triangle with edge values $A_{01}=2,A_{12}=-1,A_{20}=4$, choose the first two edges as the tree. The potential is $(0,2,1)$, so edge $20$ has residual $4-(0-1)=5$. A filled triangular face detects it directly. Removing the face leaves the same loop but no face test.
 
@@ -55,7 +55,7 @@ $$
 \dim(\ker\delta_1/\operatorname{im}\delta_0)
 =E-F-(V-1)=mn-F .
 $$
-On the full grid every closed cochain is exact. Omit one interior face while retaining its edges and the quotient has dimension one. Its missing boundary sum, taken counterclockwise, decides exactness of a closed cochain. If that sum also vanishes, restoring the face produces a closed cochain on the full grid. This is the discrete counterpart of the period calculation in Module 5.
+On the full grid every closed one-cochain is exact. Omit one interior face while retaining its edges and the quotient has dimension one. Its missing boundary sum, taken counterclockwise, decides exactness of a closed one-cochain. If that sum also vanishes, restoring the face produces a closed one-cochain on the full grid. This is the discrete counterpart of the period calculation in Module 5.
 
 ::: compute Send a unit circulation through a cut
 In a three by three grid omit the central face. Give vertical edges on the row of that face value one from its right side eastward, using upward orientation. Give all other edges zero. Compute the boundary sums on the full grid first.

@@ -14,7 +14,7 @@ lead: Follow the links to the first construction or proof for each term. A prope
 | [Degree](module_02_EN.html#degree) | 扩张次数 | Dimension of the larger field as a vector space over the smaller. |
 | [Tower](module_02_EN.html#tower) | 域塔 | A chain of field inclusions. |
 | [Splitting field](module_03_EN.html#splitting) | 分裂域 | The field generated over the base by all roots of the polynomial. |
-| [Separable polynomial](module_03_EN.html#separable) | 可分多项式 | A nonconstant polynomial with no repeated roots. |
+| [Separable polynomial](module_03_EN.html#separable) | 可分多项式 | A nonzero polynomial with no repeated roots. |
 | [Normal extension](module_03_EN.html#normal) | 正规扩张 | Each irreducible polynomial over the base having a root in the extension splits there. |
 
 ## Symmetry and geometry {#symmetry}

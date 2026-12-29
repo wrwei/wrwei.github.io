@@ -3,7 +3,7 @@ title: Homotopies and the Poincaré lemma
 part: 2
 minutes: 90
 needs: Module 3 and differentiation under an integral
-lead: A continuously changing map sweeps out one extra direction. Integrate along it to build a potential for a closed form of any positive degree.
+lead: A smooth contraction of a domain to a point sweeps out one extra direction. Integrating along this direction gives a primitive for every closed form of positive degree on that domain.
 goals:
   - Explain why exact forms have zero periods
   - Derive the homotopy formula with the time variable first
@@ -12,7 +12,7 @@ goals:
 
 ## When does a primitive exist? {#closed}
 
-A smooth form $\omega$ is **closed** if $d\omega=0$ and **exact** if $\omega=d\eta$ for a globally defined smooth form $\eta$ on the same domain. We call $\eta$ a primitive. Exact forms are closed because $d^2=0$. For a $k$-chain $C$ with $\partial C=0$, called a **cycle**, Stokes gives
+A smooth form $\omega$ is **closed** if $d\omega=0$ and **exact** if $\omega=d\eta$ for a globally defined smooth form $\eta$ on the same domain. We call $\eta$ a primitive. Exact forms are closed because $d^2=0$. For a $k$-chain $C$ with $k\ge1$ and $\partial C=0$, called a **cycle**, Stokes gives
 $$
 \int_Cd\eta=\int_{\partial C}\eta=0.
 $$
@@ -41,7 +41,7 @@ $$
 The minus sign comes from crossing $dt$ once. Integrating the coefficient after $dt$ gives $K(d\omega)=\beta_1-\beta_0-d_x(K\omega)$ by the fundamental theorem. The same calculation omitting the $\alpha$ term handles functions.
 :::
 
-If $\omega$ is closed, the two endpoint pullbacks differ by an exact form. They therefore give equal integrals over every cycle of matching degree in $U$. A deformation through the permitted domain preserves these readings.
+If $\omega$ is closed and has positive degree, the two endpoint pullbacks differ by an exact form. For a closed zero-form the two pullbacks agree. They therefore give equal integrals over every cycle of matching degree in $U$. A deformation through the permitted domain preserves these readings.
 
 ## Contract the domain to a point {#poincare}
 
@@ -86,7 +86,7 @@ for B in [(1,1), (2,-3), (-4,-2)]:
 (2, -3) 0 -6 -6
 (-4, -2) 0 8 8
 ```
-Here $d\eta=2dx\wedge dy$. The difference is twice the signed triangle area. In the homotopy formula the entire form comes from $K(d\eta)$. Checking closedness was indispensable.
+Here $d\eta=2dx\wedge dy$. The broken-path integral minus the straight-path integral is twice the signed area of the triangle. In the homotopy formula the entire form comes from $K(d\eta)$. Checking closedness was indispensable.
 :::
 
 ## Exercises {#exercises}

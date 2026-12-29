@@ -57,7 +57,7 @@ $$
 W_1I_1\alpha=\tfrac12(x\,dy-y\,dx),\qquad
 \alpha-W_1I_1\alpha=\tfrac12d(xy).
 $$
-Both forms have derivative $dx\wedge dy$. They differ inside the triangle. The missing potential $xy/2$ vanishes at all three vertices, so integrating its differential over any full edge gives zero. The data select a unique representative in the three-dimensional Whitney span, while many smooth fields have those same data.
+Both $\alpha$ and $W_1I_1\alpha$ have exterior derivative $dx\wedge dy$. Their difference has zero exterior derivative. The missing potential $xy/2$ vanishes at all three vertices, so integrating its differential over any full edge gives zero. The data select a unique representative in the three-dimensional Whitney span, while many smooth fields have those same data.
 
 ## A shape-dependent error estimate {#estimate}
 
@@ -67,7 +67,7 @@ On any edge the integral of $\alpha-a$ is bounded in magnitude by $Lh^2$. The gr
 $$
 \norm{(\alpha-W_1I_1\alpha)(x)}\le6Lh^2/b .
 $$
-For triangles with $h/b$ uniformly bounded this guarantees first-order accuracy in $h$. If elements become very thin this estimate alone can lose its force.
+For a uniform Lipschitz bound $L$ and triangles with $h/b$ uniformly bounded this guarantees first-order accuracy in $h$. If elements become very thin this estimate alone can lose its force.
 
 ::: compute Recover an average curl
 Scale the reference triangle to legs of length $s$. Take $\alpha=x^2\,dy$. Only its diagonal edge contributes. Integrate along it with Simpson's rule, exact for a quadratic. Compare the reconstructed curl to $2x$ at the centroid and at the far vertex.
@@ -134,7 +134,7 @@ same(integrate(q,(x,0,1-y),(y,0,1)),0)
 ## Check yourself {#quiz}
 
 ```quiz
-? What does $w_{ij}$ pull back to on its own oriented edge over $[0,1]$?
+? What is the pullback of $w_{ij}$ along $t\mapsto(1-t)p_i+tp_j$ for $t\in[0,1]$?
 - [ ] $0$
 - [ ] $t\,dt$
 - [x] $dt$

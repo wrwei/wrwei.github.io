@@ -147,7 +147,7 @@ The cutoff tends to infinity, so the fixed signal tail $\norm{x-P_nx}_2$ tends t
 > The input $e_{n+1}$ always has a full unit of error.
 
 ? What does $n\delta$ bound in the truncated inverse estimate?
-- [x] Amplification of measurement noise
+- [x] The norm of the noise contribution $R_n\eta$ to the reconstruction
 - [ ] The exact size of the signal tail
 - [ ] The norm of the forward operator
 > The largest recovered multiplier is $n$.

@@ -123,7 +123,7 @@ same((Rational(35,19)-Rational(3,2))/2,Rational(13,76))
 ## Exercises {#exercises}
 
 :::: exercise Count the halvings {#ex-3-1} ★
-On $[0,8]$ how many halvings guarantee a midpoint error of at most $1/64$ for a continuous sign-changing function?
+On $[0,8]$ how many halvings guarantee a midpoint error of at most $1/64$ for a continuous function with opposite signs at the endpoints?
 ::: solution
 Require $8/2^{n+1}\le1/64$, so $n\ge8$. The first midpoint before any halving has error bound 4.
 ```check

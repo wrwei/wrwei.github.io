@@ -20,7 +20,7 @@ $$
 F(e^{tX})=e^{tLX}.
 $$
 
-This identity handles different matrix sizes without taking a logarithm. For example $F=\det$ on $GL(n,\mathbb R)$ takes values in $GL(1,\mathbb R)$. Its differential is trace, and the identity recovers the determinant formula of Module 2.
+This identity handles different matrix sizes without taking a logarithm. For example $F=\det$ on $GL(n,\mathbb R)$ takes values in $GL(1,\mathbb R)$. Its differential at the identity is trace, and the identity recovers the determinant formula of Module 2.
 
 ## Conjugation acts on generators {#adjoint}
 

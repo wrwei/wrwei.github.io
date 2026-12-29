@@ -117,7 +117,7 @@ Keep the empty start and set $n=3$. Change the last reading from 2 to 1. Why do 
 
 Every row of $P$ puts mass $1/2$ on one. If that last observation is one, each earlier state receives the same weight, so nothing changes after normalising. A full buffer after just one step from zero is impossible. There we have no conditional distribution to plot.
 
-There is also a way to **generate** paths with a prescribed destination $j$ at time $n$. Define $h_s(i)=(P^{n-s})_{ij}$, the remaining chance of success from $i$ at time $s$. With $h_s(i)>0$ and $s<n$, the next-step law on the conditioned path is
+There is also a way to **generate** paths with a prescribed destination $j$ at time $n$. Define $h_s(i)=(P^{n-s})_{ij}$, the chance of being at $j$ at time $n$ starting from $i$ at time $s$. For $s<n$ with $P(X_s=i)>0$ and $h_s(i)>0$, the next-step law on the conditioned path is
 
 $$
 P(X_{s+1}=k\mid X_s=i,X_n=j)=P_{ik}\frac{h_{s+1}(k)}{h_s(i)}.

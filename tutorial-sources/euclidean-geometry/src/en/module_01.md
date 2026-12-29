@@ -14,7 +14,7 @@ goals:
 
 Stand at $A$ and face your colleague at $B$. Turn $48^\circ$ towards a tower at $C$. At $B$ your colleague faces you and turns $67^\circ$ towards the same tower. Imagine the three points on a flat map, with $C$ above the line through $A,B$. What angle would someone at the tower see between the two of you?
 
-Draw the baseline horizontally. Mark both angles with small arcs **inside** the triangle. The rays $BA$ and $BC$ start at $B$. The angle between them is written $\angle ABC$, with its vertex in the middle. Our measurements are $\angle BAC=48^\circ$ and $\angle ABC=67^\circ$. The question asks for $\angle ACB$.
+Draw the baseline horizontally with $A$ to the left of $B$. Mark both angles with small arcs **inside** the triangle. The rays $BA$ and $BC$ start at $B$. The angle between them is written $\angle ABC$, with its vertex in the middle. Our measurements are $\angle BAC=48^\circ$ and $\angle ABC=67^\circ$. The question asks for $\angle ACB$.
 
 We use ordinary plane geometry. Two distinct points determine one straight line extending both ways. The part between them is a **segment**. We also write $AB$ for its length when doing arithmetic. Three noncollinear points give a triangle. Unless a direction is specified, take the smaller angle between rays, from $0^\circ$ to $180^\circ$. A full turn is $360^\circ$, a straight angle is $180^\circ$ and a right angle is $90^\circ$.
 
@@ -29,7 +29,7 @@ The three interior angles of a plane triangle add to $180^\circ$.
 :::
 
 ::: proof
-Draw the parallel to $AB$ through $C$. Label a point $D$ to the left of $C$ and $E$ to its right on that parallel. With $AC$ as the crossing line, $\angle DCA=\angle BAC$. With $BC$ as the crossing line, $\angle BCE=\angle ABC$. The three adjacent angles below $DE$ fill one straight angle.
+Place the triangle with $A$ left of $B$ on a horizontal line and $C$ above it. Draw the parallel to $AB$ through $C$. Label a point $D$ to the left of $C$ and $E$ to its right on that parallel. With $AC$ as the crossing line, $\angle DCA=\angle BAC$. With $BC$ as the crossing line, $\angle BCE=\angle ABC$. The three adjacent angles below $DE$ fill one straight angle.
 
 $$
 \angle BAC+\angle ACB+\angle ABC=180^\circ.
@@ -39,7 +39,7 @@ $$
 So the tower angle is $180^\circ-48^\circ-67^\circ=65^\circ$. Stretching the baseline while keeping the measured angles fixed changes the distances to the tower. The angle at the tower stays the same. In [Module 4](module_04_EN.html#scale) we will describe exactly how the distances change.
 
 ::: widget name=sight-lines
-The two outer angles at $C$ match the marked angles at the base. Keep $B$ fixed and increase the angle at $A$ by ten degrees. Which angle at $C$ must decrease by the same amount? The horizontal distances rescale to keep the drawing visible.
+The two outer angles at $C$ match the marked angles at the base. Keep the angle at $B$ fixed and increase the angle at $A$ by ten degrees. Which angle at $C$ must decrease by the same amount? The horizontal distances rescale to keep the drawing visible.
 :::
 
 ## An observer who keeps walking {#turn}

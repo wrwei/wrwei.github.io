@@ -17,7 +17,7 @@ lead: When a conclusion changes unexpectedly, trace the record, the conditional 
 
 ## Interpreting uncertainty {#reports}
 
-**Predicting a count from a single posterior mean.** For one Bernoulli item the posterior mean works. A set of items sharing a latent probability has [positive predictive covariance](module_02_EN.html#spread). Integrate the count law or simulate one common probability per replicate.
+**Predicting a count from a single posterior mean.** For one Bernoulli item the posterior mean works. Two conditionally independent items sharing a probability with positive posterior variance have [positive predictive covariance](module_02_EN.html#spread). Integrate the count law or simulate one common probability per replicate.
 
 **Promising pointwise coverage from a credible set.** A [prior average of repeated-sample coverage](module_04_EN.html#coverage) follows from posterior probability under a proper joint model. Coverage at every fixed parameter is a separate property.
 

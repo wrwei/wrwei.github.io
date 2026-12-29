@@ -11,7 +11,7 @@ lead: 使用每条结论时留意量词。枚举清单需要覆盖目标，等�
 | [幂集](module_01_ZH.html#construction) | $S\in\mathcal P(A)\iff S\subseteq A$。 |
 | [集合族](module_01_ZH.html#families) | 并集用 $\exists i$，交集用 $\forall i$。在 $U$ 中空族的结果分别为 $\varnothing$ 和 $U$。 |
 | [纤维](module_02_ZH.html#maps) | $F_b=\{a:f(a)=b\}$。单射要求每个纤维至多有一个元素，满射要求每个纤维至少有一个元素。 |
-| [商集](module_02_ZH.html#quotient) | 设 $\pi(a)=[a]$，则 $h=\bar h\circ\pi$ 当且仅当 $a\sim b$ 蕴含 $h(a)=h(b)$。 |
+| [商集](module_02_ZH.html#quotient) | 设 $\pi(a)=[a]$，存在映射 $\bar h$ 使 $h=\bar h\circ\pi$，当且仅当对任意满足 $a\sim b$ 的一对元素都有 $h(a)=h(b)$。 |
 
 ## 基数与序 {#size}
 

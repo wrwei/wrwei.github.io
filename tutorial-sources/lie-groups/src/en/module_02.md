@@ -3,7 +3,7 @@ title: The matrix exponential
 part: 1
 minutes: 85
 needs: Matrix products, power series and traces
-lead: Start with a constant rate of change and build a whole motion. The scalar exponential gives a guide, but matrix multiplication puts limits on which exponential laws survive.
+lead: Start with a fixed matrix that sends the current state to its velocity. Use it to reconstruct the motion. The scalar exponential gives a guide, but matrix multiplication puts limits on which exponential laws survive.
 goals:
   - Justify the matrix power series and its derivative
   - Prove the exponential law for commuting matrices
@@ -115,7 +115,7 @@ $$
 \det(e^X)=e^{\operatorname{tr}X}.
 $$
 
-Every real exponential has positive determinant. A real trace-zero generator gives a path in $SL(n,\mathbb R)$. For a real skew-symmetric $X$, the transpose identity also gives $(e^{tX})^\top e^{tX}=I$. Its trace is zero, so the path lies in $SO(n)$. This constructs exact group curves from tangent matrices.
+Every real exponential has positive determinant. A real trace-zero generator gives a path in $SL(n,\mathbb R)$. For a real skew-symmetric $X$, the transpose identity also gives $(e^{tX})^\top e^{tX}=I$. The diagonal of $X$ is zero, so its trace is zero. The determinant formula then puts the path in $SO(n)$. This constructs exact group curves from tangent matrices.
 
 ::: compute Approximate one rotation
 For the plane generator $J$ with $J(x,y)=(-y,x)$, multiplication by $J$ is multiplication by $i$ in complex coordinates. Approximate $e^{tJ}$ by a truncated series acting on the first basis vector. Compare position error with the failure to preserve unit length.

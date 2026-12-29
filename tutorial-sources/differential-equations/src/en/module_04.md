@@ -88,7 +88,7 @@ $$
 E'=mm'+dd'=-m^2-3d^2=-2E-2d^2\le-2E.
 $$
 
-At the two proposed starting points the rates are $-1$ and $-3$ respectively. More generally, $(e^{2t}E)'=e^{2t}(E'+2E)\le0$, so $E(t)\le E(0)e^{-2t}$ for $t\ge0$. The pure mean mode attains the bound. The pure difference mode loses its squared distance at three times that exponential rate.
+At the two proposed starting points $E'$ equals $-1$ and $-3$ respectively. The squared distance in the $(m,d)$ plane is $2E$, so its rates are $-2$ and $-6$. More generally, $(e^{2t}E)'=e^{2t}(E'+2E)\le0$, so $E(t)\le E(0)e^{-2t}$ for $t\ge0$. The pure mean mode attains the bound. The pure difference mode loses its squared distance at three times that exponential rate.
 ```check
 e_=(a**2*exp(-2*t)+b**2*exp(-6*t))/2
 same(diff(e_,t)+2*e_,-2*b**2*exp(-6*t))
@@ -108,7 +108,7 @@ $$
 \mathbf y(t)=e^{At}\mathbf y(0)+\int_0^t e^{A(t-s)}\mathbf b(s)\,ds .
 $$
 
-Differentiate the right side. The moving upper limit contributes $\mathbf b(t)$ and all remaining terms equal $A\mathbf y(t)$. This is the matrix version of [the scalar forcing formula](module_02_EN.html#forcing).
+Differentiate the right side. The moving upper limit contributes $\mathbf b(t)$ and all remaining terms equal $A\mathbf y(t)$. For uniqueness, the difference $w$ of two solutions with the same data satisfies $(e^{-At}w)'=0$, hence $e^{-At}w=0$. Multiplication by $e^{At}$ gives $w=0$ since $(e^{At}e^{-At})'=0$ and the product starts at $I$. This is the matrix version of [the scalar forcing formula](module_02_EN.html#forcing).
 
 ::: example A matrix with only one eigenvector direction
 For $A=-I+N$ where $N=\begin{pmatrix}0&1\\0&0\end{pmatrix}$, we have $N^2=0$. Since $-I$ and $N$ commute, $e^{At}=e^{-t}(I+tN)$. Starting at $(0,1)^\mathsf T$ gives $e^{-t}(t,1)^\mathsf T$. The factor of $t$ recalls the repeated-root oscillator.

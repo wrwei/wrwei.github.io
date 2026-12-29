@@ -43,7 +43,7 @@ $$
 \frac{1}{n!}\sum_\pi s(\pi)=\sum_v\frac{1}{d(v)+1}.
 $$
 
-If every order had fewer marks than this average, their sum would be smaller than itself. At least one order reaches the average, and its integer size is at least the ceiling.
+If every order had fewer marks than this average, their sum would be smaller than itself. At least one order meets or exceeds the average, and its integer size is at least the ceiling.
 :::
 
 This is also an expectation argument. For a uniformly chosen order, write the count as a sum of zero–one indicators. The mean of the sum equals the sum of the means by the finite count above. The marks at adjacent vertices cannot both occur, so assuming independence would be a mistake.

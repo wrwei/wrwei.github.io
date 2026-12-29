@@ -59,7 +59,7 @@ Inspect specimen 1. Why does the whole equation still fail? Find two different e
 ## What is the structure behind a lookup? {#category}
 
 ::: definition Category
-A **category** $\mathcal C$ has objects and, for each ordered pair $A,B$, arrows $f:A\to B$, also called **morphisms**. We use categories where these arrows form a set $\mathcal C(A,B)$, the **hom-set**. A category may have a collection of objects too large to be a set. A category is **small** when its objects and arrows form sets.
+A **category** $\mathcal C$ has objects and arrows, also called **morphisms**. Each arrow $f:A\to B$ has a source $A$ and a target $B$. For each ordered pair of objects $A,B$, we require the arrows from $A$ to $B$ to form a set $\mathcal C(A,B)$, the **hom-set**. It can be empty when $A\ne B$. A category may have a collection of objects too large to be a set. A category is **small** when its objects and arrows form sets.
 
 Every object $A$ has an identity arrow $1_A:A\to A$. Given $f:A\to B$ and $g:B\to C$, their composite $g\circ f:A\to C$ is specified. For every further $h:C\to D$, require
 

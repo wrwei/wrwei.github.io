@@ -192,7 +192,7 @@ same(1+2*Rational(3,8)/(1-Rational(3,8)),Rational(11,5))
 ## Check yourself {#quiz}
 
 ```quiz
-? What does a larger Monte Carlo run directly reduce under independent sampling?
+? For independent posterior draws of a quantity with finite positive variance, what does a longer Monte Carlo run directly reduce?
 - [ ] The posterior variance of the parameter
 - [ ] The discrepancy between the model and reality
 - [x] The simulation variance of the sample average

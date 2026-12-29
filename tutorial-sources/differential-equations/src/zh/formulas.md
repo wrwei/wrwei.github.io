@@ -5,7 +5,7 @@ lead: 根据方程、给定条件与研究区间选择方法。
 
 ## 一个未知函数与一个自变量 {#scalar}
 
-**[可分离变量方程](module_01_ZH.html#separation)。** 对 $y'=g(t)h(y)$，先保留满足 $h(y)=0$ 的全部常值解。在 $h$ 非零的解分支上，
+**[可分离变量方程](module_01_ZH.html#separation)。** 对 $y'=g(t)h(y)$，设 $g,h$ 连续。先保留满足 $h(y)=0$ 的全部常值解。在 $h$ 非零的解分支上，
 
 $$
 \int_{y_0}^{y(t)}\frac{du}{h(u)}=\int_{t_0}^t g(s)\,ds.

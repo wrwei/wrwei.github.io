@@ -41,7 +41,13 @@ $$
 [\widetilde X,\widetilde Y](g)=g(XY-YX).
 $$
 
-The bracket of smooth fields is a tangent field, so evaluating at $I$ proves that $[X,Y]=XY-YX$ lies in $\mathfrak g$. This matrix **commutator** is bilinear, antisymmetric and satisfies the Jacobi identity by expanding the products. A real vector space with such a bracket is a **Lie algebra**. Ordinary matrix multiplication need not keep us in the tangent space.
+The bracket of smooth fields is a tangent field, so evaluating at $I$ proves that $[X,Y]=XY-YX$ lies in $\mathfrak g$. This matrix **commutator** is bilinear and antisymmetric. It satisfies the **Jacobi identity**
+
+$$
+[X,[Y,Z]]+[Y,[Z,X]]+[Z,[X,Y]]=0.
+$$
+
+Indeed $[X,[Y,Z]]=XYZ-XZY-YZX+ZYX$. Add the other two cyclic permutations. Each ordered triple product occurs once with each sign. A real vector space with such a bracket is a **Lie algebra**. Ordinary matrix multiplication need not keep us in the tangent space.
 
 ::: example Three trace-zero directions
 In $\mathfrak{sl}(2,\mathbb R)$ use $E=E_{12}$, $F=E_{21}$ and $H=\operatorname{diag}(1,-1)$. Direct multiplication gives

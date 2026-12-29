@@ -43,7 +43,7 @@ b(u)=
 \qquad s=R^2-\|u-a\|^2.
 $$
 
-Smoothness follows since every derivative on the positive side is an exponential times a polynomial in $1/s$ and tends to zero at the join. Compactness selects finitely many balls covering $K$. Their bumps $b_i$ have sum $B$ positive on $K$. For nonempty $K$ choose $0<\epsilon<\min_K B$. Use a smooth cutoff $\eta$ zero for $B\le\epsilon/2$ and one for $B\ge\epsilon$. One choice as a function of a real variable $t$ uses the same one-variable bump profile $h(s)$ above.
+Write $b(u)=h(s(u))$. For $s>0$, each derivative of the one-variable function $h$ is $\exp(-1/s)$ times a polynomial in $1/s$, so it tends to zero as $s$ decreases to zero. The extension by zero is smooth, and composing with $s(u)$ preserves smoothness. Compactness selects finitely many balls covering $K$. Their bumps $b_i$ have sum $B$ positive on $K$. For nonempty $K$ choose $0<\epsilon<\min_K B$. Use a smooth cutoff $\eta$ zero for $B\le\epsilon/2$ and one for $B\ge\epsilon$. One choice as a function of a real variable $t$ uses the same function $h$.
 
 $$
 \eta(t)=\frac{h(t-\epsilon/2)}

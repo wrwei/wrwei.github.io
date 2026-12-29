@@ -137,7 +137,7 @@ $$
 \abs{\Delta\lambda}\le\varepsilon/2,\qquad
 \abs{\Delta\Gamma}\le4\varepsilon+4(\varepsilon/2)=6\varepsilon .
 $$
-三角形边界和的误差至多为 $3\varepsilon$，预测值 $2\lambda$ 的误差至多为 $\varepsilon$。若面残差超过 $4\varepsilon$，就与模型和误差限不相容。较小的残差只满足了必要条件。模型偏差可能互相抵消，而加入一组一致的顶点差可以改变恢复的势，却不改变任一闭路检验。
+三角形边界和的误差至多为 $3\varepsilon$，预测值 $2\lambda$ 的误差至多为 $\varepsilon$。若任一面残差的绝对值超过 $4\varepsilon$，就与模型和误差限不相容。满足此界只是必要条件。模型偏差可能互相抵消，而加入一组一致的顶点差可以改变恢复的势，却不改变任一闭路检验。
 
 ## 练习 {#exercises}
 

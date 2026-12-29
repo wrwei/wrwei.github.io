@@ -114,7 +114,7 @@ For $a>0$ the answer is $[4-a,4+a]$. At $a=0$ only $x=4$ remains. For $a<0$ ther
 ```quiz
 ? When can you divide both sides of an equation by $x$ without losing a possible solution?
 - [ ] Whenever there is an $x$ on each side
-- [x] After excluding zero or handling it separately
+- [x] After proving $x=0$ cannot solve the original equation or checking that case separately
 - [ ] Only when $x$ is positive
 > Division is reversible for every nonzero divisor.
 

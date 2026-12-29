@@ -3,7 +3,7 @@ title: Group actions by matrices
 part: 1
 minutes: 75
 needs: Finite groups, group actions, bases and matrix multiplication
-lead: Place a reading at each of the three corners of a triangle. A rotation moves all three readings, while a reflection reverses the order. Encode these moves in matrices and find which parts of the group law can be checked on a few generators.
+lead: Place a reading at each of the three corners of an equilateral triangle. A turn through 120 degrees moves all three readings, while a reflection reverses the order. Encode these moves in matrices and find which parts of the group law can be checked on a few generators.
 goals:
   - Construct a representation from an action on a finite set
   - Verify the relations of the triangle generators

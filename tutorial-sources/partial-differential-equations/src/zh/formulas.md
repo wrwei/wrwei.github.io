@@ -39,7 +39,7 @@ $$
 
 ## 时间推进 {#numerics}
 
-[热方程显式格式](module_08_ZH.html#grid)使用权重 $(r,1-2r,r)$，其中 $r=\kappa\tau/h^2$。当 $0<r\le1/2$ 时满足最大值原理。若边界值精确并满足所述光滑条件，时刻 $t_m\le T$ 的[网格误差](module_08_ZH.html#convergence)满足
+[热方程显式格式](module_08_ZH.html#grid)使用权重 $(r,1-2r,r)$，其中 $r=\kappa\tau/h^2$。当 $0<r\le1/2$ 时满足最大值原理。在此步长限制下，若边界值精确且解满足所述光滑条件，时刻 $t_m\le T$ 的[网格误差](module_08_ZH.html#convergence)满足
 $$
 \norm{e^m}_\infty\le\norm{e^0}_\infty+T\left(\frac\tau2\norm{u_{tt}}_\infty+
 \frac{\kappa h^2}{12}\norm{u_{xxxx}}_\infty\right).

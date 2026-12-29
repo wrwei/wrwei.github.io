@@ -161,7 +161,7 @@ same(integrate((1-s/10)**5,(s,0,10)),Rational(10,6))
 ::::
 
 :::: exercise Merge two independent sources {#ex-4-3} ★★★
-Sources send three and two packets per minute according to independent Poisson processes. Given seven total arrivals in a minute, find the probability that exactly four came from the first source.
+Two independent Poisson sources have rates of three and two packets per minute. Given seven total arrivals in a minute, find the probability that exactly four came from the first source.
 ::: solution
 Divide the joint probability of counts four and three by the probability of seven at combined rate five. Exponentials cancel, leaving $\binom74(3/5)^4(2/5)^3=0.290304$.
 ```check
@@ -189,7 +189,7 @@ same(ratio_,Rational(290304,10**6))
 
 ? How may a Poisson stream be split into two independent Poisson streams?
 - [ ] Alternate destinations.
-- [x] Use independent labels independent of the arrival times.
+- [x] Assign independent labels with fixed probabilities, independently of the arrival times.
 - [ ] Route according to the previous gap length.
 > The factorisation requires independent labels with fixed probabilities.
 ```

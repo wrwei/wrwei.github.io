@@ -91,7 +91,7 @@ $$
 x(t)=\tfrac14 t\sin(2t).
 $$
 
-The oscillation envelope grows linearly. Energy keeps entering an ideal lossless model. This is undamped resonance.
+The oscillation envelope grows linearly. At times $t=n\pi$ with $n=0,1,\ldots$, we have $x=0$ and $x'=t/2$. The energy per unit mass at these times grows as $t^2/8$, even though instantaneous input power can change sign. This is undamped resonance.
 ```check
 res_=t*sin(2*t)/4
 same(diff(res_,t,2)+4*res_,cos(2*t))

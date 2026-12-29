@@ -96,7 +96,7 @@ The two directed arcs are distinct resources in the network. A decomposition cou
 :::: exercise A finite substitute for infinity {#ex-4-2} ★★
 For nonadjacent endpoints, would capacity $n-1$ work on the connections in the split graph? What about capacity one?
 ::: solution nocheck
-Yes for $n-1$, because it exceeds $n-2$. With capacity one a minimum cut can use an original connection. On the chain $s,a,t$, cutting the arc from $s$ to the incoming half of $a$ is already a minimum cut. Reading off split arcs alone would then return an empty set. The larger capacity prevents this ambiguity.
+Yes for $n-1$, because it exceeds $n-2$. Unit capacities still give the correct maximum flow value. Every original edge has an internal endpoint because $s,t$ are nonadjacent, so internally disjoint paths cannot share an edge. Conversely, the split arcs still force the paths extracted from an integral flow to have distinct internal vertices. However, with capacity one a minimum cut can use an original connection. On the chain $s,a,t$, cutting the arc from $s$ to the incoming half of $a$ is already a minimum cut. Reading off split arcs alone would then return an empty set. The larger capacity prevents this ambiguity.
 :::
 ::::
 

@@ -84,7 +84,7 @@ for length, order, count in sorted(results):
 (2, 0, 1) 18.1893 2
 ```
 
-Sorting uses the unrounded lengths. Orientation tests here are exact integer calculations. The proof with the triangle inequality also covers configurations with irrational distances too close for this floating-point comparison to distinguish.
+Sorting uses the floating-point lengths before rounding them for display. Orientation tests here are exact integer calculations. The proof with the triangle inequality also covers configurations with irrational distances too close for this floating-point comparison to distinguish.
 :::
 
 ::: widget name=untangle

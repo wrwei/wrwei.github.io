@@ -69,7 +69,7 @@ Every exponent in $m^2$ equals twice the corresponding exponent in $m$. Converse
 ## Exercises {#exercises}
 
 :::: exercise Third clock {#ex-3-1} ★
-When will the clocks with periods 72, 90 and 48 minutes next chime together?
+Three clocks with periods 72, 90 and 48 minutes chime together now. How long until they next chime together?
 ::: solution
 Since $48=2^4\cdot3$, only the largest exponent of 2 increases. The new least common multiple is $2^4\cdot3^2\cdot5=720$ minutes, or twelve hours.
 ```check
@@ -108,7 +108,7 @@ Each prime occurs in at most one factor. Its exponent there equals the even tota
 - [x] 3
 - [ ] 5
 - [ ] 8
-> The common divisor uses the smaller exponent.
+> The greatest common divisor uses the smaller exponent.
 
 ? For positive $a,b$, when does the least common multiple equal $ab$?
 - [ ] When both are even

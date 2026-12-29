@@ -107,7 +107,7 @@ The second number is the remaining energy, and the third is a numerical balance 
 :::: exercise A radial test {#ex-5-1} ★
 For $\dot x=-x^3-y$, $\dot y=x-y^3$ use $V=(x^2+y^2)/2$ to determine the basin of the origin.
 ::: solution
-We obtain $\dot V=-x^4-y^4<0$ off zero. Every closed ball centred at zero is a compact invariant sublevel set. Apply the strict decrease argument to each such ball to obtain convergence from every point in the plane.
+We obtain $\dot V=-x^4-y^4<0$ off zero. Every closed ball centred at zero is a compact forward invariant sublevel set. Apply the strict decrease argument to each such ball to obtain convergence from every point in the plane.
 ```check
 same(x*(-x**3-y)+y*(x-y**3),-x**4-y**4)
 ```

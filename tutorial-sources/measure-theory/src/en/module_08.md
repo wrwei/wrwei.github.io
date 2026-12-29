@@ -90,6 +90,8 @@ The remainder $\rho(A)=\nu(A)-\int_A h\,\dd\mu$ is a positive measure by the can
 If $h,k$ both represent $\nu$, their integrals agree on $A=\{h>k\}$. The nonnegative difference on $A$ has integral zero, so $\mu(A)=0$ by Module 5. Reverse the roles for $\{k>h\}$ to prove uniqueness almost everywhere.
 :::
 
+The finiteness assumptions matter for this proof. Without any restriction on the measures, uniqueness can fail. On a one-point space with $\mu(X)=\nu(X)=\infty$, both $h=1$ and $h=2$ represent $\nu$ and they disagree on the whole space.
+
 The ratio of point masses from the start of the lesson has become a function determined by its integrals over sets. This remains meaningful when all the individual point masses vanish.
 
 ## Exercises {#exercises}
@@ -134,7 +136,7 @@ For every measurable $A$, $\eta(A)=\int\mathbf1_A k\,\dd\nu=\int\mathbf1_A kh\,\
 - [ ] It makes all candidates constant.
 > The maximum qualifies after splitting a test set according to the larger function.
 
-? In what sense is the density unique?
+? In the Radon–Nikodym theorem for finite measures, in what sense is the density unique?
 - [ ] At every point in the space
 - [ ] Only at atoms
 - [x] Up to equality almost everywhere for the reference measure

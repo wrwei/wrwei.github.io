@@ -137,7 +137,7 @@ $$
 \abs{\Delta\lambda}\le\varepsilon/2,\qquad
 \abs{\Delta\Gamma}\le4\varepsilon+4(\varepsilon/2)=6\varepsilon .
 $$
-A triangle sum has error at most $3\varepsilon$ and the predicted $2\lambda$ has error at most $\varepsilon$. A face residual above $4\varepsilon$ is inconsistent with the model and that error budget. A smaller residual is only a necessary check. Model discrepancies can cancel, and adding consistent vertex differences would change the recovered potential without altering any loop test.
+A triangle sum has error at most $3\varepsilon$ and the predicted $2\lambda$ has error at most $\varepsilon$. If the absolute value of any face residual exceeds $4\varepsilon$, the readings are inconsistent with the model and that error budget. Staying within this bound is only a necessary condition. Model discrepancies can cancel, and adding consistent vertex differences would change the recovered potential without altering any loop test.
 
 ## Exercises {#exercises}
 

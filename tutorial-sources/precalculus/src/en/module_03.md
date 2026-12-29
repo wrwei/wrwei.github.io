@@ -84,7 +84,7 @@ Take $f(x)=1/x$. Then $g(x)=4-2/(x-3)$ excludes $x=3$ and can never equal 4. For
 ## Exercises {#exercises}
 
 :::: exercise Composition changes the domain {#ex-3-1} ★
-Find the real domain of $1/\sqrt{5-2x}$. What would change if the square root were in the numerator instead?
+Find the real domain of $1/\sqrt{5-2x}$. How does this compare with the domain of $\sqrt{5-2x}$ alone?
 ::: solution nocheck
 A square root in the denominator must be strictly positive, so $5-2x>0$ gives $x<5/2$. The square root alone permits zero and adds the endpoint $5/2$.
 :::

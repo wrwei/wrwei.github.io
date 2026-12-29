@@ -14,7 +14,7 @@ goals:
 
 Imagine sliding a sheet of squared paper across a desk. Each point changes coordinates but the length of every segment drawn on the paper stays the same. Flipping the sheet over also preserves lengths. How can you tell these moves apart?
 
-Use column vectors in $\R^2$. Write $u\cdot v=u^\mathsf T v$ and $\|u\|=\sqrt{u\cdot u}$. The Euclidean distance between points $p$ and $q$ is $\|p-q\|$. The two coordinates of the difference are the legs of a right triangle.
+Use column vectors in $\R^2$. Write $u\cdot v=u^\mathsf T v$ and $\|u\|=\sqrt{u\cdot u}$. The Euclidean distance between points $p$ and $q$ is $\|p-q\|$. When both coordinate differences are nonzero, their absolute values are the leg lengths of a right triangle. If one vanishes, the distance is the absolute value of the other.
 
 ::: definition Isometry
 An isometry between two spaces with distances is a bijection preserving every pairwise distance. For a motion $f$ of the plane we require
@@ -40,7 +40,7 @@ The marker argument gives $A^\mathsf T A=I$, so $A^{-1}=A^\mathsf T$. Write $w=f
 Conversely, the proposed map has inverse $q\mapsto A^\mathsf T(q-b)$. For $v=p-q$ its squared output distance is $v^\mathsf T A^\mathsf T A v=v^\mathsf T v$. Taking nonnegative square roots finishes the proof.
 :::
 
-The three markers determine a unique rigid candidate. An unknown map could agree there and move a fourth point incorrectly. To certify the entire map, check the formula on the whole plane or use a prior guarantee that the map is affine.
+If all three pairwise distances are preserved, the markers determine a unique rigid candidate. If any distance changes, no isometry fits. An unknown map could agree there and move a fourth point incorrectly. To certify the entire map, check the formula on the whole plane or use a prior guarantee that the map is affine.
 
 ## Left and right {#orientation}
 
@@ -92,7 +92,7 @@ Only the reflection reverses orientation. The third map keeps area but fails the
 ## Exercises {#exercises}
 
 :::: exercise Find a mirror {#ex-1-1} ★
-Find the fixed points and determinant of $f(x,y)=(x,6-y)$. Is it an isometry?
+Find the fixed points and the determinant of the linear part of $f(x,y)=(x,6-y)$. Is it an isometry?
 ::: solution
 Solving $y=6-y$ gives the line $y=3$, with $x$ free. The matrix $\operatorname{diag}(1,-1)$ is orthogonal with determinant $-1$. The map reflects across this line.
 ```check

@@ -25,7 +25,7 @@ $$
 
 ## 希尔伯特空间几何 {#geometry}
 
-对[标准正交列](module_05_ZH.html#bessel)，有 $\sum_j\abs{\langle x,e_j\rangle}^2\le\norm x^2$。若张成空间稠密，对每个 $x$ 都取等号。[闭子空间](module_06_ZH.html#projection) $M$ 的最近点映射满足 $x-P_Mx\perp M$ 且 $\norm{P_M}\le1$。
+对[标准正交列](module_05_ZH.html#bessel)，有 $\sum_j\abs{\langle x,e_j\rangle}^2\le\norm x^2$。若张成空间稠密，对每个 $x$ 都取等号。希尔伯特空间中[闭子空间](module_06_ZH.html#projection) $M$ 的最近点映射满足 $x-P_Mx\perp M$ 且 $\norm{P_M}\le1$。
 
 对实希尔伯特空间，每个有界线性泛函都形如 $F(x)=\langle x,y\rangle$，其中 $\norm F=\norm y$。伴随算子满足 $\langle Ax,y\rangle=\langle x,A^*y\rangle$。最小二乘解满足 $A^*Ax=A^*b$。
 

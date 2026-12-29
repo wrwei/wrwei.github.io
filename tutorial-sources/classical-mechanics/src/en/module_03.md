@@ -83,7 +83,7 @@ All three collisions have the same total momentum. Their separation speeds are z
 
 ## A glancing impact {#normal}
 
-For two smooth disks take a unit normal $\mathbf n$ from centre 1 towards centre 2 at contact. Assume an instantaneous, frictionless impact. Only the normal component $d=(\mathbf u_1-\mathbf u_2)\cdot\mathbf n>0$ enters the restitution law. An impulse $-J\mathbf n$ acts on body 1 and $J\mathbf n$ on body 2. Projecting the resulting relative velocity gives
+For two smooth disks take a unit normal $\mathbf n$ from centre 1 towards centre 2 at contact. Assume the mass centre of each disk is its geometric centre, and use centre velocities. The instantaneous frictionless contact impulse then passes through both mass centres and leaves their spins unchanged. Neglect external impulses on each disk separately. Cancellation of their sum alone would only control total momentum. Only the normal component $d=(\mathbf u_1-\mathbf u_2)\cdot\mathbf n>0$ enters the restitution law. An impulse $-J\mathbf n$ acts on body 1 and $J\mathbf n$ on body 2. Projecting the resulting relative velocity gives
 $$
 d-J(1/m_1+1/m_2)=-ed,\qquad J=\mu(1+e)d .
 $$

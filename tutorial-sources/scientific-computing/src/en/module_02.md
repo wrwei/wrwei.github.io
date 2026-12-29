@@ -86,7 +86,7 @@ Each row starts with capacity. In this model the grouped scan reaches the row-or
 :::
 
 ::: widget name=cache-rows
-Scan an aligned row-major $8\times8$ array in groups of four rows, visiting the columns of each group in order. The tiles show element offsets coloured by the outcome of each read. The outlined tile is the current read. Predict what happens at read 5 if three cache blocks fit. Then allow a fourth block. How many misses does that one slot save over all 64 reads?
+Scan an aligned row-major $8\times8$ array in groups of four rows, visiting the columns of each group in order. Each block holds $B=4$ consecutive elements. The tiles show element offsets coloured by the outcome of each read. The outlined tile is the current read. Predict what happens at read 5 if three cache blocks fit. Then allow a fourth block. How many misses does that one slot save over all 64 reads?
 
 The first four offsets are $0,8,16,24$, in blocks $0,2,4,6$. Read 5 asks for offset $1$ in block $0$. With three slots the fourth read evicted that block. The cycle repeats, giving 64 misses. With four slots each block is fetched once, so there are 16 misses, saving 48. Try five rows per group with four slots. The last group has only three rows, so the total is $5\cdot8+3\cdot2=46$ misses. That partial group explains why the full-scan count need not be either extreme.
 :::

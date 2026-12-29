@@ -147,7 +147,7 @@ Multiply $E_\lambda[g(T)]=0$ by $e^\lambda$. Then $\sum_{k\ge0}g(k)\lambda^k/k!=
 :::: exercise An open interval in the wrong dimension {#ex-3-3} ★★★
 Take two independent $N(\theta,\theta^2)$ observations with $\theta>0$. Show that $S=X_1+X_2$ and $Q=X_1^2+X_2^2$ together are sufficient but incomplete. Test $3Q-2S^2$.
 ::: solution
-The log density depends on the data through $-Q/(2\theta^2)+S/\theta$, giving sufficiency. Since $E[Q]=4\theta^2$ and $E[S^2]=2\theta^2+4\theta^2=6\theta^2$, the test function has mean zero. It is positive on a neighbourhood of $(1,0)$ of positive probability. The natural parameter pair $(1/\theta,-1/(2\theta^2))$ follows a curve. A scalar physical parameter has not created the one-statistic family of the theorem.
+The log density depends on the data through $-Q/(2\theta^2)+S/\theta$, giving sufficiency. Since $E[Q]=4\theta^2$ and $E[S^2]=2\theta^2+4\theta^2=6\theta^2$, the test function has mean zero. At $(X_1,X_2)=(1,0)$ we have $S=Q=1$, so $3Q-2S^2=1$. By continuity the function stays positive on a neighbourhood of this sample, which has positive probability. The natural parameter pair $(1/\theta,-1/(2\theta^2))$ follows a curve. A scalar physical parameter has not created the one-statistic family of the theorem.
 ```check
 same(3*(4*theta**2)-2*(2*theta**2+4*theta**2),0)
 same((3*(x**2+y**2)-2*(x+y)**2).subs({x:1,y:0}),1)
@@ -165,10 +165,10 @@ same((3*(x**2+y**2)-2*(x+y)**2).subs({x:1,y:0}),1)
 > The second derivative of the log moment generating function at zero gives the variance.
 
 ? What does completeness rule out?
-- [x] A nonzero function of the statistic with expectation zero throughout the model
+- [x] A function of the statistic with mean zero throughout the model that is nonzero with positive probability under some law in the family
 - [ ] A sufficient statistic with nonzero variance
 - [ ] Any biased estimator
-> A zero-mean function must vanish almost surely under each law.
+> A function of the statistic with mean zero under every law must vanish almost surely under each law.
 
 ? Which restriction can destroy completeness of a binomial count with two trials?
 - [ ] Allowing all success probabilities strictly between zero and one

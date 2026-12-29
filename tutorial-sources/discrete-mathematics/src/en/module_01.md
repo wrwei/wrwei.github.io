@@ -35,7 +35,7 @@ We take $0!=1$. There is one empty subset and one way to order its elements.
 
 Number the people from 1 through $n$. Write a 1 for a person selected and a 0 for a person left out. For instance $\{1,3,4\}$ becomes 10110 when $n=5$. The locations of the ones recover the original subset. This reversible pairing is a **bijection**, so the number of strings of length $n$ with $k$ ones is also $\binom nk$.
 
-All binary strings together number $2^n$. Splitting them by the number of ones proves $\sum_{k=0}^n\binom nk=2^n$. The cases are disjoint because a string has only one number of ones.
+The binary strings of length $n$ together number $2^n$. Splitting them by the number of ones proves $\sum_{k=0}^n\binom nk=2^n$. The cases are disjoint because a string has only one number of ones.
 
 ## Count a marked subset twice {#captain}
 

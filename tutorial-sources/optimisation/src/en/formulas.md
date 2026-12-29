@@ -17,7 +17,7 @@ $$
 b^\top p-c^\top z=p^\top(b-Az)+z^\top(A^\top p-c)\ge0.
 $$
 
-For an [equality-constrained quadratic](module_04_EN.html#nullspace), take a feasible $x_0$ and a basis matrix $Z$ for $\ker A$. If $Z^\top QZ$ is positive definite, solve $Z^\top QZt=-Z^\top(Qx_0+c)$ and use $x_*=x_0+Zt$.
+For an [equality-constrained quadratic](module_04_EN.html#nullspace), write the objective as $x^\top Qx/2+c^\top x$ with symmetric $Q$ and the constraints as $Ax=b$. Take a feasible $x_0$ and a basis matrix $Z$ for $\ker A$. If $Z^\top QZ$ is positive definite, solve $Z^\top QZt=-Z^\top(Qx_0+c)$ and use $x_*=x_0+Zt$.
 
 For [convex minimisation](module_05_EN.html#kkt) with differentiable convex $f,g_i$ and affine equalities, check feasibility, $\lambda_i\ge0$, $\lambda_i g_i(x)=0$ and $\nabla f+\sum_i\lambda_i\nabla g_i+A^\top\nu=0$. These suffice for optimality.
 

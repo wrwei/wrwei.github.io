@@ -130,7 +130,7 @@ assert Rational(5,251) < Rational(1,50)
 ::::
 
 :::: exercise 步子小，距离大 {#ex-2-3} ★★★
-证明 $a_n=\sqrt n$ 的相邻两项之差趋于零，却不满足柯西条件。
+假设每个正整数都有正平方根。证明 $a_n=\sqrt n$ 的相邻两项之差趋于零，却不满足柯西条件。
 ::: solution nocheck
 有理化得 $a_{n+1}-a_n=1/(\sqrt{n+1}+\sqrt n)\le1/\sqrt n$，当 $n>1/\varepsilon^2$ 时小于 $\varepsilon$。然而无论 $n$ 多大，都有 $\abs{a_{4n}-a_n}=\sqrt n\ge1$，因此容许误差取 $1$ 时就无法达标。
 :::

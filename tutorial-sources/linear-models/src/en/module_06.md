@@ -101,7 +101,7 @@ same(2*Rational(9,10),Rational(9,5))
 ::::
 
 :::: exercise A design with coarse p-values {#ex-6-3} ★★★
-For five independently randomised pairs, can the two-sided absolute-sum randomisation test reject at 5%? Assume every allocation and its sign reversal are both included.
+For five pairs randomised by independent fair coin tosses, can the two-sided absolute-sum randomisation test reject at 5%? Assume every allocation and its sign reversal are both included.
 ::: solution
 There are $2^5=32$ assignments. The observed pattern and its complete reversal tie, so the p-value is at least $2/32=0.0625$. No outcome reaches the required threshold for this nonrandomised decision rule.
 ```check

@@ -136,7 +136,7 @@ same(Matrix([[1,1],[1,-1]]).inv()*Matrix([4,1]),Matrix([5,3])/2)
 - [ ] Divide by the number of observations.
 > The pressure code moves from minus one to plus one.
 
-? Why does a half fraction need extra assumptions?
+? Why do we need an extra assumption to interpret the $a$ coefficient as the main coefficient in the $c=ab$ half fraction?
 - [x] Some model columns agree on the chosen rows.
 - [ ] The responses cannot be measured.
 - [ ] The order must be alphabetical.

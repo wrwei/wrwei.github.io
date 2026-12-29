@@ -35,7 +35,7 @@ Consequently $\sqrt\delta\,T_\delta\to\pi$ for fixed $a$. Long residence in an e
 
 For the **transcritical** example $\dot x=x(\mu-x)$ the branches $x=0$ and $x=\mu$ exist for every real parameter. The derivatives there are $\mu$ and $-\mu$. Thus when $\mu<0$ the zero branch attracts and the other repels. For $\mu>0$ their roles swap. At the crossing the equation is again $\dot x=-x^2$.
 
-If $x$ denotes a nonnegative population, $[0,\infty)$ is forward invariant by uniqueness and the negative part of the second branch is outside the model. On that restricted state space the zero equilibrium is asymptotically stable also at $\mu=0$. Always draw the admissible state space with the diagram.
+If $x$ denotes a nonnegative population, uniqueness prevents crossing zero. For $x>\max(0,\mu)$ the rate is negative, so all nonnegative starts are also bounded forwards. This gives forward existence on $[0,\infty)$ in time. The negative part of the second branch lies outside the model. On that restricted state space the zero equilibrium is asymptotically stable also at $\mu=0$. Always draw the admissible state space with the diagram.
 
 ## Symmetry creates a pair of choices {#pitchfork}
 

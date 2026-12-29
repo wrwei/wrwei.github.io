@@ -153,7 +153,7 @@ same(D_.col_join(Matrix([[1,0,1,0]])).rank(),4)
 - [ ] The observed responses form a straight line.
 > Known nonlinear transformations can be columns of the design.
 
-? Two least-squares solutions differ by a vector in which space?
+? Which space must contain the difference between any two least-squares solutions for the same design and response?
 - [ ] The column space of the design
 - [ ] The row space of the design
 - [x] The null space of the design

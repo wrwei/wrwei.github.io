@@ -44,7 +44,7 @@ If the same degree and predictors were specified in advance, averaging the squar
 
 ## A change in all fitted values {#influence}
 
-**Cook's distance** compares the two fits at all original design rows. With $s^2$ from the full model, the deletion identity gives
+**Cook's distance** compares the two fits at all original design rows. When the full model gives $s^2>0$, the deletion identity gives
 
 $$
 D_i=\frac{\|X\hat\beta-X\hat\beta_{(-i)}\|^2}{p s^2}=\frac{e_i^2}{p s^2}\frac{h_i}{(1-h_i)^2}.

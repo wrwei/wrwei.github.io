@@ -17,6 +17,6 @@ lead: Review the meaning of each term and follow the link to a worked example.
 | [Slope](module_04_EN.html#lines) | 斜率 | Vertical change per unit of horizontal change on a nonvertical line. |
 | [Radian](module_05_EN.html#radians) | 弧度 | The angle unit obtained by dividing arc length by radius. |
 | [Amplitude](module_06_EN.html#wave) | 振幅 | Half the difference between maximum and minimum for a sinusoidal wave. |
-| [Period](module_06_EN.html#wave) | 周期 | A positive shift after which all values repeat. |
+| [Period](module_06_EN.html#wave) | 周期 | A positive shift after which all values repeat. The smallest such shift, when it exists, is the fundamental period. |
 | [Logarithm](module_07_EN.html#log) | 对数 | The exponent needed to reach a given positive value from the chosen base. |
 | [Common ratio](module_08_EN.html#squares) | 公比 | The fixed factor used to obtain each term from its predecessor. |

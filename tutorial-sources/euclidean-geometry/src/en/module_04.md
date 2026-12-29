@@ -45,7 +45,7 @@ Two triangles are **similar** if their corresponding angles agree and their corr
 
 To see why, the third angles agree by the triangle sum. Compare a pair of corresponding sides. If they are equal, ASA gives congruence. Otherwise let $AB$ be the longer of the two and mark the shorter length as $AD$. Construct $E$ as above. The angles of $\triangle ADE$ match those of $\triangle ABC$ by parallelism, so ASA makes $\triangle ADE$ congruent to the smaller triangle. The parallel section theorem now gives every side ratio.
 
-If all corresponding length ratios are $k$ from large to small, meaning $AD=k\,AB$, then the area fraction is $k^2$. Indeed, $[ADE]/[ABE]=AD/AB=k$ by the common height from $E$, and $[ABE]/[ABC]=AE/AC=k$ by the common height from $B$. Multiply the two equalities. Reversing the comparison also handles enlargements.
+If the ratio of each shorter side to its longer counterpart is $k$, meaning $AD=k\,AB$, then the area fraction is $k^2$. Indeed, $[ADE]/[ABE]=AD/AB=k$ by the common height from $E$, and $[ABE]/[ABC]=AE/AC=k$ by the common height from $B$. Multiply the two equalities. Reversing the comparison also handles enlargements.
 
 ::: example Match the heights to the heights nocheck
 Let the unknown tree height be $h$. Write a ratio of two **heights** and a ratio of two **shadows**, in the same order. Then $h/1.5=14/2$, so $h=10.5$ metres. The two triangle areas have ratio $7^2=49$.

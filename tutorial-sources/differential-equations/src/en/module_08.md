@@ -180,7 +180,7 @@ same([W_.subs(x,r_) for r_ in [pi/2,pi/4]],[0,cos(2*t)])
 ## Check yourself {#quiz}
 
 ```quiz
-? Which profile moves to the right for $c>0$?
+? For $c>0$, which formula translates any initial profile $f$ to the right at speed $c$?
 - [ ] $f(x+ct)$
 - [x] $f(x-ct)$
 - [ ] $f(x)e^{-ct}$

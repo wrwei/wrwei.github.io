@@ -39,7 +39,7 @@ There are no three-simplices. The all-face cycle is nonzero and cannot bound, so
 
 Take the boundary of a tetrahedron containing the origin in its interior. Each ray from zero meets the boundary exactly once by convexity and boundedness. Radial projection onto the unit sphere is a continuous bijection from a compact space to a Hausdorff space, hence a homeomorphism. The complex has four vertices, six edges and four triangular faces. The three-simplex itself is absent.
 
-The vertex graph is connected. Every edge has two incident triangles and any two faces share an edge. Hence $\beta_0=\beta_2=1$. The characteristic $4-6+4=2$ forces $\beta_1=0$. We can also check the ranks. The first boundary rank is three and the second is $4-1=3$. The six-dimensional edge space has three cycle dimensions, all accounted for by triangle boundaries.
+The vertex graph is connected. Every edge has two incident triangles and any two faces share an edge. Hence $\beta_0=\beta_2=1$. The characteristic $4-6+4=2$ forces $\beta_1=0$. We can also check the ranks. The first boundary rank is three and the second is $4-1=3$. The one-cycles form a three-dimensional subspace of the six-dimensional edge chain space. Triangle boundaries span this subspace.
 
 ## Second model — the periodic torus {#torus}
 
@@ -55,7 +55,7 @@ The three counts are $V=n^2,E=3n^2,F=2n^2$. Every edge has two incident faces. T
 
 Which cycles generate $H_1$? Count modulo two the edges of a cycle crossing the horizontal coordinate seam from column $n-1$ to column zero in either direction, including diagonals. Count row crossings separately. A triangle stays inside one grid square. In each coordinate it either misses the seam or has one vertex on one side of it and two on the other. This gives zero or two crossing edges in that coordinate. Both counts therefore vanish on every triangular boundary, and by linearity on every boundary. A whole horizontal row has counts $(1,0)$, a vertical column has $(0,1)$. Their classes are independent and hence form a basis.
 
-These counts record parity. A horizontal loop traversed twice has winding pair $(2,0)$ in the fundamental group and zero edge chain over $\mathbb F_2$. The two calculations answer different questions.
+These counts record parity. Traversing a full row twice in the positive horizontal direction gives winding pair $(2,0)$ in the fundamental group and zero edge chain over $\mathbb F_2$. The two calculations answer different questions.
 
 ## Project — check the matrices {#project}
 
@@ -158,7 +158,7 @@ The lower boundary maps are the same. The new $\partial_3$ sends its single basi
 - [x] Smaller grids can identify distinct edges with the same unordered vertex pair
 > Abstract simplices are determined by their sets of vertices.
 
-? How does a horizontal double traversal appear in this example?
+? What do two traversals of a row in the positive horizontal direction give?
 - [x] Winding pair $(2,0)$ and zero chain over $\mathbb F_2$
 - [ ] Both calculations give zero
 - [ ] Both calculations distinguish it from zero

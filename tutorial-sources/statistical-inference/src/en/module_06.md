@@ -14,7 +14,7 @@ goals:
 
 Let $X_1,\ldots,X_n$ be independent draws from a scalar model at $\theta_0$. Write $l_\theta(x)=\log f_\theta(x)$ for one observation and $\ell_n(\theta)=\sum_i l_\theta(X_i)$ for the full log likelihood. A maximum likelihood estimate $\widehat\theta_n$ is a measurable choice of a global maximiser when one exists. It need not solve a derivative equation at a boundary. Even in the interior, a zero derivative by itself says little about which peak we found.
 
-Here is one sufficient path to **consistency**. Work on a compact parameter interval, with common positive support and identifiable laws. Assume $l_\theta(X)$ is integrable under the true law at one point and
+Here is one sufficient path to **consistency**. Work on a compact parameter interval, with common positive support and identifiable laws. Assume $l_\theta(X)$ is integrable under the true law at one parameter value. Assume also that, outside a single null set, all parameter pairs satisfy
 
 $$
 \lvert l_\theta(X)-l_\eta(X)\rvert\le L(X)\lvert\theta-\eta\rvert,\qquad E_{\theta_0}L(X)<\infty.

@@ -19,7 +19,7 @@ $$
 \left|\int_{\R}p_h\phi\,\dd x-\phi(c)\right|
 \le\sup_{\abs{x-c}\le h}\abs{\phi(x)-\phi(c)}\longrightarrow0 .
 $$
-We obtain a perfectly definite rule for all these measurements. The limiting rule takes a function $\phi$ as input and returns $\phi(c)$. If we could only record temperatures at finitely many fixed points away from $c$, we would miss the pulse altogether.
+We obtain a perfectly definite rule for all these measurements. The limiting rule takes a function $\phi$ as input and returns $\phi(c)$. If we could only record the heat density $p_h$ at finitely many fixed points away from $c$, we would miss the pulse altogether.
 
 ## Localise a question {#test}
 

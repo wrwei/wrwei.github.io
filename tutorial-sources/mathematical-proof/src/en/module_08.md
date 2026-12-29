@@ -93,14 +93,14 @@ Yes. A length-zero path connects the vertex to itself. There is no cycle and $0=
 ::::
 
 :::: exercise One more edge {#ex-8-2} ★★
-Suppose a connected simple graph has $n$ vertices and $n$ edges. Prove that at least one edge can be removed without disconnecting it.
+Suppose a connected simple graph has $n\ge1$ vertices and $n$ edges. Prove that at least one edge can be removed without disconnecting it.
 ::: solution nocheck
 The construction selects $n-1$ edges connecting all vertices. Remove the one unselected edge. Every path in the selected tree remains available.
 :::
 ::::
 
 :::: exercise A forest {#ex-8-3} ★★★
-A graph has no cycles and has $c$ connected components, counting isolated vertices. Show that it has $n-c$ edges.
+A graph on $n$ vertices has no cycles and has $c$ connected components, counting isolated vertices. Show that it has $n-c$ edges.
 ::: solution nocheck
 Each component is a tree. Write $n_i$ for the size of component $i$. Its edge count is $n_i-1$. Summing over the components counts every edge once and gives $\sum_i(n_i-1)=n-c$.
 :::

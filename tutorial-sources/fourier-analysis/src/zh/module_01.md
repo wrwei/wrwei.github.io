@@ -21,7 +21,7 @@ $$
 \int_{\mathbb T}e^{irx}\,\dd m(x)
 =\frac{e^{ir\pi}-e^{-ir\pi}}{2\pi ir}=0.
 $$
-当 $r=0$ 时积分为一。因此对复内积 $\langle f,g\rangle=\int_{\mathbb T}f\overline g\,\dd m$，有 $\langle e_n,e_k\rangle=\mathbf 1_{\{n=k\}}$。本课约定内积对第一变量线性。对第二变量取共轭，才能得到**频率差**。
+当 $r=0$ 时积分为一。因此对复内积 $\langle f,g\rangle=\int_{\mathbb T}f\overline g\,\dd m$，有 $\langle e_n,e_k\rangle=\mathbf 1_{\{n=k\}}$。这里在三角多项式空间中使用这个内积。模块 4 还会用于平方可积函数空间，把几乎处处相等的函数视为同一个元素。内积对第一变量线性。对第二变量取共轭，才能得到**频率差**。
 
 ## 先测量，再重建 {#coefficients}
 
@@ -41,7 +41,7 @@ $$
 c_ke^{ikx}+c_{-k}e^{-ikx}
 =2\operatorname{Re}(c_k)\cos(kx)-2\operatorname{Im}(c_k)\sin(kx).
 $$
-因此正弦项的系数带有负号。采用实数形式 $a_0/2+\sum_{k\ge1}(a_k\cos kx+b_k\sin kx)$ 时，$a_0=2c_0$，且 $k>0$ 时 $c_k=(a_k-ib_k)/2$。
+因此正弦项系数等于虚部的负二倍。采用实数形式 $a_0/2+\sum_{k\ge1}(a_k\cos kx+b_k\sin kx)$ 时，$a_0=2c_0$，且 $k>0$ 时 $c_k=(a_k-ib_k)/2$。
 
 ::: example 还原两个旋转分量
 对 $p(x)=2+3\cos(2x)-4\sin(2x)$，有 $c_0=2$、$c_2=3/2+2i$ 和 $c_{-2}=3/2-2i$。两个旋转项各有大小 $5/2$，实信号相对均值的振幅为 $5$。

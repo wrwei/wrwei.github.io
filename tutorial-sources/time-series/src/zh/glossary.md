@@ -10,7 +10,7 @@ lead: 从观测时刻出发，逐步了解拟合模型与预测评估中的术�
 - **[严平稳](module_01_ZH.html#stationary) · Strict stationarity**　将全部观测时刻平移相同长度，所有有限维联合分布都不变。
 - **[自协方差](module_01_ZH.html#stationary) · Autocovariance**　过程与其滞后版本之间的协方差。
 - **[样本自相关函数](module_01_ZH.html#estimate) · Sample ACF**　以零滞后的自协方差估计值为分母，将各滞后样本自协方差归一化，要求分母为正。
-- **[长期方差](module_01_ZH.html#average) · Long-run variance**　在绝对可求和条件下，所有自协方差之和，也是样本量乘以均值方差的极限。
+- **[长期方差](module_01_ZH.html#average) · Long-run variance**　在绝对可求和条件下，所有自协方差之和，也是$n\operatorname{Var}(\bar X_n)$ 的极限。
 - **[白噪声](module_02_ZH.html#noise) · White noise**　均值为零、方差恒定且不同时刻不相关的观测。独立性是额外假设。
 
 ## 线性模型 {#models}

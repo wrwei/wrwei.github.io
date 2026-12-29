@@ -12,7 +12,7 @@ goals:
 
 ## Switch an edge twice and it goes away {#parity}
 
-Take a connected graph $G=(V,E)$ with $n$ vertices and $m$ edges. Assign one coordinate to each edge. A subset $F$ of edges has entry 1 on each selected edge and 0 elsewhere. Add two such vectors coordinate by coordinate modulo two. In the field $\mathbb F_2$ this means $1+1=0$. The resulting set is the **symmetric difference** $F\mathbin{\triangle}H$, containing edges that occur in exactly one of $F$ and $H$.
+Take a connected graph $G=(V,E)$ with $n\ge1$ vertices and $m$ edges. Assign one coordinate to each edge. A subset $F$ of edges has entry 1 on each selected edge and 0 elsewhere. Add two such vectors coordinate by coordinate modulo two. In the field $\mathbb F_2$ this means $1+1=0$. The resulting set is the **symmetric difference** $F\mathbin{\triangle}H$, containing edges that occur in exactly one of $F$ and $H$.
 
 Call $F$ **even** if every vertex has even degree in the subgraph with edge set $F$. At a vertex shared edges cancel in pairs under addition, so the degree parity of a sum is the sum of the degree parities. Thus the even sets form a vector subspace of $\mathbb F_2^m$, the **cycle space**. Its elements can include disconnected unions of cycles or the empty set.
 

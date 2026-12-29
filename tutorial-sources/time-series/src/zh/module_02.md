@@ -100,7 +100,7 @@ for n in (1, 7, 14, 70):
 
 ## 哪种冲击可以还原？ {#invert}
 
-考虑 $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$。此时 $\gamma(0)=(1+\theta^2)\sigma^2$ 且 $\gamma(1)=\theta\sigma^2$。对非零 $\theta$，把 $\theta$ 换成 $1/\theta$、$\sigma^2$ 换成 $\theta^2\sigma^2$，这两个量均保持不变。两者的高阶滞后都为零。若输入为高斯白噪声，整个输出的联合分布也相同。只用二阶统计量无法区分这两组参数。
+考虑 $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$。此时 $\gamma(0)=(1+\theta^2)\sigma^2$ 且 $\gamma(1)=\theta\sigma^2$。对非零 $\theta$，把 $\theta$ 换成 $1/\theta$、$\sigma^2$ 换成 $\theta^2\sigma^2$，这两个量均保持不变。两者在更高阶滞后处的自协方差都为零。若输入为联合高斯白噪声，整个输出的联合分布也相同。只用二阶统计量无法区分这两组参数。
 
 一种实用的选择标准是**可逆性**。要求能通过绝对可求和的线性滤波器，稳定地从当前及过去观测还原冲击。反复代入 $\varepsilon_{t-1}=X_{t-1}-\theta\varepsilon_{t-2}$ 得
 
@@ -163,7 +163,7 @@ same(expand((1-x)**2),1+x**2-2*x)
 - [ ] 一个
 > 去掉一个旧值，加入一个新值。
 
-? 哪个 MA(1) 系数可通过过去数据稳定求逆？
+? 对哪个 MA(1) 系数，可以利用当前及过去的观测稳定求逆？
 - [x] $0.6$
 - [ ] $1$
 - [ ] $2$

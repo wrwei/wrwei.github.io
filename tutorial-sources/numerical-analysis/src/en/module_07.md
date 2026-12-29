@@ -44,7 +44,9 @@ k_1=f(t_j,y_j),\qquad
 y_{j+1}=y_j+h f(t_j+h/2,y_j+hk_1/2).
 $$
 
-Along the exact solution, $y''=f_t+f_y f$. Expanding the predicted midpoint slope about $(t_j,y_j)$ gives $f+(h/2)(f_t+f_yf)+O(h^2)$. The update matches the exact Taylor expansion through $h^2$, giving a one-step error of order $h^3$ and global order two under smoothness and stability assumptions.
+Start from the exact value $y_j=y(t_j)$ and assume $f$ has two continuous derivatives on a neighbourhood of the trajectory. Along the solution, $y''=f_t+f_y f$. Expanding the predicted midpoint slope about $(t_j,y_j)$ gives $f+(h/2)(f_t+f_yf)+O(h^2)$. The update matches the exact Taylor expansion through $h^2$, giving a one-step error of order $h^3$.
+
+To accumulate these errors, compare two starting values a distance $e$ apart. With Lipschitz constant $L$ covering all stages, the half-step predictions differ by at most $(1+hL/2)e$. The full updates therefore differ by at most $[1+hL(1+hL/2)]e$. For $hL\le1$ this is at most $(1+3hL/2)e$. The same geometric sum as for Euler now accumulates $O(h^3)$ local errors to $O(h^2)$ over a fixed time interval.
 
 The classical fourth-order **Runge–Kutta method** (RK4) uses four slopes. Starting from $t,y$, compute
 
@@ -175,7 +177,7 @@ same(1+(a_+2*b_+2*c_+d_)/6,series(exp(z),z,0,5).removeO())
 - [ ] Four
 > The Taylor remainder begins with a term in $h^2$.
 
-? What happens for $\lambda h=2$ in forward Euler on the decay equation?
+? What happens for $\lambda h=2$ in forward Euler on the decay equation with a nonzero initial value?
 - [x] The sign alternates at constant magnitude.
 - [ ] The answer becomes zero.
 - [ ] The magnitude doubles.

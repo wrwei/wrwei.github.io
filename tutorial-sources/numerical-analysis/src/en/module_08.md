@@ -140,7 +140,7 @@ Change the initial profile to $\sin(\pi x)+0.1\sin(3\pi x)$. Predict the exact t
 With no perturbation the exact temperature is $e^{-\pi^2t}\sin(\pi x)+0.1e^{-9\pi^2t}\sin(3\pi x)$. The high-frequency perturbation evolves independently by linearity. Its initial grid maximum is exactly $10^{-8}$ because the midpoint is an antinode. Thus the expected maximum difference after 32 steps at $r=1$ is $10^{-8}|G_{15}|^{32}$.
 
 ::: compute Track the perturbation separately
-The first rows give errors at stable step sizes and test whether the maximum magnitude ever increased. Then compare predicted and measured amplification on the unstable grid. The last row lists the peak magnitudes every eight updates. The step counts here are integers for the specified grids.
+The first rows give errors at stable step sizes and test whether the maximum magnitude stayed nonincreasing. A printed `True` means that it never rose. Then compare predicted and measured amplification on the unstable grid. The last row lists the peak magnitudes every eight updates. The step counts here are integers for the specified grids.
 ```python
 from math import pi, sin, exp
 

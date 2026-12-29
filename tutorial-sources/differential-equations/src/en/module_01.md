@@ -36,7 +36,7 @@ same([T_.subs(t,j_) for j_ in (0,3,6)],[80,50,35])
 
 ## Integrate along a solution {#separation}
 
-For $y'=g(t)h(y)$, first record any zeros of $h$. Each gives a constant solution. On an interval where $h(y)$ never vanishes, define $H$ with derivative $H'(u)=1/h(u)$. The chain rule gives
+For $y'=g(t)h(y)$ with continuous $g,h$, first record any zeros of $h$. Each gives a constant solution. On an interval where $h(y)$ never vanishes, define $H$ with derivative $H'(u)=1/h(u)$. The chain rule gives
 
 $$
 \frac{d}{dt}H(y(t))=\frac{y'}{h(y)}=g(t),

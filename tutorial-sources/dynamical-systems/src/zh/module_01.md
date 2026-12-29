@@ -36,7 +36,7 @@ same((r*x*(1-x)).subs(x,S.Half),r/4)
 
 ## 圆周旋转 {#rotation}
 
-用 $[0,1)$ 表示周长为一的圆周，将坐标零和一视为同一点，距离为 $d(x,y)=\min(\abs{x-y},1-\abs{x-y})$。旋转 $\alpha$ 圈的映射为 $R_\alpha(x)=\{x+\alpha\}$，其中 $\{z\}=z-\lfloor z\rfloor$ 表示小数部分。迭代为 $R_\alpha^n(x)=\{x+n\alpha\}$。所有距离都保持不变。
+把 $[0,1]$ 的两个端点视为同一点，得到周长为一的圆周。选取 $[0,1)$ 中的代表元，距离为 $d(x,y)=\min(\abs{x-y},1-\abs{x-y})$。旋转 $\alpha$ 圈的映射为 $R_\alpha(x)=\{x+\alpha\}$，其中 $\{z\}=z-\lfloor z\rfloor$ 表示小数部分。迭代为 $R_\alpha^n(x)=\{x+n\alpha\}$。所有距离都保持不变。
 
 ::: theorem 旋转的两种情形
 若 $\alpha=p/q$ 是既约分数且 $q>0$，每个点的最小周期为 $q$。若 $\alpha$ 无理，则每条正向轨道在圆周上都稠密且从不重复。稠密轨道会进入每个非空开弧。

@@ -100,7 +100,7 @@ The third column approaches one. Multiplying the independence calculation by $n$
 
 ## Which shock process is recoverable? {#invert}
 
-Consider $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$. Then $\gamma(0)=(1+\theta^2)\sigma^2$ and $\gamma(1)=\theta\sigma^2$. For nonzero $\theta$, replacing $\theta$ by $1/\theta$ and $\sigma^2$ by $\theta^2\sigma^2$ preserves both quantities. Higher lags vanish in either case. With Gaussian inputs the entire output laws coincide. A second-order method cannot distinguish these two parameterisations.
+Consider $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$. Then $\gamma(0)=(1+\theta^2)\sigma^2$ and $\gamma(1)=\theta\sigma^2$. For nonzero $\theta$, replacing $\theta$ by $1/\theta$ and $\sigma^2$ by $\theta^2\sigma^2$ preserves both quantities. Higher lags vanish in either case. With jointly Gaussian inputs the entire output laws coincide. A second-order method cannot distinguish these two parameterisations.
 
 A practical way to choose is **invertibility**. We ask for a stable reconstruction of the shock from current and past observations by an absolutely summable linear filter. Substitute $\varepsilon_{t-1}=X_{t-1}-\theta\varepsilon_{t-2}$ repeatedly to get
 
@@ -163,7 +163,7 @@ same(expand((1-x)**2),1+x**2-2*x)
 - [ ] One
 > One old value leaves and one new value enters.
 
-? Which MA(1) coefficient allows a stable inverse from the past?
+? Which MA(1) coefficient permits a stable inverse using current and past observations?
 - [x] $0.6$
 - [ ] $1$
 - [ ] $2$

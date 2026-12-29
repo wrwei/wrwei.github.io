@@ -14,7 +14,7 @@ lead: 沿链接查找每个术语对应的首次构造或证明。元素、多�
 | [Degree](module_02_ZH.html#degree) | 扩张次数 | 大域作为小域上向量空间的维数。 |
 | [Tower](module_02_ZH.html#tower) | 域塔 | 按包含关系排列的一列域。 |
 | [Splitting field](module_03_ZH.html#splitting) | 分裂域 | 在基域上由多项式的所有根生成的域。 |
-| [Separable polynomial](module_03_ZH.html#separable) | 可分多项式 | 没有重根的非常数多项式。 |
+| [Separable polynomial](module_03_ZH.html#separable) | 可分多项式 | 没有重根的非零多项式。 |
 | [Normal extension](module_03_ZH.html#normal) | 正规扩张 | 基域上每个在扩域中有根的不可约多项式都在该扩域中分裂。 |
 
 ## 对称与几何 {#symmetry}

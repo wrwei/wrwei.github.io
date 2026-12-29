@@ -108,7 +108,7 @@ A bijection preserves cardinality. There is no assertion here that it preserves 
 ## Exercises {#exercises}
 
 :::: exercise Only one forced stage? {#ex-4-1} ★
-For the two forward shifts, suppose we use $f$ only on $A_0$ and $g^{-1}$ everywhere else. Give a collision.
+For $f(n)=g(n)=n+1$ on $\mathbb N$, suppose we use $f$ only on $A_0$ and $g^{-1}$ everywhere else. Give a collision.
 ::: solution
 Input zero maps to one by $f$. Input two maps to one by reversing $g$. This is precisely why the rule must propagate into $A_1$.
 ```check

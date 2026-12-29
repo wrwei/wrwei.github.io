@@ -142,11 +142,11 @@ same(rem((t**2+1)*(t**2+2),f8,t),0)
 
 ```quiz
 
-? What representatives suffice modulo a polynomial of degree three over a field?
+? Which set consists of exactly the possible remainders on division by a polynomial of degree three over a field?
 - [ ] Only constants
 - [x] Zero and polynomials of degree at most two
 - [ ] Only monic cubics
-> The unique remainder is zero or has degree strictly below three.
+> The remainder is zero or has degree below three. Each such polynomial is its own remainder. A monic cubic can represent a class, but division will reduce it further.
 
 ? Why is $t^2-2$ irreducible over $\Q$?
 - [x] A factorisation of a quadratic would give a rational root

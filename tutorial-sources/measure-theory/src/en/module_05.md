@@ -12,7 +12,7 @@ goals:
 
 ## Group by height {#integral}
 
-For a die paying $5$ on even outcomes and zero otherwise, the expected payment under the fair law is $5\cdot(1/2)=5/2$. The same finite sum works for any finite list of nonnegative payments with measurable level sets. The restriction to finitely many heights matters here. For $f(x)=x$ on $[0,1]$, every single level has measure zero, yet the integral will be $1/2$. We will group ranges of heights to handle such functions.
+For a die paying $5$ on even outcomes and zero otherwise, the expected payment under the fair law is $5\cdot(1/2)=5/2$. The same finite sum works for any finite list of nonnegative payments with measurable level sets. The restriction to finitely many heights matters here. For $f(x)=x$ on $[0,1]$ with Lebesgue measure, every single level has measure zero, yet the integral will be $1/2$. We will group ranges of heights to handle such functions.
 
 For a nonnegative simple function $s=\sum_{i=1}^k a_i\mathbf1_{A_i}$ on disjoint measurable pieces covering $X$, set
 

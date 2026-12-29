@@ -56,6 +56,8 @@ $$
 Suppose $C$ sees the two lights under $60^\circ$. On its circumcircle the arc $AB$ avoiding $C$ measures $120^\circ$. The two radii to $A,B$ form an isosceles triangle with angles $30^\circ,30^\circ,120^\circ$. Hence the centre can be constructed on either side of $AB$ by drawing the two base angles. On each circle take the longer open arc of possible observer positions. The shorter open arc gives $120^\circ$ instead. Every such observer is accounted for because three noncollinear points determine a unique circle by [Module 2](module_02_EN.html#ex-2-3).
 :::
 
+For any viewing angle $\alpha$ strictly between $0^\circ$ and $180^\circ$ other than a right angle, the smaller central angle is $2\min(\alpha,180^\circ-\alpha)$. As above, its two equal base angles locate one possible centre on each side of $AB$. The observer lies on the longer open arc for acute $\alpha$ and the shorter one for obtuse $\alpha$, since the arc **avoiding** the observer must have measure $2\alpha$.
+
 ::: compute Use the observer to select the arc
 Measure positions counterclockwise from a fixed radius, using degrees from 0 up to but excluding 360. The expression ```(b-a) % 360``` gives the counterclockwise sweep from $A$ to $B$. Which sweep avoids the observer?
 ```python

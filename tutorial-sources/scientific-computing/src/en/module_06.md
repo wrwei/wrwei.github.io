@@ -136,7 +136,7 @@ The new observation is $Z+\beta\delta$. Its bias is $\beta\delta$ and its varian
 ## Check yourself {#quiz}
 
 ```quiz
-? What happens to standard error when an independent sample count grows ninefold?
+? For independent draws with the same finite positive variance, what happens to the standard error of the mean when the sample size grows ninefold?
 - [ ] It falls by a factor of nine.
 - [ ] It stays the same.
 - [x] It falls by a factor of three.

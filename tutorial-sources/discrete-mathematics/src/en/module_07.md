@@ -87,7 +87,7 @@ The first three have only two distinct neighbours, so their set violates Hall’
 ::::
 
 :::: exercise Regular bipartite graphs {#ex-7-3} ★★★
-Suppose every vertex on both sides has degree $d>0$. Prove that some matching covers every vertex.
+Suppose every vertex in a finite bipartite graph has degree $d>0$. Prove that some matching covers every vertex.
 ::: solution nocheck
 Counting edges from each side gives $d|L|=d|R|$. For $S\subseteq L$, the $d|S|$ incident edges end in $N(S)$, whose total degree is $d|N(S)|$. Thus $|S|\le|N(S)|$. Hall gives a matching covering $L$, and equal side sizes force it to cover $R$.
 :::

@@ -29,7 +29,7 @@ For the four roots $\pm\sqrt2,\pm\sqrt3$, no base-fixing automorphism can send $
 
 ### Interchanging subgroup order and index
 
-In a group of order six, a subgroup of order two has a fixed field of degree **three over the base**. The extension **above** that field has degree two. Label both steps in the [correspondence](module_06_EN.html#correspondence).
+In a finite Galois extension with Galois group of order six, a subgroup of order two has a fixed field of degree **three over the base**. The extension **above** that field has degree two. Label both steps in the [correspondence](module_06_EN.html#correspondence).
 
 ### Treating setwise preservation as pointwise fixing
 

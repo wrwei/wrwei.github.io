@@ -111,7 +111,7 @@ Conjugation by a rotation sending $e_3$ to $e_1$ takes the stabiliser to the sta
 ::::
 
 :::: exercise Stabilising an unoriented line {#ex-7-3} ★★★
-Let $K$ be the subgroup of rotations sending the line $\mathbb R e_3$ to itself. Show that $K$ contains two cosets of the stabiliser $H$ of $e_3$ and has the same tangent space at $I$.
+Let $K$ be the subgroup of rotations sending the line $\mathbb R e_3$ to itself. Show that $K$ is the union of exactly two left cosets of the stabiliser $H$ of $e_3$ and has the same tangent space at $I$.
 ::: solution nocheck
 A rotation preserving the line sends $e_3$ to $e_3$ or $-e_3$. The first case gives $H$. Choose a half-turn $g$ about $e_1$, which sends $e_3$ to $-e_3$. The second case gives $gH$ by the orbit fibre calculation. Near $I$ continuity excludes a jump to $-e_3$, so $K$ agrees locally with $H$ and has the same tangent space there.
 :::

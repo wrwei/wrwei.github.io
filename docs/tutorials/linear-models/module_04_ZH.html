@@ -165,7 +165,7 @@ F = (between/<span class="py-num">2</span>)/(within/<span class="py-num">6</span
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>3.25 0.110592
 3.5 24.5 2.475
 1 1.5 0.612</code></pre></div>
-<p>整体检验的 p 值超过 0.05。针对二维限制的证据可以不强，而预先选定的比较仍能显著。原因在于拒绝域不同。</p>
+<p>整体检验的 p 值超过 0.05。均值相等的零假设只允许一个共同均值，对三个组均值施加了两个约束。整体检验把两个对比方向上的信号取平均，而预先指定的检验只考察其中一个方向。两者拒绝域不同，本例中只有预先指定的比较达到显著水平。</p>
 </div>
 <span class="section-anchor" id="multiple"></span>
 <div class="section-header"><span class="section-num">4</span><h2>需要同时做多项比较时</h2></div>
@@ -215,7 +215,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>嵌套 F 检验用哪个残差平方和估计噪声方差？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">大模型的，除以其残差自由度</button></li><li><button type="button" class="quiz-opt" data-i="1">小模型的，除以样本量</button></li><li><button type="button" class="quiz-opt" data-i="2">两者之差，不作除法</button></li></ol><div class="quiz-expl" hidden>完整模型的残差空间与新增拟合方向正交。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>嵌套 F 检验用哪个残差平方和及除数估计噪声方差？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">大模型的，除以其残差自由度</button></li><li><button type="button" class="quiz-opt" data-i="1">小模型的，除以样本量</button></li><li><button type="button" class="quiz-opt" data-i="2">两者之差，不作除法</button></li></ol><div class="quiz-expl" hidden>完整模型的残差空间与新增拟合方向正交。</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>平衡单因素正态模型下，两个对比正交时，哪些量独立？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">使用同一估计方差的两个 t 统计量</button></li><li><button type="button" class="quiz-opt" data-i="1">未标准化的两个估计量</button></li><li><button type="button" class="quiz-opt" data-i="2">所有可能模型的两个残差平方和</button></li></ol><div class="quiz-expl" hidden>独立的正态坐标经过标准化后仍可能共用随机分母。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>邦费罗尼保证依据什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有区间必须同时不覆盖。</button></li><li><button type="button" class="quiz-opt" data-i="1">各检验使用独立数据。</button></li><li><button type="button" class="quiz-opt" data-i="2">未覆盖事件可用并集上界。</button></li></ol><div class="quiz-expl" hidden>至少一项未覆盖的概率不会超过各项未覆盖概率之和。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>

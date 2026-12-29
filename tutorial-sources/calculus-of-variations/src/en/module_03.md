@@ -40,7 +40,7 @@ $$
 c=\frac{1+k/2}{1+k},\qquad
 u(1)=\frac1{2(1+k)},\qquad u'(1)=-\frac{k}{2(1+k)}.
 $$
-For $k=0$ the terminal slope is zero. As $k\to\infty$ the terminal displacement tends to zero and the solution approaches the fixed-end parabola. A finite spring allows both a displacement and a nonzero slope.
+For $k=0$ the terminal slope is zero. As $k\to\infty$ the terminal displacement tends to zero and the solution approaches the fixed-end parabola. For $0<k<\infty$ both the displacement and the terminal slope are nonzero.
 
 ::: proof Global minimality with a free value
 Write any competitor as $u+\eta$, $\eta(0)=0$. Expanding both squares gives a linear term $\int_0^1(u'\eta'-\eta)\,\dd x+ku(1)\eta(1)$. Integration by parts and the equation leave $[u'(1)+ku(1)]\eta(1)=0$. Thus

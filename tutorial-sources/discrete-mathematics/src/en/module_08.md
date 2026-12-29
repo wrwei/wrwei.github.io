@@ -12,7 +12,7 @@ goals:
 
 ## How many units can get through? {#flow}
 
-A **flow network** has directed arcs, a source $s$ and a sink $t$. Each arc $u\to v$ has capacity $c(u,v)\ge0$. Choose a flow $f(u,v)$ between zero and that capacity. At each vertex other than $s,t$, total inflow must equal total outflow. The **value** is the net flow leaving $s$. Assume a finite network and integer capacities throughout this lesson.
+A **flow network** has directed arcs, a source $s$ and a distinct sink $t$. Each arc $u\to v$ has capacity $c(u,v)\ge0$. Choose a flow $f(u,v)$ between zero and that capacity. At each vertex other than $s,t$, total inflow must equal total outflow. The **value** is the net flow leaving $s$. Assume a finite network and integer capacities throughout this lesson.
 
 Try these five arcs, each of capacity 1.
 

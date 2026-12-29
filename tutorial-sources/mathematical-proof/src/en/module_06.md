@@ -91,7 +91,7 @@ Divide $a-h$ by $d$ to get $a-h=dq+s$ with $0\le s<d$. Set $r=s+h$. Any competin
 ## Check yourself {#quiz}
 
 ```quiz
-? What does comparing two arbitrary solutions prove?
+? What follows from proving that any two solutions must agree?
 - [ ] At least one solution
 - [ ] Exactly two solutions
 - [x] At most one solution

@@ -34,7 +34,7 @@ For a real $2\times2$ matrix set $T=\operatorname{tr}A$, $D=\det A$ and $\Delta=
 | $D>0,\ \Delta<0,\ T\ne0$ | Spiral | Complex pair with real part $T/2$ |
 | $D>0,\ T=0$ | Centre | Two nonzero imaginary eigenvalues |
 
-For the nodes and spirals, $T<0$ gives a sink and $T>0$ a source. At a saddle the negative eigenvector spans the stable line, where all trajectories tend to zero forward. The positive eigenvector spans the unstable line. Any nonzero unstable component eventually dominates. We analyse the repeated and zero eigenvalues separately below.
+For the nodes and spirals, $T<0$ gives a sink and $T>0$ a source. At a saddle an eigenvector for the negative eigenvalue spans the stable line, where all trajectories tend to zero forward. An eigenvector for the positive eigenvalue spans the unstable line. Any nonzero unstable component eventually dominates. We analyse the repeated and zero eigenvalues separately below.
 
 ## Derive the spiral and repeated cases {#blocks}
 
@@ -84,13 +84,13 @@ for shear in (0, 5, 20):
 5 0.96 1.87735 0.00227
 20 1.00 7.36678 0.00908
 ```
-The observed peak is a lower bound on the continuous maximum for this particular start. Finding the worst initial direction at fixed time requires the largest singular value of $e^{At}$.
+In exact arithmetic the grid maximum is a lower bound on the continuous maximum for this particular start. The printed value is rounded. Finding the worst initial direction at fixed time requires the largest singular value of $e^{At}$.
 :::
 
 ::: widget name=shear-gain
 Replace $20$ by $b\ge0$ and take a unit start $x_0=(\cos\theta,\sin\theta)^\top$. Predict the gain $\norm{x(t)}_2$ at $\theta=0^\circ$ and $90^\circ$. Now try to reach the green curve at $t=1$ with $b=8$. That curve maximises over the initial direction separately at each time.
 
-Write $e^{At}=e^{-t}S$ with $S=\begin{pmatrix}1&bt\\0&1\end{pmatrix}$. The first direction gives $e^{-t}$, the second $e^{-t}\sqrt{1+b^2t^2}$. To get the green curve, $S^\top S$ has trace $2+b^2t^2$ and determinant one. Taking the square root of its larger eigenvalue gives
+Write $e^{At}=e^{-t}S$ with $S=\begin{pmatrix}1&bt\\0&1\end{pmatrix}$. The first direction gives $e^{-t}$, the second $e^{-t}\sqrt{1+b^2t^2}$. To get the green curve, $S^\top S$ has trace $2+b^2t^2$ and determinant one. For $t\ge0$, taking the square root of its largest eigenvalue and restoring the exponential gives
 $$
 \max_{\norm{x_0}_2=1}\norm{x(t)}_2=e^{-t}\frac{\sqrt{4+b^2t^2}+bt}{2}.
 $$

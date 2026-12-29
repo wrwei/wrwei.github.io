@@ -21,7 +21,7 @@ A_h=\frac{1}{h^2}\begin{pmatrix}
 &&-1&2
 \end{pmatrix}.
 $$
-Most entries vanish. There are $n$ diagonal coefficients and $n-1$ on each adjacent diagonal, hence $3n-2$ nonzeros. A dense array of eight-byte values for $n=100000$ would require $80$ billion bytes. Multiplying by a vector requires only the three neighbouring values in each interior row.
+Most entries vanish. There are $n$ diagonal coefficients and $n-1$ on each adjacent diagonal, hence $3n-2$ nonzeros. A dense array of eight-byte values for $n=100000$ would require $80$ billion bytes. Multiplying by a vector requires at most three vector entries per row, since the endpoint values are fixed at zero.
 
 An iterative solver can often be written in terms of a function that accepts $x$ and returns $A_hx$. Once this operation has a precise contract, the solver can be tested with a dense matrix on a small grid and run with another representation on a large grid. The contract includes the ordering of unknowns, the treatment of boundaries, the scale factor and whether the input may be overwritten.
 

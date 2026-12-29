@@ -44,10 +44,10 @@ Disjunction introduction supplies a forced part. For elimination, a forced disju
 
 ## Two worlds suffice {#excluded}
 
-Take $0<1$ and force $P$ only at 1. At 0 there is no proof of $P$ represented by the model, yet there is an extension forcing $P$. Thus 0 forces neither $P$ nor $\neg P$. It cannot force $P\lor\neg P$. Soundness rules out a closed proof of that formula in this system. Compare the classical proof in [Module 3](module_03_EN.html#exercises).
+Take $0<1$ and force $P$ only at 1. World 0 does not force $P$, but its extension 1 does. Thus 0 forces neither $P$ nor $\neg P$. It cannot force $P\lor\neg P$. Soundness rules out a closed proof of that formula in this system. Compare the classical proof in [Module 3](module_03_EN.html#exercises).
 
 ::: compute Two possible inspection results
-World 0 now has two incomparable extensions. Only world 1 forces $P$. World 2 is terminal, so it can force $\neg P$. The entries list every extension including the world itself.
+World 0 now has two incomparable extensions. Only world 1 forces $P$. World 2 is terminal and does not force $P$, so it forces $\neg P$. The entries list every extension including the world itself.
 ```python
 future = {0: {0,1,2}, 1: {1}, 2: {2}}
 P = {1}

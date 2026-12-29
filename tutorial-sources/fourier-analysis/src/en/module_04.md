@@ -48,7 +48,7 @@ First truncate by setting $f$ to zero where $\abs f>B$. The squared error tends 
 
 For a measurable set $E$ on the circle and $\eta>0$, cover $E$ by countably many open arcs whose total normalised lengths are below $m(E)+\eta$, using the outer measure definition. The union exceeds $E$ by mass at most $\eta$. Retain finitely many arcs so the sum of lengths of the discarded arcs is below $\eta$. The finite union $A$ thus satisfies $m(E\triangle A)<2\eta$, exactly the squared distance between the indicators. Here $\triangle$ denotes symmetric difference.
 
-Smooth each jump of the finite union's indicator with a short linear ramp staying between zero and one, treating the seam as one point of the circle. The squared error is bounded by the total measure of the short transition arcs, which can be arbitrarily small. Apply this to all finitely many indicators and use the triangle inequality, choosing each error small enough for its coefficient.
+At every boundary point of the finite union, choose a short arc disjoint from the others, treating the seam as one point of the circle. Interpolate linearly between the indicator values at the two ends of that arc. This also fills any isolated missing points where two open arcs meet. The squared error is bounded by the total measure of the short transition arcs, which can be arbitrarily small. Apply this to all finitely many indicators and use the triangle inequality, choosing each error small enough for its coefficient.
 :::
 
 ## No missing energy {#parseval}

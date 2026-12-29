@@ -91,7 +91,7 @@ for x, h in [(4, 1), (4, 4), (4, 6), (2, 4), (2, 0)]:
 For $C=(4,6)$, the midpoint alone would require range 6. The optimal centre lies $5/3$ units above it, with range $\sqrt{169/9}=13/3$. For $C=(2,4)$ the centre is only $1/2$ units above the baseline. Explain why the numerator uses $x-4$ instead of $x$ in the code.
 :::
 
-Finish your report by specifying when three towns on the boundary are necessary and when two suffice. Include a right triangle as a boundary case. If your map positions come from rounded readings, explain why a tiny positive computed difference near the switch may be inconclusive. For a broader discussion of feasibility and certificates see [Optimisation](../optimisation/module_01_EN.html#projection).
+Distinguish the towns lying on the boundary from those needed to prove the lower bound. In a right triangle all three lie on the boundary, yet the two endpoints of the hypotenuse alone force the optimal radius. In your report explain what changes for acute and obtuse triangles. If your map positions come from rounded readings, explain why a tiny positive computed difference near the switch may be inconclusive. For a broader discussion of feasibility and certificates see [Optimisation](../optimisation/module_01_EN.html#projection).
 
 ::: widget name=three-towns
 Start at $(4,6)$ and compare the optimal disk with the one on diameter $AB$. Lower the height until the two disks agree. The diagram checks all three possible diameters before using the circumcircle, so you can also explore positions where $AB$ stops being a longest side. Values are rounded to three decimal places.

@@ -106,5 +106,5 @@ Choose integers $u,v$ with $ua+vb=1$. Then $c=uac+vbc$ is a sum of two multiples
 - [x] It has a prime divisor absent from the list
 - [ ] It is prime
 - [ ] It is a multiple of every listed prime
-> Every listed prime leaves remainder 1 when dividing $P+1$.
+> Dividing $P+1$ by any listed prime leaves remainder 1.
 ```

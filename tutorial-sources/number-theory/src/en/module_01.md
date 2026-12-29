@@ -115,7 +115,7 @@ A common divisor of $n$ and $n+1$ divides $(n+1)-n=1$. The only positive possibi
 - [ ] All inputs are positive
 > A strictly decreasing sequence of positive integers cannot be infinite.
 
-? A positive integer $c$ is a combination of $a,b$. What else proves $c$ is their gcd?
+? A positive integer $c$ is an integer linear combination of $a,b$. What else proves $c$ is their gcd?
 - [ ] $c$ is even
 - [ ] $c$ is less than both inputs
 - [x] $c$ divides both inputs

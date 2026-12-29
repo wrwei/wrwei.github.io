@@ -39,7 +39,7 @@ For a differentiable transform, multiply the limiting variance by $g'(\theta_0)^
 
 ## Decisions and repeated coverage {#tests}
 
-**[Simple hypotheses](module_07_EN.html#np).** Reject at $f_1>cf_0$ and do not reject at $f_1<cf_0$. Allocate any remaining level on the equality set. A size $\alpha$ rule of this form maximises power against $f_1$ among tests of level $\alpha$. Inverting a family of level $\alpha$ point tests gives coverage at least $1-\alpha$.
+**[Simple hypotheses](module_07_EN.html#np).** For a threshold $c\ge0$, reject at $f_1>cf_0$ and do not reject at $f_1<cf_0$. Allocate any remaining level on the equality set. A size $\alpha$ rule of this form maximises power against $f_1$ among tests of level $\alpha$. Inverting a family of level $\alpha$ point tests gives coverage at least $1-\alpha$.
 
 **[Exponential lifetimes](module_08_EN.html#stopping).** For independent common-rate lifetimes, write $D$ for failures and $W$ for total time at risk. Under either design in Module 8, $L(\lambda)\propto\lambda^D e^{-\lambda W}$. For $D>0$ the fit is $D/W$.
 

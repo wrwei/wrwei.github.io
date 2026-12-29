@@ -120,7 +120,7 @@ same(2*sum([2,5,1]),16)
 ::::
 
 :::: exercise A different finish {#ex-8-2} ★★
-For the original four-junction map, require a walk from $A$ to $B$ with no return. Which vertices must have odd degree in the multigraph of extra copies? What is the minimum total length?
+For the original four-junction map, require an inspection walk that starts at $A$ and finishes at $B$. It may revisit either junction along the way. Which vertices must have odd degree in the multigraph of extra copies? What is the minimum total length?
 ::: solution
 The completed multigraph must have odd vertices $A,B$ only. The extra copies must therefore have odd vertices $C,D$. Their shortest connection costs 1. Duplicating $CD$ gives length 18, attained by $A,C,D,A,B,C,D,B$. The lower bound follows from the same pairing proof with the required extra parities.
 ```check

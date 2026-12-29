@@ -11,7 +11,7 @@ lead: Read each statement with its quantifiers. A list covers its target, a map 
 | [Power set](module_01_EN.html#construction) | $S\in\mathcal P(A)\iff S\subseteq A$. |
 | [Indexed family](module_01_EN.html#families) | Union uses $\exists i$, intersection uses $\forall i$. For an empty family in $U$ these give $\varnothing$ and $U$. |
 | [Fibre](module_02_EN.html#maps) | $F_b=\{a:f(a)=b\}$. Injective means each fibre has at most one element. Surjective means each has at least one. |
-| [Quotient](module_02_EN.html#quotient) | For $\pi(a)=[a]$, $h=\bar h\circ\pi$ iff $a\sim b$ implies $h(a)=h(b)$. |
+| [Quotient](module_02_EN.html#quotient) | For $\pi(a)=[a]$, there exists a map $\bar h$ with $h=\bar h\circ\pi$ iff $h(a)=h(b)$ for every pair $a\sim b$. |
 
 ## Size and order {#size}
 

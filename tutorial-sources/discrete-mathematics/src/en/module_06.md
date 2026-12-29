@@ -63,7 +63,7 @@ print(tour("BCADEABCADEAB"))
 True
 False
 ```
-Try concatenating two complete tours. The set of streets still matches, but every multiplicity doubles.
+Try following the same tour twice, recording the shared endpoint only once at the join. The set of streets still matches, but every multiplicity doubles.
 :::
 
 ## Exercises {#exercises}

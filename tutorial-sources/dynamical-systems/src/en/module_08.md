@@ -53,7 +53,7 @@ Such a continuous bijection with continuous inverse intertwining two dynamics is
 
 Use the topology of $K$. A **cylinder** specifies a finite initial word and allows arbitrary later symbols. The distance estimates show every nonempty relatively open set contains a cylinder. In the claims below, neighbourhoods and open sets are always relative to $K$.
 
-**Dense periodic points.** Inside a cylinder starting with a nonempty word $w$, repeat $w$ forever. The shift returns after the length of $w$, so the coded point is periodic. Its least period may divide that length. This places a periodic point in every open set.
+**Dense periodic points.** Inside a cylinder starting with a nonempty word $w$, repeat $w$ forever. The shift returns after the length of $w$, so the coded point is periodic. Its least period divides that length and may be smaller. This places a periodic point in every nonempty open set.
 
 **Topological mixing.** Given nonempty open sets $U,V$, choose cylinders inside them with initial words $u,v$. For every $n$ at least the length of $u$, start a sequence with $u$, fill any intervening symbols arbitrarily and place $v$ starting at index $n$. Its point lies in $U$ and after $n$ steps lies in $V$. Thus $F^n(U)\cap V\ne\varnothing$ for all sufficiently large $n$. The starting point can depend on $n$.
 

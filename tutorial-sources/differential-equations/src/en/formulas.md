@@ -5,7 +5,7 @@ lead: Choose the method from the equation, data and interval of interest.
 
 ## One unknown and one independent variable {#scalar}
 
-**[Separable equations](module_01_EN.html#separation).** For $y'=g(t)h(y)$, first keep every constant solution satisfying $h(y)=0$. On any solution branch on which $h$ is nonzero,
+**[Separable equations](module_01_EN.html#separation).** For $y'=g(t)h(y)$ with continuous $g,h$, first keep every constant solution satisfying $h(y)=0$. On any solution branch on which $h$ is nonzero,
 
 $$
 \int_{y_0}^{y(t)}\frac{du}{h(u)}=\int_{t_0}^t g(s)\,ds.

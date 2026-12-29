@@ -41,7 +41,7 @@ $$
 $$
 Only positions with $U(x)\le E$ are energetically allowed. Motion starting in one connected component of that set cannot reach another across a forbidden gap. The sign of velocity is chosen from the direction of motion. At an endpoint $x_*$ with $U(x_*)=E$ and $U'(x_*)\ne0$, velocity vanishes and the nonzero acceleration $-U'(x_*)/m$ turns the particle back.
 
-If $U'(x_*)=0$ as well, a particle placed there at rest is an equilibrium. Nearby motion can take infinite time to reach such a point. For example $U(x)=-kx^2/2$ with $k>0$ and $E=0$ permits the decreasing solution $x(t)=x_0e^{-\sqrt{k/m}\,t}$ from $x_0>0$. The origin is approached only as $t\to\infty$.
+If $U'(x_*)=0$ as well, a particle placed there at rest is an equilibrium. If the force is locally Lipschitz, a nonconstant trajectory with this energy cannot reach that state in finite time. Uniqueness applied backwards would make it the equilibrium trajectory. It may still approach the state as time tends to infinity. For example $U(x)=-kx^2/2$ with $k>0$ and $E=0$ permits the decreasing solution $x(t)=x_0e^{-\sqrt{k/m}\,t}$ from $x_0>0$. The origin is approached only as $t\to\infty$.
 
 For two simple turning points $a<b$ enclosing an interval with $U<E$, the full period of oscillation is twice the one-way time,
 $$

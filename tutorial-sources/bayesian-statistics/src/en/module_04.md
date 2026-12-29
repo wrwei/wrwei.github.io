@@ -33,7 +33,7 @@ $$
 0\le\Pi(C\mid x)-\Pi(H\mid x)\le c\big(\lvert C\setminus H\rvert-\lvert H\setminus C\rvert\big)=c(\lvert C\rvert-\lvert H\rvert).
 $$
 
-The inequality bounds the density on the parts belonging to just one set. Hence $H$ has minimum length on this scale. A multimodal density can give several disconnected pieces. A monotone transformation preserves the probability of the transformed set, but the [Jacobian](module_03_EN.html#scale) can change the ordering by density. Equal-tail intervals transform as intervals under strictly monotone coordinate changes.
+The inequality bounds the density on the parts belonging to just one set. Hence $H$ has minimum length on this scale. A multimodal density can give several disconnected pieces. An invertible smooth change of coordinates preserves the probability of the transformed set, but the [Jacobian](module_03_EN.html#scale) can change the ordering by density. Equal-tail intervals transform as intervals under continuous strictly monotone coordinate changes.
 
 ## Does a credible interval cover on repeated sampling? {#coverage}
 

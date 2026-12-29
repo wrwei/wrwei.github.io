@@ -23,6 +23,8 @@ $$
 :::
 
 ::: proof
+For the product integral choose Borel representatives of $f$ and $g$, so $(x,y)\mapsto f(x-y)g(y)$ is product measurable. To see that this is possible, take interval step approximations as in Module 5 with $L^1$ errors below $2^{-2n}$. The set where the error exceeds $2^{-n}$ has measure at most $2^{-n}$. By the first Borel–Cantelli lemma the steps converge to the original function almost everywhere. Their limit where it exists, set to zero elsewhere, is Borel by the Cauchy criterion. For each fixed $x$, reflection and translation preserve null sets, so the choice of representatives does not affect the convolution integral in $y$.
+
 Integrate the absolute value of the integrand over $(x,y)$. Tonelli's theorem and the substitution $u=x-y$ give
 $$
 \int_\R\int_\R\abs{f(x-y)}\abs{g(y)}\,\dd x\,\dd y

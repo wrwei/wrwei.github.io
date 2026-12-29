@@ -71,7 +71,7 @@ same(between_/(within_+between_),Rational(1,45))
 ```
 :::
 
-Write the same table for 32 requests by multiplying every cell count by four. There are twenty with an empty queue, twelve with two jobs and eight late requests in total. Let $j$ of the eight late requests have a queue of two. The group means become $(8-j)/20$ and $j/12$. Moving late requests between the groups keeps both marginal laws fixed.
+Multiply each cell probability by 32 to construct a matching table of counts. For example, $32(4/8)=16$ requests finished on time with an empty queue. There are twenty with an empty queue, twelve with two jobs and eight late requests in total. Let $j$ of the eight late requests have a queue of two. The group means become $(8-j)/20$ and $j/12$. Moving late requests between the groups keeps both marginal laws fixed.
 
 ::: widget name=queue-variance
 Start at four late requests in the second group. Move that count to three, then to eight. Compare the orange predictions for the group means, the constant rule and the rule predicting lateness whenever there is a queue. Which rule's error stays fixed?

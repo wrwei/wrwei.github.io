@@ -68,7 +68,7 @@ For $k=4$ the odd factor is 15. The extra divisors 3 and 5 are exactly what the 
 ## Exercises {#exercises}
 
 :::: exercise A rectangular array {#ex-6-1} ★
-How many positive divisors does 72 have? How many rectangles of area 72 remain up to rotation?
+How many positive divisors does 72 have? How many rectangles of area 72 with positive integer sides remain up to rotation?
 ::: solution
 Since $72=2^3\cdot3^2$, we get $4\cdot3=12$ divisors. It is not a square, so all divisors pair off into six rectangles.
 ```check

@@ -135,7 +135,7 @@ $$
 Cancel $\eta_C$ by injectivity. Now $c_Fs=b_Fi$, so $(s,i)$ lies in $J_F$ and maps to the required pair.
 :::
 
-We can sharpen the test when $\eta_S,\eta_I$ are bijections. The unique lifts of a new pair fail to match exactly if two different old cases $a,b$ have the same translated identifier, with a specimen in $a$ and an inspection in $b$. Thus it suffices and is necessary that **no such ordered pair of cases exists**. Merging two empty cases is harmless to this particular query. It could still change other queries.
+We can sharpen the test when $\eta_S,\eta_I$ are bijections. A new pair with unmatched lifts exists if and only if two different old cases $a,b$ have the same translated identifier, with a specimen in $a$ and an inspection in $b$. Thus it suffices and is necessary that **no such ordered pair of cases exists**. Merging two empty cases is harmless to this particular query. It could still change other queries.
 
 ## Deliver a migration report {#project}
 

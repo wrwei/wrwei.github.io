@@ -7,7 +7,7 @@ lead: The same matrix can describe a response, a change of coordinates or a cons
 
 **Operator norm.** Largest output length of a linear map on the unit sphere. It converts an input error bound into an output bound.
 
-**Directional derivative.** Two-sided derivative along the parametrised line $a+tv$ at $t=0$. Its existence for each fixed $v$ need not control moving directions.
+**Directional derivative.** The two-sided derivative of $t\mapsto F(a+tv)$ at $t=0$. Its existence for each fixed $v$ need not control moving directions.
 
 **Fréchet derivative.** The linear map whose [remainder](module_01_EN.html#frechet) divided by displacement length tends to zero in norm. Its matrix in standard coordinates is the Jacobian matrix.
 

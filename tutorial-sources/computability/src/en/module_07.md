@@ -18,7 +18,7 @@ $$
 x\in A\quad\Longleftrightarrow\quad f(x)\in B.
 $$
 
-Here computable means a machine can finish writing the finite output for every input, using a fixed convention such as a delimited block on its tape. Given a decider for $B$, compute $f(x)$ and feed it to that decider. The result decides $A$. The same argument with a recogniser preserves recognisability because translation terminates on every member.
+Here computable means a machine can finish writing the finite output for every input, using a fixed convention such as a delimited block on its tape. Given a decider for $B$, compute $f(x)$ and feed it to that decider. The result decides $A$. The same argument with a recogniser preserves recognisability because the translation terminates on every input and preserves both answers.
 
 To show a new problem undecidable, start with a known undecidable $A$ and translate **from** $A$ **to** the new problem. Translating a simple question to a difficult one alone says little about the simple question.
 
@@ -31,7 +31,7 @@ We show $H\le_m N$. On a malformed pair output a fixed reject-all machine. For a
 1. Ignore $y$. Simulate the fixed machine $M$ on the fixed word $w$.
 2. If that simulation ever halts, accept. A simulated rejection also triggers acceptance.
 
-**Writing the description** takes finite time. Copy the bits of $\langle M,w\rangle$ into a chain of states that writes this constant and enters a fixed interpreter. Redirect both of the interpreter’s halting outcomes to acceptance. The translator never waits for the simulation it describes. This justifies a total computable $f$.
+**Writing the description** takes finite time. Give $T$ a fixed routine that erases $y$ by scanning to the first blank. Starting on the now blank tape, a chain of states writes the bits of $\langle M,w\rangle$, returns the head to the first bit and starts a fixed interpreter. The translator builds this chain with one writing state per bit. Erasing first prevents any suffix of a long $y$ from changing the encoded input. Redirect both of the interpreter’s halting outcomes to acceptance. The translator never waits for the simulation it describes. This justifies a total computable $f$.
 
 If the original pair belongs to $H$, every $y$ is accepted. Otherwise no $y$ is accepted. This proves both directions and makes $N$ undecidable. The same $f$ reduces $\overline H$ to $\overline N$, so $\overline N$ has no recogniser. All outputs are valid descriptions. The set of **valid** descriptions with empty language likewise has no recogniser, even with all malformed descriptions excluded.
 

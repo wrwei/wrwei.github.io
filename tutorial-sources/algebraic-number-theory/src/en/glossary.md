@@ -15,7 +15,7 @@ lead: Read the definitions in the setting of a quadratic field K with full ring 
 | Integral basis | 整数基 | A basis of $R$ as a free $\mathbb Z$-module. |
 | Discriminant | 判别式 | Determinant of the trace pairing on an integral basis. |
 | Unit | 单位 | An element with a multiplicative inverse in $R$. |
-| Associates | 伴随元 | Two elements differing by a unit factor. |
+| Associates | 相伴元 | Two elements differing by a unit factor. |
 | Irreducible element | 不可约元 | A nonzero nonunit whose every two-factor decomposition includes a unit. |
 | Prime element | 素元 | A nonzero nonunit dividing a product only if it divides a factor. |
 

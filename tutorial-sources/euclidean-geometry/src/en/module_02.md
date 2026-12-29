@@ -34,6 +34,8 @@ At either equality the three points line up. Beyond these limits the circles eit
 Put $A$ outside a circle centred at $B$. Draw a ray from $A$ cutting through the circle at $C$ and $D$, missing the centre. Then $AB$ is shared, $BC=BD$ and the angles at $A$ are equal. Yet $AC\ne AD$. The known angle sits opposite the known radius. Two sides and this non-included angle can give two different triangles.
 :::
 
+Why can four bars move? Take four bars of length 5 and choose the distance $d$ between two opposite hinges. For any $0<d<10$, two circles of radius 5 centred at these hinges meet at two points. Use these as the other hinges. Varying $d$ changes the shape continuously while keeping all four bar lengths fixed. A rigid brace joining the original hinges fixes $d$, leaving two triangles determined by SSS.
+
 One short consequence of SSS is worth remembering. If $AB=AC$, compare $\triangle ABC$ with $\triangle ACB$. The correspondence swaps $B$ with $C$ and preserves all three lengths. Thus the two **base angles** of an isosceles triangle are equal.
 
 ## The possible well sites {#locus}

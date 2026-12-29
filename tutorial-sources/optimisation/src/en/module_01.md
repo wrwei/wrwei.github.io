@@ -117,11 +117,11 @@ Use $z=q$ for the first projection and $z=p$ for the second. Adding yields $\|p-
 - [ ] Closest points always lie at corners
 > Each value is a weighted average of the corner values with nonnegative weights summing to one.
 
-? Which vector is an outward normal at the projection of an exterior target?
+? For an exterior target $a$, which outward normal at the projection $p$ points from $p$ towards $a$?
 - [x] $a-p$
 - [ ] $p-a$
 - [ ] $0$
-> Moving from the projection towards the target increases the normal coordinate by $\|a-p\|^2$.
+> Taking $n=a-p$ gives $n^\top z\le n^\top p$ for every feasible $z$, while $n^\top a-n^\top p=\|a-p\|^2>0$.
 
 ? What is $P_C(a)$ when $a$ is feasible?
 - [ ] The origin in every case

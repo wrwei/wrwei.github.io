@@ -15,7 +15,7 @@ The same unit circle can be traversed once or twice. A [change of clock](module_
 
 ### Assuming the open unit ball is always round {#ball}
 
-The [maximum metric](module_03_EN.html#metric) gives an axis-aligned square in the plane. The discrete metric gives a singleton. State the metric before drawing a ball.
+The [maximum metric](module_03_EN.html#metric) gives an axis-aligned square in the plane. For the discrete metric, the open unit ball is a singleton. Increasing the radius beyond one makes that ball the entire space. State the metric before drawing a ball.
 
 ## Testing sets and maps {#topology}
 
@@ -33,7 +33,7 @@ The circular [angle coordinate](module_05_EN.html#homeomorphism) jumps at the se
 
 ### Replacing every cover with one convenient cover {#compactness}
 
-Every space has a cover consisting of the space itself. To prove [compactness](module_06_EN.html#covers), start with an arbitrary open cover. To disprove it, give one cover and show that every finite selection misses some point.
+Every space has a cover consisting of the space itself. To prove [compactness](module_06_EN.html#covers), start with an arbitrary open cover. To disprove it, give one open cover and show that every finite selection misses some point.
 
 ### Splitting a set into pieces that touch {#separation}
 

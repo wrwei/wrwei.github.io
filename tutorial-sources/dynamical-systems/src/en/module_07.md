@@ -29,7 +29,7 @@ $$
 $$
 The implicit function theorem gives a nearby crossing time. Shrinking the section excludes earlier crossings away from the endpoints of the reference circuit by compactness of that middle arc. Near departure, transversality prevents immediate recrossing. The return time need not be constant for other systems.
 
-Use a local scalar coordinate on $\Sigma$. If $\abs{P'(p)}<1$, the crossings converge geometrically by Module 2. Between crossings the flight times remain close to $T$, and continuous dependence on bounded time intervals keeps each flight close to the reference orbit. Thus nearby crossings approach the whole orbit. The same argument from an initial short flight to the section covers nearby starts off the section.
+Use a local scalar coordinate on $\Sigma$. If $\abs{P'(p)}<1$, the crossings converge geometrically by Module 2. Between crossings the flight times remain close to $T$, and continuous dependence on bounded time intervals keeps each flight close to the reference orbit. The crossing points converge to $p$, and the greatest distance to the orbit on each successive flight tends to zero. For each point of the orbit, transversality at its next crossing ensures that nearby starts also reach the section near $p$. A finite cover of the compact orbit then handles all sufficiently close starts.
 
 ## A cycle born from an equilibrium {#hopf}
 

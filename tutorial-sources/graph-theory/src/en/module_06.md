@@ -99,7 +99,7 @@ same([8*7,2*16-4],[56,28])
 ::::
 
 :::: exercise Why exchange the entire component? {#ex-6-3} ★★★
-On a path with vertex colours $1,3,1,2$ in order, try exchanging colours 1 and 3 at just the first two vertices. What is the smallest component swap containing the first vertex?
+On a path with vertex colours $1,3,1,2$ in order, try exchanging colours 1 and 3 at just the first two vertices. Which vertices must be swapped to exchange colours 1 and 3 on the whole component containing the first vertex?
 ::: solution nocheck
 The partial swap yields $3,1,1,2$, with equal colours on the middle edge. The first three vertices form the 1–3 component. Exchanging throughout it gives $3,1,3,2$, which is proper.
 :::

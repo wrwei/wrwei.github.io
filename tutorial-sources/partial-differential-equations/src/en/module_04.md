@@ -20,7 +20,7 @@ For instance an odd $C^2$ extension of the displacement requires $f(0)=f(L)=0$ a
 
 ## A shape that only changes amplitude {#eigen}
 
-For $u_{tt}=c^2u_{xx}$ on $(0,L)$ with fixed ends, try a nontrivial product $X(x)A(t)$. The equation gives $X''/X=A''/(c^2A)$ wherever the factors are nonzero. Fixing one nonzero time and one nonzero spatial value in the original equation extends the separated equations across zeros. Call the common constant $-\lambda$. Then
+For $u_{tt}=c^2u_{xx}$ on $(0,L)$ with fixed ends, try a nontrivial product $X(x)A(t)$. The equation gives $X''/X=A''/(c^2A)$ wherever the factors are nonzero. Fixing first a time with $A(t)$ nonzero and then a position with $X(x)$ nonzero in the original equation extends the separated equations across zeros. Call the common constant $-\lambda$. Then
 $$
 -X''=\lambda X,\qquad X(0)=X(L)=0,\qquad A''+c^2\lambda A=0.
 $$
@@ -127,7 +127,7 @@ The mean $M(t)=L^{-1}\int_0^L u\,\dd x$ satisfies $M''=c^2[u_x(L,t)-u_x(0,t)]/L=
 - [x] Differentiation in time restores the factor $\omega_n$.
 > The initial velocity must equal the prescribed projection.
 
-? Which frequencies are missing after a symmetric central pluck at rest?
+? Which frequencies are missing when the symmetric triangular profile above is released from rest?
 - [ ] All odd modes
 - [x] All even modes
 - [ ] Every mode except the fundamental

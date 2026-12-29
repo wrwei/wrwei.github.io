@@ -77,7 +77,7 @@ A **coproduct** consists of $Q$ with arrows $i:A\to Q$, $j:B\to Q$. For every $f
 
 ## Products and coproducts in an order {#order}
 
-In a poset a pair of arrows out of $P$ to $A,B$ makes $P$ a lower bound. Asking for an arrow $X\to P$ from every other lower bound means $X\le P$. There is never more than one such arrow. Thus a product is a **greatest lower bound**, or meet. Dually a coproduct is a **least upper bound**, or join. In the inclusion order these are intersection and union. The union works here even with overlap because the arrows record inclusion only.
+In a poset a pair of arrows out of $P$ to $A,B$ makes $P$ a lower bound. Asking for an arrow $X\to P$ from every other lower bound means $X\le P$. There is never more than one such arrow. Thus a product is a **greatest lower bound**, or meet. Dually a coproduct is a **least upper bound**, or join. In the power set of a fixed set ordered by inclusion, these are intersection and union. The union works here even with overlap because the arrows record inclusion only.
 
 Existence depends on the category. Take a discrete category on two different objects, meaning only the two identity arrows exist. No object maps to both, so their product cannot exist. This is why a universal property is a test that a proposed construction must pass.
 
@@ -116,7 +116,7 @@ Take projections $1_A$ and the unique $t:A\to T$. Given $f:X\to A$ and $g:X\to T
 - [x] $P\to A$ and $P\to B$
 > Projections read information from the product.
 
-? What is the product in an inclusion order?
+? In a power set ordered by inclusion, what is the product of two subsets?
 - [ ] Tagged disjoint union
 - [x] Intersection
 - [ ] Union

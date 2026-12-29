@@ -133,7 +133,7 @@ In the gap decomposition every product of nonnegative factors must be zero. A st
 - [ ] The finishing slack is zero
 > With $y=0$, cutting limits $x$ to 4 and finishing limits it to 7.
 
-? A feasible plan earns 12 and feasible prices cost 14. What follows?
+? In another linear maximisation problem a feasible plan earns 12 and feasible dual prices cost 14. What can you infer from these facts alone?
 - [x] The optimal profit lies in $[12,14]$
 - [ ] The optimum is 13
 - [ ] The plan must be optimal

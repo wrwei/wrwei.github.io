@@ -53,7 +53,7 @@ $$
 g(1)=\sum_{j=0}^{r-1}\frac{g^{(j)}(0)}{j!}
 +\int_0^1\frac{(1-t)^{r-1}}{(r-1)!}g^{(r)}(t)\,\dd t .
 $$
-The base case is the fundamental theorem. Integrate the last term by parts using the primitive $-(1-t)^r/r!$ of its weight to pass from order $r$ to $r+1$ when the extra derivative exists. Each differentiation of $f(a+th)$ applies $\sum_i h_i\partial_i$, so the quadratic cross term in two variables is $f_{xy}h_1h_2$, with no extra half.
+The base case is the fundamental theorem. Integrate the last term by parts using the primitive $-(1-t)^r/r!$ of its weight to pass from order $r$ to $r+1$ when the extra derivative exists and is continuous. Each differentiation of $f(a+th)$ applies $\sum_i h_i\partial_i$, so the quadratic cross term in two variables is $f_{xy}h_1h_2$, with no extra half.
 
 ::: compute Is the error cubic?
 Take $f(x,y)=e^x\cos y$ at the origin. Its quadratic approximation is $1+x+(x^2-y^2)/2$. Along $(x,y)=(t,2t)$ the cubic term is $t^3/6-2t^3=-11t^3/6$. Print the error after each approximation divided by its predicted leading power.

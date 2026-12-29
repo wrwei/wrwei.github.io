@@ -149,7 +149,7 @@ Each $M_n$ lies in $[0,1]$ almost surely, giving uniform integrability and a uni
 ## Check yourself {#quiz}
 
 ```quiz
-? What is guaranteed for distinct square-integrable martingale increments?
+? For a square-integrable martingale, what is guaranteed for its one-step increments at two different times?
 - [ ] Independence
 - [x] Zero covariance
 - [ ] Identical laws

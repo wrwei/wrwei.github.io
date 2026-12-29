@@ -53,7 +53,7 @@ f:[0,2\pi)\to S^1,\quad
 f(t)=(\cos t,\sin t)
 $$
 
-is a continuous bijection since the endpoints are counted only once. Take $t_n=2\pi-1/n$. Its images approach $(1,0)=f(0)$, yet the inverse sends these images to numbers greater than $5$, far from zero. Thus the inverse is discontinuous at the seam. Deleting the seam point allows a continuous angle in $(0,2\pi)$, for example using $\pi-2\arctan(y/(1-x))$.
+is continuous because its two components are continuous. It is bijective because each point of the circle has exactly one angle in the half-open interval. Take $t_n=2\pi-1/n$. Its images approach $(1,0)=f(0)$, yet the inverse sends these images to numbers greater than $5$, far from zero. Thus the inverse is discontinuous at the seam. Deleting the seam point allows a continuous angle in $(0,2\pi)$, for example using $\pi-2\arctan(y/(1-x))$.
 For the last formula, substitute $x=\cos t$, $y=\sin t$. The quotient $y/(1-x)$ becomes $\cot(t/2)=\tan((\pi-t)/2)$. Since $0<t<2\pi$, the angle $(\pi-t)/2$ lies in the range of the inverse tangent.
 ```check
 same(limit(cos(2*pi-x),x,0),1)

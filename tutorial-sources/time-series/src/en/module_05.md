@@ -219,7 +219,7 @@ same(Rational(1,2)/(1-Rational(3,10)),Rational(5,7))
 - [ ] Residuals at every lag are uncorrelated.
 > The derivative in the intercept gives the first equality.
 
-? Which density is included in a stationary Gaussian likelihood beyond the conditional likelihood?
+? Which density is included in a stationary Gaussian AR(1) likelihood beyond the conditional likelihood?
 - [ ] A second copy of every transition
 - [ ] Only the distribution of the last observation
 - [x] The stationary density of the first observation

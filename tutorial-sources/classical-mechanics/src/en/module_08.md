@@ -54,7 +54,7 @@ Substitute the first line into the second. We get $\mathbf q'=\mathbf q+s\mathbf
 $$
 \mathbf v'=\mathbf v+s\mathbf f(\mathbf q)+\tfrac{s^2}2D\mathbf f(\mathbf q)\mathbf v+O(s^3),
 $$
-again matching the exact flow through second order. On a fixed finite time interval, suppose the steps and exact orbit stay in a bounded region separated from the singularity, with sufficiently small $s$. Bounded force derivatives there give a one-step Lipschitz bound $1+Cs$ and local error at most $Ds^3$. Starting from exact data the global error satisfies
+again matching the exact flow through second order. On a fixed finite time interval, suppose the steps and exact orbit stay in a bounded region separated from the singularity, with sufficiently small $s$. The Taylor remainder is uniformly bounded by $Ds^3$. To compare two updates, let $\rho>0$ bound all force evaluation radii from below. At positions less than $\rho/2$ apart the joining segment stays at least $\rho/2$ from zero, so a derivative bound controls the force difference. For larger separations, twice the maximum force divided by $\rho/2$ suffices as a Lipschitz constant. Each kick and drift thus amplifies state differences by at most $1+cs$ for a common $c$. Their product is bounded by $1+Cs$ for small $s$. Starting from exact data the global error satisfies
 $$
 b_{n+1}\le(1+Cs)b_n+Ds^3,\qquad
 b_n\le Ds^3\sum_{j=0}^{n-1}(1+Cs)^j\le DT e^{CT}s^2

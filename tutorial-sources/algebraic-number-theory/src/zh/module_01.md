@@ -61,7 +61,7 @@ $$
 M_\alpha=\begin{pmatrix}a&db\\ b&a\end{pmatrix}.
 $$
 
-该矩阵的迹与行列式恰为 $\operatorname{Tr}(\alpha)$ 与 $N(\alpha)$。更换有理基会对矩阵作共轭变换，保持这两个量。后面将用行列式的绝对值计算由整数乘法得到的子格的陪集数。
+该矩阵的迹与行列式恰为 $\operatorname{Tr}(\alpha)$ 与 $N(\alpha)$。更换有理基会对矩阵作共轭变换，保持这两个量。后面将用行列式的绝对值计算将整数环乘以其中一个非零元素所得到的子格的陪集数。
 
 ::: example 分母有理化
 在 $K=\mathbb Q(\sqrt2)$ 中取 $\alpha=1+\sqrt2$。它的范数为 $-1$，逆元为 $\sqrt2-1$，即其共轭的相反数。最小多项式为 $t^2-2t-1$。

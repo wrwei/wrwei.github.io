@@ -150,7 +150,7 @@ same(sum(abs(Rational(i_,10)-Rational(1,3)) for i_ in (4,3,3))/2,Rational(1,15))
 ## Exercises {#exercises}
 
 :::: exercise Common mass on the cycle {#ex-3-1} ★
-Compute the two-step contraction bound in the lab.
+Compute the two-step contraction bound for the three-state cycle when the pause probability is $p=1/2$.
 ::: solution
 The number of moves in two steps has probabilities $(1/4,1/2,1/4)$. The rows are rotations, so every column minimum is $1/4$ and $\alpha=3/4$. The factor per two steps is at most $1/4$.
 ```check

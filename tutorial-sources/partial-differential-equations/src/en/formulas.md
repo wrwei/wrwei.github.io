@@ -39,7 +39,7 @@ For $-\Delta u=f$ with zero boundary values on the unit square and $f\in L^2$, t
 
 ## Time stepping {#numerics}
 
-The [explicit heat update](module_08_EN.html#grid) has weights $(r,1-2r,r)$, with $r=\kappa\tau/h^2$. The maximum principle holds for $0<r\le1/2$. With exact boundary values and the stated smoothness, the [grid error](module_08_EN.html#convergence) at $t_m\le T$ obeys
+The [explicit heat update](module_08_EN.html#grid) has weights $(r,1-2r,r)$, with $r=\kappa\tau/h^2$. The maximum principle holds for $0<r\le1/2$. Under this step restriction, with exact boundary values and the stated smoothness, the [grid error](module_08_EN.html#convergence) at $t_m\le T$ obeys
 $$
 \norm{e^m}_\infty\le\norm{e^0}_\infty+T\left(\frac\tau2\norm{u_{tt}}_\infty+
 \frac{\kappa h^2}{12}\norm{u_{xxxx}}_\infty\right).

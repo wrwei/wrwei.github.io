@@ -49,7 +49,7 @@ $$
 \operatorname{Var}\!\left(\sum_{i=1}^m a_iX_i\right)=\sum_{i,j=1}^m a_i a_j\gamma(i-j)\ge0.
 $$
 
-The matrix $\Gamma_m=(\gamma(i-j))_{1\le i,j\le m}$ is therefore **positive semidefinite**. Each diagonal parallel to the main diagonal is constant, a structure called **Toeplitz**. The same constraint applies to arbitrary finite time selections. To test a proposed covariance it suffices to find one choice of coefficients yielding a negative variance to refute it.
+The matrix $\Gamma_m=(\gamma(i-j))_{1\le i,j\le m}$ is therefore **positive semidefinite**. Each diagonal parallel to the main diagonal is constant, a structure called **Toeplitz**. Positive semidefiniteness holds for any finite selection of times. Toeplitz structure is guaranteed by equal spacing and can fail for uneven spacing. To test a proposed covariance it suffices to find one choice of coefficients yielding a negative variance to refute it.
 
 ::: example Correlations inside the interval can still be impossible
 Suppose $\gamma(0)=1$, $\gamma(1)=0.9$ and $\gamma(2)=-0.9$. For the contrast $X_1-2X_2+X_3$, the variance would be $6-8(0.9)+2(-0.9)=-3$. The adjacent pairs are claimed to agree so closely that the endpoints cannot disagree that strongly.
@@ -122,7 +122,7 @@ same((ones(1,5)*G_*ones(5,1))[0]/25,Rational(28,25))
 :::: exercise A denominator can break a bound {#ex-1-2} ★★
 For the record $1,0,-1$, compare the lag-two autocorrelation under the common denominator and under division by the available pair count.
 ::: solution
-The mean is zero and the variance estimate is $2/3$. The single lag-two product is $-1$. Dividing it by three gives correlation $-1/2$, whereas dividing it by one gives $-3/2$, outside the admissible population range.
+The mean is zero and the variance estimate is $2/3$. The single lag-two product is $-1$. Dividing by three gives covariance $-1/3$, whereas dividing by one gives $-1$. Divide each by $2/3$ to obtain correlations $-1/2$ and $-3/2$. The second is outside the admissible population range.
 ```check
 same(-Rational(1,3)/Rational(2,3),-Rational(1,2))
 same(-1/Rational(2,3),-Rational(3,2))

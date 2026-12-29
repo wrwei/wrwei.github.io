@@ -3,7 +3,7 @@ title: Boundaries and cubical Stokes
 part: 2
 minutes: 90
 needs: Modules 1–2 and iterated integration
-lead: Every internal edge of a mesh is traversed twice. A careful sign convention makes those contributions cancel and turns a volume calculation into a boundary measurement.
+lead: When the faces of a planar mesh are traced counterclockwise, each interior edge is traversed twice in opposite directions. A careful sign convention makes those contributions cancel and turns a volume calculation into a boundary measurement.
 goals:
   - Derive the exterior derivative and its pullback rule
   - Compute the oriented boundary of a parametrised cube
@@ -31,7 +31,7 @@ First, $d^2\omega=0$. Terms with repeated differentials vanish. The terms with i
 $$
 d(\eta\wedge\omega)=d\eta\wedge\omega+(-1)^p\eta\wedge d\omega .
 $$
-Apply the ordinary product rule to coefficients. In the second term the new differential crosses $p$ factors. Finally $d(F^*\omega)=F^*(d\omega)$. For a term $a\,dx^I$, the pullback is $(a\circ F)dF^{i_1}\wedge\cdots\wedge dF^{i_k}$. Every derivative of a differential factor vanishes by $d^2=0$ and $d(a\circ F)=F^*da$ by the chain rule.
+Apply the ordinary product rule to coefficients. In the second term the new differential crosses $p$ factors. Finally $d(F^*\omega)=F^*(d\omega)$. For a term $a\,dx^I$, the pullback is $(a\circ F)dF^{i_1}\wedge\cdots\wedge dF^{i_k}$. The exterior derivative of each differential factor vanishes by $d^2=0$ and $d(a\circ F)=F^*da$ by the chain rule.
 :::
 
 ## A boundary has signs {#boundary}
@@ -42,7 +42,7 @@ $$
 $$
 extend linearly and set the boundary of a point to zero. The sign comes from moving the outward coordinate direction into first place. On a square with coordinates $(s,t)$ we get the right edge minus the left edge, then the bottom minus the top. With each remaining coordinate increasing, this gives counterclockwise traversal.
 
-Each codimension-two face occurs twice in $\partial^2\sigma$. If $i<j$, fixing $i$ first moves index $j$ to position $j-1$. Fixing $j$ first leaves $i$ unchanged. The endpoint signs are identical in the two orders, while the position signs differ by $-1$. Thus $\partial^2=0$. To cancel shared faces directly as formal chains, choose matching face parametrisations. Different orientation-preserving parametrisations still give equal integrals by Module 2.
+Each choice of two distinct fixed coordinates and their endpoint values occurs twice in $\partial^2\sigma$. If $i<j$, fixing $i$ first moves index $j$ to position $j-1$. Fixing $j$ first leaves $i$ unchanged. The endpoint signs are identical in the two orders, while the position signs differ by $-1$. Thus $\partial^2=0$. To cancel shared faces directly as formal chains, choose matching face parametrisations. Different orientation-preserving parametrisations still give equal integrals by Module 2.
 
 ## Integration exchanges the two operations {#stokes}
 

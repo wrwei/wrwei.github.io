@@ -48,7 +48,7 @@ Let $k=H(y+v)-H(y)$. Then $v=DF(x)k+o(\norm k)$ and $\norm k=O(\norm v)$ by the 
 If $F\in C^r$, $r\ge2$, the derivative formula improves $H$ from $C^1$ to $C^2$ since $DF$ is $C^1$ and matrix inversion is smooth. Repeat up to $C^r$. This proves the smooth Euclidean result used in [Smooth Manifolds](../smooth-manifolds/module_03_EN.html#inverse).
 
 ::: compute Invert a coupled perturbation
-Take $G(x,y)=(x+y^2/2,y+x^2/2)$. Its derivative minus the identity swaps and scales components, with norm $\max(\abs x,\abs y)$. On the ball of radius $1/2$ take $q=1/2$. The target $(0.16,0.12)$ has norm $0.2<0.25$. Print the iteration, current coordinates and guaranteed error bound in exact arithmetic.
+Take $G(x,y)=(x+y^2/2,y+x^2/2)$. Its derivative minus the identity swaps and scales components, with norm $\max(\abs x,\abs y)$. On the ball of radius $1/2$ take $q=1/2$. The target $(0.16,0.12)$ has norm $0.2<0.25$. Print the iteration number, the current coordinates and a floating-point estimate of the error bound derived in exact arithmetic.
 ```python
 from math import hypot
 

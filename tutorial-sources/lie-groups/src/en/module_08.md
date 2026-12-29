@@ -63,7 +63,7 @@ $$
 These values solve the equation by substitution. Adding any multiple of $\omega$ to $c$ leaves the velocity unchanged, and all solutions arise this way since $\omega\times w=0$ exactly when $w$ is parallel to $\omega$. The **screw axis** is $c+\mathbb R\omega$. We take **pitch** $h$ to mean signed advance per radian along $\omega/\|\omega\|$. The advance per full turn is $2\pi h$.
 
 ::: theorem Motion of a constant twist
-Write $R(t)=e^{t\widehat\omega}$. The point starting at $x_0$ moves according to
+For $\omega\ne0$, write $R(t)=e^{t\widehat\omega}$. The point starting at $x_0$ moves according to
 
 $$
 x(t)=c+R(t)(x_0-c)+th\omega.

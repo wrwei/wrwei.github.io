@@ -88,7 +88,7 @@ same(limit(1/(sqrt(1+x)+1),x,0),Rational(1,2))
 
 ## How many rounding steps matter? {#accumulation}
 
-Multiply a sequence of stored nonzero numbers using $m$ rounded multiplications, assuming every intermediate result remains in range. The final value equals the exact product times $\prod_{j=1}^m(1+\delta_j)$. Its relative error is at most $(1+u)^m-1$. For $mu<1$, a convenient bound is
+Multiply a sequence of stored nonzero numbers using $m$ rounded multiplications, assuming that the exact result of each multiplication lies in the normal range. The final value equals the exact product times $\prod_{j=1}^m(1+\delta_j)$. Its relative error is at most $(1+u)^m-1$. For $mu<1$, a convenient bound is
 
 $$
 (1+u)^m-1\le\frac{mu}{1-mu}.

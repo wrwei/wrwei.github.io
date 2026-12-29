@@ -12,7 +12,7 @@ goals:
 
 ## The one way to break a promise {#implication}
 
-“If your train arrives after midnight, I will meet you at the station.” Let $P$ mean a late arrival and $Q$ mean I meet you. The promise rules out just one combination, $P$ true and $Q$ false. Meeting you at noon is allowed. The promise said nothing about early trains.
+“If your train arrives after 10 pm tonight, I will meet you at the station.” Let $P$ mean arrival after that deadline and $Q$ mean I meet you. The promise rules out just one combination, $P$ true and $Q$ false. Meeting your train at noon today is allowed. The promise said nothing about early trains.
 
 The **contrapositive** $\neg Q\Rightarrow\neg P$ fails exactly when $\neg Q$ is true and $\neg P$ is false. That is exactly the forbidden combination above. The **converse** $Q\Rightarrow P$ fails in another row. It would rule out the noon meeting.
 

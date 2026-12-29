@@ -129,7 +129,7 @@ The new velocity is $\gamma'(\phi)\phi'$. Acceleration adds the parallel term $\
 ? Which condition lets us differentiate locally with respect to arc length by dividing by speed?
 - [ ] The curve is closed
 - [x] Speed is positive
-- [ ] Curvature is positive
+- [ ] The acceleration is nonzero
 > The derivative of arc length with respect to time is speed.
 
 ? A regular plane curve turns right. Which sign does $k$ have?

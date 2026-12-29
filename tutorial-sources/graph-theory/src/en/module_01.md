@@ -22,7 +22,7 @@ $$
 |d(u)-d(v)|\le1.
 $$
 
-[Breadth-first search](../math/module_07_EN.html#s4) discovers these layers in order. After finding $L_i$, take all neighbours of its vertices that have not yet been discovered. They have distance at most $i+1$ and cannot have smaller distance because all earlier layers are complete. Conversely, any vertex at distance $i+1$ has a predecessor in $L_i$ on a shortest path. Recording one predecessor for every vertex except the root gives a tree of shortest paths.
+[Breadth-first search](../math/module_07_EN.html#s4) discovers these layers in order. After finding $L_i$, take all neighbours of its vertices that have not yet been discovered. They have distance at most $i+1$ and cannot have smaller distance because all earlier layers are complete. Conversely, any vertex at distance $i+1$ has a predecessor in $L_i$ on a shortest path. For each reachable vertex other than the root, record one predecessor in the previous layer. These edges form a shortest-path tree spanning the root’s component.
 
 ## Colour by parity {#odd}
 

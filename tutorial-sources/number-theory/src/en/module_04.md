@@ -7,7 +7,7 @@ lead: Pay a fare with two kinds of token. Learn why finding one integer solution
 goals:
   - Use the gcd to decide whether integer solutions exist
   - Describe every solution using one integer parameter
-  - Prove a sharp bound on amounts payable with two coprime denominations
+  - Prove a sharp upper bound on amounts that cannot be paid with two coprime denominations
 ---
 
 ## When does a solution exist? {#existence}
@@ -70,7 +70,7 @@ print([n for n in range(35) if not payments(n)])
 [(5, 2)]
 [1, 2, 3, 5, 6, 9, 10, 13, 17]
 ```
-Try 6 and 10. Which column will never be filled, no matter how much you extend the search?
+Try 6 and 10. Which remainder classes modulo 6 will stay empty, however far you search?
 :::
 
 ## Exercises {#exercises}

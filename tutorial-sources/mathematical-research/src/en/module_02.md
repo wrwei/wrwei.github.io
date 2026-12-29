@@ -26,14 +26,14 @@ For the edges $01,12,13,34,35$, first remove 0 and record 1. Next remove 2 and r
 
 ## Recover every tree {#inverse}
 
-Start with an arbitrary word of length $n-2$. Choose the smallest remaining label absent from the whole remaining word. Join it to the first letter, remove that chosen label from the available vertices and discard the first letter. Repeat, finally joining the two remaining labels.
+Start with a word of length $n-2$ over the vertex labels. While the word is nonempty, choose the smallest remaining label absent from it. Join it to the first letter, remove that chosen label from the available vertices and discard the first letter. When the word is empty, join the two remaining labels. For $n=2$ this is the only step.
 
 ::: theorem Prüfer correspondence
 For $n\ge2$ the two procedures are inverse bijections between labelled trees and words of length $n-2$ over the label set.
 :::
 
 ::: proof
-With $m$ labels remaining the word has length $m-2$, and every letter is still an available label. At least two labels are absent. The chosen one differs from the first letter. Reconstruct the output backwards from the last edge. Each earlier step adds a new vertex by one edge to an existing vertex, so we obtain a tree.
+With $m$ labels remaining the word has length $m-2$, and every letter is still an available label. At least two labels are absent. Whenever $m>2$, the chosen label differs from the first letter. Reconstruct the output backwards from the last edge. Each earlier step adds a new vertex by one edge to an existing vertex, so we obtain a tree.
 
 In the remaining tree at any stage, each available label has one edge from its own removal or the final pair, plus one for each occurrence in the remaining word. Thus the absent available labels are exactly the current leaves. Encoding a decoded tree therefore makes precisely the same choices and returns the original word. Conversely the degree count in the encoding argument applies to every remaining tree. Decoding an encoded tree selects the same leaves and neighbours, recovering all its edges.
 :::
@@ -97,7 +97,7 @@ for n in range(3,8):
 ```
 :::
 
-For $n=7$, separate the results by diameter. A diameter of three forces far more leaves than a diameter of four. Which pairs disappear when we increase $n$ while keeping both measurements fixed? Write your conjecture before reading the next lesson.
+For $n=7$, separate the results by diameter. Diameter three forces five leaves. Diameter four allows three or four leaves. Which pairs disappear when we increase $n$ while keeping both measurements fixed? Write your conjecture before reading the next lesson.
 
 ## Exercises {#exercises}
 
@@ -139,7 +139,7 @@ Enumerate all four-edge subsets on five labels. Start at each vertex in turn and
 - [x] Three times.
 > Exactly one incident edge does not produce an occurrence of its label.
 
-? Why is a label absent from the remaining word always available for selection among active leaves when at least three vertices remain?
+? Why must at least one remaining label be absent from the remaining word whenever three or more vertices remain?
 - [ ] Every letter in a word must be different.
 - [x] The remaining word has two fewer positions than there are remaining vertices.
 - [ ] Only two labels were available initially.

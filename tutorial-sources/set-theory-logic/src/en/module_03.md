@@ -126,5 +126,5 @@ For $x$ in the union, let $i$ be the least index with $x\in A_i$ and use the cod
 - [x] All infinite binary sequences
 - [ ] All pairs of naturals
 - [ ] All finite subsets of the naturals
-> Each infinite sequence describes an arbitrary subset, so Cantor’s theorem applies.
+> A binary sequence records exactly one subset of $\mathbb N$ by marking its members with ones, and every subset gives such a sequence. Apply Cantor’s theorem.
 ```

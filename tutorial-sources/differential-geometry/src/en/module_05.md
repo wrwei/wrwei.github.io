@@ -20,7 +20,7 @@ $$
 
 where $S(w)=-D_w n$ is the **shape operator**. Here $D_w n$ means the derivative of the normal along any surface curve of velocity $w$. In coordinates $w=aX_u+bX_v$ it is $an_u+bn_v$ by the chain rule. This proves it depends only on the velocity and is linear in $w$. It is tangent since $n$ has unit length.
 
-Thus all unit-speed curves sharing a tangent at a point share the same normal curvature there. Their total curvatures can differ. A straight line and a circle tangent to it in a plane both have zero normal curvature relative to that plane.
+Thus all unit-speed curves sharing a tangent at a point share the same normal curvature there. Their curvatures as space curves can differ at that point. A straight line and a circle tangent to it in a plane both have zero normal curvature relative to that plane.
 
 ## The second form and the metric {#shape}
 

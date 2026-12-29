@@ -105,7 +105,7 @@ $$
 At the bottom $\theta=0$ the characteristic polynomial is $\lambda^2+c\lambda+1$. For $c>0$ both roots have negative real part. At the upright position $\theta=\pi$, the constant term becomes $-1$. The real roots have opposite signs and the equilibrium is an unstable saddle.
 
 ::: example Resolve the undamped case by energy
-At $c=0$ the linearised eigenvalues at the bottom are $\pm i$. Use $E=v^2/2+1-\cos\theta$. Along motion, $E'=v(-\sin\theta-cv)+v\sin\theta=-cv^2$. With $c=0$ energy is constant. The energy has a strict local minimum at the bottom, so sufficiently small positive energy traps trajectories in a small neighbourhood of it. Such a trajectory cannot converge to zero energy. The equilibrium is stable and fails to attract.
+At $c=0$ the linearised eigenvalues at the bottom are $\pm i$. Use $E=v^2/2+1-\cos\theta$. Along motion, $E'=v(-\sin\theta-cv)+v\sin\theta=-cv^2$. With $c=0$ energy is constant. On any sufficiently small circle about the bottom, the continuous energy has a positive minimum by compactness. All sufficiently close initial states lie inside this circle with energy below that minimum. Their trajectories cannot cross the circle. Those with positive energy cannot converge to zero energy. The equilibrium is stable and fails to attract.
 ```check
 energy_=v**2/2+1-cos(x)
 same(diff(energy_,x)*v+diff(energy_,v)*(-sin(x)-c*v),-c*v**2)

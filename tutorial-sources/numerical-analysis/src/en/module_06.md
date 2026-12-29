@@ -79,7 +79,7 @@ $$
 S_n=\frac h3\left(f_0+4f_1+2f_2+4f_3+\cdots+4f_{n-1}+f_n\right)
 $$
 
-with the interior weights alternating 4 and 2, starting and ending at 4. If $f$ has four continuous derivatives with $|f^{(4)}|\le M_4$, Taylor expansion around each pair's midpoint leaves a remainder at most $M_4h^4/24$ in magnitude. Integrating and applying the quadrature weights separately to this remainder gives a total bound $(b-a)M_4h^4/12$. This simple bound establishes fourth order. Sharper constants are possible.
+with weight 1 at both endpoints. The interior weights alternate 4 and 2, starting and ending at 4. If $f$ has four continuous derivatives with $|f^{(4)}|\le M_4$, Taylor expansion around each pair's midpoint leaves a remainder at most $M_4h^4/24$ in magnitude. Integrating and applying the quadrature weights separately to this remainder gives a total bound $(b-a)M_4h^4/12$. This simple bound establishes fourth order. Sharper constants are possible.
 
 ::: compute Check the rates by halving the panel width
 Integrate $e^x$ over $[0,1]$. Each row gives the interval count, trapezoidal error and Simpson error. Compare successive rows with factors of 4 and 16.
@@ -161,7 +161,7 @@ same((4*(a+c*(h/2)**2)-(a+c*h**2))/3,a)
 ## Check yourself {#quiz}
 
 ```quiz
-? Which error term grows when a differentiation step shrinks?
+? Which term in the error bound grows when a differentiation step shrinks?
 - [ ] $M_3h^2/6$
 - [x] $\eta/h$ for fixed positive $\eta$
 - [ ] $M_2h/2$

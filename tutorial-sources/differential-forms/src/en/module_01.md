@@ -12,17 +12,17 @@ goals:
 
 ## Two readings from one field {#readings}
 
-For velocity $F=(P,Q)$ in the plane, take a small directed segment represented by $v=(a,b)$. The tangential measurement is $Pa+Qb$. Across the same segment the flux to its right is $Pb-Qa$, since the clockwise quarter turn $(b,-a)$ has the segment's length. Reversing $v$ reverses both measurements.
+At a point in a planar velocity field $F=(P,Q)$, take a displacement vector $v=(a,b)$. The tangential measurement is $Pa+Qb$. The rightward flux measurement is $Pb-Qa$, since the clockwise quarter turn $(b,-a)$ has the same length as $v$. For a varying field, integrate these local readings along the path. Reversing $v$ reverses both measurements.
 
 At a point, $dx$ and $dy$ are coordinate functionals, so $dx(v)=a$, $dy(v)=b$. They form a basis of the dual space. A smoothly varying linear functional is a **one-form**. Our two one-forms are
 $$
 \alpha=P\,dx+Q\,dy,\qquad \beta=P\,dy-Q\,dx .
 $$
-For a force field $\alpha$ measures infinitesimal work. For velocity, integrating $\alpha$ around a loop measures circulation. Integrating $\beta$ along a counterclockwise boundary measures outward flux. For $F=(3,1)$ and $v=(2,-1)$, the readings are $5$ and $-5$. The sign of the flux says the flow crosses to the left.
+For a force field $\alpha$ measures infinitesimal work. For velocity, integrating $\alpha$ around a loop measures circulation. Integrating $\beta$ along the boundary with the region on the left measures outward flux. This means counterclockwise on the outer boundary and clockwise around holes. For $F=(3,1)$ and $v=(2,-1)$, the readings are $5$ and $-5$. The sign of the flux says the flow crosses to the left.
 
 ## Measuring several directions at once {#wedge}
 
-A **$k$-form** on an open subset of $\R^n$ assigns to each point an alternating $k$-linear scalar measurement of vectors at that point, with smooth coefficients. A zero-form is a function. Alternating means exchanging two arguments changes the sign. Thus repeated vectors give zero. For one-forms $\eta_1,\ldots,\eta_k$ define their **wedge product** by
+A **$k$-form** on an open subset of $\R^n$ assigns to each point an alternating $k$-linear scalar measurement of vectors at that point, with smooth coefficients. A zero-form is a smooth function. Alternating means exchanging two arguments changes the sign. Thus repeated vectors give zero. For one-forms $\eta_1,\ldots,\eta_k$ define their **wedge product** by
 $$
 (\eta_1\wedge\cdots\wedge\eta_k)(v_1,\ldots,v_k)
 =\det[\eta_i(v_j)]_{i,j=1}^k .

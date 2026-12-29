@@ -26,7 +26,7 @@ Conversely, an element of either intersection on the right lies in $A$. It also 
 
 ## A claim with only one easy direction {#images}
 
-For a function $f:X\to Y$ and $A\subseteq X$, its image is $f(A)=\{f(x):x\in A\}$. Does $f(A\cap B)=f(A)\cap f(B)$?
+For a function $f:X\to Y$ and $A,B\subseteq X$, the image of $A$ is $f(A)=\{f(x):x\in A\}$. Does $f(A\cap B)=f(A)\cap f(B)$?
 
 If $y\in f(A\cap B)$, one $x$ belongs to both sets and gives $f(x)=y$. The same $x$ witnesses $y\in f(A)$ and $y\in f(B)$. This proves $\subseteq$.
 
@@ -85,7 +85,7 @@ The lesson gives the forward calculation for an injective map. Conversely let $f
 - [ ] A common element
 > One inclusion alone allows a proper subset.
 
-? If $x\in B\cup C$, where can $x$ lie?
+? Which describes all the possibilities if $x\in B\cup C$?
 - [x] In either or both
 - [ ] In exactly one
 - [ ] Only in both

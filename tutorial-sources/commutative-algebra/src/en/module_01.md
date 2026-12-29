@@ -101,7 +101,7 @@ same([i for i in range(12) if (i*i)%12==0],[0,6])
 ::::
 
 :::: exercise Two branches of a spectrum {#ex-1-3} ★★★
-In $R=k[x,y]/(xy)$, use the same letters for the classes. Prove that $V((x))$ and $V((y))$ cover the spectrum, each is proper and their intersection is a single point.
+Let $k$ be a field. In $R=k[x,y]/(xy)$, use the same letters for the classes. Prove that $V((x))$ and $V((y))$ cover the spectrum, each is proper and their intersection is a single point.
 ::: solution nocheck
 Every prime contains $xy=0$, so it contains $x$ or $y$. The prime $(y)$ has quotient $k[x]$ and misses $x$, showing the first closed set is proper. The symmetric argument handles the second. Any prime in both contains $(x,y)$, which is maximal with quotient $k$, so this is the unique common point.
 :::
@@ -111,7 +111,7 @@ Every prime contains $xy=0$, so it contains $x$ or $y$. The prime $(y)$ has quot
 
 ```quiz
 
-? Which property characterises a maximal ideal $I$?
+? For a proper ideal $I$, which property is equivalent to maximality?
 - [ ] $R/I$ is infinite
 - [x] $R/I$ is a field
 - [ ] $R/I$ contains no nonzero nilpotents

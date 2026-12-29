@@ -15,7 +15,7 @@ goals:
 给日期编号为 $0,1,2,\ldots$。赶集日为 $2,8,14,\ldots$，公交车运行日为 $4,12,20,\ldots$。第 20 天恰好重合。借助两个同余式，可以描述所有重合日，包括时刻表未列出的日期。
 
 ::: definition 同余
-对于 $m>0$ 及整数 $a,b$，若 $m\mid(a-b)$，就记作 $a\equiv b\pmod m$。等价地，把 $a,b$ 分别除以 $m$，所得余数相同。
+对于正整数 $m$ 及整数 $a,b$，若 $m\mid(a-b)$，就记作 $a\equiv b\pmod m$。等价地，把 $a,b$ 分别除以 $m$，所得余数相同。
 :::
 
 要证明等价性，把两个带余除法的等式相减。若原数之差被 $m$ 整除，则余数之差也是 $m$ 的倍数，且绝对值小于 $m$，只能为零。反过来，若余数相等，相减时它们就会抵消。
@@ -43,7 +43,7 @@ $$
 ## 如果周期有公因数呢？ {#crt}
 
 ::: theorem 两个同余式组成的方程组
-对正整数 $m,n$，存在整数 $t$ 同时满足 $t\equiv r\pmod m$ 与 $t\equiv s\pmod n$，当且仅当 $\gcd(m,n)\mid(s-r)$。若解存在，则模 $\operatorname{lcm}(m,n)$ 唯一。
+对正整数 $m,n$ 和整数 $r,s$，存在整数 $t$ 同时满足 $t\equiv r\pmod m$ 与 $t\equiv s\pmod n$，当且仅当 $\gcd(m,n)\mid(s-r)$。若解存在，则模 $\operatorname{lcm}(m,n)$ 唯一。
 :::
 
 ::: proof

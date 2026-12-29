@@ -16,7 +16,7 @@ goals:
 $$
 -\Delta u=f\quad (x,y)\in\Omega,\qquad u=0\quad (x,y)\in\partial\Omega .
 $$
-其中 $f$ 是分布源项或载荷，负号使能量的二次部分为正。先假设 $u$ 光滑，乘以在边界附近为零的实值光滑测试函数 $v$，对两个坐标分别分部积分，得到
+其中 $f$ 是分布源项或载荷，负号使能量的二次部分非负。先假设 $u$ 光滑，乘以在边界附近为零的实值光滑测试函数 $v$，对两个坐标分别分部积分，得到
 $$
 \int_\Omega\nabla u\cdot\nabla v\,\dd A
 =\int_\Omega f v\,\dd A .

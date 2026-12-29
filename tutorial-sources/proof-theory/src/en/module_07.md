@@ -32,7 +32,7 @@ If the premise is valid, so is the goal.
 :::
 
 ::: proof
-Argue by contraposition. Take a refutation of the goal. A true universal on the left has every instance true, including the one at the value of $t$. A false existential on the right has every instance false. By substitution the same structure and assignment refute the chosen premise in either case.
+Argue by contraposition. Take a refutation of the goal. Extend its assignment to any extra variables of $t$ by choosing arbitrary domain values. This is possible because the domain is nonempty, and the truth of the goal is unchanged. A true universal on the left has every instance true, including the one at the value of $t$. A false existential on the right has every instance false. By substitution the same structure and assignment refute the chosen premise in either case.
 
 A false universal on the right has a domain element $d$ where $A$ fails. Change only the value of $a$ to $d$. This leaves the background unchanged and makes $A(a)$ false. Similarly a true existential on the left has a witness $d$. Assigning it to $a$ makes $A(a)$ true without disturbing anything else. Freshness guarantees that the change affects none of the other variable occurrences relevant to the argument.
 :::

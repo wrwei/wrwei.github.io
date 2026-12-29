@@ -101,7 +101,7 @@ Why not keep enlarging the window one cell at a time in both directions? Every h
 
 ## Submit the argument with the code {#report}
 
-Choose a fourth machine that writes at least once before repeating. Supply its complete transition rule, two window sizes and the traces for both. Write an independent verifier that checks the initial configuration, replays every transition and compares the full configurations at your proposed repeat indices. Explain why the observation bound applies and include an example where a smaller window loses the certificate. State your conclusion about the unrestricted machine separately.
+Design a machine that changes at least one cell before repeating. Supply its complete transition rule, two window sizes and the traces for both. Write an independent verifier that checks the initial configuration, replays every transition and compares the full configurations at your proposed repeat indices. Explain why the observation bound applies and include an example where a smaller window loses the certificate. State your conclusion about the unrestricted machine separately.
 
 ## Exercises {#exercises}
 
@@ -123,7 +123,7 @@ Reject. The transition was determined entirely by the observed configuration. Th
 :::
 ::::
 
-:::: exercise A sample fourth machine {#ex-8-3} ★★★
+:::: exercise A machine with a transient step {#ex-8-3} ★★★
 Modify the bounce machine so the first repeat begins strictly after step zero. Give a complete certificate and a smaller window that loses it.
 ::: solution nocheck
 In state 0 overwrite any scanned symbol with 1 and move right into state 1. In state 1 preserve the symbol and move left into state 0. For width two the trace is $(0,0,\square\square)$, $(1,1,1\square)$, $(0,0,1\square)$, $(1,1,1\square)$. The configurations at times 1 and 3 agree. Each intervening step obeys the rule, proving an infinite run of period two after the first step. Width one reports exit at step 1.

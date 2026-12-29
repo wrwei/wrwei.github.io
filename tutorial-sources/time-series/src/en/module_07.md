@@ -48,7 +48,7 @@ An **ARIMA(p,d,q)** model applies an ARMA law to a series differenced $d$ times,
 
 ## A calendar pattern or a seasonal random walk? {#seasonal}
 
-Take a period of $s$ observations, for example $s=7$ for a weekly pattern in daily data. A fixed calendar effect can be written $X_t=a+bt+c_{d(t)}+u_t$, where $d(t)$ labels the day of the week. With an intercept, impose $\sum_j c_j=0$ or omit a reference category to make the representation identifiable. Estimate those coefficients using only the training period. A quiet Monday can then have a different baseline from a busy Friday.
+Take a period of $s$ observations, for example $s=7$ for a weekly pattern in daily data. A fixed calendar effect can be written $X_t=a+bt+c_{d(t)}+u_t$, where $d(t)$ labels the day of the week. With an intercept, impose $\sum_j c_j=0$ or omit a reference category to remove the redundancy between the intercept and calendar terms. To estimate all levels and the trend, the training period must include every weekday and at least one weekday twice. Estimate those coefficients using only the training period. A quiet Monday can then have a different baseline from a busy Friday.
 
 The **seasonal difference** $\Delta_s=1-B^s$ compares the same calendar position one season apart. For this model $\Delta_sX_t=bs+u_t-u_{t-s}$. Fixed day effects disappear, but if the residual was independent white noise the new residual has autocorrelation $-1/2$ at lag $s$. Treating all seasonal differences as independent would distort estimates of precision.
 
@@ -73,7 +73,7 @@ $$
 If $e_j=D_{t+j}-\widehat D_{t+j\mid t}$, the variance of the level error is $\sum_{j,k=1}^h\operatorname{Cov}(e_j,e_k)$. Adding only the individual variances works when the cross terms sum to zero. Adjacent horizons often share shocks. For conditional variances use the corresponding conditional covariances throughout.
 
 ::: example A differenced MA(1) and the shared shocks
-Take $D_t=b+\varepsilon_t+\theta\varepsilon_{t-1}$, with $\lvert\theta\rvert<1$ and independent centred shocks of variance $\sigma^2$. Assume an infinite observed past so the current shock is recoverable. The forecast of the first difference ahead is $b+\theta\varepsilon_t$. Later differences have forecast $b$. Adding gives $\widehat Y_{t+h\mid t}=Y_t+hb+\theta\varepsilon_t$.
+Take $D_t=b+\varepsilon_t+\theta\varepsilon_{t-1}$, with $\lvert\theta\rvert<1$ and independent centred shocks of variance $\sigma^2$. Assume the full history of differences is observed, so the current shock is recoverable. Assume also that future shocks are independent of the information at the origin, including the current level. The forecast of the first difference ahead is $b+\theta\varepsilon_t$. Later differences have forecast $b$. Adding gives $\widehat Y_{t+h\mid t}=Y_t+hb+\theta\varepsilon_t$.
 
 In the level forecast error, each of the next $h-1$ shocks appears once directly and once multiplied by $\theta$. Only the last shock appears once. Thus
 

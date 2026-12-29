@@ -20,7 +20,7 @@ Try this sequence for a two-page note. Give each paragraph a single task.
 2. **Statement.** Declare finite simple unweighted trees, define $n,f,d,h,s$ and state the if-and-only-if result with its integer ranges.
 3. **Context.** Cite [the extremal question studied by Qiao and Zhan](module_04_EN.html#search). Explain the relation between that question and the feasibility interval.
 4. **Necessity.** Count the leaves and internal vertices for one bound. Give the centre argument and the covering inequality for the other.
-5. **Sufficiency.** Describe the construction for arbitrary admissible integers. Prove that it finishes and preserves every measurement. End with the numerical example as a check.
+5. **Sufficiency.** Describe the construction for arbitrary admissible integers. Prove that it reaches the required order while preserving the leaf count and diameter. End with the numerical example as a check.
 
 ## Read as a referee {#draft}
 

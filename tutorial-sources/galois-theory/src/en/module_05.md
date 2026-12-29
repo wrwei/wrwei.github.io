@@ -124,7 +124,7 @@ The splitting field is normal and separable of degree six. Its six automorphisms
 - [ ] 6
 > The only real image of the generator is the generator itself.
 
-? In a splitting field, why does fixing every root force the identity?
+? Why must an $F$-automorphism of a splitting field be the identity if it fixes every root of the defining polynomial?
 - [ ] Every polynomial is linear
 - [x] The roots and base generate the whole field
 - [ ] Every group element has order two

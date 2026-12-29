@@ -136,13 +136,13 @@ same(limit(1/(Rational(1,20)+Rational(19,20)/x),x,oo),20)
 ## Check yourself {#quiz}
 
 ```quiz
-? What does a balanced tree reduce compared with a serial sum starting from its first leaf?
+? For $n=2^k$ inputs with $k\ge2$, what does a balanced tree reduce compared with a serial sum starting from its first leaf?
 - [ ] The number of input values
 - [x] The longest dependency chain
 - [ ] The total number of additions
 > Both require $n-1$ additions.
 
-? Which quantity can amplify the relative summation error under cancellation?
+? For $S\ne0$, which quantity can amplify the relative summation error under cancellation?
 - [ ] $\abs S/\sum_i\abs{x_i}$
 - [ ] The number of nonnegative entries alone
 - [x] $\sum_i\abs{x_i}/\abs S$

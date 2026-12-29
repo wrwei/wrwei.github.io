@@ -47,7 +47,7 @@ assert all((not good[n]) == (n % 7 in {0, 2}) for n in range(101))
 100 []
 ```
 
-The observed losing sizes repeat in pairs seven apart. An arbitrarily long finite table leaves the next size undecided until we can explain the pattern.
+The observed losing sizes repeat in pairs seven apart. The recurrence lets us compute the next entry, but a finite list of examples alone cannot establish that the pattern continues forever.
 :::
 
 ## Two checks on seven residues {#proof}
@@ -129,7 +129,7 @@ for n in range(1,101):
 - [ ] 24
 - [ ] 25
 - [x] 23
-> The remainders are 2, 3 and 4 respectively.
+> Dividing 23 by 7 leaves 2, a losing residue. The piles of 24 and 25 leave 3 and 4, both winning residues.
 
 ? What makes the induction on two piles valid?
 - [ ] Every move makes the piles equal.

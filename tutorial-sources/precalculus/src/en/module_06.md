@@ -51,7 +51,7 @@ $$
 h(t)=5+4\sin(\pi t/6).
 $$
 
-The centre height 5 is the **midline**. The radius 4 is the **amplitude**, half the difference between the maximum 9 and minimum 1. The **period** is 12 seconds, because increasing $t$ by 12 increases the angle by $2\pi$. A point starting at the top instead has an initial angle, or **phase**, of $\pi/2$. Its height is $5+4\sin(\pi t/6+\pi/2)=5+4\cos(\pi t/6)$.
+The centre height 5 is the **midline**. The radius 4 is the **amplitude**, half the difference between the maximum 9 and minimum 1. A **period** is a positive time shift that preserves every height. Increasing $t$ by 12 seconds adds $2\pi$ to the angle. This is the smallest positive period, called the **fundamental period**, since the point reaches the top just once per turn. A point starting at the top instead has an initial angle, or **phase**, of $\pi/2$. Its height is $5+4\sin(\pi t/6+\pi/2)=5+4\cos(\pi t/6)$.
 
 For the original point, $h(t)=7$ means $\sin(\pi t/6)=1/2$. The two angles in the first turn are $\pi/6$ and $5\pi/6$. Multiplying by $6/\pi$ gives $t=1$ and $t=5$. The height is at least 7 from 1 to 5 seconds inclusive, a duration of four seconds. It is exactly 7 at the endpoints only within this first cycle.
 
@@ -132,11 +132,11 @@ same(5**2+12**2,13**2)
 - [x] $(-3,2)$
 > A quarter turn sends $(x,y)$ to $(-y,x)$.
 
-? What is the period of $\sin(3t)$?
+? What is the smallest positive period of $\sin(3t)$?
 - [ ] $6\pi$
 - [x] $2\pi/3$
 - [ ] $3$
-> The argument must advance by $2\pi$ for a full cycle.
+> One full cycle requires $3T=2\pi$, so $T=2\pi/3$. A shift of $6\pi$ also repeats the values, but it covers nine cycles.
 
 ? Why is the maximum of $3\cos\theta+4\sin\theta$ below 7?
 - [x] Sine and cosine cannot both equal 1 at the same angle

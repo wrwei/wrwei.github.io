@@ -30,7 +30,7 @@ We hold both endpoints at zero and specify $u(x,0)=f(x)$ with $f(0)=f(L)=0$. At 
 
 ## Separate space and time {#separation}
 
-Try a nonzero product $u(x,t)=X(x)T(t)$. Substitution gives $T'/(\kappa T)=X''/X$ wherever division is valid. The left side depends only on time and the right only on position, so both equal a constant written $-\lambda$. The resulting equations, valid also at the zeros by direct substitution of the solutions, are
+Try a nonzero product $u(x,t)=X(x)T(t)$. Substitution gives $T'/(\kappa T)=X''/X$ wherever division is valid. The left side depends only on time and the right only on position, so both equal a constant written $-\lambda$. To include the zeros, return to $XT'=\kappa X''T$. Fix a time with $T\ne0$ to get the spatial equation at every $x$, then fix a position with $X\ne0$ to get the time equation at every $t$. Thus
 
 $$
 -X''=\lambda X,\quad X(0)=X(L)=0,\qquad
@@ -55,7 +55,7 @@ same(exp(-9*log(2))/4,Rational(1,2048))
 
 ## Fit a parabola with sines {#fourier}
 
-Multiply the proposed initial expansion by $\sin(k_m x)$ and integrate. Orthogonality removes every mode except $m$, whose squared integral is $L/2$. This leads to the **Fourier sine coefficients**
+Multiply the proposed initial expansion by $\sin(k_m x)$ and integrate. Orthogonality removes every mode except $m$, whose sine factor has squared $L^2$ norm $L/2$. This leads to the **Fourier sine coefficients**
 
 $$
 b_m=\frac2L\int_0^L f(x)\sin(k_m x)\,dx .

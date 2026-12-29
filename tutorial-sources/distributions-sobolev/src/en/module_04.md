@@ -134,5 +134,5 @@ Its continuous representative is bounded by some $M$. Since $\abs{u(y)^2-u(x)^2}
 - [ ] $2$
 - [ ] $1$
 - [x] $1/2$
-> The interval indicator has square norm equal to its length.
+> The interval indicator has squared $L^2$ norm equal to its length.
 ```

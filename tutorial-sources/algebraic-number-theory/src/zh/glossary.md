@@ -15,7 +15,7 @@ lead: 以下定义针对二次域 K 及其完整整数环 R。
 | Integral basis | 整数基 | $R$ 作为自由 $\mathbb Z$ 模的一组基。 |
 | Discriminant | 判别式 | 迹配对在整数基下的矩阵行列式。 |
 | Unit | 单位 | 在 $R$ 中有乘法逆元的元素。 |
-| Associates | 伴随元 | 相差一个单位因子的两个元素。 |
+| Associates | 相伴元 | 相差一个单位因子的两个元素。 |
 | Irreducible element | 不可约元 | 不能分解为两个非单位之积的非零非单位。 |
 | Prime element | 素元 | 整除乘积就必整除其中一个因子的非零非单位。 |
 

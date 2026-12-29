@@ -50,7 +50,7 @@ $$
 
 Indeed each such wedge evaluates to one on its matching ordered tuple of basis vectors and zero on all other increasing tuples. An alternating functional is determined by these values by multilinearity and reordering. Thus the dimension is $\binom{m}{k}$. For $k>m$ all forms vanish.
 
-Multiply basis wedges by concatenating their lists, then extend bilinearly. This rule is independent of the chosen basis. Expanding arbitrary covectors in the basis and discarding repeated factors gives exactly the determinant coefficients of their concatenated wedge. Thus the rule agrees in every basis. Wedge multiplication is associative, and moving a block of degree $k$ past a block of degree $\ell$ gives sign $(-1)^{k\ell}$.
+Multiply basis wedges by concatenating their lists, then extend bilinearly. This rule is independent of the chosen basis. Expanding arbitrary covectors in the basis and discarding terms containing repeated factors gives exactly the determinant coefficients of their concatenated wedge. Thus the rule agrees in every basis. Wedge multiplication is associative, and moving a block of degree $k$ past a block of degree $\ell$ gives sign $(-1)^{k\ell}$.
 
 ## Pull a form back {#pullback}
 
@@ -74,7 +74,7 @@ F^*dy&=\sin\theta\,dr+r\cos\theta\,d\theta.
 \end{aligned}
 $$
 
-Wedging gives $F^*(dx\wedge dy)=r\,dr\wedge d\theta$. In equal dimensions the coefficient of the pulled-back coordinate volume form is the signed Jacobian determinant. Reversing the order of the source variables reverses its sign.
+Wedging gives $F^*(dx\wedge dy)=r\,dr\wedge d\theta$. In equal dimensions the coefficient of the pulled-back coordinate volume form is the signed Jacobian determinant. Swapping two source coordinates negates the determinant.
 
 ::: compute Check the pullback on two arrows
 At fixed $(r,\theta)$ push two parameter velocities into the plane. Compare their signed area with $r$ times the original signed area.

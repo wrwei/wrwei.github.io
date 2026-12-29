@@ -18,7 +18,7 @@ Let $h=(\mu,\kappa)$ with $0<\mu<1$ and $\kappa>0$. These **hyperparameters** go
 
 - Draw $h$ from a probability law $H$, called the hyperprior.
 - Given $h$, draw independent batch probabilities $p_i\sim\operatorname{Beta}(a_h,b_h)$.
-- Given all the probabilities, draw independent counts $Y_i\sim\operatorname{Binomial}(n_i,p_i)$ for fixed inspection sizes $n_i$.
+- Given the probabilities, inspect $n_i$ items in batch $i$, with all inspection sizes fixed. Generate independent Bernoulli indicators with success probability $p_i$ for items in batch $i$. Summing within batches gives independent counts $Y_i\sim\operatorname{Binomial}(n_i,p_i)$ conditional on the probabilities.
 
 Given $h$, the mean batch probability is $\mu$ and its variance is $\mu(1-\mu)/(\kappa+1)$. A small $\kappa$ allows large batch differences. For equal inspection sizes, permuting batch labels leaves the joint law unchanged. This **exchangeability** assumption expresses the absence of a systematic time trend or known group effects in the model. If some batches come from a different line, one should consider that information explicitly.
 
@@ -123,7 +123,7 @@ Write $\operatorname{BB}(m,a,b)$ for the beta–binomial distribution of the def
 | From one entirely new batch | $\operatorname{BB}(m,a_h,b_h)$ |
 | One item from each of $m$ new independent batches | $\operatorname{Binomial}(m,\mu)$ |
 
-In every row, average the distribution over $w_h^*$ to account for population uncertainty. In the last row different items have independent batch probabilities given $h$. In the second they all share one new draw. These designs give the same expected count but different risks of unusually many defects.
+In every row, average the distribution over $w_h^*$ to account for population uncertainty. In the last row different items have independent batch probabilities given $h$. In the second they all share one new draw. The last two designs give the same expected count. For $m>1$ their count variances differ, so the risks of unusually many defects can differ too.
 
 For one new batch, the predictive variance separates into two terms by total variance. All expectations below use the hyperparameter posterior.
 

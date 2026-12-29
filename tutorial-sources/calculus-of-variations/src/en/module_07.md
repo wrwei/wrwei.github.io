@@ -67,7 +67,7 @@ $$
 A small negative $a$ increases the denominator to first order, while the numerator changes only to second order. The second sine is negative on the right half. A negative coefficient therefore moves some of the displacement towards the heavier side.
 
 ::: compute Search within a two-mode family
-Search a fixed grid of coefficients. Every row gives a valid upper bound irrespective of how close the grid comes to the best coefficient.
+Search a fixed grid of coefficients. Each exact quotient gives a valid upper bound regardless of grid resolution. The displayed values are rounded estimates of those bounds.
 ```python
 from math import pi, sqrt
 

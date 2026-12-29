@@ -17,7 +17,7 @@ Write $t[s/x]$ for replacing every free occurrence of the proof name $x$ in $t$ 
 ::: example Two possible sources of a proof nocheck
 Let $t=\lambda y^P.x$ with open assumption $x:P$. Substitute the proof $s=y$ from another context where $y:P$ is open. A textual replacement yields $\lambda y^P.y$, the identity. It now returns its newly supplied argument. The original body ignored that argument.
 
-Rename the binder to $z$ first. We get $(\lambda z^P.x)[y/x]=\lambda z^P.y$. This expression still uses the external proof $y$ whatever $z$ may be. Both candidate expressions have type $P\to P$ in the enlarged context, so checking only the final formula misses the mistake.
+Rename the binder to $z$ first. We get $(\lambda z^P.x)[y/x]=\lambda z^P.y$. This expression still uses the external proof $y$ whatever $z$ may be. In the context $y:P$ a binder must use a fresh name. Rename the captured identity to $\lambda z^P.z$ and compare it with $\lambda z^P.y$. Both have type $P\to P$, but only the second retains the free assumption $y$. Checking only the final formula misses the mistake.
 :::
 
 Recurse into both parts of a pair or an application and into the argument of a projection. At a binder for $x$ stop, since the occurrences below it that it binds are not free for substitution. At any other binder choose a fresh name if needed before descending into the body.

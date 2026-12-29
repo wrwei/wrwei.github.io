@@ -90,7 +90,7 @@ As the temperature falls, total probability concentrates on the tied leaders and
 ## Exercises {#exercises}
 
 :::: exercise A shifted cost {#ex-6-1} ★
-Find $f^*(s)$ when $f(x)=(x-a)^2/2$. Where is the supremum attained?
+Find $f^*(s)$ when $f(x)=(x-a)^2/2$ for $x\in\mathbb R$. Where is the supremum attained?
 ::: solution
 Write $u=x-a$. The expression is $sa+su-u^2/2=sa+s^2/2-(u-s)^2/2$. The maximum $sa+s^2/2$ occurs at $x=a+s$.
 ```check
@@ -101,7 +101,7 @@ same(s*(u+a)-u**2/2,s*a+s**2/2-(u-s)**2/2)
 ::::
 
 :::: exercise A bounded domain {#ex-6-2} ★★
-Take $f(x)=0$ on $[-2,3]$. Find its conjugate and the maximisers for each sign of $s$.
+Take $f(x)=0$ with domain $[-2,3]$. Find its conjugate and the maximisers for each sign of $s$.
 ::: solution nocheck
 For positive $s$, choose 3 and get $3s$. For negative $s$, choose $-2$ and get $-2s$. For zero every point attains zero. The result is $\max(3s,-2s)$, a convex function with a corner at zero.
 :::
@@ -123,7 +123,7 @@ Take $0<\tau\le0.01/\log4$. When all four scores equal $M$, the smooth value is 
 - [x] $s^2/2$
 > Completing the square locates the maximum at $x=s$.
 
-? For $g(x)=2|x|$, what happens at $s=3$?
+? For $g(x)=2|x|$ on $\mathbb R$, what happens at $s=3$?
 - [ ] $g^*(3)=0$
 - [x] $g^*(3)=+\infty$
 - [ ] $g^*(3)=6$

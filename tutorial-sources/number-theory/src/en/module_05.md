@@ -15,7 +15,7 @@ goals:
 Number the days $0,1,2,\ldots$. Market days are $2,8,14,\ldots$ and bus days are $4,12,20,\ldots$. Both include day 20. A pair of congruences lets us describe every meeting, including ones beyond the printed timetable.
 
 ::: definition Congruence
-For $m>0$ and integers $a,b$, write $a\equiv b\pmod m$ when $m\mid(a-b)$. Equivalently, division by $m$ gives the same remainder for $a$ and $b$.
+For a positive integer $m$ and integers $a,b$, write $a\equiv b\pmod m$ when $m\mid(a-b)$. Equivalently, division by $m$ gives the same remainder for $a$ and $b$.
 :::
 
 To see the equivalence, subtract the two divisions with remainder. The difference of the remainders must be a multiple of $m$ and has absolute value less than $m$, so is zero. Conversely, equal remainders cancel in the subtraction.
@@ -43,7 +43,7 @@ Write a market day as $t=2+6k$. To catch the bus we need $2+6k\equiv4\pmod8$, he
 ## What if the periods share factors? {#crt}
 
 ::: theorem Two simultaneous congruences
-For positive $m,n$, there is an integer $t$ with $t\equiv r\pmod m$ and $t\equiv s\pmod n$ exactly when $\gcd(m,n)\mid(s-r)$. If it exists, the solution is unique modulo $\operatorname{lcm}(m,n)$.
+For positive integers $m,n$ and integers $r,s$, there is an integer $t$ with $t\equiv r\pmod m$ and $t\equiv s\pmod n$ exactly when $\gcd(m,n)\mid(s-r)$. If it exists, the solution is unique modulo $\operatorname{lcm}(m,n)$.
 :::
 
 ::: proof

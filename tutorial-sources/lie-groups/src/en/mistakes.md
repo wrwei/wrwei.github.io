@@ -17,7 +17,7 @@ A left-invariant field with value $X$ at the identity has value $gX$ at $g$. Its
 
 ## Extending a local conclusion to the whole group {#local}
 
-The inverse function theorem gives a logarithm near the identity. A full rotation can have the same exponential as zero. The uniqueness proof for [group homomorphisms](module_04_EN.html#connected) uses connectedness and products of exponentials. It does not require a global logarithm.
+The inverse function theorem gives a logarithm near the identity. A generator of one full turn in unit time has the same exponential as the zero generator. The uniqueness proof for [group homomorphisms](module_04_EN.html#connected) uses connectedness and products of exponentials. It does not require a global logarithm.
 
 ## Dividing by zero at a half-turn {#axis}
 

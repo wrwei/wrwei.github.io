@@ -3,7 +3,7 @@ title: Differentiating jumps
 part: 1
 minutes: 80
 needs: Module 1 and integration by parts
-lead: The derivative of a step vanishes away from its jump. A test spanning the jump records exactly the signed change in height.
+lead: The derivative of a step vanishes away from its jump. A test function equal to one at the jump measures exactly the signed change in height.
 goals:
   - Differentiate a distribution and justify the minus sign
   - Calculate the mass created by a jump

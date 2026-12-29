@@ -127,7 +127,7 @@ The paths satisfy $X'=X$ and start at $xe^{-t}$. Along them $u$ stays constant w
 ## Check yourself {#quiz}
 
 ```quiz
-? What is the starting location for a reading at $(x,t)$ with constant velocity $c$?
+? On the whole line, which formula gives the position at time zero of a particle arriving at $(x,t)$ with constant velocity $c$?
 - [ ] $x+ct$
 - [x] $x-ct$
 - [ ] $ct$

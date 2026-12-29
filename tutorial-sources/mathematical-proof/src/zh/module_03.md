@@ -26,7 +26,7 @@ $A\subseteq B$ 表示对任意 $x$，由 $x\in A$ 都可以推出 $x\in B$。相
 
 ## 只有一个方向容易证明的命题 {#images}
 
-给定函数 $f:X\to Y$ 和 $A\subseteq X$，集合 $A$ 的像为 $f(A)=\{f(x):x\in A\}$。是否有 $f(A\cap B)=f(A)\cap f(B)$？
+给定函数 $f:X\to Y$ 和 $A,B\subseteq X$，集合 $A$ 的像为 $f(A)=\{f(x):x\in A\}$。是否有 $f(A\cap B)=f(A)\cap f(B)$？
 
 若 $y\in f(A\cap B)$，就存在一个同时属于两个集合的 $x$ 使 $f(x)=y$。同一个 $x$ 可以证明 $y\in f(A)$ 和 $y\in f(B)$。由此得到 $\subseteq$。
 
@@ -85,7 +85,7 @@ print(sorted((image(A) & image(B)) - image(A & B)))
 - [ ] 有一个公共元素
 > 单向包含允许真子集。
 
-? 若 $x\in B\cup C$，那么 $x$ 可能在哪里？
+? 若 $x\in B\cup C$，哪一项列出了全部可能情况？
 - [x] 至少在一个中，也可同时在两者中
 - [ ] 恰在一个中
 - [ ] 必须同时在两者中

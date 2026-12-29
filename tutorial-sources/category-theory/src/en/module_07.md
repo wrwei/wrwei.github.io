@@ -35,7 +35,7 @@ Associativity permits grouping a product at the join between two words, so the f
 ## The two variables of an adjunction {#adjunction}
 
 ::: definition Adjunction
-Let $L:\mathcal C\to\mathcal D$ and $U:\mathcal D\to\mathcal C$. We say **$L$ is left adjoint to $U$**, written $L\dashv U$, if there are bijections natural in both $X$ and $M$
+Let $L:\mathcal C\to\mathcal D$ and $U:\mathcal D\to\mathcal C$ be functors. We say **$L$ is left adjoint to $U$**, written $L\dashv U$, if there are bijections natural in both $X$ and $M$
 
 $$
 \Phi_{X,M}:\mathcal D(LX,M)\longrightarrow\mathcal C(X,UM).
@@ -54,7 +54,7 @@ For the free monoid take $\Phi(k)(x)=k([x])$. The free monoid theorem gives its 
 
 The **unit** $\eta_X=\Phi_{X,LX}(1_{LX}):X\to ULX$ inserts a generator. The **counit** $\epsilon_M=\Phi^{-1}_{UM,M}(1_{UM}):LUM\to M$ evaluates a word of elements of $M$ by multiplication. The descriptions of insertion and evaluation here refer to the free monoid example. The definitions via identities work for any adjunction.
 
-By naturality, $\Phi(k)=Uk\circ\eta_X$ and $\Phi^{-1}(a)=\epsilon_M\circ La$. To get the first identity take $k$ as postcomposition with the identity on $LX$. To get the second, precompose the counit by $La$ and apply $\Phi$. Evaluating these formulas at $k=\epsilon_M$ and $a=\eta_X$ respectively gives the **triangle identities**
+By naturality, $\Phi(k)=Uk\circ\eta_X$ and $\Phi^{-1}(a)=\epsilon_M\circ La$. For the first identity, postcompose $1_{LX}$ with $k$. To get the second, precompose the counit by $La$ and apply $\Phi$. Evaluating these formulas at $k=\epsilon_M$ and $a=\eta_X$ respectively gives the **triangle identities**
 
 $$
 U\epsilon_M\circ\eta_{UM}=1_{UM},\qquad
@@ -141,7 +141,7 @@ The existential image is empty. Only case 2 has empty fibre, so the universal im
 :::: exercise Preservation of unions {#ex-7-3} ★★★
 Let monotone $L,U$ between power sets satisfy $L(S)\subseteq T$ if and only if $S\subseteq U(T)$. Prove $L(S_1\cup S_2)=L(S_1)\cup L(S_2)$.
 ::: solution nocheck
-For every $T$ the left side lies in $T$ exactly when both $S_i\subseteq U(T)$, equivalently when both $L(S_i)\subseteq T$, exactly the condition for the right side to lie in $T$. Taking $T$ to be each side in turn gives both inclusions.
+For every $T$ the left side is contained in $T$ exactly when both $S_i\subseteq U(T)$, equivalently when both $L(S_i)\subseteq T$, exactly the condition for the right side to be contained in $T$. Taking $T$ to be each side in turn gives both inclusions.
 :::
 ::::
 
@@ -154,7 +154,7 @@ For every $T$ the left side lies in $T$ exactly when both $S_i\subseteq U(T)$, e
 - [ ] An element chosen separately for each word
 > The empty word is the identity under concatenation.
 
-? Which bijection expresses $L\dashv U$?
+? Which bijection, natural in both variables, expresses $L\dashv U$?
 - [ ] $\mathcal D(M,LX)\cong\mathcal C(X,UM)$
 - [ ] $\mathcal D(LX,M)\cong\mathcal C(UM,X)$
 - [x] $\mathcal D(LX,M)\cong\mathcal C(X,UM)$

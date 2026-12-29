@@ -90,7 +90,7 @@ A raw ordinate can therefore remain noisy in a very long record. In this white G
 For the [random-phase cosine](module_01_EN.html#ex-1-3) with $0<\omega_0<\pi$, the covariance is $\gamma(h)=\cos(\omega_0 h)/2$. It fails absolute summability. One can still recover the covariance by integrating $e^{ih\omega}$ against a **spectral measure** assigning mass $1/4$ at each of $\omega_0$ and $-\omega_0$. The two lines carry variance $1/2$ in total. They have no ordinary density. This is why a repeating cycle and a persistent AR process deserve different explanations.
 
 ::: compute Change the length of a weekly record
-Use a synthetic signal with a seven-day cycle and a weaker fourteen-day cycle. Compute the three largest positive-frequency bins of its mean-centred periodogram. Check that integrating over the full Fourier grid returns the sample variance with divisor $n$.
+Use a synthetic signal with a seven-day cycle and a weaker fourteen-day cycle. Report up to three of the largest positive-frequency bins of its mean-centred periodogram, omitting heights at or below $10^{-9}$ to suppress roundoff. Check that integrating over the full Fourier grid returns the sample variance with divisor $n$.
 ```python
 from cmath import exp
 from math import cos, isclose, pi
@@ -137,7 +137,7 @@ same((1+phi_)**2/(1-phi_)**2,81)
 ::::
 
 :::: exercise Height versus area {#ex-6-3} ★★★
-For $x_t=A\cos(2\pi kt/n)$ with $A\ne0$ and integer $0<k<n/2$, find the two nonzero periodogram heights. Explain why the total area stays constant with growing $n$.
+For $x_t=A\cos(2\pi kt/n)$ with $A\ne0$ and integer $0<k<n/2$, find the two nonzero periodogram heights on the full Fourier grid. Explain why the total area stays constant with growing $n$.
 ::: solution
 The two nonzero Fourier coefficients in the unnormalised sum have magnitude $n\lvert A\rvert/2$. The heights are $nA^2/(8\pi)$ each. Multiplying their sum by the bin width $2\pi/n$ gives $A^2/2$, the mean square of the sinusoid. A taller peak can represent the same variance.
 ```check
@@ -160,7 +160,7 @@ same((n*a/2)**2/(2*pi*n),n*a**2/(8*pi))
 - [ ] Its expected value always diverges.
 - [x] A single Fourier ordinate can retain nonvanishing variance.
 - [ ] Only negative frequencies contain signal.
-> For Gaussian white noise the variance of the normalised ordinate is one.
+> For Gaussian white noise the normalised ordinate at a Fourier frequency with $0<k<n/2$ has variance one.
 
 ? What can spread a fixed sinusoid across several Fourier bins?
 - [ ] An integer number of cycles in the observation window always causes it.

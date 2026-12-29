@@ -173,7 +173,7 @@ Its training samples are $\sin(\pi k)=0$. The unpenalised loss is constant in th
 ::::
 
 :::: exercise A coefficient’s noise variance {#ex-8-2} ★★
-Assume independent mean-zero sensor noise of common variance $\sigma^2$. Find the variance of $\widehat\theta_j$ at $\alpha=0$ and the effect of a positive penalty.
+Return to $1\le j\le8$. Assume independent mean-zero sensor noise of common variance $\sigma^2$. Find the variance of $\widehat\theta_j$ at $\alpha=0$ and the effect of a positive penalty.
 ::: solution
 Without a penalty the noise contribution is $(2\lambda_j/m)s_j^\mathsf T\eta$, where $\eta$ is the noise vector. Its variance is $(2\lambda_j/m)^2\sigma^2 m/2=2\lambda_j^2\sigma^2/m$. A positive penalty multiplies this by $(1+2\alpha\lambda_j^2/m)^{-2}$ and also scales the mean estimate by the unsquared shrinkage factor.
 ```check
@@ -199,7 +199,7 @@ same(-(x*pi/(2*n))**2/3,-(x*pi)**2/(12*n**2))
 
 ```quiz
 ? Why are high source modes difficult to recover?
-- [x] Their temperature response is attenuated by the heat operator’s inverse.
+- [x] Mapping the source to temperature with $A_h^{-1}$ attenuates high modes.
 - [ ] Their temperature amplitude grows quadratically.
 - [ ] All high modes are exactly zero in nature.
 > An inverse estimate can amplify the corresponding measurement noise.

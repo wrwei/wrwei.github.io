@@ -8,7 +8,7 @@ lead: 根据每个结论的适用条件，为问题选择合适的方法。
 - [带余除法](module_01_ZH.html#division)。对 $a\in\mathbb Z$ 和正整数 $b$，取 $q=\lfloor a/b\rfloor$，$r=a-bq$，则 $0\le r<b$。
 - [欧几里得引理](module_02_ZH.html#lemma)。若 $p$ 是素数，则 $p\mid ab$ 蕴含 $p\mid a$ 或 $p\mid b$。
 - [素因数指数](module_03_ZH.html#bounds)。对正整数 $a,b$，逐个素数取较小指数得到最大公因数，取较大指数得到最小公倍数。两者相乘等于 $ab$。
-- [约数函数](module_06_ZH.html#sum)。若 $n=\prod p_i^{e_i}$ 且素数互异，则 $\tau(n)=\prod(e_i+1)$，$\sigma(n)=\prod(p_i^{e_i+1}-1)/(p_i-1)$，最后一个公式中对各分式取乘积。
+- [约数函数](module_06_ZH.html#sum)。若 $n=\prod p_i^{e_i}$ 且素数互异，则 $\tau(n)=\prod(e_i+1)$，$\sigma(n)=\prod_i\frac{p_i^{e_i+1}-1}{p_i-1}$。
 
 ## 方程 {#equations}
 

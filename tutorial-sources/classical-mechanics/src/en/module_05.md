@@ -91,7 +91,7 @@ for omega in (0, 0.8, 1, 1.2, 2, 5):
 2 75.522 1.9365
 5 87.708 4.9960
 ```
-At the threshold the linear coefficient vanishes. Exercise 2 settles the stability question using the full equation.
+Why call these angles stable? Let $W(\theta)$ be the part of $E_L$ independent of velocity, and write the equation as $\ddot\theta=F(\theta)$. Then $W''(\theta_*)=-mR^2F'(\theta_*)$. Where the linearisation is oscillatory, this is positive. Hence $E_L$ has a strict local minimum at $(\theta_*,0)$, and nearby trajectories are trapped by energy conservation as in Exercise 2. At the threshold the linear coefficient vanishes. Exercise 2 settles the stability question using the full equation.
 :::
 
 ## Exercises {#exercises}

@@ -20,7 +20,7 @@ $$
 s=\frac{\mu(1-\mu)}v-1,\qquad a=\mu s,\qquad b=(1-\mu)s.
 $$
 
-A proper beta law requires $0<\mu<1$ and $0<v<\mu(1-\mu)$. The upper bound follows even for a general probability on $[0,1]$ from $E[p^2]\le E[p]$, with equality in that moment inequality only for mass at the endpoints. A proposed mean and standard deviation can be incompatible before any data enter.
+A proper beta law requires $0<\mu<1$ and $0<v<\mu(1-\mu)$. For any law on $[0,1]$, $E[p^2]\le E[p]$ implies $v\le\mu(1-\mu)$. Equality requires all mass at the endpoints, so the inequality is strict for a beta density. A proposed mean and standard deviation can be incompatible before any data enter.
 
 ::: example Two priors with one mean
 Compare $\operatorname{Beta}(1,9)$ and $\operatorname{Beta}(10,90)$. Their variances are $0.09/11$ and $0.09/101$. Under the first, $P(p>0.3)=0.7^9\approx0.04035$ by integrating the density $9(1-p)^8$. For ten conditionally independent items from a common batch, the probability of zero defects is $(b)_{10}/(a+b)_{10}$ by the beta–binomial formula. It is $9/19\approx0.474$ under the first prior and about $0.365$ under the second.

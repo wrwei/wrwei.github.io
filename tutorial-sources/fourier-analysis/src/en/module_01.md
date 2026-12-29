@@ -21,7 +21,7 @@ $$
 \int_{\mathbb T}e^{irx}\,\dd m(x)
 =\frac{e^{ir\pi}-e^{-ir\pi}}{2\pi ir}=0.
 $$
-When $r=0$ the integral is one. Thus $\langle e_n,e_k\rangle=\mathbf 1_{\{n=k\}}$ for the complex inner product $\langle f,g\rangle=\int_{\mathbb T}f\overline g\,\dd m$. We take it linear in the first argument. Conjugating the second is essential to get a frequency **difference**.
+When $r=0$ the integral is one. Thus $\langle e_n,e_k\rangle=\mathbf 1_{\{n=k\}}$ for the complex inner product $\langle f,g\rangle=\int_{\mathbb T}f\overline g\,\dd m$. We use this inner product on trigonometric polynomials and, in Module 4, on square-integrable functions identified up to equality almost everywhere. It is linear in the first argument. Conjugating the second is essential to get a frequency **difference**.
 
 ## Measure first, reconstruct later {#coefficients}
 
@@ -41,7 +41,7 @@ $$
 c_ke^{ikx}+c_{-k}e^{-ikx}
 =2\operatorname{Re}(c_k)\cos(kx)-2\operatorname{Im}(c_k)\sin(kx).
 $$
-Thus the sine amplitude has a minus sign. With the real convention $a_0/2+\sum_{k\ge1}(a_k\cos kx+b_k\sin kx)$ we have $a_0=2c_0$ and $c_k=(a_k-ib_k)/2$ for $k>0$.
+Thus the sine coefficient is minus twice the imaginary part. With the real convention $a_0/2+\sum_{k\ge1}(a_k\cos kx+b_k\sin kx)$ we have $a_0=2c_0$ and $c_k=(a_k-ib_k)/2$ for $k>0$.
 
 ::: example Recover two rotations
 For $p(x)=2+3\cos(2x)-4\sin(2x)$ we get $c_0=2$, $c_2=3/2+2i$ and $c_{-2}=3/2-2i$. The two rotating terms have magnitude $5/2$ each. The real oscillation about the mean has amplitude $5$.

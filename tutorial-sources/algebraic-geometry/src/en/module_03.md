@@ -128,11 +128,11 @@ The union consists of the horizontal axis and the parabola. Each has coordinate 
 - [ ] $\mathbb C[x]$
 > The only point is zero, so evaluation discards every multiple of $x$.
 
-? What guarantees density of each nonempty open subset of a variety?
+? For a nonempty affine algebraic set, which condition is equivalent to every nonempty open subset being dense?
 - [ ] Every open set is finite
 - [ ] Every point is open
 - [x] Any two nonempty open sets meet
-> The complement of a proper closure would give a disjoint nonempty open set.
+> A dense subset meets every nonempty open set. Conversely, the complement of a proper closure would give a disjoint nonempty open set.
 
 ? Why does the chain $L_d$ in the basis theorem ascend?
 - [x] Multiplication by $z$ shifts a coefficient one place

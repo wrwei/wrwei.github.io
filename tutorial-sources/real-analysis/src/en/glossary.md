@@ -11,7 +11,7 @@ lead: These definitions are for real numbers and real functions. Follow each lin
 
 **[Subsequence](module_02_EN.html#subsequences)**. Terms selected in their original order with strictly increasing indices.
 
-**[Cauchy sequence](module_02_EN.html#cauchy)**. Beyond a suitable index every pair of terms is closer than the requested tolerance.
+**[Cauchy sequence](module_02_EN.html#cauchy)**. For each positive tolerance there is an index from which every pair of terms is closer than that tolerance.
 
 **[Absolute convergence](module_03_EN.html#comparison)**. The series of absolute values converges. A convergent series whose absolute series diverges is conditionally convergent.
 

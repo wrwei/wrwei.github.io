@@ -38,7 +38,7 @@ $$
 (a+b)+(b+c)\equiv a+c \pmod 2.
 $$
 
-The two copies of the middle term cancel. Opposite corners now have the same parity. Repeat the two-round rule on this new row. Adding opposite parities gives zero modulo 2 in every position. Thus **four rounds always give four even numbers**.
+The two copies of the middle term cancel. Opposite corners now have the same parity. Repeat the two-round rule on this new row. At each position we now add the values at opposite corners. They have the same parity, so their sum is zero modulo 2. Thus **four rounds always give four even numbers**.
 
 ## Shrink the problem {#descent}
 
@@ -105,7 +105,7 @@ same(4*(100).bit_length(),28)
 ::::
 
 :::: exercise A drop in the sum? {#ex-3-2} ★★
-Find an integer row of length four whose sum increases after one round. Can the sum more than double?
+Find a row of four nonnegative integers whose sum increases after one round. Can the sum more than double?
 ::: solution
 The row $(1,0,0,0)$ becomes $(1,0,0,1)$, doubling its sum. Each absolute difference is at most the sum of its two entries, and each entry occurs twice. Hence a larger factor is impossible.
 ```check

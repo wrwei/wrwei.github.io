@@ -10,7 +10,7 @@ lead: Follow a reading from its observation time through a fitted model to an ev
 - **[Strict stationarity](module_01_EN.html#stationary) · 严平稳.** All finite joint distributions are unchanged by shifting every observation time equally.
 - **[Autocovariance](module_01_EN.html#stationary) · 自协方差.** Covariance between a process and a lagged version of itself.
 - **[Sample ACF](module_01_EN.html#estimate) · 样本自相关函数.** Sample autocovariances divided by the lag-zero estimate, provided it is positive.
-- **[Long-run variance](module_01_EN.html#average) · 长期方差.** Under absolute summability, the sum of all autocovariances and the limiting variance of the mean multiplied by sample size.
+- **[Long-run variance](module_01_EN.html#average) · 长期方差.** Under absolute summability, the sum of all autocovariances and the limit of $n\operatorname{Var}(\bar X_n)$.
 - **[White noise](module_02_EN.html#noise) · 白噪声.** Zero-mean, constant-variance observations with no correlation at distinct times. Independence is a further assumption.
 
 ## Linear models {#models}

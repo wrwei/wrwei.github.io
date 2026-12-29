@@ -86,7 +86,7 @@ for y in range(3, -4, -1):
 ...#...  .#####.  .#####.
 .......  .......  .......
 ```
-The middle and right pictures agree on this coarse grid. Increasing the radius to five reveals their difference at $(4,4)$. Sampling alone cannot prove two balls coincide.
+The middle and right pictures agree on this coarse grid. Increase the radius to four and check $(3,3)$. Its maximum distance from zero is $3$, but its Euclidean distance is $\sqrt{18}>4$. Sampling alone cannot prove two balls coincide.
 :::
 
 ## Exercises {#exercises}

@@ -8,7 +8,7 @@ lead: Use the conditions in these statements to decide which tool applies to you
 - [Division](module_01_EN.html#division). For $a\in\mathbb Z$ and $b>0$, choose $q=\lfloor a/b\rfloor$ and $r=a-bq$. Then $0\le r<b$.
 - [Euclid's lemma](module_02_EN.html#lemma). For a prime $p$, $p\mid ab$ implies $p\mid a$ or $p\mid b$.
 - [Prime exponents](module_03_EN.html#bounds). For positive $a,b$, take the smaller exponent of each prime for the gcd and the larger for the lcm. Their product equals $ab$.
-- [Divisor functions](module_06_EN.html#sum). For $n=\prod p_i^{e_i}$ with distinct primes, $\tau(n)=\prod(e_i+1)$ and $\sigma(n)=\prod(p_i^{e_i+1}-1)/(p_i-1)$, where the product in the last formula runs over the fractions.
+- [Divisor functions](module_06_EN.html#sum). For $n=\prod p_i^{e_i}$ with distinct primes, $\tau(n)=\prod(e_i+1)$ and $\sigma(n)=\prod_i\frac{p_i^{e_i+1}-1}{p_i-1}$.
 
 ## Equations {#equations}
 

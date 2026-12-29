@@ -85,7 +85,7 @@ for k in range(1, 9):
 7 10922/21845 87381/87380 1.000011
 8 43690/87381 349525/349524 1.000003
 ```
-The first two steps reproduce the finite forecasts above. The errors approach one, the irreducible variance of the next unobserved shock. In fact $V_{k+1}-1=(V_k-1)/(4V_k)$, so while $V_k\ge1$ the excess contracts by at least a factor of four per step.
+The first two steps reproduce the finite forecasts above. The linear forecast error variance approaches one. The next shock has variance one and is orthogonal to all linear combinations of past observations. In fact $V_{k+1}-1=(V_k-1)/(4V_k)$, so while $V_k\ge1$ the excess contracts by at least a factor of four per step.
 :::
 
 ## More than one step ahead {#horizon}
@@ -167,7 +167,7 @@ same(integrate((x**2-1)**2*exp(-x**2/2)/sqrt(2*pi),(x,-oo,oo)),2)
 - [ ] Whenever the horizon is one
 > Joint normality turns orthogonality of the residual into independence.
 
-? For a stable AR(1), where does the forecast error variance tend as the horizon grows?
+? For a stable AR(1), where does the best linear forecast error variance tend as the horizon grows?
 - [ ] To zero
 - [ ] To infinity
 - [x] To the unconditional variance

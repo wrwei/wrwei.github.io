@@ -39,7 +39,7 @@ $$
 D_4=24-4(6)+6(2)-4(1)+1=9.
 $$
 
-The probability is $9/24=3/8$. Multiplying $(3/4)^4$ would assume independence. After learning whose name the first person drew, the remaining set of names changes.
+The probability is $9/24=3/8$. Multiplying $(3/4)^4$ would assume independence. For example, the chance that person 2 draws their own name is $1/4$. Given that person 1 drew their own name, it rises to $1/3$. The two fixed-point events are dependent, as are their complements.
 ```check
 same(sum((-1)**j*binomial(4,j)*factorial(4-j) for j in range(5)),9)
 same(Rational(9,24),Rational(3,8))

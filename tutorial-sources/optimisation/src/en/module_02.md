@@ -126,7 +126,7 @@ Since $G(x)\ge\varepsilon x^2$, values outside a large closed interval exceed $G
 - [ ] $\{0\}$
 > Every intermediate slope also gives a lower support.
 
-? Two houses at 1 and 5 have equal weights. Where is total absolute distance minimised?
+? Two houses at 1 and 5 have unit weights. Where is total absolute distance minimised?
 - [x] Everywhere on $[1,5]$
 - [ ] Only at 3
 - [ ] Only at the two houses

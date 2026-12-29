@@ -51,7 +51,7 @@ $$
 \nabla f(p)\cdot(q-p)=0.
 $$
 
-For $z=g(x,y)$ take $f=z-g(x,y)$. Its gradient $(-g_x,-g_y,1)$ agrees with the cross product for $X(u,v)=(u,v,g(u,v))$. If the gradient vanishes, the test is inconclusive. The equation $z^2=0$ still describes a plane.
+For $z=g(x,y)$ take $f=z-g(x,y)$. Its gradient $(-g_x,-g_y,1)$ agrees with the cross product for $X(u,v)=(u,v,g(u,v))$. Its last component is always one. For other defining functions the gradient may vanish, in which case the test is inconclusive. For example, $f=z^2$ has zero gradient on the entire plane $f=0$.
 
 ::: compute Trace a shrinking coordinate grid
 On the unit sphere set $X=(\sin u\cos v,\sin u\sin v,\cos u)$, where $u$ is colatitude measured from the north pole. Evaluate the magnitude of the cross product as $u$ decreases.

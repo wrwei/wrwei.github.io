@@ -85,7 +85,7 @@ for n in range(1, 21):
 
 ## How this integral relates to Riemann sums {#riemann}
 
-For a bounded Riemann integrable function on $[a,b]$, choose partitions with upper and lower sum gap below $2^{-n}$. Refine each by all its predecessors so the lower step functions increase and the upper ones decrease. Use half-open pieces and include $b$ in the last piece, keeping the extrema bounds from the original closed pieces. Their Lebesgue integrals are the Darboux sums because endpoints have measure zero.
+For a bounded Riemann integrable function on $[a,b]$, choose partitions with upper and lower sum gap below $2^{-n}$. Refine each by all its predecessors so the lower step functions increase and the upper ones decrease. Use half-open pieces and include $b$ in the last piece, taking the infimum and supremum over each corresponding closed piece of the refined partition. These bounds need not be attained. Their Lebesgue integrals are the Darboux sums because endpoints have measure zero.
 
 The two step sequences have measurable limits $\ell\le f\le u$. They share a constant bound on a finite interval, so dominated convergence gives $\int\ell=\int u$, both equal to the Riemann integral. Hence $u-\ell=0$ almost everywhere by Module 5. Completeness of Lebesgue measure makes $f$ measurable, since each threshold set differs from that of $\ell$ only on a subset of a null set. Its Lebesgue integral equals the Riemann integral.
 
