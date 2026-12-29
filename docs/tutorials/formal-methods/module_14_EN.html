@@ -1124,7 +1124,7 @@ true ones with <code>simp</code> and the theorems of Section 14.5.</p>
 <p><strong>False</strong>, as Section 14.4.3 showed: when stk is not empty, its numbers stay below the value.</p>
 </li>
 <li>
-<p><strong>True</strong>: the code pushes exactly one number.</p>
+<p><strong>True</strong>: the stack contains exactly one more number after the code runs.</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;length (exec (compile e) s stk) = length stk + 1&quot;
   by (simp add: compile_correct)">Copy</button></div><pre class="isa-body"><code><span class="isa-cmd">lemma</span> <span class="isa-inner">&quot;length (exec (compile e) s stk) = length stk + 1&quot;</span>
   <span class="isa-proof">by</span> (simp add: compile_correct)</code></pre></div>

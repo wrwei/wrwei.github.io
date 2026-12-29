@@ -294,7 +294,7 @@ FMWidgets.register('nd-builder', function (root, api) {
     if ((r = m.match(/^cannot read "(.*)"$/))) return '无法识别 "' + r[1] + '"'
     if ((r = m.match(/^expected a term before (.+)$/))) return '在 ' + r[1] + ' 之前应为一个项'
     if (m === 'expected a term at the end') return '结尾处缺少一个项'
-    if ((r = m.match(/^expected a variable after (.+)$/))) return r[1] + ' 之后应为变量'
+    if ((r = m.match(/^expected a variable after (.+)$/))) return r[1] + ' 之后应为变元'
     if ((r = m.match(/^expected (.+) before (.+)$/))) return '在 ' + r[2] + ' 之前应为 ' + r[1]
     if ((r = m.match(/^expected (.+) at the end$/))) return '结尾处缺少 ' + r[1]
     if (m === 'unexpected end of formula') return '公式意外结束'
@@ -383,8 +383,8 @@ FMWidgets.register('nd-builder', function (root, api) {
       t(name + ' is already a predicate or function name here; choose another name.', name + ' 在这里已是谓词或函数名，请换一个名字。'))
     var holder = fs.filter(function (f) { return fvs(f)[name] })[0]
     if (holder) {
-      throw new Refusal(t(name + ' is not fresh: it occurs free in ' + show(holder) + '. (' + rule + ') needs a name that occurs in no assumption and not in the goal.',
-        name + ' 不是新名字：它在 ' + show(holder) + ' 中自由出现。(' + rule + ') 需要一个既不出现在任何假设中、也不出现在目标中的名字。'))
+      throw new Refusal(t(name + ' is not fresh: it occurs free in ' + show(holder) + '. (' + rule + ') needs a name that does not occur free in any assumption or in the goal.',
+        name + ' 不是新名字：它在 ' + show(holder) + ' 中自由出现。(' + rule + ') 需要一个在所有假设和目标中都不自由出现的名字。'))
     }
     return name
   }

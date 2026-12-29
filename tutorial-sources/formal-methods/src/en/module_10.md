@@ -289,9 +289,9 @@ On leaving the block, Isabelle generalises x and discharges local assumptions: p
 
 ### Lemmas with assumptions: assumes, shows and ?thesis {#shape-assms}
 
-Statements about programs usually have conditions. Here is a function that every programmer has written
-in some form: `clamp lo hi x` keeps a value x inside the range from lo to hi, as a volume control or a
-sensor reading does.
+Statements about programs usually have conditions. Here is a function that every programmer has written in
+some form: when lo ≤ hi, `clamp lo hi x` keeps a value x inside the range from lo to hi, as a volume
+control or a sensor reading does.
 
 ```isabelle
 fun clamp :: "int ⇒ int ⇒ int ⇒ int" where
@@ -416,9 +416,9 @@ paper.
 ### Chaining facts with then {#facts-then}
 
 ::: definition Fact, this and chaining
-A **fact** is a proved statement available in a proof: an assumption, the result of `have` or `show`, or
-a lemma from the library or from your theory. After each step, the fact it produced is called
-**this**. **Forward chaining** passes facts to the next claim, whose proof method receives them, as
+A **fact** is a statement available in the current proof context: an assumption, the result of `have` or
+`show`, or a lemma from the library or from your theory. After each step, the fact it produced is
+called **this**. **Forward chaining** passes facts to the next claim, whose proof method receives them, as
 `using` does.
 :::
 
@@ -542,12 +542,13 @@ lemma
 ```
 
 The simplifier unfolded `clamp` and split the `if`s, and what remains is the one case that needs the
-assumption: when x is above the range, `clamp` returns hi, and lo ≤ hi is exactly what `simp` did not
-know. The assumption was available as a local fact, but **these methods do not automatically use every
-local fact**. They receive the goal and facts passed with `then`, `from`, `with` or `using`, and consult
-their configured context rules (for `simp`, the simp rules, including the equation of `clamp`). A fact
-registered with `[simp]` can therefore be used without being passed explicitly. Premises already inside
-the subgoal are also available. Explicit fact passing makes the dependencies of these proofs visible.
+assumption: when x is at least lo and greater than hi, `clamp` returns hi, and lo ≤ hi is exactly what
+`simp` did not know. The assumption was available as a local fact, but **these methods do not
+automatically use every local fact**. They receive the goal and facts passed with `then`, `from`,
+`with` or `using`, and consult their configured context rules (for `simp`, the simp rules, including the
+equation of `clamp`). A fact registered with `[simp]` can therefore be used without being passed
+explicitly. Premises already inside the subgoal are also available. Explicit fact passing makes the
+dependencies of these proofs visible.
 
 ::: keyidea
 Local assumptions and proved facts are available to pass to a method; availability alone does not add
@@ -657,12 +658,12 @@ derives t₁ R tₙ by **transitivity**: a R b and b R c give a R c. In Isar, `a
 
 ### Inequalities {#calc-ineq}
 
-Chains may mix `=`, `≤` and `<`. The result has the strictest relation of the chain: one `<` anywhere
-makes the whole chain `<`.
+Chains may mix `=`, `≤` and `<`. If any step uses `<`, the result is `<`. Otherwise, a step with `≤`
+makes the result `≤`. A chain of equations gives an equation.
 
 ::: example Indices in a binary heap
-A binary heap is often stored in an array: the node at index i has its left child at index 2i + 1.
-If i is one of the first n indices, is the child within the first 2n?
+A binary heap is often stored in a zero-based array. The left child of the node at index i, if it
+exists, has index 2i + 1. If i is one of the first n indices, is the child within the first 2n?
 
 ```isabelle
 lemma heap_child:
@@ -683,9 +684,8 @@ result is `2 * i + 1 < 2 * n`. Only the last step needs the assumption, and only
 :::
 
 ::: pitfall
-For these numeric chains, `finally` produces the strictest relation, and `.` directly uses that fact.
-It does not automatically weaken `<` to `≤`. A weaker claim fails,
-even though it follows:
+This chain includes a strict inequality, so `finally` gives a strict inequality, and `.` directly uses
+that fact. It does not automatically weaken `<` to `≤`. A weaker claim fails, even though it follows:
 
 ```isabelle fails
 lemma
@@ -743,8 +743,8 @@ separated by `next`.
 
 ### Two cases: true or false {#cases-bool}
 
-`clamp lo hi x` should agree with the mathematical description "the maximum of lo and the minimum of hi
-and x". Prove it by cases on the first test of `clamp`:
+When lo ≤ hi, `clamp lo hi x` should agree with the mathematical description "the maximum of lo and the
+minimum of hi and x". Prove it by cases on the first test of `clamp`:
 
 ```isabelle
 lemma clamp_max_min:
@@ -818,8 +818,8 @@ fun first_or :: "'a ⇒ 'a list ⇒ 'a" where
 | "first_or d (y # ys) = y"
 ```
 
-The first element of `xs @ ys` is the first element of xs, unless xs is empty; then it is the first
-element of ys:
+If xs is nonempty, the first element of `xs @ ys` is the first element of xs. Otherwise use the first
+element of ys, or the default value d if both lists are empty:
 
 ```isabelle
 lemma first_or_append: "first_or d (xs @ ys) = first_or (first_or d ys) xs"
@@ -1023,11 +1023,11 @@ qed
 ```
 
 ::: definition Named case
-In a proof by `cases` or `induction`, **`case c`** enters the case named c, and **`case (c x y …)`** also
-gives names to its variables. The case assumes its facts, available together under the name c. In an
-induction, `case` also sets **`?case`** to the claim of the case, **c.IH** is the induction hypothesis
-and **c.prems** are the premises of the claim (Section 10.6.2). In a proof by `cases`, every case proves
-the same claim, `?thesis`.
+In a proof by `cases` or `induction`, **`case c`** enters the case named c, and **`case (c x y …)`**
+also gives names to its variables. The case assumes its facts, available together under the name c. In an
+induction, `case` also sets **`?case`** to the claim of the case, **c.IH** is the induction hypothesis and
+**c.prems** are the premises of the claim (Section 10.6.2). In our proofs by `cases`, every case proves the
+same claim, `?thesis`.
 :::
 
 For natural numbers the cases are called `0` and `Suc`: `case 0`, then `case (Suc n)` with the
@@ -1419,7 +1419,7 @@ A few habits make Isar proofs easier to write and to keep working:
 - `obtain x where …` uses an existential fact, as the rule (∃E) does.
 - **Calculations** chain steps with `also` and end them with `finally`; `…` stands for the previous
   right-hand side, and `.` directly uses the fact that the chain produced. For numeric chains mixing
-  `=`, `≤` and `<`, the result has the strictest relation of the chain.
+  `=`, `≤` and `<`, any strict inequality in the chain makes the result strict.
 - **Case analysis** uses `proof (cases …)` with `case True`/`case False` or the constructors of a
   datatype, `consider` for cases of your own, and `proof` with a disjunction passed to it.
 - **Induction** uses `proof (induction x)` with `case Nil`, `case (Cons x xs)`, `case 0`,
@@ -1609,8 +1609,8 @@ converse does not hold: each y may need a different x.
 ::::
 
 :::: exercise A calculation {#ex-10-6} ★★
-Prove `(a + b) * (a - b) = a * a - b * b` for integers a and b with a chain of equations, one law per
-step, as in Section 10.4.1.
+Prove `(a + b) * (a - b) = a * a - b * b` for integers a and b with a chain of equations, as in Section
+10.4.1. Show the expansion, distribution and cancellation steps separately.
 
 ::: solution
 ```isabelle
@@ -1749,12 +1749,12 @@ In the case where P x holds, filter keeps x, and both sides grow by one; the hyp
 - [ ] Any term that makes the step true
 > `…` abbreviates the right-hand side of the previous fact, so the chain continues from where it stopped.
 
-? `proof` fails on the goal `False`, while `proof -` works. Why?
+? With no facts passed in, `proof` fails on the goal `False`, while `proof -` works. Why?
 - [ ] `False` cannot be proved in Isar
 - [ ] `proof -` proves the goal immediately
 - [x] `proof` applies a standard rule for the goal, and none fits `False`; `proof -` leaves the goal as it is
 - [ ] `proof` needs the assumptions to be named first
-> Without a method, `proof` applies a standard introduction rule chosen by the goal. `proof -` applies no rule, so the steps inside the block have to prove the goal.
+> Without a method or chained facts, `proof` applies a standard introduction rule chosen by the goal. `proof -` applies no rule, so the steps inside the block have to prove the goal.
 
 ? In `case (Cons x xs)` of a proof by `induction xs`, what is `Cons.IH`?
 - [ ] The claim of the case, `?case`

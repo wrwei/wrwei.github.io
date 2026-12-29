@@ -48,7 +48,7 @@
 <li><strong>读一读剩下的部分。</strong> 很多消息的结尾就是 Isabelle 没能证明的目标。把它和你预想的比较一下：它通常会指出缺少的事实、错误的断言或者出错的步骤。</li>
 <li><strong>勾选 Output 面板中的 Proof state</strong>（证明状态），这样移动光标时就能看到各处的目标（<a href="module_01_ZH.html#tour">第 1.6 节</a>）。</li>
 <li><strong>先测试断言。</strong> 对一个错误的陈述，无论你怎么做，证明都会失败；<code>quickcheck</code> 和 <code>nitpick</code> 几秒钟就能找出很多错误的断言（<a href="module_09_ZH.html#strategy">第 9.9 节</a>）。</li>
-<li><strong>只有红色的消息才算数。</strong> 失败的证明上方出现一行 <code>theorem …</code>，并不表示证明成功了（<a href="module_01_ZH.html#first-refute">第 1.7.5 节</a>）。</li>
+<li><strong>只有红色的消息才算数。</strong> 失败的证明上方出现以 <code>theorem</code> 开头的一行，并不表示证明成功了（<a href="module_01_ZH.html#first-refute">第 1.7.5 节</a>）。</li>
 </ol>
 <p>下面的消息都摘自各个模块，是 Isabelle2026 在那里实际打印出来的。消息中的目标属于模块里的例子；你看到的会是你自己的目标。⌂ 标出一个位置：在 Isabelle/jEdit 中，它是一个链接，指向消息所涉及的那段文本。Isabelle 的消息只有英文，下文在第一次出现时给出中文翻译。如果实在卡住了，Isabelle 社区会在 isabelle-users 邮件列表、Zulip 聊天室和 Stack Overflow 上回答问题。</p>
 <span class="section-anchor" id="theory"></span>
@@ -70,7 +70,7 @@
 <pre class="code"><code class="language-text">Outer syntax error⌂: name expected,
 but keyword file⌂ was found
 </code></pre>
-<p>意思是：需要一个名字，却遇到了关键字 file。Isabelle 在命令中期待一个名字，却遇到了它的一个关键字。有些英文单词是 Isabelle 命令语言的关键字，<code>file</code> 就是其中之一。换一个名字，例如 <code>doc</code>（<a href="module_03_ZH.html#types">第 3.8 节</a>）。</p>
+<p>这条消息说，Isabelle 在需要名字的地方读到了关键字 <code>file</code>。有些英文单词是 Isabelle 命令语言的关键字，<code>file</code> 就是其中之一。换一个名字，例如 <code>doc</code>（<a href="module_03_ZH.html#types">第 3.8 节</a>）。</p>
 <span class="section-anchor" id="syntax"></span>
 <div class="section-header"><span class="section-num">3</span><h2>语法与类型</h2></div>
 <h3 id="inner-syntax">Inner syntax error（内层语法错误）</h3>
@@ -78,8 +78,8 @@ but keyword file⌂ was found
 at &quot;∧ C&quot;
 Failed to parse prop
 </code></pre>
-<p>引号之间的文本不是一个合乎语法的陈述；<code>at &quot;…&quot;</code> 指出 Isabelle 读到哪里停了下来，“Failed to parse prop”的意思是“未能解析 prop”。常见原因是在公式内部写了 ⟹：⟹ 属于 Pure，只能出现在陈述的最外层。在公式内部要写 ⟶（<a href="module_07_ZH.html#meta-def">第 7.1.3 节</a>）。</p>
-<h3 id="type-clash">Clash of types：incompatible operand type（类型冲突：操作数类型不兼容）</h3>
+<p>引号之间的文本不是一个合乎语法的陈述；<code>at &quot;∧ C&quot;</code> 指出 Isabelle 读到哪里停了下来，“Failed to parse prop”的意思是“未能解析 prop”。常见原因是在公式内部写了 ⟹：⟹ 属于 Pure，只能出现在陈述的最外层。在公式内部要写 ⟶（<a href="module_07_ZH.html#meta-def">第 7.1.3 节</a>）。</p>
+<h3 id="type-clash">Clash of types: incompatible operand type（类型冲突：操作数类型不兼容）</h3>
 <pre class="code"><code class="language-text">Type unification failed: Clash of types &quot;bool&quot; and &quot;nat&quot;
 
 Type error in application: incompatible operand type
@@ -87,14 +87,14 @@ Type error in application: incompatible operand type
 Operator:  Suc :: nat ⇒ nat
 Operand:   True :: bool
 </code></pre>
-<p>“Type unification failed”的意思是“类型合一失败”。一个函数（<strong>Operator</strong>，运算符）被作用于一个类型不对的参数（<strong>Operand</strong>，操作数）。“Clash of types”（类型冲突）列出了无法变得相同的两个类型（<a href="module_08_ZH.html#type-errors">第 8.1.4 节</a>）。</p>
+<p>“Type unification failed”的意思是“类型合一失败”。这里，传给函数（<strong>Operator</strong>，运算符）的参数（<strong>Operand</strong>，操作数）类型不对。“Clash of types”（类型冲突）列出了无法变得相同的两个类型（<a href="module_08_ZH.html#type-errors">第 8.1.4 节</a>）。</p>
 <ul>
 <li><strong>参数的类型不对</strong>，例如 <code>Suc True</code>；或者参数的顺序不对，例如 <code>owns report alice</code>（<a href="module_03_ZH.html#types">第 3.8 节</a>）。用 <code>term</code> 查看类型。</li>
 <li><strong>缺少括号。</strong> 函数应用向左结合，所以 <code>Suc Suc 0</code> 的意思是 <code>(Suc Suc) 0</code>。应写成 <code>Suc (Suc 0)</code>（<a href="module_08_ZH.html#currying">第 8.2.2 节</a>）。</li>
 <li><strong>该用 ⊆ 的地方用了 ∈。</strong> <code>{1} ∈ {1, 2 :: nat}</code> 问的是一个集合是不是一个数集的元素。应写成 <code>{1} ⊆ {1, 2}</code> 或 <code>1 ∈ {1, 2}</code>（<a href="module_04_ZH.html#sets-isabelle">第 4.1.4 节</a>）。</li>
 <li><strong>用了教科书上的集合记法。</strong> 在 Isabelle 中 <code>|</code> 是 ∨ 的一种输入方式，所以 <code>{x | x &lt; (5::nat)}</code> 会让 <code>nat</code> 和 <code>bool</code> 冲突。应写成带点的 <code>{x. x &lt; 5}</code>（<a href="module_04_ZH.html#sets-isabelle">第 4.1.4 节</a>）。</li>
 </ul>
-<h3 id="not-function">Clash of types：operator not of function type（类型冲突：运算符不是函数类型）</h3>
+<h3 id="not-function">Clash of types: operator not of function type（类型冲突：运算符不是函数类型）</h3>
 <pre class="code"><code class="language-text">Type unification failed: Clash of types &quot;_ ⇒ _&quot; and &quot;_ list&quot;
 
 Type error in application: operator not of function type
@@ -115,8 +115,8 @@ Type error in application: incompatible operand type
 Operator:  next_light :: light ⇒ light
 Operand:   3::??'a :: ??'a
 </code></pre>
-<p>类型 <code>light</code> 不属于类型类 <code>numeral</code>（拥有数字的类型组成的类），所以 <code>3</code> 不可能是一个交通灯。arity（元数）是 Isabelle 关于“某个类型属于某个类型类”的记录。给函数传入它自己类型的值，例如 <code>Red</code>（<a href="module_08_ZH.html#classes">第 8.6.2 节</a>）。</p>
-<h3 id="not-of-sort">Variable not of sort（变量不属于类别）</h3>
+<p>类型 <code>light</code> 不属于类型类 <code>numeral</code>（拥有数字的类型组成的类），所以 <code>3</code> 不能表示信号灯状态。arity（元数）是 Isabelle 关于“某个类型属于某个类型类”的记录。传入符合函数参数类型的值，例如 <code>Red</code>（<a href="module_08_ZH.html#classes">第 8.6.2 节</a>）。</p>
+<h3 id="not-of-sort">Variable not of sort（变量不满足类型类约束）</h3>
 <pre class="code"><code class="language-text">Type unification failed: Variable 'a::type not of sort ord
 
 Type error in application: incompatible operand type
@@ -124,17 +124,17 @@ Type error in application: incompatible operand type
 Operator:  (≤) :: ??'a ⇒ ??'a ⇒ bool
 Operand:   x :: 'a
 </code></pre>
-<p>一个函数在类型变元上使用了 <code>≤</code>，而这个类型变元可以代表任何类型，包括没有 <code>≤</code> 的类型。把类型变元限制到一个类型类中：线性序用 <code>'a::linorder</code>（<a href="module_12_ZH.html#isort-program">第 12.2.1 节</a>）。</p>
-<h3 id="wellsortedness">Wellsortedness error（类别不符错误）</h3>
+<p>函数对类型变量所表示的类型使用了 <code>≤</code>，但这个变量可以代表任何类型，包括不支持 <code>≤</code> 的类型。把类型变量限制在相应的类型类中，例如用 <code>'a::linorder</code> 指定全序类型（<a href="module_12_ZH.html#isort-program">第 12.2.1 节</a>）。</p>
+<h3 id="wellsortedness">Wellsortedness error（类型类约束错误）</h3>
 <pre class="code"><code class="language-text">Wellsortedness error:
 Type 'a not of sort term_of
 Cannot derive subsort relation numeral &lt; term_of
 </code></pre>
-<p>要求某个类型属于某个类型类，但 Isabelle 不知道它属于。对 <code>value &quot;2 + 2&quot;</code> 来说，Isabelle 对 <code>2 + 2</code> 的类型只知道它有数字，而 <code>value</code> 需要一个它能打印其值的类型（<a href="module_08_ZH.html#classes">第 8.6.2 节</a>）。</p>
+<p>要求某个类型属于某个类型类，但 Isabelle 无法确认这一点。对 <code>value &quot;2 + 2&quot;</code> 来说，Isabelle 对 <code>2 + 2</code> 的类型只知道它有数字，而 <code>value</code> 需要一个它能打印其值的类型（<a href="module_08_ZH.html#classes">第 8.6.2 节</a>）。</p>
 <ul>
-<li><strong>数字没有类型。</strong> 加上类型标注：<code>value &quot;2 + 3 :: nat&quot;</code>（<a href="module_01_ZH.html#first-compute">第 1.7.2 节</a>）。</li>
-<li><strong>对无限集合使用 <code>value</code></strong>，例如 <code>{x. x &lt; (5::nat)}</code>。这时消息里会出现 <code>not of sort enum</code>：<code>value</code> 将不得不尝试每一个自然数。从一个有限集合中取元素，例如 <code>{x ∈ {0..10}. x &lt; 5}</code>（<a href="module_04_ZH.html#sets-isabelle">第 4.1.4 节</a>）。</li>
-<li><strong>对在 <code>nat</code> 上做量化的定义使用 <code>export_code</code>。</strong> 出于同样的原因，它没有对应的程序（<a href="module_08_ZH.html#codegen">第 8.8 节</a>）。</li>
+<li><strong>数字缺少类型标注。</strong> 加上类型标注：<code>value &quot;2 + 3 :: nat&quot;</code>（<a href="module_01_ZH.html#first-compute">第 1.7.2 节</a>）。</li>
+<li><strong>在无限论域上用集合描述式求值。</strong> 例如，<code>{x. x &lt; (5::nat)}</code> 只包含五个数，但 <code>value</code> 按这种写法没有可供枚举的有限范围，因而会报告 <code>not of sort enum</code>（不属于可枚举类型类）。请显式给出有限的取值范围，例如 <code>{x ∈ {0..10::nat}. x &lt; 5}</code>（<a href="module_04_ZH.html#sets-isabelle">第 4.1.4 节</a>）。</li>
+<li><strong>对在 <code>nat</code> 上做量化的定义使用 <code>export_code</code>。</strong> 若必须枚举所有自然数，同样无法直接生成可执行代码（<a href="module_08_ZH.html#codegen">第 8.8 节</a>）。</li>
 </ul>
 <h3 id="undefined-type">Undefined type name（未定义的类型名）</h3>
 <pre class="code"><code class="language-text">Undefined type name: &quot;lights&quot;
@@ -150,7 +150,7 @@ Cannot derive subsort relation numeral &lt; term_of
 <pre class="code"><code class="language-text">&quot;lenght [1, 2]&quot;
   :: &quot;'a&quot;
 </code></pre>
-<p>没有报错，但也没有结果。拼错的名字是一个自由变元，<code>value</code> 无法对它求值；答案中的类型变元 <code>'a</code> 就是信号。Isabelle/jEdit 用蓝色显示自由变元。改正这个名字（<a href="module_08_ZH.html#value">第 8.1.3 节</a>）。</p>
+<p>没有报错，但也没有结果。拼错的名字是一个自由变元，<code>value</code> 无法对它求值；答案中的类型变量 <code>'a</code> 就是信号。Isabelle/jEdit 用蓝色显示自由变元。改正这个名字（<a href="module_08_ZH.html#value">第 8.1.3 节</a>）。</p>
 <h3 id="reading">Isabelle 对公式的理解与你不同</h3>
 <pre class="code"><code class="language-text">proof (prove)
 goal (1 subgoal):
@@ -172,7 +172,7 @@ Unfinished subgoals:
 (a, 1, &lt;):
  1. False
 Calls:
-  a) x ~&gt; x
+  a) n ~&gt; n
 Measures:
   1) size
 Result matrix:
@@ -181,7 +181,7 @@ a:  &lt;=
 
 Could not find lexicographic termination order.
 </code></pre>
-<p><code>fun</code> 没能证明递归会终止，因此拒绝了这个定义；开头几行只是宣布这个常量，之后它并没有被定义。从下往上读这条消息：<strong>Calls</strong>（调用）列出递归调用（<code>~&gt;</code> 表示“调用”），<strong>Measures</strong>（度量）列出尝试过的度量，<strong>Result matrix</strong>（结果矩阵）对每个调用和每个度量说明它是严格变小（<code>&lt;</code>）、不增大（<code>&lt;=</code>），还是两者都无法证明（<code>?</code>）。<strong>Unfinished subgoals</strong>（未完成的子目标）是 Isabelle 没能证明的命题（<a href="module_08_ZH.html#termination-messages">第 8.7.2 节</a>）。</p>
+<p><code>fun</code> 没能证明递归会终止，因此拒绝了这个定义；开头几行只是宣布这个常量，之后它并没有被定义。从下往上读这条消息：<strong>Calls</strong>（调用）列出递归调用（<code>~&gt;</code> 表示“调用”），<strong>Measures</strong>（度量）列出尝试过的度量，<strong>Result matrix</strong>（结果矩阵）对每个调用和每个度量说明它是严格变小（<code>&lt;</code>）、不增大（<code>&lt;=</code>）、两者都无法证明（<code>?</code>），还是已知增大（<code>F</code>）。<strong>Unfinished subgoals</strong>（未完成的子目标）是 Isabelle 没能证明的命题（<a href="module_08_ZH.html#termination-messages">第 8.7.2 节</a>）。</p>
 <ul>
 <li><strong>递归确实不会终止</strong>，例如 <code>bad n = bad n + 1</code>。这样的等式可以证明 <code>0 = 1</code>；请重新考虑这个定义（<a href="module_05_ZH.html#why-terminate">第 5.7.1 节</a>）。</li>
 <li><strong>缺少基础情形。</strong> <code>sum_down n = sum_down (n - 1) + n</code> 在 0 处会永远调用自己，因为在 <code>nat</code> 上 <code>0 - 1 = 0</code>。用模式 <code>0</code> 和 <code>Suc n</code> 来写（<a href="module_05_ZH.html#no-measure">第 5.7.3 节</a>）。</li>
@@ -216,7 +216,7 @@ True
    cycle_time
     ls
 </code></pre>
-<p>右边的某个名字不是常量，所以 Isabelle 把它当作变量，而变量没有值。这通常是拼错的函数名，这里把 <code>duration</code> 写成了 <code>duraton</code>（<a href="module_08_ZH.html#names">第 8.4.4 节</a>）。</p>
+<p>右边的某个名字不是常量，因此 Isabelle 将它视为变量，但等式左边没有相应的变量。这通常是拼错的函数名，这里把 <code>duration</code> 写成了 <code>duraton</code>（<a href="module_08_ZH.html#names">第 8.4.4 节</a>）。</p>
 <h3 id="bad-lhs">Bad arguments on lhs（左边的参数不正确）</h3>
 <pre class="code"><code class="language-text">Bad arguments on lhs: &quot;(a, b)&quot;
 The error(s) above occurred in definition:
@@ -237,7 +237,7 @@ mono (λp x. ∃n. x = Suc n ∧ ¬ p n)
 <pre class="code"><code class="language-text">No code equations for ev,
 requested by dependencies
 </code></pre>
-<p>归纳谓词不是程序，所以 <code>value</code> 和 Quickcheck 无法运行它。改用它的规则来证明关于它的事实，用 Nitpick 搜索反例；如果需要计算，就定义一个递归函数（<a href="module_11_ZH.html#versus">第 11.6.4 节</a>、<a href="module_13_ZH.html#fails">第 13.5.1 节</a>）。</p>
+<p>归纳定义默认不会为谓词生成可执行的代码等式，因此 <code>value</code> 和 Quickcheck 无法直接运行这里的 <code>ev</code>。改用它的规则来证明关于它的事实，用 Nitpick 搜索反例；如果需要计算，就定义一个递归函数（<a href="module_11_ZH.html#versus">第 11.6.4 节</a>、<a href="module_13_ZH.html#fails">第 13.5.1 节</a>）。</p>
 <span class="section-anchor" id="proofs"></span>
 <div class="section-header"><span class="section-num">5</span><h2>失败的证明</h2></div>
 <h3 id="initial-method">Failed to apply initial proof method（未能应用初始证明方法）</h3>
@@ -245,7 +245,7 @@ requested by dependencies
 goal (1 subgoal):
  1. ((A ⟶ B) ⟶ A) ⟶ A
 </code></pre>
-<p><code>by</code> 后面的方法对目标什么也做不了，消息原样显示了目标。对 <code>simp</code> 来说，这表示一条规则也用不上；对 <code>auto</code> 来说，表示它无法改变目标；<code>blast</code> 和 <code>linarith</code> 找不到证明时也会给出这条消息（<a href="module_02_ZH.html#classify">第 2.4 节</a>、<a href="module_09_ZH.html#modifiers">第 9.2.4 节</a>、<a href="module_09_ZH.html#arith">第 9.5 节</a>）。</p>
+<p><code>by</code> 后面的方法对目标什么也做不了，消息原样显示了目标。对 <code>simp</code> 来说，这表示化简没有使目标发生变化；对 <code>auto</code> 来说，表示它无法改变目标；<code>blast</code> 和 <code>linarith</code> 找不到证明时也会给出这条消息（<a href="module_02_ZH.html#classify">第 2.4 节</a>、<a href="module_09_ZH.html#modifiers">第 9.2.4 节</a>、<a href="module_09_ZH.html#arith">第 9.5 节</a>）。</p>
 <ul>
 <li><strong>定义没有展开。</strong> <code>definition</code> 的等式不是化简规则：写成 <code>simp add: safe_def</code>（<a href="module_08_ZH.html#definition">第 8.4.1 节</a>）。</li>
 <li><strong>方法不对路。</strong> 重写不能证明所有的重言式：逻辑问题试 <code>blast</code> 或 <code>auto</code>，搜索中需要重写时试 <code>fastforce</code>，算术问题试 <code>presburger</code> 或 <code>arith</code>（<a href="module_09_ZH.html#classical">第 9.4 节</a>、<a href="module_09_ZH.html#arith">第 9.5 节</a>）。</li>
@@ -262,10 +262,10 @@ goal (1 subgoal):
 <p>方法取得了一些进展，但没有证明目标；消息显示了剩下的部分。在 <code>done</code> 处，消息写作 <code>Failed to finish proof:</code>，并列出剩下的子目标（<a href="module_01_ZH.html#first-refute">第 1.7.5 节</a>、<a href="module_07_ZH.html#errors-done">第 7.8.3 节</a>）。</p>
 <ul>
 <li><strong>断言是错的</strong>，就像这里：<code>n + n = n * n</code> 一般并不成立。修正陈述，或者用 <code>oops</code> 放弃它。</li>
-<li><strong>没有把某个事实传给方法。</strong> 方法只看得见你传给它的事实（<a href="module_10_ZH.html#facts-visible">第 10.3.3 节</a>），另见<a href="#not-passed">下面的条目</a>。</li>
+<li><strong>没有把某个事实传给方法。</strong> 方法不会自动使用所有局部事实（<a href="module_10_ZH.html#facts-visible">第 10.3.3 节</a>），另见<a href="#not-passed">下面的条目</a>。</li>
 <li><strong>等式的方向反了。</strong> 对化简器来说，<code>u = v</code> 和 <code>v = u</code> 是不同的项。按定义产生的方向来陈述引理（<a href="module_09_ZH.html#simp-rules">第 9.2.3 节</a>）。</li>
 <li><strong>假设中有 <code>case</code> 或 <code>if</code>。</strong> 用 <code>split: option.splits</code> 或 <code>split: if_splits</code> 拆分它（<a href="module_09_ZH.html#splits">第 9.3.3 节</a>）。</li>
-<li><strong>递归函数作用于一个变量</strong>，例如 <code>sum_upto n</code>：不做归纳，就没有等式可用（<a href="module_05_ZH.html#simp-not-enough">第 5.4.1 节</a>）。</li>
+<li><strong>递归函数作用于一个变量</strong>，例如 <code>sum_upto n</code>：当 <code>n</code> 的构造子未知时，定义等式无法匹配，试试归纳法（<a href="module_05_ZH.html#simp-not-enough">第 5.4.1 节</a>）。</li>
 <li><strong><code>done</code> 时还剩下子目标。</strong> <code>done</code> 自己什么也不证明；补上缺少的步骤。</li>
 </ul>
 <h3 id="induction-stuck">归纳留下了目标</h3>
@@ -276,7 +276,7 @@ goal (1 subgoal):
 <p>基础情形或归纳步骤无法由定义和归纳假设完成。把 ⟹ 左边的归纳假设和结论比较一下：两者的差别指出了需要改动的地方（<a href="module_11_ZH.html#stuck-isabelle">第 11.1.2 节</a>）。<a href="cheatsheet_ZH.html#induction">速查表</a>中有一张补救办法的表。</p>
 <ul>
 <li><strong>对错误的变量做了归纳。</strong> 应该对函数拆开的那个参数做归纳（<a href="module_05_ZH.html#list-induction">第 5.5.1 节</a>）。</li>
-<li><strong>缺少一条引理。</strong> 目标中有一个没有等式能重写的项，就需要一条关于它的引理，先证明它并声明为 <code>[simp]</code>（<a href="module_05_ZH.html#lemmas">第 5.5.3 节</a>、<a href="module_11_ZH.html#lemmas">第 11.3 节</a>）。</li>
+<li><strong>缺少一条引理。</strong> 目标中有一个没有等式能重写的项，就需要一条关于它的引理，先证明它，再用 <code>simp add:</code> 传入，或在适合自动化简时声明为 <code>[simp]</code>（<a href="module_05_ZH.html#lemmas">第 5.5.3 节</a>、<a href="module_11_ZH.html#lemmas">第 11.3 节</a>）。</li>
 <li><strong>归纳假设固定了一个值，而归纳步骤需要它变化</strong>，例如上面的 <code>0</code>。推广它：<code>induction xs arbitrary: acc</code>（<a href="module_11_ZH.html#generalise">第 11.2 节</a>）。</li>
 <li><strong>归纳假设为真，但说得太少。</strong> 证明一个更强的结论（<a href="module_05_ZH.html#strong">第 5.6 节</a>、<a href="module_11_ZH.html#strengthen">第 11.2.3 节</a>）。</li>
 <li><strong>函数有自己独特的递归模式。</strong> 用计算归纳，<code>rule: f.induct</code>（<a href="module_11_ZH.html#computation">第 11.5 节</a>）。</li>
@@ -302,7 +302,7 @@ goal (1 subgoal):
 <h3 id="undefined-fact">Undefined fact（未定义的事实）</h3>
 <pre class="code"><code class="language-text">Undefined fact: &quot;conjl&quot;⌂
 </code></pre>
-<p>没有叫这个名字的定理。常见的情况是大写的 I 变成了小写的 l，例如把 <code>conjI</code> 写成 <code>conjl</code>（<a href="module_07_ZH.html#errors-name">第 7.8.2 节</a>），或者函数名拼错了，例如 <code>duraton.simps</code>（<a href="module_08_ZH.html#names">第 8.4.4 节</a>）。定义的等式叫 <code>f_def</code>，<code>fun</code> 的等式叫 <code>f.simps</code>。可以用 <code>find_theorems name:</code> 搜索（<a href="module_09_ZH.html#find">第 9.6 节</a>）。</p>
+<p>没有叫这个名字的定理。常见的情况是大写的 I 变成了小写的 l，例如把 <code>conjI</code> 写成 <code>conjl</code>（<a href="module_07_ZH.html#errors-name">第 7.8.2 节</a>），或者函数名拼错了，例如 <code>duraton.simps</code>（<a href="module_08_ZH.html#names">第 8.4.4 节</a>）。定义的等式叫 <code>f_def</code>，<code>fun</code> 的等式叫 <code>f.simps</code>。要按名称搜索，给 <code>find_theorems</code> 加上条件 <code>name: s</code>（<a href="module_09_ZH.html#find">第 9.6 节</a>）。</p>
 <h3 id="sat-countermodel">SAT solver found a countermodel（SAT 求解器找到了一个反模型）</h3>
 <pre class="code"><code class="language-text">exception THM 0 raised⌂: SAT solver found a countermodel:
 A: true, B: true, C: false
@@ -329,13 +329,13 @@ goal (1 subgoal):
        ⟦r aa b; steps r b c; steps r a b ⟹ steps r a c; steps r a aa⟧
        ⟹ steps r a c
 </code></pre>
-<p><code>induction rule: steps.induct</code> 总是对第一个前提做归纳。把你要做归纳的那个前提放在最前面（<a href="module_11_ZH.html#closure">第 11.7.1 节</a>）。</p>
+<p>在本例中，若未指定参数或链接事实，<code>induction rule: steps.induct</code> 会对第一个匹配的 <code>steps</code> 前提做归纳。把希望归纳的前提放在最前面，或在结构化证明中显式传入该事实（<a href="module_11_ZH.html#closure">第 11.7.1 节</a>）。</p>
 <h3 id="invariant-step">不变式证明的步骤情形失败</h3>
 <pre class="code"><code class="language-text">Failed to finish proof⌂:
 goal (1 subgoal):
  1. ⟦reach s; e = ToGreen; cars s = Red; ¬ req s; peds s = Walk⟧ ⟹ False
 </code></pre>
-<p>这个目标描述了一个满足该性质的状态，以及一个使系统离开它的事件：这是一个归纳反例。如果这个状态可达，设计就是错的；用 <code>nitpick</code> 搜索一条轨迹。如果不可达，就用一个在所有可达状态中都成立的事实加强不变式（<a href="module_13_ZH.html#strengthen">第 13.5 节</a>、<a href="module_13_ZH.html#traces">第 13.6 节</a>）。</p>
+<p>该目标揭示了一种归纳反例：某个满足性质的状态经过一次迁移后，得到的状态不再满足该性质。若起始状态可达，则设计违反了该性质，可以用 <code>nitpick</code> 搜索相应轨迹。若不可达，就用对每个可达状态都成立的事实加强不变式（<a href="module_13_ZH.html#strengthen">第 13.5 节</a>、<a href="module_13_ZH.html#traces">第 13.6 节</a>）。</p>
 <span class="section-anchor" id="isar"></span>
 <div class="section-header"><span class="section-num">6</span><h2>Isar 证明</h2></div>
 <h3 id="proof-start">proof 处的 Failed to apply initial proof method</h3>
@@ -343,7 +343,7 @@ goal (1 subgoal):
 goal (1 subgoal):
  1. False
 </code></pre>
-<p>不带方法的 <code>proof</code> 会应用目标的标准规则，而像 <code>False</code> 或数之间的等式这样的目标，没有规则可用。写 <code>proof -</code>，它开始证明块但不改变目标；或者指明规则：<code>proof (rule r)</code>（<a href="module_10_ZH.html#shape-start">第 10.2.6 节</a>）。</p>
+<p>不带方法的 <code>proof</code> 会应用目标的标准规则，而像 <code>False</code> 或数之间的等式这样的目标，可能没有适用的默认规则。写 <code>proof -</code>，它开始证明块但不改变目标；或者指明规则：<code>proof (rule r)</code>（<a href="module_10_ZH.html#shape-start">第 10.2.6 节</a>）。</p>
 <h3 id="refine">Failed to refine any pending goal（未能解决任何待证目标）</h3>
 <pre class="code"><code class="language-text">Failed to refine any pending goal
 </code></pre>
@@ -372,7 +372,7 @@ goal (1 subgoal):
 goal (1 subgoal):
  1. hi &lt; x ⟶ ¬ x &lt; lo ⟶ lo ≤ hi
 </code></pre>
-<p>证明方法只看得见目标，以及用 <code>then</code>、<code>from</code>、<code>with</code> 或 <code>using</code> 传给它的事实。这里没有传递引理的假设 <code>lo ≤ hi</code>：应写 <code>using assms</code>（<a href="module_10_ZH.html#facts-visible">第 10.3.3 节</a>）。如果剩下的目标就是归纳假设本身，说明没有传递归纳假设：应写 <code>then show ?case</code> 或 <code>using Cons.IH</code>（<a href="module_10_ZH.html#induction-names">第 10.6.2 节</a>）。</p>
+<p>证明方法可以使用子目标的前提、当前上下文中为它配置的规则，以及用 <code>then</code>、<code>from</code>、<code>with</code> 或 <code>using</code> 传入的事实。它不会自动使用每一个局部事实。这里没有传递引理的假设 <code>lo ≤ hi</code>：应写 <code>using assms</code>（<a href="module_10_ZH.html#facts-visible">第 10.3.3 节</a>）。如果剩下的目标就是归纳假设本身，说明没有传递归纳假设：应写 <code>then show ?case</code> 或 <code>using Cons.IH</code>（<a href="module_10_ZH.html#induction-names">第 10.6.2 节</a>）。</p>
 <h3 id="ih-not-fit">归纳假设对不上</h3>
 <pre class="code"><code class="language-text">Failed to apply initial proof method⌂:
 goal (1 subgoal):
@@ -386,7 +386,7 @@ using this:
 goal (1 subgoal):
  1. x ≤ z
 </code></pre>
-<p><code>finally</code> 得出的是链中最严格的关系，而 <code>.</code> 只接受恰好是这个事实的断言。要么断言 <code>x &lt; z</code>，要么把 <code>.</code> 换成一个能把它减弱的方法，例如 <code>by simp</code>（<a href="module_10_ZH.html#calc-ineq">第 10.4.2 节</a>）。</p>
+<p>这里的不等式链包含严格不等式，因此 <code>finally</code> 得出的是严格不等式，而 <code>.</code> 只接受恰好是这个事实的断言。要么断言 <code>x &lt; z</code>，要么把 <code>.</code> 换成一个能把它减弱的方法，例如 <code>by simp</code>（<a href="module_10_ZH.html#calc-ineq">第 10.4.2 节</a>）。</p>
 <h3 id="vacuous">Vacuous calculation result（空洞的计算结果）</h3>
 <pre class="code"><code class="language-text">Vacuous calculation result: (⋀x y. x ≤ y ⟹ a ≤ a) ⟹ b ≤ a
 derived as projection (1) from:
@@ -417,7 +417,7 @@ Evaluated terms:
   double n = 2
   n * n = 1
 </code></pre>
-<p>对这些值，断言不成立，所以任何证明都不可能成功。修正陈述，或者用 <code>oops</code> 放弃它。Isabelle/jEdit 会对每条新引理运行 Quickcheck，找到反例时在那一行旁边标上蓝色的 <strong>i</strong>（<a href="module_01_ZH.html#first-refute">第 1.7.5 节</a>、<a href="module_09_ZH.html#quickcheck">第 9.7.1 节</a>）。a₁、a₂ 这样的值是某个类型中的不同元素，Quickcheck 对这个类型别无所知。</p>
+<p>对这些值，断言不成立，所以任何证明都不可能成功。修正陈述，或者用 <code>oops</code> 放弃它。默认情况下，Isabelle/jEdit 会对新引理运行 Quickcheck，找到反例时在那一行旁边标上蓝色的 <strong>i</strong>（<a href="module_01_ZH.html#first-refute">第 1.7.5 节</a>、<a href="module_09_ZH.html#quickcheck">第 9.7.1 节</a>）。a₁、a₂ 这样的值是某个类型中的不同元素，Quickcheck 对这个类型别无所知。</p>
 <h3 id="quickcheck-none">Quickcheck found no counterexample（Quickcheck 没有找到反例）</h3>
 <pre class="code"><code class="language-text">Testing conjecture with Quickcheck-exhaustive...
 
@@ -433,7 +433,7 @@ Nitpick found a counterexample:
     B = True
     C = False
 </code></pre>
-<p>Nitpick 为自由变元找到了使断言为假的值（<a href="module_02_ZH.html#classify">第 2.4 节</a>）。在更大的回答中，<code>card 'a = 2</code> 给出它所用论域的大小，<strong>Skolem constant</strong>（斯科伦常量）下面列出它为约束变元选定的值（<a href="module_03_ZH.html#validity">第 3.4 节</a>）。标为“potentially spurious”（可能是虚假的）的反例在更大的模型中可能消失：只把它当作提示（<a href="module_09_ZH.html#nitpick">第 9.7.2 节</a>）。不加选项 <code>card</code> 时，Nitpick 会并行地尝试多种大小，它的回答每次运行都可能不同；<code>[card = 6]</code> 或 <code>[card 'a = 2]</code> 能让回答可以重现（<a href="module_13_ZH.html#traces">第 13.6 节</a>）。</p>
+<p>Nitpick 为自由变元找到了使断言为假的值（<a href="module_02_ZH.html#classify">第 2.4 节</a>）。在更大的回答中，<code>card 'a = 2</code> 给出它所用论域的大小，<strong>Skolem constant</strong>（斯科伦常量）下面列出它为约束变元选定的值（<a href="module_03_ZH.html#validity">第 3.4 节</a>）。标为“potentially spurious”（可能是虚假的）的反例在更大的模型中可能消失：只把它当作提示（<a href="module_09_ZH.html#nitpick">第 9.7.2 节</a>）。不加选项 <code>card</code> 时，Nitpick 会并行地尝试多种大小，它的回答每次运行都可能不同；<code>[card = 6]</code> 或 <code>[card 'a = 2]</code> 可以固定论域的大小，但不保证每次都找到同一个反例（<a href="module_13_ZH.html#traces">第 13.6 节</a>）。</p>
 <h3 id="nitpick-none">Nitpick found no counterexample（Nitpick 没有找到反例）</h3>
 <pre class="code"><code class="language-text">Nitpicking formula...
 
@@ -459,13 +459,13 @@ metis: Try this: by (metis mult_le_mono mult_le_mono1) (82 ms)
 <h3 id="tracing-paused">Tracing paused（跟踪已暂停）</h3>
 <pre class="code"><code class="language-text">Tracing paused. Stop, or continue with next 100, 1000, 10000 messages?
 </code></pre>
-<p>意思是：跟踪已暂停；要停止，还是继续显示接下来的 100、1000 或 10000 条消息？Isabelle/jEdit 对一条命令最多显示 1000 条跟踪消息。如果一个很小的目标就出现了这种情况，就要怀疑有循环的规则。用完之后，删掉 <code>using [[simp_trace]]</code>（<a href="module_09_ZH.html#tracing">第 9.3.5 节</a>）。</p>
+<p>意思是：跟踪已暂停；要停止，还是继续显示接下来的 100、1000 或 10000 条消息？Isabelle/jEdit 默认在为一条命令显示 1000 条跟踪消息后暂停。如果一个很小的目标就出现了这种情况，就要怀疑有循环的规则。用完之后，删掉 <code>using [[simp_trace]]</code>（<a href="module_09_ZH.html#tracing">第 9.3.5 节</a>）。</p>
 <h3 id="simp-loops">化简器停不下来</h3>
-<p>没有消息：证明一直在运行。化简规则集中有会循环的规则，例如一个等式和它的镜像，或者像 <code>∀x. f x = g (f x)</code> 这样的假设，它把一个项重写成包含它自身的项。去掉那条规则；用 <code>simp flip: name</code> 在这一次调用中把规则反过来用，用 <code>simp (no_asm)</code> 忽略假设（<a href="module_09_ZH.html#loops">第 9.3.4 节</a>、<a href="module_09_ZH.html#assumptions">第 9.3.2 节</a>）。</p>
+<p>如果证明一直在运行却没有新消息，请检查是否有会造成循环的化简规则，例如互为反向的两条规则。假设 <code>∀x. f x = g (f (g x))</code> 也可能引起循环，因为重写后的项仍含有与同一条规则匹配的子项。去掉那条规则；用 <code>simp flip: name</code> 在这一次调用中把规则反过来用，用 <code>simp (no_asm)</code> 忽略假设（<a href="module_09_ZH.html#loops">第 9.3.4 节</a>、<a href="module_09_ZH.html#assumptions">第 9.3.2 节</a>）。</p>
 <h3 id="auto-tools">新引理旁边的蓝色 i</h3>
 <pre class="code"><code class="language-text">Auto solve_direct: the current goal can be solved directly with List.rev_rev_ident: rev (rev ?xs) = ?xs
 </code></pre>
-<p>Isabelle/jEdit 会对每个新陈述运行 Auto Quickcheck 和 Auto solve_direct。这条消息的意思是：自动 solve_direct 发现当前目标可以直接用 List.rev_rev_ident 解决，也就是说库里已经有这条引理，你可以直接使用库里的定理，而不必再证明一遍。消息“Auto Quickcheck found a counterexample:”（自动 Quickcheck 找到了一个反例）则说明这个陈述是错的（<a href="module_01_ZH.html#first-prove">第 1.7.3 节</a>、<a href="module_01_ZH.html#first-refute">第 1.7.5 节</a>）。</p>
+<p>默认情况下，Isabelle/jEdit 会对新陈述运行 Auto Quickcheck 和 Auto solve_direct。这条消息的意思是：自动 solve_direct 发现当前目标可以直接用 List.rev_rev_ident 解决，也就是说库里已经有这条引理，你可以直接使用库里的定理，而不必再证明一遍。消息“Auto Quickcheck found a counterexample:”（自动 Quickcheck 找到了一个反例）则说明这个陈述是错的（<a href="module_01_ZH.html#first-prove">第 1.7.3 节</a>、<a href="module_01_ZH.html#first-refute">第 1.7.5 节</a>）。</p>
 <span class="section-anchor" id="install"></span>
 <div class="section-header"><span class="section-num">8</span><h2>安装与编辑器</h2></div>
 <h3 id="windows-protected">Windows protected your PC（Windows 已保护你的电脑）</h3>
@@ -477,17 +477,17 @@ metis: Try this: by (metis mult_le_mono mult_le_mono1) (82 ms)
 <h3 id="memory">Isabelle 非常慢，或者内存不足</h3>
 <p>关闭其他占用内存大的程序。Isabelle 主页说明，小型实验需要 4 GB 内存和 2 个处理器核心，中等规模的应用需要 8 GB 和 4 个核心（<a href="module_01_ZH.html#install">第 1.5 节</a>）。</p>
 <h3 id="windows-defender">Windows 上的证明器无法运行</h3>
-<p>Windows Defender 可能会阻止 Isabelle 的外部证明器，而 Sledgehammer 和 <code>smt</code> 要用到它们。按照 Isabelle 安装页面的建议，在 <strong>Virus &amp; threat protection</strong>（病毒和威胁防护）中排除整个 Isabelle 文件夹，然后再试一次（<a href="module_01_ZH.html#install">第 1.5 节</a>、<a href="module_09_ZH.html#sledgehammer">第 9.8 节</a>）。</p>
+<p>Windows Defender 可能会阻止 Isabelle 的外部证明器运行，Sledgehammer 和 <code>smt</code> 都要用到这些证明器。请查阅 Isabelle 官方安装页面中关于 <strong>Virus &amp; threat protection</strong>（病毒和威胁防护）的建议，再试一次（<a href="module_01_ZH.html#install">第 1.5 节</a>、<a href="module_09_ZH.html#sledgehammer">第 9.8 节</a>）。</p>
 <h3 id="prover-ready">什么都还没有检查</h3>
 <p>启动之后，Isabelle 先要加载 HOL。等到右侧的 <strong>Theories</strong>（理论）面板显示 <strong>Prover: ready</strong>（证明器：就绪）（<a href="module_01_ZH.html#install">第 1.5 节</a>）。如果理论导入了 <code>Main</code> 之外的库理论，例如 <code>&quot;HOL-Library.Multiset&quot;</code>，每次启动 Isabelle/jEdit 时都要加载它，需要一点时间；Theories 面板会显示进度（<a href="module_12_ZH.html#isort-program">第 12.2.1 节</a>）。</p>
 <h3 id="proof-state">看不到证明状态</h3>
-<p>点击窗口底部的标签打开 <strong>Output</strong>面板，并勾选其中的<strong>Proof state</strong>；这个设置会被记住。然后把光标放在你想查看其状态的那一行的末尾（<a href="module_01_ZH.html#tour">第 1.6 节</a>、<a href="module_05_ZH.html#by-induction">第 5.4.3 节</a>）。没有勾选 <strong>Proof state</strong>时，目标会显示在单独的<strong>State</strong>（状态）面板中。</p>
+<p>点击窗口底部的标签打开 <strong>Output</strong> 面板，并勾选其中的 <strong>Proof state</strong>；这个设置会被记住。然后把光标放在你想查看其状态的那一行的末尾（<a href="module_01_ZH.html#tour">第 1.6 节</a>、<a href="module_05_ZH.html#by-induction">第 5.4.3 节</a>）。没有勾选 <strong>Proof state</strong> 时，目标会显示在单独的 <strong>State</strong>（状态）面板中。</p>
 <h3 id="symbol">符号不被接受</h3>
 <p>⟷ 要输入 <code>&lt;--&gt;</code>：较短的 <code>&lt;-&gt;</code> 也是 ↔ 的缩写，jEdit 会先提供 ↔，而 HOL 不接受 ↔。按 <kbd>Tab</kbd> 接受补全；按 <kbd>Return</kbd>（回车）不会接受补全。速查表列出了<a href="cheatsheet_ZH.html#symbols">所有符号</a>。</p>
 <h3 id="theory-exports">生成的代码在哪里？</h3>
 <pre class="code"><code class="language-text">See theory exports
 </code></pre>
-<p>意思是：见理论导出。<code>export_code</code> 把代码保存为理论导出，而不是把它打印出来。在 Isabelle/jEdit 中，消息里的 <em>theory exports</em> 是一个链接：点击它，File Browser（文件浏览器）就会打开生成的文件，它们位于一个名字以 <code>isabelle-export:</code> 开头的文件夹中（<a href="module_08_ZH.html#codegen">第 8.8 节</a>、<a href="module_12_ZH.html#export">第 12.7 节</a>）。</p>
+<p>意思是：见理论导出。<code>export_code</code> 把代码保存为理论导出，而不是把它打印出来。在 Isabelle/jEdit 中，消息里的 <strong>theory exports</strong>（理论导出） 是一个链接：点击它，File Browser（文件浏览器）就会打开生成的文件，它们位于一个名字以 <code>isabelle-export:</code> 开头的文件夹中（<a href="module_08_ZH.html#codegen">第 8.8 节</a>、<a href="module_12_ZH.html#export">第 12.7 节</a>）。</p>
 
 </div>
 <nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">&larr; 全部模块</span><span class="mnav-title">用 Isabelle 学形式化方法</span></a><a class="mnav next" href="cheatsheet_ZH.html"><span class="mnav-label">参考 &rarr;</span><span class="mnav-title">速查表</span></a></nav>

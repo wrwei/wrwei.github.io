@@ -44,12 +44,12 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **bad row**<br>坏行 | A row of a truth table in which every premise is true and the conclusion false. An argument is valid exactly when it has no bad row. | [2.6](module_02_EN.html#consequence) |
 | **base case**<br>基础情形 | The case of a recursive definition or an induction that does not use the function or the hypothesis, such as 0 or the empty list. | [5.1.2](module_05_EN.html#nat-functions), [5.3.1](module_05_EN.html#principle) |
 | **base type**<br>基本类型 | A type that is a name, such as `bool`, `nat` or `int`. | [8.1.1](module_08_EN.html#types) |
-| **β-reduction**<br>β 归约 | The step that applies `λx. t` to an argument a: the result is t with a in place of x. | [8.2.1](module_08_EN.html#lambda) |
+| **β-reduction**<br>β 归约 | Applying `λx. t` to a gives t with a substituted for each free occurrence of x, avoiding variable capture. | [8.2.1](module_08_EN.html#lambda) |
 | **biconditional**<br>双条件 | A ⟷ B, read "A if and only if B": true when A and B have the same truth value. Module 2 calls it equivalence; Isabelle prints it as `=`. | [2.1](module_02_EN.html#connectives) |
 | **bijective**<br>双射的 | Both injective and surjective: the function pairs the elements of two sets one to one. Isabelle writes `bij f`. | [4.6.2](module_04_EN.html#inj-surj) |
 | **binary search tree**<br>二叉搜索树 | A binary tree that stores keys so that the keys in the left subtree of a node are smaller than the node's key and those in the right subtree larger; its operations must preserve this invariant. | [12.5](module_12_EN.html#bst) |
 | **binary tree**<br>二叉树 | Either empty, or a node that holds an element and two smaller trees, its left and right subtrees. | [5.2.2](module_05_EN.html#trees) |
-| **bound variable**<br>约束变元 | An occurrence of a variable in the scope of a quantifier for that variable. Renaming it throughout the scope changes nothing. | [3.2.4](module_03_EN.html#scope) |
+| **bound variable**<br>约束变元 | An occurrence of a variable bound by a quantifier. Renaming the variable to a fresh name at the quantifier and all the occurrences it binds preserves meaning. | [3.2.4](module_03_EN.html#scope) |
 | **bounded quantifier**<br>有界量词 | ∀x ∈ A. P x, "for all x in A, P x", short for ∀x. x ∈ A ⟶ P x. | [4.2.3](module_04_EN.html#rel-props) |
 
 <div class="section-anchor" id="g-c"></div>
@@ -61,12 +61,12 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **calculation**<br>计算推理 | In Isar, a chain of steps t₁ R t₂, t₂ R t₃, …, each with its own proof, from which Isabelle derives t₁ R tₙ by transitivity. It is written with `also` and `finally`. | [10.4.1](module_10_EN.html#calc-eq) |
 | **call by value**<br>传值调用 | An order of evaluation that evaluates the arguments of a call before the call itself. | [5.1.3](module_05_EN.html#rewriting) |
 | **Cantor's theorem**<br>康托尔定理 | No function maps a set onto its power set, so some sets are larger than others. The proof is the diagonal argument. | [4.7.4](module_04_EN.html#cantor) |
-| **cardinality**<br>基数 | The number of elements of a finite set A, written |A|. Isabelle writes `card A`. | [4.7.1](module_04_EN.html#finite) |
+| **cardinality**<br>基数 | The number of elements of a finite set A, written \|A\|. Isabelle writes `card A`. | [4.7.1](module_04_EN.html#finite) |
 | **Cartesian product**<br>笛卡儿积 | A × B, the set of all pairs (a, b) with a ∈ A and b ∈ B. | [4.2.1](module_04_EN.html#products) |
 | **case analysis**<br>情形分析 | A proof that splits into cases that together cover every possibility, and proves the claim in each. | [6.1](module_06_EN.html#informal), [10.5](module_10_EN.html#cases) |
 | **case expression**<br>case 表达式 | A term that takes a value apart by matching it against patterns, with one branch per pattern, such as a `case` on an option with branches for `None` and `Some x`. | [8.3.4](module_08_EN.html#case) |
 | **case split**<br>情形拆分 | Splitting a goal that contains an `if` or a `case` into one case per possibility. The simplifier splits `if` by itself, `case` only when asked with `split:`. | [9.3.3](module_09_EN.html#splits) |
-| **CDCL (conflict-driven clause learning)**<br>冲突驱动子句学习（CDCL） | After a conflict, a SAT solver adds a clause that rules out the decisions that caused it, so that the search never makes the same mistake twice. | [2.8](module_02_EN.html#sat) |
+| **CDCL (conflict-driven clause learning)**<br>冲突驱动子句学习（CDCL） | After a conflict, a SAT solver learns a clause that rules out a combination of assignments responsible for it. While it retains the clause, that combination cannot recur. | [2.8](module_02_EN.html#sat) |
 | **classical logic**<br>经典逻辑 | The logic in which A ∨ ¬A holds for every A. Natural deduction needs (RAA), or an equivalent rule, to derive it. | [6.5](module_06_EN.html#classical) |
 | **classical reasoner**<br>经典推理器 | Isabelle's search methods built on natural-deduction rules, such as `blast`, `auto`, `force` and `fastforce`. They backtrack when a choice fails. | [7.9](module_07_EN.html#blast), [9.4](module_09_EN.html#classical) |
 | **clause**<br>子句 | A disjunction of literals, such as ¬A ∨ B ∨ ¬C; a single literal counts as a clause too. | [2.7](module_02_EN.html#normal-forms) |
@@ -97,7 +97,7 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **contradiction**<br>矛盾式 | A formula that is true under no valuation; also called unsatisfiable. | [2.4](module_02_EN.html#classify) |
 | **contrapositive**<br>逆否命题 | The contrapositive of A ⟶ B is ¬B ⟶ ¬A. Both say the same, so proving one proves the other. | [6.1](module_06_EN.html#informal) |
 | **converse (of a relation)**<br>逆关系 | R⁻¹, which reverses every pair of R. Isabelle writes `r¯`. | [4.2.4](module_04_EN.html#rel-ops) |
-| **converse (of an implication)**<br>逆命题 | The converse of A ⟶ B is B ⟶ A, which says something different. Proving it instead is a common mistake. | [6.1](module_06_EN.html#informal) |
+| **converse (of an implication)**<br>逆命题 | The converse of A ⟶ B is B ⟶ A. They are not equivalent in general. Proving the converse by mistake is a common error. | [6.1](module_06_EN.html#informal) |
 | **corollary**<br>推论 | A fact that follows directly from a theorem. In Isabelle the command `corollary` means the same as `lemma`; the name only tells the reader. | [11.7.3](module_11_EN.html#grammar), [14.5.4](module_14_EN.html#isar) |
 | **correctness theorem**<br>正确性定理 | A theorem stating that for every input, the result of the implementation has the property of the specification. | [12.1](module_12_EN.html#verify) |
 | **countable**<br>可数的 | A set is countable if there is an injective function from it to ℕ: it is finite, or its elements can be listed as a₀, a₁, a₂, … | [4.7.3](module_04_EN.html#countable) |
@@ -119,7 +119,7 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **De Morgan's laws**<br>德摩根律 | ¬(A ∧ B) ≡ ¬A ∨ ¬B and ¬(A ∨ B) ≡ ¬A ∧ ¬B. | [2.5](module_02_EN.html#equivalence) |
 | **decidable**<br>可判定的 | A question is decidable if some algorithm answers it correctly for every input and always terminates. | [3.9](module_03_EN.html#decidability) |
 | **decision problem**<br>判定问题 | A yes-or-no question about inputs, such as "is this number prime?"; as a set, a subset of ℕ. | [4.7.4](module_04_EN.html#cantor) |
-| **decision procedure**<br>判定过程 | A program that decides, for every formula of some kind, whether it holds, and proves it if it does, such as `linarith`. | [9.5](module_09_EN.html#arith) |
+| **decision procedure**<br>判定过程 | A program that settles whether each formula in a given class holds. In Isabelle, it also proves the valid ones. For example, `presburger` decides Presburger arithmetic. | [9.5](module_09_EN.html#arith) |
 | **denying the antecedent**<br>否定前件 | Concluding ¬B from A ⟶ B and ¬A: an invalid argument form. | [2.6](module_02_EN.html#consequence) |
 | **derivable**<br>可推导的 | Γ ⊢ A, "A is derivable from Γ": some derivation has the conclusion A and all its open assumptions in Γ. | [6.2](module_06_EN.html#systems) |
 | **derivation**<br>推导 | A tree of formulas in which every formula is an assumption or follows from the formulas directly above it by a rule. | [6.2](module_06_EN.html#systems), [11.6.1](module_11_EN.html#ev) |
@@ -133,7 +133,7 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **disjunctive syllogism**<br>析取三段论 | From A ∨ B and ¬A, conclude B: a valid argument form. | [2.6](module_02_EN.html#consequence) |
 | **domain (of a function)**<br>定义域 | For a function f : A → B, the set A. | [4.6.1](module_04_EN.html#fun-def) |
 | **domain (of a structure)**<br>论域 | The non-empty set of objects that the variables range over. | [3.3](module_03_EN.html#structures) |
-| **DPLL procedure**<br>DPLL 算法 | The search on which SAT solvers are based: unit propagation, decisions, and going back to the latest decision after a conflict. | [2.8](module_02_EN.html#sat) |
+| **DPLL procedure**<br>DPLL 算法 | A search procedure underlying many SAT solvers. It uses unit propagation and decisions. After a conflict it backtracks to the latest decision with an untried alternative, if one exists. | [2.8](module_02_EN.html#sat) |
 | **dual**<br>对偶 | The law obtained by swapping ∪ and ∩ (and ∅ and UNIV). The dual of a law of sets holds as well. | [4.1.3](module_04_EN.html#sets-laws) |
 
 <div class="section-anchor" id="g-e"></div>
@@ -162,8 +162,8 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 
 | Term | Meaning | Section |
 |---|---|---|
-| **fact**<br>事实 | In Isar, a proved statement that a proof can use: an assumption, the result of `have` or `show`, or a lemma. | [10.3.1](module_10_EN.html#facts-then) |
-| **fairness**<br>公平性 | An assumption that rules out unfair runs, such as "an event whose guard stays true is eventually taken". Proofs of liveness need it. | [13.8.1](module_13_EN.html#liveness) |
+| **fact**<br>事实 | In Isar, a statement available to a proof, such as an assumption, the result of `have` or `show`, or a lemma. | [10.3.1](module_10_EN.html#facts-then) |
+| **fairness**<br>公平性 | An assumption that rules out unfair runs, such as “an event whose guard stays true is eventually taken”. Liveness proofs often need such assumptions. | [13.8.1](module_13_EN.html#liveness) |
 | **falsum (⊥)**<br>恒假（⊥） | ⊥, read "bottom" or "falsum": the formula that is false in every valuation and every structure. Isabelle writes `False`. | [6.4.5](module_06_EN.html#not) |
 | **finite model**<br>有限模型 | A model in which every type is finite. Nitpick searches for one that makes a claim false. | [9.7.2](module_09_EN.html#nitpick) |
 | **fixed variable**<br>固定变元 | A variable bound by ⋀ in a subgoal, or introduced by `fix` in Isar. It stands for an arbitrary value, and unification never replaces it. Isabelle also calls it a parameter. | [7.6.1](module_07_EN.html#quantifiers-all), [10.2.4](module_10_EN.html#shape-fix) |
@@ -172,7 +172,7 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **formal specification**<br>形式化规约 | A specification written in a formal language. | [1.2](module_01_EN.html#formal) |
 | **formula**<br>公式 | An expression built by the formation rules: from atoms (or atomic formulas), `True` and `False`, with the connectives and, in predicate logic, the quantifiers. | [2.2.1](module_02_EN.html#formation), [3.2.3](module_03_EN.html#quantifiers) |
 | **forward chaining**<br>正向链接 | In Isar, passing facts to the next claim, whose proof method then receives them; `then`, `from` and `with` do it. | [10.3.1](module_10_EN.html#facts-then) |
-| **free variable**<br>自由变元 | An occurrence of a variable that no quantifier binds; in Isabelle, a name that is not a constant. The free variables of a lemma are implicitly universal. | [3.2.4](module_03_EN.html#scope), [8.1.2](module_08_EN.html#terms) |
+| **free variable**<br>自由变元 | An occurrence of a variable outside the scope of any quantifier that binds it. In Isabelle a free variable is an unbound variable, distinct from a constant. A lemma implicitly quantifies its free variables universally. | [3.2.4](module_03_EN.html#scope), [8.1.2](module_08_EN.html#terms) |
 | **fresh**<br>新的 | A name is fresh if it does not occur free where a rule forbids it: in the conclusion, in the quantified formula or in the open assumptions. | [6.6](module_06_EN.html#quantifiers) |
 | **function**<br>函数 | A relation in which every element of the domain is related to exactly one element of the codomain. In HOL a function is a value like any other. | [4.6.1](module_04_EN.html#fun-def) |
 | **function symbol**<br>函数符号 | A symbol that names an operation whose result is an object, such as `owner` or +. | [3.2](module_03_EN.html#language) |
@@ -207,10 +207,10 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | Term | Meaning | Section |
 |---|---|---|
 | **identity relation**<br>恒等关系 | Equality on a set A: the relation {(x, x). x ∈ A}. | [4.2.2](module_04_EN.html#rel-def) |
-| **image**<br>像 | The set of everything related by R to an element of S, or the values of f on S. Isabelle writes ```r `` S``` and `` f ` A ``. | [4.2.4](module_04_EN.html#rel-ops), [4.6.1](module_04_EN.html#fun-def) |
+| **image**<br>像 | The image of S under R consists of the elements y such that (x, y) ∈ R for some x ∈ S. Under a function f it consists of the values of f on S. Isabelle writes ```r `` S``` and `` f ` S ``. | [4.2.4](module_04_EN.html#rel-ops), [4.6.1](module_04_EN.html#fun-def) |
 | **implementation**<br>实现 | The program that does the work: it says how to compute the result. | [12.1](module_12_EN.html#verify) |
 | **implication**<br>蕴涵 | A ⟶ B, read "A implies B" or "if A then B": false only when A is true and B false. | [2.1](module_02_EN.html#connectives) |
-| **inclusion–exclusion**<br>容斥原理 | For finite sets, |A ∪ B| = |A| + |B| − |A ∩ B|: the sum counts the common elements twice. | [4.7.1](module_04_EN.html#finite) |
+| **inclusion–exclusion**<br>容斥原理 | For finite sets, \|A ∪ B\| = \|A\| + \|B\| − \|A ∩ B\|. The sum counts the common elements twice. | [4.7.1](module_04_EN.html#finite) |
 | **incomparable**<br>不可比较的 | Two elements of a partial order are incomparable if neither is below the other, such as {1} and {2} under ⊆. | [4.4.1](module_04_EN.html#partial-orders) |
 | **incompleteness theorems**<br>不完备性定理 | Gödel's theorems (1931): no proof system whose axioms a program can check, and which proves only true statements, proves every truth about the natural numbers. | [3.9](module_03_EN.html#decidability) |
 | **induction**<br>归纳 | Proving a claim for every value by proving it for the smallest values and showing that it passes from smaller values to larger ones. Mathematical, structural, strong and rule induction are kinds of it. | [5.3.1](module_05_EN.html#principle) |
@@ -253,18 +253,18 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | Term | Meaning | Section |
 |---|---|---|
 | **λ-abstraction**<br>λ 抽象 | `λx. t`, the function without a name that maps each x to t. | [8.2.1](module_08_EN.html#lambda) |
-| **law of excluded middle**<br>排中律 | A ∨ ¬A: every proposition is true or false. Natural deduction derives it only with (RAA). | [2.4](module_02_EN.html#classify), [6.5](module_06_EN.html#classical) |
+| **law of excluded middle**<br>排中律 | A ∨ ¬A. Every proposition is true or false. In the natural deduction system of this series, deriving this law requires (RAA) or an equivalent classical rule. | [2.4](module_02_EN.html#classify), [6.5](module_06_EN.html#classical) |
 | **LCF approach**<br>LCF 方法 | An architecture in which theorems are values of an abstract type that only the kernel's inference rules can create, so that bugs in proof tools cannot produce false theorems. | [1.4](module_01_EN.html#trust) |
 | **least element**<br>最小元素 | An element below every element of a partial order; the greatest element is above every element. | [4.4.2](module_04_EN.html#hasse) |
 | **lemma**<br>引理 | A statement to be proved, in Isabelle stated with `lemma`. `theorem` and `corollary` mean the same. | [1.7.3](module_01_EN.html#first-prove) |
 | **lexicographic order**<br>字典序 | The order of a dictionary on pairs: compare the first components, and only if they are equal, the second ones. | [5.7.2](module_05_EN.html#measures) |
-| **linear arithmetic**<br>线性算术 | Formulas built from variables, numbers, +, −, =, < and ≤ and the connectives, in which a variable may be multiplied by a number but not by another variable. `linarith` decides it. | [9.5](module_09_EN.html#arith) |
+| **linear arithmetic**<br>线性算术 | Formulas built from variables, numbers, +, −, =, <, ≤ and connectives. Variables may be multiplied by numbers but not by other variables. `linarith` proves many such goals but is incomplete for `nat` and `int`. | [9.5](module_09_EN.html#arith) |
 | **list**<br>列表 | Either the empty list `[]` or `x # xs`, a head x in front of a tail xs. All elements of a list have the same type. | [5.2.1](module_05_EN.html#lists) |
 | **list comprehension**<br>列表推导式 | `[e. x ← xs, P x]`, the list of the values of e for the elements x of xs that satisfy P x. | [8.5.2](module_08_EN.html#comprehension) |
 | **listing**<br>列举法 | Describing a set by naming its elements between braces, as in {2, 3, 5, 7}. | [4.1.1](module_04_EN.html#sets-notation) |
 | **literal**<br>文字 | An atom or a negated atom, such as A or ¬A. | [2.7](module_02_EN.html#normal-forms) |
 | **liveness property**<br>活性性质 | A property saying that something good eventually happens, such as a request being served. An invariant cannot express it. | [13.8.1](module_13_EN.html#liveness) |
-| **logical consequence**<br>逻辑推论 | ψ is a logical consequence of φ₁, …, φₙ, written φ₁, …, φₙ ⊨ ψ, if every valuation (or structure) that makes all the φᵢ true makes ψ true. | [2.6](module_02_EN.html#consequence), [3.4](module_03_EN.html#validity) |
+| **logical consequence**<br>逻辑推论 | ψ follows logically from φ₁, …, φₙ, written φ₁, …, φₙ ⊨ ψ, if every valuation that makes all the φᵢ true makes ψ true. For predicate logic, consider every structure and assignment. | [2.6](module_02_EN.html#consequence), [3.4](module_03_EN.html#validity) |
 | **logical equivalence**<br>逻辑等价 | φ ≡ ψ: the two formulas have the same truth value under every valuation. | [2.5](module_02_EN.html#equivalence) |
 
 <div class="section-anchor" id="g-m"></div>
@@ -280,13 +280,13 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **mathematical induction**<br>数学归纳法 | Prove P(0), and P(n) ⟶ P(n + 1) for an arbitrary n; then P(n) holds for every natural number n. | [5.3.1](module_05_EN.html#principle) |
 | **measure**<br>度量 | A function from the arguments of a recursive function to the natural numbers that gets smaller at every recursive call. It proves that the recursion terminates. | [5.7.2](module_05_EN.html#measures), [8.7.2](module_08_EN.html#termination-messages) |
 | **meta-logic**<br>元逻辑 | A logic for stating rules and proofs about another logic, the object logic. In Isabelle it is Pure. | [7.1.1](module_07_EN.html#meta-pure) |
-| **minimal element**<br>极小元素 | An element of a partial order with no element strictly below it; a maximal element has none strictly above it. A partial order can have several. | [4.4.2](module_04_EN.html#hasse) |
+| **minimal element**<br>极小元素 | An element of a partial order with no element strictly below it. A maximal element has none strictly above it. A partial order can have several of each. | [4.4.2](module_04_EN.html#hasse) |
 | **mode**<br>模式 | The first line of every proof state: `proof (prove)` after a claim, `proof (state)` inside a block, `proof (chain)` after facts have been picked up. It tells you what may come next. | [10.2.1](module_10_EN.html#shape-blocks) |
-| **model**<br>模型 | A valuation or a structure that makes a formula true. | [2.4](module_02_EN.html#classify), [3.3](module_03_EN.html#structures) |
+| **model**<br>模型 | In propositional logic, a valuation that makes a formula true. In predicate logic, a structure in which the formula is true, with an assignment for any free variables. | [2.4](module_02_EN.html#classify), [3.3](module_03_EN.html#structures) |
 | **model checking**<br>模型检测 | Exploring every reachable state of a finite model to check a property; the answer is "holds" or a counterexample trace. A model checker, such as SPIN or TLC, does it. | [1.3](module_01_EN.html#landscape), [13.1](module_13_EN.html#machines) |
 | **modus ponens**<br>肯定前件式 | From A ⟶ B and A, conclude B: the rule (⟶E), `mp` in Isabelle. | [2.6](module_02_EN.html#consequence), [6.4.2](module_06_EN.html#imp) |
 | **modus tollens**<br>否定后件式 | From A ⟶ B and ¬B, conclude ¬A: a valid argument form. | [2.6](module_02_EN.html#consequence) |
-| **monotone**<br>单调的 | The rules of an inductive definition must be monotone: when more facts about the predicate hold, they may not derive fewer conclusions. A negated premise breaks this. | [11.6.4](module_11_EN.html#versus) |
+| **monotone**<br>单调的 | An inductive definition must be monotone. Adding facts about the predicate must preserve all previously derivable conclusions. A negated occurrence of that predicate in a premise can break monotonicity. | [11.6.4](module_11_EN.html#versus) |
 | **multiset**<br>多重集 | A collection in which order does not matter but the number of copies of each element does; also called a bag. `mset xs` is the multiset of the elements of a list. | [12.2.2](module_12_EN.html#isort-spec) |
 
 <div class="section-anchor" id="g-n"></div>
@@ -329,7 +329,7 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **partial application**<br>部分应用 | Applying a curried function to fewer arguments than it can take. The result is a function, such as `(+) 3`. | [8.2.2](module_08_EN.html#currying) |
 | **partial correctness**<br>部分正确性 | The guarantee that every result a program returns agrees with the logic, without a promise that it returns at all. | [8.8](module_08_EN.html#codegen), [12.7.1](module_12_EN.html#guarantee) |
 | **partial function**<br>部分函数 | A relation in which every input has at most one output, such as the function computed by a program that may loop. HOL models it as a total function with an `option` result. | [4.6.1](module_04_EN.html#fun-def) |
-| **partial order**<br>偏序 | A relation that is reflexive, antisymmetric and transitive, such as ⊆ or divisibility. | [4.4.1](module_04_EN.html#partial-orders) |
+| **partial order**<br>偏序 | A relation that is reflexive, antisymmetric and transitive, such as ⊆ on sets or divisibility on the positive integers. | [4.4.1](module_04_EN.html#partial-orders) |
 | **partition**<br>划分 | A set of non-empty subsets of A, its blocks, such that every element of A is in exactly one block. | [4.3](module_04_EN.html#equivalence) |
 | **pattern matching**<br>模式匹配 | Choosing an equation by the shape of the argument: the left-hand side of each equation contains a pattern, such as `Red` or `x # xs`. | [8.3.1](module_08_EN.html#enumerations) |
 | **pending goal**<br>待证目标 | A goal of an Isar proof block that a `show` still has to solve before `qed`. | [10.2.1](module_10_EN.html#shape-blocks) |
@@ -339,11 +339,11 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **polymorphic**<br>多态的 | A function whose type contains a type variable, such as `rev :: 'a list ⇒ 'a list`, works for every instance of that type. | [8.1.1](module_08_EN.html#types) |
 | **postfix notation**<br>后缀表示法 | Writing the operands before the operator, as the code for a stack machine does; also called reverse Polish notation. | [14.4.1](module_14_EN.html#compiling) |
 | **power set**<br>幂集 | The set of all subsets of A. Isabelle writes `Pow A`; a set of n elements has 2ⁿ subsets. | [4.1.2](module_04_EN.html#sets-ops) |
-| **predicate**<br>谓词 | A property or relation that holds or does not hold of objects. In Isabelle, a function to `bool`, of type `'a ⇒ bool`. | [3.1](module_03_EN.html#beyond), [3.8](module_03_EN.html#types) |
+| **predicate**<br>谓词 | A property or relation that holds or does not hold of objects. In Isabelle it is a function returning `bool`, such as `P :: 'a ⇒ bool`. | [3.1](module_03_EN.html#beyond), [3.8](module_03_EN.html#types) |
 | **predicate logic**<br>谓词逻辑 | Propositional logic extended with terms, predicates and the quantifiers ∀ and ∃; also called first-order logic. | [3.1](module_03_EN.html#beyond) |
 | **predicate symbol**<br>谓词符号 | A symbol that names a property or a relation, such as `admin` or <. | [3.2](module_03_EN.html#language) |
 | **premise**<br>前提 | A formula that an argument or a rule starts from. In Isabelle, a premise of a rule stands before ⟹. | [2.6](module_02_EN.html#consequence), [6.2](module_06_EN.html#systems) |
-| **Presburger arithmetic**<br>Presburger 算术 | Linear arithmetic over the integers and natural numbers, with quantifiers, divisibility, and `div` and `mod` by numbers. It is decidable, and `presburger` decides it. | [9.5](module_09_EN.html#arith) |
+| **Presburger arithmetic**<br>Presburger 算术 | Linear arithmetic over integers and natural numbers, with quantifiers, divisibility by fixed numbers, and `div` and `mod` by fixed numbers. It is decidable, and `presburger` decides it. | [9.5](module_09_EN.html#arith) |
 | **prime number**<br>素数 | A natural number p ≥ 2 whose only divisors are 1 and p. | [5.6](module_05_EN.html#strong) |
 | **primitive recursion**<br>原始递归 | Recursion with one equation per constructor and recursive calls only on the immediate parts of the argument. `primrec` accepts only this. | [8.4.2](module_08_EN.html#fun-primrec) |
 | **principle of explosion**<br>爆炸原理 | From inconsistent premises, or from ⊥, anything follows; in Latin, ex falso quodlibet. | [2.6](module_02_EN.html#consequence) |
@@ -392,7 +392,7 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **rewrite rule**<br>重写规则 | An equation l = r that is used from left to right only. | [5.1.3](module_05_EN.html#rewriting), [9.2.1](module_09_EN.html#rewriting) |
 | **rewriting**<br>重写 | Replacing, again and again, a part of a term that matches the left side of an equation by the right side. | [5.1.3](module_05_EN.html#rewriting), [9.2.1](module_09_EN.html#rewriting) |
 | **rule induction**<br>规则归纳 | Proving a property of everything an inductive definition derives: one case per rule, with an induction hypothesis for each premise about the predicate. In Isabelle, `rule: I.induct`. | [11.6.2](module_11_EN.html#rule-induction) |
-| **rule inversion**<br>规则反演 | Reasoning backwards from a fact I t: only the rules whose conclusion can match t could have derived it, so their premises hold. | [11.6.3](module_11_EN.html#inversion) |
+| **rule inversion**<br>规则反演 | Reasoning backwards from a fact I t. Each rule whose conclusion can match I t gives a possible case. In that case the corresponding premises hold. | [11.6.3](module_11_EN.html#inversion) |
 | **run**<br>运行 | A sequence of states that starts in an initial state and follows the transition relation. | [13.1](module_13_EN.html#machines) |
 
 <div class="section-anchor" id="g-s"></div>
@@ -405,12 +405,12 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **safety property**<br>安全性质 | A property saying that something bad never happens: it must hold in every reachable state. | [4.5.2](module_04_EN.html#reachability), [13.3](module_13_EN.html#invariants) |
 | **SAT (satisfiability problem)**<br>可满足性问题（SAT） | Given a propositional formula, usually in CNF, is it satisfiable? | [2.8](module_02_EN.html#sat) |
 | **SAT solver**<br>SAT 求解器 | A program that decides whether a propositional formula is satisfiable and, if it is, returns a satisfying valuation. | [2.8](module_02_EN.html#sat) |
-| **satisfiable**<br>可满足的 | True under at least one valuation, or in at least one structure. | [2.4](module_02_EN.html#classify), [3.4](module_03_EN.html#validity) |
+| **satisfiable**<br>可满足的 | True under some valuation in propositional logic, or in some structure under some assignment in predicate logic. | [2.4](module_02_EN.html#classify), [3.4](module_03_EN.html#validity) |
 | **schematic variable**<br>图式变量 | A variable with a question mark, such as `?P`, which Isabelle may replace by any term of the right type; also called an unknown. | [7.2.1](module_07_EN.html#rules-thm) |
 | **scope**<br>辖域 | The part of a formula in which a quantifier's variable refers to it. In Isabelle it extends as far to the right as possible. | [3.2.4](module_03_EN.html#scope) |
 | **semantics**<br>语义 | A precise mathematical definition of what each statement or program of a language means; the second ingredient of a formal method. | [1.2](module_01_EN.html#formal), [14.2.2](module_14_EN.html#eval) |
 | **semantics-preserving**<br>保持语义的 | An optimisation is semantics-preserving, or correct, if the optimised program has the same meaning as the original in every state. | [14.6.1](module_14_EN.html#folding) |
-| **semi-decidable**<br>半可判定的 | Some algorithm answers "yes" for every input whose answer is yes, but may run for ever on the others. Validity in predicate logic is semi-decidable. | [3.9](module_03_EN.html#decidability) |
+| **semi-decidable**<br>半可判定的 | Some algorithm eventually answers “yes” on every yes-instance and never answers “yes” on a no-instance. On a no-instance it may answer “no” or run for ever. Validity in predicate logic is semi-decidable. | [3.9](module_03_EN.html#decidability) |
 | **sentence**<br>语句 | A formula with no free variables; also called a closed formula. | [3.2.4](module_03_EN.html#scope) |
 | **set**<br>集合 | A collection of elements, determined by its elements alone. In Isabelle every set has an element type, as in `nat set`. | [4.1.1](module_04_EN.html#sets-notation) |
 | **set-builder notation**<br>描述法 | {x. P x}, the set of all x for which P x holds. | [4.1.1](module_04_EN.html#sets-notation) |
@@ -422,7 +422,7 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **Skolem constant**<br>斯科伦常量 | In Nitpick's answer, a value it chose for a bound variable, such as the element at which a ∀ fails. | [3.4](module_03_EN.html#validity) |
 | **Sledgehammer**<br>Sledgehammer | A tool that hands a goal and relevant library facts to external provers, and turns a proof one of them finds into an Isabelle proof that the kernel checks. | [9.8](module_09_EN.html#sledgehammer) |
 | **SMT solver**<br>SMT 求解器 | A SAT solver extended with numbers, arrays and other data, such as Z3 and cvc5. | [1.3](module_01_EN.html#landscape), [2.8](module_02_EN.html#sat) |
-| **sort (in Isabelle)**<br>类别 | A set of type classes, written {c₁, …, cₙ}. A type variable can be restricted to a sort, as in `'a::{one, plus}`. | [8.6.2](module_08_EN.html#classes) |
+| **sort (in Isabelle)**<br>类型类约束 | A set of type classes, written {c₁, …, cₙ}. A type variable can be restricted to a sort, as in `'a::{one, plus}`. | [8.6.2](module_08_EN.html#classes) |
 | **sort (in many-sorted logic)**<br>类别（多类别逻辑中） | In a many-sorted logic, another word for type: each symbol's arguments and results have one. | [3.8](module_03_EN.html#types) |
 | **soundness**<br>可靠性 | A proof system is sound if everything it derives is a logical consequence: Γ ⊢ A implies Γ ⊨ A. | [6.3](module_06_EN.html#soundness) |
 | **specification**<br>规约 | A precise statement of what a system must do, without saying how. | [1.2](module_01_EN.html#formal), [12.1](module_12_EN.html#verify) |
@@ -442,7 +442,7 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **sub-formula**<br>子公式 | A formula at a node of another formula's parse tree, the formula itself included. | [2.2.1](module_02_EN.html#formation) |
 | **subgoal**<br>子目标 | One of the goals a proof still has to prove, of the form `⋀x₁ … xₖ. ⟦H₁; …; Hₙ⟧ ⟹ C`. | [5.4.2](module_05_EN.html#induction-state), [7.3.2](module_07_EN.html#backward-rule) |
 | **subset**<br>子集 | A ⊆ B: every element of A is an element of B. | [4.1.1](module_04_EN.html#sets-notation) |
-| **substitution**<br>代入 | φ[t/x], φ with the term t for every free x; also the rule (=E), which replaces equals by equals. | [3.5.2](module_03_EN.html#substitution), [6.8](module_06_EN.html#equality) |
+| **substitution**<br>代入 | φ[t/x] replaces each free occurrence of x in φ by t, renaming bound variables when needed to avoid capture. Also the rule (=E), which replaces equals by equals. | [3.5.2](module_03_EN.html#substitution), [6.8](module_06_EN.html#equality) |
 | **successor**<br>后继 | `Suc n`, the number n + 1. | [5.1.1](module_05_EN.html#peano) |
 | **surjective**<br>满射的 | Every element of the codomain is a value: f[A] = B. Isabelle writes `surj f`. | [4.6.2](module_04_EN.html#inj-surj) |
 | **symmetric**<br>对称的 | A relation R is symmetric if (x, y) ∈ R implies (y, x) ∈ R. | [4.2.3](module_04_EN.html#rel-props) |
@@ -458,7 +458,7 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **tautology**<br>重言式 | A formula true under every valuation; also called valid. | [2.4](module_02_EN.html#classify) |
 | **temporal logic**<br>时序逻辑 | A logic whose operators speak about runs, such as □ P ("always P") and ◇ P ("eventually P"); model checkers check its formulas. | [13.8.1](module_13_EN.html#liveness) |
 | **term**<br>项 | An expression that names an object: a variable, a constant, or a function applied to terms. In HOL every expression is a term, formulas included. | [3.2.1](module_03_EN.html#terms), [8.1.2](module_08_EN.html#terms) |
-| **termination**<br>终止性 | Every evaluation of a function stops. `fun` accepts a recursive definition only after proving it, with a measure. | [5.7.1](module_05_EN.html#why-terminate) |
+| **termination**<br>终止性 | Every evaluation of a function stops. Before accepting a recursive definition, `fun` proves termination using a decreasing measure or a lexicographic combination of measures. | [5.7.1](module_05_EN.html#why-terminate) |
 | **termination order**<br>终止序 | The measure, or lexicographic combination of measures, that `fun` reports after proving termination, such as `size <*mlex*> {}`. | [5.7.2](module_05_EN.html#measures), [8.7.2](module_08_EN.html#termination-messages) |
 | **theorem**<br>定理 | A formula derivable without assumptions. In Isabelle, a proved statement, which only the kernel can create. | [6.2](module_06_EN.html#systems) |
 | **theory**<br>理论 | An Isabelle file of definitions, statements and proofs, like a module in a programming language. Theory T lives in the file T.thy. | [1.7](module_01_EN.html#first) |
@@ -474,7 +474,7 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **transitive**<br>传递的 | A relation R is transitive if (x, y) ∈ R and (y, z) ∈ R imply (x, z) ∈ R. | [4.2.3](module_04_EN.html#rel-props) |
 | **transitive closure**<br>传递闭包 | R⁺, the pairs joined by a path of one or more R-steps. Isabelle writes `r⇧+`. | [4.5.1](module_04_EN.html#closure-def) |
 | **truncated subtraction**<br>截断减法 | Subtraction on `nat`: m − n is 0 whenever m ≤ n. | [8.6.1](module_08_EN.html#nat-int) |
-| **trusted base**<br>可信基 | Everything a verified result still relies on: the proof checker and the assumptions about the compiler, the hardware and the environment. | [1.2](module_01_EN.html#formal) |
+| **trusted base**<br>可信基 | The trusted computing base consists of the hardware and software that must work correctly for proof checking to be reliable. Applying the theorem to a running system may require further assumptions about the compiler, hardware and environment. | [1.2](module_01_EN.html#formal) |
 | **truth table**<br>真值表 | A table with one row for each valuation of a formula's atoms, giving the formula's value in each row; n atoms give 2ⁿ rows. | [2.3](module_02_EN.html#truth-tables) |
 | **Tseitin transformation**<br>Tseitin 变换 | Turns a formula into an equisatisfiable CNF that grows only in proportion to it, by giving each sub-formula a new atom as its name. | [2.7.2](module_02_EN.html#cnf-dnf) |
 | **tuple**<br>元组 | A list (d₁, …, dₙ) of n elements, in order; a 2-tuple is a pair. | [3.3](module_03_EN.html#structures) |
@@ -483,7 +483,7 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **type class**<br>类型类 | A named collection of types that provide certain operations, sometimes with laws, such as `plus`, `numeral` and `linorder`. | [8.6.2](module_08_EN.html#classes) |
 | **type constructor**<br>类型构造子 | A name such as `list` or `option` that builds a type from other types; it is written after its arguments, as in `nat list`. | [8.1.1](module_08_EN.html#types) |
 | **type inference**<br>类型推断 | Computing the type of every part of a term from the types of the constants in it. | [8.1.2](module_08_EN.html#terms) |
-| **type unification**<br>类型合一 | Finding types that make two types equal. When it fails, Isabelle reports "Type unification failed". | [8.1.4](module_08_EN.html#type-errors) |
+| **type unification**<br>类型合一 | Finding substitutions for type variables that make two types identical. On failure Isabelle reports “Type unification failed”. | [8.1.4](module_08_EN.html#type-errors) |
 | **type variable**<br>类型变量 | A variable such as `'a`, read "alpha", that stands for any type. | [3.4](module_03_EN.html#validity), [8.1.1](module_08_EN.html#types) |
 
 <div class="section-anchor" id="g-u"></div>
@@ -497,10 +497,10 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 | **unification**<br>合一 | Making two terms identical by choosing values for their schematic variables. Isabelle does it whenever it applies a rule. | [7.3.4](module_07_EN.html#backward-unification) |
 | **uninterpreted**<br>未解释的 | Declared without a definition, as with `consts`: Isabelle proves a lemma about such symbols only if it holds whatever they mean. | [3.8](module_03_EN.html#types) |
 | **union**<br>并集 | A ∪ B, the elements that are in A or in B. | [4.1.2](module_04_EN.html#sets-ops) |
-| **unit propagation**<br>单元传播 | In the DPLL procedure: if every literal of a clause but one is false, the remaining literal must be true, so set it. | [2.8](module_02_EN.html#sat) |
+| **unit propagation**<br>单元传播 | In DPLL, if a clause has exactly one unassigned literal and all its other literals are false, assign the remaining literal so that it is true. | [2.8](module_02_EN.html#sat) |
 | **universal quantifier**<br>全称量词 | ∀: ∀x. φ says that φ holds whichever object x stands for. | [3.2.3](module_03_EN.html#quantifiers) |
 | **universe**<br>全集 | The set of every element of a type. Isabelle calls it `UNIV`. | [4.1.1](module_04_EN.html#sets-notation) |
-| **unsatisfiable**<br>不可满足的 | True under no valuation, or in no structure. | [2.4](module_02_EN.html#classify), [3.4](module_03_EN.html#validity) |
+| **unsatisfiable**<br>不可满足的 | False under every valuation in propositional logic, or in every structure under every assignment in predicate logic. | [2.4](module_02_EN.html#classify), [3.4](module_03_EN.html#validity) |
 | **unspecified**<br>未指定的 | A value of a total function about which nothing is known, such as `hd []`; `value` stops with an exception on it. | [8.4.3](module_08_EN.html#patterns) |
 
 <div class="section-anchor" id="g-v"></div>
@@ -511,12 +511,12 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 |---|---|---|
 | **vacuously true**<br>空真 | An implication whose antecedent is false is true whatever its consequent is: it is vacuously true. | [2.3](module_02_EN.html#truth-tables) |
 | **valid**<br>有效的 | True in every structure under every assignment; for a propositional formula, a tautology. | [2.4](module_02_EN.html#classify), [3.4](module_03_EN.html#validity) |
-| **validation**<br>确认 | Checking that the specification describes what is actually wanted: "are we building the right product?". | [1.2](module_01_EN.html#formal) |
+| **validation**<br>确认 | Checking that the specification describes what is actually wanted. “Are we building the right product?” | [1.2](module_01_EN.html#formal) |
 | **valuation**<br>赋值 | An assignment of a truth value, T or F, to each atom. | [2.3](module_02_EN.html#truth-tables) |
 | **value**<br>值 | A term that no equation can rewrite any more: the result of an evaluation. | [5.1.3](module_05_EN.html#rewriting) |
 | **variable capture**<br>变元捕获 | When a variable of a substituted term ends up bound by a quantifier, changing the meaning; renaming bound variables first avoids it. | [3.5.2](module_03_EN.html#substitution) |
-| **variant**<br>变式 | A measure for a loop: a quantity that decreases at every step, which shows that the loop stops. | [5.8.1](module_05_EN.html#loop-invariant) |
-| **verification**<br>验证 | Showing that an implementation meets its specification: "are we building the product right?". | [1.2](module_01_EN.html#formal) |
+| **variant**<br>变式 | A measure for a loop that strictly decreases at every iteration in a well-founded order. It rules out infinitely many iterations. | [5.8.1](module_05_EN.html#loop-invariant) |
+| **verification**<br>验证 | Showing that an implementation meets its specification. “Are we building the product right?” | [1.2](module_01_EN.html#formal) |
 | **verified**<br>经过验证的 | A program is verified when its correctness theorem has been proved. | [12.1](module_12_EN.html#verify) |
 | **vocabulary**<br>词汇表 | The non-logical symbols of a language, each with its arity: constants, function symbols and predicate symbols; also called a signature. | [3.2](module_03_EN.html#language) |
 
@@ -528,5 +528,5 @@ A term with two meanings lists both. Symbols and notation are in the [cheat shee
 |---|---|---|
 | **well-founded**<br>良基的 | A relation is well-founded if it has no infinite descending chain. Isabelle writes `wf r`. | [4.4.3](module_04_EN.html#well-founded) |
 | **well-founded induction**<br>良基归纳法 | Induction along any well-founded relation; structural and strong induction are special cases. | [5.6](module_05_EN.html#strong) |
-| **well-order**<br>良序 | A linear order with no infinite descending chain, such as < on `nat`. `less_induct` holds for it. | [11.8](module_11_EN.html#complete) |
+| **well-order**<br>良序 | A linear order with no infinite strictly descending chain, such as ≤ on `nat`. The rule `less_induct` uses the associated strict order. | [11.8](module_11_EN.html#complete) |
 | **witness**<br>见证 | An element that makes an ∃ true, or that shows that a ∀-property fails. | [3.3](module_03_EN.html#structures), [4.2.3](module_04_EN.html#rel-props) |

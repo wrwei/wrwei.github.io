@@ -23,10 +23,11 @@ cannot prove. This module is about that moment: how to read the stuck goal, what
 to change the proof so that it goes through. The same techniques carry the verification work of
 Part IV; the compiler proof of Module 14, for example, rests on a generalised induction.
 
-Recall what an induction proof over lists does. To prove a claim $P\ xs$ for every list, you prove it
-for `[]` (the **base case**) and you prove it for `x # xs` while assuming it for `xs` (the **induction
+Recall what an induction proof over lists does. To prove a claim $P\ xs$ for every list, you prove it for
+`[]` (the **base case**) and you prove it for `x # xs` while assuming it for `xs` (the **induction
 step**). The assumption is the **induction hypothesis**, IH for short. The point to keep in mind for the
-whole module: the IH is the claim itself, for the smaller list, *with every other variable unchanged*.
+whole module: the IH is the claim itself, for the smaller list, *with the other free variables fixed by
+default*.
 
 ### A running total {#running-total}
 
@@ -169,8 +170,9 @@ and the original claim is the case `acc = 0`. In the words of Module 5, the gene
 call passes it on to the next (Figure 11.1).
 
 ::: figure id=fig-11-1
-The accumulator changes in every call. The claim with `0` describes the first call only; the general
-claim holds at every call, so the induction hypothesis can be used at the next one.
+In this example each recursive call changes the accumulator. The claim with `0` describes the first
+call only; the general claim holds at every call, so the induction hypothesis can be used at the next
+one.
 :::
 
 Replacing the `0` by `acc` blindly would give `sumacc xs acc = sum_list xs`, which is false. Before you
@@ -256,8 +258,8 @@ simplifier may use it with any accumulator, in particular with `acc + a`:
 
 ::: definition Generalising an induction
 `induction x arbitrary: y₁ … yₖ` proves the goal by induction on `x` for all values of `y₁ … yₖ` at
-once. In each case the variables `y₁ … yₖ` are bound by ⋀ in the induction hypothesis, so the
-hypothesis can be used with any values, not only with the ones in the conclusion.
+once. The variables `y₁ … yₖ` are bound by ⋀ in each induction hypothesis, so the hypothesis can be
+used with any values, not only with the ones in the conclusion.
 :::
 
 Here is the same proof in Isar, with the step written out as a calculation. The second step is the IH,
@@ -352,7 +354,8 @@ the step is arithmetic: $n \cdot n + 2n + 1 = (n + 1) \cdot (n + 1)$. The strong
 prove, and the weak one follows from it with $k = n$.
 :::
 
-Isabelle shows the forgotten fact directly. After `auto`, the IH mentions some `k`, unrelated to `n`:
+The proof state shows what is missing. After `auto` the IH mentions a `k` without specifying how it
+relates to `n`:
 
 ```isabelle
 lemma "∃k. oddsum n = k * k"
@@ -475,9 +478,9 @@ Testing conjecture with Quickcheck-exhaustive...
 Quickcheck found no counterexample.
 ```
 
-No counterexample. The lemma has its own short induction on the bit list, in which `auto` splits the
-`if` of `inc` into the two cases for the lowest bit. The attribute `[simp]` adds the lemma to the
-simplifier's rules (Module 9), so that later proofs use it automatically:
+Quickcheck found no counterexample. The lemma has its own short induction on the bit list, in which
+`auto` splits the `if` of `inc` into the two cases for the lowest bit. The attribute `[simp]` adds the
+lemma to the simplifier's rules (Module 9), so that later proofs use it automatically:
 
 ```isabelle
 lemma val_inc [simp]: "val (inc bs) = Suc (val bs)"
@@ -683,8 +686,8 @@ call: exactly the two facts that the step needs. The original claim goes through
 
 ### A function on two lists {#merge}
 
-`merge` combines two sorted lists into one sorted list, as in merge sort. At each step it compares the
-two heads and takes the smaller one:
+`merge` combines two sorted lists into one sorted list, as in merge sort. While both lists are
+nonempty, it compares their heads and takes the smaller one, choosing the first on a tie:
 
 ```isabelle
 fun merge :: "nat list ⇒ nat list ⇒ nat list" where
@@ -769,7 +772,8 @@ second. Figure 11.2 shows the correspondence.
 
 ::: figure id=fig-11-2
 Computation induction for `merge`: one case per equation and one induction hypothesis per recursive
-call, with the condition of the `if` as its premise. In a run, each call shortens one list or the other.
+call, with the condition of the `if` or its negation as the premise, depending on the branch. In a run,
+each call shortens one list or the other.
 :::
 
 Case 2 uses the variable names `v` and `va`. `fun` reads the equations in order, so the second equation
@@ -1002,8 +1006,9 @@ goal (2 subgoals):
  2. ⋀n. ⟦ev n; even n⟧ ⟹ even (Suc (Suc n))
 ```
 
-The method finds `ev n` among the premises and inducts on it. Subgoal 2 has two assumptions: `ev n` is
-the premise of rule `ev_SS`, and `even n` is the IH. `auto` knows that adding 2 keeps a number even:
+The method finds `ev n` among the premises and inducts on it. Subgoal 2 has two assumptions: `ev n` is the
+premise of rule `ev_SS`, and `even n` is the IH. `auto` knows that adding 2 to an even number gives
+another even number:
 
 ```isabelle
   apply auto
@@ -1078,13 +1083,13 @@ same way, no rule at all has a conclusion of the form `ev (Suc 0)`, so `ev 1` ca
 even.
 
 ::: definition Rule inversion
-**Rule inversion** reasons backwards from a fact $I\ t$: it considers every rule whose conclusion can
-match $t$, and in each such case concludes that the rule's premises hold. A case whose conclusion cannot
-match $t$ is impossible and drops out.
+**Rule inversion** reasons backwards from a fact $I\ t$. It considers each rule whose conclusion can
+match $I\ t$. In each such case you may assume that rule's premises. Cases whose conclusions cannot
+match $I\ t$ drop out.
 :::
 
-Isabelle generates the general rule `ev.cases` with every definition. The command `inductive_cases`
-derives the inversion rule for a particular shape of fact:
+Isabelle generates a general inversion rule for each inductive definition. For `ev` this is `ev.cases`. The
+command `inductive_cases` derives the inversion rule for a particular shape of fact:
 
 ```isabelle
 inductive_cases ev_SSE: "ev (Suc (Suc n))"
@@ -1170,9 +1175,9 @@ The operator specified by the rules must be **monotone** in the predicate being 
 negative dependence is a problem: "if `odd' n` does not hold, then `odd' (Suc n)` holds" has no least
 closed predicate, and Isabelle rejects it. It starts the usual proofs and reports that one of them
 failed. That proof runs in parallel with the others, so on your screen the messages may come in a
-different order. The goal it could not prove, `mono (…)`, says that the rules must be *monotone*: when
-more facts `odd' n` hold, the rules may not derive fewer conclusions. A negated premise does exactly
-that.
+different order. The goal it could not prove, `mono (…)`, says that the rules must be *monotone*: after
+adding facts `odd' n`, every previously derivable conclusion must still follow. Here the negated
+premise violates that condition.
 
 ```isabelle fails
 inductive odd' :: "nat ⇒ bool" where
@@ -1313,11 +1318,11 @@ goal (2 subgoals):
   oops
 ```
 
-Subgoal 2 asks to prove `c = a` from `c = b`, which is false in general, and `Done` has disappeared. The
-rule `steps.induct` is about `steps r x y` for *variables* `x` and `y`. Given the constant `Done` in
-place of `x`, the method abstracted every `Done` in the goal into the rule's variable, and the claim lost
-its meaning. The remedy is the generalisation of Section 11.2: replace the constant by a variable and
-record its value as a premise.
+Subgoal 2 asks to prove `c = a` from `move a b`, `steps move b c` and `c = b`, which is false in
+general, and `Done` has disappeared. The rule `steps.induct` is about `steps r x y` for *variables* `x` and
+`y`. Given the constant `Done` in place of `x`, the method abstracted every `Done` in the goal into the
+rule's variable, and the claim lost its meaning. The remedy is the generalisation of Section 11.2:
+replace the constant by a variable and record its value as a premise.
 
 ```isabelle
 lemma done_stays: "steps move a s ⟹ a = Done ⟹ s = Done"
@@ -1466,8 +1471,8 @@ Some arguments need the claim not for the predecessor of $n$ but for some smalle
 called this strong induction; it is also known as **complete induction**.
 
 ::: example Powers of two
-Every positive number is a power of two times an odd number: $40 = 2^3 \cdot 5$, $12 = 2^2 \cdot 3$,
-$7 = 2^0 \cdot 7$. In binary, the power counts the zeros at the end: $40$ is $101000_2$, and
+Every positive integer is a power of two times an odd number: $40 = 2^3 \cdot 5$, $12 = 2^2 \cdot 3$,
+$7 = 2^0 \cdot 7$. In binary, the exponent counts the zeros at the end: $40$ is $101000_2$, and
 $101_2 = 5$. Proof for $n > 0$, assuming the claim for all smaller positive numbers:
 
 - If $n$ is odd, take $2^0 \cdot n$.
@@ -1552,10 +1557,10 @@ lemma "0 < n ⟹ ∃k m. n = 2 ^ k * m ∧ odd m"
 ***   ?P ?a
 ```
 
-The numbers in the claim could belong to any type with `0`, `^` and `odd`, so Isabelle gives `n` a type
-variable. The proof state shows the symptom as `(2::'a)`. `less_induct` is stated for well-ordered
-types, and Isabelle cannot match it with a type it knows nothing about. Annotate the
-variable, `(n::nat)`, and the error goes away.
+Symbols such as `0`, `^` and `odd` in the claim do not uniquely determine the number type. Isabelle
+thus assigns a type variable to `n`, as the message `type 'a of term n` shows. The rule `less_induct`
+requires a well-ordered type, which the inferred constraints do not guarantee. Annotate the variable,
+`(n::nat)`, and the error goes away.
 :::
 
 ::: note
@@ -1587,20 +1592,22 @@ Then, if the proof gets stuck, read the stuck goal and compare the IH with the c
 | an IH that is true but says too little (`∃k. …`) | strengthen the claim |
 | a subterm the simplifier cannot rewrite, such as `val (inc (counter n))` | an auxiliary lemma, generalised, as `[simp]` |
 | an IH about the wrong argument, or about the wrong list | computation induction |
-| goals that make no sense after rule induction | variables in the inductive premise, or `induction t rule: …` |
+| goals that make no sense after rule induction | variables in the inductive premise, with equations to retain their constraints, or `induction t rule: …` |
 | a fact about a term built from constructors | rule inversion |
 
 ::: tip
-Before you start a long proof by hand, check the claim with `quickcheck`, and try `auto` after each
-`apply (induction …)`. The goal that `auto` leaves behind is the quickest guide to what is missing.
+Before you start a long proof by hand, check the claim with `quickcheck` if it is executable, and try
+`auto` after each `apply (induction …)`. The goal that `auto` leaves behind is the quickest guide to
+what is missing.
 :::
 
 ## What you learned {#summary}
 
 - A weak **induction hypothesis** is one reason an induction gets stuck; missing lemmas or insufficient
   automation are others. Read the remaining goal before choosing a repair.
-- If a recursive call changes an argument, as an **accumulator** does, try **generalising** the claim
-  and using `induction xs arbitrary: acc`; the IH is then bound by ⋀ for every accumulator.
+- If a recursive call changes an argument such as an **accumulator**, try **generalising** the claim and
+  using `induction xs arbitrary: acc`. The variable `acc` is then bound by ⋀ in the IH, so the IH holds for
+  every accumulator.
 - If the IH is true but too weak, **strengthen** the claim (`oddsum n = n * n` rather than "a square").
 - If the simplifier cannot rewrite a subterm such as `val (inc (counter n))`, find an **auxiliary
   lemma**: generalise the subterm, test with `value` and `quickcheck`, prove it, add it to the simplifier.
@@ -1722,9 +1729,9 @@ Write ε for the empty word. Both derivations first derive `()` from ε with `ba
   into `()()()`.
 
 They differ in how the three parts are grouped, like $(a + b) + c$ and $a + (b + c)$. A grammar with
-several derivations for one word is called **ambiguous**. For rule induction this does not matter: the
-proof shows that *every* rule passes the property on, so the property holds whichever derivation
-exists.
+several distinct derivation trees for one word is called **ambiguous**. For rule induction this does not
+matter: the proof shows that *every* rule passes the property on, so the property holds whichever
+derivation exists.
 :::
 ::::
 
@@ -1779,9 +1786,9 @@ next
 qed
 ```
 
-2. Induction on `n`, not rule induction on `ev m`: `m * Suc n` simplifies to `m + m * n`, and `ev_add`
-   combines `ev m` with the IH `ev (m * n)`. (Rule induction on `ev m` would lead to
-   `ev (n + (n + k * n))`, which needs more lemmas.)
+2. Induction on `n` is convenient here. `m * Suc n` simplifies to `m + m * n`, and the IH applied to
+   `ev m` gives `ev (m * n)`. Use `ev_add` to combine these evenness facts. (Rule induction on `ev m`
+   would lead to `ev (n + (n + k * n))`, which needs more lemmas.)
 
 ```isabelle
 lemma "ev m ⟹ ev (m * n)"
@@ -1857,10 +1864,10 @@ proof (induction n rule: less_induct)
 qed
 ```
 
-Each IH is used as a rule: `rule less.IH` reduces `fib k < 2 ^ k` to `k < n`, which follows from the
-case's fact `n = Suc (Suc k)`, named `3`. (Passing `less.IH` to `simp` instead does not work here: the
-simplifier first rewrites `2 ^ Suc k` to `2 * 2 ^ k`, and then the IH no longer matches.) `fib.cases`
-is the case analysis that `fun` generates together with `fib.induct`. Compare the three
+The same IH is used as a rule twice: `rule less.IH` reduces `fib k < 2 ^ k` to `k < n`, which follows
+from the case's fact `n = Suc (Suc k)`, named `3`. (Passing `less.IH` to `simp` instead does not work
+here: the simplifier first rewrites `2 ^ Suc k` to `2 * 2 ^ k`, and then the IH no longer matches.)
+`fib.cases` is the case analysis that `fun` generates together with `fib.induct`. Compare the three
 proofs of the bound: by strengthening (Module 5), by computation induction (Section 11.5) and by
 complete induction. Computation induction gives the shortest proof, because `fib.induct` provides
 induction hypotheses for exactly the calls that `fib` makes.
@@ -1955,7 +1962,7 @@ auxiliary-lemma situation of Section 11.3, with the lemma already proved.
 - [ ] It is not false; nothing excludes it
 > The predicate holds exactly for what the rules can derive. Rule inversion makes this formal: no rule's conclusion matches `ev (Suc 0)`, so the fact is impossible.
 
-? You try `apply (induction rule: steps.induct)` on `steps move Done s ⟹ s = Done` and get goals such as `c = b ⟹ c = a`. Why?
+? You try `apply (induction rule: steps.induct)` on `steps move Done s ⟹ s = Done`. Why is one of the subgoals `⟦move a b; steps move b c; c = b⟧ ⟹ c = a`?
 - [ ] The lemma is false
 - [ ] Rule induction only works for `nat`
 - [ ] `blast` should have been used first
@@ -1967,5 +1974,5 @@ auxiliary-lemma situation of Section 11.3, with the lemma already proved.
 - [ ] Nothing: `less_induct` has no induction hypothesis
 - [x] The claim for every `y < n`
 - [ ] The claim for every `y > n`
-> Complete induction lets the step use any smaller value, such as `n div 2` or `n - 3`, not only the predecessor.
+> Complete induction lets the step use any smaller value, such as `n div 2` or `n - 3` for positive `n`, not only the predecessor.
 ```

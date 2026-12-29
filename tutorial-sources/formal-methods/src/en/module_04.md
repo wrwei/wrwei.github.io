@@ -671,7 +671,7 @@ share an element are the same block (transitive).
 
 Equivalence relations appear wherever software ignores a detail. **Equivalence partitioning**, a
 standard way of designing tests, splits the inputs into classes that the program should treat alike
-(parcels up to 1 kg, up to 5 kg, heavier) and tests one representative of each, plus the boundaries.
+(parcels up to 1 kg, over 1 kg up to 5 kg, and over 5 kg) and tests one representative of each, plus the boundaries.
 And for any function $f$, "has the same value under $f$" is an equivalence relation. In Module 12, $f$
 is an abstraction function, which maps each data structure to the abstract value it represents: two
 structures that represent the same value are equivalent in this sense.

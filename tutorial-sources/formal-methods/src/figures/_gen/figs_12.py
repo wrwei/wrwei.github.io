@@ -113,11 +113,11 @@ def fig_12_3(L):
                     abs_='Abstract', abs2=['the queue as', 'one list'],
                     front='front', back='back', cop='concrete operation', aop='abstract operation',
                     agree='Both paths give the same list (lemma list_of_enq):'),
-         'zh': dict(title='两个表实现的队列及其抽象函数',
-                    conc='具体', conc2=['前表与逆序', '存放的后表'],
-                    abs_='抽象', abs2=['把队列看成', '一个表'],
-                    front='前表', back='后表', cop='具体操作', aop='抽象操作',
-                    agree='两条路径得到同一个表（引理 list_of_enq）：')}[L]
+         'zh': dict(title='用两个列表实现的队列及其抽象函数',
+                    conc='具体', conc2=['前列表与逆序', '存放的后列表'],
+                    abs_='抽象', abs2=['把队列看成', '一个列表'],
+                    front='前列表', back='后列表', cop='具体操作', aop='抽象操作',
+                    agree='两条路径得到同一个列表（引理 list_of_enq）：')}[L]
     s = SVG(760, 330, T['title'])
     s.text(20, 66, T['conc'], size=13.5, weight=700, fill=C['green'])
     s.lines(20, 86, T['conc2'], size=11.5, fill=C['slate'], gap=16)

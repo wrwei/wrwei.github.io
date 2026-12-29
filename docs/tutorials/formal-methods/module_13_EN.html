@@ -378,8 +378,8 @@ meet these requirements:</p>
 <p>R1 is a safety property, and Sections 13.5 to 13.7 prove it. R2 is of another kind, which Section 13.8
 discusses.</p>
 <h3 id="records">States as records</h3>
-<p>The state has three parts: the car light, the pedestrian signal, and whether a request is pending (the
-button was pressed and the pedestrians have not walked yet). A pair would do for two parts. For three or
+<p>The state has three parts. There is a light for cars, a signal for pedestrians and a request flag.
+A button press sets the flag, which stays set until <code>EndWalk</code>. A pair would do for two parts. For three or
 more, give the parts names with a <strong>record</strong>: a tuple whose components, its <strong>fields</strong>, have names.</p>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="datatype light = Green | Amber | Red
 datatype signal = Walk | DontWalk
@@ -1190,8 +1190,8 @@ Section 13.5 added to <code>safe</code>.)</li>
 <li><strong>Invariant, not inductive.</strong> The only reachable state with amber has a request. But take the
 unreachable state ⦇cars = Amber, peds = Walk, req = True⦈: it satisfies the property, and <code>EndWalk</code>
 clears the request and keeps the amber light. Exercise 13.7 proves the invariant.</li>
-<li><strong>Not an invariant</strong>, so not inductive either. The run <em>Press, ToAmber, ToRed, StartWalk</em> reaches a
-state where the pedestrians walk.</li>
+<li><strong>Not an invariant</strong>, so not inductive either. The first three steps of <em>Press, ToAmber, ToRed, StartWalk</em>
+reach ⦇cars = Red, peds = DontWalk, req = True⦈. Here <code>peds s = DontWalk</code> holds, but the next event, <code>StartWalk</code>, makes it false.</li>
 <li><strong>Invariant, not inductive.</strong> In the reachable states, amber comes only with don’t walk. But the
 unreachable state ⦇cars = Green, peds = Walk, req = True⦈ satisfies the property (the cars are not
 amber), and <code>ToAmber</code> leads to amber while the pedestrians walk.</li>

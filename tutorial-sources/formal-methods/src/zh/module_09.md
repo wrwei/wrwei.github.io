@@ -3,7 +3,7 @@ title: 证明自动化
 part: 3
 lead: 理解 Isabelle 的自动化工具如何工作。引导化简器，为逻辑、集合或算术选择证明方法，查找引理与反例，使用 Sledgehammer，并在自动化失败后继续推导。
 minutes: 210
-needs: 模块 1–8，尤其是归纳（模块 5）、规则（模块 7）和定义（模块 8）
+needs: 模块 1–8
 goals:
   - 解释化简器怎样重写目标，并用化简规则以及 `add:`、`del:`、`only:` 和 `split:` 引导它
   - 认出条件规则、情形拆分和会导致循环的规则，并读懂化简器的跟踪信息
@@ -18,7 +18,7 @@ imports: Main
 
 从模块 1 开始，你就一直在用一个词结束证明：`by simp`、`by auto`、`by blast`。每个这样的词都会启动一个搜索证明的程序。它成功时，能为你省下几十次规则应用；它失败时，又可能让你摸不着头脑：目标（goal）看起来很简单，Isabelle 却只说这个方法失败了。本模块就来打开这个工具箱。你将了解这些工具是怎样工作的，每个工具擅长什么，怎样引导它们，以及当它们都不管用时该怎么办。
 
-首先，回顾为何安全使用内部机制细节未知的工具：在 Section 1.4 中介绍了 LCF 架构：普通完成的证明由内核推理构建。此处使用的证明方法遵循此路径。搜索可能失败或运行很长时间，但其结果仅通过从给定假设和公理出发的已检查推理成为定理。Admissions 和 oracle 配置绕过此保证。`find_theorems`、Quickcheck 和 Nitpick 等搜索工具本身并不证明目标。Sledgehammer 重构的证明也经过检查，尽管它调用了 Isabelle 外部的程序；Section 9.8 展示了具体方法。
+即使不了解每个工具的内部细节，你也可以放心使用它们。回想一下第 1.4 节介绍的 LCF 架构。按正常方式完成的证明由内核（kernel）的推理步骤组成，这里的证明方法也一样。搜索可能失败，也可能耗时很长，但搜索结果只有经过核查，确认可以从给出的假设和公理推导出来，才能成为定理。跳过证明或配置 oracle 来直接采信外部结果，会绕过这一保障。`find_theorems`、Quickcheck 和 Nitpick 等搜索工具本身并不能证明目标。Sledgehammer 虽然调用了 Isabelle 以外的程序，它重构的证明也要经过核查。第 9.8 节会介绍具体做法。
 
 | 工具 | 它做什么 | 适用于 |
 |---|---|---|
@@ -41,7 +41,7 @@ datatype perm = Read | Write | Admin
 type_synonym 'u acl = "('u × perm) list"
 ```
 
-数据类型（datatype）`perm` 有三个值：`Read`（读）、`Write`（写）和 `Admin`（管理）。`type_synonym` 给一个类型起一个更短的名字：`'u acl` 就是类型 `('u × perm) list`，即由“用户和权限”组成的有序对（pair）的列表。类型变元（type variable）`'u` 是用户的类型。下面的例子使用 `''ann''` 这样的字符串；在 Isabelle 中，字符串的两边各写两个单引号。
+数据类型（datatype）`perm` 有三个值：`Read`（读）、`Write`（写）和 `Admin`（管理）。`type_synonym` 给一个类型起一个更短的名字：`'u acl` 就是类型 `('u × perm) list`，即由“用户和权限”组成的有序对（pair）的列表。类型变量（type variable）`'u` 是用户的类型。下面的例子使用 `''ann''` 这样的字符串；在 Isabelle 中，字符串的两边各写两个单引号。
 
 ```isabelle
 fun allows :: "'u acl ⇒ 'u ⇒ perm ⇒ bool" where
@@ -110,7 +110,7 @@ value "revoke ''ann'' (grant ''ann'' Admin [(''bob'', Write), (''ann'', Read)])"
 **重写规则**（rewrite rule）是只从左往右使用的等式 `l = r`。用一组规则**重写**一个项，就是一次又一次地找出一个子项，它是某个左边 `l` 的实例，然后把它替换为右边 `r` 的相同实例。任何规则都无法再重写的项叫做**范式**（normal form）。化简器通过把目标重写成 `True` 来证明它。
 :::
 
-在逻辑中，`l = r` 和 `r = l` 表达相同含义。化简器仍仅沿单一方向使用每个等式，从而避免双向搜索。普通重写由内向外进行，如图 9.1 所示。同余规则可控制简化部分及其假设条件：例如，`if` 的条件可先被简化，其分支在该条件下被简化。
+在逻辑中，`l = r` 和 `r = l` 的含义相同。化简器只沿一个方向使用每个等式，避免来回搜索。通常，重写由内向外进行，如图 9.1 所示。同余规则（congruence rule）可以指定化简哪些部分，以及在什么假设下化简。例如，可以先化简 `if` 的条件，再分别假设条件成立和不成立，化简相应的分支。
 
 ::: figure id=fig-09-1
 化简器处理 `allows (grant u Read es) u Read` 的过程。每一步都用箭头旁标出的规则重写高亮的部分。内部的部分先于包含它们的项被重写。
@@ -169,7 +169,7 @@ No subgoals!
 **化简规则**（simp rule）是化简器无需告知就会使用的定理。**化简规则集**是理论中某一处的全部化简规则。在引理的名字后面写上 `[simp]`，或者之后用 `declare name [simp]` 声明，就能使它成为化简规则；`declare name [simp del]` 则把它重新移除。
 :::
 
-列表缺少一项：由`definition`引入的等式默认不是 simp 规则，因此`simp`将`grant`视为未知函数：
+这个列表里少了一项。`definition` 引入的等式默认不属于化简规则，因此 `simp` 把 `grant` 当作未知函数：
 
 ```isabelle fails
 lemma "allows (grant u Read es) u Read"
@@ -182,7 +182,7 @@ lemma "allows (grant u Read es) u Read"
 ***  1. allows (grant u Read es) u Read
 ```
 
-此处“Failed to apply initial proof method”表示`simp`对目标未产生进展：没有适用的规则展开`grant`或证明周围的主张。指示`simp`使用带有`add:`的定义
+这里的“Failed to apply initial proof method”（未能应用初始证明方法）表示 `simp` 没有取得进展。没有适用的规则能展开 `grant` 或证明包含它的断言。用 `add:` 告诉 `simp` 使用这条定义：
 
 ```isabelle
 lemma "allows (grant u Read es) u Read"
@@ -270,17 +270,16 @@ goal (2 subgoals):
   done
 ```
 
-在第二个子目标中，化简器把归纳假设（induction hypothesis）——这个子目标的一个假设（assumption）——用作了重写规则。第 9.3 节会解释 simp 怎样使用假设。
+在第二个子目标中，化简器把归纳假设（induction hypothesis）——这个子目标的一个假设（assumption）——用作了重写规则。第 9.3 节会解释 `simp` 怎样使用假设。
 
 ::: keyidea
-为理解 simplifier，需从 simp set 中的定向规则、用户添加的规则以及假设入手，内置求解器与 case-splitting 规则亦会参与贡献；当 `simp` 失败时，应追问其所需的方程或 split 规则为何，以及是否已提供该规则。
+要理解化简器的行为，先看看化简规则集中的规则及其重写方向、你添加的规则和子目标的假设。内置的求解器和情形拆分规则也会起作用。`simp` 失败时，想一想它需要哪个等式或哪条拆分规则，你是否提供了这条规则。
 :::
 
 ::: trouble
 `by` 失败时会给出两种消息，它们的含义不同：
 
-- **“初始证明方法应用失败”**：该方法未产生任何成功的初始结果。对于
-  `simp`，它通常意味着没有进展。往往是因为定义未被展开，或者所需的引理未被设为 simp 规则。
+- **“Failed to apply initial proof method”**（未能应用初始证明方法）：证明方法在第一步就没能产生任何结果。对于 `simp`，这通常意味着没有取得进展。常见的原因是某个定义没有展开，或需要的引理不在化简规则集中。
 - **“Failed to finish proof”**（未能完成证明）：方法有所进展，但没有证明目标。消息会显示剩下的部分。读一读它：它告诉你化简器做不到的是什么。
 :::
 
@@ -322,10 +321,10 @@ lemma "allows (revoke u es) v p = allows es v p"
 ***  1. allows (revoke u es) v p = allows es v p
 ```
 
-化简器停下来是对的：当 `v = u` 时，这个断言是错的。
+化简器停下来是对的。如果 `v = u` 且 `allows es u p` 成立，撤销操作就会使等式左边为假，而右边仍为真。
 
 ::: pitfall
-规则的条件必须比它的左边简单，否则化简器可能会兜圈子。规则 `Suc n < m ⟹ (n < m) = True` 本身是对的，但作为化简规则它毫无用处：要重写 `n < m`，化简器必须先证明 `Suc n < m`；而只要能证明 `Suc (Suc n) < m`，同一条规则又会去重写 `Suc n < m`，依此类推。化简器要嵌套尝试 40 次才会放弃（40 是它的选项 `simp_depth_limit` 的默认值），然后让 `n < m` 保持原样。
+规则的条件必须比它的左边简单，否则化简器可能会兜圈子。规则 `Suc n < m ⟹ (n < m) = True` 本身是对的，但作为化简规则它毫无用处：要重写 `n < m`，化简器必须先证明 `Suc n < m`；而只要能证明 `Suc (Suc n) < m`，同一条规则又会去重写 `Suc n < m`，依此类推。化简器在嵌套尝试 40 次后才会放弃，让 `n < m` 保持原样。这个次数由选项 `simp_depth_limit` 的默认值决定。
 :::
 
 ### simp 怎样使用假设 {#assumptions}
@@ -334,7 +333,7 @@ lemma "allows (revoke u es) v p = allows es v p"
 
 - 等式 `t = s` 通常用来把 `t` 重写成 `s`；
 - 否定式 `¬ P` 变成 `P = False`，所以 `v ≠ u` 变成 `(v = u) = False`；
-- 其他任何公式 `P` 都变成 `P = True`；
+- 普通命题 `P` 变成 `P = True`；
 - `∀x. P x ⟶ Q x` 变成条件规则 `P ?x ⟹ Q ?x = True`。
 
 所以，只要加上它所需要的假设，上面那个错误的断言就变成正确的，并且可以用 `simp` 证明：
@@ -344,7 +343,7 @@ lemma "v ≠ u ⟹ allows (revoke u es) v p = allows es v p"
   by simp
 ```
 
-这个假设给出了规则 `(v = u) = False`，它证明了 `revoke_other` 的条件 `v ≠ u`。列表中的最后一种假设，则说明了 simp 怎样使用关于所有用户的一般事实。假设每个可以写的用户也都可以读，并且 `u` 可以写：
+这个假设给出了规则 `(v = u) = False`，它证明了 `revoke_other` 的条件 `v ≠ u`。列表中的最后一种假设，则说明了 `simp` 怎样使用关于所有用户的一般事实。假设每个可以写的用户也都可以读，并且 `u` 可以写：
 
 ```isabelle
 lemma "⟦∀w. allows es w Write ⟶ allows es w Read; allows es u Write⟧
@@ -360,7 +359,7 @@ lemma "⟦∀w. allows es w Write ⟶ allows es w Read; allows es u Write⟧
 
 ### 情形拆分 {#splits}
 
-包含`if c then a else b`的目标在化简器无法确定`c`或将两个分支归约到同一项时可能陷入停滞，此时它可使用此库规则**split**将目标拆分为`c`成立与不成立两种情况
+如果目标含有 `if c then a else b`，而化简器既无法判断 `c` 的真假，也无法把两个分支化简成同一个项，化简就可能停下来。这时，化简器可以用下面这条库规则把目标**拆分**（split）为两种情形，分别考虑 `c` 成立和不成立的情况：
 
 ```isabelle
 thm if_split
@@ -558,19 +557,19 @@ True ∨ ?P1 ≡ True
 True ∨ allows es u Read ≡ True
 ```
 
-这些步骤对应第 9.2 节的例子，但这里化简器用了引理 `allows_grant`，没有展开 `grant`。“Applying instance of rewrite rule”指明应用的规则。例如，`simp_thms(6)` 是 `simp_thms` 中的第六条定律。重写规则用 Isabelle 元逻辑的等式 `≡` 陈述，变元带下标（`?u1`）。“Rewriting:”显示此次应用的实例，说明目标中的哪一部分被改写成什么。`[1]` 表示深度。化简器递归地证明条件规则的前提时，这些步骤标为 `[2]`。要显示它们，可把选项 `simp_trace_depth_limit` 调大，默认值为 1，例如使用 `using [[simp_trace, simp_trace_depth_limit = 3]]`。
+这些步骤对应第 9.2 节的例子，但这里化简器用了引理 `allows_grant`，没有展开 `grant`。“Applying instance of rewrite rule”（应用重写规则的一个实例）指明应用的规则。例如，`simp_thms(6)` 是 `simp_thms` 中的第六条定律。重写规则用 Isabelle 元逻辑的等式 `≡` 陈述，变元带编号（`?u1`）。“Rewriting:”（正在重写）显示此次应用的实例，说明目标中的哪一部分被改写成什么。`[1]` 表示深度。化简器递归地证明条件规则的前提时，这些步骤标为 `[2]`。要显示它们，可把选项 `simp_trace_depth_limit` 调大，默认值为 1，例如使用 `using [[simp_trace, simp_trace_depth_limit = 3]]`。
 
-轨迹可能很长。Isabelle/jEdit 对每个命令最多显示 1000 条轨迹消息，随后暂停并提示“Tracing paused. Stop, or continue with next 100, 1000, 10000 messages?”。若在小目标上出现此情况，应怀疑存在循环规则。完成后移除 `using [[simp_trace]]`。
+跟踪信息可能很长。默认情况下，Isabelle/jEdit 为一条命令显示 1000 条跟踪消息后就会暂停，提示“Tracing paused. Stop, or continue with next 100, 1000, 10000 messages?”（跟踪已暂停。是停止，还是继续显示接下来的 100、1000 或 10000 条消息？）。如果目标很小却出现这条提示，请检查是否有规则引起了循环。查看完毕后，删去 `using [[simp_trace]]`。
 
 ## 逻辑与集合：blast、auto 及其相关工具 {#classical}
 
-化简器进行重写，它从不搜索：它不会尝试一步后发现无果而返回尝试其他路径。许多目标需要此类搜索。应使用哪个假设？`∃` 应获得何值？Isabelle 的 **classical reasoner**（你在 Module 7 中已接触过 `blast`）通过搜索回答这些问题。它应用 Modules 6 和 7 中自然演绎的引入与消除规则，以及为集合和关系声明的规则，并在选择失败时回溯。
+化简器通过重写来工作。它不会在一步走不通时退回去另找一条路。许多目标恰恰需要这样的搜索。应当使用哪条假设？要为 `∃` 选择哪个见证？你在模块 7 学习 `blast` 时见过 Isabelle 的经典推理器（classical reasoner）。它通过搜索回答这些问题，使用模块 6 和模块 7 介绍的自然演绎（natural deduction）中的引入规则和消去规则，以及为集合和关系声明的规则。如果一个选择行不通，推理器就会回溯（backtrack）。
 
 ::: definition 安全与不安全规则
-若将**安全**规则应用于可证明的目标时总能得到可证明的子目标，则该规则是`conjI`和`impI`所演示的：它们是第6.7节中的安全步骤。若某规则可能将可证明的目标转化为不可证明的目标，则该规则是**不安全**的：`disjI1`将`P ∨ Q`归约为`P`，这可能是错误的选择，且`allE`必须为变量猜测项。经典推理器自由地应用安全规则，并仅在回溯时应用不安全规则。
+如果把一条规则应用于可证的目标，总能得到可证的子目标，这条规则就是**安全规则**（safe rule）。例如，`conjI` 和 `impI` 对应于第 6.7 节中的安全步骤。如果一条规则可能把可证的目标变成不可证的目标，它就是**不安全规则**（unsafe rule）。例如，`disjI1` 把 `P ∨ Q` 归约为 `P`，但这个选择可能是错的，而 `allE` 必须为变元猜一个项。经典推理器可以随时用安全规则，使用不安全规则时则要准备好在失败后回溯。
 :::
 
-为了使经典推理器有实际工作可做，在运行示例中扩展角色。在更大的服务中，权限属于角色，用户拥有角色。两个关系（如 Module 4 中的有序对集合）描述了这一点。当用户 `u` 拥有角色 `r` 时，`UR` 包含 `(u, r)`；当角色 `r` 授予权限 `p` 时，`RP` 包含 `(r, p)`。当用户的某个角色授予权限时，该用户就拥有此权限。Isabelle 将此关系组合写为 `UR O RP`：
+为了让经典推理器有用武之地，我们给前面的例子加上角色。在更大的服务中，权限属于角色，用户拥有角色。我们用两个关系来描述这种安排。和模块 4 一样，每个关系都是有序对的集合。当用户 `u` 拥有角色 `r` 时，`UR` 包含 `(u, r)`；当角色 `r` 授予权限 `p` 时，`RP` 包含 `(r, p)`。当用户的某个角色授予权限时，该用户就拥有此权限。Isabelle 将这两个关系的复合写为 `UR O RP`：
 
 ```isabelle
 thm relcomp_unfold
@@ -582,7 +581,7 @@ thm relcomp_unfold
 
 ### blast {#blast}
 
-`blast` 是用于一阶逻辑的搜索过程，该逻辑包含 Module 3 中的 ∀、∃ 及连接词，并内置了集合与关系的规则。此处存在一条策略事实：如果每个授予 `Write` 的角色也授予 `Read`，那么每个可能写入的用户均可读取。
+`blast` 是一阶逻辑（first-order logic）的搜索过程。一阶逻辑用到模块 3 中的 ∀、∃ 和联结词。`blast` 还内置了集合与关系的规则。下面是关于访问策略的一条事实。如果每个授予 `Write` 权限的角色也授予 `Read` 权限，那么每个有写权限的用户也有读权限。
 
 ```isabelle
 lemma "⟦∀r. (r, Write) ∈ RP ⟶ (r, Read) ∈ RP; (u, Write) ∈ UR O RP⟧
@@ -590,14 +589,14 @@ lemma "⟦∀r. (r, Write) ∈ RP ⟶ (r, Read) ∈ RP; (u, Write) ∈ UR O RP�
   by blast
 ```
 
-在纸面上，证明需要一个角色 `r` 与 `(u, r) ∈ UR` 和 `(r, Write) ∈ RP` 配合，这是 `∀` 针对 `r` 的一个实例，并且角色 `r` 再次作为 `O` 中隐藏的 `∃` 的见证者。`blast` 找到了全部三个。给予用户更多角色绝不会剥夺任何权限：
+在纸上证明时，先要找一个角色 `r`，使得 `(u, r) ∈ UR` 和 `(r, Write) ∈ RP` 都成立，再用这个 `r` 实例化 `∀`，最后还要用同一个角色 `r` 作为 `O` 中隐含的 `∃` 的见证（witness）。`blast` 找到了这三步。给用户增加角色绝不会让他们失去已有的权限：
 
 ```isabelle
 lemma "UR ⊆ UR' ⟹ UR O RP ⊆ UR' O RP"
   by blast
 ```
 
-原则上`blast`是一个**完备**的一阶逻辑方法：如果其搜索没有限制，它将找到每个有效一阶公式的证明。在实践中，其搜索是有界的，如第6.9节所述。它不调用化简器且等式推理能力有限，因此经常无法处理需要展开定义、计算函数或算术的目标：
+原则上，对于不含等号的一阶逻辑，`blast` 是完备的（complete）。如果不限制搜索，它能为这种逻辑中的每个有效公式找到证明。实际上，搜索有界，见第 6.9 节。`blast` 不调用化简器，等式推理能力也有限，因此遇到需要展开定义、计算函数值或进行算术运算的目标时，往往会失败：
 
 ```isabelle fails
 lemma "allows (grant u Read es) u Read"
@@ -610,11 +609,11 @@ lemma "allows (grant u Read es) u Read"
 ***  1. allows (grant u Read es) u Read
 ```
 
-`blast` 要么证明目标，要么以该消息失败。它从不留下部分证明的目标，因此当它失败时，它不提供任何失败原因的提示。
+`blast` 要么证明目标，要么失败并显示这条消息。它不会留下部分证明过的目标，所以你也无法从消息中看出失败的原因。
 
 ### auto {#auto}
 
-`auto` 结合了两个世界。它在每个子目标上执行化简、应用安全规则，并尝试使用不安全规则进行有界搜索。它证明能够处理的子目标，并将其余部分化简后保留在证明状态中。这使得它在处理包含许多简单部分的子目标时表现良好，并能清晰告知其无法处理的内容。以下是关于权限的一个错误声明：从 `RP` 中移除对 `(r, p)` 的引用并不会剥夺任何人的权限 `p`。
+`auto` 把化简和搜索结合起来。它在每个子目标上执行化简、应用安全规则，并尝试使用不安全规则进行有界搜索。它证明能够处理的子目标，并将其余部分化简后保留在证明状态中。这使得它在处理包含许多简单部分的子目标时表现良好，并能清晰告知其无法处理的内容。下面是一个关于权限的错误断言：从 `RP` 中删去有序对 `(r, p)` 并不会剥夺任何人的权限 `p`。
 
 ```isabelle
 lemma "(u, p) ∈ UR O RP ⟹ (u, p) ∈ UR O (RP - {(r, p)})"
@@ -628,7 +627,7 @@ goal (1 subgoal):
  1. ⋀y. ⟦(u, y) ∈ UR; (y, p) ∈ RP⟧ ⟹ (u, p) ∈ UR O (RP - {(r, p)})
 ```
 
-`auto` 将组合分解，留下一个子目标，你可以将其读作关于角色的陈述。它不可证明，因为赋予 `u` 权限的角色 `y` 可能是 `r` 本身。当 `auto` 留下一个你认为简单的子目标时，请仔细阅读：它可能像这里一样为假，或者可能需要一个 `auto` 不知道的引理。第 9.7 节展示了如何自动区分这两种情况。
+`auto` 把关系的复合拆开，留下一个子目标，你可以将其读作关于角色的陈述。它不可证明，因为赋予 `u` 权限的角色 `y` 可能恰好就是 `r`，且 `u` 可能没有其他授予这项权限的角色。当 `auto` 留下一个你认为简单的子目标时，请仔细阅读：它可能像这里一样为假，或者可能需要一个 `auto` 不知道的引理。第 9.7 节展示了如何借助工具尝试区分这两种情况。
 
 ### force 与 fastforce {#force}
 
@@ -645,7 +644,7 @@ lemma "⟦∀xs ∈ A. ∃ys. xs = ys @ ys; us ∈ A⟧ ⟹ ∃n. length us = n 
 ***  1. ⟦∀xs∈A. ∃ys. xs = ys @ ys; us ∈ A⟧ ⟹ ∃n. length us = n + n
 ```
 
-`auto` 对此目标无法处理，`blast` 也失败，因为证明需要在搜索中间使用等式 `length (ys @ ys) = length ys + length ys`。`fastforce` 在每一步将经典推理器的搜索与化简器结合：
+`auto` 在这个目标上毫无进展，`blast` 也失败，因为证明需要在搜索中间使用等式 `length (ys @ ys) = length ys + length ys`。`fastforce` 在每一步将经典推理器的搜索与化简器结合：
 
 ```isabelle
 lemma "⟦∀xs ∈ A. ∃ys. xs = ys @ ys; us ∈ A⟧ ⟹ ∃n. length us = n + n"
@@ -656,7 +655,7 @@ lemma "⟦∀xs ∈ A. ∃ys. xs = ys @ ys; us ∈ A⟧ ⟹ ∃n. length us = n 
 
 ### clarsimp {#clarsimp}
 
-`clarsimp` 应用安全规则与化简器。与 `auto` 不同，它不使用逻辑将目标拆分为多个子目标，并避免不安全搜索。它可以完成一个目标，否则整理目标以显示剩余部分。化简器拆分器仍可创建多个子目标，特别是在配置为拆分前提时：
+`clarsimp` 使用安全规则和化简器。与 `auto` 不同，它不会用逻辑规则把目标拆成多个子目标，也不会用不安全规则进行搜索。它有时能直接证明目标，否则就把目标整理好，让你看清还需要证明什么。化简器的拆分规则仍可能产生多个子目标，尤其是在指定要拆分前提的情况下：
 
 ```isabelle
 lemma "∀u. (u, Write) ∈ UR O RP ⟶ (u, Read) ∈ UR O RP"
@@ -672,19 +671,19 @@ goal (1 subgoal):
 
 `clarsimp` 移除了 `∀` 和 `⟶`，并将假设 `(x, Write) ∈ UR O RP` 分解为角色 `y` 及其两个相关事实。剩余部分是问题的核心，且不可证明：没有任何内容表明角色 `y` 授予 `Read`。
 
-| 方法 | Works on | 当它失败时 |
+| 方法 | 作用范围 | 未能完成证明时 |
 |---|---|---|
-| `simp`, `simp_all` | 第一个子目标；所有子目标 | 留下简化后的目标，若未发生任何更改则失败 |
+| `simp`, `simp_all` | 第一个子目标；所有子目标 | 留下化简后的目标。若目标没有变化，则失败 |
 | `auto` | 所有子目标 | 留下未证的部分。如果目标没有变化，则失败 |
 | `blast` | 第一个子目标 | 失败，且没有提示 |
 | `force`, `fastforce` | 第一个子目标 | 失败，且没有提示 |
-| `clarsimp` | 第一个子目标 | 留下一个经过整理（可能由化简分割）的目标，若未发生任何变化则失败 |
+| `clarsimp` | 第一个子目标 | 留下整理过的目标，化简时可能已将它拆分。若目标没有变化，则失败 |
 
 `auto`、`force`、`fastforce` 和 `clarsimp` 接受化简器的修饰符，写作 `simp add:`（或简写为 `simp:`）、`simp del:` 和 `split:`，因为单写 `add:` 会有歧义。这些方法也接受经典推理器的规则。按模块 7 的说法，`intro:`、`elim:` 和 `dest:` 分别用于引入、消去和析构规则。因此 `auto simp add: grant_def`（模块 4 写成 `auto simp: grant_def`）展开 `grant`，而 `blast intro: r` 允许 `blast` 使用你给出的规则 `r`。
 
 ## 算术 {#arith}
 
-算术拥有其专属工具，因为重写和逻辑搜索均无法有效处理它。**线性算术**公式由变量、数字、`+`、`-`、`=`、`<`、`≤`及联结词构成，其中变量可与数字相乘（如`2 * x`），但不可与另一变量相乘。针对此类公式存在**决策过程**：即针对每类公式判定其是否成立，并在成立时予以证明的程序。
+重写和逻辑搜索都不擅长处理算术，所以另有专门的算术工具。**线性算术**（linear arithmetic）的公式由变量、数、`+`、`-`、`=`、`<`、`≤` 和联结词组成。变量可以乘以常数（如 `2 * x`），但不能乘以另一个变量。对于这样的公式，存在**判定过程**（decision procedure），也就是能够逐一判定这类公式是否成立，并在成立时给出证明的程序。
 
 存储服务为每个用户分配配额。新文件可存入的条件是其大小不超过可用空间：
 
@@ -693,9 +692,9 @@ lemma "⟦used ≤ quota; new ≤ quota - used⟧ ⟹ used + new ≤ (quota :: n
   by linarith
 ```
 
-`linarith` 证明关于 `nat`、`int` 和 `real` 的线性算术目标。`nat` 上的减法很棘手，因为 `3 - 5 = 0` 对自然数不成立，而 `linarith` 通过区分 `used ≤ quota` 和 `quota < used` 的情况来处理它。实际上 `simp` 也证明此目标：化简器调用同一过程的快速但较弱的版本。当 `simp` 和 `auto` 留下算术目标时使用 `linarith`。
+`linarith` 能证明 `nat`、`int` 和 `real` 上的线性算术目标。`nat` 上的减法有个特别之处：结果最小为零，例如对自然数有 `3 - 5 = 0`。`linarith` 会分 `used ≤ quota` 和 `quota < used` 两种情形处理。其实 `simp` 也能证明这个目标，因为化简器会调用同一过程的一个更快但能力较弱的版本。`simp` 和 `auto` 留下算术目标时，可以试试 `linarith`。
 
-`linarith` 通过添加不等式的倍数来组合不等式，如同在实数上求解不等式组那样，并增加一条针对整数的规则：从 `a < b` 推导出 `a + 1 ≤ b`。这对于许多关于整数的目标已经足够，但并非适用于所有情况：对于 `nat` 和 `int`，`linarith` 不是判定过程。例如，它不知道偶数绝不可能是奇数。假设负载均衡器将带有偶数编号的请求发送给一个服务器，而将奇数编号的请求发送给另一个服务器；不应有任何请求同时发送到两个服务器：
+`linarith` 把不等式分别乘以相应的正数后相加，如同在实数上求解不等式组那样，并增加一条针对整数的规则：从 `a < b` 推导出 `a + 1 ≤ b`。这对于许多关于整数的目标已经足够，但并非适用于所有情况：对于 `nat` 和 `int`，`linarith` 不是判定过程。例如，它不知道偶数绝不可能是奇数。假设负载均衡器将带有偶数编号的请求发送给一个服务器，而将奇数编号的请求发送给另一个服务器；不应有任何请求同时发送到两个服务器：
 
 ```isabelle fails
 lemma "(2::int) * x ≠ 2 * y + 1"
@@ -708,21 +707,21 @@ lemma "(2::int) * x ≠ 2 * y + 1"
 ***  1. 2 * x ≠ 2 * y + 1
 ```
 
-`presburger` 判定 **Presburger arithmetic**：关于整数与自然数的线性算术，包括量词、被固定数整除，以及 `div` 和 `mod` 被固定数整除。
+`presburger` 是 **Presburger 算术**（Presburger arithmetic）的判定过程。这是整数和自然数上的线性算术，可以使用量词，判断一个数是否能被给定常数整除，也可以用 `div` 和 `mod` 对常数做整除和取余运算。
 
 ```isabelle
 lemma "(2::int) * x ≠ 2 * y + 1"
   by presburger
 ```
 
-量词不是障碍。文件系统将数据存储在 3 和 5 千字节大小的块中；每个至少 8 千字节的数量都可以精确构成：
+量词也不是障碍。某个文件系统用 3 千字节和 5 千字节两种大小的块来存储数据。任意不小于 8 的整数千字节都能用这两种块恰好凑出：
 
 ```isabelle
 lemma "∀n ≥ 8. ∃a b. n = 3 * a + 5 * (b :: nat)"
   by presburger
 ```
 
-`arith` 尝试 `linarith` 首先，`presburger` 在其后，因此它证明了上述三个目标。变量的乘积是另一回事：
+`arith` 先尝试 `linarith`，不成功再尝试 `presburger`，因此上面三个目标它都能证明。变量相乘则是另一回事：
 
 ```isabelle fails
 lemma "(x::nat) ≤ y ⟹ x * x ≤ y * y"
@@ -735,21 +734,21 @@ lemma "(x::nat) ≤ y ⟹ x * x ≤ y * y"
 ***  1. x ≤ y ⟹ x * x ≤ y * y
 ```
 
-`auto` 同样失败。该事实简单，但属于线性算术之外，因此不在这些方法所决定的范围之外。
+`auto` 也会失败。这个事实很简单，但它超出了线性算术的范围，因而也超出了这些方法能够判定的范围。
 
 ::: fact 判定算术
-Presburger 算术，即带有加法的一阶自然数理论，是可判定的（Mojżesz Presburger, 1929）。若包含变量的乘法，则不可判定，即使对于单个方程亦然：不存在一种算法能判定每个具有整数系数的多项式方程是否在整数范围内有解（Yuri Matiyasevich, 1970，完成了 Martin Davis、Hilary Putnam 和 Julia Robinson 的工作）。在实数域上，带有加法和乘法的公式再次变得可判定（Alfred Tarski），尽管决策过程在处理复杂输入时可能非常昂贵。
+Presburger 算术，即带加法的自然数的一阶理论，是可判定的（Mojżesz Presburger, 1929）。若允许变量相乘，则不可判定，即使对于单个方程亦然：不存在一种算法能判定每个具有整数系数的多项式方程是否在整数范围内有解（Yuri Matiyasevich, 1970，完成了 Martin Davis、Hilary Putnam 和 Julia Robinson 的工作）。在实数域上，带有加法和乘法的公式再次变得可判定（Alfred Tarski），尽管判定过程处理复杂输入时可能代价很高。
 :::
 
-形如 `x ≤ y ⟹ x * x ≤ y * y` 的目标为真，当且仅当 `x ≤ y` 与 `y * y < x * x` 联合无解。对于整数，不存在能始终正确回答所有此类多项式算术问题的判定过程。这并不妨碍证明方法解决特定的非线性目标，或库提供有用的定理。Isabelle 的库包含数千个关于乘法的已证事实。下一节展示如何找到所需的定理，第 9.8 节展示了一个为您查找的工具。
+形如 `x ≤ y ⟹ x * x ≤ y * y` 的目标为真，当且仅当 `x ≤ y` 与 `y * y < x * x` 联合无解。对于整数，不存在能始终正确回答所有此类多项式算术问题的判定过程。这并不妨碍证明方法解决特定的非线性目标，或库提供有用的定理。Isabelle 的库包含数千个关于乘法的已证事实。下一节展示如何找到所需的定理，第 9.8 节展示了一种替你查找定理的工具。
 
 ::: tip
-决策过程需要正确的类型。`2 * x ≠ 2 * y + 1` 对实数不成立（取 `x = y + 1/2`），因此若不知 `x` 和 `y` 为整数，任何方法均无法证明它。在 `(2::int)` 中类似地标注类型，只要某数可能属于多种类型。
+判定过程需要正确的类型。`2 * x ≠ 2 * y + 1` 对实数不成立（取 `x = y + 1/2`），因此若不知 `x` 和 `y` 为整数，任何方法均无法证明它。一个数可能属于多种类型时，就像 `(2::int)` 这样标明类型。
 :::
 
 ## 搜索库 {#find}
 
-即使由 `Main` 加载的库包含超过 20,000 个定理，且其命名遵循需要一段时间才能掌握的惯例，`find_theorems` 仍会按形状和名称进行检索。在理论文件中输入该命令，或使用 Isabelle/jEdit 的 **Query**面板：其**Find Theorems**标签页设有用于相同条件的**Find:**字段以及**Apply** 按钮。模式是带引号的项，其中 `_` 代表任意项。
+单是 `Main` 加载的库就包含 20,000 多个定理，掌握它们的命名惯例需要一些时间。`find_theorems` 能按形式和名称搜索定理。你可以在理论文件中输入这条命令，也可以用 Isabelle/jEdit 的 **Query**（查询）面板。在 **Find Theorems**（查找定理）选项卡的 **Find:**（查找）输入框中填写相同的搜索条件，再点击 **Apply**（应用）按钮。模式（pattern）是用引号括起来的项，`_` 可以代表任意项：
 
 ```isabelle
 find_theorems "rev (rev _)"
@@ -763,7 +762,7 @@ found 1 theorem(s):
   List.rev_rev_ident: rev (rev ?xs) = ?xs
 ```
 
-答案给出了完整名称，`List.rev_rev_ident`：理论与定理。你可以将其用作`rev_rev_ident`。对于第9.5节的乘法目标，仅凭模式会找到过多内容：
+搜索结果给出全名 `List.rev_rev_ident`，由理论名和定理名组成。使用时可以简写成 `rev_rev_ident`。对于第 9.5 节的乘法目标，单靠模式会找到太多结果：
 
 ```isabelle
 find_theorems (3) "_ * _ ≤ _ * _"
@@ -779,7 +778,7 @@ found 31 theorem(s) (3 displayed):
   Nat.Suc_mult_le_cancel1: (Suc ?k * ?m ≤ Suc ?k * ?n) = (?m ≤ ?n)
 ```
 
-`(3)` 将显示限制为三个匹配项。改为缩小搜索范围。给出类型，并添加第二个标准：单调性定律通常在名称中包含 `mono`。必须同时满足多个标准：
+`(3)` 只是把显示的结果限制在三条以内。要缩小搜索范围，可以指定类型，再加一个条件。单调性定律的名字里通常包含 `mono`。给出多个条件时，结果必须同时满足这些条件：
 
 ```isabelle
 find_theorems "(_::nat) * _ ≤ _ * _" name: mono
@@ -796,24 +795,24 @@ found 3 theorem(s):
   Nat.mult_le_mono: ⟦?i ≤ ?j; ?k ≤ ?l⟧ ⟹ ?i * ?k ≤ ?j * ?l
 ```
 
-`mult_le_mono` fits: 与 `x ≤ y` 两次结合，得到 `x * x ≤ y * y`。化简器可将其作为条件规则使用，并从假设中证明两个条件：
+`mult_le_mono` 正合适。将 `x ≤ y` 用两次，就能推出 `x * x ≤ y * y`。化简器可以把这条引理用作条件规则，并用假设证明两个条件：
 
 ```isabelle
 lemma "(x::nat) ≤ y ⟹ x * x ≤ y * y"
   by (simp add: mult_le_mono)
 ```
 
-你将最常使用的标准：
+下面是最常用的搜索条件。
 
-| 准则 | 查找定理 |
+| 搜索条件 | 找到的定理 |
 |---|---|
 | `"pattern"` | 在某个位置包含该模式 |
 | `name: s` | 其名称包含 `s` |
-| `simp: "term"` | 那些左侧与该项匹配的等式，从而能够重写它 |
+| `simp: "term"` | 等式左边与给出的项匹配，因此可以用来重写它 |
 | `intro`, `elim`, `dest` | 在证明中可以作为此类规则应用于当前目标 |
-| `-` 在某个标准之前 | 不满足该条件的结果 |
+| 在条件前加 `-` | 不满足该条件 |
 
-`simp:` 准则查找可重写某项的等式，包括当前未注册为 simp 规则的等式。
+`simp:` 查找能重写给定项的等式，包括当前没有登记为化简规则的等式：
 
 ```isabelle
 find_theorems simp: "set (filter _ _)"
@@ -843,19 +842,19 @@ found 3 constant(s):
   List.list.set :: "'a list ⇒ 'a set"
 ```
 
-除了`set`之外，答案还包含`coset`，以及一个类型包含`'a list ⇒ 'a set`作为部分的函数：`find_consts`也匹配更大类型内部的类型。
+除了 `set` 和 `coset`，结果里还有一个函数，`'a list ⇒ 'a set` 只是它的类型的一部分。可见 `find_consts` 也会匹配较大类型内部的类型。
 
 ::: pitfall
-在模式中使用`_`，而非变量名。在模式中，`xs`不是占位符：它仅匹配变量`xs`本身，且库定理使用其自身的变量进行陈述。应书写`"rev (rev _)"`，而非`"rev (rev xs)"`。对于运算符，需给出完整项如`"_ * _"`，而非单独使用符号`*`。
+模式中要用 `_` 作占位符。像 `xs` 这样的变量名只会匹配变量 `xs` 本身，而库中的定理用的是各自的变量。因此要写 `"rev (rev _)"`，不要写 `"rev (rev xs)"`。搜索运算符时要给出完整的项，例如 `"_ * _"`，不能只写符号 `*`。
 :::
 
 ## 反例：Quickcheck 与 Nitpick {#refute}
 
-证明假命题会浪费时间，且自动化工具在假命题上失败时不会指出其假。因此，在尝试证明前应先测试声明。Isabelle 有两个反例查找器：Quickcheck（模块 1）和 Nitpick（模块 2 和 3）。使用默认设置时，Isabelle/jEdit 会在新目标上自动调用 Quickcheck；此后台检查可禁用。以下示例显式调用这些工具，你也可以这样做。
+花时间证明一个假命题是徒劳的，自动证明方法失败时也不会告诉你命题是假的。所以动手证明之前，先检验一下断言。Isabelle 有两个查找反例（counterexample）的工具，分别是 Quickcheck（模块 1）和 Nitpick（模块 2 和模块 3）。默认情况下，Isabelle/jEdit 会自动对新目标运行 Quickcheck。你可以关闭这项后台检查，也可以像下面的例子一样显式调用这些工具。
 
 ### Quickcheck {#quickcheck}
 
-**Quickcheck** 将声明转化为程序并在其自由变元的许多值上运行。默认情况下，它系统地尝试所有不超过小规模的值。这里有一个看似合理的声明：任何拥有写权限的人也拥有读权限。
+Quickcheck 把断言转换成程序，给自由变元（free variable）取许多不同的值来运行它。默认情况下，它会系统地尝试所有大小不超过给定上限的值，这个上限很小。下面有个看似合理的断言：任何有写权限的人也都有读权限。
 
 ```isabelle
 lemma "allows es u Write ⟹ allows es u Read"
@@ -871,14 +870,14 @@ Quickcheck found a counterexample:
   u = a⇩1
 ```
 
-反例是一个包含单个条目的列表。`a₁` 是用户类型 `'u` 的一个值，Quickcheck 对其一无所知。仅被授予 `Write` 的用户可以写入但不能读取。该声明不是 ACL 的定律：它是某些 ACL 具有而其他 ACL 缺乏的性质。练习 9.8 将其转化为不变式。
+反例是一个包含单个条目的列表。`a₁` 是用户类型 `'u` 的一个值，除此之外，Quickcheck 对它一无所知。仅被授予 `Write` 的用户可以写入但不能读取。该声明不是 ACL 的定律：它是某些 ACL 具有而其他 ACL 缺乏的性质。练习 9.8 将其转化为不变式。
 
 Quickcheck 接受方括号中的选项：
 
 | 选项 | 效果 |
 |---|---|
 | `quickcheck [random]` | 测试随机值而非所有小值 |
-| `quickcheck [exhaustive]` | 测试所有值直至大小边界（默认值） |
+| `quickcheck [exhaustive]` | 测试大小不超过上限的所有值（默认设置） |
 | `quickcheck [size = 5]` | 设置所测试值的大小上限 |
 | `quickcheck [timeout = 30]` | 在 30 秒后停止 |
 | `quickcheck [expect = counterexample]` | 除非找到反例，否则报告错误；此外还有 `no_counterexample` |
@@ -889,13 +888,15 @@ lemma "allows es u Write ⟹ allows es u Read"
   oops
 ```
 
-```output result
+```output result varies
 Testing conjecture with Quickcheck-random...
 
 Quickcheck found a counterexample:
   es = [(a⇩1, Write)]
   u = a⇩1
 ```
+
+这里 Quickcheck 测试的是随机值，因此每次运行找到的反例可能不同。
 
 如果命题涉及某个函数的结果，Quickcheck 也会显示相关项的值。给用户授权后再撤销该用户的条目，会还原原列表吗？
 
@@ -934,7 +935,7 @@ Quickcheck found no counterexample.
 
 ### Nitpick {#nitpick}
 
-**Nitpick**的工作方式不同。它寻找使声明为假的**有限模型**，即为每个类型变元提供小的有限类型并为自由变元提供值。它将问题翻译为命题逻辑并交给 SAT 求解器。因为它直接对集合、关系和量词进行推理，所以擅长处理 Quickcheck 难以运行的声明。
+Nitpick 的做法不同。它寻找一个使断言为假的有限模型（finite model），即给每个类型变量选一个小的有限类型，并给自由变元赋值。它把问题转换成命题逻辑公式，交给 SAT 求解器（SAT solver）。Nitpick 可以直接对集合、关系和量词进行推理，因此很适合处理那些 Quickcheck 难以运行的断言。
 
 关于角色的一个断言：如果角色 `r` 授予 `Read`，那么在从用户 `u` 移除 `r` 之后，该用户将不再能够读取。
 
@@ -955,7 +956,7 @@ Nitpick found a counterexample for card 'r = 2 and card 'u = 1:
     u = u⇩1
 ```
 
-选项 `card 'r = 2` 指示 Nitpick 尝试一个恰好包含两个元素的类型 `'r`。若不使用该选项，Nitpick 会并行尝试大小为 1 到 10 的情况，且其报告的 counterexample 的大小可能因运行而异。即使使用该选项，您的运行结果仍可能显示不同的 counterexample。Nitpick 根据类型名称命名各类型的元素：`u₁` 是用户，`r₁` 和 `r₂` 是角色。解读 counterexample：两个角色均授予 `Read`，且用户 `u₁` 拥有角色 `r₁`。该声明从 `u₁` 处移除角色 `r₂`，但 `u₁` 仍可通过 `r₁` 进行读取。该声明遗漏了用户可能从其他角色获得权限的情况。添加假设“`u` 的其他任何角色均不授予 `Read`”，Nitpick 未找到任何内容；`blast` 随后证明了该声明：
+选项 `card 'r = 2` 让 Nitpick 尝试一个恰好有两个元素的类型 `'r`。省略这个选项时，Nitpick 会并行尝试大小为 1 到 10 的类型，每次找到的反例可能大小不同。即使指定了这个选项，你找到的反例也可能和这里的不同。Nitpick 根据类型名给元素命名。`u₁` 是用户，`r₁` 和 `r₂` 是角色。来看看这个反例。两个角色都授予 `Read` 权限，而用户 `u₁` 拥有角色 `r₁`。断言要从 `u₁` 的角色中删去 `r₂`，但 `u₁` 仍能通过 `r₁` 读取文档。断言忽略了用户可能通过另一个角色获得同一权限。加上假设“`u` 的其他角色都不授予 `Read` 权限”后，Nitpick 找不到反例，接着 `blast` 就能证明这个断言：
 
 ```isabelle
 lemma "⟦(r::'r, Read) ∈ RP; ∀r'. (u::'u, r') ∈ UR ∧ (r', Read) ∈ RP ⟶ r' = r⟧
@@ -975,19 +976,19 @@ Nitpick found no counterexample
   by blast
 ```
 
-Nitpick 的反例 **genuine**在 Nitpick 验证其确实证伪该命题时成立。对于涉及无限类型如 `nat` 的命题，它可能报告反例为**potentially spurious**：有限近似可能不对应于预期类型中的任何反例。应将其视为调查线索。“无反例”亦非证明：可能存在大于 Nitpick 尝试大小的反例。在涉及列表上递归函数的命题中，Nitpick 常超时；此时 Quickcheck 是更好的工具。
+Nitpick 核实某个反例确实能推翻断言后，就会把它标为 **genuine**（确凿的）。对于涉及 `nat` 等无限类型的断言，它可能把反例标为 **potentially spurious**（可能是伪反例）。原因是有限近似中的反例可能并不对应于原类型中的任何反例，这样的结果要当作进一步调查的线索。“No counterexample”（未找到反例）也不等于证明，因为反例的大小可能超出了 Nitpick 搜索的范围。对于列表上的递归函数，Nitpick 经常超时，此时更适合用 Quickcheck。
 
 | | Quickcheck | Nitpick |
 |---|---|---|
-| 方法 | 将断言作为程序在多个值上运行 | 使用 SAT 求解器搜索具有有限模型 |
-| Strong on | 列表与数字上的函数 | 集合、关系、量词 |
-| 需要 | 测试声明的可执行定义 | 支持编码；无限类型和部分构造需要近似 |
-| 在 jEdit 中自动运行 | 是 | 否（可以开启） |
+| 方法 | 将断言作为程序在多个值上运行 | 使用 SAT 求解器搜索有限模型 |
+| 擅长处理 | 列表和数上的函数 | 集合、关系、量词 |
+| 前提条件 | 被检验的断言所用的定义必须可执行 | 需有相应的编码支持。无限类型和部分构造需要近似处理 |
+| jEdit 默认自动运行 | 是 | 否（可开启） |
 | 主选项 | `size` | `card` |
 
 ## Sledgehammer {#sledgehammer}
 
-来自第 9.5 节的目标 `x * x ≤ y * y` 需要引理 `mult_le_mono`。使用 `find_theorems` 寻找它需要一些思考。**Sledgehammer** 会为你进行搜索。它将目标以及多达约一千个看似相关的库事实交给在 Isabelle 外部运行的几个自动定理证明器。如果其中一个找到了证明，Sledgehammer 会将其转换为单行 Isabelle 证明，你可以将其粘贴到你的理论中。
+来自第 9.5 节的目标 `x * x ≤ y * y` 需要引理 `mult_le_mono`。使用 `find_theorems` 寻找它需要一些思考。**Sledgehammer** 会为你进行搜索。它将目标以及多达约一千个看似相关的库事实交给在 Isabelle 外部运行的几个自动定理证明器。如果其中一个找到了证明，Sledgehammer 会尝试将它重构为一行 Isabelle 证明，你可以将其粘贴到你的理论中。
 
 ::: figure id=fig-09-2
 从目标到已检查的证明。Sledgehammer 选择事实，将问题翻译给外部证明器，并根据证明器使用的事实重构证明。只有最后一步，由内核检查，才构成定理。
@@ -995,10 +996,9 @@ Nitpick 的反例 **genuine**在 Nitpick 验证其确实证伪该命题时成立
 
 Isabelle 内置了证明器（模块 1）：E、Vampire、Zipperposition 和 SPASS 是一阶和高阶逻辑的自动定理证明器；cvc5、veriT 和 Z3 是 SMT 求解器，也支持算术。Isabelle2026 还运行其部分自有证明方法，如 `metis` 和 `auto`，作为额外的“证明器”。无需信任外部程序或翻译，因为它们的答案仅用于构造内核检查的证明：
 
-- `metis` 是 Isabelle 中的一个证明方法，它从简短列表中寻找一阶证明
-  事实。使用三个事实进行搜索远比使用数千个事实容易，且每一步都通过内核。
+- `metis` 是 Isabelle 内部的一种证明方法。它从一小组给定的事实出发搜索一阶证明。用三条事实搜索比用几千条容易得多，每一步都要经过内核检查。
 - `smt` 将问题提交给 SMT 求解器，并在 Isabelle 中逐步回放求解器的证明。
-- 当诸如`simp`或`auto`之类的普通方法利用所发现的事实时，Sledgehammer会建议它。
+- 如果 `simp` 或 `auto` 等常用方法能用找到的事实完成证明，Sledgehammer 就会推荐这种方法。
 
 在下一个证明步骤应出现的位置写出 `sledgehammer`：
 
@@ -1041,63 +1041,56 @@ spass: Try this: using mult_le_mono by presburger (1 ms)
 Done
 ```
 
-从顶部读取输出。“Sledgehammering...”表示证明器已启动。每个“… found a proof...”来自一个证明器。该证明器的建议紧随其后或几行之后，格式为“prover: Try this: …”，括号内为验证建议证明所花费的时间。“Duplicate proof”表示一个证明器找到了已由其他证明器提出的证明。“Done”表示所有证明器已完成。在 Isabelle/jEdit 中，点击建议即可插入。选择一个简短且快速的建议，并用它替换 `sledgehammer` 行。此处 cvc5 的建议正是你在第 9.6 节中手动找到的证明：
+从上往下读输出。“Sledgehammering...”表示证明器已经启动。每条“… found a proof...”表示某个证明器找到了证明。该证明器的建议紧随其后或出现在几行之后，格式为“prover: Try this: …”（证明器名称：试一试……），括号中给出检查所建议的证明花了多长时间。“Duplicate proof”（重复的证明）表示其他证明器已经给出过同样的建议。“Done”（完成）表示所有证明器都已结束。在 Isabelle/jEdit 中，点击建议即可插入。选一个简短、检查起来又快的证明，用它替换 `sledgehammer` 那一行。这里 cvc5 的建议正是你在第 9.6 节中自己找到的证明：
 
 ```isabelle
   by (simp add: mult_le_mono)
 ```
 
-无论选择哪种建议，证明均由 Isabelle 方法 `simp` 执行，且内核会检查每一步。`sledgehammer` 命令本身并不进行证明：在获得证明后应将其删除。
+无论选择哪条建议，都是由一个 Isabelle 方法完成证明，这个例子里是 `simp`。内核检查每一步。`sledgehammer` 命令本身不证明任何东西，得到证明后就把它删掉。
 
-当目标可由少数库事实推导得出且其他方法无法处理时，Sledgehammer 表现最佳。两个长度相同且可交换的日志段相等：`⟦es @ fs = fs @ es; length es = length fs⟧ ⟹ es = fs`。`blast` 在此目标上失败，`simp` 和 `auto` 表现更差：它们运行直至 Isabelle 内存耗尽。化简器使用库的 simp 规则 `append_eq_append_conv`（该规则说明当两个连接列表相等时）重写第一个假设，得到 `es = fs ∧ fs = es`。随后，它将这两个等式作为重写规则，反复将 `es` 转化为 `fs`，并将 `fs` 还原为 `es`。Sledgehammer 将相同的库引理作为事实而非重写规则使用，并建议如下证明：
+当目标可由少数库事实推导得出且其他方法无法处理时，Sledgehammer 表现最佳。两个长度相同且可交换的日志段相等：`⟦es @ fs = fs @ es; length es = length fs⟧ ⟹ es = fs`。`blast` 在此目标上失败，`simp` 和 `auto` 表现更差：它们运行直至 Isabelle 内存耗尽。化简器使用库中的化简规则 `append_eq_append_conv`（它给出了两个列表拼接表达式相等的条件）重写第一个假设，得到 `es = fs ∧ fs = es`。随后，它将这两个等式作为重写规则，反复将 `es` 转化为 `fs`，并将 `fs` 还原为 `es`。Sledgehammer 将相同的库引理作为事实而非重写规则使用，并建议如下证明：
 
 ```isabelle
 lemma "⟦es @ fs = fs @ es; length es = length fs⟧ ⟹ es = fs"
   by (metis append_eq_append_conv)
 ```
 
-你可能未曾想到以这种方式引理，但 Sledgehammer 找到了它。
+你可能未曾想到以这种方式使用引理，但 Sledgehammer 找到了它。
 
-Isabelle/jEdit 在窗口底部设有 **Sledgehammer**面板。将光标置于证明中并点击**Apply**：证明器在后台运行，同时你可继续工作，结果会显示在面板中，点击某个证明即可将其插入文本。**Provers:**字段列出要运行的证明器，**Cancel** 用于停止它们。
+Isabelle/jEdit 窗口底部还有一个 **Sledgehammer** 面板。将光标放在证明中，点击 **Apply**，证明器就会在后台运行，你可以继续工作。结果出现在面板中，点击一个证明就能把它插入文本。**Provers:**（证明器）输入框列出要运行的证明器，点击 **Cancel**（取消）可以停止它们。
 
 ::: tip
 Sledgehammer 在小型一阶目标上表现最佳。先用 `simp` 或 `auto` 进行化简，再对剩余部分调用 Sledgehammer。它不进行归纳，因此对于涉及所有列表的声明，需自行启动归纳，并对各情况调用 Sledgehammer。选项置于方括号中，例如 `sledgehammer [timeout = 60]` 可将证明器超时时间设为 60 秒而非默认的 30 秒。
 :::
 
 ::: trouble
-- **在 Windows 上，没有证明器启动，或出现某个证明器启动失败的消息。** Windows Defender 可能会阻止
-  如 Module 1 所警告，Isabelle 的外部证明器需将 **Virus & threat protection** 整个 Isabelle 文件夹排除，正如 Isabelle 的安装页面所建议，然后再次运行 Sledgehammer。
-- **没有证明器找到证明。** 目标可能为假：使用 `quickcheck` 和 `nitpick` 进行检查。它可能需要
-  归纳法，或库中不存在的引理：先证明该引理。或者证明器需要更多时间：`sledgehammer [timeout = 120]`。
-- **建议的`metis`调用失败或运行时间过长。**尝试列表中的另一个建议。
+- **在 Windows 上，没有证明器启动，或出现某个证明器启动失败的消息。** 模块 1 提到过，Windows Defender 可能会阻止 Isabelle 的外部证明器运行。请查阅 Isabelle 官方安装页面中关于 **Virus & threat protection**（病毒和威胁防护）的建议，再重新运行 Sledgehammer。
+- **没有证明器找到证明。** 目标可能是假的，用 `quickcheck` 和 `nitpick` 检查一下。证明也可能需要归纳法，或需要库中没有的引理。如果缺少引理，先证明它。还有一种可能是证明器需要更多时间，可以试试 `sledgehammer [timeout = 120]`。
+- **建议的 `metis` 调用失败或运行时间过长。** 试试列表中的另一条建议。
 :::
 
 ## 当自动化失败时 {#strategy}
 
-没有算法能对每个逻辑目标始终给出终止且正确的肯定或否定回答：一阶有效性已不可判定（Module 3）。系统化的证明搜索在原则上仍可枚举可推导的定理；对于无推导的目标，它无需终止。在实践中，有界自动化会在某些你可证明的目标上失败。然后按此大致顺序执行以下步骤。
+不存在一种算法，能对每个逻辑目标都在有限时间内给出正确的是非判断。单是一阶逻辑的有效性就已经不可判定了（模块 3）。原则上，系统地搜索证明仍可以枚举出所有可推导的定理，只是遇到无法推导的目标时，搜索可能永远不会停止。实际使用的自动化工具会限制搜索范围，因此有些你能证明的目标，它们也会失败。遇到这种情况时，可以大致按以下顺序试一试。
 
-1. **该主张是否成立？** 运行 `quickcheck` 和 `nitpick`。若找到真正的反例，则该命题
-   需要修复的是逻辑，而非证明。
-2. **化简并阅读。** `apply auto`（或`apply simp`）并阅读剩余部分。剩余的子目标
-   展示工具无法完成的工作。
-3. **展开定义。**定义方程默认不是化简规则：使用`simp add: f_def`添加它们。
-4. **分情况讨论。**一个`case`需要`split: t.split`；假设中的`if`或`case`需要
-   `split: if_splits` or `t.splits`.
-5. **使用归纳法**当断言涉及递归类型的所有值且包含递归
-   函数。启动它，然后自动处理案例。
-6. **寻找或证明适用的引理。** 用 `find_theorems` 搜索。若库中没有合适的引理，则写出缺少的
-   将 step 作为独立的引理并先证明它。
-7. **尝试对剩余部分使用 Sledgehammer**。
-8. **选择针对目标类型（图 9.3）的不同方法**。
+1. **断言成立吗？** 运行 `quickcheck` 和 `nitpick`。如果有一个工具找到了确凿的反例，就应当修改断言本身。
+2. **化简并查看结果。** 执行 `apply auto`（或 `apply simp`），仔细读一读剩下的子目标，就能看出工具还有哪些工作没能完成。
+3. **展开定义。** `definition` 引入的等式默认不属于化简规则。用 `simp add: f_def` 加入所需的等式。
+4. **拆分情形。** 结论中的 `case` 可以用 `split: t.split` 拆分。假设中的 `if` 或 `case` 则分别用 `split: if_splits` 或 `split: t.splits`。
+5. **使用归纳法。** 如果断言涉及某个递归类型的所有值，而且用到了递归函数，先做归纳，再让自动化工具分别处理各种情形。
+6. **查找或证明引理。** 用 `find_theorems` 搜索。如果库中没有合适的引理，把缺少的那一步单独写成一条引理，先证明它。
+7. 对剩下的目标**试用 Sledgehammer**。
+8. 根据目标类型**换一种方法**（图 9.3）。
 
 ::: figure id=fig-09-3
-根据目标类型优先尝试哪个方法，当首选失败时，阅读其遗留部分并沿上述步骤列表向下推进。
+根据目标类型选择优先尝试的方法。首选方法失败时，先读剩下的子目标，再依次尝试上面的步骤。
 :::
 
-::: example 在步骤 1、2、4 和 5 中起作用
+::: example 运用步骤 1、2、4 和 5
 证明文档所有者可以管理它：如果 `owner es = Some v` 则 `allows es v Admin`。
 
-步骤 1：`quickcheck` 在其边界内未找到反例；预期含义也表明该命题为真。步骤 5：`owner` 和 `allows` 均为列表上的递归函数，因此启动归纳法。步骤 2：令 `auto` 尽其所能。
+步骤 1：`quickcheck` 在搜索范围内未找到反例；预期含义也表明该命题为真。步骤 5：`owner` 和 `allows` 均为列表上的递归函数，因此先对列表做归纳。步骤 2：令 `auto` 尽其所能。
 
 ```isabelle
 lemma owner_admin: "owner es = Some v ⟹ allows es v Admin"
@@ -1120,7 +1113,7 @@ goal (2 subgoals):
        ⟹ b = Admin
 ```
 
-基本情况已证明。归纳步骤仍有两个子目标，且两者在假设中均包含 `if`：`auto` 将配对 `a` 拆分为 `a` 和 `b`，但未处理 `owner` 定义中的 `if`。第 4 步说明了操作：假设中的 `if` 需要 `split: if_splits`。
+基础情形已经得证。归纳步骤仍有两个子目标，且两者在假设中均包含 `if`：`auto` 将有序对 `a` 拆分为 `a` 和 `b`，但未处理 `owner` 定义中的 `if`。第 4 步说明了操作：假设中的 `if` 需要 `split: if_splits`。
 
 ```isabelle
   oops
@@ -1142,35 +1135,26 @@ lemma "may_delete u es ⟹ allows es u Admin"
 该证明联合使用步骤 3、4 和 6：它展开 `may_delete`，拆分假设中的 `case`，并使用上述引理。
 
 ::: keyidea
-自动化失败必有原因，且该原因通常可见：在剩余子目标中、在反例中，或在追踪记录中。在尝试其他方法前请先阅读。修复方案通常涉及展开一个定义、拆分一个案例、启动一个归纳法，或先证明一个引理。
+自动化失败的原因往往可以从剩余的子目标、反例或跟踪信息中看出来。尝试其他方法之前，先读一读这些信息。通常，你需要展开一个定义、拆分情形、使用归纳法，或先证明一条引理。
 :::
 
 ## 小结 {#summary}
 
-- **化简器**使用定向等式进行重写，通常优先处理内部部分，并应用同余
-  控制项下降的规则；重写为`True`的目标得证。它使用**simp set**：`fun`的方程、`datatype`的事实以及标记为`[simp]`的引理。由`definition`引入的方程默认不注册。
-- `simp add:`、`simp del:` 和 `simp only:` 改变单次调用的规则；`simp_all` 作用于每一次
-  子目标；`[simp]` 和 `declare … [simp]` 更改 simp 集合。
-- 只有化简器能够证明其条件时，才应用**条件规则**。对于
-  子目标也变为重写规则。
-- `if` 被自动拆分；`case` 需要 `split: t.split`，且假设中的拆分需要 `if_splits`
-  or `t.splits`.
-- 重写可能陷入循环；保持右侧比左侧更简单。**交换**规则如交换律
-  它们是安全的，因为 Isabelle 仅将它们应用于排序项。`using [[simp_trace]]` 展示了每一步。
-- `blast` 搜索一阶逻辑、集合与关系；`auto` 化简并对所有子目标进行推理
-  留下其无法证明的内容；`force` 和 `fastforce` 混合搜索与重写；`clarsimp` 整理目标。
-- `linarith` 证明线性算术（在 `nat` 和 `int` 上，而非全部）；`presburger` 判定线性
-  整数的算术运算，包含整除与量词；`arith` 尝试两种方法。包含变量乘积的整数算术是不可判定的；使用库引理。
+- 化简器用有方向的等式进行重写，通常先重写内层的项。同余规则控制化简器如何进入子项。目标一旦重写成 `True` 就得证了。化简规则集包括 `fun` 生成的等式、`datatype` 证明的事实和标有 `[simp]` 的引理。`definition` 引入的等式默认不在其中。
+- `simp add:`、`simp del:` 和 `simp only:` 只改变一次调用所用的规则。`simp_all` 作用于所有子目标。`[simp]` 和 `declare … [simp]` 则改变化简规则集。
+- 化简器只有证明了条件规则的条件，才会应用这条规则。子目标的假设也会变成重写规则。
+- 在结论中，`if` 会自动拆分，`case` 需要 `split: t.split`。在假设中，拆分两者分别需要 `if_splits` 和 `t.splits`。
+- 重写可能陷入循环，尽量让等式右边比左边简单。交换律这类置换规则是安全的，因为 Isabelle 只在给项排序时才应用它们。用 `using [[simp_trace]]` 可以查看各步重写。
+- `blast` 搜索一阶逻辑、集合与关系的证明。`auto` 对所有子目标进行化简和推理，留下未能证明的部分。`force` 和 `fastforce` 结合搜索与重写。`clarsimp` 用来整理目标。
+- `linarith` 能证明线性算术目标，但不能处理 `nat` 和 `int` 上的全部线性算术。`presburger` 可以判定整数和自然数上的线性算术，包括整除和量词。`arith` 会尝试这两种方法。允许变量相乘的整数算术不可判定，可以借助库引理证明具体的目标。
 - `find_theorems` 和 `find_consts` 搜索库；Quickcheck 和 Nitpick 搜索反例。
-- **Sledgehammer** 向外部证明器请求证明所需的定理并重构证明
-  内核检查。
-- 当自动化失败时：测试主张，阅读剩余部分，展开，拆分，归纳，寻找或证明引理，
-  并尝试 Sledgehammer。
+- Sledgehammer 借助外部证明器找出证明所需的事实，再重构证明，交给内核检查。
+- 自动化失败时，先检验断言，读一读剩余目标，再考虑展开定义、拆分情形、做归纳、查找或证明引理，以及尝试 Sledgehammer。
 
 ## 练习 {#exercises}
 
 :::: exercise 哪个工具？ {#ex-9-1} ★
-对于每个目标，命名你首先尝试的方法，并说明原因，然后在 Isabelle 中验证你的答案。
+对于每个目标，写出你会先尝试哪种方法，并说明理由。然后在 Isabelle 中核对你的答案。
 
 1. `rev (rev xs @ ys) = rev ys @ xs`
 2. `⟦A ⊆ B; B ∩ C ⊆ D⟧ ⟹ A ∩ C ⊆ D`
@@ -1179,12 +1163,11 @@ lemma "may_delete u es ⟹ allows es u Admin"
 5. `allows es u Admin ⟹ allows es u Write`
 
 ::: solution
-1. `simp`：关于库函数 `rev` 的等式，simp 集合对此非常熟悉。
-2. `blast`: 关于集合的纯推理。
-3. `linarith`: 线性算术。对于整数，`a < b` 意味着 `a + 1 ≤ b`，且 `linarith` 知晓此点。
-4. `presburger`：按常数作 `mod` 的情形属于普雷斯堡算术。论证需要利用 `4 * q + 1`
-   is odd，这超出了`linarith`的范围。
-5. `quickcheck`: 一个仅授予 `Admin` 的访问控制列表（ACL）是一个反例，因此没有任何方法可以证明它。
+1. `simp`：这是关于库函数 `rev` 的等式，化简规则集中已有相关规则。
+2. `blast`：只需对集合进行逻辑推理。
+3. `linarith`：这是线性算术。对于整数，`a < b` 能推出 `a + 1 ≤ b`，`linarith` 可以用到这一点。
+4. `presburger`：用 `mod` 对常数取余属于 Presburger 算术。论证需要用到 `4 * q + 1` 是奇数这一事实，这超出了 `linarith` 的能力范围。
+5. `quickcheck`：只授予 `Admin` 权限的 ACL 就是一个反例，因此没有任何方法能证明这个断言。
 
 ```isabelle
 lemma "rev (rev xs @ ys) = rev ys @ xs"
@@ -1215,15 +1198,13 @@ Quickcheck found a counterexample:
 ::::
 
 :::: exercise 手动重写 {#ex-9-2} ★
-通过`revoke`和`allows`的等式以及这些定律：`fst (a, b) = a`、`(x = x) = True`和`(if True then s else t) = s`，将项`allows (revoke u [(u, Read)]) u Read`手工重写为`False`。写出每一步及其使用的规则。然后在Isabelle中确认这些规则足以证明`simp only:`。关于`fst`和`if`的两个定律分别称为`fst_conv`和`if_True`。
+用 `revoke` 和 `allows` 的定义等式以及 `fst (a, b) = a`、`(x = x) = True` 和 `(if True then s else t) = s` 这三条定律，手工把 `allows (revoke u [(u, Read)]) u Read` 重写为 `False`。写出每一步及其使用的规则。然后在 Isabelle 中用 `simp only:` 确认这些规则已经足够。关于 `fst` 和 `if` 的两条定律分别叫作 `fst_conv` 和 `if_True`。
 
 ::: solution
 先处理内部部分：
 
-1. `revoke u [(u, Read)]` 匹配 `revoke` 的第二个方程，其中 `(u, Read)` 对应 `e`，`[]` 对应
-   `es`: 它变为 `if fst (u, Read) = u then revoke u [] else (u, Read) # revoke u []`。
-2. 现在这个新项的各部分。在条件中，`fst (u, Read)` 通过 `fst_conv` 变为 `u`，然后
-   `u = u` 通过 `(x = x) = True` 变为 `True`。在两个分支中，`revoke u []` 通过 `revoke` 的第一个等式变为 `[]`。
+1. `revoke u [(u, Read)]` 匹配 `revoke` 的第二个等式，其中 `(u, Read)` 对应 `e`，`[]` 对应 `es`。它变为 `if fst (u, Read) = u then revoke u [] else (u, Read) # revoke u []`。
+2. 现在处理这个新项的各部分。在条件中，`fst (u, Read)` 通过 `fst_conv` 变为 `u`，然后 `u = u` 通过 `(x = x) = True` 变为 `True`。在两个分支中，`revoke u []` 通过 `revoke` 的第一个等式变为 `[]`。
 3. `if True then [] else [(u, Read)]` 通过 `if_True` 变为 `[]`。
 4. `allows [] u Read` 通过 `allows` 的第一个等式变为 `False`。
 
@@ -1232,24 +1213,21 @@ lemma "allows (revoke u [(u, Read)]) u Read = False"
   by (simp only: revoke.simps allows.simps fst_conv simp_thms if_True)
 ```
 
-第4步之后，引理读作`False = False`，其中`(x = x) = True`由`simp_thms`转化为`True`。（以其他顺序进行重写，例如在化简其分支之前先解决`if`，会得到相同的结果。）
+第 4 步之后，引理变成了 `False = False`，`simp_thms` 中的 `(x = x) = True` 再把它化简成 `True`。（换一种重写顺序，例如先判断 `if` 的条件再化简分支，也会得到相同的结果。）
 :::
 ::::
 
 :::: exercise 为什么 simp 失败了？ {#ex-9-3} ★
-这三个引理为真，但`by simp`对每个引理均失败。在Isabelle中尝试每个引理，阅读消息，说明证明失败的原因，并修复它。
+下面三个引理都成立，但给出的证明方法都会失败。在 Isabelle 中逐一尝试 `by simp`（第二题用指定的变体），读懂提示，说明失败的原因并修正证明。
 
 1. `set (grant u p es) = insert (u, p) (set es)`
 2. `may_delete u es ⟹ owner es ≠ None`，将 `by simp` 替换为 `by (simp add: may_delete_def)`
 3. `x ∈ set (revoke u es) ⟹ fst x ≠ u`
 
 ::: solution
-1. “无法应用初始证明方法”：无适用规则。`grant` 是定义，因此化简器
-   它不会展开，且没有 simp 规则涉及 `set (grant u p es)`（`allows_grant` 关于 `allows` 而非 `set`）。添加 `grant_def`。
-2. “证明未能完成”，且剩余目标的假设中包含位于 `owner es` 上的 `case`。一个 `case`
-   在假设中仅使用`split: option.splits`进行拆分。
-3. “Failed to apply initial proof method”。该断言涉及所有列表并包含递归
-   定义函数 `revoke`，因此归纳法是合适的下一步。在归纳步骤中，`revoke` 的 `if` 出现在假设中，这需要 `split: if_splits`。
+1. “Failed to apply initial proof method”。没有适用的规则。`grant` 用定义引入，化简器不会自动展开它，也没有关于 `set (grant u p es)` 的化简规则。（`allows_grant` 说的是 `allows`，与 `set` 无关。）加上 `grant_def` 即可。
+2. “Failed to finish proof”。剩下的目标在假设中含有对 `owner es` 做情形分析的 `case`。要拆分假设里的这个 `case`，用 `split: option.splits`。
+3. “Failed to apply initial proof method”。该断言涉及所有列表并包含递归函数 `revoke`，因此归纳法是合适的下一步。在归纳步骤中，`revoke` 的 `if` 出现在假设中，这需要 `split: if_splits`。
 
 ```isabelle
 lemma "set (grant u p es) = insert (u, p) (set es)"
@@ -1265,14 +1243,14 @@ lemma "x ∈ set (revoke u es) ⟹ fst x ≠ u"
 ::::
 
 :::: exercise 撤销的更多定律 {#ex-9-4} ★★
-证明这三个定律。其中一些需要归纳法；选择 `simp` 或 `auto` 作为案例。
+证明下面三条定律。有些需要归纳法，请按情形选用 `simp` 或 `auto` 证明各个子目标。
 
 1. `revoke u (grant u p es) = revoke u es`
 2. `revoke u (revoke v es) = revoke v (revoke u es)`
 3. `length (revoke u es) ≤ length es`
 
 ::: solution
-第一项无需归纳，仅需`grant`的定义；第二项和第三项对列表进行归纳以提供关于递归调用的事实；`revoke`包含一个`if`，由化简器进行拆分。
+第一条不需要归纳，只要展开 `grant` 的定义即可。第二条和第三条可以对列表做归纳，得到关于递归调用的事实。`revoke` 含有一个 `if`，化简器会拆分它。
 
 ```isabelle
 lemma "revoke u (grant u p es) = revoke u es"
@@ -1285,12 +1263,12 @@ lemma "length (revoke u es) ≤ length es"
   by (induction es) auto
 ```
 
-在第三步中，在拆分`if`之后，归纳步骤需要从归纳假设`length (revoke u es) ≤ length es`中获取`length (revoke u es) ≤ Suc (length es)`：线性算术，而`auto`做到了这一点。
+在第三条定律的归纳步骤中，拆分 `if` 之后，需要从归纳假设 `length (revoke u es) ≤ length es` 推出 `length (revoke u es) ≤ Suc (length es)`。这是线性算术，`auto` 就能完成。
 :::
 ::::
 
-:::: exercise 拆分案例 {#ex-9-5} ★★
-定义一个函数 `latest :: "'u acl ⇒ ('u × perm) option"`，它返回列表的第一个元素，若列表为空则返回 `None`，在 `definition` 中使用 `case` 表达式。然后证明：
+:::: exercise 拆分 case 表达式 {#ex-9-5} ★★
+定义一个函数 `latest :: "'u acl ⇒ ('u × perm) option"`，在 `definition` 中使用 `case` 表达式。对于非空列表，它返回用 `Some` 包装的第一个条目，对于空列表则返回 `None`。然后证明：
 
 1. `latest (grant u p es) = Some (u, p)`
 2. `(latest es = None) = (es = [])`
@@ -1312,7 +1290,7 @@ lemma "(latest es = None) = (es = [])"
 ::::
 
 :::: exercise 配额算术 {#ex-9-6} ★★
-使用算术方法证明每个目标，并说明该方法为何适用。对于最后一个目标，通过 `find_theorems` 找到所需的引理。
+用算术方法证明前三个目标，说明所用方法为什么合适。最后一个目标请用 `find_theorems` 找到所需的引理，再给出证明。
 
 1. `⟦used ≤ quota; quota ≤ used + 5⟧ ⟹ quota - used ≤ (5::nat)`
 2. `(x::nat) ≤ y ⟹ 3 * x ≤ 3 * y`
@@ -1320,11 +1298,10 @@ lemma "(latest es = None) = (es = [])"
 4. `(x::nat) ≤ y ⟹ x * z ≤ y * z`
 
 ::: solution
-1. `linarith`: 线性，在 `nat` 上支持减法。
-2. `linarith`: 乘以标量是线性的。
-3. `presburger`: `even n` 表示 2 整除 `n`，且由数字整除的性质属于 Presburger 算术。
-4. 变量乘积：非线性。`find_theorems "(_::nat) * _ ≤ _ * _" name: mono`（第9.6节）
-   lists `mult_le_mono1: ?i ≤ ?j ⟹ ?i * ?k ≤ ?j * ?k`，这恰好是所声称的结论。
+1. `linarith`：这是涉及 `nat` 上减法的线性算术目标。
+2. `linarith`：乘以常数仍是线性运算。
+3. `presburger`：`even n` 表示 2 整除 `n`，判断能否被常数整除属于 Presburger 算术。
+4. 变量相乘超出了线性算术的范围。`find_theorems "(_::nat) * _ ≤ _ * _" name: mono`（第 9.6 节）能找到 `mult_le_mono1: ?i ≤ ?j ⟹ ?i * ?k ≤ ?j * ?k`，这恰好是所声称的结论。
 
 ```isabelle
 lemma "⟦used ≤ quota; quota ≤ used + 5⟧ ⟹ quota - used ≤ (5::nat)"
@@ -1374,7 +1351,7 @@ lemma "⟦(u, r') ∈ UR; (r', p) ∈ RP; r' ≠ r⟧ ⟹ (u, p) ∈ UR O (RP - 
 ::::
 
 :::: exercise 一个不变式 {#ex-9-8} ★★★
-若每个可能写入的用户也可能读取，则称 ACL 是良构的：
+如果每个有写权限的用户也都有读权限，就称这个 ACL 是良构的（well formed）：
 
 ```isabelle
 definition wf_acl :: "'u acl ⇒ bool" where
@@ -1382,9 +1359,8 @@ definition wf_acl :: "'u acl ⇒ bool" where
 ```
 
 1. 证明 `revoke` 保持 ACL 良构：`wf_acl es ⟹ wf_acl (revoke u es)`。
-2. 使用 Quickcheck 证明 `grant u Write` 不成立。
-3. 证明授予 `Read` 与 `Write` 共同保持其良构性：
-   `wf_acl es ⟹ wf_acl (grant u Read (grant u Write es))`.
+2. 用 Quickcheck 找出一个反例，说明 `grant u Write` 不一定能保持 ACL 的良构性。
+3. 证明同时授予 `Read` 和 `Write` 能保持 ACL 的良构性：`wf_acl es ⟹ wf_acl (grant u Read (grant u Write es))`。
 
 ::: solution
 ```isabelle
@@ -1392,7 +1368,7 @@ lemma "wf_acl es ⟹ wf_acl (revoke u es)"
   by (simp add: wf_acl_def allows_revoke)
 ```
 
-展开后，`allows_revoke` 重写 `allows (revoke u es) w …` 的两个出现以及假设，a `∀` 关于 `⟶` 的条件重写规则完成了证明（第 9.3 节）。
+展开定义后，`allows_revoke` 重写了两处 `allows (revoke u es) w …`。假设是一个用 `∀` 量化的蕴涵式 `⟶`，它会变成一条条件重写规则，完成证明（第 9.3 节）。
 
 ```isabelle
 lemma "wf_acl es ⟹ wf_acl (grant u Write es)"
@@ -1420,16 +1396,12 @@ lemma "wf_acl es ⟹ wf_acl (grant u Read (grant u Write es))"
 ::::
 
 :::: exercise 循环与顺序 {#ex-9-9} ★★★
-1. 库中的引理 `rev_append` 是一个 simp 规则：`rev (xs @ ys) = rev ys @ rev xs`。解释
-   如果你也将 `rev ys @ rev xs = rev (xs @ ys)` 声明为 simp 规则，将会发生什么。
-2. 使用 `simp only:` 和单个证明步骤证明 `insert a (insert b (insert c A)) = insert c (insert a (insert b A))`
-   库规则，并解释为什么化简器会停止。
+1. 库中的引理 `rev_append` 是一条化简规则：`rev (xs @ ys) = rev ys @ rev xs`。说明如果你也将 `rev ys @ rev xs = rev (xs @ ys)` 声明为化简规则，将会发生什么。
+2. 用 `simp only:` 和一条库规则证明 `insert a (insert b (insert c A)) = insert c (insert a (insert b A))`，并解释为什么化简器会停下来。
 
 ::: solution
-1. 两条规则互相抵消：`rev (xs @ ys)` 被重写成 `rev ys @ rev xs`，然后又被改回原式，如此循环下去。
-   两个规则均非置换性的（其两侧为不同的项，而非通过交换变量得到的相同项），因此有序重写不适用，且化简器会陷入循环。
-2. `insert_commute` 具有置换性。Isabelle 仅在结果在其固定顺序中更小时才应用它
-   关于项，它对插入的元素进行排序，类似于冒泡排序，并在元素有序时停止。两侧达到相同的排序形式。
+1. 两条规则互相抵消：`rev (xs @ ys)` 被重写成 `rev ys @ rev xs`，然后又被改回原式，如此循环下去。两条规则都不是置换规则（其两侧为不同的项，而非通过交换变量得到的相同项），因此有序重写不适用，且化简器会陷入循环。
+2. `insert_commute` 是置换规则。只有当重写的结果按项的固定顺序变得更小时，Isabelle 才应用这条规则。因此，它会像冒泡排序一样将插入的元素排好序，排好后就会停下来。等式两边最终得到相同的有序形式。
 
 ```isabelle
 lemma "insert a (insert b (insert c A)) = insert c (insert a (insert b A))"
@@ -1441,21 +1413,21 @@ lemma "insert a (insert b (insert c A)) = insert c (insert a (insert b A))"
 ## 自测题 {#quiz}
 
 ```quiz
-? 为什么`by simp`在`allows (grant u Read es) u Read`上失败而`by (simp add: grant_def)`成功？
+? 在将 `allows_grant` 声明为化简规则之前，为什么对 `allows (grant u Read es) u Read` 使用 `by simp` 会失败，而 `by (simp add: grant_def)` 能成功？
 - [ ] `simp` 无法处理列表
 - [ ] `grant_def` 是一个条件规则
-- [x] `grant` 用 `definition` 定义，其定义等式默认不会成为 simp 规则
+- [x] `grant` 用 `definition` 定义，其定义等式默认不会成为 化简规则
 - [ ] `simp` 仅使用在同一理论中以 `[simp]` 编写的规则
-> `fun` 和许多库引理的等式是化简规则。`definition` 默认不注册其等式；在需要时提供或注册其 `_def` 定理。
+> `fun` 生成的等式和许多库引理是化简规则。`definition` 默认不注册其等式；在需要时提供或注册其 `_def` 定理。
 
 ? 化简规则具有形式 `v ≠ u ⟹ allows (revoke u es) v p = allows es v p`。`simp` 在何时对 `allows (revoke a es) b Read` 使用它？
-- [x] 仅当它能证明`b ≠ a`时，例如从子目标的假设中
+- [x] 仅当它能证明 `b ≠ a` 时，例如能从子目标的假设推出这个条件时
 - [ ] 始终，因为左侧匹配
 - [ ] 从不，因为条件规则仅由 `auto` 使用
-- [ ] 仅当你使用规则书写 `simp add:` 时
+- [ ] 仅当你用 `simp add:` 显式加入该规则时
 > 条件规则仅在化简器通过化简证明其条件实例后应用。
 
-? 调用 `simp add: add.commute`，将交换律 `x + y = y + x` 加入 simp 集合。为何 `simp` 不会陷入循环？
+? 调用 `simp add: add.commute`，将交换律 `x + y = y + x` 加入 化简规则集。为何 `simp` 不会陷入循环？
 - [ ] Isabelle 在 100 步后停止所有化简
 - [ ] 它仅从右到左使用
 - [x] 它具有置换性，且 Isabelle 仅在项的固定顺序下结果更小时应用它

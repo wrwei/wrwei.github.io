@@ -161,8 +161,8 @@ formulas. Inside a formula, write ⟶. Note also that ⟹ binds more weakly than
 
 ### Look a rule up with thm {#rules-thm}
 
-In Isabelle a rule is not a separate kind of object. It is a theorem whose statement uses ⟹, and `thm`
-shows it:
+In Isabelle a rule is a theorem. Rules with premises usually connect them to the conclusion with ⟹.
+The command `thm` displays the theorem:
 
 ```isabelle
 thm conjI
@@ -341,7 +341,7 @@ their side conditions without any words.
   condition of (∀I).
 - In `exE`, `⟦∃x. ?P x; ⋀x. ?P x ⟹ ?Q⟧ ⟹ ?Q`, the second premise says "for an arbitrary x with ?P x,
   derive ?Q". ?Q stands outside the scope of ⋀x, so it cannot mention x. This is the condition of (∃E)
-  that the eigenvariable must not occur in the conclusion.
+  that the eigenvariable must not occur free in the conclusion.
 :::
 
 ## Proving backwards: rule and assumption {#backward}
@@ -1406,7 +1406,7 @@ goal (1 subgoal):
     ⟹ safe (step (step s))
 ```
 
-For the second step, the same three methods:
+For the second step we no longer need to keep the universal assumption, so replace `frule spec` by `erule allE`:
 
 ```isabelle
   apply (erule allE)
@@ -1749,7 +1749,7 @@ goal (2 subgoals):
  2. B ∧ A ⟹ A ∧ B
 ```
 
-Each subgoal is the swap lemma again, without the implication:
+Both subgoals have the shape of the swap lemma with the antecedent of the HOL implication now an assumption:
 
 ```isabelle
   apply (erule conjE)
@@ -2270,7 +2270,7 @@ goal (2 subgoals):
 ```
 
 In the first case, ¬A is the right one, and it comes first. In the second case, `erule notE` would take
-¬A again and leave A to prove, which is impossible; choose ¬B instead:
+¬A again and leave A to prove. You could still derive A from ¬B and B, but `assumption` alone would fail. To close the branch directly, choose ¬B:
 
 ```isabelle
   apply (erule notE)

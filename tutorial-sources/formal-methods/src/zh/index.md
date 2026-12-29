@@ -1,6 +1,6 @@
 ---
 title: 用 Isabelle 学形式化方法
-lead: 从逻辑和离散数学出发，学习用 Isabelle/HOL 检查证明，验证程序和系统模型。课程的证明由 Isabelle2026 检查。
+lead: 从逻辑和离散数学学起，逐步过渡到由机器检查的证明。掌握形式化方法所需的数学基础后，你将用 Isabelle/HOL 证明程序和系统模型的正确性。每个证明都经过 Isabelle2026 检查。
 ---
 
 ## 本系列适合谁 {#who}
@@ -16,7 +16,7 @@ lead: 从逻辑和离散数学出发，学习用 Isabelle/HOL 检查证明，验
 
 ## 学习方式 {#how}
 
-共四个部分、十四个模块，总计约 50 小时。每个模块都有例题、三个层次的练习（附完整解答）和一组简短的自测题。这些页面上的每一个 Isabelle 输出，包括每一条错误消息，都是 Isabelle2026 根据所示文本产生的；每一个证明，包括练习的解答，都经过了 Isabelle 的检查。请从模块 1 开始，它也会带你安装 Isabelle。
+共四个部分、十四个模块，总计约 51 小时。每个模块都有例题、三个层次的练习（附完整解答）和一组简短的自测题。这些页面上的每一个 Isabelle 输出，包括每一条错误消息，都是 Isabelle2026 根据所示文本产生的；每一个证明，包括练习的解答，都经过了 Isabelle 的检查。请从模块 1 开始，它也会带你安装 Isabelle。
 
 <!-- modules -->
 
@@ -30,4 +30,4 @@ lead: 从逻辑和离散数学出发，学习用 Isabelle/HOL 检查证明，验
 
 ## 继续深入 {#further}
 
-Isabelle 自带其文档（Isabelle/jEdit 中的 Documentation 面板）。Tobias Nipkow 所著的 *Programming and Proving in Isabelle/HOL* 是官方教程；Tobias Nipkow 与 Gerwin Klein 合著的 *Concrete Semantics* 以编程语言的语义延续该教程。[Archive of Formal Proofs](https://www.isa-afp.org) 包含数百个经过验证的 Isabelle 开发成果。在该网站上，[Mathematical Foundations](../math/index_ZH.html) 提供了更多 Part I 中数学内容的练习。
+Isabelle 自带其文档（Isabelle/jEdit 中的 Documentation 面板）。Tobias Nipkow 所著的 *Programming and Proving in Isabelle/HOL* 是官方教程；Tobias Nipkow 与 Gerwin Klein 合著的 *Concrete Semantics* 以编程语言的语义延续该教程。[Archive of Formal Proofs](https://www.isa-afp.org) 包含数百个经过验证的 Isabelle 开发成果。本站的[数学基础](../math/index_ZH.html)提供了更多与第一部分相关的数学练习。

@@ -181,7 +181,7 @@
 </tr>
 <tr>
 <td><strong>β-reduction</strong><br>β 归约</td>
-<td>The step that applies <code>λx. t</code> to an argument a: the result is t with a in place of x.</td>
+<td>Applying <code>λx. t</code> to a gives t with a substituted for each free occurrence of x, avoiding variable capture.</td>
 <td><a href="module_08_EN.html#lambda">8.2.1</a></td>
 </tr>
 <tr>
@@ -206,7 +206,7 @@
 </tr>
 <tr>
 <td><strong>bound variable</strong><br>约束变元</td>
-<td>An occurrence of a variable in the scope of a quantifier for that variable. Renaming it throughout the scope changes nothing.</td>
+<td>An occurrence of a variable bound by a quantifier. Renaming the variable to a fresh name at the quantifier and all the occurrences it binds preserves meaning.</td>
 <td><a href="module_03_EN.html#scope">3.2.4</a></td>
 </tr>
 <tr>
@@ -244,8 +244,8 @@
 </tr>
 <tr>
 <td><strong>cardinality</strong><br>基数</td>
-<td>The number of elements of a finite set A, written</td>
-<td>A</td>
+<td>The number of elements of a finite set A, written |A|. Isabelle writes <code>card A</code>.</td>
+<td><a href="module_04_EN.html#finite">4.7.1</a></td>
 </tr>
 <tr>
 <td><strong>Cartesian product</strong><br>笛卡儿积</td>
@@ -269,7 +269,7 @@
 </tr>
 <tr>
 <td><strong>CDCL (conflict-driven clause learning)</strong><br>冲突驱动子句学习（CDCL）</td>
-<td>After a conflict, a SAT solver adds a clause that rules out the decisions that caused it, so that the search never makes the same mistake twice.</td>
+<td>After a conflict, a SAT solver learns a clause that rules out a combination of assignments responsible for it. While it retains the clause, that combination cannot recur.</td>
 <td><a href="module_02_EN.html#sat">2.8</a></td>
 </tr>
 <tr>
@@ -424,7 +424,7 @@
 </tr>
 <tr>
 <td><strong>converse (of an implication)</strong><br>逆命题</td>
-<td>The converse of A ⟶ B is B ⟶ A, which says something different. Proving it instead is a common mistake.</td>
+<td>The converse of A ⟶ B is B ⟶ A. They are not equivalent in general. Proving the converse by mistake is a common error.</td>
 <td><a href="module_06_EN.html#informal">6.1</a></td>
 </tr>
 <tr>
@@ -512,7 +512,7 @@
 </tr>
 <tr>
 <td><strong>decision procedure</strong><br>判定过程</td>
-<td>A program that decides, for every formula of some kind, whether it holds, and proves it if it does, such as <code>linarith</code>.</td>
+<td>A program that settles whether each formula in a given class holds. In Isabelle, it also proves the valid ones. For example, <code>presburger</code> decides Presburger arithmetic.</td>
 <td><a href="module_09_EN.html#arith">9.5</a></td>
 </tr>
 <tr>
@@ -582,7 +582,7 @@
 </tr>
 <tr>
 <td><strong>DPLL procedure</strong><br>DPLL 算法</td>
-<td>The search on which SAT solvers are based: unit propagation, decisions, and going back to the latest decision after a conflict.</td>
+<td>A search procedure underlying many SAT solvers. It uses unit propagation and decisions. After a conflict it backtracks to the latest decision with an untried alternative, if one exists.</td>
 <td><a href="module_02_EN.html#sat">2.8</a></td>
 </tr>
 <tr>
@@ -683,12 +683,12 @@
 <tbody>
 <tr>
 <td><strong>fact</strong><br>事实</td>
-<td>In Isar, a proved statement that a proof can use: an assumption, the result of <code>have</code> or <code>show</code>, or a lemma.</td>
+<td>In Isar, a statement available to a proof, such as an assumption, the result of <code>have</code> or <code>show</code>, or a lemma.</td>
 <td><a href="module_10_EN.html#facts-then">10.3.1</a></td>
 </tr>
 <tr>
 <td><strong>fairness</strong><br>公平性</td>
-<td>An assumption that rules out unfair runs, such as “an event whose guard stays true is eventually taken”. Proofs of liveness need it.</td>
+<td>An assumption that rules out unfair runs, such as “an event whose guard stays true is eventually taken”. Liveness proofs often need such assumptions.</td>
 <td><a href="module_13_EN.html#liveness">13.8.1</a></td>
 </tr>
 <tr>
@@ -733,7 +733,7 @@
 </tr>
 <tr>
 <td><strong>free variable</strong><br>自由变元</td>
-<td>An occurrence of a variable that no quantifier binds; in Isabelle, a name that is not a constant. The free variables of a lemma are implicitly universal.</td>
+<td>An occurrence of a variable outside the scope of any quantifier that binds it. In Isabelle a free variable is an unbound variable, distinct from a constant. A lemma implicitly quantifies its free variables universally.</td>
 <td><a href="module_03_EN.html#scope">3.2.4</a>, <a href="module_08_EN.html#terms">8.1.2</a></td>
 </tr>
 <tr>
@@ -842,7 +842,7 @@
 </tr>
 <tr>
 <td><strong>image</strong><br>像</td>
-<td>The set of everything related by R to an element of S, or the values of f on S. Isabelle writes <code>r `` S</code> and <code>f ` A</code>.</td>
+<td>The image of S under R consists of the elements y such that (x, y) ∈ R for some x ∈ S. Under a function f it consists of the values of f on S. Isabelle writes <code>r `` S</code> and <code>f ` S</code>.</td>
 <td><a href="module_04_EN.html#rel-ops">4.2.4</a>, <a href="module_04_EN.html#fun-def">4.6.1</a></td>
 </tr>
 <tr>
@@ -857,8 +857,8 @@
 </tr>
 <tr>
 <td><strong>inclusion–exclusion</strong><br>容斥原理</td>
-<td>For finite sets,</td>
-<td>A ∪ B</td>
+<td>For finite sets, |A ∪ B| = |A| + |B| − |A ∩ B|. The sum counts the common elements twice.</td>
+<td><a href="module_04_EN.html#finite">4.7.1</a></td>
 </tr>
 <tr>
 <td><strong>incomparable</strong><br>不可比较的</td>
@@ -1028,7 +1028,7 @@
 </tr>
 <tr>
 <td><strong>law of excluded middle</strong><br>排中律</td>
-<td>A ∨ ¬A: every proposition is true or false. Natural deduction derives it only with (RAA).</td>
+<td>A ∨ ¬A. Every proposition is true or false. In the natural deduction system of this series, deriving this law requires (RAA) or an equivalent classical rule.</td>
 <td><a href="module_02_EN.html#classify">2.4</a>, <a href="module_06_EN.html#classical">6.5</a></td>
 </tr>
 <tr>
@@ -1053,7 +1053,7 @@
 </tr>
 <tr>
 <td><strong>linear arithmetic</strong><br>线性算术</td>
-<td>Formulas built from variables, numbers, +, −, =, &lt; and ≤ and the connectives, in which a variable may be multiplied by a number but not by another variable. <code>linarith</code> decides it.</td>
+<td>Formulas built from variables, numbers, +, −, =, &lt;, ≤ and connectives. Variables may be multiplied by numbers but not by other variables. <code>linarith</code> proves many such goals but is incomplete for <code>nat</code> and <code>int</code>.</td>
 <td><a href="module_09_EN.html#arith">9.5</a></td>
 </tr>
 <tr>
@@ -1083,7 +1083,7 @@
 </tr>
 <tr>
 <td><strong>logical consequence</strong><br>逻辑推论</td>
-<td>ψ is a logical consequence of φ₁, …, φₙ, written φ₁, …, φₙ ⊨ ψ, if every valuation (or structure) that makes all the φᵢ true makes ψ true.</td>
+<td>ψ follows logically from φ₁, …, φₙ, written φ₁, …, φₙ ⊨ ψ, if every valuation that makes all the φᵢ true makes ψ true. For predicate logic, consider every structure and assignment.</td>
 <td><a href="module_02_EN.html#consequence">2.6</a>, <a href="module_03_EN.html#validity">3.4</a></td>
 </tr>
 <tr>
@@ -1141,7 +1141,7 @@
 </tr>
 <tr>
 <td><strong>minimal element</strong><br>极小元素</td>
-<td>An element of a partial order with no element strictly below it; a maximal element has none strictly above it. A partial order can have several.</td>
+<td>An element of a partial order with no element strictly below it. A maximal element has none strictly above it. A partial order can have several of each.</td>
 <td><a href="module_04_EN.html#hasse">4.4.2</a></td>
 </tr>
 <tr>
@@ -1151,7 +1151,7 @@
 </tr>
 <tr>
 <td><strong>model</strong><br>模型</td>
-<td>A valuation or a structure that makes a formula true.</td>
+<td>In propositional logic, a valuation that makes a formula true. In predicate logic, a structure in which the formula is true, with an assignment for any free variables.</td>
 <td><a href="module_02_EN.html#classify">2.4</a>, <a href="module_03_EN.html#structures">3.3</a></td>
 </tr>
 <tr>
@@ -1171,7 +1171,7 @@
 </tr>
 <tr>
 <td><strong>monotone</strong><br>单调的</td>
-<td>The rules of an inductive definition must be monotone: when more facts about the predicate hold, they may not derive fewer conclusions. A negated premise breaks this.</td>
+<td>An inductive definition must be monotone. Adding facts about the predicate must preserve all previously derivable conclusions. A negated occurrence of that predicate in a premise can break monotonicity.</td>
 <td><a href="module_11_EN.html#versus">11.6.4</a></td>
 </tr>
 <tr>
@@ -1320,7 +1320,7 @@
 </tr>
 <tr>
 <td><strong>partial order</strong><br>偏序</td>
-<td>A relation that is reflexive, antisymmetric and transitive, such as ⊆ or divisibility.</td>
+<td>A relation that is reflexive, antisymmetric and transitive, such as ⊆ on sets or divisibility on the positive integers.</td>
 <td><a href="module_04_EN.html#partial-orders">4.4.1</a></td>
 </tr>
 <tr>
@@ -1370,7 +1370,7 @@
 </tr>
 <tr>
 <td><strong>predicate</strong><br>谓词</td>
-<td>A property or relation that holds or does not hold of objects. In Isabelle, a function to <code>bool</code>, of type <code>'a ⇒ bool</code>.</td>
+<td>A property or relation that holds or does not hold of objects. In Isabelle it is a function returning <code>bool</code>, such as <code>P :: 'a ⇒ bool</code>.</td>
 <td><a href="module_03_EN.html#beyond">3.1</a>, <a href="module_03_EN.html#types">3.8</a></td>
 </tr>
 <tr>
@@ -1390,7 +1390,7 @@
 </tr>
 <tr>
 <td><strong>Presburger arithmetic</strong><br>Presburger 算术</td>
-<td>Linear arithmetic over the integers and natural numbers, with quantifiers, divisibility, and <code>div</code> and <code>mod</code> by numbers. It is decidable, and <code>presburger</code> decides it.</td>
+<td>Linear arithmetic over integers and natural numbers, with quantifiers, divisibility by fixed numbers, and <code>div</code> and <code>mod</code> by fixed numbers. It is decidable, and <code>presburger</code> decides it.</td>
 <td><a href="module_09_EN.html#arith">9.5</a></td>
 </tr>
 <tr>
@@ -1591,7 +1591,7 @@
 </tr>
 <tr>
 <td><strong>rule inversion</strong><br>规则反演</td>
-<td>Reasoning backwards from a fact I t: only the rules whose conclusion can match t could have derived it, so their premises hold.</td>
+<td>Reasoning backwards from a fact I t. Each rule whose conclusion can match I t gives a possible case. In that case the corresponding premises hold.</td>
 <td><a href="module_11_EN.html#inversion">11.6.3</a></td>
 </tr>
 <tr>
@@ -1634,7 +1634,7 @@
 </tr>
 <tr>
 <td><strong>satisfiable</strong><br>可满足的</td>
-<td>True under at least one valuation, or in at least one structure.</td>
+<td>True under some valuation in propositional logic, or in some structure under some assignment in predicate logic.</td>
 <td><a href="module_02_EN.html#classify">2.4</a>, <a href="module_03_EN.html#validity">3.4</a></td>
 </tr>
 <tr>
@@ -1659,7 +1659,7 @@
 </tr>
 <tr>
 <td><strong>semi-decidable</strong><br>半可判定的</td>
-<td>Some algorithm answers “yes” for every input whose answer is yes, but may run for ever on the others. Validity in predicate logic is semi-decidable.</td>
+<td>Some algorithm eventually answers “yes” on every yes-instance and never answers “yes” on a no-instance. On a no-instance it may answer “no” or run for ever. Validity in predicate logic is semi-decidable.</td>
 <td><a href="module_03_EN.html#decidability">3.9</a></td>
 </tr>
 <tr>
@@ -1718,7 +1718,7 @@
 <td><a href="module_01_EN.html#landscape">1.3</a>, <a href="module_02_EN.html#sat">2.8</a></td>
 </tr>
 <tr>
-<td><strong>sort (in Isabelle)</strong><br>类别</td>
+<td><strong>sort (in Isabelle)</strong><br>类型类约束</td>
 <td>A set of type classes, written {c₁, …, cₙ}. A type variable can be restricted to a sort, as in <code>'a::{one, plus}</code>.</td>
 <td><a href="module_08_EN.html#classes">8.6.2</a></td>
 </tr>
@@ -1819,7 +1819,7 @@
 </tr>
 <tr>
 <td><strong>substitution</strong><br>代入</td>
-<td>φ[t/x], φ with the term t for every free x; also the rule (=E), which replaces equals by equals.</td>
+<td>φ[t/x] replaces each free occurrence of x in φ by t, renaming bound variables when needed to avoid capture. Also the rule (=E), which replaces equals by equals.</td>
 <td><a href="module_03_EN.html#substitution">3.5.2</a>, <a href="module_06_EN.html#equality">6.8</a></td>
 </tr>
 <tr>
@@ -1877,7 +1877,7 @@
 </tr>
 <tr>
 <td><strong>termination</strong><br>终止性</td>
-<td>Every evaluation of a function stops. <code>fun</code> accepts a recursive definition only after proving it, with a measure.</td>
+<td>Every evaluation of a function stops. Before accepting a recursive definition, <code>fun</code> proves termination using a decreasing measure or a lexicographic combination of measures.</td>
 <td><a href="module_05_EN.html#why-terminate">5.7.1</a></td>
 </tr>
 <tr>
@@ -1957,7 +1957,7 @@
 </tr>
 <tr>
 <td><strong>trusted base</strong><br>可信基</td>
-<td>Everything a verified result still relies on: the proof checker and the assumptions about the compiler, the hardware and the environment.</td>
+<td>The trusted computing base consists of the hardware and software that must work correctly for proof checking to be reliable. Applying the theorem to a running system may require further assumptions about the compiler, hardware and environment.</td>
 <td><a href="module_01_EN.html#formal">1.2</a></td>
 </tr>
 <tr>
@@ -2002,7 +2002,7 @@
 </tr>
 <tr>
 <td><strong>type unification</strong><br>类型合一</td>
-<td>Finding types that make two types equal. When it fails, Isabelle reports “Type unification failed”.</td>
+<td>Finding substitutions for type variables that make two types identical. On failure Isabelle reports “Type unification failed”.</td>
 <td><a href="module_08_EN.html#type-errors">8.1.4</a></td>
 </tr>
 <tr>
@@ -2050,7 +2050,7 @@
 </tr>
 <tr>
 <td><strong>unit propagation</strong><br>单元传播</td>
-<td>In the DPLL procedure: if every literal of a clause but one is false, the remaining literal must be true, so set it.</td>
+<td>In DPLL, if a clause has exactly one unassigned literal and all its other literals are false, assign the remaining literal so that it is true.</td>
 <td><a href="module_02_EN.html#sat">2.8</a></td>
 </tr>
 <tr>
@@ -2065,7 +2065,7 @@
 </tr>
 <tr>
 <td><strong>unsatisfiable</strong><br>不可满足的</td>
-<td>True under no valuation, or in no structure.</td>
+<td>False under every valuation in propositional logic, or in every structure under every assignment in predicate logic.</td>
 <td><a href="module_02_EN.html#classify">2.4</a>, <a href="module_03_EN.html#validity">3.4</a></td>
 </tr>
 <tr>
@@ -2098,7 +2098,7 @@
 </tr>
 <tr>
 <td><strong>validation</strong><br>确认</td>
-<td>Checking that the specification describes what is actually wanted: “are we building the right product?”.</td>
+<td>Checking that the specification describes what is actually wanted. “Are we building the right product?”</td>
 <td><a href="module_01_EN.html#formal">1.2</a></td>
 </tr>
 <tr>
@@ -2118,12 +2118,12 @@
 </tr>
 <tr>
 <td><strong>variant</strong><br>变式</td>
-<td>A measure for a loop: a quantity that decreases at every step, which shows that the loop stops.</td>
+<td>A measure for a loop that strictly decreases at every iteration in a well-founded order. It rules out infinitely many iterations.</td>
 <td><a href="module_05_EN.html#loop-invariant">5.8.1</a></td>
 </tr>
 <tr>
 <td><strong>verification</strong><br>验证</td>
-<td>Showing that an implementation meets its specification: “are we building the product right?”.</td>
+<td>Showing that an implementation meets its specification. “Are we building the product right?”</td>
 <td><a href="module_01_EN.html#formal">1.2</a></td>
 </tr>
 <tr>
@@ -2161,7 +2161,7 @@
 </tr>
 <tr>
 <td><strong>well-order</strong><br>良序</td>
-<td>A linear order with no infinite descending chain, such as &lt; on <code>nat</code>. <code>less_induct</code> holds for it.</td>
+<td>A linear order with no infinite strictly descending chain, such as ≤ on <code>nat</code>. The rule <code>less_induct</code> uses the associated strict order.</td>
 <td><a href="module_11_EN.html#complete">11.8</a></td>
 </tr>
 <tr>

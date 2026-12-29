@@ -1,9 +1,9 @@
 ---
 title: Verifying functional programs
 part: 4
-lead: Prove that a program does what its specification says, for every input. You will verify insertion sort, a binary search tree and a queue made of two lists, see why a specification needs each of its parts, and turn the verified functions into Haskell code.
+lead: Prove that a program does what its specification says, for every input that meets the preconditions. You will verify insertion sort, a binary search tree and a queue made of two lists, see why a specification needs each of its parts, and turn the verified functions into Haskell code.
 minutes: 230
-needs: Modules 1–11
+needs: Modules 1–11, especially Module 8 (functions), Module 10 (Isar) and Module 11 (auxiliary lemmas)
 goals:
   - Separate a specification (what a program must do) from an implementation (how it does it), and state the theorem that connects them
   - Verify insertion sort against the specification "sorted, and a permutation of the input", finding the lemmas the proofs need
@@ -1307,7 +1307,7 @@ One more thing stays inside the module: the classes `Ord`, `Preorder` and `Order
 builds. As exported here, other Haskell code cannot say how to compare the elements of its own types,
 so it cannot yet call `isort` or the tree functions. Writing `export_code open …` exports everything:
 the classes with their operations, and the datatypes with their constructors. Then the functions can be
-used on any type, but the protection of the invariants is gone. Choosing what to export is part of
+used with any type that has the required class instances, but the protection of the invariants is gone. Choosing what to export is part of
 designing the interface of verified code.
 
 ### What is guaranteed {#guarantee}

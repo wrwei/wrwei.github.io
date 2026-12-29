@@ -143,10 +143,11 @@ same instance of the right side `r`. A term that no rule can rewrite is in **nor
 proves a goal by rewriting it to `True`.
 :::
 
-In logic, `l = r` and `r = l` say the same. The simplifier still uses each equation in one direction only,
-and that avoids searching both directions. Ordinary rewriting works from the inside out, as Figure 9.1
-shows. Congruence rules can control which parts are simplified and under which assumptions: for
-example, an `if` can have its condition simplified first and its branches simplified under that condition.
+In logic, `l = r` and `r = l` say the same. The simplifier still uses each equation in one direction
+only, and that avoids searching both directions. Ordinary rewriting works from the inside out, as
+Figure 9.1 shows. Congruence rules control which parts are simplified and under which assumptions. For
+example, an `if` can have its condition simplified first, then its branches simplified assuming the
+condition is true and false, respectively.
 
 ::: figure id=fig-09-1
 The simplifier at work on `allows (grant u Read es) u Read`. At each step the highlighted part is
@@ -327,7 +328,7 @@ goal (2 subgoals):
 ```
 
 In the second subgoal the simplifier used the induction hypothesis, an assumption of that subgoal, as a
-rewrite rule. Section 9.3 explains how simp uses assumptions.
+rewrite rule. Section 9.3 explains how `simp` uses assumptions.
 
 ::: keyidea
 To understand the simplifier, start with the oriented rules in the simp set, what you add, and the
@@ -387,7 +388,8 @@ lemma "allows (revoke u es) v p = allows es v p"
 ***  1. allows (revoke u es) v p = allows es v p
 ```
 
-The simplifier is right to stop: the claim is false when `v = u`.
+The simplifier is right to stop. If `v = u` and `allows es u p` holds, revocation makes the left-hand
+side false while the right-hand side remains true.
 
 ::: pitfall
 The conditions of a rule must be simpler than its left side, or the simplifier can run in circles. The rule
@@ -404,7 +406,7 @@ and it simplifies the assumptions too. It turns each assumption into a rule:
 
 - an equation `t = s` is usually used to rewrite `t` to `s`;
 - a negation `¬ P` becomes `P = False`, so `v ≠ u` becomes `(v = u) = False`;
-- any other formula `P` becomes `P = True`;
+- a plain proposition `P` becomes `P = True`;
 - `∀x. P x ⟶ Q x` becomes the conditional rule `P ?x ⟹ Q ?x = True`.
 
 So the false claim above becomes true, and provable by `simp`, once you add the assumption it needs:
@@ -415,8 +417,8 @@ lemma "v ≠ u ⟹ allows (revoke u es) v p = allows es v p"
 ```
 
 The assumption gave the rule `(v = u) = False`, which proved the condition `v ≠ u` of `revoke_other`. The
-last kind of assumption in the list is how simp uses a general fact about all users. Suppose that every
-user who may write may also read, and that `u` may write:
+last kind of assumption in the list is how `simp` uses a general fact about all users. Suppose that
+every user who may write may also read, and that `u` may write:
 
 ```isabelle
 lemma "⟦∀w. allows es w Write ⟶ allows es w Read; allows es u Write⟧
@@ -650,7 +652,7 @@ lemma "allows (grant u Read es) u Read"
   using [[simp_trace]] by simp
 ```
 
-The **trace** appears in the Output panel, below the proof state. The build that checks the outputs on
+The **trace** appears in the **Output** panel, below the proof state. The build that checks the outputs on
 these pages does not record traces, so this one was copied from a run of Isabelle2026. For this proof it
 reads:
 
@@ -681,18 +683,19 @@ When the simplifier calls itself to prove the condition of a conditional rule, t
 `[2]`; they are hidden unless you also raise the option `simp_trace_depth_limit`, whose default is 1, for
 example with `using [[simp_trace, simp_trace_depth_limit = 3]]`.
 
-A trace can be long. Isabelle/jEdit shows at most 1000 trace messages for a command, then pauses with the
-message "Tracing paused. Stop, or continue with next 100, 1000, 10000 messages?". If that happens with a
-small goal, suspect a rule that loops. Remove `using [[simp_trace]]` when you are done.
+A trace can be long. By default, Isabelle/jEdit displays 1000 trace messages for a command before
+pausing with the message "Tracing paused. Stop, or continue with next 100, 1000, 10000 messages?". If
+that happens with a small goal, suspect a rule that loops. Remove `using [[simp_trace]]` when you are
+done.
 
 ## Logic and sets: blast, auto and friends {#classical}
 
-The simplifier rewrites. It never searches: it does not try a step, find that it leads nowhere, and go back
-to try another. Many goals need such a search. Which assumption should be used? Which value should an
+The simplifier rewrites. In ordinary rewriting it does not try a step, find that it leads nowhere, and go
+back to try another. Many goals need such a search. Which assumption should be used? Which value should an
 `∃` get? Isabelle's **classical reasoner**, which you met with `blast` in Module 7, answers these
 questions by searching. It applies the introduction and elimination rules of natural deduction from
-Modules 6 and 7, together with the rules declared for sets and relations, and it backtracks when a choice
-fails.
+Modules 6 and 7, together with the rules declared for sets and relations, and it backtracks when a
+choice fails.
 
 ::: definition Safe and unsafe rules
 A rule is **safe** if applying it to a provable goal always leaves provable subgoals, as `conjI` and `impI`
@@ -737,10 +740,10 @@ lemma "UR ⊆ UR' ⟹ UR O RP ⊆ UR' O RP"
   by blast
 ```
 
-In principle `blast` is a **complete** method for first-order logic: if its search had no limit, it would
-find a proof of every valid first-order formula. In practice its search is bounded, as Section 6.9
-described. It does not invoke the simplifier and has limited equality reasoning, so it often fails on goals that need
-definitions unfolded, functions computed or arithmetic:
+In principle `blast` is a **complete** method for first-order logic without equality. If its search had no
+limit, it would find a proof of every valid formula in that fragment. In practice its search is
+bounded, as Section 6.9 described. It does not invoke the simplifier and has limited equality
+reasoning, so it often fails on goals that need definitions unfolded, functions computed or arithmetic:
 
 ```isabelle fails
 lemma "allows (grant u Read es) u Read"
@@ -775,10 +778,11 @@ goal (1 subgoal):
  1. ⋀y. ⟦(u, y) ∈ UR; (y, p) ∈ RP⟧ ⟹ (u, p) ∈ UR O (RP - {(r, p)})
 ```
 
-`auto` took the composition apart and left one subgoal, which you can read as a statement about roles. It
-is not provable, because the role `y` that gives `u` the permission may be `r` itself. When `auto` leaves a
-subgoal that you think should be easy, read it carefully: it may be false, as here, or it may need a lemma
-that `auto` does not know. Section 9.7 shows how to tell the difference automatically.
+`auto` took the composition apart and left one subgoal, which you can read as a statement about roles. It is
+not provable, because the role `y` that gives `u` the permission may be `r` itself, with no other role
+granting `u` that permission. When `auto` leaves a subgoal that you think should be easy, read it
+carefully: it may be false, as here, or it may need a lemma that `auto` does not know. Section 9.7
+shows how to try to tell the difference automatically.
 
 ### force and fastforce {#force}
 
@@ -893,8 +897,8 @@ lemma "(2::int) * x ≠ 2 * y + 1"
   by presburger
 ```
 
-Quantifiers are no obstacle. A file system stores data in blocks of 3 and 5 kilobytes; every amount of at
-least 8 kilobytes can be made up exactly:
+Quantifiers are no obstacle. A file system stores data in blocks of 3 and 5 kilobytes; every whole
+number of kilobytes from 8 upwards can be made up exactly:
 
 ```isabelle
 lemma "∀n ≥ 8. ∃a b. n = 3 * a + 5 * (b :: nat)"
@@ -1100,13 +1104,15 @@ lemma "allows es u Write ⟹ allows es u Read"
   oops
 ```
 
-```output result
+```output result varies
 Testing conjecture with Quickcheck-random...
 
 Quickcheck found a counterexample:
   es = [(a⇩1, Write)]
   u = a⇩1
 ```
+
+Quickcheck tests random values in this example, so a different run may find a different counterexample.
 
 When a claim involves a function's result, Quickcheck also shows the values of the terms involved. Does
 revoking a user's entries after a grant give back the original list?
@@ -1210,16 +1216,16 @@ recursive functions on lists, Nitpick often runs out of time; Quickcheck is the 
 | Method | runs the claim as a program on many values | searches for a finite model with a SAT solver |
 | Strong on | functions on lists and numbers | sets, relations, quantifiers |
 | Needs | executable definitions for the tested claim | supported encodings; infinite types and some constructs require approximations |
-| Runs automatically in jEdit | yes | no (it can be turned on) |
+| Runs automatically in jEdit by default | yes | no (it can be turned on) |
 | Main option | `size` | `card` |
 
 ## Sledgehammer {#sledgehammer}
 
-The goal `x * x ≤ y * y` from Section 9.5 needed the lemma `mult_le_mono`. Finding it with `find_theorems`
-took some thought. **Sledgehammer** searches for you. It hands the goal, together with up to about a
-thousand library facts that look relevant, to several automatic theorem provers that run outside
-Isabelle. If one of them finds a proof, Sledgehammer turns it into a one-line Isabelle proof that you can
-paste into your theory.
+The goal `x * x ≤ y * y` from Section 9.5 needed the lemma `mult_le_mono`. Finding it with
+`find_theorems` took some thought. **Sledgehammer** searches for you. It hands the goal, together with up to
+about a thousand library facts that look relevant, to several automatic theorem provers that run
+outside Isabelle. If one of them finds a proof, Sledgehammer tries to reconstruct it as a one-line
+Isabelle proof that you can paste into your theory.
 
 ::: figure id=fig-09-2
 From a goal to a checked proof. Sledgehammer selects facts, translates the problem for external provers and
@@ -1323,9 +1329,9 @@ yourself and call Sledgehammer on the cases. Options go in square brackets, for 
 :::
 
 ::: trouble
-- **Windows: no prover runs, or a message says that a prover failed to start.** Windows Defender can block
-  Isabelle's external provers, as Module 1 warned. Exclude the whole Isabelle folder in **Virus & threat
-  protection**, as Isabelle's installation page recommends, and run Sledgehammer again.
+- **Windows: no prover runs, or a message says that a prover failed to start.** Windows Defender can
+  block Isabelle's external provers, as Module 1 warned. Consult the advice on **Virus & threat
+  protection** on Isabelle's official installation page, then try Sledgehammer again.
 - **No prover finds a proof.** The goal may be false: check it with `quickcheck` and `nitpick`. It may need
   induction, or a lemma that is not in the library: prove that lemma first. Or the provers need more time:
   `sledgehammer [timeout = 120]`.
@@ -1344,9 +1350,10 @@ steps, roughly in this order.
    needs fixing, not the proof.
 2. **Simplify and read.** `apply auto` (or `apply simp`) and read what is left. The remaining subgoals
    show what the tools could not do.
-3. **Unfold definitions.** Defining equations are not simp rules by default: add them with `simp add: f_def`.
+3. **Unfold definitions.** Equations introduced by `definition` are not simp rules by default: add them
+   with `simp add: f_def`.
 4. **Split cases.** A `case` needs `split: t.split`; an `if` or `case` in an assumption needs
-   `split: if_splits` or `t.splits`.
+   `split: if_splits` or `split: t.splits`.
 5. **Use induction** when the claim is about all values of a recursive type and involves a recursive
    function. Start it, then automate the cases.
 6. **Find or prove a lemma.** Search with `find_theorems`. If the library has nothing, state the missing
@@ -1520,8 +1527,8 @@ same result.)
 ::::
 
 :::: exercise Why did simp fail? {#ex-9-3} ★
-These three lemmas are true, but `by simp` fails on each of them. Try each in Isabelle, read the message,
-say why the proof fails, and fix it.
+These three lemmas are true, but the methods suggested here fail. Try `by simp` (or the indicated
+variant for the second goal) in Isabelle, read each message, explain the failure and fix the proof.
 
 1. `set (grant u p es) = insert (u, p) (set es)`
 2. `may_delete u es ⟹ owner es ≠ None`, with `by (simp add: may_delete_def)` instead of `by simp`
@@ -1578,8 +1585,9 @@ the induction hypothesis `length (revoke u es) ≤ length es`: linear arithmetic
 ::::
 
 :::: exercise Splitting a case {#ex-9-5} ★★
-Define a function `latest :: "'u acl ⇒ ('u × perm) option"` that returns the first entry of a list, or
-`None` for the empty list, using a `case` expression in a `definition`. Then prove:
+Define a function `latest :: "'u acl ⇒ ('u × perm) option"` that returns the first entry of a list
+wrapped in `Some`, or `None` for the empty list, using a `case` expression in a `definition`. Then
+prove:
 
 1. `latest (grant u p es) = Some (u, p)`
 2. `(latest es = None) = (es = [])`
@@ -1603,8 +1611,8 @@ must be split with `list.split`.
 ::::
 
 :::: exercise Arithmetic for a quota {#ex-9-6} ★★
-Prove each goal with an arithmetic method, and say why the method fits. For the last one, find the lemma
-you need with `find_theorems`.
+Prove the first three goals with arithmetic methods and explain your choices. For the last goal, use
+`find_theorems` to find the lemma you need, then prove the goal.
 
 1. `⟦used ≤ quota; quota ≤ used + 5⟧ ⟹ quota - used ≤ (5::nat)`
 2. `(x::nat) ≤ y ⟹ 3 * x ≤ 3 * y`
@@ -1742,7 +1750,7 @@ lemma "insert a (insert b (insert c A)) = insert c (insert a (insert b A))"
 ## Check yourself {#quiz}
 
 ```quiz
-? Why does `by simp` fail on `allows (grant u Read es) u Read` while `by (simp add: grant_def)` succeeds?
+? Before `allows_grant` is declared a simp rule, why does `by simp` fail on `allows (grant u Read es) u Read` while `by (simp add: grant_def)` succeeds?
 - [ ] `simp` cannot handle lists
 - [ ] `grant_def` is a conditional rule
 - [x] `grant` is defined with `definition`, whose equation is not a simp rule by default

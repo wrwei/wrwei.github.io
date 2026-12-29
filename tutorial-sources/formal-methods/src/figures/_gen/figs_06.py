@@ -8,7 +8,7 @@ def fig_06_1(L):
                     der='A is derivable from Γ', derk='rules and derivations: syntax',
                     dern=['a finite tree of rule steps,', 'each step checked mechanically'], ders='Show it: give a derivation.',
                     con='A is true wherever Γ is', conk='valuations and structures: semantics',
-                    conn=['B is true in every row', 'in which A ∧ B is true'], cons='Refute it: give a counterexample.',
+                    conn=['B ∧ A is true in every row', 'in which A ∧ B is true'], cons='Refute it: give a counterexample.',
                     sound='soundness', soundk='⊢ implies ⊨', comp='completeness', compk='⊨ implies ⊢',
                     foot=['Natural deduction has both properties, for propositional and first-order logic:',
                           'Γ ⊢ A exactly when Γ ⊨ A. So a counterexample shows that no derivation exists.']),
@@ -16,7 +16,7 @@ def fig_06_1(L):
                     der='A 可由 Γ 推导出', derk='规则与推导：语法',
                     dern=['由规则步骤组成的有限树，', '每一步都可以机械地检查'], ders='要确立它：给出一个推导。',
                     con='只要 Γ 为真，A 就为真', conk='赋值与结构：语义',
-                    conn=['在 A ∧ B 为真的每一行，', 'B 都为真'], cons='要反驳它：给出一个反例。',
+                    conn=['在 A ∧ B 为真的每一行，', 'B ∧ A 都为真'], cons='要反驳它：给出一个反例。',
                     sound='可靠性', soundk='⊢ 蕴涵 ⊨', comp='完备性', compk='⊨ 蕴涵 ⊢',
                     foot=['对命题逻辑和一阶逻辑，自然演绎都同时具有这两个性质：',
                           'Γ ⊢ A 当且仅当 Γ ⊨ A。所以一个反例就能说明推导不存在。'])}[L]
@@ -43,12 +43,12 @@ def fig_06_1(L):
     s.text(599, 66, T['con'], size=13, fill=C['navy'], anchor='middle', weight=600)
     s.text(599, 84, T['conk'], size=11.5, fill=C['slate'], anchor='middle', italic=True)
     cols = (530, 562, 612, 666)
-    s.rect(512, 121, 172, 17, fill=C['greenl'], stroke=C['greenl'], r=4, sw=1)
-    for x, hd in zip(cols, ('A', 'B', 'A ∧ B', 'B')):
+    s.rect(512, 121, 180, 17, fill=C['greenl'], stroke=C['greenl'], r=4, sw=1)
+    for x, hd in zip(cols, ('A', 'B', 'A ∧ B', 'B ∧ A')):
         s.text(x, 110, hd, size=12, weight=700, anchor='middle', mono=True)
-    s.line(512, 116, 684, 116, stroke=C['border'], sw=1.2)
+    s.line(512, 116, 692, 116, stroke=C['border'], sw=1.2)
     s.line(638, 98, 638, 186, stroke=C['border'], sw=1.2)
-    rows = (('T', 'T', 'T', 'T'), ('T', 'F', 'F', 'F'), ('F', 'T', 'F', 'T'), ('F', 'F', 'F', 'F'))
+    rows = (('T', 'T', 'T', 'T'), ('T', 'F', 'F', 'F'), ('F', 'T', 'F', 'F'), ('F', 'F', 'F', 'F'))
     for i, row in enumerate(rows):
         for x, v in zip(cols, row):
             s.text(x, 134 + i * 16, v, size=12, anchor='middle', mono=True, fill=C['green'] if v == 'T' else C['red'])

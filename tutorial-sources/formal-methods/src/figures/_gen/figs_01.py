@@ -24,7 +24,7 @@ def fig_01_1(L):
         s.text(x + 100, 67, k, size=11.5, fill=C['slate'], anchor='middle', italic=True)
     s.lines(120, 98, T['reqt'], size=13, anchor='middle', fill=C['navy'])
     s.lines(380, 104, ['sorted ys', '∧ mset ys = mset xs'], size=13, anchor='middle', mono=True, gap=24)
-    s.lines(640, 104, ['fun insort …', 'fun isort …'], size=13, anchor='middle', mono=True, gap=24)
+    s.lines(640, 104, ['fun ins …', 'fun isort …'], size=13, anchor='middle', mono=True, gap=24)
     s.line(224, 112, 274, 112, stroke=C['slate'], sw=2, arrow=True)
     s.text(250, 102, T['formalise'], size=11, fill=C['slate'], anchor='middle', weight=600)
     s.line(484, 112, 534, 112, stroke=C['slate'], sw=2, arrow=True)
@@ -44,13 +44,13 @@ def fig_01_2(L):
     T = {'en': dict(title='The LCF architecture of Isabelle', th='Your theories', thk='definitions, lemmas, proofs',
                     tools='Proof tools', toolk='simp, auto, blast, Sledgehammer, …', toolk2='large; may contain bugs',
                     kernel='Kernel', kernelk='the rules of the logic', kernelk2='small; checked with care',
-                    n1=['Only the kernel can', 'make a theorem.'], n2=['Tools propose proof steps;', 'the kernel checks', 'every one.'],
-                    n3=['With sound assumptions,', 'proof-search bugs cannot', 'turn a false claim into', 'a proved theorem.'], thm='theorem'),
+                    n1=['Proof tools derive theorems', 'through the kernel.'], n2=['Tools propose proof steps;', 'the kernel checks', 'every one.'],
+                    n3=['This safeguard relies on', 'sound rules and assumptions', 'and a correctly working', 'implementation.'], thm='theorem'),
          'zh': dict(title='Isabelle 的 LCF 架构', th='你的理论', thk='定义、引理、证明',
                     tools='证明工具', toolk='simp、auto、blast、Sledgehammer……', toolk2='规模大，可能有错误',
                     kernel='内核', kernelk='逻辑的推理规则', kernelk2='规模小，经过仔细检查',
-                    n1=['只有内核能够', '产生定理。'], n2=['工具提出证明步骤，', '内核逐一检查。'],
-                    n3=['在可靠的假设下，', '证明搜索的错误', '不会使错误的命题', '成为已证定理。'], thm='定理')}[L]
+                    n1=['证明工具通过内核的', '操作构造定理。'], n2=['工具提出证明步骤，', '内核逐一检查。'],
+                    n3=['这一保障依赖于', '可靠的规则和假设，', '也依赖于正确运行的', '系统实现。'], thm='定理')}[L]
     s = SVG(760, 360, T['title'])
     s.rect(20, 20, 470, 320, fill=C['bg'], stroke=C['border'], r=16, sw=1.6)
     s.text(42, 50, T['th'], size=15, weight=700, fill=C['slate'])

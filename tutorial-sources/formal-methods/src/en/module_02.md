@@ -1438,10 +1438,10 @@ argument, give a counterexample. Then check your answers in Isabelle.
 
 ::: solution
 1. `warm ⟶ fast`, `¬ fast` ⊨ `¬ warm`: modus tollens, valid.
-2. `ok ⟶ accepts`, `¬ ok` ⊨ `¬ accepts` (with `ok` for "the input is valid"): denying the antecedent,
+2. `ok ⟶ accepts`, `¬ ok` ⊭ `¬ accepts` (read ⊭ as “does not entail”, with `ok` for "the input is valid"): denying the antecedent,
    invalid. Counterexample: ok = F, accepts = T, a lenient parser that accepts some invalid input.
 3. `tls ∨ internal`, `¬ internal` ⊨ `tls`: disjunctive syllogism, valid.
-4. `night ⟶ early`, `early ⟶ ready`, `ready` ⊨ `night`: invalid, a form of affirming the consequent.
+4. `night ⟶ early`, `early ⟶ ready`, `ready` ⊭ `night`: invalid, a form of affirming the consequent.
    Counterexample: night = F, early = F, ready = T; the report can be ready for another reason.
 
 ```isabelle

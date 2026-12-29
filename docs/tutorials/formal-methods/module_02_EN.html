@@ -1453,10 +1453,10 @@ ready. So the job ran at night.</li>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
 <ol>
 <li><code>warm ⟶ fast</code>, <code>¬ fast</code> ⊨ <code>¬ warm</code>: modus tollens, valid.</li>
-<li><code>ok ⟶ accepts</code>, <code>¬ ok</code> ⊨ <code>¬ accepts</code> (with <code>ok</code> for “the input is valid”): denying the antecedent,
+<li><code>ok ⟶ accepts</code>, <code>¬ ok</code> ⊭ <code>¬ accepts</code> (read ⊭ as “does not entail”, with <code>ok</code> for “the input is valid”): denying the antecedent,
 invalid. Counterexample: ok = F, accepts = T, a lenient parser that accepts some invalid input.</li>
 <li><code>tls ∨ internal</code>, <code>¬ internal</code> ⊨ <code>tls</code>: disjunctive syllogism, valid.</li>
-<li><code>night ⟶ early</code>, <code>early ⟶ ready</code>, <code>ready</code> ⊨ <code>night</code>: invalid, a form of affirming the consequent.
+<li><code>night ⟶ early</code>, <code>early ⟶ ready</code>, <code>ready</code> ⊭ <code>night</code>: invalid, a form of affirming the consequent.
 Counterexample: night = F, early = F, ready = T; the report can be ready for another reason.</li>
 </ol>
 <div class="isa"><div class="isa-bar"><span class="isa-title">Isabelle</span><button type="button" class="copy-btn" data-copy="lemma &quot;(warm ⟶ fast) ∧ ¬ fast ⟶ ¬ warm&quot;

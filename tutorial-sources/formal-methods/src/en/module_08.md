@@ -290,7 +290,7 @@ term "(λx::nat. x * x) 7"
 
 ### Functions of several arguments {#currying}
 
-Every HOL function takes exactly one argument. A function of two numbers takes the first number and
+Every HOL function takes exactly one argument. For example, curried addition on natural numbers takes the first number and
 returns a function that waits for the second. Its type is `nat ⇒ nat ⇒ nat`, which means
 `nat ⇒ (nat ⇒ nat)`, because ⇒ groups to the right. Application groups to the left: `f x y` means
 `(f x) y`. Figure 8.1 follows the two steps.
@@ -586,8 +586,8 @@ fun pop :: "'a stack ⇒ ('a × 'a stack) option" where
 | "pop (Push x s) = Some (x, s)"
 ```
 
-`pop` returns two things at once, the top element and the rest of the stack, as a **pair** `(x, s)` of
-type `'a × 'a stack`.
+On a non-empty stack, `pop` returns an option containing the **pair** `(x, s)` of
+type `'a × 'a stack`, the top element and the rest of the stack.
 
 ```isabelle
 value "pop (Push Red (Push Green Empty))"
@@ -674,7 +674,7 @@ consts
 ```
 
 `definition` introduces a constant with a single equation `f x₁ … xₙ = t`, where the right-hand side `t`
-must not mention `f`: no recursion and no pattern matching. Isabelle stores the equation as a theorem
+must not mention `f`: no recursion and no pattern matching on the left. Isabelle stores the equation as a theorem
 named `safe_def`:
 
 ```isabelle
@@ -714,15 +714,15 @@ lemma safe_Red: "safe (Red, l)"
   by (simp add: safe_def)
 ```
 
-The last lemma holds for every state `l` of the east–west light: whatever it shows, the junction is safe
-while the north–south light is red.
+The last lemma holds for every state `l` of the east–west light: whatever it shows, the junction satisfies this rule
+while the north–south light shows red alone.
 
 ::: keyidea
 By default, `definition` does not register its equation as a simplification rule. You can supply it with
 `simp add: f_def` or register it for later use (Module 9). This is deliberate. A
 definition introduces a concept; once you have proved its important properties, such as `safe_Red`,
 later proofs should use those properties rather than the definition. Proofs then stay short, and if the
-definition changes, only the proofs of the properties need repair. Module 9 shows more ways of
+definition changes but the properties still hold, only the proofs of the properties need repair. Module 9 shows more ways of
 controlling the simplifier.
 :::
 
@@ -906,7 +906,7 @@ primrec is_red3 :: "light ⇒ bool" where
 ### When a name is misspelt {#names}
 
 Section 8.1 showed that a misspelt name in a term becomes a free variable. In a definition, a free
-variable on the right-hand side is not determined by the arguments, so Isabelle rejects it:
+variable occurring only on the right-hand side is not determined by the arguments, so Isabelle rejects it:
 
 ```isabelle fails
 fun cycle_time :: "light list ⇒ nat" where
@@ -997,7 +997,7 @@ thousand lemmas about them. These are the ones you will use most:
 | `zip xs ys` | pairs of corresponding elements | `zip [a, b] [c, d] = [(a, c), (b, d)]` |
 | `take n xs`, `drop n xs` | the first `n` elements; the rest | `take 1 [a, b] = [a]` |
 | `xs ! n` | element number `n`, counting from 0 | `[a, b] ! 1 = b` |
-| `[m..<n]` | the numbers from `m` up to `n − 1` | `[2..<5] = [2, 3, 4]` |
+| `[m..<n]` | the natural numbers from `m` up to but excluding `n` | `[2..<5] = [2, 3, 4]` |
 
 Apply them to traces. How long is each state of one cycle, and how long is the whole cycle?
 
@@ -1109,8 +1109,8 @@ several generators and conditions, separated by commas.
 ::: pitfall
 Some list functions are unspecified for some arguments: `hd []`, the first element of the empty list,
 and `xs ! n` when `n` is not a position of `xs`. They denote *some* value of the right type, without
-specifying which, and computing it with `value` stops with an exception, as for `top_value` in
-Section 8.4. Before you use `hd xs` or `xs ! n` in a definition, make sure that `xs` is not empty or that
+specifying which, and computing it with `value` can raise an exception, as for `top_value` in
+Section 8.4. Before using `hd xs` in a definition, make sure `xs` is non-empty. Before using `xs ! n`, check that
 `n < length xs`.
 :::
 
@@ -1188,7 +1188,7 @@ value "(-17::int) mod 5"
   :: "int"
 ```
 
-On `int`, `div` rounds down, towards minus infinity, so `-17 div 5` is −4, and `mod` is chosen to make
+On `int` with a non-zero divisor, `div` rounds down, towards minus infinity, so `-17 div 5` is −4, and `mod` is chosen to make
 `(a div b) * b + a mod b = a` hold: (−4) · 5 + 3 = −17. And division by zero?
 
 ```isabelle
@@ -1201,7 +1201,7 @@ value "(17::nat) div 0"
 ```
 
 ::: fact Division by zero
-In HOL, `a div 0 = 0` and `a mod 0 = a` for every `a` (the library's lemmas `div_by_0` and `mod_by_0`).
+In HOL, `a div 0 = 0` and `a mod 0 = a` for every natural number or integer `a` (the library's lemmas `div_by_0` and `mod_by_0`).
 :::
 
 This is not a mistake. Every HOL function is total, so `17 div 0` must be some number. The library
@@ -1289,8 +1289,8 @@ value "2 + 2"
 ```
 
 To print a result, `value` must turn the computed value back into a term. It does so with an overloaded
-function `term_of`, which exists for the types in the class `term_of`: `nat`, `int`, lists, and the
-datatypes you define, among others. Now read the message line by line.
+function `term_of`, which exists for the types in the class `term_of`: `nat`, `int`, lists of such types, and the
+datatypes you define here, among others. Now read the message line by line.
 
 - **Wellsortedness error**: some type is required to be in a class it is not known to be in.
 - **Type 'a not of sort term_of**: the type of `2 + 2` is the unknown `'a`, and `value` needs it to be in
@@ -1348,7 +1348,7 @@ lemma "trace 2 Red = [Red, RedAmber]"
 
 ## Why fun requires termination {#termination}
 
-Every `fun` you have written produced a line "Found termination order". Module 5 (Section 5.7)
+Every successful `fun` definition so far produced a line "Found termination order". Module 5 (Section 5.7)
 explained why Isabelle insists on termination, what a measure is, and how to read the message when `fun`
 rejects a definition. Module 1 promised that this module would explain why termination matters, so this
 section recalls the argument and connects it with the three ways of defining a function in Section 8.4.
@@ -1400,8 +1400,8 @@ sizes of the arguments.
 ::: definition Size
 For the datatypes here, Isabelle supplies a **size**, a natural number written `size x`. For a natural
 number `n` the size is `n` itself, and for a list its length. For our stack, `Empty` has size 0 and each
-`Push` adds 1 to the size of the inner stack: `size (Push 1 (Push 2 Empty))` is 2. Every `light` has size
-0. Other datatypes can have different size equations; inspect their generated `t.size` facts rather
+`Push` adds 1 to the size of the inner stack: `size (Push 1 (Push 2 Empty))` is 2. Every `light` has size 0.
+Other datatypes can have different size equations; inspect their generated `t.size` facts rather
 than assuming that `size` counts every constructor or every stored element.
 :::
 
@@ -1415,7 +1415,7 @@ module:
 | `"(λp. length (fst p)) <*mlex*> {}"` | the length of the first argument, a list, decreases (`push_all`) |
 
 As in Module 5, the arguments of a function with several arguments form one tuple `p`, so `fst p` is the
-first argument. `<*mlex*>` chains measures lexicographically, as for Ackermann's function in Module 5: if
+first argument. `<*mlex*>` chains measures lexicographically, as for Ackermann's function in Module 5. With two measures, if
 the first measure stays the same, the next one must decrease. The final `{}` ends the chain.
 
 When the search fails, Isabelle prints what it tried. Module 5 read the message for `bad`, with one call
@@ -1437,9 +1437,9 @@ the message ends with **Could not find lexicographic termination order**. Exerci
 more reports to predict and read.
 
 ::: example A function nobody has proved terminating
-Module 5 ended its section on termination with the Collatz function, which counts the steps that the
-famous "3n + 1" process takes from `n` to 1: halve an even number, triple an odd one and add 1. Here is
-what Isabelle says about it:
+Module 5 ended its section on termination with the Collatz function. Starting from a positive `n`,
+halve even numbers and triple odd numbers and add 1. The function counts the steps to 1 if this
+“3n + 1” process reaches it. Here 0 is also a base case. Isabelle reports:
 
 ```isabelle fails
 fun collatz :: "nat ⇒ nat" where
@@ -1475,7 +1475,7 @@ There are two calls and one measure, the size of `n`. Call a), with `n div 2`, d
 tried to prove that the size decreases (`<`) or at least does not grow (`<=`): `False`, under the
 conditions of the call, that `n` is above 1 and odd. Since `3 * n + 1` is larger than `n`, no proof is
 possible. (Isabelle writes `F` only when such a goal becomes plain `False`, without conditions; here the
-conditions remain, so the entry is `?`.) The row of call b) has no `<`, so there is no termination
+conditions remain, so the entry is `?`.) The row of call b) has no `<`, so this measure yields no termination
 order. No other measure is known either: as Module 5 explained, a termination proof would settle the
 Collatz conjecture, which is still open.
 :::
@@ -1532,7 +1532,7 @@ value "map wait [Red, RedAmber, Green, Amber]"
   :: "nat list"
 ```
 
-A driver who arrives at amber waits 3 + 30 + 2 = 35 seconds.
+A driver who arrives as the light turns amber waits 3 + 30 + 2 = 35 seconds.
 
 When no such reformulation is natural, you can supply the measure yourself. Module 5 met an example:
 `sum_from i n = (if n < i then 0 else i + sum_from (i + 1) n)` adds up the numbers from `i` to `n`. It
@@ -1547,9 +1547,9 @@ termination
   by (relation "measure (λ(i, n). n + 1 - i)") auto
 ```
 
-`function` takes the same equations as `fun`, but leaves proof obligations for you. The line
+Here `function` takes the same equation as `fun`, but leaves proof obligations for you. The line
 `by pat_completeness auto` proves that the patterns cover every case and do not contradict each other;
-with a single equation that is a formality. `termination` then asks for the termination proof, and you
+with this single all-variable pattern that is a formality. `termination` then asks for the termination proof, and you
 name the measure. `λ(i, n). n + 1 - i` is the function that maps the pair of arguments `(i, n)` to
 `n + 1 - i`; `measure` turns it into the relation "has a smaller measure", and the method `relation`
 makes Isabelle use that relation. `auto` proves the rest: that the relation is well-founded, as it is
@@ -1677,7 +1677,7 @@ same translation.
 - Types are built from base types (`bool`, `nat`, `int`), type constructors written after their
   arguments (`'a list`, `'a option`), pairs `'a × 'b`, functions `'a ⇒ 'b` and type variables. Isabelle
   infers types; an annotation `t :: τ` fixes one. In terms, undeclared names can become free variables.
-- `λx. t` is a function without a name. Functions of several arguments are curried: `nat ⇒ nat ⇒ nat`
+- `λx. t` is a function without a name. Functions of several arguments can be curried: `nat ⇒ nat ⇒ nat`
   means `nat ⇒ (nat ⇒ nat)`, `f x y` means `(f x) y`, and a partial application is a function.
 - `datatype` defines enumerations and recursive types such as stacks and lists. Functions take values
   apart by pattern matching in equations or with `case`. Options represent results that may be missing.
@@ -1876,7 +1876,7 @@ value "filter (λp. ¬ safe p) safe_cycle"
 ```
 
 No state is unsafe. `value` can use `safe` and `safe_cycle` without being told: the code generator
-always uses the equations of definitions, unlike `simp`.
+uses these defining equations by default, unlike `simp`.
 :::
 ::::
 
@@ -1915,7 +1915,7 @@ on top.
 ::::
 
 :::: exercise An average {#ex-8-6} ★★
-Define `average :: nat list ⇒ nat` with `definition`, as the sum of the list divided by its length. Compute
+Define `average :: nat list ⇒ nat` with `definition`, using integer division of the sum of its elements by the length. Compute
 the average duration of the states of one cycle, and `average []`. Why does `average []` not fail? Then
 prove `average [] = 0` and, for every `n`, `average [n] = n`.
 
@@ -2002,7 +2002,7 @@ value "map light_of [0, 2, 7]"
 ```
 
 For the proof, split on `l` with `cases`. In each case the goal is about a numeral, such as
-`light_of 2 = Some Green`, and the equations of `light_of` are about `Suc` patterns. `numeral_eq_Suc`
+`light_of 2 = Some Green`, and the equations of `light_of` are about `0` and `Suc` patterns. `numeral_eq_Suc`
 turns the numerals into `Suc` form:
 
 ```isabelle
@@ -2086,15 +2086,15 @@ the entries of the result matrix. Then try it.
    ```
 
    The call goes from `n` to `n + 1`, so the size grows, and the matrix entry is `F`: the claim that the
-   size does not grow, `n + 1 ≤ n`, became plain `False`. No measure can work at all: it would have to
-   decrease from `n` to `n + 1` to `n + 2` and so on, an infinite descending chain of natural numbers.
+   size decreases, `n + 1 < n`, became plain `False`. No measure can work at all: it would have to
+   decrease as the argument goes from `n` to `n + 1` to `n + 2` and so on, an infinite descending chain of natural numbers.
    But `forever` is not dangerous in the way `bad` is: every constant function satisfies
    `forever n = forever (n + 1)`, so the equation is not contradictory. It is merely not a definition: it
    does not determine which function `forever` is, and as a program it runs forever. Like `f n = f n` in
    Module 5, it shows that `fun` rejects every recursion whose termination it cannot prove, whether the
    equations are contradictory or not.
 
-3. The measure is `n - i`. The call happens only when `i < n`, and then `n - (i + 1) < n - i`:
+3. `fun` rejects the definition. The single row in Exercise 5.8 is `<= ? <=`, so none of the proposed measures proves a strict decrease. Supply `n - i` instead. The call happens only when `i < n`, and then `n - (i + 1) < n - i`:
 
    ```isabelle
    function count_up :: "nat ⇒ nat ⇒ nat" where
@@ -2149,7 +2149,7 @@ the entries of the result matrix. Then try it.
 ? Why does `fun` refuse a recursive definition whose termination it cannot prove?
 - [ ] Because non-terminating functions would make `value` slow
 - [ ] Because HOL has no type for infinite computations
-- [x] Because the equations of a non-terminating "definition" can be contradictory, as `f x = f x + 1` implies `0 = 1`
+- [x] Because the equations of a non-terminating "definition" can be contradictory, as `f x = f x + 1` implies `0 = 1` on the natural numbers
 - [ ] Because the code generator cannot translate such functions
 > `fun` proves your equations from a construction that needs a termination argument. Without one, accepting the equations could make the logic inconsistent.
 

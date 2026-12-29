@@ -104,7 +104,7 @@ def fig_14_3(L):
          'zh': dict(title='Add a b 情形下正确性证明的结构',
                     head='compile (Add a b) 运行时的栈', why='每一步为什么成立',
                     iha='a 的归纳假设，用于栈 stk', ihb='b 的归纳假设，用于栈',
-                    ihb2='eval a s # stk，它不是 stk', run='exec1 关于 ADD 的方程',
+                    ihb2='eval a s # stk，它不是 stk', run='exec1 处理 ADD 的定义等式',
                     conc=['b 的归纳假设要用在一个不是 stk 的栈上。所以命题必须',
                           '对每个栈都成立：归纳时需要写 arbitrary: stk。'])}[L]
     s = SVG(760, 380, T['title'])

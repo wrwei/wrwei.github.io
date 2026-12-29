@@ -1348,7 +1348,7 @@ true ones with `simp` and the theorems of Section 14.5.
 
 ::: solution
 1. **False**, as Section 14.4.3 showed: when stk is not empty, its numbers stay below the value.
-2. **True**: the code pushes exactly one number.
+2. **True**: the stack contains exactly one more number after the code runs.
 
    ```isabelle
    lemma "length (exec (compile e) s stk) = length stk + 1"

@@ -128,8 +128,8 @@ Operand:   3::??'a :: ??'a
 ```
 
 The type `light` is not in the class `numeral`, the class of types that have numerals, so `3` cannot be a
-light. An arity is Isabelle's record that a type belongs to a class. Give the function a value of its own
-type, such as `Red` ([Section 8.6.2](module_08_EN.html#classes)).
+light. An arity is Isabelle's record that a type belongs to a class. Give the function a value of the
+type it expects, such as `Red` ([Section 8.6.2](module_08_EN.html#classes)).
 
 ### Variable not of sort {#not-of-sort}
 
@@ -157,13 +157,13 @@ A type is required to be in a class that it is not known to be in. For `value "2
 about the type of `2 + 2` is that it has numerals, and `value` needs a type whose values it can print
 ([Section 8.6.2](module_08_EN.html#classes)).
 
-- **A number without a type.** Add an annotation: `value "2 + 3 :: nat"`
+- **A numeral without a type annotation.** Add an annotation: `value "2 + 3 :: nat"`
   ([Section 1.7.2](module_01_EN.html#first-compute)).
-- **`value` on an infinite set**, such as `{x. x < (5::nat)}`. The message then says `not of sort enum`:
-  `value` would have to try every natural number. Take the elements from a finite set, as in
-  `{x ∈ {0..10}. x < 5}` ([Section 4.1.4](module_04_EN.html#sets-isabelle)).
-- **`export_code` on a definition that quantifies over `nat`.** It has no program, for the same reason
-  ([Section 8.8](module_08_EN.html#codegen)).
+- **A set comprehension over an infinite domain.** The set `{x. x < (5::nat)}` has only five elements, but
+  `value` has no finite range to enumerate here and reports `not of sort enum`. Specify the range
+  explicitly, as in `{x ∈ {0..10::nat}. x < 5}` ([Section 4.1.4](module_04_EN.html#sets-isabelle)).
+- **`export_code` on a definition that quantifies over `nat`.** Direct code generation fails if it
+  would have to enumerate every natural number ([Section 8.8](module_08_EN.html#codegen)).
 
 ### Undefined type name {#undefined-type}
 
@@ -238,9 +238,9 @@ Could not find lexicographic termination order.
 
 `fun` could not prove that the recursion terminates, and rejected the definition; the first lines only
 announce the constant, which is not defined afterwards. Read the message from the bottom up: **Calls**
-lists the recursive calls (`~>` means "calls"), **Measures** the measures tried, and the **Result matrix**
-says for each call and measure whether it decreases (`<`), does not grow (`<=`) or neither could be shown
-(`?`). **Unfinished subgoals** are what Isabelle could not prove
+lists the recursive calls (`~>` means "calls"), **Measures** the measures tried, and the **Result
+matrix** says for each call and measure whether it decreases (`<`), does not grow (`<=`), neither could be
+shown (`?`), or it grows (`F`). **Unfinished subgoals** are what Isabelle could not prove
 ([Section 8.7.2](module_08_EN.html#termination-messages)).
 
 - **The recursion does not terminate**, as in `bad n = bad n + 1`. Such an equation could prove `0 = 1`;
@@ -309,8 +309,8 @@ Variable "duraton" occurs on right hand side only:
     ls
 ```
 
-A name on the right-hand side is not a constant, so Isabelle took it for a variable, which has no value.
-Usually it is a misspelt function name, here `duraton` for `duration`
+A name on the right-hand side is not a constant, so Isabelle took it for a variable that does not occur on
+the left-hand side. Usually it is a misspelt function name, here `duraton` for `duration`
 ([Section 8.4.4](module_08_EN.html#names)).
 
 ### Bad arguments on lhs {#bad-lhs}
@@ -348,9 +348,10 @@ No code equations for ev,
 requested by dependencies
 ```
 
-An inductive predicate is not a program, so `value` and Quickcheck cannot run it. Prove facts about it with
-its rules instead, search for counterexamples with Nitpick, or define a recursive function if you need to
-compute ([Section 11.6.4](module_11_EN.html#versus), [Section 13.5.1](module_13_EN.html#fails)).
+By default an inductive predicate such as `ev` has no executable code equations, so `value` and
+Quickcheck cannot run it directly. Prove facts about it with its rules instead, search for
+counterexamples with Nitpick, or define a recursive function if you need to compute
+([Section 11.6.4](module_11_EN.html#versus), [Section 13.5.1](module_13_EN.html#fails)).
 
 ## Proofs that fail {#proofs}
 
@@ -362,9 +363,9 @@ goal (1 subgoal):
  1. ((A ⟶ B) ⟶ A) ⟶ A
 ```
 
-The method after `by` could do nothing with the goal, which the message shows unchanged. For `simp` it means
-that no rule applied at all, for `auto` that it could not change the goal; `blast` and `linarith` say it
-whenever they find no proof ([Section 2.4](module_02_EN.html#classify),
+The method after `by` could do nothing with the goal, which the message shows unchanged. For `simp` it
+means that simplification left the goal unchanged, for `auto` that it could not change the goal;
+`blast` and `linarith` say it whenever they find no proof ([Section 2.4](module_02_EN.html#classify),
 [Section 9.2.4](module_09_EN.html#modifiers), [Section 9.5](module_09_EN.html#arith)).
 
 - **A definition is not unfolded.** The equation of a `definition` is not a simp rule: write
@@ -394,15 +395,16 @@ reads `Failed to finish proof:` and lists the subgoals that remain
 
 - **The claim is false**, as here: `n + n = n * n` does not hold in general. Fix the statement, or abandon
   it with `oops`.
-- **A fact is not passed to the method.** A method sees only the facts you give it
+- **A fact is not passed to the method.** Methods do not automatically use all local facts
   ([Section 10.3.3](module_10_EN.html#facts-visible)), and see [the entry below](#not-passed).
 - **An equation in the other orientation.** To the simplifier, `u = v` and `v = u` are different terms.
   State lemmas in the orientation that the definitions produce
   ([Section 9.2.3](module_09_EN.html#simp-rules)).
 - **A `case` or `if` in an assumption.** Split it with `split: option.splits` or `split: if_splits`
   ([Section 9.3.3](module_09_EN.html#splits)).
-- **A recursive function applied to a variable**, such as `sum_upto n`: no equation applies until you do
-  induction ([Section 5.4.1](module_05_EN.html#simp-not-enough)).
+- **A recursive function applied to a variable**, such as `sum_upto n`: the defining equations cannot
+  match until the constructor of `n` is known. Try induction
+  ([Section 5.4.1](module_05_EN.html#simp-not-enough)).
 - **`done` with subgoals left.** `done` proves nothing itself; add the missing steps.
 
 ### An induction leaves a goal {#induction-stuck}
@@ -420,8 +422,9 @@ the table of remedies.
 
 - **Induction on the wrong variable.** Induct on the argument that the function takes apart
   ([Section 5.5.1](module_05_EN.html#list-induction)).
-- **A missing lemma.** A term in the goal that no equation can rewrite needs a lemma about it, proved first
-  and declared `[simp]` ([Section 5.5.3](module_05_EN.html#lemmas), [Section 11.3](module_11_EN.html#lemmas)).
+- **A missing lemma.** A term in the goal that no equation can rewrite needs a lemma about it, proved
+  first and passed with `simp add:` or, if suitable for routine rewriting, declared `[simp]`
+  ([Section 5.5.3](module_05_EN.html#lemmas), [Section 11.3](module_11_EN.html#lemmas)).
 - **The hypothesis fixes a value that the step needs to vary**, as `0` above. Generalise it:
   `induction xs arbitrary: acc` ([Section 11.2](module_11_EN.html#generalise)).
 - **The hypothesis is true but says too little.** Prove a stronger claim
@@ -521,8 +524,9 @@ goal (1 subgoal):
        ⟹ steps r a c
 ```
 
-`induction rule: steps.induct` always inducts on the first premise. Put the premise you want to induct on
-first ([Section 11.7.1](module_11_EN.html#closure)).
+With no arguments or chained fact specified here, `induction rule: steps.induct` selects the first
+matching `steps` premise. Put the intended premise first or pass it explicitly in a structured proof
+([Section 11.7.1](module_11_EN.html#closure)).
 
 ### The step case of an invariant fails {#invariant-step}
 
@@ -547,9 +551,9 @@ goal (1 subgoal):
  1. False
 ```
 
-`proof` with no method applies the standard rule for the goal, and no rule fits a goal such as `False` or
-an equation between numbers. Write `proof -`, which starts the block without changing the goal, or name
-the rule: `proof (rule r)` ([Section 10.2.6](module_10_EN.html#shape-start)).
+`proof` with no method applies the standard rule for the goal, which may fail on a goal such as `False` or
+an equation between numbers. Write `proof -`, which starts the block without changing the goal, or name the
+rule: `proof (rule r)` ([Section 10.2.6](module_10_EN.html#shape-start)).
 
 ### Failed to refine any pending goal {#refine}
 
@@ -607,10 +611,11 @@ goal (1 subgoal):
  1. hi < x ⟶ ¬ x < lo ⟶ lo ≤ hi
 ```
 
-A proof method sees only the goal and the facts passed to it with `then`, `from`, `with` or `using`. Here
-the lemma's assumption `lo ≤ hi` was not passed: write `using assms`
-([Section 10.3.3](module_10_EN.html#facts-visible)). When the goal left over is the induction hypothesis
-itself, the hypothesis was not passed: write `then show ?case` or `using Cons.IH`
+Methods can use the premises of the subgoal, their configured context rules and facts passed with
+`then`, `from`, `with` or `using`. They do not automatically use all local facts. Here the lemma's
+assumption `lo ≤ hi` was not passed: write `using assms`
+([Section 10.3.3](module_10_EN.html#facts-visible)). When the goal left over is the induction
+hypothesis itself, the hypothesis was not passed: write `then show ?case` or `using Cons.IH`
 ([Section 10.6.2](module_10_EN.html#induction-names)).
 
 ### The induction hypothesis does not fit {#ih-not-fit}
@@ -636,8 +641,8 @@ goal (1 subgoal):
  1. x ≤ z
 ```
 
-`finally` produces the strictest relation of the chain, and `.` accepts only that exact fact. Claim
-`x < z`, or replace `.` by a method that can weaken it, such as `by simp`
+This chain includes a strict inequality, so `finally` gives a strict inequality, and `.` accepts only
+that exact fact. Claim `x < z`, or replace `.` by a method that can weaken it, such as `by simp`
 ([Section 10.4.2](module_10_EN.html#calc-ineq)).
 
 ### Vacuous calculation result {#vacuous}
@@ -689,10 +694,11 @@ Evaluated terms:
   n * n = 1
 ```
 
-The claim is false for these values, so no proof can succeed. Fix the statement, or abandon it with `oops`.
-Isabelle/jEdit runs Quickcheck on every new lemma and marks the line with a blue **i** when it finds a
-counterexample ([Section 1.7.5](module_01_EN.html#first-refute), [Section 9.7.1](module_09_EN.html#quickcheck)).
-Values such as a₁ and a₂ are different elements of a type about which Quickcheck knows nothing else.
+The claim is false for these values, so no proof can succeed. Fix the statement, or abandon it with
+`oops`. By default, Isabelle/jEdit runs Quickcheck on new lemmas and marks the line with a blue **i**
+when it finds a counterexample ([Section 1.7.5](module_01_EN.html#first-refute),
+[Section 9.7.1](module_09_EN.html#quickcheck)). Values such as a₁ and a₂ are different elements of a
+type about which Quickcheck knows nothing else.
 
 ### Quickcheck found no counterexample {#quickcheck-none}
 
@@ -721,12 +727,13 @@ Nitpick found a counterexample:
 ```
 
 Nitpick found values for the free variables that make the claim false
-([Section 2.4](module_02_EN.html#classify)). In larger answers, `card 'a = 2` gives the size of the domain
-it used, and **Skolem constant** shows values chosen for bound variables
-([Section 3.4](module_03_EN.html#validity)). A counterexample marked potentially spurious might disappear
-in a larger model: treat it as a hint ([Section 9.7.2](module_09_EN.html#nitpick)). Without the option
-`card`, Nitpick tries several sizes in parallel, and its answer can change from run to run; `[card = 6]`
-or `[card 'a = 2]` makes it repeatable ([Section 13.6](module_13_EN.html#traces)).
+([Section 2.4](module_02_EN.html#classify)). In larger answers, `card 'a = 2` gives the size of the
+domain it used, and **Skolem constant** shows values chosen for bound variables
+([Section 3.4](module_03_EN.html#validity)). A counterexample marked potentially spurious might
+disappear in a larger model: treat it as a hint ([Section 9.7.2](module_09_EN.html#nitpick)). Without the
+option `card`, Nitpick tries several sizes in parallel, and its answer can change from run to run;
+`[card = 6]` or `[card 'a = 2]` fixes the domain size but does not guarantee the same counterexample
+([Section 13.6](module_13_EN.html#traces)).
 
 ### Nitpick found no counterexample {#nitpick-none}
 
@@ -775,16 +782,17 @@ provers have finished. Click a short, fast suggestion to insert it, and delete t
 Tracing paused. Stop, or continue with next 100, 1000, 10000 messages?
 ```
 
-Isabelle/jEdit shows at most 1000 trace messages for a command. If this happens with a small goal, suspect
-a rule that loops. Remove `using [[simp_trace]]` when you are done
+By default, Isabelle/jEdit pauses after displaying 1000 trace messages for a command. If this happens
+with a small goal, suspect a rule that loops. Remove `using [[simp_trace]]` when you are done
 ([Section 9.3.5](module_09_EN.html#tracing)).
 
 ### The simplifier never stops {#simp-loops}
 
-No message: the proof keeps running. The simp set contains rules that loop, such as an equation and its
-mirror image, or an assumption like `∀x. f x = g (f x)` that rewrites a term into one that contains it.
-Remove the rule; use `simp flip: name` to turn a rule round for one call, and `simp (no_asm)` to ignore the
-assumptions ([Section 9.3.4](module_09_EN.html#loops), [Section 9.3.2](module_09_EN.html#assumptions)).
+If the proof keeps running without a message, check for looping simp rules. Two rules may undo each
+other. An assumption like `∀x. f x = g (f (g x))` can also loop because the result contains another
+subterm that matches the same rule. Remove the rule; use `simp flip: name` to turn a rule round for one
+call, and `simp (no_asm)` to ignore the assumptions ([Section 9.3.4](module_09_EN.html#loops),
+[Section 9.3.2](module_09_EN.html#assumptions)).
 
 ### A blue i next to a new lemma {#auto-tools}
 
@@ -792,9 +800,9 @@ assumptions ([Section 9.3.4](module_09_EN.html#loops), [Section 9.3.2](module_09
 Auto solve_direct: the current goal can be solved directly with List.rev_rev_ident: rev (rev ?xs) = ?xs
 ```
 
-Isabelle/jEdit runs Auto Quickcheck and Auto solve_direct on every new statement. This message says that
-the library already has the lemma; you can use the library's theorem instead of proving it again. The
-message "Auto Quickcheck found a counterexample:" says that the statement is false
+By default, Isabelle/jEdit runs Auto Quickcheck and Auto solve_direct on new statements. This message
+says that the library already has the lemma; you can use the library's theorem instead of proving it
+again. The message "Auto Quickcheck found a counterexample:" says that the statement is false
 ([Section 1.7.3](module_01_EN.html#first-prove), [Section 1.7.5](module_01_EN.html#first-refute)).
 
 ## Installation and the editor {#install}
@@ -823,9 +831,9 @@ experiments, and 8 GB and 4 cores for medium-sized applications ([Section 1.5](m
 
 ### A prover fails to run on Windows {#windows-defender}
 
-Windows Defender can block Isabelle's external provers, which Sledgehammer and `smt` use. Exclude the whole
-Isabelle folder in **Virus & threat protection**, as Isabelle's installation page recommends, and try
-again ([Section 1.5](module_01_EN.html#install), [Section 9.8](module_09_EN.html#sledgehammer)).
+Windows Defender can block Isabelle's external provers, which Sledgehammer and `smt` use. Consult the
+advice on **Virus & threat protection** on Isabelle's official installation page, then try again
+([Section 1.5](module_01_EN.html#install), [Section 9.8](module_09_EN.html#sledgehammer)).
 
 ### Nothing is checked yet {#prover-ready}
 

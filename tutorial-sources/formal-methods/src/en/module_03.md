@@ -16,7 +16,7 @@ imports: Main
 
 ## Beyond propositional logic {#beyond}
 
-Module 2 treated every statement as an indivisible atom. That is enough for rules such as "if the door
+Module 2 treated each basic statement as an indivisible atom. That is enough for rules such as "if the door
 is open and the alarm is armed, the siren sounds". Most requirements, though, talk about many objects at
 once: *every* request, *some* server, *no* two trains, *the owner* of a file. Here is an access-control
 policy and a conclusion that anyone would draw from it:
@@ -25,7 +25,7 @@ policy and a conclusion that anyone would draw from it:
 2. Alice is an administrator, and the quarterly report is a document.
 3. Therefore Alice can delete the quarterly report.
 
-In propositional logic each sentence becomes an atom, say $A$, $B$ and $C$, and the argument becomes the
+If we represent the three sentences by the atoms $A$, $B$ and $C$, the argument becomes the
 formula $A \land B \imp C$. Its truth table:
 
 ```truthtable
@@ -964,8 +964,7 @@ $A$ is $B$" pattern, with "owns no document" written as a negated ∃.
 :::
 
 ::: isabelle
-Isabelle can compare two translations. If they are equivalent, `blast` proves the `⟷`. If they are not,
-Nitpick may find a structure that tells them apart. Comparing that structure with the intended
+Isabelle can compare two translations. If they are equivalent, try proving the `⟷` with `blast`. If they differ, Nitpick may find a structure that tells them apart. Comparing that structure with the intended
 requirement helps you judge which translation is appropriate; it does not make that decision for you.
 Here are the two ways of saying "exactly one" from Section 3.6:
 
@@ -1190,8 +1189,7 @@ halting, which no algorithm can.
 
 ::: definition Decidable and semi-decidable
 A question about inputs is **decidable** if some algorithm answers it correctly for every input and
-always terminates. It is **semi-decidable** if some algorithm answers "yes" for every input whose answer
-is yes, but may run for ever on the others.
+always terminates. It is **semi-decidable** if some algorithm eventually answers “yes” on every yes-instance and never answers “yes” on a no-instance. On a no-instance it may answer “no” or run for ever.
 :::
 
 Validity in predicate logic is semi-decidable but not decidable. The same holds for unsatisfiability,
@@ -1294,8 +1292,7 @@ series teaches you to guide proofs yourself.
   in the scope of its quantifier are **bound**, the others **free**; a **sentence** has no free variables.
 - A **structure** is a non-empty domain with an interpretation of the vocabulary. A false ∀ has a
   **counterexample**, a true ∃ a **witness**.
-- A formula is **valid** if it is true in every structure, **satisfiable** if it is true in some. One
-  **countermodel** refutes validity; validity needs an argument about every structure.
+- A formula is **valid** if it is true in every structure under every assignment. It is **satisfiable** if it is true in some structure under some assignment. One **countermodel** refutes validity. A proof of validity must cover all structures and assignments.
 - Negation swaps ∀ and ∃; ∀ distributes over ∧ and ∃ over ∨, but not the other way round; ∃y. ∀x
   implies ∀x. ∃y, but not conversely. **Substitution** must not **capture** variables.
 - For restricted statements such as "every admin is on call", use ∀ with ⟶; for "some admin is on
@@ -1333,7 +1330,7 @@ occurrence belongs to. Which formulas are sentences? Use Isabelle's convention f
 
 :::: exercise True in a structure? {#ex-3-2} ★
 Let $\mathcal M_2$ have the domain $\{1, 2, 3\}$, $P^{\mathcal M_2} = \{1, 3\}$ ("is odd"), and let
-$R\ x\ y$ hold when $x < y$. Decide whether each sentence is true in $\mathcal M_2$. Give a witness for
+$R\ x\ y$ hold exactly when $x < y$. Decide whether each sentence is true in $\mathcal M_2$. Give a witness for
 each true ∃ and a counterexample for each false ∀.
 
 1. $\forall x.\ \exists y.\ R\ x\ y$
@@ -1574,7 +1571,7 @@ Section 3.9.
 ::::
 
 :::: exercise A typed policy in Isabelle {#ex-3-9} ★★★
-Extend the vocabulary of Section 3.8 with `can_read :: "user ⇒ doc ⇒ bool"` and a second user
+Extend the vocabulary of Section 3.8 with `can_read :: "user ⇒ doc ⇒ bool"` and a second user constant
 `bob :: user`. Different constant names do not by themselves require different users; do not assume
 `bob ≠ alice`. Take these requirements: nobody can delete a document they cannot read, and owners can
 delete their documents.
@@ -1658,7 +1655,7 @@ read everything, that is a further requirement, such as requirement 3 of Example
 - [ ] That the formula is true in some structure
 - [x] That the formula is not valid
 - [ ] That `blast` cannot prove the formula but another method could
-> A countermodel is a structure in which the formula is false, so the formula is not true in every structure. It may still be satisfiable.
+> A countermodel gives a structure and an assignment under which the formula is false. This rules out validity. The formula may still be satisfiable.
 
 ? How does Isabelle read `¬ x = y ∧ P x`?
 - [ ] `¬ (x = y ∧ P x)`

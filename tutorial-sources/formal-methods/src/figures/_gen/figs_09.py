@@ -63,18 +63,18 @@ def fig_09_2(L):
                     found='A prover finds a proof', foundk='facts used:',
                     recon='Reconstruction in Isabelle', reconk='“Try this:” one-line proof',
                     kernel='Kernel', kernelk='checks every step', thm='theorem',
-                    outside='outside Isabelle: not trusted', inside='inside Isabelle',
-                    note=['External answers alone prove nothing; Isabelle must reconstruct a proof.',
+                    outside='outside Isabelle, untrusted', inside='inside Isabelle',
+                    note=['The external result still needs a proof reconstructed in Isabelle.',
                           'Checked inferences establish the goal from its assumptions and axioms.']),
          'zh': dict(title='Sledgehammer 如何找到证明',
                     goal='你的目标', filt='相关性过滤', filtk=['从库中挑选', '至多约 1000 条事实'],
                     trans='翻译', transk=['译成各个证明器', '的输入语言'],
                     provers='外部证明器', atp='E、Vampire、SPASS、', atp2='Zipperposition', smt='cvc5、veriT、Z3（SMT）',
                     found='某个证明器找到证明', foundk='用到的事实：',
-                    recon='在 Isabelle 中重建', reconk='“Try this:” 单行证明',
+                    recon='在 Isabelle 中重构证明', reconk='“Try this:” 单行证明',
                     kernel='内核', kernelk='检查每一步', thm='定理',
-                    outside='Isabelle 之外：不被信任', inside='Isabelle 之内',
-                    note=['外部答案本身无法证明目标。Isabelle 必须重建证明。',
+                    outside='Isabelle 外部，无需信任', inside='Isabelle 内部',
+                    note=['对于外部证明器给出的结果，Isabelle 仍需重构证明。',
                           '经检查的推理从假设和公理推出目标。'])}[L]
     s = SVG(760, 360, T['title'])
     # zones
@@ -106,7 +106,7 @@ def fig_09_2(L):
     s.rect(300, 162, 228, 82, fill=C['purplep'], stroke=C['purple'], r=10, sw=1.6)
     s.text(414, 186, T['recon'], size=13.5, weight=700, fill=C['purple'], anchor='middle')
     s.text(414, 208, T['reconk'], size=12, fill=C['slate'], anchor='middle')
-    s.text(414, 229, 'by (metis mult_le_mono)', size=12.5, fill=C['navy'], anchor='middle', mono=True)
+    s.text(414, 229, 'by (simp add: mult_le_mono)', size=12.5, fill=C['navy'], anchor='middle', mono=True)
     s.rect(40, 162, 210, 82, fill=C['greenp'], stroke=C['green'], r=10, sw=2.4)
     s.text(145, 186, T['kernel'], size=14, weight=700, fill=C['green'], anchor='middle')
     s.text(145, 206, T['kernelk'], size=12, fill=C['green'], anchor='middle')
@@ -121,21 +121,21 @@ def fig_09_3(L):
     T = {'en': dict(title='Which method to try first',
                     kind='The goal is about …', try_='Try first',
                     rows=[('equations, definitions, functions on lists and numbers', ['simp', 'auto']),
-                          ('all lists or numbers, with a recursive function', ['induction', 'then simp, auto']),
+                          ('all lists or natural numbers, with a recursive function', ['induction', 'then simp, auto']),
                           ('∀ ∃ ∧ ∨ ⟶, sets and relations, no arithmetic', ['blast']),
                           ('logic mixed with equations', ['fastforce', 'force', 'auto']),
                           ('+ − < ≤, numbers times variables', ['linarith', 'arith']),
-                          ('even, odd, div and mod by numbers, ∃ over numbers', ['presburger']),
+                          ('parity, div and mod by constants, ∃ over integers', ['presburger']),
                           ('products of variables; a lemma you cannot name', ['find_theorems', 'sledgehammer']),
                           ('a claim you are not sure of', ['quickcheck', 'nitpick'])]),
          'zh': dict(title='先试哪种方法',
                     kind='目标的内容是……', try_='先试',
                     rows=[('等式、定义、列表与数上的函数', ['simp', 'auto']),
-                          ('关于所有列表或所有数、含递归函数', ['induction', '然后 simp、auto']),
+                          ('涉及所有列表或自然数，并用到递归函数', ['induction', '然后 simp、auto']),
                           ('∀ ∃ ∧ ∨ ⟶、集合与关系，无算术', ['blast']),
                           ('逻辑与等式交织', ['fastforce', 'force', 'auto']),
                           ('+ − < ≤，数与变量相乘', ['linarith', 'arith']),
-                          ('奇偶、按常数取 div 和 mod、对数的 ∃', ['presburger']),
+                          ('奇偶性、对常数做 div 和 mod、整数上的 ∃', ['presburger']),
                           ('变量相乘；需要一条叫不出名字的引理', ['find_theorems', 'sledgehammer']),
                           ('没有把握是否成立的命题', ['quickcheck', 'nitpick'])])}[L]
     rows = T['rows']

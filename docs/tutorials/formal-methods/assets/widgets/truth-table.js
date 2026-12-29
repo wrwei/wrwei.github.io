@@ -61,6 +61,7 @@ FMWidgets.register('truth-table', function (root, api) {
     var r
     if ((r = m.match(/^expected (.+) before (.+)$/))) return '在 ' + r[2] + ' 之前缺少 ' + r[1].replace('a term', '一个项')
     if ((r = m.match(/^expected (.+) at the end$/))) return '公式末尾缺少 ' + r[1].replace('a term', '一个项')
+    if ((r = m.match(/^expected a variable after (.+)$/))) return r[1] + ' 后面应当是一个变元'
     if (m === 'unexpected end of formula') return '公式不完整'
     if ((r = m.match(/^unexpected (.+)$/))) return '此处不应出现 ' + r[1]
     if ((r = m.match(/^cannot read "(.*)"$/))) return '无法识别“' + r[1] + '”'

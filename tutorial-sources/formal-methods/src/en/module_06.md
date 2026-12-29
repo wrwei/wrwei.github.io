@@ -201,7 +201,7 @@ is correct: it says what would follow if *even 1* held.
 **Γ ⊢ A**, read "Γ derives A" or "A is derivable from Γ", means that some derivation has conclusion A
 and all its **open**, or undischarged, assumptions in the set of formulas Γ (the Greek capital letter gamma). The set is written as a
 list: *even 1* ⊢ *even 5*. **⊢ A**, with nothing on the left, means that A has a derivation without any
-assumptions; A is then a **theorem** of the proof system.
+open assumptions. A is then a **theorem** of the proof system.
 :::
 
 So ⊢ *even 4* and *even 1* ⊢ *even 5*. What about *even 3*? No derivation without assumptions reaches it,
@@ -288,7 +288,7 @@ Three consequences matter in practice.
    soundness, no derivation exists. This is what Quickcheck and Nitpick do in Isabelle (Modules 1–3): a
    genuine counterexample satisfying the premises refutes the claim under those premises. A result
    marked potentially spurious needs further investigation.
-2. **Proof search can succeed, but not always fail.** Derivations can be listed one after another, by size,
+2. **Proof search may run forever when no proof exists.** Derivations can be listed one after another, by size,
    and each can be checked mechanically. A program that works through the list will find a derivation of
    every valid first-order formula, eventually. For a formula that is not valid, it may search forever:
    validity in first-order logic is undecidable (Module 3), so no algorithm always terminates with the
@@ -297,7 +297,7 @@ Three consequences matter in practice.
 3. **Gödel's incompleteness theorem is about something else.** Completeness concerns truth in *every*
    structure; the incompleteness theorem of 1931 (Module 3) concerns truth in one structure, the natural
    numbers: no mechanically checkable proof system that derives only true statements about arithmetic
-   derives all of them. Isabelle/HOL can express arithmetic, so its proof system, like every other that a
+   derives all of them. Isabelle/HOL can express arithmetic, so its proof system, like every other sound system that a
    machine can check, cannot derive every true statement about the natural numbers. What Isabelle
    guarantees is soundness, and soundness is what you rely on when you trust a theorem.
 
@@ -425,8 +425,8 @@ breaks this rule:
 On the left branch, (⟶I¹) discharges [A]¹ correctly. On the right branch, [A]¹ is not above any (⟶I¹),
 so there A is still an open assumption, and the brackets are wrong. The honest conclusion is
 A ⊢ (A ⟶ A) ∧ A, which is true but not useful. The tree claims ⊢ (A ⟶ A) ∧ A, and that is false: when A is
-false, (A ⟶ A) ∧ A is false, so by soundness the formula has no derivation without assumptions. Soundness
-works here as a debugging tool: a false conclusion means that some step is wrong.
+false, (A ⟶ A) ∧ A is false, so by soundness the formula has no derivation without open assumptions. Soundness
+can help locate an error. A purported theorem with a counterexample must have a faulty proof.
 
 ::: figure id=fig-06-2
 The scope of a discharged assumption is the part of the derivation above the rule that discharges it.
@@ -707,7 +707,7 @@ Each rule is one of the informal patterns of Section 6.1:
 - **(∃I)** is the witness: from P t, for some term t, conclude ∃x. P x.
 - **(∃E)** names a witness. To use ∃x. P x for a goal C, give the witness a new name a, assume P a, and
   derive C; the rule discharges [P a]. *Side condition:* a does not occur free in ∃x. P x, in C, or in any
-  open assumption of the derivation of C other than [P a]. C may not mention a, because the witness is
+  open assumption of the derivation of C other than [P a]. The witness name a may not occur free in C because it is
   unknown outside this argument.
 
 ::: definition Eigenvariable condition
@@ -887,22 +887,22 @@ The rules of thumb follow:
 4. **Then make choices**, and be ready to go back. Use an assumption A ⟶ B whose conclusion is the goal
    (⟶E). Instantiate ∀x. P x with a term that already occurs (∀E). For a goal ∃x. P x, choose a witness you
    already have (∃I). For a goal A ∨ B, choose the side that follows from the assumptions (∨I₁, ∨I₂).
-5. **If the goal is ⊥**, look for an assumption ¬A and try to prove A (¬E). If the goal is anything else
+5. **If the goal is ⊥**, use an assumption ¬A and (¬E) to reduce the goal to A. If the goal is anything else
    and the assumptions contradict each other, (⊥E) turns it into ⊥.
-6. **If you are stuck**, use (RAA): assume the negation of the goal and aim for ⊥. A goal A ∨ B in which
-   neither side can be proved on its own, such as A ∨ ¬A, needs this.
+6. **If you are stuck**, use (RAA): assume the negation of the goal and aim for ⊥. For example,
+   proving A ∨ ¬A for arbitrary A without assumptions requires classical reasoning.
 
 The order of steps 3 and 4 matters for quantifiers: open the existential assumptions first, so that their
 witnesses have names, and then instantiate the universal ones with those names. In the master-key
 derivation, (∃E²) names the master key a, and (∃I) then uses a as its witness.
 
 Try the strategy on the converse, (∀y. ∃x. R x y) ⟶ (∃x. ∀y. R x y). After (⟶I), the goal ∃x. ∀y. R x y
-offers no safe rule, and neither does the assumption, so you must choose. Instantiate the assumption with
-some name c and open the result: R a c for a fresh key a. Take a as the witness: the goal becomes
+has no safe introduction rule, and instantiating the universal assumption requires choosing a term. Pick
+a name c to instantiate the assumption and open the result: R a c for a fresh key name a. Take a as the witness: the goal becomes
 ∀y. R a y, and (∀I) needs a fresh door, which cannot be c, because c occurs in the assumptions. So it is a
 new door d, and the goal R a d is out of reach: what you know is R a c. Instantiating the assumption with d
-gives a key for d, but (∃E) must call it by a fresh name, not a. Every new door brings a new key, and the
-search never closes. That is no accident: the formula is not valid, so by soundness every search must fail.
+gives a key for d, but (∃E) must call it by a fresh name, not a. Each door requires a fresh key name, and the
+search never yields a proof. That is no accident: the formula is not valid, so by soundness every search must fail.
 
 ::: widget name=nd-builder
 Build proofs backwards, as above. Pick a goal from the list or type your own. Select a goal, then a rule;
@@ -962,11 +962,11 @@ s = t ⟶ f s = f t   (⟶I¹)
     f s = f s   (=I)
 ```
 
-Here P x is f s = f x: a function gives equal results for equal arguments. In programs this holds only
-for **pure** functions, whose result depends on nothing but their arguments, and not for a method that
-reads a clock. A compiler that reuses the value of `f(s)` instead of calling `f` again relies on this law,
-and must first check that `f` is pure. Functions in Isabelle/HOL are mathematical functions, so there the
-law always holds.
+Here P x is f s = f x: a function gives equal results for equal arguments. In programs, **pure** functions
+guarantee this because their results depend only on their arguments and they have no side effects.
+A method that reads a clock need not give equal results. Reusing `f(s)` instead of calling `f` again
+requires both this equality and the absence of observable changes from omitting the call.
+Isabelle/HOL functions are mathematical functions, so the law always holds.
 
 ::: pitfall
 Substitution must not capture variables. From x = y and ∀y. R x y you may not conclude ∀y. R y y. With
@@ -1117,9 +1117,9 @@ behind each.
    Since u was arbitrary, every user's password is stored hashed."
 3. "A transaction either commits or aborts. If it commits, the log records it; if it aborts, the log records
    the abort. Either way, the log has an entry for the transaction."
-4. "Suppose some process held both locks at once; call it p. Then p acquired the second lock while holding
-   the first, which the lock manager never allows. So no process holds both locks."
-5. "On the input [3, 1, 2] the function returns [1, 3, 2], which is not sorted. So the function is wrong for
+4. "Processes start with no locks and acquire one lock at a time. Suppose some process held both locks at once. Call it p.
+   Then p acquired one lock while holding the other, which the lock manager never allows. So no process holds both locks."
+5. "On the input [3, 1, 2] the sorting function returns [1, 3, 2], which is not sorted. So the function is wrong for
    some input."
 
 ::: solution
@@ -1151,7 +1151,7 @@ behind each.
 2. **Sound**, because each rule turns true premises into a true conclusion. **Not complete**: without
    assumptions it derives nothing at all, since every rule needs premises, so it misses every tautology,
    for example A ⟶ A. Even from assumptions it can only take conjunctions apart and put them together:
-   A ∧ B ⊨ A ∨ B, but no derivation reaches a formula with ∨.
+   A ∧ B ⊨ A ∨ B, but no derivation gives A ∨ B from that premise for arbitrary A and B.
 3. **Nothing.** The formula may be valid and the search slow, or it may not be valid; first-order validity
    is undecidable, so no search can always tell. Look for a counterexample: if there is one, A is not
    derivable.
@@ -1345,7 +1345,7 @@ classical reasoning.
 3. Domain {1, 2}, P true of 1 only, Q true of 2 only: some element has P and some has Q, but none has
    both. ("Some user is an administrator and some user is a guest" does not give a user who is both.) A
    derivation would have to open both existentials. The first (∃E) introduces a with P a; the second needs
-   a fresh name, say b, with Q b, and P and Q are then about different elements. Opening the second with a
+   a fresh name, say b, with Q b, and we cannot assume that a and b denote the same element. Opening the second with a
    instead breaks the eigenvariable condition, because the open assumption P a mentions a. Nitpick finds a
    counterexample of the same kind, with elements a₁ and a₂: P holds only of a₂, and Q only of a₁.
 
@@ -1381,7 +1381,7 @@ displayed as A ∧ (B ∨ C) ⟶ A ∧ B ∨ A ∧ C because ∧ binds more tigh
 3. Split cases on B ∨ C with (∨E²), **safe**: one goal with B, one with C.
 4. Case B: now choose (∨I₁), **unsafe** but right here, then (∧I), **safe**: the goals A and B are both
    assumptions.
-5. Case C: (∨I₂), then (∧I): A and C are assumptions.
+5. Case C: (∨I₂), **unsafe** but correct here, then (∧I), **safe**. Both A and C are assumptions.
 
 ```prooftree
 A ∧ (B ∨ C) ⟶ (A ∧ B) ∨ (A ∧ C)   (⟶I¹)
@@ -1407,7 +1407,7 @@ dead end, which the widget marks with the valuation A true, B false, C true.
 
 :::: exercise Peirce's law {#ex-6-8} ★★★
 Derive ((A ⟶ B) ⟶ A) ⟶ A. The formula contains no connective other than ⟶, yet its derivation needs
-(RAA). Hint: use (RAA) at once, and remember that from ¬A and A any formula follows.
+(RAA). Hint: apply (⟶I) and then use (RAA) on the goal A, and remember that from ¬A and A any formula follows.
 
 ::: solution
 After (⟶I¹), assume ¬A (RAA²). To use the assumption (A ⟶ B) ⟶ A, you need A ⟶ B. Prove it by assuming A

@@ -165,7 +165,7 @@
 <td>≡</td>
 <td><code>==</code></td>
 <td><code>\equiv</code></td>
-<td>定义为（Pure）</td>
+<td>元等式，在定义中读作“定义为”（Pure）</td>
 <td><a href="module_07_ZH.html#meta-pure">7.1.1</a></td>
 </tr>
 <tr>
@@ -374,7 +374,7 @@
 </tr>
 <tr>
 <td><code>x # xs</code></td>
-<td>“x 追加到 xs”</td>
+<td>“把 x 放到 xs 的最前面”</td>
 <td><a href="module_05_ZH.html#lists">5.2.1</a></td>
 </tr>
 <tr>
@@ -394,7 +394,7 @@
 </tr>
 <tr>
 <td>⊥</td>
-<td>“bottom”或“falsum”；Isabelle 写作 <code>False</code></td>
+<td>“假”（bottom 或 falsum）；Isabelle 写作 <code>False</code></td>
 <td><a href="module_06_ZH.html#not">6.4.5</a></td>
 </tr>
 <tr>
@@ -414,12 +414,12 @@
 </tr>
 <tr>
 <td><code>a ≡ b</code></td>
-<td>“a 定义为 b”</td>
+<td>“a 等于 b”，在定义中读作“a 定义为 b”</td>
 <td><a href="module_07_ZH.html#meta-pure">7.1.1</a></td>
 </tr>
 <tr>
 <td><code>?P</code></td>
-<td>图式变量：可以用任何项替换它</td>
+<td>图式变量：可用类型和作用域符合要求的项实例化</td>
 <td><a href="module_07_ZH.html#rules-thm">7.2.1</a></td>
 </tr>
 <tr>
@@ -459,7 +459,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>在 Isabelle 中，¬ 结合得最紧，其次是 ∧，再次是 ∨，然后是 ⟶ 和 ⟷，后两者都向右结合；<code>=</code> 比这些联结词都结合得更紧；量词的辖域向右延伸得尽可能远。混用 ⟶ 和 ⟷ 时，请写上括号（<a href="module_02_ZH.html#priorities">2.2.2</a>、<a href="module_03_ZH.html#scope">3.2.4</a>、<a href="module_03_ZH.html#equality">3.6</a>）。</p>
+<p>在 Isabelle 的联结词中，¬ 结合得最紧，其次是 ∧，再次是 ∨，然后是优先级相同的 ⟶ 和 ⟷。这些二元联结词都向右结合；<code>=</code> 比这些联结词都结合得更紧；量词的辖域向右延伸得尽可能远。混用 ⟶ 和 ⟷ 时，请写上括号（<a href="module_02_ZH.html#priorities">2.2.2</a>、<a href="module_03_ZH.html#scope">3.2.4</a>、<a href="module_03_ZH.html#equality">3.6</a>）。</p>
 <span class="section-anchor" id="theory"></span>
 <div class="section-header"><span class="section-num">3</span><h2>理论</h2></div>
 <p>你写的所有内容都放在一个理论（theory）中。理论 <code>First</code> 存放在文件 <code>First.thy</code> 中（<a href="module_01_ZH.html#first-file">1.7.1</a>）：</p>
@@ -531,7 +531,7 @@ end
 </tr>
 <tr>
 <td><code>'a set</code></td>
-<td><code>{1, 2, 3}</code>、<code>{x. P x}</code>、<code>{}</code>、<code>UNIV</code></td>
+<td><code>{1, 2, 3}</code>、<code>{x. x &lt; 5}</code>、<code>{}</code>、<code>UNIV</code></td>
 <td><a href="module_04_ZH.html#sets-isabelle">4.1.4</a></td>
 </tr>
 <tr>
@@ -544,7 +544,7 @@ end
 <ul>
 <li>类型标注确定一个类型：<code>value &quot;2 + 3 :: nat&quot;</code>（<a href="module_01_ZH.html#first-compute">1.7.2</a>、<a href="module_08_ZH.html#terms">8.1.2</a>）。</li>
 <li><code>nat</code> 上的减法是截断的：<code>(2::nat) - 3</code> 等于 <code>0</code>（<a href="module_08_ZH.html#nat-int">8.6.1</a>）。</li>
-<li>对每个 <code>a</code>，都有 <code>a div 0 = 0</code> 和 <code>a mod 0 = a</code>（<a href="module_08_ZH.html#nat-int">8.6.1</a>）。</li>
+<li>对每个自然数或整数 <code>a</code>，都有 <code>a div 0 = 0</code> 和 <code>a mod 0 = a</code>（<a href="module_08_ZH.html#nat-int">8.6.1</a>）。</li>
 <li>Isabelle 显示负数时，在负号后面加一个空格：<code>- 1</code>（<a href="module_08_ZH.html#nat-int">8.6.1</a>）。</li>
 </ul>
 <h3 id="hol-sets">集合、关系和函数</h3>
@@ -564,7 +564,7 @@ end
 </tr>
 <tr>
 <td><code>Pow A</code>、<code>card A</code>、<code>finite A</code></td>
-<td>幂集、元素个数、有限性</td>
+<td>幂集、元素个数（无限集取 0）、有限性</td>
 <td><a href="module_04_ZH.html#finite">4.7.1</a></td>
 </tr>
 <tr>
@@ -599,12 +599,12 @@ end
 </tr>
 <tr>
 <td><code>inj f</code>、<code>surj f</code>、<code>bij f</code>、<code>inv f</code></td>
-<td>单射、满射、双射；逆函数</td>
+<td>单射、满射、双射；双射的逆函数</td>
 <td><a href="module_04_ZH.html#inverse">4.6.3</a></td>
 </tr>
 <tr>
 <td><code>inj_on f A</code>、<code>bij_betw f A B</code></td>
-<td>集合上的同样性质</td>
+<td>在 A 上为单射；从 A 到 B 为双射</td>
 <td><a href="module_04_ZH.html#inverse">4.6.3</a></td>
 </tr>
 <tr>
@@ -661,7 +661,7 @@ end
 </tr>
 <tr>
 <td><code>xs ! n</code>、<code>[m..&lt;n]</code></td>
-<td>第 n 个元素，从 0 数起；从 m 到 n − 1 的数</td>
+<td>第 n 个元素，从 0 数起；从 m 开始、小于 n 的自然数</td>
 <td><a href="module_08_ZH.html#library">8.5.1</a></td>
 </tr>
 <tr>
@@ -681,7 +681,7 @@ end
 </tr>
 </tbody>
 </table></div>
-<p><code>hd []</code> 以及超出列表末尾的 <code>xs ! n</code> 都是未指定的值：<code>value</code> 对它们求值时会因异常而停止（<a href="module_08_ZH.html#comprehension">8.5.2</a>）。</p>
+<p><code>hd []</code> 以及超出列表末尾的 <code>xs ! n</code> 都是未指定的值：<code>value</code> 对它们求值时可能因异常而停止（<a href="module_08_ZH.html#comprehension">8.5.2</a>）。</p>
 <span class="section-anchor" id="commands"></span>
 <div class="section-header"><span class="section-num">5</span><h2>命令</h2></div>
 <h3 id="commands-look">查看与计算</h3>
@@ -746,7 +746,7 @@ end
 <tr>
 <td><code>declare</code></td>
 <td><code>declare [[show_sorts]]</code></td>
-<td>设置一个选项：这里是在输出中显示类别</td>
+<td>设置一个选项：这里是在输出中显示类型类约束</td>
 <td><a href="module_08_ZH.html#classes">8.6.2</a></td>
 </tr>
 </tbody>
@@ -814,13 +814,13 @@ end
 <tr>
 <td><code>definition</code></td>
 <td>非递归的常量，只有一个等式</td>
-<td><code>f_def</code>，它不是化简规则</td>
+<td><code>f_def</code>，默认不注册为化简规则</td>
 <td><a href="module_08_ZH.html#definition">8.4.1</a></td>
 </tr>
 <tr>
 <td><code>inductive</code></td>
 <td>对一组规则封闭的最小谓词</td>
-<td><code>I.intros</code>、<code>I.induct</code>、<code>I.cases</code></td>
+<td>以下面的 <code>ev</code> 为例，得到 <code>ev.intros</code>、<code>ev.induct</code>、<code>ev.cases</code></td>
 <td><a href="module_11_ZH.html#ev">11.6.1</a></td>
 </tr>
 <tr>
@@ -930,7 +930,7 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tbody>
 </table></div>
 <h3 id="commands-test">测试</h3>
-<p>在尝试证明一个断言之前，先测试它。Isabelle/jEdit 会自动对每条新引理运行 Quickcheck；Nitpick 和 Sledgehammer 则要你自己调用。</p>
+<p>在尝试证明一个断言之前，先测试它。默认情况下，Isabelle/jEdit 会自动对新目标尝试运行 Quickcheck；Nitpick 和 Sledgehammer 则要你自己调用。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -949,9 +949,9 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tr>
 <tr>
 <td><code>nitpick</code></td>
-<td><code>[card 'a = 2]</code>、<code>[card = 6]</code>、<code>[show_consts]</code>、<code>[satisfy]</code></td>
-<td>借助 SAT 求解器搜索有限的反模型</td>
-<td><a href="module_02_ZH.html#classify">2.4</a>、<a href="module_09_ZH.html#nitpick">9.7.2</a></td>
+<td><code>[card 'a = 2]</code>、<code>[card = 6]</code>、<code>[satisfy]</code></td>
+<td>借助 SAT 求解器搜索有限的反模型；选项 <code>show_consts</code> 还会显示常量的值</td>
+<td><a href="module_02_ZH.html#classify">2.4</a>、<a href="module_03_ZH.html#types">3.8</a>、<a href="module_09_ZH.html#nitpick">9.7.2</a></td>
 </tr>
 <tr>
 <td><code>sledgehammer</code></td>
@@ -993,7 +993,7 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tr>
 </tbody>
 </table></div>
-<p>生成的代码以 <em>theory exports</em>（理论导出）的形式保存：点击消息中的链接，就能在 File Browser（文件浏览器）中打开它。</p>
+<p>生成的代码以 <strong>theory exports</strong>（理论导出文件）的形式保存：点击消息中的链接，就能在 <strong>File Browser</strong>（文件浏览器）中打开它。</p>
 <span class="section-anchor" id="methods"></span>
 <div class="section-header"><span class="section-num">6</span><h2>证明方法</h2></div>
 <h3 id="methods-simp">化简器</h3>
@@ -1048,7 +1048,7 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tr>
 </tbody>
 </table></div>
-<p>化简规则集包括 <code>fun</code> 和 <code>primrec</code> 的等式、<code>datatype</code> 的事实以及每条标记为 <code>[simp]</code> 的引理，但不包括定义：要用 <code>simp add: f_def</code> 展开定义（<a href="module_09_ZH.html#simp-rules">9.2.3</a>）。</p>
+<p>默认情况下，化简规则集包含 <code>fun</code> 和 <code>primrec</code> 的定义等式、<code>datatype</code> 提供的互异性与单射性等事实，以及标记为 <code>[simp]</code> 的引理。用 <code>definition</code> 引入的定义不会自动加入，可用 <code>simp add: f_def</code> 展开（<a href="module_09_ZH.html#simp-rules">9.2.3</a>）。</p>
 <h3 id="methods-search">逻辑、集合与搜索</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1111,12 +1111,12 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 <tbody>
 <tr>
 <td><code>linarith</code></td>
-<td><code>nat</code>、<code>int</code> 和 <code>real</code> 上的线性算术</td>
+<td><code>nat</code>、<code>int</code> 和 <code>real</code> 上的线性算术（对 <code>nat</code> 和 <code>int</code> 不完备）</td>
 <td><a href="module_09_ZH.html#arith">9.5</a></td>
 </tr>
 <tr>
 <td><code>presburger</code></td>
-<td>带量词、整除以及按常数的 <code>div</code> 和 <code>mod</code> 的线性算术</td>
+<td>自然数和整数上的线性算术，允许量词、整除以及除数为常数的 <code>div</code> 和 <code>mod</code></td>
 <td><a href="module_09_ZH.html#arith">9.5</a></td>
 </tr>
 <tr>
@@ -1126,7 +1126,7 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tr>
 </tbody>
 </table></div>
-<p>变量与变量相乘，例如 <code>x * x ≤ y * y</code>，超出了这三种方法的能力：请找一条库引理（<a href="module_09_ZH.html#find">9.6</a>）。</p>
+<p>含有变量乘积的目标，例如 <code>x * x ≤ y * y</code>，通常需要借助其他方法处理。可以找一条适用的库引理（<a href="module_09_ZH.html#find">9.6</a>）。</p>
 <h3 id="methods-rules">手工应用规则</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1176,7 +1176,7 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tr>
 </tbody>
 </table></div>
-<p>先固定，后猜测：先应用会固定变元的 <code>allI</code> 和 <code>exE</code>，再应用会产生未知量的 <code>exI</code>、<code>allE</code> 和 <code>spec</code>（<a href="module_07_ZH.html#quantifiers-order">7.6.3</a>）。</p>
+<p>常用策略是先固定，后猜测。先应用会固定变元的 <code>allI</code> 和 <code>exE</code>，再应用会产生未知量的 <code>exI</code>、<code>allE</code> 和 <code>spec</code>（<a href="module_07_ZH.html#quantifiers-order">7.6.3</a>）。</p>
 <h3 id="methods-induction">归纳与情形分析</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1189,7 +1189,7 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 <tbody>
 <tr>
 <td><code>induction n</code></td>
-<td>按 <code>n</code> 的数据类型对 <code>n</code> 做归纳</td>
+<td>按照数据类型的结构对 <code>n</code> 做归纳</td>
 <td><a href="module_05_ZH.html#induction-state">5.4.2</a></td>
 </tr>
 <tr>
@@ -1236,7 +1236,7 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 <thead>
 <tr>
 <th>规则</th>
-<th>用话说</th>
+<th>含义</th>
 <th>Isabelle</th>
 <th>陈述</th>
 </tr>
@@ -1322,13 +1322,13 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tr>
 <tr>
 <td><a href="module_06_ZH.html#quantifiers">(∀I)</a></td>
-<td>对一个新的 a 证明 P a</td>
+<td>取一个新名字 a 表示任意元素，证明 P a</td>
 <td><code>allI</code></td>
 <td><code>(⋀x. ?P x) ⟹ ∀x. ?P x</code></td>
 </tr>
 <tr>
 <td><a href="module_06_ZH.html#quantifiers">(∀E)</a></td>
-<td>由 ∀x. P x 得出任意 t 的 P t</td>
+<td>由 ∀x. P x 对任意类型合适的项 t 推出 P t</td>
 <td><code>spec</code></td>
 <td><code>∀x. ?P x ⟹ ?P ?x</code></td>
 </tr>
@@ -1346,7 +1346,7 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tr>
 <tr>
 <td><a href="module_06_ZH.html#quantifiers">(∃E)</a></td>
-<td>给见证取名为 a，假设 P a，证明目标</td>
+<td>给见证取新名字 a，假设 P a，证明不含 a 的目标</td>
 <td><code>exE</code></td>
 <td><code>⟦∃x. ?P x; ⋀x. ?P x ⟹ ?Q⟧ ⟹ ?Q</code></td>
 </tr>
@@ -1721,7 +1721,7 @@ qed
 <ul>
 <li>先试 <code>by (induction xs) auto</code>，并对函数拆开的那个参数做归纳（<a href="module_05_ZH.html#by-induction">5.4.3</a>、<a href="module_05_ZH.html#list-induction">5.5.1</a>）。</li>
 <li>在证明状态中，把 <code>⋀n.</code> 读作“对任意的 n”；归纳假设位于 <code>⟹</code> 的左边（<a href="module_05_ZH.html#induction-state">5.4.2</a>）。</li>
-<li>规则归纳作用于第一个前提，而这个前提的参数必须是变量（<a href="module_11_ZH.html#closure">11.7.1</a>、<a href="module_11_ZH.html#constants">11.7.2</a>）。</li>
+<li>这里的规则归纳作用于第一个前提。归纳所涉及的参数宜用变元表示。如果参数是常量，可以用等式保留它的取值，或在 <code>induction</code> 中显式给出该项（<a href="module_11_ZH.html#closure">11.7.1</a>、<a href="module_11_ZH.html#constants">11.7.2</a>）。</li>
 <li>各个情形以构造子（<code>Nil</code>、<code>Cons</code>、<code>0</code>、<code>Suc</code>）、规则（<code>ev_0</code>、<code>ev_SS</code>）、等式编号（<code>1</code>、<code>2</code>、<code>3</code>）命名，<code>less_induct</code> 的情形叫 <code>less</code>（<a href="module_10_ZH.html#induction-skeleton">10.6.1</a>、<a href="module_11_ZH.html#complete">11.8</a>）。</li>
 </ul>
 <p>归纳卡住时，读一读剩下的目标，比较归纳假设和结论（<a href="module_11_ZH.html#choose">11.9</a>）：</p>
@@ -1736,7 +1736,7 @@ qed
 <tbody>
 <tr>
 <td>一个没有等式能重写的项</td>
-<td>先证明缺少的引理，并标记为 <code>[simp]</code></td>
+<td>先证明缺少的引理，适合自动重写时再标记为 <code>[simp]</code></td>
 <td><a href="module_05_ZH.html#lemmas">5.5.3</a>、<a href="module_11_ZH.html#lemmas">11.3</a></td>
 </tr>
 <tr>
@@ -1756,7 +1756,7 @@ qed
 </tr>
 <tr>
 <td>规则归纳之后出现毫无意义的目标</td>
-<td>让归纳前提中只出现变量</td>
+<td>用变元和等式保留参数的约束，或用 <code>induction t rule: …</code></td>
 <td><a href="module_11_ZH.html#constants">11.7.2</a></td>
 </tr>
 <tr>
@@ -1812,13 +1812,13 @@ qed
 <tr>
 <td><strong>Query</strong>（查询）</td>
 <td>底部</td>
-<td><strong>Find Theorems</strong>（查找定理）选项卡，带 <strong>Find:</strong>输入框和<strong>Apply</strong>（应用）按钮</td>
+<td><strong>Find Theorems</strong>（查找定理）选项卡，带 <strong>Find:</strong>（查找）输入框和 <strong>Apply</strong>（应用）按钮</td>
 <td><a href="module_09_ZH.html#find">9.6</a></td>
 </tr>
 <tr>
 <td><strong>Sledgehammer</strong></td>
 <td>底部</td>
-<td><strong>Apply</strong>启动证明器，<strong>Cancel</strong>（取消）停止它们；点击一个证明即可插入</td>
+<td><strong>Apply</strong> 启动证明器，<strong>Cancel</strong>（取消）停止它们；点击一个证明即可插入</td>
 <td><a href="module_09_ZH.html#sledgehammer">9.8</a></td>
 </tr>
 <tr>
@@ -1918,7 +1918,7 @@ qed
 <td><a href="module_08_ZH.html#terms">8.1.2</a></td>
 </tr>
 <tr>
-<td>失败的证明上方出现 <code>theorem …</code></td>
+<td>失败的证明上方出现以 <code>theorem</code> 开头的一行</td>
 <td>不说明任何问题：要看红色的消息</td>
 <td><a href="module_01_ZH.html#first-refute">1.7.5</a></td>
 </tr>

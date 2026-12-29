@@ -26,22 +26,22 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 
 | 术语 | 释义 | 出处 |
 |---|---|---|
-| **半可判定的**<br>semi-decidable | 存在一个算法，对答案为“是”的每个输入都回答“是”，但对其他输入可能永远运行下去。谓词逻辑中的有效性是半可判定的。 | [3.9](module_03_ZH.html#decidability) |
+| **半可判定的**<br>semi-decidable | 存在一个算法，对答案为“是”的每个输入最终都回答“是”，对答案为“否”的输入绝不回答“是”，可以回答“否”或一直运行下去。谓词逻辑中的有效性是半可判定的。 | [3.9](module_03_ZH.html#decidability) |
 | **保持语义的**<br>semantics-preserving | 如果优化后的程序在每个状态下都与原程序含义相同，这个优化就是保持语义的，也就是正确的。 | [14.6.1](module_14_ZH.html#folding) |
 | **爆炸原理**<br>principle of explosion | 由不一致的前提或由 ⊥ 可以推出任何东西；拉丁语为 ex falso quodlibet。 | [2.6](module_02_ZH.html#consequence) |
 | **本征变元**<br>eigenvariable | 规则 (∀I) 和 (∃E) 中的名字 a。它必须是新的：这就是本征变元条件。 | [6.6](module_06_ZH.html#quantifiers) |
-| **β 归约**<br>β-reduction | 把 `λx. t` 作用于参数 a 的那一步：结果是把 t 中的 x 换成 a。 | [8.2.1](module_08_ZH.html#lambda) |
+| **β 归约**<br>β-reduction | 把 `λx. t` 作用于参数 a，结果是把 t 中每个自由出现的 x 换成 a，代入时要避免变元捕获。 | [8.2.1](module_08_ZH.html#lambda) |
 | **闭包**<br>closure | 包含 R 并具有某种性质（自反、对称或传递）的最小关系。 | [4.5.1](module_04_ZH.html#closure-def) |
 | **编译器**<br>compiler | 把一种语言的程序翻译成另一种语言的程序，这里是把算术表达式翻译成栈机代码。 | [14.4](module_14_ZH.html#compiler) |
 | **编译器正确性**<br>compiler correctness | 运行编译出的代码与源程序的含义一致：这里是 `exec (compile e) s stk = eval e s # stk`。 | [14.4.2](module_14_ZH.html#correct) |
-| **变式**<br>variant | 循环的度量：每一步都会减小的量，它表明循环会停止。 | [5.8.1](module_05_ZH.html#loop-invariant) |
+| **变式**<br>variant | 循环的度量，每次迭代都会在某个良基序下严格减小，因此循环不可能无限次迭代。 | [5.8.1](module_05_ZH.html#loop-invariant) |
 | **变元捕获**<br>variable capture | 代入的项中的变元被某个量词约束，从而改变了含义；先给约束变元改名就能避免。 | [3.5.2](module_03_ZH.html#substitution) |
 | **标准规则**<br>standard rule | 不带方法的 `proof` 所应用的规则，按目标的主联结词选定，或者是针对传给它的事实的消去规则。 | [10.2.6](module_10_ZH.html#shape-start) |
 | **并集**<br>union | A ∪ B，属于 A 或属于 B 的元素。 | [4.1.2](module_04_ZH.html#sets-ops) |
 | **补集**<br>complement | −A，该类型中不属于 A 的元素。Isabelle 中写作 `- A`。 | [4.1.2](module_04_ZH.html#sets-ops) |
 | **不变式**<br>invariant | 始终保持成立的性质。在模块 5 中指初始时成立、并被每一步保持的性质；在模块 13 中指在每个可达状态中都成立的性质；对数据结构来说，指由其操作构造出的每个值都具有的性质。 | [5.8](module_05_ZH.html#invariants), [12.5.3](module_12_ZH.html#bst-invariant), [13.3](module_13_ZH.html#invariants) |
 | **不可比较的**<br>incomparable | 如果偏序中两个元素谁也不在谁的下面，它们就是不可比较的，例如在 ⊆ 下的 {1} 和 {2}。 | [4.4.1](module_04_ZH.html#partial-orders) |
-| **不可满足的**<br>unsatisfiable | 在任何赋值下（或在任何结构中）都不为真。 | [2.4](module_02_ZH.html#classify), [3.4](module_03_ZH.html#validity) |
+| **不可满足的**<br>unsatisfiable | 命题公式在每个赋值下都为假，或谓词逻辑公式在每个结构的每个赋值下都为假。 | [2.4](module_02_ZH.html#classify), [3.4](module_03_ZH.html#validity) |
 | **不可判定的**<br>undecidable | 没有算法能对每个输入都正确回答这个问题。谓词逻辑中的有效性是不可判定的（丘奇和图灵，1936）。 | [3.9](module_03_ZH.html#decidability) |
 | **不可数的**<br>uncountable | 不是可数的，例如由康托尔的对角线论证可知，自然数的所有子集组成的集合不可数。 | [4.7.4](module_04_ZH.html#cantor) |
 | **不完备性定理**<br>incompleteness theorems | 哥德尔的定理（1931）：任何一个公理可由程序检查、并且只证明真陈述的证明系统，都不能证明关于自然数的全部真理。 | [3.9](module_03_ZH.html#decidability) |
@@ -60,7 +60,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **差集**<br>difference | A − B，属于 A 但不属于 B 的元素。 | [4.1.2](module_04_ZH.html#sets-ops) |
 | **常量**<br>constant | 指称单个对象的符号，例如 `alice` 或 0。在 Isabelle 中，指已定义或已声明的名字，与变元相对。 | [3.2](module_03_ZH.html#language) |
 | **常量折叠**<br>constant folding | 一种优化：把程序中值不依赖于状态的部分替换为它们的值，并去掉不起作用的运算。 | [14.6.1](module_14_ZH.html#folding) |
-| **冲突驱动子句学习（CDCL）**<br>CDCL (conflict-driven clause learning) | 发生冲突后，SAT 求解器添加一个子句，排除导致冲突的那组决策，使搜索不会两次犯同样的错误。 | [2.8](module_02_ZH.html#sat) |
+| **冲突驱动子句学习（CDCL）**<br>CDCL (conflict-driven clause learning) | SAT 求解器在发生冲突后学习一个子句，排除导致冲突的一组赋值。只要保留这个子句，就不会再出现这组赋值。 | [2.8](module_02_ZH.html#sat) |
 | **重叠的等式**<br>overlapping equations | 模式可以匹配同一个参数的 `fun` 等式。`fun` 使用第一个匹配的等式。 | [8.4.3](module_08_ZH.html#patterns) |
 | **重写**<br>rewriting | 反复把项中与等式左边匹配的部分替换为右边。 | [5.1.3](module_05_ZH.html#rewriting), [9.2.1](module_09_ZH.html#rewriting) |
 | **重写规则**<br>rewrite rule | 只从左往右使用的等式 l = r。 | [5.1.3](module_05_ZH.html#rewriting), [9.2.1](module_09_ZH.html#rewriting) |
@@ -85,11 +85,11 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 |---|---|---|
 | **大小**<br>size | `fun` 首先尝试的度量：对自然数是这个数本身，对列表是它的长度，对其他数据类型的值是其中带参数的构造子的个数。 | [8.7.2](module_08_ZH.html#termination-messages) |
 | **代码生成**<br>code generation | 用 `export_code` 把 HOL 中的定义翻译成 Standard ML、OCaml、Haskell 或 Scala。`value` 也使用同一套机制。 | [8.8](module_08_ZH.html#codegen) |
-| **代入**<br>substitution | φ[t/x]，把 φ 中每个自由的 x 换成项 t；也指规则 (=E)，即用相等的东西替换相等的东西。 | [3.5.2](module_03_ZH.html#substitution), [6.8](module_06_ZH.html#equality) |
+| **代入**<br>substitution | φ[t/x]，把 φ 中每个自由出现的 x 换成项 t，必要时先给约束变元改名以避免变元捕获。也指规则 (=E)，即用相等的东西替换相等的东西。 | [3.5.2](module_03_ZH.html#substitution), [6.8](module_06_ZH.html#equality) |
 | **待证目标**<br>pending goal | Isar 证明块中在 `qed` 之前仍需由 `show` 解决的目标。 | [10.2.1](module_10_ZH.html#shape-blocks) |
-| **单调的**<br>monotone | 归纳定义的规则必须是单调的：关于被定义谓词成立的事实越多，规则能推出的结论不能越少。否定形式的前提会破坏这一点。 | [11.6.4](module_11_ZH.html#versus) |
+| **单调的**<br>monotone | 归纳定义必须是单调的。增加关于被定义谓词的事实后，原先能推出的结论必须仍然能推出。前提中对该谓词的否定可能破坏单调性。 | [11.6.4](module_11_ZH.html#versus) |
 | **单射的**<br>injective | 不同的输入给出不同的输出：由 f x = f y 可以推出 x = y。Isabelle 中写作 `inj f`。 | [4.6.2](module_04_ZH.html#inj-surj) |
-| **单元传播**<br>unit propagation | DPLL 算法中的一步：如果一个子句中除一个文字外都为假，剩下的那个文字必须为真，于是给它赋值。 | [2.8](module_02_ZH.html#sat) |
+| **单元传播**<br>unit propagation | DPLL 算法中的一步。如果一个子句恰有一个文字未赋值，其余文字都为假，就给这个文字赋值使它为真。 | [2.8](module_02_ZH.html#sat) |
 | **德摩根律**<br>De Morgan's laws | ¬(A ∧ B) ≡ ¬A ∨ ¬B 以及 ¬(A ∨ B) ≡ ¬A ∧ ¬B。 | [2.5](module_02_ZH.html#equivalence) |
 | **等价关系**<br>equivalence relation | 自反、对称且传递的关系。它的等价类构成一个划分。 | [4.3](module_04_ZH.html#equivalence) |
 | **等价类**<br>equivalence class | 在一个等价关系下与 x 相关的元素组成的集合，记作 [x]。 | [4.3](module_04_ZH.html#equivalence) |
@@ -100,16 +100,16 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **递归数据类型**<br>recursive datatype | 在定义中引用自身的数据类型，例如列表、栈和树。 | [8.3.2](module_08_ZH.html#recursive) |
 | **定理**<br>theorem | 不需要任何假设就能推导出的公式。在 Isabelle 中指已证明的陈述，只有内核能创建它。 | [6.2](module_06_ZH.html#systems) |
 | **定义域**<br>domain (of a function) | 对函数 f : A → B 来说，集合 A。 | [4.6.1](module_04_ZH.html#fun-def) |
-| **DPLL 算法**<br>DPLL procedure | SAT 求解器所依据的搜索方法：单元传播、决策，以及发生冲突后回到最近的决策。 | [2.8](module_02_ZH.html#sat) |
+| **DPLL 算法**<br>DPLL procedure | 许多 SAT 求解器所依据的搜索方法，使用单元传播和决策。若发生冲突且有决策还有另一种取值未试过，就回溯到最近的一个这样的决策。 | [2.8](module_02_ZH.html#sat) |
 | **度量**<br>measure | 从递归函数的参数到自然数的函数，在每次递归调用时都严格变小。它证明了递归会终止。 | [5.7.2](module_05_ZH.html#measures), [8.7.2](module_08_ZH.html#termination-messages) |
 | **队列**<br>queue | 排队的队伍：元素从队尾加入、从队首离开，先加入的先离开。 | [12.6.2](module_12_ZH.html#queue) |
 | **对称的**<br>symmetric | 如果由 (x, y) ∈ R 可以推出 (y, x) ∈ R，关系 R 就是对称的。 | [4.2.3](module_04_ZH.html#rel-props) |
-| **对角线论证**<br>diagonal argument | 康托尔证明“没有函数 f 能把一个集合映射到其幂集上”的方法：由所有不属于 f x 的元素 x 组成的集合不是 f 的值。 | [4.7.4](module_04_ZH.html#cantor) |
+| **对角线论证**<br>diagonal argument | 康托尔证明从集合到其幂集不存在满射的方法。对任意这样的函数 f，所有不属于 f x 的元素 x 组成的集合都不是 f 的值。 | [4.7.4](module_04_ZH.html#cantor) |
 | **对偶**<br>dual | 把 ∪ 和 ∩（以及 ∅ 和 UNIV）互换得到的定律。集合定律的对偶也成立。 | [4.1.3](module_04_ZH.html#sets-laws) |
 | **对象逻辑**<br>object logic | 书写公式所用的逻辑；在 Isabelle/HOL 中是 HOL，含 ¬ ∧ ∨ ⟶ ∀ ∃ 和 =。 | [7.1.1](module_07_ZH.html#meta-pure) |
 | **多重集**<br>multiset | 不计顺序、但计每个元素出现次数的汇集；也叫袋。`mset xs` 是列表元素组成的多重集。 | [12.2.2](module_12_ZH.html#isort-spec) |
 | **多类别逻辑**<br>many-sorted logic | 类型化的逻辑：符号的每个参数和结果都有一个类别，每个变元只在一个类别的论域中取值。 | [3.8](module_03_ZH.html#types) |
-| **多态的**<br>polymorphic | 类型中含有类型变元的函数（例如 `rev :: 'a list ⇒ 'a list`）对该类型的每个实例都适用。 | [8.1.1](module_08_ZH.html#types) |
+| **多态的**<br>polymorphic | 类型中含有类型变量的函数（例如 `rev :: 'a list ⇒ 'a list`）对该类型的每个实例都适用。 | [8.1.1](module_08_ZH.html#types) |
 
 <div class="section-anchor" id="g-e"></div>
 
@@ -154,7 +154,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **高阶逻辑**<br>higher-order logic (HOL) | 一种带类型的逻辑，函数和谓词都是值，因此变元和量词可以取遍它们。它就是 Isabelle/HOL 的逻辑。 | [1.4](module_01_ZH.html#trust), [3.8](module_03_ZH.html#types) |
 | **鸽巢原理**<br>pigeonhole principle | 不存在从一个有限集合到更小集合的单射。 | [4.7.2](module_04_ZH.html#pigeonhole) |
 | **公理**<br>axiom | 没有前提的推理规则。 | [6.2](module_06_ZH.html#systems) |
-| **公平性**<br>fairness | 排除不公平运行的假设，例如“守卫一直为真的事件终究会发生”。活性的证明需要它。 | [13.8.1](module_13_ZH.html#liveness) |
+| **公平性**<br>fairness | 排除不公平运行的假设，例如“守卫一直为真的事件终究会发生”。证明活性时常常需要这类假设。 | [13.8.1](module_13_ZH.html#liveness) |
 | **公式**<br>formula | 按形成规则构造的表达式：由原子（或原子公式）、`True` 和 `False` 出发，用联结词以及（在谓词逻辑中）量词构成。 | [2.2.1](module_02_ZH.html#formation), [3.2.3](module_03_ZH.html#quantifiers) |
 | **功能正确性**<br>functional correctness | 关于程序计算出什么结果的正确性，不涉及它花多长时间、用多少内存。 | [12.1](module_12_ZH.html#verify) |
 | **构造子**<br>constructor | 构造数据类型的值的函数之一，例如列表的 `[]` 和 `#`，或者交通灯的 `Red`。 | [5.2.2](module_05_ZH.html#trees), [8.3.1](module_08_ZH.html#enumerations) |
@@ -168,7 +168,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **归纳反例**<br>counterexample to induction | 破坏不变式证明中步骤情形的一个状态和一个事件：该状态满足不变式，而这个事件使系统离开它。 | [13.5.1](module_13_ZH.html#fails) |
 | **归纳假设**<br>induction hypothesis (IH) | 归纳步骤中“结论对较小的值成立”的假设。在 Isabelle 的子目标中它位于 ⟹ 前面；在 Isar 中它是 `c.IH`。 | [5.3.1](module_05_ZH.html#principle) |
 | **规约**<br>specification | 对系统必须做什么的精确陈述，不说明怎样做。 | [1.2](module_01_ZH.html#formal), [12.1](module_12_ZH.html#verify) |
-| **规则反演**<br>rule inversion | 从事实 I t 往回推理：只有结论能与 t 匹配的规则才可能推出它，因此这些规则的前提成立。 | [11.6.3](module_11_ZH.html#inversion) |
+| **规则反演**<br>rule inversion | 从事实 I t 往回推理。每条结论能与 I t 匹配的规则给出一种可能的情形。在该情形下，相应规则的前提成立。 | [11.6.3](module_11_ZH.html#inversion) |
 | **规则归纳**<br>rule induction | 证明归纳定义推导出的一切都具有某个性质：每条规则一个情形，每个关于该谓词的前提都有一个归纳假设。在 Isabelle 中用 `rule: I.induct`。 | [11.6.2](module_11_ZH.html#rule-induction) |
 | **轨迹**<br>trace | 写成事件列表（以及它们所到达的状态）的运行。 | [13.1](module_13_ZH.html#machines) |
 
@@ -217,8 +217,8 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 |---|---|---|
 | **基本类型**<br>base type | 只是一个名字的类型，例如 `bool`、`nat` 或 `int`。 | [8.1.1](module_08_ZH.html#types) |
 | **基础情形**<br>base case | 递归定义或归纳中不用到函数本身或归纳假设的情形，例如 0 或空列表。 | [5.1.2](module_05_ZH.html#nat-functions), [5.3.1](module_05_ZH.html#principle) |
-| **基数**<br>cardinality | 有限集合 A 的元素个数，记作 |A|。Isabelle 中写作 `card A`。 | [4.7.1](module_04_ZH.html#finite) |
-| **极小元素**<br>minimal element | 偏序中没有任何元素严格位于其下的元素；极大元素则没有任何元素严格位于其上。一个偏序可以有好几个极小元素。 | [4.4.2](module_04_ZH.html#hasse) |
+| **基数**<br>cardinality | 有限集 A 的元素个数，记作 \|A\|。Isabelle 中写作 `card A`。 | [4.7.1](module_04_ZH.html#finite) |
+| **极小元素**<br>minimal element | 偏序中没有任何元素严格位于其下的元素。极大元素则没有任何元素严格位于其上。一个偏序可以有多个极小元素，也可以有多个极大元素。 | [4.4.2](module_04_ZH.html#hasse) |
 | **集合**<br>set | 由元素组成的汇集，完全由它的元素决定。在 Isabelle 中，每个集合都有元素类型，例如 `nat set`。 | [4.1.1](module_04_ZH.html#sets-notation) |
 | **计算归纳**<br>computation induction | 沿着函数 f 的递归进行的归纳：每个定义等式一个情形，每个递归调用一个归纳假设。在 Isabelle 中用 `rule: f.induct`。 | [11.5.3](module_11_ZH.html#f-induct) |
 | **计算推理**<br>calculation | Isar 中由 t₁ R t₂、t₂ R t₃……组成、每一步各有证明的链，Isabelle 由传递性从中推出 t₁ R tₙ。用 `also` 和 `finally` 书写。 | [10.4.1](module_10_ZH.html#calc-eq) |
@@ -248,18 +248,18 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 
 | 术语 | 释义 | 出处 |
 |---|---|---|
-| **康托尔定理**<br>Cantor's theorem | 没有函数能把一个集合映射到它的幂集上，所以有些集合比另一些集合更大。证明用的是对角线论证。 | [4.7.4](module_04_ZH.html#cantor) |
+| **康托尔定理**<br>Cantor's theorem | 从任何集合到它的幂集都不存在满射，因此有些集合比另一些集合更大。证明用的是对角线论证。 | [4.7.4](module_04_ZH.html#cantor) |
 | **柯里化**<br>currying | 把多参数函数写成接受第一个参数、返回关于其余参数的函数的形式，以逻辑学家哈斯凯尔·柯里（Haskell Curry）命名。 | [8.2.2](module_08_ZH.html#currying) |
 | **柯里–霍华德对应**<br>Curry–Howard correspondence | 直觉主义的证明可以读作程序：A ⟶ B 的证明是一个把 A 的证据变成 B 的证据的函数。Rocq 和 Lean 就建立在这个思想之上。 | [6.5.1](module_06_ZH.html#intuitionistic) |
 | **可达状态**<br>reachable state | 从某个初始状态出发、某条运行能够到达的状态。 | [4.5.2](module_04_ZH.html#reachability), [13.1](module_13_ZH.html#machines) |
 | **可靠性**<br>soundness | 如果一个证明系统推导出的一切都是逻辑推论，即由 Γ ⊢ A 可得 Γ ⊨ A，它就是可靠的。 | [6.3](module_06_ZH.html#soundness) |
-| **可满足但非有效的**<br>contingent | 可满足但不是重言式的公式：在真值表的某些行为真，在另一些行为假。 | [2.4](module_02_ZH.html#classify) |
-| **可满足的**<br>satisfiable | 至少在一个赋值下（或至少在一个结构中）为真。 | [2.4](module_02_ZH.html#classify), [3.4](module_03_ZH.html#validity) |
+| **可满足但非有效的**<br>contingent | 可满足但不是重言式的公式，在真值表的某些行中为真，在另一些行中为假。 | [2.4](module_02_ZH.html#classify) |
+| **可满足的**<br>satisfiable | 命题公式在某个赋值下为真，或谓词逻辑公式在某个结构的某个赋值下为真。 | [2.4](module_02_ZH.html#classify), [3.4](module_03_ZH.html#validity) |
 | **可满足性问题（SAT）**<br>SAT (satisfiability problem) | 给定一个命题公式（通常是合取范式），它是可满足的吗？ | [2.8](module_02_ZH.html#sat) |
 | **可判定的**<br>decidable | 如果有一个算法对每个输入都能给出正确答案并且总会终止，这个问题就是可判定的。 | [3.9](module_03_ZH.html#decidability) |
 | **可数的**<br>countable | 如果存在从一个集合到 ℕ 的单射，它就是可数的：它是有限的，或者它的元素可以排成 a₀、a₁、a₂…… | [4.7.3](module_04_ZH.html#countable) |
 | **可推导的**<br>derivable | Γ ⊢ A，“A 可以由 Γ 推导出”：存在一个结论为 A、所有未解除的假设都在 Γ 中的推导。 | [6.2](module_06_ZH.html#systems) |
-| **可信基**<br>trusted base | 经过验证的结果仍然依赖的一切：证明检查器，以及关于编译器、硬件和环境的假设。 | [1.2](module_01_ZH.html#formal) |
+| **可信基**<br>trusted base | 可信计算基是保证证明检查可靠所依赖的软件和硬件。要把定理应用于实际运行的系统，可能还需要关于编译器、硬件和运行环境的假设。 | [1.2](module_01_ZH.html#formal) |
 | **肯定后件**<br>affirming the consequent | 由 A ⟶ B 和 B 得出 A：一种无效的论证形式，因为常见而有了名字。 | [2.6](module_02_ZH.html#consequence) |
 | **肯定前件式**<br>modus ponens | 由 A ⟶ B 和 A 得出 B：即规则 (⟶E)，在 Isabelle 中是 `mp`。 | [2.6](module_02_ZH.html#consequence), [6.4.2](module_06_ZH.html#imp) |
 | **空集**<br>empty set | ∅，没有元素的集合。Isabelle 中写作 `{}`。 | [4.1.1](module_04_ZH.html#sets-notation) |
@@ -273,14 +273,14 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 |---|---|---|
 | **λ 抽象**<br>λ-abstraction | `λx. t`，把每个 x 映射为 t 的无名函数。 | [8.2.1](module_08_ZH.html#lambda) |
 | **LCF 方法**<br>LCF approach | 一种架构：定理是一个抽象类型的值，只有内核的推理规则能创建它们，因此证明工具中的错误不会产生错误的定理。 | [1.4](module_01_ZH.html#trust) |
-| **类别**<br>sort (in Isabelle) | 类型类的集合，写作 {c₁, …, cₙ}。类型变元可以被限制到某个类别，例如 `'a::{one, plus}`。 | [8.6.2](module_08_ZH.html#classes) |
 | **类别（多类别逻辑中）**<br>sort (in many-sorted logic) | 在多类别逻辑中是“类型”的另一个说法：符号的每个参数和结果都有一个类别。 | [3.8](module_03_ZH.html#types) |
 | **类型**<br>type | 项所代表的值的种类，例如 `nat` 或 `'a list ⇒ nat`。Isabelle 首先检查类型。 | [8.1.1](module_08_ZH.html#types) |
-| **类型变元**<br>type variable | 代表任意类型的变量，例如 `'a`，读作 alpha。 | [3.4](module_03_ZH.html#validity), [8.1.1](module_08_ZH.html#types) |
+| **类型变量**<br>type variable | 代表任意类型的变量，例如 `'a`，读作 alpha。 | [3.4](module_03_ZH.html#validity), [8.1.1](module_08_ZH.html#types) |
 | **类型标注**<br>type annotation | `t :: τ` 告诉 Isabelle：t 的类型是 τ，例如 `value "2 + 3 :: nat"`。 | [1.7.2](module_01_ZH.html#first-compute), [8.1.2](module_08_ZH.html#terms) |
 | **类型构造子**<br>type constructor | 由其他类型构造出类型的名字，例如 `list` 或 `option`；它写在参数之后，例如 `nat list`。 | [8.1.1](module_08_ZH.html#types) |
-| **类型合一**<br>type unification | 寻找使两个类型相等的类型。失败时 Isabelle 报告“Type unification failed”。 | [8.1.4](module_08_ZH.html#type-errors) |
+| **类型合一**<br>type unification | 为类型变量寻找代换，使两个类型相同。失败时 Isabelle 报告“Type unification failed”（类型合一失败）。 | [8.1.4](module_08_ZH.html#type-errors) |
 | **类型类**<br>type class | 提供某些运算（有时还附带定律）的一组类型，有名字，例如 `plus`、`numeral` 和 `linorder`。 | [8.6.2](module_08_ZH.html#classes) |
+| **类型类约束**<br>sort (in Isabelle) | 一组类型类，记作 {c₁, …, cₙ}。可以给类型变量加上这样的约束，例如 `'a::{one, plus}`。 | [8.6.2](module_08_ZH.html#classes) |
 | **类型推断**<br>type inference | 根据项中常量的类型算出项的每一部分的类型。 | [8.1.2](module_08_ZH.html#terms) |
 | **累加器**<br>accumulator | 函数在计算过程中用来逐步收集结果的参数。关于这类函数的归纳通常需要 `arbitrary:`。 | [11.1.1](module_11_ZH.html#running-total) |
 | **理论**<br>theory | 包含定义、陈述和证明的 Isabelle 文件，就像编程语言中的模块。理论 T 存放在文件 T.thy 中。 | [1.7](module_01_ZH.html#first) |
@@ -288,7 +288,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **联结词**<br>connective | 由较小的公式构成较大公式的符号：¬、∧、∨、⟶ 和 ⟷。 | [2.1](module_02_ZH.html#connectives) |
 | **良基的**<br>well-founded | 如果一个关系没有无限下降链，它就是良基的。Isabelle 中写作 `wf r`。 | [4.4.3](module_04_ZH.html#well-founded) |
 | **良基归纳法**<br>well-founded induction | 沿任意良基关系进行的归纳；结构归纳法和强归纳法都是它的特例。 | [5.6](module_05_ZH.html#strong) |
-| **良序**<br>well-order | 没有无限下降链的线性序，例如 `nat` 上的 <。`less_induct` 对它成立。 | [11.8](module_11_ZH.html#complete) |
+| **良序**<br>well-order | 不存在无限严格下降链的线性序，例如 `nat` 上的 ≤。`less_induct` 使用相应的严格序。 | [11.8](module_11_ZH.html#complete) |
 | **量词**<br>quantifier | ∀（“对所有”）或 ∃（“存在”）；它在自己的辖域中约束一个变元。 | [3.2.3](module_03_ZH.html#quantifiers) |
 | **列表**<br>list | 要么是空列表 `[]`，要么是 `x # xs`，即头部 x 放在尾部 xs 前面。列表的所有元素属于同一类型。 | [5.2.1](module_05_ZH.html#lists) |
 | **列表推导式**<br>list comprehension | `[e. x ← xs, P x]`，xs 中满足 P x 的元素 x 所对应的 e 的值组成的列表。 | [8.5.2](module_08_ZH.html#comprehension) |
@@ -296,7 +296,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **论域**<br>domain (of a structure) | 变元取值范围所在的那个非空对象集合。 | [3.3](module_03_ZH.html#structures) |
 | **论证**<br>argument | 由前提和结论组成。如果结论是前提的逻辑推论，论证就是有效的。 | [2.6](module_02_ZH.html#consequence) |
 | **逻辑等价**<br>logical equivalence | φ ≡ ψ：两个公式在每个赋值下真值都相同。 | [2.5](module_02_ZH.html#equivalence) |
-| **逻辑推论**<br>logical consequence | 如果使所有 φᵢ 为真的每个赋值（或结构）也使 ψ 为真，ψ 就是 φ₁, …, φₙ 的逻辑推论，记作 φ₁, …, φₙ ⊨ ψ。 | [2.6](module_02_ZH.html#consequence), [3.4](module_03_ZH.html#validity) |
+| **逻辑推论**<br>logical consequence | 如果使所有 φᵢ 为真的每个赋值都使 ψ 为真，ψ 就是 φ₁, …, φₙ 的逻辑推论，记作 φ₁, …, φₙ ⊨ ψ。在谓词逻辑中，要考虑每个结构和每个变元赋值。 | [2.6](module_02_ZH.html#consequence), [3.4](module_03_ZH.html#validity) |
 
 <div class="section-anchor" id="g-m"></div>
 
@@ -314,7 +314,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **命题逻辑**<br>propositional logic | 关于“非”“并且”“或者”“蕴涵”“当且仅当”这些联结词作用于命题的逻辑。 | [2.1](module_02_ZH.html#connectives) |
 | **模式**<br>mode | 每个证明状态的第一行：陈述一个断言后是 `proof (prove)`，在证明块内是 `proof (state)`，拾取事实后是 `proof (chain)`。它告诉你下一步可以写什么。 | [10.2.1](module_10_ZH.html#shape-blocks) |
 | **模式匹配**<br>pattern matching | 根据参数的形状选择等式：每个等式的左边含有一个模式，例如 `Red` 或 `x # xs`。 | [8.3.1](module_08_ZH.html#enumerations) |
-| **模型**<br>model | 使一个公式为真的赋值或结构。 | [2.4](module_02_ZH.html#classify), [3.3](module_03_ZH.html#structures) |
+| **模型**<br>model | 在命题逻辑中，指使公式为真的赋值。在谓词逻辑中，指使公式为真的结构，若有自由变元，还要给出它们的赋值。 | [2.4](module_02_ZH.html#classify), [3.3](module_03_ZH.html#structures) |
 | **模型检测**<br>model checking | 遍历有限模型的每个可达状态来检查一条性质；结果是“成立”或一条反例轨迹。做这件事的程序叫模型检测器，例如 SPIN 或 TLC。 | [1.3](module_01_ZH.html#landscape), [13.1](module_13_ZH.html#machines) |
 | **目标**<br>goal | 仍有待证明的陈述。 | [1.7.3](module_01_ZH.html#first-prove) |
 
@@ -329,7 +329,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **逆否命题**<br>contrapositive | A ⟶ B 的逆否命题是 ¬B ⟶ ¬A。两者意思相同，所以证明了一个也就证明了另一个。 | [6.1](module_06_ZH.html#informal) |
 | **逆关系**<br>converse (of a relation) | R⁻¹，把 R 中的每个有序对反过来。Isabelle 中写作 `r¯`。 | [4.2.4](module_04_ZH.html#rel-ops) |
 | **逆函数**<br>inverse | 如果对所有 a 和 b 都有 g (f a) = a 且 f (g b) = b，g 就是 f : A → B 的逆函数。函数有逆函数当且仅当它是双射；Isabelle 中写作 `inv f`。 | [4.6.3](module_04_ZH.html#inverse) |
-| **逆命题**<br>converse (of an implication) | A ⟶ B 的逆命题是 B ⟶ A，两者意思不同。误证逆命题是常见的错误。 | [6.1](module_06_ZH.html#informal) |
+| **逆命题**<br>converse (of an implication) | A ⟶ B 的逆命题是 B ⟶ A。两者一般不等价。误证逆命题是常见的错误。 | [6.1](module_06_ZH.html#informal) |
 | **Nitpick**<br>Nitpick | Isabelle 的反例搜索器：它借助 SAT 求解器寻找一个使断言为假的有限模型。 | [2.4](module_02_ZH.html#classify), [9.7.2](module_09_ZH.html#nitpick) |
 | **NP 完全的**<br>NP-complete | 属于 NP、并且 NP 中每个问题都能高效地转化为它的问题。SAT 是第一个被证明为 NP 完全的问题（库克，1971）。 | [2.8](module_02_ZH.html#sat) |
 
@@ -340,13 +340,13 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | 术语 | 释义 | 出处 |
 |---|---|---|
 | **排列**<br>permutation | 如果列表 ys 与 xs 含有相同的元素、每个元素出现的次数也相同，即 `mset ys = mset xs`，ys 就是 xs 的一个排列。 | [12.2.2](module_12_ZH.html#isort-spec) |
-| **排中律**<br>law of excluded middle | A ∨ ¬A：每个命题非真即假。自然演绎只有借助 (RAA) 才能推出它。 | [2.4](module_02_ZH.html#classify), [6.5](module_06_ZH.html#classical) |
-| **判定过程**<br>decision procedure | 对某一类公式中的每一个都能判定其是否成立、成立时还能给出证明的程序，例如 `linarith`。 | [9.5](module_09_ZH.html#arith) |
+| **排中律**<br>law of excluded middle | A ∨ ¬A。每个命题非真即假。在本系列的自然演绎系统中，推导这条定律需要 (RAA) 或等价的经典规则。 | [2.4](module_02_ZH.html#classify), [6.5](module_06_ZH.html#classical) |
+| **判定过程**<br>decision procedure | 能判定某一类公式中每个公式是否成立的程序。在 Isabelle 中，判定过程还能证明其中有效的公式。例如 `presburger` 可判定 Presburger 算术。 | [9.5](module_09_ZH.html#arith) |
 | **判定问题**<br>decision problem | 关于输入的是非问题，例如“这个数是素数吗？”；作为集合，它是 ℕ 的一个子集。 | [4.7.4](module_04_ZH.html#cantor) |
 | **陪域**<br>codomain | 对函数 f : A → B 来说，集合 B。 | [4.6.1](module_04_ZH.html#fun-def) |
 | **匹配**<br>matching | 为等式中的变元找到项，使等式左边与目标的某一部分完全相同：这是只朝一个方向进行的合一。 | [9.2.1](module_09_ZH.html#rewriting) |
-| **偏序**<br>partial order | 自反、反对称且传递的关系，例如 ⊆ 或整除。 | [4.4.1](module_04_ZH.html#partial-orders) |
-| **Presburger 算术**<br>Presburger arithmetic | 整数和自然数上的线性算术，带量词、整除以及按常数的 `div` 和 `mod`。它是可判定的，`presburger` 可以判定它。 | [9.5](module_09_ZH.html#arith) |
+| **偏序**<br>partial order | 自反、反对称且传递的关系，例如集合之间的 ⊆ 或正整数上的整除关系。 | [4.4.1](module_04_ZH.html#partial-orders) |
+| **Presburger 算术**<br>Presburger arithmetic | 整数和自然数上的线性算术，允许使用量词、被常数整除的关系，以及以常数为除数的 `div` 和 `mod`。它是可判定的，`presburger` 可以判定它。 | [9.5](module_09_ZH.html#arith) |
 
 <div class="section-anchor" id="g-q"></div>
 
@@ -365,7 +365,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **全函数**<br>total (function) | 对每个参数都有值的函数是全函数。HOL 中的每个函数都是全函数。 | [4.6.1](module_04_ZH.html#fun-def), [5.7.1](module_05_ZH.html#why-terminate) |
 | **全集**<br>universe | 某个类型所有元素组成的集合。Isabelle 称之为 `UNIV`。 | [4.1.1](module_04_ZH.html#sets-notation) |
 | **全序**<br>total order | 同时也是完全关系的偏序；也叫线性序（Isabelle 中的 `linorder`）。 | [4.4.1](module_04_ZH.html#partial-orders) |
-| **确认**<br>validation | 检查规约描述的是否正是真正想要的东西：“我们构建的是否是正确的产品？”。 | [1.2](module_01_ZH.html#formal) |
+| **确认**<br>validation | 检查规约描述的是否正是实际需求。“我们构建的是否是正确的产品？” | [1.2](module_01_ZH.html#formal) |
 | **Quickcheck**<br>Quickcheck | Isabelle 的测试工具：它把断言当作程序，在自由变元的许多较小值上运行，并报告反例。 | [1.7.5](module_01_ZH.html#first-refute), [9.7.1](module_09_ZH.html#quickcheck) |
 
 <div class="section-anchor" id="g-r"></div>
@@ -374,7 +374,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 
 | 术语 | 释义 | 出处 |
 |---|---|---|
-| **容斥原理**<br>inclusion–exclusion | 对有限集合，|A ∪ B| = |A| + |B| − |A ∩ B|：两个基数之和把公共元素算了两次。 | [4.7.1](module_04_ZH.html#finite) |
+| **容斥原理**<br>inclusion–exclusion | 对有限集有 \|A ∪ B\| = \|A\| + \|B\| − \|A ∩ B\|。两个基数之和把公共元素算了两次。 | [4.7.1](module_04_ZH.html#finite) |
 
 <div class="section-anchor" id="g-s"></div>
 
@@ -387,7 +387,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **实例**<br>instance | 属于某个类型类的类型：`nat` 和 `int` 都是类型类 `plus` 的实例。 | [8.6.2](module_08_ZH.html#classes) |
 | **实现**<br>implementation | 实际完成工作的程序：它说明怎样计算结果。 | [12.1](module_12_ZH.html#verify) |
 | **事件**<br>event | 状态机的一类步骤，例如按下按钮。当它的守卫成立时可以发生，并按它的效果改变状态。 | [13.1](module_13_ZH.html#machines) |
-| **事实**<br>fact | 在 Isar 中，证明可以使用的已证明陈述：假设、`have` 或 `show` 的结果，或者引理。 | [10.3.1](module_10_ZH.html#facts-then) |
+| **事实**<br>fact | 在 Isar 中，证明可以使用的陈述，例如假设、`have` 或 `show` 的结果，或者引理。 | [10.3.1](module_10_ZH.html#facts-then) |
 | **守卫**<br>guard | （1）在含有多类对象的论域中，说明一个对象属于哪一类的谓词，例如 `user`（模块 3）。（2）状态机中某个事件可以发生的条件（模块 13）。 | [3.7](module_03_ZH.html#specifications), [13.1](module_13_ZH.html#machines) |
 | **数据精化**<br>data refinement | 证明一个具体数据结构实现了一个抽象模型：借助抽象函数和不变式，每个具体操作都与相应的抽象操作对应。 | [12.6.1](module_12_ZH.html#refine-pattern) |
 | **数据类型**<br>datatype | 其值由构造子构造的类型；以不同方式构造的值互不相同。用 `datatype` 命令定义。 | [5.2.2](module_05_ZH.html#trees), [8.3.1](module_08_ZH.html#enumerations) |
@@ -433,7 +433,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **尾递归的**<br>tail-recursive | 如果递归调用是函数做的最后一件事，函数就是尾递归的，它可以像循环一样运行。 | [11.1.1](module_11_ZH.html#running-total) |
 | **未解除的假设**<br>open assumption | 下方没有任何规则解除的假设。推导的结论只依赖于它的未解除的假设。 | [6.4.2](module_06_ZH.html#imp) |
 | **未解释的**<br>uninterpreted | 像用 `consts` 那样只声明而不定义：关于这类符号的引理，只有在无论它们表示什么都成立时，Isabelle 才能证明。 | [3.8](module_03_ZH.html#types) |
-| **未指定的**<br>unspecified | 全函数的一个一无所知的值，例如 `hd []`；`value` 对它求值时会因异常而停止。 | [8.4.3](module_08_ZH.html#patterns) |
+| **未指定的**<br>unspecified | 全函数的某个取值，定义未规定它具体是什么，例如 `hd []` 的值。用 `value` 对它求值时会因异常而停止。 | [8.4.3](module_08_ZH.html#patterns) |
 | **谓词**<br>predicate | 对对象成立或不成立的性质或关系。在 Isabelle 中是返回 `bool` 的函数，例如 `P :: 'a ⇒ bool`。 | [3.1](module_03_ZH.html#beyond), [3.8](module_03_ZH.html#types) |
 | **谓词符号**<br>predicate symbol | 指称性质或关系的符号，例如 `admin` 或 <。 | [3.2](module_03_ZH.html#language) |
 | **谓词逻辑**<br>predicate logic | 加上了项、谓词以及量词 ∀ 和 ∃ 的命题逻辑；也叫一阶逻辑。 | [3.1](module_03_ZH.html#beyond) |
@@ -450,9 +450,9 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **析取范式**<br>disjunctive normal form (DNF) | 文字合取的析取，例如 (A ∧ ¬B) ∨ (¬A ∧ C) ∨ D。 | [2.7.2](module_02_ZH.html#cnf-dnf) |
 | **析取三段论**<br>disjunctive syllogism | 由 A ∨ B 和 ¬A 得出 B：一种有效的论证形式。 | [2.6](module_02_ZH.html#consequence) |
 | **辖域**<br>scope | 公式中量词的变元指向该量词的那一部分。在 Isabelle 中，辖域向右延伸得尽可能远。 | [3.2.4](module_03_ZH.html#scope) |
-| **线性算术**<br>linear arithmetic | 由变元、数、+、−、=、<、≤ 和联结词构成的公式，其中变元可以乘以数，但不能乘以另一个变元。`linarith` 可以判定它。 | [9.5](module_09_ZH.html#arith) |
+| **线性算术**<br>linear arithmetic | 由变元、数、+、−、=、<、≤ 和联结词构成的公式，其中变元可以乘以数，但变元之间不能相乘。`linarith` 可以证明许多这类目标，但对 `nat` 和 `int` 并不完备。 | [9.5](module_09_ZH.html#arith) |
 | **项**<br>term | 指称一个对象的表达式：变元、常量，或者作用于项的函数。在 HOL 中每个表达式都是项，公式也不例外。 | [3.2.1](module_03_ZH.html#terms), [8.1.2](module_08_ZH.html#terms) |
-| **像**<br>image | 与 S 中某个元素有关系 R 的所有元素组成的集合，或者 f 在 S 上的所有值。Isabelle 中写作 ```r `` S``` 和 `` f ` A ``。 | [4.2.4](module_04_ZH.html#rel-ops), [4.6.1](module_04_ZH.html#fun-def) |
+| **像**<br>image | S 在关系 R 下的像由所有满足以下条件的 y 组成：存在 x ∈ S 使得 (x, y) ∈ R。S 在函数 f 下的像由 f 在 S 上的所有取值组成。Isabelle 中分别写作 ```r `` S``` 和 `` f ` S ``。 | [4.2.4](module_04_ZH.html#rel-ops), [4.6.1](module_04_ZH.html#fun-def) |
 | **消去规则**<br>elimination rule | 说明如何使用含某个联结词的公式的规则。在 Isabelle 中，它的主前提含有该联结词，与 `erule` 一起使用。 | [6.4](module_06_ZH.html#connectives), [7.2.3](module_07_ZH.html#rules-shapes) |
 | **效果**<br>effect | 事件如何改变状态机的状态。 | [13.1](module_13_ZH.html#machines) |
 | **新的**<br>fresh | 如果一个名字不在规则禁止的地方（结论、被量化的公式或未解除的假设中）自由出现，它就是新的。 | [6.6](module_06_ZH.html#quantifiers) |
@@ -469,7 +469,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | 术语 | 释义 | 出处 |
 |---|---|---|
 | **严格序**<br>strict order | 反自反且传递的关系，例如 <。 | [4.4.1](module_04_ZH.html#partial-orders) |
-| **验证**<br>verification | 表明一个实现满足它的规约：“我们是否在正确地构建产品？”。 | [1.2](module_01_ZH.html#formal) |
+| **验证**<br>verification | 表明实现满足规约。“我们是否在正确地构建产品？” | [1.2](module_01_ZH.html#formal) |
 | **一致的**<br>consistent | 如果一组需求的合取是可满足的，即某个赋值使它们全部为真，这组需求就是一致的。 | [2.9](module_02_ZH.html#requirements) |
 | **引理**<br>lemma | 有待证明的陈述，在 Isabelle 中用 `lemma` 陈述。`theorem` 和 `corollary` 的意思相同。 | [1.7.3](module_01_ZH.html#first-prove) |
 | **引入规则**<br>introduction rule | 说明如何证明含某个联结词的公式的规则，与 `rule` 一起使用。对归纳定义来说，指它的定义规则之一。 | [6.4](module_06_ZH.html#connectives), [7.2.3](module_07_ZH.html#rules-shapes), [11.6](module_11_ZH.html#inductive) |
@@ -489,7 +489,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **原始递归**<br>primitive recursion | 每个构造子一个等式、递归调用只作用于参数的直接组成部分的递归。`primrec` 只接受这种形式。 | [8.4.2](module_08_ZH.html#fun-primrec) |
 | **原子公式**<br>atomic formula | 谓词逻辑中作用于项的谓词 P t₁ … tₙ，或者项之间的等式 t₁ = t₂。 | [3.2.2](module_03_ZH.html#atoms) |
 | **原子命题（原子）**<br>atom (atomic proposition) | 不由其他命题构成的命题，写成一个名字，例如 A 或 `fire`。 | [2.1](module_02_ZH.html#connectives) |
-| **约束变元**<br>bound variable | 处在关于该变元的量词辖域中的变元出现。在整个辖域中给它改名不改变含义。 | [3.2.4](module_03_ZH.html#scope) |
+| **约束变元**<br>bound variable | 受量词约束的变元出现。把量词中的变元和它所约束的每一处出现一起换成一个新名字，含义不变。 | [3.2.4](module_03_ZH.html#scope) |
 | **运行**<br>run | 从初始状态出发、沿着迁移关系前进的状态序列。 | [13.1](module_13_ZH.html#machines) |
 | **蕴涵**<br>implication | A ⟶ B，读作“A 蕴涵 B”或“如果 A，那么 B”：只有在 A 为真而 B 为假时才为假。 | [2.1](module_02_ZH.html#connectives) |
 
@@ -519,7 +519,7 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **值**<br>value | 不能再被任何等式重写的项：求值的结果。 | [5.1.3](module_05_ZH.html#rewriting) |
 | **值域**<br>range | 整个定义域的像，即 f 的所有值。Isabelle 中写作 `range f`。 | [4.6.1](module_04_ZH.html#fun-def) |
 | **置换规则**<br>permutative rule | 两边只在变元顺序上不同的重写规则，例如交换律。化简器只用它把项排成固定的顺序。 | [9.3.4](module_09_ZH.html#loops) |
-| **终止性**<br>termination | 函数的每次求值都会停止。`fun` 只有在用度量证明了终止性之后才接受递归定义。 | [5.7.1](module_05_ZH.html#why-terminate) |
+| **终止性**<br>termination | 函数的每次求值都会停止。`fun` 先用递减的度量或度量的字典序组合证明终止性，再接受递归定义。 | [5.7.1](module_05_ZH.html#why-terminate) |
 | **终止序**<br>termination order | `fun` 证明终止性之后报告的度量或度量的字典序组合，例如 `size <*mlex*> {}`。 | [5.7.2](module_05_ZH.html#measures), [8.7.2](module_08_ZH.html#termination-messages) |
 | **主联结词**<br>main connective | 公式语法树根部的联结词；公式以它命名，也由它决定可以使用哪些规则。 | [2.2.1](module_02_ZH.html#formation), [6.4](module_06_ZH.html#connectives) |
 | **主前提**<br>major premise | 消去规则或析构规则的第一个前提，即含有联结词的那个前提。 | [7.2.3](module_07_ZH.html#rules-shapes) |
@@ -534,6 +534,6 @@ lead: 本系列定义的每一个术语，按汉语拼音排序，附简短的�
 | **自反的**<br>reflexive | 如果 A 中每个元素都与自身相关，关系在 A 上就是自反的。 | [4.2.3](module_04_ZH.html#rel-props) |
 | **自然数**<br>natural numbers | 0、1、2……，由 0 和后继 `Suc` 构造；即类型 `nat`。 | [5.1.1](module_05_ZH.html#peano) |
 | **自然演绎**<br>natural deduction | 对每个联结词都有引入规则和消去规则、可以作出假设并解除假设的证明系统。Isabelle 就是围绕它设计的。 | [6.4](module_06_ZH.html#connectives) |
-| **自由变元**<br>free variable | 不受任何量词约束的变元出现；在 Isabelle 中，指不是常量的名字。引理中的自由变元隐含地是全称的。 | [3.2.4](module_03_ZH.html#scope), [8.1.2](module_08_ZH.html#terms) |
+| **自由变元**<br>free variable | 不受任何量词约束的变元出现。在 Isabelle 中，自由变元是没有被约束的变元，与常量有别。引理中的自由变元隐含地受全称量词约束。 | [3.2.4](module_03_ZH.html#scope), [8.1.2](module_08_ZH.html#terms) |
 | **组合式的**<br>compositional | 如果每个结点的含义都由其子结点的含义算出，这种语义就是组合式的。 | [14.2.2](module_14_ZH.html#eval) |
 | **最小元素**<br>least element | 在偏序中位于所有元素之下的元素；最大元素则位于所有元素之上。 | [4.4.2](module_04_ZH.html#hasse) |

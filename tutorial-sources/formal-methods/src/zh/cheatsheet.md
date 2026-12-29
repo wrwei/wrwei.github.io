@@ -26,7 +26,7 @@ lead: 把整个系列浓缩在一页上：符号怎样输入、怎样读，命�
 | λ | `%` | `\lambda` | 无名函数 | [8.2.1](module_08_ZH.html#lambda) |
 | ⟹ | `==>` | `\Longrightarrow` | 由……推出（Pure） | [7.1.1](module_07_ZH.html#meta-pure) |
 | ⋀ | `!!` | `\And` | 对任意的……（Pure） | [7.1.1](module_07_ZH.html#meta-pure) |
-| ≡ | `==` | `\equiv` | 定义为（Pure） | [7.1.1](module_07_ZH.html#meta-pure) |
+| ≡ | `==` | `\equiv` | 元等式，在定义中读作“定义为”（Pure） | [7.1.1](module_07_ZH.html#meta-pure) |
 | ⟦ ⟧ | `[\|` 和 `\|]` | | 规则的前提 | [7.1.1](module_07_ZH.html#meta-pure) |
 | ∈ | `:` | `\in` | 是……的元素 | [4.1.4](module_04_ZH.html#sets-isabelle) |
 | ∉ | `~:` | `\notin` | 不是……的元素 | [4.1.4](module_04_ZH.html#sets-isabelle) |
@@ -68,16 +68,16 @@ lead: 把整个系列浓缩在一页上：符号怎样输入、怎样读，命�
 | x R y | “x 与 y 有关系 R” | [4.2.2](module_04_ZH.html#rel-def) |
 | g ∘ f | “g 在 f 之后” | [4.6.3](module_04_ZH.html#inverse) |
 | `Suc n` | “n 的后继” | [5.1.1](module_05_ZH.html#peano) |
-| `x # xs` | “x 追加到 xs” | [5.2.1](module_05_ZH.html#lists) |
+| `x # xs` | “把 x 放到 xs 的最前面” | [5.2.1](module_05_ZH.html#lists) |
 | `'a list` | “阿尔法列表” | [5.2.1](module_05_ZH.html#lists) |
 | ∀m < n. P(m) | “对所有小于 n 的 m，P(m) 成立” | [5.6](module_05_ZH.html#strong) |
 | Γ ⊢ A | “Γ 推导出 A”，“A 可由 Γ 推导出” | [6.2](module_06_ZH.html#systems) |
-| ⊥ | “bottom”或“falsum”；Isabelle 写作 `False` | [6.4.5](module_06_ZH.html#not) |
+| ⊥ | “假”（bottom 或 falsum）；Isabelle 写作 `False` | [6.4.5](module_06_ZH.html#not) |
 | `A ⟹ B` | “由 A 推出 B” | [7.1.1](module_07_ZH.html#meta-pure) |
 | `⟦A₁; A₂; …; Aₙ⟧ ⟹ C` | “由前提 A₁ 到 Aₙ 推出结论 C” | [7.1.1](module_07_ZH.html#meta-pure) |
 | `⋀x. P x` | “对任意的 x，P x 成立” | [7.1.1](module_07_ZH.html#meta-pure) |
-| `a ≡ b` | “a 定义为 b” | [7.1.1](module_07_ZH.html#meta-pure) |
-| `?P` | 图式变量：可以用任何项替换它 | [7.2.1](module_07_ZH.html#rules-thm) |
+| `a ≡ b` | “a 等于 b”，在定义中读作“a 定义为 b” | [7.1.1](module_07_ZH.html#meta-pure) |
+| `?P` | 图式变量：可用类型和作用域符合要求的项实例化 | [7.2.1](module_07_ZH.html#rules-thm) |
 | `t :: τ` | “t 的类型是 τ” | [8.1.1](module_08_ZH.html#types) |
 | `λx. x + 1` | “lambda x，x 加 1” | [8.2.1](module_08_ZH.html#lambda) |
 | `?thesis` | “the thesis”（论题）：正在证明的陈述 | [10.2.5](module_10_ZH.html#shape-assms) |
@@ -86,7 +86,7 @@ lead: 把整个系列浓缩在一页上：符号怎样输入、怎样读，命�
 | `'a::linorder` | “类型类 linorder 中的任意类型 'a” | [12.2.1](module_12_ZH.html#isort-program) |
 | `∀y∈set ys. P y` | “对 ys 中的每个 y，P y 成立” | [12.2.2](module_12_ZH.html#isort-spec) |
 
-在 Isabelle 中，¬ 结合得最紧，其次是 ∧，再次是 ∨，然后是 ⟶ 和 ⟷，后两者都向右结合；`=` 比这些联结词都结合得更紧；量词的辖域向右延伸得尽可能远。混用 ⟶ 和 ⟷ 时，请写上括号（[2.2.2](module_02_ZH.html#priorities)、[3.2.4](module_03_ZH.html#scope)、[3.6](module_03_ZH.html#equality)）。
+在 Isabelle 的联结词中，¬ 结合得最紧，其次是 ∧，再次是 ∨，然后是优先级相同的 ⟶ 和 ⟷。这些二元联结词都向右结合；`=` 比这些联结词都结合得更紧；量词的辖域向右延伸得尽可能远。混用 ⟶ 和 ⟷ 时，请写上括号（[2.2.2](module_02_ZH.html#priorities)、[3.2.4](module_03_ZH.html#scope)、[3.6](module_03_ZH.html#equality)）。
 
 ## 理论 {#theory}
 
@@ -128,12 +128,12 @@ end
 | `'a × 'b` | `(3, True)` | [8.1.1](module_08_ZH.html#types) |
 | `'a option` | `None`、`Some 5` | [8.1.1](module_08_ZH.html#types) |
 | `'a ⇒ 'b` | `Suc`、`rev` | [8.1.1](module_08_ZH.html#types) |
-| `'a set` | `{1, 2, 3}`、`{x. P x}`、`{}`、`UNIV` | [4.1.4](module_04_ZH.html#sets-isabelle) |
+| `'a set` | `{1, 2, 3}`、`{x. x < 5}`、`{}`、`UNIV` | [4.1.4](module_04_ZH.html#sets-isabelle) |
 | `string` | `''x''`；`char list` 的另一个名字 | [14.2.1](module_14_ZH.html#syntax) |
 
 - 类型标注确定一个类型：`value "2 + 3 :: nat"`（[1.7.2](module_01_ZH.html#first-compute)、[8.1.2](module_08_ZH.html#terms)）。
 - `nat` 上的减法是截断的：`(2::nat) - 3` 等于 `0`（[8.6.1](module_08_ZH.html#nat-int)）。
-- 对每个 `a`，都有 `a div 0 = 0` 和 `a mod 0 = a`（[8.6.1](module_08_ZH.html#nat-int)）。
+- 对每个自然数或整数 `a`，都有 `a div 0 = 0` 和 `a mod 0 = a`（[8.6.1](module_08_ZH.html#nat-int)）。
 - Isabelle 显示负数时，在负号后面加一个空格：`- 1`（[8.6.1](module_08_ZH.html#nat-int)）。
 
 ### 集合、关系和函数 {#hol-sets}
@@ -141,15 +141,15 @@ end
 | 写法 | 含义 | 章节 |
 |---|---|---|
 | `{x ∈ {0..10}. x mod 3 = (0::nat)}` | 集合中满足某个条件的元素 | [4.1.4](module_04_ZH.html#sets-isabelle) |
-| `Pow A`、`card A`、`finite A` | 幂集、元素个数、有限性 | [4.7.1](module_04_ZH.html#finite) |
+| `Pow A`、`card A`、`finite A` | 幂集、元素个数（无限集取 0）、有限性 | [4.7.1](module_04_ZH.html#finite) |
 | `r O s`、`r¯` | 关系的复合与逆 | [4.2.4](module_04_ZH.html#rel-ops) |
 | ```r `` S``` | 集合 S 在 r 下的像 | [4.2.4](module_04_ZH.html#rel-ops) |
 | `refl_on A r`、`sym r`、`trans r` | 在 A 上自反、对称、传递 | [4.2.4](module_04_ZH.html#rel-ops) |
 | `equiv A r`、`A // r` | A 上的等价关系；它的等价类组成的集合 | [4.3](module_04_ZH.html#equivalence) |
 | `wf r` | r 是良基的 | [4.4.3](module_04_ZH.html#well-founded) |
 | `r⇧+`、`r⇧*` | 传递闭包和自反传递闭包 | [4.5.1](module_04_ZH.html#closure-def) |
-| `inj f`、`surj f`、`bij f`、`inv f` | 单射、满射、双射；逆函数 | [4.6.3](module_04_ZH.html#inverse) |
-| `inj_on f A`、`bij_betw f A B` | 集合上的同样性质 | [4.6.3](module_04_ZH.html#inverse) |
+| `inj f`、`surj f`、`bij f`、`inv f` | 单射、满射、双射；双射的逆函数 | [4.6.3](module_04_ZH.html#inverse) |
+| `inj_on f A`、`bij_betw f A B` | 在 A 上为单射；从 A 到 B 为双射 | [4.6.3](module_04_ZH.html#inverse) |
 | `g ∘ f`、`range f` | 复合；f 的所有值组成的集合 | [4.6.3](module_04_ZH.html#inverse)、[4.7.4](module_04_ZH.html#cantor) |
 | `f(a := v)` | 除了把 a 映射为 v 以外与 f 相同的函数 | [14.2.2](module_14_ZH.html#eval) |
 
@@ -163,12 +163,12 @@ end
 | `foldr f xs e` | 用 f 从右往左把所有元素合并起来 | [8.5.1](module_08_ZH.html#library) |
 | `zip xs ys` | 把对应的元素配成有序对 | [8.5.1](module_08_ZH.html#library) |
 | `take n xs`、`drop n xs` | 前 n 个元素；其余的元素 | [8.5.1](module_08_ZH.html#library) |
-| `xs ! n`、`[m..<n]` | 第 n 个元素，从 0 数起；从 m 到 n − 1 的数 | [8.5.1](module_08_ZH.html#library) |
+| `xs ! n`、`[m..<n]` | 第 n 个元素，从 0 数起；从 m 开始、小于 n 的自然数 | [8.5.1](module_08_ZH.html#library) |
 | `[e. x ← xs, P x]` | 列表推导式 | [8.5.2](module_08_ZH.html#comprehension) |
 | `set xs` | xs 的元素组成的集合 | [10.6.2](module_10_ZH.html#induction-names) |
 | `sorted xs`、`mset xs` | xs 是有序的；它的元素组成的多重集 | [12.2.2](module_12_ZH.html#isort-spec) |
 
-`hd []` 以及超出列表末尾的 `xs ! n` 都是未指定的值：`value` 对它们求值时会因异常而停止（[8.5.2](module_08_ZH.html#comprehension)）。
+`hd []` 以及超出列表末尾的 `xs ! n` 都是未指定的值：`value` 对它们求值时可能因异常而停止（[8.5.2](module_08_ZH.html#comprehension)）。
 
 ## 命令 {#commands}
 
@@ -184,7 +184,7 @@ end
 | `find_theorems` | `find_theorems "rev (rev _)"` | 在库中搜索定理 | [9.6](module_09_ZH.html#find) |
 | `find_consts` | `find_consts "'a list ⇒ 'a set"` | 按类型查找函数 | [9.6](module_09_ZH.html#find) |
 | `print_cases` | `print_cases` | 在证明中列出归纳的各个情形 | [10.6.2](module_10_ZH.html#induction-names) |
-| `declare` | `declare [[show_sorts]]` | 设置一个选项：这里是在输出中显示类别 | [8.6.2](module_08_ZH.html#classes) |
+| `declare` | `declare [[show_sorts]]` | 设置一个选项：这里是在输出中显示类型类约束 | [8.6.2](module_08_ZH.html#classes) |
 
 `find_theorems` 的搜索条件可以组合使用（[9.6](module_09_ZH.html#find)）：
 
@@ -203,8 +203,8 @@ end
 | `datatype` | 一个类型及其构造子 | 互异性和单射性，作为化简规则 | [5.2.2](module_05_ZH.html#trees)、[8.3.1](module_08_ZH.html#enumerations) |
 | `fun` | 用带模式的等式定义函数；自动证明终止性 | `f.simps`（化简规则）、`f.induct` | [5.1.2](module_05_ZH.html#nat-functions)、[8.4.2](module_08_ZH.html#fun-primrec) |
 | `primrec` | 原始递归，每个构造子一个等式 | `f.simps` | [8.4.2](module_08_ZH.html#fun-primrec) |
-| `definition` | 非递归的常量，只有一个等式 | `f_def`，它不是化简规则 | [8.4.1](module_08_ZH.html#definition) |
-| `inductive` | 对一组规则封闭的最小谓词 | `I.intros`、`I.induct`、`I.cases` | [11.6.1](module_11_ZH.html#ev) |
+| `definition` | 非递归的常量，只有一个等式 | `f_def`，默认不注册为化简规则 | [8.4.1](module_08_ZH.html#definition) |
+| `inductive` | 对一组规则封闭的最小谓词 | 以下面的 `ev` 为例，得到 `ev.intros`、`ev.induct`、`ev.cases` | [11.6.1](module_11_ZH.html#ev) |
 | `inductive_cases` | 针对某种形状的事实的反演规则 | 一条消去规则 | [11.6.3](module_11_ZH.html#inversion) |
 | `record` | 字段有名字的元组 | 选择函数，以及 `s⦇cars := Amber⦈` 这样的更新 | [13.4.1](module_13_ZH.html#records) |
 | `type_synonym` | 已有类型的新名字 | 没有新东西 | [14.2.1](module_14_ZH.html#syntax) |
@@ -243,12 +243,12 @@ inductive ev :: "nat ⇒ bool" where
 
 ### 测试 {#commands-test}
 
-在尝试证明一个断言之前，先测试它。Isabelle/jEdit 会自动对每条新引理运行 Quickcheck；Nitpick 和 Sledgehammer 则要你自己调用。
+在尝试证明一个断言之前，先测试它。默认情况下，Isabelle/jEdit 会自动对新目标尝试运行 Quickcheck；Nitpick 和 Sledgehammer 则要你自己调用。
 
 | 命令 | 选项举例 | 作用 | 章节 |
 |---|---|---|---|
 | `quickcheck` | `[random]`、`[size = 5]`、`[timeout = 30]`、`[expect = counterexample]` | 在许多较小的值上运行断言 | [1.7.5](module_01_ZH.html#first-refute)、[9.7.1](module_09_ZH.html#quickcheck) |
-| `nitpick` | `[card 'a = 2]`、`[card = 6]`、`[show_consts]`、`[satisfy]` | 借助 SAT 求解器搜索有限的反模型 | [2.4](module_02_ZH.html#classify)、[9.7.2](module_09_ZH.html#nitpick) |
+| `nitpick` | `[card 'a = 2]`、`[card = 6]`、`[satisfy]` | 借助 SAT 求解器搜索有限的反模型；选项 `show_consts` 还会显示常量的值 | [2.4](module_02_ZH.html#classify)、[3.8](module_03_ZH.html#types)、[9.7.2](module_09_ZH.html#nitpick) |
 | `sledgehammer` | `[timeout = 60]` | 求助于外部证明器，并给出可以粘贴的证明 | [9.8](module_09_ZH.html#sledgehammer) |
 
 ### 代码 {#commands-code}
@@ -260,7 +260,7 @@ inductive ev :: "nat ⇒ bool" where
 | `export_code open …` | 同时导出类型类和构造子 | [12.7](module_12_ZH.html#export) |
 | `imports Main "HOL-Library.Code_Target_Nat"` | 生成的代码使用目标语言自己的整数 | [8.8](module_08_ZH.html#codegen) |
 
-生成的代码以 *theory exports*（理论导出）的形式保存：点击消息中的链接，就能在 File Browser（文件浏览器）中打开它。
+生成的代码以 **theory exports**（理论导出文件）的形式保存：点击消息中的链接，就能在 **File Browser**（文件浏览器）中打开它。
 
 ## 证明方法 {#methods}
 
@@ -277,7 +277,7 @@ inductive ev :: "nat ⇒ bool" where
 | `simp (no_asm)` | 忽略子目标的假设 | [9.3.2](module_09_ZH.html#assumptions) |
 | `simp_all` | 和 `simp` 一样，但作用于每个子目标 | [9.2.4](module_09_ZH.html#modifiers) |
 
-化简规则集包括 `fun` 和 `primrec` 的等式、`datatype` 的事实以及每条标记为 `[simp]` 的引理，但不包括定义：要用 `simp add: f_def` 展开定义（[9.2.3](module_09_ZH.html#simp-rules)）。
+默认情况下，化简规则集包含 `fun` 和 `primrec` 的定义等式、`datatype` 提供的互异性与单射性等事实，以及标记为 `[simp]` 的引理。用 `definition` 引入的定义不会自动加入，可用 `simp add: f_def` 展开（[9.2.3](module_09_ZH.html#simp-rules)）。
 
 ### 逻辑、集合与搜索 {#methods-search}
 
@@ -296,11 +296,11 @@ inductive ev :: "nat ⇒ bool" where
 
 | 方法 | 能证明 | 章节 |
 |---|---|---|
-| `linarith` | `nat`、`int` 和 `real` 上的线性算术 | [9.5](module_09_ZH.html#arith) |
-| `presburger` | 带量词、整除以及按常数的 `div` 和 `mod` 的线性算术 | [9.5](module_09_ZH.html#arith) |
+| `linarith` | `nat`、`int` 和 `real` 上的线性算术（对 `nat` 和 `int` 不完备） | [9.5](module_09_ZH.html#arith) |
+| `presburger` | 自然数和整数上的线性算术，允许量词、整除以及除数为常数的 `div` 和 `mod` | [9.5](module_09_ZH.html#arith) |
 | `arith` | 先试 `linarith`，再试 `presburger` | [9.5](module_09_ZH.html#arith) |
 
-变量与变量相乘，例如 `x * x ≤ y * y`，超出了这三种方法的能力：请找一条库引理（[9.6](module_09_ZH.html#find)）。
+含有变量乘积的目标，例如 `x * x ≤ y * y`，通常需要借助其他方法处理。可以找一条适用的库引理（[9.6](module_09_ZH.html#find)）。
 
 ### 手工应用规则 {#methods-rules}
 
@@ -313,13 +313,13 @@ inductive ev :: "nat ⇒ bool" where
 | 同一类步骤要做很多次 | `intro`、`elim` | `apply (intro impI conjI)` | [7.4.4](module_07_ZH.html#assumptions-intro) |
 | 必须由你自己选择实例 | `rule_tac`，或者 `of` | `apply (rule_tac x = 3 in exI)` | [7.6.4](module_07_ZH.html#quantifiers-inst) |
 
-先固定，后猜测：先应用会固定变元的 `allI` 和 `exE`，再应用会产生未知量的 `exI`、`allE` 和 `spec`（[7.6.3](module_07_ZH.html#quantifiers-order)）。
+常用策略是先固定，后猜测。先应用会固定变元的 `allI` 和 `exE`，再应用会产生未知量的 `exI`、`allE` 和 `spec`（[7.6.3](module_07_ZH.html#quantifiers-order)）。
 
 ### 归纳与情形分析 {#methods-induction}
 
 | 方法 | 作用 | 章节 |
 |---|---|---|
-| `induction n` | 按 `n` 的数据类型对 `n` 做归纳 | [5.4.2](module_05_ZH.html#induction-state) |
+| `induction n` | 按照数据类型的结构对 `n` 做归纳 | [5.4.2](module_05_ZH.html#induction-state) |
 | `induction xs arbitrary: acc` | 同上，但同时对 `acc` 的所有值证明 | [11.2.2](module_11_ZH.html#arbitrary) |
 | `induction xs ys rule: merge.induct` | 计算归纳，沿着 `merge` 的递归进行 | [11.5.3](module_11_ZH.html#f-induct) |
 | `induction rule: ev.induct` | 对第一个前提做规则归纳 | [11.6.2](module_11_ZH.html#rule-induction) |
@@ -332,7 +332,7 @@ inductive ev :: "nat ⇒ bool" where
 
 模块 6 的规则以及它们在 Isabelle 中的名字，陈述按 `thm` 显示的样子给出（[7.2.2](module_07_ZH.html#rules-table)）。问号标出的是图式变量。
 
-| 规则 | 用话说 | Isabelle | 陈述 |
+| 规则 | 含义 | Isabelle | 陈述 |
 |---|---|---|---|
 | [(∧I)](module_06_ZH.html#and) | 要证明 A ∧ B，就证明 A 并证明 B | `conjI` | `⟦?P; ?Q⟧ ⟹ ?P ∧ ?Q` |
 | [(∧E₁)](module_06_ZH.html#and) | 由 A ∧ B 得出 A | `conjunct1` | `?P ∧ ?Q ⟹ ?P` |
@@ -347,11 +347,11 @@ inductive ev :: "nat ⇒ bool" where
 | [(¬I)](module_06_ZH.html#not) | 假设 A，证明 ⊥ | `notI` | `(?P ⟹ False) ⟹ ¬ ?P` |
 | [(¬E)](module_06_ZH.html#not) | 由 ¬A 和 A 得出 ⊥（进而得出任何公式） | `notE` | `⟦¬ ?P; ?P⟧ ⟹ ?R` |
 | [(⊥E)](module_06_ZH.html#not) | 由 ⊥ 得出任何公式 | `FalseE` | `False ⟹ ?P` |
-| [(∀I)](module_06_ZH.html#quantifiers) | 对一个新的 a 证明 P a | `allI` | `(⋀x. ?P x) ⟹ ∀x. ?P x` |
-| [(∀E)](module_06_ZH.html#quantifiers) | 由 ∀x. P x 得出任意 t 的 P t | `spec` | `∀x. ?P x ⟹ ?P ?x` |
+| [(∀I)](module_06_ZH.html#quantifiers) | 取一个新名字 a 表示任意元素，证明 P a | `allI` | `(⋀x. ?P x) ⟹ ∀x. ?P x` |
+| [(∀E)](module_06_ZH.html#quantifiers) | 由 ∀x. P x 对任意类型合适的项 t 推出 P t | `spec` | `∀x. ?P x ⟹ ?P ?x` |
 | (∀E) 的消去形式 | 同上，用于假设 ∀x. P x | `allE` | `⟦∀x. ?P x; ?P ?x ⟹ ?R⟧ ⟹ ?R` |
 | [(∃I)](module_06_ZH.html#quantifiers) | 由 P t 得出 ∃x. P x | `exI` | `?P ?x ⟹ ∃x. ?P x` |
-| [(∃E)](module_06_ZH.html#quantifiers) | 给见证取名为 a，假设 P a，证明目标 | `exE` | `⟦∃x. ?P x; ⋀x. ?P x ⟹ ?Q⟧ ⟹ ?Q` |
+| [(∃E)](module_06_ZH.html#quantifiers) | 给见证取新名字 a，假设 P a，证明不含 a 的目标 | `exE` | `⟦∃x. ?P x; ⋀x. ?P x ⟹ ?Q⟧ ⟹ ?Q` |
 | [(RAA)](module_06_ZH.html#classical) | 假设 ¬A，证明 ⊥ | `ccontr` | `(¬ ?P ⟹ False) ⟹ ?P` |
 | (RAA) 的变体 | 假设 ¬A，证明 A | `classical` | `(¬ ?P ⟹ ?P) ⟹ ?P` |
 | [(=I)](module_06_ZH.html#equality) | 自反性：t = t | `refl` | `?t = ?t` |
@@ -459,18 +459,18 @@ qed
 
 - 先试 `by (induction xs) auto`，并对函数拆开的那个参数做归纳（[5.4.3](module_05_ZH.html#by-induction)、[5.5.1](module_05_ZH.html#list-induction)）。
 - 在证明状态中，把 `⋀n.` 读作“对任意的 n”；归纳假设位于 `⟹` 的左边（[5.4.2](module_05_ZH.html#induction-state)）。
-- 规则归纳作用于第一个前提，而这个前提的参数必须是变量（[11.7.1](module_11_ZH.html#closure)、[11.7.2](module_11_ZH.html#constants)）。
+- 这里的规则归纳作用于第一个前提。归纳所涉及的参数宜用变元表示。如果参数是常量，可以用等式保留它的取值，或在 `induction` 中显式给出该项（[11.7.1](module_11_ZH.html#closure)、[11.7.2](module_11_ZH.html#constants)）。
 - 各个情形以构造子（`Nil`、`Cons`、`0`、`Suc`）、规则（`ev_0`、`ev_SS`）、等式编号（`1`、`2`、`3`）命名，`less_induct` 的情形叫 `less`（[10.6.1](module_10_ZH.html#induction-skeleton)、[11.8](module_11_ZH.html#complete)）。
 
 归纳卡住时，读一读剩下的目标，比较归纳假设和结论（[11.9](module_11_ZH.html#choose)）：
 
 | 卡住的目标显示 | 补救办法 | 章节 |
 |---|---|---|
-| 一个没有等式能重写的项 | 先证明缺少的引理，并标记为 `[simp]` | [5.5.3](module_05_ZH.html#lemmas)、[11.3](module_11_ZH.html#lemmas) |
+| 一个没有等式能重写的项 | 先证明缺少的引理，适合自动重写时再标记为 `[simp]` | [5.5.3](module_05_ZH.html#lemmas)、[11.3](module_11_ZH.html#lemmas) |
 | 归纳假设固定了某个参数（`0`、`[]`、`acc`），而结论需要它取别的值 | 推广：用变量代替常量，并使用 `arbitrary:` | [11.2](module_11_ZH.html#generalise) |
 | 归纳假设为真，但说得太少 | 加强结论 | [11.2.3](module_11_ZH.html#strengthen)、[5.6](module_05_ZH.html#strong) |
 | 归纳假设针对的参数不对 | 对另一个变量做归纳，或者用计算归纳 | [5.5.1](module_05_ZH.html#list-induction)、[11.5](module_11_ZH.html#computation) |
-| 规则归纳之后出现毫无意义的目标 | 让归纳前提中只出现变量 | [11.7.2](module_11_ZH.html#constants) |
+| 规则归纳之后出现毫无意义的目标 | 用变元和等式保留参数的约束，或用 `induction t rule: …` | [11.7.2](module_11_ZH.html#constants) |
 | 一个关于由构造子构成的项的事实 | 规则反演 | [11.6.3](module_11_ZH.html#inversion) |
 
 ## Isabelle/jEdit {#jedit}
@@ -484,8 +484,8 @@ qed
 | **Theories**（理论） | 右侧 | **Prover: ready**（证明器：就绪），以及每个已打开理论的进度 | [1.6](module_01_ZH.html#tour) |
 | **Documentation**（文档） | 左侧 | 各种手册；**prog-prove** 是第三部分所依据的教程 | [1.6](module_01_ZH.html#tour) |
 | **Symbols**（符号） | 底部 | 所有符号，点击即可插入 | [1.6](module_01_ZH.html#tour) |
-| **Query**（查询） | 底部 | **Find Theorems**（查找定理）选项卡，带 **Find:**输入框和**Apply**（应用）按钮 | [9.6](module_09_ZH.html#find) |
-| **Sledgehammer**| 底部 |**Apply**启动证明器，**Cancel**（取消）停止它们；点击一个证明即可插入 | [9.8](module_09_ZH.html#sledgehammer) |
+| **Query**（查询） | 底部 | **Find Theorems**（查找定理）选项卡，带 **Find:**（查找）输入框和 **Apply**（应用）按钮 | [9.6](module_09_ZH.html#find) |
+| **Sledgehammer** | 底部 | **Apply** 启动证明器，**Cancel**（取消）停止它们；点击一个证明即可插入 | [9.8](module_09_ZH.html#sledgehammer) |
 | **File Browser**（文件浏览器） | 左侧 | 生成的代码，位于 `isabelle-export:` 之下 | [8.8](module_08_ZH.html#codegen) |
 
 ### 键盘与鼠标 {#jedit-keys}
@@ -512,5 +512,5 @@ qed
 | 红色的 **!** 和红色下划线 | 这条命令有错误 | [1.7.5](module_01_ZH.html#first-refute) |
 | 消息中的 ⌂ | 指向消息所涉及位置的链接 | [1.7.5](module_01_ZH.html#first-refute) |
 | 蓝色的名字 | 自由变元，可能是拼错的常量名 | [8.1.2](module_08_ZH.html#terms) |
-| 失败的证明上方出现 `theorem …` | 不说明任何问题：要看红色的消息 | [1.7.5](module_01_ZH.html#first-refute) |
+| 失败的证明上方出现以 `theorem` 开头的一行 | 不说明任何问题：要看红色的消息 | [1.7.5](module_01_ZH.html#first-refute) |
 | **Proof outline with cases:**（带情形的证明大纲） | 证明的骨架；点击即可插入 | [10.5.1](module_10_ZH.html#cases-bool) |

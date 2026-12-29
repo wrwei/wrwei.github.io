@@ -607,7 +607,7 @@ On every page:
 - Isabelle text is shown in Isabelle's own font, with a **Copy** button. Every output shown below a block
   was produced by Isabelle2026 from that text in the context of the preceding blocks. If your screen
   differs, check the text, earlier commands, Isabelle version and settings. Some messages, especially
-  counterexamples and prover searches, can vary; an output marked **example run** illustrates one run.
+  counterexamples and prover searches, can vary; an output marked **one run; yours may differ** illustrates one run.
   Blocks marked **fails on purpose** show an error deliberately.
 - **Exercises** come at three levels: ★ check your understanding, ★★ apply what you learned, ★★★ stretch
   yourself. Every exercise has a full solution, folded away; try first, then look. The Isabelle in every

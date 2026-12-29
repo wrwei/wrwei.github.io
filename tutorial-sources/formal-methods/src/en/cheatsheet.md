@@ -31,7 +31,7 @@ inserts any symbol with a click, and text copied from these pages works as it is
 | λ | `%` | `\lambda` | a function without a name | [8.2.1](module_08_EN.html#lambda) |
 | ⟹ | `==>` | `\Longrightarrow` | from … infer (Pure) | [7.1.1](module_07_EN.html#meta-pure) |
 | ⋀ | `!!` | `\And` | for an arbitrary … (Pure) | [7.1.1](module_07_EN.html#meta-pure) |
-| ≡ | `==` | `\equiv` | is defined as (Pure) | [7.1.1](module_07_EN.html#meta-pure) |
+| ≡ | `==` | `\equiv` | meta-equality, read as “is defined as” in definitions (Pure) | [7.1.1](module_07_EN.html#meta-pure) |
 | ⟦ ⟧ | `[\|` and `\|]` | | the premises of a rule | [7.1.1](module_07_EN.html#meta-pure) |
 | ∈ | `:` | `\in` | is an element of | [4.1.4](module_04_EN.html#sets-isabelle) |
 | ∉ | `~:` | `\notin` | is not an element of | [4.1.4](module_04_EN.html#sets-isabelle) |
@@ -82,8 +82,8 @@ rejects.
 | `A ⟹ B` | "from A, infer B" | [7.1.1](module_07_EN.html#meta-pure) |
 | `⟦A₁; A₂; …; Aₙ⟧ ⟹ C` | "from the premises A₁ to Aₙ, infer the conclusion C" | [7.1.1](module_07_EN.html#meta-pure) |
 | `⋀x. P x` | "for an arbitrary x, P x" | [7.1.1](module_07_EN.html#meta-pure) |
-| `a ≡ b` | "a is defined as b" | [7.1.1](module_07_EN.html#meta-pure) |
-| `?P` | a schematic variable: any term may replace it | [7.2.1](module_07_EN.html#rules-thm) |
+| `a ≡ b` | "a equals b", or "a is defined as b" in definitions | [7.1.1](module_07_EN.html#meta-pure) |
+| `?P` | a schematic variable: it can be instantiated by a term of the right type and permitted scope | [7.2.1](module_07_EN.html#rules-thm) |
 | `t :: τ` | "t has type τ" | [8.1.1](module_08_EN.html#types) |
 | `λx. x + 1` | "lambda x, x plus 1" | [8.2.1](module_08_EN.html#lambda) |
 | `?thesis` | "the thesis": the statement being proved | [10.2.5](module_10_EN.html#shape-assms) |
@@ -92,7 +92,7 @@ rejects.
 | `'a::linorder` | "any type 'a in the class linorder" | [12.2.1](module_12_EN.html#isort-program) |
 | `∀y∈set ys. P y` | "for every y in ys, P of y" | [12.2.2](module_12_EN.html#isort-spec) |
 
-In Isabelle, ¬ binds most tightly, then ∧, then ∨, then ⟶ and ⟷, which group to the right; `=` binds more
+Among Isabelle's connectives, ¬ binds most tightly, followed by ∧, then ∨, then ⟶ and ⟷ at equal priority. The binary connectives group to the right, and `=` binds more
 tightly than all of them, and a quantifier's scope runs as far to the right as possible. When you mix ⟶ and
 ⟷, write the parentheses ([2.2.2](module_02_EN.html#priorities), [3.2.4](module_03_EN.html#scope),
 [3.6](module_03_EN.html#equality)).
@@ -146,7 +146,7 @@ end
 - A type annotation fixes a type: `value "2 + 3 :: nat"` ([1.7.2](module_01_EN.html#first-compute),
   [8.1.2](module_08_EN.html#terms)).
 - On `nat`, subtraction is truncated: `(2::nat) - 3` is `0` ([8.6.1](module_08_EN.html#nat-int)).
-- `a div 0 = 0` and `a mod 0 = a` for every `a` ([8.6.1](module_08_EN.html#nat-int)).
+- `a div 0 = 0` and `a mod 0 = a` for every natural number or integer `a` ([8.6.1](module_08_EN.html#nat-int)).
 - Isabelle prints negative numbers with a space after the minus sign: `- 1`
   ([8.6.1](module_08_EN.html#nat-int)).
 
@@ -155,15 +155,15 @@ end
 | You write | Meaning | Section |
 |---|---|---|
 | `{x ∈ {0..10}. x mod 3 = (0::nat)}` | the elements of a set that satisfy a condition | [4.1.4](module_04_EN.html#sets-isabelle) |
-| `Pow A`, `card A`, `finite A` | power set, number of elements, finiteness | [4.7.1](module_04_EN.html#finite) |
+| `Pow A`, `card A`, `finite A` | power set, number of elements (0 for infinite sets), finiteness | [4.7.1](module_04_EN.html#finite) |
 | `r O s`, `r¯` | composition and converse of relations | [4.2.4](module_04_EN.html#rel-ops) |
 | ```r `` S``` | the image of the set S under r | [4.2.4](module_04_EN.html#rel-ops) |
 | `refl_on A r`, `sym r`, `trans r` | reflexive on A, symmetric, transitive | [4.2.4](module_04_EN.html#rel-ops) |
 | `equiv A r`, `A // r` | equivalence relation on A; the set of its classes | [4.3](module_04_EN.html#equivalence) |
 | `wf r` | r is well-founded | [4.4.3](module_04_EN.html#well-founded) |
 | `r⇧+`, `r⇧*` | transitive and reflexive–transitive closure | [4.5.1](module_04_EN.html#closure-def) |
-| `inj f`, `surj f`, `bij f`, `inv f` | injective, surjective, bijective; inverse | [4.6.3](module_04_EN.html#inverse) |
-| `inj_on f A`, `bij_betw f A B` | the same properties on sets | [4.6.3](module_04_EN.html#inverse) |
+| `inj f`, `surj f`, `bij f`, `inv f` | injective, surjective, bijective; inverse for a bijection | [4.6.3](module_04_EN.html#inverse) |
+| `inj_on f A`, `bij_betw f A B` | injective on A, bijective from A to B | [4.6.3](module_04_EN.html#inverse) |
 | `g ∘ f`, `range f` | composition; the set of all values of f | [4.6.3](module_04_EN.html#inverse), [4.7.4](module_04_EN.html#cantor) |
 | `f(a := v)` | f, except that a is mapped to v | [14.2.2](module_14_EN.html#eval) |
 
@@ -177,12 +177,12 @@ end
 | `foldr f xs e` | the elements combined with f, from the right | [8.5.1](module_08_EN.html#library) |
 | `zip xs ys` | pairs of corresponding elements | [8.5.1](module_08_EN.html#library) |
 | `take n xs`, `drop n xs` | the first n elements; the rest | [8.5.1](module_08_EN.html#library) |
-| `xs ! n`, `[m..<n]` | element number n, from 0; the numbers m to n − 1 | [8.5.1](module_08_EN.html#library) |
+| `xs ! n`, `[m..<n]` | element number n, from 0; the natural numbers from m up to but excluding n | [8.5.1](module_08_EN.html#library) |
 | `[e. x ← xs, P x]` | list comprehension | [8.5.2](module_08_EN.html#comprehension) |
 | `set xs` | the set of the elements of xs | [10.6.2](module_10_EN.html#induction-names) |
 | `sorted xs`, `mset xs` | xs is sorted; the multiset of its elements | [12.2.2](module_12_EN.html#isort-spec) |
 
-`hd []` and `xs ! n` beyond the end are unspecified: `value` stops with an exception on them
+`hd []` and `xs ! n` beyond the end are unspecified: `value` can raise an exception on them
 ([8.5.2](module_08_EN.html#comprehension)).
 
 ## Commands {#commands}
@@ -218,7 +218,7 @@ Search criteria for `find_theorems`, which you can combine ([9.6](module_09_EN.h
 | `datatype` | a type and its constructors | distinctness and injectivity as simp rules | [5.2.2](module_05_EN.html#trees), [8.3.1](module_08_EN.html#enumerations) |
 | `fun` | a function by equations with patterns; termination is proved | `f.simps` (simp rules), `f.induct` | [5.1.2](module_05_EN.html#nat-functions), [8.4.2](module_08_EN.html#fun-primrec) |
 | `primrec` | primitive recursion, one equation per constructor | `f.simps` | [8.4.2](module_08_EN.html#fun-primrec) |
-| `definition` | a non-recursive constant, one equation | `f_def`, not a simp rule | [8.4.1](module_08_EN.html#definition) |
+| `definition` | a non-recursive constant, one equation | `f_def`, not a simp rule by default | [8.4.1](module_08_EN.html#definition) |
 | `inductive` | the smallest predicate closed under rules | for `ev` below: `ev.intros`, `ev.induct`, `ev.cases` | [11.6.1](module_11_EN.html#ev) |
 | `inductive_cases` | an inversion rule for one shape of fact | an elimination rule | [11.6.3](module_11_EN.html#inversion) |
 | `record` | a tuple with named fields | selectors, `s⦇cars := Amber⦈` updates | [13.4.1](module_13_EN.html#records) |
@@ -258,7 +258,7 @@ inductive ev :: "nat ⇒ bool" where
 
 ### Testing {#commands-test}
 
-Test a claim before you try to prove it. Isabelle/jEdit runs Quickcheck on every new lemma by itself;
+Test a claim before you try to prove it. By default, Isabelle/jEdit tries Quickcheck automatically on new goals.
 Nitpick and Sledgehammer run when you call them.
 
 | Command | Options, for example | What it does | Section |
@@ -293,8 +293,8 @@ The code appears as *theory exports*: click the link in the message to open it i
 | `simp (no_asm)` | ignores the assumptions of the subgoal | [9.3.2](module_09_EN.html#assumptions) |
 | `simp_all` | like `simp`, on every subgoal | [9.2.4](module_09_EN.html#modifiers) |
 
-The simp set holds the equations of `fun` and `primrec`, the facts of `datatype` and every lemma marked
-`[simp]`, but not definitions: unfold those with `simp add: f_def` ([9.2.3](module_09_EN.html#simp-rules)).
+By default the simp set includes the equations of `fun` and `primrec`, facts such as distinctness and injectivity from `datatype`, and lemmas marked
+`[simp]`. Equations from `definition` are not added automatically. Unfold them with `simp add: f_def` ([9.2.3](module_09_EN.html#simp-rules)).
 
 ### Logic, sets and search {#methods-search}
 
@@ -317,11 +317,11 @@ write `auto simp: trans_def`: `simp:` is short for `simp add:`.
 
 | Method | Proves | Section |
 |---|---|---|
-| `linarith` | linear arithmetic over `nat`, `int` and `real` | [9.5](module_09_EN.html#arith) |
-| `presburger` | linear arithmetic with quantifiers, divisibility, `div` and `mod` by numbers | [9.5](module_09_EN.html#arith) |
+| `linarith` | linear arithmetic over `nat`, `int` and `real` (incomplete on `nat` and `int`) | [9.5](module_09_EN.html#arith) |
+| `presburger` | linear arithmetic on natural numbers and integers, with quantifiers, divisibility, `div` and `mod` by constants | [9.5](module_09_EN.html#arith) |
 | `arith` | `linarith` first, then `presburger` | [9.5](module_09_EN.html#arith) |
 
-Products of variables, such as `x * x ≤ y * y`, are outside all three: find a library lemma
+Goals involving products of variables, such as `x * x ≤ y * y`, generally need other tools. Look for a library lemma
 ([9.6](module_09_EN.html#find)).
 
 ### Rules by hand {#methods-rules}
@@ -335,7 +335,7 @@ Products of variables, such as `x * x ≤ y * y`, are outside all three: find a 
 | Many steps of one kind | `intro`, `elim` | `apply (intro impI conjI)` | [7.4.4](module_07_EN.html#assumptions-intro) |
 | You must choose the instance yourself | `rule_tac`, or `of` | `apply (rule_tac x = 3 in exI)` | [7.6.4](module_07_EN.html#quantifiers-inst) |
 
-Fix first, guess later: apply `allI` and `exE`, which fix variables, before `exI`, `allE` and `spec`, which
+A useful strategy is to fix first and guess later. Apply `allI` and `exE`, which fix variables, before `exI`, `allE` and `spec`, which
 create unknowns ([7.6.3](module_07_EN.html#quantifiers-order)).
 
 ### Induction and cases {#methods-induction}
@@ -371,11 +371,11 @@ The rules of Module 6 and their names in Isabelle, with the statements as `thm` 
 | [(¬I)](module_06_EN.html#not) | assume A, prove ⊥ | `notI` | `(?P ⟹ False) ⟹ ¬ ?P` |
 | [(¬E)](module_06_EN.html#not) | from ¬A and A, conclude ⊥ (and then anything) | `notE` | `⟦¬ ?P; ?P⟧ ⟹ ?R` |
 | [(⊥E)](module_06_EN.html#not) | from ⊥, conclude any formula | `FalseE` | `False ⟹ ?P` |
-| [(∀I)](module_06_EN.html#quantifiers) | prove P a for a fresh a | `allI` | `(⋀x. ?P x) ⟹ ∀x. ?P x` |
-| [(∀E)](module_06_EN.html#quantifiers) | from ∀x. P x, conclude P t for any t | `spec` | `∀x. ?P x ⟹ ?P ?x` |
+| [(∀I)](module_06_EN.html#quantifiers) | prove P a for an arbitrary element with a fresh name a | `allI` | `(⋀x. ?P x) ⟹ ∀x. ?P x` |
+| [(∀E)](module_06_EN.html#quantifiers) | from ∀x. P x, conclude P t for any term t of the right type | `spec` | `∀x. ?P x ⟹ ?P ?x` |
 | (∀E), elimination form | the same, for an assumption ∀x. P x | `allE` | `⟦∀x. ?P x; ?P ?x ⟹ ?R⟧ ⟹ ?R` |
 | [(∃I)](module_06_EN.html#quantifiers) | from P t, conclude ∃x. P x | `exI` | `?P ?x ⟹ ∃x. ?P x` |
-| [(∃E)](module_06_EN.html#quantifiers) | name a witness a, assume P a, prove the goal | `exE` | `⟦∃x. ?P x; ⋀x. ?P x ⟹ ?Q⟧ ⟹ ?Q` |
+| [(∃E)](module_06_EN.html#quantifiers) | give a witness a fresh name a, assume P a and prove a goal that does not mention a | `exE` | `⟦∃x. ?P x; ⋀x. ?P x ⟹ ?Q⟧ ⟹ ?Q` |
 | [(RAA)](module_06_EN.html#classical) | assume ¬A, prove ⊥ | `ccontr` | `(¬ ?P ⟹ False) ⟹ ?P` |
 | (RAA), variant | assume ¬A, prove A | `classical` | `(¬ ?P ⟹ ?P) ⟹ ?P` |
 | [(=I)](module_06_EN.html#equality) | reflexivity: t = t | `refl` | `?t = ?t` |
@@ -488,7 +488,7 @@ Choose the induction from the shape of the goal ([11.9](module_11_EN.html#choose
   ([5.4.3](module_05_EN.html#by-induction), [5.5.1](module_05_EN.html#list-induction)).
 - In the proof state, read `⋀n.` as "for an arbitrary n"; the induction hypothesis stands to the left of
   `⟹` ([5.4.2](module_05_EN.html#induction-state)).
-- Rule induction works on the first premise, whose arguments must be variables
+- In these examples rule induction uses the first premise. Use variables for the arguments you induct over. For constants, retain their values with equations or supply the terms explicitly to `induction`
   ([11.7.1](module_11_EN.html#closure), [11.7.2](module_11_EN.html#constants)).
 - The cases are named after the constructors (`Nil`, `Cons`, `0`, `Suc`), the rules (`ev_0`, `ev_SS`), the
   equations (`1`, `2`, `3`), or `less` for `less_induct` ([10.6.1](module_10_EN.html#induction-skeleton),
@@ -499,11 +499,11 @@ conclusion ([11.9](module_11_EN.html#choose)):
 
 | The stuck goal shows | Remedy | Section |
 |---|---|---|
-| a term that no equation can rewrite | prove the missing lemma first, as `[simp]` | [5.5.3](module_05_EN.html#lemmas), [11.3](module_11_EN.html#lemmas) |
+| a term that no equation can rewrite | prove the missing lemma first and mark it `[simp]` only if suitable for automatic rewriting | [5.5.3](module_05_EN.html#lemmas), [11.3](module_11_EN.html#lemmas) |
 | the IH fixes an argument (`0`, `[]`, `acc`) that the conclusion needs with another value | generalise: a variable instead of the constant, and `arbitrary:` | [11.2](module_11_EN.html#generalise) |
 | an IH that is true but says too little | strengthen the claim | [11.2.3](module_11_EN.html#strengthen), [5.6](module_05_EN.html#strong) |
 | an IH about the wrong argument | induction on another variable, or computation induction | [5.5.1](module_05_EN.html#list-induction), [11.5](module_11_EN.html#computation) |
-| goals that make no sense after rule induction | variables in the inductive premise | [11.7.2](module_11_EN.html#constants) |
+| goals that make no sense after rule induction | use variables and equations to retain the constraints, or use `induction t rule: …` | [11.7.2](module_11_EN.html#constants) |
 | a fact about a term built from constructors | rule inversion | [11.6.3](module_11_EN.html#inversion) |
 
 ## Isabelle/jEdit {#jedit}

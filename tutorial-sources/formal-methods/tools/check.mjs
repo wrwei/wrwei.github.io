@@ -1,10 +1,9 @@
 // Check the series sources.
 //   node tools/check.mjs            every page, both languages
 //   node tools/check.mjs --lang en  one language (no parity check)
-// For each page that exists in Chinese, checks that it matches the English in everything that is
-// not prose: front matter (minutes, part, number of goals, imports), section ids in order, every
-// isabelle/output/prooftree/truthtable/terminal block byte for byte, figures and widgets in order,
-// OS tabs, exercises (ids and stars), solutions, numbered boxes, trouble boxes and quiz answers.
+// Checks that both editions exist and agree on front matter (minutes, part, number of goals,
+// imports), section ids, isabelle/output/prooftree/truthtable/terminal blocks, figures, widgets,
+// OS tabs, exercises (ids and stars), teaching boxes, quiz choices and answers, and link targets.
 // Also checks links between the series' pages and that every figure is drawn. Exits 1 on errors.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -30,7 +29,7 @@ function skeleton(src) {
   const { meta, body } = frontMatter(src)
   const lines = body.split('\n')
   const out = { meta, sections: [], blocks: [], figures: [], widgets: [], tabs: [], quiz: [], exercises: [], links: [],
-    count: { trouble: 0, solution: 0, definition: 0, example: 0, fact: 0, isabelle: 0 } }
+    boxes: [] }
   for (let i = 0; i < lines.length; i++) {
     const ln = lines[i]
     let m
@@ -45,11 +44,17 @@ function skeleton(src) {
       continue
     }
     if ((m = ln.match(/^(\s*)```quiz\s*$/))) {
-      let k = i + 1, opt = 0
+      let k = i + 1, question
       while (k < lines.length && !/^\s*```\s*$/.test(lines[k])) {
-        if (/^\s*\?\s/.test(lines[k])) { out.quiz.push(null); opt = 0 }
+        if (/^\s*\?\s/.test(lines[k])) {
+          question = { choices: 0, answer: null }
+          out.quiz.push(question)
+        }
         const o = lines[k].match(/^\s*-\s+\[( |x|X)\]/)
-        if (o) { if (o[1] !== ' ') out.quiz[out.quiz.length - 1] = opt; opt++ }
+        if (o && question) {
+          if (o[1] !== ' ') question.answer = question.choices
+          question.choices++
+        }
         k++
       }
       i = k
@@ -60,10 +65,30 @@ function skeleton(src) {
     if ((m = ln.match(/^\s*::: tab\s+(.+)$/))) out.tabs.push(m[1].trim())
     if ((m = ln.match(/^\s*:{3,} exercise\b.*\{#([\w-]+)\}\s*(★*)\s*$/))) out.exercises.push(`${m[1]} ${m[2]}`)
     else if (/^\s*:{3,} exercise\b/.test(ln)) out.exercises.push('(no id)')
-    for (const k of Object.keys(out.count)) if (new RegExp(`^\\s*:{3,} ${k}\\b`).test(ln)) out.count[k]++
+    if ((m = ln.match(/^\s*:{3,}\s+(\w+)/))) out.boxes.push(m[1])
     for (const l of ln.matchAll(/\]\(([^)\s]+)\)/g)) out.links.push({ line: i + 1, href: l[1] })
   }
   return out
+}
+
+// The glossary is sorted by English or pinyin, so the alphabet bar and link order can differ.
+function targets(file, links, lang) {
+  const result = links.map(({ href }) => {
+    if (lang !== 'en' || /^https?:/.test(href)) return href
+    if (href === 'model-verification/index.html') return 'model-verification/zh/'
+    return href.replace(/(^|\/)index\.html(?=#|$)/, '$1index_ZH.html')
+      .replace(/_EN\.html(?=#|$)/, '_ZH.html')
+  })
+  return file === 'glossary.md' ? result.filter(h => !/^#g-[a-z]$/.test(h)).sort() : result
+}
+
+function compareSequence(where, label, a, b) {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (a[i] !== b[i]) {
+      err(where, `${label} ${i + 1}: expected ${a[i] ?? '(missing)'}, found ${b[i] ?? '(missing)'}`)
+      break
+    }
+  }
 }
 
 // Style (English prose only, outside code): filler words the series avoids, and American spellings.
@@ -90,7 +115,7 @@ for (const f of pages) {
   const sk = {}
   for (const lang of langs) {
     const src = read(lang, f)
-    if (src == null) { if (lang === 'zh') warn(`zh/${f}`, 'not translated yet'); continue }
+    if (src == null) { err(`${lang}/${f}`, 'missing page'); continue }
     sk[lang] = skeleton(src)
     if (lang === 'en') styleCheck(f, src)
     const s = sk[lang]
@@ -133,10 +158,9 @@ for (const f of pages) {
       const a = e.blocks[i], b = z.blocks[i]
       if (a.info !== b.info || a.body !== b.body) err(where + ':' + b.line, `block ${i + 1} differs from English (line ${a.line}): ${a.info}`)
     }
-    const same = (k, label) => { if (e[k].join() !== z[k].join()) err(where, `${label} differ: en ${e[k].join(' ')} / zh ${z[k].join(' ')}`) }
-    same('figures', 'figures'); same('widgets', 'widgets'); same('tabs', 'OS tabs'); same('exercises', 'exercises')
-    if (JSON.stringify(e.quiz) !== JSON.stringify(z.quiz)) err(where, `quiz answers differ: en ${JSON.stringify(e.quiz)} / zh ${JSON.stringify(z.quiz)}`)
-    for (const k of Object.keys(e.count)) if (e.count[k] !== z.count[k]) err(where, `${z.count[k]} ${k} box(es) (English: ${e.count[k]})`)
+    for (const k of ['figures', 'widgets', 'tabs', 'exercises', 'boxes']) compareSequence(where, k, e[k], z[k])
+    if (JSON.stringify(e.quiz) !== JSON.stringify(z.quiz)) err(where, `quiz choices or answers differ: en ${JSON.stringify(e.quiz)} / zh ${JSON.stringify(z.quiz)}`)
+    compareSequence(where, 'link target', targets(f, e.links, 'en'), targets(f, z.links, 'zh'))
   }
 }
 for (const w of warnings) console.log('warning: ' + w)

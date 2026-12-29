@@ -170,7 +170,7 @@ inserts any symbol with a click, and text copied from these pages works as it is
 <td>≡</td>
 <td><code>==</code></td>
 <td><code>\equiv</code></td>
-<td>is defined as (Pure)</td>
+<td>meta-equality, read as “is defined as” in definitions (Pure)</td>
 <td><a href="module_07_EN.html#meta-pure">7.1.1</a></td>
 </tr>
 <tr>
@@ -420,12 +420,12 @@ rejects.</p>
 </tr>
 <tr>
 <td><code>a ≡ b</code></td>
-<td>“a is defined as b”</td>
+<td>“a equals b”, or “a is defined as b” in definitions</td>
 <td><a href="module_07_EN.html#meta-pure">7.1.1</a></td>
 </tr>
 <tr>
 <td><code>?P</code></td>
-<td>a schematic variable: any term may replace it</td>
+<td>a schematic variable: it can be instantiated by a term of the right type and permitted scope</td>
 <td><a href="module_07_EN.html#rules-thm">7.2.1</a></td>
 </tr>
 <tr>
@@ -465,7 +465,7 @@ rejects.</p>
 </tr>
 </tbody>
 </table></div>
-<p>In Isabelle, ¬ binds most tightly, then ∧, then ∨, then ⟶ and ⟷, which group to the right; <code>=</code> binds more
+<p>Among Isabelle’s connectives, ¬ binds most tightly, followed by ∧, then ∨, then ⟶ and ⟷ at equal priority. The binary connectives group to the right, and <code>=</code> binds more
 tightly than all of them, and a quantifier’s scope runs as far to the right as possible. When you mix ⟶ and
 ⟷, write the parentheses (<a href="module_02_EN.html#priorities">2.2.2</a>, <a href="module_03_EN.html#scope">3.2.4</a>,
 <a href="module_03_EN.html#equality">3.6</a>).</p>
@@ -557,7 +557,7 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 <li>A type annotation fixes a type: <code>value &quot;2 + 3 :: nat&quot;</code> (<a href="module_01_EN.html#first-compute">1.7.2</a>,
 <a href="module_08_EN.html#terms">8.1.2</a>).</li>
 <li>On <code>nat</code>, subtraction is truncated: <code>(2::nat) - 3</code> is <code>0</code> (<a href="module_08_EN.html#nat-int">8.6.1</a>).</li>
-<li><code>a div 0 = 0</code> and <code>a mod 0 = a</code> for every <code>a</code> (<a href="module_08_EN.html#nat-int">8.6.1</a>).</li>
+<li><code>a div 0 = 0</code> and <code>a mod 0 = a</code> for every natural number or integer <code>a</code> (<a href="module_08_EN.html#nat-int">8.6.1</a>).</li>
 <li>Isabelle prints negative numbers with a space after the minus sign: <code>- 1</code>
 (<a href="module_08_EN.html#nat-int">8.6.1</a>).</li>
 </ul>
@@ -578,7 +578,7 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 </tr>
 <tr>
 <td><code>Pow A</code>, <code>card A</code>, <code>finite A</code></td>
-<td>power set, number of elements, finiteness</td>
+<td>power set, number of elements (0 for infinite sets), finiteness</td>
 <td><a href="module_04_EN.html#finite">4.7.1</a></td>
 </tr>
 <tr>
@@ -613,12 +613,12 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 </tr>
 <tr>
 <td><code>inj f</code>, <code>surj f</code>, <code>bij f</code>, <code>inv f</code></td>
-<td>injective, surjective, bijective; inverse</td>
+<td>injective, surjective, bijective; inverse for a bijection</td>
 <td><a href="module_04_EN.html#inverse">4.6.3</a></td>
 </tr>
 <tr>
 <td><code>inj_on f A</code>, <code>bij_betw f A B</code></td>
-<td>the same properties on sets</td>
+<td>injective on A, bijective from A to B</td>
 <td><a href="module_04_EN.html#inverse">4.6.3</a></td>
 </tr>
 <tr>
@@ -675,7 +675,7 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 </tr>
 <tr>
 <td><code>xs ! n</code>, <code>[m..&lt;n]</code></td>
-<td>element number n, from 0; the numbers m to n − 1</td>
+<td>element number n, from 0; the natural numbers from m up to but excluding n</td>
 <td><a href="module_08_EN.html#library">8.5.1</a></td>
 </tr>
 <tr>
@@ -695,7 +695,7 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 </tr>
 </tbody>
 </table></div>
-<p><code>hd []</code> and <code>xs ! n</code> beyond the end are unspecified: <code>value</code> stops with an exception on them
+<p><code>hd []</code> and <code>xs ! n</code> beyond the end are unspecified: <code>value</code> can raise an exception on them
 (<a href="module_08_EN.html#comprehension">8.5.2</a>).</p>
 <span class="section-anchor" id="commands"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Commands</h2></div>
@@ -829,7 +829,7 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 <tr>
 <td><code>definition</code></td>
 <td>a non-recursive constant, one equation</td>
-<td><code>f_def</code>, not a simp rule</td>
+<td><code>f_def</code>, not a simp rule by default</td>
 <td><a href="module_08_EN.html#definition">8.4.1</a></td>
 </tr>
 <tr>
@@ -945,7 +945,7 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tbody>
 </table></div>
 <h3 id="commands-test">Testing</h3>
-<p>Test a claim before you try to prove it. Isabelle/jEdit runs Quickcheck on every new lemma by itself;
+<p>Test a claim before you try to prove it. By default, Isabelle/jEdit tries Quickcheck automatically on new goals.
 Nitpick and Sledgehammer run when you call them.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1064,8 +1064,8 @@ Nitpick and Sledgehammer run when you call them.</p>
 </tr>
 </tbody>
 </table></div>
-<p>The simp set holds the equations of <code>fun</code> and <code>primrec</code>, the facts of <code>datatype</code> and every lemma marked
-<code>[simp]</code>, but not definitions: unfold those with <code>simp add: f_def</code> (<a href="module_09_EN.html#simp-rules">9.2.3</a>).</p>
+<p>By default the simp set includes the equations of <code>fun</code> and <code>primrec</code>, facts such as distinctness and injectivity from <code>datatype</code>, and lemmas marked
+<code>[simp]</code>. Equations from <code>definition</code> are not added automatically. Unfold them with <code>simp add: f_def</code> (<a href="module_09_EN.html#simp-rules">9.2.3</a>).</p>
 <h3 id="methods-search">Logic, sets and search</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1132,12 +1132,12 @@ write <code>auto simp: trans_def</code>: <code>simp:</code> is short for <code>s
 <tbody>
 <tr>
 <td><code>linarith</code></td>
-<td>linear arithmetic over <code>nat</code>, <code>int</code> and <code>real</code></td>
+<td>linear arithmetic over <code>nat</code>, <code>int</code> and <code>real</code> (incomplete on <code>nat</code> and <code>int</code>)</td>
 <td><a href="module_09_EN.html#arith">9.5</a></td>
 </tr>
 <tr>
 <td><code>presburger</code></td>
-<td>linear arithmetic with quantifiers, divisibility, <code>div</code> and <code>mod</code> by numbers</td>
+<td>linear arithmetic on natural numbers and integers, with quantifiers, divisibility, <code>div</code> and <code>mod</code> by constants</td>
 <td><a href="module_09_EN.html#arith">9.5</a></td>
 </tr>
 <tr>
@@ -1147,7 +1147,7 @@ write <code>auto simp: trans_def</code>: <code>simp:</code> is short for <code>s
 </tr>
 </tbody>
 </table></div>
-<p>Products of variables, such as <code>x * x ≤ y * y</code>, are outside all three: find a library lemma
+<p>Goals involving products of variables, such as <code>x * x ≤ y * y</code>, generally need other tools. Look for a library lemma
 (<a href="module_09_EN.html#find">9.6</a>).</p>
 <h3 id="methods-rules">Rules by hand</h3>
 <div class="table-wrap"><table>
@@ -1198,7 +1198,7 @@ write <code>auto simp: trans_def</code>: <code>simp:</code> is short for <code>s
 </tr>
 </tbody>
 </table></div>
-<p>Fix first, guess later: apply <code>allI</code> and <code>exE</code>, which fix variables, before <code>exI</code>, <code>allE</code> and <code>spec</code>, which
+<p>A useful strategy is to fix first and guess later. Apply <code>allI</code> and <code>exE</code>, which fix variables, before <code>exI</code>, <code>allE</code> and <code>spec</code>, which
 create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 <h3 id="methods-induction">Induction and cases</h3>
 <div class="table-wrap"><table>
@@ -1346,13 +1346,13 @@ create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 </tr>
 <tr>
 <td><a href="module_06_EN.html#quantifiers">(∀I)</a></td>
-<td>prove P a for a fresh a</td>
+<td>prove P a for an arbitrary element with a fresh name a</td>
 <td><code>allI</code></td>
 <td><code>(⋀x. ?P x) ⟹ ∀x. ?P x</code></td>
 </tr>
 <tr>
 <td><a href="module_06_EN.html#quantifiers">(∀E)</a></td>
-<td>from ∀x. P x, conclude P t for any t</td>
+<td>from ∀x. P x, conclude P t for any term t of the right type</td>
 <td><code>spec</code></td>
 <td><code>∀x. ?P x ⟹ ?P ?x</code></td>
 </tr>
@@ -1370,7 +1370,7 @@ create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 </tr>
 <tr>
 <td><a href="module_06_EN.html#quantifiers">(∃E)</a></td>
-<td>name a witness a, assume P a, prove the goal</td>
+<td>give a witness a fresh name a, assume P a and prove a goal that does not mention a</td>
 <td><code>exE</code></td>
 <td><code>⟦∃x. ?P x; ⋀x. ?P x ⟹ ?Q⟧ ⟹ ?Q</code></td>
 </tr>
@@ -1750,7 +1750,7 @@ qed
 (<a href="module_05_EN.html#by-induction">5.4.3</a>, <a href="module_05_EN.html#list-induction">5.5.1</a>).</li>
 <li>In the proof state, read <code>⋀n.</code> as “for an arbitrary n”; the induction hypothesis stands to the left of
 <code>⟹</code> (<a href="module_05_EN.html#induction-state">5.4.2</a>).</li>
-<li>Rule induction works on the first premise, whose arguments must be variables
+<li>In these examples rule induction uses the first premise. Use variables for the arguments you induct over. For constants, retain their values with equations or supply the terms explicitly to <code>induction</code>
 (<a href="module_11_EN.html#closure">11.7.1</a>, <a href="module_11_EN.html#constants">11.7.2</a>).</li>
 <li>The cases are named after the constructors (<code>Nil</code>, <code>Cons</code>, <code>0</code>, <code>Suc</code>), the rules (<code>ev_0</code>, <code>ev_SS</code>), the
 equations (<code>1</code>, <code>2</code>, <code>3</code>), or <code>less</code> for <code>less_induct</code> (<a href="module_10_EN.html#induction-skeleton">10.6.1</a>,
@@ -1769,7 +1769,7 @@ conclusion (<a href="module_11_EN.html#choose">11.9</a>):</p>
 <tbody>
 <tr>
 <td>a term that no equation can rewrite</td>
-<td>prove the missing lemma first, as <code>[simp]</code></td>
+<td>prove the missing lemma first and mark it <code>[simp]</code> only if suitable for automatic rewriting</td>
 <td><a href="module_05_EN.html#lemmas">5.5.3</a>, <a href="module_11_EN.html#lemmas">11.3</a></td>
 </tr>
 <tr>
@@ -1789,7 +1789,7 @@ conclusion (<a href="module_11_EN.html#choose">11.9</a>):</p>
 </tr>
 <tr>
 <td>goals that make no sense after rule induction</td>
-<td>variables in the inductive premise</td>
+<td>use variables and equations to retain the constraints, or use <code>induction t rule: …</code></td>
 <td><a href="module_11_EN.html#constants">11.7.2</a></td>
 </tr>
 <tr>

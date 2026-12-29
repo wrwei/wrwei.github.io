@@ -80,7 +80,7 @@ function; the **recursive cases** do.
 
 Three more functions follow the same pattern: the factorial $n! = 1 \cdot 2 \cdot \ldots \cdot n$, called
 $\mathit{fac}$ here; the power $x^n$, called $\mathit{pow}$; and the Fibonacci numbers
-0, 1, 1, 2, 3, 5, 8, 13, …, in which each number is the sum of the two before it.
+0, 1, 1, 2, 3, 5, 8, 13, …, in which each number from the third onwards is the sum of the two before it.
 
 | Function | Base cases | Recursive case |
 |---|---|---|
@@ -683,7 +683,7 @@ These are the base case and the step of Example 5.3. Isabelle calls the head of 
   done
 ```
 
-Induction on the other variable fails:
+Switching the induction variable in this proof leaves subgoals unsolved:
 
 ```isabelle fails
 lemma "len (app xs ys) = len xs + len ys"
@@ -699,8 +699,8 @@ lemma "len (app xs ys) = len xs + len ys"
 ***        len (app xs (a # ys)) = Suc (len xs + len ys)
 ```
 
-Every remaining subgoal contains `app xs` applied to something, and the equations of `app` cannot
-rewrite it, because `xs` is neither `[]` nor of the form `x # xs`. The rule of thumb: do induction on the
+Every remaining subgoal contains an application of `app xs`. The simplifier cannot tell whether
+`xs` is `[]` or has the form `x # xs'`, so neither equation of `app` applies. As a rule of thumb, use induction on the
 argument that the function takes apart.
 :::
 
@@ -865,8 +865,8 @@ way. Module 9 discusses that choice, and Module 11 develops the induction strate
 ## Strong induction {#strong}
 
 In ordinary induction, the step may use only $P(n)$ to prove $P(n + 1)$: the domino immediately before. Some
-proofs need more. The Fibonacci numbers look two steps back, and a divisor of a number can be any smaller
-number, not only the one before.
+proofs need more. The Fibonacci numbers look two steps back, and a proper divisor of a number
+may be much smaller than the number itself.
 
 ::: fact Strong induction
 Let $P(n)$ be a statement about a natural number $n$. If, for every $n$, $P(m)$ for all $m < n$ (the
@@ -904,7 +904,7 @@ For $n < 2$ there is nothing to prove. By strong induction, $P(n)$ holds for eve
 :::
 
 The immediately preceding instance alone would not support this argument: knowing that $n - 1$ has a
-prime factor does not supply a factor of $n$. The divisor $a$ can be any number below $n$, so strong
+prime factor does not supply a factor of $n$. The divisor $a$ may be far below $n$, so strong
 induction supplies exactly the hypotheses this proof uses. Ordinary induction on a strengthened
 statement could supply them too, as the preceding derivation shows.
 
@@ -936,8 +936,8 @@ lemma "fib n < 2 ^ n"
 ***  1. ⋀n. fib n < 2 ^ n ⟹ fib (Suc n) < 2 * 2 ^ n
 ```
 
-The IH speaks about `fib n` only, but `fib (Suc n)` is the sum of the two values before it, and it cannot
-even be unfolded: `Suc n` matches neither `Suc 0` nor `Suc (Suc m)` as long as nothing is known about
+The IH covers only `fib n`. For positive `n`, `fib (Suc n)` needs the two preceding values. We cannot
+even unfold it: `Suc n` matches neither `Suc 0` nor `Suc (Suc m)` as long as nothing is known about
 `n`. (`2 ^ n` is the library's power function, defined by recursion on `n` like `pow`; it has the same
 values as `pow 2 n`.)
 
@@ -1163,7 +1163,7 @@ For some functions nobody knows a measure. The Collatz function counts the steps
 $$
 \mathit{collatz}(n) = \begin{cases}
 0 & \text{if } n \le 1\\
-\mathit{collatz}(n / 2) + 1 & \text{if } n \text{ is even}\\
+\mathit{collatz}(n / 2) + 1 & \text{if } n > 1 \text{ and } n \text{ is even}\\
 \mathit{collatz}(3n + 1) + 1 & \text{otherwise}
 \end{cases}
 $$

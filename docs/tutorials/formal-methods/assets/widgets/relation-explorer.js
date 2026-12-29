@@ -63,7 +63,7 @@ FMWidgets.register('relation-explorer', function (root, api) {
   function load(p) {
     state.rel = {}; state.added = {}
     elems().forEach(function (x) { elems().forEach(function (y) { if (p.f(x, y, state.n)) state.rel[key(x, y)] = true }) })
-    setMsg(t('Loaded: ', '已载入：') + t(p.en, p.zh) + '.')
+    setMsg(t('Loaded: ', '已载入：') + t(p.en, p.zh) + t('.', '。'))
   }
 
   // ------------------------------------------------------------ properties, with witnesses
@@ -281,7 +281,7 @@ FMWidgets.register('relation-explorer', function (root, api) {
       propList.appendChild(h('li', { 'data-prop': p.id },
         h('span', { class: 're-pname' }, t(p.en, p.zh)),
         h('span', { class: ok ? 're-yes' : 're-no' }, ok ? t('yes', '是') : t('no', '否')),
-        ok ? null : h('span', { class: 're-wit' }, t('witness: ', '反例：'), w[p.id])))
+        ok ? null : h('span', { class: 're-wit' }, t('counterexample: ', '反例：'), w[p.id])))
     })
     kindBox.textContent = ''
     kinds(w).forEach(function (k, i) { if (i) kindBox.appendChild(h('br')); kindBox.appendChild(document.createTextNode(k)) })

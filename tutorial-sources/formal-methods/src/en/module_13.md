@@ -309,8 +309,8 @@ discusses.
 
 ### States as records {#records}
 
-The state has three parts: the car light, the pedestrian signal, and whether a request is pending (the
-button was pressed and the pedestrians have not walked yet). A pair would do for two parts. For three or
+The state has three parts. There is a light for cars, a signal for pedestrians and a request flag.
+A button press sets the flag, which stays set until `EndWalk`. A pair would do for two parts. For three or
 more, give the parts names with a **record**: a tuple whose components, its **fields**, have names.
 
 ```isabelle
@@ -1109,8 +1109,8 @@ that breaks it.
 2. **Invariant, not inductive.** The only reachable state with amber has a request. But take the
    unreachable state ⦇cars = Amber, peds = Walk, req = True⦈: it satisfies the property, and `EndWalk`
    clears the request and keeps the amber light. Exercise 13.7 proves the invariant.
-3. **Not an invariant**, so not inductive either. The run *Press, ToAmber, ToRed, StartWalk* reaches a
-   state where the pedestrians walk.
+3. **Not an invariant**, so not inductive either. The first three steps of *Press, ToAmber, ToRed, StartWalk*
+   reach ⦇cars = Red, peds = DontWalk, req = True⦈. Here `peds s = DontWalk` holds, but the next event, `StartWalk`, makes it false.
 4. **Invariant, not inductive.** In the reachable states, amber comes only with don't walk. But the
    unreachable state ⦇cars = Green, peds = Walk, req = True⦈ satisfies the property (the cars are not
    amber), and `ToAmber` leads to amber while the pedestrians walk.
