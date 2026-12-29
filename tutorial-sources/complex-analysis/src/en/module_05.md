@@ -54,7 +54,13 @@ This tends to zero by continuity at $a$. The integral on $C$ is independent of $
 
 ## Differentiate the kernel {#derivatives}
 
-For $a$ a positive distance from $C$, the difference quotients of $(z-a)^{-1}$ with respect to $a$ converge uniformly on $C$ to $(z-a)^{-2}$. Indeed the quotient is $1/((z-a-h)(z-a))$, and both factors in the denominator stay bounded away from zero for small $h$. The ML estimate allows the uniform limit through the integral. Repeating on a small neighbourhood of $a$ gives derivatives of every order and
+For $a$ inside $C$ set $\delta=\min_{z\in C}|z-a|>0$. Then the difference quotients of $(z-a)^{-1}$ with respect to $a$ converge uniformly on $C$ to $(z-a)^{-2}$. Indeed the quotient is $1/((z-a-h)(z-a))$, and for $0<|h|<\delta/2$ its difference from $(z-a)^{-2}$ has modulus
+
+$$
+\frac{|h|}{|z-a-h|\,|z-a|^2}\le\frac{2|h|}{\delta^3}.
+$$
+
+This bound is independent of $z$, and $f$ is bounded on $C$. The ML estimate allows the uniform limit through the integral. Repeating on a small neighbourhood of $a$ gives derivatives of every order and
 
 $$
 f^{(n)}(a)=\frac{n!}{2\pi i}
@@ -69,6 +75,12 @@ same(2*pi*I*diff(exp(z),z,2).subs(z,1)/factorial(2),pi*I*E)
 :::
 
 For $C$ the circle $|z-a|=R$ and $M=\max_C|f|$, the ML estimate gives **Cauchy’s estimate** $|f^{(n)}(a)|\le n!M/R^n$. A bounded entire function admits a common bound $M_0$ on every such circle. Let $R\to\infty$ in $|f'(a)|\le M_0/R$ to get $f'(a)=0$ at every point. Along any segment its derivative is zero by the chain rule, so the function is constant. This is **Liouville’s theorem**.
+
+## Why complex polynomials have roots {#algebra}
+
+Liouville's theorem gives the **fundamental theorem of algebra**. Let $P(z)=a_nz^n+\cdots+a_0$ have degree $n\ge1$. As $|z|\to\infty$, $P(z)/z^n$ tends to $a_n\ne0$. Thus outside a sufficiently large disk $|P(z)|\ge |a_n||z|^n/2$. If $P$ had no zero, $1/P$ would be entire and would tend to zero at infinity. On the remaining closed disk it is bounded by continuity and compactness. Liouville's theorem would make it constant, with its limit forcing that constant to be zero. A reciprocal cannot be zero.
+
+Hence $P$ has a root $a$. Dividing by $z-a$ leaves zero remainder and lowers the degree by one. Repeating yields exactly $n$ complex roots counted with multiplicity. This is the algebraic closure property used in the [Nullstellensatz](../algebraic-geometry/module_02_EN.html#field).
 
 ::: compute Reconstruct an interior value
 On $z=e^{it}$ the integral formula for $f(a)$ averages $f(z)z/(z-a)$ over the angle. Approximate it for $f(z)=e^z$ and $a=1/2$.

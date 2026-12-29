@@ -63,7 +63,9 @@ c_n=\frac{1}{2\pi i}
 \int_{|w-a|=s}\frac{f(w)}{(w-a)^{n+1}}\,dw.
 $$
 
-Indeed, insert the series into this integral and use uniform convergence on the circle. Only the term with index $n$ produces power $-1$ after division. The circle calculation in Module 4 therefore proves uniqueness on this annulus.
+For uniqueness, take any such series converging separately in the two directions throughout the annulus. Choose radii $r<s_1<s<s_2<R$. Convergence at radius $s_2$ bounds $|c_n|s_2^n$ for $n\ge0$ by some $M$, since the terms tend to zero. At radius $s$ the corresponding terms are bounded by $M(s/s_2)^n$. Likewise convergence at $s_1$ bounds the negative terms at $s$ by $M'(s_1/s)^m$ for $m\ge1$. The two geometric bounds prove uniform convergence on the circle of radius $s$.
+
+Insert the series into the coefficient integral and integrate term by term. Only the term with index $n$ produces power $-1$ after division. The circle calculation in Module 4 therefore proves uniqueness on this annulus.
 
 ::: example Expand on the correct side of a pole
 Take $f(z)=1/(z-2)$ about zero. For $|z|<2$ factor out $-2$ from the denominator to get

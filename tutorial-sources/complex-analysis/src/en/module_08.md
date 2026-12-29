@@ -33,7 +33,7 @@ $$
 
 Start with $b\ge0$. Use $e^{ibz}/(z^2+1)$ and take the real part at the end. On the upper semicircle, $|e^{ibz}|=e^{-b\operatorname{Im}z}\le1$, so the same arc estimate holds. The residue at $i$ is $e^{-b}/(2i)$, making the integral $\pi e^{-b}$. The real integral is even in $b$, giving $I(b)=\pi e^{-|b|}$ for every real $b$.
 
-For $b<0$ one can also close the exponential integral below. The arc now goes clockwise. Its enclosed pole $-i$ has residue $e^b/(-2i)$ and the multiplier is $-2\pi i$, giving $\pi e^b$. Closing above with $\cos(bz)$ directly would lose the bound because one of its two exponentials grows.
+For $b<0$ one can also close the exponential integral below. The arc now goes clockwise. Its enclosed pole $-i$ has residue $e^b/(-2i)$ and the multiplier is $-2\pi i$, giving $\pi e^b$. For $b\ne0$, closing above with $\cos(bz)$ directly would lose the bound because one of its two exponentials grows.
 ```check
 same(2*pi*I*residue(exp(I*b*z)/(z**2+1),z,I),pi*exp(-b))
 same(-2*pi*I*residue(exp(I*b*z)/(z**2+1),z,-I),pi*exp(b))

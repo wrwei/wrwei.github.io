@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 export function checkAlgebra(load, lang) {
   abstract(load, lang)
   geometry(load, lang)
+  complex(load, lang)
 }
 
 function abstract(load, lang) {
@@ -66,6 +67,51 @@ function geometry(load, lang) {
         const inside=d<10||(mode==='closed'&&d===10)
         assert.equal(results[i],lang==='en'?(inside?'In':'Out'):(inside?'属于':'不属于'))
       }
+    }
+  }
+}
+
+function complex(load,lang) {
+  const turn=load('complex-analysis','complex-turn',lang)
+  const close=(actual,y)=>assert.ok(Math.abs(+actual-y)<.0000051)
+  for (let a=-2;a<=2;a+=.5) for (let b=-2;b<=2;b+=.5) {
+    for (let angle=0;angle<360;angle+=15) {
+      const [real,imag,scale,change]=turn({a,b,angle})
+      const r=Math.sqrt(a*a+b*b)
+      const phase=angle*Math.PI/180+Math.atan2(b,a)
+      close(real,r*Math.cos(phase))
+      close(imag,r*Math.sin(phase))
+      close(scale,r)
+      if (r===0) assert.equal(change,'—')
+      else {
+        const th=parseFloat(change)*Math.PI/180
+        close(Math.cos(th),a/r)
+        close(Math.sin(th),b/r)
+      }
+    }
+  }
+
+  const contour=load('complex-analysis','residue-circle',lang)
+  // Independently integrate the rational function along the parametrised circle.
+  for (let centre=-1;centre<=4;centre+=.25) for (let radius=.25;radius<=4;radius+=.25) {
+    for (const way of ['ccw','cw']) {
+      const [first,second,value]=contour({centre,radius,way})
+      const signs=[1,3].map(p=>Math.sign((centre-p)**2-radius**2))
+      const status=lang==='en'?['Inside','On contour','Outside']:['内部','围道上','外部']
+      assert.equal(first,status[1+signs[0]])
+      assert.equal(second,status[1+signs[1]])
+      if (signs.includes(0)) {
+        assert.equal(value,'—')
+        continue
+      }
+      let total=0
+      for (let j=0;j<512;j++) {
+        const theta=(way==='ccw'?1:-1)*j*Math.PI/256
+        const x=centre+radius*Math.cos(theta), y=radius*Math.sin(theta)
+        const re=(x-1)*(x-3)-y*y, im=2*(x-2)*y
+        total+=((x-centre)*re+y*im)/(re*re+im*im)
+      }
+      assert.ok(Math.abs(+value-(way==='ccw'?1:-1)*total/512)<1e-10)
     }
   }
 }

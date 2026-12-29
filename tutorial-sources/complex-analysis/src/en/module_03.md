@@ -18,7 +18,7 @@ $$
 f'(z_0)=\lim_{h\to0}\frac{f(z_0+h)-f(z_0)}h.
 $$
 
-Here $h$ ranges over nonzero complex numbers. Equivalently the change in $f$ is $f'(z_0)h+o(|h|)$, where the error divided by $|h|$ tends to zero. If the derivative is nonzero, its linear approximation rotates and scales every direction by the same amount. This also implies continuity since the change tends to zero.
+Here $h$ ranges over nonzero complex numbers. Equivalently the change in $f$ is $f'(z_0)h+o(|h|)$, where the error divided by $|h|$ tends to zero. If the derivative is nonzero, its linear approximation rotates and scales every direction by the same amount. Even when the derivative vanishes, the change tends to zero, proving continuity.
 
 For $f(z)=z^2$ the quotient simplifies to $2z_0+h$, which tends to $2z_0$ regardless of approach. For $g(z)=\bar z$ it equals $\bar h/h$. Real increments give $1$ and purely imaginary increments give $-1$. This pair of incompatible limits rules out complex differentiability everywhere.
 

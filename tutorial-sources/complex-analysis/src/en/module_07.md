@@ -61,6 +61,10 @@ Remove disjoint small closed disks around the singularities, entirely inside $C$
 
 If a pole lies on $C$, the stated theorem does not apply. First inspect the contour and simplify any removable factors. Reversing orientation changes the overall sign.
 
+::: widget name=residue-circle
+For $f(z)=1/((z-1)(z-3))$ the simple poles at $1$ and $3$ have residues $-1/2$ and $1/2$. A filled dot is inside, an empty circle outside and a cross marks a pole on the contour. With centre zero, increase the radius from $0.5$ to $3.5$. Compare the two different reasons the integral is zero. Then set the centre to two and the radius to one. Why is the integral unavailable even though the residues sum to zero?
+:::
+
 ::: compute Cross one pole at a time
 For $f(z)=1/((z-1)(z-3))$ compute a circular integral divided by $2\pi i$. The exact residues are $-1/2$ and $1/2$.
 ```python

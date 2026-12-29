@@ -62,6 +62,8 @@ Travel around the circle with $z=e^{it}$ for $0\le t\le2\pi$. The difference $L(
 
 ## Powers depend on the choice {#powers}
 
+If $L_1,L_2$ are branches on the same connected open set, $L_1-L_2$ takes values in $2\pi i\mathbb Z$. The difference is continuous, so it must be constant. Indeed a connected set has connected image, and two distinct multiples could be separated by a horizontal line between adjacent multiples. Thus a single integer describes the change of branch throughout the domain.
+
 Given a branch $L$ and an exponent $\alpha\in\mathbb C$, define $z^\alpha=\exp(\alpha L(z))$ on its domain. Changing $L$ by $2\pi i$ multiplies the answer by $e^{2\pi i\alpha}$. Integer powers are unchanged. For $\alpha=1/2$ this factor is $-1$, producing the other square root. On the principal slit plane, $\exp(\operatorname{Log}z/2)$ has positive real part because its angle lies between $-\pi/2$ and $\pi/2$.
 
 ::: compute Approach both banks of the cut

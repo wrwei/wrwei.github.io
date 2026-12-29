@@ -20,10 +20,6 @@ $$
 
 In particular $iz=-y+ix$. Follow the point $1$ through four successive multiplications by $i$. Its orbit is $1,i,-1,-i,1$. The transformation $(x,y)\mapsto(-y,x)$ turns the whole plane counterclockwise by $90^\circ$.
 
-::: widget name=matrices
-Set $(a,b,c,d)$ in the panel to $(0,-1,1,0)$ for multiplication by $i$. Then try $(1,-1,1,1)$ for multiplication by $1+i$. Watch the images of the two coordinate vectors.
-:::
-
 The **conjugate** $\bar z=x-iy$ reflects $z$ across the real axis. The **modulus** $|z|=\sqrt{x^2+y^2}$ is its distance from zero, so $|z-w|$ measures the distance between two points. Multiplication gives $z\bar z=|z|^2$. Hence for $w\ne0$,
 
 $$
@@ -54,6 +50,10 @@ The product of nonzero numbers with moduli $r,s$ and arguments $\theta,\phi$ has
 
 ::: proof
 After factoring out $rs$, the real part of the product is $\cos\theta\cos\phi-\sin\theta\sin\phi$. Its imaginary part is $\sin\theta\cos\phi+\cos\theta\sin\phi$. The angle addition identities turn these into $\cos(\theta+\phi)$ and $\sin(\theta+\phi)$. The resulting unit vector is scaled by $rs$.
+:::
+
+::: widget name=complex-turn
+Follow the blue point $z$ on the unit circle and the green point $(a+ib)z$. For $a=0,b=1$ the image stays a quarter turn ahead. Try $a=b=1$ and predict the added angle and radius. The panel uses degrees, so $180^\circ$ corresponds to $\pi$ radians. What happens when both coefficients vanish?
 :::
 
 ## Solve a power equation {#roots}
