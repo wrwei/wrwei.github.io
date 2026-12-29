@@ -10,6 +10,7 @@ export function checkAlgebra(load, lang) {
   algebraicTopology(load, lang)
   smooth(load, lang)
   lie(load, lang)
+  quadratic(load, lang)
 }
 
 function abstract(load, lang) {
@@ -300,5 +301,30 @@ function lie(load,lang){
     assert.ok(Math.abs(parseFloat(theta)-expected)<6e-6)
     assert.ok(Math.abs(parseFloat(final)-end)<6e-6)
     assert.equal(status,lang==='zh'?(end?'未闭合':'闭合'):(end?'Open':'Closed'))
+  }
+}
+
+function quadratic(load,lang){
+  const units=load('algebraic-number-theory','unit-embeddings',lang)
+  for(const [start,A,B,N] of [['one',1,0,1],['negative',-1,0,1],['two',2,1,2],['seven',1,2,-7]]){
+    for(let k=-6;k<=6;k++){
+      const [a,b,n,status]=units({start,k})
+      const rhs=(A+B*Math.SQRT2)*(1+Math.SQRT2)**k
+      assert.ok(Math.abs(+a+b*Math.SQRT2-rhs)<1e-10)
+      assert.equal(+n,N*(-1)**k)
+      assert.equal(a*a-2*b*b,+n)
+      assert.equal(status,lang==='zh'?(N===1?'单位':'非单位'):(N===1?'Unit':'Nonunit'))
+    }
+  }
+  const grid=load('algebraic-number-theory','ideal-test',lang)
+  for(let a=2;a<=6;a++) for(let b=0;b<=5;b++){
+    const closed=(5+b*b)%a===0
+    for(const point of ['first','second','difference']){
+      const [i,j]=point==='first'?[a,0]:point==='second'?[b,1]:[b-a,1]
+      const rem=(-5*j-i*b)-a*Math.floor((-5*j-i*b)/a)
+      const member=lang==='zh'?(rem?'格外':'格内'):(rem?'Outside':'Inside')
+      const ideal=lang==='zh'?(closed?'是':'否'):(closed?'Yes':'No')
+      assert.deepEqual(Array.from(grid({a,b,point})),[String(a),String(rem),member,ideal])
+    }
   }
 }

@@ -56,7 +56,7 @@ Thus every class has a representative of bounded positive index. The [ideal basi
 
 ## Complete the example of six {#classnumber}
 
-For $d=-5$ the discriminant is $-20$. The bound is about $2.847$, strictly below three. A representative must have norm one or two. The sole ideal of norm one is $R$. The [only ideal of norm two](module_05_EN.html#ex-5-3) is $P=(2,1+\sqrt{-5})$, and it is nonprincipal. Hence the class number is **exactly two**.
+For $d=-5$ the discriminant is $-20$. The bound is about $2.847$. To see it is strictly below three without rounding, use $\pi>3$ and $2\sqrt{20}=\sqrt{80}<9$. A representative must have norm one or two. The sole ideal of norm one is $R$. The [only ideal of norm two](module_05_EN.html#ex-5-3) is $P=(2,1+\sqrt{-5})$, and it is nonprincipal. Hence the class number is **exactly two**.
 
 In the [prime ideal decomposition of six](module_07_EN.html#six), all of $P,Q,\bar Q$ represent the same nonidentity class. A product of two of them is principal because this class has order two. Thus we can pair $P$ with $P$ and $Q$ with $\bar Q$, or pair a copy of $P$ with each of $Q,\bar Q$. The two element decompositions reflect these two ways to return to the identity class.
 

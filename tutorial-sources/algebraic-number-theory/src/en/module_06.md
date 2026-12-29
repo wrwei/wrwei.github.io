@@ -16,6 +16,14 @@ Throughout $R=\mathcal O_K$ is the full ring of integers in a quadratic field. A
 
 The operation is associative and commutative by expanding finite sums. The identity is $R$, and $(\alpha)I=\alpha I$. Conjugating all elements gives an ideal $\bar I$ because conjugation is an automorphism of $R$. It respects products.
 
+For a concrete reason to allow sums, return to $P=(2,1+s)$ with $s=\sqrt{-5}$. Both $1+s$ and $1-s$ lie in $P$. Thus
+
+$$
+2=(1+s)(1-s)-2\cdot2\in P^2.
+$$
+
+Yet no single product of two elements of $P$ equals two. Its nonzero elements $a+bs$ have norm at least four, since either $b\ne0$ or $a$ is a nonzero even integer. A nonzero product has norm at least sixteen, whereas $N(2)=4$.
+
 ## A quadratic inverse formula {#inverse}
 
 ::: theorem Conjugate ideal identity
@@ -51,7 +59,9 @@ $$
 
 For $I/n$ use $n I^{-1}$. Thus nonzero fractional ideals form an abelian group, so cancellation holds. Moreover $I\subseteq R$ implies $I^{-1}\supseteq R$, since $I^{-1}I=R$ is contained in $I^{-1}R$.
 
-For integral ideals $I,J$, applying the conjugate identity to $IJ$ and regrouping gives
+This also explains the direction of ideal divisibility. For nonzero integral ideals, say $J$ divides $I$ if $I=JL$ for some integral ideal $L$. This forces $I\subseteq J$ because $L\subseteq R$. Conversely, from $I\subseteq J$ we obtain $L=IJ^{-1}\subseteq JJ^{-1}=R$. Such a fractional ideal contained in $R$ is integral since it is closed under addition, negatives and multiplication by $R$. It satisfies $JL=I$.
+
+For nonzero integral ideals $I,J$, applying the conjugate identity to $IJ$ and regrouping gives
 
 $$
 (\mathbf N(IJ))=(\mathbf N(I)\mathbf N(J)).
