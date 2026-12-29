@@ -8,6 +8,7 @@
 
 | 数学系列 | 简称 |
 |---|---|
+| [微积分预备知识](../../precalculus/index_ZH.html) | 微积分预备 |
 | [计算机科学与人工智能的数学基础](../../math/index_ZH.html) | 数学基础 |
 | [数学推理与证明](../../mathematical-proof/index_ZH.html) | 数学证明 |
 | [集合论与数理逻辑](../../set-theory-logic/index_ZH.html) | 集合与逻辑 |
@@ -25,9 +26,11 @@
 | [几何与拓扑](../../geometry-topology/index_ZH.html) | 几何与拓扑 |
 | [微分几何](../../differential-geometry/index_ZH.html) | 微分几何 |
 | [概率论与数理统计](../../probability-statistics/index_ZH.html) | 概率与统计 |
+| [随机过程](../../stochastic-processes/index_ZH.html) | 随机过程 |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | AI 数学 |
 | [数学建模](../../mathematical-modelling/index_ZH.html) | 数学建模 |
 | [微分方程](../../differential-equations/index_ZH.html) | 微分方程 |
+| [偏微分方程](../../partial-differential-equations/index_ZH.html) | 偏微分方程 |
 | [数值分析](../../numerical-analysis/index_ZH.html) | 数值分析 |
 | [最优化](../../optimisation/index_ZH.html) | 最优化 |
 | [控制理论](../../control/index_ZH.html) | 控制理论 |
@@ -39,6 +42,19 @@
 | [强化学习](../../rl/index_ZH.html) | 强化学习 |
 | [从机器学习到大语言模型](../../ai/index_ZH.html) | AI |
 | [AI 系统](../../ai-systems/index_ZH.html) | AI 系统 |
+
+## 微积分预备知识
+
+| 主题 | 讲授位置 |
+|---|---|
+| 方程、不等式与遗漏的解 | 微积分预备 [1](../../precalculus/module_01_ZH.html) |
+| 二次函数、多项式与根 | 微积分预备 [2](../../precalculus/module_02_ZH.html) |
+| 函数、反函数与图像变换 | 微积分预备 [3](../../precalculus/module_03_ZH.html) |
+| 解析几何、直线与圆 | 微积分预备 [4](../../precalculus/module_04_ZH.html) |
+| 角与单位圆 | 微积分预备 [5](../../precalculus/module_05_ZH.html) |
+| 和角公式与正弦型运动 | 微积分预备 [6](../../precalculus/module_06_ZH.html) |
+| 指数增长与对数 | 微积分预备 [7](../../precalculus/module_07_ZH.html) |
+| 等比数列与有限求和 | 微积分预备 [8](../../precalculus/module_08_ZH.html) |
 
 ## 数学语言、逻辑与证明
 
@@ -234,7 +250,7 @@
 |---|---|
 | 条件概率与独立性 | 概率与统计 [1](../../probability-statistics/module_01_ZH.html) |
 | 计数、等待时间与概率分布 | 概率与统计 [2](../../probability-statistics/module_02_ZH.html) |
-| 马尔可夫链、平稳分布与首达时间 | 概率与统计 [4](../../probability-statistics/module_04_ZH.html) |
+| 马尔可夫链、平稳分布与首达时间 | 随机过程 [1](../../stochastic-processes/module_01_ZH.html), [2](../../stochastic-processes/module_02_ZH.html), [3](../../stochastic-processes/module_03_ZH.html) · 概率与统计 [4](../../probability-statistics/module_04_ZH.html) |
 | 概率与贝叶斯法则 | 数学基础 [21](../../math/module_21_ZH.html) · AI 数学 [1](../../ai-maths/module_01_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
 | 随机变量、分布与期望 | 数学基础 [22](../../math/module_22_ZH.html), [23](../../math/module_23_ZH.html) |
 | 联合分布、协方差与条件期望 | 概率与统计 [3](../../probability-statistics/module_03_ZH.html) · 数学基础 [23](../../math/module_23_ZH.html#s3) |
@@ -252,6 +268,19 @@
 | 互信息与数据处理不等式 | 数学基础 [27](../../math/module_27_ZH.html#s5) |
 | 困惑度与采样 | AI 数学 [4](../../ai-maths/module_04_ZH.html) |
 | 对比学习与 InfoNCE | AI 数学 [11](../../ai-maths/module_11_ZH.html) |
+
+## 随机过程
+
+| 主题 | 讲授位置 |
+|---|---|
+| 马尔可夫链与路径概率 | 随机过程 [1](../../stochastic-processes/module_01_ZH.html) |
+| 初达时间与首返时间 | 随机过程 [2](../../stochastic-processes/module_02_ZH.html) |
+| 不变分布与收敛 | 随机过程 [3](../../stochastic-processes/module_03_ZH.html) |
+| 泊松过程与等待时间 | 随机过程 [4](../../stochastic-processes/module_04_ZH.html) |
+| 连续时间马尔可夫链与生成元 | 随机过程 [5](../../stochastic-processes/module_05_ZH.html) |
+| 鞅与停时 | 随机过程 [6](../../stochastic-processes/module_06_ZH.html) |
+| 布朗运动与首次穿越 | 随机过程 [7](../../stochastic-processes/module_07_ZH.html) |
+| 排队系统的容量规划 | 随机过程 [8](../../stochastic-processes/module_08_ZH.html) |
 
 ## 优化与数值计算
 
@@ -315,8 +344,21 @@
 | 振动与共振 | 微分方程 [3](../../differential-equations/module_03_ZH.html) |
 | 线性系统、相线与分岔 | 微分方程 [4](../../differential-equations/module_04_ZH.html), [5](../../differential-equations/module_05_ZH.html) |
 | 边值与特征函数 | 微分方程 [6](../../differential-equations/module_06_ZH.html) |
-| 傅里叶级数与热方程 | 微分方程 [7](../../differential-equations/module_07_ZH.html) |
-| 输运与波动方程 | 微分方程 [8](../../differential-equations/module_08_ZH.html) |
+| 傅里叶级数与热方程 | 偏微分方程 [5](../../partial-differential-equations/module_05_ZH.html) · 微分方程 [7](../../differential-equations/module_07_ZH.html) |
+| 输运与波动方程 | 偏微分方程 [1](../../partial-differential-equations/module_01_ZH.html), [3](../../partial-differential-equations/module_03_ZH.html) · 微分方程 [8](../../differential-equations/module_08_ZH.html) |
+
+## 偏微分方程
+
+| 主题 | 讲授位置 |
+|---|---|
+| 方程、数据与特征线 | 偏微分方程 [1](../../partial-differential-equations/module_01_ZH.html) |
+| 守恒律与激波 | 偏微分方程 [2](../../partial-differential-equations/module_02_ZH.html) |
+| 实线上的波 | 偏微分方程 [3](../../partial-differential-equations/module_03_ZH.html) |
+| 边界条件与简正模态 | 偏微分方程 [4](../../partial-differential-equations/module_04_ZH.html) |
+| 区间上的扩散 | 偏微分方程 [5](../../partial-differential-equations/module_05_ZH.html) |
+| 调和函数与狄利克雷问题 | 偏微分方程 [6](../../partial-differential-equations/module_06_ZH.html) |
+| 泊松方程的弱解 | 偏微分方程 [7](../../partial-differential-equations/module_07_ZH.html) |
+| 有限差分与稳定性 | 偏微分方程 [8](../../partial-differential-equations/module_08_ZH.html) |
 
 ## 动态系统与控制
 

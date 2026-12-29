@@ -6,7 +6,7 @@
 
 ## 1. 从定义出发，学会推理
 
-- **中学数学。** 复习代数、不等式、函数、解析几何、三角函数、指数与对数。可以先做[入门诊断](../../../math/diagnostic_ZH.html)，找出需要补习的内容。
+- **中学数学。** 通过[微积分预备知识](../../../precalculus/index_ZH.html)复习代数、不等式、函数、解析几何、三角函数、指数与对数。可以先做[入门诊断](../../../math/diagnostic_ZH.html)，找出需要补习的内容。
 - **数学语言。** 学习使用[量词](../../../math/module_02_ZH.html)，理解[集合、关系与函数](../../../math/module_03_ZH.html)。练习准确地写出一个命题的否定。
 - **证明方法。** 在[数学推理与证明](../../../mathematical-proof/index_ZH.html)中练习直接证明和数学归纳法。遇到错误的命题时，试着构造反例。
 - **数学基础。** 在[集合论与数理逻辑](../../../set-theory-logic/index_ZH.html)中比较无穷集合的大小，并解释有效推理为什么能保持真值。
@@ -35,8 +35,8 @@
 
 - **代数与数论。** 群作用、[域扩张与伽罗瓦理论](../../../galois-theory/index_ZH.html)、代数数论和代数几何。
 - **几何与拓扑。** 流形、[微分几何](../../../differential-geometry/index_ZH.html)、代数拓扑和李群。
-- **分析。** 测度论、勒贝格积分、泛函分析、[傅里叶分析](../../../fourier-analysis/index_ZH.html)和偏微分方程。
-- **概率与统计。** 以测度论为基础的概率论、随机过程、鞅、数理统计和时间序列。
+- **分析。** 测度论、勒贝格积分、泛函分析、[傅里叶分析](../../../fourier-analysis/index_ZH.html)和[偏微分方程](../../../partial-differential-equations/index_ZH.html)。
+- **概率与统计。** 以测度论为基础的概率论、[随机过程](../../../stochastic-processes/index_ZH.html)、鞅、数理统计和时间序列。
 - **离散数学与数学基础。** 组合数学、图论、[集合论与数理逻辑](../../../set-theory-logic/index_ZH.html)、可计算性理论和证明论。
 - **应用数学与计算数学。** 力学、[数学建模](../../../mathematical-modelling/index_ZH.html)、动力系统、[数值分析](../../../numerical-analysis/index_ZH.html)、[最优化](../../../optimisation/index_ZH.html)和科学计算。可以在[控制理论](../../../control/index_ZH.html)和 [AI 与大语言模型的数学基础](../../../ai-maths/index_ZH.html)中探索相关应用。
 

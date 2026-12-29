@@ -1,0 +1,58 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Stochastic Processes</title>
+  <meta name="description" content="Many terms refer to a particular observation rule. Check which information or clock is being used.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="stochastic-processes" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Stochastic Processes</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Markov chains and path probabilities<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Hitting times and returns<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Invariant laws and convergence<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Poisson processes and waiting times<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Continuous-time chains and generators<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Martingales and stopping times<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Brownian motion and first passage<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Capacity planning for a queue<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#states"><span class="num">1</span><span class="side-t">Paths and states</span></a><a href="#time"><span class="num">2</span><span class="side-t">Events and waiting times</span></a><a href="#observation"><span class="num">3</span><span class="side-t">Information and observation</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="stochastic-processes-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Stochastic Processes · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Many terms refer to a particular observation rule. Check which information or clock is being used.</p></div>
+  <div class="content"><span class="section-anchor" id="states"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Paths and states</h2></div>
+<ul>
+<li><strong><a href="module_01_EN.html#paths">Sample path</a> · 样本路径.</strong> All values of a stochastic process for one outcome, indexed by time.</li>
+<li><strong><a href="module_01_EN.html#markov">Markov property</a> · 马尔可夫性.</strong> Given the present state, the earlier history adds no information about the next state.</li>
+<li><strong><a href="module_01_EN.html#state">Strong lumpability</a> · 强可合并性.</strong> States in one group assign identical probabilities to each destination group. This makes the grouped process Markov for all initial laws.</li>
+<li><strong><a href="module_02_EN.html#clocks">Hitting time</a> · 初达时间.</strong> First visit to a set, counting time zero.</li>
+<li><strong><a href="module_02_EN.html#clocks">First return time</a> · 首返时间.</strong> First positive time at which a chain revisits its starting state.</li>
+<li><strong><a href="module_02_EN.html#recurrence">Null recurrence</a> · 零常返.</strong> Eventual return is certain, but the mean return time is infinite.</li>
+<li><strong><a href="module_03_EN.html#cycles">Irreducibility</a> · 不可约性.</strong> Every state can reach every other with positive probability in finitely many steps.</li>
+<li><strong><a href="module_03_EN.html#balance">Invariant distribution</a> · 不变分布.</strong> A probability law preserved by time evolution.</li>
+<li><strong><a href="module_03_EN.html#balance">Reversibility</a> · 可逆性.</strong> In stationarity each finite path has the same probability as its time reversal.</li>
+<li><strong><a href="module_03_EN.html#mixing">Total variation distance</a> · 全变差距离.</strong> Largest discrepancy in event probabilities between two laws on the same finite space.</li>
+</ul>
+<span class="section-anchor" id="time"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Events and waiting times</h2></div>
+<ul>
+<li><strong><a href="module_04_EN.html#counts">Independent increments</a> · 独立增量.</strong> Changes in disjoint time intervals are independent.</li>
+<li><strong><a href="module_04_EN.html#arrivals">Erlang distribution</a> · 爱尔朗分布.</strong> The law of a sum of a positive integer number of independent exponential waits with a common rate.</li>
+<li><strong><a href="module_04_EN.html#split">Thinning</a> · 稀释.</strong> Keeping each event independently with a fixed probability. In a Poisson stream this multiplies the rate by the retention probability.</li>
+<li><strong><a href="module_05_EN.html#generator">Generator</a> · 生成元.</strong> The right derivative at zero of a continuous-time transition matrix.</li>
+<li><strong><a href="module_05_EN.html#clocks">Embedded jump chain</a> · 嵌入跳链.</strong> States recorded at actual changes, omitting the holding times.</li>
+<li><strong><a href="module_05_EN.html#uniformisation">Uniformisation</a> · 均匀化.</strong> Representing a chain using a common Poisson clock with possible self-loops.</li>
+</ul>
+<span class="section-anchor" id="observation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Information and observation</h2></div>
+<ul>
+<li><strong><a href="module_06_EN.html#information">Filtration</a> · 滤过.</strong> Increasing family of sigma-algebras describing information available over time.</li>
+<li><strong><a href="module_06_EN.html#information">Martingale</a> · 鞅.</strong> Integrable adapted process whose next conditional mean is its current value.</li>
+<li><strong><a href="module_06_EN.html#stopping">Stopping time</a> · 停时.</strong> A time for which the decision to stop by each deadline uses only the information then available.</li>
+<li><strong><a href="module_07_EN.html#variation">Quadratic variation</a> · 二次变差.</strong> Limit of sums of squared increments along refining time partitions, with the mode of convergence specified.</li>
+<li><strong><a href="module_07_EN.html#bridge">Brownian bridge</a> · 布朗桥.</strong> Brownian path segment conditioned on its endpoints.</li>
+<li><strong><a href="module_08_EN.html#arrivals">Blocking probability</a> · 阻塞概率.</strong> Fraction of attempted arrivals rejected in equilibrium.</li>
+<li><strong><a href="module_08_EN.html#delay">Sojourn time</a> · 逗留时间.</strong> Time between admission and departure, including service.</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Stochastic Processes</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

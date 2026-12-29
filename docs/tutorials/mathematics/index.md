@@ -4,9 +4,9 @@ icon: material/sigma
 
 # Mathematics
 
-If you are new to university mathematics, try the [entry diagnostic](../math/diagnostic_EN.html)
-or [algebra refresher](../math/module_00_EN.html). Begin writing proofs alongside Calculus and
-Linear Algebra. From there, you can take several routes.
+Start with the [entry diagnostic](../math/diagnostic_EN.html). For a quick review, try the
+[algebra refresher](../math/module_00_EN.html). For more practice, work through
+[Precalculus](../precalculus/index.html). Then begin writing proofs alongside Calculus and Linear Algebra.
 
 - **Plan your studies** with [A path through mathematics](study-path/index.md) or
   [数学学习路线](study-path/zh/index.md), from writing your first proof to choosing a research area.
@@ -16,6 +16,12 @@ Linear Algebra. From there, you can take several routes.
 <span id="proof-and-discrete-mathematics"></span>
 
 ## Foundations and proof
+
+### Precalculus
+
+**8 modules** · [English](../precalculus/index.html) · [中文](../precalculus/index_ZH.html)
+
+Build fluency with equations and graphs, then explore angles, growth and sequences. Adjust the distances in the [two-beacon problem](../precalculus/module_04_EN.html#intersection) and see how a [sampling interval](../precalculus/module_06_EN.html#phase) changes the highest point you observe.
 
 ### Mathematical Foundations for Computer Science and AI
 
@@ -162,6 +168,12 @@ Start with conditional probability and follow random processes over time. Calcul
 Markov chain takes to reach a target. Study estimation, confidence intervals and testing, then
 use regression to evaluate predictions. Review counting, derivatives and integrals as needed.
 
+### Stochastic Processes
+
+**8 modules** · [English](../stochastic-processes/index.html) · [中文](../stochastic-processes/index_ZH.html)
+
+Follow a system that changes at random. Compute return times and long-run proportions, study continuous-time models and use a queue to decide how much capacity is needed. Start with [Probability and Mathematical Statistics](../probability-statistics/index.html).
+
 ### Maths for AI and LLMs
 
 **20 modules** · [English](../ai-maths/index.html) · [中文](../ai-maths/index_ZH.html)
@@ -185,6 +197,12 @@ Model the water needed to rinse a dye tank. Fit a rate to observations, test the
 Model cooling and vibrations, find equilibria and analyse how they change. Compare what happens
 to the same initial shape in a heat equation and a wave equation. Review derivatives and integrals
 before starting, and eigenvectors before studying systems.
+
+### Partial Differential Equations
+
+**8 modules** · [English](../partial-differential-equations/index.html) · [中文](../partial-differential-equations/index_ZH.html)
+
+Compare how transport, waves and diffusion move the same initial shape. Study boundary conditions, weak solutions and the stability of finite differences. Review multivariable calculus, ordinary differential equations and [Fourier Analysis](../fourier-analysis/index.html).
 
 ### Numerical Analysis
 

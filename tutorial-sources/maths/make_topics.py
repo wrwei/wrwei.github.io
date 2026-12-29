@@ -5,6 +5,7 @@ import os, sys
 from pathlib import Path
 
 MATHS = {  # key: (folder, English short name, Chinese short name, English full name, Chinese full name)
+    "PC": ("precalculus", "Precalculus", "微积分预备", "Precalculus", "微积分预备知识"),
     "F": ("math", "Mathematical Foundations", "数学基础",
           "Mathematical Foundations for Computer Science and AI", "计算机科学与人工智能的数学基础"),
     "P": ("mathematical-proof", "Proof", "数学证明", "Mathematical Reasoning and Proof", "数学推理与证明"),
@@ -23,9 +24,11 @@ MATHS = {  # key: (folder, English short name, Chinese short name, English full 
     "GT": ("geometry-topology", "Geometry and Topology", "几何与拓扑", "Geometry and Topology", "几何与拓扑"),
     "DG": ("differential-geometry", "Differential Geometry", "微分几何", "Differential Geometry", "微分几何"),
     "PS": ("probability-statistics", "Probability and Statistics", "概率与统计", "Probability and Mathematical Statistics", "概率论与数理统计"),
+    "SP": ("stochastic-processes", "Stochastic Processes", "随机过程", "Stochastic Processes", "随机过程"),
     "AIM": ("ai-maths", "Maths for AI", "AI 数学", "Maths for AI and LLMs", "AI 与大语言模型的数学基础"),
     "MOD": ("mathematical-modelling", "Modelling", "数学建模", "Mathematical Modelling", "数学建模"),
     "DE": ("differential-equations", "Differential Equations", "微分方程", "Differential Equations", "微分方程"),
+    "PDE": ("partial-differential-equations", "PDEs", "偏微分方程", "Partial Differential Equations", "偏微分方程"),
     "NA": ("numerical-analysis", "Numerical Analysis", "数值分析", "Numerical Analysis", "数值分析"),
     "OPT": ("optimisation", "Optimisation", "最优化", "Optimisation", "最优化"),
     "CT": ("control", "Control Theory", "控制理论", "Control Theory", "控制理论"),
@@ -42,6 +45,16 @@ SERIES = {**MATHS, **RELATED}
 # (English section, Chinese section, [(English topic, Chinese topic, [(series, [modules]), ...]), ...])
 # Use a module number for a whole lesson or (number, section ID) for a specific topic.
 TABLE = [
+    ("Precalculus", "微积分预备知识", [
+        ("Equations, inequalities and missing solutions", "方程、不等式与遗漏的解", [("PC", [1])]),
+        ("Quadratics, polynomials and their roots", "二次函数、多项式与根", [("PC", [2])]),
+        ("Functions, inverses and graph transformations", "函数、反函数与图像变换", [("PC", [3])]),
+        ("Coordinate geometry, lines and circles", "解析几何、直线与圆", [("PC", [4])]),
+        ("Angles and the unit circle", "角与单位圆", [("PC", [5])]),
+        ("Angle addition and sinusoidal motion", "和角公式与正弦型运动", [("PC", [6])]),
+        ("Exponential growth and logarithms", "指数增长与对数", [("PC", [7])]),
+        ("Geometric sequences and finite geometric sums", "等比数列与有限求和", [("PC", [8])]),
+    ]),
     ("Language, logic and proof", "数学语言、逻辑与证明", [
         ("Algebra refresher", "代数复习", [("F", [0])]),
         ("Mathematical language, numbers and functions", "数学语言、数与函数", [("F", [1]), ("C", [1])]),
@@ -191,7 +204,7 @@ TABLE = [
     ("Probability, statistics and information", "概率、统计与信息论", [
         ("Conditional probability and independence", "条件概率与独立性", [("PS", [1])]),
         ("Counts, waiting times and distributions", "计数、等待时间与概率分布", [("PS", [2])]),
-        ("Markov chains, stationary distributions and hitting times", "马尔可夫链、平稳分布与首达时间", [("PS", [4])]),
+        ("Markov chains, stationary distributions and hitting times", "马尔可夫链、平稳分布与首达时间", [("SP", [1, 2, 3]), ("PS", [4])]),
         ("Probability and Bayes' rule", "概率与贝叶斯法则", [("F", [21]), ("AIM", [1]), ("CS", [4])]),
         ("Random variables, distributions and expectation", "随机变量、分布与期望", [("F", [22, 23])]),
         ("Joint distributions, covariance and conditional expectation", "联合分布、协方差与条件期望", [("PS", [3]), ("F", [(23, "s3")])]),
@@ -209,6 +222,16 @@ TABLE = [
         ("Mutual information and the data processing inequality", "互信息与数据处理不等式", [("F", [(27, "s5")])]),
         ("Perplexity and sampling", "困惑度与采样", [("AIM", [4])]),
         ("Contrastive learning and InfoNCE", "对比学习与 InfoNCE", [("AIM", [11])]),
+    ]),
+    ("Stochastic processes", "随机过程", [
+        ("Markov chains and path probabilities", "马尔可夫链与路径概率", [("SP", [1])]),
+        ("Hitting times and returns", "初达时间与首返时间", [("SP", [2])]),
+        ("Invariant laws and convergence", "不变分布与收敛", [("SP", [3])]),
+        ("Poisson processes and waiting times", "泊松过程与等待时间", [("SP", [4])]),
+        ("Continuous-time chains and generators", "连续时间马尔可夫链与生成元", [("SP", [5])]),
+        ("Martingales and stopping times", "鞅与停时", [("SP", [6])]),
+        ("Brownian motion and first passage", "布朗运动与首次穿越", [("SP", [7])]),
+        ("Capacity planning for a queue", "排队系统的容量规划", [("SP", [8])]),
     ]),
     ("Optimisation and numerical computing", "优化与数值计算", [
         ("Projections and separating hyperplanes", "投影与分离超平面", [("OPT", [1])]),
@@ -260,8 +283,18 @@ TABLE = [
         ("Oscillations and resonance", "振动与共振", [("DE", [3])]),
         ("Linear systems, phase lines and bifurcations", "线性系统、相线与分岔", [("DE", [4, 5])]),
         ("Boundary values and eigenfunctions", "边值与特征函数", [("DE", [6])]),
-        ("Fourier series and the heat equation", "傅里叶级数与热方程", [("DE", [7])]),
-        ("Transport and the wave equation", "输运与波动方程", [("DE", [8])]),
+        ("Fourier series and the heat equation", "傅里叶级数与热方程", [("PDE", [5]), ("DE", [7])]),
+        ("Transport and the wave equation", "输运与波动方程", [("PDE", [1, 3]), ("DE", [8])]),
+    ]),
+    ("Partial differential equations", "偏微分方程", [
+        ("Equations, data and characteristics", "方程、数据与特征线", [("PDE", [1])]),
+        ("Conservation laws and shocks", "守恒律与激波", [("PDE", [2])]),
+        ("Waves on the line", "实线上的波", [("PDE", [3])]),
+        ("Boundary conditions and normal modes", "边界条件与简正模态", [("PDE", [4])]),
+        ("Diffusion on an interval", "区间上的扩散", [("PDE", [5])]),
+        ("Harmonic functions and the Dirichlet problem", "调和函数与狄利克雷问题", [("PDE", [6])]),
+        ("Weak solutions of Poisson’s equation", "泊松方程的弱解", [("PDE", [7])]),
+        ("Finite differences and stability", "有限差分与稳定性", [("PDE", [8])]),
     ]),
     ("Dynamics and control", "动态系统与控制", [
         ("Feedback, open and closed loops", "反馈、开环与闭环", [("CT", [1])]),

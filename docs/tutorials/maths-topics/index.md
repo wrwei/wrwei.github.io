@@ -8,6 +8,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 
 | Mathematics series | Short name |
 |---|---|
+| [Precalculus](../precalculus/index.html) | Precalculus |
 | [Mathematical Foundations for Computer Science and AI](../math/index.html) | Mathematical Foundations |
 | [Mathematical Reasoning and Proof](../mathematical-proof/index.html) | Proof |
 | [Set Theory and Mathematical Logic](../set-theory-logic/index.html) | Set Theory and Logic |
@@ -25,9 +26,11 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Geometry and Topology](../geometry-topology/index.html) | Geometry and Topology |
 | [Differential Geometry](../differential-geometry/index.html) | Differential Geometry |
 | [Probability and Mathematical Statistics](../probability-statistics/index.html) | Probability and Statistics |
+| [Stochastic Processes](../stochastic-processes/index.html) | Stochastic Processes |
 | [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
 | [Mathematical Modelling](../mathematical-modelling/index.html) | Modelling |
 | [Differential Equations](../differential-equations/index.html) | Differential Equations |
+| [Partial Differential Equations](../partial-differential-equations/index.html) | PDEs |
 | [Numerical Analysis](../numerical-analysis/index.html) | Numerical Analysis |
 | [Optimisation](../optimisation/index.html) | Optimisation |
 | [Control Theory](../control/index.html) | Control Theory |
@@ -39,6 +42,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Reinforcement Learning](../rl/index.html) | Reinforcement Learning |
 | [From Machine Learning to Large Language Models](../ai/index.html) | AI |
 | [Systems for AI](../ai-systems/index.html) | Systems for AI |
+
+## Precalculus
+
+| Topic | Where it is taught |
+|---|---|
+| Equations, inequalities and missing solutions | Precalculus [1](../precalculus/module_01_EN.html) |
+| Quadratics, polynomials and their roots | Precalculus [2](../precalculus/module_02_EN.html) |
+| Functions, inverses and graph transformations | Precalculus [3](../precalculus/module_03_EN.html) |
+| Coordinate geometry, lines and circles | Precalculus [4](../precalculus/module_04_EN.html) |
+| Angles and the unit circle | Precalculus [5](../precalculus/module_05_EN.html) |
+| Angle addition and sinusoidal motion | Precalculus [6](../precalculus/module_06_EN.html) |
+| Exponential growth and logarithms | Precalculus [7](../precalculus/module_07_EN.html) |
+| Geometric sequences and finite geometric sums | Precalculus [8](../precalculus/module_08_EN.html) |
 
 ## Language, logic and proof
 
@@ -234,7 +250,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 |---|---|
 | Conditional probability and independence | Probability and Statistics [1](../probability-statistics/module_01_EN.html) |
 | Counts, waiting times and distributions | Probability and Statistics [2](../probability-statistics/module_02_EN.html) |
-| Markov chains, stationary distributions and hitting times | Probability and Statistics [4](../probability-statistics/module_04_EN.html) |
+| Markov chains, stationary distributions and hitting times | Stochastic Processes [1](../stochastic-processes/module_01_EN.html), [2](../stochastic-processes/module_02_EN.html), [3](../stochastic-processes/module_03_EN.html) · Probability and Statistics [4](../probability-statistics/module_04_EN.html) |
 | Probability and Bayes' rule | Mathematical Foundations [21](../math/module_21_EN.html) · Maths for AI [1](../ai-maths/module_01_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
 | Random variables, distributions and expectation | Mathematical Foundations [22](../math/module_22_EN.html), [23](../math/module_23_EN.html) |
 | Joint distributions, covariance and conditional expectation | Probability and Statistics [3](../probability-statistics/module_03_EN.html) · Mathematical Foundations [23](../math/module_23_EN.html#s3) |
@@ -252,6 +268,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Mutual information and the data processing inequality | Mathematical Foundations [27](../math/module_27_EN.html#s5) |
 | Perplexity and sampling | Maths for AI [4](../ai-maths/module_04_EN.html) |
 | Contrastive learning and InfoNCE | Maths for AI [11](../ai-maths/module_11_EN.html) |
+
+## Stochastic processes
+
+| Topic | Where it is taught |
+|---|---|
+| Markov chains and path probabilities | Stochastic Processes [1](../stochastic-processes/module_01_EN.html) |
+| Hitting times and returns | Stochastic Processes [2](../stochastic-processes/module_02_EN.html) |
+| Invariant laws and convergence | Stochastic Processes [3](../stochastic-processes/module_03_EN.html) |
+| Poisson processes and waiting times | Stochastic Processes [4](../stochastic-processes/module_04_EN.html) |
+| Continuous-time chains and generators | Stochastic Processes [5](../stochastic-processes/module_05_EN.html) |
+| Martingales and stopping times | Stochastic Processes [6](../stochastic-processes/module_06_EN.html) |
+| Brownian motion and first passage | Stochastic Processes [7](../stochastic-processes/module_07_EN.html) |
+| Capacity planning for a queue | Stochastic Processes [8](../stochastic-processes/module_08_EN.html) |
 
 ## Optimisation and numerical computing
 
@@ -315,8 +344,21 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Oscillations and resonance | Differential Equations [3](../differential-equations/module_03_EN.html) |
 | Linear systems, phase lines and bifurcations | Differential Equations [4](../differential-equations/module_04_EN.html), [5](../differential-equations/module_05_EN.html) |
 | Boundary values and eigenfunctions | Differential Equations [6](../differential-equations/module_06_EN.html) |
-| Fourier series and the heat equation | Differential Equations [7](../differential-equations/module_07_EN.html) |
-| Transport and the wave equation | Differential Equations [8](../differential-equations/module_08_EN.html) |
+| Fourier series and the heat equation | PDEs [5](../partial-differential-equations/module_05_EN.html) · Differential Equations [7](../differential-equations/module_07_EN.html) |
+| Transport and the wave equation | PDEs [1](../partial-differential-equations/module_01_EN.html), [3](../partial-differential-equations/module_03_EN.html) · Differential Equations [8](../differential-equations/module_08_EN.html) |
+
+## Partial differential equations
+
+| Topic | Where it is taught |
+|---|---|
+| Equations, data and characteristics | PDEs [1](../partial-differential-equations/module_01_EN.html) |
+| Conservation laws and shocks | PDEs [2](../partial-differential-equations/module_02_EN.html) |
+| Waves on the line | PDEs [3](../partial-differential-equations/module_03_EN.html) |
+| Boundary conditions and normal modes | PDEs [4](../partial-differential-equations/module_04_EN.html) |
+| Diffusion on an interval | PDEs [5](../partial-differential-equations/module_05_EN.html) |
+| Harmonic functions and the Dirichlet problem | PDEs [6](../partial-differential-equations/module_06_EN.html) |
+| Weak solutions of Poisson’s equation | PDEs [7](../partial-differential-equations/module_07_EN.html) |
+| Finite differences and stability | PDEs [8](../partial-differential-equations/module_08_EN.html) |
 
 ## Dynamics and control
 

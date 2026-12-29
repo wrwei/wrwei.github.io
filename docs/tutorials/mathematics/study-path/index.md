@@ -9,8 +9,8 @@ include subjects beyond this collection.
 
 ## 1. Learn to reason from definitions
 
-- **School mathematics.** Review algebra, inequalities, functions, coordinate geometry, trigonometry,
-  exponentials and logarithms. Try the [entry diagnostic](../../math/diagnostic_EN.html) to decide
+- **School mathematics.** Use [Precalculus](../../precalculus/index.html) to review algebra, inequalities, functions,
+  coordinate geometry, trigonometry, exponentials and logarithms. Try the [entry diagnostic](../../math/diagnostic_EN.html) to decide
   where to start.
 - **Mathematical language.** Learn to use [quantifiers](../../math/module_02_EN.html),
   [sets, relations and functions](../../math/module_03_EN.html). Practise negating a statement precisely.
@@ -57,8 +57,8 @@ Pick a question you want to answer. You can follow one of these routes or combin
 
 - **Algebra and number theory.** Group actions, [field extensions and Galois theory](../../galois-theory/index.html), algebraic number theory and algebraic geometry.
 - **Geometry and topology.** Manifolds, [differential geometry](../../differential-geometry/index.html), algebraic topology and Lie groups.
-- **Analysis.** Measure theory, Lebesgue integration, functional analysis, [Fourier analysis](../../fourier-analysis/index.html) and partial differential equations.
-- **Probability and statistics.** Measure-theoretic probability, stochastic processes, martingales, mathematical statistics and time series.
+- **Analysis.** Measure theory, Lebesgue integration, functional analysis, [Fourier analysis](../../fourier-analysis/index.html) and [partial differential equations](../../partial-differential-equations/index.html).
+- **Probability and statistics.** Measure-theoretic probability, [stochastic processes](../../stochastic-processes/index.html), martingales, mathematical statistics and time series.
 - **Discrete mathematics and foundations.** Combinatorics, graph theory, [mathematical logic and set theory](../../set-theory-logic/index.html), computability and proof theory.
 - **Applied and computational mathematics.** Mechanics, [mathematical modelling](../../mathematical-modelling/index.html), dynamical systems, [numerical analysis](../../numerical-analysis/index.html), [optimisation](../../optimisation/index.html) and scientific computing. Explore applications in [Control Theory](../../control/index.html) and [Maths for AI and LLMs](../../ai-maths/index.html).
 

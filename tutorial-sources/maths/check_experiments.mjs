@@ -73,7 +73,48 @@ function rinses(lang) {
   }
 }
 
+function precalculus(lang) {
+  const beacons = load('precalculus','beacon-circles',lang)
+  const wheel = load('precalculus','wheel-samples',lang)
+  const squares = load('precalculus','nested-squares',lang)
+  for (let d=1;d<=12;d++) {
+    for (let s=1;s<=6;s++) {
+      const [count, y2, point] = beacons({d,s})
+      const x = (25-s*s+d*d)/(2*d)
+      const height = 25 - x*x
+      assert.equal(+count, 1+Math.sign(height))
+      assert.ok(Math.abs(+y2-height)<=.000501)
+      if (height>=0) {
+        const [u,v] = point.match(/-?[\d.]+/g).map(Number)
+        assert.ok(Math.abs(Math.hypot(u,v)-5)<.001)
+        assert.ok(Math.abs(Math.hypot(u-d,v)-s)<.001)
+      }
+    }
+  }
+  for (const step of [1,2,3,4,6,12]) {
+    for (let time=0;time<=12;time+=.25) {
+      const [angle,height,peak] = wheel({step:String(step),time})
+      const target = step===1||step===3 ? 9 : step<6 ? 5+2*Math.sqrt(3) : 5
+      assert.equal(parseFloat(angle),30*time)
+      assert.ok(Math.abs(parseFloat(peak)-target) <= .000501)
+      assert.ok(Math.abs(parseFloat(height) - (5+4*Math.cos(Math.PI*(time-3)/6))) <= .000501)
+    }
+  }
+  for (let size=4;size<=32;size+=4) {
+    let length = 0
+    for (let count=1;count<=16;count++) {
+      const [last,total,omitted] = squares({size,count}).map(parseFloat)
+      const side = Math.sqrt(size*size/2**(count-1))
+      length += 4*side
+      assert.ok(Math.abs(side-last)<=.000501)
+      assert.ok(Math.abs(length-total)<=.000501)
+      assert.ok(Math.abs(4*size*(2+Math.sqrt(2))-length-omitted)<=.000501)
+    }
+  }
+}
+
 for (const lang of ['en','zh']) {
+  precalculus(lang)
   rinses(lang)
 }
 console.log(cases, 'interactive states checked in English and Chinese')

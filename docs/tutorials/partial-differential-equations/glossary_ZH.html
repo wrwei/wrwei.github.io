@@ -1,0 +1,39 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>术语表 · 偏微分方程</title>
+  <meta name="description" content="每个术语都可追溯到相应的定义、证明或计算。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="partial-differential-equations" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">偏微分方程</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>方程、数据与特征线<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>守恒律与激波<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>实线上的波<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>边界条件与简正模态<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>区间上的扩散<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>调和函数与狄利克雷问题<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>泊松方程的弱解<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>有限差分与稳定性<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">方程与估计</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#time"><span class="num">1</span><span class="side-t">演化</span></a><a href="#data"><span class="num">2</span><span class="side-t">边界数据与估计</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">方程与估计</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="partial-differential-equations-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">偏微分方程 · 参考</div>
+  <h1 class="module-title">术语表</h1>
+  <p class="module-lead">每个术语都可追溯到相应的定义、证明或计算。</p></div>
+  <div class="content"><span class="section-anchor" id="time"></span>
+<div class="section-header"><span class="section-num">1</span><h2>演化</h2></div>
+<p><strong><a href="module_01_ZH.html#problem">适定问题</a></strong>。在指定空间中具有存在性、唯一性和对数据连续依赖性的问题。</p>
+<p><strong><a href="module_01_ZH.html#characteristics">特征线</a></strong>。沿着它一阶输运方程可化为常微分方程的路径。</p>
+<p><strong><a href="module_02_ZH.html#balance">通量</a></strong>。守恒量通过某位置的速率，须约定正方向。</p>
+<p><strong><a href="module_02_ZH.html#entropy">激波与稀疏波</a></strong>。在伯格斯方程中，分别指压缩的移动间断与连续扩展的扇形波。</p>
+<p><strong><a href="module_03_ZH.html#energy">依赖域</a></strong>。能够影响某个指定观测的初值区域。</p>
+<p><strong><a href="module_04_ZH.html#eigen">简正模态</a></strong>。空间形状固定、只由一个振幅随时间变化的模态。对振动弦，该形状满足边界特征值问题。</p>
+<span class="section-anchor" id="data"></span>
+<div class="section-header"><span class="section-num">2</span><h2>边界数据与估计</h2></div>
+<p><strong><a href="module_04_ZH.html#reflection">狄利克雷条件与诺伊曼条件</a></strong>。分别指定函数值和外法向导数。</p>
+<p><strong><a href="module_05_ZH.html#maximum">抛物边界</a></strong>。本课正向热方程时空柱体的初始面和空间侧面。</p>
+<p><strong><a href="module_06_ZH.html#harmonic">调和函数</a></strong>。拉普拉斯算子作用后为零的二阶连续可微函数。内点的值等于以此点为圆心的每个充分小的圆周上的均值。</p>
+<p><strong><a href="module_07_ZH.html#space">弱导数</a></strong>。将导数带负号转移给光滑紧支撑测试函数后，代表原函数求导结果的函数。</p>
+<p><strong><a href="module_07_ZH.html#galerkin">伽辽金近似</a></strong>。在有限维试探空间中求解，并用同一空间中的函数进行测试。在本课的对称能量问题下，它是正交投影。</p>
+<p><strong><a href="module_08_ZH.html#convergence">相容性与稳定性</a></strong>。相容性控制代入精确解所产生的残差，稳定性控制误差在更新中的传播。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">偏微分方程</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
