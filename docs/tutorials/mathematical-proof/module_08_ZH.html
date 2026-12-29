@@ -4,7 +4,7 @@
   <meta name="description" content="找出反例，修正定理，再逐步构造连通子图来证明两个方向。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
   <body data-series="mathematical-proof" data-lessons="8" data-lesson="8">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
@@ -79,6 +79,9 @@ designs = <span class="py-bi">list</span>(<span class="py-fn">combinations</span
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>20 16</code></pre></div>
 <p>共有四种方案失败，每个顶点都可以成为那个孤立点。为什么没有其他情况？两个各含两个顶点的连通分量至多提供两条边。一个不连通的三边方案只能把三条边都放在另外三个顶点上。这个分析独立于代码解释了计数结果。</p>
 </div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="stations"></div><div class="widget-caption">
+<p>替换初始三角形中的一条轨道，让总数仍然为三且能到达 D。蓝色车站表示从 A 可达。图中按 AB、BC、AC、AD、BD、CD 的顺序检查各边。若已保留的边能连通当前边的两端，就把它标为多余。</p>
+</div></div>
 <span class="section-anchor" id="project"></span>
 <div class="section-header"><span class="section-num">5</span><h2>写出你的论证</h2></div>
 <p>为一位认同原方案的同事写一页论证。以反例开头，陈述修正后的定理，证明不变式，并明确指出连通性究竟用在了哪一步。然后改变一个假设，尝试推广定理。最后一道练习提供了一个研究方向。</p>
@@ -112,5 +115,5 @@ designs = <span class="py-bi">list</span>(<span class="py-fn">combinations</span
 </div><section class="done-box" data-lesson="8"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_07_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">归纳法与第一个遗漏的情形</span></a>
   </nav></main></div>
   <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
-  <script src="assets/tutorial.js" defer></script>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
   </body></html>

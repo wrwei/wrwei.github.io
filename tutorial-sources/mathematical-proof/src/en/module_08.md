@@ -75,6 +75,10 @@ print(len(designs), sum(connected(g) for g in designs))
 There are four failing designs, one for each choice of isolated station. To see that this exhausts them, two components of size two can supply at most two edges. A disconnected design with three edges must put all three on the other three vertices. This explains the count independently of the code.
 :::
 
+::: widget name=stations
+Change exactly one track in the initial triangle so the total stays at three and D becomes reachable. Blue stations are reachable from A. The display scans AB, BC, AC, AD, BD, CD in order and marks an edge as extra if the earlier kept edges already join its endpoints.
+:::
+
 ## Write up the result {#project}
 
 Prepare a one-page argument for a colleague who accepts the planner's claim. Begin with the counterexample. State your repaired theorem, prove the invariant and mark the exact place where connectedness enters. Then change one hypothesis and try to extend the theorem. The last exercise gives one direction for investigation.

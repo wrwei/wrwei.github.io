@@ -60,6 +60,10 @@ False
 Everyone has an acceptable seat, but no single seat suits everyone. The first test permits different people to name the same seat. Assigning distinct seats would require another condition.
 :::
 
+::: widget name=seats
+Give A, B and C only seat 1. Do both quantified statements hold? Why is a third test needed to seat all three people at once? The diagram checks all possible assignments of distinct seats.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise A new domain {#ex-1-1} ★

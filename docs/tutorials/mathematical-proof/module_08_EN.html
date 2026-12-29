@@ -4,7 +4,7 @@
   <meta name="description" content="Find a counterexample, repair the theorem and prove both directions using a growing connected subgraph.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
   <body data-series="mathematical-proof" data-lessons="8" data-lesson="8">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
@@ -79,6 +79,9 @@ designs = <span class="py-bi">list</span>(<span class="py-fn">combinations</span
 <div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>20 16</code></pre></div>
 <p>There are four failing designs, one for each choice of isolated station. To see that this exhausts them, two components of size two can supply at most two edges. A disconnected design with three edges must put all three on the other three vertices. This explains the count independently of the code.</p>
 </div>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="stations"></div><div class="widget-caption">
+<p>Change exactly one track in the initial triangle so the total stays at three and D becomes reachable. Blue stations are reachable from A. The display scans AB, BC, AC, AD, BD, CD in order and marks an edge as extra if the earlier kept edges already join its endpoints.</p>
+</div></div>
 <span class="section-anchor" id="project"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Write up the result</h2></div>
 <p>Prepare a one-page argument for a colleague who accepts the planner’s claim. Begin with the counterexample. State your repaired theorem, prove the invariant and mark the exact place where connectedness enters. Then change one hypothesis and try to extend the theorem. The last exercise gives one direction for investigation.</p>
@@ -112,5 +115,5 @@ designs = <span class="py-bi">list</span>(<span class="py-fn">combinations</span
 </div><section class="done-box" data-lesson="8"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_07_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Induction and the first missing case</span></a>
   </nav></main></div>
   <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
-  <script src="assets/tutorial.js" defer></script>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
   </body></html>
