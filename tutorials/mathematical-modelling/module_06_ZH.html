@@ -94,12 +94,12 @@ models = {<span class="py-str">&quot;A&quot;</span>: <span class="py-kw">lambda<
 A later 0.2092 [0.15, 0.137, 0.264, 0.286] [48]
 B early 0.1078 [-0.124, -0.021, -0.206, -0.08] []
 B later 0.0408 [-0.029, -0.075, 0.028, 0.031] []</code></pre></div>
-<p>A 的早期平均绝对误差较小。到后期，B 以约 0.041 毫克/升优于 A 的 0.209 毫克/升。A 的四个后期残差同号。这提示可能存在持续偏差，但同一次实验的四个时刻并不构成四次独立实验。</p>
+<p>A 的早期平均绝对误差较小。到后期，B 的平均绝对误差约为 0.041 毫克/升，低于 A 的 0.209 毫克/升。A 的四个后期残差同号。这提示可能存在持续偏差，但同一次实验的四个时刻并不构成四次独立实验。</p>
 </div>
 <span class="section-anchor" id="selection"></span>
 <div class="section-header"><span class="section-num">3</span><h2>如何使用比较结果</h2></div>
-<p>我们已用后续读数选择了模型。若再把这个分数称为所选流程的独立评估，就忽略了选择本身。设想尝试五十个背景值，只报告最小误差。部分改善可能来自对这四个点偶然特征的迎合。</p>
-<p>固定模型选择、泵设置、校准方式与停止规则。在新的实验中，测量应持续到预测的达标时刻之后。若关心不同水槽上的表现，就整槽留出数据。无论哪种情况，都要保留每次实验内部的时间顺序。直接测量进水并在远处角落再取一个样本，能检验仅凭分数无法区分的解释。</p>
+<p>我们已用后续读数选择了模型。若再把这个分数称为所选流程的独立评估，就忽略了选择本身。设想尝试五十个背景值，只报告最小误差。误差减小可能部分是因为模型拟合了这四个点中的随机波动。</p>
+<p>固定模型选择、泵设置、校准方式与停止规则。在新的实验中，测量应持续到预测的达标时刻之后。若关心不同水槽上的表现，就要留出某些水槽的全部数据用于检验。无论哪种情况，都要保留每次实验内部的时间顺序。直接测量进水并在远处角落再取一个样本，能检验仅凭分数无法区分的解释。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
 <div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">影响很大的小误差</span></div>
@@ -114,7 +114,7 @@ B later 0.0408 [-0.029, -0.075, 0.028, 0.031] []</code></pre></div>
 <p>二者均值都为零，平均绝对误差都为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>第二组只改变一次符号，可能存在值得调查的漂移。汇总指标丢掉了时间顺序。</p>
 </div></details>
 </div>
-<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">夹住观测到的达标时刻</span></div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">用两次观测限定达标时刻的范围</span></div>
 <p>假设第 56 分钟的后续样本为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.76</mn></mrow><annotation encoding="application/x-tex">0.76</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.76</span></span></span></span> 毫克/升，第 48 分钟的读数精确。若两次取样都精确且浓度连续下降，首次达标在哪个区间？若测量误差为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\pm0.05</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">0.05</span></span></span></span> 毫克/升，情况有何变化？</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <p>精确测量时，首次达标严格位于第 48 与 56 分钟之间。误差有界时，较早的浓度仍超过 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">0.8\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.8</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>但较晚的可能是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.81</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.81\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.81</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>我们保留了 48 分钟的下界，却失去了 56 分钟的上界。</p>

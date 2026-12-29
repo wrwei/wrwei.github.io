@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>随机化、区组与重复 · 线性模型与试验设计</title>
-  <meta name="description" content="六次独立随机分配可以支持因果比较。同两次压机运行的六十个读数却无法补足缺失的重复。找出试验实际上可能产生的分配方式。">
+  <meta name="description" content="六次独立随机分配可以支持因果比较。仅从两次压机运行中取得的六十个读数却无法补足缺失的重复。找出试验实际上可能产生的分配方式。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
@@ -15,7 +15,7 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a><a href="linear-models-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">线性模型与试验设计 · 设计试验</div>
   <h1 class="module-title"><span class="title-n">模块 6</span>随机化、区组与重复</h1>
-  <p class="module-lead">六次独立随机分配可以支持因果比较。同两次压机运行的六十个读数却无法补足缺失的重复。找出试验实际上可能产生的分配方式。</p><div class="hero-chips"><span class="chip chip-time">100 分钟</span><span class="chip chip-needs">开始之前 模块 1 和 4、不放回抽样与基本计数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>为固定的一组试验单位定义因果效应</li><li>推导完全随机比较的方差</li><li>利用区组及真实的分配规则做随机化检验</li></ul></section>
+  <p class="module-lead">六次独立随机分配可以支持因果比较。仅从两次压机运行中取得的六十个读数却无法补足缺失的重复。找出试验实际上可能产生的分配方式。</p><div class="hero-chips"><span class="chip chip-time">100 分钟</span><span class="chip chip-needs">开始之前 模块 1 和 4、不放回抽样与基本计数</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>为固定的一组试验单位定义因果效应</li><li>推导完全随机比较的方差</li><li>利用区组及真实的分配规则做随机化检验</li></ul></section>
   <div class="content"><span class="section-anchor" id="units"></span>
 <div class="section-header"><span class="section-num">1</span><h2>什么得到了独立分配？</h2></div>
 <p>技术员给一整张材料选择一个压机设置。压制后将其切成十条，逐条测试。这里的<strong>试验单位</strong>是整张材料，即可以独立分配设置的最小单位。十条试样有助于测量这张材料。如果每个设置只分到一张材料，材料之间的差异就无法与设置之间的观测差分开。</p>
@@ -64,7 +64,7 @@ totals = [<span class="py-bi">sum</span>(s*d <span class="py-kw">for</span> s, d
 extreme = <span class="py-bi">sum</span>(<span class="py-bi">abs</span>(t) &gt;= observed <span class="py-kw">for</span> t <span class="py-kw">in</span> totals)
 <span class="py-bi">print</span>(extreme, <span class="py-bi">len</span>(totals), <span class="py-fn">Fraction</span>(extreme, <span class="py-bi">len</span>(totals)))</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>2 64 1/32</code></pre></div>
-<p>只有两种符号完全一致的分配达到观测绝对和。<strong>平均</strong>效应为零允许正负个体效应相互抵消，不能据此假定交换标签后响应不变，再填补缺失的潜在结果。尖锐零假设提供了这一更强的信息。</p>
+<p>只有两种符号完全一致的分配使差值总和的绝对值达到观测值。<strong>平均</strong>效应为零允许正负个体效应相互抵消，不能据此假定交换标签后响应不变，再填补缺失的潜在结果。尖锐零假设提供了这一更强的信息。</p>
 </div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
@@ -81,7 +81,7 @@ extreme = <span class="py-bi">sum</span>(<span class="py-bi">abs</span>(t) &gt;=
 </div></details>
 </div>
 <div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">p 值粒度有限的设计</span></div>
-<p>对五对单位分别独立抛公平硬币决定分配，用绝对和做双侧随机化检验，能在 5% 水平拒绝吗？假设每种分配及其符号反转均计入。</p>
+<p>对五对单位分别独立抛公平硬币决定分配，用差值总和的绝对值做双侧随机化检验，能在 5% 水平拒绝吗？假设每种分配及其符号反转均计入。</p>
 <details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
 <p>共有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>5</mn></msup><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">2^5=32</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">32</span></span></span></span> 种分配。观测模式与全部反转的模式并列，故 p 值至少为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>32</mn><mo>=</mo><mn>0.0625</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2/32=0.0625\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/32</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.0625</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这条不另加随机化的决策规则无法达到所需阈值。</p>
 </div></details>

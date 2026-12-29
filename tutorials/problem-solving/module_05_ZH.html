@@ -83,7 +83,7 @@ q = (<span class="py-fn">sqrt</span>(<span class="py-num">5</span>)-<span class=
 <p>矩形足够大时，针对第四行的初始权重超过 1。此时这一论证无法判定。即使对第五行，经过舍入的数值也可能最终显示为 1。证明依赖的是漏掉的正项，因此不受数值精度损失的影响。</p>
 </div>
 <div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="counter-weight"></div><div class="widget-caption">
-<p>目标高度为 4 时，这组矩形中最小的满足权重必要条件的是哪一个？高度为 5 时，为什么漏掉的权重不可能变成零？圆点面积相对于最近的棋子绘制。下方横条用来比较总权重与 1。</p>
+<p>目标高度为 4 时，这组矩形中最小的满足权重必要条件的是哪一个？高度为 5 时，为什么漏掉的权重不可能变成零？各圆点的面积都以离目标最近的棋子所对应的面积为基准。下方横条用来比较总权重与 1。</p>
 </div></div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
@@ -96,7 +96,7 @@ q = (<span class="py-fn">sqrt</span>(<span class="py-num">5</span>)-<span class=
 <div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">到达第二行</span></div>
 <p>证明开头的构造用最少的初始棋子到达了第二行。</p>
 <details class="solution"><summary>查看解答<span class="chk" title="本框中的结果已用计算机代数系统 SymPy 检验">&#10003; 已检验</span></summary><div class="details-body">
-<p>首次到达第二行时，第一行必须有一枚棋子，正下方还要有一枚。首次到达第一行的那一步腾出了其正下方的格子。若只剩一步，便来不及补上这个格子。故至少需要三跳，每跳少一枚棋子，最后还要剩至少一枚。开头的构造说明四枚足够。</p>
+<p>首次到达第二行时，第一行必须有一枚棋子，正下方还要有一枚。若第一跳就到第一行，它正下方的格子一定刚被腾空。若第一跳没到第一行，第一行就仍然没有棋子。无论哪种情况，第二跳都无法到达第二行。故至少需要三跳，每跳少一枚棋子，最后还要剩至少一枚。开头的构造说明四枚足够。</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">更窄的起始区域</span></div>

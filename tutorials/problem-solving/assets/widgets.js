@@ -110,7 +110,7 @@ experiment('counter-weight',{
     art+=rect(14,bottom,w-28,9,palette.pale,3)+rect(14,bottom,X(total)-14,9,teal,3)
     art+=line(X(1),bottom-7,X(1),bottom+14,orange,2)+label(X(1),bottom+29,'1','middle',orange)
     const summary=total<1?t('The target alone costs 1. This finite rectangle cannot supply enough weight.',
-       '仅目标棋子就需要权重 1。这个有限矩形无法提供足够的权重。'):
+       '仅目标位置上的一枚棋子就需要权重 1。这个有限矩形无法提供足够的权重。'):
       t('The weight test leaves this case open. A construction would still need legal jumps.',
         '权重判据无法判定这个例子。构造仍然需要合法的跳跃步骤。')
     return {height:bottom+37,art,alt:t('Dot areas show weights relative to the closest counter. Total ',
@@ -154,7 +154,7 @@ experiment('ducci-parity',{
       t('This exact row first appeared at round '+repeat+'. The nonzero cycle has begun.',
         '这行最早在第 '+repeat+' 轮出现。已进入非零循环。'):
       even?t('All entries are even. Halving gives the smaller row shown below the grid.',
-        '各项都是偶数。表格下方给出了减半后的较小一行。'):
+        '各项都是偶数。表格下方给出了把这一行各项都除以 2 的结果。'):
       t('At least one entry is odd. Compare the parity two and four rounds later.',
         '至少一项为奇数。比较两轮、四轮后的奇偶性。')
     return {height:262,art,alt:t('Round ','轮次 ')+step+' · '+row.join(', '),
@@ -240,7 +240,7 @@ experiment('lamp-corners',{
     art+=label(w/2,Y(2)+unit*.5+15,t('Filled = on · Rings = failed test','实心为亮灯 · 橙环表示未通过检验'))
     const moves=chosen.flatMap((v,i)=>v?[i<3?'R'+(i+1):'C'+(i-2)]:[]).join(' ')
     const summary=failed.length?t('The four ringed lamps contain an odd number of lights. No order of ordinary presses can give this picture.',
-      '四个橙环中亮灯数为奇数。只按行列开关无法得到这幅图案。'):
+      '橙环标出的四盏灯中，亮灯数为奇数。只按行列开关无法得到这幅图案。'):
       t('All six corner tests pass. Complement every switch to get the other solution.',
         '六个矩形都通过检验。把每个开关的选择取反，就能得到另一组解。')
     return {height:Y(2)+unit*.5+24,art,
@@ -351,7 +351,7 @@ experiment('untangle',{
     const summary=greedy?t('AC is the unique shortest red–blue segment. Taking it forces BD, so the greedy choice costs more.',
       'AC 是唯一最短的红蓝连线。选它就必须选 BD，因此贪心选择花费更大。'):
       t('AD and BC together are shorter than AC and BD. Each cuts across a right triangle.',
-        'AD 与 BC 的总长小于 AC 与 BD 的总长。每条新线段都抄近路穿过了一个直角三角形。')
+        'AD 与 BC 的总长小于 AC 与 BD 的总长。两条新线段各是一条斜边，都比对应的两条直角边之和短。')
     return {art,height:y+base*scale+27,
       alt:t('A and C are eight units apart. BD crosses AC at distance ','A、C 相距八个单位。BD 与 AC 的交点距 A 为 ')+x+t(' from A.','。'),
       results:[['AC + BD',old,orange],['AD + BC',alt.toFixed(4),teal],

@@ -20,11 +20,11 @@
 <div class="section-header"><span class="section-num">1</span><h2>实现模型</h2></div>
 <p><strong>只凭残差接受网格。</strong> <a href="module_01_ZH.html#solve">粗网格离散</a>也可以近乎精确地满足网格方程。要评估离散误差，应使用已知连续解或网格加密研究。</p>
 <p><strong>通过重叠视图更新数组。</strong> <a href="module_02_ZH.html#stencil">差分格式</a>可能在相邻更新已经覆盖某元素之后才读取它。应使用非对称输入与独立输出缓冲区的参考实现比较。</p>
-<p><strong>漏掉边界边。</strong> 在<a href="module_03_ZH.html#energy">差分分解</a>中，由于端点固定，非零内部常向量具有正能量。如果程序返回零，应检查首行和末行。</p>
+<p><strong>漏掉与边界相连的网格边。</strong> 在<a href="module_03_ZH.html#energy">差分分解</a>中，由于端点固定，非零内部常向量具有正能量。如果程序返回零，应检查首行和末行。</p>
 <span class="section-anchor" id="performance"></span>
 <div class="section-header"><span class="section-num">2</span><h2>评估性能与精度</h2></div>
-<p><strong>把迭代次数减少都视为加速。</strong> 应计入<a href="module_04_ZH.html#pcg">预条件子</a>的构造和应用、数据传输、归约与最终残差检查。精度目标要保持不变。</p>
-<p><strong>期望浮点 CG 至多迭代到维数就停止。</strong> 证明依赖<a href="module_04_ZH.html#cg">精确共轭性</a>，舍入会削弱这种性质。接受停止判断前，应用给定算子重算残差。</p>
+<p><strong>迭代次数减少就断定求解更快。</strong> 应计入<a href="module_04_ZH.html#pcg">预条件子</a>的构造和应用、数据传输、归约与最终残差检查。精度目标要保持不变。</p>
+<p><strong>认为浮点 CG 的迭代次数不会超过空间维数。</strong> 证明依赖<a href="module_04_ZH.html#cg">精确共轭性</a>，舍入会削弱这种性质。接受停止判断前，应用给定算子重算残差。</p>
 <p><strong>混淆精确重放与低误差。</strong> <a href="module_05_ZH.html#determinism">固定归约树</a>可能在每次运行中重现同样的消去误差。应与独立确认精度的参考结果比较。</p>
 <span class="section-anchor" id="unknowns"></span>
 <div class="section-header"><span class="section-num">3</span><h2>估计未知量</h2></div>

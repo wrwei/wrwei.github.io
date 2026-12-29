@@ -275,7 +275,7 @@
       "kind": "taught",
       "title": {
         "en": "Mathematical language numbers and functions",
-        "zh-CN": "数学语言 数与函数"
+        "zh-CN": "数学语言、数与函数"
       },
       "hours": 6,
       "prerequisites": [],
@@ -320,7 +320,8 @@
         "R1",
         "R6"
       ],
-      "reading_description": "R1 definitions and functions; R6 introductory notation"
+      "reading_description": "R1 definitions and functions; R6 introductory notation",
+      "summary_zh": "认识自然数、整数、有理数与实数，明确自然数是否包含零，并初步接触复数。学习等式、不等式、下标、区间和绝对值的记法，区分赋值与等式。"
     },
     {
       "number": 2,
@@ -328,7 +329,7 @@
       "kind": "taught",
       "title": {
         "en": "Logic quantifiers and specifications",
-        "zh-CN": "逻辑 量词与规格说明"
+        "zh-CN": "逻辑、量词与规格说明"
       },
       "hours": 8,
       "prerequisites": [
@@ -374,7 +375,8 @@
       "reading_keys": [
         "R1"
       ],
-      "reading_description": "R1 propositions and predicate logic"
+      "reading_description": "R1 propositions and predicate logic",
+      "summary_zh": "用真值表说明命题与逻辑联结词的含义。区分蕴含与等价、必要条件与充分条件，以及原命题的逆命题、否命题和逆否命题。"
     },
     {
       "number": 3,
@@ -382,7 +384,7 @@
       "kind": "taught",
       "title": {
         "en": "Sets relations and discrete structures",
-        "zh-CN": "集合 关系与离散结构"
+        "zh-CN": "集合、关系与离散结构"
       },
       "hours": 8,
       "prerequisites": [
@@ -429,7 +431,8 @@
       "reading_keys": [
         "R1"
       ],
-      "reading_description": "R1 sets, relations, and mappings"
+      "reading_description": "R1 sets, relations, and mappings",
+      "summary_zh": "理解属于、包含、幂集、相对于全集的补集及笛卡尔积。用元素的归属关系或逻辑等价证明集合恒等式。"
     },
     {
       "number": 4,
@@ -437,7 +440,7 @@
       "kind": "taught",
       "title": {
         "en": "Proof methods induction and invariants",
-        "zh-CN": "证明方法 归纳法与不变式"
+        "zh-CN": "证明方法、归纳法与不变式"
       },
       "hours": 10,
       "prerequisites": [
@@ -484,7 +487,8 @@
       "reading_keys": [
         "R1"
       ],
-      "reading_description": "R1 proof methods, induction, and state machines"
+      "reading_description": "R1 proof methods, induction, and state machines",
+      "summary_zh": "理解定理、假设、结论和引理之间的关系，以及定义在证明中的作用。练习直接证明、分类讨论、逆否证明和反证法。"
     },
     {
       "number": 5,
@@ -492,7 +496,7 @@
       "kind": "taught",
       "title": {
         "en": "Counting combinatorics and finite probability",
-        "zh-CN": "计数 组合数学与有限概率"
+        "zh-CN": "计数、组合数学与有限概率"
       },
       "hours": 8,
       "prerequisites": [
@@ -538,7 +542,8 @@
       "reading_keys": [
         "R1"
       ],
-      "reading_description": "R1 counting and combinatorial probability"
+      "reading_description": "R1 counting and combinatorial probability",
+      "summary_zh": "用加法原理、乘法原理和决策树计数，辨明哪些情形需要互不相交。分别计算对象全部不同或有重复时的排列数。"
     },
     {
       "number": 6,
@@ -546,7 +551,7 @@
       "kind": "taught",
       "title": {
         "en": "Sequences sums asymptotics and recurrences",
-        "zh-CN": "数列 求和 渐近分析与递推关系"
+        "zh-CN": "数列、求和、渐近分析与递推关系"
       },
       "hours": 10,
       "prerequisites": [
@@ -592,7 +597,8 @@
       "reading_keys": [
         "R1"
       ],
-      "reading_description": "R1 sums, asymptotics, and recurrences"
+      "reading_description": "R1 sums, asymptotics, and recurrences",
+      "summary_zh": "研究等差数列和等比数列、有限求和与裂项相消。比较多项式与指数函数的增长速度，分析对数底数的影响。"
     },
     {
       "number": 7,
@@ -600,7 +606,7 @@
       "kind": "taught",
       "title": {
         "en": "Graphs trees and state transitions",
-        "zh-CN": "图 树与状态转移"
+        "zh-CN": "图、树与状态转移"
       },
       "hours": 8,
       "prerequisites": [
@@ -648,7 +654,8 @@
       "reading_keys": [
         "R1"
       ],
-      "reading_description": "R1 graphs and state machines"
+      "reading_description": "R1 graphs and state machines",
+      "summary_zh": "认识有向图与无向图，区分顶点、边、度、路径和游走，学习图的表示方法。用度数和、连通性与环的性质解决简单计数问题。"
     },
     {
       "number": 8,
@@ -702,7 +709,8 @@
       "reading_keys": [
         "R1"
       ],
-      "reading_description": "R1 number theory"
+      "reading_description": "R1 number theory",
+      "summary_zh": "学习整除、素数、因数分解和带余除法。借助不变式理解欧几里得算法，并用扩展欧几里得算法求贝祖系数。"
     },
     {
       "number": 9,
@@ -710,7 +718,7 @@
       "kind": "taught",
       "title": {
         "en": "Vectors geometry and array notation",
-        "zh-CN": "向量 几何与数组记法"
+        "zh-CN": "向量、几何与数组记法"
       },
       "hours": 8,
       "prerequisites": [
@@ -758,7 +766,8 @@
         "R2",
         "R6"
       ],
-      "reading_description": "R2 geometric introductions; R6 analytic geometry"
+      "reading_description": "R2 geometric introductions; R6 analytic geometry",
+      "summary_zh": "区分标量、向量、坐标、特征、点与位移。用加法、数乘、线性组合和仿射组合表示直线上的点。"
     },
     {
       "number": 10,
@@ -766,7 +775,7 @@
       "kind": "taught",
       "title": {
         "en": "Matrices linear maps and linear systems",
-        "zh-CN": "矩阵 线性映射与线性方程组"
+        "zh-CN": "矩阵、线性映射与线性方程组"
       },
       "hours": 10,
       "prerequisites": [
@@ -813,7 +822,8 @@
         "R2",
         "R6"
       ],
-      "reading_description": "R2 systems and matrix multiplication; R6 linear algebra"
+      "reading_description": "R2 systems and matrix multiplication; R6 linear algebra",
+      "summary_zh": "把矩阵看作线性变换或数据表，理解各列为何是标准基向量的像。学习矩阵乘法与转置，认识单位矩阵、对角矩阵和分块矩阵，解释乘法次序的影响。"
     },
     {
       "number": 11,
@@ -821,7 +831,7 @@
       "kind": "taught",
       "title": {
         "en": "Vector spaces bases rank and identifiability",
-        "zh-CN": "向量空间 基 秩与可辨识性"
+        "zh-CN": "向量空间、基、秩与可辨识性"
       },
       "hours": 10,
       "prerequisites": [
@@ -869,7 +879,8 @@
         "R2",
         "R6"
       ],
-      "reading_description": "R2 vector spaces and fundamental subspaces; R6 linear algebra"
+      "reading_description": "R2 vector spaces and fundamental subspaces; R6 linear algebra",
+      "summary_zh": "用函数和多项式的例子理解向量空间、子空间与封闭性。通过张成、线性相关与线性无关判断表示是否冗余。"
     },
     {
       "number": 12,
@@ -877,7 +888,7 @@
       "kind": "taught",
       "title": {
         "en": "Orthogonality projections and least squares",
-        "zh-CN": "正交性 投影与最小二乘"
+        "zh-CN": "正交性、投影与最小二乘"
       },
       "hours": 10,
       "prerequisites": [
@@ -924,7 +935,8 @@
         "R2",
         "R6"
       ],
-      "reading_description": "R2 orthogonality and least squares; R6 analytic geometry and regression"
+      "reading_description": "R2 orthogonality and least squares; R6 analytic geometry and regression",
+      "summary_zh": "学习内积和正交性，进一步探索加权内积。求向量在一条直线或一个子空间上的正交投影。"
     },
     {
       "number": 13,
@@ -932,7 +944,7 @@
       "kind": "taught",
       "title": {
         "en": "Eigenvalues spectral geometry and quadratic forms",
-        "zh-CN": "特征值 谱几何与二次型"
+        "zh-CN": "特征值、谱几何与二次型"
       },
       "hours": 10,
       "prerequisites": [
@@ -979,7 +991,8 @@
         "R2",
         "R6"
       ],
-      "reading_description": "R2 eigenvalues and positive-definite matrices; R6 matrix decompositions"
+      "reading_description": "R2 eigenvalues and positive-definite matrices; R6 matrix decompositions",
+      "summary_zh": "从方向不变的角度理解特征向量，推导二维情形的特征方程。研究矩阵的对角化、特征向量不足的情形以及复特征值的作用。"
     },
     {
       "number": 14,
@@ -987,7 +1000,7 @@
       "kind": "taught",
       "title": {
         "en": "SVD low rank approximation and PCA",
-        "zh-CN": "奇异值分解 低秩近似与主成分分析"
+        "zh-CN": "奇异值分解、低秩近似与主成分分析"
       },
       "hours": 10,
       "prerequisites": [
@@ -1034,7 +1047,8 @@
         "R2",
         "R6"
       ],
-      "reading_description": "R2 SVD; R6 matrix decompositions and PCA. Probability interpretations return in Module 23"
+      "reading_description": "R2 SVD; R6 matrix decompositions and PCA. Probability interpretations return in Module 23",
+      "summary_zh": "认识奇异值与左右奇异向量，比较完整与精简的奇异值分解。用旋转或反射、伸缩和再次变换解释矩形矩阵的几何作用。"
     },
     {
       "number": 15,
@@ -1042,7 +1056,7 @@
       "kind": "taught",
       "title": {
         "en": "Limits continuity and convergence",
-        "zh-CN": "极限 连续性与收敛"
+        "zh-CN": "极限、连续性与收敛"
       },
       "hours": 8,
       "prerequisites": [
@@ -1089,7 +1103,8 @@
       "reading_keys": [
         "R3"
       ],
-      "reading_description": "R3 limits and infinite processes"
+      "reading_description": "R3 limits and infinite processes",
+      "summary_zh": "从数列的收敛性、有界性和单调收敛的例子出发，研究函数极限与单侧极限，明确极限运算法则适用的条件。"
     },
     {
       "number": 16,
@@ -1097,7 +1112,7 @@
       "kind": "taught",
       "title": {
         "en": "Derivatives Taylor approximation and sensitivity",
-        "zh-CN": "导数 泰勒近似与敏感性"
+        "zh-CN": "导数、泰勒近似与敏感性"
       },
       "hours": 10,
       "prerequisites": [
@@ -1144,7 +1159,8 @@
         "R3",
         "R6"
       ],
-      "reading_description": "R3 differentiation and Taylor series; R6 vector calculus introduction"
+      "reading_description": "R3 differentiation and Taylor series; R6 vector calculus introduction",
+      "summary_zh": "把导数理解为局部线性近似的系数和瞬时变化率。求幂函数、指数函数、对数函数、正弦和余弦的导数，注明适用的定义域。"
     },
     {
       "number": 17,
@@ -1152,7 +1168,7 @@
       "kind": "taught",
       "title": {
         "en": "Integration accumulation and simple differential equations",
-        "zh-CN": "积分 累积与简单微分方程"
+        "zh-CN": "积分、累积与简单微分方程"
       },
       "hours": 10,
       "prerequisites": [
@@ -1198,7 +1214,8 @@
       "reading_keys": [
         "R3"
       ],
-      "reading_description": "R3 integration and differential equations"
+      "reading_description": "R3 integration and differential equations",
+      "summary_zh": "从黎曼和、有向面积和累积量理解定积分，区分定积分与原函数。用微积分基本定理联系微分与积分，并练习求基本原函数。"
     },
     {
       "number": 18,
@@ -1206,7 +1223,7 @@
       "kind": "taught",
       "title": {
         "en": "Multivariable derivatives matrix calculus and automatic differentiation",
-        "zh-CN": "多元微分 矩阵微积分与自动微分"
+        "zh-CN": "多元微分、矩阵微积分与自动微分"
       },
       "hours": 12,
       "prerequisites": [
@@ -1254,7 +1271,8 @@
         "R4",
         "R6"
       ],
-      "reading_description": "R4 partial derivatives and chain rules; R6 vector calculus"
+      "reading_description": "R4 partial derivatives and chain rules; R6 vector calculus",
+      "summary_zh": "研究多元函数、偏导数、等值集和方向导数。利用全微分与梯度，区分函数可微与各偏导数存在。"
     },
     {
       "number": 19,
@@ -1262,7 +1280,7 @@
       "kind": "taught",
       "title": {
         "en": "Convexity gradient methods and unconstrained optimisation",
-        "zh-CN": "凸性 梯度方法与无约束优化"
+        "zh-CN": "凸性、梯度方法与无约束优化"
       },
       "hours": 12,
       "prerequisites": [
@@ -1309,7 +1327,8 @@
       "reading_keys": [
         "R7"
       ],
-      "reading_description": "R7 convex functions and unconstrained minimisation"
+      "reading_description": "R7 convex functions and unconstrained minimisation",
+      "summary_zh": "区分目标函数、可行域、极小点、下确界及局部与全局最优。学习凸集、凸函数与詹森不等式，并在适当条件下用一阶和二阶导数判定凸性。"
     },
     {
       "number": 20,
@@ -1317,7 +1336,7 @@
       "kind": "taught",
       "title": {
         "en": "Constrained optimisation Lagrange multipliers and duality",
-        "zh-CN": "约束优化 拉格朗日乘子与对偶性"
+        "zh-CN": "约束优化、拉格朗日乘子与对偶性"
       },
       "hours": 12,
       "prerequisites": [
@@ -1363,7 +1382,8 @@
       "reading_keys": [
         "R7"
       ],
-      "reading_description": "R7 duality and constrained optimisation"
+      "reading_description": "R7 duality and constrained optimisation",
+      "summary_zh": "辨认等式约束、不等式约束、可行集与活跃约束，学习投影。用拉格朗日乘子法求等式约束下的极值，检查所需的约束资格条件。"
     },
     {
       "number": 21,
@@ -1371,7 +1391,7 @@
       "kind": "taught",
       "title": {
         "en": "Probability models conditioning and Bayes rule",
-        "zh-CN": "概率模型 条件概率与贝叶斯法则"
+        "zh-CN": "概率模型、条件概率与贝叶斯法则"
       },
       "hours": 10,
       "prerequisites": [
@@ -1419,7 +1439,8 @@
         "R1",
         "R5"
       ],
-      "reading_description": "R5 probability models and conditioning; R1 discrete probability"
+      "reading_description": "R5 probability models and conditioning; R1 discrete probability",
+      "summary_zh": "从概率模型、事件与概率公理入手，初步理解可数可加性。区分等可能与不等可能的结果，学习并集上界与容斥原理。"
     },
     {
       "number": 22,
@@ -1427,7 +1448,7 @@
       "kind": "taught",
       "title": {
         "en": "Random variables distributions and transformations",
-        "zh-CN": "随机变量 分布与变换"
+        "zh-CN": "随机变量、分布与变换"
       },
       "hours": 10,
       "prerequisites": [
@@ -1478,7 +1499,8 @@
         "R5",
         "R6"
       ],
-      "reading_description": "R5 random variables; R6 probability and distributions"
+      "reading_description": "R5 random variables; R6 probability and distributions",
+      "summary_zh": "把随机变量理解为样本空间上的函数，明确其支撑集与分布。用概率质量函数和累积分布函数描述伯努利、分类、二项、几何与泊松分布。"
     },
     {
       "number": 23,
@@ -1486,7 +1508,7 @@
       "kind": "taught",
       "title": {
         "en": "Expectation joint distributions covariance and dependence",
-        "zh-CN": "期望 联合分布 协方差与依赖关系"
+        "zh-CN": "期望、联合分布、协方差与依赖关系"
       },
       "hours": 10,
       "prerequisites": [
@@ -1542,7 +1564,8 @@
         "R5",
         "R6"
       ],
-      "reading_description": "R5 expectation, joint variables, and conditioning; R6 distributions"
+      "reading_description": "R5 expectation, joint variables, and conditioning; R6 distributions",
+      "summary_zh": "把期望写成加权和或积分，计算随机变量的函数的期望。学习方差、标准差与矩，并检查它们的存在条件。"
     },
     {
       "number": 24,
@@ -1550,7 +1573,7 @@
       "kind": "taught",
       "title": {
         "en": "Limit theorems concentration and Monte Carlo",
-        "zh-CN": "极限定理 集中不等式与蒙特卡洛方法"
+        "zh-CN": "极限定理、集中不等式与蒙特卡洛方法"
       },
       "hours": 10,
       "prerequisites": [
@@ -1602,7 +1625,8 @@
         "R1",
         "R5"
       ],
-      "reading_description": "R5 laws of large numbers and inference; R1 concentration topics"
+      "reading_description": "R5 laws of large numbers and inference; R1 concentration topics",
+      "summary_zh": "分析独立性和同分布等抽样假设，考察样本相关时会发生什么。学习马尔可夫不等式和切比雪夫不等式，并完整证明后者。"
     },
     {
       "number": 25,
@@ -1610,7 +1634,7 @@
       "kind": "taught",
       "title": {
         "en": "Estimation likelihood and Bayesian updating",
-        "zh-CN": "参数估计 似然与贝叶斯更新"
+        "zh-CN": "参数估计、似然与贝叶斯更新"
       },
       "hours": 12,
       "prerequisites": [
@@ -1661,7 +1685,8 @@
         "R6",
         "R8"
       ],
-      "reading_description": "R5 inference; R6 models meeting data and regression; R8 introductory estimation"
+      "reading_description": "R5 inference; R6 models meeting data and regression; R8 introductory estimation",
+      "summary_zh": "区分统计模型、参数、样本与估计量，理解可辨识性和独立样本的似然分解。通过固定不同的自变量区分概率与似然。"
     },
     {
       "number": 26,
@@ -1669,7 +1694,7 @@
       "kind": "taught",
       "title": {
         "en": "Statistical inference experiments and regression",
-        "zh-CN": "统计推断 实验设计与回归"
+        "zh-CN": "统计推断、实验设计与回归"
       },
       "hours": 12,
       "prerequisites": [
@@ -1717,7 +1742,8 @@
       "reading_keys": [
         "R8"
       ],
-      "reading_description": "R8 regression, resampling, and multiple testing"
+      "reading_description": "R8 regression, resampling, and multiple testing",
+      "summary_zh": "研究抽样分布与标准误，用重复抽样的覆盖率解释置信区间。学习原假设、检验统计量、检验功效、效应量与 p 值。"
     },
     {
       "number": 27,
@@ -1725,7 +1751,7 @@
       "kind": "taught",
       "title": {
         "en": "Information theory entropy and probabilistic objectives",
-        "zh-CN": "信息论 熵与概率目标函数"
+        "zh-CN": "信息论、熵与概率目标函数"
       },
       "hours": 10,
       "prerequisites": [
@@ -1774,7 +1800,8 @@
         "R6",
         "R9"
       ],
-      "reading_description": "R9 entropy, relative entropy, and mutual information; R6 likelihood-based classification"
+      "reading_description": "R9 entropy, relative entropy, and mutual information; R6 likelihood-based classification",
+      "summary_zh": "从编码理解自信息，说明对数底数如何决定比特和纳特等单位。推导离散熵、条件熵与熵的链式法则。"
     },
     {
       "number": 28,
@@ -1782,7 +1809,7 @@
       "kind": "taught",
       "title": {
         "en": "Stochastic optimisation regularisation and training dynamics",
-        "zh-CN": "随机优化 正则化与训练动态"
+        "zh-CN": "随机优化、正则化与训练动态"
       },
       "hours": 12,
       "prerequisites": [
@@ -1831,7 +1858,8 @@
         "R6",
         "R10"
       ],
-      "reading_description": "R6 optimisation and regression; R10 stochastic gradient descent. Verify any named optimiser's primary paper when writing its algorithm box"
+      "reading_description": "R6 optimisation and regression; R10 stochastic gradient descent. Verify any named optimiser's primary paper when writing its algorithm box",
+      "summary_zh": "区分期望风险、经验风险与有限数据集上的目标函数。比较有放回与无放回抽样，分析批量大小、梯度方差与相关性对随机梯度估计的影响。"
     },
     {
       "number": 29,
@@ -1839,7 +1867,7 @@
       "kind": "taught",
       "title": {
         "en": "Numerical computation conditioning and reliable experiments",
-        "zh-CN": "数值计算 条件数与可靠实验"
+        "zh-CN": "数值计算、条件数与可靠实验"
       },
       "hours": 12,
       "prerequisites": [
@@ -1889,7 +1917,8 @@
         "R11",
         "R12"
       ],
-      "reading_description": "R11 and R12 numerical linear algebra documentation; R2 decomposition lectures. Check documentation against the pinned lab environment when writing examples"
+      "reading_description": "R11 and R12 numerical linear algebra documentation; R2 decomposition lectures. Check documentation against the pinned lab environment when writing examples",
+      "summary_zh": "学习浮点表示、舍入、机器精度、上溢、下溢与相邻可表示数的间距。区分绝对误差和相对误差，识别灾难性消去，练习稳定求和与可靠的数值比较。"
     },
     {
       "number": 30,
@@ -1897,7 +1926,7 @@
       "kind": "taught",
       "title": {
         "en": "Generalisation kernels and mathematical learning theory",
-        "zh-CN": "泛化 核方法与数学学习理论"
+        "zh-CN": "泛化、核方法与数学学习理论"
       },
       "hours": 12,
       "prerequisites": [
@@ -1953,7 +1982,8 @@
         "R8",
         "R10"
       ],
-      "reading_description": "R10 uniform convergence and kernels; R6 support vector machines; R8 model assessment"
+      "reading_description": "R10 uniform convergence and kernels; R6 support vector machines; R8 model assessment",
+      "summary_zh": "明确假设类、经验风险、总体风险和独立同分布假设。先研究固定模型的集中性，再用并集上界与霍夫丁不等式推导有限假设类的一致界。"
     },
     {
       "number": 31,
@@ -1961,7 +1991,7 @@
       "kind": "capstone",
       "title": {
         "en": "CS capstone verified dependency planner",
-        "zh-CN": "计算机科学综合项目 可验证的依赖规划器"
+        "zh-CN": "计算机科学综合项目：可验证的依赖规划器"
       },
       "hours": 14,
       "prerequisites": [
@@ -1986,7 +2016,8 @@
       "rubric": "modelling/contract 20%; correctness and termination arguments 25%; implementation and fault diagnosis 20%; complexity and uncertainty analysis 20%; communication and reproducibility 15%. Recommend 80% overall, with no missing proof or uncertainty explanation",
       "visual": "dependency graph with the critical path and completion-time distribution",
       "optional_extension": "add a fixed worker limit and explain why the previous recurrence ceases to define the full scheduling problem; formulate a constrained optimisation approach after Module 20",
-      "deliverables": "a written input/output contract; graph model and assumptions; Python implementation; invariant/induction proofs; operation-count analysis; exact and simulated uncertainty calculations; and a concise report explaining limitations"
+      "deliverables": "a written input/output contract; graph model and assumptions; Python implementation; invariant/induction proofs; operation-count analysis; exact and simulated uncertainty calculations; and a concise report explaining limitations",
+      "summary_zh": "为有先后依赖关系、工期具有有限种可能取值的任务编写规划器。给出合法顺序及预计完成时间，或找出依赖环。用有向无环图计算关键路径时假设并行资源充足，不处理资源受限的调度。"
     },
     {
       "number": 32,
@@ -1994,7 +2025,7 @@
       "kind": "capstone",
       "title": {
         "en": "AI capstone a learning pipeline with mathematical checks",
-        "zh-CN": "人工智能综合项目 具备数学检验的学习流程"
+        "zh-CN": "人工智能综合项目：用数学方法检验机器学习流程"
       },
       "hours": 16,
       "prerequisites": [
@@ -2021,7 +2052,8 @@
       "visual": "pipeline diagram, training curves, calibration plot, and singular-value plot",
       "optional_extension": "build a two-layer network or a three-token attention calculation; derive its backward pass and contrast its numerical behaviour with the linear model. Keep this outside the sixteen-hour core",
       "dataset_specification": "generate 1,000 independent examples with seed 7. Draw independent standard-normal latent variables `z1, z2, z3, e1, e2`; set features to `(z1, 100z2, z1 + 0.02e1, z3, e2)`; draw the label from a Bernoulli distribution with success probability `sigmoid(1.5z1 − 2z2 + 0.5z3)`. Use a separate split seed 11 to allocate disjoint 60%/20%/20% training/validation/test sets, preserving class proportions as closely as integer counts permit. Record the random generator and package versions",
-      "mathematical_appendix": "equations for the generative model, likelihood, objective, and gradient; shapes for every array; a short explanation of Hessian curvature and feature scaling; a rank/PCA interpretation; and an empirical-versus-population-risk statement with limits. Fit a small training-only PCA variant as a comparison, keeping component selection on validation data"
+      "mathematical_appendix": "equations for the generative model, likelihood, objective, and gradient; shapes for every array; a short explanation of Hessian curvature and feature scaling; a rank/PCA interpretation; and an empirical-versus-population-risk statement with limits. Fit a small training-only PCA variant as a comparison, keeping component selection on validation data",
+      "summary_zh": "从生成数据到独立的最终评估，完整实现并解释一个二分类器。让特征的尺度差异很大，且近似线性相关，先用数学预测问题，再修正模型。无需 GPU、付费接口或外部数据集。"
     }
   ],
   "reading_sources": [

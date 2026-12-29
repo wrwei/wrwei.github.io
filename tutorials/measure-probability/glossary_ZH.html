@@ -10,7 +10,7 @@
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">测度概率论</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>概率空间与分布<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>独立性与尾事件<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>收敛方式与一致可积性<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>条件期望<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>鞅收敛<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>独立和与强大数定律<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>特征函数与中心极限定理<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>概率测度变换<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>概率空间与分布<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>独立性与尾事件<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>收敛方式与一致可积性<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>条件期望<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>鞅收敛<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>独立随机变量之和与强大数定律<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>特征函数与中心极限定理<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>概率测度变换<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
   <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#laws"><span class="num">1</span><span class="side-t">结果与信息</span></a><a href="#convergence"><span class="num">2</span><span class="side-t">极限</span></a><a href="#applications"><span class="num">3</span><span class="side-t">求和与换测度</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a><a href="measure-probability-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">测度概率论 · 参考</div>
@@ -20,7 +20,7 @@
 <div class="section-header"><span class="section-num">1</span><h2>结果与信息</h2></div>
 <ul>
 <li><strong><a href="module_01_ZH.html#space">概率空间</a> · Probability space</strong> 带有事件 σ 代数和总质量为一的概率测度的样本空间。</li>
-<li><strong><a href="module_01_ZH.html#space">随机变量</a> · Random variable</strong> 从样本点到取值空间的可测映射，本课的值通常在实线上。</li>
+<li><strong><a href="module_01_ZH.html#space">随机变量</a> · Random variable</strong> 从样本空间到取值空间的可测映射，本课的值通常在实线上。</li>
 <li><strong><a href="module_01_ZH.html#space">推前分布</a> · Pushforward law</strong> 通过可测集的原像在观测值空间上定义的概率测度。</li>
 <li><strong><a href="module_01_ZH.html#cdf">实值分布的原子</a> · Atom of a real law</strong> 具有正概率的点，在分布函数中表现为跳跃。</li>
 <li><strong><a href="module_01_ZH.html#quantile">分位数函数</a> · Quantile function</strong> 分布函数首次达到或超过给定概率的阈值，该概率严格介于零与一之间。</li>
@@ -37,7 +37,7 @@
 <li><strong><a href="module_04_ZH.html#existence">版本</a> · Version</strong> 条件期望的可测代表，只在相差零测集的意义下唯一。</li>
 <li><strong><a href="module_04_ZH.html#prediction">正交投影</a> · Orthogonal projection</strong> 在平方可积预测中，残差与所有基于已有信息的平方可积可测变量正交。</li>
 <li><strong><a href="module_05_ZH.html#forecasts">滤过</a> · Filtration</strong> 记录各时刻可用信息的递增 σ 代数族。</li>
-<li><strong><a href="module_05_ZH.html#forecasts">鞅</a> · Martingale</strong> 当前值等于下一值条件均值的可积适应过程。</li>
+<li><strong><a href="module_05_ZH.html#forecasts">鞅</a> · Martingale</strong> 可积的适应过程，给定当前信息后，下一时刻取值的条件期望几乎必然等于当前值。</li>
 <li><strong><a href="module_05_ZH.html#upcrossings">上穿</a> · Upcrossing</strong> 从不高于下水平的位置到达不低于上水平的位置，完成一次穿越。</li>
 </ul>
 <span class="section-anchor" id="applications"></span>

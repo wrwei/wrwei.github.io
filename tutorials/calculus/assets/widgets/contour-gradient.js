@@ -165,7 +165,7 @@ CalcWidgets.register('contour-gradient', function (root, api) {
     out.appendChild(line(null, nb(t('Point ', '点 ') + '(x, y) = ' + pt) + '    ' + nb('f(x, y) ' + eq(fv) + fmt(fv))))
     var g = gradAt(x, y)
     if (!g) {
-      out.appendChild(line('cg-warn', t('The gradient cannot be computed here (f is not defined on both sides of the point).', '这里无法计算梯度（f 在该点两侧没有定义）。')))
+      out.appendChild(line('cg-warn', t('The gradient cannot be computed here (f is not defined on both sides of the point).', '这里无法计算梯度（f 在该点的某个方向上缺少双侧定义）。')))
       return
     }
     if (!state.preset) out.appendChild(line(null, t('Central-difference estimates: use a function differentiable near this point. Numerical differences alone do not establish differentiability.',
@@ -181,9 +181,9 @@ CalcWidgets.register('contour-gradient', function (root, api) {
     out.appendChild(line('cg-big', 'Dᵤf = ∇f · u ≈ ' + fmt(D)))
     if (len <= noise()) {
       out.appendChild(line('cg-note', state.preset ? t('∇f ≈ 0 here: f is level to first order, and Dᵤf ≈ 0 in every direction. This is a critical point (Module 18).',
-        '这里 ∇f ≈ 0：f 在一阶近似下是平的，各个方向的 Dᵤf ≈ 0。这是一个临界点（第 18 单元）。')
+        '这里 ∇f ≈ 0：f 在一阶近似下是平的，各个方向的 Dᵤf ≈ 0。这是一个临界点（模块 18）。')
         : t('The estimated gradient is small on this map. This alone does not establish a critical point (Module 18).',
-          '估计的梯度在此图的尺度下很小。仅凭这一点不能确定这是一个临界点（第 18 单元）。')))
+          '估计的梯度在此图的尺度下很小。仅凭这一点不能确定这是一个临界点（模块 18）。')))
       return
     }
     var cos = Math.max(-1, Math.min(1, D / len)), th = Math.acos(cos) * 180 / Math.PI

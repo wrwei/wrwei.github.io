@@ -82,7 +82,7 @@ False</code></pre></div>
 <p>取两个互不相连的三角形。各点度数都是 2，但一次游走无法跨越两个分量。</p>
 </div></details>
 </div>
-<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">开放路线</span></div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">起点与终点不同的路线</span></div>
 <p>设连通图中恰有两个奇度顶点。证明存在一条从其中一点到另一点且经过每条边恰好一次的迹。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <p>用经过一个新顶点的两条边连接两个奇度顶点。现在所有顶点度数都为偶数。因为新顶点的度为 2，两条新边在回路的循环次序中必相邻。删去这两条边，从缺口的一端读到另一端，就得到所需的迹。</p>
@@ -91,7 +91,7 @@ False</code></pre></div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">4</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>七条无向边的度数总和是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">7</button></li><li><button type="button" class="quiz-opt" data-i="1">28</button></li><li><button type="button" class="quiz-opt" data-i="2">14</button></li></ol><div class="quiz-expl" hidden>每条边贡献两个端点。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>有七条边的无向图中，各顶点的度数之和是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">7</button></li><li><button type="button" class="quiz-opt" data-i="1">28</button></li><li><button type="button" class="quiz-opt" data-i="2">14</button></li></ol><div class="quiz-expl" hidden>每条边贡献两个端点。</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>欧拉回路允许重复经过什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">边</button></li><li><button type="button" class="quiz-opt" data-i="1">顶点</button></li><li><button type="button" class="quiz-opt" data-i="2">顶点和边都不可以</button></li></ol><div class="quiz-expl" hidden>迹中每条边至多使用一次，顶点可以重复。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>什么事实允许继续拼接另一条闭迹？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">剩余度数都为偶数</button></li><li><button type="button" class="quiz-opt" data-i="1">图中没有环</button></li><li><button type="button" class="quiz-opt" data-i="2">未用边都与原起点相连</button></li></ol><div class="quiz-expl" hidden>删去闭迹时，每个经过的顶点都减少了成对的关联边。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>

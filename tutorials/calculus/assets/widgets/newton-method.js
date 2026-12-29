@@ -141,7 +141,7 @@ CalcWidgets.register('newton-method', function (root, api) {
   var sel = api.select({
     label: t('Function', '函数'), value: 'sq',
     options: PRESETS.map(function (p) { return { value: p.value, label: 'f(x) = ' + p.label } })
-      .concat([{ value: OWN, label: t('Your own (type it below)', '自己输入（在下面输入）') }]),
+      .concat([{ value: OWN, label: t('Your own (type it below)', '自定义（在下方输入）') }]),
     onchange: function (v) {
       if (v === OWN) { field.input.focus(); fromField(field.get()); return }
       var p = PRESETS.filter(function (q) { return q.value === v })[0]

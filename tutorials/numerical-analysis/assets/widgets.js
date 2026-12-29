@@ -112,7 +112,7 @@ experiment('binary-grid',{
     art+=line(xr,86,xr,145,teal,2.2)+dot(xr,86,5,teal,'white')
     art+=label(10,165,t('Nearest','最近值')+'  '+rounded,'start',teal)
     art+=label(w-10,165,'2^'+e+' = '+base,'end',muted,11)
-    art+=label(10,190,t('Long tick = even','长刻度表示偶数'),'start',blue,11)
+    art+=label(10,190,t('Long tick = even','长刻度表示有效数字末位为 0'),'start',blue,11)
     art+=label(w-10,190,'u = '+2**(-p),'end',muted,11)
     const summary=(rem===0?t('This input is exactly representable.',
       '此输入可以精确表示。'):tie?t('Halfway. Round to the neighbour whose last bit is zero.',
@@ -132,7 +132,7 @@ experiment('binary-grid',{
 
 ;
 experiment('bracket-steps',{
-  title:t('Keep a root inside the bracket', '判断括区间的哪一部分会留下'),
+  title:t('Keep a root inside the bracket', '求根时应保留区间的哪一段？'),
   controls:[
     {key:'start',text:t('Initial interval','初始区间'),initial:'wide',
       options:[['narrow','[−2, −1]'],['wide','[−2, 0]'],['long','[−3, 0]']]},
@@ -375,7 +375,7 @@ experiment('panel-errors',{
     const summary=t('The signed area under each curve is its quadrature error. ',
       '每条曲线下的有向面积就是相应的求积误差。')+
       (kind==='square'?t('The quadratic fits exactly, so its mathematical error is zero.',
-        '二次函数完全拟合，数学上的误差为零。'):
+        '二次插值多项式与原函数重合，理论求积误差为零。'):
         t('The quadratic error changes sign within each panel pair. Its areas partly cancel.',
           '每对小区间内的二次插值误差会变号，有向面积部分抵消。'))
     return {height:269,art,summary,
@@ -472,7 +472,7 @@ experiment('runge-nodes',{
     art+=label(w/2,248,t('Position x','位置 x'),'middle',ink)
     const summary=t('At x = '+p+', data errors of magnitude at most η can change the fitted value by up to '+
       amp.toFixed(4)+' × η. The vertical scale follows the chosen curve.',
-      '在 x = '+p+' 处，各数据至多为 η 的误差能使插值结果最多改变 '+amp.toFixed(4)+' × η。纵轴范围随曲线调整。')
+      '在 x = '+p+' 处，若每个数据点的绝对误差不超过 η，插值结果最多会改变 '+amp.toFixed(4)+' × η。纵轴范围随曲线调整。')
     return {height:260,art,summary,
       alt:t('Target function, interpolating polynomial and sample nodes. ',
         '目标函数、插值多项式与采样节点。')+summary,

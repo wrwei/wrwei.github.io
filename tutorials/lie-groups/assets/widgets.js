@@ -130,7 +130,7 @@ experiment('lift-contraction',{
         s===1?t('The quaternion path is constant. Every based rotation is now the identity.',
           '四元数路径为常值，修正基点后的所有旋转都是恒等变换。'):
         k==='1'?t('The two endpoints are opposite lifts of the identity. Increase s to test whether this persists.',
-          '两个端点是恒等旋转的互为相反数的原像。增大 s 检验这种关系能否保持。'):
+          '两个端点互为相反数，都映到恒等旋转。增大 s 检验这种关系能否保持。'):
         t('The quaternion endpoints coincide throughout the deformation, keeping the rotation path closed.',
           '在整个变形中，四元数路径的两个端点重合，所以旋转路径始终闭合。')}
   }
@@ -138,7 +138,7 @@ experiment('lift-contraction',{
 
 ;
 experiment('split-shears',{
-  title:t('Can small shears reproduce the flow?','小错切能否逼近流？'),
+  title:t('Can small shears reproduce the flow?','小幅剪切能否逼近流？'),
   controls:[
     {key:'rule',text:t('Order of application','作用顺序'),initial:'yx',options:[
       ['yx','Y → X'],['xy','X → Y'],['s','X/2 → Y → X/2']]},
@@ -170,10 +170,10 @@ experiment('split-shears',{
       +pathLine(samples(80,p=>point([Math.cosh(tEnd*p),Math.sinh(tEnd*p)])),blue,2.6)
       +dot(left,202,3.5,ink)+line(X(x),Y(y),X(u),Y(v),ink,1.5,'3 3')
       +dot(X(x),Y(y),5,orange)+dot(X(u),Y(v),3.5,blue)
-      +label(w*.3,246,t('Shear steps','错切步骤'),'middle',orange,13)
+      +label(w*.3,246,t('Shear steps','剪切步骤'),'middle',orange,13)
       +label(w*.71,246,t('Exact flow','精确流'),'middle',blue,13)
     return {art,height:260,
-      alt:t('Shear path ends at ','错切路径终点 ')+'('+num(x)+', '+num(y)+')'+
+      alt:t('Shear path ends at ','剪切路径终点 ')+'('+num(x)+', '+num(y)+')'+
         t(', exact endpoint ','，精确终点 ')+'('+num(u)+', '+num(v)+').',
       results:[['x',num(x),orange],['y',num(y),orange],['cosh T',num(u),blue],['sinh T',num(v),blue],
         [t('Endpoint error','终点误差'),num(err),ink]],

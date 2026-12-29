@@ -87,7 +87,7 @@ function experiment(name, {title, controls, draw}) {
 
 ;
 experiment('kepler-sectors', {
-  title:t('Two sectors, one clock','两个扇形，共用一只钟'),
+  title:t('Two sectors, one clock','比较等时间内扫过的两个扇形'),
   controls:[
     {key:'ecc',text:t('Eccentricity e','离心率 e'),min:0,max:90,step:5,initial:60,format:v=>(v/100).toFixed(2)},
     {key:'part',text:t('Duration Δt/T','时长 Δt/T'),min:1,max:8,initial:4,format:v=>v+'/32'}

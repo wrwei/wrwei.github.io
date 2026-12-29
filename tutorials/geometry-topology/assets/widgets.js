@@ -124,7 +124,7 @@ experiment('metric-balls', {
       ?t('The point lies exactly on the boundary for ','点恰好位于以下度量的球边界上 ')+on.join(', ')+
         (mode==='open'?t('. The strict test excludes it.','。严格不等式将它排除。'):t('. The closed ball includes it.','。闭球包含它。'))
       :t('No distance is exactly one, so switching between open and closed balls leaves every answer unchanged.',
-          '没有距离恰好等于一，所以开球和闭球给出的三个结果都相同。')
+          '没有距离恰好等于 1，所以对每种度量，改用闭球都不会改变判断结果。')
     return {height:side,art,summary:msg,results,
       alt:t('Diamond, circle and square with test point ','菱形、圆和正方形，试验点为 ')+
         '('+x/10+', '+y/10+'). '+names.map((n,i)=>n+' '+verdict[i]).join(', ')}

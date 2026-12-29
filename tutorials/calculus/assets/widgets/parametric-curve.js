@@ -33,7 +33,7 @@ CalcWidgets.register('parametric-curve', function (root, api) {
       text: 'x = t − sin t,  y = 1 − cos t,  0 ≤ t ≤ 2π',
       x: function (s) { return s - Math.sin(s) }, y: function (s) { return 1 - Math.cos(s) },
       dx: function (s) { return 1 - Math.cos(s) }, dy: Math.sin },
-    { value: 'lissajous', label: t('Lissajous curve', '利萨如曲线'), K: 2 * N, scale: 0.25, view: [-2, 2, -1.2, 1.2],
+    { value: 'lissajous', label: t('Lissajous curve', '李萨如曲线'), K: 2 * N, scale: 0.25, view: [-2, 2, -1.2, 1.2],
       text: 'x = sin 2t,  y = sin 3t,  0 ≤ t ≤ 2π',
       x: function (s) { return Math.sin(2 * s) }, y: function (s) { return Math.sin(3 * s) },
       dx: function (s) { return 2 * Math.cos(2 * s) }, dy: function (s) { return 3 * Math.cos(3 * s) } },
