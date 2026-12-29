@@ -67,6 +67,10 @@ for offset in (4, 5):
 The empty list alone would only rule out meetings in the first hundred days. The divisibility condition rules them out forever.
 :::
 
+::: widget name=calendar
+The market opens every six days. The calendar displays days $0$ through $\operatorname{lcm}(6,n)-1$. Why does this shorter search settle the question for all time? Set the bus to run every nine days and the first market day to 2. Predict which of the six bus offsets give a meeting before moving the slider.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise Negative time {#ex-5-1} ★

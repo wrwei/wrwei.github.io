@@ -12,7 +12,7 @@ goals:
 
 ## Group by height {#integral}
 
-For a die paying $5$ on even outcomes and zero otherwise, the expected payment under the fair law is $5\cdot(1/2)=5/2$. The same calculation works whenever all outcomes giving a particular payment form a measurable set. The points with a given height may be scattered throughout the space.
+For a die paying $5$ on even outcomes and zero otherwise, the expected payment under the fair law is $5\cdot(1/2)=5/2$. The same finite sum works for any finite list of nonnegative payments with measurable level sets. The restriction to finitely many heights matters here. For $f(x)=x$ on $[0,1]$, every single level has measure zero, yet the integral will be $1/2$. We will group ranges of heights to handle such functions.
 
 For a nonnegative simple function $s=\sum_{i=1}^k a_i\mathbf1_{A_i}$ on disjoint measurable pieces covering $X$, set
 
@@ -52,7 +52,7 @@ Hence $L\ge c\int s$. Let $c\uparrow1$, then take the supremum over all such $s$
 :::
 
 ::: compute Integrate the staircase for the identity
-On $[0,1)$ divide the range of $f(x)=x$ into $2^n$ levels. Each piece has mass $2^{-n}$. Compare the lower integral with the corresponding upper estimate.
+On $[0,1)$ divide the range of $f(x)=x$ into $2^n$ levels. Each piece has mass $2^{-n}$. Compare the integral of the lower step function with the corresponding upper estimate.
 ```python
 from fractions import Fraction
 
@@ -68,7 +68,7 @@ for n in (1, 2, 4, 8):
 4 15/32 17/32 1/16
 8 255/512 257/512 1/256
 ```
-Algebra gives the lower integral $(2^n-1)/2^{n+1}$. Its limit is $1/2$, the Lebesgue integral of $x$ on this interval.
+Algebra gives the integral of the lower step function as $(2^n-1)/2^{n+1}$. Its limit is $1/2$, the Lebesgue integral of $x$ on this interval.
 :::
 
 ## Add a series under the integral {#sums}

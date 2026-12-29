@@ -108,7 +108,7 @@ On each interval $[2^{-j-1},2^{-j})$ for $j\ge0$, $1/x\ge2^j$, so the integral t
 ::::
 
 :::: exercise An absolutely summable family {#ex-6-3} ★★★
-Suppose measurable $u_k$ satisfy $\sum_k\int\abs{u_k}<\infty$. Show that $\sum_k u_k$ converges absolutely almost everywhere and its integral equals $\sum_k\int u_k$.
+Suppose measurable real functions $u_k$ satisfy $\sum_k\int\abs{u_k}<\infty$. Show that $\sum_k u_k$ converges absolutely almost everywhere and its integral equals $\sum_k\int u_k$.
 ::: solution nocheck
 By monotone convergence $g=\sum_k\abs{u_k}$ has finite integral. It is finite almost everywhere, since $\int g\ge M\mu\{g=\infty\}$ for each $M>0$. Redefine all terms to be zero on that measurable null set. The partial sums converge and are dominated by the resulting integrable $g$. Apply dominated convergence and finite linearity.
 :::

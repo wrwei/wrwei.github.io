@@ -4,7 +4,7 @@
   <meta name="description" content="集市每六天开一次，公交车每八天开一次。判断两个日程能否重合，以及多久会再次重合。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
   <body data-series="number-theory" data-lessons="8" data-lesson="5">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
@@ -59,6 +59,9 @@
 5 []</code></pre></div>
 <p>单看空列表只能排除前一百天内重合的可能。整除条件则能排除所有日期。</p>
 </div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="calendar"></div><div class="widget-caption">
+<p>集市每六天开一次。日历列出从第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 天到第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">lcm</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>6</mn><mo separator="true">,</mo><mi>n</mi><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\operatorname{lcm}(6,n)-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">lcm</span></span><span class="mopen">(</span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 天的情况。为什么这次搜索虽然更短，却能判定以后所有的日子？设置公交车每九天发一次，首次开市日为第 2 天。移动滑块之前，预测六个首次发车日中有哪些能带来重合日。</p>
+</div></div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
 <div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">负时间</span></div>
@@ -89,5 +92,5 @@
 </div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">整数方程与最大的无法凑出金额</span></a>
   <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">约数与完全数</span></a></nav></main></div>
   <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
-  <script src="assets/tutorial.js" defer></script>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
   </body></html>

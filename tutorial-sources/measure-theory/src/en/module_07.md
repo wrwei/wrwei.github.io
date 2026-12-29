@@ -92,6 +92,12 @@ for n in (2, 5, 20, 100):
 ```
 :::
 
+::: widget name=signed-rectangle
+Scale row $i$ by a positive weight $w_i$. Keep the first $m$ rows and $n$ columns. When $n\le m$ the rectangle sum is $w_n$, because only row $n$ has lost its negative partner. When $n>m$ all included pairs cancel. Compare $m=n$ and $n=m+1$ at increasing sizes. The last two readouts refer to the entire infinite matrix.
+
+Summing each complete row first always gives zero. The complete column sums are $w_1,w_2-w_1,w_3-w_2,\ldots$, so their first $n$ terms sum to $w_n$. With $w_i=1$ the two orders disagree. With $w_i=2^{1-i}$ both orders give zero and $2\sum_i w_i=4$ guarantees absolute integrability.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise A diagonal has zero area {#ex-7-1} ★

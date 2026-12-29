@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 export function checkFoundations(load, lang) {
   discrete(load, lang)
+  numbers(load, lang)
   const seats=load('mathematical-proof','seats',lang)
   const stations=load('mathematical-proof','stations',lang)
   const yn=value=>value?(lang==='en'?'Yes':'是'):(lang==='en'?'No':'否')
@@ -61,5 +62,33 @@ function discrete(load, lang) {
       if (m<=M && e<=E) best=Math.max(best,m+e)
     }
     assert.deepEqual(Array.from(shifts({M,E,bo}),Number),[best,best,M+E-best])
+  }
+}
+
+function numbers(load, lang) {
+  const calendar=load('number-theory','calendar',lang)
+  for (let n=6;n<=12;n++) for (let r=0;r<6;r++) for (let s=0;s<6;s++) {
+    let g=6
+    while (6%g || n%g) g--
+    const period=6*n/g
+    const solutions=[]
+    for (let t=0;t<3*period;t++) if (t%6===r && t%n===s) solutions.push(t)
+    assert.equal(solutions.length,(s-r)%g===0 ? 3 : 0)
+    if (solutions.length) assert.equal(solutions[1]-solutions[0],period)
+    const first=solutions[0]??(lang==='en'?'None':'无')
+    assert.deepEqual(Array.from(calendar({n,r,s})),[g,s-r,period,first].map(String))
+  }
+  const triangles=load('number-theory','triangles',lang)
+  for (let m=2;m<=8;m++) for (let n=1;n<m;n++) for (let k=1;k<=5;k++) {
+    const [P,g,primitive]=triangles({pair:m+','+n,k})
+    const [a,b,c]=primitive.split(', ').map(Number)
+    assert.equal(+P,2*k*m*(m+n))
+    assert.equal(+P,(a+b+c)*g)
+    assert.equal(c*g,k*(m*m+n*n))
+    assert.equal(a*a+b*b,c*c)
+    assert.equal(a%2,1)
+    assert.equal(b%2,0)
+    for (let d=2;d<=a;d++) assert.ok(a%d || b%d)
+    assert.deepEqual([a*g,b*g].sort(), [k*(m*m-n*n),k*2*m*n].sort())
   }
 }

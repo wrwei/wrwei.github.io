@@ -92,6 +92,10 @@ print([t for t in direct if sum(t) == 60])
 Explain why there are nine triples and only four shapes. Then change the limit to 120 and justify the new upper bound on $m$ before running the program. Submit your parameter table, your completeness argument and the two counts.
 :::
 
+::: widget name=triangles
+Compare $(5,1)$ at scale 1 with $(3,2)$ at scale 2. Why are the legs exchanged? Then try $(6,2)$. Dividing the parameters by their greatest common divisor $h$ removes a factor $h^2$ from every side. If the reduced parameters are both odd, explain why there is **exactly** one further factor of 2 in the common divisor. Look at the leg $2mn$ after reducing the parameters. The drawing resizes each triangle to fit.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise Recover the pair {#ex-8-1} ★

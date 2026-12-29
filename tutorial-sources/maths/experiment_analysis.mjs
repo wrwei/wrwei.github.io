@@ -5,6 +5,7 @@ function close(value, expected, places = 5) {
 }
 
 export function checkAnalysis(load, lang) {
+  measure(load, lang)
   sequences(load, lang)
 }
 
@@ -48,6 +49,54 @@ function sequences(load, lang) {
         close(trap,integral)
         assert.equal(+grid===0,n>=m)
       }
+    }
+  }
+}
+
+function measure(load, lang) {
+  const block = load('measure-theory','sensor-blocks',lang)
+  const faces = [1,2,3,4,5,6], full = 63
+  const bit = d=>2**(d-1)
+  const mask = predicate=>faces.reduce((s,d)=>s+(predicate(d)?bit(d):0),0)
+  const unpack = text=>(text.match(/\d+/g)||[]).reduce((s,d)=>s+bit(Number(d)),0)
+  for (const sensor of ['off','parity','three']) {
+    for (let k=0;k<=6;k++) {
+      // Compute the generated sigma-algebra by closing the events under
+      // complements and unions, independently of the grouping implementation.
+      const family = new Set([0,full,mask(d=>d>k)])
+      if (sensor==='parity') family.add(mask(d=>d%2===0))
+      if (sensor==='three') for (let j=0;j<3;j++) family.add(mask(d=>d%3===j))
+      for (const a of family) {
+        family.add(full^a)
+        for (const b of family) family.add(a|b)
+      }
+      for (const event of ['6','1','4,6','2,4,6','4,5,6','2,3,5','1,4','1,2,3,4,5,6']) {
+        const target=unpack(event)
+        let inner=0, outer=full
+        for (const b of family) {
+          if ((b&target)===b) inner|=b
+          if ((b&target)===target) outer&=b
+        }
+        const [groups,size,low,high] = block({sensor,k,event})
+        assert.equal(+size,family.size)
+        assert.equal(2**Number(groups),family.size)
+        assert.equal(unpack(low),inner)
+        assert.equal(unpack(high),outer)
+        assert.equal(low===high,family.has(target))
+      }
+    }
+  }
+  const matrix = load('measure-theory','signed-rectangle',lang)
+  for (let rows=1;rows<=9;rows++) for (let cols=1;cols<=10;cols++) {
+    for (const decay of ['flat','half']) {
+      const [sum,magnitude,byRow,byColumn] = matrix({rows,cols,decay})
+      // The positive diagonal has min(m,n) terms. The negative has min(m,n-1).
+      const mass = count=>decay==='flat'?count:2*(1-2**(-count))
+      const pos = mass(Math.min(rows,cols)), neg = mass(Math.min(rows,cols-1))
+      assert.equal(+sum,pos-neg)
+      assert.equal(+magnitude,pos+neg)
+      assert.equal(+byRow,0)
+      assert.equal(+byColumn,decay==='flat'?1:0)
     }
   }
 }

@@ -108,7 +108,7 @@ for n in range(1, 21):
 ::::
 
 :::: exercise 绝对可求和的一族函数 {#ex-6-3} ★★★
-设可测函数 $u_k$ 满足 $\sum_k\int\abs{u_k}<\infty$。证明 $\sum_k u_k$ 几乎处处绝对收敛，且其积分等于 $\sum_k\int u_k$。
+设可测实函数 $u_k$ 满足 $\sum_k\int\abs{u_k}<\infty$。证明 $\sum_k u_k$ 几乎处处绝对收敛，且其积分等于 $\sum_k\int u_k$。
 ::: solution nocheck
 由单调收敛定理，$g=\sum_k\abs{u_k}$ 的积分有限。因为对每个 $M>0$ 都有 $\int g\ge M\mu\{g=\infty\}$，所以 $g$ 几乎处处有限。在这个例外零测集上把各项改为零。部分和收敛，且由修改后的可积函数 $g$ 控制。最后用控制收敛定理与有限线性性。
 :::
