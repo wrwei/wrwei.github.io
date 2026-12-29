@@ -1,0 +1,164 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bilingual glossary · Commutative Algebra</title>
+  <meta name="description" content="The letter R denotes a commutative ring with identity. An ideal is proper when it excludes 1.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="commutative-algebra" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Commutative Algebra</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Prime ideals and radicals<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Modules and exact sequences<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Localisation and surviving primes<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Local rings and local tests<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Noetherian rings and modules<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Nakayama’s lemma and minimal generators<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Integral dependence and finite extensions<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Normalising the cusp<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#ideals"><span class="num">1</span><span class="side-t">Ideals and modules</span></a><a href="#local"><span class="num">2</span><span class="side-t">Local and finite methods</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="commutative-algebra-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Commutative Algebra · Reference</div>
+  <h1 class="module-title">Bilingual glossary</h1>
+  <p class="module-lead">The letter R denotes a commutative ring with identity. An ideal is proper when it excludes 1.</p></div>
+  <div class="content"><span class="section-anchor" id="ideals"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Ideals and modules</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prime ideal</td>
+<td>素理想</td>
+<td>A proper ideal with domain quotient.</td>
+</tr>
+<tr>
+<td>Maximal ideal</td>
+<td>极大理想</td>
+<td>A proper ideal with field quotient.</td>
+</tr>
+<tr>
+<td>Radical</td>
+<td>理想的根</td>
+<td>Elements with a positive power in the ideal.</td>
+</tr>
+<tr>
+<td>Nilpotent</td>
+<td>幂零元</td>
+<td>An element whose positive power is zero for some exponent.</td>
+</tr>
+<tr>
+<td>Reduced ring</td>
+<td>约化环</td>
+<td>A ring in which zero is the only nilpotent.</td>
+</tr>
+<tr>
+<td>Prime spectrum</td>
+<td>素谱</td>
+<td>All prime ideals with the Zariski topology.</td>
+</tr>
+<tr>
+<td>Module</td>
+<td>模</td>
+<td>An abelian group with a compatible unital scalar action of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">R\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Free module</td>
+<td>自由模</td>
+<td>A module with a basis.</td>
+</tr>
+<tr>
+<td>Annihilator</td>
+<td>零化理想</td>
+<td>The scalars killing a specified element or every element of a specified module.</td>
+</tr>
+<tr>
+<td>Exactness</td>
+<td>正合性</td>
+<td>Equality of the incoming image and outgoing kernel at a term.</td>
+</tr>
+<tr>
+<td>Section</td>
+<td>截面</td>
+<td>A right inverse to a map, required here to be linear for modules.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="local"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Local and finite methods</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Localisation</td>
+<td>局部化</td>
+<td>Passing to fractions with denominators in a specified multiplicative set.</td>
+</tr>
+<tr>
+<td>Contraction</td>
+<td>收缩</td>
+<td>Preimage of an ideal under a ring map.</td>
+</tr>
+<tr>
+<td>Extension of an ideal</td>
+<td>理想的扩张</td>
+<td>The ideal generated in the target ring by the images of the given ideal.</td>
+</tr>
+<tr>
+<td>Local ring</td>
+<td>局部环</td>
+<td>A ring with exactly one maximal ideal.</td>
+</tr>
+<tr>
+<td>Residue field</td>
+<td>剩余域</td>
+<td>The quotient of a local ring by its maximal ideal.</td>
+</tr>
+<tr>
+<td>Noetherian module</td>
+<td>诺特模</td>
+<td>A module all of whose submodules are finitely generated.</td>
+</tr>
+<tr>
+<td>Cotangent space</td>
+<td>余切空间</td>
+<td>The residue vector space <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="fraktur">m</mi><mi mathvariant="normal">/</mi><msup><mi mathvariant="fraktur">m</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathfrak m/\mathfrak m^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathfrak">m</span><span class="mord">/</span><span class="mord"><span class="mord mathfrak">m</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> of a local ring.</td>
+</tr>
+<tr>
+<td>Finite extension</td>
+<td>有限扩张</td>
+<td>An extension finitely generated as a module over the base ring.</td>
+</tr>
+<tr>
+<td>Integral element</td>
+<td>整元</td>
+<td>A root of a monic polynomial of positive degree over the base ring.</td>
+</tr>
+<tr>
+<td>Normalisation</td>
+<td>正规化</td>
+<td>Here the integral closure of a domain in its fraction field.</td>
+</tr>
+<tr>
+<td>Conductor</td>
+<td>导子</td>
+<td>The largest ideal of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> contained in the subring <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">A\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">A</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> equal to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">Ann</mi><mo>⁡</mo></mrow><mi>A</mi></msub><mo stretchy="false">(</mo><mi>B</mi><mi mathvariant="normal">/</mi><mi>A</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\operatorname{Ann}_A(B/A)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mop"><span class="mord mathrm">Ann</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord">/</span><span class="mord mathnormal">A</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Fibre ring at a closed point</td>
+<td>闭点处的纤维环</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi mathvariant="normal">/</mi><mi mathvariant="fraktur">m</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">B/\mathfrak m B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord">/</span><span class="mord mathfrak">m</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> for the maximal ideal of the point in the base ring.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Commutative Algebra</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

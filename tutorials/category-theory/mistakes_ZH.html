@@ -1,0 +1,34 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常见错误 · 范畴论</title>
+  <meta name="description" content="类比时先用二元偏序集、单元素集或常值函数检验所提的范畴论论证。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="category-theory" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">范畴论</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>对象、态射与交换图<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>同构、消去律与特殊对象<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>函子与自然变换<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>积、余积与泛性质<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>拉回、推出与极限<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>可表函子与米田引理<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>伴随与自由构造<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>保持连接结果的目录迁移<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#types"><span class="num">1</span><span class="side-t">类型与消去律</span></a><a href="#universal"><span class="num">2</span><span class="side-t">泛性质</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="category-theory-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">范畴论 · 参考</div>
+  <h1 class="module-title">常见错误</h1>
+  <p class="module-lead">类比时先用二元偏序集、单元素集或常值函数检验所提的范畴论论证。</p></div>
+  <div class="content"><span class="section-anchor" id="types"></span>
+<div class="section-header"><span class="section-num">1</span><h2>类型与消去律</h2></div>
+<p><strong>端点相同的路径一定相等。</strong> 在<a href="module_01_ZH.html#paths">自由范畴</a>中，路径本身就是态射。一条直接边与一条两步路径不同，要通过指定等式才能将它们等同。</p>
+<p><strong>在任意范畴中既单又满的态射都可逆。</strong> 在<a href="module_02_ZH.html#cancel">二元偏序</a> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 中，从 0 到 1 的态射通过了两种消去检验，却没有逆。</p>
+<p><strong>逐个对象作出的选择总是自然的。</strong> 在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{0,1\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">}</span></span></span></span> 中可以选任一元素，两个选择都无法在<a href="module_03_ZH.html#choice">交换置换</a>下保持不动。需要检验所要求的全部交换方块。</p>
+<span class="section-anchor" id="universal"></span>
+<div class="section-header"><span class="section-num">2</span><h2>泛性质</h2></div>
+<p><strong>基数正确就证明了积。</strong> 两个二值属性有四行记录，但可能重复一种组合并漏掉另一种。应逐对检验<a href="module_04_ZH.html#product">投影</a>。</p>
+<p><strong>推出只会等同显式联系的两个条目。</strong> <a href="module_05_ZH.html#pushout">等价闭包</a>可以通过共同邻点把同一份清单中的两个条目等同。</p>
+<p><strong>一族双射就足以给出伴随。</strong> 两个变元都需要满足自然性。断言两个态射集自然等价之前，请先检验<a href="module_07_ZH.html#adjunction">字母表的改变</a>。</p>
+<p><strong>自然性会阻止新增匹配。</strong> <a href="module_08_ZH.html#audit">博物馆合并案例</a>将每个有效旧配对送到有效新配对，但仍有四个新配对没有对应的旧匹配。要分别检验比较映射的单射性和满射性。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">范畴论</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

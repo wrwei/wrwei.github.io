@@ -1,0 +1,164 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>双语术语表 · 交换代数</title>
+  <meta name="description" content="字母 R 表示含幺交换环。真理想不含 1。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="commutative-algebra" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">交换代数</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>素理想与理想的根<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>模与正合列<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>局部化与保留下来的素理想<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>局部环与局部判据<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>诺特环与诺特模<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>中山引理与最少生成元<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>整依赖与有限扩张<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>尖点曲线的正规化<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#ideals"><span class="num">1</span><span class="side-t">理想与模</span></a><a href="#local"><span class="num">2</span><span class="side-t">局部与有限性方法</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="commutative-algebra-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">交换代数 · 参考</div>
+  <h1 class="module-title">双语术语表</h1>
+  <p class="module-lead">字母 R 表示含幺交换环。真理想不含 1。</p></div>
+  <div class="content"><span class="section-anchor" id="ideals"></span>
+<div class="section-header"><span class="section-num">1</span><h2>理想与模</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prime ideal</td>
+<td>素理想</td>
+<td>商环为整环的真理想。</td>
+</tr>
+<tr>
+<td>Maximal ideal</td>
+<td>极大理想</td>
+<td>商环为域的真理想。</td>
+</tr>
+<tr>
+<td>Radical</td>
+<td>理想的根</td>
+<td>某个正整数次幂落入该理想的元素的集合。</td>
+</tr>
+<tr>
+<td>Nilpotent</td>
+<td>幂零元</td>
+<td>某个正整数次幂为零的元素。</td>
+</tr>
+<tr>
+<td>Reduced ring</td>
+<td>约化环</td>
+<td>只有零是幂零元的环。</td>
+</tr>
+<tr>
+<td>Prime spectrum</td>
+<td>素谱</td>
+<td>赋予扎里斯基拓扑的素理想全体。</td>
+</tr>
+<tr>
+<td>Module</td>
+<td>模</td>
+<td>带相容的含幺 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 标量作用的阿贝尔群。</td>
+</tr>
+<tr>
+<td>Free module</td>
+<td>自由模</td>
+<td>有基的模。</td>
+</tr>
+<tr>
+<td>Annihilator</td>
+<td>零化理想</td>
+<td>零化指定元素或指定模中所有元素的标量组成的理想。</td>
+</tr>
+<tr>
+<td>Exactness</td>
+<td>正合性</td>
+<td>在某一项，进入的像等于离开的核。</td>
+</tr>
+<tr>
+<td>Section</td>
+<td>截面</td>
+<td>映射的右逆，对模映射要求其线性。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="local"></span>
+<div class="section-header"><span class="section-num">2</span><h2>局部与有限性方法</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Localisation</td>
+<td>局部化</td>
+<td>转到以指定乘法集中的元素作分母的分式。</td>
+</tr>
+<tr>
+<td>Contraction</td>
+<td>收缩</td>
+<td>理想在环同态下的原像。</td>
+</tr>
+<tr>
+<td>Extension of an ideal</td>
+<td>理想的扩张</td>
+<td>所给理想的像在目标环中生成的理想。</td>
+</tr>
+<tr>
+<td>Local ring</td>
+<td>局部环</td>
+<td>恰有一个极大理想的环。</td>
+</tr>
+<tr>
+<td>Residue field</td>
+<td>剩余域</td>
+<td>局部环模其极大理想所得的商域。</td>
+</tr>
+<tr>
+<td>Noetherian module</td>
+<td>诺特模</td>
+<td>所有子模都有限生成的模。</td>
+</tr>
+<tr>
+<td>Cotangent space</td>
+<td>余切空间</td>
+<td>局部环的剩余域上的向量空间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="fraktur">m</mi><mi mathvariant="normal">/</mi><msup><mi mathvariant="fraktur">m</mi><mn>2</mn></msup><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\mathfrak m/\mathfrak m^2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathfrak">m</span><span class="mord">/</span><span class="mord"><span class="mord mathfrak">m</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Finite extension</td>
+<td>有限扩张</td>
+<td>作为基环上的模有限生成的扩张。</td>
+</tr>
+<tr>
+<td>Integral element</td>
+<td>整元</td>
+<td>基环上某个正次数首一多项式的根。</td>
+</tr>
+<tr>
+<td>Normalisation</td>
+<td>正规化</td>
+<td>这里指整环在自身分式域中的整闭包。</td>
+</tr>
+<tr>
+<td>Conductor</td>
+<td>导子</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> 中包含于子环 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 的最大理想，等于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">Ann</mi><mo>⁡</mo></mrow><mi>A</mi></msub><mo stretchy="false">(</mo><mi>B</mi><mi mathvariant="normal">/</mi><mi>A</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\operatorname{Ann}_A(B/A)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mop"><span class="mord mathrm">Ann</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord">/</span><span class="mord mathnormal">A</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Fibre ring at a closed point</td>
+<td>闭点处的纤维环</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi mathvariant="normal">/</mi><mi mathvariant="fraktur">m</mi><mi>B</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">B/\mathfrak m B\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord">/</span><span class="mord mathfrak">m</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="fraktur">m</mi></mrow><annotation encoding="application/x-tex">\mathfrak m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4753em;"></span><span class="mord mathfrak">m</span></span></span></span> 是该点在基环中对应的极大理想。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">交换代数</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
