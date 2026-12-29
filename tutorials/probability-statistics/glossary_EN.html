@@ -1,0 +1,53 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Probability and Mathematical Statistics</title>
+  <meta name="description" content="Use the same term consistently when moving between a probability model and a data analysis.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="probability-statistics" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Probability and Mathematical Statistics</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Conditional probability and independence<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Counts, waiting times and distributions<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Joint laws and conditional expectation<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Markov chains and hitting times<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Sampling, convergence and normal approximation<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Likelihood, information and estimation<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Confidence intervals and hypothesis tests<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Regression, prediction and model checks<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#models"><span class="num">1</span><span class="side-t">Outcomes and laws</span></a><a href="#repetition"><span class="num">2</span><span class="side-t">Repeated observations</span></a><a href="#inference"><span class="num">3</span><span class="side-t">Inference</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="probability-statistics-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Probability and Mathematical Statistics · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Use the same term consistently when moving between a probability model and a data analysis.</p></div>
+  <div class="content"><span class="section-anchor" id="models"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Outcomes and laws</h2></div>
+<ul>
+<li><strong><a href="module_01_EN.html#events">Event</a> · 事件.</strong> A set of outcomes to which the model assigns a probability.</li>
+<li><strong>Conditional independence · 条件独立.</strong> The joint probabilities factor within a specified condition. They may change when groups are pooled.</li>
+<li><strong><a href="module_02_EN.html#cdf">Distribution function</a> · 分布函数.</strong> The probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo>≤</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(X\le x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span> as a function of the threshold <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">x\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></li>
+<li><strong>Atom · 概率质量点.</strong> A value assigned strictly positive probability, visible as a jump in a distribution function.</li>
+<li><strong>Survival function · 生存函数.</strong> The probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>T</mi><mo>&gt;</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(T&gt;t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span> that a waiting time exceeds <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">t\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></li>
+<li><strong><a href="module_03_EN.html#joint">Marginal law</a> · 边缘分布.</strong> The distribution of one component obtained by summing or integrating over the others.</li>
+<li><strong>Covariance · 协方差.</strong> The expected product of deviations from two means. Its units are the product of the two measurement units.</li>
+</ul>
+<span class="section-anchor" id="repetition"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Repeated observations</h2></div>
+<ul>
+<li><strong><a href="module_04_EN.html#stationarity">Stationary distribution</a> · 平稳分布.</strong> A law unchanged by one transition of the chain.</li>
+<li><strong>Hitting time · 首达时间.</strong> The first time a path visits a target set, including time zero.</li>
+<li><strong><a href="module_05_EN.html#sampling">Sampling distribution</a> · 抽样分布.</strong> The law of a statistic when the entire data collection procedure is repeated.</li>
+<li><strong>Standard error · 标准误.</strong> The standard deviation of the sampling distribution of an estimator.</li>
+<li><strong>Serial correlation · 序列相关.</strong> Correlation between observations at different times within a sequence.</li>
+</ul>
+<span class="section-anchor" id="inference"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Inference</h2></div>
+<ul>
+<li><strong><a href="module_06_EN.html#mle">Likelihood</a> · 似然.</strong> The data mass or density evaluated at the observed sample and regarded as a function of the parameter.</li>
+<li><strong>Fisher information · 费舍尔信息.</strong> In the Bernoulli model, the variance of the log-likelihood derivative at the true interior parameter.</li>
+<li><strong>Posterior · 后验分布.</strong> The conditional distribution of a parameter given observations under a prior and sampling model.</li>
+<li><strong><a href="module_07_EN.html#power">Power</a> · 功效.</strong> Probability of rejection as a function of the true parameter.</li>
+<li><strong>Coverage · 覆盖率.</strong> The probability that the interval generated by the procedure contains a specified true parameter.</li>
+<li><strong><a href="module_08_EN.html#least-squares">Residual</a> · 残差.</strong> Observed response minus fitted response. The model error uses the unknown true mean instead.</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Probability and Mathematical Statistics</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

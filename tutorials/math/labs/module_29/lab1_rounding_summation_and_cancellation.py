@@ -17,7 +17,12 @@ terms = [1e16, 1., -1e16]
 with localcontext() as ctx:
     ctx.prec = 80
     exact = sum(map(Decimal.from_float, terms))
-print('binary64 sequential:', sum(terms), '; fsum:', math.fsum(terms), '; binary-input Decimal reference:', exact)
+# Use a left-to-right loop. Built-in sum may compensate for lost low bits.
+sequential = 0.0
+for term in terms:
+    sequential += term
+print('binary64 sequential:', sequential, '; fsum:', math.fsum(terms), '; binary-input Decimal reference:', exact)
+assert sequential == 0.0
 assert math.fsum(terms) == float(exact) == 1
 x = 1e-16
 naive = math.sqrt(1+x)-1

@@ -1,0 +1,155 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Abstract Algebra</title>
+  <meta name="description" content="Look up a definition and use the linked lesson to see it at work.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="abstract-algebra" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Abstract Algebra</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Symmetries and groups<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Subgroups and generators<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Cosets and Lagrange’s theorem<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Homomorphisms and quotient groups<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Group actions and counting<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Rings, units and zero divisors<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Ideals and quotient rings<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Polynomials and field extensions<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#groups"><span class="num">1</span><span class="side-t">Structures and maps</span></a><a href="#actions"><span class="num">2</span><span class="side-t">Actions</span></a><a href="#rings"><span class="num">3</span><span class="side-t">Rings and polynomials</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="abstract-algebra-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Abstract Algebra · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Look up a definition and use the linked lesson to see it at work.</p></div>
+  <div class="content"><span class="section-anchor" id="groups"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Structures and maps</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_01_EN.html#triangle">Permutation</a></td>
+<td>A bijection of a set to itself.</td>
+</tr>
+<tr>
+<td><a href="module_01_EN.html#axioms">Group</a></td>
+<td>A set with an associative binary operation, an identity and inverses. An abelian group also has commutative multiplication.</td>
+</tr>
+<tr>
+<td><a href="module_02_EN.html#test">Subgroup</a></td>
+<td>A subset forming a group under the original operation.</td>
+</tr>
+<tr>
+<td><a href="module_02_EN.html#order">Generator</a></td>
+<td>An element whose integer powers cover the entire group. Such a group is cyclic.</td>
+</tr>
+<tr>
+<td><a href="module_02_EN.html#order">Order</a></td>
+<td>For a group, its cardinality. For an element, the size of the cyclic subgroup it generates.</td>
+</tr>
+<tr>
+<td><a href="module_03_EN.html#cosets">Left coset</a></td>
+<td>The translate <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>H</mi></mrow><annotation encoding="application/x-tex">aH</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span> of a subgroup. Its representative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> need not be unique.</td>
+</tr>
+<tr>
+<td><a href="module_03_EN.html#cosets">Index</a></td>
+<td>The number of distinct left cosets of a subgroup.</td>
+</tr>
+<tr>
+<td><a href="module_04_EN.html#maps">Homomorphism</a></td>
+<td>A map preserving the operations of the structures in question. A bijective one is an isomorphism.</td>
+</tr>
+<tr>
+<td><a href="module_04_EN.html#kernel">Kernel</a></td>
+<td>Inputs sent to the identity by a group homomorphism, or to zero by a ring homomorphism.</td>
+</tr>
+<tr>
+<td><a href="module_04_EN.html#kernel">Image and fibre</a></td>
+<td>The image collects the outputs attained. A fibre collects all inputs with a given output.</td>
+</tr>
+<tr>
+<td><a href="module_04_EN.html#quotient">Normal subgroup</a></td>
+<td>A subgroup <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>N</mi><mo>=</mo><mi>N</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">aN=Na</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord mathnormal">a</span></span></span></span> for every <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>∈</mo><mi>G</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">a\in G\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Its cosets form the quotient group <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi mathvariant="normal">/</mi><mi>N</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">G/N\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">G</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="actions"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Actions</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_05_EN.html#actions">Action</a></td>
+<td>A rule assigning permutations of a set to group elements, respecting products and identity.</td>
+</tr>
+<tr>
+<td><a href="module_05_EN.html#actions">Orbit</a></td>
+<td>All objects reachable from a chosen object by the action.</td>
+</tr>
+<tr>
+<td><a href="module_05_EN.html#stabiliser">Stabiliser</a></td>
+<td>The subgroup of moves fixing a chosen object.</td>
+</tr>
+<tr>
+<td><a href="module_05_EN.html#burnside">Fixed-point set</a></td>
+<td>All objects left unchanged by a chosen move.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="rings"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Rings and polynomials</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_06_EN.html#rings">Ring</a></td>
+<td>An additive abelian group with associative, distributive multiplication. We use commutative multiplication with identity.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#units">Unit</a></td>
+<td>An element with a multiplicative inverse inside the ring.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#units">Zero divisor</a></td>
+<td>A nonzero element whose product with some nonzero element is zero.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#domains">Integral domain</a></td>
+<td>A commutative ring with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo mathvariant="normal">≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1\ne0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> and no zero divisors.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#domains">Field</a></td>
+<td>A commutative ring with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo mathvariant="normal">≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1\ne0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> in which each nonzero element is a unit.</td>
+</tr>
+<tr>
+<td><a href="module_07_EN.html#ideals">Ideal</a></td>
+<td>An additive subgroup absorbing multiplication by arbitrary ring elements. A principal ideal consists of all multiples of a single element.</td>
+</tr>
+<tr>
+<td><a href="module_07_EN.html#quotients">Quotient ring</a></td>
+<td>A ring of classes modulo an ideal, with operations inherited from representatives.</td>
+</tr>
+<tr>
+<td><a href="module_08_EN.html#irreducible">Irreducible polynomial</a></td>
+<td>A positive-degree polynomial with no factorisation into two positive-degree polynomials over the specified field.</td>
+</tr>
+<tr>
+<td><a href="module_08_EN.html#extension">Field extension</a></td>
+<td>A field containing the given field as a subfield, possibly via an identified copy.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Abstract Algebra</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
