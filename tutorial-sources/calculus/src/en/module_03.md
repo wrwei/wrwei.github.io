@@ -17,7 +17,7 @@ goals:
 
 A cup of tea cooling from 80 °C to 60 °C passes through every temperature in between, because temperature changes gradually. A car park's charge does not. Suppose (hypothetically) that a car park charges £3 for each hour or part of an hour: 59 minutes cost £3, 61 minutes cost £6, and no length of stay costs £4.50. The charge jumps.
 
-Module 2 met three ways for a limit to fail to exist: a jump, a blow-up and an oscillation. This module asks the opposite question: when is the limit at each point equal to the value there? Such a function is **continuous**, and on an interval its graph can be drawn without lifting the pencil. Continuity guarantees that equations have solutions (Section 3.3), which can be found to any accuracy (Section 3.4), and that largest and smallest values exist (Section 3.5). Sections 3.6 to 3.8 then follow functions to infinity.
+Module 2 met three ways for a limit to fail to exist: a jump, a blow-up and an oscillation. This module asks the opposite question: when is the limit at each point equal to the value there? Such a function is **continuous**, and on an interval its graph can be drawn without lifting the pencil. A continuous function on a closed, bounded interval has a zero if its endpoint values have opposite signs (Section 3.3). We can locate such a zero to any prescribed accuracy (Section 3.4). With or without a sign change, the function attains its largest and smallest values (Section 3.5). Sections 3.6 to 3.8 then follow functions to infinity.
 
 Here are two functions that agree to the left of 2 and differ from 2 on:
 

@@ -20,7 +20,7 @@ lead: 按主题查找公式、适用条件与单位。
 |熵|$H(p)=-\sum_i p_i\ln p_i$|只对 $p_i>0$ 的项求和。|
 |交叉熵|$H(p,q)=-\sum_i p_i\ln q_i$|按正的 $p_i$ 加权求和。如果存在任何这样的 $q_i$ 为零，则为无穷大。|
 |KL 散度|$D_{\rm KL}(p\Vert q)=H(p,q)-H(p)$|有限字母表上非负。仅当分布相等时为零。|
-|词元负对数似然|$\ell=-\sum_i\ln q(t_i\mid t_{<i})/N$|在求和和计数 $N>0$ 时使用相同的掩码。|
+|平均词元负对数似然|$\ell=-\sum_{i\in S}\ln q(t_i\mid t_{<i})/N$|$S$ 是计分位置的集合，$N>0$ 是计分位置的个数。|
 |困惑度|$e^\ell$|在 $\ell$ 中使用自然对数。|
 |温度缩放后的概率比|$e^{(z_i-z_j)/T}$|$T>0$.|
 
@@ -54,7 +54,7 @@ lead: 按主题查找公式、适用条件与单位。
 |softmax 对数概率的梯度|$\nabla_\theta\ln\pi_\theta(a)=e_a-\pi_\theta$|logit 为 $\theta$。|
 |组内优势|$A_i=(r_i-\bar r)/s_r$|组大小 $G\ge2$。样本标准差 $s_r>0$；奖励全相同时优势为零。|
 |重要性采样|$\mathbb E_{\pi_\theta}[f]=\mathbb E_{\pi_{\rm old}}[\rho f]$|$\rho=\pi_\theta/\pi_{\rm old}$；凡 $\pi_\theta>0$ 处 $\pi_{\rm old}>0$。|
-|PPO 裁剪目标|$\min\big(\rho A,\operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)$|通常 $\epsilon=0.2$。|
+|PPO 裁剪目标|$\min\big(\rho A,\operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)$|$0<\epsilon<1$。在折点处，左右斜率不同。|
 |KL 估计量 $k_3$|$u-\ln u-1$|$u=\pi_{\rm ref}/\pi_\theta$；样本来自 $\pi_\theta$；支撑集相同。|
 |Bradley–Terry 模型|$P(y_w\succ y_l)=\sigma(r_w-r_l)$|比较图的每个连通分量内，奖励只能确定到相差一个常数。|
 |KL 正则化最优策略|$\pi^*(y)\propto\pi_{\rm ref}(y)\,e^{r(y)/\beta}$|有限个答案，$\beta>0$。|
@@ -72,7 +72,7 @@ lead: 按主题查找公式、适用条件与单位。
 |离散傅里叶变换|$X_k=\sum_{n=0}^{N-1}x_n\,e^{-2\pi\mathrm i\,kn/N}$|$k=0,\dots,N-1$。|
 |卷积定理|$\mathcal F(w\circledast x)_k=W_kX_k$|长度为 $N$ 的循环卷积。|
 |乘积的界|$\lVert W^k\rVert\le\sigma_{\max}(W)^k$|谱范数。谱半径决定渐近指数增长率。|
-|按范数裁剪|$g\mapsto c\,g/\lVert g\rVert$|仅当 $\lVert g\rVert>c$。|
+|按范数裁剪|$g\mapsto c\,g/\lVert g\rVert$|取 $c>0$，仅当 $\lVert g\rVert>c$ 时裁剪。|
 |归一化邻接矩阵|$\hat A=\tilde D^{-1/2}(A+I)\tilde D^{-1/2}$|无向图。$\tilde D$ 为由 $A+I$ 的各行之和组成的对角矩阵。|
 
 ## 模型的度量与成本 {#costing}
@@ -81,8 +81,8 @@ lead: 按主题查找公式、适用条件与单位。
 |---|---|---|
 |准确率的标准误|$\sqrt{p(1-p)/n}$|样例相互独立，成功概率相同。此标准误公式无需正态近似。|
 |测试集大小|$n\approx1.96^2\,p(1-p)/h^2$|95% 正态近似区间的半宽为 $h$，向上取整。|
-|McNemar 精确 p 值|$\min\big(1,2P(X\le\min(n_{10},n_{01}))\big)$|样例配对且各对独立，原假设为准确率相同。$X\sim\operatorname{Binomial}(n_{10}+n_{01},\tfrac12)$。|
-|Holm 校正|$p_{(j)}\le\alpha/(m-j+1)$|p 值排序；拒绝第一个不通过者之前的每个假设，之后的都不拒绝。|
+|McNemar 精确 p 值|$\min\big(1,2P(X\le\min(n_{10},n_{01}))\big)$|配对观测独立同分布，原假设为总体准确率相同。$X\sim\operatorname{Binomial}(n_{10}+n_{01},\tfrac12)$。|
+|Holm 校正|$p_{(j)}\le\alpha/(m-j+1)$|按 p 值升序逐个检验，满足不等式就拒绝对应的原假设，首次不满足时停止。|
 |1 上方的间距|$2^{-m}$|$m$ 个尾数位。|
 |矩阵乘积|$2mnk$ 次 FLOPs|$(m\times k)$ 乘以 $(k\times n)$。|
 |训练计算量|$C\approx6ND$|$N$ 为矩阵乘法中的权重数，$D$ 为词元数；不含注意力随上下文长度增长的项。|

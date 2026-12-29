@@ -229,7 +229,7 @@ limit_is(x**pp/(1 + qq)**x, x, oo, 0); limit_is((1 + qq)**n/factorial(n), n, oo,
 | 前向差分 | ${f'(a) \approx \dfrac{f(a + h) - f(a)}{h},}$；误差约为 ${-\tfrac{h}{2}f''(a)}$ | [4](module_04_ZH.html), [15](module_15_ZH.html) |
 | 中心差分 | ${f'(a) \approx \dfrac{f(a + h) - f(a - h)}{2h},}$；误差约为 ${-\tfrac{h^2}{6}f'''(a)}$ | [4](module_04_ZH.html), [15](module_15_ZH.html) |
 
-与本系列其他地方一样，误差为精确值减去估计值，此处具体为
+对于有限差分，约定误差为精确值减去估计值，此处具体为
 $f'(a)$ 减去差分。当 $h > 0$ 很小时，两个误差估计在 $f''$ （前向）或
 $f'''$ （中心）在 $a$ 附近连续时成立。在浮点运算中，舍入误差的大小约为
 $\varepsilon/h$ ，对于数量级为 1 的函数值，其中 $\varepsilon$ 是浮点舍入的量级。
@@ -718,7 +718,7 @@ same(integrate(1/sqrt(x), (x, 1, oo)), oo)
 | 切片法求体积 | ${V = \displaystyle\int_a^b A(x)\,dx}$ | 垂直于 ${x}$ 轴在 ${x}$ 处的切片具有已知面积 ${A(x)}$ |
 | 圆盘法 | ${V = \pi\displaystyle\int_a^b f(x)^2\,dx}$ | ${y = f(x) \ge 0}$ 下方的区域绕 ${x}$ 轴旋转，每个截面为半径 ${f(x)}$ 的圆盘 |
 | 圆环法 | ${V = \pi\displaystyle\int_a^b \big(R(x)^2 - r(x)^2\big)\,dx}$ | 每个切片是一个环形，外半径为 ${R(x)}$，内半径为 ${r(x),}$ ${0 \le r(x) \le R(x)}$ |
-| 圆柱壳法 | ${V = 2\pi\displaystyle\int_a^b x\,f(x)\,dx}$ | ${y = f(x) \ge 0,}$ 下方的区域 ${0 \le a \le x \le b,}$ 绕 ${y}$ 轴旋转；一般情形下有 ${2\pi\int(\text{radius})(\text{height})}$ |
+| 圆柱壳法 | ${V = 2\pi\displaystyle\int_a^b x\,f(x)\,dx}$ | ${y = f(x) \ge 0,}$ 下方的区域 ${0 \le a \le x \le b,}$ 绕 ${y}$ 轴旋转；一般情形下有 ${2\pi\int(\text{radius})(\text{height})\,dx}$，其中竖直条带均位于旋转轴同一侧 |
 | 弧长 | ${L = \displaystyle\int_a^b \sqrt{1 + f'(x)^2}\,dx}$ | 一条曲线 ${y = f(x)}$，其上 ${f'}$ 在 ${[a, b]}$ 上连续 |
 | 参数形式的弧长 | ${L = \displaystyle\int_\alpha^\beta \sqrt{x'(t)^2 + y'(t)^2}\,dt}$ | ${\alpha \le t \le \beta,}$ 取遍指定区间时曲线 ${\big(x(t), y(t)\big)}$ 恰好描绘一次，且 ${x',}$、${y'}$ 连续 |
 | 平均值 | ${f_{\text{avg}} = \dfrac{1}{b - a}\displaystyle\int_a^b f(x)\,dx}$ | ${f}$ 在 ${[a,b]}$ 上可积，且满足 ${a<b}$ |
@@ -787,7 +787,7 @@ $y' = ky$ 的解。
 | 增长与衰减 | ${\dfrac{dy}{dt} = ky}$ | ${y = y_0e^{kt}}$ | ${y(0)=y_0>0}$。当 ${k > 0}$ 时增长（倍增时间为 ${\ln 2/k}$）；当 ${k < 0}$ 时衰减（半衰期为 ${\ln 2/\abs{k}}$） |
 | 牛顿冷却定律 | ${\dfrac{dT}{dt} = -k(T - T_s)}$ | ${T = T_s + (T_0 - T_s)e^{-kt}}$ | ${k > 0,}$ ${T(0) = T_0,}$ 周围环境温度为 ${T_s}$ |
 | 逻辑斯蒂模型 | ${\dfrac{dy}{dt} = ry\Big(1 - \dfrac{y}{K}\Big)}$ | ${y(t) = \dfrac{K}{1 + \dfrac{K-y_0}{y_0}e^{-rt}}}$ | 设 ${r,K>0}$、${y(0)=y_0>0}$、${t\ge 0}$。当 ${t\to\infty}$ 时有 ${y\to K}$。若 ${y_0=0}$，解为 ${y=0}$ |
-| 可分离变量 | ${\dfrac{dy}{dx} = g(x)\,h(y)}$ | ${\displaystyle\int \frac{dy}{h(y)} = \int g(x)\,dx}$ | 其中 ${h(y) \ne 0;}$；${h}$ 的每个零点 ${y_1}$ 都给出常数解 ${y = y_1}$ |
+| 可分离变量 | ${\dfrac{dy}{dx} = g(x)\,h(y)}$ | ${\displaystyle\int \frac{dy}{h(y)} = \int g(x)\,dx}$ | 其中 $g,h$ 在各自的区间上连续，且 ${h(y) \ne 0}$。${h}$ 的每个零点 ${y_1}$ 都给出常数解 ${y = y_1}$ |
 | 一阶线性 | ${y' + p(t)y = q(t)}$ | ${y(t) = \dfrac{R(t)+C}{\mu(t)}}$, ${\mu(t) = e^{P(t)}}$ | 连续 ${p,q}$ 在一个区间上。取 ${P'=p}$ 和 ${R'=\mu q}$ |
 
 **二阶线性方程具有常系数。** 对 $ay''+by'+cy=0$ 具有实
@@ -898,7 +898,7 @@ same(summation(1/(n*(n + 1)), (n, 1, oo)), 1)
 ### 收敛性检验 {#convergence-tests}
 
 [模块 14](module_14_ZH.html) 教授这些用于级数 $\sum a_n$ 的测试方法。它们的假设条件
-仅需从某个 $n$ 开始成立：级数的前几项不影响其是否收敛。
+仅需从某个 $n$ 开始成立：级数的前几项不影响其是否收敛。估计余项时要让 $N$ 落在满足条件的尾部。若积分判别法只适用于尾部，积分也应从那里开始。
 
 | 判别法 | 条件 | 然后 |
 |---|---|---|
@@ -1090,7 +1090,7 @@ same(Abs(1*1 + 2*2 + 2*3 - 2)/sqrt(1 + 4 + 4), 3)              # the point (1, 2
 ### 偏导数和梯度 {#partial-derivatives}
 
 这些内容见[模块 17](module_17_ZH.html)。偏导数可能存在，而函数
-仍不可微。下面的链式法则、方向导数公式和线性近似
+仍不可微。下面的链式法则、方向导数公式、函数图像的切平面公式和线性近似
 均以可微为条件。
 
 | 要点 | 公式 | 适用条件 |
@@ -1100,7 +1100,7 @@ same(Abs(1*1 + 2*2 + 2*3 - 2)/sqrt(1 + 4 + 4), 3)              # the point (1, 2
 | 克莱罗定理 | ${f_{xy} = f_{yx}}$ | ${f_{xy}}$ 和 ${f_{yx}}$ 在点附近连续 |
 | 梯度 | ${\nabla f = \langle f_x, f_y, f_z\rangle}$ |  |
 | 方向导数 | ${D_{\vb{u}}f = \nabla f\cdot\vb{u}}$ | ${\vb{u}}$ 是单位向量 |
-| 最陡上升方向 | 当取 ${\nabla f;}$ 的方向时，${D_{\vb{u}}f}$ 的最大值为 ${\norm{\nabla f},}$。${\nabla f}$ 垂直于等值线（或等值面） | ${\nabla f \ne \vb{0}}$ |
+| 最陡上升方向 | 当取 ${\nabla f}$ 的方向时，${D_{\vb{u}}f}$ 的最大值为 ${\norm{\nabla f}}$。${\nabla f}$ 垂直于等值线（或等值面） | ${\nabla f \ne \vb{0}}$，且附近一阶偏导数连续 |
 | 链式法则 | ${\dfrac{dz}{dt} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}}$ | ${z = f(x, y),}$ ${x = x(t),}$ ${y = y(t)}$ |
 | 链式法则，两个参数 | ${\dfrac{\partial z}{\partial s} = \dfrac{\partial z}{\partial x}\dfrac{\partial x}{\partial s} + \dfrac{\partial z}{\partial y}\dfrac{\partial y}{\partial s},}$ 和 ${t}$ 的相同情况 | ${x = x(s, t),}$ ${y = y(s, t)}$ |
 | 切平面 | ${z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)}$ | ${z = f(x, y)}$ 在 ${(a, b)}$ 处的图像 |

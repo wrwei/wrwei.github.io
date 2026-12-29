@@ -11,7 +11,7 @@ lead: 检查改变答案的假设或约定。
 
 ### 删除增广列 {#augmented}
 
-方程 $x+y=2$ 和 $2x+2y=5$ 减少为一个矛盾。仅查看系数矩阵会隐藏这个矛盾。将右边的项带入每一行操作中。[模块 2](module_02_ZH.html#solutions)
+对方程 $x+y=2$ 和 $2x+2y=5$，用第二式减去第一式的两倍，得到矛盾 $0=1$。若只看系数矩阵就发现不了这个矛盾。每次行变换都要同时处理等号右边的项。[模块 2](module_02_ZH.html#solutions)
 ```check
 same(Matrix([[1,1,2],[2,2,5]]).rref()[1],(0,2))
 ```
@@ -26,7 +26,7 @@ same(S3*H3*v3,Matrix([2,1])); same(H3*S3*v3,Matrix([1,1]))
 
 ### 将生成元计为维度 {#count}
 
-向量 $(1,1)^\mathsf T$ 和 $(2,2)^\mathsf T$ 张成一条直线。在计数之前保持独立方向。[模块 4](module_04_ZH.html#basis)
+向量 $(1,1)^\mathsf T$ 和 $(2,2)^\mathsf T$ 张成一条直线。先选出一个极大线性无关组，再数其中有多少个向量。[模块 4](module_04_ZH.html#basis)
 ```check
 same(Matrix([[1,2],[1,2]]).rank(),1)
 ```
@@ -44,7 +44,7 @@ same(A.columnspace(),[Matrix([1,1])])
 
 ### 将行列式作为无符号面积因子使用 {#area}
 
-关于垂直轴的反射其行列式为 $-1$。面积保持不变，方向反转。使用绝对值行列式计算普通面积。[模块 6](module_06_ZH.html#determinant)
+关于垂直轴的反射其行列式为 $-1$。面积保持不变，定向反转。用行列式的绝对值计算普通面积的缩放倍数。[模块 6](module_06_ZH.html#determinant)
 ```check
 same(diag(-1,1).det(),-1)
 ```

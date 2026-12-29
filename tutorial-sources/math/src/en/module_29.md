@@ -362,6 +362,7 @@ Assume $A$ nonsingular and $b\ne0$. Take norms of $\delta x=A^{-1}(\delta b-\Del
 <textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="State the target, stored inputs, singular values, algorithm and evidence."></textarea>
 <label class="self-check" id="q10-review"><input type="checkbox"> I separated inherent sensitivity from avoidable arithmetic and model-convention faults.</label>
 </div>
+
 ::: answer
 Inspect dtype and singular values, then use suitable QR/SVD with a declared rank threshold and scaled residuals. Large conditioning can leave coefficients sensitive despite stable arithmetic. Evaluate original log probabilities with shifted logits/logaddexp and check mean-loss derivatives over sensible h. Set scale-aware tolerances, record versions and generator, and avoid claiming unknown coefficient forward accuracy from residuals alone.
 :::

@@ -967,7 +967,7 @@ same([wins_(lambda q: q**2, 3, 9, 0.5, d_) for d_ in (0.1, 0.0825, 0.082, 1/14)]
 
 ### Cancellation {#cancellation}
 
-At the end of Module 1, Python computed the falling ball's average speed over $[1, 1.001]$ as 9.804899999998895, where the exact value is 9.8049, and the series promised an explanation. A computer stores a real number in **floating point**: in binary, rounded to about 16 significant decimal digits. So almost every number is stored slightly wrong, typically in its 16th digit (even 4.9 has no exact binary form). That is harmless until two nearly equal numbers are subtracted. Here $s(1.001) = 4.9098049$ and $s(1) = 4.9$ agree in their first three digits; in the difference, 0.0098049, those digits cancel, and the rounding errors, which were in the 16th digit of $s(1.001)$, are now in the 13th digit of the result. Dividing by $h = 0.001$ does not repair them. This loss of accuracy when nearly equal numbers are subtracted is called **cancellation error**. The closer the two numbers, the more digits cancel: subtracting numbers that agree in their first $k$ digits loses about $k$ of the 16.
+At the end of Module 1, Python computed the falling ball's average speed over $[1, 1.001]$ as 9.804899999998895, where the exact value is 9.8049, and the series promised an explanation. A computer stores a real number in **floating point**: in binary, rounded to about 16 significant decimal digits. So almost every number is stored slightly wrong, typically in its 16th digit (even 4.9 has no exact binary form). Subtracting nearly equal numbers can greatly magnify the relative effect of this rounding. Here $s(1.001) = 4.9098049$ and $s(1) = 4.9$ agree in their first three digits; in the difference, 0.0098049, those digits cancel, and the rounding errors, which were in the 16th digit of $s(1.001)$, are now in the 13th digit of the result. Dividing by $h = 0.001$ does not repair them. This loss of accuracy when nearly equal numbers are subtracted is called **cancellation error**. The closer the two numbers, the more digits cancel: subtracting numbers that agree in their first $k$ digits loses about $k$ of the 16.
 
 ```check
 holds(Rational(4.9) != Rational(49, 10)); holds(abs(Rational(4.9) - Rational(49, 10)) < Rational(49, 10)/10**15)   # 4.9 is stored slightly wrong, in about the 16th digit
@@ -1552,7 +1552,7 @@ for xv in (1e-2, 1e-4, 1e-6, 1e-7, 1e-8):
 - [ ] does not exist
 > For $x < 2$, $x - 2$ is negative, so $\abs{x - 2} = -(x - 2)$ and the quotient is $-1$ for every such $x$. The limit from the right is 1, which is why the two-sided limit does not exist; but the question asks for the limit from the left, and that one exists. 0 comes from substituting $x = 2$ in the numerator alone.
 
-? Direct substitution in $\lim_{x\to2}\dfrac{x^2 - 4}{x - 2}$ gives $\dfrac00$. So the limit
+? Direct substitution in $\lim_{x\to2}\dfrac{x^2 - 4}{x - 2}$ gives $\dfrac00$. After cancelling the common factor for $x\ne 2$, the limit
 - [ ] is 0
 - [ ] is 1
 - [ ] does not exist

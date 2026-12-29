@@ -14,7 +14,7 @@ goals:
 
 A language model returns a distribution over its vocabulary at each prefix. All probabilities are nonnegative and the sum over the vocabulary is one. Treat a token as a discrete outcome. In practice a token can be a word fragment, punctuation, or a special symbol. Here we use letters and a stop token.
 
-For events $A$ and $B$ with $P(B)>0$, $P(A\mid B)=P(A\cap B)/P(B)$. The intersection restricts attention to outcomes in $B$. Dividing by $P(B)$ rescales their total probability to one. The marginal $P(A)$ can be recovered by summing joint probabilities over a partition. For a binary partition, $P(A)=P(A\cap B)+P(A\cap B^\mathsf c)$.
+For events $A$ and $B$ with $P(B)>0$, $P(A\mid B)=P(A\cap B)/P(B)$. The numerator counts the probability mass in both events. Dividing by $P(B)$ expresses that mass as a fraction of the mass in $B$. In particular, $P(B\mid B)=1$. The marginal $P(A)$ can be recovered by summing joint probabilities over a partition. For a binary partition, $P(A)=P(A\cap B)+P(A\cap B^\mathsf c)$.
 
 ## Score a continuation {#chain}
 
@@ -110,7 +110,7 @@ same(Rational(1,4)*Rational(1,5)/Rational(1,5),Rational(1,4))
 - [ ] Whenever $A$ and $B$ overlap as sets
 > The conditional probability formula requires a positive denominator.
 
-? What changes when you include a stop token with probability $1/2$ at the end of a prefix?
+? After a prefix of positive probability, the conditional probability of stopping is $1/2$. How likely is that exact completed sequence?
 - [ ] The prefix probability doubles
 - [ ] The completed sequence has the same probability as the prefix
 - [x] The completed sequence has half the prefix probability

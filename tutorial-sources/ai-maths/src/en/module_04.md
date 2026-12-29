@@ -12,9 +12,9 @@ goals:
 
 ## Score observed tokens {#loss}
 
-For a sequence with $N>0$ scored positions, add the negative log probabilities of the observed tokens and divide by $N$:
+Let $S$ be the set of scored positions in the original sequence, with $N=|S|>0$. For each $i\in S$, condition on the full available prefix $t_{<i}$, including any prompt. The mean negative log-likelihood and perplexity are
 $$
-\ell=-\frac{1}{N}\sum_{i=1}^N \ln q(t_i\mid t_{<i}),
+\ell=-\frac{1}{N}\sum_{i\in S} \ln q(t_i\mid t_{<i}),
 \qquad \operatorname{PPL}=e^\ell.
 $$
 Training can feed the actual preceding tokens at every position. This is called **teacher forcing**. Prompts, padding and other masked positions can be excluded from the loss by omitting them from both numerator and denominator. An unscored prompt may still supply the context used to predict later tokens. A corpus-level mean divides the total loss by the total number of scored tokens. An unweighted average of per-document means answers a different question when document lengths differ.
@@ -27,7 +27,7 @@ same(exp(log(4)),4)
 ```
 :::
 
-Compare perplexities on the same data, tokenization and scored positions. Using different tokenizations changes the unit being averaged. A model that assigns all observed tokens probability $1/K$ has perplexity $K$, which motivates the name. Perplexity is a probability score and offers no direct guarantee about the factual accuracy of generated text.
+Compare perplexities using the same data, tokenization, available context and scored positions. Using different tokenizations changes the unit being averaged. A model that assigns all observed tokens probability $1/K$ has perplexity $K$, which motivates the name. Perplexity is a probability score and offers no direct guarantee about the factual accuracy of generated text.
 
 ## Generate a continuation {#sampling}
 

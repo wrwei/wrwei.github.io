@@ -547,9 +547,9 @@ rounds(E_(Rational(1, 10))/E_(Rational(1, 100)), '100'); rounds(E_(Rational(1, 1
 limit_is(E_(t)/(sqrt(2)*Abs(t)), t, 0, 0)   # error divided by distance, from either side
 ```
 
-### 可导性 {#differentiability}
+### 可微性 {#differentiability}
 
-::: definition 可导性
+::: definition 可微性
 设函数 $f$ 在以 $(a, b)$ 为中心的圆盘上有定义。若 $f_x(a, b)$、$f_y(a, b)$ 存在，且其线性化误差 $E(x, y) = f(x, y) - L(x, y)$ 满足下式，则称它**在 $(a, b)$ 处可微**：
 
 $$\lim_{(x, y)\to(a, b)}\frac{E(x, y)}{\sqrt{(x - a)^2 + (y - b)^2}} = 0.$$
@@ -568,7 +568,7 @@ $$\lim_{(x, y)\to(a, b)}\frac{E(x, y)}{\sqrt{(x - a)^2 + (y - b)^2}} = 0.$$
 
 $$f(x, y) = L(x, y) + \frac{E(x, y)}{\rho}\,\rho.$$
 
-当 $(x, y) \to (a, b)$：$L(x, y) \to L(a, b) = f(a, b)$，因为 $L$ 是多项式；$E/\rho \to 0$，由可导性；且 $\rho \to 0$。因此 $f(x, y) \to f(a, b) + 0 \cdot 0 = f(a, b)$。
+当 $(x, y) \to (a, b)$：$L(x, y) \to L(a, b) = f(a, b)$，因为 $L$ 是多项式；$E/\rho \to 0$，由可微性；且 $\rho \to 0$。因此 $f(x, y) \to f(a, b) + 0 \cdot 0 = f(a, b)$。
 :::
 
 ::: theorem 偏导数连续推出可微
@@ -596,7 +596,7 @@ $$\begin{aligned} E(x, y) &= \big[f_x(c, y) - f_x(a, b)\big]\Delta x \\ &\quad +
 
 $$\begin{aligned} \frac{\abs{E(x, y)}}{\rho} &\le \abs{f_x(c, y) - f_x(a, b)} \\ &\quad + \abs{f_y(a, d) - f_y(a, b)}. \end{aligned}$$
 
-当 $(x, y) \to (a, b)$ 时，点 $(c, y)$ 和 $(a, d)$ 也趋近于 $(a, b)$，因此由 $f_x$ 和 $f_y$ 在 $(a, b)$ 处的连续性可知右边趋于 0。同样， $\abs{E}/\rho$ 也趋于 0： $f$ 在 $(a, b)$ 处可导。
+当 $(x, y) \to (a, b)$ 时，点 $(c, y)$ 和 $(a, d)$ 也趋近于 $(a, b)$，因此由 $f_x$ 和 $f_y$ 在 $(a, b)$ 处的连续性可知右边趋于 0。同样， $\abs{E}/\rho$ 也趋于 0： $f$ 在 $(a, b)$ 处可微。
 
 ```check
 same((x*y/(x**2 + y**2)).subs({x: h, y: 0}), 0); same((x*y/(x**2 + y**2)).subs({x: 0, y: h}), 0)
@@ -717,7 +717,7 @@ rounds(Rational(33, 10)*pi, '10.37'); holds(Rational(33, 10)*pi > 0); same(Ratio
 $$\begin{aligned} \frac{\partial z}{\partial s} &= \frac{\partial z}{\partial x}\,\frac{\partial x}{\partial s} + \frac{\partial z}{\partial y}\,\frac{\partial y}{\partial s}, \\ \frac{\partial z}{\partial t} &= \frac{\partial z}{\partial x}\,\frac{\partial x}{\partial t} + \frac{\partial z}{\partial y}\,\frac{\partial y}{\partial t}. \end{aligned}$$
 :::
 
-相同的证明，包含更多项，给出关键思想的一般规则。可导性对于 $n$ 变量的定义与两个变量的情形相同，只是距离在 $n$ 维度中；如果 $u$ 是 $x_1, \dots, x_n$ 的可导函数，而每个变量对 $t_1, \dots, t_m$ 都有偏导数，那么对于每个 $i$
+相同的证明，包含更多项，给出关键思想的一般规则。可微性对于 $n$ 变量的定义与两个变量的情形相同，只是距离在 $n$ 维度中；如果 $u$ 是 $x_1, \dots, x_n$ 的可微函数，而每个变量对 $t_1, \dots, t_m$ 都有偏导数，那么对于每个 $i$
 
 $$\frac{\partial u}{\partial t_i} = \frac{\partial u}{\partial x_1}\frac{\partial x_1}{\partial t_i} + \frac{\partial u}{\partial x_2}\frac{\partial x_2}{\partial t_i} + \dots + \frac{\partial u}{\partial x_n}\frac{\partial x_n}{\partial t_i}.$$
 
@@ -759,7 +759,7 @@ steps(8*sqrt(3)/2*(Rational(3, 4) - Rational(1, 2)), sqrt(3))
 
 ### 隐函数求导 {#implicit}
 
-[小节 6.4](module_06_ZH.html#implicit) 找到曲线如圆 $x^2 + y^2 = 25$ 的切线斜率，通过对其方程进行求导。链式法则解释了该方法并将其转化为公式。将曲线写成 $F(x, y) = 0$，其中 $F$ 在所讨论的点附近可导，且假设在该点附近曲线是某个可导函数 $y = y(x)$ 的图像。则 $F\big(x, y(x)\big) = 0$ 对所有 $x$ 附近的点成立。根据定理 17.6 对 $x$ 求导，其中 $x$ 本身作为第一个中间变量（$dx/dx = 1$）：
+[小节 6.4](module_06_ZH.html#implicit) 找到曲线如圆 $x^2 + y^2 = 25$ 的切线斜率，通过对其方程进行求导。链式法则解释了该方法并将其转化为公式。将曲线写成 $F(x, y) = 0$，其中 $F$ 在所讨论的点附近可微，且假设在该点附近曲线是某个可导函数 $y = y(x)$ 的图像。则 $F\big(x, y(x)\big) = 0$ 对所有 $x$ 附近的点成立。根据定理 17.6 对 $x$ 求导，其中 $x$ 本身作为第一个中间变量（$dx/dx = 1$）：
 
 $$F_x + F_y\,\frac{dy}{dx} = 0, \quad\text{so}\quad \frac{dy}{dx} = -\frac{F_x}{F_y} \quad (F_y \ne 0).$$
 

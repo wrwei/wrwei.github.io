@@ -12,7 +12,7 @@ goals:
 
 ## 一个矩形映射有两个坐标系 {#svd}
 
-一个 $m\times n$ 矩阵 $A$ 把 $\mathbb R^n$ 映到 $\mathbb R^m$。为找到彼此独立的拉伸方向，考察 $A^\mathsf TA$。它是对称半正定矩阵，因为 $\mathbf x^\mathsf TA^\mathsf TA\mathbf x=\|A\mathbf x\|^2$。选取一组标准正交特征基 $\mathbf v_1,\dots,\mathbf v_n$，按特征值从大到小排列，允许相等。记特征值为 $\lambda_1\ge\cdots\ge\lambda_n\ge0$。矩形奇异值分解列出 $\min(m,n)$ 个**奇异值**，即 $\sigma_i=\sqrt{\lambda_i}$，其中 $1\le i\le\min(m,n)$。若 $n>m$，由于 $A$ 的秩至多为 $m$，剩下的 $n-m$ 个特征值一定都是零。
+一个 $m\times n$ 矩阵 $A$ 把 $\mathbb R^n$ 映到 $\mathbb R^m$。为找到彼此独立的拉伸方向，考察 $A^\mathsf TA$。它是对称半正定矩阵，因为 $\mathbf x^\mathsf TA^\mathsf TA\mathbf x=\|A\mathbf x\|^2$。选取一组标准正交特征基 $\mathbf v_1,\dots,\mathbf v_n$，按特征值从大到小排列，允许相等。记特征值为 $\lambda_1\ge\cdots\ge\lambda_n\ge0$。矩形奇异值分解列出 $\min(m,n)$ 个**奇异值**，即 $\sigma_i=\sqrt{\lambda_i}$，其中 $1\le i\le\min(m,n)$。由前面的平方范数恒等式，$A^\mathsf TA$ 与 $A$ 的核相同，因而秩也相同，且至多为 $m$。若 $n>m$，剩下的 $n-m$ 个特征值一定都是零。
 
 对每个 $\sigma_i>0$，取 $\mathbf u_i=A\mathbf v_i/\sigma_i$。这些输出方向具有单位长度并且相互正交，因为
 $(A\mathbf v_i)\cdot(A\mathbf v_j)=\lambda_j\mathbf v_i\cdot\mathbf v_j$。零特征值对应的输入方向满足 $A\mathbf v_i=\mathbf0$。把这些已有的输出方向补成一组标准正交基，就得到**奇异值分解** $A=U\Sigma V^\mathsf T$，其中 $\Sigma$ 为矩形对角矩阵。仅保留 $r$ 个正奇异值对应的方向，就得到紧凑形式 $A=\sum_{i=1}^r \sigma_i\mathbf u_i\mathbf v_i^\mathsf T$。
@@ -27,7 +27,7 @@ same(A11.T*A11,diag(9,4,0)); same(A11.rank(),2)
 
 ## 小奇异值的影响 {#sizes}
 
-对于满列秩矩阵，$\sigma_{\max}$ 是单位输入下输出范数的最大值，$\sigma_{\min}$ 是最小值。在谱坐标中，输出范数的平方是 $\sum_i\sigma_i^2 z_i^2$ 的加权和，其中 $\sum_i z_i^2=1$。欧几里得范数的条件数为 $\sigma_{\max}/\sigma_{\min}$。Gram 矩阵的条件数等于其平方。这解释了为什么形成正规方程会使数值求解对舍入更敏感。
+对于满列秩矩阵，$\sigma_{\max}$ 是单位输入下输出范数的最大值，$\sigma_{\min}$ 是最小值。在谱坐标中，输出范数的平方为 $\sum_i\sigma_i^2 z_i^2$，即以 $z_i^2$ 为权重的奇异值平方的加权平均，其中 $\sum_i z_i^2=1$。欧几里得范数的条件数为 $\sigma_{\max}/\sigma_{\min}$。Gram 矩阵的条件数等于其平方。这解释了为什么形成正规方程会使数值求解对舍入更敏感。
 
 ## 在奇异值坐标中求解 {#pseudoinverse}
 
@@ -97,7 +97,7 @@ same(A11.condition_number(),8); same((A11.T*A11).condition_number(),64)
 - [ ] 仅零奇异值
 - [ ] 原始矩阵的所有元素单独
 - [x] 非零奇异值，交换输入和输出方向
-> 零空间方向保持为零，因此计算出的系数具有最小范数。
+> 解沿 $A$ 的核的分量为零，因此它在所有最小二乘解中范数最小。
 
 ? 一个非常小的正奇异值在求解中能做什么？
 - [ ] 自动去除观测噪声

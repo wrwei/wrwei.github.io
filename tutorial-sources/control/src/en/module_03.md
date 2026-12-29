@@ -22,11 +22,11 @@ $$
 $$
 The **conjugate** of $z$ is $\bar z=a-jb$, and $z\bar z=a^2+b^2$ is real and positive unless $z=0$, so dividing by $z$ means multiplying top and bottom by $\bar z$. For example $(3+4j)(3-4j)=25$, so $1/(3+4j)=(3-4j)/25=0.12-0.16j$.
 
-Picture $z$ as the point $(a,b)$ of a plane. Its distance from 0 is the **modulus** $|z|=\sqrt{a^2+b^2}$, and its angle from the positive real axis is the **argument** $\angle z$, computed as `atan2(b, a)`. For $3+4j$ they are 5 and 0.9273 rad (53.13°). **Euler's formula**,
+Picture $z$ as the point $(a,b)$ of a plane. Its distance from 0 is the **modulus** $|z|=\sqrt{a^2+b^2}$, and for $z\ne0$ its angle from the positive real axis is the **argument** $\angle z$, computed as `atan2(b, a)`. For $3+4j$ they are 5 and 0.9273 rad (53.13°). **Euler's formula**,
 $$
 e^{j\theta}=\cos\theta+j\sin\theta,
 $$
-follows from the Taylor series of the exponential, the cosine and the sine, as [Calculus, Module 15](../calculus/module_15_EN.html#euler-formula) shows. It writes any complex number in polar form, $z=|z|\,e^{j\angle z}$, and makes multiplication geometric: moduli multiply and arguments add. Python has complex numbers built in (`3 + 4j`, `abs(z)`), and NumPy's `np.angle` gives the argument.
+follows from the Taylor series of the exponential, the cosine and the sine, as [Calculus, Module 15](../calculus/module_15_EN.html#euler-formula) shows. It writes any nonzero complex number in polar form, $z=|z|\,e^{j\angle z}$, and makes multiplication geometric: moduli multiply and arguments add. Python has complex numbers built in (`3 + 4j`, `abs(z)`), and NumPy's `np.angle` gives the argument.
 
 Control needs one consequence. For $s=\sigma+j\omega$,
 $$
@@ -135,7 +135,7 @@ same(laplace_transform(diff(f_(t), t), t, s, noconds=True), s*LaplaceTransform(f
 $$
 G(s)=\frac{V(s)}{U(s)}=\frac{1}{1200s+60}
 $$
-is the car's **transfer function**: the transform of the output divided by that of the input, with every initial condition zero. Every linear time-invariant model has one, and without delays it is a ratio of polynomials. For a state-space model $\dot x=Ax+Bu$, $y=Cx+Du$, transforming from rest gives $sX=AX+BU$, so $X=(sI-A)^{-1}BU$ and
+is the car's **transfer function**: the transform of the output divided by that of the input, with every initial condition zero. For finite-dimensional linear time-invariant systems without delays this ratio is rational. For a state-space model $\dot x=Ax+Bu$, $y=Cx+Du$, transforming from rest gives $sX=AX+BU$, so $X=(sI-A)^{-1}BU$ and
 $$
 G(s)=C(sI-A)^{-1}B+D.
 $$
@@ -148,7 +148,7 @@ $$
 $$
 gives the numerator as $\det(sI-A+BC)-\det(sI-A)$, two calls of NumPy's `np.poly`. The compute block's `ss2tf_siso` does exactly that, and agrees with SymPy's $C(sI-A)^{-1}B$ and python-control's `ss2tf` on the series' plants.
 
-**Poles decide stability.** A unit step has transform $1/s$, so the output is $Y(s)=G(s)/s$. For proper rational $G$ split $Y$ into partial fractions, including any pole from the step. A term $c/(s-p)^k$ gives the **mode** $c\,t^{k-1}e^{pt}/(k-1)!$. A simple pole at $p=0$ supplies a constant. A transfer function is **stable** when every pole of $G$ has a negative real part: then every mode decays, and every bounded input gives a bounded output. One pole in the right half-plane makes its mode grow without limit. If all remaining poles lie in the open left half-plane, simple poles on the imaginary axis give modes that neither grow nor decay, and an input at their frequency makes the output grow; such a system is called **marginally stable**. A repeated pole there, such as the double pole of $1/s^2$, gives a mode that grows like $t$, so the system is unstable. For the state itself to settle, every eigenvalue of $A$ must lie in the left half-plane; a cancellation can hide an eigenvalue from $G$, so check the state matrix when you have one. Zeros change the weights $c$ but not the modes. A positive real zero $z$ of a stable $G$ with $G(0)>0$ forces the step response below zero at some time. Indeed $\int_0^\infty e^{-zt}y(t)\,dt=G(z)/z=0$, yet the final value is positive. This need not happen at the start. The PI controller of [Module 4](module_04_EN.html#terms) adds a zero that raises the overshoot.
+**Poles decide stability.** A unit step has transform $1/s$, so the output is $Y(s)=G(s)/s$. For proper rational $G$ split $Y$ into partial fractions, including any pole from the step. A term $c/(s-p)^k$ gives the **mode** $c\,t^{k-1}e^{pt}/(k-1)!$. A simple pole at $p=0$ supplies a constant. A transfer function is **stable** when every pole of $G$ has a negative real part: then every mode decays, and every bounded input gives a bounded output. One pole in the right half-plane makes its mode grow without limit. If all remaining poles lie in the open left half-plane, simple poles on the imaginary axis give modes that neither grow nor decay, and an input at their frequency makes the output grow; such a system is called **marginally stable**. A repeated pole there, such as the double pole of $1/s^2$, gives a mode that grows like $t$, so the system is unstable. For every unforced state to decay to zero, every eigenvalue of $A$ must lie in the left half-plane; a cancellation can hide an eigenvalue from $G$, so check the state matrix when you have one. Zeros change the weights $c$ but not the modes. A positive real zero $z$ of a stable $G$ with $G(0)>0$ forces the step response below zero at some time. Indeed $\int_0^\infty e^{-zt}y(t)\,dt=G(z)/z=0$, yet the final value is positive. This need not happen at the start. The PI controller of [Module 4](module_04_EN.html#terms) adds a zero that raises the overshoot.
 
 ::: example The DC motor, and a pole that grows
 The series' DC motor (`dc_motor`) has state (speed, current) and
@@ -162,7 +162,7 @@ y(t)={}&0.0999-0.1249\,e^{-2.0025t}\\
 &+0.0250\,e^{-9.9975t}\ \text{rad/s},
 \end{aligned}
 $$
-which the compute block matches against a simulation to six decimals.
+which the compute block evaluates with unrounded coefficients and matches against a simulation to six decimals.
 
 The inverted pendulum on a cart, the series' CartPole linearised about upright (`cartpole_linear`), is the other kind. From the force on the cart to the pole's angle, its transfer function $-1.463s^2/(s^4-15.78s^2)$ cancels to $-1.463/(s^2-15.78)$, with poles $\pm3.972$. The mode $e^{3.972t}$ grows: a small tilt doubles every $\ln2/3.972=0.175$ s. The state matrix's other two eigenvalues, both 0, belong to the cart's position and speed, and cancel out of this transfer function: the angle alone does not show them. Module 8 balances the pole.
 ```check
@@ -255,7 +255,7 @@ Y&=T\,R, & T&=L/(1+L),\\
 E&=S\,R, & S&=1/(1+L),
 \end{aligned}
 $$
-with $T$ the **complementary sensitivity** and $S$ the **sensitivity**, and $S+T=1$. A disturbance $d$ added at the plant's input reaches the output through $PS$. Each has the denominator $1+L$, so the **closed-loop poles** are the roots of $1+L(s)=0$. With $L=n(s)/d(s)$ they are the roots of $d(s)+n(s)$: `tf_feedback` adds the two polynomials.
+with $T$ the **complementary sensitivity** and $S$ the **sensitivity**, and $S+T=1$. A disturbance $d$ added at the plant's input reaches the output through $PS$. For a loop with no cancellations, the **closed-loop poles** are the roots of $1+L(s)=0$. With $L=n(s)/d(s)$ they are the roots of $d(s)+n(s)$: `tf_feedback` adds the two polynomials.
 
 ::: example Cruise control with a proportional controller
 The car is $P=1/(1200s+60)$. A proportional controller $C=k_p=540$ newtons per m/s of speed error gives $L=540/(1200s+60)$ and
@@ -689,7 +689,7 @@ New replicas do not serve at once. Model the delay crudely as a lag: of the $n$ 
 $$
 \tau s^3+s^2+\mu k_i=0.
 $$
-The coefficient of $s$ is zero, which already proves instability. The Routh array's first column is $\tau$, 1, $-\tau\mu k_i$, $\mu k_i$: two sign changes, so two poles in the right half-plane.
+The coefficient of $s$ is zero, which rules out asymptotic stability. The Routh array's first column is $\tau$, 1, $-\tau\mu k_i$, $\mu k_i$: two sign changes, so two poles in the right half-plane.
 
 (b) With $C=k_p+k_i/s$ the polynomial is $\tau s^3+s^2+\mu k_ps+\mu k_i$, with first column $\tau$, 1, $\mu k_p-\tau\mu k_i$, $\mu k_i$. All are positive exactly when $k_p>\tau k_i$. With $k_p=0.0626$ and $k_i=0.02$, the lag must be shorter than $k_p/k_i=3.13$ s. A slower start needs a larger $k_p$ or a smaller $k_i$; Module 12 designs for a real cold start.
 

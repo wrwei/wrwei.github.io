@@ -12,14 +12,14 @@ goals:
 
 ## Bits for range, bits for precision {#formats}
 
-A floating-point number stores a sign, an exponent field of $e$ bits holding an integer $q$, and a mantissa $f$ of $m$ bits; a normal number is $\pm(1.f)_2\times2^{q-\text{bias}}$. The exponent bits set the **range**; the mantissa bits set the **precision**. In a normal interval $[2^E,2^{E+1})$ neighbouring representable values are $2^{E-m}$ apart, so the relative spacing is about $2^{-m}$: the gap above 1, which [Module 7](module_07_EN.html#precision) shows is $2^{-52}$ in binary64. With $e$ exponent bits the bias is $2^{e-1}-1$. In the standard layout (with one exception below), the all-zeros exponent field is kept for zero and the **subnormal** numbers, and the all-ones field for infinity and NaN ("not a number"). Normal numbers use fields 1 to $2^e-2$, so the smallest positive normal is $2^{1-\text{bias}}$ and the largest $(2-2^{-m})\times2^{2^e-2-\text{bias}}$. Below the smallest normal value, subnormals keep the spacing $2^{1-\text{bias}-m}$ down to zero, with less relative precision.
+A floating-point number stores a sign, an exponent field of $e$ bits holding an integer $q$, and a mantissa $f$ of $m$ bits; a normal number is $\pm(1.f)_2\times2^{q-\text{bias}}$. The exponent bits set the **range**; the mantissa bits set the **precision**. In a normal interval $[2^E,2^{E+1})$ neighbouring representable values are $2^{E-m}$ apart, so the relative spacing is about $2^{-m}$: the gap above 1, which [Module 7](module_07_EN.html#precision) shows is $2^{-52}$ in binary64. For the formats in the table, with $e$ exponent bits the bias is $2^{e-1}-1$. In the standard layout (with one exception below), the all-zeros exponent field is kept for zero and the **subnormal** numbers, and the all-ones field for infinity and NaN ("not a number"). Normal numbers use fields 1 to $2^e-2$, so the smallest positive normal is $2^{1-\text{bias}}$ and the largest $(2-2^{-m})\times2^{2^e-2-\text{bias}}$. Below the smallest normal value, subnormals keep the spacing $2^{1-\text{bias}-m}$ down to zero, with less relative precision.
 
 | Format | Sign / exponent / mantissa | Largest finite | Smallest positive normal | Gap above 1 |
 |---|---|---|---|---|
 | fp32 | 1 / 8 / 23 | $3.4\times10^{38}$ | $1.2\times10^{-38}$ | $2^{-23}\approx1.2\times10^{-7}$ |
 | fp16 | 1 / 5 / 10 | 65,504 | $6.1\times10^{-5}$ | $2^{-10}\approx9.8\times10^{-4}$ |
 | bf16 | 1 / 8 / 7 | $3.4\times10^{38}$ | $1.2\times10^{-38}$ | $2^{-7}\approx7.8\times10^{-3}$ |
-| fp8 E4M3 | 1 / 4 / 3 | 448 | $2^{-6}\approx1.6\times10^{-2}$ | $2^{-3}=0.125$ |
+| fp8 E4M3FN | 1 / 4 / 3 | 448 | $2^{-6}\approx1.6\times10^{-2}$ | $2^{-3}=0.125$ |
 | fp8 E5M2 | 1 / 5 / 2 | 57,344 | $6.1\times10^{-5}$ | $2^{-2}=0.25$ |
 
 bf16 keeps fp32's eight exponent bits, and so its normal exponent range, but only seven mantissa bits. fp16 spends its bits the other way: three more mantissa bits than bf16, but a range that ends at 65,504. The fp8 format E4M3, in the finite-only convention (E4M3FN) of AI Modules 8 and 10, has no infinities, and the two patterns with all exponent and mantissa bits set are NaNs, one for each sign. Its top exponent field therefore holds ordinary numbers, up to $1.75\times2^{15-7}=448$; the general rule would stop at $1.875\times2^{7}=240$. Its partner E5M2 trades precision for range, and is often used for gradients. Training often uses a separate scale per fp8 tensor or per block.
@@ -40,7 +40,7 @@ same(Integer(2)**(1 - 15 - 10), Rational(1, 2**24))
 
 ## Mixed precision as it is run {#mixed}
 
-Training in low precision runs into two problems. The first is **underflow**. Late in training many gradients are tiny, and fp16 with subnormals and rounding to nearest rounds any magnitude below half its smallest positive subnormal to zero. **Loss scaling** multiplies the loss by a factor $S$, often a power of two, before the backward pass. In exact arithmetic each gradient is multiplied by $S$. Choose $S$ large enough to rescue small gradients but small enough to keep the largest scaled magnitudes and intermediates representable. The optimiser divides the gradients by $S$ in higher precision before the update. One **dynamic loss scaling** scheme halves $S$ and skips the step when a gradient overflows to inf or NaN, and doubles $S$ after a run of clean steps. Because bf16 shares fp32's exponent range, bf16 training usually needs no loss scaling.
+Training in low precision runs into two problems. The first is **underflow**. Late in training many gradients are tiny, and fp16 with subnormals and rounding to nearest rounds any magnitude below half its smallest positive subnormal to zero. **Loss scaling** multiplies the loss by a factor $S$, often a power of two, before the backward pass. In exact arithmetic each gradient is multiplied by $S$. Choose $S$ large enough to rescue small gradients but small enough to keep the largest scaled magnitudes and intermediates representable. The optimiser divides the gradients by $S$ in higher precision before the update. One **dynamic loss scaling** scheme halves $S$ and skips the step when any gradient is nonfinite (infinity or NaN), and doubles $S$ after a run of clean steps. Because bf16 shares fp32's exponent range, bf16 training usually needs no loss scaling.
 
 The second problem is **lost updates**. Just above 1, bf16 values are $2^{-7}\approx0.0078$ apart. An update of $0.001$ is less than half that spacing, so $1+0.001$ rounds back to $1$ on every step, and the weight never moves. A common mixed-precision scheme therefore keeps **fp32 master weights** and optimiser states. Matrix products take bf16 inputs and accumulate their sums in fp32, and the update is applied to the fp32 copy, from which the next bf16 weights are rounded.
 
@@ -113,7 +113,7 @@ rounds(Rational(1, 2**9), "1.95e-3")
 ::::
 
 :::: exercise The smallest loss scale {#ex-19-2} ★★
-Which power of two is the smallest loss scale that turns a gradient of $10^{-8}$ into a normal fp16 number?
+Under round-to-nearest, ties to even, which power of two is the smallest loss scale that turns a gradient of $10^{-8}$ into a normal fp16 number?
 ::: solution
 The smallest normal value is $2^{-14}$. Under round-to-nearest, ties to even, the midpoint $2^{-14}-2^{-25}$ also rounds to it. We therefore need $S\times10^{-8}\ge2^{-14}-2^{-25}$. The smallest power of two is $2^{13}=8{,}192$; $2^{12}=4{,}096$ falls short.
 ```check

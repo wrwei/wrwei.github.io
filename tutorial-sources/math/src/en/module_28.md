@@ -63,7 +63,7 @@ It averages the entire fixed gradient list. Negative cross-covariance from disti
 
 ## SGD noise schedules momentum and explicit Adam updates {#s3}
 
-Stochastic gradient descent uses $w_{t+1}=w_t-\eta_t\hat g_t$. Condition on the current history, so $w=w_t$ and the positive step $\eta=\eta_t$ are fixed. Suppose $\hat g_t$ has conditional mean $G=\nabla F(w)$ and finite covariance $C_t$. If $\nabla F$ is $L$-Lipschitz, Module 19's quadratic upper bound gives
+Stochastic gradient descent uses $w_{t+1}=w_t-\eta_t\hat g_t$. Condition on the current history, so $w=w_t$ and the positive step $\eta=\eta_t$ are fixed. Suppose $\hat g_t$ has conditional mean $G=\nabla F(w)$ and finite covariance $C_t$. If $\nabla F$ is $L$-Lipschitz on a region containing every possible update segment, Module 19's quadratic upper bound gives
 $$\mathbb E_t[F(w-\eta\hat g_t)]\le F(w)-\eta(1-L\eta/2)\lVert G\rVert^2+\frac{L\eta^2}2\operatorname{tr}(C_t).$$
 The linear term averages to $-\eta\lVert G\rVert^2$. The squared term uses $\mathbb E_t\lVert\hat g_t\rVert^2=\lVert G\rVert^2+\operatorname{tr}(C_t)$. Near a minimiser the noise term can offset expected descent.
 

@@ -32,7 +32,7 @@ $env:MATH_PYTHON = (Resolve-Path .\.venv-math\Scripts\python.exe).Path
 node tutorial-sources/math/build.mjs
 ```
 
-虚拟环境本地保存，不是课程内容。导入失败表示所选解释器缺包，检查终端或编辑器的解释器。固定基线是已测组合，不声称所有后续 Python 与包版本都验证。只读已发布页面也可用同解释器直接跑下载实验。
+虚拟环境本地保存，不是课程内容。导入失败可能是因为所选解释器缺少相应的包，或者安装的版本不兼容，检查终端或编辑器的解释器。固定基线是已测组合，不声称所有后续 Python 与包版本都验证。只读已发布页面也可用同解释器直接跑下载实验。
 
 若仅下载脚本，把[数值依赖文件](labs/requirements.txt)与 `orientation.py` 存同目录。该目录中用所选 Python 3.11 环境跑 `python -m pip install -r requirements.txt`，再 `python orientation.py`。上方仓库路径用于完整检出，单独保存的脚本无需站点构建器。
 

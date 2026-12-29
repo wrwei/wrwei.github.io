@@ -63,7 +63,7 @@ $$\operatorname{Cov}(\widehat G_b)=\frac{C}{b}\quad\text{with replacement},\qqua
 
 ## SGD、噪声、步长、动量与明确 Adam 更新 {#s3}
 
-随机梯度下降使用更新 $w_{t+1}=w_t-\eta_t\hat g_t$。给定当前历史，$w=w_t$ 和正步长 $\eta=\eta_t$ 即已确定。假设 $\hat g_t$ 的条件均值为 $G=\nabla F(w)$，条件协方差 $C_t$ 有限。若 $\nabla F$ 满足 $L$-Lipschitz 条件，由模块 19 的二次上界得
+随机梯度下降使用更新 $w_{t+1}=w_t-\eta_t\hat g_t$。给定当前历史，$w=w_t$ 和正步长 $\eta=\eta_t$ 即已确定。假设 $\hat g_t$ 的条件均值为 $G=\nabla F(w)$，条件协方差 $C_t$ 有限。若 $\nabla F$ 在包含每一种可能更新线段的区域上满足 $L$-Lipschitz 条件，由模块 19 的二次上界得
 $$\mathbb E_t[F(w-\eta\hat g_t)]\le F(w)-\eta(1-L\eta/2)\lVert G\rVert^2+\frac{L\eta^2}2\operatorname{tr}(C_t).$$
 线性项的条件均值为 $-\eta\lVert G\rVert^2$。平方项用到 $\mathbb E_t\lVert\hat g_t\rVert^2=\lVert G\rVert^2+\operatorname{tr}(C_t)$。在最小点附近，噪声项可能抵消期望下降量。
 

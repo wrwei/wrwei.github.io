@@ -18,13 +18,13 @@ goals:
 $$
 \tau\,\dot x=-x+K\,u,
 $$
-其中 $\tau$ 是**时间常数**，$K$ 是**稳态增益**（steady-state gain），即稳定下来之后 $u$ 每变化一个单位时 $x$ 的变化量。对汽车，$m\dot v=u-b\,v$ 给出 $\tau=m/b=20$ s 和 $K=1/b=1/60$ (m/s)/N；对处理器，$C_{\rm th}\dot T=P-T/R$ 给出 $\tau=RC_{\rm th}=15$ s 和 $K=R=0.3$ K/W。队列则不同。它的方程 $\dot q=\lambda-\mu n$ 没有 $-q$ 项：它是一个**积分器**（integrator），只要到达与服务之间有差，就一直把差累加起来，只有两者相等时才有稳态。
+其中 $\tau$ 是**时间常数**，$K$ 是**稳态增益**（steady-state gain），即稳定下来之后 $u$ 每变化一个单位时 $x$ 的变化量。对汽车，$m\dot v=u-b\,v$ 给出 $\tau=m/b=20$ s 和 $K=1/b=1/60$ (m/s)/N；对处理器，$C_{\rm th}\dot T=P-T/R$ 给出 $\tau=RC_{\rm th}=15$ s 和 $K=R=0.3$ K/W。队列则不同。当队列非空时，它的方程 $\dot q=\lambda-\mu n$ 没有 $-q$ 项：它是一个**积分器**（integrator），只要到达与服务之间有差，就一直把差累加起来，只有两者相等时才有正的稳态队长。服务能力大于到达率时，空队列也会保持为空。
 
 代码推进的是**差分方程** $x_{k+1}=g(x_k,u_k)$，每次推进一个采样周期 $h$。在每个周期内保持输入不变，$\tau\dot x=-x+Ku$ 的精确一步是
 $$
 x_{k+1}=a\,x_k+K(1-a)\,u_k,\quad a=e^{-h/\tau},
 $$
-这正是模块 1 对汽车得到的结果。**欧拉方法**（Euler's method，见[微积分，模块 13](../calculus/module_13_ZH.html#euler)）则沿着周期起点处的斜率走：$x_{k+1}=x_k+h\dot x_k=(1-h/\tau)\,x_k+(h/\tau)K\,u_k$。当 $h$ 远小于 $\tau$ 时两者一致，因为 $e^{-h/\tau}\approx1-h/\tau$。步长更长时两者就分开了。当 $h>\tau$ 时，欧拉方法的因子 $1-h/\tau$ 变为负数，于是逐步算出的温度在目标值两侧交替；当 $h>2\tau$ 时它低于 −1，于是结果发散，尽管处理器本身完全稳定；[计算机科学与人工智能的数学基础，模块 17](../math/module_17_ZH.html#s6) 对衰减方程证明了同样的阈值。队列方程的右端不依赖于 $q$，保持输入不变时，欧拉方法的一步是精确的：$q_{k+1}=q_k+h(\lambda_k-\mu n_k)$，这正是模块 1 的自动扩缩容器所用的更新。
+这正是模块 1 对汽车得到的结果。**欧拉方法**（Euler's method，见[微积分，模块 13](../calculus/module_13_ZH.html#euler)）则沿着周期起点处的斜率走：$x_{k+1}=x_k+h\dot x_k=(1-h/\tau)\,x_k+(h/\tau)K\,u_k$。当 $h$ 远小于 $\tau$ 时两者一致，因为 $e^{-h/\tau}\approx1-h/\tau$。步长更长时两者就分开了。当 $h>\tau$ 时，欧拉方法的因子 $1-h/\tau$ 变为负数，于是逐步算出的温度在目标值两侧交替；当 $h>2\tau$ 时它低于 −1，于是结果发散，尽管处理器本身完全稳定；[计算机科学与人工智能的数学基础，模块 17](../math/module_17_ZH.html#s6) 对衰减方程证明了同样的阈值。对队列，若一步内到达率和服务能力不变，则积分到队列清空为止，以零为下界。这样得到精确更新 $q_{k+1}=\max(0,q_k+h(\lambda_k-\mu n_k))$，这正是模块 1 的自动扩缩容器所用的更新。
 
 ::: example 逐步推进处理器模型
 取 $\tau=15$ s，精确因子 $e^{-h/15}$ 与欧拉方法的因子 $1-h/15$ 在 $h=1$ s 时为 0.9355 和 0.9333，在 $h=10$ s 时为 0.5134 和 0.3333，在 $h=20$ s 时为 0.2636 和 −0.3333，在 $h=40$ s 时为 0.0695 和 −1.6667。欧拉方法的一步只在 $h<2\tau=30$ s 时稳定，只在 $h\le\tau=15$ s 时不交替；精确的一步对任何 $h$ 都稳定。在 $h=10$ s 时，精确的输入系数为 $0.3\times(1-e^{-2/3})=0.1460$ K/W，python-control 的 `c2d` 也得到同样的结果。
@@ -66,7 +66,7 @@ $B=(0,\,2)^{\top}$，$C=(1,\,0)$，$D=0$，输入为 $u=V$，输出为 $y=\omega
 $$
 x(t)=e^{At}x(0)+\int_0^t e^{A(t-s)}B\,u(s)\,ds .
 $$
-在每个周期内保持输入不变，就得到一个精确的差分方程 $x_{k+1}=A_dx_k+B_du_k$，其中 $A_d=e^{Ah}$，$B_d=\int_0^he^{As}\,ds\,B$；对于从静止开始的阶跃，当 $A$ 可逆时，$y(t)=CA^{-1}(e^{At}-I)B\,u$。库中的 `c2d_zoh` 由一个更大的矩阵指数算出 $A_d$ 和 $B_d$（模块 7 解释其原理），`lsim` 则用它们逐步推进。在稳态下 $\dot x=0$，所以 $x=-A^{-1}Bu$，稳态增益为 $-CA^{-1}B+D$。
+在每个周期内保持输入不变，就得到一个精确的差分方程 $x_{k+1}=A_dx_k+B_du_k$，其中 $A_d=e^{Ah}$，$B_d=\int_0^he^{As}\,ds\,B$；对于从静止开始的阶跃，当 $A$ 可逆时，$y(t)=CA^{-1}(e^{At}-I)B\,u+Du$。库中的 `c2d_zoh` 由一个更大的矩阵指数算出 $A_d$ 和 $B_d$（模块 7 解释其原理），`lsim` 则用它们逐步推进。在稳态下 $\dot x=0$，所以 $x=-A^{-1}Bu$，稳态增益为 $-CA^{-1}B+D$。若 $A$ 的全部特征值实部都为负，在常值输入下任意初始状态都会收敛到这个平衡点。
 
 当 $A$ 有实特征值 $\lambda_1,\dots,\lambda_n$ 且特征向量线性无关时，$A=V\Lambda V^{-1}$，$e^{At}=Ve^{\Lambda t}V^{-1}$（[线性代数，模块 9](../linear-algebra/module_09_ZH.html#diagonalisation)）。于是每个自由响应都是若干**模态**（mode）之和，每个模态是 $e^{\lambda_it}$ 乘以一个特征向量：负特征值对应一个以时间常数 $-1/\lambda_i$ 衰减的模态，正特征值对应一个增长的模态。特征值也可能成对地以复数出现，这样的模态会振荡；[模块 3](module_03_ZH.html#complex) 介绍它们所需的复数。
 
@@ -201,7 +201,7 @@ rounds(log(50), "3.91")
 $$
 \ddot y+2\zeta\omega_n\dot y+\omega_n^2y=\omega_n^2u,
 $$
-其中 $\omega_n$ 是**自然频率**，$\zeta$ 是**阻尼比**；它的稳态增益为 1。带阻尼器的弹簧上的质量块 $m\ddot x+c\dot x+kx=F$（[微积分，模块 13](../calculus/module_13_ZH.html#second-order)）有 $\omega_n=\sqrt{k/m}$ 和 $\zeta=c/(2\sqrt{km})$。当 $\zeta\ge1$ 时响应不振荡：特征方程 $\lambda^2+2\zeta\omega_n\lambda+\omega_n^2=0$ 有两个实根，即两个衰减模态，直流电机就是这样，它的方程 $\lambda^2+12\lambda+20.02=0$ 给出 $\omega_n=4.474$ rad/s 和 $\zeta=1.341$。当 $0<\zeta<1$ 时，响应在稳定下来的过程中振荡。利用**阻尼频率**（damped frequency）$\omega_d=\omega_n\sqrt{1-\zeta^2}$，从静止开始的单位阶跃响应为
+其中 $\omega_n$ 是**自然频率**，$\zeta$ 是**阻尼比**；当 $\omega_n>0$ 且 $\zeta>0$ 时，稳态增益为 1。带阻尼器的弹簧上的质量块 $m\ddot x+c\dot x+kx=F$（[微积分，模块 13](../calculus/module_13_ZH.html#second-order)）有 $\omega_n=\sqrt{k/m}$ 和 $\zeta=c/(2\sqrt{km})$。当 $\zeta\ge1$ 时响应不振荡：特征方程 $\lambda^2+2\zeta\omega_n\lambda+\omega_n^2=0$ 有两个实根。当 $\zeta=1$ 时两根重合，模态为 $e^{-\omega_n t}$ 与 $t e^{-\omega_n t}$。直流电机有两个不同的实根，它的方程 $\lambda^2+12\lambda+20.02=0$ 给出 $\omega_n=4.474$ rad/s 和 $\zeta=1.341$。当 $0<\zeta<1$ 时，响应在稳定下来的过程中振荡。利用**阻尼频率**（damped frequency）$\omega_d=\omega_n\sqrt{1-\zeta^2}$，从静止开始的单位阶跃响应为
 $$
 \begin{aligned}
 y(t)=1-e^{-\zeta\omega_nt}\Big(&\cos\omega_dt\\
@@ -306,10 +306,13 @@ def step_response(A, B, C, D, t_end, h):
 
 def step_metrics(t, y, yss=None, settle=0.02):
     """Rise time (10% to 90%), overshoot in percent, peak time and settling time (last exit from a band of
-    +/- settle around the final value), with linear interpolation between samples. yss defaults to y[-1].
-    The rise time is nan if the response never reaches 90% of yss."""
+    +/- settle around the final value), with rise crossings interpolated between samples. yss defaults to y[-1].
+    For steps from zero, a missed 90% threshold or a final sample outside the band gives nan
+    for rise or settling time respectively. Relative step metrics require nonzero yss."""
     t, y = np.asarray(t, dtype=float), np.asarray(y, dtype=float)
     yss = y[-1] if yss is None else yss
+    if yss == 0:
+        return {"rise": math.nan, "overshoot": math.nan, "peak_time": math.nan, "settling": math.nan, "final": yss}
 
     def first_crossing(level):
         reached = y >= level if yss > 0 else y <= level
@@ -322,9 +325,10 @@ def step_metrics(t, y, yss=None, settle=0.02):
 
     rise = first_crossing(0.9 * yss) - first_crossing(0.1 * yss)
     kpeak = int(np.argmax(y)) if yss > 0 else int(np.argmin(y))
-    overshoot = max(0.0, (y[kpeak] - yss) / abs(yss) * 100)
+    overshoot = max(0.0, (y[kpeak] - yss) / yss * 100)
     outside = np.nonzero(np.abs(y - yss) > settle * abs(yss))[0]
-    settling = 0.0 if len(outside) == 0 else (t[min(outside[-1] + 1, len(t) - 1)])
+    ksettle = 0 if len(outside) == 0 else outside[-1] + 1
+    settling = t[ksettle] if ksettle < len(t) else math.nan
     return {"rise": rise, "overshoot": overshoot, "peak_time": t[kpeak], "settling": settling, "final": yss}
 
 
@@ -579,7 +583,7 @@ for zeta in (0.1, 0.3, 0.5, 0.7, 0.9):
 ```
 :::
 
-精确的一步与欧拉方法在 $h=1$ s 时一致，步长更长时就分开了：在 $h=20$ s 时，欧拉方法算出的温度在正确值两侧交替地趋近它，在 30 s 时在 0 和 60 K 之间永远交替，在 40 s 时无限增长，而精确的一步在每个采样点都落在真实曲线上。每个库函数的结果都与它所重复的手工计算一致：`c2d` 与闭式解一致，`step_response` 与矩阵指数一致，`linearize` 和 `jacobian` 与 SymPy 的分数一致，`step_info` 与超调量的闭式解一致。在 Gymnasium 允许摆杆倾斜的范围内，线性 CartPole 的精度约为 1%；在工作点以下三分之一处，队列的线性等待时间短了 11%。
+精确的一步与欧拉方法在 $h=1$ s 时接近，步长更长时就分开了：在 $h=20$ s 时，欧拉方法算出的温度在正确值两侧交替地趋近它，在 30 s 时在 0 和 60 K 之间永远交替，在 40 s 时无限增长，而精确的一步在每个采样点都落在真实曲线上。每个库函数的结果都与它所重复的手工计算一致：`c2d` 与闭式解一致，`step_response` 与矩阵指数一致，`linearize` 和 `jacobian` 与 SymPy 的分数一致，`step_info` 与超调量的闭式解一致。在 Gymnasium 允许摆杆倾斜的范围内，线性 CartPole 的精度约为 1%；在工作点以下三分之一处，队列的线性等待时间短了 11%。
 
 ## 本站相关内容 {#elsewhere}
 
@@ -616,11 +620,11 @@ holds(1 - Rational(15, 15) >= 0)
 :::: exercise 用 ζ 和 ω_n 整定 CartPole 的平衡 {#ex-2-2} ★★
 模块 1 用 $u=30\,\theta+5\,\dot\theta$ 把 CartPole 立住。(a) 利用线性模型 $\ddot\theta=a_\theta\theta+b_\theta u$，把闭环写成 $\ddot\theta+2\zeta\omega_n\dot\theta+\omega_n^2\theta=0$ 的形式，求 $\omega_n$ 和 $\zeta$。(b) 为 $\omega_n=6$ rad/s、$\zeta=0.7$ 选取 $u=k_p\theta+k_d\dot\theta$ 中的 $k_p$ 和 $k_d$。(c) 模块 1 的仿真发现，角度从 1.12 s 起保持在 0.001 rad 以内，即初始 0.05 rad 的 2%。把它与 $4/(\zeta\omega_n)$ 比较，并估计新增益下的同一时间。
 ::: solution
-(a) $\ddot\theta=(a_\theta+b_\theta k_p)\theta+b_\theta k_d\dot\theta$，所以 $\omega_n^2=-(a_\theta+b_\theta k_p)=1.4634\times30-15.776=28.127$，$\omega_n=5.303$ rad/s；$2\zeta\omega_n=-b_\theta k_d=7.317$，$\zeta=0.690$。
+(a) $\ddot\theta=(a_\theta+b_\theta k_p)\theta+b_\theta k_d\dot\theta$，所以 $\omega_n^2=-(a_\theta+b_\theta k_p)=(60/41)\times30-3234/205\approx28.127$，$\omega_n=5.303$ rad/s；$2\zeta\omega_n=-b_\theta k_d=7.317$，$\zeta=0.690$。
 
 (b) $k_p=(\omega_n^2+a_\theta)/|b_\theta|=(36+3{,}234/205)\times41/60=35.38$ N/rad，$k_d=2\zeta\omega_n/|b_\theta|=8.4\times41/60=5.74$ N·s/rad，两者在这些位数上都是精确的。
 
-(c) $4/(0.690\times5.303)=1.09$ s，接近仿真得到的 1.12 s。这是一个估计；包络线给出上界 $\ln\big(50/\sqrt{1-\zeta^2}\big)/(\zeta\omega_n)=1.16$ s，而在非线性模型上用 Gymnasium 的欧拉步做的仿真介于两者之间。对新增益，$4/(0.7\times6)=0.95$ s。
+(c) $4/(0.690\times5.303)=1.09$ s，接近仿真得到的 1.12 s。这是一个估计；对线性模型，包络线给出上界 $\ln\big(50/\sqrt{1-\zeta^2}\big)/(\zeta\omega_n)=1.16$ s，而在非线性模型上用 Gymnasium 的欧拉步做的仿真介于两者之间。对新增益，$4/(0.7\times6)=0.95$ s。
 ```check
 ath2_, bth2_ = Rational(3234, 205), Rational(-60, 41)
 wn2_ = -(ath2_ + bth2_*30)
@@ -689,7 +693,7 @@ rounds((-1/ls_)/(s3_/(-ls_)), "7.4")
 > 超调量 $e^{-\pi\zeta/\sqrt{1-\zeta^2}}$ 只取决于 $\zeta$；$\omega_n$ 缩放时间。
 
 ? CartPole 的线性模型有特征值 0、0、−3.97 和 3.97。3.97 说明了什么？
-- [x] 在接近竖直时，小角度按 $e^{3.97t}$ 增长，每 0.175 s 翻一倍
+- [x] 在接近竖直时，角度的不稳定模态按 $e^{3.97t}$ 增长，每 0.175 s 翻一倍
 - [ ] 摆杆以 3.97 s 的周期摆动
 - [ ] 小车速度以 $1/3.97$ s 的时间常数衰减
 > 正的实特征值对应一个增长的模态；翻倍时间为 $\ln2/3.97$。

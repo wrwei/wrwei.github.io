@@ -52,7 +52,7 @@ Maintain an indegree count equal to the number of incoming edges from vertices n
 
 When $v$ leaves the queue, all its predecessors have already appeared. Induction on the number of removals gives $\operatorname{pos}(u)<\operatorname{pos}(v)$ for every edge $u\to v$ ending at an emitted vertex. Each vertex enters the queue at most once and each iteration removes a new vertex. The procedure terminates on a finite graph. On a DAG it removes every vertex because [every nonempty finite DAG has a source](module_07_EN.html#s5).
 
-If removal stops early, every remaining vertex has a remaining predecessor. Following such predecessors eventually repeats a vertex in the finite graph, proving a directed cycle exists. A remaining vertex may merely be downstream of that cycle, so returning the entire leftover list is not a cycle witness. The reference performs an iterative colour DFS, keeping an active path and positions. An edge to an active vertex closes the path segment into a genuine directed cycle. The returned witness repeats its start at the end and every adjacent pair is checked against the graph.
+If removal stops early, every remaining vertex has a remaining predecessor. Following such predecessors eventually repeats a vertex in the finite graph, proving a directed cycle exists. A remaining vertex may merely be downstream of that cycle, so returning the entire leftover list is not a cycle witness. The reference performs an iterative colour DFS, keeping an active path and positions. An edge to an active vertex closes the path segment into a genuine directed cycle. Such an edge must occur on a cyclic input. Otherwise each edge would lead to a vertex that finishes its DFS visit before its source finishes. A newly discovered child finishes before the search returns to its parent, and a previously finished child already satisfies this ordering. Strictly decreasing finish times around a cycle are impossible. The returned witness repeats its start at the end and every adjacent pair is checked against the graph.
 
 ### Proof obligations and timing recurrence {#proofs}
 
@@ -88,7 +88,7 @@ ID parsing, numeric bit lengths, hashing pathological cases and input serialisat
 
 Sort records by ID and sort each prerequisite list before serialising with a fixed key order. Sum the ASCII bytes modulo 257, using the [modular arithmetic from Module 8](module_08_EN.html#s6). Reordering the input records can change the queue order even though this educational checksum stays the same. Verify input validity and the returned scheduling certificates independently.
 
-The reference changes A's duration 1→2, detecting a checksum change, then changes B's duration 2→1, restoring the original checksum despite different records. Both changes are valid durations. This is a concrete collision, not merely an abstract warning. Check input validity and mathematical output certificates independently. With a finite residue range and more possible inputs, collisions must also exist by the pigeonhole principle.
+Lab 3 uses a separate two-task example with no edges. It changes A's duration 1→2, detecting a checksum change, then changes B's duration 2→1, restoring the original checksum despite different records. Both changes are valid durations. This is a concrete collision, not merely an abstract warning. Check input validity and mathematical output certificates independently. With a finite residue range and more possible inputs, collisions must also exist by the pigeonhole principle.
 
 {{LAB:lab3}}
 

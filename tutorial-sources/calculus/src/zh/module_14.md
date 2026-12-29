@@ -125,7 +125,7 @@ rounds(Integer(14)**10/2**14/10**6, '17.7'); limit_is(n**10/2**n, n, oo, 0)
 
 $$\begin{aligned} a_n + b_n &\to L + M, & a_n - b_n &\to L - M, \\ c\,a_n &\to cL, & a_n b_n &\to LM, \end{aligned}$$
 
-且 $\dfrac{a_n}{b_n} \to \dfrac{L}{M}$ 如果 $M \ne 0$。如果 $a_n \to L$ 且函数 $f$ 在 $L$ 处连续，则 $f(a_n) \to f(L)$。
+且 $\dfrac{a_n}{b_n} \to \dfrac{L}{M}$ 只要 $M \ne 0$（此时对充分大的 $n$ 有 $b_n\ne0$）。如果 $a_n \to L$，对充分大的 $n$ 有 $a_n$ 属于 $f$ 的定义域，且函数 $f$ 在 $L$ 处连续，则 $f(a_n) \to f(L)$。
 :::
 
 最后一个法则对应 [定理 3.4](module_03_ZH.html#composition)：极限可以进入连续函数内部。例如， $\sqrt{4 + 1/n} \to \sqrt{4 + 0} = 2$，因为 $1/n \to 0$ 且平方根在 4 处连续。
@@ -138,7 +138,7 @@ limit_is(sqrt(4 + 1/n), n, oo, 2); limit_is(1/n, n, oo, 0)
 如果 $b_n \le a_n \le c_n$ 对于某个索引之后的每一个 $n$，且 $b_n \to L$ 和 $c_n \to L$，则 $a_n \to L$。特别是，如果 $\abs{a_n} \to 0$，则 $a_n \to 0$。
 :::
 
-第二个句子由第一个句子推出，因为 $-\abs{a_n} \le a_n \le \abs{a_n}$ 和 $-\abs{a_n} \to 0$ 满足常数倍法则。第一个句子的证明见 [定理 2.4](module_02_ZH.html#squeeze)，第 2.7 节“深入理解”框中，用 $N$ 代替 $\delta$]。
+第二个句子由第一个句子推出，因为 $-\abs{a_n} \le a_n \le \abs{a_n}$ 和 $-\abs{a_n} \to 0$ 满足常数倍法则。第一个句子的证明见 [定理 2.4](module_02_ZH.html#squeeze)，第 2.7 节“深入理解”框中，用 $N$ 代替 $\delta$。
 
 本模块中最重要的数列是固定数 $r$ 的幂 $r^n$。
 
@@ -152,11 +152,11 @@ limit_is(sqrt(4 + 1/n), n, oo, 2); limit_is(1/n, n, oo, 0)
 :::
 
 ::: proof
-对于 $r > 1$，写成 $r = 1 + q$ 与 $q > 0$。[第 3.7 节](module_03_ZH.html#other-limits) 显示 $(1 + q)^n \ge 1 + nq$ 对于每个 $n \ge 1$ 都成立，因此 $r^n$ 超过任何数 $M$ 一旦 $n > M/q$： $r^n \to \infty$。]
+对于 $r > 1$，写成 $r = 1 + q$ 与 $q > 0$。[第 3.7 节](module_03_ZH.html#other-limits) 显示 $(1 + q)^n \ge 1 + nq$ 对于每个 $n \ge 1$ 都成立，因此 $r^n$ 超过任何数 $M$ 一旦 $n > M/q$： $r^n \to \infty$。
 
 对于 $0 < \abs{r} < 1$，数 $1/\abs{r}$ 大于 1，因此 $(1/\abs{r})^n \to \infty$ 由第一种情况。一个趋向于无穷大的数列的倒数趋向于 0（如果 $b_n > 1/\varepsilon$ 对于每一个 $n > N$，则 $0 < 1/b_n < \varepsilon$ 对于这些 $n$），所以 $\abs{r^n} = 1/(1/\abs{r})^n \to 0$，并且 $r^n \to 0$ 由夹逼定理。对于 $r = 0$，每个 $r^0 = 1$ 之后的项都是 0，而对于 $r = 1$，每个项都是 1。
 
-对于 $r = -1$，项是 $1, -1, 1, -1, \dots$，没有极限。对于 $r < -1$， $\abs{r^n} = \abs{r}^n \to \infty$，因此项是没有界的，而收敛数列是有界的：从某个索引开始，其项都在极限值附近 1 范围内，且在此之前的项是有限的。
+对于 $r = -1$，项是 $1, -1, 1, -1, \dots$，没有极限。对于 $r < -1$， $\abs{r^n} = \abs{r}^n \to \infty$，因此项是没有界的，而收敛数列是有界的：从某个索引开始，其项都在极限值附近 1 范围内，且在此之前的项只有有限个。偶次幂趋于 $+\infty$，奇次幂趋于 $-\infty$，所以整个数列也没有无穷极限。
 :::
 
 ```check

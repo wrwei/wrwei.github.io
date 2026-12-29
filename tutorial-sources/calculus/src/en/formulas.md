@@ -229,7 +229,7 @@ limit_is(x**pp/(1 + qq)**x, x, oo, 0); limit_is((1 + qq)**n/factorial(n), n, oo,
 | Forward difference | ${f'(a) \approx \dfrac{f(a + h) - f(a)}{h},}$ error about ${-\tfrac{h}{2}f''(a)}$ | [4](module_04_EN.html), [15](module_15_EN.html) |
 | Central difference | ${f'(a) \approx \dfrac{f(a + h) - f(a - h)}{2h},}$ error about ${-\tfrac{h^2}{6}f'''(a)}$ | [4](module_04_EN.html), [15](module_15_EN.html) |
 
-As everywhere in the series, the error of an estimate is the exact value minus the estimate, here
+For finite differences we use the exact value minus the estimate, namely
 $f'(a)$ minus the difference. The two error estimates hold for small $h > 0$ when $f''$ (forward) or
 $f'''$ (central) is continuous near $a$. In floating point, rounding adds an error of size about
 $\varepsilon/h$ for function values of order 1, where $\varepsilon$ is the scale of floating-point rounding.
@@ -718,7 +718,7 @@ For the area and volume rules use continuous boundary functions or slice areas o
 | Volume by slicing | ${V = \displaystyle\int_a^b A(x)\,dx}$ | the slice perpendicular to the ${x}$-axis at ${x}$ has a known area ${A(x)}$ |
 | Discs | ${V = \pi\displaystyle\int_a^b f(x)^2\,dx}$ | the region under ${y = f(x) \ge 0}$ turns about the ${x}$-axis: each slice is a disc of radius ${f(x)}$ |
 | Washers | ${V = \pi\displaystyle\int_a^b \big(R(x)^2 - r(x)^2\big)\,dx}$ | each slice is a ring with outer radius ${R(x)}$ and inner radius ${r(x),}$ ${0 \le r(x) \le R(x)}$ |
-| Shells | ${V = 2\pi\displaystyle\int_a^b x\,f(x)\,dx}$ | the region under ${y = f(x) \ge 0,}$ ${0 \le a \le x \le b,}$ turns about the ${y}$-axis; in general ${2\pi\int(\text{radius})(\text{height})}$ |
+| Shells | ${V = 2\pi\displaystyle\int_a^b x\,f(x)\,dx}$ | the region under ${y = f(x) \ge 0,}$ ${0 \le a \le x \le b,}$ turns about the ${y}$-axis; in general ${2\pi\int(\text{radius})(\text{height})\,dx}$ for vertical strips on one side of the axis |
 | Arc length | ${L = \displaystyle\int_a^b \sqrt{1 + f'(x)^2}\,dx}$ | a curve ${y = f(x)}$ with ${f'}$ continuous on ${[a, b]}$ |
 | Arc length, parametric | ${L = \displaystyle\int_\alpha^\beta \sqrt{x'(t)^2 + y'(t)^2}\,dt}$ | a curve ${\big(x(t), y(t)\big)}$ traced once for ${\alpha \le t \le \beta,}$ with ${x',}$ ${y'}$ continuous |
 | Average value | ${f_{\text{avg}} = \dfrac{1}{b - a}\displaystyle\int_a^b f(x)\,dx}$ | ${f}$ integrable on ${[a,b]}$, with ${a<b}$ |
@@ -787,7 +787,7 @@ $y' = ky$ by substitution.
 | Growth and decay | ${\dfrac{dy}{dt} = ky}$ | ${y = y_0e^{kt}}$ | ${y(0)=y_0>0}$. Growth if ${k > 0}$ (doubling time ${\ln 2/k}$), decay if ${k < 0}$ (half-life ${\ln 2/\abs{k}}$) |
 | Newton's law of cooling | ${\dfrac{dT}{dt} = -k(T - T_s)}$ | ${T = T_s + (T_0 - T_s)e^{-kt}}$ | ${k > 0,}$ ${T(0) = T_0,}$ surroundings at ${T_s}$ |
 | Logistic | ${\dfrac{dy}{dt} = ry\Big(1 - \dfrac{y}{K}\Big)}$ | ${y(t) = \dfrac{K}{1 + \dfrac{K-y_0}{y_0}e^{-rt}}}$ | ${r,K>0}$, ${y(0)=y_0>0}$, ${t\ge 0}$. Then ${y\to K}$ as ${t\to\infty}$. If ${y_0=0}$, the solution is ${y=0}$ |
-| Separable | ${\dfrac{dy}{dx} = g(x)\,h(y)}$ | ${\displaystyle\int \frac{dy}{h(y)} = \int g(x)\,dx}$ | where ${h(y) \ne 0;}$ each zero ${y_1}$ of ${h}$ gives the constant solution ${y = y_1}$ |
+| Separable | ${\dfrac{dy}{dx} = g(x)\,h(y)}$ | ${\displaystyle\int \frac{dy}{h(y)} = \int g(x)\,dx}$ | for continuous $g,h$ on their respective intervals where ${h(y) \ne 0;}$ each zero ${y_1}$ of ${h}$ gives the constant solution ${y = y_1}$ |
 | First-order linear | ${y' + p(t)y = q(t)}$ | ${y(t) = \dfrac{R(t)+C}{\mu(t)}}$, ${\mu(t) = e^{P(t)}}$ | continuous ${p,q}$ on an interval. Take ${P'=p}$ and ${R'=\mu q}$ |
 
 **Second-order linear equations with constant coefficients.** For $ay''+by'+cy=0$ with real
@@ -898,7 +898,7 @@ same(summation(1/(n*(n + 1)), (n, 1, oo)), 1)
 ### Convergence tests {#convergence-tests}
 
 [Module 14](module_14_EN.html) teaches these tests for a series $\sum a_n$. Their hypotheses need to
-hold only from some $n$ on: the first terms of a series do not affect whether it converges.
+hold only from some $n$ on: the first terms of a series do not affect whether it converges. For error bounds use $N$ in the tail where the stated hypotheses hold. If applying the integral test only from that tail, start the integral there too.
 
 | Test | If | Then |
 |---|---|---|
@@ -1090,7 +1090,7 @@ same(Abs(1*1 + 2*2 + 2*3 - 2)/sqrt(1 + 4 + 4), 3)              # the point (1, 2
 ### Partial derivatives and the gradient {#partial-derivatives}
 
 [Module 17](module_17_EN.html) teaches these. Partial derivatives may exist without full
-differentiability. The chain rule, directional derivative formula and linear approximation below
+differentiability. The chain rule, directional derivative formula, tangent plane to a graph and linear approximation below
 use differentiability.
 
 | Idea | Formula | Holds for |
@@ -1100,7 +1100,7 @@ use differentiability.
 | Clairaut's theorem | ${f_{xy} = f_{yx}}$ | ${f_{xy}}$ and ${f_{yx}}$ continuous near the point |
 | Gradient | ${\nabla f = \langle f_x, f_y, f_z\rangle}$ | |
 | Directional derivative | ${D_{\vb{u}}f = \nabla f\cdot\vb{u}}$ | ${\vb{u}}$ a unit vector |
-| Steepest ascent | the largest ${D_{\vb{u}}f}$ is ${\norm{\nabla f},}$ in the direction of ${\nabla f;}$ ${\nabla f}$ is perpendicular to the level curves (or surfaces) | ${\nabla f \ne \vb{0}}$ |
+| Steepest ascent | the largest ${D_{\vb{u}}f}$ is ${\norm{\nabla f},}$ in the direction of ${\nabla f;}$ ${\nabla f}$ is perpendicular to the level curves (or surfaces) | ${\nabla f \ne \vb{0}}$ with continuous first partials nearby |
 | Chain rule | ${\dfrac{dz}{dt} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}}$ | ${z = f(x, y),}$ ${x = x(t),}$ ${y = y(t)}$ |
 | Chain rule, two parameters | ${\dfrac{\partial z}{\partial s} = \dfrac{\partial z}{\partial x}\dfrac{\partial x}{\partial s} + \dfrac{\partial z}{\partial y}\dfrac{\partial y}{\partial s},}$ and the same for ${t}$ | ${x = x(s, t),}$ ${y = y(s, t)}$ |
 | Tangent plane | ${z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)}$ | the graph ${z = f(x, y)}$ at ${(a, b)}$ |

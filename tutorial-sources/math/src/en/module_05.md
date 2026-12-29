@@ -313,7 +313,7 @@ Unrestricted count $\binom72=21$. For positive allocations subtract one per work
 :::
 
 ::: exercise #e9 level=2 kind=application minutes=10
-For the same allocation problem, require at most two per worker. Derive the count by excluding forbidden allocations.
+Distribute five identical tasks among three named workers, allowing zero and at most two tasks per worker. Derive the count by excluding forbidden allocations.
 :::
 ::: solution
 There are 21 total. A specified worker with at least three leaves two tasks after subtraction, giving six forbidden allocations. There are three worker choices and no two such events can overlap with only five tasks. Thus $21-18=3$, permutations of (2,2,1).

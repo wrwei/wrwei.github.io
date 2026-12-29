@@ -44,7 +44,7 @@ same(log(px), elbo + gap)
 
 ## Gaussians {#gaussians}
 
-In a common variational autoencoder the prior of each latent coordinate is $\mathcal N(0,1)$, and the encoder gives $q$ a mean $\mu$ and a standard deviation $\sigma>0$. The KL term then has a closed form. For one coordinate,
+In a common variational autoencoder the prior of each latent coordinate is $\mathcal N(0,1)$, and the encoder specifies a Gaussian $q=\mathcal N(\mu,\sigma^2)$ with $\sigma>0$ for that coordinate. The KL term then has a closed form. For one coordinate,
 $$
 D_{\rm KL}\big(\mathcal N(\mu_1,\sigma_1^2)\,\|\,\mathcal N(\mu_2,\sigma_2^2)\big)=\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12,
 $$
@@ -66,7 +66,7 @@ With a neural-network decoder the reconstruction term $\mathbb E_q[\ln p(x\mid z
 $$
 z=\mu+\sigma\varepsilon,\qquad \varepsilon\sim\mathcal N(0,1).
 $$
-Now $\mathbb E_q[f(z)]=\mathbb E_\varepsilon[f(\mu+\sigma\varepsilon)]$. Suppose $f$ is differentiable and the sample derivatives near the parameter values are bounded in magnitude by an integrable function of $\varepsilon$. Then dominated convergence applied to the difference quotients lets us differentiate inside the average. The derivatives with respect to $\mu$ and $\sigma$ are $\mathbb E[f'(z)]$ and $\mathbb E[f'(z)\varepsilon]$. The **reparameterisation trick** estimates these averages using sampled noise. [Module 12](module_12_EN.html) develops an alternative that differentiates the probabilities and also works for discrete choices.
+Now $\mathbb E_q[f(z)]=\mathbb E_\varepsilon[f(\mu+\sigma\varepsilon)]$. Suppose $f$ is differentiable and both partial derivatives of $f(\mu+\sigma\varepsilon)$ with respect to $\mu$ and $\sigma$ in a neighbourhood of the parameter values are bounded in magnitude by an integrable function of $\varepsilon$. Then dominated convergence applied to the difference quotients lets us differentiate inside the average. The derivatives with respect to $\mu$ and $\sigma$ are $\mathbb E[f'(z)]$ and $\mathbb E[f'(z)\varepsilon]$. The **reparameterisation trick** estimates these averages using sampled noise. [Module 12](module_12_EN.html) develops an alternative that differentiates the probabilities and also works for discrete choices.
 
 ::: example A case with an exact answer
 For $f(z)=z^2$, $\mathbb E[z^2]=\mu^2+\sigma^2$, so the gradients are $2\mu$ and $2\sigma$. The reparameterised averages agree: $\mathbb E[2(\mu+\sigma\varepsilon)]=2\mu$ and $\mathbb E[2(\mu+\sigma\varepsilon)\varepsilon]=2\sigma$, because $\mathbb E[\varepsilon]=0$ and $\mathbb E[\varepsilon^2]=1$.
@@ -107,7 +107,7 @@ print(f"{2 * mu:.3f} {2 * sigma:.3f}")
 :::: exercise Another choice of $q$ {#ex-9-1} ★
 For the two-state model of Example 9.1, compute the bound and the gap for $q=(0.4,0.6)$.
 ::: solution
-The joint values $p(z)\,p(x\mid z)$ are $0.1$ and $0.3$, so the bound is $0.4\ln(0.1/0.4)+0.6\ln(0.3/0.6)=0.4\ln0.25+0.6\ln0.5\approx-0.970$. The gap is $\ln0.4+0.970\approx0.054$, which equals $0.4\ln(0.4/0.25)+0.6\ln(0.6/0.75)$, the KL divergence from $q$ to the posterior.
+The joint values $p(z)\,p(x\mid z)$ are $0.1$ and $0.3$, so the bound is $0.4\ln(0.1/0.4)+0.6\ln(0.3/0.6)=0.4\ln0.25+0.6\ln0.5\approx-0.970$. Using the unrounded bound, the gap is $0.4\ln(0.4/0.25)+0.6\ln(0.6/0.75)\approx0.054$, the KL divergence from $q$ to the posterior.
 ```check
 q0, q1 = Rational(2,5), Rational(3,5)
 elbo = q0*log(Rational(1,10)/q0) + q1*log(Rational(3,10)/q1)
@@ -131,7 +131,7 @@ holds(log(Rational(1,2)) < 0)
 ::::
 
 :::: exercise The best $q$ {#ex-9-3} ★★★
-Show that the bound is largest when $q$ is the posterior, and that its largest value is $\ln p(x)$. Check it on the two-state model.
+Assuming the posterior is an allowed choice of $q$, show that the bound is largest when $q$ is the posterior, and that its largest value is $\ln p(x)$. Check it on the two-state model.
 ::: solution
 By the identity, $\mathrm{ELBO}(q)=\ln p(x)-D_{\rm KL}(q\,\|\,p(z\mid x))$. The first term does not depend on $q$, and the KL divergence is nonnegative and zero only at the posterior. For the two-state model, $q=(1/4,3/4)$ gives $\tfrac14\ln(0.1/0.25)+\tfrac34\ln(0.3/0.75)=\ln0.4$.
 ```check

@@ -61,7 +61,7 @@ same(F201(xr, yr).norm(), sqrt(xr**2 + yr**2)); same(G201(xr, yr).norm(), sqrt(x
 
 $$\vb{F}(x, y, z) = -\frac{GMm}{\norm{\vb{r}}^3}\,\vb{r},$$
 
-where $G$ 是引力常数。力指向原点（负号表示），其大小为 $GMm/\norm{\vb{r}}^2$：距离加倍，引力减为四分之一。这样的 **反平方场**（图20.1，中间）也由库仑定律给出带电粒子的电场。
+其中 $G$ 是引力常数。力指向原点（负号表示），其大小为 $GMm/\norm{\vb{r}}^2$：距离加倍，引力减为四分之一。这样的 **反平方场**（图20.1，中间）也由库仑定律给出带电粒子的电场。
 
 ```check
 Gc, Mc, mc = symbols('G M m', positive=True)
@@ -353,7 +353,7 @@ same(lint(grad3(fT), rT, 0, pi/2), fT.subs({x: 0, y: 1, z: pi/2}) - fT.subs({x: 
 same(lint(grad3(fT), rT, 0, pi/2), pi**2/4)
 ```
 
-::: definition 恒定场与势函数
+::: definition 保守场与势函数
 设 $\vb{F}$ 是开区域 $D$ 上的向量场。若存在定义在 $D$ 上的可微函数 $f$，使 $\vb{F} = \nabla f$，则称该场为**保守场**。这样的 $f$ 称为 $\vb{F}$ 的**势函数**，或简称**势**。
 :::
 
@@ -443,7 +443,7 @@ $$\begin{aligned} \frac{\partial P}{\partial y} &= \frac{-(x^2 + y^2) + y\cdot 2
 
 **(b)** 取 $\vb{r}(t) = \langle\cos t, \sin t\rangle$、$0 \le t \le 2\pi$。在 $C$ 上有 $x^2 + y^2 = 1$，故 $\vb{F}\big(\vb{r}(t)\big) = \langle -\sin t, \cos t\rangle$，也就是 $\vb{r}'(t)$。于是 $\vb{F}\cdot\vb{r}' = \sin^2 t + \cos^2 t = 1$，且 $\oint_C \vb{F}\cdot d\vb{r} = 2\pi$。
 
-**(c)** No. 根据定理 20.3，保守场在任意闭合曲线上的线积分等于 0，而该场在 $2\pi$ 上绕 $C$ 时积分不为 0，尽管 $P_y = Q_x$ 处处成立。在右半平面 $x > 0$ 上，$\vb{F}$ 是 $\theta(x, y) = \arctan(y/x)$ 的梯度，即模 16 的极角（可导性验证）。绕原点一周会使极角增加 $2\pi$：这就是 (b) 中的 $2\pi$。在整个平面除去原点处不存在势函数，因为极角无法在整个路径上连续定义：某处必须跳跃 $2\pi$。
+**(c)** 否。 根据定理 20.3，保守场在任意闭合曲线上的线积分等于 0，而该场沿 $C$ 的环流量为 $2\pi$，尽管 $P_y = Q_x$ 处处成立。在右半平面 $x > 0$ 上，$\vb{F}$ 是 $\theta(x, y) = \arctan(y/x)$ 的梯度，即模块 16 中的极角（求偏导即可验证）。绕原点一周会使极角增加 $2\pi$：这就是 (b) 中的 $2\pi$。在整个平面除去原点处不存在势函数，因为极角无法在整个路径上连续定义：某处必须跳跃 $2\pi$。
 
 ```check
 P206, Q206 = -y/(x**2 + y**2), x/(x**2 + y**2)
@@ -1397,7 +1397,7 @@ uL = Function('u')(x, y, z); same(div3(grad3(uL)), diff(uL, x, 2) + diff(uL, y, 
 
 - 一个 **向量场**是给每个点赋予一个向量：风、流体速度、重力、电场、函数的 $\nabla f$梯度。它的图像是在网格上画出的箭头，按比例缩放；一个**流线** 沿着箭头方向。
 - **线积分**对函数$\int_C f\,ds = \int_a^b f\big(\vb{r}(t)\big)\norm{\vb{r}'(t)}\,dt$求和$f$乘以长度（质量、平均值）。场$\int_C \vb{F}\cdot d\vb{r} = \int_a^b \vb{F}\big(\vb{r}(t)\big)\cdot\vb{r}'(t)\,dt = \int_C P\,dx + Q\,dy$的线积分求和切向分量（功）。两者均不依赖于参数化；当方向反转时，后者变号。
-- **微分形式基本定理**: $\int_C \nabla f\cdot d\vb{r} = f(B) - f(A)$. 一个向量场是 **保守场**, $\vb{F} = \nabla f$, 当且仅当其线积分与路径无关，当且仅当其在闭合曲线上的积分为零。对于一个在开区域上具有连续一阶偏导数的平面场， $P_y = Q_x$是必要的。在一个 **单连通**区域中，它是充分的； $\langle -y, x\rangle/(x^2 + y^2)$，绕原点的环流量 $2\pi$，说明了区域的重要性。通过逐个变量积分来寻找势函数。
+- **线积分基本定理**: $\int_C \nabla f\cdot d\vb{r} = f(B) - f(A)$. 一个向量场是 **保守场**, $\vb{F} = \nabla f$, 当且仅当其线积分与路径无关，当且仅当其在闭合曲线上的积分为零。对于一个在开区域上具有连续一阶偏导数的平面场， $P_y = Q_x$是必要的。在一个 **单连通**区域中，它是充分的； $\langle -y, x\rangle/(x^2 + y^2)$，绕原点的环流量 $2\pi$，说明了区域的重要性。通过逐个变量积分来寻找势函数。
 - **格林定理**: $\oint_C P\,dx + Q\,dy = \iint_D (Q_x - P_y)\,dA$ 对于一个正向定向、分段光滑、简单闭合曲线，以及在所围区域邻域内具有连续一阶偏导数的分量。其流量形式是 $\oint_C \vb{F}\cdot\vb{n}\,ds = \iint_D (P_x + Q_y)\,dA$。面积是线积分， $A = \tfrac12\oint_C x\,dy - y\,dx$: 测量仪和鞋带公式。
 - $\operatorname{curl}\vb{F} = \nabla\times\vb{F}$ 衡量旋转（单位面积上的环流量；刚体旋转角速度的两倍），而 $\operatorname{div}\vb{F} = \nabla\cdot\vb{F}$ 衡量膨胀（单位面积或体积上的流出量）。当具有连续二阶偏导数时， $\operatorname{curl}(\nabla f) = \vb{0}$ 和 $\operatorname{div}(\operatorname{curl}\vb{F}) = 0$。
 - **参数曲面**$\vb{r}(u, v)$ 的法向量为 $\vb{r}_u\times\vb{r}_v$，面积为 $\iint_D \norm{\vb{r}_u\times\vb{r}_v}\,dA$，曲面积分为 $\iint_S f\,dS$。当叉积的方向与所选定向一致时，**通量**为 $\iint_S \vb{F}\cdot d\vb{S} = \iint_D \vb{F}\big(\vb{r}(u,v)\big)\cdot(\vb{r}_u\times\vb{r}_v)\,dA$。
@@ -1495,7 +1495,7 @@ same(diff(y, y), 1); same(diff(2*x, x), 2)
 
 - (a) 求 $\operatorname{curl}\vb{F}$ 和 $\operatorname{div}\vb{F}$。
 - (b) $\vb{F}$ 是否是保守场?
-- (c) $\vb{F}$ 是某个分量具有连续二阶偏导数的向量场 $\vb{G}$ 的旋度吗？
+- (c) $\vb{F}$ 是某个各分量都具有连续二阶偏导数的向量场 $\vb{G}$ 的旋度吗？
 
 ::: solution
 **(a)**  以 $P = x^2y$、$Q = -xy^2$ 和 $R = z$ 为条件：

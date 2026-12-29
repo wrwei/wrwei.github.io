@@ -7,7 +7,7 @@ lead: Look up a linear algebra rule, its conditions, and the lesson that explain
 
 | Quantity | Rule and conditions |
 |---|---|
-| Dot product and norm | $\mathbf u\cdot\mathbf v=\sum_i u_i v_i$ for vectors with the same number of coordinates, and $\lVert\mathbf v\rVert=\sqrt{\mathbf v\cdot\mathbf v}$. [Module 1](module_01_EN.html#dot) |
+| Dot product and norm | $\mathbf u\cdot\mathbf v=\sum_i u_i v_i$ for real vectors expressed in the same orthonormal basis, and $\lVert\mathbf v\rVert=\sqrt{\mathbf v\cdot\mathbf v}$. [Module 1](module_01_EN.html#dot) |
 | Angle | $\cos\theta=(\mathbf u\cdot\mathbf v)/(\lVert\mathbf u\rVert\lVert\mathbf v\rVert)$ for nonzero vectors. [Module 1](module_01_EN.html#dot) |
 | Composition | $AB\mathbf v=A(B\mathbf v)$ for matrices of compatible sizes. [Module 3](module_03_EN.html#composition) |
 | Transpose of a product | $(AB)^\mathsf T=B^\mathsf T A^\mathsf T$. [Module 3](module_03_EN.html#composition) |

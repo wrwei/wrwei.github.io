@@ -14,7 +14,7 @@ Data generation and stratified splitting precede all fitted transformations; val
 
 Generate 1,000 independent examples using NumPy default_rng with data seed 7. For exact reproducibility, draw one shape-(1000,5) standard-normal matrix in row-major order, with columns z1,z2,z3,e1,e2, then draw 1,000 uniform values for Bernoulli labels. The random generator is PCG64 in the pinned NumPy 1.26.4 environment. Recording the integer seed without the generator and draw order is insufficient to reproduce this dataset.
 
-Let $\sigma(t)=1/(1+e^{-t})$. Set the five features and the conditional label law as follows. Generate each label by comparing its uniform draw to the stated probability. The first and third features are nearly linearly dependent because they share $z_1$, but the third also contains independent noise. The fifth adds no information about the label. In fact the success probability is already a logistic function of the observed features, with raw slopes $(1.5,-0.02,0,0.5,0)$ and intercept zero.
+Let $\sigma(t)=1/(1+e^{-t})$. In this generation step, write $Z_i=(z_{1i},z_{2i},z_{3i},e_{1i},e_{2i})$ for the five independent normal draws for row $i$. Set the five features and the conditional label law as follows. Generate each label by comparing its uniform draw to the stated probability. The first and third features are nearly linearly dependent because they share $z_1$, but the third also contains independent noise. The fifth adds no information about the label. In fact the success probability is already a logistic function of the observed features, with raw slopes $(1.5,-0.02,0,0.5,0)$ and intercept zero.
 
 $$X_i=(z_{1i},100z_{2i},z_{1i}+0.02e_{1i},z_{3i},e_{2i}),\qquad Y_i\mid Z_i\sim\operatorname{Bernoulli}\!\left(\sigma(1.5z_{1i}-2z_{2i}+0.5z_{3i})\right).$$
 
@@ -72,7 +72,7 @@ Write the training SVD as $Z_{\rm train}=U\Sigma V^\top$. With $V_k$ of shape $d
 Follow the n×d feature matrix into n×(d+1) design, n logits, and a (d+1)-entry gradient; PCA changes d to k.
 :::
 
-**Stage gate:** show a finite-logit loss calculation, gradient dimensions and numerical evidence. Predict the raw-step failure from curvature, then distinguish near dependence, exact rank deficiency and PCA truncation.
+**Stage gate:** show a finite-logit loss calculation, gradient dimensions and numerical evidence. Use the curvature bound to identify the risk of a large raw step. Exceeding a sufficient step bound alone does not establish that the loss rises, so verify the increase from the training trace. Distinguish near dependence, exact rank deficiency and PCA truncation.
 
 ## Stage 3 · select and diagnose · 4 hours {#st3}
 
@@ -80,7 +80,7 @@ Follow the n×d feature matrix into n×(d+1) design, n logits, and a (d+1)-entry
 
 Train each candidate for exactly 800 full-batch updates from zero. The full-feature grid uses rates .05,.2,1 and λ=0,.01,.1. The PCA comparison uses k=2,3,4,5, rate .2 and λ=.01. Fit the shared scaler and PCA basis once on training only; select across the thirteen fixed configurations by validation mean NLL, with first-grid-entry tie order. A constant model predicts the training positive fraction, about .503333. Freeze these rules, accuracy threshold .5 and five equal-width probability bins before any final test metric.
 
-The primary model selected on validation uses all original features with step $0.05$ and $\lambda=0$. A fixed update budget lets the step size affect how far training progresses. A winning step at 800 updates need not win at convergence. The best PCA candidate keeps all five components.
+The primary model selected on validation uses all five standardised features without PCA with step $0.05$ and $\lambda=0$. A fixed update budget lets the step size affect how far training progresses. A winning step at 800 updates need not win at convergence. The best PCA candidate keeps all five components.
 
 **Why do two rows of the validation table agree?** At $k=5$ the basis $V$ is orthogonal. Replace $Z$ by $ZV$ and slopes $w$ by $V^\top w$. Both logits and $\|w\|^2$ are preserved. The slope gradient is multiplied by $V^\top$, so from zero the two fits have identical predictions at every step in exact arithmetic if their rates and penalties match. Compare the two validation losses at rate $0.2$ and $\lambda=0.01$. This provides a check on the implementation. Keeping five components has achieved no dimensional reduction.
 

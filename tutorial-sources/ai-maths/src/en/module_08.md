@@ -16,7 +16,7 @@ For a simple symmetric quantiser choose a scale $s>0$ and an integer limit $K>0$
 
 If rounding alone produces a code in the allowed range, the absolute reconstruction error is at most $s/2$. If clipping changes the code, the error can exceed that bound. Fixing a narrow representable range improves resolution for small values at a given number of codes and can clip more outliers. Allowing per-group scales can adapt the resolution to groups with different magnitudes. Every scale also needs to be stored or recovered.
 
-::: example Clip and round
+::: example Round, then clip
 With $s=1/4$ and $K=3$, an input of $0.30$ maps to code $1$ and reconstructs as $0.25$. An input of $1.20$ maps to code $3$ after clipping and reconstructs as $0.75$, with error $0.45$.
 ```check
 same(Rational(3,10)-Rational(1,4),Rational(1,20))
@@ -32,10 +32,10 @@ $$
  \le\sum_i |x_i|\,|\hat w_i-w_i|
  \le \frac{s}{2}\lVert x\rVert_1.
 $$
-This is an absolute bound in exact arithmetic, for quantised weights and original inputs. Actual implementation may introduce more error during multiplication or accumulation. A very small original dot product can result in large relative error, even with a small absolute error.
+This is an absolute bound in exact arithmetic, for quantised weights and original inputs. Actual implementation may introduce more error during multiplication or accumulation. A small nonzero original dot product can result in large relative error, even with a small absolute error. At zero the relative error is undefined.
 
 ::: compute Compare exact rational reference values
-For weights $(3/10,-11/20,1/5)$, inputs $(2,-1,4)$ and scale $1/4$, compare the quantised dot product with the unquantised dot product.
+For weights $(3/10,-11/20,1/5)$, inputs $(2,-1,4)$ and scale $1/4$ with $K=3$, compare the quantised dot product with the unquantised dot product.
 ```python
 from fractions import Fraction as F
 

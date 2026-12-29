@@ -12,7 +12,7 @@ goals:
 
 ## Reuse samples from an older policy {#ratio}
 
-Generating answers is the expensive part of training on rewards. PPO therefore samples a batch, freezes the policy that produced it as $\pi_{\rm old}$, and takes several gradient steps on the same batch. After the first step the answers no longer come from the policy being trained, $\pi_\theta$. An expectation under one distribution can be computed from samples of another by reweighting:
+As in Module 12, take a finite set of answers with differentiable positive policy probabilities. Generating answers can be expensive when training on rewards. PPO therefore samples a batch, freezes the policy that produced it as $\pi_{\rm old}$, and takes several gradient steps on the same batch. After the first step the answers no longer come from the policy being trained, $\pi_\theta$. An expectation under one distribution can be computed from samples of another by reweighting:
 $$
 \mathbb E_{y\sim\pi_\theta}[f(y)]=\sum_{y:\,\pi_{\rm old}(y)>0}\pi_{\rm old}(y)\,\frac{\pi_\theta(y)}{\pi_{\rm old}(y)}\,f(y)=\mathbb E_{y\sim\pi_{\rm old}}\big[\rho(y)\,f(y)\big],\qquad \rho=\frac{\pi_\theta}{\pi_{\rm old}},
 $$
@@ -22,7 +22,7 @@ PPO clips the objective to discourage large updates. For an answer with advantag
 $$
 L=\min\big(\rho A,\ \operatorname{clip}(\rho,1-\epsilon,1+\epsilon)\,A\big),
 $$
-usually with $\epsilon=0.2$. When $A>0$ the objective stops rewarding increases of $\rho$ beyond $1+\epsilon$; when $A<0$ it stops rewarding decreases below $1-\epsilon$. Taking the minimum makes the objective pessimistic: clipping can remove an incentive to move further, never a penalty. Clipping is not a hard limit either: other samples and shared parameters can still move a clipped ratio.
+with $0<\epsilon<1$, for example $\epsilon=0.2$. When $A>0$ the objective stops rewarding increases of $\rho$ beyond $1+\epsilon$; when $A<0$ it stops rewarding decreases below $1-\epsilon$. Taking the minimum makes the objective pessimistic: clipping can remove an incentive to move further, never a penalty. Clipping is not a hard limit either: other samples and shared parameters can still move a clipped ratio.
 
 ::: example The four cases
 With $\epsilon=0.2$: $\rho=1.5$ and $A=+1$ give $\min(1.5,1.2)=1.2$, flat in $\rho$. $\rho=0.5$ and $A=-1$ give $\min(-0.5,-0.8)=-0.8$, also flat. $\rho=0.5$ and $A=+1$ give $\min(0.5,0.8)=0.5$, not flat: an answer the policy has made less likely despite a positive advantage keeps the full slope. And $\rho=1.5$ with $A=-1$ gives $\min(-1.5,-1.2)=-1.5$: an answer the policy has already over-promoted still pays the full, unclipped penalty.
@@ -37,7 +37,7 @@ same(L(Rational(3,2), -1), -Rational(3,2))
 :::
 
 ::: widget name=ppo-clip
-Keep $A=1$ and move $\rho$ beyond $1+\epsilon$: the orange curve goes flat. Set $A=-1$ and move $\rho$ below $1-\epsilon$. Then, still with $A=-1$, move $\rho$ above $1+\epsilon$. Which side of the band keeps the full slope, and why?
+With $\epsilon=0.2$, compare the left and right slopes at $\rho=1.2$ for $A=1$ and at $\rho=0.8$ for $A=-1$. At each of these corners the slopes differ, so there is no derivative there. Keep $A=1$ and move $\rho$ beyond $1+\epsilon$: the orange curve goes flat. Set $A=-1$ and move $\rho$ below $1-\epsilon$. Then, still with $A=-1$, move $\rho$ above $1+\epsilon$. Which side of the band keeps the full slope, and why?
 :::
 
 ## Estimate KL from samples {#kl}
@@ -46,7 +46,7 @@ Post-training also keeps the policy near a reference model with a penalty $\beta
 $$
 k_1=-\ln u=\ln\frac{\pi_\theta(y)}{\pi_{\rm ref}(y)},\qquad k_3=u-\ln u-1.
 $$
-Suppose the two policies give positive probability to the same answers. Then $\mathbb E[k_1]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$ by definition, and $\mathbb E[u]=\sum_{y:\,\pi_\theta(y)>0}\pi_{\rm ref}(y)=1$, so $\mathbb E[k_3]=\mathbb E[k_1]$: both are unbiased. A single $k_1$ can be negative, although the divergence never is. A single $k_3$ cannot, because $\ln u\le u-1$ for every $u>0$. In practice both are computed for each token, with token probabilities in place of answer probabilities.
+Suppose the two policies give positive probability to the same answers. Then $\mathbb E[k_1]=D_{\rm KL}(\pi_\theta\|\pi_{\rm ref})$ by definition, and $\mathbb E[u]=\sum_{y:\,\pi_\theta(y)>0}\pi_{\rm ref}(y)=1$, so $\mathbb E[k_3]=\mathbb E[k_1]$: both are unbiased. A single $k_1$ can be negative, although the divergence never is. A single $k_3$ cannot, because $\ln u\le u-1$ for every $u>0$. At a fixed prefix, substituting next-token probabilities estimates the conditional KL divergence. To recover the full answer KL in expectation, sum these contributions along a current-policy answer, including the stopping decision when it is part of the model. This follows by expanding the log probability ratio with the chain rule.
 
 These expectations use the current policy. Unweighted answers reused from $\pi_{\rm old}$ estimate $\mathbb E_{\pi_{\rm old}}[k]$ instead. Weighting each whole answer by $\rho$ restores $\mathbb E_{\pi_\theta}[k]$ under the support condition above.
 

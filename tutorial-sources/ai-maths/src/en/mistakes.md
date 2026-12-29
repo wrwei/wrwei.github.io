@@ -12,7 +12,7 @@ lead: Diagnose errors in probability, evaluation, optimisation and finite arithm
 
 ## Information and decoding {#information}
 
-- **Average an unweighted list of vocabulary log probabilities.** Cross-entropy weights log probabilities by the data distribution. An observed single target contributes its own negative log probability.
+- **Average an unweighted list of vocabulary log probabilities.** Cross-entropy weights negative log probabilities by the data distribution. An observed single target contributes its own negative log probability.
 - **Average document perplexities to get corpus perplexity.** Add the losses on the log scale and divide by the number of scored tokens before exponentiating. See [Module 4](module_04_EN.html#loss).
 - **Score the original model with a sampled distribution after top-k truncation.** Report which distribution you score. The discarded tokens can have zero probability under the sampling rule.
 
@@ -34,7 +34,7 @@ lead: Diagnose errors in probability, evaluation, optimisation and finite arithm
 ## Networks, evaluation and cost {#costing}
 
 - **Widen attention heads and keep unscaled scores.** Under the initialisation assumptions the standard deviation of $q\cdot k$ grows like $\sqrt{d_k}$ and can saturate the softmax. See [Module 15](module_15_EN.html#scale).
-- **Use the DFT product for linear convolution without padding.** The inverse DFT of that product gives circular convolution. Pad the signals first. See [Module 16](module_16_EN.html#fourier).
+- **Use the DFT product for linear convolution without padding.** The inverse DFT of that product gives circular convolution. For lengths $N_x$ and $N_w$, zero-pad both to the same length of at least $N_x+N_w-1$. See [Module 16](module_16_EN.html#fourier).
 - **Judge a single step by the eigenvalues.** A matrix with both eigenvalues $0.5$ can still double a vector in one step; singular values bound each step. See [Module 17](module_17_EN.html#products).
 - **Compare two models with two separate intervals.** Pair them on the same cases and test the discordant ones. See [Module 18](module_18_EN.html#paired).
 - **Add small updates straight to bf16 weights.** At 1 a positive update below $2^{-8}$ rounds away. Apply updates to fp32 master weights. See [Module 19](module_19_EN.html#mixed).

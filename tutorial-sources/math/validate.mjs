@@ -77,6 +77,8 @@ let linksChecked=0;
 try{
   browser=await puppeteer.launch({executablePath,headless:true});
   const page=await browser.newPage();
+  // Keep keyboard focus and click targets together when a widget changes height.
+  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
   const errors=[],failures=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400 && r.url().startsWith('http://127.0.0.1'))failures.push(`${r.status()} ${r.url()}`);});
@@ -242,12 +244,14 @@ try{
       }
       if(number==='09'){
         const widget='[data-widget=vectors]';
+        assert.equal(await page.$eval(widget,e=>e.dataset.sum),'7,1');
         assert.equal(await page.$eval(widget,e=>e.dataset.dot),'0');
         assert.equal(await page.$eval(widget,e=>e.dataset.angle),'90');
         await page.$eval('[data-vector=u]',e=>e.focus());
         assert.equal(await page.evaluate(()=>document.activeElement.dataset.vector),'u');
         await page.keyboard.press('ArrowRight');
         assert.equal(await page.$eval('[data-vector-coordinate="0"]',e=>e.value),'3.25');
+        assert.equal(await page.$eval(widget,e=>e.dataset.sum),'7.25,1');
         await page.click('[data-vector-reset]');
         for(const i of [0,1])await page.$eval(`[data-vector-coordinate="${i}"]`,e=>{e.value=0;e.dispatchEvent(new Event('input'));});
         assert.equal(await page.$eval(widget,e=>e.dataset.cosine),'undefined');
@@ -274,6 +278,18 @@ try{
         assert.equal(await page.$eval(widget,e=>e.dataset.image),'2,4');
         await page.select('[data-matrix-preset]','4');
         assert.equal(await page.$eval(widget,e=>e.dataset.image),'0,0');
+        // A rounded binary difference for the off-grid entries must not imply invertibility.
+        const setMatrix=values=>page.$$eval('[data-matrix-entry]',(els,v)=>{
+          els.forEach((e,i)=>{e.value=v[i];});
+          els[0].dispatchEvent(new Event('input'));
+        },values);
+        await setMatrix([0.1,0.3,0.3,0.9]);
+        assert.equal(await page.$eval(widget,e=>e.dataset.valid),'false');
+        assert.equal(await page.$eval(widget,e=>e.hasAttribute('data-determinant')),false);
+        await setMatrix([0.25,0.75,0.75,2.25]);
+        assert.equal(await page.$eval(widget,e=>e.dataset.valid),'true');
+        assert.equal(await page.$eval(widget,e=>e.dataset.determinant),'0');
+        assert.equal(await page.$eval(widget,e=>e.dataset.image),'1,3');
         await page.$eval('[data-matrix-entry="0"]',e=>{e.value='4';e.dispatchEvent(new Event('input'));});
         assert.equal(await page.$eval(widget,e=>e.dataset.valid),'false');
         await page.focus('[data-matrix-reset]');await page.keyboard.press('Enter');
@@ -305,7 +321,9 @@ try{
         const widget='[data-widget=projections]';
         assert.equal(await page.$eval(widget,e=>e.dataset.projection),'2.5,2.5');
         assert.equal(await page.$eval(widget,e=>e.dataset.sse),'0.5');
+        assert.equal(await page.$eval('.projection-status',e=>e.textContent.split('u·r=').length-1),1);
         await page.select('[data-projection-metric]','weighted');
+        assert.match(await page.$eval('.projection-status',e=>e.textContent),/uᵀWr=0; u·r=-0\.6/);
         assert(Math.abs(Number(await page.$eval(widget,e=>e.dataset.coefficient))-2.8)<1e-12);
         assert(Math.abs(Number(await page.$eval(widget,e=>e.dataset.orthogonality)))<1e-12);
         await page.select('[data-projection-direction]','1');
@@ -555,13 +573,15 @@ try{
         assert.equal(await page.$eval(widget,e=>Number(e.dataset.parameter)),.75);
         await page.$eval('[data-law-b]',e=>{e.value='0';e.dispatchEvent(new Event('input'));});
         assert.equal(await page.$eval(widget,e=>e.dataset.valid),'false');
-        await page.click('[data-law-reset]');
+        await page.locator('[data-law-reset]').click();
+        assert.equal(await page.$eval('[data-law-mode]',e=>e.value),'binomial');
+        assert.equal(await page.$eval(widget,e=>Number(e.dataset.parameter)),40);
         await page.$eval('[data-law-p]',e=>e.focus());
         await page.keyboard.press('ArrowUp');
         assert.equal(await page.$eval(widget,e=>Number(e.dataset.parameter)),41);
         await page.$eval('[data-law-t]',e=>{e.value='';e.dispatchEvent(new Event('input'));});
         assert.equal(await page.$eval(widget,e=>e.dataset.valid),'false');
-        await page.click('[data-law-reset]');
+        await page.locator('[data-law-reset]').click();
         assert.equal(await page.$eval(widget,e=>e.dataset.valid),'true');
       }
       if(number==='23'){

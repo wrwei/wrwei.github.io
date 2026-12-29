@@ -30,7 +30,13 @@ Apply a matrix to the square and to $(1,1)^\mathsf T$. Start with the identity, 
 
 To apply $B$ first and $A$ second, form $AB$. Its $j$th column is $A$ applied to column $j$ of $B$. The inner dimensions must agree. If $A$ is $m\times n$ and $B$ is $n\times p$, then $AB$ is $m\times p$.
 
-The **transpose** swaps rows with columns. At the entry level, $(AB)_{ij}=\sum_k A_{ik}B_{kj}$. Switching $i$ and $j$ gives $(AB)^\mathsf T=B^\mathsf TA^\mathsf T$. The order reverses.
+The **transpose** swaps rows with columns. For each row $i$ and column $j$ of the transpose,
+
+$$
+((AB)^\mathsf T)_{ij}=\sum_k A_{jk}B_{ki}=\sum_k (B^\mathsf T)_{ik}(A^\mathsf T)_{kj}.
+$$
+
+This gives $(AB)^\mathsf T=B^\mathsf TA^\mathsf T$. The order reverses.
 
 ::: example A scale and a shear
 Let $S=\begin{pmatrix}2&0\\0&1\end{pmatrix}$ and $H=\begin{pmatrix}1&1\\0&1\end{pmatrix}$. On $(0,1)$, shearing then scaling gives $(2,1)$, while scaling then shearing gives $(1,1)$. Both compositions exist and give different maps.

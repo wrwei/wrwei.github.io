@@ -1534,11 +1534,11 @@ rounds(sqrt(Rational(1, 10**8)/3), '5.8e-5'); rounds(2*sqrt(3*Rational(1, 10**8)
 - [ ] $6$ m/s³
 > $v(t) = 3t^2 - 3$ and $a(t) = 6t$, so $a(2) = 12$ m/s². 9 m/s is the velocity at $t = 2$, and 2 m the position; 6 m/s³ is the jerk $s'''(t) = 6$, the derivative of the acceleration.
 
-? In floating-point arithmetic, why is the forward difference of $x^3$ at 1 worse with $h = 10^{-14}$ than with $h = 10^{-8}$?
+? In the binary64 calculation in this module, why is the forward difference of $x^3$ at 1 worse with $h = 10^{-14}$ than with $h = 10^{-8}$?
 - [ ] Its truncation error grows as $h$ shrinks
 - [ ] $x^3$ is not differentiable at 1
 - [ ] Python cannot store the number $10^{-14}$
-- [x] Rounding error, about $\varepsilon/h$, grows as $h$ shrinks
+- [x] The typical scale of rounding error, about $\varepsilon/h$, grows as $h$ shrinks
 > $f(1 + h)$ and $f(1)$ agree in almost all their digits, so their difference loses most of its accuracy, and dividing by the tiny $h$ magnifies the rounding error, about $\varepsilon/h$ with $\varepsilon \approx 2.2 \times 10^{-16}$. The truncation error, $-3h - h^2$, shrinks in size with $h$; $x^3$ is differentiable everywhere; and $10^{-14}$ is stored without trouble, to about 16 significant digits.
 ```
 

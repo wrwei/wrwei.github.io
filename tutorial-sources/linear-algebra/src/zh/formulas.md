@@ -7,7 +7,7 @@ lead: 查找一个线性代数规则，它的条件，以及解释该规则的�
 
 |量|规则和条件|
 |---|---|
-|点积和范数|对分量个数相同的向量，$\mathbf u\cdot\mathbf v=\sum_i u_i v_i$，且 $\lVert\mathbf v\rVert=\sqrt{\mathbf v\cdot\mathbf v}$。[模块 1](module_01_ZH.html#dot)|
+|点积和范数|对用同一组标准正交基表示的实向量，$\mathbf u\cdot\mathbf v=\sum_i u_i v_i$，且 $\lVert\mathbf v\rVert=\sqrt{\mathbf v\cdot\mathbf v}$。[模块 1](module_01_ZH.html#dot)|
 |角度|$\cos\theta=(\mathbf u\cdot\mathbf v)/(\lVert\mathbf u\rVert\lVert\mathbf v\rVert)$ 对于非零向量。[模块 1](module_01_ZH.html#dot)|
 |复合|$AB\mathbf v=A(B\mathbf v)$ 对于相容尺寸的矩阵。[模块 3](module_03_ZH.html#composition)|
 |乘积的转置|$(AB)^\mathsf T=B^\mathsf T A^\mathsf T$. [模块 3](module_03_ZH.html#composition)|
@@ -31,7 +31,7 @@ same(C.rank()+len(C.nullspace()),3)
 |---|---|
 |投影到过原点的直线|$\mathbf u(\mathbf u^\mathsf T\mathbf b)/(\mathbf u^\mathsf T\mathbf u)$ 对于 $\mathbf u\ne0$。 [模块 7](module_07_ZH.html#projection)|
 |投影到一个子空间|$P=QQ^\mathsf T$ 如果 $Q$ 的列是该子空间的一组标准正交基。 [模块 7](module_07_ZH.html#gram-schmidt)|
-|正规方程|$A^\mathsf TA\widehat{\mathbf x}=A^\mathsf T\mathbf b$. 这些方程表征最小二乘解，当$A$的列向量线性无关时，系数向量是唯一的。[模块 8](module_08_ZH.html#least-squares)|
+|正规方程|$A^\mathsf TA\widehat{\mathbf x}=A^\mathsf T\mathbf b$。这些方程表征最小二乘解，当 $A$ 的列向量线性无关时，系数向量是唯一的。[模块 8](module_08_ZH.html#least-squares)|
 |QR 解法|对于简约 QR 分解 $A=QR$，其列向量线性无关时，解 $R\widehat{\mathbf x}=Q^\mathsf T\mathbf b$. [模块 8](module_08_ZH.html#solve)|
 
 ```check
@@ -50,7 +50,7 @@ same(A*R.upper_triangular_solve(Q.T*b),p)
 |对角化|$A=PDP^{-1}$ 当 $P$ 的列向量构成一个特征基，并且 $D$ 存储相应的特征值时。[模块 9](module_09_ZH.html#diagonalisation)|
 |对称对角化|$A=Q\Lambda Q^\mathsf T$ 对于实对称矩阵 $A$，其中 $Q$ 的列是标准正交的特征向量。[模块 10](module_10_ZH.html#spectral)|
 |奇异值|对 $m\times n$ 矩阵 $A$，取 $A^\mathsf TA$ 最大的 $\min(m,n)$ 个特征值的平方根，按重数计。当 $\sigma_i>0$ 时，$\mathbf u_i=A\mathbf v_i/\sigma_i$。[模块 11](module_11_ZH.html#svd)|
-|条件数|$\kappa_2(A)=\sigma_{\max}/\sigma_{\min}$ 对于满列秩，以及 $\kappa_2(A^\mathsf TA)=\kappa_2(A)^2$. [模块 11](module_11_ZH.html#sizes)|
+|条件数|若 $A$ 满列秩，则 $\kappa_2(A)=\sigma_{\max}/\sigma_{\min}$，且 $\kappa_2(A^\mathsf TA)=\kappa_2(A)^2$。 [模块 11](module_11_ZH.html#sizes)|
 |伪逆|$A^+=\sum_{\sigma_i>0}\mathbf v_i\mathbf u_i^\mathsf T/\sigma_i$ 它给出最小范数的最小二乘系数 $A^+\mathbf b$. [模块 11](module_11_ZH.html#pseudoinverse)|
 |截断误差|$\lVert A-A_k\rVert_F^2=\sum_{i>k}\sigma_i^2$ 当 $A_k$ 保留前 $k$ 个奇异值时。 [模块 12](module_12_ZH.html#low-rank)|
 |主成分分析|若将 $m>1$ 个中心化的观测值放在 $X$ 的各行中，则样本协方差矩阵为 $X^\mathsf TX/(m-1)$。用前 $k$ 个右奇异向量可得到中心化重构 $XV_kV_k^\mathsf T$。参见[模块 12](module_12_ZH.html#pca)|

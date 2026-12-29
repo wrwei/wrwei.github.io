@@ -16,7 +16,7 @@ A diffusion model starts from a data value $x_0$ and adds Gaussian noise in $T$ 
 $$
 x_t=\sqrt{1-\beta_t}\,x_{t-1}+\sqrt{\beta_t}\,\varepsilon_t,\qquad \varepsilon_t\sim\mathcal N(0,1)\ \text{independent}.
 $$
-Each step depends only on the value before it, so the steps form a **Markov chain**. If $x_{t-1}$ has variance 1, so does $x_t$, since $(1-\beta_t)+\beta_t=1$. At each step the signal shrinks and the noise grows.
+Each step depends only on the value before it, so the steps form a **Markov chain**. If $x_{t-1}$ has variance 1, so does $x_t$, since $(1-\beta_t)+\beta_t=1$. At each step the coefficient of the original signal shrinks and the accumulated noise variance grows.
 
 Two steps give $x_2=\sqrt{(1-\beta_2)(1-\beta_1)}\,x_0+\sqrt{1-\beta_2}\sqrt{\beta_1}\,\varepsilon_1+\sqrt{\beta_2}\,\varepsilon_2$. A sum of independent Gaussian variables is Gaussian, and the variances add: $(1-\beta_2)\beta_1+\beta_2=1-(1-\beta_1)(1-\beta_2)$. In general, write $\alpha_t=1-\beta_t$ and $\bar\alpha_t=\alpha_1\alpha_2\cdots\alpha_t$. If $x_{t-1}$ has signal factor $\sqrt{\bar\alpha_{t-1}}$ and noise variance $1-\bar\alpha_{t-1}$, one more step gives the factor $\sqrt{\bar\alpha_t}$ and the variance $\alpha_t(1-\bar\alpha_{t-1})+\beta_t=1-\bar\alpha_t$. By induction,
 $$
@@ -75,7 +75,9 @@ The **score** of a density is the gradient of its logarithm with respect to the 
 $$
 \nabla_{x_t}\ln q(x_t\mid x_0)=-\frac{\varepsilon}{\sqrt{1-\bar\alpha_t}}.
 $$
-At each fixed $t$, the best squared-error noise prediction is $\mathbb E[\varepsilon\mid x_t]$. To see the link to the noisy data density $p_t(x_t)=\int q(x_t\mid x_0)\,dP(x_0)$, differentiate the Gaussian kernel and divide by $p_t$. Its derivative is bounded at fixed positive noise variance, so differentiation under the integral is valid.
+At each fixed $t$, let $m=\mathbb E[\varepsilon\mid x_t]$. For any scalar prediction $a$ based on $x_t$,
+$\mathbb E[(\varepsilon-a)^2\mid x_t]=\operatorname{Var}(\varepsilon\mid x_t)+(m-a)^2$
+because the cross term contains $\mathbb E[\varepsilon-m\mid x_t]=0$. The best squared-error prediction is therefore $m$. To see the link to the noisy data density $p_t(x_t)=\int q(x_t\mid x_0)\,dP(x_0)$, differentiate the Gaussian kernel and divide by $p_t$. Its derivative is bounded at fixed positive noise variance, so differentiation under the integral is valid.
 $$
 \nabla\ln p_t(x_t)=\int \nabla_{x_t}\ln q(x_t\mid x_0)\,\frac{q(x_t\mid x_0)}{p_t(x_t)}\,dP(x_0)
 =-\frac{\mathbb E[\varepsilon\mid x_t]}{\sqrt{1-\bar\alpha_t}}.
@@ -83,7 +85,7 @@ $$
 The weighting in the integral is the posterior law of $x_0$ given $x_t$. Scaling the optimal noise prediction therefore gives the score of the noisy data.
 
 ::: example A score in numbers
-With $\bar\alpha_2=0.72$, $x_0=2$ and $x_2=1.5$, the noise is $\varepsilon=(1.5-2\sqrt{0.72})/\sqrt{0.28}\approx-0.372$. The score $-(1.5-2\sqrt{0.72})/0.28\approx0.704$ equals $-\varepsilon/\sqrt{0.28}$. It is positive: higher density lies towards larger values.
+With $\bar\alpha_2=0.72$, $x_0=2$ and $x_2=1.5$, the noise is $\varepsilon=(1.5-2\sqrt{0.72})/\sqrt{0.28}\approx-0.372$. The conditional score of $q(x_2\mid x_0=2)$ at this point is $-(1.5-2\sqrt{0.72})/0.28\approx0.704$, which equals $-\varepsilon/\sqrt{0.28}$. It is positive: higher density lies towards larger values.
 ```check
 ab = Rational(18,25)
 noise = (Rational(3,2) - 2*sqrt(ab))/sqrt(1 - ab)
@@ -170,7 +172,7 @@ same(sqrt(a1)*(1 - 1)/(1 - a1), 0)
 - [ ] The network predicts $x_t$
 > The noise terms combine into one with variance $1-\bar\alpha_t$.
 
-? What does a noise-prediction network learn, up to a scale?
+? At a fixed time, what does the optimal squared-error noise predictor give, up to a scale?
 - [ ] The prior
 - [x] The score of the noisy data
 - [ ] The KL divergence to the prior

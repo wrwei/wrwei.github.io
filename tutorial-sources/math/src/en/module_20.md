@@ -355,7 +355,7 @@ Take $x_*=0$ and $\lambda=3$. We have $-x_*\le0$, $\lambda\ge0$, $\lambda(-x_*)=
 :::
 
 ::: exercise #e5 level=2 kind=proof minutes=15
-Prove the projection variational characterisation on a closed convex feasible set.
+Prove the projection variational characterisation on a nonempty closed convex feasible set.
 :::
 ::: solution
 At a nearest point p, differentiate ‖p+t(z−p)−v‖²/2 along its feasible segment to obtain (p−v)ᵀ(z−p)≥0. Conversely expand squared distance as in Section 1: the variational sign makes every z at least as far as p. Strict convexity supplies uniqueness. Existence follows separately from closedness, nonemptiness and a bounded sublevel set.
@@ -400,7 +400,7 @@ Since $\sum_i a_i-1=0.4$, $-\lambda^\top a=0.1$ and $\|\theta\mathbf1-\lambda\|^
 A solver finds x=0 with zero KKT residuals for min −x² subject to −1≤x≤1 and claims global optimality from strict feasibility. Repair the claim.
 :::
 ::: solution
-At zero λ=(0,0) satisfies KKT, but f(±1)=−1<f(0)=0. Objective convexity fails, so convex sufficiency and convex Slater do not apply despite strict feasibility. The domain Lagrangian is always a downward quadratic with infimum −∞, so it cannot provide a finite tight lower bound here.
+At zero, $\lambda=(0,0)$ satisfies KKT, but $f(\pm1)=-1<f(0)=0$. The objective is nonconvex, so strict feasibility does not justify convex sufficiency or Slater's theorem. With domain $\mathbb R$ and inequalities $x-1\le0$ and $-x-1\le0$, the Lagrangian is $-x^2+(\lambda_1-\lambda_2)x-\lambda_1-\lambda_2$. Its infimum is $-\infty$ for every multiplier pair.
 :::
 
 ::: exercise #e12 level=2 kind=diagnosis minutes=12

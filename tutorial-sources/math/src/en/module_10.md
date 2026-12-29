@@ -97,9 +97,9 @@ The row represents a complete equation, so both sides must undergo the same oper
 
 ## Echelon forms consistency free variables and back substitution {#s4}
 
-An augmented system is in **row-echelon form** when nonzero coefficient rows appear before zero coefficient rows and each successive pivot lies strictly to the right of the preceding pivot. Entries below pivots are zero. A contradiction row may have all zero coefficients and a nonzero right-hand side; it should be recognised explicitly rather than counted as an ordinary unknown-variable pivot. We separate coefficient pivots from the augmented constants.
+A matrix is in **row-echelon form** when all zero rows come last and the first nonzero entry of each nonzero row, its pivot, lies strictly to the right of the pivot above. Entries below pivots are zero. Here we put the coefficient block into echelon form, carrying the right-hand side along with every operation. A row with zero coefficients and a nonzero constant is a contradiction. A pivot in the last column of the augmented matrix would likewise certify inconsistency and cannot correspond to an unknown.
 
-**Gaussian elimination** produces such a form by choosing a pivot, optionally normalising its row, eliminating entries below it, and continuing with the remaining rows and columns. Normalising a pivot is not required for echelon form, but the lab does so to simplify its back substitution. Eliminating above pivots as well would produce a reduced row-echelon form; that is a further transformation, not necessary merely to solve a unique triangular system.
+**Gaussian elimination** chooses a pivot, optionally normalises its row, eliminates entries below it, and continues with the remaining rows and columns. Normalising a pivot is optional for echelon form, but the lab does so to simplify back substitution. For reduced row-echelon form, make each pivot one and eliminate all other entries in its column, including those above it. Apply these rules to the last column too if reducing the full augmented matrix.
 
 ::: worked title="A zero first entry need not make the system singular"
 Use coefficient rows [0,2,1],[1,−2,−3],[2,3,1] and target [3,0,7]. Swap the first and third rows to use pivot two. The lab's normalised exact echelon rows become [1,3/2,1/2|7/2],[0,1,1|1],[0,0,1|−1]. Back substitution gives z=−1, y=2, x=1. Check all original equations, especially the first zero-leading row; the solved vector satisfies them.
@@ -142,7 +142,7 @@ For a two-by-two matrix with rows (a,b),(c,d), the **determinant** is ad−bc. I
 For A with rows (3,1),(1,2), detA=5. The candidate inverse has rows (2/5,−1/5),(−1/5,3/5). Multiplying it by A in both orders yields the identity. Applying it to b=(9,8) gives x=(2,3), and the original equations give 3·2+3=9 and 2+2·3=8. The formula requires the nonzero determinant; for rows (1,2),(2,4), the determinant is zero and division by it is invalid.
 :::
 
-For general two-by-two A, direct multiplication verifies the inverse formula $(ad-bc)^{-1}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$ when the determinant is nonzero. If ad−bc=0, the columns are dependent and the map collapses a nonzero direction, so it has no two-sided inverse. This small proof supports the area interpretation and inverse criterion without relying on a successful numerical library call.
+For general two-by-two A, direct multiplication verifies the inverse formula $(ad-bc)^{-1}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$ when the determinant is nonzero. If $ad-bc=0$ and $(a,b)\ne(0,0)$ then $A(b,-a)^\top=0$. If the first row vanishes and the second does not, use $(d,-c)^\top$ instead. A zero matrix kills every vector. In each case the map collapses a nonzero direction, so it has no inverse. This small proof supports the area interpretation and inverse criterion without relying on a successful numerical library call.
 
 In higher dimensions the determinant generalises signed volume scaling, and a square real matrix is invertible exactly when its determinant is nonzero. We use this general theorem with its scope stated; a full construction of the determinant from alternating multilinear volume is a follow-on topic. Under elimination, row swaps change its sign, nonzero row scaling multiplies it by that scale, and row addition preserves it. A triangular matrix's determinant is the product of its diagonal entries, tying the criterion to its pivots.
 
@@ -341,8 +341,8 @@ Take X=[[1,1],[0,1]],W=[[2,0],[0,1]]. The matrix product is [[2,1],[0,1]], while
 Automatic scoring covers Questions 1–9; Question 10 is written and self-reviewed.
 
 ```quiz
-? What is column j of a column-vector map A?
-- [x] The image $Ae_j$
+? What is column $j$ of a matrix $A$ acting on column vectors?
+- [x] The image $Ae_j$ of the $j$th standard basis vector
 - [ ] The jth input for every calculation
 - [ ] The sum of every row
 > A coordinate unit vector selects one column. Input values vary, and row sums correspond to a different particular input.
@@ -367,7 +367,7 @@ Automatic scoring covers Questions 1–9; Question 10 is written and self-review
 
 ? What does a zero candidate pivot mean immediately?
 - [ ] The matrix must be singular
-- [x] Search remaining rows or skip an all-zero coefficient column
+- [x] Search the remaining rows in that column and skip it if none has a nonzero entry
 - [ ] Divide by zero to continue
 > A row swap can supply a nonzero pivot. The full coefficient structure, not one candidate entry, determines the final classification.
 

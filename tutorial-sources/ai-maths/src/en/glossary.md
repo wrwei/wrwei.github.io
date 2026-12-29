@@ -72,7 +72,7 @@ lead: Read the terms used in the probability, training and inference examples.
 | Transposed convolution | Multiplication by the transpose of a convolution's matrix, which scatters values back. |
 | Circular convolution | A convolution in which indices wrap round modulo the length. |
 | Spectral radius | The largest absolute value of a matrix's eigenvalues. |
-| Over-smoothing | Repeated averaging over neighbourhoods reduces the differences between node features within each connected component. |
+| Over-smoothing | Repeated propagation can erase information specific to each node. With the symmetric normalisation in Module 17, the limiting features in a component are proportional to the square roots of the degrees including self-loops. |
 
 ## Measuring and costing models {#costing}
 

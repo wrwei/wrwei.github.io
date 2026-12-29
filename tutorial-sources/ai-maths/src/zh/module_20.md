@@ -39,10 +39,10 @@ $$
 $$
 P(I)=\min\big(P_{\rm peak},\ I\cdot\mathrm{BW}\big),\qquad I^*=\frac{P_{\rm peak}}{\mathrm{BW}}.
 $$
-在屋顶线模型中，低于**脊点** $I^*$ 的运算是**带宽受限**的；高于它的是**计算受限**的。一个 bf16 的 $d\times d$ 权重矩阵作用于 $B$ 个向量，做 $2Bd^2$ 次 FLOPs，若每个元素只搬运一次，则搬运 $2d^2$ 字节的权重和 $4Bd$ 字节的输入输出。因此它的强度为 $I=Bd/(d+2B)$ FLOP/字节：当 $B$ 远小于 $d$ 时约为 $B$，并且永远不超过 $d/2$。对稠密模型解码单个序列（$B=1$）时，假设每一步都要从显存读取全部权重和缓存。于是对于 $W$ 字节的权重和一个含 $t$ 个词元、每个 $k$ 字节的缓存，每个词元至少需要 $(W+kt)/\mathrm{BW}$ 秒。同时服务 $B$ 个序列，每个权重就被复用 $B$ 次。
+在屋顶线模型中，低于**脊点** $I^*$ 的运算是**带宽受限**的；高于它的是**计算受限**的。一个 bf16 的 $d\times d$ 权重矩阵作用于 $B$ 个向量，做 $2Bd^2$ 次 FLOPs，若每个元素只搬运一次，则搬运 $2d^2$ 字节的权重和 $4Bd$ 字节的输入输出。因此它的强度为 $I=Bd/(d+2B)$ FLOP/字节：当 $B$ 远小于 $d$ 时约为 $B$，并且永远不超过 $d/2$。对稠密模型解码单个序列（$B=1$）时，假设每一步都要从显存读取全部权重和缓存。忽略写入新缓存项及其他流量。对于 $W$ 字节的权重和一个含 $t$ 个词元、每个 $k$ 字节的缓存，每个词元至少需要 $(W+kt)/\mathrm{BW}$ 秒。同时服务 $B$ 个序列，每个权重就被复用 $B$ 次。
 
 ::: example KV 缓存与脊点
-Llama-3.1-8B 有 $L=32$、$n_{\rm kv}=8$、$d_{\rm head}=128$。在 bf16 下它的缓存为每个词元 $2\times32\times8\times128\times2=131{,}072$ 字节，所以 4,096 个词元每个序列占 $0.537$ GB。H100 SXM 的 $P_{\rm peak}=989$ TFLOP/s、$\mathrm{BW}=3.35$ TB/s，所以它的脊点为 $989/3.35\approx295$ FLOP/字节，远高于单序列解码中 bf16 权重乘积约为 1 FLOP/字节的强度。
+Llama-3.1-8B 有 $L=32$、$n_{\rm kv}=8$、$d_{\rm head}=128$。在 bf16 下它的缓存为每个词元 $2\times32\times8\times128\times2=131{,}072$ 字节，所以 4,096 个词元每个序列占 $0.537$ GB。取 H100 SXM 的稠密 bf16 Tensor Core 峰值 $P_{\rm peak}=989$ TFLOP/s、$\mathrm{BW}=3.35$ TB/s，则它的脊点为 $989/3.35\approx295$ FLOP/字节，远高于单序列解码中 bf16 权重乘积约为 1 FLOP/字节的强度。
 ```check
 k = 2*32*8*128*2
 same(k, 131072)
@@ -52,7 +52,7 @@ rounds(Rational(989, 1)/Rational(335, 100), "295")
 :::
 
 ::: widget name=roofline
-保持 H100 和 $B=1$：点位于屋顶倾斜部分、带宽受限的低处。增大批量，直到点到达拐角。然后切换到 L4，并把 $d$ 设为 1024。为什么到达脊点所需的批量变了？为什么点再也爬不过 $I=512$？
+保持 H100 和 $B=1$：点位于屋顶倾斜部分、带宽受限的低处。增大批量，直到读数第一次变为计算受限。滑块可能跳过精确的拐角位置。然后切换到 L4，并把 $d$ 设为 1024。为什么到达脊点所需的批量变了？为什么点再也爬不过 $I=512$？
 :::
 
 ::: compute 规划计算器
@@ -71,15 +71,15 @@ print(f"model states for 8.03e9 parameters: {16 * 8.03e9 / 1e9:.1f} GB")
 k = kv_bytes_per_token(32, 8, 128)
 print(f"KV cache: {k:,} bytes per token, {k * 4096 / 1e9:.3f} GB at 4,096 tokens")
 for name, (peak, bw) in devices.items():
-    print(f"{name}: ridge {peak / bw:.0f} FLOP/byte, at most {bw / 16e9:.0f} tokens/s for 16 GB of weights")
+    print(f"{name}: ridge {peak / bw:.0f} FLOP/byte, at most {bw / 16e9:.4f} tokens/s for 16 GB of weights")
 ```
 ```output
 training compute: 1.62e+21 FLOPs
 model states for 8.03e9 parameters: 128.5 GB
 KV cache: 131,072 bytes per token, 0.537 GB at 4,096 tokens
-H100 SXM: ridge 295 FLOP/byte, at most 209 tokens/s for 16 GB of weights
-A100 80GB SXM: ridge 153 FLOP/byte, at most 127 tokens/s for 16 GB of weights
-L4: ridge 403 FLOP/byte, at most 19 tokens/s for 16 GB of weights
+H100 SXM: ridge 295 FLOP/byte, at most 209.3750 tokens/s for 16 GB of weights
+A100 80GB SXM: ridge 153 FLOP/byte, at most 127.4375 tokens/s for 16 GB of weights
+L4: ridge 403 FLOP/byte, at most 18.7500 tokens/s for 16 GB of weights
 ```
 :::
 
@@ -119,9 +119,9 @@ same(Rational(k, 131072), Rational(7, 16))
 ::::
 
 :::: exercise 解码位于何处 {#ex-20-3} ★★★
-L4 的峰值为 121 TFLOP/s，带宽为 0.300 TB/s。在它上面，单序列解码是计算受限还是带宽受限？大约多大的批量能让一个 $4096\times4096$ 的 bf16 权重乘积到达脊点？为什么即使那时使用独立 bf16 缓存的标准多头注意力仍然是带宽受限的？
+取 L4 的稠密 bf16 Tensor Core 峰值为 121 TFLOP/s，带宽为 0.300 TB/s。在它上面，单序列解码是计算受限还是带宽受限？大约多大的批量能让一个 $4096\times4096$ 的 bf16 权重乘积到达脊点？为什么即使那时使用独立 bf16 缓存的标准多头注意力仍然是带宽受限的？
 ::: solution
-脊点为 $121/0.3\approx403$ FLOP/字节，而矩阵向量乘积的强度约为 1：严重带宽受限。权重乘积的强度为 $Bd/(d+2B)$，小批量时约为 $B$。取 $d=4096$，连续解为 $B=I^*d/(d-2I^*)\approx502.25$，所以首次达到或超过脊点的整数批量是 503。每个序列都读取自己的 KV 缓存。若每个查询头对应一个独立的键值头，每对宽度为 $d_{\rm head}$ 的缓存键和值占 $4d_{\rm head}$ 字节，约用于 $4d_{\rm head}$ 次 FLOPs。即使在这个批量下，强度仍约为 1 FLOP/字节。
+脊点为 $121/0.3\approx403$ FLOP/字节，而矩阵向量乘积的强度约为 1：严重带宽受限。权重乘积的强度为 $Bd/(d+2B)$，小批量时约为 $B$。取 $d=4096$，连续解为 $B=I^*d/(d-2I^*)\approx502.25$，所以首次达到或超过脊点的整数批量是 503。每个序列都读取自己的 KV 缓存。对单个查询位置，若每个查询头对应一个独立的键值头，每对宽度为 $d_{\rm head}$ 的缓存键和值占 $4d_{\rm head}$ 字节，约用于 $4d_{\rm head}$ 次 FLOPs。即使在这个批量下，强度仍约为 1 FLOP/字节。
 ```check
 rounds(Rational(121, 1)/Rational(3, 10), "403")
 d = 4096

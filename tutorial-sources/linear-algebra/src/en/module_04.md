@@ -91,7 +91,7 @@ same(D4*Matrix([3,2]),Matrix([5,2])); same(D4[:,::-1]*Matrix([2,3]),Matrix([5,2]
 ```quiz
 ? What is the dimension of the span of a single nonzero vector?
 - [x] One
-- [ ] The number of entries
+- [ ] Two, regardless of the number of entries
 - [ ] Zero
 > That vector alone is an independent spanning list.
 

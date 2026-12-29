@@ -285,7 +285,7 @@ same((x**2-2).subs(x,0),-2); same(diff(x**2-2,x).subs(x,0),0)
 
 As $x$ tends to $2$, $(x^2+1)/x$ tends to $5/2$. The quotient of the derivatives is $2x$, which tends to $4$.
 
-Use the derivative quotient only for an indeterminate form covered by the rule, with its hypotheses checked. A nonzero finite denominator limit allows direct substitution. [Section 7.5](module_07_EN.html#lhopital)
+Use the derivative quotient only for an indeterminate form covered by the rule, with its hypotheses checked. If both functions are continuous at the point and the denominator is nonzero there, substitute directly. [Section 7.5](module_07_EN.html#lhopital)
 
 ```check
 limit_is((x**2+1)/x,x,2,Rational(5,2)); limit_is(diff(x**2+1,x)/diff(x,x),x,2,4)
@@ -465,7 +465,7 @@ same(solve(2*x-1,x),[S.Half]); same(integrate(2*x-1,(x,0,1)),0); same(integrate(
 
 ### Squaring the difference of the washer radii {#squaring-the-difference-of-the-washer-radii}
 
-With outer radius $3$ and inner radius $1$, the annulus has area $8\pi$. Squaring the difference of the radii gives $4\pi$.
+With outer radius $3$ and inner radius $1$, the annulus has area $8\pi$. Using the difference of the radii as a disc radius would give $\pi(3-1)^2=4\pi$.
 
 Compute the outer disc area and subtract the inner disc area before integrating the cross-sectional area. [Section 12.3](module_12_EN.html#volumes)
 
@@ -475,7 +475,7 @@ same(pi*(3**2-1**2),8*pi); same(pi*(3-1)**2,4*pi)
 
 ### Approximating arc length with staircase steps {#approximating-arc-length-with-staircase-steps}
 
-A staircase made of horizontal and vertical steps from $(0,0)$ to $(1,1)$ has length $2$ however small its steps are. The straight segment has length $\sqrt2$.
+A staircase made of rightward and upward steps from $(0,0)$ to $(1,1)$ has length $2$ however small its steps are. The straight segment has length $\sqrt2$.
 
 Approximate the curve by chords, then take the limit. For a continuously differentiable graph use $ds=\sqrt{1+(f'(x))^2}\,dx$ with increasing $x$. [Section 12.5](module_12_EN.html#arc-length)
 
@@ -537,7 +537,7 @@ mu_m=exp(2*t); same(diff(Rational(3,2),t)+2*Rational(3,2),3); same(diff(mu_m*Rat
 
 For $y''-2y'+y=0$, the characteristic root $1$ is repeated. Two copies of $e^t$ give only one independent constant. The function $te^t$ gives a second solution.
 
-For a repeated root $r$ in a constant-coefficient second-order equation, use $e^{rt}$ and $te^{rt}$. [Section 13.8](module_13_EN.html#second-order)
+For a repeated root $r$ in a homogeneous linear second-order equation with constant coefficients, use $e^{rt}$ and $te^{rt}$. [Section 13.8](module_13_EN.html#second-order)
 
 ```check
 same(factor(r**2-2*r+1),(r-1)**2); same([diff(F,t,2)-2*diff(F,t)+F for F in (exp(t),t*exp(t))],[0,0]); same(wronskian([exp(t),t*exp(t)],t).subs(t,0),1)
@@ -647,7 +647,7 @@ same(diff(exp(x),x,2).subs(x,0),1); same(diff(x**2,x,2).subs(x,0),2); same(diff(
 
 ### Taking the first omitted term as a universal error bound {#taking-the-first-omitted-term-as-a-universal-error-bound}
 
-For $e^x$ at $x=1$, the constant Taylor approximation is $1$. The next term is $1$, but the error $e-1$ exceeds it.
+For $e^x$ at $x=1$, the constant Taylor approximation about zero is $1$. The next term is $1$, but the error $e-1$ exceeds it.
 
 Bound the needed derivative on the interval and apply Taylor’s inequality. The next-term bound requires a separate result such as the alternating series estimate. [Section 15.5](module_15_EN.html#taylor-theorem)
 
@@ -741,7 +741,7 @@ F_m=x**2+y**2; same(diff(F_m,x).subs({x:1,y:1})*1,2); same(F_m.subs({x:2,y:1})-F
 
 For $f(x,y)=x$ in the direction of $\langle3,4\rangle$, the rate per unit distance is $3/5$. Dotting its gradient with the original vector gives $3$.
 
-Normalise a nonzero direction vector before taking its dot product with the gradient. [Section 17.6](module_17_EN.html#gradient)
+For a differentiable function, normalise a nonzero direction vector before taking its dot product with the gradient. [Section 17.6](module_17_EN.html#gradient)
 
 ```check
 v_m=Matrix([3,4]); g_m=Matrix([1,0]); same([v_m.norm(),g_m.dot(v_m/v_m.norm()),g_m.dot(v_m)],[5,Rational(3,5),3])
@@ -901,7 +901,7 @@ P_m,Q_m=-y/(x*x+y*y),x/(x*x+y*y); same(diff(P_m,y),diff(Q_m,x)); circ_m=Matrix([
 
 ### Treating a partial integration constant as a number {#treating-a-partial-integration-constant-as-a-number}
 
-For $f_x=2x$ and $f_y=2y$, integrating in $x$ gives $x^2+g(y)$. A numeric constant would give $f_y=0$. Choosing $g(y)=y^2$ gives the required second partial.
+For $f_x=2x$ and $f_y=2y$, integrating in $x$ gives $x^2+g(y)$. A numeric constant would give $f_y=0$. Choosing $g(y)=y^2$ gives the required first derivative with respect to $y$.
 
 After integrating a partial derivative, allow an arbitrary function of the held-fixed variables. Determine it from the other partial derivatives. [Section 20.3](module_20_EN.html#potential)
 

@@ -32,7 +32,7 @@ $env:MATH_PYTHON = (Resolve-Path .\.venv-math\Scripts\python.exe).Path
 node tutorial-sources/math/build.mjs
 ```
 
-The virtual environment is local and is not course content. An import failure means the selected interpreter lacks the package; check which interpreter the terminal or editor runs. The pinned baseline is a tested combination, not a claim that every later Python or package release has been checked. You can run the downloaded lab directly with the same interpreter even when studying only the published pages.
+The virtual environment is local and is not course content. An import failure can indicate a missing package or an incompatible installation; check which interpreter the terminal or editor runs. The pinned baseline is a tested combination, not a claim that every later Python or package release has been checked. You can run the downloaded lab directly with the same interpreter even when studying only the published pages.
 
 If you are using downloaded scripts rather than a repository checkout, save the [numerical requirements file](labs/requirements.txt) alongside `orientation.py`. From that download folder, run `python -m pip install -r requirements.txt` in your chosen Python 3.11 environment, then `python orientation.py`. The repository paths above are for a full checkout; a saved standalone script does not require the site builder.
 

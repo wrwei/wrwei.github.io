@@ -1163,7 +1163,7 @@ li(x)
 Ei(x)
 ```
 
-`Ei` is the exponential integral, another named antiderivative. SymPy's `li` is another antiderivative of $\dfrac{1}{\ln x}$, defined by an integral from 0 that needs special care at $t = 1$, where $\dfrac{1}{\ln t}$ is undefined; it differs from $\operatorname{Li}$ by the constant $\operatorname{li} 2$. The prime numbers up to a million, counted by `primepi`, against $\operatorname{Li}$ of a million:
+`Ei` is the exponential integral, another named antiderivative. SymPy's `li` is another antiderivative of $\dfrac{1}{\ln x}$. For $x>1$, it differs from $\operatorname{Li}$ by the constant $\operatorname{li} 2$. The integral from 0 to $x>1$ diverges as an ordinary improper integral because of the pole at 1. Here one uses its Cauchy principal value, omitting $(1-h,1+h)$ and then taking $h\to0^+$ in the sum of the two remaining integrals. The prime numbers up to a million, counted by `primepi`, against $\operatorname{Li}$ of a million:
 
 ```python
 print(sp.N(sp.li(2)))
@@ -2070,21 +2070,21 @@ same(nq*(Kq/24)*((bq_ - aq)/nq)**3, Kq*(bq_ - aq)**3/(24*nq**2))
 ## Check yourself {#quiz}
 
 ```quiz
-? Which choice of $u$ and $dv$ makes $\displaystyle\int xe^{3x}\,dx$ easier?
+? Which choice of $u$ and $dv$ in integration by parts reduces $\displaystyle\int xe^{3x}\,dx$ to an integral of a constant times $e^{3x}$?
 - [ ] $u = e^{3x}$, $dv = x\,dx$
 - [x] $u = x$, $dv = e^{3x}\,dx$
 - [ ] $u = xe^{3x}$, $dv = dx$
 - [ ] $u = 3x$, $dv = e^{x}\,dx$
 > With $u = x$, $du = dx$ and $v = \tfrac13e^{3x}$, the new integral $\int \tfrac13e^{3x}\,dx$ is easy, and the answer is $\tfrac13xe^{3x} - \tfrac19e^{3x} + C$. With $u = e^{3x}$ and $dv = x\,dx$, the new integral is $\int \tfrac12x^2\cdot 3e^{3x}\,dx$: the power of $x$ goes up. With $u = xe^{3x}$ and $dv = dx$, the new integral $\int x\big(e^{3x} + 3xe^{3x}\big)\,dx$ is worse. And $3x\cdot e^x$ is not the integrand at all.
 
-? The best first step for $\displaystyle\int \sin^3 x\cos^2 x\,dx$ is
+? To turn $\displaystyle\int \sin^3 x\cos^2 x\,dx$ directly into a polynomial integral, the step to take is
 - [x] to write $\sin^3 x = \big(1 - \cos^2 x\big)\sin x$ and substitute $u = \cos x$
 - [ ] to use the half-angle identities
 - [ ] to substitute $u = \sin x$
 - [ ] to integrate by parts with $u = \sin^3 x$
 > The power of the sine is odd, so save one $\sin x$ for $du = -\sin x\,dx$ and write the rest in terms of $\cos x$: the integral becomes $-\int \big(1 - u^2\big)u^2\,du$. The half-angle identities are for even powers. $u = \sin x$ needs a spare factor $\cos x$ with the rest even, but the power of the cosine here is even. Parts could work only with much more effort.
 
-? Which substitution suits $\displaystyle\int \frac{dx}{x^2\sqrt{x^2 + 16}}$?
+? In $\displaystyle\int \frac{dx}{x^2\sqrt{x^2 + 16}}$, which substitution makes $\sqrt{x^2 + 16}=4\sec\theta$ for $-\pi/2<\theta<\pi/2$?
 - [ ] $x = 4\sin\theta$
 - [ ] $x = 4\sec\theta$
 - [x] $x = 4\tan\theta$
@@ -2112,7 +2112,7 @@ same(nq*(Kq/24)*((bq_ - aq)/nq)**3, Kq*(bq_ - aq)**3/(24*nq**2))
 - [ ] $e^{-2x}$
 > By Liouville's theorem, $e^{-x^2}$ has none; its antiderivatives are $\tfrac{\sqrt\pi}{2}\operatorname{erf} x + C$. The others are elementary: $-\tfrac12e^{-x^2}$ by substitution, $-\big(x^2 + 2x + 2\big)e^{-x}$ by parts twice, and $-\tfrac12e^{-2x}$ from the table.
 
-? If $\abs{f''(x)} \le 3$ on $[0, 2]$, the error bound of Theorem 11.8 for $T_{10}$ is
+? If $f''$ is continuous and $\abs{f''(x)} \le 3$ on $[0, 2]$, the error bound of Theorem 11.8 for $T_{10}$ is
 - [x] $0.02$
 - [ ] $0.01$
 - [ ] $0.2$

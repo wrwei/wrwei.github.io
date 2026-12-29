@@ -24,7 +24,7 @@ C(s)=k_p+\frac{k_i}{s}+k_ds.
 $$
 Tuning rules and many products write the same controller in the **standard form** $K\big(1+1/(T_is)+T_ds\big)$, with an **integral time** $T_i$ and a **derivative time** $T_d$; then $k_p=K$, $k_i=K/T_i$ and $k_d=KT_d$.
 
-**Proportional.** The proportional term pushes in proportion to the present error. On its own it leaves an error whenever the plant has a finite DC gain: [Module 3](module_03_EN.html#routh)'s cruise controller with $k_p=540$ settled 10% short, because a constant force needs a constant error to produce it. A stable loop under a unit step leaves the error $S(0)=1/(1+L(0))$. A larger $k_p$ shrinks that error, makes the loop faster and drives the actuator harder, but never removes the error (Exercise 4.1).
+**Proportional.** The proportional term pushes in proportion to the present error. On its own it leaves an error whenever the plant has a finite DC gain: [Module 3](module_03_EN.html#routh)'s cruise controller with $k_p=540$ settled 10% short, because a constant force needs a constant error to produce it. A stable loop under a unit step leaves the error $S(0)=1/(1+L(0))$. For this car a larger $k_p$ shrinks that error, makes the loop faster and drives the actuator harder, but never removes the error (Exercise 4.1).
 
 **Integral.** The integral term adds up the past error, and the argument that it removes the error is short. Assume the error and the integrator state both settle, with $\dot I=k_i e$ and $k_i>0$. If $e$ tended to a nonzero limit, $\dot I$ would eventually keep one sign and stay away from zero, contradicting convergence of $I$. So the steady error vanishes. This covers steps in the reference and constant disturbances in an internally stable linear loop. A saturated actuator with a frozen integral can leave a persistent error. The price is a pole at $s=0$ in the controller, and integral action without enough damping makes a loop oscillate: Module 1's autoscaler, all integral, oscillates in continuous time for every $k_i>0$.
 
@@ -82,7 +82,7 @@ rounds(100*exp(-pi*z_c_/sqrt(1 - z_c_**2)), "4.60")
 ```
 :::
 
-The zero can be moved without moving the poles. Weight the reference in the proportional term, $u=k_p(br-y)+k_i\int(r-y)\,dt$: with $b=0$ the closed loop becomes $T(s)=300/(1{,}200s^2+840s+300)$, the standard form with $\zeta=0.7$ and $\omega_n=0.5$ rad/s, which overshoots by 4.60%. This **setpoint weighting** changes only the response to the reference, since a disturbance does not pass through $r$; it does for the proportional term what a derivative on the measurement (next section) does for the derivative. The library's `PID` keeps $b=1$.
+The zero can be moved without moving the poles. Weight the reference in the proportional term, $u=k_p(\beta r-y)+k_i\int(r-y)\,dt$: with $\beta=0$ the closed loop becomes $T(s)=300/(1{,}200s^2+840s+300)$, the standard form with $\zeta=0.7$ and $\omega_n=0.5$ rad/s, which overshoots by 4.60%. This **setpoint weighting** changes only the response to the reference, since a disturbance does not pass through $r$; it does for the proportional term what a derivative on the measurement (next section) does for the derivative. The library's `PID` keeps $\beta=1$.
 ```check
 bw_ = symbols('b_w', nonnegative=True)
 Pw_ = 1/(m_c_*s + b_c_)
@@ -105,9 +105,9 @@ With $k_p=0$ this is $s^2+0.2$, with roots $\pm0.4472j$: Module 1's undamped osc
 $$
 k_p=\frac{2\times0.7\times0.4472}{10}=0.0626,
 $$
-and the poles move to $-0.3130\pm0.3194j$. Whatever the gains, a settled loop has $q'=0$, so $n=\lambda/\mu=90/10=9$ replicas, and a constant integral, so $q=20$.
+and the poles move to $-0.3130\pm0.3194j$. With an active integrator and $k_i>0$, a settled loop has $q'=0$, so $n=\lambda/\mu=90/10=9$ replicas, and a constant integral, so $q=20$.
 
-An autoscaler runs once a second. Sampled with $h=1$ s, the controller measures the queue and changes the replica count by $n_k=n_{k-1}+k_p(e_k-e_{k-1})+k_ihe_k$, with $e_k=q_k-20$; then the queue moves on, $q_{k+1}=\max\big(0,\,q_k+h(\lambda-\mu n_k)\big)$. This **incremental form** is how an autoscaler naturally writes a PI controller. Without the proportional term its eigenvalues have modulus exactly 1, which is why Module 1's swing neither grows nor dies away; with $k_p=0.0626$ the modulus is 0.6115. After the arrivals step from 60 to 90 requests per second, the queue peaks at 55.22 two seconds later (the continuous model of Exercise 4.2 peaks at 50.76; sampled, the controller first sees the step a second after it) and stays within 1 of its target from 10 s after the step, and the replicas peak at 9.793 and settle at 9.0000 with the queue at 20.0000. Without the proportional term the swing never ends: the floor at 0 trims it until the queue just touches 0, and it then repeats between 0 and 40, with the replicas between 8.1 and 9.9. Real replicas also come in whole numbers. Serve with the nearest whole number and raise the arrivals to 95 requests per second, which would need 9.5 replicas, and the loop has no steady state left: in the compute block it changes between 9 and 10 replicas 100 times in 200 s, with the queue between 15 and 25. Kubernetes' tolerance band, which Module 7 reads as a dead zone, is one cure.
+An autoscaler runs once a second. Sampled with $h=1$ s, the controller measures the queue and changes the replica count by $n_k=n_{k-1}+k_p(e_k-e_{k-1})+k_ihe_k$, with $e_k=q_k-20$; then the queue moves on, $q_{k+1}=\max\big(0,\,q_k+h(\lambda-\mu n_k)\big)$. This **incremental form** is how an autoscaler naturally writes a PI controller. Without the proportional term its eigenvalues have modulus exactly 1, which is why Module 1's swing neither grows nor dies away; with $k_p=0.0626$ the modulus is 0.6115. After the arrivals step from 60 to 90 requests per second, the queue peaks at 55.22 two seconds later (the continuous model of Exercise 4.2 peaks at 50.76; sampled, the controller first sees the step a second after it) and stays within 1 of its target from 10 s after the step, and the replicas peak at 9.793 and settle at 9.0000 with the queue at 20.0000. Without the proportional term the swing never ends: the floor at 0 trims it until the queue just touches 0, and it then repeats between 0 and 40, with the replicas between 8.1 and 9.9. Real replicas also come in whole numbers. Serve with the nearest whole number and raise the arrivals to 95 requests per second, which would need 9.5 replicas, and the loop has no steady state left: in the compute block it changes between 9 and 10 replicas 100 times in 200 s, with the queue between 15 and 25. Kubernetes' tolerance band, which Module 7 reads as a dead zone, can reduce switching. Holding a positive queue constant at this load would still require fractional service capacity.
 
 Rising load is another matter. The arrivals enter at the queue's input, where only the controller's integrator counts. If they keep rising by $a=0.1$ requests per second every second, the queue error's transform $s\Lambda(s)/(s^2+\mu k_ps+\mu k_i)$ with $\Lambda=a/s^2$ gives a final error of $a/(\mu k_i)=0.5$, and the simulated queue settles at 20.5000.
 ```check
@@ -184,7 +184,7 @@ Five decisions are written into it.
 2. **When the integral is updated.** `PID` adds $k_ihe$ after computing the output, so the output at step $k$ uses the errors up to step $k-1$; the incremental form of the autoscaler includes the current error. While $h$ is small against the loop's time scale the difference does not matter. The autoscaler samples once a second against $\omega_n=0.447$ rad/s, and there it does. With the integral alone, the incremental form's eigenvalues have modulus 1 and `PID`'s 1.0954, so with `PID` the oscillation grows by 9.5% every second; with $k_p=0.0626$ the moduli are 0.6115 and 0.7576. The two orderings differ by exactly $hk_i$ of proportional gain: the incremental form with $k_p$ is `PID` with $k_p+hk_i$ (Exercise 4.3), so pass that to `PID` to reproduce it. Sampling more slowly costs more. With these gains the incremental form is unstable for any $h$ above 2.33 s, where an eigenvalue reaches $-1$ and the replica count alternates from sample to sample; Kubernetes' autoscaler runs every 15 s (`config/v1alpha1/defaults.go` in its `pkg/controller/podautoscaler`). Module 7 designs sampled loops exactly.
 3. **Saturation and windup.** Every actuator has limits: an engine's force, a replica cap, a CPU's power budget. While the output is clipped the loop is effectively open, but a plain integral keeps adding the error. If the integral builds up beyond the value needed to hold the new target, reaching equilibrium requires an error of the opposite sign. For an upward step that means overshoot. This is **integral windup**. **Clamping**, also called conditional integration, is the simplest cure: freeze the integral while the output is saturated and the error pushes it further into saturation. `PID` clamps unless `anti_windup=False`. Its test assumes that more output raises the measurement. For a loop that acts the other way, such as replicas against a queue, negate the reference and the measurement ($r=-20$, $y=-q$), not the gains: with negative gains the clamp freezes the integral exactly when it should unwind, and a capped autoscaler stays at its cap. Another common cure, back-calculation, bleeds the integral by the amount the output was clipped.
 4. **Derivative kick.** A derivative of the error turns a step in the reference into an impulse; in discrete time, a spike of $k_d\Delta r/h$ in the output for one sample. Since $de/dt=-dy/dt$ whenever $r$ is constant, a derivative on the measurement, $-k_d\,dy/dt$, responds to disturbances exactly as before and ignores reference steps. `PID` does this.
-5. **A derivative filter.** Measurement noise of standard deviation $\sigma$ makes the difference $(y_k-y_{k-1})/h$ vary with standard deviation $\sqrt2\,\sigma/h$. A first-order filter, $k_ds/(T_fs+1)$, caps the derivative's gain at high frequencies at $k_d/T_f$. Discretised with a backward difference, it is `PID`'s update $D\leftarrow\big(T_fD-k_d(y_k-y_{k-1})\big)/(T_f+h)$.
+5. **A derivative filter.** Uncorrelated measurement noise samples of standard deviation $\sigma$ makes the difference $(y_k-y_{k-1})/h$ vary with standard deviation $\sqrt2\,\sigma/h$. A first-order filter, $k_ds/(T_fs+1)$, caps the derivative's gain at high frequencies at $k_d/T_f$. Discretised with a backward difference, it is `PID`'s update $D\leftarrow\big(T_fD-k_d(y_k-y_{k-1})\big)/(T_f+h)$.
 ```check
 hh_, mm_, kk_ = 1, 10, Rational(2, 100)
 kpz_ = 2*Rational(7, 10)*sqrt(mm_*kk_)/mm_
@@ -236,7 +236,7 @@ same(Rational(1, 1)/(0 + 1)**3, 1)
 :::
 
 ::: widget name=pid
-The widget runs this section's `PID`, with $T_f=0.1$ s, at $h=0.01$ s for 30 s against a unit step. With the defaults (the first-order plant $1/(5s+1)$, Kp = 2, Ki = 1) the overshoot is 11.54% and the response settles in 11.42 s. Set Ki to 0: the final error becomes 0.333, the type-0 error $1/(1+L(0))=1/(1+2)$ of the first section, and the response never settles at 1. Restore Ki = 1, tick "Actuator limit" and set umax to 1.5: with anti-windup on, the overshoot is 5.35% and settling takes 12.36 s; untick "Anti-windup" and the overshoot rises to 23.92%, with settling after 15.06 s. Then untick the limit and choose the integrator, which behaves like a queue. With Kp = 2 and Ki = 1 the closed-loop polynomial is $s^2+2s+1$, a double pole at $-1$ and a damping ratio of exactly 1, yet the response overshoots by 13.67%. Which part of the controller causes that, and where does it sit in the s-plane? Finally tick "Load disturbance at 15 s" and watch the integral term bring the output back.
+The widget runs this section's `PID`, with $T_f=0.1$ s, at $h=0.01$ s for 30 s against a unit step. With the defaults (the first-order plant $1/(5s+1)$, Kp = 2, Ki = 1) the overshoot is 11.54% and the response settles in 11.42 s. Set Ki to 0: the absolute error at 30 s reads 0.333, the type-0 error $1/(1+L(0))=1/(1+2)$ of the first section, and the response never settles at 1. Restore Ki = 1, tick "Actuator limit" and set umax to 1.5: with anti-windup on, the overshoot is 5.35% and settling takes 12.36 s; untick "Anti-windup" and the overshoot rises to 23.92%, with settling after 15.06 s. Then untick the limit and choose the integrator, which behaves like a queue. With Kp = 2 and Ki = 1 the continuous closed-loop polynomial is $s^2+2s+1$, a double pole at $-1$ and a damping ratio of exactly 1, yet the continuous response overshoots by 13.53% and the sampled response by 13.67%. Which part of the controller causes that, and where does it sit in the s-plane? Finally tick "Load disturbance at 15 s" and watch the integral term bring the output back.
 :::
 
 ## Tuning rules {#tuning}
@@ -293,7 +293,7 @@ holds(Rational(35, 10) < Rational(380, 105) < Rational(45, 10) and Rational(35, 
 ```
 :::
 
-The same rule fits the widget's first-order plant with a 1 s delay, $e^{-s}/(5s+1)$, whose model is exact: $k=1$, $\tau_1=5$, $\theta=1$. SIMC with $\tau_c=1$ gives $K=5/2=2.5$ and $T_i=\min(5,8)=5$ s, so Kp = 2.5 and Ki = 0.5. Enter them in the widget: the overshoot falls from 35.05% with the defaults to 4.21%, and the response settles in 6.10 s instead of 14.50 s. Rules are a start, not an end. Module 6 measures what margins they leave, and Module 12 fits a model to data before it tunes.
+The same rule fits the widget's first-order plant with a 1 s delay, $e^{-s}/(5s+1)$, whose model is exact: $k=1$, $\tau_1=5$, $\theta=1$. SIMC with $\tau_c=1$ gives $K=5/2=2.5$ and $T_i=\min(5,8)=5$ s, so Kp = 2.5 and Ki = 0.5. Reset the widget, choose the delayed first-order plant and enter those gains. The overshoot falls from 35.05% with the defaults to 4.21%, and the response settles in 6.10 s instead of 14.50 s. Rules are a start, not an end. Module 6 measures what margins they leave, and Module 12 fits a model to data before it tunes.
 ```check
 same(Rational(5, 1)/(1 + 1), Rational(5, 2))
 same(Min(5, 4*(1 + 1)), 5)
@@ -333,10 +333,13 @@ def c2d_zoh(A, B, h):
 
 def step_metrics(t, y, yss=None, settle=0.02):
     """Rise time (10% to 90%), overshoot in percent, peak time and settling time (last exit from a band of
-    +/- settle around the final value), with linear interpolation between samples. yss defaults to y[-1].
-    The rise time is nan if the response never reaches 90% of yss."""
+    +/- settle around the final value), with rise crossings interpolated between samples. yss defaults to y[-1].
+    For steps from zero, a missed 90% threshold or a final sample outside the band gives nan
+    for rise or settling time respectively. Relative step metrics require nonzero yss."""
     t, y = np.asarray(t, dtype=float), np.asarray(y, dtype=float)
     yss = y[-1] if yss is None else yss
+    if yss == 0:
+        return {"rise": math.nan, "overshoot": math.nan, "peak_time": math.nan, "settling": math.nan, "final": yss}
 
     def first_crossing(level):
         reached = y >= level if yss > 0 else y <= level
@@ -349,9 +352,10 @@ def step_metrics(t, y, yss=None, settle=0.02):
 
     rise = first_crossing(0.9 * yss) - first_crossing(0.1 * yss)
     kpeak = int(np.argmax(y)) if yss > 0 else int(np.argmin(y))
-    overshoot = max(0.0, (y[kpeak] - yss) / abs(yss) * 100)
+    overshoot = max(0.0, (y[kpeak] - yss) / yss * 100)
     outside = np.nonzero(np.abs(y - yss) > settle * abs(yss))[0]
-    settling = 0.0 if len(outside) == 0 else (t[min(outside[-1] + 1, len(t) - 1)])
+    ksettle = 0 if len(outside) == 0 else outside[-1] + 1
+    settling = t[ksettle] if ksettle < len(t) else math.nan
     return {"rise": rise, "overshoot": overshoot, "peak_time": t[kpeak], "settling": settling, "final": yss}
 
 
@@ -740,7 +744,7 @@ print(f"      in continuous time the overshoot is exp(-2) = {100 * math.exp(-2):
 ```
 :::
 
-The closed-loop poles agree three ways for both PI designs, and both remove the steady-state error: the cruise controller's to below $10^{-6}$ after 40 s, the autoscaler's exactly, at 9 replicas and a queue of 20. The sampled autoscaler's eigenvalues have modulus exactly 1 without a proportional term, Module 1's swing that never dies away, and 0.6115 with it; `PID`'s way of updating the integral would turn the undamped oscillation into a growing one. Clamping cuts the cruise controller's overshoot from 55.26% to 3.02%. The derivative on the measurement removes the kick, and the filter cuts the noise in the output by a factor of 12. Of the tuning rules, SIMC's is the one that does not ring, at the price of a slower rise.
+The closed-loop poles agree three ways for both PI designs, and both remove the steady-state error: the cruise controller's to below $10^{-6}$ after 40 s, the autoscaler's exactly, at 9 replicas and a queue of 20. The sampled autoscaler's eigenvalues have modulus exactly 1 without a proportional term, Module 1's swing that never dies away, and 0.6115 with it; `PID`'s way of updating the integral would turn the undamped oscillation into a growing one. Clamping cuts the cruise controller's overshoot from 55.26% to 3.02%. The derivative on the measurement removes the kick, and the filter cuts the noise in the output by a factor of 12. Of the tuning rules, SIMC's produces the least overshoot here, at the price of a slower rise.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -816,13 +820,13 @@ Sample the autoscaler with `PID`'s ordering instead of the incremental form: $n_
 $$
 M=\begin{bmatrix}1-h\mu k_p&-h\mu\\hk_i&1\end{bmatrix},
 $$
-and that the incremental form gives the same matrix with $-h^2\mu k_i$ added to the top-left entry. (b) Show that $\det M=1-h\mu k_p+h^2\mu k_i$, and that when the eigenvalues are complex their modulus is $\sqrt{\det M}$. (c) With $h=1$ s, $\mu=10$ and $k_i=0.02$, the eigenvalues are complex for $k_p<0.0894$. For which $k_p$ is `PID`'s loop stable there? What $k_p$ gives it the modulus that the incremental form has with $k_p=0.0626$?
+and that the incremental form gives the same matrix with $-h^2\mu k_i$ added to the top-left entry. (b) Show that $\det M=1-h\mu k_p+h^2\mu k_i$, and that when the eigenvalues are complex their modulus is $\sqrt{\det M}$. (c) With $h=1$ s, $\mu=10$ and $k_i=0.02$, the eigenvalues are complex for $0\le k_p<0.0894$. For which $k_p$ is `PID`'s loop stable there? What $k_p$ gives it the modulus that the incremental form has with $k_p=0.0626$?
 ::: solution
 (a) In deviations from the balance, $e_{k+1}=e_k-h\mu(n_k-n_0)=e_k-h\mu(k_pe_k+I_k)$, which is the first row, and $I_{k+1}=I_k+hk_ie_k$ is the second. The incremental form's output uses the integral after this sample's error is added, $I_k+hk_ie_k$, so $e_{k+1}$ gains $-h^2\mu k_ie_k$.
 
 (b) $\det M=(1-h\mu k_p)\cdot1-(-h\mu)(hk_i)=1-h\mu k_p+h^2\mu k_i$. A real matrix's complex eigenvalues come as a conjugate pair $z,\bar z$, and $\det M=z\bar z=|z|^2$.
 
-(c) The loop is stable when $|z|<1$, that is $1-10k_p+0.2<1$, so $k_p>hk_i=0.02$, whereas the incremental form's determinant, $1-h\mu k_p$, is below 1 for every $k_p>0$. With $k_p=0.0626$ the incremental modulus is $\sqrt{0.3739}=0.6115$, and `PID` matches it when $1.2-10k_p=0.3739$, at $k_p=0.0826$: exactly $0.0626+hk_i$. The match is more than a modulus. The incremental form's output is
+(c) The loop is stable when $|z|<1$, that is $1-10k_p+0.2<1$, so $k_p>hk_i=0.02$, whereas the incremental form's determinant, $1-h\mu k_p$, is below 1 for every $k_p>0$. Using the unrounded design gain $k_p=1.4\sqrt{0.2}/10\approx0.0626$ the incremental modulus is $\sqrt{0.3739}=0.6115$, and `PID` matches it when $1.2-10k_p=0.3739$, at $k_p=0.0826$: exactly $0.0626+hk_i$. The match is more than a modulus. The incremental form's output is
 $$
 \begin{aligned}
 n_k&=n_0+k_pe_k+k_ih\textstyle\sum_{j\le k}e_j\\

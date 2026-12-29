@@ -285,7 +285,7 @@ same((x**2-2).subs(x,0),-2); same(diff(x**2-2,x).subs(x,0),0)
 
 当 $x$ 趋近于 $2$ 时，$(x^2+1)/x$ 趋近于 $5/2$。导数的商为 $2x$，其趋近于 $4$。
 
-只有在规则涵盖的不定型情况下才能使用导数商，并且要检查其假设条件。非零有限分母的极限允许直接代入。[小节 7.5](module_07_ZH.html#lhopital)
+只有在规则涵盖的不定型情况下才能使用导数商，并且要检查其假设条件。若分子和分母在该点都连续，且分母在该点不为零，就可以直接代入。[小节 7.5](module_07_ZH.html#lhopital)
 
 ```check
 limit_is((x**2+1)/x,x,2,Rational(5,2)); limit_is(diff(x**2+1,x)/diff(x,x),x,2,4)
@@ -465,7 +465,7 @@ same(solve(2*x-1,x),[S.Half]); same(integrate(2*x-1,(x,0,1)),0); same(integrate(
 
 ### 用内外半径之差的平方计算圆环面积 {#squaring-the-difference-of-the-washer-radii}
 
-外半径为 $3$，内半径为 $1$，则环形区域的面积为 $8\pi$。半径差的平方得到 $4\pi$。
+外半径为 $3$，内半径为 $1$，则环形区域的面积为 $8\pi$。若把半径差当作圆盘半径，就会误得 $\pi(3-1)^2=4\pi$。
 
 在积分横截面积之前，先计算外圆盘面积并减去内圆盘面积。[第 12.3 节](module_12_ZH.html#volumes)
 
@@ -475,7 +475,7 @@ same(pi*(3**2-1**2),8*pi); same(pi*(3-1)**2,4*pi)
 
 ### 用阶梯步长近似弧长 {#approximating-arc-length-with-staircase-steps}
 
-从 $(0,0)$ 到 $(1,1)$ 的由水平和垂直步长组成的阶梯，其长度为 $2$，无论步长多小。直线段的长度为 $\sqrt2$。
+从 $(0,0)$ 到 $(1,1)$ 的只向右或向上走的阶梯，其长度为 $2$，无论步长多小。直线段的长度为 $\sqrt2$。
 
 用弦线近似曲线，然后取极限。对于连续可导的图形，使用 $ds=\sqrt{1+(f'(x))^2}\,dx$ 并增加 $x$。[第 12.5 节](module_12_ZH.html#arc-length)
 
@@ -537,7 +537,7 @@ mu_m=exp(2*t); same(diff(Rational(3,2),t)+2*Rational(3,2),3); same(diff(mu_m*Rat
 
 对于 $y''-2y'+y=0$，特征根 $1$ 是重复的。两个 $e^t$ 的副本只给出一个独立的常数。函数 $te^t$ 给出第二个解。
 
-对于常系数二阶方程中的重复根 $r$，使用 $e^{rt}$ 和 $te^{rt}$。[小节 13.8](module_13_ZH.html#second-order)
+对于二阶常系数齐次线性方程的特征方程重根 $r$，使用 $e^{rt}$ 和 $te^{rt}$。[小节 13.8](module_13_ZH.html#second-order)
 
 ```check
 same(factor(r**2-2*r+1),(r-1)**2); same([diff(F,t,2)-2*diff(F,t)+F for F in (exp(t),t*exp(t))],[0,0]); same(wronskian([exp(t),t*exp(t)],t).subs(t,0),1)
@@ -647,7 +647,7 @@ same(diff(exp(x),x,2).subs(x,0),1); same(diff(x**2,x,2).subs(x,0),2); same(diff(
 
 ### 把首个舍去项当作通用的误差上界 {#taking-the-first-omitted-term-as-a-universal-error-bound}
 
-对于 $e^x$ 在 $x=1$ 处，常数泰勒近似为 $1$。下一项是 $1$，但误差 $e-1$ 超过它。
+对于 $e^x$ 在 $x=1$ 处，以零为中心的零次泰勒近似为 $1$。下一项是 $1$，但误差 $e-1$ 超过它。
 
 在区间上对所需的导数进行界估计，并应用泰勒不等式。下一项的界需要单独的结果，例如交替级数估计。[第15.5节](module_15_ZH.html#taylor-theorem)
 
@@ -741,7 +741,7 @@ F_m=x**2+y**2; same(diff(F_m,x).subs({x:1,y:1})*1,2); same(F_m.subs({x:2,y:1})-F
 
 对于 $f(x,y)=x$ 方向为 $\langle3,4\rangle$ 的方向导数，单位距离的变化率是 $3/5$。将其梯度与原向量点乘得到 $3$。
 
-在取方向向量与梯度点乘之前，先将其归一化。[小节 17.6](module_17_ZH.html#gradient)
+对于可微函数，在用非零方向向量与梯度做点积之前，先将其归一化。[小节 17.6](module_17_ZH.html#gradient)
 
 ```check
 v_m=Matrix([3,4]); g_m=Matrix([1,0]); same([v_m.norm(),g_m.dot(v_m/v_m.norm()),g_m.dot(v_m)],[5,Rational(3,5),3])

@@ -133,7 +133,7 @@ $$\mathcal L(\beta)=\sum_{i=1}^n\left[\log(1+e^{x_i^\top\beta})-y_i x_i^\top\bet
 
 设 $X$ 满列秩，误差均值为零且协方差为 $\sigma^2I$。代入 $y=X\beta+\varepsilon$ 得 $\hat\beta=\beta+(X^\top X)^{-1}X^\top\varepsilon$。利用协方差的线性变换公式可得
 $$\mathbb E[\hat\beta\mid X]=\beta,\qquad \operatorname{Cov}(\hat\beta\mid X)=\sigma^2(X^\top X)^{-1}.$$
-当 $n>d$ 时，令 $P$ 为到 $X$ 的列空间的正交投影。残差 $r=(I-P)\varepsilon$ 的协方差为 $\sigma^2(I-P)$，均值为零。因此 $\mathbb E[\lVert r\rVert^2\mid X]=\sigma^2\operatorname{tr}(I-P)=(n-d)\sigma^2$，可见 $\lVert r\rVert^2/(n-d)$ 无偏。残差在正交方向上的分量互不相关。独立性还需要联合高斯性等额外条件，联合高斯性也支持精确的 $t$ 区间。
+当 $n>d$ 时，令 $P$ 为到 $X$ 的列空间的正交投影。残差 $r=(I-P)\varepsilon$ 的协方差为 $\sigma^2(I-P)$，均值为零。因此 $\mathbb E[\lVert r\rVert^2\mid X]=\sigma^2\operatorname{tr}(I-P)=(n-d)\sigma^2$，可见 $\lVert r\rVert^2/(n-d)$ 无偏。取残差子空间 $\ker X^\top$ 中相互正交的向量 $u,v$。由于 $\sigma^2u^\top(I-P)v=\sigma^2u^\top v=0$，投影 $u^\top r$ 与 $v^\top r$ 不相关。独立性还需要联合高斯性等额外条件，联合高斯性也支持精确的 $t$ 区间。
 
 截距列使精确无约束最小二乘残差和零，Xᵀr=0 可检查正规方程。拟合后残差一般相关，不能把原观测误差独立条件错误用于每个残差。查看残差与拟合值、特征、组、时间的关系，找均值、尺度或依赖错配。小训练残差不证明正确噪声、区间校准或未来准确。
 
@@ -341,7 +341,7 @@ $\sqrt n(\bar X-\mu)/\sigma$ 为标准高斯，绝对分位事件概率 1−α�
 ? p 值是哪一个量？
 - [ ] 自动 P(H₀|数据)
 - [ ] 精确观测数据概率
-- [x] 带有效性条件的指定原假设尾
+- [x] 在有效性假设成立时，按指定检验统计量和尾部定义计算的原假设下的尾概率
 > 须说明统计量、极端规则、原假设与设计。
 
 ? 未拒绝对相等建立什么？

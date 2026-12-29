@@ -1719,7 +1719,7 @@ same(w1*xv + b1, Rational(268, 100)); same(w1*(w1*xv + b1) + b1, Rational(5704, 
 - [ ] $(0, 0)$
 > $\nabla f(1, 2) = \langle 2, 4\rangle$, so the new point is $(1, 2) - 0.25\,\langle 2, 4\rangle = (0.5, 1)$. $(1.5, 3)$ adds $\eta\nabla f$ and climbs uphill; $(0.75, 1.75)$ subtracts $\eta$ itself instead of $\eta\nabla f$; $(0, 0)$, the minimum, is where one step with $\eta = 0.5$ would land.
 
-? In a backward pass, a node $v$ whose value is used by two later nodes $c_1$ and $c_2$ gets the adjoint
+? In a backward pass, a node $v$ whose value is used directly by exactly two later nodes $c_1$ and $c_2$ gets the adjoint
 - [ ] $\bar c_1\,\dfrac{\partial c_1}{\partial v}\cdot\bar c_2\,\dfrac{\partial c_2}{\partial v}$
 - [ ] the larger of $\bar c_1$ and $\bar c_2$
 - [ ] $\bar c_1\,\dfrac{\partial c_1}{\partial v}$, from the first of the two children only

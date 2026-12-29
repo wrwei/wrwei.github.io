@@ -2007,7 +2007,7 @@ holds(16*Rational(1, 5)**17/17 > Rational(1, 10**12)); holds(16*Rational(1, 5)**
 :::
 ::::
 
-:::: exercise 牛顿法收敛于二次速度 {#ex-15-12} ★★★
+:::: exercise 牛顿法的二次收敛性 {#ex-15-12} ★★★
 证明定理 7.3。设 $f(r) = 0$，设 $f'$ 和 $f''$ 在包含 $r$ 的开区间上连续，且 $f'(r) \ne 0$。
 
 - (a) 证明存在数 $\delta > 0$ 和 $K \ge 0$ 满足 $K\delta \le \tfrac12$，使得 $f'(x) \ne 0$ 和 $\abs{\dfrac{f''(c)}{2f'(x)}} \le K$ 对所有 $x$ 和 $c$ 在 $[r - \delta, r + \delta]$ 中成立。
@@ -2015,13 +2015,13 @@ holds(16*Rational(1, 5)**17/17 > Rational(1, 10**12)); holds(16*Rational(1, 5)**
 - (c) 推出 $e_{n+1}/e_n^2 \to f''(r)/\big(2f'(r)\big)$，如果没有任何 $x_n$ 等于 $r$。
 
 ::: solution
-**(a)** 由于 $f'$ 在 $r$ 和 $f'(r) \ne 0$ 处连续，存在一个 $\delta_1 > 0$ 使得 $\abs{f'(x) - f'(r)} < \tfrac12\abs{f'(r)}$，因此 $\abs{f'(x)} > \tfrac12\abs{f'(r)} > 0$，对于 $\abs{x - r} \le \delta_1$（取 $\delta_1$ 足够小，使得这个闭区间包含在假设的开区间内）。在闭区间 $[r - \delta_1, r + \delta_1]$ 上，连续函数 $\abs{f''}$ 有最大值 $B$，根据极值定理（模块 3）。因此对于 $x$ 和 $c$ 在该区间内
+**(a)** 由于 $f'$ 在 $r$ 处连续且 $f'(r) \ne 0$，存在一个 $\delta_1 > 0$ 使得 $\abs{f'(x) - f'(r)} < \tfrac12\abs{f'(r)}$，因此 $\abs{f'(x)} > \tfrac12\abs{f'(r)} > 0$，对于 $\abs{x - r} \le \delta_1$（取 $\delta_1$ 足够小，使得这个闭区间包含在假设的开区间内）。在闭区间 $[r - \delta_1, r + \delta_1]$ 上，连续函数 $\abs{f''}$ 有最大值 $B$，根据极值定理（模块 3）。因此对于 $x$ 和 $c$ 在该区间内
 
 $$\begin{aligned} \abs{\frac{f''(c)}{2f'(x)}} &\le \frac{B}{2\cdot\tfrac12\abs{f'(r)}} \\ &= \frac{B}{\abs{f'(r)}} = K. \end{aligned}$$
 
 如果 $K = 0$，取 $\delta = \delta_1$；否则取 $\delta$ 为 $\delta_1$ 和 $\dfrac{1}{2K}$ 中较小者。一个更小的区间保持这两个性质，并且 $K\delta \le \tfrac12$。
 
-**(b)** 使用模块 7 的约定 $e_n = x_n - r$，即精确值减去近似值的反向。通过 $n$ 上的归纳法，证明 $\abs{e_n} \le \delta$ 并且 $x_{n+1}$ 是定义的，具有 $\abs{e_{n+1}} \le \tfrac12\abs{e_n}$。假设 $\abs{e_n} \le \delta$，正如 $n = 0$ 所示。那么 $x_n$ 位于 $[r - \delta, r + \delta]$ 中，因此 $f'(x_n) \ne 0$ 且牛顿步长给出 $x_{n+1}$。如果 $x_n = r$，则每个后续迭代都是 $r$，并且两边的界都为 0。否则，恒等式在 $c_n$ 之间成立，即在 $x_n$ 和 $r$ 之间，因此也包含在该区间内，所以
+**(b)** 使用模块 7 的约定 $e_n = x_n - r$，即精确值减去近似值的反向。通过 $n$ 上的归纳法，证明 $\abs{e_n} \le \delta$ 并且 $x_{n+1}$ 是定义的，具有 $\abs{e_{n+1}} \le \tfrac12\abs{e_n}$。假设 $\abs{e_n} \le \delta$，正如 $n = 0$ 所示。那么 $x_n$ 位于 $[r - \delta, r + \delta]$ 中，因此 $f'(x_n) \ne 0$ 且牛顿步长给出 $x_{n+1}$。如果 $x_n = r$，则每个后续迭代都是 $r$，并且两边的界都为 0。否则，恒等式中的 $c_n$ 位于 $x_n$ 和 $r$ 之间，因此也在上述区间内。所以
 
 $$\begin{aligned} \abs{e_{n+1}} &\le K e_n^2 = (K\abs{e_n})\,\abs{e_n} \\ &\le K\delta\,\abs{e_n} \le \tfrac12\abs{e_n} \le \delta. \end{aligned}$$
 

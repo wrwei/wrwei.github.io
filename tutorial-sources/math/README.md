@@ -76,6 +76,13 @@ parity, generated plots and desktop/mobile layouts. It uses a temporary
 HTTP server and a fresh headless browser profile. Set `MATH_BROWSER_PATH` when
 Chrome/Edge/Chromium is installed elsewhere.
 
+The Linear Algebra, Control Theory and Maths for AI and LLMs builds also copy
+`assets/widgets.js`. After changing it, rebuild those courses and run
+`node tutorial-sources/math/tools/check-shared-widgets.mjs` from the repository
+root. Pass the built site's `tutorials` directory as an argument to test those
+copies instead of the ones in `docs/tutorials`. This check uses the Calculus
+browser dependencies and accepts `CHROME_PATH`.
+
 To validate the complete built site, first run the strict MkDocs build, then set
 `MATH_SITE_ROOT` to its output directory before running `validate.mjs`. Without
 that variable, validation serves the documentation sources and resolves MkDocs

@@ -18,7 +18,7 @@ P(y_w\succ y_l)=\sigma(r_w-r_l),\qquad \sigma(z)=\frac1{1+e^{-z}}.
 $$
 For independent comparisons we fit the model by maximising the log-likelihood $\sum\ln\sigma(r_w-r_l)$ of the observed choices. Only differences enter. Connect two answers if they are compared. Given the model's comparison probabilities, the log odds determine each edge difference. Adding differences along paths identifies all rewards up to one additive constant per connected component. Finite data need care. If $a$ always beats $b$ in their only comparisons, the two-answer likelihood keeps increasing as $r_a-r_b\to\infty$.
 
-There is also a limitation of the model itself. No single score can make $a$ beat $b$, $b$ beat $c$ and $c$ beat $a$, each more than half the time.
+There is also a limitation of the model itself. No single score can make $a$ beat $b$, $b$ beat $c$ and $c$ beat $a$, each more than half the time. Those three probabilities would require $r_a>r_b>r_c>r_a$.
 
 ::: example A difference of one
 If $r_a-r_b=1$, answer $a$ is preferred with probability $\sigma(1)\approx0.731$. A difference of $\ln3\approx1.099$ gives exactly $3/4$: the odds of preferring $a$ are $e^{r_a-r_b}$.
@@ -176,7 +176,7 @@ rounds(exp(-Rational(1,2)), "0.607")
 ## Check yourself {#quiz}
 
 ```quiz
-? What can the Bradley–Terry model identify from preferences alone?
+? Given the exact Bradley–Terry comparison probabilities on each edge, what can we identify?
 - [ ] Each answer's absolute reward
 - [x] Differences of rewards within one connected comparison graph
 - [ ] The probability of each answer

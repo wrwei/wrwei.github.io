@@ -25,7 +25,7 @@ The coefficient of $t$ must vanish. Otherwise, sufficiently small $t$ with the s
 The **quadratic form** of $A$ is $q(\mathbf x)=\mathbf x^\mathsf TA\mathbf x$. In eigenvector coordinates $\mathbf z=Q^\mathsf T\mathbf x$ it becomes $\sum_i\lambda_i z_i^2$. If every eigenvalue is positive, the form is **positive definite**. If all are nonnegative, it is **positive semidefinite**, with a flat direction when one is zero. Applying the same tests to $-A$ identifies negative definite and negative semidefinite forms. Eigenvalues of both signs give an **indefinite** form.
 
 ::: example A rotated bowl
-For $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ the unit directions are $(1,1)^\mathsf T/\sqrt2$ and $(1,-1)^\mathsf T/\sqrt2$, with eigenvalues $3$ and $1$. Its form is $3z_1^2+z_2^2$ in these coordinates. The level curve with value one meets the first axis at distance $1/\sqrt3$ and the second at distance one.
+For $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ a pair of orthonormal eigenvectors is $(1,1)^\mathsf T/\sqrt2$ and $(1,-1)^\mathsf T/\sqrt2$, with eigenvalues $3$ and $1$. Its form is $3z_1^2+z_2^2$ in these coordinates. The level curve with value one meets the first axis at distance $1/\sqrt3$ and the second at distance one.
 ```check
 A10=Matrix([[2,1],[1,2]])
 Q10=Matrix([[1,1],[1,-1]])/sqrt(2)
@@ -52,7 +52,7 @@ print((x.T * A * x)[0])
 ```
 :::
 
-[Control Theory, Module 9](../control/module_09_EN.html#riccati) prices a controller's work with quadratic forms, $\mathbf x^\mathsf TQ\mathbf x$ for a weighted penalty on state deviations and $\mathbf u^\mathsf TR\mathbf u$ for the effort, with $Q$ positive semidefinite and $R$ positive definite, and finds that the least cost from each state is again a quadratic form, $\mathbf x^\mathsf TP\mathbf x$. For a mass pushed by a force, with $Q=I$ and $R=1$, it is $P=\begin{pmatrix}\sqrt3&1\\1&\sqrt3\end{pmatrix}$: positive definite, with the principal directions of the rotated bowl above and eigenvalues $\sqrt3+1$ and $\sqrt3-1$.
+[Control Theory, Module 9](../control/module_09_EN.html#riccati) prices a controller's work with quadratic forms, $\mathbf x^\mathsf TQ\mathbf x$ for a weighted penalty on state deviations and $\mathbf u^\mathsf TR\mathbf u$ for the effort, with $Q$ positive semidefinite and $R$ positive definite, and finds that the least cost from each state is again a quadratic form, $\mathbf x^\mathsf TP\mathbf x$. For the infinite-horizon problem with a unit mass obeying $\ddot y=u$, $Q=I$ and $R=1$, it is $P=\begin{pmatrix}\sqrt3&1\\1&\sqrt3\end{pmatrix}$: positive definite, with the principal directions of the rotated bowl above and eigenvalues $\sqrt3+1$ and $\sqrt3-1$.
 
 ## Exercises {#exercises}
 

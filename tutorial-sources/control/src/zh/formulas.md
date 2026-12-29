@@ -10,7 +10,7 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 回路增益 | $L=PC$ | 在稳态下，$P$ 和 $C$ 分别是被控对象和控制器的稳态增益；模块 3 把它们变成传递函数。 |
 | 扰动下的稳态误差 | $y-r=\dfrac{P\,d}{1+L}$ | 带前馈 $r/P$ 的比例反馈；$d$ 从被控对象的输入端进入；开环时误差为 $P\,d$。 |
 | 模型有误时的误差 | $\dfrac{y-r}{r}=\dfrac{\varepsilon}{1+L_1}$ | 前馈假定被控对象的增益为 $P$，实际为 $P(1+\varepsilon)$；$L_1$ 是真实被控对象的回路增益。 |
-| 灵敏度函数与补灵敏度函数 | $S=\dfrac1{1+L}$，$T=\dfrac L{1+L}$，$S+T=1$；$\dfrac{dT}{T}=S\,\dfrac{dP}{P}$ | 扰动的影响乘以 $S$，传感器的误差乘以 $T$。 |
+| 灵敏度函数与补灵敏度函数 | $S=\dfrac1{1+L}$，$T=\dfrac L{1+L}$，$S+T=1$；$\dfrac{dT}{T}=S\,\dfrac{dP}{P}$ | 扰动的影响乘以 $S$，加性传感器噪声乘以 $-T$。 |
 | 一阶被控对象走一个周期 | $x_{k+1}=a\,x_k+K(1-a)\,u_k$，$a=e^{-h/\tau}$ | $\tau\dot x=-x+Ku$，$u$ 保持 $h$ 不变（零阶保持）；精确。 |
 | 采样的比例回路 | $e_{k+1}=(a-b_hk_p)\,e_k-b_hd_k$；稳定当且仅当 $k_p<(1+a)/b_h$ | $b_h=K(1-a)$，$0<a<1$，$K>0$，$k_p\ge0$；对汽车，$h=1$ s 时 $k_p<2{,}400.5$ N/(m/s)。 |
 | 状态空间模型的精确一步 | $x_{k+1}=A_dx_k+B_du_k$，$A_d=e^{Ah}$，$B_d=\int_0^he^{As}\,ds\,B$ | $\dot x=Ax+Bu$，$u$ 在每个周期 $h$ 内保持不变。 |
@@ -58,7 +58,7 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 可控性格拉姆矩阵 | $AW+WA^{\mathsf T}=-BB^{\mathsf T}$；从静止到 $x$ 的最小输入能量的极限为 $x^{\mathsf T}W^{-1}x$ | $A$ 稳定，系统可控，时域趋于无穷；$W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$。 |
 | 可观测性 | $W_o=\begin{bmatrix}C\\CA\\\vdots\\CA^{n-1}\end{bmatrix}$；可观测当且仅当 $\operatorname{rank}W_o=n$ | $W_o(A,C)=W_c(A^{\mathsf T},C^{\mathsf T})^{\mathsf T}$（对偶性）。 |
 | Ackermann 公式 | $K=\begin{bmatrix}0&\cdots&0&1\end{bmatrix}W_c^{-1}\varphi(A)$ | 单输入，可控；$\varphi$ 是期望的特征多项式，它的根成为 $A-BK$ 的特征值；允许重根。 |
-| 观测器 | $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$，误差 $\dot e=(A-LC)e$；$L^{\mathsf T}$ 等于 $(A^{\mathsf T},C^{\mathsf T})$ 的 Ackermann 增益 | 可观测；误差与 $u$ 和 $x$ 无关；对偶公式要求单输出。 |
+| 观测器 | $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$，误差 $\dot e=(A-LC)e$；$L^{\mathsf T}$ 等于 $(A^{\mathsf T},C^{\mathsf T})$ 的 Ackermann 增益 | 可观测，$y=Cx$。误差与 $u$ 和 $x$ 无关；对偶公式要求单输出。 |
 | 分离原理 | $\begin{bmatrix}A-BK&BK\\0&A-LC\end{bmatrix}$ 的特征值就是 $A-BK$ 和 $A-LC$ 的特征值 | 坐标为 $(x,e)$，$u=-K\hat x$；在离散时间中用 $A_d$、$B_d$ 同样成立；它保证的是极点，不是鲁棒性。 |
 | 线性化的 Gymnasium 步进 | $A_E=I+\tau A$，$B_E=\tau B$ | 欧拉步 $x+\tau f(x,u)$（$\tau=0.02$ s）的精确线性化；保持离散化会给出 $e^{A\tau}$，两者最多相差 0.0032。 |
 
@@ -69,14 +69,14 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 里卡蒂递推 | $K_k=(R+B^\top P_{k+1}B)^{-1}B^\top P_{k+1}A$；$P_k=Q+A^\top P_{k+1}(A-BK_k)$ | $x_{k+1}=Ax_k+Bu_k$，代价为 $\sum(x^\top Qx+u^\top Ru)+x_N^\top Q_fx_N$，从 $P_N=Q_f$ 开始，$Q,Q_f\succeq0$，$R\succ0$；每一步都是价值迭代的一次扫描，且 $V_k(x)=x^\top P_kx$。 |
 | 离散 LQR（DARE） | $P=Q+A^\top PA-A^\top PB(R+B^\top PB)^{-1}B^\top PA$；$K=(R+B^\top PB)^{-1}B^\top PA$ | $Q\ge0$，$R>0$，$(A,B)$ 可镇定且 $(A,Q^{1/2})$ 可检测；$u=-Kx$ 把 $A-BK$ 的每个特征值都放到单位圆之内。 |
 | 连续 LQR（CARE） | $A^\top P+PA-PBR^{-1}B^\top P+Q=0$；$K=R^{-1}B^\top P$ | 条件相同，代价为 $\int_0^\infty(x^\top Qx+u^\top Ru)\,dt$；把 $Q$ 和 $R$ 同时缩放，$K$ 不变。 |
-| 作为李雅普诺夫函数的剩余代价 | $\dot V=-(x^\top Qx+u^\top Ru)$，其中 $V=x^\top Px$；$\int_0^\infty(x^\top Qx+u^\top Ru)\,dt=x_0^\top Px_0$ | 闭环 $u=-Kx$，$P$ 取 CARE 的解；在离散时间中，$V(x_k)-V(x_{k+1})=x_k^\top Qx_k+u_k^\top Ru_k$。 |
+| 作为李雅普诺夫函数的剩余代价 | $\dot V=-(x^\top Qx+u^\top Ru)$，其中 $V=x^\top Px$；$\int_0^\infty(x^\top Qx+u^\top Ru)\,dt=x_0^\top Px_0$ | 正定李雅普诺夫函数要求 $P\succ0$。闭环 $u=-Kx$，$P$ 取 CARE 的解；在离散时间中，$V(x_k)-V(x_{k+1})=x_k^\top Qx_k+u_k^\top Ru_k$。 |
 | 回差等式与 LQR 的裕度 | $\lvert1+L(j\omega)\rvert^2=1+\tfrac1R\lVert Q^{1/2}(j\omega I-A)^{-1}B\rVert^2\ge1$；相位裕度 $\ge60°$，输入增益在 $(1/2,\infty)$ 内都稳定 | 连续时间 LQR，单输入，反馈完整状态，$L=K(sI-A)^{-1}B$ 在被控对象输入端断开；不适用于采样 LQR 或 LQG，也不是时滞裕度。 |
 | Bryson 法则 | $Q_{ii}=1/x_{i,\max}^2$，$R_{jj}=1/u_{j,\max}^2$ | 选择初始权重的经验规则，再观察响应加以调整。 |
 | 一个数的高斯更新 | $K=\dfrac{P}{P+R}$，$m^+=m+K(y-m)$，$\dfrac1{P^+}=\dfrac1P+\dfrac1R$ | $x\sim N(m,P)$ 与 $v\sim N(0,R)$ 独立，$P,R>0$，$y=x+v$。 |
 | 卡尔曼校正 | $K=P^-C^\top(CP^-C^\top+R)^{-1}$；$\hat x^+=\hat x^-+K(y-C\hat x^-)$；$P^+=(I-KC)P^-$ | $y=Cx+v$，测量噪声为独立零均值高斯噪声，协方差为 $R\succ0$；`loops.KalmanFilter` 用 Joseph 形式写出 $P^+$，即 $(I-KC)P^-(I-KC)^\top+KRK^\top$。 |
 | 卡尔曼预测 | $\hat x^-_{k+1}=A\hat x^+_k+Bu_k$；$P^-_{k+1}=AP^+_kA^\top+Q$ | $x_{k+1}=Ax_k+Bu_k+w_k$，过程噪声独立，均值为零，协方差为 $Q$；稳态的 $P^-$ 是以 $A^\top$ 代替 $A$、以 $C^\top$ 代替 $B$ 的 DARE 的解。 |
 | 预测增益 | $L=AK$；$\hat x^-_{k+1}=A\hat x^-_k+Bu_k+L(y_k-C\hat x^-_k)$ | 同一个滤波器写成单一递推的形式；python-control 的 `dlqe` 返回的是 $L$，不是 $K$。 |
-| 稳态下的随机游走滤波器 | $P^-=\tfrac12\big(Q+\sqrt{Q^2+4QR}\big)$，$K=P^-/(P^-+R)$；噪声标准差乘以 $\sqrt{K/(2-K)}$ | $x_{k+1}=x_k+w_k$，$y_k=x_k+v_k$；这个滤波器就是权重为 $K$ 的指数平滑，而 $K$ 只取决于 $Q/R$。 |
+| 稳态下的随机游走滤波器 | $P^-=\tfrac12\big(Q+\sqrt{Q^2+4QR}\big)$，$K=P^-/(P^-+R)$；真实状态恒定时，测量噪声的标准差乘以 $\sqrt{K/(2-K)}$ | $x_{k+1}=x_k+w_k$，$y_k=x_k+v_k$；这个滤波器就是权重为 $K$ 的指数平滑，而 $K$ 只取决于 $Q/R$。 |
 | 双状态例子中 LQG 的增益裕度 | 对每个输入增益 $m>1+1/(df)$ 都不稳定 | $\dot x=\begin{bmatrix}1&1\\0&1\end{bmatrix}x+\begin{bmatrix}0\\1\end{bmatrix}u$，$y=x_1$，$K=f(1,1)$，$L=d(1,1)^\top$，$f=2+\sqrt{4+q}$，$d=2+\sqrt{4+\sigma}$。 |
 | 压缩形式的预测 | $X=S_xx_0+S_uU$；$S_u$ 的第 $(k,j)$ 块在 $j<k$ 时为 $A^{k-1-j}B$ | $X=(x_1,\dots,x_N)$，$U=(u_0,\dots,u_{N-1})$，$x_{k+1}=Ax_k+Bu_k$。 |
 | 写成二次规划的 MPC 代价 | $J(U)=U^\top HU+2x_0^\top F^\top U+c$，$H=S_u^\top\bar QS_u+\bar R$，$F=S_u^\top\bar QS_x$ | $\bar Q$、$\bar R$ 为分块对角的权重，$Q_f$ 位于 $\bar Q$ 的最后一块；$R\succ0$ 且 $Q,Q_f\succeq0$ 时 $H$ 正定。 |

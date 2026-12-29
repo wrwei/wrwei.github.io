@@ -351,13 +351,13 @@ Expand $e_0=\sum_i c_iq_i$ and divide $A^k e_0$ by $c_{\rm dom}\lambda_{\rm dom}
 - [ ] A positive determinant alone in all dimensions
 > Zero directions exclude strict positivity. A determinant alone does not classify all directional signs.
 
-? For a positive-definite quadratic q=1, what is a principal semiaxis length?
+? For the level set $x^\top A x=1$ with $A$ symmetric positive definite, what is the semiaxis length along a unit eigenvector of eigenvalue $\lambda$?
 - [ ] λ
 - [x] 1/√λ
 - [ ] √λ
 > In principal coordinates λc² contributes to the unit level, so its axis endpoint is ±1/√λ.
 
-? A nonsymmetric B has $\rho(B)<1$. Which claim is valid for a finite fixed matrix?
+? For a fixed nonsymmetric matrix $B$ with $\rho(B)<1$, what holds for $x_{k+1}=Bx_k$?
 - [ ] Every Euclidean step must decrease norm
 - [ ] Every eigenvector basis must be orthonormal
 - [x] Every initial state asymptotically tends to zero

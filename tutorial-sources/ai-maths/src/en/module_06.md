@@ -12,7 +12,9 @@ goals:
 
 ## Estimate a full gradient {#mini-batch}
 
-An empirical loss is the average of $n$ example losses. Its gradient is the mean of the $n$ per-example gradients at a fixed parameter vector. If a mini-batch contains $b$ independently and uniformly drawn indices with replacement, its mean gradient is unbiased. Independence gives covariance $\Sigma/b$, where $\Sigma$ is the covariance of a single draw. Sampling a uniformly chosen subset of fixed size without replacement also gives an unbiased mean, and for $n>1$ and $1\le b\le n$ the covariance is $\frac{n-b}{n-1}\frac{\Sigma}{b}$. It vanishes when the batch contains the entire data set.
+An empirical loss is the average of $n$ example losses. Its gradient is the mean of the $n$ per-example gradients at a fixed parameter vector. If a mini-batch contains $b$ independently and uniformly drawn indices with replacement, its mean gradient is unbiased. Independence gives covariance $\Sigma/b$, where $\Sigma$ is the covariance of a single draw. Sampling a uniformly chosen subset of fixed size without replacement also gives an unbiased mean, and for $n>1$ and $1\le b\le n$ the covariance is $\frac{n-b}{n-1}\frac{\Sigma}{b}$. This covariance vanishes at $b=n$ without replacement. With replacement, $n$ draws can repeat examples.
+
+To see the correction factor, centre the $n$ gradients by subtracting their mean. Given a first centred draw $u$, the remaining vectors sum to $-u$, so the next draw has conditional mean $-u/(n-1)$. Thus any two distinct draws without replacement have cross-covariance $-\Sigma/(n-1)$. Summing the $b$ variances and $b(b-1)$ ordered cross-terms, then dividing by $b^2$, gives the formula above.
 
 ::: example Average over draws
 For scalar per-example gradients $2$ and $-6$, the full gradient is $-2$. With one uniform draw the expected update gradient is still $-2$, although neither draw returns that value. The single-draw variance is $16$. For four independent draws, the variance of their average is $4$.
@@ -87,7 +89,7 @@ same(2*(1-Rational(1,10)*Rational(1,5)),Rational(49,25))
 ## Check yourself {#quiz}
 
 ```quiz
-? What is the expectation of a uniform mini-batch mean at fixed parameters?
+? What is the expectation of the mean gradient of a uniformly sampled mini-batch at fixed parameters?
 - [x] The empirical full gradient
 - [ ] The smallest per-example gradient
 - [ ] Zero for every parameter vector

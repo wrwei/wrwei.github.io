@@ -12,7 +12,7 @@ goals:
 
 ## A rectangular map has two coordinate systems {#svd}
 
-An $m\times n$ matrix $A$ maps $\mathbb R^n$ to $\mathbb R^m$. To find input directions that stretch independently, look at $A^\mathsf TA$. It is symmetric and positive semidefinite because $\mathbf x^\mathsf TA^\mathsf TA\mathbf x=\|A\mathbf x\|^2$. Choose an orthonormal eigenbasis $\mathbf v_1,\dots,\mathbf v_n$ in decreasing order of eigenvalue, allowing ties. Write the eigenvalues as $\lambda_1\ge\cdots\ge\lambda_n\ge0$. The rectangular SVD lists $\min(m,n)$ **singular values** $\sigma_i=\sqrt{\lambda_i}$ for $1\le i\le\min(m,n)$. If $n>m$, the remaining $n-m$ eigenvalues are necessarily zero because $A$ has rank at most $m$.
+An $m\times n$ matrix $A$ maps $\mathbb R^n$ to $\mathbb R^m$. To find input directions that stretch independently, look at $A^\mathsf TA$. It is symmetric and positive semidefinite because $\mathbf x^\mathsf TA^\mathsf TA\mathbf x=\|A\mathbf x\|^2$. Choose an orthonormal eigenbasis $\mathbf v_1,\dots,\mathbf v_n$ in decreasing order of eigenvalue, allowing ties. Write the eigenvalues as $\lambda_1\ge\cdots\ge\lambda_n\ge0$. The rectangular SVD lists $\min(m,n)$ **singular values** $\sigma_i=\sqrt{\lambda_i}$ for $1\le i\le\min(m,n)$. The squared-norm identity shows that $A^\mathsf TA$ and $A$ have the same kernel and hence the same rank. If $n>m$, the remaining $n-m$ eigenvalues must therefore be zero.
 
 For each $\sigma_i>0$, take $\mathbf u_i=A\mathbf v_i/\sigma_i$. These output directions have unit length and are mutually orthogonal, since
 $(A\mathbf v_i)\cdot(A\mathbf v_j)=\lambda_j\mathbf v_i\cdot\mathbf v_j$. Input directions with zero eigenvalue satisfy $A\mathbf v_i=\mathbf0$. Complete the output basis orthonormally to obtain the **singular value decomposition** $A=U\Sigma V^\mathsf T$, with a rectangular diagonal matrix $\Sigma$. Keeping only the $r$ positive directions gives the compact form $A=\sum_{i=1}^r \sigma_i\mathbf u_i\mathbf v_i^\mathsf T$.
@@ -97,7 +97,7 @@ same(A11.condition_number(),8); same((A11.T*A11).condition_number(),64)
 - [ ] Zero singular values only
 - [ ] All entries of the original matrix individually
 - [x] Nonzero singular values, with input and output directions exchanged
-> Null-space directions stay zero, so the computed coefficients have minimum norm.
+> The solution has zero component along the kernel of $A$, which makes its norm minimal among least-squares solutions.
 
 ? What can a very small positive singular value do in a solve?
 - [ ] Remove observation noise automatically

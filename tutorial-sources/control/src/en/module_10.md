@@ -14,7 +14,7 @@ goals:
 
 ## A Gaussian updated by a measurement {#bayes}
 
-Start with one number. Before a measurement, belief about $x$ is a Gaussian with mean $m$ and variance $P$, the **prior**; the measurement is $y=x+v$ with noise $v$ of variance $R$. By Bayes' rule ([Mathematical Foundations, Module 21](../math/module_21_EN.html#s4)) the **posterior** density is proportional to $e^{-(x-m)^2/2P}\,e^{-(y-x)^2/2R}$, and completing the square in $x$ shows it is again Gaussian, with
+Start with one number. Before a measurement, belief about $x$ is a Gaussian with mean $m$ and variance $P>0$, the **prior**; the measurement is $y=x+v$ with independent zero-mean Gaussian noise $v$ of variance $R>0$. By Bayes' rule ([Mathematical Foundations, Module 21](../math/module_21_EN.html#s4)) the **posterior** density is proportional to $e^{-(x-m)^2/(2P)}\,e^{-(y-x)^2/(2R)}$, and completing the square in $x$ shows it is again Gaussian, with
 $$
 \begin{aligned}
 \tfrac1{P^+}&=\tfrac1P+\tfrac1R,\\
@@ -23,7 +23,7 @@ m^+&=m+K(y-m),\quad K=\tfrac{P}{P+R}.
 $$
 Precisions add, so the posterior is narrower than either source, and the mean moves towards the measurement by the fraction $K$: all the way when the prior knows nothing ($P\to\infty$), not at all when the sensor is useless ($R\to\infty$). $P^+=PR/(P+R)=(1-K)P$.
 
-For a state vector with prior mean $\hat x^-$ and covariance $P^-$, and a measurement $y=Cx+v$ with noise covariance $R$, the state and the measurement are jointly Gaussian: $y$ has mean $C\hat x^-$ and covariance $S=CP^-C^\top+R$, and the covariance between $x$ and $y$ is $P^-C^\top$. Conditioning a Gaussian on part of itself ([Mathematical Foundations, Module 23](../math/module_23_EN.html#s6) treats covariance matrices) gives the **correction**:
+For a Gaussian state vector with prior mean $\hat x^-$ and covariance $P^-$, and a measurement $y=Cx+v$ with independent zero-mean Gaussian noise of positive definite covariance $R$, the state and the measurement are jointly Gaussian: $y$ has mean $C\hat x^-$ and covariance $S=CP^-C^\top+R$, and the covariance between $x$ and $y$ is $P^-C^\top$. Conditioning a Gaussian on part of itself ([Mathematical Foundations, Module 23](../math/module_23_EN.html#s6) treats covariance matrices) gives the **correction**:
 $$
 \begin{aligned}
 \hat x^+&=\hat x^-+K(y-C\hat x^-),\\
@@ -31,16 +31,16 @@ K&=P^-C^\top S^{-1},\\
 P^+&=(I-KC)P^-.
 \end{aligned}
 $$
-$y-C\hat x^-$ is the **innovation**, what the measurement says that the prediction did not, and $S$ is its covariance; the **filter gain** $K$ decides how much of it to believe. The model $x_{k+1}=Ax_k+Bu_k+w_k$, with process noise $w$ of covariance $Q$, gives the **prediction**:
+$y-C\hat x^-$ is the **innovation**, what the measurement says that the prediction did not, and $S$ is its covariance; the **filter gain** $K$ decides how much of it to believe. Assume a Gaussian initial state and zero-mean Gaussian process and measurement noises, all independent across times and sources and independent of that state. The model $x_{k+1}=Ax_k+Bu_k+w_k$, with process noise $w$ of covariance $Q$, gives the **prediction**:
 $$
 \begin{aligned}
 \hat x^-_{k+1}&=A\hat x^+_k+Bu_k,\\
 P^-_{k+1}&=AP^+_kA^\top+Q .
 \end{aligned}
 $$
-A linear map of a Gaussian is Gaussian, so the cycle closes: predict, correct, predict. For Gaussian noise the filter's mean and covariance are exactly the posterior given all the measurements so far ([Mathematical Foundations, Module 25](../math/module_25_EN.html#s5) updates a posterior with new data, for a beta prior); for any noise with these covariances it is still the best estimate that is linear in the measurements, in mean squared error. Two things stand out. The covariances never look at the data, so the gains can be computed before a single measurement arrives. And $Q$ and $R$ are the only knobs: they say how far to trust the model and the sensor.
+A linear map of a Gaussian is Gaussian, so the cycle closes: predict, correct, predict. For Gaussian noise the filter's mean and covariance are exactly the posterior given all the measurements so far ([Mathematical Foundations, Module 25](../math/module_25_EN.html#s5) updates a posterior with new data, for a beta prior); with fixed inputs, the same means and covariances and the same absence of correlations, even without Gaussianity this is the minimum mean-square affine estimate from the measurements. Two things stand out. The covariances never look at the data, so the gains can be computed before a single measurement arrives. For fixed initial conditions, $Q$ and $R$ are the tuning parameters: they say how far to trust the model and the sensor.
 
-`loops.KalmanFilter` holds $\hat x$ and $P$; `predict(u)` forms the prior and `update(y)` the posterior. It writes $P^+$ in **Joseph form**, $(I-KC)P^-(I-KC)^\top+KRK^\top$, which equals $(I-KC)P^-$ for this $K$ but stays symmetric and positive semidefinite under rounding. The series' tracking example has the position and velocity of something moving at a roughly constant speed, sampled every $h=0.1$ s: $A=\begin{bmatrix}1&0.1\\0&1\end{bmatrix}$, only the position is measured, $C=\begin{bmatrix}1&0\end{bmatrix}$ with $R=0.25$, and the motion wanders with $Q=\operatorname{diag}(10^{-4},10^{-2})$, mostly in the velocity.
+`loops.KalmanFilter` holds $\hat x$ and $P$; `predict(u)` forms the prior and `update(y)` the posterior. It writes $P^+$ in **Joseph form**, $(I-KC)P^-(I-KC)^\top+KRK^\top$, which equals $(I-KC)P^-$ for this $K$ and reduces the risk of losing symmetry or positive semidefiniteness through rounding. The series' tracking example has the position and velocity of something moving at a roughly constant speed, sampled every $h=0.1$ s: $A=\begin{bmatrix}1&0.1\\0&1\end{bmatrix}$, only the position is measured, $C=\begin{bmatrix}1&0\end{bmatrix}$ with $R=0.25$, and the motion wanders with $Q=\operatorname{diag}(10^{-4},10^{-2})$, mostly in the velocity.
 
 ::: example One reading of the arrival rate
 An autoscaler predicts 60 requests per second with variance 16 (a standard deviation of 4), and reads 70 from a counter whose noise has variance 9 (3 requests per second, 5% of 60). The gain is $K=16/(16+9)=0.64$, so the estimate moves to $60+0.64\times10=66.4$, with variance $16\times9/25=5.76$, a standard deviation of 2.4: narrower than both the prediction's 4 and the counter's 3. As precisions, $1/16+1/9=25/144$, and $144/25=5.76$.
@@ -90,7 +90,7 @@ P^-_{k+1}={}&AP^-_kA^\top+Q\\
 &-AP^-_kC^\top S_k^{-1}CP^-_kA^\top,
 \end{aligned}
 $$
-which is Module 9's Riccati recursion with $A^\top$ for $A$ and $C^\top$ for $B$: the filter is the **dual** of the regulator, run forwards in time where the regulator runs backwards. When $(A,C)$ is detectable and the process noise excites every unstable motion, it converges to the solution of a DARE, and `loops.kalman_gain` gets it by calling SciPy's `solve_discrete_are` on the transposed matrices. For the tracking example the steady filter gain is $K=(0.1822,0.1809)$: the iterated recursion, `kalman_gain` and python-control agree to $10^{-14}$.
+which is Module 9's Riccati recursion with $A^\top$ for $A$ and $C^\top$ for $B$: the filter is the **dual** of the regulator, run forwards in time where the regulator runs backwards. When $(A,C)$ is detectable and $(A,Q^{1/2})$ is stabilisable, including modes on the unit circle, it converges to the solution of a DARE, and `loops.kalman_gain` gets it by calling SciPy's `solve_discrete_are` on the transposed matrices. For the tracking example the steady filter gain is $K=(0.1822,0.1809)$: the iterated recursion, `kalman_gain` and python-control agree to $10^{-14}$.
 
 There are two ways to write the same filter, and libraries disagree on which gain to return. The **filter form** keeps the posterior: $\hat x^+=\hat x^-+K(y-C\hat x^-)$, then predict. The **predictor form** keeps only the predictions, in one recursion,
 $$
@@ -185,7 +185,7 @@ rounds(own_b_/10/real_b_, "0.11")
 
 ## LQG, and the autoscaler's load {#lqg}
 
-Feed the estimate to the regulator, $u=-K\hat x$, with $K$ from LQR and $\hat x$ from a Kalman filter, and you have **linear quadratic Gaussian** (LQG) control. Two facts make it work. The **separation principle**: the closed loop's eigenvalues are those of $A-BK$ together with those of the estimator, as for Module 8's observers, so the two can be designed apart. And **certainty equivalence**: for the unconstrained linear Gaussian model here with control-independent noise and a finite-horizon expected quadratic cost, the best controller that sees only the measurements is exactly the LQR gain applied to the Kalman estimate. In continuous time the filter (the Kalman–Bucy filter) has gain $L=PC^\top R^{-1}$ with $P$ from a CARE, which `lqr` computes when given $A^\top$ and $C^\top$.
+Feed the estimate to the regulator, $u=-K\hat x$, with $K$ from LQR and $\hat x$ from a Kalman filter, and you have **linear quadratic Gaussian** (LQG) control. Two facts make it work. The **separation principle**: with fixed gains the closed loop's eigenvalues are those of $A-BK$ together with those of the estimator, as for Module 8's observers, so the two can be designed apart. And **certainty equivalence**: for the unconstrained linear Gaussian model here with control-independent noise and a finite-horizon expected quadratic cost, the best controller that sees only the measurements is exactly the corresponding time-dependent LQR gain applied to the Kalman estimate. In continuous time the steady-state filter (the Kalman–Bucy filter) has gain $L=PC^\top R^{-1}$ with $P$ from a CARE, which `lqr` computes when given $A^\top$ and $C^\top$.
 
 What the combination does not inherit is LQR's robustness. Doyle (1978), "Guaranteed margins for LQG regulators" (*IEEE Transactions on Automatic Control* 23(4), 756–757), showed that LQG regulators have no guaranteed stability margins at all: the 60° and the gain range from 1/2 to infinity of [Module 9](module_09_EN.html#guarantees) belong to the loop with the true state, and an estimator in the loop can shrink them to almost nothing. His own example, a two-state plant, shows it:
 $$
@@ -194,7 +194,7 @@ $$
 y&=x_1+v,
 \end{aligned}
 $$
-with the cost $\int q(x_1+x_2)^2+u^2\,dt$, process noise of intensity $q$ along $(1,1)$ and measurement noise of intensity 1. The CARE gives $K=f\,(1,1)$ with $f=2+\sqrt{4+q}$, and the filter's CARE, by duality, $L=f\,(1,1)^\top$. Multiply the plant input by $m$, as an actuator that is stronger or weaker than modelled would. The closed loop's characteristic polynomial ends in the constant term $1+f^2(1-m)$, so the loop is unstable for every $m>1+1/f^2$. At $q=60$, $f=10$: the LQG loop is stable only for $m$ between 0.9297 and 1.01, so an actuator more than 1% stronger than modelled destabilises it, while the same $K$ fed the true state tolerates any $m$ above $2/f=0.2$. At $q=1000$ the range is 0.9730 to 1.0009. The lesson is not to avoid LQG but to check the margins of the loop that will actually run, estimator included, broken at the plant input as in Module 9.
+with running cost $q(x_1+x_2)^2+u^2$ (minimise the long-run expected cost per unit time), process noise of intensity $q$ along $(1,1)$ and measurement noise of intensity 1. The CARE gives $K=f\,(1,1)$ with $f=2+\sqrt{4+q}$, and the filter's CARE, by duality, $L=f\,(1,1)^\top$. Multiply the plant input by $m$, as an actuator that is stronger or weaker than modelled would. The closed loop's characteristic polynomial ends in the constant term $1+f^2(1-m)$, so the loop is unstable for every $m>1+1/f^2$. At $q=60$, $f=10$: the LQG loop is stable only for $m$ between 0.9297 and 1.01, so an actuator more than 1% stronger than modelled destabilises it, while the same $K$ fed the true state tolerates any $m$ above $2/f=0.2$. At $q=1000$ the range is 0.9730 to 1.0009. The lesson is not to avoid LQG but to check the margins of the loop that will actually run, estimator included, broken at the plant input as in Module 9.
 
 Back to the autoscaler. The testbed's arrival rate is read once a second with 5% noise, a standard deviation of 3 requests per second at 60 and 4.5 at 90. A sizing rule that provisions for 80% utilisation, $n=\lceil\lambda/(0.8\mu)\rceil$ with $\mu=10$ requests per second per replica, flaps when it reads the raw rate: on the step from 60 to 90 requests per second, it changes the replica count 287 times in 600 s, nearly every other second, each change a pod started or stopped. Model the true rate as a **random walk** seen through noise: $x_{k+1}=x_k+w_k$ with $Q=1$ (the rate may drift by about 1 request per second each second) and $y_k=x_k+v_k$ with $R=20.25$ ($4.5^2$). This scalar filter's gain has a closed form,
 $$
@@ -203,7 +203,7 @@ P^-&=\tfrac12\big(Q+\sqrt{Q^2+4QR}\big),\\
 K&=P^-/(P^-+R),
 \end{aligned}
 $$
-here $K=0.1989$, and in steady state the filter is exponential smoothing, $\hat x\leftarrow\hat x+0.1989\,(y-\hat x)$, with a time constant of 4.51 s. On the three seeded runs of the compute block it cuts the RMS error of the rate from 3.93–3.96 to 1.20–1.30 requests per second, and the replica changes from 260–287 to 35–43. The price is lag: after the step the estimate takes 7 to 9 s to reach 85.5, 95% of the new rate. The largest queue is not systematically worse (7.0, 27.3 and 13.8 against 7.0, 18.2 and 22.3 for the raw rule). Kubernetes' autoscaler damps flapping another way, with a tolerance band of ±0.1 and a five-minute window before scaling down, which Module 7 reads as a dead zone and a rate limit; a filter is the estimation answer, and Module 12 compares the approaches on the same traffic.
+here $K=0.1989$, and in steady state the filter is exponential smoothing, $\hat x\leftarrow\hat x+0.1989\,(y-\hat x)$, with a time constant of 4.51 s. On the three seeded runs of the compute block it cuts the RMS error of the rate from 3.93–3.96 to 1.20–1.30 requests per second, and the replica changes from 260–287 to 35–43. The price is lag: after the step the estimate takes 7 to 9 s to reach 85.5, 95% of the new rate. The largest queue is not systematically worse (7.0, 27.3 and 13.8 against 7.0, 18.2 and 22.3 for the raw rule). Kubernetes' autoscaler damps flapping another way, with a tolerance band of ±0.1 and a five-minute window before scaling down, which Module 7 reads as a dead zone and a running maximum; a filter is the estimation answer, and Module 12 compares the approaches on the same traffic.
 
 ::: example The LQG margin, derived
 For the plant above with $f=d$ (cost and noise weighted alike), $P=\begin{bmatrix}2f&f\\f&f\end{bmatrix}$ solves the CARE exactly when $f^2-4f-q=0$, which gives $K=B^\top P=f\,(1,1)$ and $f=2+\sqrt{4+q}$; $q=60$ gives $f=10$. With $K=f(1,1)$, $L=d(1,1)^\top$ and the input multiplied by $m$, SymPy finds the characteristic polynomial
@@ -304,7 +304,7 @@ class KalmanFilter:
         self.K = np.linalg.solve(S.T, (self.P @ self.C.T).T).T
         self.x = self.x + self.K @ (np.atleast_1d(y) - self.C @ self.x)
         I_KC = np.eye(len(self.x)) - self.K @ self.C
-        self.P = I_KC @ self.P @ I_KC.T + self.K @ self.Rn @ self.K.T   # Joseph form: stays symmetric
+        self.P = I_KC @ self.P @ I_KC.T + self.K @ self.Rn @ self.K.T   # Joseph form reduces covariance roundoff errors
         return self.x
 
 
@@ -605,7 +605,7 @@ The filter's gain after 300 steps matches the steady state to four digits and th
 ## Exercises {#exercises}
 
 :::: exercise Two thermometers {#ex-10-1} ★
-Two sensors read a CPU package's temperature at the same moment: 71.0 °C from one with a standard deviation of 2 °C, and 74.0 °C from one with 1 °C. (a) Combine them by adding precisions. (b) Treat the first reading as a prior and the second as a measurement, and apply one Kalman correction. (c) Do it in the other order.
+Two sensors read a CPU package's temperature at the same moment: 71.0 °C from one with a standard deviation of 2 °C, and 74.0 °C from one with 1 °C. Assume independent, unbiased Gaussian errors and a flat prior on temperature. (a) Combine them by adding precisions. (b) Treat the first reading as a prior and the second as a measurement, and apply one Kalman correction. (c) Do it in the other order.
 ::: solution
 (a) Precisions $1/4$ and 1 add to $5/4$, so the variance is $0.8$, a standard deviation of 0.894 °C, and the mean is $(71/4+74)/(5/4)=73.4$ °C.
 
@@ -661,9 +661,9 @@ rounds(sqrt(K2s_/(2 - K2s_)), "0.4949")
 :::: exercise No margin for LQG {#ex-10-3} ★★★
 In the two-state LQG example, the regulator's weight $q$ and the noise intensity $\sigma$ may differ, so that $K=f\,(1,1)$ with $f=2+\sqrt{4+q}$ and $L=d\,(1,1)^\top$ with $d=2+\sqrt{4+\sigma}$. (a) Show that the loop is unstable for every input gain $m>1+1/(df)$. (b) Keep the regulator at $q=60$ ($f=10$) and make the filter cautious, $\sigma=0$ ($d=4$). What is the upper limit now? (c) A larger $q$ widens the range of input gains that LQR with the true state tolerates. Why does it narrow the LQG loop's?
 ::: solution
-(a) The constant term of the characteristic polynomial is $1+df(1-m)$, and a polynomial with a negative constant term has a positive real root (the polynomial is negative at $s=0$ and positive for large $s$). So $m>1+1/(df)$ is unstable, and as $q$ and $\sigma$ grow, $df$ grows without bound and the margin above 1 vanishes. That is Doyle's point: no positive margin is guaranteed.
+(a) The constant term of the characteristic polynomial is $1+df(1-m)$, and a monic real polynomial with a negative constant term has a positive real root (the polynomial is negative at $s=0$ and positive for large $s$). So $m>1+1/(df)$ is unstable, and as $q$ and $\sigma$ grow, $df$ grows without bound and the margin above 1 vanishes. That is Doyle's point: no positive margin is guaranteed.
 
-(b) With $f=10$ and $d=4$, $1+1/40=1.025$: a 2.5% margin instead of 1%. A slower filter helps here, but the margin is still nothing like LQR's.
+(b) With $f=10$ and $d=4$, $1+1/40=1.025$: a 2.5% margin instead of 1%. To check stability all the way up to this limit, write the polynomial as $s^4+10s^3+18s^2+as+b$. For $1\le m<1.025$ we have $10\le a=80m-70<12$ and $0<b=41-40m\le1$. The Routh tests $180>a$ and $180a>a^2+100b$ both hold. At the limit $b=0$ gives a zero pole.
 
 (c) With the true state, a larger $q$ gives a larger $f$, and the loop $s^2+(mf-2)s+1$ is stable for $m>2/f$, a range that widens. In the LQG loop the controller acts on an estimate whose dynamics also contain $f$ and $d$; a larger gain multiplies any mismatch between the modelled and the real input, $df(1-m)$ in the constant term, so it amplifies exactly the model error that the margin is meant to absorb.
 ```check

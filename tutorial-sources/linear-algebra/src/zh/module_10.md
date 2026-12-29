@@ -25,7 +25,7 @@ $t$ 的一次项系数必须为零。否则，足够小的 $t$ 且符号与该�
 $A$ 的**二次型**是 $q(\mathbf x)=\mathbf x^\mathsf TA\mathbf x$。用特征向量坐标 $\mathbf z=Q^\mathsf T\mathbf x$ 表示，就变为 $\sum_i\lambda_i z_i^2$。若所有特征值都为正，则二次型**正定**。若所有特征值都非负，则二次型**半正定**，其中零特征值对应一个平坦方向。把相同的判据用于 $-A$ 就能判断负定与半负定。若特征值有正有负，则二次型**不定**。
 
 ::: example 旋转的碗
-对于 $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$，单位方向是 $(1,1)^\mathsf T/\sqrt2$ 和 $(1,-1)^\mathsf T/\sqrt2$，对应的特征值为 $3$ 和 $1$。在这些坐标下，该型为 $3z_1^2+z_2^2$。值为一的等高线在第一个轴上距离为 $1/\sqrt3$，在第二个轴上距离为一。
+对于 $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$，一组标准正交特征向量是 $(1,1)^\mathsf T/\sqrt2$ 和 $(1,-1)^\mathsf T/\sqrt2$，对应的特征值为 $3$ 和 $1$。在这些坐标下，该型为 $3z_1^2+z_2^2$。值为一的等高线在第一个轴上距离为 $1/\sqrt3$，在第二个轴上距离为一。
 ```check
 A10=Matrix([[2,1],[1,2]])
 Q10=Matrix([[1,1],[1,-1]])/sqrt(2)
@@ -52,7 +52,7 @@ print((x.T * A * x)[0])
 ```
 :::
 
-[控制理论，模块 9](../control/module_09_ZH.html#riccati) 用二次型为控制器的工作定价：$\mathbf x^\mathsf TQ\mathbf x$ 对状态偏差施加加权惩罚，$\mathbf u^\mathsf TR\mathbf u$ 衡量所用的控制量，其中 $Q$ 半正定，$R$ 正定；它发现从每个状态出发的最小代价仍是一个二次型 $\mathbf x^\mathsf TP\mathbf x$。对受力推动的质量块，取 $Q=I$、$R=1$，得到 $P=\begin{pmatrix}\sqrt3&1\\1&\sqrt3\end{pmatrix}$：它正定，主方向与上面旋转的碗相同，特征值为 $\sqrt3+1$ 和 $\sqrt3-1$。
+[控制理论，模块 9](../control/module_09_ZH.html#riccati) 用二次型衡量控制代价：$\mathbf x^\mathsf TQ\mathbf x$ 对状态偏差施加加权惩罚，$\mathbf u^\mathsf TR\mathbf u$ 衡量所用的控制量，其中 $Q$ 半正定，$R$ 正定；它发现从每个状态出发的最小代价仍是一个二次型 $\mathbf x^\mathsf TP\mathbf x$。对满足 $\ddot y=u$ 的单位质量块，考虑无限时域问题，取 $Q=I$、$R=1$，得到 $P=\begin{pmatrix}\sqrt3&1\\1&\sqrt3\end{pmatrix}$：它正定，主方向与上面旋转的碗相同，特征值为 $\sqrt3+1$ 和 $\sqrt3-1$。
 
 ## 练习 {#exercises}
 
@@ -108,5 +108,5 @@ same((v10.T*diag(2,5)*v10)[0]-2*v10.dot(v10),3*y**2)
 - [ ] $Q$ 的元素
 - [ ] $A$ 在原始基下的对角线元素
 - [x] 特征值
-> 正交对角化将一个独立平方坐标的和保留下来。
+> 正交对角化消去交叉项，每个坐标平方项的系数就是对应的特征值。
 ```

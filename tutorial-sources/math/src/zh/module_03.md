@@ -240,7 +240,7 @@ x 的**等价类（equivalence class）**为 $[x]=\{y\in D:xRy\}$。自反使 $x
 :::
 
 ::: exercise #e2 level=1 kind=conceptual minutes=5
-对 $A=\{a,b\}$ 判断 $a\in A$、$\{a\}\subseteq A$、$\varnothing\subseteq A$、$\varnothing\in A$，并列幂集。
+设 $a,b$ 是两个不同的字母标记，均不等于空集。对 $A=\{a,b\}$ 判断 $a\in A$、$\{a\}\subseteq A$、$\varnothing\subseteq A$、$\varnothing\in A$，并列幂集。
 :::
 ::: solution
 前三真，第四假。幂集为 $\{\varnothing,\{a\},\{b\},\{a,b\}\}$。属于与包含不同。

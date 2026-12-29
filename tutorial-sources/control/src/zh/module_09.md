@@ -18,7 +18,7 @@ goals:
 $$
 J=\sum_{k=0}^{N-1}\big(x_k^\top Qx_k+u_k^\top Ru_k\big)+x_N^\top Q_fx_N .
 $$
-$Q$ 和 $Q_f$ 对称且半正定（对每个 $x$ 都有 $x^\top Qx\ge0$），$R$ 正定（对每个 $u\ne0$ 都有 $u^\top Ru>0$）：它们就是[线性代数，模块 10](../linear-algebra/module_10_ZH.html#forms) 中的二次型。$Q$ 说明状态的哪些偏差要紧、有多要紧；$R$ 给输入定价。$R$ 的某个元素大，控制器就会节省对应的输入；$Q$ 的某个元素大，控制器就会对对应的状态下重手。
+$Q$ 和 $Q_f$ 对称且半正定（对每个 $x$ 都有 $x^\top Qx\ge0$），$R$ 对称正定（对每个 $u\ne0$ 都有 $u^\top Ru>0$）：它们就是[线性代数，模块 10](../linear-algebra/module_10_ZH.html#forms) 中的二次型。$Q$ 说明状态的哪些偏差要紧、有多要紧；$R$ 给输入定价。对于对角权重矩阵，$R$ 的某个对角元大，控制器就会节省对应的输入；$Q$ 的某个对角元大，控制器就会对对应的状态下重手。
 
 动态规划（dynamic programming）从后往前求解这个问题。令**剩余代价**（cost-to-go）$V_k(x)$ 为第 $k$ 步处于状态 $x$ 时剩余各步的最小代价。在最后一步，$V_N(x)=x^\top Q_fx$；往前一步，最好的输入要在这一步的代价与它所通往状态的剩余代价之间取得平衡：
 $$
@@ -57,7 +57,7 @@ $$
 $$
 A^\top P+PA-PBR^{-1}B^\top P+Q=0 .
 $$
-python-control 的 `lqr` 和 `dlqr` 返回 $K$、$P$ 和闭环特征值；没有可选的 Slycot 库时（这里没有安装），两者都调用 SciPy 的求解器，与 `loops.lqr` 和 `loops.dlqr` 一样。把 $Q$ 和 $R$ 同时乘以 $\rho>0$，$K$ 和闭环极点保持不变，因为使 $J$ 最小的输入也使 $\rho J$ 最小。$P$ 和最优代价则都乘以 $\rho$。
+连续时间问题也假设可镇定和可检测，此时检查的是 $\operatorname{Re}\lambda\ge0$ 的模态。选用 CARE 的镇定解。python-control 的 `lqr` 和 `dlqr` 返回 $K$、$P$ 和闭环特征值；没有可选的 Slycot 库时（这里没有安装），两者都调用 SciPy 的求解器，与 `loops.lqr` 和 `loops.dlqr` 一样。把 $Q$ 和 $R$ 同时乘以 $\rho>0$，$K$ 和闭环极点保持不变，因为使 $J$ 最小的输入也使 $\rho J$ 最小。$P$ 和最优代价则都乘以 $\rho$。
 
 ::: example 价值迭代通向黄金比例
 取标量积分器 $x_{k+1}=x_k+u_k$，$Q=R=Q_f=1$。于是 $K=p/(1+p)$，一次扫描是 $p\leftarrow1+p-p^2/(1+p)=(1+2p)/(1+p)$。从 $p=1$ 开始，各次扫描依次给出 $3/2$、$8/5$、$21/13$、$55/34$、$144/89$：斐波那契数之比 $F_{2k+2}/F_{2k+1}$。不动点满足 $p(1+p)=1+2p$，即 $p^2-p-1=0$，所以 $p=\varphi=(1+\sqrt5)/2=1.618$，即黄金比例。增益为 $K=\varphi/(1+\varphi)=1/\varphi=0.618$，因为 $1+\varphi=\varphi^2$；闭环为 $x_{k+1}=(1-1/\varphi)x_k=x_k/\varphi^2=0.382\,x_k$。每次扫描把 $p$ 的误差缩小为原来的约 $1/\varphi^4=0.146$，即这个极点的平方：五次扫描后 $p=1.617978$，比 $\varphi$ 低 $5.6\times10^{-5}$，最后一次扫描把误差缩小为原来的 0.146。
@@ -198,7 +198,7 @@ rounds(Rational(6296, 100)*pi/180/Rational(14714, 1000)*1000, "74.7")
 
 Recht 的综述“A Tour of Reinforcement Learning: The View from Continuous Control”（Recht，2018，arXiv 1806.09460）把强化学习看作动力学未知的最优控制，并以 LQR 作为它的测试用例。第 4 节论证 LQR 是最简单的非平凡最优控制问题，即线性动力学加上凸的二次型代价，并指出，如果一个复杂的方法在简单问题上失败，就表明这个方法有缺陷；当 $A$ 和 $B$ 已知时，答案就是 DARE（他的方程 4.2，其中用 $M$ 表示我们的 $P$），他的第 4 节还指出，动态规划能推导出它，正如上文所做的那样。所以学习方法得到的控制器可以精确评分：用它的代价 $J$ 对比最优值 $J^*$。
 
-第 5.1 节在一个采样双积分器 $x_{t+1}=\begin{bmatrix}1&1\\0&1\end{bmatrix}x_t+\begin{bmatrix}0\\1\end{bmatrix}u_t$ 上做了这种比较：从 $x_0=(-1,0)$ 出发，$Q=\operatorname{diag}(1,0)$，过程噪声的协方差为 $10^{-4}I$，每个训练回合 10 步。用白噪声驱动一个 10 个样本的回合，再用最小二乘（[线性代数，模块 8](../linear-algebra/module_08_ZH.html#least-squares)）拟合 $A$ 和 $B$，用 Recht 的话说，得到的估计“精确到 3 位数字”；对拟合出的模型求解 DARE（即**名义控制**（nominal control），也称确定性等价（certainty equivalence）），得到了几乎最优的控制器；而策略梯度（policy gradient）需要多几千倍的样本。计算块取 $R=1$ 重复了这个实验，因为综述只说它的 $R$ 是“某个标量”。最优解为 $K^*=(0.4805,1.2496)$，$J^*=2.6005$。由一个回合得到的最小二乘模型，每个元素的误差至多为 0.0034，它的控制器的代价与 $J^*$ 的相对差距在 $1.7\times10^{-5}$ 以内。纯随机搜索（pure random search），即 Recht 第 3.3.3 节的两点法，沿随机方向扰动增益，并沿测得的代价差迈步；800 个样本后差距在 $7.9\times10^{-2}$ 以内，8,000 个样本后在 $9.7\times10^{-4}$ 以内，16,000 个样本后在 $4.5\times10^{-4}$ 以内：用了 1,600 倍的数据，离最优值仍远 26 倍。它还会停止改进：两个带噪声的回合代价之差，是梯度的一个带噪声的估计，所以在固定步长下，增益一直在 $K^*$ 周围游荡，而不是稳定下来，它的最后一个值 $(0.4961,1.2829)$ 已经越过了头。基准让这一点显而易见；没有 $J^*$，你只能看到一条趋于平坦的学习曲线。而且这一次运行是幸运的。从种子 0 到 9 出发，同样 0.02 的步长在 10 次中有 6 次让第一次更新就得到一个使回路失稳的增益：远离最优值时代价差很大，一步就跳出了能镇定回路的增益范围。0.005 的步长从全部十个种子出发都保持稳定，但 16,000 个样本之后离 $J^*$ 仍有 $1.2\times10^{-3}$ 到 $4.5\times10^{-3}$。要选出安全的步长，就需要知道代价随增益变化得多快，而这正是模型本来就能告诉你的。
+第 5.1 节在一个采样双积分器 $x_{t+1}=\begin{bmatrix}1&1\\0&1\end{bmatrix}x_t+\begin{bmatrix}0\\1\end{bmatrix}u_t$ 上做了这种比较：从 $x_0=(-1,0)$ 出发，$Q=\operatorname{diag}(1,0)$，过程噪声的协方差为 $10^{-4}I$，每个训练回合 10 步。用白噪声驱动一个 10 个样本的回合，再用最小二乘（[线性代数，模块 8](../linear-algebra/module_08_ZH.html#least-squares)）拟合 $A$ 和 $B$，用 Recht 的话说，得到的估计“精确到 3 位数字”；对拟合出的模型求解 DARE（即**名义控制**（nominal control），也称确定性等价（certainty equivalence）），得到了几乎最优的控制器；而策略梯度（policy gradient）需要多几千倍的样本。计算块取 $R=1$ 重复了这个实验，因为综述只说它的 $R$ 是“某个标量”。训练回合含噪声。评估时，从 $(-1,0)$ 出发，利用离散李雅普诺夫方程，在无噪声的真实模型上计算每个增益的无限时域代价。这里若持续加入过程噪声，未折扣的期望总代价将发散。系统辨识从零状态开始，随机搜索从 $(-1,0)$ 开始训练。评估问题的最优解为 $K^*=(0.4805,1.2496)$，$J^*=2.6005$。由一个回合得到的最小二乘模型，每个元素的误差至多为 0.0034，它的控制器的代价与 $J^*$ 的相对差距在 $1.7\times10^{-5}$ 以内。纯随机搜索（pure random search），即 Recht 第 3.3.3 节的两点法，沿随机方向扰动增益，并沿测得的代价差迈步；800 个样本后差距在 $7.9\times10^{-2}$ 以内，8,000 个样本后在 $9.7\times10^{-4}$ 以内，16,000 个样本后在 $4.5\times10^{-4}$ 以内：用了 1,600 倍的数据，离最优值仍远 26 倍。它还会停止改进：方向差分对平滑后的有限时域训练目标的梯度给出带噪声的估计，所以在固定步长下，增益一直在 $K^*$ 周围游荡，而不是稳定下来，它的最后一个值 $(0.4961,1.2829)$ 已经越过了头。基准让这一点显而易见；没有 $J^*$，你只能看到一条趋于平坦的学习曲线。而且这一次运行是幸运的。从种子 0 到 9 出发，同样 0.02 的步长在 10 次中有 6 次让第一次更新就得到一个使回路失稳的增益：远离最优值时代价差很大，一步就跳出了能镇定回路的增益范围。0.005 的步长从全部十个种子出发都保持稳定，但 16,000 个样本之后离 $J^*$ 仍有 $1.2\times10^{-3}$ 到 $4.5\times10^{-3}$。要选出安全的步长，就需要知道代价随增益变化得多快，而这正是模型本来就能告诉你的。
 
 CartPole 从另一面说明了同一点。Gymnasium 的 CartPole-v1 每步奖励 1，回合在 500 步时结束，登记的奖励阈值为 475（见 `cartpole.py` 中它的文档）。只使用离散 LQR 增益的符号：当 $-Kx>0$ 时以 10 N 向右推，否则向左推。在计算块中，从 Gymnasium 的随机初始状态出发，这个策略在 100 个回合中都坚持满 500 步，即最大回报；而一直向右推只能坚持 8 到 11 步。一个达到 500 的学习型策略，只是追平了一个由模型用两行代码算出、完全不需要经验的控制器。这正是基准的用途：它告诉你，与物理规律所允许的相比，学习型控制器的代价是多少，以及数据换来了什么。
 
@@ -299,7 +299,7 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
 
     The phase is unwrapped along a logarithmic grid. The gain margin is 1/|L| at the lowest frequency where
     the phase crosses an odd multiple of -180 degrees (inf if it never does); the phase margin is 180 + phase
-    at the lowest frequency where |L| falls through 1, reduced to (-180, 180] (inf if |L| never falls through
+    at the lowest frequency where |L| falls through 1, reduced to [-180, 180) (inf if |L| never falls through
     1). Crossings are refined by Brent's method."""
     w = np.logspace(np.log10(wmin), np.log10(wmax), points)
     Lw = freqresp(num, den, w, delay)
@@ -318,7 +318,7 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
     gm, wpc = math.inf, math.nan
     # The unwrapped phase of a loop with unstable poles can start a whole turn away from the true one (the
     # CartPole's starts at 0 instead of -360 degrees), so look for a crossing of any odd multiple of
-    # -180 degrees, and reduce the phase margin to (-180, 180].
+    # -180 degrees, and reduce the phase margin to [-180, 180).
     turns = np.floor((ph + np.pi) / (2 * np.pi))
     idx = np.nonzero(turns[:-1] != turns[1:])[0]
     if len(idx):
@@ -607,12 +607,12 @@ random search from K = (0.1, 0.5), (J - J*)/J* = 0.557:
 
 ## 本站相关内容 {#elsewhere}
 
-[强化学习，模块 2](../rl/module_02_ZH.html#mdp) 建立决策问题，[它的模块 3](../rl/module_03_ZH.html#iteration) 在网格上运行价值迭代；里卡蒂递推就是价值为二次型时的同一种扫描，而[它的模块 9](../rl/module_09_ZH.html#theorem) 推导了 Recht 拿来与 LQR 比较的策略梯度。[线性代数，模块 10](../linear-algebra/module_10_ZH.html#forms) 讲解正定二次型，$Q$、$R$ 和 $P$ 就是这样的二次型；[它的模块 8](../linear-algebra/module_08_ZH.html#least-squares) 讲解最小二乘，名义控制就用它拟合模型。在本系列中，模块 6 介绍这里检验的裕度，模块 8 手工配置极点，[模块 10](module_10_ZH.html#gain) 用转置后的同一个里卡蒂方程构造卡尔曼滤波器，模块 11 说明没有约束的模型预测控制随预测时域增长而变成 LQR。
+[强化学习，模块 2](../rl/module_02_ZH.html#mdp) 建立决策问题，[它的模块 3](../rl/module_03_ZH.html#iteration) 在网格上运行价值迭代；里卡蒂递推就是价值为二次型时的同一种扫描，而[它的模块 9](../rl/module_09_ZH.html#theorem) 推导了 Recht 拿来与 LQR 比较的策略梯度。[线性代数，模块 10](../linear-algebra/module_10_ZH.html#forms) 讲解$Q$、$R$ 和 $P$ 对应的二次型，其中权重也可以是半正定的；[它的模块 8](../linear-algebra/module_08_ZH.html#least-squares) 讲解最小二乘，名义控制就用它拟合模型。在本系列中，模块 6 介绍这里检验的裕度，模块 8 手工配置极点，[模块 10](module_10_ZH.html#gain) 用转置后的同一个里卡蒂方程构造卡尔曼滤波器，模块 11 说明没有约束的模型预测控制随预测时域增长而变成 LQR。
 
 ## 练习 {#exercises}
 
 :::: exercise 定速巡航的标量调节器 {#ex-9-1} ★
-定速巡航的模型是 $\dot v=av+bu$，其中 $a=-1/20$ 每秒，$b=1/1{,}200$（车速单位为 m/s，力的单位为 N）。(a) 对 $p>0$ 求解标量 CARE $2ap-p^2b^2/R+Q=0$，并给出 $K$ 和闭环极点。(b) 按 Bryson 法则，取 1 m/s 的车速误差和 600 N 的力，计算 $K$ 和闭环时间常数。(c) 如果被控对象不稳定，即 $a>0$，会有什么变化？
+定速巡航的模型是 $\dot v=av+bu$，其中 $a=-1/20$ 每秒，$b=1/1{,}200$（车速单位为 m/s，力的单位为 N）。(a) 设 $Q,R>0$，对 $p>0$ 求解标量 CARE $2ap-p^2b^2/R+Q=0$，并给出 $K$ 和闭环极点。(b) 按 Bryson 法则，取 1 m/s 的车速误差和 600 N 的力，计算 $K$ 和闭环时间常数。(c) 如果被控对象不稳定，即 $a>0$，会有什么变化？
 ::: solution
 (a) 正根为 $p=\dfrac{R}{b^2}\Big(a+\sqrt{a^2+b^2Q/R}\Big)$，所以 $K=bp/R=\big(a+\sqrt{a^2+b^2Q/R}\big)/b$，闭环极点为 $a-bK=-\sqrt{a^2+b^2Q/R}$。
 
@@ -665,9 +665,9 @@ same(sqrt(Rational(1, 2))**-1, sqrt(2))
 ::: solution
 (a) 时滞不改变 $|L|$，而使穿越频率处的相位降低 $\omega_{gc}\tau$，所以当 $\omega_{gc}\tau$ 等于相位裕度时，回路在那里到达 $-180°$：$\tau=1.0989/14.714=74.7$ ms。由于只有一个增益穿越频率，这就是时滞裕度。
 
-(b) $14.714\times0.02=0.294$ rad，即 16.86°，剩下 $62.96°-16.86°=46.10°$：仍然稳定，但阻尼更小。
+(b) $14.714\times0.02=0.294$ rad，即 16.86°，剩下 $62.96°-16.86°=46.10°$：这个仅加入纯时滞的连续时间模型仍然稳定。
 
-(c) 输入昂贵的设计：9.88 rad/s 处的 $61.25°$ 允许 108.2 ms 的时滞，而 $\rho=0.1$ 只允许 45.8 ms。保证约束的是相位裕度，对每个 $\rho$ 都至少为 60°，但不约束穿越频率。回差等式 $|1+L|^2=1+\lVert Q^{1/2}\Phi B\rVert^2/R$ 在 $R$ 减小时在每个频率上都增大，所以回路在更高的频率上仍然很强，它的穿越频率升高，同样的相位裕度被更短的时滞耗尽。真实的回路都有时滞（采样、计算、迟到的指标），所以设计应当对照它们来检验，而不能只对照 60°。
+(c) 输入昂贵的设计：9.88 rad/s 处的 $61.25°$ 允许 108.2 ms 的时滞，而 $\rho=0.1$ 只允许 45.8 ms。保证约束的是相位裕度，对每个 $\rho$ 都至少为 60°，但不约束穿越频率。回差等式 $|1+L|^2=1+\lVert Q^{1/2}\Phi B\rVert^2/R$ 的右侧在加权响应非零的频率处随 $R$ 减小而增大。计算表明，本例中 $R$ 较小的设计穿越频率较高，较短的时滞就能耗尽相近的相位裕度。真实的回路都有时滞（采样、计算、迟到的指标），所以设计应当对照它们来检验，而不能只对照 60°。
 ```check
 pm_, wgc_ = Rational(6296, 100), Rational(14714, 1000)
 rounds(pm_*pi/180, "1.0989")

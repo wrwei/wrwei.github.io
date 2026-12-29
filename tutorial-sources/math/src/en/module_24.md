@@ -372,7 +372,7 @@ At $p=0.001$, this outcome has probability $0.999^{100}\approx0.904792$. The zer
 Prove a weak law for pairwise uncorrelated observations with common mean $\mu$ and variances bounded by a finite $C$. Does the stated IID CLT follow from these assumptions?
 :::
 ::: solution
-The mean has variance at most $NC/N^2=C/N$. For every fixed $\varepsilon>0$, Chebyshev bounds the deviation probability by $C/(N\varepsilon^2)\to0$. Pairwise uncorrelatedness ensures neither mutual independence nor identical distributions, so the stated IID CLT cannot be invoked.
+The mean has variance at most $NC/N^2=C/N$. For every fixed $\varepsilon>0$, Chebyshev bounds the deviation probability by $C/(N\varepsilon^2)\to0$. Pairwise uncorrelatedness ensures neither mutual independence nor identical distributions, so the stated IID CLT cannot be invoked. In fact the normal limit can fail. Take a single fair bit $B$ independent of IID fair signs $S_i$, and put $X_i=BS_i$. The observations have mean zero, variance $1/2$ and zero pairwise covariances since $\E[S_iS_j]=0$ for $i\ne j$. Whenever $B=0$ the standardised mean is zero. Thus it lies in $(-0.1,0.1]$ with probability at least $1/2$ for every $N$, whereas a standard normal assigns that interval less than $0.1$.
 :::
 
 ::: exercise #e14 level=3 kind=extension minutes=20

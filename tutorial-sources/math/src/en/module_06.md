@@ -297,7 +297,7 @@ There are log₂n nonleaf levels, each n work, plus n unit leaves, giving n(1+lo
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=13
-For an m-by-n rectangular scan, give the body count. State growth in n if m is fixed, if m=n, and if m=n².
+For an m-by-n rectangular scan, give the body count. State growth in n if m is a fixed positive integer, if m=n, and if m=n².
 :::
 ::: solution
 Count mn. With fixed positive m it is Theta(n); with m=n it is Theta(n²); with m=n² it is Theta(n³). The relationship between dimensions determines the single-parameter classification.
@@ -314,7 +314,7 @@ Expansion gives sum one through n, hence n(n+1)/2 and Theta(n²). The child size
 In the doubling-array copy/write model, compute costs for prefixes of eight and nine appends. Prove a linear total bound and distinguish the ninth operation's cost.
 :::
 ::: solution
-At eight, copies 1+2+4=7 and writes eight, total fifteen. At nine, copies add eight, so fifteen copies plus nine writes total twenty-four. In general geometric copies are below 2m and writes m, total below 3m. The ninth operation alone copies eight and writes one, costing nine; constant amortised does not mean every operation costs a constant.
+At eight, copies 1+2+4=7 and writes eight, total fifteen. At nine, copies add eight, so fifteen copies plus nine writes total twenty-four. For $m>0$ appends, if the last resize copied $k$ elements, then $k<m$ and all copies together total $1+2+\cdots+k=2k-1<2m$. Without a resize there are no copies. Adding $m$ writes gives a total below $3m$. The empty prefix costs zero. The ninth operation alone copies eight and writes one, costing nine; constant amortised does not mean every operation costs a constant.
 :::
 
 ::: exercise #e11 level=2 kind=diagnosis minutes=16

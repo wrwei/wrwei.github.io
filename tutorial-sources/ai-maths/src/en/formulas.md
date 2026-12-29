@@ -20,7 +20,7 @@ lead: Keep the conditions and units beside each equation.
 | Entropy | $H(p)=-\sum_i p_i\ln p_i$ | Sum over positive $p_i$. |
 | Cross-entropy | $H(p,q)=-\sum_i p_i\ln q_i$ | Average over positive $p_i$. Infinite if any such $q_i$ is zero. |
 | KL divergence | $D_{\rm KL}(p\Vert q)=H(p,q)-H(p)$ | Finite alphabet. Nonnegative. Zero exactly for equal distributions. |
-| Token negative log-likelihood | $\ell=-\sum_i\ln q(t_i\mid t_{<i})/N$ | Use the same mask for the sum and count $N>0$. |
+| Mean token negative log-likelihood | $\ell=-\sum_{i\in S}\ln q(t_i\mid t_{<i})/N$ | $S$ contains the scored positions and $N>0$ is their count. |
 | Perplexity | $e^\ell$ | Use natural logarithms in $\ell$. |
 | Temperature odds | $e^{(z_i-z_j)/T}$ | $T>0$. |
 
@@ -54,7 +54,7 @@ lead: Keep the conditions and units beside each equation.
 | Softmax log-probability gradient | $\nabla_\theta\ln\pi_\theta(a)=e_a-\pi_\theta$ | Logits $\theta$. |
 | Group advantage | $A_i=(r_i-\bar r)/s_r$ | Group size $G\ge2$. Sample standard deviation $s_r>0$; zero advantage when all rewards are equal. |
 | Importance sampling | $\mathbb E_{\pi_\theta}[f]=\mathbb E_{\pi_{\rm old}}[\rho f]$ | $\rho=\pi_\theta/\pi_{\rm old}$; $\pi_{\rm old}>0$ wherever $\pi_\theta>0$. |
-| PPO clipped objective | $\min\big(\rho A,\operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)$ | Usually $\epsilon=0.2$. |
+| PPO clipped objective | $\min\big(\rho A,\operatorname{clip}(\rho,1-\epsilon,1+\epsilon)A\big)$ | $0<\epsilon<1$. At a corner the two one-sided slopes differ. |
 | KL estimator $k_3$ | $u-\ln u-1$ | $u=\pi_{\rm ref}/\pi_\theta$; samples from $\pi_\theta$; common support. |
 | Bradley–Terry model | $P(y_w\succ y_l)=\sigma(r_w-r_l)$ | Rewards identified up to one shift per connected component of the comparison graph. |
 | KL-regularised optimum | $\pi^*(y)\propto\pi_{\rm ref}(y)\,e^{r(y)/\beta}$ | Finite set of answers, $\beta>0$. |
@@ -72,7 +72,7 @@ lead: Keep the conditions and units beside each equation.
 | Discrete Fourier transform | $X_k=\sum_{n=0}^{N-1}x_n\,e^{-2\pi\mathrm i\,kn/N}$ | $k=0,\dots,N-1$. |
 | Convolution theorem | $\mathcal F(w\circledast x)_k=W_kX_k$ | Circular convolution of length $N$. |
 | Bound on a product | $\lVert W^k\rVert\le\sigma_{\max}(W)^k$ | Spectral norm. The spectral radius gives the asymptotic exponential rate. |
-| Clipping by norm | $g\mapsto c\,g/\lVert g\rVert$ | Only when $\lVert g\rVert>c$. |
+| Clipping by norm | $g\mapsto c\,g/\lVert g\rVert$ | For $c>0$, only when $\lVert g\rVert>c$. |
 | Normalised adjacency | $\hat A=\tilde D^{-1/2}(A+I)\tilde D^{-1/2}$ | Undirected graph. $\tilde D$ has the row sums of $A+I$ on its diagonal. |
 
 ## Measuring and costing models {#costing}
@@ -81,8 +81,8 @@ lead: Keep the conditions and units beside each equation.
 |---|---|---|
 | Standard error of an accuracy | $\sqrt{p(1-p)/n}$ | Independent cases with the same success probability. No normal approximation needed for the standard error. |
 | Test-set size | $n\approx1.96^2\,p(1-p)/h^2$ | Half-width $h$ of an approximate 95% normal interval. Round up. |
-| McNemar exact p-value | $\min\big(1,2P(X\le\min(n_{10},n_{01}))\big)$ | For paired independent cases under equal accuracies, $X\sim\operatorname{Binomial}(n_{10}+n_{01},\tfrac12)$. |
-| Holm's procedure | $p_{(j)}\le\alpha/(m-j+1)$ | Sorted p-values; reject every hypothesis before the first that fails, and none after. |
+| McNemar exact p-value | $\min\big(1,2P(X\le\min(n_{10},n_{01}))\big)$ | For independent, identically distributed pairs under equal population accuracies, $X\sim\operatorname{Binomial}(n_{10}+n_{01},\tfrac12)$. |
+| Holm's procedure | $p_{(j)}\le\alpha/(m-j+1)$ | Check in ascending order. Reject while the inequality holds and stop at the first failure. |
 | Gap above 1 | $2^{-m}$ | $m$ mantissa bits. |
 | Matrix product | $2mnk$ FLOPs | $(m\times k)$ times $(k\times n)$. |
 | Training compute | $C\approx6ND$ | $N$ weights in matrix products, $D$ tokens; excludes attention's context-length term. |

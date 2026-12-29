@@ -1,4 +1,4 @@
-## Evidence asks questions proof answers the declared claim {#start}
+## What tests can show and what a proof establishes {#start}
 
 The polynomial $n^2+n+41$ gives a prime number for each integer from zero through thirty-nine. It is tempting to guess that it always gives primes. At forty it equals $1681=41^2$, so the unrestricted claim is false. Forty successful cases were useful evidence for a conjecture, but one later valid input refutes that conjecture. More successful tests would never repair this particular universal statement.
 

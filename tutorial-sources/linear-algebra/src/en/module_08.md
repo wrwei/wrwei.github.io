@@ -12,7 +12,7 @@ goals:
 
 ## The closest reachable observation {#least-squares}
 
-Suppose $\mathbf b$ consists of measurements and $A\mathbf x$ is the vector of predictions. There may be no exact solution. **Least squares** minimises $\|A\mathbf x-\mathbf b\|^2$. The fitted vector is the orthogonal projection of $\mathbf b$ onto the column space, because that is where every candidate prediction lies. The residual $\mathbf r=\mathbf b-A\widehat{\mathbf x}$ is orthogonal to every column. This gives the **normal equations**
+Suppose $\mathbf b$ consists of measurements and $A\mathbf x$ is the vector of predictions. There may be no exact solution. **Least squares** minimises $\|A\mathbf x-\mathbf b\|^2$. The fitted vector is the orthogonal projection of $\mathbf b$ onto the column space, because the possible predictions fill exactly that subspace, and the projection is its closest point to $\mathbf b$. The residual $\mathbf r=\mathbf b-A\widehat{\mathbf x}$ is orthogonal to every column. This gives the **normal equations**
 
 $$
 A^\mathsf TA\widehat{\mathbf x}=A^\mathsf T\mathbf b.
@@ -74,14 +74,14 @@ rank=2, residual norm=0.408
 ```
 :::
 
-[Control Theory, Module 12](../control/module_12_EN.html#identify) identifies a service from its logs by least squares. For each candidate delay $d$ it fits $s_k=b\,n_{k-d}$, the requests served in second $k$ against the replicas requested $d$ seconds earlier; with a single nonzero column, the normal equations give $b=\sum_k n_{k-d}s_k\big/\sum_k n_{k-d}^2$. The residual is smallest at $d=31$ seconds, with $b=10.000$ requests per second per replica, while a fit using only a one-second delay gives $b=9.352$. The root mean square residual rises from $0.40$ to $4.91$ requests per second, about twelvefold.
+[Control Theory, Module 12](../control/module_12_EN.html#identify) identifies a service from its logs by least squares. For each candidate delay $d$ it fits $s_k=b\,n_{k-d}$, the requests served in second $k$ against the replicas requested $d$ seconds earlier; with a single nonzero column, the normal equations give $b=\sum_k n_{k-d}s_k\big/\sum_k n_{k-d}^2$. The root mean square residual is smallest at $d=31$ seconds, with $b=10.000$ requests per second per replica, while a fit using only a one-second delay gives $b=9.352$. The root mean square residual rises from $0.40$ to $4.91$ requests per second, about twelvefold.
 
 ## Exercises {#exercises}
 
 :::: exercise Best constant {#ex-8-1} ★
 What constant best fits $1,4,7$ in the least-squares sense?
 ::: solution
-The design matrix is a column of ones. Residual orthogonality says their sum vanishes, so the fitted constant is the mean $4$.
+The design matrix is a column of ones. For a fitted constant $c$, residual orthogonality gives $(1-c)+(4-c)+(7-c)=0$, so the best constant is the mean $4$.
 ```check
 same(Rational(1+4+7,3),4)
 same(ones(1,3)*(Matrix([1,4,7])-4*ones(3,1)),zeros(1,1))

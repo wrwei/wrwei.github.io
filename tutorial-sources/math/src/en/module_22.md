@@ -69,7 +69,7 @@ The complement is $X\le2$, so the same result follows from $1-F_X(2)$. Using $1-
 
 In a **geometric** experiment we fix the stopping rule instead of fixing the number of trials. Repeat independent trials with constant success probability $0<p<1$ and let $T$ be the trial on which the first success occurs. To have $T=k$ we need $k-1$ failures followed by a success. Thus $P(T=k)=(1-p)^{k-1}p$ for $k=1,2,\ldots$. The number of failures $G=T-1$ instead has $P(G=k)=(1-p)^kp$ for $k=0,1,\ldots$. With $p=1$ the first trial succeeds surely. With $p=0$ there is no finite first success.
 
-For integers $m\ge0$, the event $T>m$ means the first $m$ trials failed. Its probability is $(1-p)^m$. This tends to zero, so the finite trial masses sum to one. For any integer $n\ge0$ the tail ratio gives **memorylessness**.
+For $0<p<1$ and integers $m\ge0$, the event $T>m$ means the first $m$ trials failed. Its probability is $(1-p)^m$. This tends to zero, so the finite trial masses sum to one. For any integer $n\ge0$ the tail ratio gives **memorylessness**.
 
 $$P(T>m+n\mid T>m)=\frac{(1-p)^{m+n}}{(1-p)^m}=(1-p)^n.$$
 
@@ -205,7 +205,7 @@ Let $X$ take the values $-2,-1,1,2$ with probability $1/4$ each, and put $Y=X^2$
 To check dependence, knowing $X=2$ makes $Y=4$ certain even though its marginal probability is one half. A deterministic transformation of a real variable is independent of that variable only if the output is almost surely constant. To see why in this discrete example, any event determined by the output is also determined by the input. If the two were independent, such an event with probability $q$ would be independent of itself, forcing $q=q^2$.
 :::
 
-**Continuous route.** Suppose $X$ has a continuous density on an interval and $g$ is continuously differentiable there, strictly monotone and has nonzero derivative in the interior. Write $h=g^{-1}$. If $g$ increases, then $F_Y(y)=F_X(h(y))$ in the interior of the image. The chain rule gives $f_Y(y)=f_X(h(y))h'(y)$. If $g$ decreases, the event becomes $X\ge h(y)$. There is no point mass at the boundary, so $F_Y(y)=1-F_X(h(y))$ and differentiation introduces a minus sign. The two cases combine in the absolute inverse derivative, or **Jacobian**, below.
+**Continuous route.** Suppose $X$ has a density continuous inside an interval carrying all its probability and $g$ is continuously differentiable there, strictly monotone and has nonzero derivative in the interior. Write $h=g^{-1}$. If $g$ increases, then $F_Y(y)=F_X(h(y))$ in the interior of the image. The chain rule gives $f_Y(y)=f_X(h(y))h'(y)$. If $g$ decreases, the event becomes $X\ge h(y)$. There is no point mass at the boundary, so $F_Y(y)=1-F_X(h(y))$ and differentiation introduces a minus sign. The two cases combine in the absolute inverse derivative, or **Jacobian**, below.
 
 $$f_Y(y)=f_X\!\left(g^{-1}(y)\right)\left|\frac{d}{dy}g^{-1}(y)\right|.$$
 
@@ -349,12 +349,12 @@ For $0<p<1$, each pattern with $k$ successes has probability $p^k(1-p)^{n-k}$ by
 ::: exercise #e7 level=2 kind=proof minutes=14
 **CS.** Prove the discrete preimage formula and its normalisation.
 
-**AI.** Suppose $X$ has a continuous density on an interval and $g$ has a continuous, strictly positive derivative there. Derive the density for $Y=g(X)$.
+**AI.** Suppose $X$ has a density continuous inside an interval carrying all its probability and $g$ has a continuous, strictly positive derivative there. Derive the density for $Y=g(X)$.
 :::
 ::: solution
 **CS.** The events $\{X=x\}$ for $g(x)=y$ are disjoint and cover the possible inputs producing $Y=y$. Thus $p_Y(y)=\sum_{x:g(x)=y}p_X(x)$. Summing over outputs counts each input mass once, giving one.
 
-**AI.** With $h=g^{-1}$, we have $F_Y(y)=F_X(h(y))$ on the image. Differentiating gives $f_Y(y)=f_X(h(y))h'(y)$ in its interior. The derivative is positive because $h'(y)=1/g'(h(y))$.
+**AI.** With $h=g^{-1}$, we have $F_Y(y)=F_X(h(y))$ on the image. Differentiating gives $f_Y(y)=f_X(h(y))h'(y)$ in its interior. The inverse derivative $h'(y)=1/g'(h(y))$ is positive. Set the density to zero outside the image and at any finite endpoints.
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=10
@@ -451,7 +451,7 @@ Find the distribution of $Y=\max(X,0)$.
 - [ ] Two
 > First-trial success means one attempt and zero previous failures.
 
-? How do we calculate the mass at a discrete output with several preimages?
+? For a discrete input, how do we calculate the mass at an output with several preimages?
 - [ ] Keep the smallest preimage only.
 - [x] Add the masses of all its preimages.
 - [ ] Average the masses of its preimages.

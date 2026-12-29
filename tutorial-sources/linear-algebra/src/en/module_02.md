@@ -72,7 +72,7 @@ same(Matrix([[1,-1],[1,1]])*Matrix([4,2]),Matrix([2,6]))
 :::: exercise Redundant or inconsistent {#ex-2-2} ★★
 For which $k$ is $x+2y=3$, $2x+4y=k$ consistent? Find all solutions then.
 ::: solution
-Subtract twice the first row from the second to get $0=k-6$. When $k=6$, put $y=t$ and set $x=3-2t$.
+Subtract twice the first row from the second to get $0=k-6$. The system is consistent exactly when $k=6$. Then $y=t$ and $x=3-2t$ give every solution as $t$ ranges over the reals.
 ```check
 same(Matrix([[1,2],[2,4]])*Matrix([3-2*t,t]),Matrix([3,6]))
 same(Matrix([[1,2,3],[2,4,7]]).rref()[1],(0,2))

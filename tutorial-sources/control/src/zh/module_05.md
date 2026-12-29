@@ -10,7 +10,7 @@ goals:
   - 求出系统的带宽并把它与上升时间联系起来；把频率响应理解为冲激响应的傅里叶变换，于是时域中的卷积变成频域中的乘法
 ---
 
-到目前为止，每个输入都是阶跃，而真实的输入很少是阶跃。流量随一天的时段起落，批处理作业在重负载和轻负载阶段之间交替，汽车一个坡接一个坡地开，传感器叠加的抖动比它测量的任何东西都快得多。本课给线性系统输入最简单的周期信号，即正弦信号（sinusoid），并发现一旦起始的暂态（transient）消失，响应总是同一频率的正弦信号，只是被缩放和平移，缩放和平移的量由一个复数 $G(j\omega)$ 给出。像 Bode 那样把这些数画成频率的函数，就得到一幅图：它可以根据极点和零点手工画出，它说明系统响应有多快，它还能预测系统对任何输入的响应：线性系统的输出是输入与冲激响应的卷积，而傅里叶变换把卷积变成逐个频率的乘法。模块 6 从同一幅图上读出稳定裕度。
+前面许多例子都用了阶跃，而真实输入变化多样。流量随一天的时段起落，批处理作业在重负载和轻负载阶段之间交替，汽车一个坡接一个坡地开，传感器叠加的抖动比它测量的任何东西都快得多。本课给稳定的线性时不变系统输入最简单的周期信号，即正弦信号（sinusoid），并发现一旦起始的暂态（transient）消失，响应总是同一频率的正弦信号，只是被缩放和平移，缩放和平移的量由一个复数 $G(j\omega)$ 给出。像 Bode 那样把这些数画成频率的函数，就得到一幅图：它可以根据极点和零点手工画出，它说明系统响应有多快，它还能预测系统对任何输入的响应：线性时不变系统的零状态响应是输入与冲激响应的卷积，而傅里叶变换把卷积变成逐个频率的乘法。模块 6 从同一幅图上读出稳定裕度。
 
 ## 正弦输入，正弦输出 {#sinusoid}
 
@@ -28,7 +28,7 @@ $$
 $$
 y_{\mathrm{ss}}(t)=|G(j\omega)|\sin(\omega t+\varphi).
 $$
-这就是**频率响应**（frequency response）。它的**增益**（gain）$|G(j\omega)|$ 缩放幅值，它的**相位**（phase）$\varphi=\arg G(j\omega)$ 平移正弦信号；负的相位表示滞后 $-\varphi/\omega$ 秒。线性**时不变**系统的稳态响应不会产生新频率。即使系统是线性的，随时间变化的增益也可能引入新频率。只有暂态取决于系统从哪里出发。
+这就是**频率响应**（frequency response）。它的**增益**（gain）$|G(j\omega)|$ 缩放幅值，它的**相位**（phase）$\varphi=\arg G(j\omega)$ 平移正弦信号；负的相位表示滞后 $-\varphi/\omega$ 秒。若 $G(j\omega)=0$，则稳态正弦分量为零，相位无定义。线性**时不变**系统的稳态响应不会产生新频率。即使系统是线性的，随时间变化的增益也可能引入新频率。只有暂态取决于系统从哪里出发。
 
 ::: example 周期负载下的 CPU 温度
 `thermal()` 的 CPU 封装满足 $C_{\mathrm{th}}\dot T=P-T/R$，其中 $T$ 是它高出环境的温度，$R=0.3$ K/W，$C_{\mathrm{th}}=50$ J/K，所以 $G(s)=R/(RC_{\mathrm{th}}s+1)=0.3/(15s+1)$，单位为开尔文每瓦。某个作业交替改变负载，使功率为 $P(t)=40+20\sin(2\pi t/60)$ W，周期为 60 s。恒定部分使封装升温 $0.3\times40=12$ K。摆动部分的 $\omega=2\pi/60=0.1047$ rad/s，$\omega RC_{\mathrm{th}}=\pi/2$，所以 $|G(j\omega)|=0.3/\sqrt{1+\pi^2/4}=0.1611$ K/W：温度摆动 ±3.22 K，而不是 ±20 W 的缓慢摆动所产生的 ±6 K。相位为 $-\arctan(\pi/2)=-57.52°$，所以最热的时刻出现在功率峰值之后 9.59 s。封装的热容把负载平滑了，也把它延迟了。暂态按 $e^{-t/15}$ 衰减：75 s 即五个时间常数之后，只剩下 $e^{-5}=0.0067$。
@@ -102,7 +102,7 @@ G(s)&=\frac{K}{(Js+b)(Ls+R)+K^2}\\
 &=\frac{2}{s^2+12s+20.02} .
 \end{aligned}
 $$
-它的极点是 −2.0025 和 −9.9975：接近电气转折频率 $R/L=2$ rad/s 和机械转折频率 $b/J=10$ rad/s，被耦合项 $K^2=10^{-4}$ 稍稍推开。它在零频率处的增益为 $2/20.02=0.0999$，即 −20.01 dB。草图在 2.0025 rad/s 之前平直地保持在 −20.01 dB，然后每十倍频程下降 20 dB，在 9.9975 rad/s 处到达 −33.98 dB，此后每十倍频程下降 40 dB，在 100 rad/s 处到达 −73.98 dB。与精确值对比：
+它的极点是 −2.0025 和 −9.9975：接近电气转折频率 $R/L=2$ rad/s 和机械转折频率 $b/J=10$ rad/s，被耦合项 $K^2=10^{-4}$ 稍稍拉近。它在零频率处的增益为 $2/20.02=0.0999$，即 −20.01 dB。草图在 2.0025 rad/s 之前平直地保持在 −20.01 dB，然后每十倍频程下降 20 dB，在 9.9975 rad/s 处到达 −33.98 dB，此后每十倍频程下降 40 dB，在 100 rad/s 处到达 −73.98 dB。与精确值对比：
 
 | ω (rad/s) | 草图 | 精确值 | 相位 |
 |---|---|---|---|
@@ -217,7 +217,7 @@ $$
 $$
 y(t)=\Big(\int_0^\infty g(\sigma)e^{-j\omega\sigma}\,d\sigma\Big)e^{j\omega t}.
 $$
-括号里的就是 $G(j\omega)$。频率响应是冲激响应的傅里叶变换（Fourier transform），每个复指数都是这个卷积的特征函数（eigenfunction），特征值为 $G(j\omega)$。这些是 [AI 与大语言模型的数学基础，模块 16](../ai-maths/module_16_ZH.html#fourier) 中离散结论的连续形式：每个 $e^{2\pi ikn/N}$ 都是每个循环卷积的特征向量，卷积的变换等于变换的乘积。这里是 $Y(j\omega)=G(j\omega)U(j\omega)$。要求系统对任何输入的响应，就把输入分解成正弦信号，在各自的频率上用 $G(j\omega)$ 缩放并平移每一个，再把它们加起来。
+括号里的就是 $G(j\omega)$。频率响应是冲激响应的傅里叶变换（Fourier transform），每个复指数都是这个卷积的特征函数（eigenfunction），特征值为 $G(j\omega)$。这些是 [AI 与大语言模型的数学基础，模块 16](../ai-maths/module_16_ZH.html#fourier) 中离散结论的连续形式：每个 $e^{2\pi ikn/N}$ 都是每个循环卷积的特征向量，卷积的变换等于变换的乘积。对从静止开始的绝对可积输入，有 $Y(j\omega)=G(j\omega)U(j\omega)$。在傅里叶反演成立时，可把输入分解成正弦信号，在各自的频率上用 $G(j\omega)$ 缩放并平移每一个，再把它们加起来。
 ```check
 g_ = Rational(1, 50)*exp(-t/15)
 same(integrate(g_*exp(-a*t), (t, 0, oo), conds='none'), Rational(3, 10)/(15*a + 1))
@@ -305,10 +305,13 @@ def step_response(A, B, C, D, t_end, h):
 
 def step_metrics(t, y, yss=None, settle=0.02):
     """Rise time (10% to 90%), overshoot in percent, peak time and settling time (last exit from a band of
-    +/- settle around the final value), with linear interpolation between samples. yss defaults to y[-1].
-    The rise time is nan if the response never reaches 90% of yss."""
+    +/- settle around the final value), with rise crossings interpolated between samples. yss defaults to y[-1].
+    For steps from zero, a missed 90% threshold or a final sample outside the band gives nan
+    for rise or settling time respectively. Relative step metrics require nonzero yss."""
     t, y = np.asarray(t, dtype=float), np.asarray(y, dtype=float)
     yss = y[-1] if yss is None else yss
+    if yss == 0:
+        return {"rise": math.nan, "overshoot": math.nan, "peak_time": math.nan, "settling": math.nan, "final": yss}
 
     def first_crossing(level):
         reached = y >= level if yss > 0 else y <= level
@@ -321,9 +324,10 @@ def step_metrics(t, y, yss=None, settle=0.02):
 
     rise = first_crossing(0.9 * yss) - first_crossing(0.1 * yss)
     kpeak = int(np.argmax(y)) if yss > 0 else int(np.argmin(y))
-    overshoot = max(0.0, (y[kpeak] - yss) / abs(yss) * 100)
+    overshoot = max(0.0, (y[kpeak] - yss) / yss * 100)
     outside = np.nonzero(np.abs(y - yss) > settle * abs(yss))[0]
-    settling = 0.0 if len(outside) == 0 else (t[min(outside[-1] + 1, len(t) - 1)])
+    ksettle = 0 if len(outside) == 0 else outside[-1] + 1
+    settling = t[ksettle] if ksettle < len(t) else math.nan
     return {"rise": rise, "overshoot": overshoot, "peak_time": t[kpeak], "settling": settling, "final": yss}
 
 
@@ -621,14 +625,14 @@ rounds(atan(wgc_a/z_a)*180/pi, "65.16")
 :::: exercise 二阶系统的谐振与带宽 {#ex-5-3} ★★★
 设 $\zeta>0$，$\omega_n>0$。对 $G(s)=\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$，用 $\zeta$ 和 $\omega_n$ 的公式表示最大增益所在的频率、最大增益和带宽。对二阶参考系统 $\zeta=0.3$、$\omega_n=2$ rad/s 求出它们的值。阻尼比取哪些值时根本没有峰值？
 ::: solution
-$|G(j\omega)|^2=\omega_n^4/D(\omega^2)$，其中 $D(x)=(\omega_n^2-x)^2+4\zeta^2\omega_n^2x$。$D$ 最小处增益最大：$D'(x)=-2(\omega_n^2-x)+4\zeta^2\omega_n^2=0$ 的解为 $x=\omega_n^2(1-2\zeta^2)$，所以
+$|G(j\omega)|^2=\omega_n^4/D(\omega^2)$，其中 $D(x)=(\omega_n^2-x)^2+4\zeta^2\omega_n^2x$。$D$ 最小处增益最大：$D'(x)=-2(\omega_n^2-x)+4\zeta^2\omega_n^2=0$ 的解为 $x=\omega_n^2(1-2\zeta^2)$。所以当 $0<\zeta<1/\sqrt2$ 时有
 $$
 \begin{aligned}
 \omega_r&=\omega_n\sqrt{1-2\zeta^2},\\
 M_r&=\frac{1}{2\zeta\sqrt{1-\zeta^2}},
 \end{aligned}
 $$
-因为 $D(\omega_r^2)=4\zeta^2\omega_n^4(1-\zeta^2)$。对参考系统，$\omega_r=1.811$ rad/s，$M_r=1.747$（4.85 dB）。只有当 $1-2\zeta^2>0$ 时，最小值才位于正频率处；当 $\zeta\ge1/\sqrt2=0.707$ 时，增益从一开始就下降，没有峰值。带宽满足 $D(x)=2\omega_n^4$，即 $x^2-2\omega_n^2(1-2\zeta^2)x-\omega_n^4=0$，它的正根给出
+因为 $D(\omega_r^2)=4\zeta^2\omega_n^4(1-\zeta^2)$。对参考系统，$\omega_r=1.811$ rad/s，$M_r=1.747$（4.85 dB）。只有当 $1-2\zeta^2>0$ 时，最小值才位于正频率处；当 $\zeta\ge1/\sqrt2=0.707$ 时，增益从一开始就下降，最大值 $G(0)=1$ 在零频率处取得。带宽满足 $D(x)=2\omega_n^4$，即 $x^2-2\omega_n^2(1-2\zeta^2)x-\omega_n^4=0$，它的正根给出
 $$
 \begin{aligned}
 \omega_{bw}&=\omega_n\sqrt{a+\sqrt{a^2+1}},\\

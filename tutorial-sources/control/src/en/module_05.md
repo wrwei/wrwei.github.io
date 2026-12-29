@@ -10,7 +10,7 @@ goals:
   - Find a system's bandwidth and relate it to its rise time, and read the frequency response as the Fourier transform of the impulse response, so that convolution in time becomes multiplication in frequency
 ---
 
-Every input so far has been a step. Real inputs rarely are. Traffic rises and falls with the day, a batch job alternates heavy and light phases, a car meets one hill after another, and a sensor adds jitter far faster than anything it measures. This lesson feeds a linear system the simplest periodic input, a sinusoid, and finds that once the start-up transient has died away the answer is always a sinusoid of the same frequency, scaled and shifted by amounts that one complex number, $G(j\omega)$, gives. Drawn against frequency, as Bode did, those numbers make a picture that can be sketched by hand from the poles and zeros, that says how fast a system responds, and that predicts the answer to any input: a linear system's output is the convolution of its input with its impulse response, and the Fourier transform turns convolution into multiplication, one frequency at a time. Module 6 reads stability margins off the same picture.
+Many examples so far have used steps. Real inputs vary. Traffic rises and falls with the day, a batch job alternates heavy and light phases, a car meets one hill after another, and a sensor adds jitter far faster than anything it measures. This lesson feeds a stable linear time-invariant system the simplest periodic input, a sinusoid, and finds that once the start-up transient has died away the answer is always a sinusoid of the same frequency, scaled and shifted by amounts that one complex number, $G(j\omega)$, gives. Drawn against frequency, as Bode did, those numbers make a picture that can be sketched by hand from the poles and zeros, that says how fast a system responds, and that predicts the answer to any input: a linear time-invariant system's zero-state output is the convolution of its input with its impulse response, and the Fourier transform turns convolution into multiplication, one frequency at a time. Module 6 reads stability margins off the same picture.
 
 ## A sinusoid in, a sinusoid out {#sinusoid}
 
@@ -28,7 +28,7 @@ A real input $\sin\omega t$ is the imaginary part of $e^{j\omega t}$. Since $A$,
 $$
 y_{\mathrm{ss}}(t)=|G(j\omega)|\sin(\omega t+\varphi).
 $$
-This is the **frequency response**. Its **gain** $|G(j\omega)|$ scales the amplitude and its **phase** $\varphi=\arg G(j\omega)$ shifts the sinusoid; a negative phase is a lag of $-\varphi/\omega$ seconds. In steady state a linear **time-invariant** system contributes no new frequencies. A time-varying gain can, even in a linear system. Only the transient depends on where the system started.
+This is the **frequency response**. Its **gain** $|G(j\omega)|$ scales the amplitude and its **phase** $\varphi=\arg G(j\omega)$ shifts the sinusoid; a negative phase is a lag of $-\varphi/\omega$ seconds. At a zero of $G(j\omega)$ the sinusoidal output vanishes and its phase is undefined. In steady state a linear **time-invariant** system contributes no new frequencies. A time-varying gain can, even in a linear system. Only the transient depends on where the system started.
 
 ::: example A CPU's temperature under a periodic load
 The CPU package of `thermal()` obeys $C_{\mathrm{th}}\dot T=P-T/R$, with $T$ its temperature above ambient, $R=0.3$ K/W and $C_{\mathrm{th}}=50$ J/K, so $G(s)=R/(RC_{\mathrm{th}}s+1)=0.3/(15s+1)$ kelvin per watt. A job alternates its load so that the power is $P(t)=40+20\sin(2\pi t/60)$ W, with a period of 60 s. The constant part heats the package by $0.3\times40=12$ K. The swing has $\omega=2\pi/60=0.1047$ rad/s and $\omega RC_{\mathrm{th}}=\pi/2$, so $|G(j\omega)|=0.3/\sqrt{1+\pi^2/4}=0.1611$ K/W: the temperature swings by ±3.22 K, not the ±6 K that a slow swing of ±20 W would give. The phase is $-\arctan(\pi/2)=-57.52°$, so the hottest moment comes 9.59 s after the power's peak. The package's heat capacity smooths the load and delays it. The transient decays as $e^{-t/15}$: after 75 s, five time constants, a fraction $e^{-5}=0.0067$ of it remains.
@@ -102,7 +102,7 @@ G(s)&=\frac{K}{(Js+b)(Ls+R)+K^2}\\
 &=\frac{2}{s^2+12s+20.02} .
 \end{aligned}
 $$
-Its poles are −2.0025 and −9.9975: close to the electrical corner $R/L=2$ rad/s and the mechanical corner $b/J=10$ rad/s, pushed a little apart by the coupling $K^2=10^{-4}$. Its gain at zero frequency is $2/20.02=0.0999$, or −20.01 dB. The sketch is flat at −20.01 dB up to 2.0025 rad/s, falls 20 dB per decade to −33.98 dB at 9.9975 rad/s, then 40 dB per decade, reaching −73.98 dB at 100 rad/s. Against the exact values:
+Its poles are −2.0025 and −9.9975: close to the electrical corner $R/L=2$ rad/s and the mechanical corner $b/J=10$ rad/s, drawn a little closer together by the coupling $K^2=10^{-4}$. Its gain at zero frequency is $2/20.02=0.0999$, or −20.01 dB. The sketch is flat at −20.01 dB up to 2.0025 rad/s, falls 20 dB per decade to −33.98 dB at 9.9975 rad/s, then 40 dB per decade, reaching −73.98 dB at 100 rad/s. Against the exact values:
 
 | ω (rad/s) | sketch | exact | phase |
 |---|---|---|---|
@@ -217,7 +217,7 @@ a **convolution**. Feed it $e^{j\omega t}$ from the distant past and substitute 
 $$
 y(t)=\Big(\int_0^\infty g(\sigma)e^{-j\omega\sigma}\,d\sigma\Big)e^{j\omega t}.
 $$
-The bracket is $G(j\omega)$. The frequency response is the Fourier transform of the impulse response, and every complex exponential is an eigenfunction of the convolution, with eigenvalue $G(j\omega)$. These are the continuous forms of the discrete facts in [Maths for AI and LLMs, Module 16](../ai-maths/module_16_EN.html#fourier): each $e^{2\pi ikn/N}$ is an eigenvector of every circular convolution, and the transform of a convolution is the product of the transforms. Here $Y(j\omega)=G(j\omega)U(j\omega)$. To find the response to any input, split the input into sinusoids, scale and shift each by $G(j\omega)$ at its own frequency, and add them up.
+The bracket is $G(j\omega)$. The frequency response is the Fourier transform of the impulse response, and every complex exponential is an eigenfunction of the convolution, with eigenvalue $G(j\omega)$. These are the continuous forms of the discrete facts in [Maths for AI and LLMs, Module 16](../ai-maths/module_16_EN.html#fourier): each $e^{2\pi ikn/N}$ is an eigenvector of every circular convolution, and the transform of a convolution is the product of the transforms. For an absolutely integrable input from rest, $Y(j\omega)=G(j\omega)U(j\omega)$. When Fourier inversion applies, split the input into sinusoids, scale and shift each by $G(j\omega)$ at its own frequency, and add them up.
 ```check
 g_ = Rational(1, 50)*exp(-t/15)
 same(integrate(g_*exp(-a*t), (t, 0, oo), conds='none'), Rational(3, 10)/(15*a + 1))
@@ -305,10 +305,13 @@ def step_response(A, B, C, D, t_end, h):
 
 def step_metrics(t, y, yss=None, settle=0.02):
     """Rise time (10% to 90%), overshoot in percent, peak time and settling time (last exit from a band of
-    +/- settle around the final value), with linear interpolation between samples. yss defaults to y[-1].
-    The rise time is nan if the response never reaches 90% of yss."""
+    +/- settle around the final value), with rise crossings interpolated between samples. yss defaults to y[-1].
+    For steps from zero, a missed 90% threshold or a final sample outside the band gives nan
+    for rise or settling time respectively. Relative step metrics require nonzero yss."""
     t, y = np.asarray(t, dtype=float), np.asarray(y, dtype=float)
     yss = y[-1] if yss is None else yss
+    if yss == 0:
+        return {"rise": math.nan, "overshoot": math.nan, "peak_time": math.nan, "settling": math.nan, "final": yss}
 
     def first_crossing(level):
         reached = y >= level if yss > 0 else y <= level
@@ -321,9 +324,10 @@ def step_metrics(t, y, yss=None, settle=0.02):
 
     rise = first_crossing(0.9 * yss) - first_crossing(0.1 * yss)
     kpeak = int(np.argmax(y)) if yss > 0 else int(np.argmin(y))
-    overshoot = max(0.0, (y[kpeak] - yss) / abs(yss) * 100)
+    overshoot = max(0.0, (y[kpeak] - yss) / yss * 100)
     outside = np.nonzero(np.abs(y - yss) > settle * abs(yss))[0]
-    settling = 0.0 if len(outside) == 0 else (t[min(outside[-1] + 1, len(t) - 1)])
+    ksettle = 0 if len(outside) == 0 else outside[-1] + 1
+    settling = t[ksettle] if ksettle < len(t) else math.nan
     return {"rise": rise, "overshoot": overshoot, "peak_time": t[kpeak], "settling": settling, "final": yss}
 
 
@@ -621,14 +625,14 @@ rounds(atan(wgc_a/z_a)*180/pi, "65.16")
 :::: exercise Resonance and bandwidth of a second-order system {#ex-5-3} ★★★
 Take $\zeta>0$ and $\omega_n>0$. For $G(s)=\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$, find the frequency of the largest gain, the largest gain, and the bandwidth, as formulas in $\zeta$ and $\omega_n$. Evaluate them for the second-order reference, $\zeta=0.3$ and $\omega_n=2$ rad/s. For which damping ratios is there no peak at all?
 ::: solution
-$|G(j\omega)|^2=\omega_n^4/D(\omega^2)$ with $D(x)=(\omega_n^2-x)^2+4\zeta^2\omega_n^2x$. The gain is largest where $D$ is smallest: $D'(x)=-2(\omega_n^2-x)+4\zeta^2\omega_n^2=0$ at $x=\omega_n^2(1-2\zeta^2)$, so
+$|G(j\omega)|^2=\omega_n^4/D(\omega^2)$ with $D(x)=(\omega_n^2-x)^2+4\zeta^2\omega_n^2x$. The gain is largest where $D$ is smallest: $D'(x)=-2(\omega_n^2-x)+4\zeta^2\omega_n^2=0$ at $x=\omega_n^2(1-2\zeta^2)$. Thus for $0<\zeta<1/\sqrt2$ we obtain
 $$
 \begin{aligned}
 \omega_r&=\omega_n\sqrt{1-2\zeta^2},\\
 M_r&=\frac{1}{2\zeta\sqrt{1-\zeta^2}},
 \end{aligned}
 $$
-since $D(\omega_r^2)=4\zeta^2\omega_n^4(1-\zeta^2)$. For the reference, $\omega_r=1.811$ rad/s and $M_r=1.747$ (4.85 dB). The minimum sits at a positive frequency only if $1-2\zeta^2>0$; for $\zeta\ge1/\sqrt2=0.707$ the gain falls from the start and there is no peak. The bandwidth solves $D(x)=2\omega_n^4$, that is $x^2-2\omega_n^2(1-2\zeta^2)x-\omega_n^4=0$, whose positive root gives
+since $D(\omega_r^2)=4\zeta^2\omega_n^4(1-\zeta^2)$. For the reference, $\omega_r=1.811$ rad/s and $M_r=1.747$ (4.85 dB). The minimum sits at a positive frequency only if $1-2\zeta^2>0$; for $\zeta\ge1/\sqrt2=0.707$ the gain falls from the start and its maximum is $G(0)=1$ at zero frequency. The bandwidth solves $D(x)=2\omega_n^4$, that is $x^2-2\omega_n^2(1-2\zeta^2)x-\omega_n^4=0$, whose positive root gives
 $$
 \begin{aligned}
 \omega_{bw}&=\omega_n\sqrt{a+\sqrt{a^2+1}},\\

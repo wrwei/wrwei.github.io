@@ -10,7 +10,7 @@ goals:
   - 说明灵敏度函数 $S$ 和 $T$ 限制了什么，验证 Bode 灵敏度积分，并给带时滞的回路定出界限；对 $ke^{-s\tau}/s$，相位裕度为 $\pi/2-k\tau$，临界增益为 $\pi/(2\tau)$
 ---
 
-模块 3 根据闭环极点判断稳定性。这需要一个足以算出极点的模型，而且只能回答是或否。设计者需要更多信息。在回路开始振荡之前，被控对象的增益能增大多少，能承受多少额外的滞后，测量值能迟到多久？答案来自回路的频率响应（frequency response）$L(j\omega)$（模块 5），它既可以由模型算出，也可以在运行中的系统上测得。本课推导奈奎斯特判据（Nyquist criterion），它从曲线 $L(j\omega)$ 上读出稳定性；以增益裕度（gain margin）、相位裕度（phase margin）和灵敏度峰值（peak sensitivity）衡量这条曲线离点 −1 有多远；用 Bode 灵敏度积分（Bode's sensitivity integral）说明没有哪个回路能在每个频率上都削弱扰动；并给时滞（time delay）定价，凡是指标迟到的计算系统都有这个缺陷。两个回路贯穿全课：$L(s)=2/(s+1)^3$，它稳定且留有余地；以及 $10/(s+1)^3$，它不稳定。
+模块 3 根据闭环极点判断稳定性。这需要一个足以算出极点的模型，而且只能回答是或否。设计者需要更多信息。在回路开始振荡之前，被控对象的增益能增大多少，能承受多少额外的滞后，测量值能迟到多久？答案来自回路的频率响应（frequency response）$L(j\omega)$（模块 5），它既可以由模型算出，也可以在运行中的系统上测得。本课推导奈奎斯特判据（Nyquist criterion），它从曲线 $L(j\omega)$ 上读出稳定性；以增益裕度（gain margin）、相位裕度（phase margin）和灵敏度峰值（peak sensitivity）衡量这条曲线离点 −1 有多远；用 Bode 灵敏度积分（Bode's sensitivity integral）说明相对阶至少为 2 的回路无法在所有频率上都削弱输出扰动；并给时滞（time delay）定价，凡是指标迟到的计算系统都有这个缺陷。两个回路贯穿全课：$L(s)=2/(s+1)^3$，它稳定且留有余地；以及 $10/(s+1)^3$，它不稳定。
 
 ## 奈奎斯特判据 {#nyquist}
 
@@ -77,7 +77,7 @@ $$
 其中 $S=1/(1+L)$ 是**灵敏度函数**（sensitivity function），$T=L/(1+L)$ 是**补灵敏度函数**（complementary sensitivity function），且 $S+T=1$。
 
 - $|S(j\omega)|$ 是反馈使频率为 $\omega$ 的扰动改变的倍数；没有反馈时，扰动会原样通过。它还缩放模型误差：$dT/T=S\,dP/P$，所以在 $|S|=0.1$ 处，被控对象 10% 的误差按一阶近似使闭环响应改变约 1%。设计者希望在扰动和模型误差所在的频段 $|S|$ 很小，通常是低频段。
-- $|T(j\omega)|$ 是传感器噪声到达输出的比例，它还限制了模型可以错到什么程度。假设标称回路传递函数严格真有理，闭环内部稳定。如果真实的被控对象是 $P(1+\Delta)$，且 $\Delta$ 稳定、真有理，那么只要在每个频率上都有 $|\Delta(j\omega)T(j\omega)|<1$，回路就保持稳定，因为这时 $|1+L(1+\Delta)|\ge|1+L|-|L||\Delta|>0$，奈奎斯特图不可能被推过 −1。设计者希望在模型不准的频段 $|T|$ 很小，通常是高频段，未建模的惯性环节和时滞就在那里。
+- $|T(j\omega)|$ 是传感器噪声到达输出的比例，它还限制了模型可以错到什么程度。假设标称回路传递函数严格真有理，闭环内部稳定。如果真实的被控对象是 $P(1+\Delta)$，且 $\Delta$ 稳定、真有理，那么只要在每个频率上都有 $|\Delta(j\omega)T(j\omega)|<1$，回路就保持稳定。这是因为 $1+L(1+\Delta)=(1+L)(1+T\Delta)$。新增反馈回路的开环传递函数 $T\Delta$ 稳定，其奈奎斯特图位于单位圆内，不可能包围或经过 −1。设计者希望在模型不准的频段 $|T|$ 很小，通常是高频段，未建模的惯性环节和时滞就在那里。
 - 由于 $S+T=1$，两者不可能在同一频率上都很小。通常的折中是让 $S$ 在低频小，让 $T$ 在高频小。设计控制器，使两者在每个频率上都低于选定的界限，这就是 $H_\infty$ 控制，超出了本系列的范围。
 
 **灵敏度峰值** $M_s=\max_\omega|S(j\omega)|=1/\min_\omega|1+L(j\omega)|$ 是奈奎斯特图到 −1 的最短距离的倒数，它同时约束两个裕度。曲线始终位于以 −1 为圆心、半径为 $1/M_s$ 的圆上或圆外。先考虑增益增大时失稳的界限 $g_m>1$，并假设相位裕度为正、$M_s>1$。在相位穿越频率处，曲线位于 $-1/g_m$，所以 $1-1/g_m\ge1/M_s$；在增益穿越频率处，曲线位于单位圆上，与 −1 相隔角度 $\varphi_m$，距离为 $2\sin(\varphi_m/2)$。因此
@@ -103,7 +103,7 @@ rounds(2*asin(Rational(1, 4))*180/pi, "28.96")
 ```
 
 ::: example 两个主线回路的裕度与灵敏度
-对 $L=2/(s+1)^3$，在 $\omega_{pc}=\sqrt3=1.732$ rad/s 处 $g_m=8/2=4$（12.04 dB）。增益 $2/(1+\omega^2)^{3/2}$ 在 $\omega_{gc}=\sqrt{2^{2/3}-1}=0.7664$ rad/s 处为 1，那里的相位是 −112.40°，所以 $\varphi_m=67.60°$，时滞裕度为 $1.1798/0.7664=1.539$ s。`ct.margin` 返回 $(4.0, 67.60, 1.732, 0.7664)$。对 $K=10$，$g_m=0.8$，在 1.908 rad/s 处 $\varphi_m=-7.03°$：不稳定，与奈奎斯特图的结论一致。在零频率处 $S=1/3$，$T=2/3$：恒定扰动被削减到三分之一，而参考值的单位阶跃最终停在 2/3，因为回路没有积分器（模块 4）。记 $x=\omega^2$，
+对 $L=2/(s+1)^3$，在 $\omega_{pc}=\sqrt3=1.732$ rad/s 处 $g_m=8/2=4$（12.04 dB）。增益 $2/(1+\omega^2)^{3/2}$ 在 $\omega_{gc}=\sqrt{2^{2/3}-1}=0.7664$ rad/s 处为 1，那里的相位是 −112.40°，所以 $\varphi_m=67.60°$，时滞裕度为 $1.1798/0.7664=1.539$ s。`ct.margin` 返回 $(4.0, 67.60, 1.732, 0.7664)$。对 $K=10$，$g_m=0.8$，在 1.908 rad/s 处 $\varphi_m=-7.03°$：不稳定，与奈奎斯特图的结论一致。回到 $K=2$，在零频率处 $S=1/3$，$T=2/3$：恒定扰动被削减到三分之一，而参考值的单位阶跃最终停在 2/3，因为回路没有积分器（模块 4）。记 $x=\omega^2$，
 $$
 |1+L|^2=\frac{x^3+3x^2-9x+9}{(1+x)^3},
 $$
@@ -147,11 +147,11 @@ same(re(2/(1 + I)**3), -Rational(1, 2))
 ```
 :::
 
-回路能让 $|S|$ 在每个频率上都很小吗？不能。**Bode 灵敏度积分**（Bode，1945）指出，如果 $L$ 在右半平面没有极点，极点数至少比零点数多两个（**相对阶**（relative degree）至少为 2），并且闭环稳定，那么
+回路能让 $|S|$ 在每个频率上都很小吗？对相对阶至少为 2 的有理回路，不能。**Bode 灵敏度积分**（Bode，1945）指出，如果 $L$ 在右半平面没有极点，极点数至少比零点数多两个（**相对阶**（relative degree）至少为 2），并且闭环稳定，那么
 $$
 \int_0^\infty\ln|S(j\omega)|\,d\omega=0 .
 $$
-如果 $L$ 在右半平面有极点 $p_k$，这个积分等于 $\pi\sum_k\operatorname{Re}p_k$，还要更大。在反馈起作用的地方，$|S|<1$，$\ln|S|<0$，所以每一段削弱扰动的频带，都必须用一段放大扰动的频带来偿付，两者在 $\ln|S|$ 下的面积相同。这就是**水床效应**（waterbed effect）：在低频把灵敏度压下去，它就会在别处鼓起来。这里的频率轴是线性的，所以原则上鼓起的部分可以薄薄地摊在很宽的频带上；但在带宽以上，回路增益很小，$|S|$ 被钉在 1 附近，所以实践中鼓起的部分表现为穿越频率附近的一个峰。如果极点恰好只比零点多一个，右边改为 $-\frac\pi2\lim_{s\to\infty}sL(s)$，对 $L=k/(s+1)$ 就是 $-\pi k/2$：这样的回路可以在每个频率上都保持 $|S|<1$。真实的回路在高频处还有来自传感器、执行器和滤波器的惯性环节，相对阶也随之升高。
+如果 $L$ 在右半平面有极点 $p_k$，这个积分等于 $\pi\sum_k\operatorname{Re}p_k$，还要更大。在反馈起作用的地方，$|S|<1$，$\ln|S|<0$，所以每一段削弱扰动的频带，都必须用一段放大扰动的频带来偿付，在 $\ln|S|$ 曲线下，正面积之和至少等于负面积之和的绝对值。开环没有不稳定极点时二者相等。这就是**水床效应**（waterbed effect）：在低频把灵敏度压下去，它就会在别处鼓起来。这里的频率轴是线性的，所以原则上鼓起的部分可以薄薄地摊在很宽的频带上；但在带宽以上，回路增益很小，$|S|$ 被钉在 1 附近，所以实践中鼓起的部分表现为穿越频率附近的一个峰。如果极点恰好只比零点多一个，右边改为 $\pi\sum_{\operatorname{Re}p_k>0}\operatorname{Re}p_k-\frac\pi2\lim_{s\to\infty}sL(s)$，对 $L=k/(s+1)$（$k>0$） 就是 $-\pi k/2$：这样的回路可以在每个频率上都保持 $|S|<1$。真实的回路在高频处还有来自传感器、执行器和滤波器的惯性环节，相对阶也随之升高。
 ```check
 k_ = symbols('k_', positive=True)
 same(limit(s*k_/(s + 1), s, oo), k_)
@@ -204,7 +204,7 @@ $$
 \omega_{pc}&=\pi/(2\tau),\quad g_m=\pi/(2k\tau).
 \end{aligned}
 $$
-对 $\tau>0$，闭环稳定的充要条件是 $0<k\tau<\pi/2$。增益达到**临界增益**（critical gain）$\pi/(2\tau)$ 时，$s=\pm jk$ 满足 $s+ke^{-s\tau}=0$，所以不能取这个端点。由于穿越频率就是 $k$，时滞也给回路的速度设了上限。45° 的相位裕度要求 $k\tau=\pi/4$，即穿越频率为 $0.785/\tau$；60° 要求 $0.524/\tau$：回路的校正速度不可能超过大约每个时滞一弧度。
+对 $\tau>0$，闭环稳定的充要条件是 $0<k\tau<\pi/2$。增益达到**临界增益**（critical gain）$\pi/(2\tau)$ 时，$s=\pm jk$ 满足 $s+ke^{-s\tau}=0$，所以不能取这个端点。事实上，满足 $\operatorname{Re}s\ge0$ 的根必有 $|s|\le k$。若 $0<k\tau<\pi/2$，就有 $\cos(\tau\operatorname{Im}s)>0$，与 $\operatorname{Re}s=-k e^{-\tau\operatorname{Re}s}\cos(\tau\operatorname{Im}s)$ 矛盾。随 $k$ 增大，根每次穿越虚轴都向右走，因为此时 $ds/dk=s/[k(1+s\tau)]$ 的实部为正。在有限增益区间内，$|s|\le k$ 也排除了右半平面内的根逃向无穷远的可能。由于穿越频率就是 $k$，时滞也给回路的速度设了上限。45° 的相位裕度要求 $k\tau=\pi/4$，即穿越频率为 $0.785/\tau$；60° 要求 $0.524/\tau$：回路的校正速度不可能超过大约每个时滞一弧度。
 ```check
 tau_, om_ = symbols('tau_ om_', positive=True)
 same(Abs(exp(-I*om_*tau_)), 1)
@@ -308,7 +308,7 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
 
     The phase is unwrapped along a logarithmic grid. The gain margin is 1/|L| at the lowest frequency where
     the phase crosses an odd multiple of -180 degrees (inf if it never does); the phase margin is 180 + phase
-    at the lowest frequency where |L| falls through 1, reduced to (-180, 180] (inf if |L| never falls through
+    at the lowest frequency where |L| falls through 1, reduced to [-180, 180) (inf if |L| never falls through
     1). Crossings are refined by Brent's method."""
     w = np.logspace(np.log10(wmin), np.log10(wmax), points)
     Lw = freqresp(num, den, w, delay)
@@ -327,7 +327,7 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
     gm, wpc = math.inf, math.nan
     # The unwrapped phase of a loop with unstable poles can start a whole turn away from the true one (the
     # CartPole's starts at 0 instead of -360 degrees), so look for a crossing of any odd multiple of
-    # -180 degrees, and reduce the phase margin to (-180, 180].
+    # -180 degrees, and reduce the phase margin to [-180, 180).
     turns = np.floor((ph + np.pi) / (2 * np.pi))
     idx = np.nonzero(turns[:-1] != turns[1:])[0]
     if len(idx):

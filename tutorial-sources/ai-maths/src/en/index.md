@@ -5,7 +5,7 @@ lead: Work from next-token probability to training loss, gradient updates and ro
 
 ## Start here {#start}
 
-The first eight modules follow one question. How do we assign a probability to a token sequence, fit the model, and compute the result reliably? The examples use tiny vocabularies and linear predictors so you can work the arithmetic by hand. Begin with fractions, sums and logarithms. [Calculus](../calculus/index.html) and [Linear Algebra](../linear-algebra/index.html) cover the derivatives and vectors used from Module 5 on.
+The first eight modules follow one question. How do we assign a probability to a token sequence, fit the model, and compute the result reliably? The examples use tiny vocabularies and linear predictors so you can work the arithmetic by hand. Begin with fractions, sums and logarithms. [Calculus](../calculus/index.html) and [Linear Algebra](../linear-algebra/index.html) cover the derivative of the logarithm used in Module 2 and the gradients and vectors used from Module 5 on.
 
 Modules 9 to 20 teach the maths that the later modules of the [AI series](../ai/index.html) rely on: variational bounds, diffusion and contrastive learning; policy gradients, PPO and DPO; attention scaling, rotary positions, convolutions and graphs; and the statistics and arithmetic of comparing, training and serving models. They build on the first eight, and each ends with links to the AI sections that use it.
 

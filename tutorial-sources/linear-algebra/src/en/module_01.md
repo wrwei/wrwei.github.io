@@ -14,7 +14,7 @@ goals:
 
 Walk three metres east and four metres north. The displacement is the column vector $\mathbf v=\begin{pmatrix}3\\4\end{pmatrix}$. Moving the arrow to another starting point leaves the displacement the same. The entries are coordinates relative to two chosen axes.
 
-A vector can also hold data. If the coordinates are temperatures at two stations, subtracting two days gives the change at each station. You can add vectors with the same coordinate convention and multiply a vector by a scalar, a single number. Multiplying by a negative number reverses the direction.
+A vector can also hold data. If the coordinates are temperatures at two stations, subtracting two days gives the change at each station. You can add vectors with the same coordinate convention and multiply a vector by a scalar, a single number. Multiplying a nonzero vector by a negative number reverses its direction.
 
 ::: example Combining moves
 Take $\mathbf u=(2,1)^\mathsf T$ and $\mathbf v=(-1,3)^\mathsf T$. Two copies of $\mathbf u$ followed by one $\mathbf v$ give $2\mathbf u+\mathbf v=(4,2)^\mathsf T+(-1,3)^\mathsf T=(3,5)^\mathsf T$. A sum of scaled vectors is a **linear combination**.
@@ -29,7 +29,7 @@ Change the components of the two vectors. Compare their sum and dot product. Try
 
 ## Length and angle {#dot}
 
-The **dot product** $\mathbf u\cdot\mathbf v$ pairs corresponding entries and adds their products. The **Euclidean norm** is $\|\mathbf v\|=\sqrt{\mathbf v\cdot\mathbf v}$. A vector of length one is a **unit vector**.
+We use real vectors in standard orthonormal coordinates, with perpendicular unit axes. The **dot product** $\mathbf u\cdot\mathbf v$ pairs corresponding entries and adds their products. The **Euclidean norm** is $\|\mathbf v\|=\sqrt{\mathbf v\cdot\mathbf v}$. A vector of length one is a **unit vector**.
 
 For nonzero vectors the angle $\theta$ satisfies
 

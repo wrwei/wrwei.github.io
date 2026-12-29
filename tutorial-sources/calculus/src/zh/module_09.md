@@ -769,7 +769,7 @@ $$\begin{aligned} \int_a^b \big(f(x) + g(x)\big)\,dx &= \int_a^b f(x)\,dx \\[5pt
 :::
 
 ::: proof
-对于每一个划分和每一个样本点的选择， $f + g$ 的黎曼和等于 $f$ 的黎曼和加上 $g$ 的黎曼和，根据求和的第二规则。给定 $\varepsilon > 0$，取 $\delta_1$ 作为 $f$，取 $\delta_2$ 作为 $g$，每个都满足误差 $\tfrac{\varepsilon}{2}$，如定义 9.4 所述。如果 $\norm{P}$ 小于两者，则两个黎曼和分别在 $\tfrac{\varepsilon}{2}$ 的范围内接近 $\int_a^b f$ 和 $\int_a^b g$，因此它们的和在 $\varepsilon$ 的范围内接近 $\int_a^b f + \int_a^b g$。这证明了第一个公式。对于第二个公式， $cf$ 的黎曼和是 $c$ 乘以 $f$ 的黎曼和；当 $f$ 的和在 $\tfrac{\varepsilon}{\abs{c} + 1}$ 的范围内接近 $\int_a^b f$ 时， $cf$ 的和在 $\tfrac{\abs{c}\,\varepsilon}{\abs{c} + 1} < \varepsilon$ 的范围内接近 $c\int_a^b f$。对于 $f - g$，将两个公式结合 $c = -1$。最后，每一个常函数 $c$ 的黎曼和都是 $\sum c\,\Delta x_i = c(b - a)$，因为宽度之和为 $b - a$。
+对于每一个划分和每一个样本点的选择， $f + g$ 的黎曼和等于 $f$ 的黎曼和加上 $g$ 的黎曼和，根据求和的第二规则。给定 $\varepsilon > 0$，分别为 $f$ 和 $g$ 选取 $\delta_1$ 和 $\delta_2$，对应的误差容限都取 $\tfrac{\varepsilon}{2}$，如定义 9.4 所述。如果 $\norm{P}$ 小于两者，则两个黎曼和分别在 $\tfrac{\varepsilon}{2}$ 的范围内接近 $\int_a^b f$ 和 $\int_a^b g$，因此它们的和在 $\varepsilon$ 的范围内接近 $\int_a^b f + \int_a^b g$。这证明了第一个公式。对于第二个公式， $cf$ 的黎曼和是 $c$ 乘以 $f$ 的黎曼和；当 $f$ 的和在 $\tfrac{\varepsilon}{\abs{c} + 1}$ 的范围内接近 $\int_a^b f$ 时， $cf$ 的和与 $c\int_a^b f$ 的差的绝对值至多为 $\tfrac{\abs{c}\,\varepsilon}{\abs{c} + 1} < \varepsilon$，这也包括 $c=0$ 的情形。对于 $f - g$，将两个公式结合 $c = -1$。最后，每一个常函数 $c$ 的黎曼和都是 $\sum c\,\Delta x_i = c(b - a)$，因为宽度之和为 $b - a$。
 :::
 
 这些是证明模块 2 中极限法则的论证。区间上的可加性需要更仔细的处理。

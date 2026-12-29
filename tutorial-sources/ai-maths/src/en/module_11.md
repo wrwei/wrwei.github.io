@@ -27,7 +27,7 @@ rounds(-log(E/(E + 2)), "0.551")
 
 ## Temperature and the bound {#bound}
 
-Unit vectors keep every similarity in $[-1,1]$, so the temperature $\tau$ sets how far apart the logits $s_{ij}/\tau$ can be. With $\tau=0.1$ the batch above has logits 10 and 0, and each row's loss falls to $\ln\big(1+2e^{-10}\big)\approx9.08\times10^{-5}$. Among negatives, the relative gradient weights are proportional to $e^{s_{ij}/\tau}$. A lower temperature favours the highest-scoring negatives when the scores differ. If the positive wins by a fixed gap, all the negative gradients tend to zero as $\tau\to0$.
+Unit vectors keep every similarity in $[-1,1]$, so the temperature $\tau$ sets how far apart the logits $s_{ij}/\tau$ can be. With $\tau=0.1$ the batch above has logits 10 and 0, and each row's loss falls to $\ln\big(1+2e^{-10}\big)\approx9.08\times10^{-5}$. Write $p_{ij}$ for the row softmax probability. For a negative ($j\ne i$), differentiating the log denominator gives $\partial\mathcal L_i/\partial s_{ij}=p_{ij}/\tau$. Thus the negative weights within a row are proportional to $e^{s_{ij}/\tau}$. A lower temperature favours the highest-scoring negatives when the scores differ. If the positive wins by a fixed gap, all the negative gradients tend to zero as $\tau\to0$.
 
 The expected loss also bounds how much information the two views share. Write $X$ and $Y$ for the two sides of a pair. Their **mutual information** $I(X;Y)$ is the KL divergence from their joint distribution to the product of their marginals, so it is zero exactly when the views are independent. Fix a scoring rule that takes just one $X$ and one $Y$ as input. For the expected loss $\mathcal L$ over batches of $N$ pairs drawn independently from the joint distribution,
 $$
@@ -37,7 +37,7 @@ Here is a proof for finite alphabets. Hide the true partner at a uniformly rando
 $$
 I(X;Y)=\frac1N\sum_j D_{\rm KL}(P_j\|R)=I(J;Z)+D_{\rm KL}(P\|R)\ge\ln N-H(J\mid Z).
 $$
-The expected classification loss $\mathcal L$ is a cross-entropy for predicting $J$ given $Z$, so it is at least the conditional entropy $H(J\mid Z)$. Randomising the slot leaves the expected loss unchanged since each slot uses the same scoring rule. This proves the bound.
+Here $I(J;Z)=H(J)-H(J\mid Z)$ and $H(J)=\ln N$ because $J$ is uniform. The expected classification loss $\mathcal L$ is a cross-entropy for predicting $J$ given $Z$, so it is at least the conditional entropy $H(J\mid Z)$. Randomising the slot leaves the expected loss unchanged since each slot uses the same scoring rule. This proves the bound.
 
 Because $\mathcal L\ge0$, the bound cannot exceed $\ln N$. A larger batch raises this ceiling. A single observed batch gives a sample loss, which can differ from its expectation.
 

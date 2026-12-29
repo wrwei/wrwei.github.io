@@ -11,7 +11,7 @@ Training fits parameters and transformations. Validation selects such choices as
 Empirical risk minimisation chooses an element whose sample risk is smallest in H. It does not say that training risk equals population risk or that the class contains the best possible predictor. A finite class can impose useful inductive structure, while an excessively flexible class can match accidental training patterns. Distinguish approximation limitations of the class, sample variation of its estimates, and optimisation error when the algorithm does not find the empirical minimum. These limitations require different mathematical and experimental evidence.
 
 ::: worked title="A selected validation winner at chance"
-Let $X$ have $M$ independent fair-bit coordinates and let $Y$ be an independent fair bit. Set $h_j(X)=X_j$. Every rule has population accuracy $0.5$. Conditional on the validation labels, each rule's number of correct predictions has the same $\operatorname{Binomial}(n,1/2)$ distribution. The counts are conditionally independent because the feature columns are independent. Their joint law does not depend on the labels, so they are independent unconditionally too. This explains why Lab A can draw the counts directly without constructing the data matrix. The expected validation maximum grows as we add candidates. With $M=200$, the mean selected validation accuracy is about $0.637$, while an independent test average stays near $0.5$.
+Let $X$ have $M$ independent fair-bit coordinates and let $Y$ be an independent fair bit. Set $h_j(X)=X_j$. Every rule has population accuracy $0.5$. Conditional on the validation labels, each rule's number of correct predictions has the same $\operatorname{Binomial}(n,1/2)$ distribution. The counts are conditionally independent because the feature columns are independent. Their joint law does not depend on the labels, so they are independent unconditionally too. This explains why Lab A can draw the counts directly without constructing the data matrix. The expected validation maximum grows as we add candidates. With $n=100$ validation examples and $M=200$ rules, the simulated mean selected validation accuracy is about $0.637$, while an independent test average stays near $0.5$.
 :::
 
 The candidate rules in this example are predeclared, and their random validation scores are not new independently trained models with unspecified populations. If a collection of trained candidates was produced using separate training data, condition on that training data and apply validation bounds to its fixed candidate set. If candidates were constructed after seeing the very sample being bounded, merely counting the final shortlist is not enough. One must control the larger search or its data dependence; a printed M does not resolve that obligation.
@@ -224,7 +224,7 @@ Calculate the finite-class radius for M=20,n=1000,δ=.05 and the sufficient n fo
 The radius is $\sqrt{\log(800)/2000}\approx0.057813$. To certify radius $0.05$, take $n\ge\lceil\log(800)/(2\cdot0.05^2)\rceil=1337$. This is sufficient for simultaneous deviation control. Actual deviations can be much smaller.
 :::
 ::: exercise #e2 level=1 kind=calculation minutes=7
-For T with mean one and variance .25, compare a=1 and .8 in the scalar squared-loss decomposition before fresh noise.
+For an unbiased estimator $T$ of $\theta=1$ with variance $0.25$, compare the squared-error risks of $aT$ at $a=1$ and $a=0.8$ before adding fresh noise.
 :::
 ::: solution
 a=1 gives variance .25 and zero bias. a=.8 gives squared bias .04 and variance .64×.25=.16, total .20. Add the same fresh noise variance to both. At a different θ the bias changes.
@@ -340,7 +340,7 @@ For $\alpha,\mu\ge0$ the Lagrangian is $L=\|w\|^2/2+C\sum_i\xi_i+\sum_i\alpha_i(
 - [ ] Only symmetry and positive diagonal.
 - [ ] Strictly positive eigenvalues in all datasets.
 > Zero modes are allowed; negative witnesses disprove PSD.
-? Mean-loss kernel ridge with λ>0 solves:
+? Which system always gives a minimising coefficient vector for mean-loss kernel ridge with $\lambda>0$, even for singular $K$?
 - [x] $(K+n\lambda I)\alpha=y$.
 - [ ] $(K+\lambda I)\alpha=y$ irrespective of normalisation.
 - [ ] Kα=y with no penalty.
@@ -357,6 +357,7 @@ For $\alpha,\mu\ge0$ the Lagrangian is $L=\|w\|^2/2+C\sum_i\xi_i+\sum_i\alpha_i(
 <textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="Write the union event, ERM comparison, quadratic identity and evaluation contract."></textarea>
 <label class="self-check" id="q10-review"><input type="checkbox"> I stated assumptions and separated proved identities from diagnostic experiments.</label>
 </div>
+
 ::: answer
 For each of $M$ fixed rules apply Hoeffding to IID $[0,1]$ losses and add the failure probabilities to get at most $2Me^{-2n\epsilon^2}$. Compare the selected rule's risk to the class optimum via their empirical risks to obtain excess at most $2\epsilon+\tau$. The identity $c^\top Kc=\|\sum_i c_i\phi_i\|^2$ gives PSD, so $K+n\lambda I$ is positive definite for mean-loss ridge with $\lambda>0$. This risk bound leaves unbounded losses, arbitrary adaptive searches, unrestricted networks and changed target labels unresolved. Freeze selection before independent evaluation and state the population.
 :::

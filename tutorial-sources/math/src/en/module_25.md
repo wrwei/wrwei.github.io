@@ -138,7 +138,7 @@ Both exponents exceed $-1$, so any endpoint singularities are integrable. For po
 
 Multiplying the ordered-sample likelihood by the prior gives $p^{a+k-1}(1-p)^{b+n-k-1}/B(a,b)$. Its integral is the evidence $B(a+k,b+n-k)/B(a,b)$, positive and finite. Dividing by this quantity yields the normalised posterior above. If only the count is observed, both the numerator and the evidence acquire a factor $\binom nk$. It cancels from the posterior but remains in the probability of the count.
 
-Write $A=a+k$ and $B=b+n-k$. The first two moments follow by integrating one or two extra powers of $p$.
+Write $A=a+k$ and $B=b+n-k$. To simplify the moment integrals, let $u,v>0$. Splitting $1=p+(1-p)$ inside the beta integral gives $B(u,v)=B(u+1,v)+B(u,v+1)$. Integrating the derivative of $p^u(1-p)^v$ gives $uB(u,v+1)=vB(u+1,v)$ since both endpoint values vanish. Thus $B(u+1,v)/B(u,v)=u/(u+v)$. Apply this ratio once for the mean and twice for the second moment.
 $$\mathbb E[p\mid x]=\frac{B(A+1,B)}{B(A,B)}=\frac{A}{A+B},\qquad \mathbb E[p^2\mid x]=\frac{A(A+1)}{(A+B)(A+B+1)}.$$
 Subtracting the squared mean gives $\operatorname{Var}(p\mid x)=AB/[(A+B)^2(A+B+1)]$. Here the data are fixed. The sampling variance of $T_B$ in Section 4 instead averages over new datasets at fixed $p$.
 

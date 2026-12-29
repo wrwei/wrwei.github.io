@@ -393,7 +393,7 @@ Checks: $h(-2)=-3$, $h(0)=0$, $h(3)=9$. The negative-input branch can produce ne
 :::
 
 ::: exercise #e10 level=2 kind=conceptual minutes=8
-Let $f(t)=\ln(t-1)$ and $g(x)=x^2$. State the composition's domain and evaluate it at $x=-2,0,2$. If its codomain is declared as $\mathbb{R}$, is every real output attained?
+Let $f(t)=\ln(t-1)$ and $g(x)=x^2$. State the real domain of $(f\circ g)(x)=f(g(x))$ and evaluate it at $x=-2,0,2$. If its codomain is declared as $\mathbb{R}$, is every real output attained?
 :::
 ::: solution
 Require $x^2-1>0$, giving $(-\infty,-1)\cup(1,\infty)$. At $-2$ and $2$, the result is $\ln3$; at zero it is undefined. Every real $y$ is attained: choose $x=\sqrt{e^y+1}>1$, then $\ln(x^2-1)=y$. In this particular example the image equals the codomain; that needs an argument and is not true of every function.

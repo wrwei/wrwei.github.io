@@ -362,6 +362,7 @@ $10^8\times4=4\times10^8$ 字节，十进制约 400 MB，不含工作区。若�
 <textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="声明目标、存储输入、奇异值、算法与证据。"></textarea>
 <label class="self-check" id="q10-review"><input type="checkbox"> 我区分了固有敏感性、可避免算术及模型约定错误。</label>
 </div>
+
 ::: answer
 查看 dtype 和奇异值，采用合适 QR/SVD、明确秩阈值及缩放残差。大条件数可使稳定算术后系数仍敏感。原 log 概率用平移 logits/logaddexp，合理 h 下核查均值导数。定尺度容差、记版本生成器，不以残差冒充未知系数前向准确性。
 :::

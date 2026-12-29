@@ -7,7 +7,7 @@ lead: Close a loop around a system and see what it buys, disturbances and model 
 goals:
   - Draw a loop as a block diagram, name its signals, and tell an open loop from a closed one
   - Derive the factor 1/(1 + L) by which feedback divides a disturbance or a model error at steady state; for cruise control on a 2% grade, from 3.92 m/s to 0.356 m/s at a loop gain of 10
-  - Simulate a sampled loop in NumPy and find where feedback fails; sampled once a second, the same cruise control diverges above 2,400 N per m/s, and an autoscaler that integrates its queue never settles
+  - Simulate a sampled loop in NumPy and find where feedback fails; sampled once a second, the same cruise control diverges above about 2,400.5 N per m/s, and an autoscaler that integrates its queue never settles
 ---
 
 A cruise control holds a car at 25 m/s. Nobody tells it the grade of the road, the wind or the load in the boot; it measures the speed and pushes harder when the speed falls. An autoscaler does the same with a queue, and a processor with its own temperature. That is **feedback**: acting on what you measure, not only on what you planned. This lesson shows what feedback buys and what it costs. It draws loops as block diagrams, derives the one number that measures what a loop buys at steady state, the factor $1/(1+L)$, and checks it on cruise control and a CPU's thermal model. It holds the CartPole of reinforcement learning upright with two gains. Then it writes a loop as code, sampled in discrete time as software runs it, and finds two ways in which feedback goes wrong: too much gain, and an autoscaler that never settles, which the series leaves as its first puzzle.
@@ -51,7 +51,7 @@ $$
 Open loop ($C=0$) the disturbance moves the output by $P\,d$. Closing the loop divides that by $1+L$, where $L$ is the **loop gain**: the factor by which a change is multiplied on its way round the loop, through the controller and the plant and back. Here it is a number; [Module 3](module_03_EN.html#laplace) turns $P$, $C$ and $L$ into transfer functions, which carry a system's dynamics as well as its steady state.
 
 ::: example A hill, open and closed loop
-The car cruises at $r=25$ m/s on 1,500 N. A 2% grade pulls back with $m g\times0.02=1{,}200\times9.8\times0.02=235.2$ N. Open loop, the speed falls by $235.2/60=3.92$ m/s, to 21.08 m/s, over the car's 20 s time constant. A proportional controller $u=1{,}500+600\,(r-v)$ has $C=600$ N per m/s, so $L=600/60=10$, and the speed falls by only $3.92/11=0.356$ m/s; the controller settles at $1{,}500+600\times0.3564=1{,}713.8$ N. The closed loop is faster too: $m\dot v=1{,}500+600\,(r-v)-60\,v+d$ has time constant $1{,}200/660=1.82$ s, eleven times shorter than the car's own.
+The car cruises at $r=25$ m/s on 1,500 N. Using the small-angle approximation for a 2% grade, the opposing force is $m g\times0.02=1{,}200\times9.8\times0.02=235.2$ N. Open loop, the speed falls by $235.2/60=3.92$ m/s, to 21.08 m/s, over the car's 20 s time constant. A proportional controller $u=1{,}500+600\,(r-v)$ has $C=600$ N per m/s, so $L=600/60=10$, and the speed falls by only $3.92/11=0.356$ m/s; the controller settles at $1{,}500+600\times0.3564=1{,}713.8$ N. The closed loop is faster too: $m\dot v=1{,}500+600\,(r-v)-60\,v+d$ has time constant $1{,}200/660=1.82$ s, eleven times shorter than the car's own.
 ```check
 mc_, bc_, rc_, kpc_ = 1200, 60, 25, 600
 grade_ = mc_*Rational(98, 10)*Rational(2, 100)
@@ -81,7 +81,7 @@ same(30*60, 1800)
 
 ## What feedback buys, and what it costs {#buys}
 
-**Disturbances are divided by $1+L$.** The grade above is one; anything that enters between the controller and the output is treated the same way, whether it is a headwind, a hot room or a burst of requests, and the loop never needs to be told what it was. A controller with $L=10$ leaves a tenth of the disturbance's effect, roughly, and one with $L=100$ a hundredth.
+**Constant disturbances at steady state.** In this linear model, when the loop settles, feedback divides the open-loop effect of a constant disturbance by $1+L$. Examples include a steady headwind and a sustained rise in room temperature. The loop need never identify the disturbance. A controller with $L=10$ leaves roughly a tenth of its effect, and one with $L=100$ a hundredth. For a short burst, the response also depends on the loop dynamics.
 
 **Errors in the model are divided by $1+L$.** Feedforward alone is only as good as the model behind it. If the plant's gain is $P(1+\varepsilon)$ where the model says $P$, the open loop's output is off by the fraction $\varepsilon$. With feedback, the same substitution as before gives
 $$
@@ -122,7 +122,7 @@ With Gymnasium's parameters, $a_\theta=g/\big(l\,(4/3-m/(M+m))\big)=15.78$ s⁻�
 $$
 \ddot\theta=-28.13\,\theta-7.32\,\dot\theta ,
 $$
-since $15.78-1.463\times30=-28.13$ and $-1.463\times5=-7.32$. Both coefficients are negative: a spring and a damper pull the angle back to 0, like the damped spring of [Calculus, Module 13](../calculus/module_13_EN.html#second-order).
+using $a_\theta+30b_\theta\approx-28.13$ and $5b_\theta\approx-7.32$, rounding only at the end. Both coefficients are negative: a spring and a damper pull the angle back to 0, like the damped spring of [Calculus, Module 13](../calculus/module_13_EN.html#second-order).
 ```check
 g_, Mc_, mp_, lp_ = Rational(98, 10), 1, Rational(1, 10), Rational(1, 2)
 den_ = lp_*(Rational(4, 3) - mp_/(Mc_ + mp_))
@@ -140,14 +140,14 @@ holds(acp_ + 30*bcp_ < 0)
 
 Part 3 of the compute block runs Gymnasium's own Euler steps of 0.02 s from rest at 0.05 rad, the edge of its random starting range. Without a force the angle passes 12°, where Gymnasium ends an episode, at the 28th step, 0.56 s. With the feedback it stays below 0.001 rad from 1.12 s on, after swinging 0.0032 rad past upright, and the largest force it asks for is 1.50 N. Two caveats. Gymnasium's environment only applies $\pm10$ N, not any force a controller chooses. And the cart drifts at 0.128 m/s, so it would pass 2.4 m from the centre, where Gymnasium also ends an episode, after 933 steps, 18.66 s (longer than CartPole-v1's episodes of 500 steps, so a policy can earn the full return while drifting). Feedback on the angle alone does not hold the cart; Module 8 uses all four states.
 
-**What feedback costs.** First, a sensor, and the loop believes it. A speedometer that reads 0.5 m/s high makes the cruise control drive too slowly by $T\times0.5=0.455$ m/s at $L=10$, where the open loop, which never looks, is unaffected: a sensor error reaches the output multiplied by $T$, and more gain only brings $T$ closer to 1 (Exercise 1.3). Second, effort: the controller answers every error with $C$ times as much input, so the grade cost 213.8 N more than the open loop applied, and a noisy measurement makes a noisy actuator. Third, and most important, dynamics. The same loop that corrects errors can oscillate or diverge: a gain too high for the loop's delays, or a controller that integrates, can turn a quiet plant into an unstable loop. The next section finds both. Module 6 measures how far a loop is from that edge.
+**What feedback costs.** First, a sensor, and the loop believes it. A speedometer that reads 0.5 m/s high makes the cruise control drive too slowly by $T\times0.5=0.455$ m/s at $L=10$, where the open loop, which never looks, is unaffected: an additive sensor bias reaches the output multiplied by $-T$, and more gain only brings $T$ closer to 1 (Exercise 1.3). Second, effort: the controller answers every error with $C$ times as much input, so the grade cost 213.8 N more than the open loop applied, and a noisy measurement makes a noisy actuator. Third, and most important, dynamics. The same loop that corrects errors can oscillate or diverge: a gain too high for the loop's delays, or a controller that integrates, can turn a quiet plant into an unstable loop. The next section finds both. Module 6 measures how far a loop is from that edge.
 ```check
 rounds(Rational(10, 11)*Rational(1, 2), "0.455")
 rounds(kpc_*drop_, "213.8")
 ```
 
 ::: widget name=pid
-The widget closes a loop around a plant you choose, sampled every 0.01 s with the series' PID controller, as this lesson's code samples its loops. With its defaults (the first-order plant $5\dot y+y=u$, $K_p=2$, $K_i=1$, $K_d=0$) the output overshoots by 11.54% and settles in 11.42 s. Set $K_i$ to 0, so that the controller is proportional, $u=K_pe$. The output now levels off at 2/3, so the settling readout, which measures against $r=1$, says "not settled by 30 s", and the final error reads 0.333: the reference divided by $1+L$, with $L=K_p=2$. At $K_p=9$ it reads 0.100, and peak |u| rises from 2.000 to 9.000: the gain is paid for in effort. Tick "Load disturbance at 15 s", which subtracts 0.5 from the plant's input. Open loop the output would fall by 0.5; at $K_p=9$ the final error grows to 0.150, a fall of $0.5/10$, and at $K_p=2$ to 0.500, a fall of $0.5/3$. Return to $K_p=2$ and $K_i=1$ with the load still on: the error is almost gone by 30 s (0.00332), and [Module 4](module_04_EN.html#terms) explains why. Last, choose the integrator, which is what a queue is, with $K_p=0$ and $K_i=1$: the autoscaler at the end of this lesson. The output overshoots by 115.19% and never settles. Does a smaller $K_i$ help?
+The widget closes a loop around a plant you choose, sampled every 0.01 s with the series' PID controller, as this lesson's code samples its loops. With its defaults (the first-order plant $5\dot y+y=u$, $K_p=2$, $K_i=1$, $K_d=0$) the output overshoots by 11.54% and settles in 11.42 s. Set $K_i$ to 0, so that the controller is proportional, $u=K_pe$. The output now levels off at 2/3, so the settling readout, which measures against $r=1$, says "not settled by 30 s", and the absolute error at 30 s reads 0.333: the reference divided by $1+L$, with $L=K_p=2$. At $K_p=9$ it reads 0.100, and peak |u| rises from 2.000 to 9.000: the gain is paid for in effort. Tick "Load disturbance at 15 s", which subtracts 0.5 from the plant's input. Open loop the output would fall by 0.5; at $K_p=9$ this error grows to 0.150, a fall of $0.5/10$, and at $K_p=2$ to 0.500, a fall of $0.5/3$. Return to $K_p=2$ and $K_i=1$ with the load still on: the error is almost gone by 30 s (0.00332), and [Module 4](module_04_EN.html#terms) explains why. Last, untick "Load disturbance at 15 s" and choose the integrator, which is what a queue is, with $K_p=0$ and $K_i=1$: the autoscaler at the end of this lesson. The output overshoots by 115.19% and never settles. Does a smaller $K_i$ help?
 :::
 
 ## A loop in discrete time {#discrete}
@@ -227,10 +227,13 @@ def c2d_zoh(A, B, h):
 
 def step_metrics(t, y, yss=None, settle=0.02):
     """Rise time (10% to 90%), overshoot in percent, peak time and settling time (last exit from a band of
-    +/- settle around the final value), with linear interpolation between samples. yss defaults to y[-1].
-    The rise time is nan if the response never reaches 90% of yss."""
+    +/- settle around the final value), with rise crossings interpolated between samples. yss defaults to y[-1].
+    For steps from zero, a missed 90% threshold or a final sample outside the band gives nan
+    for rise or settling time respectively. Relative step metrics require nonzero yss."""
     t, y = np.asarray(t, dtype=float), np.asarray(y, dtype=float)
     yss = y[-1] if yss is None else yss
+    if yss == 0:
+        return {"rise": math.nan, "overshoot": math.nan, "peak_time": math.nan, "settling": math.nan, "final": yss}
 
     def first_crossing(level):
         reached = y >= level if yss > 0 else y <= level
@@ -243,9 +246,10 @@ def step_metrics(t, y, yss=None, settle=0.02):
 
     rise = first_crossing(0.9 * yss) - first_crossing(0.1 * yss)
     kpeak = int(np.argmax(y)) if yss > 0 else int(np.argmin(y))
-    overshoot = max(0.0, (y[kpeak] - yss) / abs(yss) * 100)
+    overshoot = max(0.0, (y[kpeak] - yss) / yss * 100)
     outside = np.nonzero(np.abs(y - yss) > settle * abs(yss))[0]
-    settling = 0.0 if len(outside) == 0 else (t[min(outside[-1] + 1, len(t) - 1)])
+    ksettle = 0 if len(outside) == 0 else outside[-1] + 1
+    settling = t[ksettle] if ksettle < len(t) else math.nan
     return {"rise": rise, "overshoot": overshoot, "peak_time": t[kpeak], "settling": settling, "final": yss}
 
 
@@ -567,7 +571,7 @@ rounds(60*coth(hmax_/40), "880.8")
 :::: exercise Feedback trusts its sensor {#ex-1-3} ★★★
 The car's speedometer reads $\beta=0.5$ m/s high. (a) Find the steady speed error open loop and with $u=1{,}500+600\,(r-v_{\rm measured})$. (b) Show that, for a proportional loop with feedforward, the output's steady error is $S\,P\,d-T\beta$, so that a disturbance's effect is multiplied by $S$ and the sensor's error by $T$, with $S+T=1$. (c) On the 2% grade, with the bias of either sign, what is the worst steady error at $L=10$, and what does it approach as the gain grows?
 ::: solution
-(a) Open loop the speedometer is never read: no error. Closed loop the controller holds the *measured* speed at 25 m/s, so the car drives at $25-T\beta$: with $T=10/11$, 0.455 m/s too slowly.
+(a) On level ground the open loop ignores the speedometer, so the bias causes no speed error. In closed loop $v=25+10(25-v-\beta)$, hence $v=25-T\beta$ with $T=10/11$. The car runs about 0.455 m/s too slowly. The measured speed is $25+(1-T)\beta\approx25.045$ m/s, still slightly above the setpoint.
 
 (b) With $y_{\rm measured}=y+\beta$, $u=r/P+C\,(r-y-\beta)$ and $y=P(u+d)$:
 $$
@@ -602,7 +606,7 @@ same(limit((Rational(392, 100) + Rational(1, 2)*Ls_)/(1 + Ls_), Ls_, oo), Ration
 - [x] 0.5 K
 - [ ] 0.625 K
 - [ ] 2 K
-> Closing the loop divides the effect by $1+L=5$. 2 K would be the effect multiplied by $T=L/(1+L)$, which is how a sensor's error passes.
+> Closing the loop divides the effect by $1+L=5$. 2 K would be the effect multiplied by $T=L/(1+L)$, the magnitude factor for a sensor bias here.
 
 ? The cruise control is sampled once a second with $k_p=3{,}000$ N per m/s. What happens after a disturbance?
 - [ ] It settles faster than at 600 N per m/s, with a smaller error
@@ -614,5 +618,5 @@ same(limit((Rational(392, 100) + Rational(1, 2)*Ls_)/(1 + Ls_), Ls_, oo), Ration
 - [ ] A disturbance it was not told about
 - [ ] An error of 20% in the plant's gain
 - [x] An error in its own sensor
-> A sensor's error reaches the output multiplied by $T=L/(1+L)$, which approaches 1 as the gain grows.
+> An additive sensor bias reaches the output multiplied by $-T=-L/(1+L)$, which approaches $-1$ as the gain grows.
 ```

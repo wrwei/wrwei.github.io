@@ -17,8 +17,8 @@ lead: Look up the terms used in the lessons.
 | Block diagram | A drawing of a loop: blocks for systems, arrows for signals, circles that add signals with the signs marked. |
 | Feedforward | The part of the input computed from the reference by a model, such as $r/P$. |
 | Loop gain | $L=PC$, the factor by which a change is multiplied on its way round the loop. |
-| Sensitivity | $S=1/(1+L)$, the factor by which feedback divides a disturbance's effect and a relative error in the plant. |
-| Complementary sensitivity | $T=L/(1+L)$, the closed loop's gain from reference to output, and the factor by which a sensor's error reaches the output. |
+| Sensitivity | $S=1/(1+L)$, the multiplier on an output disturbance. It also scales small relative changes in the plant into relative changes in $T$. |
+| Complementary sensitivity | $T=L/(1+L)$, the closed loop's gain from reference to output. Additive sensor noise reaches the output through $-T$. |
 | Sampling period | The interval $h$ at which a digital controller measures and acts. |
 | Zero-order hold | Holding the input constant between samples, as a digital controller does. |
 | State | The numbers that, with the inputs from now on, fix a system's future. |
@@ -26,8 +26,8 @@ lead: Look up the terms used in the lessons.
 | Difference equation | A rule $x_{k+1}=g(x_k,u_k)$ that steps a model one sampling period at a time. |
 | Time constant | $\tau$ in $\tau\dot x=-x+Ku$: the time to make 63.2% of a change. |
 | Steady-state gain | The change in the output per unit change in a constant input, once it has settled: $K$, or $-CA^{-1}B+D$. |
-| Integrator | A system whose output adds up its input, such as a queue, $\dot q=\lambda-\mu n$; it has no steady state unless its input is zero. |
-| Mode | A free response $e^{\lambda t}v$ along an eigenvector $v$ of $A$; it decays if the real eigenvalue $\lambda$ is negative. |
+| Integrator | A system whose output adds up its input, such as a nonempty queue, $\dot q=\lambda-\mu n$; it has no steady state unless its input is zero. |
+| Mode | A free response $e^{\lambda t}v$ along an eigenvector $v$ of $A$; it decays if the real part of $\lambda$ is negative. |
 | Stiff | Said of a model whose modes have very different speeds, so that Euler's method needs steps far shorter than the response it follows. |
 | Operating point | A state and input $(x_0,u_0)$ about which a model is linearised; an equilibrium if $f(x_0,u_0)=0$. |
 | Linearisation | Replacing a nonlinear model near an operating point by the first-order terms of its Taylor expansion. |
@@ -55,8 +55,8 @@ lead: Look up the terms used in the lessons.
 | System type | The number of integrators, poles at $s=0$, in the loop transfer function $L$. |
 | Steady-state error | The error left once a stable loop has settled, read from $E=S\,R$ with the final-value theorem. |
 | Incremental form | A PI controller written as a change per sample, $n_k=n_{k-1}+k_p(e_k-e_{k-1})+k_ihe_k$, as an autoscaler adjusts its replicas. |
-| Integral windup | The growth of the integral while the actuator is saturated, which must later be undone by overshoot. |
-| Setpoint weighting | Taking the proportional term on $br-y$ instead of $r-y$; $b=0$ removes the zero a PI controller adds to $T$, and with it the extra overshoot to reference steps, without changing the response to disturbances. |
+| Integral windup | The growth of the integral while the actuator is saturated, which can cause overshoot. |
+| Setpoint weighting | Taking the proportional term on $\beta r-y$ instead of $r-y$; $\beta=0$ removes the zero a PI controller adds to $T$, and with it the extra overshoot to reference steps, without changing the response to disturbances. |
 | Clamping | Anti-windup by freezing the integral while the output saturates in the direction the error pushes it; also called conditional integration. |
 | Derivative kick | The spike that a derivative of the error puts into the output when the reference steps. |
 | Derivative filter | A first-order low-pass on the derivative, $k_ds/(T_fs+1)$, which caps its gain at high frequencies at $k_d/T_f$. |
@@ -78,10 +78,10 @@ lead: Look up the terms used in the lessons.
 | Asymptotes | The straight lines a Bode sketch is made of: flat below a corner, sloping 20 dB per decade for each pole or zero above it. |
 | Resonant peak | The largest gain of a lightly damped system, above its value at zero frequency: 1.747 at 1.811 rad/s for $\zeta=0.3$, $\omega_n=2$ rad/s. |
 | Bandwidth | The frequency at which a system's gain has fallen to $1/\sqrt2$ (3.01 dB below) of its value at zero frequency; python-control's `bandwidth` uses exactly 3 dB. |
-| Impulse response | $g(t)=Ce^{At}B$, the output after a unit impulse at $t=0$ from rest. |
+| Impulse response | For $D=0$, $g(t)=Ce^{At}B$, the output after a unit impulse at $t=0$ from rest. |
 | Convolution | $(g*u)(t)=\int_0^tg(t-\sigma)u(\sigma)\,d\sigma$, the output of a linear time-invariant system from rest. |
 | Eigenfunction of a system | An input that comes out multiplied by a number: $e^{j\omega t}$ comes out multiplied by $G(j\omega)$. |
-| Argument principle | As $s$ goes once clockwise round a closed curve, $f(s)$ goes clockwise round the origin as many times as $f$ has zeros minus poles inside it. |
+| Argument principle | As $s$ goes once clockwise round a simple closed curve avoiding zeros and poles of a rational $f$, $f(s)$ goes clockwise round the origin as many times as $f$ has zeros minus poles inside it, counted with multiplicity. |
 | Nyquist contour | Up the imaginary axis and back round a large half-circle through the right half-plane: a clockwise curve enclosing it. |
 | Nyquist plot | The curve $L(j\omega)$ in the complex plane; usually drawn for $\omega>0$, the negative frequencies giving its mirror image. |
 | Nyquist criterion | $Z=N+P$: closed-loop poles in the right half-plane equal the clockwise encirclements of −1 plus the open-loop poles there. |
@@ -91,10 +91,10 @@ lead: Look up the terms used in the lessons.
 | Gain crossover frequency | $\omega_{gc}$, where $\lvert L\rvert=1$; python-control's `margin` calls it `wcp`. |
 | Delay margin | The delay at which a stable loop first loses stability. For a single gain crossover this is $\varphi_m/\omega_{gc}$ with $\varphi_m$ in radians. |
 | Sensitivity function | $S=1/(1+L)$, the factor by which feedback changes an output disturbance and a relative error in the plant. |
-| Complementary sensitivity function | $T=L/(1+L)$, the gain from reference and from sensor noise to the output; $1/\lvert T\rvert$ bounds the relative model error the loop tolerates. |
+| Complementary sensitivity function | $T=L/(1+L)$, the reference-to-output gain. The sensor-noise gain is $-T$. See Module 6 for a sufficient robustness test. |
 | Peak sensitivity | $M_s=\max_\omega\lvert S(j\omega)\rvert$, the inverse of the shortest distance from the Nyquist plot to −1; python-control's `sm` is $1/M_s$. |
 | Relative degree | The number of poles of a transfer function minus the number of zeros. |
-| Waterbed effect | Bode's integral at work: reducing $\lvert S\rvert$ below 1 over one band raises it above 1 over another. |
+| Waterbed effect | For rational loops with stable feedback and relative degree at least two, reducing $\lvert S\rvert$ below 1 over one band raises it above 1 over another. |
 | Time delay | $e^{-s\tau}$: no change of gain, a phase of $-\omega\tau$ radians. |
 | Padé approximation | A ratio of polynomials matching the Taylor series of $e^{-s\tau}$ to its first $2n+1$ terms (`ct.pade(tau, n)`); an approximation, good at low frequency. |
 | $z$-transform | $X(z)=\sum_{k\ge0}x_kz^{-k}$ of a sequence; a shift one step ahead multiplies it by $z$, less a term for the starting value. |
@@ -111,10 +111,10 @@ lead: Look up the terms used in the lessons.
 | Stabilisation window | Kubernetes' scale-down rule: the replica count may fall only to the largest recommendation of the last 300 s, a running maximum that delays decreases without limiting their size. |
 | State feedback | A control law $u=-Kx$ that uses the whole state; the closed loop is $\dot x=(A-BK)x$. |
 | Controllable | The input can take the state from any point to any other in finite time; $\operatorname{rank}W_c=n$. |
-| Controllability matrix | $W_c=\begin{bmatrix}B&AB&\cdots&A^{n-1}B\end{bmatrix}$, whose columns span every state the input can reach. |
+| Controllability matrix | $W_c=\begin{bmatrix}B&AB&\cdots&A^{n-1}B\end{bmatrix}$, whose columns span every state the input can reach from zero. |
 | Controllability Gramian | $W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$ of a stable system. For a controllable pair the minimum energy to reach $x$ from rest approaches $x^{\mathsf T}W^{-1}x$ as the horizon grows. |
 | Observable | The initial state can be worked out from the output and the known input over a finite time; $\operatorname{rank}W_o=n$. |
-| Observability matrix | $W_o$, the rows $C,CA,\dots,CA^{n-1}$ stacked, which map the state to the output and its derivatives. |
+| Observability matrix | $W_o$, the rows $C,CA,\dots,CA^{n-1}$ stacked, which map the state to the zero-input output and its derivatives. |
 | Duality | Observability of $(A,C)$ is controllability of $(A^{\mathsf T},C^{\mathsf T})$, so an observer gain is designed as a state-feedback gain. |
 | Pole placement | Choosing $K$ so that $A-BK$ has eigenvalues you name; possible for every choice exactly when the system is controllable. |
 | Ackermann's formula | $K=\begin{bmatrix}0&\cdots&0&1\end{bmatrix}W_c^{-1}\varphi(A)$, the unique pole-placing gain for one input. |
@@ -135,7 +135,7 @@ lead: Look up the terms used in the lessons.
 | Stabilisable | Every nondecaying mode of $A$ can be moved by the input; needed for an LQR gain that stabilises. |
 | Detectable | Every nondecaying mode of $A$ shows up in the output or, for LQR, in the cost $x^\top Qx$; a standard hypothesis for convergence of the Riccati recursion. |
 | Bryson's rule | A rule of thumb that scales each weight by the largest tolerable value of its variable, $Q_{ii}=1/x_{i,\max}^2$, $R_{jj}=1/u_{j,\max}^2$. |
-| Lyapunov function | A function of the state that is zero at the equilibrium, positive elsewhere, and never increases along trajectories; LQR's cost-to-go is one for its closed loop. |
+| Lyapunov function | A function of the state that is zero at the equilibrium, positive elsewhere, and never increases along trajectories; the LQR cost-to-go has these properties when $P$ is positive definite. |
 | Loop broken at the plant input | The loop seen from where the control signal enters the plant, $L(s)=K(sI-A)^{-1}B$ for state feedback; LQR's margin guarantees are stated there. |
 | Return difference equality | $\lvert1+L(j\omega)\rvert^2=1+\lVert Q^{1/2}(j\omega I-A)^{-1}B\rVert^2/R$ for continuous single-input LQR (Kalman, 1964), which keeps the Nyquist curve out of the unit disc around $-1$. |
 | Nominal control | Fitting a model from data, by least squares for LQR, and designing for the fitted model as if it were true; also called certainty equivalence. |
@@ -145,21 +145,21 @@ lead: Look up the terms used in the lessons.
 | Innovation | $y-C\hat x^-$, the part of a measurement the prediction did not foresee; its covariance is $S=CP^-C^\top+R$. |
 | Filter gain | $K=P^-C^\top S^{-1}$, the fraction of the innovation added to the prediction: $\hat x^+=\hat x^-+K(y-C\hat x^-)$. |
 | Predictor gain | $L=AK$, the gain of the filter written as one recursion on predictions; what python-control's `dlqe` returns. |
-| Joseph form | Writing the posterior covariance as $(I-KC)P^-(I-KC)^\top+KRK^\top$, equal to $(I-KC)P^-$ for the optimal gain but symmetric and positive semidefinite under rounding. |
+| Joseph form | Writing the posterior covariance as $(I-KC)P^-(I-KC)^\top+KRK^\top$, equal to $(I-KC)P^-$ for the optimal gain and less prone to losing symmetry or positive semidefiniteness through rounding. |
 | Kalman–LQR duality | The filter's Riccati equation is the regulator's with $A^\top$ for $A$ and $C^\top$ for $B$, run forwards in time instead of backwards. |
 | Random walk | A state that changes by independent noise each step, $x_{k+1}=x_k+w_k$: a model for a quantity that drifts, such as an arrival rate. |
 | Exponential smoothing | $\hat x\leftarrow\hat x+K(y-\hat x)$ with a fixed weight; the steady-state Kalman filter of a random walk. |
 | Kalman–Bucy filter | The continuous-time Kalman filter, with gain $L=PC^\top R^{-1}$ and $P$ from a continuous Riccati equation. |
 | Linear quadratic Gaussian (LQG) control | LQR's gain applied to the Kalman filter's estimate, $u=-K\hat x$. |
-| Certainty equivalence | For a linear plant, Gaussian noise and a quadratic cost, the best output-feedback controller applies the full-state optimal gain to the best estimate. |
+| Certainty equivalence | For an unconstrained linear plant, control-independent Gaussian noise and a quadratic cost, the best output-feedback controller applies the full-state optimal gain to the best estimate. |
 | Model predictive control (MPC) | At every sample, plan the next $N$ inputs that minimise a cost under the constraints, apply the first, and plan again from the measured state. |
 | Receding horizon | The horizon of the plan always reaches $N$ steps beyond the present; another name for MPC is receding horizon control. |
 | Prediction horizon | The number of steps $N$ a plan covers; for the double integrator, 20 steps of 0.1 s. |
 | Condensed form | The MPC problem with the predicted states eliminated, so that only the inputs are unknowns. |
-| Quadratic programme (QP) | Minimising a convex quadratic subject to linear constraints. |
+| Quadratic programme (QP) | Minimising a quadratic function subject to linear constraints. The examples here use convex costs. |
 | Box constraint | A lower and an upper bound on each variable separately, such as $\lvert u\rvert\le1$ or $1\le n\le30$ replicas. |
 | Active constraint | A constraint that holds with equality at the solution, such as an input at its limit. |
-| KKT conditions | The optimality conditions of a constrained problem; for a box they say the gradient is zero inside and points out of the box at an active bound. |
+| KKT conditions | The optimality conditions of a constrained problem; for distinct box bounds a gradient component is zero inside, nonnegative at the lower bound and nonpositive at the upper bound. |
 | Terminal cost | A weight $Q_f$ on the last predicted state that stands for the cost after the horizon; with $Q_f=P$ it is exact for LQR. |
 | Clipped LQR | $u=\operatorname{clip}(-Kx)$: an LQR whose output is saturated afterwards, without planning for the limit. |
 | Soft constraint | A state constraint allowed to be violated at a price in the cost, so that the QP always has a solution. |

@@ -39,7 +39,7 @@ Probabilities sum to one, so $\mathbb E_{y\sim\pi_\theta}[\nabla\ln\pi_\theta(y)
 $$
 \mathbb E\big[(R(y)-b)\,\nabla\ln\pi_\theta(y)\big]=\nabla_\theta J.
 $$
-The mean stays the same, but the variance can change a great deal. The centred reward $A=R(y)-b$ is the **advantage**: a positive advantage pushes its answer up, a negative one pushes it down. The expected reward of the prompt is a common baseline, though it need not reduce the variance. PPO learns one with a value model; GRPO uses the mean reward of a group of answers to the same prompt.
+Treat $b$ as fixed in this gradient estimate, even if a separate model computes it. The mean stays the same, but the variance can change a great deal. The centred reward $A=R(y)-b$ is the **advantage**: a positive advantage pushes its answer up, a negative one pushes it down. The expected reward of the prompt is a common baseline, though it need not reduce the variance. PPO learns one with a value model; GRPO uses the mean reward of a group of answers to the same prompt.
 
 ::: example Variance with and without a baseline
 In the three-answer example, the first coordinate of a single-sample estimate is $R(a)(e_a-\pi)_1$: $2/3$ for answer 1 and $0$ for the others. Its mean is $2/9$ and its variance $\tfrac13(2/3)^2-(2/9)^2=8/81\approx0.099$. With $b=\mathbb E[R]=1/3$ the estimate is $(R(a)-1/3)(e_a-\pi)_1$: $4/9$ for answer 1 and $1/9$ for each of the others. The mean is still $2/9$, and the variance falls to $2/81\approx0.025$. The other two coordinates keep variance $2/81$, so the total variance $\mathbb E\lVert\hat g-g\rVert^2$ halves, from $12/81$ to $6/81$.
@@ -65,12 +65,12 @@ In this version of GRPO, we independently sample $G\ge2$ answers to the same pro
 $$
 A_i=\frac{r_i-\bar r}{s_r},
 $$
-Here $\bar r$ is the group mean. It estimates the prompt's expected reward without a value model. When $s_r=0$, define all task advantages to be zero. Then $\sum_i A_i=0$ in every group. Only groups with different rewards contribute a task gradient.
+Here $\bar r$ is the group mean and $s_r^2=\sum_i(r_i-\bar r)^2/(G-1)$ is the sample variance. It estimates the prompt's expected reward without a value model. When $s_r=0$, define all task advantages to be zero. Then $\sum_i A_i=0$ in every group. Only groups with different rewards contribute a task gradient.
 
 The group mean includes answer $i$ itself. However, $r_i-\bar r=\tfrac{G-1}{G}(r_i-\bar r_{-i})$, where $\bar r_{-i}$ is the mean of the other answers and is independent of answer $i$ for a fixed prompt. Before standardisation, this centring scales the expected REINFORCE gradient by $(G-1)/G$. Dividing by $s_r$ can change its direction as well. A smaller spread gives a larger multiplier, but every nonconstant group has $\sum_i A_i^2=G-1$.
 
 ::: example Four answers, two right
-Rewards $(1,0,0,1)$ have mean $0.5$ and sample standard deviation $\sqrt{1/3}\approx0.577$, so the advantages are $\pm0.866$. Rewards $(1,1,1,1)$ have $s_r=0$ and every $r_i-\bar r$ is zero; implementations give such a group zero advantage instead of dividing by zero.
+Rewards $(1,0,0,1)$ have mean $0.5$ and sample standard deviation $\sqrt{1/3}\approx0.577$, so the advantages are approximately $\pm0.866$. Rewards $(1,1,1,1)$ have $s_r=0$ and every $r_i-\bar r$ is zero; implementations give such a group zero advantage instead of dividing by zero.
 ```check
 r = [1, 0, 0, 1]
 mean_r = Rational(sum(r), 4)

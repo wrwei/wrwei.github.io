@@ -317,7 +317,7 @@ the circumference at the middle of the tube times its height and thickness. Usin
 
 $$V = 2\pi\int_a^b x\,f(x)\,dx.$$
 
-For other regions and vertical axes, $V = 2\pi\int (\text{radius})(\text{height})\,dx$, with the radius measured from the axis and the height top minus bottom. Shells and washers always give the same volume when both apply; Exercise 12.11 proves it for the region under a decreasing curve.
+For a region between two continuous graphs lying on one side of a vertical axis, $V = 2\pi\int (\text{radius})(\text{height})\,dx$, with the radius measured from the axis and the height top minus bottom. If the region straddles the axis, strips at equal distances on opposite sides can generate overlapping shells. Count only the combined height at each radius, excluding duplicates. Shells and washers always give the same volume when both apply; Exercise 12.11 proves it for the region under a decreasing curve.
 
 ```check
 xs12, dxs, hs = symbols('x Delta_x h', positive=True)
@@ -897,11 +897,11 @@ The same holds for integrals that are improper because the integrands are unboun
 The condition $f \ge 0$ matters: $f(x) = -1$ and $g(x) = 1/x^2$ satisfy $f \le g$ on $[1, \infty)$, and $\int_1^\infty g$ converges, but $\int_1^\infty f$ diverges.
 
 ::: proof
-(a) Let $F(t) = \int_a^t f(x)\,dx$ for $t \ge a$, and let $G = \int_a^\infty g(x)\,dx$. Since $f \ge 0$, $F$ is increasing: making $t$ larger adds the integral of a non-negative function. In the same way $\int_a^t g(x)\,dx$ increases with $t$, towards its limit $G$, so it is at most $G$. Since $f \le g$, the comparison theorem for integrals (Module 9) gives
+(a) Let $F(t) = \int_a^t f(x)\,dx$ for $t \ge a$, and let $G = \int_a^\infty g(x)\,dx$. Since $f \ge 0$, $F$ is nondecreasing because making $t$ larger adds the integral of a non-negative function. In the same way $\int_a^t g(x)\,dx$ is nondecreasing with limit $G$, so it is at most $G$. Since $f \le g$, the comparison theorem for integrals (Module 9) gives
 
 $$F(t) \le \int_a^t g(x)\,dx \le G$$
 
-for every $t \ge a$. So $F(t)$ rises as $t$ grows but never passes $G$. A function that increases and is bounded above has a limit as $t \to \infty$, no larger than the bound. This is a form of the completeness of the real numbers, the property that the number line has no gaps, which the proof of the Intermediate Value Theorem used in [Module 3](module_03_EN.html#ivt); Module 14 states it for sequences, as the Monotone Convergence Theorem. So $\int_a^\infty f(x)\,dx = \lim_{t\to\infty} F(t)$ exists and is at most $G$.
+for every $t \ge a$. So $F(t)$ is nondecreasing and bounded above by $G$. A nondecreasing function bounded above has a limit as $t \to \infty$, no larger than the bound. This is a form of the completeness of the real numbers, the property that the number line has no gaps, which the proof of the Intermediate Value Theorem used in [Module 3](module_03_EN.html#ivt); Module 14 states it for sequences, as the Monotone Convergence Theorem. So $\int_a^\infty f(x)\,dx = \lim_{t\to\infty} F(t)$ exists and is at most $G$.
 
 (b) If $\int_a^\infty g$ converged, then by (a) so would $\int_a^\infty f$.
 :::
@@ -1600,7 +1600,7 @@ same(solve(Eq(1 - exp(-mm/2000), Rational(1, 2)), mm), [2000*log(2)]); rounds(20
 ::::
 
 :::: exercise Volumes from centroids {#ex-12-10} ★★★
-- (a) A region between $y = g(x)$ and $y = f(x)$, $a \le x \le b$, with $0 \le g(x) \le f(x)$, rotates about the $x$-axis. Show that the volume of the solid is $V = 2\pi\bar yA$, where $A$ is the area of the region and $\bar y$ the height of its centroid: the area times the distance the centroid travels.
+- (a) A region of positive area between the continuous graphs $y = g(x)$ and $y = f(x)$, $a \le x \le b$, with $0 \le g(x) \le f(x)$, rotates about the $x$-axis. Show that the volume of the solid is $V = 2\pi\bar yA$, where $A$ is the area of the region and $\bar y$ the height of its centroid: the area times the distance the centroid travels.
 - (b) Check (a) for the region of Exercise 12.8.
 - (c) A **torus**, the shape of a ring doughnut, is swept out when a disc of radius $a$ rotates about a line in its plane at distance $R > a$ from its centre. Find its volume with (a), and check the result with washers.
 

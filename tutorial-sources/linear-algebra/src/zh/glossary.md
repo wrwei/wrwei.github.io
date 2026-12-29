@@ -13,7 +13,7 @@ lead: 查找一个术语并回溯到首次发展该术语的课程。
 |列空间或像空间|矩阵的所有可能输出。[模块 5](module_05_ZH.html#four-spaces)|
 |维数|任何基中向量的数量。[模块 4](module_04_ZH.html#basis)|
 |数量积|对应坐标的乘积之和。[模块 1](module_01_ZH.html#dot)|
-|自由变量|一个列向量没有主元的变量。对于一致系统，该变量可以自由选择。[模块 2](module_02_ZH.html#solutions)|
+|自由变量|所对应的列没有主元的变量。对于相容方程组，该变量可以自由选择。[模块 2](module_02_ZH.html#solutions)|
 |线性组合|各向量分别乘以标量之后的和。[模块 1](module_01_ZH.html#vectors)|
 |线性无关|仅有全零系数的组合才能等于零向量。[模块 4](module_04_ZH.html#basis)|
 |线性映射|保持线性组合的映射。[模块 3](module_03_ZH.html#maps)|

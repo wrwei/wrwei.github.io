@@ -208,7 +208,7 @@ $$f(x, y) = \frac{x^2 - y^2}{\big(x^2 + y^2\big)^2}$$
 
 $$\begin{aligned} &\lim_{\varepsilon\to0^+}\int_\varepsilon^1\int_0^1 f(x, y)\,dy\,dx \\ &\quad= \lim_{\varepsilon\to0^+}\int_\varepsilon^1 \frac{dx}{1 + x^2} = \frac{\pi}{4}. \end{aligned}$$
 
-但是交换 $x$ 和 $y$ 会改变 $f$ 的符号，因此 $\lim_{\varepsilon\to0^+}\int_\varepsilon^1\int_0^1 f(x, y)\,dx\,dy = -\tfrac{\pi}{4}$。这两个不正确定积分的极限不一致。该函数在 $R$ 上无界：沿 $x$ 轴，$f(x, 0) = 1/x^2$，其值随着 $x \to 0$ 而无限增大。Fubini 定理不适用，且 $f$ 在 $R$ 上如第 19.1 节所定义的双重 Riemann 积分不存在。
+但是交换 $x$ 和 $y$ 会改变 $f$ 的符号，因此 $\lim_{\varepsilon\to0^+}\int_\varepsilon^1\int_0^1 f(x, y)\,dx\,dy = -\tfrac{\pi}{4}$。这两个反常积分的极限不一致。该函数在 $R$ 上无界：沿 $x$ 轴，$f(x, 0) = 1/x^2$，其值随着 $x \to 0$ 而无限增大。Fubini 定理不适用，且 $f$ 在 $R$ 上如第 19.1 节所定义的双重 Riemann 积分不存在。
 
 ```check
 xq, yq = symbols('x y', positive=True)
@@ -1634,7 +1634,7 @@ same(integrate(r*exp(-r**2/2)*r/(2*pi), (r, 0, oo), (theta, 0, 2*pi)), sqrt(pi/2
 ## 自测 {#quiz}
 
 ```quiz
-? 设 $f$ 在三角形 $D$ 上连续，其中 $0 \le y \le x \le 1$（顶点 $(0, 0)$， $(1, 0)$ 和 $(1, 1)$）。哪一个重积分等于 $\iint_D f(x, y)\,dA$？
+? 设 $f$ 在三角形 $D$ 上连续，其中 $0 \le y \le x \le 1$（顶点 $(0, 0)$， $(1, 0)$ 和 $(1, 1)$）。对于任意这样的 $f$，哪一个累次积分恒等于 $\iint_D f(x, y)\,dA$？
 - [ ] $\displaystyle\int_0^1\int_0^y f(x, y)\,dx\,dy$
 - [ ] $\displaystyle\int_0^1\int_0^x f(x, y)\,dx\,dy$
 - [ ] $\displaystyle\int_0^x\int_0^1 f(x, y)\,dy\,dx$

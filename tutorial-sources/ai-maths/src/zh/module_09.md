@@ -44,7 +44,7 @@ same(log(px), elbo + gap)
 
 ## 高斯分布 {#gaussians}
 
-在一种常见的变分自编码器中，每个隐坐标的先验是 $\mathcal N(0,1)$，编码器为 $q$ 给出均值 $\mu$ 和标准差 $\sigma>0$。这时 KL 项有闭式解。对一个坐标，
+在一种常见的变分自编码器中，每个隐坐标的先验是 $\mathcal N(0,1)$，编码器为该坐标指定高斯分布 $q=\mathcal N(\mu,\sigma^2)$，其中 $\sigma>0$。这时 KL 项有闭式解。对一个坐标，
 $$
 D_{\rm KL}\big(\mathcal N(\mu_1,\sigma_1^2)\,\|\,\mathcal N(\mu_2,\sigma_2^2)\big)=\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12,
 $$
@@ -66,7 +66,7 @@ same(integrate(q*(log(2) - 2*(x - 1)**2 + x**2/2), (x, -oo, oo)), kl)
 $$
 z=\mu+\sigma\varepsilon,\qquad \varepsilon\sim\mathcal N(0,1).
 $$
-于是 $\mathbb E_q[f(z)]=\mathbb E_\varepsilon[f(\mu+\sigma\varepsilon)]$。设 $f$ 可微，并且在所考察参数附近，样本对参数的导数的绝对值都由同一个关于 $\varepsilon$ 的可积函数控制。此时对差商用控制收敛定理，就可以将求导移入期望。关于 $\mu$ 和 $\sigma$ 的导数分别为 $\mathbb E[f'(z)]$ 和 $\mathbb E[f'(z)\varepsilon]$。**重参数化技巧**通过采样噪声来估计这两个期望。[模块 12](module_12_ZH.html) 介绍对概率求导的方法，它也适用于离散选择。
+于是 $\mathbb E_q[f(z)]=\mathbb E_\varepsilon[f(\mu+\sigma\varepsilon)]$。设 $f$ 可微，并且在所考察参数附近，$f(\mu+\sigma\varepsilon)$ 对 $\mu$ 和 $\sigma$ 的两个偏导数的绝对值都由同一个关于 $\varepsilon$ 的可积函数控制。此时对差商用控制收敛定理，就可以将求导移入期望。关于 $\mu$ 和 $\sigma$ 的导数分别为 $\mathbb E[f'(z)]$ 和 $\mathbb E[f'(z)\varepsilon]$。**重参数化技巧**通过采样噪声来估计这两个期望。[模块 12](module_12_ZH.html) 介绍对概率求导的方法，它也适用于离散选择。
 
 ::: example 一个有精确答案的情形
 对 $f(z)=z^2$，$\mathbb E[z^2]=\mu^2+\sigma^2$，所以梯度是 $2\mu$ 和 $2\sigma$。重参数化后的平均与之一致：$\mathbb E[2(\mu+\sigma\varepsilon)]=2\mu$，$\mathbb E[2(\mu+\sigma\varepsilon)\varepsilon]=2\sigma$，因为 $\mathbb E[\varepsilon]=0$，$\mathbb E[\varepsilon^2]=1$。
@@ -107,7 +107,7 @@ AI 系列的[模块 5](../ai/module_05_ZH.html#s3) 在“证据下界的两种�
 :::: exercise 另一种 $q$ {#ex-9-1} ★
 对例 9.1 的两状态模型，取 $q=(0.4,0.6)$，计算下界和差距。
 ::: solution
-联合概率 $p(z)\,p(x\mid z)$ 分别为 $0.1$ 和 $0.3$，所以下界为 $0.4\ln(0.1/0.4)+0.6\ln(0.3/0.6)=0.4\ln0.25+0.6\ln0.5\approx-0.970$。差距为 $\ln0.4+0.970\approx0.054$，它等于 $0.4\ln(0.4/0.25)+0.6\ln(0.6/0.75)$，即从 $q$ 到后验的 KL 散度。
+联合概率 $p(z)\,p(x\mid z)$ 分别为 $0.1$ 和 $0.3$，所以下界为 $0.4\ln(0.1/0.4)+0.6\ln(0.3/0.6)=0.4\ln0.25+0.6\ln0.5\approx-0.970$。用未舍入的下界计算，差距为 $0.4\ln(0.4/0.25)+0.6\ln(0.6/0.75)\approx0.054$，即从 $q$ 到后验的 KL 散度。
 ```check
 q0, q1 = Rational(2,5), Rational(3,5)
 elbo = q0*log(Rational(1,10)/q0) + q1*log(Rational(3,10)/q1)
@@ -131,7 +131,7 @@ holds(log(Rational(1,2)) < 0)
 ::::
 
 :::: exercise 最好的 $q$ {#ex-9-3} ★★★
-证明当 $q$ 等于后验时下界最大，并且最大值为 $\ln p(x)$。在两状态模型上验证。
+假设 $q$ 可以取后验分布。证明当 $q$ 等于后验时下界最大，并且最大值为 $\ln p(x)$。在两状态模型上验证。
 ::: solution
 由恒等式，$\mathrm{ELBO}(q)=\ln p(x)-D_{\rm KL}(q\,\|\,p(z\mid x))$。第一项与 $q$ 无关，KL 散度非负，并且只在后验处为零。对两状态模型，$q=(1/4,3/4)$ 给出 $\tfrac14\ln(0.1/0.25)+\tfrac34\ln(0.3/0.75)=\ln0.4$。
 ```check

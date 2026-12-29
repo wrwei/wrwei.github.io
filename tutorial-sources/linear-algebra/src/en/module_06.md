@@ -17,7 +17,7 @@ In two dimensions the columns $(a,c)^\mathsf T$ and $(b,d)^\mathsf T$ enclose a 
 Swapping rows reverses its sign, scaling a row scales it by the same factor, and adding a multiple of another row leaves it alone. These rules also follow from the determinant being alternating and linear in each row separately. A triangular matrix has determinant equal to the product of its diagonal entries. Track the row swaps and scalings while reducing.
 
 ::: example Reduce without changing the determinant
-For $A=\begin{pmatrix}2&1\\4&3\end{pmatrix}$, subtract twice the first row from the second. The resulting triangular matrix has diagonal entries $2,1$, so $\det A=2$. The map doubles ordinary area and preserves orientation.
+For $A=\begin{pmatrix}2&1\\4&3\end{pmatrix}$, subtract twice the first row from the second. The resulting triangular matrix has diagonal entries $2,1$, so $\det A=2$. The map doubles ordinary area and preserves orientation. Individual vectors can still change direction. For example, $(1,0)^\mathsf T$ maps to $(2,4)^\mathsf T$.
 ```check
 A6=Matrix([[2,1],[4,3]])
 same(A6.det(),2); same((Matrix([[1,0],[-2,1]])*A6).det(),2)
@@ -26,7 +26,7 @@ same(A6.det(),2); same((Matrix([[1,0],[-2,1]])*A6).det(),2)
 
 ## Which maps have an inverse? {#inverse}
 
-An $n\times n$ matrix has rank $n$ exactly when its kernel is zero, or equivalently when every right-hand side has a unique solution. These conditions also say that $\det A\ne0$. To see why, reduce to echelon form using row swaps when needed. A pivot in every column gives a triangular matrix with nonzero diagonal. Fewer than $n$ pivots leave a zero row and make the determinant zero. Reversible row operations preserve whether the determinant is zero. The inverse $A^{-1}$ reverses the map. Reducing $[A\mid I]$ gives $[I\mid A^{-1}]$ when the inverse exists.
+An $n\times n$ matrix has rank $n$ exactly when its kernel is zero, or equivalently when every right-hand side has a unique solution. These conditions also say that $\det A\ne0$. To see why, reduce to echelon form using row swaps when needed. A pivot in every column gives a triangular matrix with nonzero diagonal. Fewer than $n$ pivots leave a zero row and make the determinant zero. Reversible row operations preserve whether the determinant is zero. The inverse $A^{-1}$ reverses the map. Reducing $[A\mid I]$ to reduced row echelon form gives $[I\mid A^{-1}]$ when the inverse exists.
 
 For a single numerical system, use a solver such as elimination rather than computing the inverse and multiplying by $\mathbf b$. For repeated solves with the same $A$, compute a factorisation once.
 

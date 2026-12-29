@@ -435,19 +435,19 @@ $$\Delta y \approx dy = f'(x)\,\Delta x.$$
 Suppose a quantity whose true value is $x$ is measured, or computed, as $\tilde x$ (read "x tilde"). The **error** of $\tilde x$ is $\Delta x = x - \tilde x$: the true value minus the approximation, the same order as in the error $f(x) - L(x)$ of Section 7.2. The **absolute error** is $\abs{\Delta x}$. For $x \ne 0$, the **relative error** is $\abs{\Delta x}/\abs{x}$; written as a percentage, it is the **percentage error**.
 :::
 
-In practice you know neither the true value nor the error, only the measured value and a bound on the error, such as "10.0 cm, to within 0.1 cm"; you then divide the bound by the measured value. When the error is small, the difference does not matter.
+In practice you know neither the true value nor the error, only the measured value and a bound on the error, such as "10.0 cm, to within 0.1 cm"; you then divide the bound by the measured value. This gives a first-order estimate. For a guarantee with a positive measurement $\tilde x$ and error bound $0 < d < \tilde x$, the true value is at least $\tilde x-d$, so the relative error is at most $d/(\tilde x-d)$.
 
 ::: example The volume of a ball
 Suppose the radius of a ball is measured as 10.0 cm, with an error of at most 0.1 cm.
 
 - (a) Estimate the largest possible error in the volume computed from it, as an absolute and as a relative error.
-- (b) How accurately must the radius be measured to know the volume to within 1%?
+- (b) Use differentials to estimate the radius tolerance for a volume accurate to within 1%.
 
 **(a)** $V = \tfrac43\pi r^3$, so $dV = 4\pi r^2\,dr$. With $r = 10$ and $\abs{dr} \le 0.1$,
 
 $$\abs{dV} \le 4\pi \cdot 10^2 \cdot 0.1 = 40\pi \approx 126 \text{ cm}^3.$$
 
-The computed volume is $V = \tfrac{4000\pi}{3} \approx 4189$ cm³, so the relative error is at most about
+The computed volume is $V = \tfrac{4000\pi}{3} \approx 4189$ cm³, so the estimated largest relative error is
 
 $$\frac{40\pi}{4000\pi/3} = \frac{3}{100} = 3\%.$$
 
@@ -457,7 +457,7 @@ The exact changes confirm the estimate: $V(10.1) - V(10) \approx 126.9$ cm³ and
 
 $$\frac{dV}{V} = 3\,\frac{dr}{r}.$$
 
-The relative error of the volume is three times that of the radius. For a volume within 1%, the radius must be within $\tfrac13\%$: for $r = 10$ cm, within $10 \times \tfrac{1}{300} \approx 0.033$ cm, a third of a millimetre.
+To first order the relative error of the volume is three times that of the radius. For a volume within 1%, the estimated tolerance in the radius is $\tfrac13\%$: for $r = 10$ cm, within $10 \times \tfrac{1}{300} \approx 0.033$ cm, a third of a millimetre.
 
 ```check
 rp = symbols('r', positive=True)
@@ -490,7 +490,7 @@ same(3*50, 150); same(Rational(3, 2)**3, Rational(3375, 1000)); same(100*(Ration
 :::
 
 ::: note
-Computers make relative errors too: a floating-point number carries a relative error of up to about $10^{-16}$. The rule above says how such an error grows when you compute $f(x)$: it is multiplied by $\abs{x f'(x)/f(x)}$, the **condition number** of $f$ at $x$. For $x^k$ the condition number is $\abs{k}$; for $x - 1$ it is $\abs{x/(x - 1)}$, huge near $x = 1$, which is the cancellation error of Module 2. Exercise 7.12 explores condition numbers.
+Computers make relative errors too: rounding a nonzero real number to the nearest double-precision value introduces at most about $10^{-16}$ relative error in the normal range. The rule above says how such an error grows when you compute $f(x)$: for $x\ne0$ and $f(x)\ne0$, the first-order multiplication factor is $\abs{x f'(x)/f(x)}$, the **condition number** of $f$ at $x$. For $x^k$ the condition number is $\abs{k}$; for $x - 1$ it is $\abs{x/(x - 1)}$, huge near $x = 1$, which is the cancellation error of Module 2. Exercise 7.12 explores condition numbers.
 
 ```check
 same(x*diff(x**kk, x)/x**kk, kk); same(x*diff(x - 1, x)/(x - 1), x/(x - 1))
@@ -747,7 +747,7 @@ rounds(1/(2*sqrt(2)), '0.354'); rounds((it2[5] - sqrt(2))/(it2[4] - sqrt(2))**2,
 
 Programs compute square roots constantly, in graphics, physics simulations and machine learning, and a few Newton steps from a good starting value are one standard way to do it. Two ideas make it fast.
 
-**A good start.** A floating-point number is stored as $a = m \times 2^e$, with $1 \le m < 2$ and a whole-number exponent $e$. Moving one factor 2 into $m$ if $e$ is odd makes $e$ even and $1 \le m < 4$, and then $\sqrt a = \sqrt m \times 2^{e/2}$. So only square roots of numbers between 1 and 4 are ever needed, and a small table, or a simple formula, can give a starting value with a small relative error, say at most 1%.
+**A good start.** A positive finite binary floating-point number can be written as $a = m \times 2^e$, with $1 \le m < 2$ and an integer exponent $e$. Moving one factor 2 into $m$ if $e$ is odd makes $e$ even and $1 \le m < 4$, and then $\sqrt a = \sqrt m \times 2^{e/2}$. So only square roots of numbers between 1 and 4 are ever needed, and a small table, or a simple formula, can give a starting value with a small relative error, say at most 1%.
 
 **Few steps.** Write $x_n = \sqrt a\,(1 + \varepsilon_n)$, so that $\varepsilon_n = e_n/\sqrt a$ ($\varepsilon$ is the Greek "epsilon") is positive when $x_n$ is too big, and $\abs{\varepsilon_n}$ is the relative error of $x_n$. Substituting this into the identity of Theorem 7.2 and dividing by $\sqrt a$ gives
 
@@ -1492,14 +1492,14 @@ The edge of a cube is measured as 30 cm, with an error of at most 0.1 cm.
 
 - (a) Estimate the largest error in the computed volume, as an absolute and as a relative error.
 - (b) Do the same for the computed surface area.
-- (c) How accurately must the edge be measured for the volume to be within 0.5%?
+- (c) Estimate the tolerance in the edge for a volume error of at most 0.5%. Does your estimate guarantee that accuracy?
 
 ::: solution
-**(a)** $V = x^3$, so $dV = 3x^2\,dx$. With $x = 30$ and $\abs{dx} \le 0.1$: $\abs{dV} \le 3 \cdot 900 \cdot 0.1 = 270$ cm³. The volume is $30^3 = 27\,000$ cm³, so the relative error is at most $270/27\,000 = 0.01 = 1\%$. As a check, the rule for powers gives $3 \times \tfrac{0.1}{30} = 1\%$.
+**(a)** $V = x^3$, so $dV = 3x^2\,dx$. With $x = 30$ and $\abs{dx} \le 0.1$: $\abs{dV} \le 3 \cdot 900 \cdot 0.1 = 270$ cm³. The volume is $30^3 = 27\,000$ cm³, so the first-order estimate for the largest relative error is $270/27\,000 = 0.01 = 1\%$. As a check, the rule for powers gives $3 \times \tfrac{0.1}{30} = 1\%$.
 
-**(b)** $S = 6x^2$, so $dS = 12x\,dx$, and $\abs{dS} \le 12 \cdot 30 \cdot 0.1 = 36$ cm². The area is $6 \cdot 900 = 5400$ cm², so the relative error is at most $36/5400 = \tfrac{1}{150} \approx 0.67\%$: twice the relative error of the edge, since $S$ is a square.
+**(b)** $S = 6x^2$, so $dS = 12x\,dx$, and $\abs{dS} \le 12 \cdot 30 \cdot 0.1 = 36$ cm². The area is $6 \cdot 900 = 5400$ cm², so the first-order estimate for the largest relative error is $36/5400 = \tfrac{1}{150} \approx 0.67\%$: twice the relative error of the edge, since $S$ is a square.
 
-**(c)** $\dfrac{dV}{V} = 3\,\dfrac{dx}{x}$, so the volume is within 0.5% when $\dfrac{\abs{dx}}{x} \le \dfrac{0.005}{3} = \dfrac{1}{600}$, that is, $\abs{dx} \le \dfrac{30}{600} = 0.05$ cm: half a millimetre.
+**(c)** $\dfrac{dV}{V} = 3\,\dfrac{dx}{x}$, so the linear approximation predicts an error within 0.5% when $\dfrac{\abs{dx}}{x} \le \dfrac{0.005}{3} = \dfrac{1}{600}$, that is, $\abs{dx} \le \dfrac{30}{600} = 0.05$ cm: half a millimetre. This is slightly too large. For true edge $s$, the relative error is $\abs{(30/s)^3-1}$. Thus we need $30/\sqrt[3]{1.005}\le s\le 30/\sqrt[3]{0.995}$. The lower endpoint is closer to 30, so the largest symmetric tolerance is $30(1-1/\sqrt[3]{1.005})\approx 0.049834$ cm. A tolerance of $0.0498$ cm is safe.
 
 ```check
 same(3*30**2*Rational(1, 10), 270); same(30**3, 27000); same(Rational(270, 27000), Rational(1, 100)); same(3*Rational(1, 10)/30, Rational(1, 100))
@@ -1507,6 +1507,8 @@ same(diff(6*x**2, x), 12*x); same(12*30*Rational(1, 10), 36); same(6*30**2, 5400
 same(2*Rational(1, 10)/30, Rational(1, 150))
 same(Rational(5, 1000)/3, Rational(1, 600)); same(30*Rational(1, 600), Rational(5, 100))
 same(diff(x**3, x)/x**3, 3/x)
+rounds(30*(1-Rational(200,201)**Rational(1,3)),'0.049834')
+holds((1-Rational(498,300000))**3 > Rational(200,201)); holds((1-Rational(1,600))**3 < Rational(200,201)); holds((1+Rational(1,600))**3 < Rational(200,199))
 ```
 :::
 ::::

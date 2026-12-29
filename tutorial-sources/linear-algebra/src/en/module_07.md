@@ -103,7 +103,7 @@ same(P7**2,P7)
 - [ ] To make the residual zero
 > Replacing $\mathbf u$ by $a\mathbf u$ scales the numerator by $a$ and the denominator by $a^2$. For $a\ne0$ the coefficient changes by a factor $1/a$, so the projected vector stays fixed.
 
-? Which identity holds for a tall matrix $Q$ with orthonormal columns?
+? Which identity holds for a matrix $Q$ with orthonormal columns and more rows than columns?
 - [ ] $QQ^\mathsf T=I$ in the output space
 - [x] $Q^\mathsf TQ=I$ in the coordinate space
 - [ ] $Q^\mathsf TQ=0$

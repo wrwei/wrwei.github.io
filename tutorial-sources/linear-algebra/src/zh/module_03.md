@@ -28,9 +28,15 @@ same(A3*Matrix([0,3]),Matrix([6,3]))
 
 ## 组合与转置 {#composition}
 
-先应用 $B$，再应用 $A$，就得到复合映射 $AB$。它的 $j$ 列是 $A$ 应用于 $B$ 的第 $j$ 列。内维数必须一致。如果 $A$ 是 $m\times n$ 且 $B$ 是 $n\times p$，则 $AB$ 是 $m\times p$。
+先应用 $B$，再应用 $A$，就得到复合映射 $AB$。它的第 $j$ 列是将 $A$ 作用于 $B$ 的第 $j$ 列所得的向量。内维数必须一致。如果 $A$ 是 $m\times n$ 且 $B$ 是 $n\times p$，则 $AB$ 是 $m\times p$。
 
-**转置** 交换行与列。在元素级别，$(AB)_{ij}=\sum_k A_{ik}B_{kj}$。交换 $i$ 和 $j$ 给出 $(AB)^\mathsf T=B^\mathsf TA^\mathsf T$。顺序反转。
+**转置**交换行与列。对转置后矩阵的第 $i$ 行、第 $j$ 列，有
+
+$$
+((AB)^\mathsf T)_{ij}=\sum_k A_{jk}B_{ki}=\sum_k (B^\mathsf T)_{ik}(A^\mathsf T)_{kj}.
+$$
+
+因此 $(AB)^\mathsf T=B^\mathsf TA^\mathsf T$。顺序反转。
 
 ::: example 一个缩放和一个剪切
 设 $S=\begin{pmatrix}2&0\\0&1\end{pmatrix}$ 和 $H=\begin{pmatrix}1&1\\0&1\end{pmatrix}$。在 $(0,1)$ 上，先剪切再缩放得到 $(2,1)$，而先缩放再剪切得到 $(1,1)$。两种组合都存在并给出不同的映射。
@@ -102,7 +108,7 @@ same(Matrix([x+h+1,2*(y+k)])-Matrix([x+1,2*y]),Matrix([h,2*k]))
 - [ ] $x\mapsto x+1$
 - [x] $x\mapsto -3x$
 - [ ] $x\mapsto x^2$
-> 缩放保持加法和标量乘法。平移在零点失效，平方改变缩放规则。
+> 缩放保持加法和标量乘法。这里的平移没有将零映到零，平方改变缩放规则。
 
 ? 在 $AB\mathbf v$ 中，哪个映射首先作用于向量？
 - [x] $B$

@@ -182,7 +182,7 @@ Finite samples also cannot establish an infinite tail property. Lab 1 constructs
 Finally, arithmetic can cause apparent stagnation: near 10¹⁶ a binary64 computation may satisfy x+1==x because the intended increment rounds away. The real-number recurrence $x_{k+1}=x_k+1$ diverges, despite the stored value becoming unchanged. Inspect actual representable inputs as well as printed digits. Near a removable singularity, a nominal increment can round to zero and invoke a different domain case. Exact transformations, error bounds and finite observations play complementary roles; none should silently replace another in an AI training or numerical algorithm claim.
 
 ::: check
-For a contraction with $q=0.9$ and residual 0.02, what error is certified in exact arithmetic? Why is a tiny relaxed update insufficient by itself? What does a repeated floating-point value show?
+For a contraction on a nonempty closed interval mapped into itself, with $q=0.9$ and residual 0.02, what error is certified in exact arithmetic? Why is a tiny relaxed update insufficient by itself? What does a repeated floating-point value show?
 :::
 ::: answer
 Error is at most $0.02/(1-0.9)=0.2$. Relaxation can shrink movement without shrinking the original residual or solution error. A repeated stored value shows stagnation in that arithmetic; it does not prove the intended real sequence converges or solves the original equation.
@@ -246,7 +246,7 @@ Sum $3/(1-1/4)=4$; tail $4\cdot 4^{-N}$. N=4 leaves $1/64=0.015625$; N=5 leaves 
 :::
 
 ::: exercise #e4 level=1 kind=calculation minutes=5
-A map has a proved contraction factor 0.8 and current exact residual 0.006. Compute the certified error bound; distinguish it from the residual itself.
+A map takes a nonempty closed interval into itself, with contraction factor $0.8$ and current exact residual $0.006$. Compute the certified error bound; distinguish it from the residual itself.
 :::
 ::: solution
 The error is at most $0.006/(1-0.8)=0.03$. The residual measures the difference from one map application; the distance to the unknown fixed point can be larger. This is an upper bound under the contraction hypotheses, not an assertion of exact error. Rounded residuals require additional arithmetic allowance.
@@ -367,7 +367,7 @@ Every x is within h/2 of a nearest sample $s$ because both endpoints are present
 - [ ] Divergence
 > Both 1/n and 1/n² have ratio limit one, with different series outcomes.
 
-? With proved contraction factor 0.9 and exact residual 0.01, what error is certified?
+? A contraction maps a nonempty closed interval into itself. With factor $0.9$ and exact residual $0.01$, what error is certified?
 - [ ] At most 0.01 regardless of factor
 - [x] At most 0.1
 - [ ] Exactly zero

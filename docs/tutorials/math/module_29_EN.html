@@ -508,9 +508,9 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â
 <textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="State the target, stored inputs, singular values, algorithm and evidence."></textarea>
 <label class="self-check" id="q10-review"><input type="checkbox"> I separated inherent sensitivity from avoidable arithmetic and model-convention faults.</label>
 </div>
-::: answer
-Inspect dtype and singular values, then use suitable QR/SVD with a declared rank threshold and scaled residuals. Large conditioning can leave coefficients sensitive despite stable arithmetic. Evaluate original log probabilities with shifted logits/logaddexp and check mean-loss derivatives over sensible h. Set scale-aware tolerances, record versions and generator, and avoid claiming unknown coefficient forward accuracy from residuals alone.
-:::
+<details class="answer"><summary>Show answer</summary><div class="details-body">
+<p>Inspect dtype and singular values, then use suitable QR/SVD with a declared rank threshold and scaled residuals. Large conditioning can leave coefficients sensitive despite stable arithmetic. Evaluate original log probabilities with shifted logits/logaddexp and check mean-loss derivatives over sensible h. Set scale-aware tolerances, record versions and generator, and avoid claiming unknown coefficient forward accuracy from residuals alone.</p>
+</div></details>
 <span class="section-anchor" id="reading"></span>
 <div class="section-header" data-sec="reading"><span class="section-num">11</span><h2>Reading with a purpose</h2></div>
 <p>Check the pinned official <a href="https://numpy.org/doc/1.26/reference/generated/numpy.finfo.html" target="_blank" rel="noopener">NumPy 1.26 finfo</a>, <a href="https://numpy.org/doc/1.26/reference/generated/numpy.linalg.lstsq.html" target="_blank" rel="noopener">lstsq</a>, and <a href="https://numpy.org/doc/1.26/reference/generated/numpy.linalg.cond.html" target="_blank" rel="noopener">cond</a> references for precision, rank thresholds and norm selection. The <a href="https://docs.scipy.org/doc/scipy-1.14.0/reference/generated/scipy.special.logsumexp.html" target="_blank" rel="noopener">SciPy 1.14 logsumexp reference</a> is an optional library comparison; the labs need NumPy alone. The conditioning and derivative arguments above are derived here.</p>

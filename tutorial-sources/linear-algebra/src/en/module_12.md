@@ -15,7 +15,21 @@ goals:
 The Frobenius norm $\|A\|_F$ is the square root of the sum of squared entries. For $0\le k\le\operatorname{rank} A$, the truncation $A_k=\sum_{i=1}^k\sigma_i\mathbf u_i\mathbf v_i^\mathsf T$ keeps the $k$ largest singular values. Multiplication by an orthogonal matrix on the left preserves column lengths. Multiplication by one on the right preserves row lengths. Either operation therefore preserves the Frobenius norm. In singular coordinates this gives
 $\|A-A_k\|_F^2=\sum_{i>k}\sigma_i^2$. The truncation attains the smallest Frobenius error among matrices of rank at most $k$.
 
-To see optimality, let $P$ be the orthogonal projection onto the column space of any competing matrix $B$ of rank at most $k$. The squared error is at least $\|(I-P)A\|_F^2$, since removing its component in the range of $P$ can only shorten it. The energy retained by $P$ is $\|PA\|_F^2=\sum_i \sigma_i^2\|P\mathbf u_i\|^2$. The weights lie in $[0,1]$ and sum to $\operatorname{rank}P\le k$ over a complete orthonormal output basis, since the sum is the trace of $P$. In an orthonormal basis adapted to its image and kernel, $P$ has one diagonal $1$ per image direction and zeros elsewhere. The largest possible weighted sum puts weight one on each of the first $k$ directions. That choice gives $A_k$.
+To see why, let $P$ project orthogonally onto the column space of a competitor $B$ of rank at most $k$. Since $PB=B$, each column of $A-B$ splits into two perpendicular parts. Adding their squared lengths gives
+$\|A-B\|_F^2=\|(I-P)A\|_F^2+\|PA-B\|_F^2$.
+Among matrices whose columns lie in the range of $P$, choosing $B=PA$ therefore gives the least error. The first term is $\|A\|_F^2-\|PA\|_F^2$, so we want to retain as much energy as possible.
+
+If $A$ has $m$ rows, complete its left singular vectors to an orthonormal basis of $\mathbb R^m$ and set $\sigma_i=0$ beyond the rank. In singular coordinates,
+$\|PA\|_F^2=\sum_{i=1}^m \sigma_i^2\|P\mathbf u_i\|^2$.
+Each weight $\|P\mathbf u_i\|^2$ lies in $[0,1]$. To sum them, take an orthonormal basis of the range of $P$. Each basis vector contributes the sum of its squared coordinates along all the $\mathbf u_i$, which is $1$. Thus the weights sum to $\operatorname{rank}P\le k$. Moving weight from a smaller singular value to a larger one can only increase the sum, so its maximum is $\sum_{i=1}^k\sigma_i^2$. Projecting onto the first $k$ left singular vectors attains this bound and gives $PA=A_k$.
+
+::: example A tie at the cutoff
+For $A=I_2$ and $k=1$, either $\operatorname{diag}(1,0)$ or $\operatorname{diag}(0,1)$ gives squared error $1$. The best approximation need not be unique.
+```check
+for projection12 in (diag(1,0),diag(0,1)):
+    same(sum(v**2 for v in diag(1,1)-projection12),1)
+```
+:::
 
 ::: widget name=truncation
 Increase the retained rank. Compare the reconstruction with the original matrix and notice the error contributed by each discarded singular value.
@@ -25,7 +39,7 @@ Increase the retained rank. Compare the reconstruction with the original matrix 
 
 Store $m>1$ observations as rows. Subtract each column mean to get the centred matrix $X$. Its sample covariance matrix is $C=X^\mathsf TX/(m-1)$. A unit direction $\mathbf v$ gives scores $X\mathbf v$, with sample variance $\mathbf v^\mathsf TC\mathbf v$. In eigenvector coordinates this is a weighted average of the covariance eigenvalues. The maximum is the largest eigenvalue. Restricting each additional direction to be perpendicular to the previous ones gives the following principal components.
 
-The first $k$ right singular vectors of $X$ therefore span a principal subspace. Form the score matrix $XV_k$ and reconstruct the centred observations as $XV_k V_k^\mathsf T$. Add the mean back to recover the original coordinates. The covariance eigenvalues are the squared singular values divided by $m-1$, padded with zeros if there are more features than observations. When the total variance is positive, the fraction explained by a component is its eigenvalue divided by their sum.
+The first $k$ right singular vectors of $X$ therefore span a principal subspace. Form the score matrix $XV_k$ and reconstruct the centred observations as $XV_k V_k^\mathsf T$. Add the mean back to express the reconstruction in the original coordinate system. The covariance eigenvalues are the squared singular values divided by $m-1$, padded with zeros if there are more features than observations. When the total variance is positive, the fraction explained by a component is its eigenvalue divided by their sum.
 
 ::: example Four centred observations
 Take $(3,0),(-3,0),(0,1),(0,-1)$. Both means are zero. The scatter matrix $X^\mathsf TX$ has diagonal entries $18,2$ and zero off-diagonal entries. The first component lies along the first coordinate and explains $18/(18+2)=9/10$ of the variance. Reconstruction with one component sends the last two observations to the origin. The squared reconstruction error is $2$.
@@ -101,7 +115,7 @@ same(sqrt(3**2+1**2),sqrt(10))
 :::: exercise Change the units {#ex-12-2} ★★
 In the worked example, multiply the second coordinate by $4$. Which axis now gives the first component, and what fraction of variance does it explain?
 ::: solution
-The squared scatter values become $18$ and $16\cdot2=32$. The second axis leads, explaining $32/(18+32)=16/25$.
+The diagonal entries of the scatter matrix become $18$ and $16\cdot2=32$. The second axis leads, explaining $32/(18+32)=16/25$.
 ```check
 Y12=X12*diag(1,4)
 same(Y12.T*Y12,diag(18,32)); same(Rational(32,50),Rational(16,25))

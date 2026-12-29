@@ -18,13 +18,13 @@ A model says how a system's **state** changes: the numbers that, with the inputs
 $$
 \tau\,\dot x=-x+K\,u,
 $$
-with **time constant** $\tau$ and **steady-state gain** $K$, the change in $x$ per unit change in $u$ once it has settled. For the car, $m\dot v=u-b\,v$ gives $\tau=m/b=20$ s and $K=1/b=1/60$ m/s per newton; for the processor, $C_{\rm th}\dot T=P-T/R$ gives $\tau=RC_{\rm th}=15$ s and $K=R=0.3$ K/W. A queue is different. Its equation, $\dot q=\lambda-\mu n$, has no $-q$ term: it is an **integrator**, which adds up the difference between arrivals and service for as long as there is one, and has a steady state only when they are equal.
+with **time constant** $\tau$ and **steady-state gain** $K$, the change in $x$ per unit change in $u$ once it has settled. For the car, $m\dot v=u-b\,v$ gives $\tau=m/b=20$ s and $K=1/b=1/60$ m/s per newton; for the processor, $C_{\rm th}\dot T=P-T/R$ gives $\tau=RC_{\rm th}=15$ s and $K=R=0.3$ K/W. A queue is different. While the queue is nonempty, its equation, $\dot q=\lambda-\mu n$, has no $-q$ term: it is an **integrator**, which adds up the difference between arrivals and service for as long as there is one, and has a steady state only when they are equal. An empty queue also stays empty when capacity exceeds arrivals.
 
 Code steps a **difference equation**, $x_{k+1}=g(x_k,u_k)$, one sampling period $h$ at a time. With the input held over each period, the exact step of $\tau\dot x=-x+Ku$ is
 $$
 x_{k+1}=a\,x_k+K(1-a)\,u_k,\quad a=e^{-h/\tau},
 $$
-as Module 1 found for the car. **Euler's method** ([Calculus, Module 13](../calculus/module_13_EN.html#euler)) instead follows the slope at the start of the period: $x_{k+1}=x_k+h\dot x_k=(1-h/\tau)\,x_k+(h/\tau)K\,u_k$. For $h$ much shorter than $\tau$ the two agree, since $e^{-h/\tau}\approx1-h/\tau$. For longer steps they part. Euler's factor $1-h/\tau$ turns negative when $h>\tau$, so the stepped temperature alternates about its target, and falls below −1 when $h>2\tau$, so it diverges, though the processor itself is perfectly stable; [Mathematical Foundations, Module 17](../math/module_17_EN.html#s6) proves the same threshold for the decay equation. For the queue, whose right-hand side does not depend on $q$, Euler's step with the input held is exact: $q_{k+1}=q_k+h(\lambda_k-\mu n_k)$, the update Module 1's autoscaler used.
+as Module 1 found for the car. **Euler's method** ([Calculus, Module 13](../calculus/module_13_EN.html#euler)) instead follows the slope at the start of the period: $x_{k+1}=x_k+h\dot x_k=(1-h/\tau)\,x_k+(h/\tau)K\,u_k$. For $h$ much shorter than $\tau$ the two agree, since $e^{-h/\tau}\approx1-h/\tau$. For longer steps they part. Euler's factor $1-h/\tau$ turns negative when $h>\tau$, so the stepped temperature alternates about its target, and falls below −1 when $h>2\tau$, so it diverges, though the processor itself is perfectly stable; [Mathematical Foundations, Module 17](../math/module_17_EN.html#s6) proves the same threshold for the decay equation. For the queue with constant arrival rate and capacity over the step, integrate until the queue empties and clip at zero. This gives the exact update $q_{k+1}=\max(0,q_k+h(\lambda_k-\mu n_k))$, the update Module 1's autoscaler used.
 
 ::: example Stepping the processor
 With $\tau=15$ s, the exact factor $e^{-h/15}$ and Euler's $1-h/15$ are 0.9355 and 0.9333 at $h=1$ s, 0.5134 and 0.3333 at $h=10$ s, 0.2636 and −0.3333 at $h=20$ s, and 0.0695 and −1.6667 at $h=40$ s. Euler's step is stable only for $h<2\tau=30$ s, and free of alternation only for $h\le\tau=15$ s; the exact step is stable for every $h$. At $h=10$ s the exact input coefficient is $0.3\times(1-e^{-2/3})=0.1460$ K per watt, as python-control's `c2d` also finds.
@@ -66,7 +66,7 @@ The solution generalises the first-order one. With the matrix exponential $e^{At
 $$
 x(t)=e^{At}x(0)+\int_0^t e^{A(t-s)}B\,u(s)\,ds .
 $$
-With the input held over each period this gives an exact difference equation, $x_{k+1}=A_dx_k+B_du_k$, with $A_d=e^{Ah}$ and $B_d=\int_0^he^{As}\,ds\,B$; for a step from rest, $y(t)=CA^{-1}(e^{At}-I)B\,u$ when $A$ is invertible. The library's `c2d_zoh` computes $A_d$ and $B_d$ from one larger matrix exponential, which Module 7 explains, and `lsim` steps them. At a steady state $\dot x=0$, so $x=-A^{-1}Bu$, and the steady-state gain is $-CA^{-1}B+D$.
+With the input held over each period this gives an exact difference equation, $x_{k+1}=A_dx_k+B_du_k$, with $A_d=e^{Ah}$ and $B_d=\int_0^he^{As}\,ds\,B$; for a step from rest, $y(t)=CA^{-1}(e^{At}-I)B\,u+Du$ when $A$ is invertible. The library's `c2d_zoh` computes $A_d$ and $B_d$ from one larger matrix exponential, which Module 7 explains, and `lsim` steps them. At a steady state $\dot x=0$, so $x=-A^{-1}Bu$, and the steady-state gain is $-CA^{-1}B+D$. All initial states converge to this equilibrium for constant input if every eigenvalue of $A$ has negative real part.
 
 When $A$ has real eigenvalues $\lambda_1,\dots,\lambda_n$ with independent eigenvectors, $A=V\Lambda V^{-1}$ and $e^{At}=Ve^{\Lambda t}V^{-1}$ ([Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#diagonalisation)). Every free response is then a sum of **modes**, each $e^{\lambda_it}$ times an eigenvector: a negative eigenvalue is a mode that decays with time constant $-1/\lambda_i$, a positive one a mode that grows. Eigenvalues can also come in complex pairs, which oscillate; [Module 3](module_03_EN.html#complex) brings the complex numbers they need.
 
@@ -201,7 +201,7 @@ A second-order system in standard form is
 $$
 \ddot y+2\zeta\omega_n\dot y+\omega_n^2y=\omega_n^2u,
 $$
-with **natural frequency** $\omega_n$ and **damping ratio** $\zeta$; its steady-state gain is 1. A mass on a spring with a damper, $m\ddot x+c\dot x+kx=F$ ([Calculus, Module 13](../calculus/module_13_EN.html#second-order)), has $\omega_n=\sqrt{k/m}$ and $\zeta=c/(2\sqrt{km})$. When $\zeta\ge1$ the response does not oscillate: its characteristic equation $\lambda^2+2\zeta\omega_n\lambda+\omega_n^2=0$ has two real roots, two decaying modes, as for the DC motor, whose equation $\lambda^2+12\lambda+20.02=0$ gives $\omega_n=4.474$ rad/s and $\zeta=1.341$. When $0<\zeta<1$ it oscillates as it settles. With the **damped frequency** $\omega_d=\omega_n\sqrt{1-\zeta^2}$, the unit-step response from rest is
+with **natural frequency** $\omega_n$ and **damping ratio** $\zeta$; for $\omega_n>0$ and $\zeta>0$ its steady-state gain is 1. A mass on a spring with a damper, $m\ddot x+c\dot x+kx=F$ ([Calculus, Module 13](../calculus/module_13_EN.html#second-order)), has $\omega_n=\sqrt{k/m}$ and $\zeta=c/(2\sqrt{km})$. When $\zeta\ge1$ the response does not oscillate: its characteristic equation $\lambda^2+2\zeta\omega_n\lambda+\omega_n^2=0$ has two real roots. At $\zeta=1$ they coincide, giving modes $e^{-\omega_n t}$ and $t e^{-\omega_n t}$. The DC motor has distinct roots. Its equation $\lambda^2+12\lambda+20.02=0$ gives $\omega_n=4.474$ rad/s and $\zeta=1.341$. When $0<\zeta<1$ it oscillates as it settles. With the **damped frequency** $\omega_d=\omega_n\sqrt{1-\zeta^2}$, the unit-step response from rest is
 $$
 \begin{aligned}
 y(t)=1-e^{-\zeta\omega_nt}\Big(&\cos\omega_dt\\
@@ -306,10 +306,13 @@ def step_response(A, B, C, D, t_end, h):
 
 def step_metrics(t, y, yss=None, settle=0.02):
     """Rise time (10% to 90%), overshoot in percent, peak time and settling time (last exit from a band of
-    +/- settle around the final value), with linear interpolation between samples. yss defaults to y[-1].
-    The rise time is nan if the response never reaches 90% of yss."""
+    +/- settle around the final value), with rise crossings interpolated between samples. yss defaults to y[-1].
+    For steps from zero, a missed 90% threshold or a final sample outside the band gives nan
+    for rise or settling time respectively. Relative step metrics require nonzero yss."""
     t, y = np.asarray(t, dtype=float), np.asarray(y, dtype=float)
     yss = y[-1] if yss is None else yss
+    if yss == 0:
+        return {"rise": math.nan, "overshoot": math.nan, "peak_time": math.nan, "settling": math.nan, "final": yss}
 
     def first_crossing(level):
         reached = y >= level if yss > 0 else y <= level
@@ -322,9 +325,10 @@ def step_metrics(t, y, yss=None, settle=0.02):
 
     rise = first_crossing(0.9 * yss) - first_crossing(0.1 * yss)
     kpeak = int(np.argmax(y)) if yss > 0 else int(np.argmin(y))
-    overshoot = max(0.0, (y[kpeak] - yss) / abs(yss) * 100)
+    overshoot = max(0.0, (y[kpeak] - yss) / yss * 100)
     outside = np.nonzero(np.abs(y - yss) > settle * abs(yss))[0]
-    settling = 0.0 if len(outside) == 0 else (t[min(outside[-1] + 1, len(t) - 1)])
+    ksettle = 0 if len(outside) == 0 else outside[-1] + 1
+    settling = t[ksettle] if ksettle < len(t) else math.nan
     return {"rise": rise, "overshoot": overshoot, "peak_time": t[kpeak], "settling": settling, "final": yss}
 
 
@@ -579,7 +583,7 @@ for zeta in (0.1, 0.3, 0.5, 0.7, 0.9):
 ```
 :::
 
-The exact step and Euler's agree at $h=1$ s and part beyond: at $h=20$ s Euler's temperature alternates on its way to the right value, at 30 s it alternates for ever between 0 and 60 K, and at 40 s it grows without limit, while the exact step lands on the true curve at every sample. Each library result matches the hand computation it repeats: `c2d` the closed form, `step_response` the matrix exponential, `linearize` and `jacobian` SymPy's fractions, and `step_info` the closed forms for overshoot. The linear CartPole is good to about 1% where Gymnasium lets the pole go, and the queue's linear waiting time is 11% short a third of the way below its operating point.
+The exact step and Euler's nearly agree at $h=1$ s and part beyond: at $h=20$ s Euler's temperature alternates on its way to the right value, at 30 s it alternates for ever between 0 and 60 K, and at 40 s it grows without limit, while the exact step lands on the true curve at every sample. Each library result matches the hand computation it repeats: `c2d` the closed form, `step_response` the matrix exponential, `linearize` and `jacobian` SymPy's fractions, and `step_info` the closed forms for overshoot. The linear CartPole is good to about 1% where Gymnasium lets the pole go, and the queue's linear waiting time is 11% short a third of the way below its operating point.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -616,11 +620,11 @@ holds(1 - Rational(15, 15) >= 0)
 :::: exercise Tuning CartPole's balance by ζ and ω_n {#ex-2-2} ★★
 Module 1 held CartPole upright with $u=30\,\theta+5\,\dot\theta$. (a) Using the linear model $\ddot\theta=a_\theta\theta+b_\theta u$, write the closed loop in the form $\ddot\theta+2\zeta\omega_n\dot\theta+\omega_n^2\theta=0$ and find $\omega_n$ and $\zeta$. (b) Choose $k_p$ and $k_d$ in $u=k_p\theta+k_d\dot\theta$ for $\omega_n=6$ rad/s and $\zeta=0.7$. (c) Module 1's simulation found the angle within 0.001 rad, 2% of its starting 0.05 rad, from 1.12 s. Compare with $4/(\zeta\omega_n)$, and estimate the same time for the new gains.
 ::: solution
-(a) $\ddot\theta=(a_\theta+b_\theta k_p)\theta+b_\theta k_d\dot\theta$, so $\omega_n^2=-(a_\theta+b_\theta k_p)=1.4634\times30-15.776=28.127$, $\omega_n=5.303$ rad/s, and $2\zeta\omega_n=-b_\theta k_d=7.317$, $\zeta=0.690$.
+(a) $\ddot\theta=(a_\theta+b_\theta k_p)\theta+b_\theta k_d\dot\theta$, so $\omega_n^2=-(a_\theta+b_\theta k_p)=(60/41)\times30-3234/205\approx28.127$, $\omega_n=5.303$ rad/s, and $2\zeta\omega_n=-b_\theta k_d=7.317$, $\zeta=0.690$.
 
 (b) $k_p=(\omega_n^2+a_\theta)/|b_\theta|=(36+3{,}234/205)\times41/60=35.38$ N per rad and $k_d=2\zeta\omega_n/|b_\theta|=8.4\times41/60=5.74$ N s per rad, both exact to these digits.
 
-(c) $4/(0.690\times5.303)=1.09$ s, close to the simulated 1.12 s. That is an estimate; the envelope gives a bound, $\ln\big(50/\sqrt{1-\zeta^2}\big)/(\zeta\omega_n)=1.16$ s, and the simulation, on the nonlinear model with Gymnasium's Euler steps, lies between the two. For the new gains, $4/(0.7\times6)=0.95$ s.
+(c) $4/(0.690\times5.303)=1.09$ s, close to the simulated 1.12 s. That is an estimate; for the linear model the envelope gives a bound, $\ln\big(50/\sqrt{1-\zeta^2}\big)/(\zeta\omega_n)=1.16$ s, and the simulation, on the nonlinear model with Gymnasium's Euler steps, lies between the two. For the new gains, $4/(0.7\times6)=0.95$ s.
 ```check
 ath2_, bth2_ = Rational(3234, 205), Rational(-60, 41)
 wn2_ = -(ath2_ + bth2_*30)
@@ -689,7 +693,7 @@ rounds((-1/ls_)/(s3_/(-ls_)), "7.4")
 > The overshoot $e^{-\pi\zeta/\sqrt{1-\zeta^2}}$ depends on $\zeta$ alone; $\omega_n$ scales time.
 
 ? CartPole's linear model has eigenvalues 0, 0, −3.97 and 3.97. What does the 3.97 say?
-- [x] Near upright, a small angle grows like $e^{3.97t}$, doubling every 0.175 s
+- [x] Near upright, the unstable angular mode grows like $e^{3.97t}$, doubling every 0.175 s
 - [ ] The pole swings with a period of 3.97 s
 - [ ] The cart's speed decays with time constant $1/3.97$ s
 > A positive real eigenvalue is a mode that grows; the doubling time is $\ln2/3.97$.

@@ -143,7 +143,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **极坐标下的面积（area in polar coordinates）** | 对于 $f$ 连续且 $f \ge 0$ 在 $[\alpha, \beta]$，$0 < \beta - \alpha \le 2\pi$，由 $r = f(\theta)$ 和射线 $\theta = \alpha$ 与 $\theta = \beta$ 所围成的区域的面积为 $\int_\alpha^\beta \tfrac12 f(\theta)^2\,d\theta$。 | [16.3](module_16_ZH.html#polar-area) |
 | **数组（array）** | 在 NumPy 中，一个数字列表，算术运算可以一次性作用于所有元素。 | [1.7](module_01_ZH.html#first-session) |
 | **星形线（astroid）** | 曲线 $x^{2/3} + y^{2/3} = 1$，由 $x = \cos^3 t$，$y = \sin^3 t$ 追迹而成。 | [Ex. 6.11](module_06_ZH.html#ex-6-11), [Ex. 16.6](module_16_ZH.html#ex-16-6) |
-| **自动微分（automatic differentiation）** | 通过在数值上运行程序一次，并在每一步更新其值和导数的规则，来计算程序的导数：除了舍入误差外是精确的。双数在前向模式下实现这一点。 | [5.8](module_05_ZH.html#autodiff), [5.8](module_05_ZH.html#backprop) |
+| **自动微分（automatic differentiation）** | 通过在数值上运行程序一次，并在每一步更新其值和导数的规则，来计算程序的导数：除了舍入误差外是精确的。对偶数在前向模式下实现这一点。 | [5.8](module_05_ZH.html#autodiff), [5.8](module_05_ZH.html#backprop) |
 | **自治的（autonomous）** | 一个微分方程 $y' = f(y)$，其右边不依赖于 $t$。 | [13.3](module_13_ZH.html#equilibria) |
 | **平均变化率（average rate of change）** | 函数 $f$ 在区间 $[a, b]$ 上的平均变化率是 $\dfrac{f(b) - f(a)}{b - a} = \dfrac{\Delta y}{\Delta x}$，即通过点 $(a, f(a))$ 和 $(b, f(b))$ 的割线的斜率。 | [1.6](module_01_ZH.html#rates) |
 | **平均值（average value）** | 函数 $f$ 在区间 $[a, b]$ 上的平均值，其中 $a < b$，是 $f_{\text{avg}} = \dfrac{1}{b - a}\int_a^b f(x)\,dx$。在矩形 $R$ 上，其平均值为 $\dfrac{1}{A(R)}\iint_R f\,dA$。 | [9.7](module_09_ZH.html#average), [19.2](module_19_ZH.html#iterated) |
@@ -161,7 +161,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **二项式级数（binomial series）** | $(1 + x)^k = \sum_{n=0}^{\infty} \dbinom{k}{n}x^n$，对于每个实数 $k$ 和每个 $x$ 满足 $\abs{x} < 1$：$(1 + x)^k$ 的麦克劳林级数。 | [15.4](module_15_ZH.html#standard) |
 | **二项式定理（binomial theorem）** | $(x + h)^n = \sum_{k=0}^{n}\dbinom{n}{k}x^{n-k}h^k$ 对于每个正整数 $n$：项 $x^{n-k}h^k$ 每种选择 $k$ 个 $n$ 个因子提供一个 $h$ 的方式出现一次。 | [4.5](module_04_ZH.html#power-rule) |
 | **二分法（bisection method）** | 一种在 $[a, b]$ 上寻找连续 $f$ 的根的方法，当 $f(a)$ 和 $f(b)$ 符号相反时：再次将区间一分为二，保留符号发生变化的那一半。经过 $n$ 步后，中点与根的距离不超过 $(b - a)/2^{n+1}$。 | [3.4](module_03_ZH.html#bisection) |
-| **爆破（blow up）** | 当解在 $t$ 接近有限时间时无界增长时，解称为爆破。$y = 1/(1 - t)$，$y' = y^2$，$y(0) = 1$ 的解在 $t \to 1$ 时爆破。 | [13.1](module_13_ZH.html#existence) |
+| **爆破（blow up）** | 当解在 $t$ 接近有限时间时无界增长时，解称为爆破。$y = 1/(1 - t)$，$y' = y^2$，$y(0) = 1$ 的解在 $t \to 1^-$ 时爆破。 | [13.1](module_13_ZH.html#existence) |
 | **自助抽样样本（bootstrap sample）** | 从 $n$ 个数据项中随机抽取，每次放回抽取，抽取 $n$ 个项的样本，用于统计和机器学习。 | [Ex. 7.8](module_07_ZH.html#ex-7-8) |
 | **边界点（boundary point）** | 一个点 $P$，使得以 $P$ 为中心的每一个开圆盘都包含 $R$ 中的点和不属于 $R$ 的点。 | [18.3](module_18_ZH.html#absolute-extrema) |
 | **有界（bounded）** | 若存在一个数 $M$，使得每个 $n$ 都满足 $a_n \le M$，则称数列有上界，这个数是一个上界。若某个下界 $m$ 满足 $a_n \ge m$，则称数列有下界。两者都成立时称数列有界。平面上的集合若包含在某个圆盘中，则它有界。 | [14.2](module_14_ZH.html#monotone), [18.3](module_18_ZH.html#absolute-extrema) |
@@ -179,14 +179,14 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **悬链线（catenary）** | 悬挂于自身重力下的链条或缆线的形状：函数 $y = a\cosh(x/a)$ 的图像，其最低点位于 $(0, a)$。 | [6.7](module_06_ZH.html#hanging-chain) |
 | **柯西-施瓦茨不等式（Cauchy–Schwarz inequality）** | $\abs{\vb{a}\cdot\vb{b}} \le \norm{\vb{a}}\,\norm{\vb{b}}$ 对所有向量 $\vb{a}$ 和 $\vb{b}$ 成立。 | [Ex. 16.11](module_16_ZH.html#ex-16-11) |
 | **柯西中值定理（Cauchy's mean value theorem）** | 如果 $f$ 和 $g$ 在 $[a, b]$ 上连续，在 $(a, b)$ 上可导，则存在 $\big(f(b) - f(a)\big)g'(c) = \big(g(b) - g(a)\big)f'(c)$ 使得 $c$ 在 $(a, b)$ 中成立。这证明了洛必达法则。 | [8.2](module_08_ZH.html#consequences) |
-| **中心差分（central difference）** | $\dfrac{f(a + h) - f(a - h)}{2h}$，对于步长 $h > 0$：前向差分和后向差分的平均值，是对 $f'(a)$ 的估计，误差为 $O(h^2)$。 | [4.7](module_04_ZH.html#differences) |
+| **中心差分（central difference）** | $\dfrac{f(a + h) - f(a - h)}{2h}$，对于步长 $h > 0$：前向差分和后向差分的平均值，是对 $f'(a)$ 的估计，若 $f'''$ 在 $a$ 附近连续，则截断误差为 $O(h^2)$。 | [4.7](module_04_ZH.html#differences) |
 | **质心（centre of mass）** | 使物体平衡的点。在一条直线上，质量 $m_i$ 分布在点 $x_i$ 处，其合力为 $\bar x = \sum m_ix_i/\sum m_i$；沿 $[a, b]$ 放置的杆，密度连续 $\rho > 0$，其合力矩为 $\bar x = \dfrac1M\int_a^b x\,\rho(x)\,dx$，其中 $M = \int_a^b \rho(x)\,dx$。一个平板的合力为 $(\bar x, \bar y) = (M_y/m, M_x/m)$。 | [12.7](module_12_ZH.html#centre-of-mass), [19.5](module_19_ZH.html#mass), [19.6](module_19_ZH.html#triple) |
 | **向心加速度（centripetal acceleration）** | 匀速圆周运动的加速度，半径为 $R$，速度为 $v$：它指向圆心，大小为 $v^2/R$。 | [例 16.10](module_16_ZH.html#ex-16-10) |
 | **形心（centroid）** | 均匀正密度的板或实体的质心。对于在 $g\le f$ 和 $[a,b]$ 之间连续的板，面积为 $A>0$，$\bar x=\tfrac1A\int_a^b x(f-g)\,dx$ 和 $\bar y=\tfrac1A\int_a^b \tfrac12(f^2-g^2)\,dx$。 | [12.7](module_12_ZH.html#centre-of-mass), [19.5](module_19_ZH.html#mass), [19.6](module_19_ZH.html#triple) |
 | **链式法则（chain rule）** | 若 $g$ 在 $x$ 处可导，$f$ 在 $g(x)$ 处可导，则 $\big(f(g(x))\big)' = f'\big(g(x)\big)\,g'(x)$；用莱布尼茨记号表示为 $\dfrac{dy}{dx} = \dfrac{dy}{du}\,\dfrac{du}{dx}$：速率相乘。在多个变量的情况下，$\dfrac{dz}{dt} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}$。 | [5.5](module_05_ZH.html#rates-multiply), [17.5](module_17_ZH.html#chain-rule) |
 | **换底（change of base）** | 对于正数底 $a$，$a^x=e^{x\ln a}$。对于对数，$\log_a x=\ln x/\ln a$ 当 $a\ne1$ 且 $x>0$。 | [6.1](module_06_ZH.html#base-e) |
 | **变量替换（change of variables）** | $\iint_D f(x, y)\,dA = \iint_S f\big(x(u, v), y(u, v)\big)\abs{\dfrac{\partial(x, y)}{\partial(u, v)}}\,du\,dv$, 对于一个具有连续一阶偏导数的变换，它将 $S$ 一一映射到 $D$，雅可比行列式不为零，除了可能在 $S$ 的边界上；$S$ 和 $D$ 为类型 I 或 II。 | [19.8](module_19_ZH.html#change-of-variables) |
-| **特征方程（characteristic equation）** | $ar^2 + br + c = 0$，使得 $r$ 成为 $y = e^{rt}$ 在 $ay'' + by' + cy = 0$ 中的解的数值。两个实根给出解 $C_1e^{r_1t} + C_2e^{r_2t}$，一个实根给出 $(C_1 + C_2t)e^{rt}$，没有实根则给出 $e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)$，其中 $\alpha = -\dfrac{b}{2a}$ 和 $\beta = \dfrac{\sqrt{4ac - b^2}}{2a}$。 | [13.8](module_13_ZH.html#second-order) |
+| **特征方程（characteristic equation）** | $ar^2 + br + c = 0$，其中系数为实常数，$a\ne0$。满足这个方程的 $r$ 使 $y=e^{rt}$ 成为 $ay''+by'+cy=0$ 的解。两个实根给出解 $C_1e^{r_1t} + C_2e^{r_2t}$，一个实根给出 $(C_1 + C_2t)e^{rt}$，没有实根则给出 $e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)$，其中 $\alpha = -\dfrac{b}{2a}$ 和 $\beta = \dfrac{\sqrt{4ac - b^2}}{2a}$。 | [13.8](module_13_ZH.html#second-order) |
 | **环量（circulation）** | $\oint_C \vb{F}\cdot\vb{T}\,ds = \oint_C \vb{F}\cdot d\vb{r}$：一个场沿闭合曲线 $C$ 流动的强度。 | [20.4](module_20_ZH.html#flux-form) |
 | **克莱罗定理（Clairaut's theorem）** | 如果 $f$ 在包含 $(a, b)$ 的圆盘 $D$ 上定义，且 $f_{xy}$ 和 $f_{yx}$ 在 $D$ 上都连续，则 $f_{xy}(a, b) = f_{yx}(a, b)$。 | [17.3](module_17_ZH.html#higher) |
 | **闭合曲线（closed curve）** | 一条起点和终点重合的曲线。$\oint_C$ 表示沿闭合曲线的线积分。 | [20.3](module_20_ZH.html#conservative) |
@@ -207,9 +207,9 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **计算图（computational graph）** | 一个计算的图，每个输入和每个中间结果对应一个节点，每个节点指向直接动手计算的节点：它的子节点；动手计算的节点是它的父节点。每条箭头携带一个局部导数。 | [17.8](module_17_ZH.html#backpropagation) |
 | **凹向上（concave up）** | $f$的图像在开区间 $I$ 上向上凹，当 $f$ 可导，如果 $f'$ 在 $I$ 上递增；向下凹如果 $f'$ 递减。向上凹的图像位于其切线之上。 | [8.4](module_08_ZH.html#concavity) |
 | **凹凸性检验（concavity test）** | 如果 $f''(x) > 0$ 对开区间 $I$ 中的每个 $x$ 都成立，$f$ 的图像在 $I$ 上向上凹；如果 $f''(x) < 0$，则向下凹。 | [8.4](module_08_ZH.html#concavity) |
-| **条件数（condition number）** | (1) $\abs{xf'(x)/f(x)}$，计算 $f(x)$ 乘以 $x$ 的相对误差的因子。 (2) 对于碗 $\tfrac12(ax^2 + cy^2)$，$0 < a \le c$，比值 $\kappa = c/a$；当该比值较大时，梯度下降较慢。 | [7.3](module_07_ZH.html#errors), [18.6](module_18_ZH.html#ill-conditioning) |
+| **条件数（condition number）** | (1) $\abs{xf'(x)/f(x)}$，当 $x\ne 0$、$f(x)\ne 0$ 且 $f$ 在 $x$ 处可导时，输入相对误差对输出相对误差的一阶放大因子。 (2) 对于碗 $\tfrac12(ax^2 + cy^2)$，$0 < a \le c$，比值 $\kappa = c/a$；当该比值较大时，梯度下降较慢。 | [7.3](module_07_ZH.html#errors), [18.6](module_18_ZH.html#ill-conditioning) |
 | **条件收敛（conditional convergence）** | 若 $\sum a_n$ 条件收敛，即它收敛但 $\sum \abs{a_n}$ 发散。重新排列这样的级数可以改变其和。 | [14.8](module_14_ZH.html#absolute), [14.8](module_14_ZH.html#rearrangements) |
-| **条件概率（conditional probability）** | $P(A \mid B) = \dfrac{P(A \text{ and } B)}{P(B)}$，对于 $P(B) > 0$：在 $A$ 发生的场合中 $B$ 发生的概率。 | [12.9](module_12_ZH.html#exponential-distribution) |
+| **条件概率（conditional probability）** | $P(A \mid B) = \dfrac{P(A \text{ and } B)}{P(B)}$，对于 $P(B) > 0$：已知 $B$ 发生时，$A$ 发生的概率。 | [12.9](module_12_ZH.html#exponential-distribution) |
 | **共轭（conjugate）** | 相同的两个项之间符号相反：$\sqrt{x} + 3$ 是 $\sqrt{x} - 3$ 的共轭。将一个分数的分子和分母同时乘以它，可以有理化包含平方根的差。 | [2.5](module_02_ZH.html#rationalise) |
 | **连通（connected）** | 如果一个区域中的任意两点都可以用其中的一条分段光滑曲线连接，则该区域是连通的。 | [20.3](module_20_ZH.html#conservative) |
 | **保守场（conservative field）** | 一个向量场 $\vb{F} = \nabla f$ 对于某个函数 $f$，其势函数。在一个开连通区域中，一个连续的向量场是保守场，当且仅当其沿任意路径的线积分与路径无关，当且仅当其在每一条闭合曲线上的积分都为 0。 | [20.3](module_20_ZH.html#conservative) |
@@ -223,16 +223,16 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **右连续（continuous from the right）** | $f$在$a$处右侧连续，如果$\lim_{x\to a^+} f(x) = f(a)$，并且在左侧连续如果$\lim_{x\to a^-} f(x) = f(a)$。 | [3.1](module_03_ZH.html#one-sided) |
 | **等高线（contour lines）** | 地图上连接相同海拔高度的点的线。等温线连接温度相等的点，等压线连接气压相等的点。 | [17.1](module_17_ZH.html#level-curves) |
 | **逆否命题（contrapositive）** | 对于从$P$到$Q$的蕴含，等价于从$Q$的失败到$P$的失败的蕴含。由于可导性蕴含连续性，不连续性排除了可导性。 | [4.4](module_04_ZH.html#continuity) |
-| **收敛（converge）** | 不正确定积分收敛，如果其定义极限存在为有限数。数列收敛，如果它有一个极限$L$，即一个数。级数收敛，如果其部分和数列收敛。任何不收敛的都发散。 | [12.8](module_12_ZH.html#infinite-intervals), [14.1](module_14_ZH.html#limit), [14.3](module_14_ZH.html#partial-sums) |
+| **收敛（converge）** | 反常积分收敛，如果其定义极限存在为有限数。数列收敛，如果它有一个极限$L$，即一个数。级数收敛，如果其部分和数列收敛。任何不收敛的都发散。 | [12.8](module_12_ZH.html#infinite-intervals), [14.1](module_14_ZH.html#limit), [14.3](module_14_ZH.html#partial-sums) |
 | **凸（convex）** | 一个图像向上凹的函数，在优化和机器学习中称为凸函数；一个图像向下凹的函数称为凹函数。 | [6.1](module_06_ZH.html#base-e), [8.4](module_08_ZH.html#concavity) |
 | **尖角（corner）** | 一个点，其两侧导数都存在但不同，例如 $\abs{x}$ 在 0 处：那里不存在唯一的切线。 | [4.4](module_04_ZH.html#failures) |
 | **精确到小数点后 $d$ 位（correct to d decimal places）** | 数值 $\tilde x$ 是 $r$ 的近似值，若 $\abs{r - \tilde x} < 0.5 \times 10^{-d}$，则精确到 $d$ 位小数。 | [7.4](module_07_ZH.html#newton) |
 | **余弦相似度（cosine similarity）** | 两个向量之间夹角的余弦，$\dfrac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}\,\norm{\vb{b}}}$，搜索引擎和语言模型用它来衡量两个文档或词语的相似程度。 | [16.5](module_16_ZH.html#angles) |
-| **遮盖法（cover-up method）** | 对于 $Q(x) = (x - r_1)\cdots(x - r_n)$ 具有不同的 $r_k$ 和 $P$ 且次数小于 $n$ 的情况：在 $P/Q$ 的部分分式中，常数项 $x - r_k$ 是 $P(r_k)$ 除以其他因子在 $r_k$ 处的乘积，通过覆盖 $x - r_k$ 得到。 | [11.4](module_11_ZH.html#linear-factors) |
+| **遮盖法（cover-up method）** | 对于 $Q(x) = (x - r_1)\cdots(x - r_n)$ ，若各 $r_k$ 互异，且 $P$ 的次数小于 $n$：在 $P/Q$ 的部分分式中，分母为 $x - r_k$ 的项的常数分子是 $P(r_k)$ 除以其他因子在 $r_k$ 处的乘积，通过覆盖 $x - r_k$ 得到。 | [11.4](module_11_ZH.html#linear-factors) |
 | **临界数（critical number）** | 函数 $f$ 的定义域内使 $f'(c) = 0$ 或 $f'(c)$ 不存在的数 $c$。每个局部极值点都是临界点。有些书称其为临界点。 | [8.1](module_08_ZH.html#extrema) |
 | **临界点（critical point）** | $f$ 的定义域中的一个点 $(a, b)$，其中 $\nabla f(a, b) = \vb{0}$，或者其中 $f_x$ 或 $f_y$ 不存在。每一个局部极值点都在一个临界点上。一些书上称函数的一元函数的临界数为临界点。 | [8.1](module_08_ZH.html#extrema), [18.1](module_18_ZH.html#critical-points) |
 | **叉乘（cross product）** | $\vb{a}\times\vb{b} = \langle a_2b_3 - a_3b_2,\ a_3b_1 - a_1b_3,\ a_1b_2 - a_2b_1\rangle$，用于空间向量。它与 $\vb{a}$ 和 $\vb{b}$ 正交，长度为 $\norm{\vb{a}}\,\norm{\vb{b}}\sin\theta$（即它们所形成的平行四边形的面积），并且 $\vb{b}\times\vb{a} = -\vb{a}\times\vb{b}$。 | [16.6](module_16_ZH.html#cross) |
-| **立方根（cube root）** | $\sqrt[3]{x}$，即立方等于 $x$ 的数，定义于每一个实数 $x$。第 $n$ 个根 $\sqrt[n]{x} = x^{1/n}$ 在 $x$ 为奇数时定义于每一个 $n$，在 $n$ 为偶数时定义于 $x \ge 0$。 | [1.4](module_01_ZH.html#roots) |
+| **立方根（cube root）** | $\sqrt[3]{x}$，即立方等于 $x$ 的数，定义于每一个实数 $x$。对于正整数 $n$，$n$ 次方根 $\sqrt[n]{x} = x^{1/n}$ 在 $n$ 为奇数时对每个实数 $x$ 都有定义，在 $n$ 为偶数时定义于 $x \ge 0$。 | [1.4](module_01_ZH.html#roots) |
 | **三次式（cubic）** | 一个三次多项式。 | [1.4](module_01_ZH.html#polynomials) |
 | **旋度（curl）** | $\operatorname{curl}\vb{F} = \nabla\times\vb{F} = \langle R_y - Q_z,\ P_z - R_x,\ Q_x - P_y\rangle$对于 $\vb{F} = \langle P, Q, R\rangle$：在小环路周围的环量与面积之比，表示场在每一点的旋转程度。 | [20.5](module_20_ZH.html#curl-divergence), [20.5](module_20_ZH.html#meaning) |
 | **曲率（curvature）** | $\kappa = \Big\lVert\dfrac{d\vb{T}}{ds}\Big\rVert = \dfrac{\norm{\vb{T}'(t)}}{\norm{\vb{r}'(t)}}$：曲线方向在单位距离内转变的速率。半径为 $R$ 的圆其曲率为 $1/R$。 | [16.8](module_16_ZH.html#projectiles) |
@@ -305,10 +305,10 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **ε–δ 极限定义（ε–δ definition of a limit）** | $\lim_{x\to a} f(x) = L$ 的意思是：对于每一个 $\varepsilon > 0$，存在一个 $\delta > 0$，使得对于每一个 $x$ 满足 $0 < \abs{x - a} < \delta$ 时，$\abs{f(x) - L} < \varepsilon$ 成立；$f$ 必须在 $a$ 的一个开区间内定义，除了可能在 $a$ 处。 | [2.7](module_02_ZH.html#precise), [2.7](module_02_ZH.html#proofs) |
 | **平衡解（equilibrium solution）** | $y'=f(y)$ 的常数解 $y=y^*$，满足 $f(y^*)=0$。若初值足够接近就能永远留在预先指定的误差范围内，则平衡点稳定。渐近稳定还要求附近的解趋于该点。若 $f'$ 连续，则 $f'(y^*)<0$ 意味着渐近稳定，$f'(y^*)>0$ 意味着不稳定。 | [13.3](module_13_ZH.html#equilibria) |
 | **误差函数（error function）** | $\operatorname{erf} x = \dfrac{2}{\sqrt\pi}\displaystyle\int_0^x e^{-t^2}\,dt$，对于每一个实数 $x$: $e^{-x^2}$ 的一个原函数，乘以一个常数因子，它没有初等公式。正态概率用它来计算。 | [10.8](module_10_ZH.html#special-functions), [11.6](module_11_ZH.html#nonelementary), [12.9](module_12_ZH.html#normal) |
-| **近似误差（error (of an approximation)）** | 精确值减去近似值。当近似值太小时为正，当近似值太大时为负。 | [4.7](module_04_ZH.html#differences), [7.3](module_07_ZH.html#errors), [9.3](module_09_ZH.html#riemann-sums) |
+| **近似误差（error (of an approximation)）** | 精确值减去近似值。当近似值太小时为正，当近似值太大时为负。牛顿法的迭代采用相反的符号约定，记 $e_n=x_n-r$。 | [4.7](module_04_ZH.html#differences), [7.3](module_07_ZH.html#errors), [9.3](module_09_ZH.html#riemann-sums) |
 | **欧拉常数（Euler's constant）** | $\gamma \approx 0.5772$，是 $H_N - \ln N$ 当 $N \to \infty$ 趋近于无穷时的极限。 | [14.5](module_14_ZH.html#slow) |
 | **欧拉公式（Euler's formula）** | $e^{i\theta} = \cos\theta + i\sin\theta$ 对于每一个实数 $\theta$。它解释了为什么特征方程的复根会给出具有 $\cos$ 和 $\sin$ 的解。 | [15.7](module_15_ZH.html#euler-formula), [15.7](module_15_ZH.html#oscillations) |
-| **欧拉方法（Euler's method）** | 用于 $y' = F(t, y)$ 的数值方法 $y(t_0) = y_0$: 以步长 $h > 0$ 计算 $t_{n+1} = t_n + h$ 和 $y_{n+1} = y_n + h\,F(t_n, y_n)$，沿着方向场按直线步进。它具有 1 阶：在固定时间点的误差为 $O(h)$。 | [13.4](module_13_ZH.html#euler), [13.4](module_13_ZH.html#euler-error) |
+| **欧拉方法（Euler's method）** | 用于 $y' = F(t, y)$ 的数值方法 $y(t_0) = y_0$: 以步长 $h > 0$ 计算 $t_{n+1} = t_n + h$ 和 $y_{n+1} = y_n + h\,F(t_n, y_n)$，沿着方向场按直线步进。若解的二阶导数有界，且 $F$ 在解附近关于 $y$ 一致满足利普希茨条件，则在该区间内固定网格时刻的误差为 $O(h)$。 | [13.4](module_13_ZH.html#euler), [13.4](module_13_ZH.html#euler-error) |
 | **欧拉数（Euler's number）** | $e = 2.718281828\ldots$，其指数函数在 $x = 0$ 处的斜率为 1：$\lim_{h\to0}\dfrac{e^h - 1}{h} = 1$。也 $e = \lim_{n\to\infty}(1 + 1/n)^n$。 | [1.4](module_01_ZH.html#exponential), [6.1](module_06_ZH.html#base-e), [6.3](module_06_ZH.html#two-routes) |
 | **偶函数（even function）** | 定义域中对于每个 $x$ 都有 $f(-x) = f(x)$ 的函数。其图像在 $y$ 轴上是自身的镜像，且 $\int_{-a}^{a} f = 2\int_0^a f$。 | [1.4](module_01_ZH.html#polynomials), [9.6](module_09_ZH.html#symmetry) |
 | **存在与唯一性定理（existence and uniqueness theorem）** | 如果 $F$ 和 $F_y$ 在包含 $(t_0, y_0)$ 的开矩形区域内连续，那么 $y' = F(t, y)$，$y(t_0) = y_0$ 在包含 $t_0$ 的某个开区间内有解，并且仅有一个解。方程 $ay'' + by' + cy = 0$，$a \ne 0$，在给定 $y(t_0)$ 和 $y'(t_0)$ 的条件下，有且仅有一个解，定义在所有 $t$ 上。 | [13.1](module_13_ZH.html#existence), [13.8](module_13_ZH.html#second-order) |
@@ -338,8 +338,8 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **流线（flow line）** | 一条曲线 $\vb{r}(t)$，其速度始终等于其位置处的场 $\vb{r}'(t) = \vb{F}\big(\vb{r}(t)\big)$：粒子随流场运动的路径。也称为流线。 | [20.1](module_20_ZH.html#fields) |
 | **通量（flux）** | 场穿过曲线或曲面的速率。在平面上的闭合曲线 $C$ 上，$\oint_C \vb{F}\cdot\vb{n}\,ds$ 用向外单位法向量 $\vb{n}$ 表示；在有向曲面 $S$ 上，$\iint_S \vb{F}\cdot d\vb{S} = \iint_S \vb{F}\cdot\vb{n}\,dS$。 | [20.4](module_20_ZH.html#flux-form), [20.6](module_20_ZH.html#flux) |
 | **力（force）** | 一个向量，其方向为推或拉的方向，其长度表示强度，单位为牛顿。 | [16.4](module_16_ZH.html#arithmetic) |
-| **前向差分（forward difference）** | $\dfrac{f(a + h) - f(a)}{h}$，对于步长 $h > 0$：对 $f'(a)$ 的估计，误差为 $O(h)$。后向差分 $\dfrac{f(a) - f(a - h)}{h}$ 用 $-h$ 代替 $h$。 | [4.7](module_04_ZH.html#differences) |
-| **前向模式（forward mode）** | 自动微分方法将导数从输入向前传播，经过程序的每一步直到输出，如同双数所做的一样。 | [5.8](module_05_ZH.html#backprop) |
+| **前向差分（forward difference）** | $\dfrac{f(a + h) - f(a)}{h}$，对于步长 $h > 0$：对 $f'(a)$ 的估计，若 $f''$ 在 $a$ 附近连续，则截断误差为 $O(h)$。后向差分 $\dfrac{f(a) - f(a - h)}{h}$ 用 $-h$ 代替 $h$。 | [4.7](module_04_ZH.html#differences) |
+| **前向模式（forward mode）** | 自动微分方法将导数从输入向前传播，经过程序的每一步直到输出，如同对偶数所做的一样。 | [5.8](module_05_ZH.html#backprop) |
 | **前向计算（forward pass）** | 在反向传播中，从输入计算到输出每个节点的值并保留这些值；随后的反向传播阶段则从输出向输入计算伴随变量。 | [17.8](module_17_ZH.html#backpropagation) |
 | **富比尼定理（Fubini's theorem）** | 如果 $f$ 在矩形 $R = [a, b] \times [c, d]$ 上连续，则 $\iint_R f\,dA = \int_a^b\int_c^d f\,dy\,dx = \int_c^d\int_a^b f\,dx\,dy$：迭代积分的两种顺序给出双重积分。 | [19.2](module_19_ZH.html#iterated) |
 | **函数（function）** | 一个规则 $f$，它给定义域 $D$ 中的每个数 $x$ 指派唯一一个数 $f(x)$。 | [1.3](module_01_ZH.html#functions) |
@@ -512,7 +512,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **数学归纳法（mathematical induction）** | 一种证明对每个自然数 $n \ge 1$ 成立的陈述 $P(n)$ 的方法：证明基础情形 $P(1)$，以及归纳步骤，即 $P(k)$ 推出 $P(k + 1)$ 对于每个 $k \ge 1$。然后 $P(1)$, $P(2)$, $P(3)$, … 就像倒下的多米诺骨牌一样依次成立。 | [Ex. 5.10](module_05_ZH.html#ex-5-10), [9.2](module_09_ZH.html#power-sums), [14.2](module_14_ZH.html#recursive) |
 | **matplotlib** | 一个用于绘图的免费 Python 包。 | [1.7](module_01_ZH.html#python) |
 | **矩阵（matrix）** | 一个由数字组成的矩形数组。 | [18.2](module_18_ZH.html#second-derivative-test) |
-| **最大功率传输定理（maximum power transfer theorem）** | 一个负载的电阻与其自身相匹配时，电源会将其最大功率传输给该负载。 | [Ex. 8.7](module_08_ZH.html#ex-8-7) |
+| **最大功率传输定理（maximum power transfer theorem）** | 对于电压固定且内阻为正的电源，负载电阻等于电源内阻时，负载获得的功率最大。 | [Ex. 8.7](module_08_ZH.html#ex-8-7) |
 | **最大值（maximum value）** | $f(c)$ 是在集合 $I$ 上 $f$ 的最大值，如果 $c$ 属于 $I$ 并且对于每个 $x$ 属于 $I$，$f(x) \le f(c)$；最小值 $f(d)$ 用 $f(x) \ge f(d)$ 替代。 | [3.5](module_03_ZH.html#evt), [8.1](module_08_ZH.html#extrema) |
 | **均方误差（mean squared error）** | 模型在其数据点上的误差平方的平均值：机器学习中常见的损失函数。 | [例 8.9](module_08_ZH.html#ex-8-9) |
 | **拉格朗日中值定理（Mean Value Theorem）** | 若 $f$ 在 $[a, b]$ 上连续、在 $(a, b)$ 上可微，则 $(a, b)$ 内有一点 $c$，满足 $f'(c) = \dfrac{f(b) - f(a)}{b - a}$。在这一点，瞬时变化率等于平均变化率。 | [8.2](module_08_ZH.html#mvt) |
@@ -563,7 +563,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **开区域（open region）** | 一个区域，其中每个点都有一个圆盘（在空间中为球体）位于该区域内。 | [20.3](module_20_ZH.html#conservative) |
 | **优化（optimisation）** | 找到某个量的最大或最小值：将其表示为区间上的一元函数，找出临界点，并通过定理证明你已获得绝对极值。模块18处理多个变量的情况，包括有约束或无约束的情况。 | [8.6](module_08_ZH.html#optimisation), [18.4](module_18_ZH.html#lagrange) |
 | **阶（微分方程的阶）（order (of a differential equation)）** | 方程中最高阶导数的阶数：$y' = ky$ 是一阶的，$my'' + ky = 0$ 是二阶的。 | [13.1](module_13_ZH.html#what) |
-| **方法的阶（order (of a method)）** | 误差为 $O(h^p)$ 且没有更好的方法，其阶数为 $p$。向前差分法和欧拉方法的阶数为1，中心差分法的阶数为2，四阶龙格-库塔法的阶数为4。 | [4.7](module_04_ZH.html#truncation), [13.4](module_13_ZH.html#euler-error) |
+| **方法的阶（order (of a method)）** | 在适当的光滑性条件下，若一种方法的误差一般为 $O(h^p)$ 而达不到更高阶，则称其阶数为 $p$。向前差分法和欧拉方法的阶数为1，中心差分法的阶数为2，四阶龙格-库塔法的阶数为4。 | [4.7](module_04_ZH.html#truncation), [13.4](module_13_ZH.html#euler-error) |
 | **增长阶（orders of growth）** | 比较函数在极限附近的增长情况。一个函数最终被另一个函数的常数倍所限制，用大O符号表示。比值趋于零则表示增长速率的严格分离。 | [3.8](module_03_ZH.html#growth) |
 | **常微分方程（ordinary differential equation）** | 未知数是一个变量（通常为时间）的函数的微分方程 $t$。 | [13.1](module_13_ZH.html#what) |
 | **方向（orientation）** | 参数化曲线随着 $t$ 增加时的走向。对于曲面，是在每个点上连续变化的单位法向量的选择，用来表示哪一侧为正方向。 | [16.1](module_16_ZH.html#parametric), [20.6](module_20_ZH.html#flux) |
@@ -595,7 +595,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **特解（particular solution）** | 微分方程的一个特解，相对于通解而言，通解给出所有解。 | [13.1](module_13_ZH.html#what) |
 | **分割（partition）** | 对于 $a < b$，一个点的列表 $a = x_0 < x_1 < \dots < x_n = b$，将 $[a, b]$ 切分成 $n$ 个子区间 $[x_{i-1}, x_i]$，每个子区间的宽度为 $\Delta x_i = x_i - x_{i-1}$。 | [9.4](module_09_ZH.html#definite-integral) |
 | **周期性（periodic）** | 定期重复：$\sin(\theta + 2\pi) = \sin\theta$ 和 $\cos(\theta + 2\pi) = \cos\theta$，因此正弦和余弦函数的周期为 $2\pi$；正切函数的周期为 $\pi$。 | [1.4](module_01_ZH.html#trig) |
-| **相线（phase line）** | 一个 $y$ 轴的草图，带有箭头，向上表示 $f > 0$，向下表示 $f < 0$，这表明 $y' = f(y)$ 的每个解的走向。 | [13.3](module_13_ZH.html#equilibria) |
+| **相线（phase line）** | 一个 $y$ 轴的草图，带有箭头，向上表示 $f > 0$，向下表示 $f < 0$，这表明 $y' = f(y)$ 在各处的变化方向。 | [13.3](module_13_ZH.html#equilibria) |
 | **分段函数（piecewise function）** | 一个函数在其定义域的不同部分使用不同的公式，例如 $\abs{x}$。 | [1.3](module_01_ZH.html#piecewise) |
 | **分段光滑路径（piecewise smooth path）** | 由有限多个光滑部分首尾相连组成的路径，每个部分有自己的参数区间。 | [20.2](module_20_ZH.html#line-integrals) |
 | **点斜式方程（point-slope equation）** | $y - y_1 = m(x - x_1)$：通过点 $(x_1, y_1)$ 且斜率为 $m$ 的直线。 | [1.4](module_01_ZH.html#linear) |
@@ -665,7 +665,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **罗尔定理（Rolle's theorem）** | 如果 $f$ 在 $[a, b]$ 上连续，在 $(a, b)$ 上可导，并且 $f(a) = f(b)$，则 $f'(c) = 0$ 对某个 $c$ 在 $(a, b)$ 中成立。 | [8.2](module_08_ZH.html#mvt) |
 | **根值判别法（root test）** | 如果 $\abs{a_n}^{1/n} \to \rho$，一个数或 $\infty$：对于 $\rho < 1$，$\sum a_n$ 绝对收敛；对于 $\rho > 1$ 或 $\rho = \infty$，它发散；对于 $\rho = 1$，无法得出结论。 | [14.8](module_14_ZH.html#root) |
 | **玫瑰线（rose）** | 一种花形极坐标曲线，如 $r = \cos 3\theta$，它有三个花瓣。 | [16.3](module_16_ZH.html#polar-curves) |
-| **舍入误差（rounding error）** | 误差中来自计算机舍入的部分。在一个差商中，其大小约为 $\varepsilon\abs{f(a)}/h$，其中 $\varepsilon$ 是机器精度，因此它随着 $h$ 的减小而增大。 | [4.7](module_04_ZH.html#rounding) |
+| **舍入误差（rounding error）** | 误差中来自计算机舍入的部分。若 $f(a)$ 非零且附近的函数值计算准确，则差商中舍入误差的典型量级约为 $\varepsilon\abs{f(a)}/h$，其中 $\varepsilon$ 是机器精度，实际误差会随步长波动。 | [4.7](module_04_ZH.html#rounding) |
 | **求和法则（rules for sums）** | $\sum c\,a_i = c\sum a_i$，$\sum (a_i + b_i) = \sum a_i + \sum b_i$（以及 $-$ 的相同情况），和 $\sum_{i=1}^{n} c = nc$。 | [9.2](module_09_ZH.html#sigma) |
 | **龙格-库塔方法（RK4）（Runge–Kutta method (RK4)）** | 经典的四阶方法用于 $y' = F(t, y)$：每一步平均四个斜率，$y_{n+1} = y_n + \tfrac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4)$。在固定时间点的误差为 $O(h^4)$。 | [13.4](module_13_ZH.html#rk4) |
 
@@ -685,11 +685,11 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **二阶导数检验法（second derivative test）** | (1) 如果 $f'(c) = 0$ 和 $f''(c) > 0$，$f(c)$ 是局部极小值；如果 $f''(c) < 0$，是局部极大值；如果 $f''(c) = 0$，则无信息。 (2) 对于 $f(x, y)$ 在一个点附近具有连续二阶偏导数，其中 $\nabla f = \vb{0}$，设 $D$ 为海森矩阵的行列式：$D > 0$ 和 $f_{xx} > 0$ 表示局部极小值，$D > 0$ 和 $f_{xx} < 0$ 表示局部极大值，$D < 0$ 表示鞍点，$D = 0$ 则无信息。 | [8.4](module_08_ZH.html#second-derivative-test), [18.2](module_18_ZH.html#second-derivative-test) |
 | **二元函数的二阶导数检验法（second derivative test in two variables）** | 在二阶偏导数连续的驻点处，负的Hessian行列式表示鞍点。正的行列式如果 $f_{xx}>0$ 表示局部极小值，如果 $f_{xx}<0$ 表示局部极大值。零行列式使得测试结果不确定。 | [18.2](module_18_ZH.html#second-derivative-test) |
 | **二阶偏导数（second partial derivatives）** | $f_x$ 和 $f_y$ 的偏导数 $f_{xx}$、$f_{xy}$、$f_{yx}$ 和 $f_{yy}$。对于 $f_{xy}$，先对 $x$ 求导，再对 $y$ 求导。$f_{xy}$ 与 $f_{yx}$ 称为混合偏导数。 | [17.3](module_17_ZH.html#higher) |
-| **可分离变量的方程（separable equation）** | 一个一阶方程，可以写成 $y' = g(t)\,h(y)$。分离变量，$\int \dfrac{dy}{h(y)} = \int g(t)\,dt$，得到其解，其中 $h \ne 0$。 | [13.5](module_13_ZH.html#separable) |
+| **可分离变量的方程（separable equation）** | 一个一阶方程，可以写成 $y' = g(t)\,h(y)$。若 $g$ 和 $h$ 连续，分离变量，$\int \dfrac{dy}{h(y)} = \int g(t)\,dt$，得到其解，其中 $h \ne 0$。 | [13.5](module_13_ZH.html#separable) |
 | **数列（sequence）** | 一个无限数列，按确定顺序排列，$a_1, a_2, a_3, \dots$，写成 $(a_n)$：确切地说，定义域是从某个初始索引开始的整数的函数。$a_n$ 是其 $n$ 项，$n$ 是其索引。 | [14.1](module_14_ZH.html#sequences) |
 | **级数（series）** | 无穷级数 $\sum_{n=1}^{\infty} a_n = a_1 + a_2 + a_3 + \cdots$。如果它的部分和 $S_N$ 收敛到 $S$，则该级数收敛于和 $S$；否则发散。 | [14.3](module_14_ZH.html#partial-sums) |
 | **影子价格（shadow price）** | 拉格朗日乘数 $\lambda$ 表示在约束放松时最优值变化的速率：在最优解处，再增加一个预算单位的价值。 | [18.4](module_18_ZH.html#lagrange) |
-| **圆柱壳法（shell method）** | 当连续函数 $f \ge 0$ 在区间 $0 \le a \le x \le b$ 上的图像绕 $y$ 轴旋转时，所得立体的体积为 $V = 2\pi\int_a^b x\,f(x)\,dx$；一般情况下为 $2\pi\int (\text{radius})(\text{height})\,dx$。 | [12.4](module_12_ZH.html#shells) |
+| **圆柱壳法（shell method）** | 当连续函数 $f \ge 0$ 在区间 $0 \le a \le x \le b$ 上的图像与横轴之间的区域绕 $y$ 轴旋转时，所得立体的体积为 $V = 2\pi\int_a^b x\,f(x)\,dx$；竖直条带均位于竖直旋转轴同一侧时一般可用 $2\pi\int (\text{radius})(\text{height})\,dx$。 | [12.4](module_12_ZH.html#shells) |
 | **鞋带公式（shoelace formula）** | 多边形 $(x_1, y_1), \dots, (x_n, y_n)$ 的面积，按逆时针顺序排列顶点，根据格林定理：$\tfrac12\sum (x_iy_{i+1} - x_{i+1}y_i)$，带 $(x_{n+1}, y_{n+1}) = (x_1, y_1)$。也称为测地公式。 | [20.4](module_20_ZH.html#area) |
 | **求和记号（sigma notation）** | $\sum_{i=m}^{n} a_i = a_m + a_{m+1} + \dots + a_n$，对于整数 $m \le n$。字母 $i$ 是求和的索引，$m$ 和 $n$ 分别是求和的下限和上限。 | [9.2](module_09_ZH.html#sigma) |
 | **S 形函数（sigmoid）** | 机器学习中的函数 $\sigma(x) = \dfrac{1}{1 + e^{-x}}$，将任意实数转换为 0 和 1 之间的数。它是具有 $r = 1$、$K = 1$ 和 $y(0) = \tfrac12$ 的逻辑斯蒂曲线。 | [8.4](module_08_ZH.html#concavity), [13.6](module_13_ZH.html#logistic) |
@@ -700,15 +700,15 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **辛普森法则（Simpson's rule）** | $S_n = \dfrac{\Delta x}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + \dots + 4f(x_{n-1}) + f(x_n)\big]$, 对于偶 $n$. 它对次数不超过 3 的多项式精确成立，且如果 $f^{(4)}$ 连续且 $\abs{f^{(4)}} \le K$ 在 $[a, b]$ 上，其误差不超过 $\dfrac{K(b - a)^5}{180n^4}$. | [11.7](module_11_ZH.html#simpson) |
 | **sinc 函数（sinc function）** | $\dfrac{\sin x}{x}$ 对 $x \ne 0$，在 0 处取值为 1，使其连续；一个信号处理中的函数。一些书将 $\pi x$ 放在 $x$ 的位置。 | [3.1](module_03_ZH.html#kinds) |
 | **正弦和余弦（sine and cosine）** | 从 $(1, 0)$ 旋转 $\theta$ 弧度绕单位圆到达点 $P$：那么 $\cos\theta$ 是 $x$ 轴上 $P$ 的坐标，$\sin\theta$ 是其 $y$ 轴上的坐标。两者定义域均为 $\R$，值域均为 $[-1, 1]$. | [1.4](module_01_ZH.html#trig) |
-| **正弦积分（sine integral）** | $\operatorname{Si} x = \displaystyle\int_0^x \frac{\sin t}{t}\,dt$，对于每个实数 $x$，积分函数在 $t = 0$ 处取值为 1. | [11.6](module_11_ZH.html#nonelementary) |
+| **正弦积分（sine integral）** | $\operatorname{Si} x = \displaystyle\int_0^x \frac{\sin t}{t}\,dt$，对于每个实数 $x$，被积函数在 $t = 0$ 处取值为 1. | [11.6](module_11_ZH.html#nonelementary) |
 | **异面直线（skew lines）** | 空间中既不平行也永不相交的直线。 | [16.7](module_16_ZH.html#lines) |
 | **切片，近似，相加（slice, approximate, add）** | 积分在应用中出现的方式：将 $[a, b]$ 切分成细小的部分，用 $q(x)\,\Delta x$ 近似每个部分的量，将这些部分相加得到黎曼和，然后取极限得到 $\int_a^b q(x)\,dx$。 | [12.1](module_12_ZH.html#method) |
 | **斜率（slope）** | 沿一条直线，$y$ 每单位 $x$ 的变化量：对于该直线上任意两点，其 $m = \dfrac{y_2 - y_1}{x_2 - x_1}$ 为 $x_1 \ne x_2$。曲线在某一点的斜率是该点切线的斜率。 | [1.4](module_01_ZH.html#linear) |
-| **参数曲线的斜率（slope of a parametric curve）** | $\dfrac{dy}{dx} = \dfrac{dy/dt}{dx/dt}$ 在 $dx/dt \ne 0$ 处，如果 $f'$ 是连续的。曲线在 $dy/dt = 0 \ne dx/dt$ 处的切线水平，在 $dx/dt = 0 \ne dy/dt$ 处的切线垂直。 | [16.2](module_16_ZH.html#tangents) |
+| **参数曲线的斜率（slope of a parametric curve）** | 设 $x=f(t)$ 和 $y=g(t)$ 的导数都连续，则 $\dfrac{dy}{dx} = \dfrac{dy/dt}{dx/dt}$ 在 $dx/dt \ne 0$ 处成立。曲线在 $dy/dt = 0 \ne dx/dt$ 处的切线水平，在 $dx/dt = 0 \ne dy/dt$ 处的切线垂直。 | [16.2](module_16_ZH.html#tangents) |
 | **小角度近似（small-angle approximation）** | $\sin\theta \approx \theta$ 在 $\theta$ 接近 0 时，以弧度为单位，因为 $\sin\theta/\theta \to 1$。这是 $\sin$ 在 0 处的线性化。 | [2.6](module_02_ZH.html#trig-limits), [7.2](module_07_ZH.html#how-good) |
-| **光滑曲线（smooth curve）** | 由一个光滑路径追踪的曲线，该路径在内部参数值处的速度连续且非零。该级数允许在端点处速度为零。 | [20.2](module_20_ZH.html#line-integrals) |
+| **光滑曲线（smooth curve）** | 由一个光滑路径追踪的曲线，该路径在内部参数值处的速度连续且非零。本教程允许在端点处速度为零。 | [20.2](module_20_ZH.html#line-integrals) |
 | **光滑曲面片（smooth patch）** | 一个参数区域邻域内具有连续可微参数化的曲面片，其两个参数切向量在内部点处的叉乘不为零。 | [20.6](module_20_ZH.html#parametric-surfaces) |
-| **光滑路径（smooth path）** | 一个在闭区间上参数化的路径，其速度在内部连续且非零，速度在端点处可能为零。 | [20.2](module_20_ZH.html#line-integrals) |
+| **光滑路径（smooth path）** | 一个在闭区间上参数化的路径，其速度在整个闭区间上连续且在内部非零，速度在端点处可能为零。 | [20.2](module_20_ZH.html#line-integrals) |
 | **斯涅尔定律（Snell's law）** | 折射定律，$\dfrac{\sin\theta_1}{v_1} = \dfrac{\sin\theta_2}{v_2}$，用于描述光在两种介质之间传播时的速度分别为 $v_1$ 和 $v_2$；角度是从边界法线测量的。 | [8.6](module_08_ZH.html#optimisation) |
 | **Softplus 函数（softplus）** | 机器学习中的函数 $s(x) = \ln(1 + e^x)$，是 $\operatorname{ReLU}(x) = \max(0, x)$ 的光滑版本。 | [7.5](module_07_ZH.html#the-rule) |
 | **旋转体（solid of revolution）** | 当平面上的一个区域绕该平面内的一条直线旋转时所扫出的立体。 | [12.3](module_12_ZH.html#washers) |
@@ -719,7 +719,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **球面（sphere）** | 距离点 $(a, b, c)$ 为 $R$ 的点：$(x - a)^2 + (y - b)^2 + (z - c)^2 = R^2$。 | [16.4](module_16_ZH.html#space) |
 | **球坐标（spherical coordinates）** | $(\rho, \theta, \varphi)$：从原点的距离 $\rho \ge 0$，圆柱坐标中的角度 $\theta$，以及从正 $z$ 轴向的角度 $\varphi$，$0 \le \varphi \le \pi$。然后 $x = \rho\sin\varphi\cos\theta$，$y = \rho\sin\varphi\sin\theta$，$z = \rho\cos\varphi$，和 $dV = \rho^2\sin\varphi\,d\rho\,d\theta\,d\varphi$。 | [19.7](module_19_ZH.html#spherical) |
 | **球面扇区（spherical wedge）** | 由球面半径和两个球面角度的区间切割出的立体。 | [19.7](module_19_ZH.html#spherical) |
-| **弹簧常数（spring constant）** | 霍ooke定律 $F = kx$ 中的常数 $k$，即弹簧的刚度，单位为牛/米。 | [12.6](module_12_ZH.html#work) |
+| **弹簧常数（spring constant）** | 胡克定律中缓慢拉伸弹簧所需的外力公式 $F = kx$ 中的常数 $k$，即弹簧的刚度，单位为牛/米。 | [12.6](module_12_ZH.html#work) |
 | **平方根（square root）** | 对于$x \ge 0$，$\sqrt{x}$是其平方等于$x$的非负数。因此$\sqrt{x^2} = \abs{x}$。 | [1.4](module_01_ZH.html#roots) |
 | **夹逼定理（squeeze theorem）** | 若对 $a$ 周围某个开区间内的每个 $x \ne a$ 都有 $g(x) \le f(x) \le h(x)$，且 $g$ 与 $h$ 在 $a$ 处具有同一个极限 $L$，则 $\lim_{x\to a} f(x) = L$。模块 14 给出数列情形，模块 17 给出二元函数情形。 | [2.6](module_02_ZH.html#squeeze), [14.1](module_14_ZH.html#laws), [17.2](module_17_ZH.html#squeeze) |
 | **标准差（standard deviation）** | 设置正态分布宽度的数$\sigma > 0$；$\sigma^2$，即方差，是数据与均值的平方距离的平均值。 | [12.9](module_12_ZH.html#normal), [Ex. 12.12](module_12_ZH.html#ex-12-12) |
@@ -754,9 +754,9 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 |---|---|---|
 | **表格法（tabular method）** | 一个表格用于整理重复使用分部积分的情况，当 $u$ 是多项式时：对 $u$ 求导直到变为 0，对 $dv$ 积分，然后将对角线上的乘积相加，符号交替变化。 | [11.1](module_11_ZH.html#repeated) |
 | **切线（tangent line）** | 当第二点趋近于 $P$ 时，通过曲线上点 $P$ 的割线所趋近的直线。对于 $y = f(x)$ 在 $P = (a, f(a))$ 处，当 $f'(a)$ 存在时，它为 $y = f(a) + f'(a)(x - a)$。 | [1.1](module_01_ZH.html#two-problems), [4.1](module_04_ZH.html#tangent-line) |
-| **切平面（tangent plane）** | 如果 $f$ 在 $(a, b)$ 附近存在且在 $(a, b)$ 处连续，则 $z = f(x, y)$ 在该点的切平面为 $z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)$。对于一个等值曲面 $F = k$，它是通过该点且法向量为 $\nabla F$ 的平面，其中 $\nabla F \ne \vb{0}$。 | [17.4](module_17_ZH.html#tangent-planes), [17.6](module_17_ZH.html#tangent-planes-3d) |
-| **泰勒多项式（Taylor polynomial）** | $T_n(x) = \sum_{k=0}^{n} \dfrac{f^{(k)}(a)}{k!}(x - a)^k$的泰勒级数在$f$关于$a$的$n$次部分和。$T_1$是线性近似。 | [15.4](module_15_ZH.html#taylor-series) |
-| **泰勒级数（Taylor series）** | 对于在$a$处所有阶导数都存在的$f$，幂级数$\sum_{n=0}^{\infty} \dfrac{f^{(n)}(a)}{n!}(x - a)^n$。如果$f$是中心在$a$的幂级数之和，那么该级数就是其泰勒级数。 | [15.4](module_15_ZH.html#taylor-series) |
+| **切平面（tangent plane）** | 如果 $f$ 的两个一阶偏导数在 $(a, b)$ 附近存在且在 $(a, b)$ 处连续，则 $z = f(x, y)$ 在该点的切平面为 $z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)$。对于等值面 $F = k$，若 $F$ 的一阶偏导数在该点附近连续，它是通过该点且法向量为 $\nabla F$ 的平面，其中 $\nabla F \ne \vb{0}$。 | [17.4](module_17_ZH.html#tangent-planes), [17.6](module_17_ZH.html#tangent-planes-3d) |
+| **泰勒多项式（Taylor polynomial）** | $T_n(x) = \sum_{k=0}^{n} \dfrac{f^{(k)}(a)}{k!}(x - a)^k$，即 $f$ 在 $a$ 处泰勒级数截至第 $n$ 阶的部分和，次数至多为 $n$。$T_1$是线性近似。 | [15.4](module_15_ZH.html#taylor-series) |
+| **泰勒级数（Taylor series）** | 对于在$a$处所有阶导数都存在的$f$，幂级数$\sum_{n=0}^{\infty} \dfrac{f^{(n)}(a)}{n!}(x - a)^n$。如果 $f$ 在 $a$ 的某个邻域内等于以 $a$ 为中心的幂级数之和，那么该级数就是其泰勒级数。 | [15.4](module_15_ZH.html#taylor-series) |
 | **泰勒不等式（Taylor's inequality）** | 如果对于每个介于$a$和$x$之间的$t$，都有$\abs{f^{(n+1)}(t)} \le M$，则$\abs{f(x) - T_n(x)} \le \dfrac{M}{(n + 1)!}\abs{x - a}^{n+1}$。 | [15.5](module_15_ZH.html#taylor-theorem) |
 | **泰勒定理（Taylor's theorem）** | 如果$f$在包含$a$和$x\ne a$的开区间内具有直到$n+1$阶的导数，则存在一个严格介于它们之间的$c$，使得$f(x)-T_n(x)=\tfrac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}$。在中心点处余项为零。 | [15.5](module_15_ZH.html#taylor-theorem) |
 | **裂项相消（telescoping）** | 一个差分之和$(b_1 - b_2) + (b_2 - b_3) + \dots + (b_N - b_{N+1})$，其中所有项都相互抵消，只剩下$b_1 - b_{N+1}$。一个裂项相消级数收敛当且仅当$b_n$有极限，此时其和为$b_1 - \lim b_n$。 | [9.2](module_09_ZH.html#power-sums), [14.3](module_14_ZH.html#telescoping) |

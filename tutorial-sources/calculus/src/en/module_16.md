@@ -564,7 +564,7 @@ $$A = \int_\alpha^\beta \frac12 f(\theta)^2\,d\theta = \frac12\int_\alpha^\beta 
 :::
 
 ::: proof
-Cut $[\alpha, \beta]$ into $n$ pieces of width $\Delta\theta = (\beta - \alpha)/n$; the rays at the cuts slice the region into $n$ thin pieces (Figure 16.3, top middle). The condition $\beta - \alpha \le 2\pi$ makes sure that the pieces do not overlap. On the $i$th piece of $[\alpha, \beta]$, let $m_i$ and $M_i$ be the least and the greatest value of $f$; they exist by the Extreme Value Theorem (Module 3). The $i$th slice contains the sector of radius $m_i$ and lies inside the sector of radius $M_i$, both with angle $\Delta\theta$, so its area is between $\tfrac12 m_i^2\,\Delta\theta$ and $\tfrac12 M_i^2\,\Delta\theta$. Adding over the slices,
+Cut $[\alpha, \beta]$ into $n$ pieces of width $\Delta\theta = (\beta - \alpha)/n$; the rays at the cuts slice the region into $n$ thin pieces (Figure 16.3, top middle). The condition $\beta - \alpha \le 2\pi$ makes sure that the interiors of the pieces do not overlap. On the $i$th piece of $[\alpha, \beta]$, let $m_i$ and $M_i$ be the least and the greatest value of $f$; they exist by the Extreme Value Theorem (Module 3). The $i$th slice contains the sector of radius $m_i$ and lies inside the sector of radius $M_i$, both with angle $\Delta\theta$, so its area is between $\tfrac12 m_i^2\,\Delta\theta$ and $\tfrac12 M_i^2\,\Delta\theta$. Adding over the slices,
 
 $$\sum_{i=1}^{n} \frac12 m_i^2\,\Delta\theta \le A \le \sum_{i=1}^{n} \frac12 M_i^2\,\Delta\theta.$$
 
@@ -1562,7 +1562,7 @@ sqrt(2) 2*sqrt(2)*pi
 - The slope of a parametric curve is $\dfrac{dy}{dx} = \dfrac{dy/dt}{dx/dt}$ where $dx/dt \ne 0$: horizontal tangents where $dy/dt = 0$ and $dx/dt \ne 0$, vertical ones where $dx/dt = 0$ and $dy/dt \ne 0$. If both derivatives vanish, examine the curve separately. The length of a path is $\int_a^b \sqrt{(dx/dt)^2 + (dy/dt)^2}\,dt$, the integral of the speed; a cycloid arch is $8r$ long.
 - Polar coordinates: $x = r\cos\theta$, $y = r\sin\theta$, $r^2 = x^2 + y^2$, with $\theta$ in the right quadrant. Polar curves $r = f(\theta)$ (circles, cardioids, roses, spirals) are parametric curves with parameter $\theta$; the area they sweep out is $\tfrac12\int_\alpha^\beta r^2\,d\theta$, with limits that trace the region once.
 - Vectors $\langle a_1, a_2, a_3\rangle = a_1\vb{i} + a_2\vb{j} + a_3\vb{k}$ have a length and, when nonzero, a direction. They add tip to tail and scale component by component, modelling displacements, velocities and forces.
-- The dot product $\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2 + a_3b_3$ gives angles, orthogonality ($\vb{a}\cdot\vb{b} = 0$), projections and work, $W = \vb{F}\cdot\vb{D}$. For nonzero vectors, $\vb{a}\cdot\vb{b} = \norm{\vb{a}}\,\norm{\vb{b}}\cos\theta$.
+- The dot product $\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2 + a_3b_3$ gives angles, orthogonality ($\vb{a}\cdot\vb{b} = 0$), projections and the work of a constant force, $W = \vb{F}\cdot\vb{D}$. For nonzero vectors, $\vb{a}\cdot\vb{b} = \norm{\vb{a}}\,\norm{\vb{b}}\cos\theta$.
 - In three dimensions, the cross product $\vb{a}\times\vb{b}$ is orthogonal to $\vb{a}$ and $\vb{b}$. Its length is the area of their parallelogram: $\norm{\vb{a}}\,\norm{\vb{b}}\sin\theta$ for nonzero inputs. When nonzero it follows the right-hand rule; $\vb{b}\times\vb{a} = -\vb{a}\times\vb{b}$. Torque about a chosen point is $\vb{r}\times\vb{F}$, where $\vb{r}$ runs from that point to where the force acts.
 - A line is $\vb{r} = \vb{r}_0 + t\vb{v}$ with $\vb{v} \ne \vb{0}$; a plane is $\vb{n}\cdot(\vb{r} - \vb{r}_0) = 0$ with $\vb{n} \ne \vb{0}$, that is, $ax + by + cz = d$. A cross product of two nonparallel directions gives a normal; the distance from a point to the plane is $\abs{ax_1 + by_1 + cz_1 - d}/\sqrt{a^2 + b^2 + c^2}$.
 - Vector functions are differentiated and integrated component by component: velocity $\vb{r}'$, speed $\norm{\vb{r}'}$, acceleration $\vb{r}''$, unit tangent $\vb{T}$, length $\int_a^b \norm{\vb{r}'(t)}\,dt$.
@@ -1920,7 +1920,7 @@ holds(Abs(a4.dot(b4)) <= a4.norm()*b4.norm()); holds((a4 + b4).norm() <= a4.norm
 - [x] $\big(-1, -\sqrt3\big)$
 - [ ] $\big(-1, \sqrt3\big)$
 - [ ] $\big(\sqrt3, 1\big)$
-> $x = r\cos\theta = -2\cdot\tfrac12 = -1$ and $y = r\sin\theta = -2\cdot\tfrac{\sqrt3}{2} = -\sqrt3$: with $r < 0$ the point lies on the ray opposite to the direction $\pi/3$. $\big(1, \sqrt3\big)$ ignores the sign of $r$, and $\big(\sqrt3, 1\big)$ swaps cosine and sine.
+> $x = r\cos\theta = -2\cdot\tfrac12 = -1$ and $y = r\sin\theta = -2\cdot\tfrac{\sqrt3}{2} = -\sqrt3$: with $r < 0$ the point lies on the ray opposite to the direction $\pi/3$. $\big(1, \sqrt3\big)$ ignores the sign of $r$, and $\big(\sqrt3, 1\big)$ both ignores the sign and swaps cosine and sine.
 
 ? The area of the region inside the circle $r = 2\sin\theta$ is
 - [ ] $2\pi$

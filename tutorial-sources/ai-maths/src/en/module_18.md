@@ -19,7 +19,7 @@ $$
 Since $p$ is unknown, an approximate 95% interval puts $\hat p$ in its place: $\hat p\pm1.96\sqrt{\hat p(1-\hat p)/n}$. Inverting the formula sizes a test set: for a half-width $h$ you need about $n=1.96^2\,p(1-p)/h^2$ cases. Expecting at least ten errors and ten successes is a rough guide, with no guarantee of nominal coverage. Below that, use an exact binomial or a Wilson interval. A percentile bootstrap can also fail. With no errors, every resample is perfect and its interval is $[1,1]$.
 
 ::: example A reasoning benchmark
-At 80% accuracy on a test set of 1,319 problems, $\operatorname{SE}=\sqrt{0.8\times0.2/1319}\approx0.0110$, so the 95% interval is about $\pm2.2$ points. Pinning the accuracy down to $\pm1$ point would need about $6{,}147$ problems.
+For a model with population accuracy 80% on 1,319 independent problems, $\operatorname{SE}=\sqrt{0.8\times0.2/1319}\approx0.0110$, so the approximate 95% interval has half-width $2.2$ percentage points. Pinning the accuracy down to $\pm1$ point would need about $6{,}147$ problems.
 ```check
 se = sqrt(Rational(4,5)*Rational(1,5)/1319)
 rounds(se, "0.0110")
@@ -90,7 +90,7 @@ difference 0.050, 95% interval [0.010, 0.095]
 ## Exercises {#exercises}
 
 :::: exercise A larger benchmark {#ex-18-1} ★
-Compute the standard error of a 70% accuracy on 14,042 questions, and the half-width of the 95% interval in points.
+Assuming a population accuracy of 70%, compute the standard error over 14,042 independent questions, and the half-width of the 95% interval in points.
 ::: solution
 $\sqrt{0.7\times0.3/14042}\approx0.0039$, so the interval is about $\pm0.76$ points.
 ```check
@@ -135,7 +135,7 @@ same([ps[j] <= alpha/(3 - j) for j in range(3)], [True, True, True])
 - [ ] Only those both models get wrong
 > Agreement says nothing about which model is better.
 
-? Why is a paired comparison usually more precise than treating the results as independent?
+? When the two correctness indicators have positive covariance, why is the paired standard error smaller than the independence formula predicts?
 - [x] The models tend to find the same cases hard, and pairing removes that shared variation
 - [ ] It uses more test cases
 - [ ] It assumes the models are equally good

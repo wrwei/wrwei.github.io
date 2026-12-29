@@ -80,10 +80,13 @@ def step_response(A, B, C, D, t_end, h):
 
 def step_metrics(t, y, yss=None, settle=0.02):
     """Rise time (10% to 90%), overshoot in percent, peak time and settling time (last exit from a band of
-    +/- settle around the final value), with linear interpolation between samples. yss defaults to y[-1].
-    The rise time is nan if the response never reaches 90% of yss."""
+    +/- settle around the final value), with rise crossings interpolated between samples. yss defaults to y[-1].
+    For steps from zero, a missed 90% threshold or a final sample outside the band gives nan
+    for rise or settling time respectively. Relative step metrics require nonzero yss."""
     t, y = np.asarray(t, dtype=float), np.asarray(y, dtype=float)
     yss = y[-1] if yss is None else yss
+    if yss == 0:
+        return {"rise": math.nan, "overshoot": math.nan, "peak_time": math.nan, "settling": math.nan, "final": yss}
 
     def first_crossing(level):
         reached = y >= level if yss > 0 else y <= level
@@ -96,9 +99,10 @@ def step_metrics(t, y, yss=None, settle=0.02):
 
     rise = first_crossing(0.9 * yss) - first_crossing(0.1 * yss)
     kpeak = int(np.argmax(y)) if yss > 0 else int(np.argmin(y))
-    overshoot = max(0.0, (y[kpeak] - yss) / abs(yss) * 100)
+    overshoot = max(0.0, (y[kpeak] - yss) / yss * 100)
     outside = np.nonzero(np.abs(y - yss) > settle * abs(yss))[0]
-    settling = 0.0 if len(outside) == 0 else (t[min(outside[-1] + 1, len(t) - 1)])
+    ksettle = 0 if len(outside) == 0 else outside[-1] + 1
+    settling = t[ksettle] if ksettle < len(t) else math.nan
     return {"rise": rise, "overshoot": overshoot, "peak_time": t[kpeak], "settling": settling, "final": yss}
 
 
@@ -329,7 +333,7 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
 
     The phase is unwrapped along a logarithmic grid. The gain margin is 1/|L| at the lowest frequency where
     the phase crosses an odd multiple of -180 degrees (inf if it never does); the phase margin is 180 + phase
-    at the lowest frequency where |L| falls through 1, reduced to (-180, 180] (inf if |L| never falls through
+    at the lowest frequency where |L| falls through 1, reduced to [-180, 180) (inf if |L| never falls through
     1). Crossings are refined by Brent's method."""
     w = np.logspace(np.log10(wmin), np.log10(wmax), points)
     Lw = freqresp(num, den, w, delay)
@@ -348,7 +352,7 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
     gm, wpc = math.inf, math.nan
     # The unwrapped phase of a loop with unstable poles can start a whole turn away from the true one (the
     # CartPole's starts at 0 instead of -360 degrees), so look for a crossing of any odd multiple of
-    # -180 degrees, and reduce the phase margin to (-180, 180].
+    # -180 degrees, and reduce the phase margin to [-180, 180).
     turns = np.floor((ph + np.pi) / (2 * np.pi))
     idx = np.nonzero(turns[:-1] != turns[1:])[0]
     if len(idx):
@@ -469,7 +473,7 @@ class KalmanFilter:
         self.K = np.linalg.solve(S.T, (self.P @ self.C.T).T).T
         self.x = self.x + self.K @ (np.atleast_1d(y) - self.C @ self.x)
         I_KC = np.eye(len(self.x)) - self.K @ self.C
-        self.P = I_KC @ self.P @ I_KC.T + self.K @ self.Rn @ self.K.T   # Joseph form: stays symmetric
+        self.P = I_KC @ self.P @ I_KC.T + self.K @ self.Rn @ self.K.T   # Joseph form reduces covariance roundoff errors
         return self.x
 
 

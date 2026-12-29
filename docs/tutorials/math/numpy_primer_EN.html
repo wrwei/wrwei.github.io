@@ -21,7 +21,7 @@
 <pre><code class="language-powershell">$env:MATH_PYTHON = (Resolve-Path .\.venv-math\Scripts\python.exe).Path
 node tutorial-sources/math/build.mjs
 </code></pre>
-<p>The virtual environment is local and is not course content. An import failure means the selected interpreter lacks the package; check which interpreter the terminal or editor runs. The pinned baseline is a tested combination, not a claim that every later Python or package release has been checked. You can run the downloaded lab directly with the same interpreter even when studying only the published pages.</p>
+<p>The virtual environment is local and is not course content. An import failure can indicate a missing package or an incompatible installation; check which interpreter the terminal or editor runs. The pinned baseline is a tested combination, not a claim that every later Python or package release has been checked. You can run the downloaded lab directly with the same interpreter even when studying only the published pages.</p>
 <p>If you are using downloaded scripts rather than a repository checkout, save the <a href="labs/requirements.txt">numerical requirements file</a> alongside <code>orientation.py</code>. From that download folder, run <code>python -m pip install -r requirements.txt</code> in your chosen Python 3.11 environment, then <code>python orientation.py</code>. The repository paths above are for a full checkout; a saved standalone script does not require the site builder.</p>
 <span class="section-anchor" id="arrays"></span>
 <div class="section-header" data-sec="arrays"><span class="section-num">3</span><h2>Arrays values and shapes</h2></div>

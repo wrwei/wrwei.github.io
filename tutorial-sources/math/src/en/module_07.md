@@ -315,7 +315,7 @@ The tuple is (control,send_count,ack_seen). Safety is idle and count>0 implies a
 A report says “four vertices, three edges, therefore a tree.” Find a simple counterexample and repair the criterion. Then diagnose “every blocked task is cyclic.”
 :::
 ::: solution
-A triangle plus an isolated vertex has v=4,e=3 but is disconnected and cyclic. Add connectedness: a connected graph needs v−1 edges for a spanning tree, and an additional cycle would allow deletion while keeping connectedness, contradicting that minimum. In Kahn's algorithm downstream vertices may also be blocked; E in the modified DAG is a concrete example. Supply a closed edge sequence to identify a cycle.
+A triangle plus an isolated vertex has v=4,e=3 but is disconnected and cyclic. Add connectedness: a connected graph needs v−1 edges for a spanning tree, and an additional cycle would allow deletion while keeping connectedness, contradicting that minimum. In Kahn's algorithm downstream vertices may also be blocked. Adding $D\to A$ creates the directed cycle $A\to C\to D\to A$. The task $E$ is blocked by $C$, but it has no outgoing edge and cannot lie on a cycle.
 :::
 
 ::: exercise #e12 level=2 kind=diagnosis minutes=10

@@ -125,7 +125,7 @@ Suppose that $a_n \to L$ and $b_n \to M$, and let $c$ be a constant. Then
 
 $$\begin{aligned} a_n + b_n &\to L + M, & a_n - b_n &\to L - M, \\ c\,a_n &\to cL, & a_n b_n &\to LM, \end{aligned}$$
 
-and $\dfrac{a_n}{b_n} \to \dfrac{L}{M}$ if $M \ne 0$. If $a_n \to L$ and the function $f$ is continuous at $L$, then $f(a_n) \to f(L)$.
+and $\dfrac{a_n}{b_n} \to \dfrac{L}{M}$ if $M \ne 0$ (so $b_n\ne0$ for all sufficiently large $n$). If $a_n \to L$, $a_n$ is eventually in the domain of $f$ and $f$ is continuous at $L$, then $f(a_n) \to f(L)$.
 :::
 
 The last law is the sequence version of [Theorem 3.4](module_03_EN.html#composition): limits pass inside continuous functions. For example, $\sqrt{4 + 1/n} \to \sqrt{4 + 0} = 2$, because $1/n \to 0$ and the square root is continuous at 4.
@@ -156,7 +156,7 @@ For $r > 1$, write $r = 1 + q$ with $q > 0$. [Section 3.7](module_03_EN.html#oth
 
 For $0 < \abs{r} < 1$, the number $1/\abs{r}$ is greater than 1, so $(1/\abs{r})^n \to \infty$ by the first case. The reciprocal of a sequence that diverges to infinity tends to 0 (if $b_n > 1/\varepsilon$ for every $n > N$, then $0 < 1/b_n < \varepsilon$ for those $n$), so $\abs{r^n} = 1/(1/\abs{r})^n \to 0$, and $r^n \to 0$ by the squeeze theorem. For $r = 0$ every term after $r^0 = 1$ is 0, and for $r = 1$ every term is 1.
 
-For $r = -1$ the terms are $1, -1, 1, -1, \dots$, which have no limit. For $r < -1$, $\abs{r^n} = \abs{r}^n \to \infty$, so the terms are not even bounded, and a convergent sequence is bounded: from some index on its terms are within 1 of its limit, and there are only finitely many terms before that.
+For $r = -1$ the terms are $1, -1, 1, -1, \dots$, which have no limit. For $r < -1$, $\abs{r^n} = \abs{r}^n \to \infty$, so the terms are not even bounded, and a convergent sequence is bounded: from some index on its terms are within 1 of its limit, and there are only finitely many terms before that. Nor can there be an infinite limit, since the even powers tend to $+\infty$ and the odd powers to $-\infty$.
 :::
 
 ```check

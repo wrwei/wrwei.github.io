@@ -67,7 +67,7 @@ rounds(cos(2), "-0.416")
 :::
 
 ::: widget name=rope
-Start with $d_k=16$ and move the offset. The first dial spins once every roughly six tokens while the last barely moves. Then set the interpolation factor to 4. Which wavelengths change, and what happens to the score of two neighbouring tokens?
+The dial display uses $q=k$ with equal nonzero length in every coordinate pair, for instance $(1,0)$ in each. Dividing the rotated dot product by $\|q\|\|k\|$ then gives the simple average of the cosines. For unequal lengths, the weights would be proportional to the squared pair lengths. Start with $d_k=16$ and move the offset. The first dial spins once every roughly six tokens while the last barely moves. Then set the interpolation factor to 4. Which wavelengths change, and what happens to the score of two neighbouring tokens?
 :::
 
 ::: compute Only the offset matters
@@ -171,7 +171,7 @@ holds(16383/(8*pi) < Integer(10000)**(Rational(2*46, 128)))
 - [ ] It rotates the values as well
 > $z_qe^{\mathrm it\theta}\,\overline{z_ke^{\mathrm is\theta}}=z_q\bar z_k\,e^{\mathrm i(t-s)\theta}$.
 
-? Which pairs have the longest wavelengths?
+? For $b>1$, which pairs have the longest wavelengths?
 - [ ] The first pairs, with $i$ small
 - [x] The last pairs, with $i$ close to $d_k/2$
 - [ ] All pairs share one wavelength

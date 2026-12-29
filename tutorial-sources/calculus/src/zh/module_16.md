@@ -946,7 +946,7 @@ same(Matrix([4, 2]) + Matrix([-1, 2]), b2v); same(a2v.dot(b2v)/(a2v.norm()*b2v.n
 :::
 
 ::: pitfall
-向量投影是除以 $\vb{a}\cdot\vb{a} = \norm{\vb{a}}^2$，而不是除以 $\norm{\vb{a}}$：一个因子 $\norm{\vb{a}}$ 将 $\vb{a}\cdot\vb{b}$ 转换为长度，另一个因子将 $\vb{a}$ 转换为单位向量。在例 16.12 中， $\dfrac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}}\,\vb{a} = 2\sqrt5\,\langle 2, 1\rangle$ 比 $\sqrt5$ 长。而且顺序是有区别的： $\operatorname{proj}_{\vb{b}}\vb{a} = \tfrac{10}{25}\langle 3, 4\rangle = \big\langle \tfrac65, \tfrac85\big\rangle$ 沿着 $\vb{b}$，而不是沿着 $\vb{a}$。
+向量投影是除以 $\vb{a}\cdot\vb{a} = \norm{\vb{a}}^2$，而不是除以 $\norm{\vb{a}}$：一个因子 $\norm{\vb{a}}$ 将 $\vb{a}\cdot\vb{b}$ 转换为长度，另一个因子将 $\vb{a}$ 转换为单位向量。在例 16.12 中， $\dfrac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}}\,\vb{a} = 2\sqrt5\,\langle 2, 1\rangle$ 的长度是正确投影长度的 $\sqrt5$ 倍。而且顺序是有区别的： $\operatorname{proj}_{\vb{b}}\vb{a} = \tfrac{10}{25}\langle 3, 4\rangle = \big\langle \tfrac65, \tfrac85\big\rangle$ 沿着 $\vb{b}$，而不是沿着 $\vb{a}$。
 
 ```check
 same((a2v.dot(b2v)/a2v.norm())*a2v, 2*sqrt(5)*a2v); same(((a2v.dot(b2v)/a2v.norm())*a2v).norm()/projv(a2v, b2v).norm(), sqrt(5))
@@ -1562,7 +1562,7 @@ sqrt(2) 2*sqrt(2)*pi
 - 参数曲线的斜率是 $\dfrac{dy}{dx} = \dfrac{dy/dt}{dx/dt}$，其中 $dx/dt \ne 0$：水平切线出现在 $dy/dt = 0$ 和 $dx/dt \ne 0$ 处，垂直切线出现在 $dx/dt = 0$ 和 $dy/dt \ne 0$ 处。如果两个导数都为零，则需单独分析曲线。路径的长度是 $\int_a^b \sqrt{(dx/dt)^2 + (dy/dt)^2}\,dt$，即速度的积分；一个摆线拱的长度是 $8r$。
 - 极坐标： $x = r\cos\theta$, $y = r\sin\theta$, $r^2 = x^2 + y^2$，其中 $\theta$ 位于右象限。极坐标曲线 $r = f(\theta)$（圆、心脏线、玫瑰线、螺线）是参数曲线，参数为 $\theta$；它们扫过的面积是 $\tfrac12\int_\alpha^\beta r^2\,d\theta$，其积分限能一次描绘出该区域。
 - 向量 $\langle a_1, a_2, a_3\rangle = a_1\vb{i} + a_2\vb{j} + a_3\vb{k}$ 有长度，当非零时还有方向。它们按首尾相接的方式相加，按分量分别进行缩放，用于表示位移、速度和力。
-- 点积 $\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2 + a_3b_3$ 可给出角度、正交性（$\vb{a}\cdot\vb{b} = 0$）、投影和功， $W = \vb{F}\cdot\vb{D}$。对于非零向量， $\vb{a}\cdot\vb{b} = \norm{\vb{a}}\,\norm{\vb{b}}\cos\theta$。
+- 点积 $\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2 + a_3b_3$ 可给出角度、正交性（$\vb{a}\cdot\vb{b} = 0$）、投影和恒力做的功， $W = \vb{F}\cdot\vb{D}$。对于非零向量， $\vb{a}\cdot\vb{b} = \norm{\vb{a}}\,\norm{\vb{b}}\cos\theta$。
 - 在三维空间中，叉乘 $\vb{a}\times\vb{b}$ 与 $\vb{a}$ 和 $\vb{b}$ 垂直。其长度是它们所张平行四边形的面积：$\norm{\vb{a}}\,\norm{\vb{b}}\sin\theta$ 对于非零输入。当非零时，它遵循右手定则；$\vb{b}\times\vb{a} = -\vb{a}\times\vb{b}$。关于选定点的力矩是 $\vb{r}\times\vb{F}$，其中 $\vb{r}$ 从该点指向力的作用点。
 - 一条直线是 $\vb{r} = \vb{r}_0 + t\vb{v}$ 与 $\vb{v} \ne \vb{0}$；一个平面是 $\vb{n}\cdot(\vb{r} - \vb{r}_0) = 0$ 与 $\vb{n} \ne \vb{0}$，即 $ax + by + cz = d$。两个非平行方向的叉乘给出一个法向量；点到平面的距离是 $\abs{ax_1 + by_1 + cz_1 - d}/\sqrt{a^2 + b^2 + c^2}$。
 - 向量函数按分量进行求导和积分：速度 $\vb{r}'$，速度大小 $\norm{\vb{r}'}$，加速度 $\vb{r}''$，单位切向量 $\vb{T}$，长度 $\int_a^b \norm{\vb{r}'(t)}\,dt$。
@@ -1920,7 +1920,7 @@ holds(Abs(a4.dot(b4)) <= a4.norm()*b4.norm()); holds((a4 + b4).norm() <= a4.norm
 - [x] $\big(-1, -\sqrt3\big)$
 - [ ] $\big(-1, \sqrt3\big)$
 - [ ] $\big(\sqrt3, 1\big)$
-> $x = r\cos\theta = -2\cdot\tfrac12 = -1$ 和 $y = r\sin\theta = -2\cdot\tfrac{\sqrt3}{2} = -\sqrt3$：当 $r < 0$ 时，点位于与方向 $\pi/3$ 相反的射线上。 $\big(1, \sqrt3\big)$ 忽略 $r$ 的符号， $\big(\sqrt3, 1\big)$ 交换余弦和正弦。
+> $x = r\cos\theta = -2\cdot\tfrac12 = -1$ 和 $y = r\sin\theta = -2\cdot\tfrac{\sqrt3}{2} = -\sqrt3$：当 $r < 0$ 时，点位于与方向 $\pi/3$ 相反的射线上。 $\big(1, \sqrt3\big)$ 忽略 $r$ 的符号， $\big(\sqrt3, 1\big)$ 既忽略了符号，又交换了余弦和正弦。
 
 ? 区域在圆 $r = 2\sin\theta$ 内的面积为
 - [ ] $2\pi$

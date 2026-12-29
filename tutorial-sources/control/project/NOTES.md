@@ -3,7 +3,7 @@
 ## Files
 
 - `loops.py`: the library. NumPy and SciPy only, so each lesson can show what python-control computes.
-- `test_loops.py` runs 37 checks against python-control 0.10.2, SciPy 1.17.1 and closed forms
+- `test_loops.py` runs 39 checks against python-control 0.10.2, SciPy 1.17.1 and closed forms
   (`python3 -s test_loops.py`).
 
 ## Versions

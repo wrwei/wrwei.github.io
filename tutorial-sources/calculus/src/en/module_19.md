@@ -1634,7 +1634,7 @@ same(integrate(r*exp(-r**2/2)*r/(2*pi), (r, 0, oo), (theta, 0, 2*pi)), sqrt(pi/2
 ## Check yourself {#quiz}
 
 ```quiz
-? Let $f$ be continuous on the triangle $D$, where $0 \le y \le x \le 1$ (vertices $(0, 0)$, $(1, 0)$ and $(1, 1)$). Which iterated integral equals $\iint_D f(x, y)\,dA$?
+? Let $f$ be continuous on the triangle $D$, where $0 \le y \le x \le 1$ (vertices $(0, 0)$, $(1, 0)$ and $(1, 1)$). Which iterated integral always equals $\iint_D f(x, y)\,dA$?
 - [ ] $\displaystyle\int_0^1\int_0^y f(x, y)\,dx\,dy$
 - [ ] $\displaystyle\int_0^1\int_0^x f(x, y)\,dx\,dy$
 - [ ] $\displaystyle\int_0^x\int_0^1 f(x, y)\,dy\,dx$

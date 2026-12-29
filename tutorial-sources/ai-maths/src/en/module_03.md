@@ -24,7 +24,7 @@ A model $q$ assigns surprise $-\ln q_i$. Averaging over the data distribution gi
 $$
 D_{\rm KL}(p\|q)=\sum_{i:p_i>0}p_i\ln\frac{p_i}{q_i}=H(p,q)-H(p).
 $$
-If $q_i=0$ for some $p_i>0$, KL is infinite. Otherwise apply $-\ln x\ge1-x$ to $x=q_i/p_i>0$ wherever $p_i>0$. This bounds KL below by $1-\sum_{i:p_i>0}q_i\ge0$. Equality requires $q_i=p_i$ on the support of $p$, leaving no probability elsewhere. Swapping $p$ and $q$ changes which distribution weights each term, so KL is generally asymmetric.
+If $q_i=0$ for some $p_i>0$, KL is infinite. Otherwise apply $-\ln x\ge1-x$ to $x=q_i/p_i>0$ wherever $p_i>0$. To verify the inequality, $x-1-\ln x$ has derivative $1-1/x$ and reaches its minimum of zero at $x=1$. Multiplying each inequality by $p_i$ and summing bounds KL below by $1-\sum_{i:p_i>0}q_i\ge0$. Equality requires $q_i=p_i$ on the support of $p$, leaving no probability elsewhere. Swapping $p$ and $q$ changes which distribution weights each term, so KL is generally asymmetric.
 
 ::: example Compare a fair model and a biased source
 If $p=(3/4,1/4)$ and $q=(1/2,1/2)$, then $H(p,q)=\ln2$. The source entropy is about $0.5623$ nats and the excess loss is about $0.1308$ nats.

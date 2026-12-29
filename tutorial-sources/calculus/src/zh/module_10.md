@@ -1046,7 +1046,7 @@ same(integrate(sin(x)/x, x), Si(x)); same(diff(Si(x), x), sin(x)/x); limit_is(si
 ## 练习 {#exercises}
 
 :::: exercise 原函数 {#ex-10-1} ★
-求每个函数的通积分，并通过对其求导来验证你的答案。
+求每个函数的原函数的一般形式，并通过对其求导来验证你的答案。
 
 - (a) $f(x) = 8x^3 - 6x^2 + 1$
 - (b) $g(x) = \dfrac{1}{x^3} - \dfrac{4}{\sqrt x}$，对于 $x > 0$

@@ -29,7 +29,7 @@ same(A9*Matrix([1,0]),2*Matrix([1,0])); same(A9*Matrix([-1,1]),Matrix([-1,1]))
 
 If $A$ has an eigenbasis, put the eigenvectors into the columns of $P$ and the eigenvalues in the matching order on the diagonal of $D$. Then $AP=PD$, so $A=PDP^{-1}$. Convert to eigenvector coordinates, scale each coordinate independently, then convert back. In a power $A^k$ the middle factors $P^{-1}P$ cancel, leaving $PD^kP^{-1}$. A factor with magnitude below one decays as $k$ increases. For the example, $(0,1)^\mathsf T$ is the sum of the two selected eigenvectors, so after $k$ steps it is $(2^k-1,1)^\mathsf T$.
 
-Distinct eigenvalues have independent eigenvectors. In a shortest nontrivial linear relation, applying $A-\lambda I$ for one eigenvalue in the relation would remove that vector and leave a shorter nontrivial relation. Thus $n$ distinct real eigenvalues suffice for a real eigenbasis. With repeated eigenvalues, find a basis for each real eigenspace and count all these basis vectors. They form an independent list, since a dependence would group into a relation between nonzero vectors from distinct eigenspaces. A real eigenbasis exists exactly when this count is $n$. Some real matrices have nonreal eigenvalues and no real eigenbasis.
+Choosing one eigenvector for each of several distinct eigenvalues gives a linearly independent list. In a shortest nontrivial linear relation, applying $A-\lambda I$ for one eigenvalue in the relation would remove that vector and leave a shorter nontrivial relation. Thus $n$ distinct real eigenvalues suffice for a real eigenbasis. With repeated eigenvalues, find a basis for each real eigenspace and count all these basis vectors. They form an independent list, since a dependence would group into a relation between nonzero vectors from distinct eigenspaces. A real eigenbasis exists exactly when this count is $n$. Some real matrices have nonreal eigenvalues and no real eigenbasis.
 
 ::: compute A repeated eigenvalue with a missing direction
 ```python
@@ -63,7 +63,7 @@ same(diag(-2,3)*Matrix([1,0]),-2*Matrix([1,0]))
 :::: exercise A repeated root {#ex-9-2} ★★
 Compare eigenbases of $2I_2$ and $\begin{pmatrix}2&1\\0&2\end{pmatrix}$.
 ::: solution
-Every nonzero vector is an eigenvector of $2I_2$, so the usual coordinate basis works. Subtracting $2I_2$ from the other matrix forces the second coordinate to zero. There is only one independent eigenvector.
+Every nonzero vector is an eigenvector of $2I_2$, so the usual coordinate basis works. For the other matrix, the eigenvector equation $(A-2I_2)\mathbf v=0$ forces the second coordinate to be zero. The eigenspace is a line, so there is no eigenbasis.
 ```check
 same((2*eye(2)-2*eye(2)).nullspace(),[Matrix([1,0]),Matrix([0,1])])
 same((Matrix([[2,1],[0,2]])-2*eye(2)).nullspace(),[Matrix([1,0])])
@@ -74,7 +74,7 @@ same((Matrix([[2,1],[0,2]])-2*eye(2)).nullspace(),[Matrix([1,0])])
 :::: exercise Repeated application {#ex-9-3} ★★★
 For $A=\begin{pmatrix}2&1\\0&1\end{pmatrix}$, use the eigenvectors in the worked example to find $A^5(0,1)^\mathsf T$.
 ::: solution
-The starting vector is one copy of each eigenvector. Scale the first by $2^5=32$ and keep the second. The result is $(31,1)^\mathsf T$.
+The starting vector is the sum of the two chosen eigenvectors. Scale the first by $2^5=32$ and keep the second. The result is $(31,1)^\mathsf T$.
 ```check
 same(A9**5*Matrix([0,1]),Matrix([31,1]))
 ```
@@ -96,7 +96,7 @@ same(A9**5*Matrix([0,1]),Matrix([31,1]))
 - [ ] Whenever its determinant is positive
 > Eigenvectors from distinct eigenvalues are independent.
 
-? In $A=PDP^{-1}$, what do the columns of $P$ hold?
+? In a diagonalisation $A=PDP^{-1}$ with $D$ diagonal, what do the columns of $P$ hold?
 - [ ] The eigenvalues
 - [ ] The rows of $A$
 - [x] Eigenvectors in the order used by $D$

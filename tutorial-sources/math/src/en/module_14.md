@@ -328,7 +328,7 @@ $X^\top X=V\operatorname{diag}(\sigma_i^2)V^\top$ is positive definite. Its norm
 
 ```quiz
 ? What does reduced SVD retain for an m×n rank-r matrix?
-- [x] $q=\min(m,n)$ directions, potentially including zeros
+- [x] $q=\min(m,n)$ pairs of singular vectors, possibly with some zero singular values
 - [ ] Always exactly r positive directions
 - [ ] Only one direction whenever the matrix is rectangular
 > Compact rank-r factors omit zero directions. Reduced shapes use the smaller matrix dimension regardless of exact rank.
@@ -351,11 +351,11 @@ $X^\top X=V\operatorname{diag}(\sigma_i^2)V^\top$ is positive definite. Its norm
 - [ ] Classification error on future records
 > Orthogonal invariance reduces the reconstruction discrepancy to its discarded diagonal strengths. It is a matrix-error objective.
 
-? What does the pseudoinverse predict for an arbitrary target?
+? For least-squares weights $w=A^+y$, what is the fitted vector $Aw$?
 - [ ] The target itself in every case
-- [x] Its column-space projection
+- [x] The orthogonal projection of $y$ onto the column space of $A$
 - [ ] A new target-space dimension invented by the solver
-> Unreachable components remain as residual. The lift selects minimum-norm weights for the closest reachable prediction.
+> The pseudoinverse selects minimum-norm weights. Multiplying by $A$ gives the closest reachable prediction, leaving the orthogonal component as the residual.
 
 ? Which data should fit PCA mean and directions in ordinary held-out evaluation?
 - [ ] Training plus test because PCA uses no labels

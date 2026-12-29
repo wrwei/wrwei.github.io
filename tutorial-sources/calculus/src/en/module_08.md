@@ -656,7 +656,7 @@ If $(c, f(c))$ is an inflection point and $f''(c)$ exists, then $f''(c) = 0$.
 Say the graph is concave up on $(c - \delta, c)$ and concave down on $(c, c + \delta)$, so that $f'$ is increasing on the first interval and decreasing on the second. Since $f''(c)$ exists, $f'$ is differentiable at $c$, hence continuous there. For $c - \delta < x < y < c$, $f'(x) < f'(y)$, and letting $y \to c$ gives $f'(x) \le f'(c)$; in the same way $f'(x) \le f'(c)$ for $c < x < c + \delta$. So $f'$ has a local maximum at $c$, and by Fermat's theorem, applied to $f'$, its derivative there is 0: $f''(c) = 0$. The other case gives a local minimum of $f'$, with the same conclusion.
 :::
 
-So the candidates for inflection points are the points where $f'' = 0$ and the points where $f''$ does not exist, and a sign chart of $f''$ decides. The proof also shows that the slope $f'$ has a local maximum or minimum at an inflection point where $f''$ exists: compared with its neighbourhood, the graph is steepest there, or least steep.
+So the candidates for inflection points are the points where $f'' = 0$ and the points where $f''$ does not exist. At a point of continuity, opposite strict signs of $f''$ on the two adjacent intervals certify a change of concavity. If the sign chart is inconclusive, return to the definition. The proof also shows that the slope $f'$ has a local maximum or minimum at an inflection point where $f''$ exists. This compares signed slopes, not their absolute values.
 
 ::: example The bend of the sigmoid
 For $\sigma(x) = \dfrac{1}{1 + e^{-x}}$, show that $\sigma' = \sigma(1 - \sigma)$, find $\sigma''$, the intervals of concavity and the inflection point, and the largest value of $\sigma'$.
@@ -1272,7 +1272,7 @@ holds(5*pi/3 + sqrt(3) > 2*pi); holds(pi/3 - sqrt(3) < 0)
 - (a) Check that $f(x) = x^2 - 4x$ satisfies the hypotheses of the Mean Value Theorem on $[1, 5]$, and find every $c$ that the theorem promises.
 - (b) The same for $f(x) = \dfrac1x$ on $[1, 3]$.
 - (c) Why does the theorem not apply to $f(x) = \abs{x - 1}$ on $[0, 3]$? Is there a $c$ anyway?
-- (d) Show that for every quadratic $f(x) = px^2 + qx + r$, $p \ne 0$, and every interval $[a, b]$, the number $c$ is the midpoint $\tfrac{a + b}{2}$.
+- (d) Show that for every quadratic $f(x) = px^2 + qx + r$, $p \ne 0$, and every interval $[a, b]$ with $a<b$, the number $c$ is the midpoint $\tfrac{a + b}{2}$.
 
 ::: solution
 **(a)** A polynomial is continuous and differentiable everywhere. $f(1) = -3$ and $f(5) = 5$, so the secant slope is $\dfrac{5 - (-3)}{5 - 1} = 2$, and $f'(c) = 2c - 4 = 2$ gives $c = 3$, which lies in $(1, 5)$.
@@ -1409,7 +1409,7 @@ for xv_ in (Rational(1, 100), 1, 5, 100):
 ::::
 
 :::: exercise Maximum power transfer {#ex-8-7} ★★
-A battery with voltage $V$ and internal resistance $r > 0$ drives a device of resistance $R$. By Ohm's law the current is $I = \dfrac{V}{R + r}$, and the power delivered to the device is $P = I^2R$.
+A battery with voltage $V>0$ and internal resistance $r > 0$ drives a device of resistance $R$. By Ohm's law the current is $I = \dfrac{V}{R + r}$, and the power delivered to the device is $P = I^2R$.
 
 - (a) Show that $P(R) = \dfrac{V^2R}{(R + r)^2}$ is largest, over all $R > 0$, when $R = r$, and find the largest power.
 - (b) Suppose, hypothetically, that $V = 12$ volts and $r = 0.5$ ohms. Find the best $R$ and the largest power, in watts.

@@ -64,7 +64,7 @@ same(exp(0)/(4*exp(0)),Rational(1,4))
 ::::
 
 :::: exercise Shift by a constant {#ex-7-2} ★★
-What happens to $\operatorname{LSE}(z)$ and softmax if you add $7$ to every logit?
+In exact arithmetic, what happens to $\operatorname{LSE}(z)$ and softmax if you add $7$ to every logit?
 ::: solution
 Factoring out $e^7$ adds $7$ to log-sum-exp. It cancels between numerator and denominator of each softmax probability.
 ```check

@@ -240,7 +240,7 @@ The results are $\{0,1,2\}$, $\{2\}$, $\{0\}$, $\{1\}$, and $\{1,3\}$. Differenc
 :::
 
 ::: exercise #e2 level=1 kind=conceptual minutes=5
-For $A=\{a,b\}$ decide $a\in A$, $\{a\}\subseteq A$, $\varnothing\subseteq A$, and $\varnothing\in A$. List $\mathcal{P}(A)$.
+Let $a,b$ be two distinct letter labels, neither equal to the empty set. For $A=\{a,b\}$ decide $a\in A$, $\{a\}\subseteq A$, $\varnothing\subseteq A$, and $\varnothing\in A$. List $\mathcal{P}(A)$.
 :::
 ::: solution
 The first three are true and the fourth false. The power set is $\{\varnothing,\{a\},\{b\},\{a,b\}\}$. Membership and inclusion ask different questions.

@@ -340,7 +340,7 @@ The mixture $(1-t)x+ty=1/2$ gives a function value of $1/4$. The chord height is
 :::
 
 ::: exercise #e3 level=1 kind=calculation minutes=7
-For a quadratic with Hessian eigenvalues $2,4$, find the constant steps that converge from every start. Which step minimises the worst error multiplier in magnitude?
+For a quadratic with Hessian eigenvalues $2,4$, find the constant gradient descent steps that converge to the minimiser from every start. Which step minimises the worst error multiplier in magnitude?
 :::
 ::: solution
 The interval is $0<\eta<2/4=0.5$. The balanced step $2/(2+4)=1/3$ gives factors $1/3,-1/3$ and worst magnitude $1/3$. At the upper boundary the top factor is $-1$. Beyond it a nonzero top component grows.
@@ -410,7 +410,7 @@ The gradient norm $2\cdot10^{-10}$ passes the test. Dividing by $\mu=2\cdot10^{-
 :::
 
 ::: exercise #e13 level=3 kind=extension minutes=15
-Given Hessian eigenvalues in $[\mu,L]$ with $\mu>0$, derive the best constant step for the worst case over this interval and express its factor using $\kappa=L/\mu$.
+For gradient descent on a quadratic whose Hessian eigenvalues lie in $[\mu,L]$ with $\mu>0$, derive the best constant step for the worst case over this interval and express its factor using $\kappa=L/\mu$.
 :::
 ::: solution
 For $\eta\ge0$ the maximum of $|1-\eta\lambda|$ on the interval is $\max(1-\eta\mu,\eta L-1)$. The first line decreases and the second increases, so their intersection gives the minimum. Solving yields $\eta=2/(\mu+L)$ and $\rho=(L-\mu)/(L+\mu)=(\kappa-1)/(\kappa+1)$. For $\mu=L$ this gives $\eta=1/L$ and $\rho=0$.

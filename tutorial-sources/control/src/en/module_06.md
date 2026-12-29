@@ -10,7 +10,7 @@ goals:
   - Say what the sensitivity functions $S$ and $T$ limit, check Bode's sensitivity integral, and bound a delayed loop; for $ke^{-s\tau}/s$ the phase margin is $\pi/2-k\tau$ and the critical gain $\pi/(2\tau)$
 ---
 
-Module 3 decided stability from the closed-loop poles. That takes a model good enough to compute poles from, and it answers only yes or no. A designer needs more. By how much can the plant's gain grow, how much extra lag can it pick up, and how late can the measurements arrive, before the loop oscillates? The answers come from the loop's frequency response $L(j\omega)$ (Module 5), which can be computed from a model or measured on a running system. This lesson derives the Nyquist criterion, which reads stability off the curve $L(j\omega)$; measures how far that curve stays from the point −1, as gain and phase margins and as the peak sensitivity; shows with Bode's sensitivity integral that no loop can reduce disturbances at every frequency; and prices a time delay, the defect of every computing system whose metrics arrive late. Two loops run through it: $L(s)=2/(s+1)^3$, which is stable with room to spare, and $10/(s+1)^3$, which is not.
+Module 3 decided stability from the closed-loop poles. That takes a model good enough to compute poles from, and it answers only yes or no. A designer needs more. By how much can the plant's gain grow, how much extra lag can it pick up, and how late can the measurements arrive, before the loop oscillates? The answers come from the loop's frequency response $L(j\omega)$ (Module 5), which can be computed from a model or measured on a running system. This lesson derives the Nyquist criterion, which reads stability off the curve $L(j\omega)$; measures how far that curve stays from the point −1, as gain and phase margins and as the peak sensitivity; shows with Bode's sensitivity integral that loops of relative degree at least two cannot attenuate output disturbances at every frequency; and prices a time delay, the defect of every computing system whose metrics arrive late. Two loops run through it: $L(s)=2/(s+1)^3$, which is stable with room to spare, and $10/(s+1)^3$, which is not.
 
 ## The Nyquist criterion {#nyquist}
 
@@ -77,7 +77,7 @@ $$
 with the **sensitivity function** $S=1/(1+L)$ and the **complementary sensitivity function** $T=L/(1+L)$, and $S+T=1$.
 
 - $|S(j\omega)|$ is the factor by which feedback changes a disturbance at frequency $\omega$; without feedback the disturbance would pass unchanged. It also scales model errors: $dT/T=S\,dP/P$, so where $|S|=0.1$ a 10% error in the plant changes the closed-loop response by approximately 1% to first order. A designer wants $|S|$ small where the disturbances and the model errors are, usually at low frequency.
-- $|T(j\omega)|$ is the share of sensor noise that reaches the output, and it limits how wrong the model may be. Assume a strictly proper nominal loop with internal stability under feedback. If the true plant is $P(1+\Delta)$ with $\Delta$ stable and proper, the loop stays stable as long as $|\Delta(j\omega)T(j\omega)|<1$ at every frequency, because then $|1+L(1+\Delta)|\ge|1+L|-|L||\Delta|>0$ and the Nyquist plot cannot be pushed across −1. A designer wants $|T|$ small where the model is poor, usually at high frequency, where unmodelled lags and delays live.
+- $|T(j\omega)|$ is the share of sensor noise that reaches the output, and it limits how wrong the model may be. Assume a strictly proper nominal loop with internal stability under feedback. If the true plant is $P(1+\Delta)$ with $\Delta$ stable and proper, the loop stays stable as long as $|\Delta(j\omega)T(j\omega)|<1$ at every frequency. Indeed $1+L(1+\Delta)=(1+L)(1+T\Delta)$. The extra feedback loop has stable open-loop transfer $T\Delta$ and its Nyquist plot lies inside the unit circle, so it cannot encircle or hit −1. A designer wants $|T|$ small where the model is poor, usually at high frequency, where unmodelled lags and delays live.
 - Since $S+T=1$, the two cannot both be small at the same frequency. The usual compromise makes $S$ small at low frequency and $T$ small at high. Designing a controller to keep both below chosen bounds at every frequency is $H_\infty$ control, beyond this series.
 
 The **peak sensitivity** $M_s=\max_\omega|S(j\omega)|=1/\min_\omega|1+L(j\omega)|$ is the inverse of the shortest distance from the Nyquist plot to −1, and it bounds both margins. The plot stays on or outside the circle of radius $1/M_s$ about −1. Consider an upward gain limit $g_m>1$, a positive phase margin and $M_s>1$. At the phase crossover the plot is at $-1/g_m$, so $1-1/g_m\ge1/M_s$; at the gain crossover it is on the unit circle at an angle $\varphi_m$ from −1, a distance $2\sin(\varphi_m/2)$ away. Hence
@@ -103,7 +103,7 @@ rounds(2*asin(Rational(1, 4))*180/pi, "28.96")
 ```
 
 ::: example The running pair's margins and sensitivity
-For $L=2/(s+1)^3$, $g_m=8/2=4$ (12.04 dB) at $\omega_{pc}=\sqrt3=1.732$ rad/s. The gain $2/(1+\omega^2)^{3/2}$ is 1 at $\omega_{gc}=\sqrt{2^{2/3}-1}=0.7664$ rad/s, where the phase is −112.40°, so $\varphi_m=67.60°$ and the delay margin is $1.1798/0.7664=1.539$ s. `ct.margin` returns $(4.0, 67.60, 1.732, 0.7664)$. For $K=10$, $g_m=0.8$ and $\varphi_m=-7.03°$ at 1.908 rad/s: unstable, as the Nyquist plot showed. At zero frequency $S=1/3$ and $T=2/3$: a constant disturbance is cut to a third, and a unit step of the reference settles at 2/3, since the loop has no integrator (Module 4). With $x=\omega^2$,
+For $L=2/(s+1)^3$, $g_m=8/2=4$ (12.04 dB) at $\omega_{pc}=\sqrt3=1.732$ rad/s. The gain $2/(1+\omega^2)^{3/2}$ is 1 at $\omega_{gc}=\sqrt{2^{2/3}-1}=0.7664$ rad/s, where the phase is −112.40°, so $\varphi_m=67.60°$ and the delay margin is $1.1798/0.7664=1.539$ s. `ct.margin` returns $(4.0, 67.60, 1.732, 0.7664)$. For $K=10$, $g_m=0.8$ and $\varphi_m=-7.03°$ at 1.908 rad/s: unstable, as the Nyquist plot showed. Returning to $K=2$, at zero frequency $S=1/3$ and $T=2/3$: a constant disturbance is cut to a third, and a unit step of the reference settles at 2/3, since the loop has no integrator (Module 4). With $x=\omega^2$,
 $$
 |1+L|^2=\frac{x^3+3x^2-9x+9}{(1+x)^3},
 $$
@@ -147,11 +147,11 @@ same(re(2/(1 + I)**3), -Rational(1, 2))
 ```
 :::
 
-Can a loop make $|S|$ small at every frequency? No. **Bode's sensitivity integral** (Bode, 1945) states that if $L$ has no poles in the right half-plane and at least two more poles than zeros (a **relative degree** of at least 2), and the closed loop is stable, then
+Can a loop make $|S|$ small at every frequency? For rational loops of relative degree at least two, no. **Bode's sensitivity integral** (Bode, 1945) states that if $L$ has no poles in the right half-plane and at least two more poles than zeros (a **relative degree** of at least 2), and the closed loop is stable, then
 $$
 \int_0^\infty\ln|S(j\omega)|\,d\omega=0 .
 $$
-With poles $p_k$ of $L$ in the right half-plane the integral is $\pi\sum_k\operatorname{Re}p_k$, larger still. Where feedback helps, $|S|<1$ and $\ln|S|<0$, so every band of frequencies where disturbances are reduced must be paid for by a band where they are amplified, with the same area under $\ln|S|$. This is the **waterbed effect**: press the sensitivity down at low frequency and it rises somewhere else. The frequency axis here is linear, so in principle the rise could be spread thinly over a wide band; but above the bandwidth the loop gain is small and $|S|$ is pinned near 1, so in practice the rise comes as a peak near the crossover. With exactly one more pole than zero the right-hand side is $-\frac\pi2\lim_{s\to\infty}sL(s)$ instead, which for $L=k/(s+1)$ is $-\pi k/2$: such a loop can keep $|S|<1$ at every frequency. Real loops add lags from sensors, actuators and filters at high frequency, and with them the relative degree rises.
+With poles $p_k$ of $L$ in the right half-plane the integral is $\pi\sum_k\operatorname{Re}p_k$, larger still. Where feedback helps, $|S|<1$ and $\ln|S|<0$, so every band of frequencies where disturbances are reduced must be paid for by a band where they are amplified, with total positive area under $\ln|S|$ at least as large as the magnitude of the negative area. The areas balance when the loop has no unstable poles. This is the **waterbed effect**: press the sensitivity down at low frequency and it rises somewhere else. The frequency axis here is linear, so in principle the rise could be spread thinly over a wide band; but above the bandwidth the loop gain is small and $|S|$ is pinned near 1, so in practice the rise comes as a peak near the crossover. With exactly one more pole than zero the right-hand side is $\pi\sum_{\operatorname{Re}p_k>0}\operatorname{Re}p_k-\frac\pi2\lim_{s\to\infty}sL(s)$ instead, which for $L=k/(s+1)$ with $k>0$ is $-\pi k/2$: such a loop can keep $|S|<1$ at every frequency. Real loops add lags from sensors, actuators and filters at high frequency, and with them the relative degree rises.
 ```check
 k_ = symbols('k_', positive=True)
 same(limit(s*k_/(s + 1), s, oo), k_)
@@ -204,7 +204,7 @@ $$
 \omega_{pc}&=\pi/(2\tau),\quad g_m=\pi/(2k\tau).
 \end{aligned}
 $$
-For $\tau>0$ the closed loop is stable exactly when $0<k\tau<\pi/2$. At the **critical gain** $\pi/(2\tau)$, $s=\pm jk$ solves $s+ke^{-s\tau}=0$, so the endpoint is excluded. Since the crossover is $k$, the delay caps the speed of the loop too. A phase margin of 45° needs $k\tau=\pi/4$, a crossover of $0.785/\tau$, and 60° needs $0.524/\tau$: a loop cannot correct faster than about one radian per delay.
+For $\tau>0$ the closed loop is stable exactly when $0<k\tau<\pi/2$. At the **critical gain** $\pi/(2\tau)$, $s=\pm jk$ solves $s+ke^{-s\tau}=0$, so the endpoint is excluded. To see why, any root with $\operatorname{Re}s\ge0$ satisfies $|s|\le k$. For $0<k\tau<\pi/2$ this gives $\cos(\tau\operatorname{Im}s)>0$, contradicting $\operatorname{Re}s=-k e^{-\tau\operatorname{Re}s}\cos(\tau\operatorname{Im}s)$. As $k$ increases, every imaginary-axis crossing goes to the right since $ds/dk=s/[k(1+s\tau)]$ has positive real part there. The bound $|s|\le k$ prevents roots escaping to infinity in the right half-plane over a finite gain interval. Since the crossover is $k$, the delay caps the speed of the loop too. A phase margin of 45° needs $k\tau=\pi/4$, a crossover of $0.785/\tau$, and 60° needs $0.524/\tau$: a loop cannot correct faster than about one radian per delay.
 ```check
 tau_, om_ = symbols('tau_ om_', positive=True)
 same(Abs(exp(-I*om_*tau_)), 1)
@@ -308,7 +308,7 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
 
     The phase is unwrapped along a logarithmic grid. The gain margin is 1/|L| at the lowest frequency where
     the phase crosses an odd multiple of -180 degrees (inf if it never does); the phase margin is 180 + phase
-    at the lowest frequency where |L| falls through 1, reduced to (-180, 180] (inf if |L| never falls through
+    at the lowest frequency where |L| falls through 1, reduced to [-180, 180) (inf if |L| never falls through
     1). Crossings are refined by Brent's method."""
     w = np.logspace(np.log10(wmin), np.log10(wmax), points)
     Lw = freqresp(num, den, w, delay)
@@ -327,7 +327,7 @@ def margins(num, den, delay=0.0, wmin=1e-4, wmax=1e4, points=40001):
     gm, wpc = math.inf, math.nan
     # The unwrapped phase of a loop with unstable poles can start a whole turn away from the true one (the
     # CartPole's starts at 0 instead of -360 degrees), so look for a crossing of any odd multiple of
-    # -180 degrees, and reduce the phase margin to (-180, 180].
+    # -180 degrees, and reduce the phase margin to [-180, 180).
     turns = np.floor((ph + np.pi) / (2 * np.pi))
     idx = np.nonzero(turns[:-1] != turns[1:])[0]
     if len(idx):

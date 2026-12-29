@@ -39,10 +39,10 @@ Moving bytes takes time too. The **arithmetic intensity** of an operation is $I=
 $$
 P(I)=\min\big(P_{\rm peak},\ I\cdot\mathrm{BW}\big),\qquad I^*=\frac{P_{\rm peak}}{\mathrm{BW}}.
 $$
-In the roofline model operations below the **ridge point** $I^*$ are **bandwidth-bound**; operations above it are **compute-bound**. A bf16 $d\times d$ weight matrix applied to $B$ vectors does $2Bd^2$ FLOPs, and, assuming one transfer per element, moves $2d^2$ bytes of weights and $4Bd$ bytes of inputs and outputs. Its intensity is therefore $I=Bd/(d+2B)$ FLOP/byte: about $B$ while $B$ is much smaller than $d$, and never more than $d/2$. Consider dense single-sequence decoding ($B=1$) with weights and cache streamed from device memory at each step. Then each token takes at least $(W+kt)/\mathrm{BW}$ seconds for $W$ bytes of weights and a cache of $t$ tokens at $k$ bytes each. Serving $B$ sequences together reuses each weight $B$ times.
+In the roofline model operations below the **ridge point** $I^*$ are **bandwidth-bound**; operations above it are **compute-bound**. A bf16 $d\times d$ weight matrix applied to $B$ vectors does $2Bd^2$ FLOPs, and, assuming one transfer per element, moves $2d^2$ bytes of weights and $4Bd$ bytes of inputs and outputs. Its intensity is therefore $I=Bd/(d+2B)$ FLOP/byte: about $B$ while $B$ is much smaller than $d$, and never more than $d/2$. Consider dense single-sequence decoding ($B=1$) with weights and cache streamed from device memory at each step. Ignoring the new cache write and other traffic, each token takes at least $(W+kt)/\mathrm{BW}$ seconds for $W$ bytes of weights and a cache of $t$ tokens at $k$ bytes each. Serving $B$ sequences together reuses each weight $B$ times.
 
 ::: example The KV cache and the ridge
-Llama-3.1-8B has $L=32$, $n_{\rm kv}=8$ and $d_{\rm head}=128$. In bf16 its cache is $2\times32\times8\times128\times2=131{,}072$ bytes per token, so 4,096 tokens take $0.537$ GB per sequence. An H100 SXM has $P_{\rm peak}=989$ TFLOP/s and $\mathrm{BW}=3.35$ TB/s, so its ridge point is $989/3.35\approx295$ FLOP/byte, far above the roughly 1 FLOP/byte of a single-sequence bf16 weight product.
+Llama-3.1-8B has $L=32$, $n_{\rm kv}=8$ and $d_{\rm head}=128$. In bf16 its cache is $2\times32\times8\times128\times2=131{,}072$ bytes per token, so 4,096 tokens take $0.537$ GB per sequence. For the H100 SXM example, use a dense bf16 Tensor Core peak of $P_{\rm peak}=989$ TFLOP/s and $\mathrm{BW}=3.35$ TB/s, so its ridge point is $989/3.35\approx295$ FLOP/byte, far above the roughly 1 FLOP/byte of a single-sequence bf16 weight product.
 ```check
 k = 2*32*8*128*2
 same(k, 131072)
@@ -52,7 +52,7 @@ rounds(Rational(989, 1)/Rational(335, 100), "295")
 :::
 
 ::: widget name=roofline
-Keep the H100 and $B=1$: the point sits far down the sloping, bandwidth-bound part of the roof. Raise the batch until the point reaches the corner. Then switch to the L4 and to $d=1024$. Why does the batch that reaches the ridge change, and why can the point no longer climb past $I=512$?
+Keep the H100 and $B=1$: the point sits far down the sloping, bandwidth-bound part of the roof. Raise the batch until the readout first switches to compute-bound. The slider can skip over the exact corner. Then switch to the L4 and to $d=1024$. Why does the batch that reaches the ridge change, and why can the point no longer climb past $I=512$?
 :::
 
 ::: compute A planning calculator
@@ -71,15 +71,15 @@ print(f"model states for 8.03e9 parameters: {16 * 8.03e9 / 1e9:.1f} GB")
 k = kv_bytes_per_token(32, 8, 128)
 print(f"KV cache: {k:,} bytes per token, {k * 4096 / 1e9:.3f} GB at 4,096 tokens")
 for name, (peak, bw) in devices.items():
-    print(f"{name}: ridge {peak / bw:.0f} FLOP/byte, at most {bw / 16e9:.0f} tokens/s for 16 GB of weights")
+    print(f"{name}: ridge {peak / bw:.0f} FLOP/byte, at most {bw / 16e9:.4f} tokens/s for 16 GB of weights")
 ```
 ```output
 training compute: 1.62e+21 FLOPs
 model states for 8.03e9 parameters: 128.5 GB
 KV cache: 131,072 bytes per token, 0.537 GB at 4,096 tokens
-H100 SXM: ridge 295 FLOP/byte, at most 209 tokens/s for 16 GB of weights
-A100 80GB SXM: ridge 153 FLOP/byte, at most 127 tokens/s for 16 GB of weights
-L4: ridge 403 FLOP/byte, at most 19 tokens/s for 16 GB of weights
+H100 SXM: ridge 295 FLOP/byte, at most 209.3750 tokens/s for 16 GB of weights
+A100 80GB SXM: ridge 153 FLOP/byte, at most 127.4375 tokens/s for 16 GB of weights
+L4: ridge 403 FLOP/byte, at most 18.7500 tokens/s for 16 GB of weights
 ```
 :::
 
@@ -119,9 +119,9 @@ same(Rational(k, 131072), Rational(7, 16))
 ::::
 
 :::: exercise Where decoding sits {#ex-20-3} ★★★
-An L4 has a peak of 121 TFLOP/s and a bandwidth of 0.300 TB/s. Is single-sequence decoding compute-bound or bandwidth-bound on it? About what batch would bring a $4096\times4096$ bf16 weight product to the ridge, and why does standard multi-head attention with separate bf16 caches stay bandwidth-bound even then?
+For the L4 use a dense bf16 Tensor Core peak of 121 TFLOP/s and a bandwidth of 0.300 TB/s. Is single-sequence decoding compute-bound or bandwidth-bound on it? About what batch would bring a $4096\times4096$ bf16 weight product to the ridge, and why does standard multi-head attention with separate bf16 caches stay bandwidth-bound even then?
 ::: solution
-The ridge is $121/0.3\approx403$ FLOP/byte, while a matrix–vector product has intensity about 1: deeply bandwidth-bound. The weight products have intensity $Bd/(d+2B)$, about $B$ for small batches. At $d=4096$ the continuous crossing is $B=I^*d/(d-2I^*)\approx502.25$, so the first integer batch at or above the ridge is 503. Each sequence reads its own KV cache. With one KV head per query head, each cached key and value pair of width $d_{\rm head}$ supplies about $4d_{\rm head}$ FLOPs for $4d_{\rm head}$ bytes, roughly 1 FLOP/byte even at that batch size.
+The ridge is $121/0.3\approx403$ FLOP/byte, while a matrix–vector product has intensity about 1: deeply bandwidth-bound. The weight products have intensity $Bd/(d+2B)$, about $B$ for small batches. At $d=4096$ the continuous crossing is $B=I^*d/(d-2I^*)\approx502.25$, so the first integer batch at or above the ridge is 503. Each sequence reads its own KV cache. For a single query position with one KV head per query head, each cached key and value pair of width $d_{\rm head}$ supplies about $4d_{\rm head}$ FLOPs for $4d_{\rm head}$ bytes, roughly 1 FLOP/byte even at that batch size.
 ```check
 rounds(Rational(121, 1)/Rational(3, 10), "403")
 d = 4096

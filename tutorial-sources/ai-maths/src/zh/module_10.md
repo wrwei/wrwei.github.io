@@ -16,7 +16,7 @@ goals:
 $$
 x_t=\sqrt{1-\beta_t}\,x_{t-1}+\sqrt{\beta_t}\,\varepsilon_t,\qquad \varepsilon_t\sim\mathcal N(0,1)\ \text{相互独立}.
 $$
-每一步只依赖前一个值，所以这些步骤构成一条**马尔可夫链**。如果 $x_{t-1}$ 的方差为 1，那么 $x_t$ 的方差也为 1，因为 $(1-\beta_t)+\beta_t=1$。每一步中，信号缩小而噪声增大。
+每一步只依赖前一个值，所以这些步骤构成一条**马尔可夫链**。如果 $x_{t-1}$ 的方差为 1，那么 $x_t$ 的方差也为 1，因为 $(1-\beta_t)+\beta_t=1$。每多走一步，原信号的系数就会减小，累积噪声的方差就会增大。
 
 走两步得到 $x_2=\sqrt{(1-\beta_2)(1-\beta_1)}\,x_0+\sqrt{1-\beta_2}\sqrt{\beta_1}\,\varepsilon_1+\sqrt{\beta_2}\,\varepsilon_2$。相互独立的高斯变量之和仍是高斯的，并且方差相加：$(1-\beta_2)\beta_1+\beta_2=1-(1-\beta_1)(1-\beta_2)$。一般地，记 $\alpha_t=1-\beta_t$，$\bar\alpha_t=\alpha_1\alpha_2\cdots\alpha_t$。如果 $x_{t-1}$ 的信号系数为 $\sqrt{\bar\alpha_{t-1}}$，噪声方差为 $1-\bar\alpha_{t-1}$，那么再走一步就得到系数 $\sqrt{\bar\alpha_t}$ 和方差 $\alpha_t(1-\bar\alpha_{t-1})+\beta_t=1-\bar\alpha_t$。由归纳法，
 $$
@@ -75,7 +75,9 @@ same(mt, (10*sqrt(Rational(9,10))*2 + 4*Rational(3,2)/sqrt(Rational(4,5)))/preci
 $$
 \nabla_{x_t}\ln q(x_t\mid x_0)=-\frac{\varepsilon}{\sqrt{1-\bar\alpha_t}}.
 $$
-固定 $t$ 时，平方误差下最优的噪声预测为 $\mathbb E[\varepsilon\mid x_t]$。来看它与带噪数据密度 $p_t(x_t)=\int q(x_t\mid x_0)\,dP(x_0)$ 的关系。对高斯核求导，再除以 $p_t$。噪声方差固定为正时，高斯核的导数有界，因此可以在积分号下求导。
+固定 $t$，记 $m=\mathbb E[\varepsilon\mid x_t]$。对任意基于 $x_t$ 的标量预测值 $a$，有
+$\mathbb E[(\varepsilon-a)^2\mid x_t]=\operatorname{Var}(\varepsilon\mid x_t)+(m-a)^2$，
+因为交叉项含有 $\mathbb E[\varepsilon-m\mid x_t]=0$。因此平方误差下的最优预测为 $m$。来看它与带噪数据密度 $p_t(x_t)=\int q(x_t\mid x_0)\,dP(x_0)$ 的关系。对高斯核求导，再除以 $p_t$。噪声方差固定为正时，高斯核的导数有界，因此可以在积分号下求导。
 $$
 \nabla\ln p_t(x_t)=\int \nabla_{x_t}\ln q(x_t\mid x_0)\,\frac{q(x_t\mid x_0)}{p_t(x_t)}\,dP(x_0)
 =-\frac{\mathbb E[\varepsilon\mid x_t]}{\sqrt{1-\bar\alpha_t}}.
@@ -83,7 +85,7 @@ $$
 积分中的权重对应给定 $x_t$ 时 $x_0$ 的后验分布。因此，把最优噪声预测乘以上式中的系数，就得到带噪数据的分数。
 
 ::: example 分数的数值
-取 $\bar\alpha_2=0.72$，$x_0=2$，$x_2=1.5$，噪声为 $\varepsilon=(1.5-2\sqrt{0.72})/\sqrt{0.28}\approx-0.372$。分数 $-(1.5-2\sqrt{0.72})/0.28\approx0.704$ 等于 $-\varepsilon/\sqrt{0.28}$。它为正：密度更高的地方在更大的值那一侧。
+取 $\bar\alpha_2=0.72$，$x_0=2$，$x_2=1.5$，噪声为 $\varepsilon=(1.5-2\sqrt{0.72})/\sqrt{0.28}\approx-0.372$。条件密度 $q(x_2\mid x_0=2)$ 在该点的分数 $-(1.5-2\sqrt{0.72})/0.28\approx0.704$ 等于 $-\varepsilon/\sqrt{0.28}$。它为正：密度更高的地方在更大的值那一侧。
 ```check
 ab = Rational(18,25)
 noise = (Rational(3,2) - 2*sqrt(ab))/sqrt(1 - ab)
@@ -170,7 +172,7 @@ same(sqrt(a1)*(1 - 1)/(1 - a1), 0)
 - [ ] 网络预测的是 $x_t$
 > 各个噪声项合并成一个方差为 $1-\bar\alpha_t$ 的噪声项。
 
-? 预测噪声的网络在相差一个比例因子的意义下学到了什么？
+? 固定时刻时，平方误差下最优的噪声预测与哪个量成正比？
 - [ ] 先验
 - [x] 带噪数据的分数
 - [ ] 到先验的 KL 散度
