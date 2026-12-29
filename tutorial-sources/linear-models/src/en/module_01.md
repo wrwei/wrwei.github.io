@@ -96,7 +96,7 @@ Choosing offsets that sum to zero selects the last row. That constraint is conve
 A target $c^\mathsf T\beta$ has an unbiased estimator of the form $w^\mathsf T Y$ for every $\beta$ exactly when $c$ is in the row space of $X$. Equivalently, $c^\mathsf T v=0$ for every $v$ with $Xv=0$. Such a target is **estimable**.
 :::
 
-**Proof.** The conditional expectation of the estimator is $w^\mathsf TX\beta$. Equality with the target for every coefficient vector requires and suffices that $X^\mathsf T w=c$. This is precisely membership in the row space. Every row is orthogonal to the null space, and their dimensions add to the number of columns by [rank–nullity](../linear-algebra/module_05_EN.html#rank-nullity). Thus the row space is the full orthogonal complement of the null space.
+**Proof.** The conditional expectation of the estimator is $w^\mathsf TX\beta$. Equality with the target for every coefficient vector requires and suffices that $X^\mathsf T w=c$. This is precisely membership in the row space. The row space is orthogonal to the null space, and their dimensions add to the number of columns by [rank–nullity](../linear-algebra/module_05_EN.html#rank-nullity). Thus the row space is the full orthogonal complement of the null space.
 
 For our redundant design the difference uses $c=(0,-1,1)^\mathsf T$ with $c^\mathsf T v=0$. Assign weight $-1/3$ to each A observation and $1/3$ to each B observation to estimate it. The first coefficient alone uses $c=(1,0,0)^\mathsf T$ and fails the test. A software convention can assign it one value, yet a different convention can give an equally good fit.
 
@@ -122,7 +122,7 @@ same(w_.dot(Matrix([8,10,12,11,13,15])),13)
 ::::
 
 :::: exercise Remove one redundancy {#ex-1-2} ★★
-Impose $b_A+b_B=0$. Find the unique least-squares coefficients and the direction in which the offset difference is measured.
+Impose $b_A+b_B=0$. Find the unique least-squares coefficients and express the B-minus-A difference in terms of the B offset.
 ::: solution
 Add the fitted equations to get $2b_0=23$. Hence $(b_0,b_A,b_B)=(11.5,-1.5,1.5)$. The B-minus-A difference is twice the B offset, namely 3 N.
 ```check

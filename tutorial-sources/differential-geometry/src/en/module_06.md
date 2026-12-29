@@ -72,7 +72,7 @@ Avoid the derivative singularities of arccosine at the endpoints by using $\arcc
 :::
 
 ::: compute Compare two routes at the same latitude
-On a unit sphere choose two points at colatitude $u$ separated by a quarter turn of longitude. Their dot product is $\cos^2 u$. Compare the great-circle distance with the quarter-parallel length.
+On a unit sphere choose two points at colatitude $u$ separated by a quarter turn of longitude. Their dot product is $\cos^2 u$. Compare the great-circle distance with the length of a quarter turn along the parallel.
 ```python
 from math import acos, cos, sin, pi, radians
 
@@ -89,7 +89,7 @@ for colat in (15, 30, 45, 60, 90):
 60 1.31812 1.36035
 90 1.57080 1.57080
 ```
-At $90$ degrees the parallel is itself a great circle.
+At a colatitude of $90^\circ$ the parallel is the equator, itself a great circle.
 :::
 
 ## Exercises {#exercises}

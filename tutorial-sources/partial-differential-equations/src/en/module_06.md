@@ -7,7 +7,7 @@ lead: Reconstruct a steady temperature inside a circular plate from the values a
 goals:
   - Prove the mean value property and maximum principle
   - Derive the Poisson integral on the unit disk
-  - Compare stability of the boundary problem with instability of inward data extrapolated outwards
+  - Compare stable extension from the rim with unstable recovery of rim values from interior measurements
 ---
 
 ## At equilibrium the time derivative disappears {#harmonic}

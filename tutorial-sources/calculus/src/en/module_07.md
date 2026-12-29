@@ -1,16 +1,16 @@
 ---
 title: Rates, approximation and L'Hôpital's rule
 part: 2
-lead: Put derivatives to work. Find how fast one quantity changes from how fast another does, approximate a function by its tangent line, estimate how errors in measurements spread into results, solve equations with Newton's method, and evaluate the limits that the limit laws cannot, with L'Hôpital's rule.
+lead: Relate two rates of change, approximate a function by its tangent line and estimate how measurement errors affect a calculation. Use Newton's method to solve equations and L'Hôpital's rule to evaluate limits.
 minutes: 255
 needs: Modules 1 to 6 (the rules of differentiation, $e^x$, $\ln x$, implicit differentiation)
 goals:
   - Solve related-rates problems with a diagram, an equation that holds at every instant and the chain rule
   - Approximate a function near a point by its linearisation, use differentials, and judge how good the approximation is
   - Estimate how a measurement error spreads into a computed result, as an absolute and as a relative error
-  - Solve equations with Newton's method, explain why its correct digits roughly double, and recognise when it fails
+  - Solve equations with Newton's method, explain when the number of correct digits roughly doubles, and recognise when it fails
   - Evaluate limits of the forms $0/0$, $\infty/\infty$, $0\cdot\infty$, $\infty-\infty$, $1^\infty$, $0^0$ and $\infty^0$ with L'Hôpital's rule and logarithms
-  - Prove that logarithms grow more slowly than powers, and powers more slowly than exponentials
+  - Compare the growth of logarithms, positive powers and exponentials with bases greater than 1
 ---
 
 ## Related rates {#related-rates}
@@ -422,12 +422,12 @@ same(expand((2 + dxs)**3 - 8), 12*dxs + 6*dxs**2 + dxs**3); same(diff(x**3, x).s
 :::
 
 ::: pitfall
-$dy$ is not $\Delta y$. The differential is the change along the tangent line, $\Delta y$ the change along the curve. They are close only when $dx$ is small, and $dy$ is the one that is easy to compute, which is why it is useful.
+$dy$ is not $\Delta y$. The differential is the change along the tangent line, $\Delta y$ the change along the curve. For small $dx$ the two are usually close, and $dy$ is often easier to compute. For a linear function they agree exactly.
 :::
 
 ## Propagating measurement errors {#errors}
 
-Every measurement has an error, and whatever you compute from a measured quantity inherits an error too. Differentials estimate it: if $x$ is measured with an error $\Delta x$, then $y = f(x)$ is computed with an error
+A measurement error can affect a quantity calculated from the measurement. If $f$ is differentiable at $x$ and $\Delta x$ is small, the differential gives the following estimate for the error in $y = f(x)$.
 
 $$\Delta y \approx dy = f'(x)\,\Delta x.$$
 
@@ -435,7 +435,7 @@ $$\Delta y \approx dy = f'(x)\,\Delta x.$$
 Suppose a quantity whose true value is $x$ is measured, or computed, as $\tilde x$ (read "x tilde"). The **error** of $\tilde x$ is $\Delta x = x - \tilde x$: the true value minus the approximation, the same order as in the error $f(x) - L(x)$ of Section 7.2. The **absolute error** is $\abs{\Delta x}$. For $x \ne 0$, the **relative error** is $\abs{\Delta x}/\abs{x}$; written as a percentage, it is the **percentage error**.
 :::
 
-In practice you know neither the true value nor the error, only the measured value and a bound on the error, such as "10.0 cm, to within 0.1 cm"; you then divide the bound by the measured value. This gives a first-order estimate. For a guarantee with a positive measurement $\tilde x$ and error bound $0 < d < \tilde x$, the true value is at least $\tilde x-d$, so the relative error is at most $d/(\tilde x-d)$.
+In practice we often know only the measured value and a bound on the error, such as “10.0 cm, to within 0.1 cm”. For a non-zero measurement, divide the error bound by the absolute value of the measurement to estimate the maximum relative error. When $f'$ is continuous, we can also use the measured value in the derivative to estimate the error in $y$. For a guarantee with a positive measurement $\tilde x$ and error bound $0 < d < \tilde x$, the true value is at least $\tilde x-d$, so the relative error is at most $d/(\tilde x-d)$.
 
 ::: example The volume of a ball
 Suppose the radius of a ball is measured as 10.0 cm, with an error of at most 0.1 cm.
@@ -470,7 +470,7 @@ same(Rational(1, 100)/3, Rational(1, 300)); rounds(10*Rational(1, 300), '0.033')
 ```
 :::
 
-The same computation works for any power. If $y = c\,x^k$, with constants $c \ne 0$ and $k$, then $dy = ck\,x^{k-1}\,dx$, and dividing by $y$,
+The same computation works for any real power of a positive number. If $y = c\,x^k$ with $x > 0$ and constants $c \ne 0$ and $k$, then $dy = ck\,x^{k-1}\,dx$, and dividing by $y$,
 
 $$\frac{dy}{y} = k\,\frac{dx}{x}.$$
 
@@ -482,7 +482,7 @@ same(diff(c*x**kk, x)/(c*x**kk), kk/x)
 ```
 
 ::: pitfall
-The estimate $\Delta y \approx dy$ is a linear approximation, so it is good only for small errors. If the radius is measured 50% too large, the formula says that the volume is out by $3 \times 50\% = 150\%$, but $1.5^3 = 3.375$, so the true error is $237.5\%$. For large errors, compute $f(x + \Delta x) - f(x)$ itself.
+The estimate $\Delta y \approx dy$ is a linear approximation, so it is good only for small errors. If the radius is measured 50% too large, the formula says that the volume is out by $3 \times 50\% = 150\%$, but $1.5^3 = 3.375$, so the true error is $237.5\%$. For large errors, use the exact difference $f(x) - f(\tilde x)$ between the true and computed values.
 
 ```check
 same(3*50, 150); same(Rational(3, 2)**3, Rational(3375, 1000)); same(100*(Rational(3, 2)**3 - 1), Rational(2375, 10))
@@ -771,7 +771,7 @@ Division is slower than multiplication on most processors, so where speed matter
 
 Theorem 7.3 promises success only when $x_0$ is close enough to a root at which $f'$ is not 0 (with $f''$ continuous near it). It does not say how close is close enough, and for other starting values it promises nothing. Outside those conditions Newton's method can fail in several ways (Figure 7.4):
 
-- **A horizontal tangent.** If $f'(x_n) = 0$, the tangent line is horizontal and never meets the $x$-axis: there is no next iterate. For $f(x) = x^2 - 2$ this happens at $x_0 = 0$. If $f'(x_n)$ is merely small, the next iterate lands far away: from $x_0 = 0.1$, $x_1 = 10.05$.
+- **A horizontal tangent.** If $f(x_n) = 0$, we have already found a root. Otherwise, a horizontal tangent makes the next step impossible because it never meets the $x$-axis. For $f(x) = x^2 - 2$ at $x_0 = 0$, the tangent is $y = -2$. Even a small non-zero derivative can send the next iterate far away. Starting at $x_0 = 0.1$ gives $x_1 = 10.05$.
 - **A cycle.** For $f(x) = x^3 - 2x + 2$ from $x_0 = 0$: $f(0) = 2$ and $f'(0) = -2$, so $x_1 = 0 - 2/(-2) = 1$; then $f(1) = 1$ and $f'(1) = 1$, so $x_2 = 1 - 1 = 0$. The iterates alternate between 0 and 1 for ever, while the only real root is near $-1.769$.
 - **Running away.** The iterates move further and further from the root (Example 7.11).
 - **Leaving the domain.** For $f(x) = \ln x$ from $x_0 = 3$, $x_1 = 3 - 3\ln 3 \approx -0.296$, where $\ln$ is not defined.
@@ -880,7 +880,7 @@ $$\lim_{x\to a}\frac{f(x)}{g(x)} = \frac{f'(a)}{g'(a)}.$$
 :::
 
 ::: proof
-For $x \ne a$ in the interval, subtract $f(a) = 0$ and $g(a) = 0$, then divide the numerator and the denominator by $x - a \ne 0$:
+For $x \ne a$ in the interval with $g(x) \ne 0$, subtract $f(a) = 0$ and $g(a) = 0$, then divide the numerator and the denominator by $x - a \ne 0$:
 
 $$\frac{f(x)}{g(x)} = \frac{f(x) - f(a)}{g(x) - g(a)} = \frac{\dfrac{f(x) - f(a)}{x - a}}{\dfrac{g(x) - g(a)}{x - a}}.$$
 
@@ -1001,7 +1001,7 @@ Products, differences and powers have indeterminate forms too. As $x \to \infty$
 
 $$\frac{1}{x}\cdot x \to 1, \quad \frac{1}{x^2}\cdot x \to 0, \quad \frac{1}{x}\cdot x^2 \to \infty.$$
 
-A product of the form $0\cdot\infty$ can approach anything. The same is true of differences of the form $\infty - \infty$ and of powers of the forms $1^\infty$, $0^0$ and $\infty^0$; these are **indeterminate forms** too. The strategy for each is to rewrite the expression as a quotient of the form $0/0$ or $\infty/\infty$, and use L'Hôpital's rule.
+The forms $0\cdot\infty$, $\infty - \infty$, $1^\infty$, $0^0$ and $\infty^0$ are **indeterminate forms**. Each allows several possible limits, or no limit at all. For powers with a positive base, any finite limit must be non-negative. We often rewrite a product or difference as a quotient of the form $0/0$ or $\infty/\infty$ and apply L'Hôpital's rule. For powers, we first take logarithms.
 
 ```check
 limit_is(1/x*x, x, oo, 1); limit_is(1/x**2*x, x, oo, 0); limit_is(1/x*x**2, x, oo, oo)
@@ -1312,10 +1312,10 @@ same(2**3, 8); same(3**2, 9)
 ## What you learned {#summary}
 
 - **Related rates**: draw a diagram, find an equation that links the changing quantities at every instant, differentiate it with respect to time (each quantity is a function of $t$, so the chain rule applies), and only then substitute the values at the instant.
-- The **linearisation** $L(x) = f(a) + f'(a)(x - a)$ is the tangent line at $a$, and $f(x) \approx L(x)$ near $a$. Its error is small compared with $x - a$ (Theorem 7.1), and usually close to $\tfrac12 f''(a)(x - a)^2$. Examples: $\sqrt{4.1} \approx 2.025$, $\sin\theta \approx \theta$.
+- The **linearisation** $L(x) = f(a) + f'(a)(x - a)$ is the tangent line at $a$, and $f(x) \approx L(x)$ near $a$. Its error is small compared with $x - a$ (Theorem 7.1), and, if $f''$ is continuous near $a$, it is approximately $\tfrac12 f''(a)(x - a)^2$. Examples: $\sqrt{4.1} \approx 2.025$, $\sin\theta \approx \theta$.
 - **Differentials**: $dy = f'(x)\,dx$ is the change along the tangent line, $\Delta y$ the change along the curve, and $\Delta y \approx dy$ when $dx$ is small.
-- **Errors** propagate as $\Delta y \approx f'(x)\,\Delta x$. The relative error of $x^k$ is about $\abs{k}$ times that of $x$, so a ball's volume has three times the relative error of its radius.
-- **Newton's method** $x_{n+1} = x_n - f(x_n)/f'(x_n)$ follows tangent lines to the $x$-axis. For a twice continuously differentiable function near a root with $f'(r) \ne 0$ it converges at least quadratically, roughly doubling the correct digits at each step; for square roots, $x_{n+1} = \tfrac12(x_n + a/x_n)$. It fails at horizontal tangents, can cycle, run away or leave the domain, and is slow at multiple roots.
+- **Errors** propagate as $\Delta y \approx f'(x)\,\Delta x$. For $x > 0$ and small relative errors, the relative error of $x^k$ is about $\abs{k}$ times that of $x$. A ball's volume therefore has about three times the relative error of its radius.
+- **Newton's method** $x_{n+1} = x_n - f(x_n)/f'(x_n)$ follows tangent lines to the $x$-axis. For a twice continuously differentiable function, starting sufficiently close to a root $r$ with $f'(r) \ne 0$ gives at least quadratic convergence, roughly doubling the correct digits at each step; for square roots, $x_{n+1} = \tfrac12(x_n + a/x_n)$. Away from a root, a horizontal tangent stops the method. The iterates can also cycle, run away or leave the domain. Convergence is usually slower at multiple roots.
 - **L'Hôpital's rule**: for the forms $0/0$ and $\infty/\infty$, with $g' \ne 0$ near $a$, $\lim f/g = \lim f'/g'$ whenever the second limit exists. The simple form, $f'(a)/g'(a)$ when $f(a) = g(a) = 0$ and $g'(a) \ne 0$, follows from the definition of the derivative. Check the form before each use, and differentiate the top and the bottom separately.
 - The other **indeterminate forms**: turn $0\cdot\infty$ into a quotient, put $\infty - \infty$ over a common denominator, and take logarithms of $1^\infty$, $0^0$ and $\infty^0$. In particular $(1 + a/x)^x \to e^a$.
 - **Growth rates**: $\ln x \ll x^p \ll a^x$ for $p > 0$ and $a > 1$, though "eventually" may mean "only for very large $x$".
@@ -1759,7 +1759,7 @@ same(x*diff(x**n, x)/x**n, n)
 - [ ] $2.5$
 - [ ] $2.236$
 - [x] $2.25$
-> $x_1 = 2 - \dfrac{f(2)}{f'(2)} = 2 - \dfrac{-1}{4} = 2.25$. $1.75$ comes from a sign slip ($f(2) = -1$ is negative); $2.5$ divides by $x_0$ instead of $f'(x_0) = 2x_0$; $2.236 \approx \sqrt5$ is the root itself, which the iterates only approach.
+> $x_1 = 2 - \dfrac{f(2)}{f'(2)} = 2 - \dfrac{-1}{4} = 2.25$. $1.75$ comes from a sign slip ($f(2) = -1$ is negative); $2.5$ divides by $x_0$ instead of $f'(x_0) = 2x_0$. The value 2.236 is the root $\sqrt5$ rounded to three decimal places.
 
 ? Newton's method for $f(x) = \sqrt[3]{x}$ from $x_0 = 1$ produces
 - [x] $-2, 4, -8, \dots$: the iterates run away from the root 0

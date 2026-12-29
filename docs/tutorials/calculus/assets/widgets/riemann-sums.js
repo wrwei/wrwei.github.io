@@ -358,9 +358,9 @@ CalcWidgets.register('riemann-sums', function (root, api) {
       endsEqual = Math.abs(ya - yb) <= 1e-12 * Math.max(c.scan.top, 1e-300)
     }
     factorNote.textContent = endsEqual
-      ? t('Ratio: the previous error divided by this one, shown when n has doubled. Here f(a) = f(b), so the left and right sums are equal, and for a smooth f doubling n divides their error by about 4, not 2.',
+      ? t('Ratio: the previous error divided by this one, shown when n has doubled. Here f(a) = f(b), so the left and right sums are equal, and for a smooth f doubling n typically divides their error by about 4.',
         '比值：上一个误差除以这一个，在 n 加倍时显示。这里 f(a) = f(b)，所以左和与右和相等；对光滑的 f，n 加倍时它们的误差约缩小为原来的 1/4，而不是 1/2。')
-      : t('Ratio: the previous error divided by this one, shown when n has doubled. For a smooth f, doubling n divides the error of ' + S.rule.of + ' by about ' + S.rule.factor + '.',
+      : t('Ratio: the previous error divided by this one, shown when n has doubled. For a smooth f, doubling n typically divides the error of ' + S.rule.of + ' by about ' + S.rule.factor + '.',
         '比值：上一个误差除以这一个，在 n 加倍时显示。对光滑的 f，n 加倍时' + S.rule.name + '的误差约缩小为原来的 1/' + S.rule.factor + '。')
     P.redraw()
   }

@@ -9,7 +9,7 @@ lead: Follow each term to a worked use of it.
 - **[Estimable target](module_01_EN.html#estimable) · 可估目标.** A linear function of coefficients admitting a linear unbiased estimator.
 - **[Confounding](module_01_EN.html#confounding) · 混杂.** The design mixes contributions from factors that cannot be separated in the fitted model.
 - **[Hat matrix](module_01_EN.html#projection) · 帽子矩阵.** Orthogonal projection taking responses to least-squares fitted values.
-- **[Partial slope](module_02_EN.html#partial) · 偏回归系数.** A slope obtained after removing other design columns from response and predictor.
+- **[Partial slope](module_02_EN.html#partial) · 偏回归系数.** A slope obtained after subtracting the projections of both the response and the predictor onto the space spanned by the other design columns.
 - **[Residual degrees of freedom](module_03_EN.html#noise) · 残差自由度.** Dimension of the space perpendicular to the fitted columns.
 - **[Prediction interval](module_03_EN.html#prediction) · 预测区间.** A range calibrated to include a new response over repeated samples.
 - **[Analysis of variance](module_04_EN.html#anova) · 方差分析.** Comparison of variation explained by different fitted directions with residual variation.

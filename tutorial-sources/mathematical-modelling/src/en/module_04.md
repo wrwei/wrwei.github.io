@@ -3,7 +3,7 @@ title: Fitting a decay rate
 part: 2
 minutes: 55
 needs: Module 2, logarithms and minimising a quadratic
-lead: A pump label predicts a decay rate of 0.05 per minute. Five concentration readings give us two ways to check it. The choice of error measure affects the answer.
+lead: The pump and tank specifications predict a decay rate of 0.05 per minute. A known starting concentration and four later readings give us two ways to check it. The choice of error measure affects the answer.
 goals:
   - Derive the least squares estimate with a known initial concentration
   - Explain what changes when fitting on the log scale

@@ -15,7 +15,7 @@ Both $\sqrt2$ and $\sqrt8$ have degree two over $\mathbb Q$. Since $\sqrt8=2\sqr
 
 ### Forgetting nonreal roots
 
-The real root $\sqrt[3]2$ generates a degree-three field. Its [splitting field](module_03_EN.html#splitting) needs the other two roots and has degree six. Listing all roots before computing the degree reveals the missing step.
+The real root $\sqrt[3]2$ generates a degree-three field. The [splitting field of the cubic](module_03_EN.html#splitting) needs the other two roots and has degree six. Listing all roots before computing the degree reveals the missing step.
 
 ### Leaving coefficients unchanged when extending an embedding
 

@@ -56,7 +56,7 @@ $$
 (\omega_0^2-\omega^2+2i\gamma\omega)C=f_0.
 $$
 
-For $\gamma>0$, every free solution decays, leaving a steady oscillation with amplitude
+For $\gamma>0$, every free solution decays, leaving a steady response (constant when $\omega=0$) with amplitude
 
 $$
 |C|=\frac{f_0}{\sqrt{(\omega_0^2-\omega^2)^2+4\gamma^2\omega^2}}.
@@ -101,7 +101,7 @@ same([res_.subs(t,0),diff(res_,t).subs(t,0)],[0,0])
 
 ## Where does the input power go? {#phase}
 
-Take $\gamma>0$ again. The complex coefficient also records the delay of the displacement behind the forcing. Write $C=Ae^{-i\phi}$ with $A=|C|$. The argument $\phi$ of the denominator lies in $[0,\pi]$. This determines the quadrant even when $\omega>\omega_0$ and the real part of the denominator is negative.
+Take $\gamma>0$ again. The complex coefficient also records the delay of the displacement behind the forcing. Write $C=Ae^{-i\phi}$ with $A=|C|$. The argument $\phi$ of the complex denominator $\omega_0^2-\omega^2+2i\gamma\omega$ lies in $[0,\pi]$. This determines the quadrant even when $\omega>\omega_0$ and the real part of the denominator is negative.
 
 $$
 x_p(t)=A\cos(\omega t-\phi),\qquad

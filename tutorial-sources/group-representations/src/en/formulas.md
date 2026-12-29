@@ -1,6 +1,6 @@
 ---
 title: Formula sheet
-lead: All representations are finite-dimensional over the complex numbers and G is finite. The inner product is linear in its first argument.
+lead: All representations are finite-dimensional over the complex numbers and $G$ is finite. The inner product is linear in its first argument.
 ---
 
 ## Conventions and averaging {#actions}

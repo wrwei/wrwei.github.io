@@ -50,7 +50,7 @@ print(sorted((image(A) & image(B)) - image(A & B)))
 [0]
 [1, 4]
 ```
-The difference isolates lost witness information. Try using the identity function instead. Exercise 3 explains why no pair of sets could produce an extra output then.
+The extra outputs come from inputs that differ between the two sets. Try using the identity function instead. Exercise 3 explains why no pair of sets could produce an extra output then.
 :::
 
 ## Exercises {#exercises}
@@ -72,7 +72,7 @@ A witness in the union belongs to at least one set and places its output on the 
 :::: exercise Characterise injectivity {#ex-3-3} ★★★
 Show that $f$ preserves intersections of every pair of subsets exactly when it is injective.
 ::: solution nocheck
-The lesson gives the forward calculation for an injective map. Conversely let $f(a)=f(b)$. The images of the singletons share that output, so preservation forces the image of their intersection to be nonempty. Hence the singletons meet and $a=b$.
+The lesson shows that every injective map preserves intersections. Conversely, suppose the map preserves intersections and let $f(a)=f(b)$. The images of the singletons share that output, so preservation forces the image of their intersection to be nonempty. Hence the singletons meet and $a=b$.
 :::
 ::::
 

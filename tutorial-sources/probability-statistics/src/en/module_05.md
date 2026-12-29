@@ -43,7 +43,7 @@ For nonnegative $Y$ and $a>0$, $Y\ge a\mathbf1_{\{Y\ge a\}}$. Taking expectation
 :::
 
 ::: example Planning a sample without knowing the rate
-For a Bernoulli variable, $p(1-p)=1/4-(p-1/2)^2\le1/4$. If a five-percentage-point error must have probability at most $0.05$, it suffices to take $1/(4n\cdot0.05^2)\le0.05$, or $n\ge2000$. This conservative guarantee works for every $p$ and may use far more observations than necessary.
+For a Bernoulli variable, $p(1-p)=1/4-(p-1/2)^2\le1/4$. If the probability of an absolute error of at least five percentage points must be at most $0.05$, it suffices to take $1/(4n\cdot0.05^2)\le0.05$, or $n\ge2000$. This conservative guarantee works for every $p$ and may use far more observations than necessary.
 ```check
 same(x*(1-x),Rational(1,4)-(x-Rational(1,2))**2)
 same(1/(4*Rational(1,20)**3),2000)
@@ -55,10 +55,10 @@ same(1/(4*Rational(1,20)**3),2000)
 Suppose each of $m$ independent observations $Z_i$ is recorded $r$ times, so there are $n=mr$ rows. The recorded mean is $(r/n)\sum_i Z_i=m^{-1}\sum_i Z_i$. Its variance is $\sigma^2/m$, a factor $r$ larger than under independence of all rows. The effective sample size here is exactly the number of distinct draws. If copy counts vary, the mean instead weights each draw by its copy count and the variance needs a new calculation.
 
 ::: widget name=sampling-copies
-Set $p$ to 50% and compare 20 with 80 independent rows. Next give each draw five copies, then use a single repeated draw. Compare the probability of absolute error at least $\varepsilon$ with Chebyshev's bound, capped at one. Explain why a tolerance equal to a possible error counts that outcome.
+Set $p$ to 50% and compare 20 with 80 independent rows. Return to 20 rows and set the tolerance to 20%. Use five rows per independent draw, then fill all 20 rows with the same draw. Compare the probability of absolute error at least $\varepsilon$ with Chebyshev's bound, capped at one. Explain why a tolerance equal to a possible error counts that outcome.
 :::
 
-At $p=1/2$ with 20 independent rows and $\varepsilon=0.20$, the tail includes at most six or at least fourteen late requests. Symmetry and the binomial formula give probability about $0.11532$. With five copies per draw there are four independent readings. Now only the outcome of exactly two late readings lies strictly inside the tolerance. The tail rises to $1-\binom42/16=5/8$.
+At $p=1/2$ with 20 independent rows and $\varepsilon=0.20$, the tail includes at most six or at least fourteen late requests. Symmetry and the binomial formula give probability about $0.11532$. With five rows per draw there are four independent readings. Now only the outcome of exactly two late readings lies strictly inside the tolerance. The tail rises to $1-\binom42/16=5/8$.
 ```check
 rounds(2*sum(binomial(20,j_) for j_ in range(7))/2**20,"0.11532")
 same(1-binomial(4,2)/16,Rational(5,8))
@@ -158,7 +158,7 @@ same(1+2*summation(Rational(1,4)**k,(k,1,oo)),Rational(5,3))
 - [ ] $1/\sqrt n$
 - [x] $1/n$
 - [ ] $n$
-> Variance divides by $n$. Its square root divides by $\sqrt n$.
+> The variance of the mean is $\sigma^2/n$, so its standard error is $\sigma/\sqrt n$.
 
 ? What does Chebyshev's inequality supply?
 - [ ] An exact tail probability

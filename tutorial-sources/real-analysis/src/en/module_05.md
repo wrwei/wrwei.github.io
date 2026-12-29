@@ -93,7 +93,7 @@ If any value occurs infinitely often, take a constant subsequence. Otherwise, fo
 :::: exercise Uniform continuity on an unbounded interval {#ex-5-2} ★★
 Assume nonnegative square roots exist. Prove $\sqrt x$ is uniformly continuous on $[0,\infty)$ without dividing by a quantity near zero.
 ::: solution nocheck
-For $x\ge y\ge0$, $(\sqrt x-\sqrt y)^2\le(\sqrt x-\sqrt y)(\sqrt x+\sqrt y)=x-y$. By symmetry $\abs{\sqrt x-\sqrt y}\le\sqrt{\abs{x-y}}$, so $\delta=\varepsilon^2$ works everywhere. Compactness is sufficient and this example shows it is optional for a particular function.
+For $x\ge y\ge0$, $(\sqrt x-\sqrt y)^2\le(\sqrt x-\sqrt y)(\sqrt x+\sqrt y)=x-y$. By symmetry $\abs{\sqrt x-\sqrt y}\le\sqrt{\abs{x-y}}$, so $\delta=\varepsilon^2$ works everywhere. A continuous function can therefore be uniformly continuous even on a noncompact domain.
 :::
 ::::
 

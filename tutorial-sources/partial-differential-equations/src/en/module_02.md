@@ -106,7 +106,7 @@ Both masses equal $1/2$. The quadratic entropy integrals approach $1/4$ and $1/6
 ::: widget name=burgers-fan
 Start with $u_L=0$, $u_R=2$ and $T=1$. Predict which quantities stay fixed when you exchange the states. The upper panel shows the solution at time $T$ and the lower panel traces the characteristic paths up from time zero. The horizontal coordinate is $x$ in both.
 
-In both orders conservation places a trial jump at $x=(u_L+u_R)T/2=1$. Swapping the states reverses the sign of the quadratic entropy production, from $2/3$ to $-2/3$. For $u_L<u_R$ the admissible solution follows $u=x/t$ between the rays $x=u_Lt$ and $x=u_Rt$, so the width is $(u_R-u_L)T$. For $u_L>u_R$ the two families of characteristics would overlap. The incoming paths instead stop at a single shock. Try $u_L=1$, $u_R=-1$ for a stationary shock with moving characteristics.
+In both orders conservation places a trial jump at $x=(u_L+u_R)T/2=1$. Swapping the states reverses the sign of the trial jump’s quadratic entropy production, from $2/3$ to $-2/3$. For $u_L<u_R$ the admissible solution follows $u=x/t$ between the rays $x=u_Lt$ and $x=u_Rt$, so the width is $(u_R-u_L)T$. For $u_L>u_R$ the two families of characteristics would overlap. The incoming paths instead stop at a single shock. Try $u_L=1$, $u_R=-1$ for a stationary shock with moving characteristics.
 :::
 
 ## Exercises {#exercises}

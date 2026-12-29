@@ -12,12 +12,12 @@ goals:
 
 ## Fit a probability {#likelihood}
 
-A Bernoulli variable is one with probability $p$ and zero with probability $1-p$. Suppose we observe $k$ ones in $n>0$ independent trials with the same unknown $p$. The likelihood of a particular ordered observation is $p^k(1-p)^{n-k}$. It is a function of $p$ with the data held fixed. If we only observe the count, the binomial factor $\binom nk$ multiplies the likelihood and leaves its maximiser unchanged.
+A Bernoulli variable is one with probability $p$ and zero with probability $1-p$. Suppose we observe $k$ ones in $n>0$ independent trials with the same unknown $p\in[0,1]$. The likelihood of a particular ordered observation is $p^k(1-p)^{n-k}$. It is a function of $p$ with the data held fixed. If we only observe the count, the binomial factor $\binom nk$ multiplies the likelihood and leaves its maximiser unchanged.
 
 For $0<k<n$, the log-likelihood is $k\ln p+(n-k)\ln(1-p)$. Setting its derivative $k/p-(n-k)/(1-p)$ to zero gives $\hat p=k/n$. The second derivative is negative on $(0,1)$. If $k=0$, the likelihood $(1-p)^n$ is largest at $p=0$. If $k=n$, the likelihood $p^n$ is largest at $p=1$.
 
 ::: example Count token completions
-A fixed prompt is sampled independently ten times and the first token is $A$ seven times. The maximum-likelihood estimate of the probability of $A$ is $0.7$.
+We sample ten independent completions of a fixed prompt. Seven begin with token $A$. The maximum-likelihood estimate of the probability of $A$ is $0.7$.
 ```check
 p = symbols("p", positive=True)
 ell = 7*log(p)+3*log(1-p)
@@ -29,7 +29,7 @@ same(solve(diff(ell,p),p),[Rational(7,10)])
 
 When training a model, use training data for fitting, validation data for selecting models or settings, and held-out test data for the final evaluation. For tasks with near duplicates or many items from the same source, split by source, such as document or user. Otherwise, the reported performance may reflect memorisation of related items. If the test result is used to select another model, an independently held-out set is needed for the same kind of final comparison.
 
-Let $X_1,\ldots,X_n$ be independent scores from the same population, with variance $\sigma^2$. The mean $\bar X$ has variance $\sigma^2/n$. For $n\ge2$, replacing $\sigma$ by the sample standard deviation $s$, using denominator $n-1$ in $s^2$, gives the estimated standard error $s/\sqrt n$. The formula does not account for correlation between tokens in the same document. For independent documents, applying this formula to their mean scores weights each document equally. A token-weighted mean gives longer documents more weight. To estimate its uncertainty, resample whole documents with replacement and recompute the ratio of total score to total token count each time.
+Let $X_1,\ldots,X_n$ be independent scores from the same population, with variance $\sigma^2$. The mean $\bar X$ has variance $\sigma^2/n$. For $n\ge2$, replacing $\sigma$ by the sample standard deviation $s$, using denominator $n-1$ in $s^2$, gives the estimated standard error $s/\sqrt n$. The formula does not account for correlation between tokens in the same document. For independent documents, applying this formula to their mean scores weights each document equally. A token-weighted mean gives longer documents more weight. For independent, identically distributed documents, estimate its uncertainty by resampling whole documents with replacement and recomputing the ratio of total score to total token count each time.
 
 ::: compute Inspect a held-out mean
 For four independent document scores, print the mean and the estimated standard error. Four observations demonstrate the arithmetic and provide limited evidence about the population.

@@ -84,7 +84,7 @@ same(5-1,4)
 :::: exercise A changed transition {#ex-2-2} ★★
 Why does the first candidate need at least three presses to expose its error?
 ::: solution nocheck
-The changed transition leaves C on a 1. Reaching C needs at least two presses, first 0 and then 1. The next 1 separates the machines on $011$.
+On reading 1 in state C, the candidate stays in C while the original moves to A. Reaching C needs at least two presses, first 0 and then 1. The next 1 separates the machines on $011$.
 :::
 ::::
 

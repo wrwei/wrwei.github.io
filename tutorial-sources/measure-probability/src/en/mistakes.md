@@ -15,7 +15,7 @@ lead: Try to produce a counterexample before using an implication in reverse.
 
 **Testing a prediction only by its overall average.** The constant $E[X]$ passes the whole-space test. If the report reveals $X$, an exact prediction is available and the constant generally fails the smaller event tests. Check [measurability and all available events](module_04_EN.html#partition).
 
-**Dividing by a null event probability.** An exact continuous measurement can have probability zero. Derive a conditional version from event integrals or from the [ratio of densities](module_04_EN.html#continuous) on positive marginal density. A version's value at a single null input needs a convention.
+**Dividing by a null event probability.** An exact continuous measurement can have probability zero. Derive a conditional version from event integrals or from the [ratio of densities](module_04_EN.html#continuous) where the marginal density is positive and finite. A version's value at a single null input needs a convention.
 
 ## Which limit can be exchanged? {#limits}
 

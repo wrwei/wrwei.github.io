@@ -10,7 +10,7 @@ lead: Read the terms used in the probability, training and inference examples.
 | Token | One item from a model's vocabulary. |
 | Joint probability | Probability that events occur together. |
 | Marginal probability | Probability for an event obtained by summing or integrating over other possible outcomes. |
-| Prior and posterior | A probability before and after conditioning on observed evidence. |
+| Prior and posterior | Distributions for an unknown quantity before and after conditioning on observations. |
 | Likelihood | Probability or density of fixed observations viewed as a function of candidate parameters. |
 | Held-out data | Observations reserved for an evaluation. |
 | Standard error | Standard deviation of a sampling distribution, often estimated from observed data. |
@@ -56,8 +56,8 @@ lead: Read the terms used in the probability, training and inference examples.
 |---|---|
 | Policy | A distribution over answers or actions that a model samples from. |
 | Log-derivative trick | For $\pi>0$, the identity $\nabla\pi=\pi\,\nabla\ln\pi$, which turns the gradient of an expectation into an expectation. |
-| Baseline | A value subtracted from the reward that does not depend on the sampled answer. |
-| Advantage | A reward minus its baseline. |
+| Baseline | A reference value subtracted from the reward. An answer-independent baseline preserves the expected policy gradient. |
+| Advantage | In the single-answer example, the reward minus the baseline. The group-relative version also divides by the group standard deviation when it is positive. |
 | Importance ratio | $\pi_\theta/\pi_{\rm old}$, which reweights answers sampled from an older policy. |
 | Reference policy | The policy that a KL penalty keeps the trained policy close to. |
 | Bradley–Terry model | A model of pairwise preferences as a logistic function of a reward difference. |

@@ -56,7 +56,7 @@ Thus every class has a representative of bounded positive index. The [ideal basi
 
 ## Complete the example of six {#classnumber}
 
-For $d=-5$ the discriminant is $-20$. The bound is about $2.847$. To see it is strictly below three without rounding, use $\pi>3$ and $2\sqrt{20}=\sqrt{80}<9$. A representative must have norm one or two. The sole ideal of norm one is $R$. The [only ideal of norm two](module_05_EN.html#ex-5-3) is $P=(2,1+\sqrt{-5})$, and it is nonprincipal. Hence the class number is **exactly two**.
+For $d=-5$ the discriminant is $-20$. The bound is about $2.847$. To see it is strictly below three without rounding, use $\pi>3$ and $2\sqrt{20}=\sqrt{80}<9$. Each class therefore has at least one integral representative of norm one or two. The sole ideal of norm one is $R$. The [only ideal of norm two](module_05_EN.html#ex-5-3) is $P=(2,1+\sqrt{-5})$, and it is nonprincipal. Hence the class number is **exactly two**.
 
 In the [prime ideal decomposition of six](module_07_EN.html#six), all of $P,Q,\bar Q$ represent the same nonidentity class. A product of two of them is principal because this class has order two. Thus we can pair $P$ with $P$ and $Q$ with $\bar Q$, or pair a copy of $P$ with each of $Q,\bar Q$. The two element decompositions reflect these two ways to return to the identity class.
 
@@ -101,7 +101,7 @@ same(floor(4/pi),1)
 :::: exercise Change representatives {#ex-8-2} ★★
 For $s=\sqrt{-5}$ and $I=P=(2,1+s)$, identify $J=(1+s)I^{-1}$ and its norm. Does this choice attain the small representative bound?
 ::: solution
-Since $(1+s)=PQ$, cancellation gives $J=Q=(3,1+s)$ of norm $6/2=3$. This exceeds $2\sqrt{20}/\pi$. The proof used a least positive norm member of $I$. Here $2\in I$ has norm four, smaller than six, and gives $(2)I^{-1}=P$.
+Since $(1+s)=PQ$, cancellation gives $J=Q=(3,1+s)$ of norm $6/2=3$. This exceeds $2\sqrt{20}/\pi$. The proof used a member of $I$ of least positive norm. Here $2\in I$ has norm four, smaller than six, and gives $(2)I^{-1}=P$.
 ```check
 same(Rational(6,2),3)
 same(floor(2*sqrt(20)/pi),2)

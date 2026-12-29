@@ -119,7 +119,7 @@ For arbitrary $x$, Bessel's inequality and completeness give a limit $s$ of its 
 ## Check yourself {#quiz}
 
 ```quiz
-? What distinguishes a Hilbert space among inner product spaces?
+? Which condition is both necessary and sufficient for an inner product space to be a Hilbert space?
 - [ ] Finite dimension
 - [x] Completeness in the induced norm
 - [ ] A finite orthogonal basis

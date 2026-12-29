@@ -88,7 +88,7 @@ All words containing $01$. Until the first occurrence the transitions are unchan
 :::: exercise One extra button {#ex-1-3} ★★★
 Over $\{0,1,2\}$ must the minimum number of states for the same ending increase?
 ::: solution nocheck
-No. Redefine A to cover every prefix neither ending in 0 nor in 01. Send all states to A on 2. The three old distinguishing tests still apply, so the minimum is still three.
+No. Redefine A to cover every prefix neither ending in 0 nor in 01. Send all states to A on 2. The same three prefixes are still pairwise distinguishable, so the minimum is still three.
 :::
 ::::
 

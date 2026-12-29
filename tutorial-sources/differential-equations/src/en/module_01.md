@@ -36,7 +36,7 @@ same([T_.subs(t,j_) for j_ in (0,3,6)],[80,50,35])
 
 ## Integrate along a solution {#separation}
 
-For $y'=g(t)h(y)$ with continuous $g,h$, first record any zeros of $h$. Each gives a constant solution. On an interval where $h(y)$ never vanishes, define $H$ with derivative $H'(u)=1/h(u)$. The chain rule gives
+For $y'=g(t)h(y)$ with continuous $g,h$, first record any zeros of $h$. Each gives a constant solution. On an interval containing $t_0$ where $h(y(t))$ never vanishes, put $y_0=y(t_0)$ and define $H$ with derivative $H'(u)=1/h(u)$. The chain rule gives
 
 $$
 \frac{d}{dt}H(y(t))=\frac{y'}{h(y)}=g(t),
@@ -113,7 +113,7 @@ This geometric bound tends to zero independently of $t$. The guesses converge un
 Take $y'=2\sqrt{|y|}$ with $y(0)=0$. Separation on a positive branch gives $(\sqrt y)'=1$. Extending that branch back to its first zero gives a departure time $a$ and the formula $y=(t-a)^2$ for $t>a$. How long could the solution have stayed at zero beforehand?
 
 ::: widget name=delayed-start
-Choose a positive waiting time. Read the slopes just before departure, at departure and just after it. Check the join with a difference quotient in Exercise 3.
+Choose a waiting time $0<a<3$. Read the slopes just before departure, at departure and just after it. Check the join with a difference quotient in Exercise 3.
 :::
 
 ## Exercises {#exercises}

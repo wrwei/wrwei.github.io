@@ -55,7 +55,7 @@ Conversely, let $PA=PB$. On the line $AB$ only $M$ works. Off the line, $\triang
 Use the same compass opening at both villages, greater than half their separation. Call the intersections $U,V$. The theorem puts both points on the desired line. Drawing $UV$ with a straightedge constructs that line without measuring a midpoint or a right angle. An opening equal to $AB$ always works.
 
 ::: compute Can a triangle close?
-Count the possible positions of a hinge given two distances to a fixed base of length 8. We count a collinear position even though it gives no triangle.
+Count the possible positions of a hinge given its distances from the two endpoints of a fixed base of length 8. We count a collinear position even though it gives no triangle.
 ```python
 def positions(d, r, s):
     if d < abs(r-s) or d > r+s:
@@ -78,7 +78,7 @@ Which row describes a circle inside the other touching at one point? Explain why
 :::
 
 ::: widget name=compass
-The villages are eight units apart. Set the radius to 3, 4 and 5 in turn. In which case can the two intersections construct a line? Slide the proposed well $P$ along the dashed line. Does it have to lie on either circle?
+The villages are eight units apart. Set the radius to 3, 4 and 5 in turn. Which radius gives two distinct points through which you can draw the bisector? Slide the proposed well $P$ along the dashed line. Does it have to lie on either circle?
 :::
 
 ## Exercises {#exercises}

@@ -52,7 +52,7 @@ $$
 \sup_{\theta\in B_n}\frac{\lvert\ell_n''(\theta)-\ell_n''(\theta_0)\rvert}{n}\le\lvert\widehat\theta_n-\theta_0\rvert\frac1n\sum_i H(X_i)
 $$
 
-whenever the fitted point is in that neighbourhood. The right side tends to zero in probability because consistency multiplies an average with a finite limit. Thus the curvature estimate remains valid along the whole segment. The score vanishes at the interior maximiser. Taylor's theorem for the score now gives, at an intermediate point $\widetilde\theta_n$,
+whenever the fitted point is in that neighbourhood. The right side tends to zero in probability because the estimation error tends to zero in probability and the sample average has a finite limit. Thus the curvature estimate remains valid along the whole segment. The score vanishes at the interior maximiser. Taylor's theorem for the score now gives, at an intermediate point $\widetilde\theta_n$,
 
 $$
 \sqrt n(\widehat\theta_n-\theta_0)=\frac{\ell_n'(\theta_0)/\sqrt n}{-\ell_n''(\widetilde\theta_n)/n}.
@@ -91,7 +91,7 @@ $$
 \widehat\lambda(1\pm z/\sqrt n),\qquad\widehat\lambda\exp(\pm z/\sqrt n).
 $$
 
-For the second, apply the delta method with $g(\lambda)=\log\lambda$, whose derivative cancels the rate in the standard error, then exponentiate both endpoints. Both formulas have asymptotic coverage 95 percent. The second always gives positive limits.
+For the second, apply the delta method with $g(\lambda)=\log\lambda$, whose derivative cancels the rate in the standard error, then exponentiate both endpoints. Both formulas have asymptotic coverage 95 percent. The log-scale interval always has positive endpoints.
 ```check
 la_,nn_,ss_=symbols('la_ nn_ ss_',positive=True)
 ll_=nn_*log(la_)-la_*ss_

@@ -125,7 +125,7 @@ same([d for d in range(9) if d in degrees and d+1 in degrees],[4,5,6,7,8])
 :::
 ::::
 
-:::: exercise The square of the conductor {#ex-8-3} ★★★
+:::: exercise Powers of the conductor {#ex-8-3} ★★★
 Prove $\mathfrak m^n=t^{2n}k[t]$ as subsets of $A$ for every $n\ge1$. Deduce $\dim_k A/\mathfrak m^n$.
 ::: solution
 Products of $n$ members of $t^2k[t]$ are multiples of $t^{2n}$. Conversely $t^{2n}h=(t^2)^{n-1}(t^2h)$ is a product of $n$ members of $\mathfrak m$. Exactly the exponents from zero to $2n-1$ other than one survive, giving dimension $2n-1$.

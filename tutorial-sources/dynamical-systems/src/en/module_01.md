@@ -53,7 +53,7 @@ Inspect times $0,k,2k,\ldots,\lfloor1/\delta\rfloor k$. They march round the cir
 Every tail of an irrational rotation is itself such an orbit, so each open arc is visited infinitely often. Density alone says nothing about how often visits occur as a proportion of the elapsed time. This distinction will matter when we discuss chaos in Module 8.
 
 ::: compute Close returns with exact arithmetic
-Use rational rotations with increasing denominators to separate an early near-return from the exact period. Count steps starting at zero.
+Use rational rotations with increasing denominators to separate an early near-return from the exact period. Start at position zero and count the first update as step one.
 ```python
 from fractions import Fraction
 

@@ -5,7 +5,7 @@ minutes: 75
 needs: Conditional probability and matrix multiplication
 lead: A monitor records a buffer every second. Reconstruct a missing reading, then see how a simpler display can hide memory.
 goals:
-  - Choose a state and state a testable Markov assumption
+  - Choose a state description and formulate a testable Markov assumption
   - Calculate path, endpoint and intermediate-state probabilities
   - Detect information lost by merging states
 ---
@@ -28,13 +28,13 @@ $$
 
 There are two decisions here. The current state contains the information needed to predict the next state. The same transition rule also works at each time. If a known timetable changes the traffic each hour, the first assumption may still hold with a matrix $P_n$ that changes over time.
 
-Use the following synthetic model, with rows and columns in increasing order of occupancy. Each row is a probability distribution. A row labels the present, a column labels the future. The top right zero forbids filling an empty buffer in one step.
+Use the following synthetic model, with rows and columns in increasing order of occupancy. Each row is a probability distribution. Rows index the current state and columns index the next state. The top right zero forbids filling an empty buffer in one step.
 
 $$
 P=\begin{pmatrix}1/2&1/2&0\\1/4&1/2&1/4\\0&1/2&1/2\end{pmatrix}.
 $$
 
-Apply the multiplication rule for conditional probabilities one time at a time. Each factor involving the entire past reduces to an entry of $P$. We obtain the **path probability**
+Apply the multiplication rule for conditional probabilities one step at a time. Each factor involving the entire past reduces to an entry of $P$. We obtain the **path probability**
 
 $$
 P(X_0=i_0,\ldots,X_n=i_n)=\mu_0(i_0)\prod_{r=0}^{n-1}P_{i_r i_{r+1}}.
@@ -115,7 +115,7 @@ The columns are time, probability of being full now, and probability of having f
 Keep the empty start and set $n=3$. Change the last reading from 2 to 1. Why do the conditional and unconditional bars coincide now? Then set $n=1$ and ask for a full buffer.
 :::
 
-Every row of $P$ puts mass $1/2$ on one. If that last observation is one, each earlier state receives the same weight, so nothing changes after normalising. A full buffer after just one step from zero is impossible. There we have no conditional distribution to plot.
+Every row of $P$ assigns probability $1/2$ to state one. If the final reading is one, every possible preceding state gets the same likelihood factor, so nothing changes after normalising. A full buffer after just one step from zero is impossible. There we have no conditional distribution to plot.
 
 There is also a way to **generate** paths with a prescribed destination $j$ at time $n$. Define $h_s(i)=(P^{n-s})_{ij}$, the chance of being at $j$ at time $n$ starting from $i$ at time $s$. For $s<n$ with $P(X_s=i)>0$ and $h_s(i)>0$, the next-step law on the conditioned path is
 
@@ -181,7 +181,7 @@ same(P_*groups_,ones(3,2)/2)
 ```quiz
 ? What does a row of $P^3$ describe?
 - [ ] The distribution of the third return time
-- [x] The state after three steps from a specified start
+- [x] The distribution of the state after three steps from a specified start
 - [ ] Three independent readings
 > Matrix multiplication sums the weights of all compatible paths.
 

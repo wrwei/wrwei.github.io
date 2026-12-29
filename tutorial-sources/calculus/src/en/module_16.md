@@ -1,7 +1,7 @@
 ---
 title: Curves and vectors
 part: 5
-lead: Describe curves by a moving point and by polar coordinates, and find their slopes, lengths and areas. Then learn the language of calculus in several variables, vectors in the plane and in space, and use it to describe lines, planes and motion along a path.
+lead: Describe curves using parametric equations and polar coordinates, then find slopes, lengths and areas. Use vectors to describe lines and planes and to track the motion of a point in space.
 minutes: 270
 needs: Modules 1 to 15, especially the chain rule (Module 5), derivatives of inverse functions (Module 6), the closed interval method (Module 8), substitution (Module 10) and arc length (Module 12)
 goals:
@@ -291,11 +291,11 @@ Choose a curve and press **Play**, or move the slider. The blue curve is traced 
 
 ### Arc length {#arc-length}
 
-Module 12 defined the length of the graph of a function as the limit of the lengths of inscribed polygons, and found the formula $L = \int_a^b \sqrt{1 + f'(x)^2}\,dx$. The same polygons measure a parametric curve. Cut $[a, b]$ into $n$ equal pieces, at $a = t_0 < t_1 < \dots < t_n = b$, with $\Delta t = (b - a)/n$, and join the points $P_i = \big(f(t_i), g(t_i)\big)$ in order. With $\Delta x_i = f(t_i) - f(t_{i-1})$ and $\Delta y_i = g(t_i) - g(t_{i-1})$, the chord from $P_{i-1}$ to $P_i$ has length
+Module 12 defined the length of the graph of a function as the limit of the lengths of inscribed polygonal paths, and found the formula $L = \int_a^b \sqrt{1 + f'(x)^2}\,dx$. The same construction measures a parametric curve. Cut $[a, b]$ into $n$ equal pieces, at $a = t_0 < t_1 < \dots < t_n = b$, with $\Delta t = (b - a)/n$, and join the points $P_i = \big(f(t_i), g(t_i)\big)$ in order. With $\Delta x_i = f(t_i) - f(t_{i-1})$ and $\Delta y_i = g(t_i) - g(t_{i-1})$, the chord from $P_{i-1}$ to $P_i$ has length
 
 $$\sqrt{(\Delta x_i)^2 + (\Delta y_i)^2} = \sqrt{\Big(\frac{\Delta x_i}{\Delta t}\Big)^2 + \Big(\frac{\Delta y_i}{\Delta t}\Big)^2}\;\Delta t.$$
 
-As $\Delta t \to 0$, the two difference quotients approach $f'(t)$ and $g'(t)$, so the sum of the chords should approach an integral. The **length of the path** traced from $t = a$ to $t = b$ is the limit of the lengths of these polygons as $n \to \infty$, if the limit exists; when the path traces a curve once, it is the length of the curve.
+As $\Delta t \to 0$, the two difference quotients approach $f'(t)$ and $g'(t)$, so the sum of the chords should approach an integral. The **length of the path** traced from $t = a$ to $t = b$ is the limit of the lengths of these polygonal paths as $n \to \infty$, if the limit exists; when the path traces a curve once, it is the length of the curve.
 
 ```check
 dxq, dyq = symbols('Delta_x Delta_y', real=True)
@@ -309,14 +309,14 @@ If $f'$ and $g'$ are continuous on $[a, b]$, the length of the path $x = f(t)$, 
 $$L = \int_a^b \sqrt{\Big(\frac{dx}{dt}\Big)^2 + \Big(\frac{dy}{dt}\Big)^2}\,dt.$$
 :::
 
-**The idea of the proof.** By the Mean Value Theorem (Module 8), $\Delta x_i = f'(t_i^*)\,\Delta t$ and $\Delta y_i = g'(t_i^{**})\,\Delta t$ for some points $t_i^*$ and $t_i^{**}$ in $[t_{i-1}, t_i]$. So the polygon has length
+**The idea of the proof.** By the Mean Value Theorem (Module 8), $\Delta x_i = f'(t_i^*)\,\Delta t$ and $\Delta y_i = g'(t_i^{**})\,\Delta t$ for some points $t_i^*$ and $t_i^{**}$ in $[t_{i-1}, t_i]$. So the polygonal path has length
 
 $$\sum_{i=1}^{n} \sqrt{f'(t_i^*)^2 + g'(t_i^{**})^2}\;\Delta t.$$
 
 If $t_i^{**}$ were $t_i^*$, this would be a Riemann sum of the continuous function $\sqrt{f'(t)^2 + g'(t)^2}$, and it would approach the integral (Module 9), exactly as in Module 12. The two points may differ, but they are at most $\Delta t$ apart, so $g'(t_i^{**})$ is close to $g'(t_i^*)$ when $\Delta t$ is small. The Going deeper box makes "close" precise.
 
 ::: deeper Why the polygons approach the integral
-Let $P_n$ be the length of the polygon, and $Q_n = \sum \sqrt{f'(t_i^*)^2 + g'(t_i^*)^2}\,\Delta t$, a Riemann sum that tends to $L$ (Module 9). For any numbers $p$, $q$ and $q'$,
+Let $P_n$ be the length of the polygonal path, and $Q_n = \sum \sqrt{f'(t_i^*)^2 + g'(t_i^*)^2}\,\Delta t$, a Riemann sum that tends to $L$ (Module 9). For any numbers $p$, $q$ and $q'$,
 
 $$\Big|\sqrt{p^2 + q^2} - \sqrt{p^2 + q'^2}\Big| \le \abs{q - q'}:$$
 
@@ -702,7 +702,7 @@ steps(sqrt((3 - 1)**2 + (-1 - 2)**2 + (5 - (-1))**2), sqrt(4 + 9 + 36), sqrt(49)
 ### Vectors and their components {#components}
 
 ::: definition Vector
-A **vector** is a quantity with a length and a direction. It is drawn as an arrow; arrows with the same length and the same direction represent the same vector, wherever they start. The vector from $A(x_1, y_1, z_1)$ to $B(x_2, y_2, z_2)$ is
+A **vector** has a length and, unless it is zero, a direction. We draw it as an arrow. Arrows of equal length pointing in the same direction represent the same vector, wherever they start. The vector from $A(x_1, y_1, z_1)$ to $B(x_2, y_2, z_2)$ is
 
 $$\overrightarrow{AB} = \langle x_2 - x_1,\ y_2 - y_1,\ z_2 - z_1\rangle,$$
 
@@ -1363,7 +1363,7 @@ and every antiderivative of $\vb{r}$ is $\vb{R}(t) + \vb{C}$ for a constant vect
 same(integrate(vh, (tR, 0, 2*pi)), rh.subs(tR, 2*pi) - rh.subs(tR, 0)); same(integrate(vh, (tR, 0, 2*pi)), Matrix([0, 0, 2*pi]))
 ```
 
-The length of a space curve comes from the polygons of Section 16.2, with a third component in each chord. If $\vb{r}'$ is continuous on $[a, b]$, the length of the path $\vb{r}(t)$, $a \le t \le b$, is
+The length of a space curve comes from the polygonal paths of Section 16.2, with a third component in each chord. If $\vb{r}'$ is continuous on $[a, b]$, the length of the path $\vb{r}(t)$, $a \le t \le b$, is
 
 $$L = \int_a^b \norm{\vb{r}'(t)}\,dt = \int_a^b \sqrt{f'(t)^2 + g'(t)^2 + h'(t)^2}\,dt:$$
 
@@ -1560,13 +1560,13 @@ sqrt(2) 2*sqrt(2)*pi
 
 - A parametric curve $x = f(t)$, $y = g(t)$ is traced by a moving point. Eliminating $t$ gives an equation in $x$ and $y$, but forgets the direction and which part is traced. Examples: ellipses $x = a\cos t$, $y = b\sin t$; the cycloid $x = r(t - \sin t)$, $y = r(1 - \cos t)$; Lissajous curves.
 - The slope of a parametric curve is $\dfrac{dy}{dx} = \dfrac{dy/dt}{dx/dt}$ where $dx/dt \ne 0$: horizontal tangents where $dy/dt = 0$ and $dx/dt \ne 0$, vertical ones where $dx/dt = 0$ and $dy/dt \ne 0$. If both derivatives vanish, examine the curve separately. The length of a path is $\int_a^b \sqrt{(dx/dt)^2 + (dy/dt)^2}\,dt$, the integral of the speed; a cycloid arch is $8r$ long.
-- Polar coordinates: $x = r\cos\theta$, $y = r\sin\theta$, $r^2 = x^2 + y^2$, with $\theta$ in the right quadrant. Polar curves $r = f(\theta)$ (circles, cardioids, roses, spirals) are parametric curves with parameter $\theta$; the area they sweep out is $\tfrac12\int_\alpha^\beta r^2\,d\theta$, with limits that trace the region once.
+- Polar coordinates: $x = r\cos\theta$, $y = r\sin\theta$, $r^2 = x^2 + y^2$. For $r > 0$, choose $\theta$ to match the signs of $x$ and $y$. A negative $r$ reverses the direction. Polar curves $r = f(\theta)$ (circles, cardioids, roses, spirals) are parametric curves with parameter $\theta$; the area they sweep out is $\tfrac12\int_\alpha^\beta r^2\,d\theta$, with limits that trace the region once.
 - Vectors $\langle a_1, a_2, a_3\rangle = a_1\vb{i} + a_2\vb{j} + a_3\vb{k}$ have a length and, when nonzero, a direction. They add tip to tail and scale component by component, modelling displacements, velocities and forces.
 - The dot product $\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2 + a_3b_3$ gives angles, orthogonality ($\vb{a}\cdot\vb{b} = 0$), projections and the work of a constant force, $W = \vb{F}\cdot\vb{D}$. For nonzero vectors, $\vb{a}\cdot\vb{b} = \norm{\vb{a}}\,\norm{\vb{b}}\cos\theta$.
 - In three dimensions, the cross product $\vb{a}\times\vb{b}$ is orthogonal to $\vb{a}$ and $\vb{b}$. Its length is the area of their parallelogram: $\norm{\vb{a}}\,\norm{\vb{b}}\sin\theta$ for nonzero inputs. When nonzero it follows the right-hand rule; $\vb{b}\times\vb{a} = -\vb{a}\times\vb{b}$. Torque about a chosen point is $\vb{r}\times\vb{F}$, where $\vb{r}$ runs from that point to where the force acts.
 - A line is $\vb{r} = \vb{r}_0 + t\vb{v}$ with $\vb{v} \ne \vb{0}$; a plane is $\vb{n}\cdot(\vb{r} - \vb{r}_0) = 0$ with $\vb{n} \ne \vb{0}$, that is, $ax + by + cz = d$. A cross product of two nonparallel directions gives a normal; the distance from a point to the plane is $\abs{ax_1 + by_1 + cz_1 - d}/\sqrt{a^2 + b^2 + c^2}$.
 - Vector functions are differentiated and integrated component by component: velocity $\vb{r}'$, speed $\norm{\vb{r}'}$, acceleration $\vb{r}''$, unit tangent $\vb{T}$, length $\int_a^b \norm{\vb{r}'(t)}\,dt$.
-- A projectile without air resistance follows $\vb{r}(t) = \big\langle (v_0\cos\alpha)t, (v_0\sin\alpha)t - \tfrac12gt^2\big\rangle$; on level ground its range $v_0^2\sin 2\alpha/g$ is greatest at $45^\circ$.
+- A projectile launched from the origin without air resistance follows $\vb{r}(t) = \big\langle (v_0\cos\alpha)t, (v_0\sin\alpha)t - \tfrac12gt^2\big\rangle$; on level ground its range $v_0^2\sin 2\alpha/g$ is greatest at $45^\circ$.
 
 ## Exercises {#exercises}
 
@@ -1860,7 +1860,7 @@ vq = symbols('v', positive=True); same((wq**2*Rq).subs(wq, vq/Rq), vq**2/Rq); sa
 ::::
 
 :::: exercise The Cauchy–Schwarz inequality {#ex-16-11} ★★★
-For vectors with $n$ real components, $\vb{a} = \langle a_1, \dots, a_n\rangle$, define $\vb{a}\cdot\vb{b} = a_1b_1 + \dots + a_nb_n$ and $\norm{\vb{a}} = \sqrt{\vb{a}\cdot\vb{a}}$; the rules of the dot product in Section 16.5 hold, with the same proofs.
+For vectors with $n$ real components, $\vb{a} = \langle a_1, \dots, a_n\rangle$, define $\vb{a}\cdot\vb{b} = a_1b_1 + \dots + a_nb_n$ and $\norm{\vb{a}} = \sqrt{\vb{a}\cdot\vb{a}}$; the algebraic rules of the dot product in Section 16.5 hold, with the same proofs.
 
 - (a) Prove the **Cauchy–Schwarz inequality** $\abs{\vb{a}\cdot\vb{b}} \le \norm{\vb{a}}\,\norm{\vb{b}}$. (Hint: for $\vb{a} \ne \vb{0}$, the quadratic $q(s) = \norm{s\vb{a} + \vb{b}}^2$ is never negative.)
 - (b) Deduce the triangle inequality $\norm{\vb{a} + \vb{b}} \le \norm{\vb{a}} + \norm{\vb{b}}$.

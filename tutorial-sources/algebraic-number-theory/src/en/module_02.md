@@ -3,7 +3,7 @@ title: Algebraic integers and discriminants
 part: 1
 minutes: 85
 needs: Trace, norm, minimal polynomials and congruences
-lead: The number $(1+\sqrt5)/2$ has a denominator of two but behaves as an integer in its field. Prove exactly when half-integers belong and find a basis for the full ring.
+lead: The number $(1+\sqrt5)/2$ has a denominator of two but behaves as an integer in its field. Find out when half-integer coordinates are allowed and construct a basis for the full ring.
 goals:
   - Use monic polynomials to characterise integrality
   - Prove the integral basis formula for both congruence cases
@@ -120,7 +120,7 @@ same(4*(-5),-20)
 :::: exercise A smaller order {#ex-2-3} ★★★
 Compare $1,\sqrt5$ with $1,\omega$ from the first exercise. Why does the first pair give trace determinant twenty?
 ::: solution
-Since $\sqrt5=2\omega-1$, the change-of-column matrix has columns $(1,0)$ and $(-1,2)$. Its determinant is two. The trace determinant therefore multiplies by four from five to twenty. The pair spans $\mathbb Z[\sqrt5]$ of index two and misses $\omega$.
+Since $\sqrt5=2\omega-1$, the matrix expressing the first pair in the second basis has columns $(1,0)$ and $(-1,2)$. Its determinant is two. The trace determinant therefore multiplies by four from five to twenty. The pair spans $\mathbb Z[\sqrt5]$ of index two and misses $\omega$.
 ```check
 A=Matrix([[1,-1],[0,2]])
 B=Matrix([[2,1],[1,3]])
@@ -150,5 +150,5 @@ same((A.T*B*A).det(),20)
 - [ ] It reverses sign
 - [x] It stays fixed
 - [ ] It doubles
-> The determinant of the change matrix is squared and equals one after squaring.
+> The determinant of the change-of-basis matrix is $\pm1$, so its square is one.
 ```

@@ -70,7 +70,7 @@ same(Matrix([[1,-1],[1,1]])*Matrix([4,2]),Matrix([2,6]))
 ::::
 
 :::: exercise Redundant or inconsistent {#ex-2-2} ★★
-For which $k$ is $x+2y=3$, $2x+4y=k$ consistent? Find all solutions then.
+For which $k$ is $x+2y=3$, $2x+4y=k$ consistent? For each such value of $k$, find all solutions.
 ::: solution
 Subtract twice the first row from the second to get $0=k-6$. The system is consistent exactly when $k=6$. Then $y=t$ and $x=3-2t$ give every solution as $t$ ranges over the reals.
 ```check
@@ -83,7 +83,7 @@ same(Matrix([[1,2,3],[2,4,7]]).rref()[1],(0,2))
 :::: exercise Why row operations work {#ex-2-3} ★★★
 Explain why replacing $R_2$ by $R_2+cR_1$ cannot change the solution set.
 ::: solution
-A solution of the original equations satisfies their linear combination. Conversely, a solution of the new equations satisfies the old second equation after subtracting $cR_1$. For example, adding the first row to the second and subtracting it again restores both the coefficient and the right-hand side.
+A solution of the original equations satisfies their linear combination. Conversely, a solution of the new equations satisfies the old second equation after subtracting $cR_1$. For example, adding the first row to the second and subtracting it again restores the original coefficients and right-hand side.
 ```check
 A2=Matrix([[1,-1,2],[1,1,6]])
 E2=Matrix([[1,0],[1,1]])

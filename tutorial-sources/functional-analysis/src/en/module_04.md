@@ -39,7 +39,7 @@ Any lower endpoint indexed by $m$ is at most any upper endpoint indexed by $n$, 
 $$
 f(n)-f(m)\le C\norm{n-m}\le C(\norm{n+v}+\norm{m+v}).
 $$
-Take $\alpha$ to be the supremum of the lower endpoints, finite because they are nonempty and bounded above by the endpoint at $n=0$. For $t\ne0$, apply the bound at $m/t+v$ and multiply by $\abs t$. The case $t=0$ is given. The new norm is at most $C$ and at least $C$ by restriction.
+Take $\alpha$ to be the supremum of the lower endpoints. This set is nonempty and bounded above by the upper endpoint at $n=0$, so its supremum is finite. For $t\ne0$, apply the bound at $m/t+v$ and multiply by $\abs t$. The case $t=0$ is given. The new norm is at most $C$ and at least $C$ by restriction.
 :::
 
 ::: proof Extension to the entire space

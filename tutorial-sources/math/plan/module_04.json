@@ -2,34 +2,34 @@
   "number":4,"hours":10,
   "title":{"en":"Proof methods, induction, and invariants","zh":"证明方法、归纳法与不变式"},
   "lead":{"en":"Write arguments that cover every allowed case. Learn direct and indirect proofs, induction over numbers and structures, and separate proofs that a program returns the right result and eventually stops.","zh":"写出覆盖所有允许情形的论证。学习直接证明与间接证明、数学归纳法与结构归纳法，并分别证明程序的结果正确、程序最终会终止。"},
-  "prerequisites":{"en":"Modules 02–03: quantified statements, counterexamples, membership proofs, relations, and function contracts. Retrieve the implication–contrapositive equivalence and the definitions of equality and subset.","zh":"模块 02–03 中的量词命题、反例、集合关系的证明、关系和函数约定。回顾原命题与逆否命题的等价性，以及集合相等和子集的定义。"},
-  "outcomes":{"en":["State hypotheses and conclusions and select a valid proof method.","Write direct, contrapositive, contradiction, existence, and uniqueness arguments.","Prove statements by weak or strong induction with explicit base cases.","Use recursive definitions and structural induction without assuming the result.","Prove search partial correctness with an invariant and termination with a decreasing natural-number measure."],"zh":["明确假设与结论并选择有效证明方法。","练习直接证明、逆否证明和反证法，写出存在性和唯一性证明。","选用普通归纳法或强归纳法证明命题，并明确写出归纳基础。","利用递归定义与结构归纳，避免预先假定结果。","用不变式证明搜索的部分正确性，用递减自然数度量证明终止。"]},
+  "prerequisites":{"en":"Review quantified statements, counterexamples, membership proofs, relations and function contracts in Modules 02–03. Recall why an implication is equivalent to its contrapositive and how to define equality and inclusion for sets.","zh":"模块 02–03 中的量词命题、反例、集合关系的证明、关系和函数约定。回顾原命题与逆否命题的等价性，以及集合相等和子集的定义。"},
+  "outcomes":{"en":["State hypotheses and conclusions and select a valid proof method.","Write direct, contrapositive, contradiction, existence, and uniqueness arguments.","Prove statements by weak or strong induction with explicit base cases.","Use recursive definitions and structural induction without assuming the result.","Use an invariant to prove partial correctness of a search, then prove termination with a decreasing natural number."],"zh":["明确假设与结论并选择有效证明方法。","练习直接证明、逆否证明和反证法，写出存在性和唯一性证明。","选用普通归纳法或强归纳法证明命题，并明确写出归纳基础。","利用递归定义与结构归纳，避免预先假定结果。","用不变式证明搜索的部分正确性，用递减自然数度量证明终止。"]},
   "labs":[{"id":"lab1","file":"lab1_evidence.py"},{"id":"lab2","file":"lab2_search_invariant.py"},{"id":"lab3","file":"lab3_faulty_arguments.py"}],
   "sessions":[
     {"minutes":150,"title":{"en":"Definitions and proof choices","zh":"定义与证明选择"},"activities":[
-      {"minutes":60,"anchor":"s1","kind":"read","text":{"en":"Read Sections 1–2 and reconstruct the direct and indirect proofs.","zh":"阅读第 1–2 节，重建直接与间接证明。"}},
-      {"minutes":50,"anchor":"lab1","kind":"lab","text":{"en":"Run Lab 1 and distinguish checked evidence from proof.","zh":"运行实验 1，区分检验证据与证明。"}},
+      {"minutes":60,"anchor":"s1","kind":"read","text":{"en":"Read Sections 2–3 and reconstruct the direct and indirect proofs.","zh":"阅读第 2–3 节，重建直接与间接证明。"}},
+      {"minutes":50,"anchor":"lab1","kind":"lab","text":{"en":"Run Lab 1 and explain which claims the tests establish.","zh":"运行实验 1，区分检验证据与证明。"}},
       {"minutes":24,"anchor":"e1","kind":"exercises","text":{"en":"Complete Exercises 1–4.","zh":"完成练习 1–4。"}},
-      {"minutes":16,"anchor":"summary","kind":"review","text":{"en":"Retrieve assumptions, arbitrary inputs, and counterexample obligations.","zh":"回忆如何列出假设、选取任意输入并验证反例。"}}
+      {"minutes":16,"anchor":"summary","kind":"review","text":{"en":"Recall how to state assumptions, choose an arbitrary input and verify a counterexample.","zh":"回忆如何列出假设、选取任意输入并验证反例。"}}
     ]},
-    {"minutes":150,"title":{"en":"Existence and numerical induction","zh":"存在性与数学归纳法"},"activities":[
-      {"minutes":70,"anchor":"s3","kind":"read","text":{"en":"Read Sections 3–4 and write the induction argument yourself.","zh":"阅读第 3–4 节，自己写归纳论证。"}},
-      {"minutes":45,"anchor":"e5","kind":"exercises","text":{"en":"Complete proof Exercises 5–7.","zh":"完成证明练习 5–7。"}},
+    {"minutes":150,"title":{"en":"Existence and mathematical induction","zh":"存在性与数学归纳法"},"activities":[
+      {"minutes":70,"anchor":"s3","kind":"read","text":{"en":"Read Sections 4–5 and write the induction argument yourself.","zh":"阅读第 4–5 节，自己写归纳论证。"}},
+      {"minutes":45,"anchor":"e5","kind":"exercises","text":{"en":"Write the proofs in Exercises 5–7.","zh":"完成证明练习 5–7。"}},
       {"minutes":25,"anchor":"reading","kind":"papers","text":{"en":"Read the proof-method and induction selections.","zh":"阅读证明方法与归纳选段。"}},
       {"minutes":10,"anchor":"summary","kind":"review","text":{"en":"Name the base, hypothesis, and step without looking.","zh":"不看材料，说明归纳基础、归纳假设与归纳步骤。"}}
     ]},
     {"minutes":150,"title":{"en":"Recursive objects and failed arguments","zh":"递归对象与失败论证"},"activities":[
-      {"minutes":50,"anchor":"s5","kind":"read","text":{"en":"Read Section 5 and trace the recursive construction.","zh":"阅读第 5 节并跟踪递归构造。"}},
-      {"minutes":50,"anchor":"lab3","kind":"lab","text":{"en":"Run Lab 3; repair the missing base and missing decrease.","zh":"运行实验 3，纠正缺少基本情形和度量不递减的问题。"}},
-      {"minutes":39,"anchor":"e8","kind":"exercises","text":{"en":"Complete application Exercises 8–10.","zh":"完成应用练习 8–10。"}},
-      {"minutes":11,"anchor":"reading","kind":"papers","text":{"en":"Read structural induction and compare its constructor cases.","zh":"阅读结构归纳法的选段，比较各个构造规则对应的情形。"}}
+      {"minutes":50,"anchor":"s5","kind":"read","text":{"en":"Read Section 6 and trace the recursive construction.","zh":"阅读第 6 节并跟踪递归构造。"}},
+      {"minutes":50,"anchor":"lab3","kind":"lab","text":{"en":"Run Lab 3, supply the missing base case and correct the recursive call.","zh":"运行实验 3，纠正缺少基本情形和度量不递减的问题。"}},
+      {"minutes":39,"anchor":"e8","kind":"exercises","text":{"en":"Apply the proof methods in Exercises 8–10.","zh":"完成应用练习 8–10。"}},
+      {"minutes":11,"anchor":"reading","kind":"papers","text":{"en":"Read about structural induction and compare the cases for each constructor.","zh":"阅读结构归纳法的选段，比较各个构造规则对应的情形。"}}
     ]},
     {"minutes":150,"title":{"en":"Correctness and termination","zh":"正确性与终止"},"activities":[
-      {"minutes":40,"anchor":"s6","kind":"read","text":{"en":"Read Section 6 and operate the invariant trace.","zh":"阅读第 6 节，逐步跟踪不变式。"}},
-      {"minutes":50,"anchor":"lab2","kind":"lab","text":{"en":"Instrument the search and explain each invariant/variant check.","zh":"在搜索程序中加入检查，解释如何验证不变式和递减量。"}},
-      {"minutes":32,"anchor":"e11","kind":"exercises","text":{"en":"Diagnose Exercises 11–12.","zh":"找出练习 11–12 中的问题。"}},
-      {"minutes":15,"anchor":"quiz","kind":"quiz","text":{"en":"Complete nine choices and the written correctness argument.","zh":"完成九道选择题，并写出正确性论证。"}},
-      {"minutes":9,"anchor":"reading","kind":"papers","text":{"en":"Read the invariant selection and identify its program point.","zh":"阅读不变式选段并指出程序观察点。"}},
+      {"minutes":40,"anchor":"s6","kind":"read","text":{"en":"Read Section 7 and step through the search.","zh":"阅读第 7 节，逐步跟踪不变式。"}},
+      {"minutes":50,"anchor":"lab2","kind":"lab","text":{"en":"Trace the search and explain the checks on the invariant and the variant.","zh":"在搜索程序中加入检查，解释如何验证不变式和递减量。"}},
+      {"minutes":32,"anchor":"e11","kind":"exercises","text":{"en":"Diagnose the errors in Exercises 11–12.","zh":"找出练习 11–12 中的问题。"}},
+      {"minutes":15,"anchor":"quiz","kind":"quiz","text":{"en":"Answer nine multiple-choice questions and write the correctness argument.","zh":"完成九道选择题，并写出正确性论证。"}},
+      {"minutes":9,"anchor":"reading","kind":"papers","text":{"en":"Read the passage on invariants and identify where in the program the invariant holds.","zh":"阅读不变式选段并指出程序观察点。"}},
       {"minutes":4,"anchor":"summary","kind":"review","text":{"en":"Complete the reasoning checkpoint and next-module readiness task.","zh":"完成推理自测和下一模块的预备任务。"}}
     ]}
   ]

@@ -57,7 +57,7 @@ We used $p/q\ge1$ for every term. Each new denominator $p+q$ is at least twice t
 :::
 
 ::: compute Compare without subtracting near-equal numbers
-The signed difference of squares uses integers only. The fraction module lets us compare rigorous error bounds with no rounding.
+The signed difference of squares uses integers only. Python’s Fraction class lets us compare rigorous error bounds without rounding.
 ```python
 from fractions import Fraction
 

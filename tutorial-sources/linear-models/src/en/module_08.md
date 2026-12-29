@@ -56,7 +56,7 @@ Keep every roll and compare the lower endpoint with the threshold. Then omit eac
 
 ## A second calculation with a different null {#randomisation}
 
-Condition on which sheets were assigned to the two intermediate settings within each roll. The two remaining sheets had an independent fair choice of which received $++$ and which received $--$. Under the **sharp null** that every sheet gains exactly 2 N from this switch, subtract 2 from each observed high-long response. The resulting adjusted pair consists of the two low-short potential outcomes. Swapping assignments reverses the sign of $D_j-2$.
+Condition on which sheets were assigned to the two intermediate settings within each roll. Within each roll, either remaining sheet was equally likely to receive $++$, with the other receiving $--$. These assignments were independent across rolls. Under the **sharp null** that every sheet gains exactly 2 N from this switch, subtract 2 from each observed high-long response. The resulting adjusted pair consists of the two low-short potential outcomes. Swapping assignments reverses the sign of $D_j-2$.
 
 For a prespecified upper-tail statistic, use $\sum_j(D_j-2)$ and include ties. The observed adjusted differences are $3,1,2,4,0,2$. Five are positive. Only assignments keeping those five signs positive can be at least as extreme. The zero contributes two tied assignments out of 64, giving $p=2/64=0.03125$. Using the absolute sum for a two-sided test gives $4/64=0.0625$.
 

@@ -12,7 +12,7 @@ goals:
 
 ## Surprise and entropy {#entropy}
 
-An outcome with probability $p_i>0$ has surprise $-\log p_i$. Use the natural logarithm throughout this series, so values are in nats. Use base two instead to measure bits. Entropy averages surprise under the true distribution $p$:
+An outcome with probability $p_i>0$ has surprise $-\log p_i$. We use natural logarithms for information and loss unless otherwise stated, so the unit is the nat. Use base two instead to measure bits. Entropy averages surprise under the true distribution $p$:
 $$
 H(p)=-\sum_{i:p_i>0}p_i\ln p_i.
 $$

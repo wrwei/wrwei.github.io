@@ -12,7 +12,7 @@ goals:
 
 ## Fit the observations exactly {#interpolation}
 
-Suppose $n+1$ distinct real nodes $x_0,\ldots,x_n$ carry measured values $y_0,\ldots,y_n$. We want a polynomial $p_n$ of degree at most $n$ with $p_n(x_j)=y_j$. Build one polynomial per node that equals one there and vanishes at all the others. The **Lagrange basis** consists of
+Suppose $n+1$ distinct real nodes $x_0,\ldots,x_n$ carry measured values $y_0,\ldots,y_n$. We want a polynomial $p_n$ of degree at most $n$ with $p_n(x_j)=y_j$. Build one polynomial per node that equals one there and vanishes at all the others. The **Lagrange basis** functions $\ell_j$ and the resulting interpolant $p_n$ are
 
 $$
 \ell_j(x)=\prod_{i\ne j}\frac{x-x_i}{x_j-x_i},\qquad
@@ -144,7 +144,7 @@ same(sum(basis_),1)
 :::: exercise A linear error bound {#ex-5-2} ★★
 Interpolate $f(x)=e^x$ at 0 and 1. Bound the absolute error on the whole interval.
 ::: solution
-Here $f''(x)\le e$. The maximum of $x(1-x)$ on $[0,1]$ is $1/4$. Dividing by $2!$ gives the bound $e/8$.
+The line through $(0,1)$ and $(1,e)$ is $p_1(x)=1+(e-1)x$. Here $0<f''(x)\le e$. The maximum of $x(1-x)$ on $[0,1]$ is $1/4$. Dividing by $2!$ gives the bound $e/8$.
 ```check
 same(x*(1-x),Rational(1,4)-(x-Rational(1,2))**2)
 same(exp(1)/4/factorial(2),exp(1)/8)

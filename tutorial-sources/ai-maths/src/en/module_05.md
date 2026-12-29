@@ -12,7 +12,7 @@ goals:
 
 ## Differentiate a prediction loss {#gradient}
 
-For one example with feature vector $x$, a linear predictor gives $\hat y=w^\mathsf Tx$. The residual is $r=\hat y-y$. The derivative of the loss $r^2/2$ with respect to $r$ is $r$, and the gradient of $r$ with respect to $w$ is the column vector $x$. The chain rule gives $\nabla_w(r^2/2)=rx$. For the mean squared loss with the same factor of $1/2$, average these gradients over the examples. For a design matrix $X$ with one example per row and one feature per column, and a target vector $y$ of length $n$, this is $X^\mathsf T(Xw-y)/n$.
+For one example with feature vector $x$, a linear predictor gives $\hat y=w^\mathsf Tx$. Define the signed prediction error here as $r=\hat y-y$. The derivative of the loss $r^2/2$ with respect to $r$ is $r$, and the gradient of $r$ with respect to $w$ is the column vector $x$. The chain rule gives $\nabla_w(r^2/2)=rx$. For the mean squared loss with the same factor of $1/2$, average these gradients over the examples. For a design matrix $X$ with one example per row and one feature per column, and a target vector $y$ of length $n$, this is $X^\mathsf T(Xw-y)/n$.
 
 Gradient descent applies $w_{\rm next}=w-\eta\nabla L(w)$, with learning rate $\eta>0$. For differentiable $L$, the first-order change under a displacement $h$ is $\nabla L(w)^\mathsf T h$. Taking $h=-\eta\nabla L(w)$ gives $-\eta\|\nabla L(w)\|^2$. Where the gradient is nonzero, a sufficiently short step therefore lowers the loss. For a large step, curvature matters.
 
@@ -32,7 +32,7 @@ same((u1.dot(x1)-3)**2/2,Rational(1,2))
 
 For $L(w)=a(w-w_*)^2/2$ with $a>0$, the error $e=w-w_*$ changes to $(1-\eta a)e$ each step. For a nonzero error, its magnitude shrinks exactly when $\lvert 1-\eta a\rvert<1$, equivalently $0<\eta<2/a$. When $1<\eta a<2$, the iterate alternates across the minimiser while converging. At $\eta=2/a$ and nonzero initial error it oscillates without shrinking.
 
-For a quadratic with positive definite Hessian $H$, choose an orthonormal eigenbasis of $H$. Each error coordinate then follows the scalar rule with $a$ equal to its eigenvalue. Convergence to the minimiser from every initial point holds exactly when $0<\eta<2/\lambda_{\max}(H)$. Small eigenvalues can still leave slow directions. Deep-network losses are generally nonlinear, so this quadratic argument describes a local model near a point with positive curvature.
+For a quadratic with positive definite Hessian $H$, choose an orthonormal eigenbasis of $H$. Each error coordinate then follows the scalar rule with $a$ equal to its eigenvalue. Convergence to the minimiser from every initial point holds exactly when $0<\eta<2/\lambda_{\max}(H)$. Small eigenvalues can still leave slow directions. Deep-network losses are generally nonquadratic, so this quadratic argument describes a local model near a point with positive curvature.
 
 ::: widget name=descent
 With the diagonal curvatures 1 and 4, try learning rates 0.25, 0.5 and 0.6. Compare the paths and the two error factors at the stable step, the boundary and the unstable step.

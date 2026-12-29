@@ -43,7 +43,7 @@ $$
 \int P_\theta\{\theta\in C(X)\}\,\Pi(d\theta)=P\{\Theta\in C(X)\}=E\big[\Pi(C(X)\mid X)\big].
 $$
 
-If posterior coverage is exactly 95 percent almost surely, frequentist coverage **averaged over this prior** is 95 percent. At an individual fixed parameter it may differ greatly. For example, with the same positive beta prior every ten-item equal-tail interval has a strictly positive lower endpoint. There are eleven possible counts. For a true defect probability below the smallest such endpoint, repeated-sample coverage is zero. A [confidence interval](../statistical-inference/module_07_EN.html#invert) guarantee asks for coverage at each parameter in its scope.
+If the credible set has posterior probability exactly 95 percent almost surely, frequentist coverage **averaged over this prior** is 95 percent. At an individual fixed parameter it may differ greatly. For example, with the same positive beta prior every ten-item equal-tail interval has a strictly positive lower endpoint. There are eleven possible counts. For a true defect probability below the smallest such endpoint, repeated-sample coverage is zero. A [confidence interval](../statistical-inference/module_07_EN.html#invert) guarantee asks for coverage at each parameter in its scope.
 
 ## Which number should be reported? {#actions}
 
@@ -55,7 +55,7 @@ $$
 L(a,Y)=c_u(Y-a)_++c_o(a-Y)_+,\qquad c_u,c_o>0,\qquad z_+=\max(z,0).
 $$
 
-Underestimating costs $c_u$ per unit, overestimating costs $c_o$. Each loss is convex in the action. Its right derivative equals $c_o$ for $Y\le a$ and $-c_u$ otherwise. Its left derivative uses $Y<a$ instead. The slopes are bounded, so differentiating inside the expectation is valid by domination. The optimality condition that the left derivative be nonpositive and the right nonnegative becomes
+Each unit of underestimation costs $c_u$ and each unit of overestimation costs $c_o$. Each loss is convex in the action. Its right derivative equals $c_o$ for $Y\le a$ and $-c_u$ otherwise. Its left derivative uses $Y<a$ instead. The slopes are bounded, so differentiating inside the expectation is valid by domination. The optimality condition that the left derivative be nonpositive and the right nonnegative becomes
 
 $$
 P(Y<a\mid x)\le\frac{c_u}{c_u+c_o}\le P(Y\le a\mid x).

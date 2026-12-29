@@ -2,31 +2,31 @@
   "number": 0,
   "hours": 6,
   "title": {"en": "Optional algebra refresher", "zh": "可选代数复习"},
-  "lead": {"en": "Rebuild the arithmetic and algebra used throughout the series: fractions, signs, equations, powers, and graphs. Work through the examples until you can explain the operations.", "zh": "复习贯穿本系列的算术与代数：分数、符号、方程、乘方与图像。通过例题练习，直到能解释每一步操作。"},
+  "lead": {"en": "Review fractions, signs, equations, powers and graphs. Work through the examples until you can explain each step.", "zh": "复习贯穿本系列的算术与代数：分数、符号、方程、乘方与图像。通过例题练习，直到能解释每一步操作。"},
   "prerequisites": {"en": "Whole-number arithmetic. Use the entry diagnostic to choose the sections you need; this refresher is optional.", "zh": "只需掌握非负整数的基本运算。可根据入门诊断的结果选择复习章节。本模块为选修。"},
-  "outcomes": {"en": ["Calculate with fractions, signs, and scientific notation.", "Rearrange equations and inequalities while preserving their solutions.", "Expand and factor simple polynomials.", "Use powers, logarithms, coordinates, and slopes with their conditions."], "zh": ["进行分数、符号与科学计数法计算。", "在不改变解集的前提下变形方程与不等式。", "展开并分解简单多项式。", "说明乘方、对数、坐标和斜率的适用条件并正确使用它们。"]},
-  "planLead": {"en": "Four optional sessions of 90 minutes including handwritten practice. Skip sections only after explaining their checks. Python orientation is a separate one-hour resource.", "zh": "本模块分为四个可选的学习时段，每段 90 分钟，包含书面练习。只有能解释自测题答案时，才建议跳过相应章节。Python 入门另需一小时。"},
+  "outcomes": {"en": ["Calculate with fractions, signs, and scientific notation.", "Rearrange equations and inequalities while preserving their solutions.", "Expand and factor simple polynomials.", "State when you can use powers, logarithms, coordinates and slopes, and apply them correctly."], "zh": ["进行分数、符号与科学计数法计算。", "在不改变解集的前提下变形方程与不等式。", "展开并分解简单多项式。", "说明乘方、对数、坐标和斜率的适用条件并正确使用它们。"]},
+  "planLead": {"en": "Each of the four optional 90-minute sessions includes written practice. Skip a section if you can already explain the answers to its questions. Allow an extra hour for the separate Python primer.", "zh": "本模块分为四个可选的学习时段，每段 90 分钟，包含书面练习。只有能解释自测题答案时，才建议跳过相应章节。Python 入门另需一小时。"},
   "labs": [],
   "sessions": [
     {"minutes": 90, "title": {"en": "Fractions, signs, and proportions", "zh": "分数、符号与比例"}, "activities": [
-      {"minutes": 45, "anchor": "s1", "kind": "read", "text": {"en": "Read Sections 1–2 and reproduce the examples.", "zh": "阅读第 1–2 节并重做例题。"}},
-      {"minutes": 30, "anchor": "practice", "kind": "exercises", "text": {"en": "Work through fraction/sign tasks and create two variants.", "zh": "完成分数与符号题，并自拟两个变式。"}},
+      {"minutes": 45, "anchor": "s1", "kind": "read", "text": {"en": "Read Sections 2–3 and reproduce the examples.", "zh": "阅读第 2–3 节并重做例题。"}},
+      {"minutes": 30, "anchor": "practice", "kind": "exercises", "text": {"en": "Practise fractions and signs, then write two similar questions.", "zh": "完成分数与符号题，并自拟两个变式。"}},
       {"minutes": 15, "anchor": "s1", "kind": "review", "text": {"en": "Explain each operation without looking at a solution.", "zh": "不看答案，解释每项运算。"}}
     ]},
     {"minutes": 90, "title": {"en": "Equations and polynomials", "zh": "方程与多项式"}, "activities": [
-      {"minutes": 45, "anchor": "s3", "kind": "read", "text": {"en": "Read Sections 3–4 and their checks.", "zh": "阅读第 3–4 节及理解检查。"}},
+      {"minutes": 45, "anchor": "s3", "kind": "read", "text": {"en": "Read Sections 4–5 and their checks.", "zh": "阅读第 4–5 节及理解检查。"}},
       {"minutes": 30, "anchor": "practice", "kind": "exercises", "text": {"en": "Practise rearrangement, expansion, and factoring.", "zh": "练习整理、展开与因式分解。"}},
       {"minutes": 15, "anchor": "s3", "kind": "review", "text": {"en": "Substitute solutions back into their original equations.", "zh": "把解代回原方程检查。"}}
     ]},
     {"minutes": 90, "title": {"en": "Powers and inverse operations", "zh": "乘方与逆运算"}, "activities": [
-      {"minutes": 40, "anchor": "s5", "kind": "read", "text": {"en": "Read exponents, logarithms, and the trigonometry preview.", "zh": "阅读指数、对数与三角函数预览。"}},
-      {"minutes": 35, "anchor": "practice", "kind": "exercises", "text": {"en": "Solve exponent questions and check each domain.", "zh": "完成指数问题并检查定义域。"}},
+      {"minutes": 40, "anchor": "s5", "kind": "read", "text": {"en": "Read about exponents and logarithms, then preview trigonometry.", "zh": "阅读指数、对数与三角函数预览。"}},
+      {"minutes": 35, "anchor": "practice", "kind": "exercises", "text": {"en": "Solve the problems on exponents and check the domain in each case.", "zh": "完成指数问题并检查定义域。"}},
       {"minutes": 15, "anchor": "s5", "kind": "review", "text": {"en": "Explain when an inverse operation is permitted.", "zh": "解释何时允许逆运算。"}}
     ]},
-    {"minutes": 90, "title": {"en": "Graphs, faults, and readiness", "zh": "图像、错误与准备检查"}, "activities": [
-      {"minutes": 30, "anchor": "s6", "kind": "read", "text": {"en": "Read coordinates and slopes; draw the examples.", "zh": "阅读坐标与斜率，画出例子。"}},
-      {"minutes": 45, "anchor": "practice", "kind": "exercises", "text": {"en": "Finish the graph tasks and repair invalid manipulations.", "zh": "完成图像题并纠正错误的变形步骤。"}},
-      {"minutes": 15, "anchor": "ready", "kind": "review", "text": {"en": "Repeat the first five diagnostic tasks without guessing.", "zh": "重新解答前五道诊断题，写出推理过程，避免猜答案。"}}
+    {"minutes": 90, "title": {"en": "Graphs, common errors and a readiness check", "zh": "图像、错误与准备检查"}, "activities": [
+      {"minutes": 30, "anchor": "s6", "kind": "read", "text": {"en": "Read about coordinates and slopes and sketch the examples.", "zh": "阅读坐标与斜率，画出例子。"}},
+      {"minutes": 45, "anchor": "practice", "kind": "exercises", "text": {"en": "Finish the graph exercises and correct the algebraic errors.", "zh": "完成图像题并纠正错误的变形步骤。"}},
+      {"minutes": 15, "anchor": "ready", "kind": "review", "text": {"en": "Retry the first five diagnostic tasks and show your reasoning.", "zh": "重新解答前五道诊断题，写出推理过程，避免猜答案。"}}
     ]}
   ]
 }

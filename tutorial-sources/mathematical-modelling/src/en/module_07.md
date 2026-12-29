@@ -87,7 +87,7 @@ The four evaluations give candidates. Monotonicity rules out a worse interior po
 
 ## Local sensitivity has a different job {#local}
 
-At $B=0.3$, $k=0.05$, the derivative with respect to $B$ is about 37.4 minutes per mg/L. A change of $0.01$ mg/L therefore adds about $0.37$ minutes by linear approximation. As $B$ approaches $C_*$ from below, this derivative becomes arbitrarily large. Extrapolating the nominal derivative all the way to the threshold would predict a finite change even though the actual time diverges.
+At $B=0.3$, $k=0.05$, the derivative with respect to $B$ is about 37.4 minutes per mg/L. An increase of $0.01$ mg/L therefore adds about $0.37$ minutes by linear approximation. As $B$ approaches $C_*$ from below, this derivative becomes arbitrarily large. Extrapolating the nominal derivative all the way to the threshold would predict a finite change even though the actual time diverges.
 
 A joint calibration might rule out the worst corner. In that case the rectangular bound remains valid if it contains all feasible pairs, but it may be unnecessarily conservative. For example, a constraint that higher background comes with faster exchange would require optimising along the allowed boundary.
 

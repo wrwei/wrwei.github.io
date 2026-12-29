@@ -75,7 +75,7 @@ All three distances give the same report. Only one proves a right angle. Keep th
 ## Exercises {#exercises}
 
 :::: exercise An outside foot {#ex-3-1} ★
-$AB=10$, $BH=3$ and the order is $A,B,H$. If $CH=6$ is perpendicular to the base line, find $[ABC]$ by subtraction.
+$AB=10$, $BH=3$ and the order is $A,B,H$. If $CH$ is perpendicular to the base line and has length 6, find $[ABC]$ by subtraction.
 ::: solution
 The large triangle has area $13\cdot6/2=39$ and the part beyond $B$ has area $3\cdot6/2=9$. The difference is 30 square units.
 ```check

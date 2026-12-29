@@ -9,7 +9,7 @@ For $r=(0\ 1\ 2)$ the old reading at 0 moves to position 1. The new reading at 0
 
 ## Confusing invariant and fixed {#fixed}
 
-The [sum-zero plane](module_02_EN.html#standard) is invariant under all three-corner motions. A vector such as $(1,-1,0)$ moves inside that plane. Indeed the only vector of this plane fixed by every motion is zero, since fixed vectors have equal coordinates.
+The [sum-zero plane](module_02_EN.html#standard) is invariant under every symmetry of the triangle. A vector such as $(1,-1,0)$ moves inside that plane. Indeed the only vector of this plane fixed by every motion is zero, since fixed vectors have equal coordinates.
 
 ## Applying Schur to the whole space {#schur}
 

@@ -40,4 +40,4 @@ $$
 - [Universal introduction](module_07_EN.html#rules) takes $\Gamma\vdash\phi$ to $\Gamma\vdash\forall x\,\phi$ if $x$ occurs free in no assumption of $\Gamma$.
 - [Soundness](module_07_EN.html#soundness) gives $\Gamma\vdash\phi\Rightarrow\Gamma\models\phi$ for the stated rules.
 - [Compactness](module_08_EN.html#compactness) for countably many propositional variables means satisfiability of every finite subset implies simultaneous satisfiability of the full set.
-- [Graph colouring](module_08_EN.html#colouring) for a countable graph and fixed positive integer $k$ holds with $k$ available colours exactly when every finite induced subgraph can be coloured with those same $k$ colours.
+- A countable graph admits a [proper colouring](module_08_EN.html#colouring) with a fixed palette of $k\ge1$ colours exactly when every finite induced subgraph can be coloured with that same palette.

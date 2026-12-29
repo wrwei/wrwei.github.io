@@ -30,7 +30,7 @@ if __name__ == "__main__":
     nll = -math.log(probability)
     for tokens in (2,4):
         ppl = math.exp(nll/tokens)
-        print(f"Same raw-string probability1/16, {tokens} scored tokens: mean nats={nll/tokens:.6f}, perplexity={ppl:.6f}")
+        print(f"Same raw-string probability 1/16, {tokens} scored tokens: mean nats={nll/tokens:.6f}, perplexity={ppl:.6f}")
     print("A smaller token perplexity here reflects a different unit count, not a better raw-string probability.")
     p = .25
     print(f"Density preview: Uniform(0,.25) density=4, differential entropy nats={math.log(p):.6f}; exact-point probability=0")

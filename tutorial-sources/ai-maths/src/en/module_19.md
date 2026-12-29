@@ -38,7 +38,7 @@ same(Integer(2)**(1 - 15 - 10), Rational(1, 2**24))
 ```
 :::
 
-## Mixed precision as it is run {#mixed}
+## How mixed-precision training works {#mixed}
 
 Training in low precision runs into two problems. The first is **underflow**. Late in training many gradients are tiny, and fp16 with subnormals and rounding to nearest rounds any magnitude below half its smallest positive subnormal to zero. **Loss scaling** multiplies the loss by a factor $S$, often a power of two, before the backward pass. In exact arithmetic each gradient is multiplied by $S$. Choose $S$ large enough to rescue small gradients but small enough to keep the largest scaled magnitudes and intermediates representable. The optimiser divides the gradients by $S$ in higher precision before the update. One **dynamic loss scaling** scheme halves $S$ and skips the step when any gradient is nonfinite (infinity or NaN), and doubles $S$ after a run of clean steps. Because bf16 shares fp32's exponent range, bf16 training usually needs no loss scaling.
 

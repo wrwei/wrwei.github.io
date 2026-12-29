@@ -1,9 +1,9 @@
 ---
-title: The triangle character table
+title: The character table of the symmetric group on three letters
 part: 2
 minutes: 90
 needs: Conjugation, class functions and the regular representation
-lead: Let every symmetry of a triangle move the other symmetries by conjugation. How does this six-dimensional action differ from the regular action? Read a character table and turn its rows into projection operators.
+lead: Let the symmetries of an equilateral triangle act on the set of all six symmetries by conjugation. How does this six-dimensional action differ from the regular action? Read a character table and turn its rows into projection operators.
 goals:
   - Assemble the character table of the symmetric group on three letters
   - Use conjugacy class sizes as weights in multiplicity calculations
@@ -14,7 +14,7 @@ goals:
 
 In $S_n$, conjugation of a cycle by $h$ changes every letter $i$ to $h(i)$ without changing the cycle length. Indeed $hgh^{-1}$ sends $h(i)$ to $h(g(i))$. Each permutation splits into disjoint cycles by following its orbits, counting fixed letters as length-one cycles. Two permutations of the same cycle lengths are conjugate because a relabelling can match their cycles in order, position by position. Thus cycle type determines the conjugacy class.
 
-The triangle group $S_3$ has three classes. Write $s=(1\ 2)$ for a reflection and $r=(0\ 1\ 2)$ for a rotation. There are three transpositions, one for each pair, and two three-cycles. Write $\mathbf 1$ for the trivial representation, $\varepsilon$ for the sign and $U$ for the two-dimensional standard representation. Their rows give the **character table**.
+The symmetry group $S_3$ of the equilateral triangle has three conjugacy classes. Write $s=(1\ 2)$ for a reflection and $r=(0\ 1\ 2)$ for a rotation. There are three transpositions, one for each pair, and two three-cycles. Write $\mathbf 1$ for the trivial representation, $\varepsilon$ for the sign and $U$ for the two-dimensional standard representation. Their rows give the **character table**.
 
 | Class representative | $e$ | $s$ | $r$ |
 |---|---:|---:|---:|
@@ -64,7 +64,7 @@ Divide by the summand dimension $d_j$. The scalar is 1 for copies of type $i$ an
 
 For the triangle table this gives $P_U=(2I-\rho(r)-\rho(r^2))/3$. On the three readings, the sum $I+\rho(r)+\rho(r^2)$ is the all-ones matrix $J$. Thus $P_U=I-J/3$, exactly subtraction of the average.
 
-::: compute Count commutants directly
+::: compute Compute centraliser sizes directly
 Compute the six centraliser sizes by testing commutation. Then use one row per irreducible to extract the multiplicities.
 ```python
 from itertools import permutations

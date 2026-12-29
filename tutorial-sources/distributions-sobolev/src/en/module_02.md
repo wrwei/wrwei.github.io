@@ -58,7 +58,7 @@ On any open interval $I$, if $DT=0$ then $T$ is a constant regular distribution.
 :::
 
 ::: proof
-A test $\eta$ with integral zero has a test primitive $\Phi(x)=\int_{-\infty}^x\eta(t)\,\dd t$ after extending $\eta$ by zero. It vanishes to the left of the support and, crucially, to the right as well. Its support fits inside the interval between the outermost support points of $\eta$. Hence $\langle T,\eta\rangle=-\langle DT,\Phi\rangle=0$.
+A test $\eta$ with integral zero has a test primitive $\Phi(x)=\int_{-\infty}^x\eta(t)\,\dd t$ after extending $\eta$ by zero. It vanishes to the left of the support and, crucially, to the right as well. For nonzero $\eta$, the support of $\Phi$ lies in the closed interval joining the outermost points of the support of $\eta$. Hence $\langle T,\eta\rangle=-\langle DT,\Phi\rangle=0$.
 
 Fix one test $\theta$ of integral one in $I$. For arbitrary $\phi$ use $\eta=\phi-(\int_I\phi)\theta$. We obtain $\langle T,\phi\rangle=\langle T,\theta\rangle\int_I\phi$, the action of a constant.
 :::

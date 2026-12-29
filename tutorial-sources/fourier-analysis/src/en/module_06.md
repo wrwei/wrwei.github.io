@@ -154,7 +154,7 @@ Cauchy–Schwarz gives $\norm H_1\le\sqrt{2B}\norm H_2$. Now $u(x)=\widehat H(-x
 - [ ] The original pulse is continuous.
 - [x] The Gaussian gives a finite double absolute integral.
 - [ ] The exponential always integrates to zero.
-> The absolute value of the complex phase is one. The Gaussian supplies decay.
+> The complex exponential has modulus one. The Gaussian supplies decay.
 
 ? Which identity holds with our convention?
 - [x] $\widehat{f*g}=\widehat f\,\widehat g$

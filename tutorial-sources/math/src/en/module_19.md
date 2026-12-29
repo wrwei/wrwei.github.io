@@ -10,7 +10,7 @@ We want to minimise an objective $f(x)$ over a nonempty domain $D$. In an uncons
 
 On the open interval $(0,1)$, the function $f(x)=x$ has infimum 0. We can approach the value at will by choosing $x=1/n$ with $n>1$, yet no feasible input attains it. Similarly $e^x$ on $\mathbb R$ approaches zero as $x\to-\infty$ without ever reaching it. A continuous function on a nonempty compact domain does attain its minimum by the extreme value theorem.
 
-A local minimiser compares feasible points within some neighbourhood; it can have larger objective than another feasible region. Strict local minimality uses strict inequality for nearby distinct feasible points. A stationary point is an interior differentiable point with zero gradient and is only a candidate. A boundary minimiser may instead have a nonzero gradient, and a kink minimiser may lack a classical gradient. Section3 separates these cases, while the next module develops constraints and their boundary conditions systematically.
+A local minimiser compares feasible points within some neighbourhood; its objective value may be higher than at a feasible point farther away. Strict local minimality uses strict inequality for nearby distinct feasible points. A stationary point is an interior differentiable point with zero gradient and is only a candidate. A boundary minimiser may instead have a nonzero gradient, and a kink minimiser may lack a classical gradient. Section 4 separates these cases, while the next module develops constraints and their boundary conditions systematically.
 
 ::: worked title="A well-defined quadratic problem with a unique answer"
 Consider $f(x)=\tfrac12 x^\top Ax-b^\top x$ on $\mathbb R^2$ with
@@ -22,11 +22,11 @@ $$
 The eigenvalues of the symmetric matrix $A$ are 2 and 4, so it is positive definite. Solving $Ax_*=b$ gives $x_*=(7/8,-5/8)^\top$. Expanding $f(x_*+h)$ cancels the term linear in $h$, leaving $f(x_*+h)-f(x_*)=\tfrac12 h^\top Ah>0$ for $h\ne0$. Thus $x_*$ uniquely minimises $f$ and $f(x_*)=-19/16$. This argument certifies the solution independently of any algorithm used to find it.
 :::
 
-Objective scale matters. Multiplying f by a positive constant preserves its minimisers but scales its gradient and Hessian, so a fixed step size or gradient tolerance changes meaning. Adding a constant preserves every derivative and minimiser while altering reported objective values. Two training logs cannot be compared without their reductions and scales; a low numerical objective does not alone imply accurate parameters or good predictions. Mathematical optimisation error is also different from model generalisation, which later statistical modules address.
+Objective scale matters. Multiplying $f$ by a positive constant preserves its minimisers but scales its gradient and Hessian, so a fixed step size or gradient tolerance changes meaning. Adding a constant preserves every derivative and minimiser while altering reported objective values. Two training logs cannot be compared without their reductions and scales; a low numerical objective does not alone imply accurate parameters or good predictions. Mathematical optimisation error is also different from model generalisation, which later statistical modules address.
 
-Coordinate changes have related but distinct effects. If z=Sx for invertible S and the objective is re-expressed as g(z)=f(S⁻¹z), feasible points and minimisers correspond exactly. Euclidean gradient steps in z generally map back to a matrix-scaled update in x, not the original scalar-step gradient method. If only some terms are transformed, such as features without adjusting a penalty, the objective itself may change. Specify whether a scaling is a reparameterisation of one problem or a new modelling choice.
+Coordinate changes have related but distinct effects. If $z=Sx$ for invertible $S$ and the objective is re-expressed as $g(z)=f(S^{-1}z)$, feasible points and minimisers correspond exactly. Euclidean gradient steps in $z$ generally map back to a matrix-scaled update in $x$, not the original scalar-step gradient method. If only some terms are transformed, such as features without adjusting a penalty, the objective itself may change. Specify whether a scaling is a reparameterisation of one problem or a new modelling choice.
 
-An implementation should state its initial point, step selection, accepted objective and termination quantity. A maximum iteration count terminates an attempt; a small update, gradient norm or objective change certifies only what a theorem and tolerance contract connect to it. The labs provide counterexamples before any broad claim about practical neural-network training. Numerical success on a handful of starts does not establish an unconditional global guarantee for arbitrary nonconvex objectives.
+An implementation should state its initial point, step selection, accepted objective and termination quantity. A maximum iteration count terminates an attempt; a small update, gradient norm or objective change can certify solution accuracy only if we can bound the error in terms of that quantity. The labs provide counterexamples before any broad claim about practical neural-network training. Numerical success on a handful of starts does not establish an unconditional global guarantee for arbitrary nonconvex objectives.
 
 ::: check
 Does a finite infimum guarantee an attained minimiser? Does positive objective scaling preserve a fixed gradient-tolerance interpretation? Why state the natural domain in an unconstrained problem?
@@ -55,7 +55,7 @@ $$
 For $0<t<1$ and $x\ne y$ the last quantity subtracted is positive. Hence the squared Euclidean norm is strictly convex. The calculation also tells us the exact distance in objective value below the chord.
 :::
 
-Finite Jensen extends the two-point definition: for nonnegative weights α_i summing to one, f(Σα_i x_i)≤Σα_i f(x_i). Prove by induction: remove zero weights, combine the first k−1 points with their total weight, apply the two-point inequality with the last point, then use the induction hypothesis for the normalised earlier weights. If the earlier total is zero, only the last point contributes and equality is immediate. This is an algebraic weighted-average result here; expectations and infinite mixtures later require their own model and integrability assumptions.
+The finite form of **Jensen’s inequality** extends the two-point definition. For nonnegative weights $\alpha_i$ summing to one and points $x_i$ in the convex domain, $f(\sum_i\alpha_i x_i)\le\sum_i\alpha_i f(x_i)$. To prove this by induction for $k$ points, remove zero weights and group the first $k-1$ points into their weighted average. Apply the two-point inequality to this average and the last point, then use the induction hypothesis with the earlier weights divided by their sum. If the earlier sum is zero, only the last point contributes and equality holds. The probabilistic version for expectations needs further assumptions about the distribution and integrability.
 
 For differentiable $f$ on an open convex domain, convexity is equivalent to the supporting inequality
 
@@ -65,9 +65,9 @@ $$
 
 Indeed, convexity gives $[f(x+t(y-x))-f(x)]/t\le f(y)-f(x)$ for $0<t<1$. Let $t\downarrow0$. Conversely, suppose the supporting inequality holds for all pairs. Use it at $z=(1-t)x+ty$ to bound both $f(x)$ and $f(y)$ below. Weight those bounds by $1-t$ and $t$. The gradient terms sum to zero since $(1-t)(x-z)+t(y-z)=0$, leaving the convexity inequality.
 
-For C² f on an open convex domain, positive-semidefinite Hessian everywhere is equivalent to convexity. Along any segment, the scalar second derivative is dᵀH(x+td)d≥0, so its first derivative is nondecreasing by the mean value theorem. This supplies the supporting inequality along each segment. Conversely, convexity makes symmetric second differences f(x+td)−2f(x)+f(x−td) nonnegative; division by t² and the second-order limit yield dᵀH(x)d≥0 for every direction. A positive-semidefinite Hessian at one point alone is only local curvature information.
+A twice continuously differentiable function $f$ on an open convex domain is convex exactly when its Hessian $H$ is positive semidefinite everywhere. To see sufficiency, put $d=y-x$ and restrict $f$ to the segment $x+td$. Its second derivative is $d^\top H(x+td)d\ge0$. The mean value theorem shows that the first derivative is nondecreasing and hence that the slope of the whole chord is at least the derivative at $t=0$. This gives the supporting inequality. Conversely, convexity makes the symmetric second difference $f(x+td)-2f(x)+f(x-td)$ nonnegative for sufficiently small $t$. Divide by $t^2$ and take the limit to obtain $d^\top H(x)d\ge0$ in every direction. A positive semidefinite Hessian at one point alone gives only local curvature information.
 
-For $\mu>0$, call $f$ **strongly convex** with parameter $\mu$ if $x\mapsto f(x)-\tfrac{\mu}{2}\|x\|^2$ is convex. The supporting inequality for this modified function rearranges to
+For $\mu>0$, call $f$ **strongly convex** with parameter $\mu$ if $x\mapsto f(x)-\tfrac{\mu}{2}\|x\|^2$ is convex. For differentiable $f$ on an open convex domain, the supporting inequality for this modified function rearranges to
 
 $$
 f(y)\ge f(x)+\nabla f(x)^\top(y-x)+\tfrac{\mu}{2}\|y-x\|^2.
@@ -82,21 +82,21 @@ Convex chord inequalities, supporting tangents and a uniform strong-convexity ma
 :::
 
 ::: check
-Is every convex function smooth? Is a positive Hessian at one point a global convexity proof? What extra condition makes residual squared loss strictly convex?
+Is every convex function smooth? Is a positive Hessian at one point a global convexity proof? What extra condition makes the squared loss $\|Xw-y\|^2$ strictly convex in $w$?
 :::
 ::: answer
-Absolute value is a nonsmooth convex counterexample. A global C² convexity certificate needs a positive-semidefinite Hessian throughout the convex domain. Residual differences must distinguish every nonzero parameter displacement, equivalently X has full column rank.
+Absolute value is a nonsmooth convex counterexample. The $C^2$ criterion requires a positive semidefinite Hessian throughout the open convex domain. For squared loss, the Hessian $2X^\top X$ is positive definite if $X$ has full column rank. Otherwise a nonzero vector in its kernel gives a flat line, ruling out strict convexity.
 :::
 
 ## From stationarity to global optimality {#s3}
 
-At an interior differentiable local minimiser, every directional first-order rate is zero, so the gradient vanishes. For C² objectives, a positive-definite Hessian at a stationary point gives a strict local minimum; a negative-definite Hessian gives a maximum; an indefinite Hessian gives a saddle. These follow from the second-order model and its uniform remainder control. A semidefinite Hessian with zero directions is inconclusive: higher-order terms may decide either way. These tests classify neighbourhood behaviour, not arbitrary distant points.
+At an interior differentiable local minimiser, every directional first-order rate is zero, so the gradient vanishes. For $C^2$ objectives, a positive-definite Hessian at a stationary point gives a strict local minimum; a negative-definite Hessian gives a maximum; an indefinite Hessian gives a saddle. These follow from the second-order model and its uniform remainder control. A semidefinite Hessian with zero directions is inconclusive: higher-order terms may decide either way. These tests classify neighbourhood behaviour, not arbitrary distant points.
 
-::: worked title="Zero gradient can certify a saddle or an entire flat family"
-For f(x,y)=x²−y² at zero, gradient is zero and Hessian diag(2,−2) is indefinite. Values along the x axis increase and along the y axis decrease, so zero is a saddle. For g(x,y)=x²−2x, the Hessian diag(2,0) is singular and every(1,y) minimises globally with value−1. The zero direction is flat here, while x⁴−y⁴ has zero Hessian at its saddle. A zero-gradient report alone does not distinguish these outcomes.
+::: worked title="A stationary saddle and a whole line of minimisers"
+At the origin, $f(x,y)=x^2-y^2$ has zero gradient and an indefinite Hessian $\operatorname{diag}(2,-2)$. Moving away along the $x$ axis increases the value, whereas moving along the $y$ axis decreases it. The origin is a saddle. For $g(x,y)=x^2-2x=(x-1)^2-1$, the Hessian $\operatorname{diag}(2,0)$ is singular and every point $(1,y)$ minimises globally with value $-1$. Here one direction is flat. By contrast, $x^4-y^4$ has zero Hessian at its saddle. The gradient alone cannot distinguish these outcomes.
 :::
 
-Convexity changes the certificate. If a differentiable convex objective on an open convex domain has ∇f(x*)=0, its supporting inequality gives f(y)≥f(x*) for every feasible y, so the point is globally optimal. Every local minimiser of a convex function is also global even without differentiability: a lower distant value would force lower values on arbitrarily short segments leaving the alleged local minimum. Strict convexity makes an attained minimiser unique, since two distinct equal minima would have a strictly lower midpoint. None of these properties by itself guarantees that a minimiser exists on an open or unbounded domain.
+Convexity changes the certificate. If a differentiable convex objective on an open convex domain has $\nabla f(x_*)=0$, its supporting inequality gives $f(y)\ge f(x_*)$ for every feasible $y$, so the point is globally optimal. Every local minimiser of a convex function is also global even without differentiability: a lower distant value would force lower values on arbitrarily short segments leaving the alleged local minimum. Strict convexity makes an attained minimiser unique, since two distinct equal minima would have a strictly lower midpoint. None of these properties by itself guarantees that a minimiser exists on an open or unbounded domain.
 
 Suppose $f$ is differentiable and $\mu$-strongly convex with an unconstrained minimiser $x_*$. Add the supporting inequalities from $x$ to $x_*$ and back. Using $\nabla f(x_*)=0$ gives $\nabla f(x)^\top(x-x_*)\ge\mu\|x-x_*\|^2$. Cauchy–Schwarz yields the first bound below, with equality at $x=x_*$. For the second, put $g=\nabla f(x)$ and complete the square. The lower model $g^\top h+\mu\|h\|^2/2$ is bounded below by $-\|g\|^2/(2\mu)$, including at $h=x_*-x$.
 
@@ -106,15 +106,15 @@ $$
 
 Try $f(x)=10^{-12}(x-100)^2$. At $x=0$ the gradient magnitude is $2\times10^{-10}$, far below a tolerance of $10^{-6}$, yet the minimiser is 100 units away. With $\mu=2\times10^{-12}$ the distance bound gives exactly 100. The objective gap is only $10^{-8}$. Decide whether an application needs a small objective gap or an accurate parameter before choosing a stopping rule.
 
-For merely convex functions, small gradients need additional scale information to bound objective gap. The supporting inequality gives f(x)−f(x*)≤∇f(x)ᵀ(x−x*)≤‖∇f(x)‖‖x−x*‖. A known distance bound R supplies gap≤R‖∇f(x)‖; without R or stronger structure, the gradient norm alone does not determine a useful uniform gap certificate. Nonconvex stationary points need classification or separate global evidence instead of this convex supporting argument.
+For a differentiable convex function, we need additional information about scale to turn a small gradient into a bound on the objective gap. The supporting inequality gives $f(x)-f(x_*)\le\nabla f(x)^\top(x-x_*)\le\|\nabla f(x)\|\|x-x_*\|$. A known distance bound $R$ therefore gives $f(x)-f(x_*)\le R\|\nabla f(x)\|$. Without $R$ or stronger structure, the gradient norm alone gives no useful uniform bound. For nonconvex problems, we need to classify stationary points and seek separate evidence for global optimality.
 
-Constraints further change necessary conditions. On[0,∞), f(x)=x is minimised at zero with gradient one; feasible directions cannot point left, so the unconstrained zero-gradient condition is irrelevant. This lesson's global stationary certificate presumes an interior unconstrained minimiser and a convex domain where its supporting inequality applies. Next module will replace those assumptions with explicit constraint and multiplier conditions, rather than force a boundary optimum to have zero ordinary gradient.
+Constraints further change necessary conditions. On $[0,\infty)$, $f(x)=x$ is minimised at zero with gradient one; feasible directions cannot point left, so the unconstrained zero-gradient condition is irrelevant. This lesson's global stationary certificate presumes an interior unconstrained minimiser and a convex domain where its supporting inequality applies. Next module will replace those assumptions with explicit constraint and multiplier conditions, rather than force a boundary optimum to have zero ordinary gradient.
 
 ::: check
 When does zero gradient certify a global minimiser? Does strong convexity eliminate the need to check attainment? What converts a gradient tolerance into a distance certificate?
 :::
 ::: answer
-For a differentiable convex objective with a feasible interior zero-gradient point. Strong convexity gives uniqueness of an attained minimiser but domain and existence still need attention. A proved uniform μ>0 and an unconstrained attained minimiser give distance≤gradient norm/μ, with numerical allowances when gradients are computed approximately.
+For a differentiable convex function on an open convex domain, a zero gradient certifies a global minimum. Strong convexity gives uniqueness if a minimum exists. We still need to check attainment, especially on open domains. With a uniform strong-convexity constant $\mu>0$ and an unconstrained minimiser $x_*$, the bound $\|x-x_*\|\le\|\nabla f(x)\|/\mu$ converts a gradient tolerance into a distance bound. Include an allowance for numerical error if the gradient is approximate.
 :::
 
 ## Gradient steps, descent bounds and backtracking {#s4}
@@ -159,7 +159,7 @@ $$
 
 Descent bounds the last term by $2(f_k-f_{k+1})/L$. Rearranging gives $f_{k+1}-f_*\le (L/2)(\|e_k\|^2-\|e_{k+1}\|^2)$. Sum the first $K$ steps. The last gap is at most the average gap because the values decrease. Hence $f_K-f_*\le L\|e_0\|^2/(2K)$ for $K\ge1$.
 
-Under $\mu$-strong convexity, Section 3 gives $\|g_k\|^2\ge2\mu(f_k-f_*)$. Substitution into the descent estimate at $\eta=1/L$ gives
+Under $\mu$-strong convexity, Section 4 gives $\|g_k\|^2\ge2\mu(f_k-f_*)$. Substitution into the descent estimate at $\eta=1/L$ gives
 
 $$
 f_{k+1}-f_*\le(1-\mu/L)(f_k-f_*).
@@ -185,7 +185,7 @@ Practical line searches use a finite attempt limit and numerical tolerances. If 
 What hypotheses justify the descent lemma? Does vanishing gradient under a nonconvex descent theorem imply global optimality? Why must backtracking begin with a descent direction?
 :::
 ::: answer
-A Lipschitz gradient on the whole valid step segment supplies the bound. Vanishing gradients can approach stationary saddles or other non-global points. The strict negative directional rate is what makes sufficiently small Armijo trials succeed; an arbitrary direction lacks that argument.
+A Lipschitz gradient on the whole valid step segment supplies the bound. Iterates with vanishing gradients may approach saddles or other points that are not global minimisers. The strict negative directional rate is what makes sufficiently small Armijo trials succeed; an arbitrary direction lacks that argument.
 :::
 
 ## Quadratic eigenmodes, conditioning and coordinate scaling {#s5}
@@ -196,11 +196,11 @@ $$
 c_{i,k+1}=(1-\eta\lambda_i)c_{i,k}.
 $$
 
-Convergence for **every** starting point requires and suffices that each multiplier have magnitude below one. Since all $\lambda_i>0$, the exact interval for a constant step is $0<\eta<2/\lambda_{\max}$.
+The iterates converge to the minimiser from **every** starting point exactly when each multiplier has magnitude below one. Since all $\lambda_i>0$, the exact interval for a constant step is $0<\eta<2/\lambda_{\max}$.
 
 At $\eta=2/\lambda_{\max}$ a nonzero top component alternates in sign without shrinking. Above the boundary it grows. An initial error with no component in any unstable or neutral mode may still decay. At $\eta=0$ all errors persist. Compare the Euler factors in Module 17 with the matrix dynamics in Module 13.
 
-::: worked title="The entire step interval and its best worst-case choice"
+::: worked title="Choosing the step that minimises the worst error multiplier"
 For $A=\begin{pmatrix}3&1\\1&3\end{pmatrix}$ the extreme eigenvalues are $\mu=2$ and $L=4$. The interval is $0<\eta<0.5$. At $\eta=0.2$ the two factors are $0.6,0.2$. At $\eta=1/3$ they are $1/3,-1/3$. At $\eta=0.5$ they are $0,-1$, and at $\eta=0.55$ they are $-0.1,-1.2$. Lab 1 starts with a nonzero top component, exposing both failures. The step $1/3$ balances the endpoint magnitudes.
 :::
 
@@ -227,7 +227,7 @@ Choose a quadratic curvature preset and step size, then inspect its contour path
 :::
 
 ::: check
-Why is the strict interval necessary for every-start quadratic convergence? Can an unstable eigenmode be hidden in one trace? Does rescaling coordinates preserve the original scalar-step gradient method?
+Why is the strict interval necessary for convergence of gradient descent on this quadratic from every starting point? Can an unstable eigenmode be hidden in one trace? Does rescaling coordinates preserve the original scalar-step gradient method?
 :::
 ::: answer
 An initial error along one eigenvector isolates its multiplier. A magnitude of at least one prevents convergence to the optimum from that start. A zero initial component can hide an unstable mode. Rescaling generally gives a preconditioned update in the original coordinates.
@@ -250,7 +250,7 @@ One safeguard replaces $H$ by $H+\delta I$ with $\delta$ large enough to make it
 For $A=\begin{pmatrix}3&1\\1&3\end{pmatrix}$ and $b=(2,-1)^\top$, start at zero. First solve $3x_1=2$, giving $x_1=2/3$. The next coordinate solves $2/3+3x_2=-1$, giving $x_2=-5/9$. The optimum is $(7/8,-5/8)$. Newton reaches it in one coupled solve. A comparison of costs must account for what each iteration does.
 
 ::: figure #fig-19-4
-Gradient, coordinate and Newton methods act on the same objective with different local models and costs; curvature safeguards remain part of their contracts.
+Gradient, coordinate and Newton methods act on the same objective with different local models and costs; a Newton step also requires checks on curvature and descent.
 :::
 
 Why can the full Newton step converge **quadratically** near an interior minimiser $x_*$? Suppose in a ball around it that $H$ is $M$-Lipschitz in operator norm and $\|H(x)^{-1}\|\le B$. Write $e=x-x_*$. Integrating the derivative of the gradient along the segment and using $\nabla f(x_*)=0$ gives
@@ -259,14 +259,14 @@ $$
 x+p-x_*=H(x)^{-1}\int_0^1 [H(x)-H(x_*+te)]e\,dt.
 $$
 
-The bracket has norm at most $M(1-t)\|e\|$. Thus $\|x+p-x_*\|\le BM\|e\|^2/2$. Start inside a ball small enough that $BM\|e\|/2\le1/2$ and later iterates stay there. This argument gives no guarantee of reaching that ball from a distant starting point.
+The bracket has norm at most $M(1-t)\|e\|$. Thus $\|x+p-x_*\|\le BM\|e\|^2/2$. Start close enough that $BM\|e\|/2\le1/2$. The bound then shows that the error at least halves, keeping all later iterates inside the ball. This argument gives no guarantee of reaching that ball from a distant starting point.
 
-Termination should name the accepted accuracy quantity. Objective change can be tiny because of rounding, flat directions or step damping. A small gradient can reflect objective scaling, as Lab3 demonstrates. A small update can be manufactured by a tiny step. If strong convexity, a curvature interval or another error bound is proved, translate the computed residual into the requested distance or gap and include numerical error allowances. Otherwise report the actual residual, step and reason for stopping as evidence with its stated scope.
+Termination should name the accepted accuracy quantity. Objective change can be tiny because of rounding, flat directions or step damping. A small gradient can reflect objective scaling, as Lab 3 demonstrates. A small update can be manufactured by a tiny step. If strong convexity, a curvature interval or another error bound is proved, translate the computed residual into the requested distance or gap and include numerical error allowances. Otherwise report the actual residual, step and reason for stopping as evidence with its stated scope.
 
 Optimising a training objective also does not settle predictive usefulness. The objective may be misspecified, data may differ at evaluation, and a mathematically global training minimiser can generalise poorly. Those are later modelling and statistical questions. Here the complete outcome is the ability to derive a method's update, check its domain and curvature assumptions, and distinguish a proved convergence statement from a finite numerical trace or useful heuristic.
 
 ::: worked title="A descending sequence with no finite destination"
-Can exact gradient descent with a fixed, safe step drive the gradient to zero while the iterates escape to infinity? Consider the loss for a single positive observation in logistic regression. If its logit is $x$, then the loss is $f(x)=\log(1+e^{-x})$. This function is positive at every finite point. The smallest possible loss in the limit is zero, approached by sending $x$ to positive infinity.
+Can exact gradient descent with a fixed, safe step drive the gradient to zero while the iterates escape to infinity? Consider the loss for a single positive observation in logistic regression. If its raw prediction score (logit) is $x$, then the loss is $f(x)=\log(1+e^{-x})$. This function is positive at every finite point. The smallest possible loss in the limit is zero, approached by sending $x$ to positive infinity.
 
 Differentiate twice and put $r=e^x$. The first derivative is negative everywhere. The second derivative is positive and uniformly bounded because $(1+r)^2-4r=(1-r)^2\ge0$. Thus the function is strictly convex and a global smoothness constant is $1/4$.
 
@@ -298,28 +298,28 @@ Negative curvature can give $g^\top p>0$, making the proposed direction uphill. 
 | A descent direction permits every finite step. | Control the whole step and domain. |
 | The boundary step $2/L$ always converges for the quadratic. | A top component can oscillate without decay. |
 | One successful start proves stability. | Unexcited unstable modes can be hidden. |
-| Newton always moves toward a minimum. | Indefinite curvature can produce an uphill direction. |
+| Newton always moves towards a minimum. | Indefinite curvature can produce an uphill direction. |
 | Small movement or gradient always means accurate parameters. | Scaling, damping and flatness can defeat that interpretation. |
 
 ## Three reproducible labs {#labs}
 
-### Lab1 · Exact quadratic modes and a Newton solve {#lab1}
+### Lab 1 · Exact quadratic modes and a Newton solve {#lab1}
 
 {{LAB:lab1}}
 
-Derive the optimum, eigenvalues and each multiplier before running. Explain the boundary's persistent top mode, the oversized step's growth and the exact quadratic Newton result. The finite trace illustrates the already derived all-start interval; it does not substitute for that proof.
+Derive the optimum, eigenvalues and each multiplier before running. Explain the boundary's persistent top mode, the oversized step's growth and the exact quadratic Newton result. The finite trace illustrates the interval just proved valid for all starts; it does not substitute for that proof.
 
-### Lab2 · Curvature conditioning and coordinates {#lab2}
+### Lab 2 · Curvature, conditioning and coordinates {#lab2}
 
 {{LAB:lab2}}
 
 Predict the slow factor for a step of $0.01$, the balanced factors for $2/101$ and the unstable factor for $0.1$. Verify that the transformed Hessian is the identity and map the update back. Which matrix multiplies the original gradient?
 
-### Lab3 · Singular non-descent and stopping faults {#lab3}
+### Lab 3 · Singular Hessians, non-descent directions and stopping errors {#lab3}
 
 {{LAB:lab3}}
 
-Distinguish a minimum-norm direction from the resulting flat-family minimiser. Check the nonconvex Newton directional sign, the safeguarded Armijo acceptance, and the scaled objective's distance certificate. Explain which error criterion a small objective gap could satisfy even while parameters remain far from their target.
+Compare the minimum-norm step with the minimiser it reaches. For the nonconvex example, check the sign of $g^\top p$ and verify that the replacement step passes the Armijo test. Derive the distance bound for the scaled objective. Explain which error criterion a small objective gap could satisfy even while parameters remain far from their target.
 
 ## Fourteen exercises with full solutions {#exercises}
 
@@ -368,7 +368,7 @@ Set $d=y-x$ and $\phi(t)=f(x+td)-f(x)-t\nabla f(x)^\top d-Lt^2\|d\|^2/2$. Cauchy
 :::
 
 ::: exercise #e7 level=2 kind=proof minutes=15
-Prove the SPD quadratic error recurrence and its necessary and sufficient every-start step interval.
+Prove the error recurrence for gradient descent on a quadratic with a symmetric positive-definite Hessian. Derive the exact interval of step sizes giving convergence from every starting point.
 :::
 ::: solution
 Since $Ax_*=b$, the gradient is $Ae$ and $e_{\rm new}=(I-\eta A)e$. In an orthonormal eigenbasis each coefficient is multiplied by $1-\eta\lambda_i$. Each magnitude must be below one, since we can start along any single eigenvector. This condition is also sufficient, by $\|e_k\|\le\rho^k\|e_0\|$ with $\rho=\max_i|1-\eta\lambda_i|$. Intersecting all the intervals gives $0<\eta<2/\lambda_{\max}$.
@@ -396,7 +396,7 @@ We get $g=-0.596$, $H=-5.88$, $p=-g/H\approx-0.101360544$ and $gp\approx0.060410
 :::
 
 ::: exercise #e11 level=2 kind=diagnosis minutes=12
-A quadratic with Hessian eigenvalues $1,100$ converges at $\eta=0.1$ when the starting error contains only the first mode. Can we conclude that every start works?
+Gradient descent on a quadratic with Hessian eigenvalues $1,100$ converges at $\eta=0.1$ when the starting error contains only the first mode. Can we conclude that every start works?
 :::
 ::: solution
 The first factor is $0.9$, but the second is $-9$. The experiment never excites the second mode. Any nonzero second component grows. The interval valid for every start is $0<\eta<0.02$.
@@ -430,12 +430,12 @@ By symmetry the column space is $(\ker A)^\perp$. If $b$ lies outside it, choose
 - [x] The lower bound need not be attained
 - [ ] A minimiser necessarily exists
 - [ ] Every stationary point is global
-> Domain and attainment are separate. x² on positive inputs approaches zero without a feasible minimiser.
+> Domain and attainment are separate. $x^2$ on positive inputs approaches zero without a feasible minimiser.
 
 ? Does convexity imply smoothness?
 - [ ] Always
 - [x] No; absolute value is convex with a kink
-- [ ] Only if the function is plotted
+- [ ] Yes, on any bounded interval
 > Convexity is a segment inequality, while differentiability is a local regularity property.
 
 ? When does an interior zero gradient certify global optimality here?
@@ -451,30 +451,30 @@ By symmetry the column space is $(\ker A)^\perp$. If $b$ lies outside it, choose
 > The coefficient $\eta(1-L\eta/2)$ is positive on this interval. The bound is sharp for a positive-definite quadratic when $L$ is the largest Hessian eigenvalue.
 
 ? An unstable mode is absent from one initial error. What can happen?
-- [ ] That absence proves all-start stability
+- [ ] That absence proves stability from every starting point
 - [x] The trace can converge while the universal guarantee fails
 - [ ] The eigenvalue disappears from the objective
 > Initial excitation and method stability are different properties.
 
-? Positive objective scaling changes what?
+? What changes when you multiply the objective by a positive constant?
 - [ ] The set of minimisers necessarily changes
 - [ ] Every suitable step and derivative tolerance stays the same
-- [x] Gradient/Hessian scales and associated step/tolerance interpretations
+- [x] The gradient and Hessian scale, changing how step sizes and stopping tolerances should be interpreted
 > Positive scaling preserves minimisers but rescales derivative information used by an algorithm.
 
 ? A Newton direction has $g^\top p>0$. What follows locally?
 - [x] It is an uphill direction and needs a safeguard
 - [ ] Every full step is globally optimal
 - [ ] An indefinite Hessian is automatically convex
-> Newton solves a local stationary quadratic model; it need not point toward a minimum when curvature is indefinite.
+> Newton solves a local stationary quadratic model; it need not point towards a minimum when curvature is indefinite.
 
-? A minimum-norm Newton direction on a flat quadratic implies what?
+? What can you conclude from a minimum-norm Newton step on a flat quadratic?
 - [ ] The resulting minimiser must have minimum norm
 - [x] Only the selected step has that norm property; flat starting coordinates may remain
 - [ ] The Hessian is invertible
 > In Lab 3 the step $(1,0)$ takes $(0,5)$ to $(1,5)$. There are infinitely many minimisers.
 
-? A very small gradient establishes parameter accuracy when what is supplied?
+? What additional information lets us use a small gradient to certify parameter accuracy?
 - [ ] No other information
 - [ ] A very small applied update alone
 - [x] A valid error bound with its scale and problem assumptions
@@ -482,7 +482,7 @@ By symmetry the column space is $(\ker A)^\perp$. If $b$ lies outside it, choose
 ```
 
 <div class="free-response" data-free-response data-key="math-series:m19:q10">
-<label for="q10-response">10. Derive the SPD quadratic error recurrence, its every-start step interval and one norm bound. Then explain why a nonconvex zero-gradient report or a small scaled gradient does not supply the same global accuracy certificate.</label>
+<label for="q10-response">10. For a quadratic with a symmetric positive-definite Hessian, derive the gradient descent error recurrence, the step interval for convergence from every start and a norm bound. Then explain why a nonconvex zero-gradient report or a small scaled gradient does not supply the same global accuracy certificate.</label>
 <textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="State curvature, eigenmodes, strict bounds, excitation and the requested error quantity."></textarea>
 <label class="self-check" id="q10-review"><input type="checkbox"> I separated objective assumptions, finite traces and termination certificates.</label>
 </div>
@@ -491,32 +491,32 @@ By symmetry the column space is $(\ker A)^\perp$. If $b$ lies outside it, choose
 For symmetric positive-definite $A$ with $Ax_*=b$, the error satisfies $e_{k+1}=(I-\eta A)e_k$. The factors $1-\eta\lambda_i$ all have magnitude less than one exactly for $0<\eta<2/\lambda_{\max}$. With $\rho=\max_i|1-\eta\lambda_i|$, we have $\|e_k\|\le\rho^k\|e_0\|$. At the upper boundary a top mode can persist. A trace missing this mode cannot test it. Nonconvex stationary points may be saddles. For a strongly convex objective, the bound $\|g\|/\mu$ depends on the scale of the gradient and the strong-convexity constant together.
 :::
 
-## Reading with a purpose {#reading}
+## Guided reading {#reading}
 
 Use convex-function and unconstrained-minimisation selections in the authors' [Convex Optimization companion](https://web.stanford.edu/~boyd/cvxbook/). The proofs above derive the particular supporting, descent and spectral bounds used by this lesson, and its labs make each numerical convention explicit.
 
 | When | Selection and question |
 |---|---|
-| Session1 · 20 minutes | Convexity and supporting inequalities: what is global, what is local, and which regularity is required? |
-| Session4 · 20 minutes | Unconstrained methods and line search: what makes a direction descend, a step acceptable and a stopping quantity interpretable? |
+| Session 1 · 20 minutes | Convexity and supporting inequalities: what is global, what is local, and which regularity is required? |
+| Session 4 · 20 minutes | Unconstrained methods and line search: what makes a direction descend, a step acceptable and a stopping quantity interpretable? |
 
-## Retrieval exit task and next step {#summary}
+## Review and next steps {#summary}
 
-Prove a convex example and a local-to-global certificate, derive the Lipschitz-gradient decrease bound, and analyse each quadratic eigenmode. Contrast gradient, cyclic coordinate and Newton updates with their costs and safeguards.
+Prove that a chosen function is convex and that every local minimum of a convex function is global, derive the Lipschitz-gradient decrease bound, and analyse each quadratic eigenmode. Contrast gradient, cyclic coordinate and Newton updates with their costs and safeguards.
 
-**Exit task.** For $A=\operatorname{diag}(1,100)$ derive the interval $0<\eta<0.02$, the balanced step $2/101$ and its norm factor $99/101$. Why can $\eta=0.1$ work for a first-mode-only start? How does coordinate scaling change the update?
+**Exit task:** For $A=\operatorname{diag}(1,100)$ derive the interval $0<\eta<0.02$, the balanced step $2/101$ and its norm factor $99/101$. Why can $\eta=0.1$ work for an initial error along the first eigenvector? How does coordinate scaling change the update?
 
 **Ready to move on:** you can connect optimisation behaviour to stated objective, domain and curvature assumptions. Constrained optimisation next adds feasible directions, multipliers, KKT conditions and dual bounds. See the [course overview](index.html).
 
-## Notation and bilingual terminology {#terms}
+## Notation and bilingual terms {#terms}
 
 | Term or notation | Meaning | 中文 |
 |---|---|---|
-| Infimum / minimiser | Greatest lower bound / feasible attaining point | 下确界、极小点 |
+| Infimum / minimiser | Greatest lower bound / feasible point attaining the minimum | 下确界、极小点 |
 | Convex / strict / strong | Chord inequality / strict chords / uniform quadratic margin | 凸、严格凸、强凸 |
-| L / μ | Gradient smoothness bound / strong-convexity margin | 光滑常数、强凸常数 |
-| η / Armijo | Step scale / sufficient-decrease acceptance | 步长、充分下降 |
-| ρ / κ | Worst mode magnitude / curvature ratio | 收缩因子、条件数 |
+| $L$ / $\mu$ | Gradient smoothness bound / strong-convexity margin | 光滑常数、强凸常数 |
+| $\eta$ / Armijo | Step scale / sufficient-decrease acceptance | 步长、充分下降 |
+| $\rho$ / $\kappa$ | Worst mode magnitude / curvature ratio | 收缩因子、条件数 |
 | Preconditioning | Matrix-scaled update under a chosen coordinate metric | 预条件 |
 | Newton / coordinate step | Coupled curvature solve / one-coordinate minimisation | 牛顿、坐标下降 |
-| gᵀp / termination | Directional rate / stated finite stopping decision | 方向变化率、终止 |
+| $g^\top p$ / termination | Directional rate / stated finite stopping decision | 方向变化率、终止 |

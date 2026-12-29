@@ -5,7 +5,7 @@ lead: Work out what a sample can identify, which errors an estimator can avoid a
 
 ## Two incomplete records {#aim}
 
-A detector reports six events per hour but misses an unknown fraction of arrivals. Can a longer run reveal the underlying intensity? A laboratory reports four failures in ten hours of total failed-unit exposure. Should we raise an alarm? The detector needs a calibration experiment. The laboratory may need to retrieve the records for units that were still operating. In both cases the first calculation is the probability law of what was recorded.
+A detector reports six events per hour but misses an unknown fraction of arrivals. Can a longer run reveal the underlying intensity? A laboratory reports four failures. The four units ran for a total of ten hours before they failed. Should we raise an alarm? The detector needs a calibration experiment. The laboratory may need to retrieve the records for units that were still operating. In both cases the first calculation is the probability law of what was recorded.
 
 This course builds on [Probability and Mathematical Statistics](../probability-statistics/index.html). The proofs use [conditional expectation](../measure-probability/module_04_EN.html#tools), convergence and the central limit theorem from [Measure-Theoretic Probability](../measure-probability/index.html), plus calculus and elementary matrix algebra. For a first reading, use the binomial and Poisson proofs of completeness before returning to the general exponential family argument.
 

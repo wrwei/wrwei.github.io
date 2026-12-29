@@ -3,10 +3,10 @@ title: Dynamic models
 part: 1
 minutes: 90
 needs: Module 1; matrices and eigenvalues (Linear Algebra, Module 9); Taylor polynomials (Calculus, Module 15) help
-lead: Write a system as a differential equation, as a difference equation that code can step, and in state-space form; linearise a nonlinear model about an operating point and find where it stops being true; and read a response from its time constant, or its damping ratio and natural frequency.
+lead: Describe a system with differential equations, difference equations and state-space models. Test the accuracy of a linear approximation and predict a step response from a few parameters.
 goals:
   - Write the series' plants as differential equations, as difference equations and in state-space form, and step them exactly with the input held over each sample
-  - Linearise a nonlinear model about an operating point by its Jacobians and measure where the linear model stops being true; for CartPole, within about 1% in acceleration up to Gymnasium's 12°
+  - Use Jacobians to linearise a model about an operating point. Check the prediction of CartPole’s angular acceleration from rest with no applied force up to Gymnasium’s 12° limit
   - Predict a first- or second-order step response from its time constant, or from ζ and ω_n, and check it by simulation and with python-control's step_info; for ζ = 0.3 and ω_n = 2 rad/s, an overshoot of 37.23% at 1.647 s
 ---
 
@@ -60,7 +60,7 @@ A&=\begin{bmatrix}-b/J&k_m/J\\-k_m/L_a&-R_a/L_a\end{bmatrix}\\
 &=\begin{bmatrix}-10&1\\-0.02&-2\end{bmatrix},
 \end{aligned}
 $$
-$B=(0,\,2)^{\top}$, $C=(1,\,0)$ and $D=0$, for input $u=V$ and output $y=\omega$. Every model in the series takes this form: the car and the processor with one state, CartPole with four.
+$B=(0,\,2)^{\top}$, $C=(1,\,0)$ and $D=0$, for input $u=V$ and output $y=\omega$. The car and the processor each fit this form with one state. The linearised CartPole model uses four.
 
 The solution generalises the first-order one. With the matrix exponential $e^{At}=I+At+(At)^2/2!+\cdots$,
 $$
@@ -148,7 +148,7 @@ same(sorted(Acp_.eigenvals(multiple=True), key=lambda v: float(v)), [-sqrt(ath_)
 
 Part 3 of the compute block finds the same matrices three ways: by SymPy's exact differentiation of Gymnasium's equations (the fractions above), by the library's `jacobian`, which uses central differences, and by python-control's `linearize`. They agree to $4\times10^{-12}$.
 
-Where does the linear model stop being true? Part 3 measures it three ways at a range of angles: the angular acceleration it predicts for a pole at rest at that angle, the effect it predicts for the force there (the derivative of $\ddot\theta$ with respect to $u$, which the nonlinear equations multiply by $\cos\theta$ and a factor near 1), and the angle it predicts during a fall from rest at 0.01 rad, compared with the true angle at the same moment. The errors of the linear model, in percent:
+How far from equilibrium does the linear model remain accurate? Part 3 measures it three ways at a range of angles: the angular acceleration it predicts for a pole at rest at that angle, the effect it predicts for the force there (the derivative of $\ddot\theta$ with respect to $u$, which the nonlinear equations multiply by $\cos\theta$ and a factor near 1), and the angle it predicts during a fall from rest at 0.01 rad, compared with the true angle at the same moment. The errors of the linear model, in percent:
 
 | Angle | Acceleration | Force's effect | Fall |
 |---|---|---|---|
@@ -158,10 +158,10 @@ Where does the linear model stop being true? Part 3 measures it three ways at a 
 | 45° | +15.14 | +46.60 | +2.35 |
 | 60° | +27.56 | +110.98 | +4.11 |
 
-Up to Gymnasium's 12° the linear model is within about 1% in acceleration and 2.6% in the force's effect, close enough to design a controller on; Module 8 does. At 30° it overstates the force's effect by 18%, and at 60° by more than double: a controller designed on it would push, in effect, far more gently than it thinks. The fall looks better than it is, because a fall spends most of its time at small angles, where the model is right.
+Up to Gymnasium's 12° the linear model is within about 1% in acceleration and 2.6% in the force's effect, close enough to design a controller on; Module 8 does. At 30° it overstates the effect of the force by 18%. At 60° the prediction is more than twice the actual effect, so a controller designed with this model would apply too little force. The fall looks better than it is, because a fall spends most of its time at small angles, where the model is right.
 
 ::: example A queue's waiting time
-Module 1's queue, $\dot q=\lambda-\mu n$, is already linear while the queue is not empty; it stops being true at $q=0$, where the real queue stops and the linear one would go negative. What an operator watches is the waiting time of a request that joins the queue, with $q$ requests ahead of it served at $\mu n$ per second: $W=q/(\mu n)$, which is nonlinear in $n$. At the operating point $q_0=20$, $n_0=9$, $\mu=10$: $W_0=20/90=0.2222$ s, $\partial W/\partial q=1/(\mu n_0)=0.01111$ s per request and $\partial W/\partial n=-q_0/(\mu n_0^2)=-0.02469$ s per replica. With 6 replicas the linear model says 0.2963 s where the wait is $20/60=0.3333$ s, 11.1% short, and the slope $\partial W/\partial n$ there is $-20/360=-0.05556$, $(9/6)^2=2.25$ times the slope at 9. A controller tuned at 9 replicas has 2.25 times the loop gain at 6.
+Module 1's queue, $\dot q=\lambda-\mu n$, is already linear while the queue is not empty; when $q=0$ and capacity exceeds arrivals, the real queue stays empty while the linear model predicts a negative length. What an operator watches is the waiting time of a request that joins the queue, with $q$ requests ahead of it served at $\mu n$ per second: $W=q/(\mu n)$, which is nonlinear in $n$. At the operating point $q_0=20$, $n_0=9$, $\mu=10$: $W_0=20/90=0.2222$ s, $\partial W/\partial q=1/(\mu n_0)=0.01111$ s per request and $\partial W/\partial n=-q_0/(\mu n_0^2)=-0.02469$ s per replica. With 6 replicas the linear model says 0.2963 s where the wait is $20/60=0.3333$ s, 11.1% short, and the slope $\partial W/\partial n$ there is $-20/360=-0.05556$, $(9/6)^2=2.25$ times the slope at 9. At the same queue length, a fixed-gain controller acting on this waiting time therefore sees 2.25 times the direct gain at 6 replicas.
 ```check
 q0_, n0_, mu_ = 20, 9, 10
 rounds(Rational(q0_, mu_*n0_), "0.2222")
@@ -583,11 +583,11 @@ for zeta in (0.1, 0.3, 0.5, 0.7, 0.9):
 ```
 :::
 
-The exact step and Euler's nearly agree at $h=1$ s and part beyond: at $h=20$ s Euler's temperature alternates on its way to the right value, at 30 s it alternates for ever between 0 and 60 K, and at 40 s it grows without limit, while the exact step lands on the true curve at every sample. Each library result matches the hand computation it repeats: `c2d` the closed form, `step_response` the matrix exponential, `linearize` and `jacobian` SymPy's fractions, and `step_info` the closed forms for overshoot. The linear CartPole is good to about 1% where Gymnasium lets the pole go, and the queue's linear waiting time is 11% short a third of the way below its operating point.
+The exact step and Euler's nearly agree at $h=1$ s and part beyond: at $h=20$ s Euler's temperature alternates on its way to the right value, at 30 s it alternates for ever between 0 and 60 K, and at 40 s it grows without limit, while the exact step lands on the true curve at every sample. Each library result matches the hand computation it repeats: `c2d` the closed form, `step_response` the matrix exponential, `linearize` and `jacobian` SymPy's fractions, and `step_info` the closed forms for overshoot. At 12° the linear CartPole model predicts the angular acceleration from rest with no applied force to within about 1%. For the queue, reducing the number of replicas from 9 to 6 leaves the linear prediction of waiting time 11% too low.
 
 ## Elsewhere on this site {#elsewhere}
 
-[Calculus, Module 13](../calculus/module_13_EN.html#euler) introduces Euler's method, [its Runge–Kutta section](../calculus/module_13_EN.html#rk4) the integrator inside `NonlinearPlant`, [its cooling law](../calculus/module_13_EN.html#cooling) the processor's model, and [its second-order equations](../calculus/module_13_EN.html#second-order) the damped spring behind $\zeta$ and $\omega_n$. [Mathematical Foundations, Module 17](../math/module_17_EN.html#s6) proves when Euler's method keeps a decaying solution decaying. [Calculus, Module 15](../calculus/module_15_EN.html#taylor-polynomials) builds the Taylor polynomials that linearisation truncates after the first term, and [Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#eigenpairs) the eigenvalues and diagonalisation that split a state-space model into modes. In this series, Module 1 used these models without deriving them; [Module 3](module_03_EN.html#complex) brings the complex eigenvalues of oscillating modes, and transfer functions; Module 7 derives `c2d_zoh`; and Module 8 designs on CartPole's linear model.
+[Calculus, Module 13](../calculus/module_13_EN.html#euler) introduces Euler's method, [its Runge–Kutta section](../calculus/module_13_EN.html#rk4) the integrator inside `NonlinearPlant`, [its cooling law](../calculus/module_13_EN.html#cooling) the processor's model, and [its second-order equations](../calculus/module_13_EN.html#second-order) the damped spring behind $\zeta$ and $\omega_n$. [Mathematical Foundations, Module 17](../math/module_17_EN.html#s6) proves when Euler's method keeps a decaying solution decaying. [Calculus, Module 15](../calculus/module_15_EN.html#taylor-polynomials) builds the Taylor polynomials that linearisation truncates after the first-order terms, and [Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#eigenpairs) the eigenvalues and diagonalisation that split a state-space model into modes. In this series, Module 1 used these models without deriving them; [Module 3](module_03_EN.html#complex) brings the complex eigenvalues of oscillating modes, and transfer functions; Module 7 derives `c2d_zoh`; and Module 8 designs on CartPole's linear model.
 
 ## Exercises {#exercises}
 

@@ -1,11 +1,11 @@
 ---
 title: Functions and change
 part: 1
-lead: Learn what calculus is for, then build its raw material, functions, and the families of functions it uses most. You will finish by computing average speeds over shorter and shorter time intervals, the first step towards the derivative, and, if you like, by setting up Python to check your work.
+lead: Explore the families of functions used in calculus. Then estimate a falling ball's speed over shorter and shorter time intervals to see how a derivative arises. An optional Python setup lets you check your work.
 minutes: 240
 needs: School algebra (fractions, powers, equations, graphs of straight lines)
 goals:
-  - Explain the two central problems of calculus, rates of change and accumulation
+  - Explain how calculus deals with rates of change and accumulation
   - Find the domain and range of a function and write them in interval notation
   - Recognise and sketch the standard functions, including exponentials, logarithms and the trigonometric functions in radians
   - Transform, compose and invert functions, and predict the effect on a graph
@@ -18,17 +18,17 @@ goals:
 Calculus is the mathematics of change. Whenever a quantity varies (the position of a car, the temperature of a cup of tea, the error of a machine-learning model as it trains), calculus asks two questions about it:
 
 1. **How fast is it changing at this instant?** The answer is a **rate of change**.
-2. **How much has built up** over a stretch of time, when the rate itself keeps changing? The answer is an **accumulation**.
+2. **How much has built up** over a period of time if the rate keeps changing? The answer is an **accumulation**.
 
 ::: analogy
-A car's dashboard answers both questions. The speedometer shows how fast the distance travelled is changing at this instant; the odometer shows how much distance has built up. Add up the speedometer readings over time and you get the odometer reading; ask how fast the odometer reading grows and you get the speedometer reading. Calculus calls these processes **integration** and **differentiation**, and its central theorem, the Fundamental Theorem of Calculus (Module 10), says that each undoes the other.
+A car's dashboard answers both questions. The speedometer shows how fast the distance travelled is changing at this instant; the odometer shows how much distance has built up. Multiply each speed reading by the short time it represents and add the results. This estimates the change in the odometer reading over the trip. As the time intervals shrink, the estimate approaches the distance travelled. Conversely, the rate at which the odometer reading grows is the speed. Calculus calls these processes **integration** and **differentiation**, and its central theorem, the Fundamental Theorem of Calculus (Module 10), says that each undoes the other.
 :::
 
 ### The tangent problem and the area problem {#two-problems}
 
 The two questions become two problems about graphs (Figure 1.1).
 
-**The tangent problem.** A straight line has one slope, but a curve is steeper in some places than in others. What is the slope of a curve at a point $P$? Draw the line through $P$ and a second point $Q$ of the curve, a **secant line**; its slope is easy to compute. Now let $Q$ slide along the curve towards $P$. The secant lines settle on one line, the **tangent line** at $P$, and its slope is the slope of the curve at $P$. On a graph of distance against time, that slope is the speed at that instant.
+**The tangent problem.** A straight line has one slope, but a curve is steeper in some places than in others. What is the slope of a curve at a point $P$? Draw the line through $P$ and a second point $Q$ of the curve, a **secant line**; its slope is easy to compute. Now let $Q$ slide along the curve towards $P$. If the secant slopes approach a single number, that number is the slope of the curve at $P$. The line through $P$ with that slope is the **tangent line** there. On a graph of distance against time, that slope is the speed at that instant.
 
 **The area problem.** What is the area under a curve, between $x = a$ and $x = b$? Fill the region with thin rectangles: their total area is easy to compute and close to the area wanted. Thinner rectangles fit better, and the area is the number that their totals approach. On a graph of speed against time, that area is the distance travelled.
 
@@ -46,13 +46,13 @@ Calculus as a general method arrived in the seventeenth century, from two people
 
 ### Where calculus is used {#uses}
 
-In science, velocity is the rate of change of position and acceleration that of velocity, so the laws of motion, like those of cooling and radioactive decay, are statements about rates: differential equations (Module 13). In engineering, electric current is the rate of change of charge, and beams, control systems and signal filters are described with derivatives and integrals. In computing, machine learning trains a model by **gradient descent**, repeatedly adjusting its parameters in the direction that reduces its error fastest, a direction computed from derivatives (Modules 8 and 17); backpropagation, which computes those derivatives in neural networks, is the chain rule (Modules 5 and 17).
+In science, velocity is the rate of change of position and acceleration that of velocity, so the laws of motion, like those of cooling and radioactive decay, are statements about rates: differential equations (Module 13). In engineering, electric current is the rate of change of charge, and beams, control systems and signal filters are described with derivatives and integrals. In machine learning, **gradient descent** uses derivatives to adjust a model's parameters in the direction of steepest local decrease in its error (Modules 8 and 17). In neural networks, backpropagation computes those derivatives by applying the chain rule repeatedly (Modules 5 and 17).
 
 All these quantities are functions of something else, so this module studies functions (Sections 1.3 to 1.5) and then takes the first step towards the derivative (Section 1.6).
 
 ## How this series works {#how-it-works}
 
-Every idea arrives in the same order: a picture or a table of numbers, a precise definition, worked examples, and the mistakes that learners commonly make. The main theorems are proved; harder proofs and extensions sit in **Going deeper** boxes, which a first reading may skip.
+Every idea arrives in the same order: a picture or a table of numbers, a precise definition, worked examples, and the mistakes that learners commonly make. You will find proofs of many of the main theorems. You can skip the harder proofs and extensions in **Going deeper** boxes on a first reading.
 
 The pages use these boxes:
 
@@ -75,7 +75,7 @@ Boxes, sections and figures are numbered within each module: Definition 1.2 is t
 
 **What you need.** Paper, a pencil and a scientific calculator, set to radians (Section 1.4 explains why). Python is optional: [Section 1.7](#python) shows how to install it, and every output in the Compute it boxes is what the code printed. The rest of the series makes sense without Python.
 
-If your algebra is rusty, first work through the [Optional algebra refresher](../math/module_00_EN.html) of Mathematical Foundations for Computer Science and AI. That series also has compact calculus modules aimed at computing, from [its Module 15](../math/module_15_EN.html) on; this series is the full course.
+If your algebra is rusty, first work through the [Optional algebra refresher](../math/module_00_EN.html) in Mathematical Foundations for Computer Science and AI. That series also has compact calculus modules aimed at computing, from [its Module 15](../math/module_15_EN.html) on; this series is the full course.
 
 ::: tip
 Read with a pencil. When an example shows a step, do it yourself before you read on; when it says "expand and collect", do the expanding.
@@ -121,7 +121,7 @@ The input $x$ is the **independent variable** and the output $y = f(x)$ the **de
 
 ### Intervals {#intervals}
 
-Domains and ranges are usually intervals: all the real numbers between two ends.
+Domains and ranges are usually intervals: sets that contain every real number between any two of their members.
 
 ::: definition Intervals
 For real numbers $a < b$:
@@ -152,7 +152,7 @@ Writing $[3, \infty)$ for "$x > 3$". The 3 is not included, so its bracket must 
 When a function is given by a formula and nothing is said about its domain, the convention is this:
 
 ::: keyidea
-The domain of a formula is the set of all real numbers for which the formula gives a real number. To find it, look for what could go wrong: so far, **division by zero** and the **square root of a negative number** (more generally, any even root). Section 1.4 adds a third: the **logarithm** of a number that is not positive.
+The domain of a formula is the set of all real numbers for which the formula gives a real number. To find it, look for what could go wrong: so far, **division by zero** and the **even root of a negative number**, such as its square root. Section 1.4 adds a third: the **logarithm** of a number that is not positive.
 :::
 
 A model can have a smaller domain than its formula. $s(t) = 4.9t^2$ is defined for every real $t$, but as a description of the falling ball it applies only from $t = 0$, when the ball is dropped, until the ball lands.
@@ -209,7 +209,7 @@ same(sqrt(4 - x**2)**2 + x**2, 4)
 ### Graphs {#graphs}
 
 ::: definition Graph
-The **graph** of a function $f$ is the set of all points $(x, f(x))$ in the coordinate plane with $x$ in the domain of $f$. It is the curve with equation $y = f(x)$.
+The **graph** of a function $f$ is the set of all points $(x, f(x))$ in the coordinate plane with $x$ in the domain of $f$. Its equation is $y = f(x)$. A continuous function on an interval gives a continuous curve, while a function on a finite set gives a collection of points.
 :::
 
 To read $f(a)$ from a graph, go to $x = a$ on the horizontal axis and then up or down to the graph: $f(a)$ is the height there. The domain is the set of $x$ where the graph has a point, its shadow on the $x$-axis; the range is its shadow on the $y$-axis.
@@ -579,7 +579,7 @@ holds(log(Integer(-3)).is_real is False)
 School trigonometry measures angles in degrees. Calculus measures them in radians.
 
 ::: definition Radian
-The **unit circle** is the circle of radius 1 centred at the origin. An angle at its centre that cuts off an arc of length $\theta$ on the unit circle measures $\theta$ **radians**. (The letter $\theta$ is the Greek "theta".) Angles are measured from the positive $x$-axis, anticlockwise for positive angles and clockwise for negative ones.
+The **unit circle** is the circle of radius 1 centred at the origin. A turn through $\theta$ **radians** sweeps out an arc of length $\abs{\theta}$ on the unit circle, counting each full revolution. (The letter $\theta$ is the Greek "theta".) Angles are measured from the positive $x$-axis, anticlockwise for positive angles and clockwise for negative ones.
 :::
 
 The circumference of the unit circle is $2\pi$, so a full turn is $2\pi$ radians: $360^\circ = 2\pi$ and $180^\circ = \pi$. To convert degrees to radians, multiply by $\pi/180$. So $90^\circ = \pi/2$, $60^\circ = \pi/3$, $45^\circ = \pi/4$ and $30^\circ = \pi/6$, and one radian is $180^\circ/\pi \approx 57.30^\circ$.
@@ -897,7 +897,7 @@ same(sb(2) - sb(1), Rational(147, 10))
 ```
 
 ::: definition Average rate of change
-The **average rate of change** of $f$ over the interval $[a, b]$ is
+For $a < b$ in the domain of $f$, its **average rate of change** over $[a, b]$ is
 
 $$\frac{f(b) - f(a)}{b - a} = \frac{\Delta y}{\Delta x}.$$
 :::
@@ -912,7 +912,7 @@ The falling ball, $s(t) = 4.9t^2$. The secant lines from $(1, 4.9)$ to the point
 
 ### The difference quotient {#difference-quotient}
 
-To study rates over shorter and shorter intervals, fix the starting point $a$ and call the length of the interval $h$.
+To study rates over shorter and shorter intervals, fix one endpoint $a$ and write the other as $a + h$. The change $h$ can be positive or negative, and the interval has length $\abs{h}$.
 
 ::: definition Difference quotient
 For a function $f$, a number $a$ and a number $h \ne 0$, with $a$ and $a + h$ in the domain of $f$, the **difference quotient** is
@@ -1304,13 +1304,13 @@ same([Rational(98, 10) + Rational(49, 10)*hh for hh in (Rational(1, 10), Rationa
 ## What you learned {#summary}
 
 - Calculus studies how fast quantities change (the tangent problem, leading to derivatives) and how much builds up (the area problem, leading to integrals); both are answered with limits.
-- A function assigns to each input in its domain exactly one output; the range is the set of outputs. Intervals such as $[0, 2]$ and $(-\infty, 2) \cup (2, \infty)$ describe domains and ranges.
+- A function assigns to each input in its domain exactly one output; the range is the set of outputs. Intervals such as $[0, 2]$ and unions of intervals such as $(-\infty, 2) \cup (2, \infty)$ describe domains and ranges.
 - The domain of a formula leaves out division by zero, even roots of negative numbers and logarithms of numbers that are not positive; a model may restrict it further.
 - The graph of $f$ is the set of points $(x, f(x))$; no vertical line meets it twice. Piecewise functions use different formulas on different parts of the domain, with filled and hollow dots at the boundaries.
 - The catalogue: linear functions (constant rate of change $m$), powers and polynomials, rational functions, roots, exponentials $a^x$ and $e^x$ with $e \approx 2.71828$, logarithms with $\ln$ the inverse of $e^x$, and the trigonometric functions, defined from the unit circle in radians.
 - For $c > 0$, $f(x - c)$ shifts a graph $c$ units right and $f(x) + c$ shifts it $c$ units up; for $c > 1$, $c\,f(x)$ stretches it vertically and $f(cx)$ squashes it horizontally. $(f \circ g)(x) = f\big(g(x)\big)$ applies $g$ first. A one-to-one function has an inverse, whose graph is the mirror image in $y = x$.
-- The average rate of change $\big(f(b) - f(a)\big)/(b - a)$ is the slope of a secant line, and the difference quotient $\big(f(a + h) - f(a)\big)/h$ is the average rate over an interval of length $h$. As $h$ shrinks, it approaches the instantaneous rate: the idea behind limits (Module 2) and derivatives (Module 4).
-- SymPy (`symbols`, `subs`, `expand`, `factor`, `simplify`, `N`, `lambdify`), NumPy and matplotlib check and explore all of this; floating-point arithmetic is approximate in its last digits.
+- The average rate of change $\big(f(b) - f(a)\big)/(b - a)$ is the slope of a secant line, and the difference quotient $\big(f(a + h) - f(a)\big)/h$ is the average rate over an interval of length $\abs{h}$. If the quotient approaches a finite limit as $h$ tends to 0, that limit gives the instantaneous rate. Modules 2 and 4 develop this idea.
+- SymPy (`symbols`, `subs`, `expand`, `factor`, `simplify`, `N`, `lambdify`), NumPy and matplotlib check and explore all of this; floating-point rounding can affect the accuracy of numerical answers.
 
 ```check
 rounds(E, '2.71828')
@@ -1620,7 +1620,7 @@ holds(((x2 + x1/2)**2 + Rational(3, 4)*x1**2).is_nonnegative)          # for all
 ::::
 
 :::: exercise Symmetric intervals for a quadratic {#ex-1-11} ★★★
-Let $f(x) = px^2 + qx + r$, with constants $p$, $q$ and $r$.
+Let $f(x) = px^2 + qx + r$, with constants $p \ne 0$, $q$ and $r$.
 
 - (a) Show that the average rate of change of $f$ over $[a - h, a + h]$, for $h > 0$, is $2pa + q$, whatever the value of $h$.
 - (b) What does (a) say about the secant lines through the points of the graph at $a - h$ and $a + h$, and about the instantaneous rate of change of $f$ at $a$?
@@ -1635,7 +1635,7 @@ The $h$ cancels completely: the answer is the same for every $h > 0$.
 
 **(b)** All these secant lines have the same slope, $2pa + q$, so they are parallel, however wide the interval. As $h$ shrinks, the average rate stays at $2pa + q$, so that is the number it approaches: the instantaneous rate of change of $f$ at $a$ is $2pa + q$. The difference quotient of Section 1.6 agrees: $f(a + h) - f(a) = p(2ah + h^2) + qh$, so the difference quotient is $2pa + q + ph$, which also approaches $2pa + q$ as $h$ shrinks.
 
-**(c)** Here $p = 4.9$ and $q = r = 0$. Both intervals are centred on $a = 1$ (with $h = 0.5$ and $h = 0.1$), so the average speed over each is $2 \cdot 4.9 \cdot 1 = 9.8$ m/s: exactly the instantaneous speed found in Section 1.6, where intervals starting or ending at $t = 1$ only approached 9.8. Module 4 uses centred intervals, the central difference, for other functions, where they are very accurate though not exact.
+**(c)** Here $p = 4.9$ and $q = r = 0$. Both intervals are centred on $a = 1$ (with $h = 0.5$ and $h = 0.1$), so the average speed over each is $2 \cdot 4.9 \cdot 1 = 9.8$ m/s: exactly the instantaneous speed found in Section 1.6, where intervals starting or ending at $t = 1$ only approached 9.8. Module 4 uses centred intervals to estimate derivatives of other functions. This method, called the central difference, can give accurate estimates for smooth functions.
 
 ```check
 pq, qq_, rq = symbols('p q r')
@@ -1676,7 +1676,7 @@ same(2*Rational(49, 10)*1, Rational(98, 10))
 - [ ] 2 units left and 1 unit up
 - [ ] 2 units right and 1 unit up
 - [x] 2 units left and 1 unit down
-> Inside $f$, $x + 2$ moves the graph 2 units to the left: the value $f(0)$ is now reached at $x = -2$. Subtracting 1 outside $f$ moves it 1 unit down.
+> If $(a, f(a))$ lies on the original graph, then $(a - 2, f(a))$ lies on the graph of $y = f(x + 2)$. This moves each point 2 units to the left. Subtracting 1 outside $f$ then moves it 1 unit down.
 
 ? $\cos\dfrac{2\pi}{3}$ equals
 - [x] $-\dfrac12$
@@ -1690,7 +1690,7 @@ same(2*Rational(49, 10)*1, Rational(98, 10))
 - [ ] $3$
 - [x] $2\ln x$
 - [ ] $(\ln x)^2$
-> $\ln\big(x^3\big) - \ln x = \ln\dfrac{x^3}{x} = \ln\big(x^2\big) = 2\ln x$, by the second and third laws of logarithms. The alternative $\ln\big(x^3 - x\big)$ cannot be an identity for $x>0$. For instance at $x=1$ it would require $\ln 0$, whereas the original difference is zero.
+> $\ln\big(x^3\big) - \ln x = \ln\dfrac{x^3}{x} = \ln\big(x^2\big) = 2\ln x$, by the second and third laws of logarithms. The alternative $\ln\big(x^3 - x\big)$ cannot be an identity for $x>0$. For instance, at $x=1$ it would require $\ln 0$, whereas the original difference is zero.
 
 ? If $f(x) = 3x - 6$, then $f^{-1}(x)$ is
 - [ ] $\dfrac{1}{3x - 6}$

@@ -12,7 +12,7 @@ lead: Keep the roles of points, paths, chains and their classes separate. Simila
 | Contractible space | 可缩空间 | A space whose identity is homotopic to a constant map. |
 | Retraction | 收缩映射 | A continuous map onto a subspace fixing that subspace pointwise. |
 | Deformation retract | 形变收缩核 | A retract reached by deforming the identity while fixing the subspace throughout. |
-| Fundamental group | 基本群 | Based loop classes under concatenation up to homotopy fixing endpoints. |
+| Fundamental group | 基本群 | The group of based loops up to fixed-endpoint homotopy, with concatenation as the operation. |
 | Simply connected | 单连通 | Path connected with trivial fundamental group. |
 
 ## Lifting {#lifts}

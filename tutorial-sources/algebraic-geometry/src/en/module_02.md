@@ -5,7 +5,7 @@ minutes: 110
 needs: Quotient rings, countability, linear independence and Zorn's lemma
 lead: The equations $x^2=0$ and $x=0$ have the same points. Find exactly what the passage from ideals to points forgets and prove the result over the complex numbers.
 goals:
-  - Identify the radical of an ideal from its powers
+  - Test membership in a radical using powers of polynomials
   - Prove every proper complex polynomial ideal has a common zero
   - Use an extra variable to derive the strong Nullstellensatz
 ---
@@ -20,7 +20,7 @@ $$
 \sqrt J=\{f\in R:f^m\in J\text{ for some integer }m\ge1\}.
 $$
 
-It is an ideal. If $f^m,g^k\in J$, every term of $(f+g)^{m+k-1}$ contains $f^m$ or $g^k$ as a factor. Also $(hf)^m=h^mf^m\in J$. Taking radicals again changes nothing, since a power of a power is a power. Ideals equal to their radicals are called **radical ideals**. Every vanishing ideal is radical because a complex number with zero power of positive exponent is zero.
+It is an ideal. If $f^m,g^k\in J$, every term of $(f+g)^{m+k-1}$ contains $f^m$ or $g^k$ as a factor. Also $(hf)^m=h^mf^m\in J$. Taking radicals again changes nothing, since a power of a power is a power. Ideals equal to their radicals are called **radical ideals**. Every vanishing ideal is radical because if $z^m=0$ for a complex number $z$ and a positive integer $m$, then $z=0$.
 
 Thus $\sqrt J\subseteq I(V(J))$. To prove equality we first show that a proper ideal always has a common zero. The argument below uses two properties of $\mathbb C$, algebraic closure and uncountability.
 
@@ -49,7 +49,7 @@ The finite generation here allows polynomial expressions alone. For example the 
 Every proper ideal $J\subsetneq R$ has a common zero in $\mathbb A^n$. The maximal ideals are precisely the point ideals $(x_1-p_1,\ldots,x_n-p_n)$.
 :::
 ::: proof
-Choose a maximal ideal $M$ containing $J$. To justify the choice, order the proper ideals containing $J$ by inclusion. Every nonempty chain has a proper union ideal since two members of the union lie together in one ideal and none contains one. The empty chain has upper bound $J$. Apply [Zorn's lemma](../set-theory-logic/module_05_EN.html#zorn).
+Choose a maximal ideal $M$ containing $J$. To justify the choice, order the proper ideals containing $J$ by inclusion. The union of any nonempty chain is an ideal because any two elements of the union lie together in one ideal of the chain. The union is proper because none of the ideals contains $1$. The empty chain has upper bound $J$. Apply [Zorn's lemma](../set-theory-logic/module_05_EN.html#zorn).
 
 The quotient $R/M$ is a field. Indeed if $h\notin M$, maximality gives $1=m+gh$ for some $m\in M,g\in R$. Nonzero constants are units and survive the quotient, so the field contains a copy of $\mathbb C$. It is generated as an algebra by the residues of the variables. By the lemma those residues are scalars $p_1,\ldots,p_n$. Consequently the quotient map is evaluation at $p$, which annihilates $J$.
 

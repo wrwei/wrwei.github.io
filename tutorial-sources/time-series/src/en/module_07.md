@@ -18,7 +18,7 @@ $$
 X_t=a+bt+\varepsilon_t,\qquad Y_t=a+bt+\sum_{j=1}^t\eta_j,\qquad t=1,2,\ldots
 $$
 
-Model $X$ is **trend-stationary** because subtracting its deterministic trend leaves stationary noise. Model $Y$ is a **random walk with drift**, since $Y_t=Y_{t-1}+b+\eta_t$. Its level variance grows with time and its covariance at two times is $\sigma^2\min(s,t)$. The first difference $\Delta Y_t=Y_t-Y_{t-1}=b+\eta_t$ is stationary in the weak sense.
+Model $X$ is **trend-stationary** because subtracting its deterministic trend leaves weakly stationary noise. Model $Y$ is a **random walk with drift**, since $Y_t=Y_{t-1}+b+\eta_t$. Its level variance grows with time and its covariance at two times is $\sigma^2\min(s,t)$. The first difference $\Delta Y_t=Y_t-Y_{t-1}=b+\eta_t$ is stationary in the weak sense.
 
 With parameters known, suppose today's observation is ten units above the expected line. The next best squared-error forecast for $X$ goes directly back to tomorrow's trend. The next forecast for $Y$ starts ten units above that trend, because the shock is now part of the level. The difference persists at every horizon.
 
@@ -52,13 +52,13 @@ Take a period of $s$ observations, for example $s=7$ for a weekly pattern in dai
 
 The **seasonal difference** $\Delta_s=1-B^s$ compares the same calendar position one season apart. For this model $\Delta_sX_t=bs+u_t-u_{t-s}$. Fixed day effects disappear, but if the residual was independent white noise the new residual has autocorrelation $-1/2$ at lag $s$. Treating all seasonal differences as independent would distort estimates of precision.
 
-A **seasonal random walk** instead assumes $Y_t=Y_{t-s}+\eta_t$, with independent centred innovations and known past values. Each calendar position accumulates its own shocks. At horizon $h\ge1$, set $k=\lceil h/s\rceil$. Step back $k$ seasons from the target to the last observed matching position. The forecast and error variance are
+A **seasonal random walk** instead assumes $Y_t=Y_{t-s}+\eta_t$, with independent centred innovations of common variance $\sigma^2$, independent of the initial seasonal values. Each calendar position accumulates its own shocks. At horizon $h\ge1$, set $k=\lceil h/s\rceil$. Step back $k$ seasons from the target to the last observed matching position. The forecast and error variance are
 
 $$
 \widehat Y_{t+h\mid t}=Y_{t+h-ks},\qquad V(h)=k\sigma^2.
 $$
 
-With weekly data patterns, forecasts one to seven days ahead each require one unknown shock. At eight days the matching weekday must be advanced by two weeks. The increase in uncertainty is a step function.
+With daily observations and a weekly pattern, forecasts one to seven days ahead each require one unknown shock. At eight days the matching weekday must be advanced by two weeks. The increase in uncertainty is a step function.
 
 A caution about combining filters follows from $1-B^s=(1-B)(1+B+\cdots+B^{s-1})$. Applying both ordinary and seasonal differences introduces **two** zero-frequency differences. This may be appropriate when the seasonal differences themselves still have a stochastic trend. It can be excessive when a single calendar adjustment would have sufficed.
 

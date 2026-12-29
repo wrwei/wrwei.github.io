@@ -13,8 +13,8 @@ if __name__ == "__main__":
             exact_sd = sqrt(p*(1-p)/n)
             zeros = sum(x == 0 for x in means)/repeats
             within = sum(abs(x-p) <= 1.96*exact_sd for x in means)/repeats
-            print("p=%.2f n=%4d mean=%.6f empiricalSD=%.6f exactSD=%.6f zeroFraction=%.6f exactPzero=%.6f" % (
+            print("p=%.2f n=%4d mean=%.6f empirical SD=%.6f exact SD=%.6f fraction of zero means=%.6f exact P(mean=0)=%.6f" % (
                 p, n, empirical_mean, empirical_sd, exact_sd, zeros, (1-p)**n))
-            print("  fraction within1.96 known SD: %.6f (a finite check, not guaranteed95%%)" % within)
+            print("  fraction of means within 1.96 exact SDs of p: %.6f (95%% is not guaranteed)" % within)
     print("Original observations stay Bernoulli; CLT concerns standardised sample means.")
-    print("Rare p=.01,n20 is mostly zero and poorly represented by a smooth Gaussian.")
+    print("For p=0.01 and n=20, most sample means are zero. A Gaussian approximation fits poorly.")

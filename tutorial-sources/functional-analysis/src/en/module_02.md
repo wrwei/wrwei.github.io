@@ -69,7 +69,7 @@ $$
 
 The output is continuous. For two inputs the difference at $t$ is bounded by $(t/2)\norm{f-g}_\infty$. Thus $q=1/2$ works. We obtain a unique continuous solution to $f=Tf$. The fundamental theorem of calculus also gives $f(0)=1$ and $f'=f/2$ in the interior. Existence did not require guessing a formula for $f$.
 
-::: compute Stop using the latest step
+::: compute Use the latest step to decide when to stop
 Start at $f_0(t)=1$. Integration of successive monomials gives $f_{n+1}(t)-f_n(t)=t^{n+1}/(2^{n+1}(n+1)!)$. Its maximum is at $1$. Use twice that increment to bound the error of $f_n$ on the whole interval.
 ```python
 from fractions import Fraction

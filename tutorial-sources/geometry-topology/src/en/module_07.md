@@ -6,7 +6,7 @@ needs: Suprema, continuous functions and Modules 4–6
 lead: Remove one point from a circle and you can still walk between any two remaining points. Removing an interior point from an interval has a different effect. Use this difference to rule out a homeomorphism.
 goals:
   - Construct a separation using relatively open sets
-  - Prove paths imply connectedness and derive the intermediate value theorem
+  - Prove that path connectedness implies connectedness and derive the intermediate value theorem
   - Use point removal to distinguish spaces
 ---
 
@@ -34,7 +34,7 @@ A continuous image of a connected space is connected. If the image split, the tw
 
 A **path** from $p$ to $q$ is a continuous map $\gamma:[0,1]\to X$ with $\gamma(0)=p$ and $\gamma(1)=q$. A space is path connected if every pair can be joined by a path. A convex set in Euclidean space is path connected, since convexity means the straight segment $(1-t)p+tq$ stays inside the set.
 
-A path connected space is connected. In a proposed separation take one endpoint in each open piece. A joining path has connected image because $[0,1]$ is connected. Intersecting the proposed pieces with this image would separate it. This proves the implication. The converse fails in general, so exhibiting paths is a sufficient test.
+A path-connected space is connected. In a proposed separation take one endpoint in each open piece. A joining path has connected image because $[0,1]$ is connected. Intersecting the proposed pieces with this image would separate it. This proves the implication. The converse fails in general, so exhibiting paths is a sufficient test.
 
 ::: example A missing point as a test
 The interval $[0,1]$ and circle $S^1$ are both compact and path connected. If $h:[0,1]\to S^1$ were a homeomorphism, its restriction after deleting $1/2$ and $h(1/2)$ would still be a homeomorphism because both maps restrict continuously.
@@ -107,7 +107,7 @@ same(diff(p0,x),3*x**2+1)
 :::: exercise Walk around an obstacle {#ex-7-3} ★★★
 Prove $\R^2\setminus\{0\}$ is path connected. Why can a single segment fail?
 ::: solution nocheck
-The segment from $(1,0)$ to $(-1,0)$ hits the origin. For arbitrary nonzero $p,q$, choose a point $r$ outside the two lines through zero determined by $p$ and $q$. Such a point exists since a circle meets these lines in at most four points. Neither segment from $p$ to $r$ or from $r$ to $q$ can contain zero, by noncollinearity. Traverse the first on $[0,1/2]$ and the second on $[1/2,1]$, joining continuously at $r$.
+The segment from $(1,0)$ to $(-1,0)$ hits the origin. For arbitrary nonzero $p,q$, choose a point $r$ outside the two lines through zero determined by $p$ and $q$. Such a point exists since a circle meets these lines in at most four points. By noncollinearity, neither the segment from $p$ to $r$ nor the one from $r$ to $q$ passes through zero. Traverse the first on $[0,1/2]$ and the second on $[1/2,1]$, joining continuously at $r$.
 :::
 ::::
 

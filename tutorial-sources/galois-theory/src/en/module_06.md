@@ -53,7 +53,7 @@ Take any $\tau\in H$ and apply it to every equation. The rows are now labelled b
 Consequently $\tau(c_j)=c_j$ for every $\tau\in H$ and every $j$. All coefficients lie in $E$. The row for the identity says $\sum_j x_j c_j=0$ with $c_k=1$, contradicting independence over $E$. Hence $[L:E]\le r$, completing the proof.
 :::
 
-Why minimise the number of nonzero entries? A random solution could have coefficients moved by $H$. Normalising fixes one coordinate, and subtraction eliminates that coordinate without introducing a new nonzero entry. Minimality forces the entire vector to be fixed.
+Why minimise the number of nonzero entries? An arbitrary solution may have coefficients moved by $H$. Normalising fixes one coordinate, and subtraction eliminates that coordinate without introducing a new nonzero entry. Minimality forces the entire vector to be fixed.
 
 ## Recover the field and the subgroup {#correspondence}
 

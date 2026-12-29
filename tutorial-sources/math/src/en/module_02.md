@@ -1,6 +1,6 @@
 ## A requirement is a mathematical statement {#start}
 
-An application should allow an administrator to open a record, or allow its owner when the owner has approval. A developer writes `(admin or owner) and approved`. Another writes `admin or (owner and approved)`. Both versions look plausible; an administrator without approval receives different answers. Which matches the requirement? You need to settle the meaning before inspecting the implementation.
+An application must let an administrator open a record regardless of approval. It must also let the owner open it if the owner has approval. Everyone else must be refused. A developer writes `(admin or owner) and approved`. Another writes `admin or (owner and approved)`. Both versions look plausible; an administrator without approval receives different answers. Which matches the requirement? You need to settle the meaning before inspecting the implementation.
 
 Logic gives a language for that conversation. Its job here is to expose exactly which circumstances make a statement true, what its variables range over, and what evidence would establish or refute it. The same skills help read claims about algorithms and AI: “every input,” “there exists a model,” and “the model succeeds on this sample” describe different obligations. Changing one phrase can change the entire claim.
 
@@ -86,7 +86,7 @@ A rule states that a deployed model must have an evaluation report. Does an eval
 $D\Rightarrow E$. A model with a report and no deployment has $D=\mathrm{F},E=\mathrm{T}$ and satisfies the rule. A report is necessary for deployment under this rule, but deployment does not follow merely from the report.
 :::
 
-## Predicates domains and witnesses {#s3}
+## Predicates, domains and witnesses {#s3}
 
 A **predicate** is a statement template whose truth value depends on its inputs. “$x$ is even” is not a closed proposition until $x$ is supplied or bound by a quantifier. Write $P(x)$ and declare a domain, such as $x\in\mathbb{Z}$. The same notation with real inputs would require an explicit meaning for “even”; familiar integer words do not automatically extend to all number systems.
 
@@ -100,7 +100,7 @@ The statement $\exists x\in\mathbb{Z},\ x^2=9$ is true: $x=3$ is an integer and 
 
 For a finite domain, universality can be checked by inspecting every member and existence by searching until a witness appears. Over an infinite domain, a finite successful search cannot settle universality. An existential statement can still be settled by one valid witness even when the domain is infinite. This asymmetry is useful: finding an integer solution establishes existence, while not finding one in a particular range does not establish nonexistence over all integers.
 
-The truth of a universal statement over an empty domain is true under this logic. There is no member that violates it. An existential statement over that domain is false because there is no possible witness. Python's `all([])` and `any([])` follow exactly these conventions. An empty catalogue passing a universal quality rule does not demonstrate that any useful records exist. If existence is part of a requirement, state it as a separate conjunct.
+In classical logic, a universal statement over an empty domain is true. There is no member that violates it. An existential statement over that domain is false because there is no possible witness. Python's `all([])` and `any([])` follow exactly these conventions. An empty catalogue passing a universal quality rule does not demonstrate that any useful records exist. If existence is part of a requirement, state it as a separate conjunct.
 
 Domain-restricted statements can be expanded into statements over a larger universe. “Every approved request has a reviewer” is $\forall r,\ A(r)\Rightarrow H(r)$. “Some approved request has a reviewer” is $\exists r,\ A(r)\land H(r)$. Restriction behaves differently for universals and existentials. Using implication in the second expression would allow an unapproved request to witness the statement merely because its antecedent is false.
 
@@ -133,7 +133,7 @@ Order can also change statements over infinite domains. On integers, $\forall x\
 
 Two universal quantifiers can swap order when the predicate and fixed domains stay the same: both orders require every pair to satisfy it. Two existential quantifiers can also swap, since both seek one successful pair. These observations do not license arbitrary reordering of mixed quantifiers. If a domain depends on an earlier variable, inspect that dependence before applying any swapping rule.
 
-Negation of a universal is existential negation, and negation of an existential is universal negation:
+To negate a quantified statement, switch the quantifier and negate the predicate. Keep the domain unchanged.
 
 $$\neg\bigl(\forall x\in D,\ P(x)\bigr)\equiv\exists x\in D,\neg P(x),$$
 $$\neg\bigl(\exists x\in D,\ P(x)\bigr)\equiv\forall x\in D,\neg P(x).$$
@@ -145,7 +145,7 @@ Quantified implications also need connective negation. Since $\neg(p\Rightarrow 
 Scope can be made visible by parentheses and by speaking the formula aloud. In $\forall x\in D,\ (P(x)\Rightarrow Q(x))$, both uses of $x$ are bound. Writing an existential inside an implication changes what depends on the antecedent, so do not remove parentheses as cosmetic punctuation. Consistently renaming a bound variable to a fresh name preserves meaning. Changing its domain or moving a quantifier can change the claim.
 
 ::: widget name=quantifiers
-Toggle the four request–reviewer cells. Compare “every request has some reviewer” with “one reviewer covers every request.” Start with the diagonal cells true: local witnesses exist and no common reviewer does. The same example is fully explained above without scripting.
+Toggle the four request–reviewer cells. Compare “every request has some reviewer” with “one reviewer covers every request.” Start with only the diagonal cells true. Each request has a reviewer, but neither reviewer can cover both requests. The same example is fully explained above without scripting.
 :::
 
 ::: check
@@ -155,7 +155,7 @@ Negate $\forall x\in\mathbb{Z}\ \exists y\in\mathbb{Z},\ y>x$. Explain the propo
 The negation is $\exists x\in\mathbb{Z}\ \forall y\in\mathbb{Z},\ y\le x$: some integer bounds all integers above. It is false, since any candidate $x$ is exceeded by $x+1$. The original statement is true with witness $y=x+1$ for each input.
 :::
 
-## Preconditions postconditions and assertions {#s5}
+## Preconditions, postconditions and assertions {#s5}
 
 A program contract connects an allowed starting state to a promised finishing state. A **precondition** states what must be true before a call. A **postcondition** states what the result must satisfy when the call finishes under that precondition. “If the precondition holds and the program terminates, then the postcondition holds” is a partial-correctness claim. A total-correctness claim additionally establishes termination for every allowed input. Formal proofs of those obligations come in Module 04.
 
@@ -171,7 +171,7 @@ The first branch means absence; the second means the returned position is valid,
 For $a=[4,9,4]$ and $t=4$, returning zero satisfies the first-occurrence branch: the earlier-index domain is empty. Returning two matches the target but violates the “no earlier match” clause. For $a=[]$, returning $-1$ satisfies the absence branch because the index domain is empty. The same contract handles both cases without inventing an exception.
 :::
 
-An **assertion** is a statement expected to hold at a specified program point. It can be used as executable feedback during development. An assertion after a function call may check part of a postcondition; an assertion inside a loop may check a proposed invariant on the particular execution. Passing these checks is useful evidence but does not prove the invariant for every execution. A formal argument must cover all states reachable under the assumptions.
+An **assertion** is a statement expected to hold at a specified program point. It can be used as executable feedback during development. An assertion after a function call may check part of a postcondition. A **loop invariant** is a condition that holds each time control reaches a given point in a loop. For first-match search, one candidate is that none of the entries already examined matches the target when the loop condition is tested. An assertion can check this on a particular run. Passing these checks is useful evidence but does not prove the invariant for every execution. A formal argument must cover all states reachable under the assumptions.
 
 A predicate about state needs an observation point. “Everything before position $i$ has been checked” might hold at the start of an iteration, while “position $i$ has also been checked” may hold at the end. Moving an assertion across an update without adjusting its statement can introduce an off-by-one error. The relationship between the predicate, the index domain, and the line of code is part of its meaning.
 
@@ -188,7 +188,7 @@ A search claims to return the first match but only asserts `a[j] == target` afte
 It needs $0\le j<n$ and no matching index before $j$. Matching alone allows a later duplicate. Absence has no matching position, so specify a sentinel such as $-1$ together with all valid entries differing from the target.
 :::
 
-## Satisfiability validity and finite checking {#s6}
+## Satisfiability, validity and finite checks {#s6}
 
 A propositional formula is **satisfiable** if at least one valuation makes it true. It is **valid**, or a tautology, if every valuation makes it true. It is **unsatisfiable** if no valuation makes it true. A formula can be satisfiable without being valid: $p\land q$ succeeds in one of its four rows and fails in three. A contradiction such as $p\land\neg p$ succeeds in none.
 
@@ -225,7 +225,7 @@ The check establishes the inequality on that finite interval. For any nonnegativ
 
 | Symptom | Cause | Repair |
 |---|---|---|
-| A report is treated as proof of deployment | Affirming the consequent of $D\Rightarrow E$ | Give a report-without-deployment row; only the contrapositive reverses the rule correctly |
+| A report is treated as proof of deployment | Affirming the consequent of $D\Rightarrow E$ | Show a case with a report but no deployment, then write the contrapositive |
 | An administrator is refused because approval is absent | Approval was moved outside the owner branch | Parenthesise the intended formula and enumerate its eight valuations |
 | “Not every” becomes “none” | Universal negation was left universal | Replace $\neg\forall$ by $\exists\neg$ and exhibit one violating member |
 | Different local witnesses are rejected | $\forall\exists$ was replaced by $\exists\forall$ | State whether one common witness is required |
@@ -235,21 +235,21 @@ The check establishes the inequality on that finite interval. For any nonnegativ
 
 ## Lab setup and explanation rubric {#setup}
 
-Run the scripts with Python 3.11 or later, using `python filename.py` or `py filename.py` on Windows and `python3 filename.py` where needed. Download to one directory and run from a terminal. See the [Python primer](python_primer_EN.html) for setup. These labs require no packages. Predict the critical row before execution, preserve its inputs, and explain why the output follows from the formula. Each lab explanation earns up to ten points: prediction 3, interpretation 4, and fault or variation analysis 3.
+Run the scripts with Python 3.11 or later, using `python filename.py` or `py filename.py` on Windows and `python3 filename.py` where needed. Download to one directory and run from a terminal. See the [Python primer](python_primer_EN.html) for setup. These labs need no third-party packages. Predict the critical row before execution, preserve its inputs, and explain why the output follows from the formula. Each lab explanation earns up to ten points: prediction 3, interpretation 4, and fault or variation analysis 3.
 
-## Lab 1 Build truth tables {#lab1}
+## Lab 1 · Build truth tables {#lab1}
 
 **Forty minutes:** first write the four valuations for two Boolean inputs. Predict the implication and converse columns, then run the script. It checks the contrapositive and both De Morgan laws in all rows. Explain why this complete enumeration proves their propositional equivalence, and why it does not prove an unrelated arithmetic theorem. Change the implication implementation to `p and q`; preserve a disagreeing valuation and repair it. The non-Boolean Python example at the end is a language distinction, not an extra truth value.
 
 {{LAB:lab1}}
 
-## Lab 2 Check quantified catalogues {#lab2}
+## Lab 2 · Test quantified statements on finite catalogues {#lab2}
 
 **Forty minutes:** use $P(x,y)$ meaning $y=x+1$. Predict the per-input witnesses and common witnesses over the two displayed catalogues. Reducing the second domain removes the witness for $x=1$; identify that failure before running. Explain the three empty-domain cases rather than memorising their outputs. Change the predicate to $y\ge x$ and predict whether the larger catalogue contains a common witness. State the domain in every conclusion; the script does not enumerate all integers.
 
 {{LAB:lab2}}
 
-## Lab 3 Diagnose an access rule {#lab3}
+## Lab 3 · Diagnose an access rule {#lab3}
 
 **Forty minutes:** compare the intended administrator exception with the faulty parenthesisation. Predict how many of the eight rows disagree, run the script, and explain why both disagreements have an administrator and no approval. The repair is checked on the complete Boolean domain. The final catalogue repeats the distinction between local and common reviewers; explain why it is another specification question rather than a failure of Boolean evaluation.
 
@@ -281,7 +281,7 @@ Necessary: $A\Rightarrow T$. Sufficient: $T\Rightarrow A$. They are opposite dir
 :::
 
 ::: exercise #e4 level=1 kind=calculation minutes=5
-Negate “both checks pass” and “at least one check passes,” using $p,q$. Give the row making the first original statement false while the second remains true.
+Negate “both checks pass” and “at least one check passes,” using $p,q$. Give a row making the first original statement false while the second remains true.
 :::
 ::: solution
 The negations are $\neg p\lor\neg q$ and $\neg p\land\neg q$. Either mixed row works, for example $p=\mathrm{T},q=\mathrm{F}$: conjunction is false and disjunction true.
@@ -291,7 +291,7 @@ The negations are $\neg p\lor\neg q$ and $\neg p\land\neg q$. Either mixed row w
 Prove that $p\Rightarrow q$ and $\neg q\Rightarrow\neg p$ are equivalent by connective expansion, and verify the result with the four possible valuations.
 :::
 ::: solution
-Expansion gives $\neg p\lor q$ and $\neg(\neg q)\lor\neg p=q\lor\neg p$. Disjunction is commutative, so the expressions agree. In row order FF, FT, TF, TT, both columns read T, T, F, T. All valuations have been covered.
+Expansion gives $\neg p\lor q$ and $\neg(\neg q)\lor\neg p\equiv q\lor\neg p$. Disjunction is commutative, so the expressions agree. In row order FF, FT, TF, TT, both columns read T, T, F, T. All valuations have been covered.
 :::
 
 ::: exercise #e6 level=2 kind=proof minutes=10
@@ -357,15 +357,15 @@ Optional: with fixed domains $D,V$, show $\exists v\forall r\ R(r,v)$ implies $\
 If a common witness $v_*$ exists, use that witness for each request. If $D$ is empty and $V$ nonempty, both statements are true; if both are empty, the premise is false while the conclusion is true, so implication still holds. If $D$ is nonempty and $V$ empty, both are false, again giving a true implication. The diagonal nonempty example refutes the converse. Empty cases do not justify treating the statements as equivalent.
 :::
 
-## Self check quiz {#quiz}
+## Self-check quiz {#quiz}
 
-The nine choices are checked automatically; the written explanation earns the remaining point after self-review. Read the feedback even when a choice is correct. A quiz score is evidence of the assessed skills, not a proof of every later claim.
+The quiz marks the nine multiple-choice questions automatically. Read the feedback for each answer, then compare your written response with the model answer to award the final point.
 
 ```quiz
 ? Which case makes $p\Rightarrow q$ false?
 - [ ] Both are false.
-- [x] p is true and q is false.
-- [ ] p is false and q is true.
+- [x] $p$ is true and $q$ is false.
+- [ ] $p$ is false and $q$ is true.
 > Implication excludes a true antecedent with a false consequent. Both false-antecedent cases satisfy the conditional promise vacuously.
 
 ? Which is equivalent to $p\Rightarrow q$?
@@ -378,7 +378,7 @@ The nine choices are checked automatically; the written explanation earns the re
 - [x] Access implies approval.
 - [ ] Approval implies access.
 - [ ] Access and approval cannot both hold.
-> Only if makes approval necessary for access. It does not promise access whenever approval is present and does not exclude both being true.
+> “Only if” makes approval necessary for access. It does not promise access whenever approval is present and does not exclude both being true.
 
 ? What is the negation of $\forall x\in D,\ P(x)$?
 - [ ] $\forall x\in D,\neg P(x)$
@@ -404,10 +404,10 @@ The nine choices are checked automatically; the written explanation earns the re
 - [ ] False in every valuation.
 > Satisfiability asks for one witness valuation; validity asks for all; unsatisfiability means none succeed.
 
-? Which fully specifies acceptance exactly when P holds?
-- [ ] Accept implies P.
-- [ ] P implies accept.
-- [x] Accept if and only if P.
+? Which rule accepts an input exactly when $P$ holds?
+- [ ] Acceptance implies $P$.
+- [ ] $P$ implies acceptance.
+- [x] Accept if and only if $P$ holds.
 > Exact acceptance needs both directions. The first allows rejecting valid inputs; the second allows accepting invalid inputs.
 
 ? What can a successful finite integer search establish by itself?
@@ -424,7 +424,7 @@ The nine choices are checked automatically; the written explanation earns the re
 </div>
 
 ::: answer
-For all requests $r\in D$ and registered reviewers $v\in V$, the rule is $\forall r,\ A(r)\Rightarrow\exists v,\ R(r,v)$. Its negation is $\exists r,\ A(r)\land\forall v,\neg R(r,v)$. Thus an approved request exists that has no registered reviewer. Award the point only if the negation includes existence of an approved request and failure for every reviewer, rather than failure of all requests.
+Let $D$ be the set of requests and $V$ the set of registered reviewers. Let $A(r)$ mean that request $r$ is approved and $R(r,v)$ that $v$ reviews $r$. The rule is $\forall r\in D,\ (A(r)\Rightarrow\exists v\in V,\ R(r,v))$. Its negation is $\exists r\in D,\ (A(r)\land\forall v\in V,\neg R(r,v))$. Thus an approved request exists that has no registered reviewer. Award the point only if the negation includes existence of an approved request and failure for every reviewer, rather than failure of all requests.
 :::
 
 ## Guided reading {#reading}
@@ -439,9 +439,9 @@ For all requests $r\in D$ and registered reviewers $v\in V$, the rule is $\foral
 
 Connective definitions determine rows; rows determine equivalence, satisfiability, and validity. Quantifiers state which domain members must work and which witnesses may vary. A specification uses those statements to connect allowed inputs with promised results, while a counterexample identifies a failed promise. Complete finite checking establishes a claim over its finite model; an infinite claim needs a covering argument.
 
-**Exit task:** write the administrator rule with parentheses; translate and negate a request–reviewer requirement; state a first-match contract; and explain the difference between all Boolean valuations and a finite range of integer tests. Use the course rubric of exercises 60, lab explanations 30, and quiz 10. Explain each answer after feedback rather than relying on your score alone.
+**Exit task:** write the administrator rule with parentheses; translate and negate a request–reviewer requirement; state a first-match contract; and explain the difference between all Boolean valuations and a finite range of integer tests. Allocate 60 points to the exercises, 30 to lab explanations and 10 to the quiz. Explain each answer after feedback rather than relying on your score alone.
 
-Module 03 uses these logical rules to define sets, classify relations, and prove membership identities. Retrieve the meanings of “every pair,” “some witness,” and “not every” before studying relation properties. The course overview gives the availability of the next lesson.
+Module 03 uses these logical rules to define sets, classify relations, and prove membership identities. Before you study the properties of relations, explain what “every pair”, “some witness” and “not every” mean.
 
 ## Notation and bilingual terms {#terms}
 
@@ -455,6 +455,6 @@ Module 03 uses these logical rules to define sets, classify relations, and prove
 | $\forall$, $\exists$ | For every / there exists | 全称量词 / 存在量词 |
 | Predicate / domain | Statement template / allowed values | 谓词 / 论域 |
 | Witness / counterexample | Successful existential case / failed universal case | 见证 / 反例 |
-| Vacuous truth | Universal or implication without an activated obligation | 空真 |
+| Vacuous truth | A universal statement over an empty domain or an implication with a false antecedent | 空真 |
 | Precondition / postcondition | Starting assumption / finishing promise | 前置条件 / 后置条件 |
 | Satisfiable / valid | Some valuation / every valuation succeeds | 可满足 / 有效 |

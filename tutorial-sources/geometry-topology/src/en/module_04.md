@@ -24,11 +24,11 @@ An arbitrary union of open sets is open. A finite intersection of open sets is o
 A point of a union belongs to some member. A ball in that member works for the whole union. For a point in the intersection of $k\ge1$ open sets, take one radius for each. Their minimum is positive and works for all $k$ sets. The empty union is $\varnothing$ and the empty intersection is $X$.
 :::
 
-For infinitely many radii the infimum can be zero. In $\R$, intersect $(-1/n,1/n)$ over all positive integers $n$. Only zero survives and no positive-radius ball fits inside the singleton. Taking complements in the theorem gives the dual rules for closed sets, arbitrary intersections and finite unions.
+For infinitely many radii the infimum can be zero. In $\R$, intersect $(-1/n,1/n)$ over all positive integers $n$. Only zero survives and no positive-radius ball fits inside the singleton. Taking complements shows that arbitrary intersections and finite unions of closed sets are closed.
 
 ## Which space are you in? {#relative}
 
-If $Y\subseteq X$ inherits its metric, a ball in $Y$ equals $Y\cap B_X(y,r)$. Thus the **subspace** open sets are exactly $Y\cap U$ for $U$ open in $X$. For the reverse direction of this description, unite the ambient balls chosen at each point of a relatively open set, then intersect that union with $Y$.
+If $Y\subseteq X$ inherits its metric, a ball in $Y$ equals $Y\cap B_X(y,r)$. Thus the **subspace** open sets are exactly $Y\cap U$ for $U$ open in $X$. For the reverse direction of this description, take the union of the ambient balls chosen at each point of a relatively open set, then intersect that union with $Y$.
 
 For $A\subseteq X$, its **interior** consists of points having a ball contained in $A$. Its **closure** $\overline A$ consists of points whose every ball meets $A$. The **boundary** $\partial A$ consists of points whose every ball meets both $A$ and $X\setminus A$. Hence $\partial A=\overline A\setminus\operatorname{int} A$. These definitions also work using open neighbourhoods in place of balls.
 

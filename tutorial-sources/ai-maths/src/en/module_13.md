@@ -117,7 +117,7 @@ k3: mean 0.0253, variance 0.00025
 ```
 :::
 
-Here $k_3$ has about a two-hundredth of the variance of $k_1$. For $u$ near 1 the linear term in $-\ln u$ cancels in $k_3$. The variance reduction depends on how the ratios are distributed.
+In this example the variance of $k_3$ is about 0.5% of the variance of $k_1$. For $u$ near 1 the linear term in $-\ln u$ cancels in $k_3$. The variance reduction depends on how the ratios are distributed.
 
 ## In the AI series {#ai}
 

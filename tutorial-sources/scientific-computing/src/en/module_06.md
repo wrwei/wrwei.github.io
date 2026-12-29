@@ -142,10 +142,10 @@ The new observation is $Z+\beta\delta$. Its bias is $\beta\delta$ and its varian
 - [x] It falls by a factor of three.
 > The error scale is proportional to $N^{-1/2}$.
 
-? Which unit is independent across antithetic samples generated from independent uniforms?
-- [x] Each pair average relative to the other pair averages
-- [ ] Both members within every pair by construction
-- [ ] A repeated copy of the same observation
+? When independent uniform draws generate separate antithetic pairs, which observations are independent by construction?
+- [x] The averages of different pairs
+- [ ] The two members of each pair
+- [ ] Repeated copies of the same nonconstant random variable
 > The two members share a single random draw.
 
 ? Why can we subtract $\beta(C-c)$ with fixed $\beta$ and $c=\mathbb E[C]$?

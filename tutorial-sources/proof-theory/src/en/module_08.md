@@ -12,7 +12,7 @@ goals:
 
 ## Two claims about a switch {#brief}
 
-A device is tested in mode $P$ or mode $Q$. Two implications state that passing the test in either mode suffices to establish readiness $R$. A reviewer asks whether one implication alone would do. Formalise the two sequents as
+A device has passed a test in at least one of two modes. Two implications state that passing the test in either mode suffices to establish readiness $R$. A reviewer asks whether one implication alone would do. Formalise the two sequents as
 
 $$
 \begin{aligned}

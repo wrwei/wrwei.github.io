@@ -3,7 +3,7 @@ title: Least squares and the Gauss–Markov theorem
 part: 1
 minutes: 95
 needs: Module 1, covariance matrices and orthogonal projections
-lead: Dwell time and temperature can change together. Find out how much information about dwell time remains after accounting for temperature, and prove which linear estimate uses it most precisely.
+lead: Dwell time and temperature can change together. Find out how much information about dwell time remains after accounting for temperature, and prove which unbiased linear estimator has the smallest variance.
 goals:
   - Compute the expectation and covariance of the least-squares estimator
   - Prove the Gauss–Markov theorem and identify which hypotheses it uses

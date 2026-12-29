@@ -53,7 +53,7 @@ For $n\ge3$ these directions and their negatives are all distinct modulo $n$. Th
 
 The three counts are $V=n^2,E=3n^2,F=2n^2$. Every edge has two incident faces. The two halves of a cell meet along the diagonal, and we can reach all cells by crossing horizontal and vertical edges, so the face adjacency graph is connected. The vertex graph is connected too. Thus $\beta_0=\beta_2=1$ and $\chi=0$ gives $\beta_1=2$.
 
-Which cycles generate $H_1$? Count modulo two the edges of a cycle crossing the horizontal coordinate seam from column $n-1$ to column zero in either direction, including diagonals. Count row crossings separately. A triangle stays inside one grid square. In each coordinate it either misses the seam or has one vertex on one side of it and two on the other. This gives zero or two crossing edges in that coordinate. Both counts therefore vanish on every triangular boundary, and by linearity on every boundary. A whole horizontal row has counts $(1,0)$, a vertical column has $(0,1)$. Their classes are independent and hence form a basis.
+Which cycles generate $H_1$? Count modulo two the edges of a cycle crossing the horizontal coordinate seam from column $n-1$ to column zero in either direction, including diagonals. Count row crossings separately. A triangle stays inside one grid square. In each coordinate it either misses the seam or has one vertex on one side of it and two on the other. This gives zero or two crossing edges in that coordinate. Both counts therefore vanish on every triangular boundary, and by linearity on every boundary. A whole horizontal row has counts $(1,0)$ and a vertical column has counts $(0,1)$. Their classes are independent and hence form a basis.
 
 These counts record parity. Traversing a full row twice in the positive horizontal direction gives winding pair $(2,0)$ in the fundamental group and zero edge chain over $\mathbb F_2$. The two calculations answer different questions.
 
@@ -117,7 +117,7 @@ We have computed with particular triangulations. The general theorem that homeom
 :::: exercise A denser torus {#ex-8-1} ★
 Predict both boundary ranks and all three Betti numbers when $n=4$.
 ::: solution
-The counts are $16,48,32$. Connectedness gives $r_1=16-1=15$. The top cycle has dimension one, so $r_2=32-1=31$. Hence the Betti numbers are $1,48-15-31,1$, or $(1,2,1)$.
+The counts are $16,48,32$. Connectedness gives $r_1=16-1=15$. The space of two-cycles has dimension one, so $r_2=32-1=31$. Hence the Betti numbers are $1,48-15-31,1$, or $(1,2,1)$.
 ```check
 same(3*4**2-(4**2-1)-(2*4**2-1),2)
 ```

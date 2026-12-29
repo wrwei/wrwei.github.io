@@ -51,7 +51,7 @@ $$
 \abs{\int_a^b f_n(x)\,\dd x-\int_a^b f(x)\,\dd x}\le(b-a)E_n\longrightarrow0.
 $$
 
-Indeed, ordering functions orders their lower sums, and adding a constant $C$ increases each sum by $C(b-a)$. This proves the estimate directly from Module 7.
+Indeed, ordering functions orders their lower sums, and adding a constant $C$ changes each sum by $C(b-a)$. This proves the estimate directly from Module 7.
 
 ## A shrinking triangle hides a fixed area {#spike}
 

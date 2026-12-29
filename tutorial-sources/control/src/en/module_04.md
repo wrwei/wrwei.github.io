@@ -3,14 +3,14 @@ title: PID control
 part: 1
 minutes: 95
 needs: Modules 1 to 3
-lead: Learn what the proportional, integral and derivative terms each do, place a PI controller's poles where a design wants them, write the PID that runs in software with limits, anti-windup and a filtered derivative, tune it by rule, and fix the autoscaler that never settles.
+lead: Explore how proportional, integral and derivative action change a feedback loop. Choose PI gains to place the closed-loop poles, implement a PID with actuator limits, anti-windup and a filtered derivative, and tune the autoscaler until it settles.
 goals:
   - Say what each of the three terms does to a loop, and predict a loop's steady-state error from its type
   - Place a PI controller's closed-loop poles; for Module 1's autoscaler, $k_p=2\zeta\omega_n/\mu=0.0626$ gives $\zeta=0.7$ and settles at 9 replicas with the queue at 20
   - Write the discrete PID that runs in software, with clamping anti-windup and a filtered derivative on the measurement, and tune it by Ziegler and Nichols' rules and by Skogestad's SIMC rules
 ---
 
-Most feedback loops in industry are PID controllers, and many in software are too: their output is a weighted sum of the error, its integral and its derivative. The three weights are easy to set badly. Module 1 left a puzzle, an autoscaler that integrates its queue error and oscillates for ever, and [Module 3](module_03_EN.html#complex) found the cause: both closed-loop poles sit on the imaginary axis. This lesson explains what each term does to a loop's poles and to its steady-state error, places the poles of a PI controller where a design wants them, and so fixes the autoscaler. Then it writes the PID as it runs in software, at a fixed sample time and against an actuator with limits, where two classic failures wait: integral windup and derivative kick. It ends with two tuning rules for when you have only an experiment or a rough model, Ziegler and Nichols' of 1942 and Skogestad's SIMC rules of 2003, checked on the series' plants.
+Most feedback loops in industry are PID controllers, and many in software are too: their output is a weighted sum of the error, its integral and its derivative. The three weights are easy to set badly. Module 1 left a puzzle, an autoscaler that integrates its queue error and oscillates for ever, and [Module 3](module_03_EN.html#complex) found the cause: both closed-loop poles sit on the imaginary axis. This lesson explains what each term does to a loop's poles and to its steady-state error, uses PI gains to place the closed-loop poles, and so fixes the autoscaler. Then it writes the PID as it runs in software, at a fixed sample time and against an actuator with limits, where two classic failures wait: integral windup and derivative kick. It ends with two tuning rules for when you have only an experiment or a rough model, Ziegler and Nichols' of 1942 and Skogestad's SIMC rules of 2003, checked on the series' plants.
 
 ## What each term does {#terms}
 
@@ -30,11 +30,11 @@ Tuning rules and many products write the same controller in the **standard form*
 
 **Derivative.** The derivative term reacts to how fast the error changes, which anticipates where it is heading and adds damping. For a plant $1/(s^2+a_1s+a_0)$ and $C=k_p+k_ds$, the closed-loop polynomial is $s^2+(a_1+k_d)s+(a_0+k_p)$: $k_d$ adds to the very coefficient that damping sets. Its weakness is noise, since a derivative amplifies fast changes, so it is always filtered in practice (next section).
 
-**System type.** The number of integrators in $L$, its poles at $s=0$, is the loop's **type**. The final-value theorem applied to $E=S\,R$ gives the steady-state errors of a stable loop to a unit step $r=1$ and a unit ramp $r=t$:
+**System type.** The number of integrators in $L$, its poles at $s=0$, is the loop's **type**. The table shows the errors of a stable loop for a unit step $r=1$ and a unit ramp $r=t$. For the finite entries, apply the final-value theorem to $E=S\,R$. In the type-0 ramp case the error grows without bound because $E$ has a double pole at zero.
 
 | Type | Step error | Ramp error |
 |---|---|---|
-| 0 | $1/(1+L(0))$ | $\infty$ |
+| 0 | $1/(1+L(0))$ | Unbounded |
 | 1 | 0 | $1/\lim_{s\to0}sL(s)$ |
 | 2 | 0 | 0 |
 
@@ -184,7 +184,7 @@ Five decisions are written into it.
 2. **When the integral is updated.** `PID` adds $k_ihe$ after computing the output, so the output at step $k$ uses the errors up to step $k-1$; the incremental form of the autoscaler includes the current error. While $h$ is small against the loop's time scale the difference does not matter. The autoscaler samples once a second against $\omega_n=0.447$ rad/s, and there it does. With the integral alone, the incremental form's eigenvalues have modulus 1 and `PID`'s 1.0954, so with `PID` the oscillation grows by 9.5% every second; with $k_p=0.0626$ the moduli are 0.6115 and 0.7576. The two orderings differ by exactly $hk_i$ of proportional gain: the incremental form with $k_p$ is `PID` with $k_p+hk_i$ (Exercise 4.3), so pass that to `PID` to reproduce it. Sampling more slowly costs more. With these gains the incremental form is unstable for any $h$ above 2.33 s, where an eigenvalue reaches $-1$ and the replica count alternates from sample to sample; Kubernetes' autoscaler runs every 15 s (`config/v1alpha1/defaults.go` in its `pkg/controller/podautoscaler`). Module 7 designs sampled loops exactly.
 3. **Saturation and windup.** Every actuator has limits: an engine's force, a replica cap, a CPU's power budget. While the output is clipped the loop is effectively open, but a plain integral keeps adding the error. If the integral builds up beyond the value needed to hold the new target, reaching equilibrium requires an error of the opposite sign. For an upward step that means overshoot. This is **integral windup**. **Clamping**, also called conditional integration, is the simplest cure: freeze the integral while the output is saturated and the error pushes it further into saturation. `PID` clamps unless `anti_windup=False`. Its test assumes that more output raises the measurement. For a loop that acts the other way, such as replicas against a queue, negate the reference and the measurement ($r=-20$, $y=-q$), not the gains: with negative gains the clamp freezes the integral exactly when it should unwind, and a capped autoscaler stays at its cap. Another common cure, back-calculation, bleeds the integral by the amount the output was clipped.
 4. **Derivative kick.** A derivative of the error turns a step in the reference into an impulse; in discrete time, a spike of $k_d\Delta r/h$ in the output for one sample. Since $de/dt=-dy/dt$ whenever $r$ is constant, a derivative on the measurement, $-k_d\,dy/dt$, responds to disturbances exactly as before and ignores reference steps. `PID` does this.
-5. **A derivative filter.** Uncorrelated measurement noise samples of standard deviation $\sigma$ makes the difference $(y_k-y_{k-1})/h$ vary with standard deviation $\sqrt2\,\sigma/h$. A first-order filter, $k_ds/(T_fs+1)$, caps the derivative's gain at high frequencies at $k_d/T_f$. Discretised with a backward difference, it is `PID`'s update $D\leftarrow\big(T_fD-k_d(y_k-y_{k-1})\big)/(T_f+h)$.
+5. **A derivative filter.** Uncorrelated measurement noise samples of standard deviation $\sigma$ make the difference $(y_k-y_{k-1})/h$ vary with standard deviation $\sqrt2\,\sigma/h$. A first-order filter, $k_ds/(T_fs+1)$, caps the derivative's gain at high frequencies at $k_d/T_f$. Discretised with a backward difference, it is `PID`'s update $D\leftarrow\big(T_fD-k_d(y_k-y_{k-1})\big)/(T_f+h)$.
 ```check
 hh_, mm_, kk_ = 1, 10, Rational(2, 100)
 kpz_ = 2*Rational(7, 10)*sqrt(mm_*kk_)/mm_
@@ -211,7 +211,7 @@ same(limit(kds_*s/(Tf_*s + 1), s, oo), kds_/Tf_)
 ```
 
 ::: example Windup in cruise control
-Ask the PI cruise controller ($k_p=780$, $k_i=300$, run at $h=0.1$ s) for 5 m/s more speed while the engine can add at most 1,000 N. At first it asks for $780\times5=3{,}900$ N and gets 1,000, although holding the new speed takes only $60\times5=300$ N. Without anti-windup the integral grows all the while, the output stays at its limit for 12.3 s, and the speed overshoots by 55.26% and settles only after 23.30 s. With clamping the output leaves its limit after 5.1 s, the overshoot is 3.02% and the speed settles after 12.60 s. Both end at exactly 5 m/s: windup costs transient behaviour, not steady-state accuracy.
+Ask the PI cruise controller ($k_p=780$, $k_i=300$, run at $h=0.1$ s) for 5 m/s more speed while the engine can add at most 1,000 N. At first it asks for $780\times5=3{,}900$ N and gets 1,000, although holding the new speed takes only $60\times5=300$ N. Without anti-windup the integral grows all the while, the output stays at its limit for 12.3 s, and the speed overshoots by 55.26% and settles only after 23.30 s. With clamping the output leaves its limit after 5.1 s, the overshoot is 3.02% and the speed settles after 12.60 s. Both reach the same steady increase of 5 m/s. Here windup affects only the transient.
 ```check
 same(780*5, 3900)
 holds(3900 > 1000)
@@ -744,7 +744,7 @@ print(f"      in continuous time the overshoot is exp(-2) = {100 * math.exp(-2):
 ```
 :::
 
-The closed-loop poles agree three ways for both PI designs, and both remove the steady-state error: the cruise controller's to below $10^{-6}$ after 40 s, the autoscaler's exactly, at 9 replicas and a queue of 20. The sampled autoscaler's eigenvalues have modulus exactly 1 without a proportional term, Module 1's swing that never dies away, and 0.6115 with it; `PID`'s way of updating the integral would turn the undamped oscillation into a growing one. Clamping cuts the cruise controller's overshoot from 55.26% to 3.02%. The derivative on the measurement removes the kick, and the filter cuts the noise in the output by a factor of 12. Of the tuning rules, SIMC's produces the least overshoot here, at the price of a slower rise.
+For cruise control, the three calculations of the closed-loop poles agree. For the autoscaler, the roots match the poles returned by python-control. Both PI designs remove the steady-state error. The speed error falls below $10^{-6}$ after 40 s and the autoscaler settles at 9 replicas with 20 requests in the queue. The sampled autoscaler's eigenvalues have modulus exactly 1 without a proportional term, Module 1's swing that never dies away, and 0.6115 with it; `PID`'s way of updating the integral would turn the undamped oscillation into a growing one. Clamping cuts the cruise controller's overshoot from 55.26% to 3.02%. The derivative on the measurement removes the kick, and the filter cuts the noise in the output by a factor of 12. Of the tuning rules, SIMC's produces the least overshoot here, at the price of a slower rise.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -760,7 +760,7 @@ The car $P=1/(1200s+60)$ has a proportional controller. (a) What $k_p$ leaves a 
 ::: solution
 (a) The error is $S(0)=1/(1+k_p/60)$, so $1+k_p/60=100$ and $k_p=5{,}940$ N per m/s.
 
-(b) $5{,}940\times2=11{,}880$ N, an acceleration of $11{,}880/1{,}200=9.9$ m/s², about 1 g, far beyond an engine; the actuator would saturate. The closed-loop pole is $-(60+5{,}940)/1{,}200=-5$, a time constant of 0.2 s.
+(b) $5{,}940\times2=11{,}880$ N, an acceleration of $11{,}880/1{,}200=9.9$ m/s², about 1 g, well above the 1,000 N limit on extra force in the windup example. That actuator would saturate. The closed-loop pole is $-(60+5{,}940)/1{,}200=-5$, a time constant of 0.2 s.
 
 (c) $780\times2=1{,}560$ N at first, and no steady-state error: integral action removes the error without a high gain.
 ```check
@@ -824,7 +824,7 @@ and that the incremental form gives the same matrix with $-h^2\mu k_i$ added to 
 ::: solution
 (a) In deviations from the balance, $e_{k+1}=e_k-h\mu(n_k-n_0)=e_k-h\mu(k_pe_k+I_k)$, which is the first row, and $I_{k+1}=I_k+hk_ie_k$ is the second. The incremental form's output uses the integral after this sample's error is added, $I_k+hk_ie_k$, so $e_{k+1}$ gains $-h^2\mu k_ie_k$.
 
-(b) $\det M=(1-h\mu k_p)\cdot1-(-h\mu)(hk_i)=1-h\mu k_p+h^2\mu k_i$. A real matrix's complex eigenvalues come as a conjugate pair $z,\bar z$, and $\det M=z\bar z=|z|^2$.
+(b) $\det M=(1-h\mu k_p)\cdot1-(-h\mu)(hk_i)=1-h\mu k_p+h^2\mu k_i$. The two nonreal eigenvalues of this real matrix form a conjugate pair $z,\bar z$, and $\det M=z\bar z=|z|^2$.
 
 (c) The loop is stable when $|z|<1$, that is $1-10k_p+0.2<1$, so $k_p>hk_i=0.02$, whereas the incremental form's determinant, $1-h\mu k_p$, is below 1 for every $k_p>0$. Using the unrounded design gain $k_p=1.4\sqrt{0.2}/10\approx0.0626$ the incremental modulus is $\sqrt{0.3739}=0.6115$, and `PID` matches it when $1.2-10k_p=0.3739$, at $k_p=0.0826$: exactly $0.0626+hk_i$. The match is more than a modulus. The incremental form's output is
 $$

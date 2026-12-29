@@ -3,7 +3,7 @@ title: Evaluating forecasts in time order
 part: 3
 minutes: 120
 needs: Modules 4, 5 and 7, regression and sample means
-lead: A service needs tomorrow's load and next week's load. Run a forecast competition in observation order and report what actually improved over a weekly baseline.
+lead: A service needs load forecasts for tomorrow and for the day seven days from now. Run a forecast competition in observation order and report what actually improved over a weekly baseline.
 goals:
   - Design a rolling evaluation with separate fitting, selection and test periods
   - Fit calendar effects and a trend using only data available at each origin
@@ -144,7 +144,7 @@ The generator favours these methods by design. The result checks an implementati
 
 ## How many independent comparisons did we make? {#dependence}
 
-Keep errors paired by target date. For methods A and B under squared loss define $D_t=e_{A,t}^2-e_{B,t}^2$. Its mean estimates the average loss difference. Positive values favour B. If the difference series is weakly stationary, [Module 1](module_01_EN.html#average) gives the variance of its average using all the autocovariances of $D_t$. Consecutive forecast errors can share future shocks, and consecutive fits share most of their training data. Independent-error formulas need justification.
+Keep errors paired by target date. For methods A and B under squared loss define $D_t=e_{A,t}^2-e_{B,t}^2$. The sample mean of these differences estimates the expected loss difference. Positive values favour B. If the difference series is weakly stationary, [Module 1](module_01_EN.html#average) gives the variance of its average using all the autocovariances of $D_t$. Consecutive forecast errors can share future shocks, and consecutive fits share most of their training data. Independent-error formulas need justification.
 
 ::: example Seven days ahead in a random walk
 For $X_t=X_{t-1}+\varepsilon_t$ with independent unit-variance centred shocks, the error of the optimal seven-step forecast from time $t$ is $\sum_{j=1}^7\varepsilon_{t+j}$. Consecutive errors have covariance six. At lag $k$ from zero through six the covariance is $7-k$. At longer lags it is zero. The long-run variance of this **error series** is $7+2(6+5+\cdots+1)=49$. Ignoring overlap would give just seven. A loss-difference series has its own covariance structure and needs a separate calculation.

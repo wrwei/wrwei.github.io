@@ -3,7 +3,7 @@ title: Embeddings and conjugates
 part: 2
 minutes: 75
 needs: Simple extensions, splitting fields and separability
-lead: Can a field map send a positive real number to a nonreal number? Watch what happens when the real cube root of two moves to either of its conjugates.
+lead: Can a field map send a positive real number to a nonreal number? Watch what happens when the real cube root of two moves to either of its nonreal conjugates.
 goals:
   - Extend an embedding by choosing a root of a transformed polynomial
   - Count all embeddings of a finite extension in characteristic zero

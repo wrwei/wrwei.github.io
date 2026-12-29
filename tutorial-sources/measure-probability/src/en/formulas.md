@@ -33,7 +33,7 @@ $$
 
 **[Strong law](module_06_EN.html#truncate).** For independent identically distributed $X_i$, almost sure convergence of the averages to a finite value is equivalent to $E[\lvert X_1\rvert]<\infty$. In that case the limit is $E[X_1]$. For independent square-integrable observations with possibly different laws, $\sum_i\operatorname{Var}(X_i)/i^2<\infty$ suffices for the centred averages to converge almost surely to zero.
 
-**[Characteristic functions](module_07_EN.html#clt).** Define $\varphi_X(t)=E[e^{itX}]$. For independent $X,Y$, $\varphi_{X+Y}=\varphi_X\varphi_Y$. Standardising independent identically distributed observations with mean $\mu$ and finite positive variance $\sigma^2$ gives
+**[Characteristic functions](module_07_EN.html#clt).** Define $\varphi_X(t)=E[e^{itX}]$. For independent $X,Y$, $\varphi_{X+Y}=\varphi_X\varphi_Y$. Standardising the sum of independent and identically distributed observations with mean $\mu$ and finite positive variance $\sigma^2$ gives
 
 $$
 \frac{\sum_{i=1}^n(X_i-\mu)}{\sigma\sqrt n}\Rightarrow N(0,1),\qquad\varphi_{N(0,1)}(t)=e^{-t^2/2}.

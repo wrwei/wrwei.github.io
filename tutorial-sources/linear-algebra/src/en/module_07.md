@@ -41,7 +41,7 @@ A list is **orthonormal** when every vector has unit length and vectors at diffe
 
 ## The factorisation {#qr}
 
-For $m\times n$ matrix $A$ with independent columns, this procedure gives $A=QR$ with $Q$ of shape $m\times n$ and $R$ upper triangular of shape $n\times n$. Column $j$ of $A$ combines only the first $j$ columns of $Q$. The coefficient of the newest direction is the length of the residual. In floating-point work use a library QR routine. It can use orthogonal reflections to avoid loss of orthogonality when columns nearly depend on each other.
+For an $m\times n$ matrix $A$ with independent columns, this procedure gives $A=QR$ with $Q$ of shape $m\times n$ and $R$ upper triangular of shape $n\times n$. Column $j$ of $A$ combines only the first $j$ columns of $Q$. The coefficient of the newest direction is the length of the residual. In floating-point work use a library QR routine. It can use orthogonal reflections to avoid loss of orthogonality when the columns are nearly linearly dependent.
 
 ::: compute Check both properties
 ```python

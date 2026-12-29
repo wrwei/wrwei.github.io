@@ -3,7 +3,7 @@ title: Curvature under constraints
 part: 2
 minutes: 85
 needs: Modules 3 and 5, orthogonal complements and positive definiteness
-lead: A linear objective has no second derivative curvature of its own, yet it has a strict maximum on a circle. The bending of the constraint supplies the missing term.
+lead: A nonzero linear objective on the plane has zero Hessian, yet its restriction to a circle has a strict maximum. The bending of the constraint supplies the missing term.
 goals:
   - Derive equality multipliers from feasible velocities
   - Compute a second variation on the tangent space

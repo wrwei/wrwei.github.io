@@ -38,7 +38,7 @@ $$
 D\det_A(H)=\det(A)\operatorname{tr}(A^{-1}H).
 $$
 
-At every point with determinant one, taking $H=A/n$ gives one. Thus the differential onto $\mathbb R$ is surjective there. The regular level set theorem yields $\dim SL(n,\mathbb R)=n^2-1$. At $I$ its tangent vectors are precisely the trace-zero matrices.
+At every point with determinant one, taking $H=A/n$ gives one. Thus the differential is surjective there. The regular level set theorem yields $\dim SL(n,\mathbb R)=n^2-1$. At $I$ its tangent vectors are precisely the trace-zero matrices.
 
 ## Orthogonal groups {#orthogonal}
 
@@ -48,7 +48,7 @@ $$
 DF_A(H)=A^\top H+H^\top A.
 $$
 
-Given symmetric $C$, choosing $H=AC/2$ gives $C$. Thus the independent constraints number $n(n+1)/2$ and the dimension is $n(n-1)/2$. At the identity the tangent condition is $H^\top=-H$. Orthogonal determinants are $\pm1$. Hence $SO(n)$, the determinant-one part, is an open subgroup of $O(n)$ since we can select it by $\det A>0$. It has the same dimension. For $n=3$ this is three.
+Given symmetric $C$, choosing $H=AC/2$ gives $C$. Thus the number of independent constraints is $n(n+1)/2$ and the dimension is $n(n-1)/2$. At the identity the tangent condition is $H^\top=-H$. Orthogonal determinants are $\pm1$. Hence $SO(n)$, the determinant-one part, is an open subgroup of $O(n)$ since we can select it by $\det A>0$. It has the same dimension. For $n=3$ this is three.
 
 The identity $A^\top A=I$ says that $A$ preserves dot products. The reverse implication follows by testing the dot products of the standard basis vectors. The subgroup $SO(n)$ additionally preserves orientation.
 
@@ -81,7 +81,7 @@ for t in (0.2, 0.1, 0.05, 0.025):
 0.05 0.050000 2.050000
 0.025 0.025000 2.025000
 ```
-The two slopes approach zero and two. Why does $I+tX$ still leave the determinant-one group for $t\ne0$?
+The two slopes approach zero and two, respectively. Why does $I+tX$ leave the determinant-one group for $t\ne0$ with this particular choice of $X$?
 :::
 
 ## Exercises {#exercises}

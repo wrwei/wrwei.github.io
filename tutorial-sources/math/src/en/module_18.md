@@ -1,10 +1,10 @@
-## Derivatives become linear maps with shapes {#start}
+## Derivatives as linear maps between spaces of different dimensions {#start}
 
-A scalar training objective depends on many parameters, often through repeated computations and batches of records. Its derivative must account for every dependency, distinguish a partial observation from a whole-input approximation, and preserve array shapes. This lesson develops total differentials, Jacobians, Hessians and matrix gradients before implementing the chain rule as automatic differentiation.
+A scalar training objective depends on many parameters, often through repeated computations and batches of records. Its derivative must account for every dependency, distinguish a change in one coordinate from a simultaneous change in several, and preserve array shapes. This lesson develops total differentials, Jacobians, Hessians and matrix gradients before implementing the chain rule as automatic differentiation.
 
-**Retrieval check:** recall [Module 10](module_10_EN.html#s1) matrix multiplication, transposes and batch shapes, and [Module 16](module_16_EN.html#s1) local models, chain rules and nondifferentiable boundaries. The NumPy labs use the course's pinned baseline; the scalar reverse engine needs only standard-library Python.
+**Retrieval check:** recall [Module 10](module_10_EN.html#s1) matrix multiplication, transposes and batch shapes, and [Module 16](module_16_EN.html#s1) local models, chain rules and nondifferentiable boundaries. The NumPy labs use the course's pinned baseline; the scalar reverse-mode implementation needs only standard-library Python.
 
-## Partials directional derivatives and level sets {#s1}
+## Partial derivatives, directional derivatives and level sets {#s1}
 
 Let $f$ be real-valued on an open subset of $\mathbb R^n$. At a point $a$ in that set, vary only coordinate $i$. With $e_i$ the corresponding unit vector, the **partial derivative** is $\partial_i f(a)=\lim_{h\to0}(f(a+he_i)-f(a))/h$ when this limit exists. A partial derivative tests one coordinate line. Simultaneous changes of several coordinates can lead to different behaviour.
 
@@ -12,8 +12,8 @@ More generally, define the **directional derivative** by $D_v f(a)=\lim_{t\to0}(
 
 A level set consists of inputs with the same scalar output. At a differentiable point with a nonzero gradient, the gradient points in the direction of steepest first-order increase in the Euclidean metric. It is perpendicular to every nonzero tangent of a differentiable path in the level set. If the function is differentiable at a point and the gradient there is zero, every directional derivative there vanishes. The metric matters because changing the units of one feature can change which direction counts as a unit step.
 
-::: worked title="Partials and a directional rate of an elliptical objective"
-At $(1,1)$, the partial derivatives of $f(x,y)=x^2+3y^2$ are 2 and 6. Along the unit direction $v=(0.6,0.8)$, the rate is $2(0.6)+6(0.8)=6$. The maximum unit-direction rate is $\sqrt{40}$, attained at $(2,6)/\sqrt{40}$. The level curve is $x^2+3y^2=4$. Its tangents satisfy $2v_1+6v_2=0$. The vector $(3,4)$ points the same way as the first direction but moves five times as fast, giving a rate of 30.
+::: worked title="Partial and directional derivatives on an ellipse"
+At $(1,1)$, the partial derivatives of $f(x,y)=x^2+3y^2$ are 2 and 6. Along the unit direction $v=(0.6,0.8)$, the rate is $2(0.6)+6(0.8)=6$. The maximum unit-direction rate is $\sqrt{40}$, attained at $(2,6)/\sqrt{40}$. The level curve is $x^2+3y^2=4$. At $(1,1)$ the tangent directions satisfy $2v_1+6v_2=0$. The vector $(3,4)$ points the same way as the first direction but moves five times as fast, giving a rate of 30.
 :::
 
 Define $f(x,y)=xy/(x^2+y^2)$ off the origin and $f(0,0)=0$. Along each coordinate axis the function is zero, so both partial derivatives at the origin vanish. Along $x=y=t\ne0$, however, $f(t,t)=1/2$. The function is discontinuous at the origin and therefore cannot be differentiable there. Lab 1 illustrates the paths. The exact diagonal calculation proves the claim.
@@ -21,17 +21,17 @@ Define $f(x,y)=xy/(x^2+y^2)$ off the origin and $f(0,0)=0$. Along each coordinat
 A stronger example is $g(x,y)=x^3/(x^2+y^2)$ off the origin, with $g(0,0)=0$. It is continuous there because $|g(x,y)|\le |x|\le\|(x,y)\|$. For any nonzero $v$ the directional quotient at the origin is $v_1^3/(v_1^2+v_2^2)$. The two coordinate rates are 1 and 0. If all rates came from one linear map, the rate along $(1,1)$ would be their sum, 1. In fact it is $1/2$. Even continuity together with existence of every directional derivative need not give total differentiability.
 
 ::: figure #fig-18-1
-Axis restrictions can hide a diagonal discontinuity. Total differentiability requires one local linear map for all small-vector approaches.
+Axis restrictions can hide a diagonal discontinuity. Total differentiability requires one local linear map for every sufficiently small displacement.
 :::
 
 ::: check
-Do existing coordinate partials prove continuity? Do all directional derivatives necessarily equal a dot product with one gradient? Why specify a unit direction for a geometric rate?
+Does the existence of all partial derivatives prove continuity? Do all directional derivatives necessarily equal a dot product with one gradient? Why specify a unit direction for a geometric rate?
 :::
 ::: answer
-The xy/(x²+y²) counterexample defeats continuity. The continuous x³/(x²+y²) example has nonlinear direction rates, defeating a total linear model. A nonunit direction changes path speed, so the rate is also multiplied by its length.
+Both partial derivatives of $xy/(x^2+y^2)$ extended by zero exist at the origin, yet the extension is discontinuous there. The continuous extension of $x^3/(x^2+y^2)$ has directional rates that do not depend linearly on the direction. A nonunit direction changes the speed along the path and scales the rate by its length.
 :::
 
-## Total differentials and a column-gradient convention {#s2}
+## Total differentials and gradients as column vectors {#s2}
 
 A scalar function is **differentiable** at $a$ if there is a linear functional $L$ such that
 
@@ -58,20 +58,20 @@ $$
 For $v=(0.6,0.8)^\top$ the product is $J_Fv\approx(0.056,-0.181095)^\top$. The displacement $tv$ therefore changes the output by $tJ_Fv$ plus an error negligible compared with $|t|$.
 :::
 
-Total differentiability implies every directional derivative equals ∇fᵀv and implies continuity: a bounded linear map sends h→0 to zero and the remainder does too. For unit v, Cauchy–Schwarz gives ∇fᵀv≤‖∇f‖, with equality in the gradient direction if the gradient is nonzero. If it is zero, every first-order unit-direction rate is zero; higher-order responses may remain. Along a differentiable level-set path c(t), the chain rule yields ∇f(c(t))ᵀc′(t)=0, proving the normal interpretation under the specified assumptions.
+Total differentiability implies continuity because the linear term and the remainder both tend to zero as $h\to0$. Substituting $h=tv$ in the local model for a fixed $v$ gives $D_v f=\nabla f^\top v$. For a unit vector $v$, Cauchy–Schwarz gives $\nabla f^\top v\le\|\nabla f\|$, with equality in the gradient direction if the gradient is nonzero. If it vanishes, every first-order rate is zero, though higher-order changes may remain. Along a differentiable path $c(t)$ in a level set, the chain rule gives $\nabla f(c(t))^\top c'(t)=0$. Thus the gradient is perpendicular to every tangent along that path.
 
-The differential is a mathematical first-order mapping, not a literal infinitesimal stored by Python. It can be applied to a specified finite perturbation as an approximation, with a remainder whose size must be controlled separately. Scaling coordinates or changing the metric changes which gradient vector represents the same differential. In a weighted inner product with positive-definite M, the representing gradient is M⁻¹ times the Euclidean gradient. The differential itself retains the same scalar action; geometric steepest directions depend on the chosen notion of length.
+The differential is a mathematical first-order mapping, not a literal infinitesimal stored by Python. It can be applied to a specified finite perturbation as an approximation, with a remainder whose size must be controlled separately. Scaling coordinates or changing the metric changes which gradient vector represents the same differential. In a weighted inner product with a symmetric positive-definite matrix $M$, the representing gradient is $M^{-1}$ times the Euclidean gradient. The differential itself retains the same scalar action; geometric steepest directions depend on the chosen notion of length.
 
-An explicit example separates differentiability at a point from C¹ regularity nearby. Define s(x)=x²sin(1/x) for nonzero x and s(0)=0. Its quotient at zero is x sin(1/x), bounded in magnitude by |x|, so s′(0)=0. For nonzero x, the rules give s′(x)=2x sin(1/x)−cos(1/x), which oscillates near zero. The function f(x,y)=s(x)+y² is differentiable at the origin because its magnitude is at most x²+y²=‖(x,y)‖², giving a zero linear map and a vanishing remainder ratio. Its derivative is not continuous nearby. Thus the neighbourhood C¹ condition is useful and sufficient, while demanding it as the definition would exclude valid pointwise differentiability.
+Consider differentiability at one point without continuous first derivatives nearby. Define $s(x)=x^2\sin(1/x)$ for $x\ne0$ and $s(0)=0$. At zero the quotient is $x\sin(1/x)$, bounded in magnitude by $|x|$, so $s'(0)=0$. Away from zero, $s'(x)=2x\sin(1/x)-\cos(1/x)$ oscillates as $x\to0$. The function $f(x,y)=s(x)+y^2$ is differentiable at the origin because $|f(x,y)|\le x^2+y^2=\|(x,y)\|^2$. This gives a zero linear map and a vanishing remainder ratio. Yet its first partial derivative is discontinuous at the origin. Requiring $C^1$ regularity in a neighbourhood would exclude this valid example of differentiability at a point.
 
 ::: check
-For F:R⁴→R³, what is the Jacobian shape? For scalar f:R⁴→R, what are column-gradient and row-derivative shapes? Does C¹ mean partial existence only at the centre?
+For $F:\mathbb R^4\to\mathbb R^3$, what is the Jacobian shape? For scalar $f:\mathbb R^4\to\mathbb R$, what shapes do the column gradient and row derivative have? Does $C^1$ mean only that the partial derivatives exist at the centre?
 :::
 ::: answer
 The Jacobian has shape $3\times4$, the column gradient $4\times1$ and the row derivative $1\times4$. The $C^1$ hypothesis requires the first partial derivatives to exist and be continuous throughout a neighbourhood.
 :::
 
-## Jacobian composition JVP and VJP {#s3}
+## Composing Jacobians, Jacobian–vector products and vector–Jacobian products {#s3}
 
 For differentiable $F:\mathbb R^n\to\mathbb R^m$ and $G:\mathbb R^m\to\mathbb R^p$, the chain rule gives $J_{G\circ F}(a)=J_G(F(a))J_F(a)$. The dimensions are $(p\times m)(m\times n)$, so the result has $p$ rows and $n$ columns. The rightmost matrix acts first on an input increment.
 
@@ -84,7 +84,7 @@ $$
 The first factor tends to zero while the second stays bounded. If $\Delta F=0$, the outer remainder itself is zero. Both cases give the required limit.
 
 ::: worked title="Pulling a scalar objective back through a vector map"
-Use $F$ from Section 2 and $G(u,v)=u^2+3v$. The gradient at the output of $F$ is $q=(2u,3)^\top$. The input gradient is $J_F^\top q$. At $(0.7,-0.4)$, $u=-0.196$, giving an input gradient of approximately $(2.514047,-2.59208)^\top$. We can check both entries by differentiating $(x^2y)^2+3(\sin x+y^2)$ directly. The result is $(4x^3y^2+3\cos x,2x^4y+6y)^\top$.
+Use $F$ from Section 3 and $G(u,v)=u^2+3v$. The gradient at the output of $F$ is $q=(2u,3)^\top$. The input gradient is $J_F^\top q$. At $(0.7,-0.4)$, $u=-0.196$, giving an input gradient of approximately $(2.514047,-2.59208)^\top$. We can check both entries by differentiating $(x^2y)^2+3(\sin x+y^2)$ directly. The result is $(4x^3y^2+3\cos x,2x^4y+6y)^\top$.
 :::
 
 A **Jacobian–vector product** (JVP) takes an input direction $v\in\mathbb R^n$ to $Jv\in\mathbb R^m$. A **vector–Jacobian product** (VJP) takes an output row seed $q^\top$ to $q^\top J$. In the column convention its transpose is $J^\top q\in\mathbb R^n$. For a fixed $q$, this is the gradient of $q^\top F$. A different seed chooses a different scalar combination of the outputs.
@@ -97,9 +97,9 @@ $$
 
 Differentiate $xy+2x^2-3y^2$ to verify both entries. The product $J_Fq$ has incompatible inner dimensions. In contrast, for an input direction $v$ with two entries, $J_Fv$ gives three output rates.
 
-Forward mode propagates an input tangent through each local JVP. Reverse mode propagates an output adjoint through each local transpose-Jacobian action. For a scalar output with many inputs, one reverse pass returns all input coefficients for seed one. Obtaining a full m×n Jacobian can require n input-basis forward passes or m output-basis reverse passes; neither mode automatically produces every entry in the cost of one scalar path. Special structure can alter practical costs, but the shape and seed contract remains.
+Forward mode propagates an input tangent through each local JVP. Reverse mode propagates an output adjoint through each local transpose-Jacobian action. For a scalar output with many inputs, one reverse pass with seed one returns the whole gradient. Obtaining a full $m\times n$ Jacobian can require $n$ forward passes with input basis vectors or $m$ reverse passes with output basis vectors; neither mode automatically produces every entry in the cost of one scalar path. Special structure can alter practical costs, but the shape and seed contract remains.
 
-For L(y) scalar and y=Ax, dy=A dx and dL=qᵀA dx, so the pullback is Aᵀq. For a composed nonlinear map, evaluate local Jacobians at the actual forward values before reversing them. Reusing a derivative from a different input or changing stored forward values before backward propagation can invalidate the result. Automatic differentiation systems store or recompute the required intermediate information; the chain rule explains why it is needed.
+For a scalar loss $L(y)$ with $y=Ax$, let $q=\nabla_y L$. Then $dy=A\,dx$ and $dL=q^\top A\,dx$, so the input gradient is $A^\top q$. For a composed nonlinear map, evaluate local Jacobians at the actual forward values before reversing them. Reusing a derivative from a different input or changing stored forward values before backward propagation can invalidate the result. Automatic differentiation systems store or recompute the required intermediate information; the chain rule explains why it is needed.
 
 Shared inputs require sums of contributions. If a variable feeds two outputs or two parents, its differential influences each path, and the final scalar coefficient adds those influences. Reverse traversal must wait until all downstream contributions have reached a shared node before applying its local backward rule. A unique-node topological order ensures this schedule; treating a graph as a tree by recursively backpropagating without accumulation can lose paths or propagate a shared total multiple times.
 
@@ -108,15 +108,15 @@ Forward tangents move with Jacobian products; reverse adjoints move with transpo
 :::
 
 ::: check
-If F:R²→R³ and G:R³→R⁴, what multiplication composes their derivatives? What seed and shape does a reverse scalar pass use? Why are contributions added at a shared input?
+For $F:\mathbb R^2\to\mathbb R^3$ and $G:\mathbb R^3\to\mathbb R^4$, which product gives the derivative of $G\circ F$? If a scalar loss depends on that output, what seed does the reverse pass use and what shape does it return at the input? Why are contributions added at a shared input?
 :::
 ::: answer
-(4×3)(3×2)=4×2 in outer-times-inner order. A scalar output uses seed one and returns a two-component column adjoint through the transposed composition. The input affects every path, so linear differential contributions sum.
+The product $J_GJ_F$ has shape $(4\times3)(3\times2)$, giving a $4\times2$ Jacobian. A scalar output uses seed one and returns a two-component column adjoint through the transposed composition. The input affects every path, so linear differential contributions sum.
 :::
 
-## Hessians mixed partials and second-order models {#s4}
+## Hessians, mixed partial derivatives and second-order models {#s4}
 
-For scalar f, the Hessian is the Jacobian of its column gradient, shape n×n. Entry H_{ij} is the derivative of gradient component i with respect to coordinate j. If second partials are continuous in a neighbourhood, mixed derivatives commute and H is symmetric. One justification considers the four-corner increment over a small coordinate rectangle and applies the mean value theorem in both orders. Dividing by the rectangle's area and taking both widths to zero gives equal limits by mixed-partial continuity. State that hypothesis rather than assume every twice-written partial must agree.
+For a scalar function $f$, the Hessian is the $n\times n$ Jacobian of its column gradient. Entry $H_{ij}$ is the derivative of gradient component $i$ with respect to coordinate $j$. If the second partials are continuous in a neighbourhood, mixed derivatives commute and $H$ is symmetric. One justification considers the four-corner increment over a small coordinate rectangle and applies the mean value theorem in both orders. Dividing by the rectangle's area and taking both widths to zero gives equal limits by mixed-partial continuity. State that hypothesis rather than assume all mixed partial derivatives must agree whenever both orders exist.
 
 If the continuity hypothesis fails, mixed partials may differ. Set $f(0,0)=0$ and $f(x,y)=xy(x^2-y^2)/(x^2+y^2)$ elsewhere. From the definition, $f_x(0,y)=-y$ and $f_y(x,0)=x$. Thus $\partial_y(\partial_x f)(0,0)=-1$ while $\partial_x(\partial_y f)(0,0)=1$. The order of differentiation matters here. Exercise 14 works through the limits.
 
@@ -128,7 +128,7 @@ $$
 
 To see this, set $g(t)=f(a+th)$. Then $g'(t)=\nabla f(a+th)^\top h$ and $g''(t)=h^\top H(a+th)h$. Apply one-variable Taylor expansion from 0 to 1. The Hessian in the second-order term is evaluated at $a+\theta h$ for some $0<\theta<1$. Continuity of $H$ at $a$ makes $\|H(a+\theta h)-H(a)\|$ tend to zero uniformly in $\theta$. Thus the error from replacing this Hessian by $H(a)$ is negligible compared with $\|h\|^2$.
 
-Listing existing second coordinate partials is weaker than proving the gradient itself has a total derivative. The unequal-mixed-partial example above supplies such entries but does not supply the smooth second-order map required by this Taylor argument. Its failure should therefore be described as a failure of the hypotheses, rather than inserting a nonsymmetric entry table into a C² theorem. In numerical work, a nearly nonsymmetric estimate can also arise from finite differences or implementation errors even for a smooth objective. Identify the mathematical regularity first, then assess the estimator and array convention separately.
+Listing existing second coordinate partials is weaker than proving the gradient itself has a total derivative. The unequal-mixed-partial example above supplies such entries but does not supply the smooth second-order map required by this Taylor argument. Its failure should therefore be described as a failure of the hypotheses, rather than inserting a nonsymmetric entry table into a theorem that requires $C^2$ regularity. In numerical work, a nearly nonsymmetric estimate can also arise from finite differences or implementation errors even for a smooth objective. Identify the mathematical regularity first, then assess the estimator and array convention separately.
 
 ::: worked title="A scalar objective with coupled curvature"
 For $f(x,y)=x^2y+e^y$, the gradient is $(2xy,x^2+e^y)^\top$ and the Hessian is
@@ -142,19 +142,19 @@ At the same point the gradient is approximately $(-0.56,1.16032)^\top$. For a di
 
 At an interior local extremum of a differentiable function, the gradient vanishes by the one-dimensional Fermat theorem on each coordinate line. Conversely, at a stationary point of a $C^2$ function, a positive definite Hessian gives a strict local minimum, a negative definite one a strict local maximum, and an indefinite one a saddle. A semidefinite Hessian with zero directions is inconclusive. At the origin both $x^4+y^4$ and $x^4-y^4$ have zero Hessian, but the first has a strict minimum and the second a saddle.
 
-For a symmetric Hessian, the directional second derivative along v is vᵀHv. Hessian–vector multiplication Hv also describes first-order change of the gradient along v. Computing such products can avoid storing all n² entries, which matters for large models. It still differentiates a gradient under sufficient smoothness; at a kink the classical Hessian may not exist. A finite difference of gradients is a separate estimator with its own step and rounding errors.
+For a twice continuously differentiable function, the directional second derivative along $v$ is $v^{\top}Hv$. Hessian–vector multiplication $Hv$ also describes first-order change of the gradient along $v$. Computing such products can avoid storing all $n^2$ entries, which matters for large models. It still differentiates a gradient under sufficient smoothness; at a kink the classical Hessian may not exist. A finite difference of gradients is a separate estimator with its own step and rounding errors.
 
-The positive-definite local-minimum test requires a uniform quadratic margin, not only positive values in a few sampled directions. The minimum of vᵀHv over the unit sphere is some λ>0 by compactness and positivity. Thus hᵀHh≥λ‖h‖² for all h. The little-o remainder can be bounded by λ‖h‖²/4 in a sufficiently small neighbourhood, leaving the stationary function increment at least λ‖h‖²/4 for every nonzero h there. This completes the domination argument behind the strict local test and explains why zero curvature directions prevent this certificate.
+The positive-definite local-minimum test requires a uniform quadratic margin, not only positive values in a few sampled directions. The minimum of $v^{\top}Hv$ over the unit sphere is some $\lambda>0$ by compactness and positivity. Thus $h^{\top}Hh\ge \lambda \|h\|^2$ for all $h$. The little-o remainder can be bounded by $\lambda \|h\|^2/4$ in a sufficiently small neighbourhood, leaving the stationary function increment at least $\lambda \|h\|^2/4$ for every nonzero $h$ there. This completes the domination argument behind the strict local test and explains why zero curvature directions prevent this certificate.
 
 ::: figure #fig-18-3
 Gradient and Hessian have different roles: a vector of first-order sensitivities and a square map of their changes, including mixed terms.
 :::
 
 ::: check
-When does Hessian symmetry follow here? Does a zero Hessian classify a stationary point? What is the shape and meaning of Hv?
+When does Hessian symmetry follow here? Does a zero Hessian classify a stationary point? What is the shape and meaning of $Hv$?
 :::
 ::: answer
-Continuous second partials in a neighbourhood suffice. Zero curvature is inconclusive, as the fourth-power examples show. Hv has length n and is the derivative of the gradient in direction v, while vᵀHv is a scalar directional curvature.
+Continuous second partials in a neighbourhood suffice. Zero curvature is inconclusive, as the fourth-power examples show. $Hv$ has length $n$ and is the derivative of the gradient in direction $v$, while $v^{\top}Hv$ is a scalar directional curvature.
 :::
 
 ## Matrix gradients through differentials {#s5}
@@ -170,7 +170,7 @@ The trace sums the diagonal entries. Expanding it gives the sum over entries on 
 For fixed $b$, $f(x)=b^\top x$ gives $df=b^\top dx$, so $\nabla f=b$. For a general square $A$, vary both copies of $x$ in $x^\top Ax$. Then $df=dx^\top Ax+x^\top A\,dx=[(A+A^\top)x]^\top dx$. Thus $\nabla f=(A+A^\top)x$. The shortcut $2Ax$ is valid for every $x$ exactly when $A$ is symmetric.
 
 ::: worked title="Least-squares gradients with the residual shape intact"
-Let $X$ be a $B\times d$ matrix, with column vectors $w\in\mathbb R^d$ and $y\in\mathbb R^B$. For $r=Xw-y$ and $L=\|r\|^2$, hold $X,y$ fixed. Then $dL=2r^\top dr=2r^\top X\,dw$, so $\nabla_w L=2X^\top r$ and $H=2X^\top X$. For example,
+Let $X$ be a $B\times d$ matrix, with column vectors $w\in\mathbb R^d$ and $y\in\mathbb R^B$. Hold $X,y$ fixed and write $r=Xw-y$ and $L=\|r\|^2$. Here the residual is prediction minus target, the opposite sign to Module 12. The squared loss is unchanged. Then $dL=2r^\top dr=2r^\top X\,dw$, so $\nabla_w L=2X^\top r$ and $H=2X^\top X$. For example,
 
 $$
 X=\begin{pmatrix}1&0\\1&1\\1&2\end{pmatrix},\quad y=\begin{pmatrix}1\\2\\2\end{pmatrix},\quad w=\begin{pmatrix}1\\0\end{pmatrix}.
@@ -179,7 +179,7 @@ $$
 The residual is $(0,-1,-1)^\top$, giving gradient $(-4,-6)^\top$. A half-squared loss halves that gradient. A mean-squared loss divides the original gradient by $B$.
 :::
 
-Loss reductions are mathematical definitions. For L=(1/B)Σr_i², gradient is (2/B)Xᵀr. If outputs have o columns and “mean” averages all B·o scalar entries, denominator is B·o rather than B. If it instead averages rows after summing output errors, denominator is B. These objectives differ by a factor o. Report the exact reduction; silently changing it alters derivatives and the effective scale of subsequent updates.
+The way we combine losses determines the scale of the gradient. For $L=(1/B)\sum_{i=1}^B r_i^2$, the gradient is $(2/B)X^\top r$. With $o$ output columns, averaging over all entries divides the sum of squares by $B\cdot o$. If we first sum the squared errors within each row and then average the rows, the denominator is $B$. The two objectives differ by a factor of $o$. State the exact reduction because changing it alters the derivatives and the scale of subsequent updates.
 
 For matrix predictions, take $X\in\mathbb R^{B\times d}$, $W\in\mathbb R^{d\times o}$ and $Y\in\mathbb R^{B\times o}$. Set $R=XW-Y$ and $L=\tfrac12\|R\|_F^2$. Since $dR=X\,dW+dX\,W-dY$, the differential is
 
@@ -191,7 +191,7 @@ Read off $\nabla_W L=X^\top R$ of shape $d\times o$, $\nabla_X L=RW^\top$ of sha
 
 For a shared bias column $b\in\mathbb R^o$, use $R=XW+\mathbf1_B b^\top-Y$, where $\mathbf1_B$ is a column of $B$ ones. A change $db$ appears in all $B$ rows, so $\nabla_b L=R^\top\mathbf1_B$. Its $j$th entry is $\sum_i R_{ij}$. This gives one sum for each output, exactly the shape of the bias.
 
-Now set $Z=XW_1+\mathbf1_B b_1^\top$, $H=\tanh Z$ element by element and $P=HW_2+\mathbf1_B b_2^\top$. Given $G=\nabla_P L$, pass through the second layer to get $\nabla_{W_2}L=H^\top G$, $\nabla_{b_2}L=G^\top\mathbf1_B$ and $\nabla_H L=GW_2^\top$. The derivative of each activation multiplies its own incoming contribution. With $\odot$ denoting entrywise multiplication and $\mathbf1$ an array of ones the size of $H$,
+Now set $Z=XW_1+\mathbf1_B b_1^\top$, $H=\tanh Z$ element by element and $P=HW_2+\mathbf1_B b_2^\top$. Given $G=\nabla_P L$, pass through the second layer to get $\nabla_{W_2}L=H^\top G$, $\nabla_{b_2}L=G^\top\mathbf1_B$ and $\nabla_H L=GW_2^\top$. For the hyperbolic tangent, $\tanh z=(e^{2z}-1)/(e^{2z}+1)$, the quotient rule gives $(\tanh z)'=1-\tanh^2z$. Multiply the incoming contribution at each activation by this derivative. With $\odot$ denoting entrywise multiplication and $\mathbf1$ an array of ones the size of $H$,
 
 $$
 D=\nabla_Z L=(GW_2^\top)\odot(\mathbf1-H\odot H),\qquad \nabla_{W_1}L=X^\top D,\qquad \nabla_{b_1}L=D^\top\mathbf1_B.
@@ -200,20 +200,20 @@ $$
 The lab has three records, two features, three hidden units and one output. Then $W_1$ is $2\times3$, $Z$ and $H$ are $3\times3$, while $W_2$, $P$ and $G$ are $3\times1$. Consequently $GW_2^\top$ is $3\times3$ and $X^\top D$ is $2\times3$. Check the shapes and then compare individual entries with finite differences. A transpose error in a square matrix would pass a shape check alone.
 
 ::: check
-Why is a matrix gradient the same shape as its parameter? What is the general quadratic gradient? Why does a broadcast bias sum over rows? Does a mean over all output entries always divide by B alone?
+Why is a matrix gradient the same shape as its parameter? What is the general quadratic gradient? Why does a broadcast bias sum over rows? Does a mean over all output entries always divide by $B$ alone?
 :::
 ::: answer
-It supplies one coefficient for each parameter entry in the Frobenius differential. The quadratic gradient is (A+Aᵀ)x. Every repeated row contributes to the same bias, so contributions add. An all-entry mean divides by B·o; a row mean of summed outputs is a different definition.
+It supplies one coefficient for each parameter entry in the Frobenius differential. The quadratic gradient is $(A+A^\top)x$. Every repeated row contributes to the same bias, so contributions add. An all-entry mean divides by $B\cdot o$; a row mean of summed outputs is a different definition.
 :::
 
-## Automatic differentiation and shared-node accumulation {#s6}
+## Automatic differentiation and gradients at shared nodes {#s6}
 
-Automatic differentiation applies local derivative rules to the executed computation graph. It is distinct from finite differences, which perturb inputs and divide output differences, and from symbolic differentiation, which constructs algebraic expressions. Forward mode carries values and tangents; reverse mode first records forward values and then propagates adjoints in reverse dependency order. Both evaluate chain-rule derivatives of the selected mathematical primitive operations, with ordinary numerical rounding in those evaluations.
+Automatic differentiation (AD) applies local derivative rules to the executed computation graph. It is distinct from finite differences, which perturb inputs and divide output differences, and from symbolic differentiation, which constructs algebraic expressions. Forward mode carries values and tangents; reverse mode first records forward values and then propagates adjoints in reverse dependency order. Both evaluate chain-rule derivatives of the selected mathematical primitive operations, with ordinary numerical rounding in those evaluations.
 
 The literal floating-point input-output map includes discrete rounding behaviour; AD normally differentiates the intended real primitive formulas evaluated at stored values, rather than the staircase map of every rounding instruction. Thus “automatic” does not imply exact real arithmetic, eliminate conditioning, or establish differentiability across a branch. If a program selects a branch, the returned derivative describes that executed path under the primitive conventions. Thresholds and kinks need separate interpretation; a chosen ReLU backward value at zero remains a convention.
 
 ::: worked title="A repeated intermediate collects every reverse path"
-Let $u=x\cdot x$ and $z=u\cdot u+u+x$. At $x=2$, we have $u=4$ and $z=22$. The reverse seed $\bar z=1$ gives $\bar u=2u+1=9$ because both inputs of the multiplication and the addition depend on $u$. Then $\bar x=2x\bar u+1=37$. Visiting a node once still requires adding the contributions from every edge. As a check, the expanded polynomial $x^4+x^2+x$ has derivative $4x^3+2x+1$, also 37 at 2.
+Let $u=x\cdot x$ and $z=u\cdot u+u+x$. At $x=2$, we have $u=4$ and $z=22$. A bar denotes the adjoint of a node, the derivative of the selected scalar output with respect to that node. The reverse seed $\bar z=1$ gives $\bar u=2u+1=9$ because both inputs of the multiplication and the addition depend on $u$. Then $\bar x=2x\bar u+1=37$. Visiting a node once still requires adding the contributions from every edge. As a check, the expanded polynomial $x^4+x^2+x$ has derivative $4x^3+2x+1$, also 37 at 2.
 :::
 
 ::: figure #fig-18-4
@@ -224,13 +224,13 @@ The repeated-square graph shows forward values and reverse adjoints. Shared inte
 Vary $x$ and the output seed for $z=(x\cdot x)^2+x\cdot x+x$. Inspect the forward graph and every reverse contribution. Try a zero seed, then a negative one.
 :::
 
-The lab engine stores parents and a local backward closure for each node. It first creates a topological list containing every reachable node once. Before a fresh backward pass it resets all adjoints, seeds the output, and traverses the reversed list. Each closure uses += for every parent edge, including when both operands are the same object. This ensures all downstream contributions are present before a shared node propagates its accumulated adjoint. Repeated passes with no reset would instead accumulate old and new requests, which is useful only when deliberately specified.
+The lab engine stores parents and a local backward closure for each node. It first creates a topological list containing every reachable node once. Before a fresh backward pass it resets all adjoints, seeds the output, and traverses the reversed list. Each closure uses `+=` for every parent edge, including when both operands are the same object. This ensures all downstream contributions are present before a shared node propagates its accumulated adjoint. Repeated passes with no reset would instead accumulate old and new requests, which is useful only when deliberately specified.
 
 A scalar seed scales the reverse result. At $x=2$, a seed of 2 returns 74 and a seed of 0 returns zero. The ordinary derivative remains 37. For a vector output, a fixed seed $q$ specifies which scalar combination $q^\top F(x)$ we differentiate. Specify this combination, the model state and the reduction over the batch before comparing gradients.
 
-Gradient checks compare an analytic or AD result with central differences at selected smooth points and a range of meaningful step sizes. Use absolute and relative tolerances suitable for magnitude, and inspect shapes before comparing entries. An erroneous formula can agree at a symmetric or zero-residual point, so choose nontrivial values and perturb each parameter or independent directions. The network lab checks every small parameter entry, then explicitly exhibits a transpose fault, lost batch contribution and missing mean factor. Passing these checks supports that implementation on those examples; the differential derivation supplies the general formula.
+Gradient checks compare an analytic or AD result with central differences at selected smooth points and a range of meaningful step sizes. Use absolute and relative tolerances suitable for magnitude, and inspect shapes before comparing entries. An erroneous formula can agree at a symmetric or zero-residual point, so choose nontrivial values and perturb each parameter or independent directions. The network lab checks every entry of each parameter array, then explicitly exhibits a transpose fault, lost batch contribution and missing mean factor. Passing these checks supports that implementation on those examples; the differential derivation supplies the general formula.
 
-Reverse mode needs stored or recomputed intermediate values and a sound graph schedule. Its practical memory and execution cost depend on the computation, not only the parameter count. Large systems can use checkpointing or Hessian–vector products, but those engineering choices retain the same chain and accumulation contracts. This foundation is sufficient to assess a manual backward pass and interpret what an automatic one is calculating before studying optimisation.
+Reverse mode needs stored or recomputed intermediate values and a sound graph schedule. Its practical memory and execution cost depend on the computation, not only the parameter count. Large systems can use checkpointing or Hessian–vector products, but those engineering choices still rely on the chain rule and on summing contributions. This foundation is sufficient to assess a manual backward pass and interpret what an automatic one is calculating before studying optimisation.
 
 ::: worked title="A derivative through a linear solve"
 Let $A$ be an invertible square matrix and let $x$ be the solution of $Ax=b$. Suppose a later calculation returns the loss $L=\|x-c\|^2/2$, where $c$ is fixed. A change to one entry of $A$ can move every entry of $x$. How can we compute all those sensitivities without differentiating each step of elimination?
@@ -249,7 +249,7 @@ This derivation differentiates the exact solution map. If a numerical solver sto
 :::
 
 ::: check
-Does AD estimate derivatives by choosing h? Why must a shared-node adjoint use addition? What does output seed zero return, and does it change the function's derivative?
+Does AD estimate derivatives by choosing $h$? Why must a shared-node adjoint use addition? What does output seed zero return, and does it change the function's derivative?
 :::
 ::: answer
 AD applies primitive chain rules rather than a finite perturbation quotient. Every path contributes to the same input coefficient, so adjoints add. Seed zero returns a zero pullback for the zero-weighted output; it does not change the ordinary derivative.
@@ -261,7 +261,7 @@ AD applies primitive chain rules rather than a finite perturbation quotient. Eve
 |---|---|
 | Existing partials certify total differentiability. | Axis restrictions can hide discontinuity or nonlinear direction rates. |
 | A gradient and Jacobian use arbitrary orientation. | State column gradients and output-by-input Jacobians. |
-| Reverse mode multiplies J by an output seed. | Its column pullback is Jᵀq. |
+| Reverse mode multiplies $J$ by an output seed. | Its column pullback is $J^\top q$. |
 | Mixed derivatives always commute. | Check the stated smoothness neighbourhood. |
 | The gradient of every quadratic form is $2Ax$. | For $x^\top Ax$ the general formula is $(A+A^\top)x$. |
 | Broadcast bias keeps one row's gradient. | Sum every replicated contribution. |
@@ -270,11 +270,11 @@ AD applies primitive chain rules rather than a finite perturbation quotient. Eve
 
 ## Three reproducible labs {#labs}
 
-### Lab 1 · Vector derivatives and a partials counterexample {#lab1}
+### Lab 1 · Vector derivatives and a counterexample involving partial derivatives {#lab1}
 
 {{LAB:lab1}}
 
-Derive J,∇f,H before running, then compare their shapes and numerical errors. Explain the JVP's output dimension and the smoothness behind each check. The final axis/diagonal values illustrate a mathematical counterexample; they are not a sampling-based proof of continuity.
+Derive $J$, $\nabla f$ and $H$ before running the script, then compare their shapes and numerical errors. Explain the JVP’s output dimension and the smoothness assumptions for each check. Compare values along the axes and the diagonal. Use the formula to prove discontinuity at the origin.
 
 ### Lab 2 · A minimal reverse-mode engine {#lab2}
 
@@ -282,11 +282,11 @@ Derive J,∇f,H before running, then compare their shapes and numerical errors. 
 
 Trace the topological ordering of the nodes and list the incoming contributions at each node. Explain why `x*x` contributes twice when both operands are the same object. Predict the result after a reset and a new seed of 2. Compare the smooth nonlinear example with its finite differences.
 
-### Lab 3 · Every two-layer parameter gradient {#lab3}
+### Lab 3 · Checking every parameter gradient in a two-layer network {#lab3}
 
 {{LAB:lab3}}
 
-Annotate forward and backward shapes and write the exact mean loss. Check each parameter entry, inspect the rejected transpose, and explain why overwriting a shared bias or omitting the mean factor violates the contract even when resulting arrays have plausible shapes.
+Annotate forward and backward shapes and write the exact mean loss. Check each parameter entry, inspect the rejected transpose, and explain why overwriting a shared bias or omitting the mean factor gives an incorrect derivative even when resulting arrays have plausible shapes.
 
 ## Fourteen exercises with full solutions {#exercises}
 
@@ -328,7 +328,7 @@ Change the coordinates successively from $a$ to $a+h$. In a sufficiently small b
 :::
 
 ::: exercise #e6 level=2 kind=proof minutes=15
-Derive the multivariable chain rule from total local models and account for ΔF=0.
+Derive the multivariable chain rule from total local models and account for $\Delta F=0$.
 :::
 ::: solution
 Write $\Delta F=J_F h+r_F(h)$ with $r_F(h)=o(\|h\|)$. The outer increment is $J_G\Delta F+r_G(\Delta F)$, so the linear term is $J_GJ_F h$. Boundedness of $J_G$ gives $J_G r_F(h)=o(\|h\|)$. For $\Delta F\ne0$, the ratio $\|r_G(\Delta F)\|/\|h\|$ factors into $\|r_G(\Delta F)\|/\|\Delta F\|$, which tends to zero, and $\|\Delta F\|/\|h\|$, which stays bounded. For $\Delta F=0$, the outer remainder is zero directly.
@@ -377,7 +377,7 @@ Use $GW_2^\top$ so the product of shapes $B\times o$ and $o\times h$ has the req
 :::
 
 ::: exercise #e13 level=3 kind=extension minutes=15
-Explain a Hessian–vector product as a derivative of the gradient along a path, and derive it for f(x)=xᵀAx with constant general A.
+Explain a Hessian–vector product as a derivative of the gradient along a path, and derive it for $f(x)=x^\top Ax$ for any fixed square matrix $A$.
 :::
 ::: solution
 The chain rule gives $\left.\frac{d}{dt}\nabla f(x+tv)\right|_{t=0}=H(x)v$ whenever the gradient is differentiable at $x$. Here $\nabla f=(A+A^\top)x$, so $Hv=(A+A^\top)v$. The directional curvature is the scalar $v^\top Hv$. A Jacobian–vector product applied to a gradient computation can obtain $Hv$ without storing the full Hessian.
@@ -393,63 +393,63 @@ For $y\ne0$, $f(h,y)/h=y(h^2-y^2)/(h^2+y^2)\to-y$. On the axis $y=0$, $f_x(0,0)=
 ## Ten-question self-check {#quiz}
 
 ```quiz
-? Existing partials at one point establish what by themselves?
+? What does the existence of all partial derivatives at a point establish on its own?
 - [x] Coordinate-line rates, without necessarily a total derivative
 - [ ] Full continuity in every direction
 - [ ] A uniform linear remainder bound
-> Axis restrictions can miss diagonal behaviour. Additional hypotheses or a direct total-model proof are needed.
+> Axis restrictions can miss diagonal behaviour. Additional hypotheses or a direct proof of total differentiability are needed.
 
-? For F:R⁴→R³, what is the Jacobian shape here?
-- [ ] 4×3
-- [x] 3×4
+? For $F:\mathbb R^4\to\mathbb R^3$, what shape does the Jacobian have?
+- [ ] $4\times 3$
+- [x] $3\times 4$
 - [ ] One scalar
 > Rows index outputs and columns inputs, so the map acts on a four-component increment to produce three components.
 
-? How does a column output seed q pull back through J?
-- [ ] Jq in every case
-- [ ] q without a derivative map
-- [x] Jᵀq
+? How does a column output seed $q$ propagate backwards through $J$?
+- [ ] $Jq$ in every case
+- [ ] $q$ without a derivative map
+- [x] $J^\top q$
 > The row form is $q^\top J$. Its transpose $J^\top q$ has one entry per input.
 
 ? Which condition suffices for mixed-partial symmetry here?
 - [x] Continuous second partials in a neighbourhood
 - [ ] Merely writing both derivative symbols
 - [ ] Equality of one sampled finite difference
-> The four-corner argument needs smoothness to share the limiting value; isolated existence can fail.
+> Continuity of the mixed partials makes the two limiting values in the rectangle argument agree. Existence at a point alone does not suffice.
 
 ? For a general square matrix $A$, what is $\nabla_x(x^\top Ax)$?
 - [ ] Always $2Ax$
-- [x] (A+Aᵀ)x
-- [ ] tr(A) alone
+- [x] $(A+A^\top)x$
+- [ ] $\operatorname{tr}(A)$ alone
 > Both occurrences of $x$ contribute. The expression $2Ax$ works for all inputs when $A$ is symmetric.
 
-? An all-entry mean over B×o squared residuals has output adjoint what?
-- [ ] 2R in every case
-- [ ] R with no specified scale
-- [x] 2R/(B·o)
-> A row mean after summing output errors instead divides byB. Specify the reduction.
+? For $R=P-Y$ of shape $B\times o$, what is the gradient with respect to $P$ of the mean of all squared residuals?
+- [ ] $2R$ in every case
+- [ ] $R$ regardless of batch size
+- [x] $2R/(B\cdot o)$
+> Averaging the row sums of squared errors would divide by $B$. Averaging all entries divides by $B\cdot o$.
 
-? A forward bias broadcasts over all rows. Its backward adjoint does what?
-- [x] Sums contributions over those rows
-- [ ] Keeps only the last row
-- [ ] Adds a new output dimension
+? A bias is broadcast over all rows. How do we compute its adjoint?
+- [x] Sum contributions over those rows
+- [ ] Keep only the last row
+- [ ] Add a new output dimension
 > Every replicated use depends on the same parameter, so chain contributions accumulate.
 
-? Reverse mode at a shared node requires what?
+? What must reverse mode do at a shared node?
 - [ ] Overwrite each earlier contribution
 - [x] Accumulate downstream contributions before applying its local rule
 - [ ] Process its total repeatedly once per graph appearance
 > A unique-node topological schedule and per-edge additions avoid lost or duplicated paths.
 
 ? Does automatic differentiation prove a classical derivative exists at a ReLU kink?
-- [ ] Yes, because no step h is chosen
+- [ ] Yes, because no step $h$ is chosen
 - [ ] Yes, if a number is returned
 - [x] No; an executed backward value can be a convention
 > AD follows primitive and branch rules. Mathematical differentiability needs its own hypotheses.
 ```
 
 <div class="free-response" data-free-response data-key="math-series:m18:q10">
-<label for="q10-response">10. Derive the mean-squared least-squares gradient with every shape, then trace z=(x*x)²+x*x+x at x=2 with reverse seed one. Explain shared accumulation and one limit of a numerical gradient check.</label>
+<label for="q10-response">10. Derive the gradient of the mean squared error in linear regression with every shape, then trace z=(x*x)²+x*x+x at x=2 with reverse seed one. Explain shared accumulation and one limit of a numerical gradient check.</label>
 <textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="State the column convention, residual reduction, transpose, path sums and evidence boundary."></textarea>
 <label class="self-check" id="q10-review"><input type="checkbox"> I kept shapes and loss scaling explicit and included every shared path.</label>
 </div>
@@ -458,7 +458,7 @@ For $y\ne0$, $f(h,y)/h=y(h^2-y^2)/(h^2+y^2)\to-y$. On the axis $y=0$, $f_x(0,0)=
 Let $X$ have shape $B\times d$, $w$ shape $d\times1$ and $y$ shape $B\times1$. Then $r=Xw-y$ is $B\times1$. For $L=r^\top r/B$, the differential $(2/B)r^\top X\,dw$ gives $\nabla_w L=(2/B)X^\top r$ of shape $d\times1$. For the scalar graph at $x=2$, $u=x^2=4$ and $z=u^2+u+x=22$. Seed 1 gives $\bar u=2u+1=9$ and $\bar x=2x\bar u+1=37$. Every operand and direct path contributes. A finite check at smooth inputs can reveal implementation faults, but it cannot establish differentiability at a kink or prove a global identity.
 :::
 
-## Reading with a purpose {#reading}
+## Guided reading {#reading}
 
 Use gradient, Jacobian, Hessian and chain-rule selections in the authors' [Mathematics for Machine Learning companion](https://mml-book.com/) and the primary [MIT OpenCourseWare multivariable calculus course](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/). The differential derivations and small reverse engine above provide the lesson's own concrete shape and accumulation conventions.
 
@@ -467,23 +467,23 @@ Use gradient, Jacobian, Hessian and chain-rule selections in the authors' [Mathe
 | Session 1 · 20 minutes | Total derivatives and gradients: what does one uniform remainder require beyond partials? |
 | Session 4 · 20 minutes | Matrix calculus and chain rules: which transpose and reduction carry an output adjoint back to each parameter? |
 
-## Retrieval exit task and next step {#summary}
+## Review and next steps {#summary}
 
-Give a partial-existence counterexample and a C¹ differentiability proof. State column-gradient and output-by-input Jacobian conventions, derive a chain pullback and a second-order model, then recover quadratic and least-squares gradients through differentials.
+Give a counterexample showing that partial derivatives alone are insufficient and prove that $C^1$ regularity implies differentiability. State the conventions for column gradients and Jacobians. Derive a reverse pass using the chain rule, write a second-order model and recover quadratic and least-squares gradients through differentials.
 
-**Exit task.** For $X$ of shape $B\times d$ and $W$ of shape $d\times o$, derive the gradients of $\tfrac12\|XW+\mathbf1_B b^\top-Y\|_F^2$ with respect to $W,X,b$. Extend the argument through a hidden layer with a hyperbolic tangent activation. Specify what changes for a mean over all squared entries. Explain why a reverse traversal that visits every node once must still count both edges of `x*x`.
+**Exit task:** For $X$ of shape $B\times d$ and $W$ of shape $d\times o$, derive the gradients of $\tfrac12\|XW+\mathbf1_B b^\top-Y\|_F^2$ with respect to $W,X,b$. Extend the argument through a hidden layer with a hyperbolic tangent activation. Specify what changes for a mean over all squared entries. Explain why a reverse traversal that visits every node once must still count both edges of `x*x`.
 
-**Ready to move on:** you can derive and verify local vector/matrix sensitivities and interpret an automatic backward pass. Optimisation next studies what those derivatives do and do not imply about minimisers and update convergence. See the [course overview](index.html).
+**Ready to move on:** you can derive and verify local vector and matrix sensitivities and interpret an automatic backward pass. Optimisation next studies what those derivatives do and do not imply about minimisers and update convergence. See the [course overview](index.html).
 
-## Notation and bilingual terminology {#terms}
+## Notation and bilingual terms {#terms}
 
 | Term or notation | Meaning | 中文 |
 |---|---|---|
-| ∂_i f / D_v f | Coordinate / path-direction rate | 偏导、方向导数 |
-| df=∇fᵀdx | Scalar total differential, column-gradient convention | 全微分、列梯度 |
-| J:m×n | Output-by-input local linear map | 雅可比矩阵 |
-| Jv / Jᵀq | Input tangent / output-adjoint propagation | JVP、VJP |
-| H / hᵀHh | Derivative of gradient / directional curvature | Hessian、曲率 |
+| $\partial_i f$ / $D_v f$ | Coordinate / path-direction rate | 偏导、方向导数 |
+| $df=\nabla f^\top dx$ | Scalar total differential, column-gradient convention | 全微分、列梯度 |
+| $J$ of shape $m\times n$ | Output-by-input local linear map | 雅可比矩阵 |
+| $Jv$ / $J^\top q$ | Input tangent / output-adjoint propagation | JVP、VJP |
+| $H$ / $h^\top Hh$ | Derivative of gradient / directional curvature | Hessian、曲率 |
 | Frobenius differential | One coefficient per matrix parameter entry | 弗罗贝尼乌斯微分 |
 | Reverse adjoint / seed | Output sensitivity at a node / selected output weighting | 反向伴随量、种子 |
 | Accumulation / broadcast | Sum dependency contributions / replicated forward use | 累积、广播 |

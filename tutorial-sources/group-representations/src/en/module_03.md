@@ -3,7 +3,7 @@ title: Intertwiners and Schur’s lemma
 part: 1
 minutes: 85
 needs: Kernels, eigenvalues over the complex numbers and invariant complements
-lead: A matrix treats all corners equally if it commutes with every permutation of them. Work out its possible entries and discover why the number of free parameters counts repeated irreducible pieces.
+lead: A matrix treats all corners equally if it commutes with every permutation of them. Work out its possible entries and discover how the number of free parameters depends on the multiplicities of the irreducible summands.
 goals:
   - Recognise an intertwiner by a linear system
   - Prove both parts of Schur’s lemma
@@ -38,7 +38,7 @@ Let $V,W$ be irreducible complex representations. Any nonzero intertwiner $V\to 
 ::: proof
 For $v\in\ker T$ we have $T(gv)=gT(v)=0$, so the kernel is invariant. For $w=T(v)$ we have $gw=T(gv)$, so the image is invariant. If $T\ne0$ the kernel cannot be all of $V$ and the image cannot be zero. Irreducibility forces injectivity and surjectivity. The inverse intertwines by rearranging the defining equation.
 
-For an endomorphism $T$ of the nonzero finite-dimensional complex space $V$, the characteristic polynomial has a complex root $\lambda$. The intertwiner $T-\lambda I$ has a nonzero kernel. By the first part it must vanish, so $T=\lambda I$.
+For an equivariant endomorphism $T$ of the nonzero finite-dimensional complex space $V$, the characteristic polynomial has a complex root $\lambda$. The intertwiner $T-\lambda I$ has a nonzero kernel. By the first part it must vanish, so $T=\lambda I$.
 :::
 
 When $V$ and $W$ are isomorphic irreducibles, fix one isomorphism $F:V\to W$. Any intertwiner $T$ has $F^{-1}T$ scalar, so $\operatorname{Hom}_G(V,W)$ has dimension one. For nonisomorphic irreducibles that dimension is zero.

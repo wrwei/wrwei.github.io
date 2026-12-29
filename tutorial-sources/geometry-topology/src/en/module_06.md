@@ -3,7 +3,7 @@ title: Compactness and extrema
 part: 3
 minutes: 75
 needs: Suprema, real completeness and Modules 4–5
-lead: Every point of a hiking trail is within some station’s coverage. Can a finite number of stations cover the entire trail? The same question explains why a continuous function on a closed bounded interval reaches a highest value.
+lead: Each point of a hiking trail has a neighbourhood covered by some station. Can a finite number of stations cover the entire trail? The same question explains why a continuous function on a closed bounded interval attains its maximum.
 goals:
   - Construct a cover with no finite subcover
   - Prove compactness of a closed interval and of a continuous image

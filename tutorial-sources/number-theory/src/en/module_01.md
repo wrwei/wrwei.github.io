@@ -46,7 +46,7 @@ The pairs $(84,30),(30,24),(24,6),(6,0)$ therefore have the same greatest common
 The penultimate division gives $6=30-24$. Substitute $24=84-2\cdot30$ to get $6=3\cdot30-84$. Anyone can now check that 6 divides each input and every common divisor divides 6. These two facts certify the answer.
 :::
 
-This works in general. Start with positive $a,b$. Both are integer combinations of themselves. Each new remainder is a difference of previous combinations, hence another combination. The last nonzero value gives **Bézout's identity** $\gcd(a,b)=xa+yb$ for some integers $x,y$. Negating coefficients as needed extends the result to signed inputs. If exactly one input is zero, its partner's absolute value is the gcd and the identity is immediate.
+This works in general. Start with positive $a,b$. The starting values are the integer combinations $1\cdot a+0\cdot b$ and $0\cdot a+1\cdot b$. Each new remainder is a difference of previous combinations, hence another combination. The last nonzero value gives **Bézout's identity** $\gcd(a,b)=xa+yb$ for some integers $x,y$. Negating coefficients as needed extends the result to signed inputs. If exactly one input is zero, its partner's absolute value is the gcd and the identity is immediate.
 
 ::: compute Trace a cut
 Predict the width of each leftover strip before running the loop. Check the backwards calculation separately.

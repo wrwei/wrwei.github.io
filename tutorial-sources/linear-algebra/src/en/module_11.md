@@ -12,10 +12,10 @@ goals:
 
 ## A rectangular map has two coordinate systems {#svd}
 
-An $m\times n$ matrix $A$ maps $\mathbb R^n$ to $\mathbb R^m$. To find input directions that stretch independently, look at $A^\mathsf TA$. It is symmetric and positive semidefinite because $\mathbf x^\mathsf TA^\mathsf TA\mathbf x=\|A\mathbf x\|^2$. Choose an orthonormal eigenbasis $\mathbf v_1,\dots,\mathbf v_n$ in decreasing order of eigenvalue, allowing ties. Write the eigenvalues as $\lambda_1\ge\cdots\ge\lambda_n\ge0$. The rectangular SVD lists $\min(m,n)$ **singular values** $\sigma_i=\sqrt{\lambda_i}$ for $1\le i\le\min(m,n)$. The squared-norm identity shows that $A^\mathsf TA$ and $A$ have the same kernel and hence the same rank. If $n>m$, the remaining $n-m$ eigenvalues must therefore be zero.
+An $m\times n$ matrix $A$ maps $\mathbb R^n$ to $\mathbb R^m$. To find input directions that stretch independently, look at the Gram matrix $A^\mathsf TA$ of the columns of $A$. It is symmetric and positive semidefinite because $\mathbf x^\mathsf TA^\mathsf TA\mathbf x=\|A\mathbf x\|^2$. Choose an orthonormal eigenbasis $\mathbf v_1,\dots,\mathbf v_n$ in decreasing order of eigenvalue, allowing ties. Write the eigenvalues as $\lambda_1\ge\cdots\ge\lambda_n\ge0$. The singular value decomposition (SVD) of a rectangular matrix lists $\min(m,n)$ **singular values** $\sigma_i=\sqrt{\lambda_i}$ for $1\le i\le\min(m,n)$. The squared-norm identity shows that $A^\mathsf TA$ and $A$ have the same kernel and hence the same rank. If $n>m$, the remaining $n-m$ eigenvalues must therefore be zero.
 
 For each $\sigma_i>0$, take $\mathbf u_i=A\mathbf v_i/\sigma_i$. These output directions have unit length and are mutually orthogonal, since
-$(A\mathbf v_i)\cdot(A\mathbf v_j)=\lambda_j\mathbf v_i\cdot\mathbf v_j$. Input directions with zero eigenvalue satisfy $A\mathbf v_i=\mathbf0$. Complete the output basis orthonormally to obtain the **singular value decomposition** $A=U\Sigma V^\mathsf T$, with a rectangular diagonal matrix $\Sigma$. Keeping only the $r$ positive directions gives the compact form $A=\sum_{i=1}^r \sigma_i\mathbf u_i\mathbf v_i^\mathsf T$.
+$(A\mathbf v_i)\cdot(A\mathbf v_j)=\lambda_j\mathbf v_i\cdot\mathbf v_j$. Input directions with zero eigenvalue satisfy $A\mathbf v_i=\mathbf0$. Extend these output directions to an orthonormal basis of $\mathbb R^m$. Put the output basis vectors in the columns of $U$ and the input basis vectors in the columns of $V$. This gives the **singular value decomposition** $A=U\Sigma V^\mathsf T$, with a rectangular diagonal matrix $\Sigma$. Keeping only the $r$ positive directions gives the compact form $A=\sum_{i=1}^r \sigma_i\mathbf u_i\mathbf v_i^\mathsf T$.
 
 ::: example Stretch and collapse
 Take $A=\begin{pmatrix}3&0&0\\0&2&0\end{pmatrix}$. It stretches the first two coordinate directions by $3$ and $2$ and collapses the third. Its rank is $2$. The rectangular SVD lists two singular values, $3,2$. The input Gram matrix has a third eigenvalue, $0$, for the collapsed direction.
@@ -27,7 +27,7 @@ same(A11.T*A11,diag(9,4,0)); same(A11.rank(),2)
 
 ## The effect of small singular values {#sizes}
 
-For a full-column-rank matrix, $\sigma_{\max}$ is the greatest output norm for a unit input and $\sigma_{\min}$ the smallest. In spectral coordinates the squared output norm is a weighted sum $\sum_i\sigma_i^2 z_i^2$ with $\sum_i z_i^2=1$. The condition number in Euclidean norm is $\sigma_{\max}/\sigma_{\min}$. The Gram matrix has condition number equal to its square. This explains why forming the normal equations can make a numerical solve more sensitive to rounding.
+For a full-column-rank matrix, $\sigma_{\max}$ is the greatest output norm for a unit input and $\sigma_{\min}$ the smallest. In spectral coordinates the squared output norm is a weighted sum $\sum_i\sigma_i^2 z_i^2$ with $\sum_i z_i^2=1$. The condition number in Euclidean norm is $\sigma_{\max}/\sigma_{\min}$. The eigenvalues of the Gram matrix are $\sigma_i^2$, so $\kappa_2(A^\mathsf TA)=\kappa_2(A)^2$. This explains why forming the normal equations can make a numerical solve more sensitive to rounding.
 
 ## Solve in singular coordinates {#pseudoinverse}
 

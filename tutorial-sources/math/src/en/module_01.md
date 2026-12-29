@@ -2,13 +2,13 @@
 
 Imagine an application that scores the first four results of a search. One developer starts counting at zero; another starts at one. One returns a total; another returns an average. Both implementations run, and both produce numbers, but they answer different questions. Before deciding which is correct, we need a precise description of the intended computation.
 
-Mathematical notation gives us that description. It names the objects involved, says which inputs are allowed, and describes the relationship between an input and its result. A formula becomes useful when you can read those commitments. Recognising a symbol without understanding its role is insufficient: the meaning of a sum changes when its bounds change, and the meaning of a function changes when its domain changes.
+Mathematical notation gives us that description. It names the objects involved, says which inputs are allowed, and describes the relationship between an input and its result. To read a formula, pay attention to the role of each symbol. Changing the bounds of a sum can change its value. Changing a function’s domain changes which inputs you can use.
 
 Our running task is deliberately small. Given a nonnegative integer $n$, add the first $n$ positive odd integers. For $n=4$, the terms are $1,3,5,7$ and the result is $16$. For $n=0$, there are no terms and the result is $0$. We will express this task as a formula, translate its indices into Python, and distinguish a few successful executions from a statement about every valid input.
 
 Along the way, keep three questions beside each expression: **What kind of object is this? Which values are permitted? What must the result mean?** The same questions will later help you read a loss function, a probability model, a matrix transformation, or an algorithm's cost. This module establishes the language; later modules develop proofs and the more specialised mathematics.
 
-Before the labs, use the [Python primer](python_primer_EN.html). If school algebra feels uncertain, try the [entry diagnostic](diagnostic_EN.html) and the [optional refresher](module_00_EN.html). Neither resource is a gate: use it to identify what needs practice.
+Before the labs, use the [Python primer](python_primer_EN.html). If school algebra feels uncertain, try the [entry diagnostic](diagnostic_EN.html) and the [optional refresher](module_00_EN.html). Use these optional resources to identify what needs practice.
 
 ## Mathematical objects and number systems {#s1}
 
@@ -16,7 +16,7 @@ A mathematical **object** is something we can describe and reason about: a numbe
 
 A **definition** gives a term its intended meaning. In this series, we define the natural numbers to include zero: $\mathbb{N}=\{0,1,2,\ldots\}$. A different book may reserve that symbol for $\{1,2,\ldots\}$. Neither convention is universally compulsory; declare the convention before using it. We write $\mathbb{N}_{>0}$ when we specifically require a positive integer. The distinction matters when zero means an empty input, an initial counter, or an invalid count.
 
-An **assumption** specifies the setting in which an argument or calculation applies. “Let $n\in\mathbb{N}$” permits zero and excludes $2.5$. A **claim** is a statement to examine, such as “the sum of the first $n$ odd integers is $n^2$.” That claim concerns every permitted $n$; defining the sum does not make the claim true automatically. A **theorem** is a claim established by a proof from stated assumptions and accepted rules. Module 04 will develop proof methods systematically.
+An **assumption** specifies the setting in which an argument or calculation applies. “Let $n\in\mathbb{N}$” permits zero and excludes $2.5$. A **claim** is a statement to examine, such as “the sum of the first $n$ positive odd integers is $n^2$.” That claim concerns every permitted $n$; defining the sum does not make the claim true automatically. A **theorem** is a claim established by a proof from stated assumptions and accepted rules. Module 04 will develop proof methods systematically.
 
 The main number systems form a useful hierarchy. The integers $\mathbb{Z}$ add negative whole numbers. The rationals $\mathbb{Q}$ contain fractions $p/q$ with integers $p,q$ and $q\ne0$. The reals $\mathbb{R}$ also contain irrational quantities such as $\sqrt{2}$. A decimal representation is a way to write a number, not a new number system: $0.5=1/2$ is rational, whereas the infinite decimal expansion of $\sqrt{2}$ does not terminate or repeat.
 
@@ -51,13 +51,13 @@ A record count is stored as the numeric value `4.0`. Does that representation ch
 The value $4.0=4$ is mathematically an integer, although a Python float and an integer are different software representations. A contract may require the integer representation explicitly. The value $4.5$ is not an integer and is not an admissible count. Keep the mathematical domain and the software input-type policy distinct.
 :::
 
-## Symbols equality intervals and indices {#s2}
+## Symbols, equality, intervals and indices {#s2}
 
 The symbol $=$ asserts that two expressions denote the same value. It is symmetric: if $a=b$, then $b=a$. It does not mean “do the next step” or “store a new value.” The symbol $\ne$ asserts inequality. The relations $<$ and $\le$ compare ordered real values; $x\le3$ includes the boundary $3$, while $x<3$ excludes it. Read a chain such as $0\le x<1$ as two simultaneous conditions.
 
 In mathematics, $x=x+1$ has no real solution: subtracting $x$ would give $0=1$. In Python, `x = x + 1` evaluates the expression on the right using the current value and assigns the result to the name on the left. Python uses `==` for an equality comparison. A mathematical text may use $x:=3$ or “define $x$ to be 3” to distinguish a definition from an equation to solve. These notational differences express different operations.
 
-Order of operations is another part of meaning. Exponentiation is evaluated before a leading minus in the conventional expression $-3^2=-(3^2)=-9$. Parentheses change the base: $(-3)^2=9$. A fraction bar groups its numerator and denominator; writing $1/(x-2)$ in code preserves that grouping. The code `1/x-2` represents a different expression. When translating a formula, add parentheses for clarity even if the language's precedence would give the same answer.
+Order of operations is another part of meaning. Exponentiation is evaluated before a leading minus in the conventional expression $-3^2=-(3^2)=-9$. Parentheses change the base: $(-3)^2=9$. A fraction bar groups its numerator and denominator; writing `1/(x-2)` in code preserves that grouping. The code `1/x-2` represents a different expression. When translating a formula, add parentheses for clarity even if the language's precedence would give the same answer.
 
 An **interval** specifies a range of real inputs. Square brackets include an endpoint; round brackets exclude it. Thus $[0,1]$ includes both boundaries, $(0,1)$ includes neither, and $[0,1)$ includes the left endpoint $0$ and excludes the right endpoint $1$. Infinity is not a real endpoint that can be included, so we use $(0,\infty)$ for positive real numbers. An interval such as $[0,4]$ is not the same as the five-element set $\{0,1,2,3,4\}$: the interval also contains $1/2$ and $\sqrt{2}$.
 
@@ -71,7 +71,7 @@ Subscripts label components or terms. For a sequence $a_0,a_1,a_2$, the symbol $
 
 Our odd-number task uses $a_i=2i+1$ for integer indices $i=0,1,\ldots,n-1$. With $n=4$, the indices are $0,1,2,3$ and the terms are $1,3,5,7$. There are four terms even though the final index is three. Starting at $i=1$ without changing the formula would start at $3$ and describe a different sequence.
 
-The notation $\sum_{i=0}^{3}(2i+1)$ means “substitute each permitted integer index, then add the terms.” It expands to $(2\cdot0+1)+(2\cdot1+1)+(2\cdot2+1)+(2\cdot3+1)=16$. The large Greek sigma is an aggregation instruction. Section 5 will examine its scope and nested forms; you already know enough to trace Lab 1.
+The notation $\sum_{i=0}^{3}(2i+1)$ means “substitute each permitted integer index, then add the terms.” It expands to $(2\cdot0+1)+(2\cdot1+1)+(2\cdot2+1)+(2\cdot3+1)=16$. The capital Greek letter sigma means “sum”. In Lab 1 you will also see the capital pi, $\prod$, which means “multiply the terms”. With no terms, a sum starts and ends at zero and a product at one. Section 6 explains why and shows how to nest sums.
 
 ::: note
 Mathematical summation bounds are inclusive. Python's `range(start, stop)` excludes `stop`. To express integer indices from zero through three, use `range(4)`; to express one through four, use `range(1, 5)`. The official [Python range tutorial](https://docs.python.org/3/tutorial/controlflow.html#the-range-function) explains the convention.
@@ -86,7 +86,7 @@ Translate $i=1,2,\ldots,4$ into Python `range` notation. Explain the difference 
 Use `range(1, 5)`. The first expression labels a term or component; the second squares the value $a$. The interval contains every real value greater than zero and at most one, including $1/2$ but excluding zero. The finite set contains exactly zero and one.
 :::
 
-## Functions domains and composition {#s3}
+## Functions, domains and composition {#s3}
 
 A **function** assigns exactly one output to each input in its declared **domain**. We write $f:D\to C$ to name its domain $D$ and **codomain** $C$. Every output must belong to $C$, but not every element of $C$ needs to be produced. The set of outputs that are actually produced is the **image** $f(D)=\{f(x):x\in D\}$. This distinction affects whether an inverse exists and whether a proposed output can ever occur.
 
@@ -96,7 +96,7 @@ A formula is one way to describe a function. It is not the whole specification: 
 The mapping $f(x)=2x+1$ on the domain $\{0,1,2\}$ produces $\{1,3,5\}$. The declared codomain also contains $9$, which is not attained. One arrow leaves each input; an unused codomain value is permitted.
 :::
 
-Domain restrictions may come from an expression or from the problem. The reciprocal $r(x)=1/(x-2)$ cannot accept $x=2$ as a real input because division by zero is undefined. A real square-root function requires a nonnegative argument. A count-based function may exclude negative inputs even when its algebraic formula could be evaluated there. Declare the restriction that belongs to the problem before relying on a formula's mechanical evaluability.
+Domain restrictions may come from an expression or from the problem. The reciprocal $r(x)=1/(x-2)$ cannot accept $x=2$ as a real input because division by zero is undefined. A real square-root function requires a nonnegative argument. A count-based function may exclude negative inputs even when its algebraic formula could be evaluated there. Decide which inputs make sense for the problem even when the formula accepts a wider range.
 
 A function can also be **piecewise**. For example,
 
@@ -113,7 +113,7 @@ The first branch gives $h(-2)=2(-2)+1=-3$. The second gives $h(3)=9$ and $h(0)=0
 **Composition** means applying one function to the output of another. The notation $(f\circ g)(x)=f(g(x))$ places the outer function on the left, but evaluation begins with $g$. An input is valid only when it belongs to the domain of $g$ and the intermediate output belongs to the domain of $f$. If all outputs of $g$ lie in $f$'s domain, the composition is defined on all of $g$'s domain. Otherwise, restrict the composition to the inputs that satisfy both checks.
 
 ::: worked title="Composition order changes the result"
-Let $f(t)=2t+1$ and $g(t)=t^2$, both with real domain. Then
+Let $f(t)=2t+1$ and $g(t)=t^2$, both defined on $\mathbb R$. Then
 
 $$f(g(x))=2x^2+1,\qquad g(f(x))=(2x+1)^2.$$
 
@@ -132,7 +132,7 @@ Choose two rules, change the order, and enter an input from $-4$ to $4$. First r
 Without JavaScript, use the worked calculations above: $f(g(0))$ is undefined, $f(g(1))$ is undefined, and $f(g(2))=\ln3$ in the logarithmic example.
 :::
 
-An **inverse function** reverses a mapping uniquely. The inverse of $f(x)=2x+1$ on $\mathbb{R}$ is $f^{-1}(y)=(y-1)/2$: substituting it in either direction restores the original value. The notation $f^{-1}$ denotes the inverse mapping, not the reciprocal $1/f$. A square on all real inputs has no inverse function to recover the input: $2$ and $-2$ both produce $4$. Restricting both the square's domain and codomain to $[0,\infty)$ gives the inverse $\sqrt{y}$.
+An **inverse function** recovers the original input. For $f\colon D\to C$ to have an inverse on all of $C$, each element of $C$ must be the output of exactly one input in $D$. The inverse of $f(x)=2x+1$ on $\mathbb{R}$ is $f^{-1}(y)=(y-1)/2$: substituting it in either direction restores the original value. The notation $f^{-1}$ denotes the inverse mapping, not the reciprocal $1/f$. A square on all real inputs has no inverse function to recover the input: $2$ and $-2$ both produce $4$. Restricting both the square's domain and codomain to $[0,\infty)$ gives the inverse $\sqrt{y}$.
 
 Do not infer that an implementation is a mathematical function of its displayed argument alone. A procedure that reads a clock, a mutable global variable, or a random generator may return different results on repeated calls with the same explicit input. Include the additional state in the model when you need a deterministic mapping. Later probability modules will model random outputs directly.
 
@@ -143,9 +143,9 @@ For $f(t)=1/(t-2)$ and $g(x)=x+1$, state the domain and formula of $f(g(x))$. Do
 The composition is $1/(x-1)$, defined for real $x\ne1$. At $x=1$, the inner rule is valid but produces $2$, which the outer rule rejects. Both the original input and the intermediate output need domain checks.
 :::
 
-## Powers logarithms and growth {#s4}
+## Powers, logarithms and growth {#s4}
 
-Powers describe repeated multiplication when the exponent is a positive integer. Thus $a^3=aaa$. For a nonzero base, the zero power is $a^0=1$ and a negative integer power is $a^{-k}=1/a^k$. The restriction on the base matters: a negative power of zero would require division by zero. Expressions such as $0^0$ have context-specific conventions; this module does not assign them a general real-valued interpretation.
+Powers describe repeated multiplication when the exponent is a positive integer. Thus $a^3=a\cdot a\cdot a$. For a nonzero base, the zero power is $a^0=1$ and a negative integer power is $a^{-k}=1/a^k$. The restriction on the base matters: a negative power of zero would require division by zero. Expressions such as $0^0$ have context-specific conventions; this module does not assign them a general real-valued interpretation.
 
 For a nonzero real base and integers $r,s$, powers obey $a^r a^s=a^{r+s}$ and $(a^r)^s=a^{rs}$. For positive real bases these rules extend to real exponents. Even when both sides exist, a negative base can break the second rule for fractional exponents. For example, $((-2)^2)^{1/2}=2$, while $(-2)^{2\cdot(1/2)}=-2$. When a base is negative and an exponent is non-integer, the real-domain question becomes more delicate: $(-1)^{1/2}$ is not real. Do not apply a positive-base identity to every possible expression merely because the symbols look similar.
 
@@ -163,11 +163,11 @@ For positive real $u,v$, logarithms convert multiplication into addition:
 
 $$\ln(uv)=\ln u+\ln v,\qquad \ln(u/v)=\ln u-\ln v.$$
 
-The multiplication identity follows from the exponential rule: writing $u=e^r$ and $v=e^s$ gives $uv=e^{r+s}$, so its natural logarithm is $r+s$. The arguments and the quotient must remain in the valid domain. A corresponding real-power identity is $\ln(u^r)=r\ln u$ for $u>0$. These relationships will later turn products of independent probabilities into sums of log-likelihoods.
+The multiplication identity follows from the exponential rule: writing $u=e^r$ and $v=e^s$ gives $uv=e^{r+s}$, so its natural logarithm is $r+s$. The arguments and the quotient must remain in the valid domain. A corresponding real-power identity is $\ln(u^r)=r\ln u$ for $u>0$. These relationships will later turn products of positive likelihoods for independent observations into sums of log-likelihoods.
 
 There is no corresponding general identity for addition. At $u=v=1$, $\ln(u+v)=\ln2$ is positive, while $\ln u+\ln v=0$. One valid counterexample disproves a claimed identity over all positive inputs. It does not establish a replacement formula; the product identity needs its own explanation.
 
-::: worked title="Change the base without changing the function's information"
+::: worked title="Calculate a logarithm in a different base"
 For $a>0$, $a\ne1$, and $x>0$,
 
 $$\log_a x=\frac{\ln x}{\ln a}.$$
@@ -180,15 +180,15 @@ Growth comparisons need an input range and a purpose. Multiplying $\ln n$ by the
 A graph is evidence about its displayed window, not a proof about all positive inputs. An exponential can appear smaller than a polynomial over a limited range and later grow faster. Also check the axes: a logarithmic axis changes the spacing of plotted values. Lab 2 uses shared ordinary axes so you can inspect the values directly. A curve leaving the visible rectangle has not ceased to exist.
 
 ::: check
-Which inputs are valid for $\ln(3-x)$? Does $\ln(a+b)=\ln a+\ln b$ hold for every positive $a,b$? Explain with a calculation rather than a slogan.
+Which inputs are valid for $\ln(3-x)$? Does $\ln(a+b)=\ln a+\ln b$ hold for every positive $a,b$? Show your calculation.
 :::
 ::: answer
 Require $3-x>0$, so $x<3$. For the proposed identity, choose $a=b=1$: its left side is $\ln2>0$ and its right side is $0$. Both sides are defined, so this is a valid counterexample.
 :::
 
-## Finite sums products and scope {#s5}
+## Finite sums, products and scope {#s5}
 
-A finite sum combines terms over a declared index range. The summation symbol binds the index inside its expression: in $\sum_{i=1}^n a_i$, the letter $i$ takes each integer value from one through $n$, while $n$ remains a parameter controlling the range. An occurrence of a letter outside that binding has its own meaning. This is the mathematical counterpart of a loop variable with a specified scope.
+A finite sum combines terms over a declared index range. The summation symbol binds the index inside its expression: in $\sum_{i=1}^n a_i$, the letter $i$ takes each integer value from one through $n$, while $n$ remains a parameter controlling the range. An occurrence of a letter outside that binding has its own meaning. A loop follows a similar pattern, though a Python `for` loop can leave its index bound to the last value after it finishes.
 
 To read a sum reliably, identify four pieces: the index name, its start, its end, and the term being evaluated. Then expand a small case before trying to simplify. For example,
 
@@ -235,7 +235,7 @@ Expand $\sum_{i=0}^{2}\sum_{j=1}^{2}(i+j)$. Which symbols are bound? What would 
 The rows are $1+2$, $2+3$, and $3+4$, so the total is $15$. Both $i$ and $j$ are bound in the double sum. In the second expression, $i$ is bound and $x$ is free; expansion gives $3x+3$.
 :::
 
-## Contracts claims and translation into code {#s6}
+## Contracts, claims and their translation into code {#s6}
 
 A mathematical **contract** states what inputs are allowed and what relationship the result must satisfy. For the odd-number task, an input is a nonnegative integer $n$. The output is the integer total
 
@@ -284,9 +284,9 @@ It omits index zero, whose term is $1$. At $n=1$ the faulty range is empty and r
 
 Read the [Python primer](python_primer_EN.html) if any notation in the scripts is unfamiliar. Download each script into a folder you can find, open a terminal in that folder, and run `python lab1_sums.py`, `python lab2_functions.py`, or `python lab3_diagnose.py`. On Windows, `py` may be the appropriate command; on macOS/Linux it is often `python3`. Check that the selected interpreter is Python 3.11 or later. These scripts use only the standard library.
 
-Each block below is the complete distributed script followed by output captured by the page builder. Read the questions and predict the important numbers before executing it. Changing a script locally should change its output; the published output describes the unmodified version. The figures generated by Lab 2 can be opened directly in a browser.
+Each block below is the complete distributed script followed by output captured by the page builder. Read the questions and predict the important numbers before executing it. Changing a script locally should change its output; the published output describes the unmodified version. The plot generated by Lab 2 can be opened directly in a browser.
 
-## Lab 1 Expand and trace a finite sum {#lab1}
+## Lab 1 · Expand and trace a finite sum {#lab1}
 
 **Goal:** connect a declared integer range to its terms and total. Predict the terms and totals at $n=0,1,4,6$, then run the code.
 
@@ -296,23 +296,23 @@ Each block below is the complete distributed script followed by output captured 
 
 **Written result:** show one complete expansion and trace. State exactly which inputs the assertions checked. Explain why these checks do not establish the identity for every $n$.
 
-## Lab 2 Compare functions and their domains {#lab2}
+## Lab 2 · Compare functions and their domains {#lab2}
 
 **Goal:** connect values, formulas, and a plot. Predict the row for $x=0$ and the two compositions at $x=3$. The logarithm uses its real domain $x>0$.
 
 {{LAB:lab2}}
 
-**Investigate:** open `functions.svg`. Locate the curve for each rule and inspect where the logarithm begins. Change the sampled table inputs to `0.5, 1, 3`; update the integer-format input label to a floating format if you do so. Explain why the plot's absence at $x\le0$ differs from a valid curve lying above its vertical limit.
+**Investigate:** open `functions.svg`. Locate the curve for each rule and inspect where the logarithm begins. Change the input tuple in the table loop to `(0.5, 1, 3)` and change the format specifier `{x:2d}` to `{x:3.1f}` so it accepts a decimal value. Explain why the plot's absence at $x\le0$ differs from a valid curve lying above its vertical limit.
 
 **Written result:** show the intermediate values leading to $19$ and $49$. Describe the four functions' domains and explain why a plot over $[-2,4]$ is insufficient to prove an eventual-growth claim.
 
-## Lab 3 Diagnose invalid translations and identities {#lab3}
+## Lab 3 · Diagnose invalid translations and identities {#lab3}
 
 **Goal:** use valid counterexamples to locate a fault before repairing it. Predict the off-by-one total and the square-function counterexample.
 
 {{LAB:lab3}}
 
-**Investigate:** use $n=1$ as the minimal positive boundary case; choose other positive $a,b$ for the logarithm comparison; use `shifted_log(0)` and `shifted_log(3)` to test both sides of the domain boundary. Do not disable the domain checks to make the program appear to succeed.
+**Investigate**. Try $n=1$, the smallest positive count. Next, repeat the logarithm comparison with $a=1,b=3$. What happens to the assertion if you try $a=b=2$? In that case $a+b=ab$, so a single agreement cannot establish the proposed identity. Test `shifted_log(0)` and `shifted_log(3)` on opposite sides of the domain boundary and keep the domain checks in place.
 
 **Written result:** distinguish the index-range fault, the false mathematical identity, and the invalid input. Explain each repair in terms of the original contract. Python booleans are deliberately rejected as counts even though Python treats them as an integer subtype.
 
@@ -352,7 +352,7 @@ The sum is $1+3+5+7=16$. The product is $2\cdot3\cdot4=24$. An empty sum is zero
 For $f(t)=3t-2$ and $g(x)=x^2+1$, derive $f(g(x))$ and $g(f(x))$. Evaluate both at $x=2$.
 :::
 ::: solution
-$f(g(x))=3(x^2+1)-2=3x^2+1$, so its value is $13$. The other order gives $g(f(x))=(3x-2)^2+1=9x^2-12x+5$, with value $17$ at $x=2$. Both have real domain, but they differ as functions.
+$f(g(x))=3(x^2+1)-2=3x^2+1$, so its value is $13$. The other order gives $g(f(x))=(3x-2)^2+1=9x^2-12x+5$, with value $17$ at $x=2$. Both are defined on $\mathbb R$, but they differ as functions.
 :::
 
 ::: exercise #e6 level=2 kind=derivation minutes=6
@@ -400,10 +400,10 @@ Require $x^2-1>0$, giving $(-\infty,-1)\cup(1,\infty)$. At $-2$ and $2$, the res
 :::
 
 ::: exercise #e11 level=2 kind=coding minutes=11
-A programmer implements the first $n$ positive odd integers using `range(1,n)`. Find a minimal positive counterexample, repair it, and specify invalid-input behaviour.
+A programmer uses `sum(2*i+1 for i in range(1,n))` to add the first $n$ positive odd integers. Find the smallest positive count that exposes the error, correct the code and specify how it should handle invalid inputs.
 :::
 ::: solution
-At $n=1$, the range is empty and returns zero instead of one. Use `range(n)` with term `2*i+1`, or `range(1,n+1)` with term `2*i-1`. Require a nonnegative integer and reject negative/fractional inputs clearly. If the contract excludes booleans, check them explicitly because Python's `bool` is a subclass of `int`. Check zero, one, and a larger count after the repair.
+At $n=1$, the range is empty and the sum returns zero instead of one. Use `range(n)` with term `2*i+1`, or `range(1,n+1)` with term `2*i-1`. Require a nonnegative integer and reject negative/fractional inputs clearly. If the contract excludes booleans, check them explicitly because Python's `bool` is a subclass of `int`. Check zero, one, and a larger count after the repair.
 :::
 
 ::: exercise #e12 level=2 kind=conceptual minutes=12
@@ -427,13 +427,13 @@ Optional: correctly reverse the order of $\sum_{i=1}^n\sum_{j=1}^i j$. Give the 
 Valid pairs satisfy $1\le j\le i\le n$. Fixing $j$ first means that $i$ ranges from $j$ through $n$, so the equivalent expression is $\sum_{j=1}^n\sum_{i=j}^n j=\sum_{j=1}^n(n-j+1)j$. At $n=3$, this is $3\cdot1+2\cdot2+1\cdot3=10$, agreeing with the original. The index-pair description explains why the bounds change.
 :::
 
-## Self check quiz {#quiz}
+## Self-check quiz {#quiz}
 
 Nine choices are checked automatically. Question 10 requires an explanation; compare it with the model answer and mark your own reasoning. The automatic score concerns the nine choices only. The written response and its review mark are saved in this browser, alongside session progress.
 
 ```quiz
-? Under this series' convention, is zero a natural number?
-- [x] Yes; the convention includes zero.
+? Does this course include zero among the natural numbers?
+- [x] Yes, by the convention used here.
 - [ ] No; natural numbers must universally start at one.
 - [ ] Only when it is represented as a float.
 > Our convention defines the set to include zero. Other texts may use a different convention, so neither a universal starting rule nor the software representation settles the meaning.
@@ -454,13 +454,13 @@ Nine choices are checked automatically. Question 10 requires an explanation; com
 - [x] 19
 - [ ] 49
 - [ ] 16
-> Square first: 9; then double and add one: 19. Reversing the order gives 49. Adding function values is a different operation.
+> Squaring $3$ gives $9$. Doubling $9$ and adding one gives $19$. Reversing the order gives $49$, while adding the two function values gives $16$.
 
 ? What is the real domain of $\ln(x-1)$?
 - [ ] $x>0$
 - [x] $x>1$
 - [ ] $x\ge1$
-> The argument must be strictly positive. Positive x alone is insufficient, and equality at one would produce a zero logarithm argument.
+> We need $x-1>0$, so $x>1$. At $x=1$ the argument is zero and the logarithm is undefined.
 
 ? Which general identity holds for positive $a,b$?
 - [ ] $\ln(a+b)=\ln a+\ln b$
@@ -475,12 +475,12 @@ Nine choices are checked automatically. Question 10 requires an explanation; com
 > One is multiplication's identity, so splitting a product into a nonempty and an empty part preserves it. Zero would erase the nonempty factors.
 
 ? In $\sum_{i=1}^3(x+i)$, which variable remains free?
-- [x] x
-- [ ] i
+- [x] $x$
+- [ ] $i$
 - [ ] Both disappear.
-> The summation binds i but does not bind x. Expansion gives 3x+6, which still depends on x.
+> The summation binds $i$. Expanding gives $3x+6$, which still depends on $x$.
 
-? A proposed universal identity succeeds on ten inputs. What follows?
+? An identity proposed for an infinite domain holds on ten test inputs. What follows?
 - [ ] It is proved on its entire infinite domain.
 - [ ] It is automatically false because testing is useless.
 - [x] It agrees on those cases; a general argument is still needed.
@@ -507,7 +507,7 @@ For $f(t)=1/(t-2)$ and $g(x)=x+1$, every real $x$ is valid for $g$, but $x=1$ pr
 
 ## Review and readiness for logic {#summary}
 
-The chain of ideas is: declare an object and its permitted values; name the operation; inspect its domain; expand a small case; translate the scope and indices; then check a claim using a valid argument. A function's image is the output it actually attains, while its codomain is the declared target set. A finite sum binds its index; its other inputs may remain free.
+Start by naming the object and its permitted values. Identify the operation and check its domain. Expand a small example before translating the indices into code, then justify any general claim. A function’s image is the set of outputs it attains. Its codomain is the declared target set. A finite sum binds its index; its other inputs may remain free.
 
 **Exit task:** specify the piecewise function from Exercise 9, give its Python implementation, expand a small double sum, and refute the logarithm addition identity on valid inputs. Explain these without merely reproducing the answer. Use the proposed course rubric: written exercises 60 points, lab explanations 30, and quiz 10 including your reviewed written response.
 
@@ -520,10 +520,10 @@ The chain of ideas is: declare an object and its permitted values; name the oper
 | Domain | Allowed inputs | 定义域 |
 | Codomain | Declared target set | 陪域 |
 | Image | Attained outputs | 像 |
-| Composition $f\circ g$ | Apply g then f | 复合函数 |
+| Composition $f\circ g$ | Apply $g$ then $f$ | 复合函数 |
 | Inverse $f^{-1}$ | Unique reversal of a mapping | 反函数 |
 | $\in$ / $\subseteq$ | Membership / set inclusion | 属于 / 包含于 |
-| $[a,b)$ | Include a, exclude b | 左闭右开区间 |
+| $[a,b)$ | Include $a$, exclude $b$ | 左闭右开区间 |
 | $\sum$ / $\prod$ | Sum / product | 求和 / 乘积 |
 | Bound / free variable | Scoped index / remaining input | 绑定变量 / 自由变量 |
 | Definition / assumption / claim | Meaning / setting / statement to establish | 定义 / 假设 / 主张 |

@@ -17,7 +17,7 @@ $$
 J[u]=\tfrac12\int_0^1 u'^2\,\dd x,\qquad
 G[u]=\int_0^1u\,\dd x=A.
 $$
-Without the second condition the zero curve minimises the energy. If $A\ne0$ that curve is unavailable. A compact positive bump alone is no longer an admissible direction because it changes the area. A compensating change elsewhere is needed.
+Without the second condition the zero curve minimises the energy. If $A\ne0$ that curve is unavailable. A positive bump supported inside the interval is no longer an admissible direction because it changes the area. A compensating change elsewhere is needed.
 
 Assume $G$ is Fréchet differentiable in the $C^1$ norm, as in the area and squared-norm examples. For a differentiable family of feasible curves $u_t$ with $u_0=u$ and velocity $\eta$, the constraint gives $\delta G[u;\eta]=0$. This is the linearised **tangency condition**. For the area constraint it suffices because $G$ is linear. For $G[u]=\int u^2\,\dd x$ and $\int u\eta\,\dd x=0$, however,
 $$
@@ -58,7 +58,7 @@ For any feasible competitor $u_A+\eta$ we have $\int_0^1\eta\,\dd x=0$. The cros
 The optimal value $V(A)=6A^2$ has derivative $12A=\lambda$. With the chosen sign in $J-\lambda(G-A)$ the multiplier measures the first-order cost per extra unit of signed area. Using the opposite sign for the multiplier term reverses its reported sign.
 
 ::: compute Impose the area on a piecewise linear grid
-On $n$ equal intervals use nodal values $u_i=cx_i(1-x_i)$ and interpolate linearly. The trapezoidal rule integrates this interpolant exactly. Choose $c$ from that area, then integrate the squared slopes and compare a centred sensitivity with the discrete multiplier $2c$.
+On $n\ge2$ equal intervals use nodal values $u_i=cx_i(1-x_i)$ and interpolate linearly. The trapezoidal rule integrates this interpolant exactly. Choose $c$ from that area, then integrate the squared slopes and compare a centred sensitivity with the discrete multiplier $2c$.
 ```python
 from math import fsum
 
@@ -117,7 +117,7 @@ Continuity gives just one feasible curve, $u=0$. All first variations of the con
 :::: exercise An exact discrete correction {#ex-4-3} ★★★
 For the experiment prove that the interpolated area for $c=1$ is $(1-1/n^2)/6$. Find the resulting discrete minimum energy.
 ::: solution
-Sum $n^{-1}\sum_{i=1}^{n-1}(i/n)(1-i/n)$ with the integer and square sum formulas. Thus $c=6A/(1-1/n^2)$ for $n\ge2$. Multiply the nodal equations by $u_i/n$ and sum. The left side is twice the energy by adjacent differencing, and the right side is $\lambda_h A=2cA$. Hence $J_h=6A^2/(1-1/n^2)$.
+Evaluate $n^{-1}\sum_{i=1}^{n-1}(i/n)(1-i/n)$ using the formulas for the sums of the first $n-1$ positive integers and their squares. Thus $c=6A/(1-1/n^2)$ for $n\ge2$. Multiply the nodal equations by $u_i/n$ and sum. The left side is twice the energy by adjacent differencing, and the right side is $\lambda_h A=2cA$. Hence $J_h=6A^2/(1-1/n^2)$.
 ```check
 area = (n*(n-1)/2/n-(n-1)*n*(2*n-1)/6/n**2)/n
 same(area,(1-1/n**2)/6)

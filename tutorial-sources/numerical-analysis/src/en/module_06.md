@@ -109,7 +109,7 @@ For $x^2$ on $[0,1]$, compare the trapezoidal errors at $n=4$ and $n=8$ with $1/
 
 The trapezoidal bound is attained by $x^2$, whose second derivative is constant. Simpson's rule is exact for it. For $x^4$, the quadratic interpolation errors change sign, so bounding every error in absolute value before integrating gives away some cancellation. A different interpolant exposes it.
 
-On $[-h,h]$, let $H$ be the cubic of degree at most three matching the three function values and the derivative at zero. To construct it, add a multiple of $s(s^2-h^2)$ to the quadratic interpolant. This leaves all three values intact and adjusts the slope at zero, since the added polynomial has derivative $-h^2$ there. Simpson's rule integrates $H$ exactly and uses only the same three values.
+On $[-h,h]$, let $H$ be the polynomial of degree at most three matching the three function values and the derivative at zero. To construct it, add a multiple of $s(s^2-h^2)$ to the quadratic interpolant. This leaves all three values intact and adjusts the slope at zero, since $s(s^2-h^2)$ has derivative $-h^2$ there. Simpson's rule integrates $H$ exactly and uses only the same three values.
 
 For $s$ away from the nodes, subtract $Cz^2(z^2-h^2)$ from $f(z)-H(z)$ with $C$ chosen to give an extra zero at $z=s$. The difference now has five zeros counting zero twice. The first derivative vanishes between consecutive distinct zeros and also at zero. Applying Rolle's theorem three more times produces a zero of the fourth derivative. Therefore $C=f^{(4)}(\xi)/24$. This gives the following bound on one pair.
 

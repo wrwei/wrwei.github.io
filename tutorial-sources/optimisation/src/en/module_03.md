@@ -51,7 +51,7 @@ The minimum-ratio test uses only rows where an increase of the entering variable
 
 ## Resource prices as a proof {#dual}
 
-Price a cutting hour at $u$ and a finishing hour at $v$. To cover each unit's profit, require $2u+v\ge3$ and $u+2v\ge2$. With $u,v\ge0$ the total value of available time bounds the profit. The cheapest such upper bound is the **dual problem**.
+Price a cutting hour at $u$ and a finishing hour at $v$. To cover each unit's profit, require $2u+v\ge3$ and $u+2v\ge2$. With $u,v\ge0$ the total value of available time bounds the profit. Minimising $8u+7v$ over all such prices is the **dual problem**.
 
 ::: theorem Weak duality for a linear programme
 For a matrix $A$ and compatible vectors, suppose $Az\le b$, $z\ge0$, $A^\top p\ge c$ and $p\ge0$, with inequalities componentwise. Then $c^\top z\le b^\top p$.

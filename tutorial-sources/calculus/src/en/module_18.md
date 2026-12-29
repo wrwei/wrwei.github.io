@@ -1,11 +1,11 @@
 ---
 title: Optimisation in several variables
 part: 5
-lead: Find the highest and lowest points of a function of two or more variables. You will classify critical points with the Hessian, find absolute extreme values on closed bounded regions, optimise under constraints with Lagrange multipliers, fit a line to data by least squares, and see why gradient descent can zigzag when a function curves much more steeply in one direction than in another.
+lead: Classify critical points with the Hessian and solve constrained problems with Lagrange multipliers. Fit a line by least squares and see why gradient descent can zigzag when a function curves more steeply in one direction than in another.
 minutes: 270
 needs: Module 8 (optimisation in one variable) and Modules 16 and 17 (vectors, partial derivatives and the gradient); the quadratic approximation uses Taylor polynomials from Module 15, and one optional proof uses Taylor's theorem from the same module
 goals:
-  - Find the critical points of a function of two variables and classify them with the second derivative test
+  - Find critical points of a function of two variables and recognise when the second derivative test can classify them
   - Find the absolute maximum and minimum values of a continuous function on a closed bounded region
   - Solve optimisation problems with constraints by Lagrange multipliers, and explain the method with level curves
   - Fit a line to data by least squares, deriving the normal equations from partial derivatives
@@ -699,7 +699,7 @@ Here the data are fixed numbers, and the unknowns are the slope $m$ and the inte
 A **least-squares line**, or **regression line**, of a nonempty finite collection of data points $(x_1, y_1), \dots, (x_n, y_n)$ is a line $y = mx + b$ whose slope and intercept minimise the sum of squared errors $E(m, b)$. The next theorem gives the condition for this line to be unique.
 :::
 
-Squares, rather than absolute values of the errors, make $E$ a smooth function of $m$ and $b$, so that calculus applies; a large error can outweigh several smaller ones, which matters when the data contain a wild value. Mathematical Foundations' [least squares module](../math/module_12_EN.html) treats the same problem with vectors and projections; here partial derivatives find the answer.
+Squaring the errors makes $E$ a smooth function of $m$ and $b$, so we can use derivatives. A large error can outweigh several smaller ones, which makes the fit sensitive to outliers. Mathematical Foundations' [least squares module](../math/module_12_EN.html) treats the same problem with vectors and projections; here partial derivatives find the answer.
 
 ::: theorem The normal equations
 Let $(x_1, y_1), \dots, (x_n, y_n)$ be data points with at least two different $x_i$. Then $E(m, b)$ has exactly one critical point, the solution of the **normal equations**
@@ -1160,7 +1160,7 @@ level18 = symbols('level', positive=True); same(sqrt(level18)/sqrt(level18/2), s
 :::
 ::::
 
-:::: exercise A line through three points {#ex-18-4} ★
+:::: exercise Fitting a line to three points {#ex-18-4} ★
 Find the least-squares line of the points $(1, 2)$, $(2, 3)$ and $(3, 5)$, its residuals and the sum of squared errors. Check that it passes through the mean point.
 
 ::: solution
@@ -1454,14 +1454,14 @@ same(Rational(12, 10), Rational(6, 5)); same(expand(Rational(6, 5)*(x - 2) + 4),
 - [ ] $f$ has a local extremum at $(a, b)$
 - [ ] $f$ has an absolute extremum at $(a, b)$
 - [ ] $f$ is constant near $(a, b)$
-> Fermat's theorem does not work backwards: $x^2 - y^2$ has $\nabla f = \vb{0}$ at the origin, a saddle point. Even a local minimum need not be absolute, like $(1, 1)$ for $x^3 + y^3 - 3xy$. And a zero gradient at one point says nothing about nearby points.
+> Fermat's theorem does not work backwards: $x^2 - y^2$ has $\nabla f = \vb{0}$ at the origin, a saddle point. Even a local minimum need not be absolute, like $(1, 1)$ for $x^3 + y^3 - 3xy$. A zero gradient at one point does not force $f$ to be constant nearby.
 
 ? At an interior point $(a, b)$ where $f_x = f_y = 0$, the second partial derivatives are continuous nearby, $D = 0$ and $f_{xx} = 2$. Then
 - [ ] $(a, b)$ is a saddle point
 - [ ] $f$ has a local minimum there, since $f_{xx} > 0$
 - [ ] $f$ has no extremum there
 - [x] the test does not decide between a local minimum and a saddle point
-> $x^2 + y^4$, $x^2 - y^4$ and $x^2 + y^3$ all have $D = 0$ and $f_{xx} = 2$ at the origin, and they have a minimum, a saddle point and a saddle point. A local maximum is ruled out: along $y = b$, the one-variable second derivative test gives a strict minimum at $x = a$ because $f_{xx} = 2 > 0$.
+> $x^2 + y^4$, $x^2 - y^4$ and $x^2 + y^3$ all have $D = 0$ and $f_{xx} = 2$ at the origin. The first has a minimum there and the other two have saddle points. A local maximum is ruled out: along $y = b$, the one-variable second derivative test gives a strict minimum at $x = a$ because $f_{xx} = 2 > 0$.
 
 ? On which of these sets does every continuous function $f(x, y)$ have an absolute maximum and an absolute minimum?
 - [ ] the open disc $x^2 + y^2 < 1$

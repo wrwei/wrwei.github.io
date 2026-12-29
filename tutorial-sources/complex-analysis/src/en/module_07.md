@@ -22,7 +22,7 @@ Suppose $f$ is holomorphic throughout a punctured disk $0<|z-a|<R$ and initially
 
 In the first case the remaining power series defines the missing value $c_0$. For $(e^z-1)/z$ the series begins $1+z/2+\cdots$, so the extension takes value one. In the second, multiplication by $(z-a)^m$ leaves a holomorphic extension $g$ with $g(a)=c_{-m}\ne0$. Then $|f(z)|=|g(z)|/|z-a|^m$ tends to infinity. Conversely such a factorisation yields a pole of exactly order $m$ by expanding $g$.
 
-For the last example $e^{1/z}=\sum_{n=0}^\infty z^{-n}/n!$. Infinitely many negative coefficients survive. Along the positive real axis this function grows without bound near zero, while along the negative axis it tends to zero.
+For the last example $e^{1/z}=\sum_{n=0}^\infty z^{-n}/n!$. Infinitely many negative powers have nonzero coefficients. Along the positive real axis this function grows without bound near zero, while along the negative axis it tends to zero.
 
 ## One coefficient survives integration {#residue}
 

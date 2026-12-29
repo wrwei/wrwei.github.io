@@ -59,7 +59,7 @@ At $n=2$ each slot must be occupied. This coarse model leaves no room for a quie
 
 ## Waiting for the first arrival {#waiting}
 
-A **homogeneous Poisson process** starts with count zero, has independent counts on disjoint time intervals, and counts arrivals in any interval of length $t$ with a Poisson law of mean $\lambda t$. Here $\lambda$ is the rate per unit time. A Poisson fit to a single histogram alone cannot establish these assumptions.
+A **homogeneous Poisson process** starts with count zero, has independent counts on disjoint time intervals, and counts arrivals in any interval of length $t$ with a Poisson law of mean $\lambda t$. Here $\lambda$ is the rate per unit time. A good Poisson fit to one histogram cannot establish independence of counts across disjoint intervals.
 
 Let $T$ be the time until the first arrival. Waiting more than $t$ means there were zero arrivals by $t$. Hence for $t\ge0$,
 
@@ -72,7 +72,7 @@ $$
 This is the **exponential** law. Dividing the tail at $s+t$ by the tail at $s$ gives $P(T>s+t\mid T>s)=e^{-\lambda t}$. This memoryless property describes the remaining wait, even after a long silence.
 
 ::: example Will we wait another 30 seconds?
-At two arrivals per minute the probability of waiting over half a minute is $e^{-1}\approx0.368$. After two minutes of silence the conditional probability of waiting another half minute is $e^{-5}/e^{-4}=e^{-1}$.
+At two arrivals per minute the probability of waiting over half a minute is $e^{-1}\approx0.368$. After two minutes of silence the conditional probability of waiting at least another half minute is $e^{-5}/e^{-4}=e^{-1}$.
 ```check
 same(exp(-5)/exp(-4),exp(-1))
 rounds(exp(-1),"0.368")
@@ -112,7 +112,7 @@ same(Rational(3,20)-Rational(3,20)**2,Rational(1275,10000))
 :::: exercise At least two arrivals {#ex-2-1} ★
 At rate 2 per minute in a homogeneous Poisson process, what is the probability of at least two arrivals in 30 seconds?
 ::: solution
-The mean count is $2(0.5)=1$. Subtract the zero and one masses from one, obtaining $1-2e^{-1}\approx0.264$.
+The mean count is $2(0.5)=1$. Subtract the probabilities of zero and one arrivals from one, obtaining $1-2e^{-1}\approx0.264$.
 ```check
 rounds(1-sum(exp(-1)/factorial(i_) for i_ in range(2)),"0.264")
 ```

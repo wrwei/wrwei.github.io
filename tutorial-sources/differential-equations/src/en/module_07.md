@@ -97,7 +97,7 @@ for t in (0, 0.1, 0.5, 1):
 
 ## Check a truncation against a known profile {#truncation}
 
-Retain the first $m$ odd modes, up to $N=2m-1$, and call the sum $S_N$. At time zero the difference from the parabola is the actual error. At positive times the rod has also lost heat, so that comparison no longer isolates truncation. Instead, factor the largest possible remaining exponential out of the tail. Using the bound proved in Exercise 3 gives
+Retain the first $m$ odd modes, up to $N=2m-1$, and call the sum $S_N$. At time zero the difference from the parabola is the actual error. At positive times the rod has also lost heat, so that comparison no longer isolates truncation. Instead, bound every exponential in the tail by $e^{-(N+1)^2t}$. This also covers the even indices, whose coefficients vanish. Using the bound proved in Exercise 3 gives
 
 $$
 |u(x,t)-S_N(x,t)|\le e^{-(N+1)^2t}
@@ -152,7 +152,7 @@ same(integrate(x*(pi-x)*sin(2*x),(x,0,pi)),0)
 :::: exercise A guaranteed truncation bound {#ex-7-3} ★★★
 For the parabola example, bound the absolute error everywhere when retaining all indices $n\le N$ with $N\ge1$, uniformly for $t\ge0$.
 ::: solution
-Both $|\sin(nx)|$ and $e^{-n^2t}$ are at most 1. Include even indices in the upper bound. Since $s^{-3}$ decreases, the tail is at most $(8/\pi)\int_N^\infty s^{-3}\,ds=4/(\pi N^2)$. For positive times the exponential factors give a much smaller error.
+Both $|\sin(nx)|$ and $e^{-n^2t}$ are at most 1. Include even indices in the upper bound. Since $s^{-3}$ decreases, the tail is at most $(8/\pi)\int_N^\infty s^{-3}\,ds=4/(\pi N^2)$. For positive times the exponential factors give a tighter bound.
 ```check
 N_=symbols("N_",positive=True)
 same(8/pi*integrate(s**-3,(s,N_,oo)),4/(pi*N_**2))

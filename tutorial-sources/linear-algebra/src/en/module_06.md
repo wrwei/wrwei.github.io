@@ -38,7 +38,7 @@ $$
 A=LU,\qquad L=\begin{pmatrix}1&0\\2&1\end{pmatrix},\quad U=\begin{pmatrix}2&1\\0&1\end{pmatrix}.
 $$
 
-The entry $2$ in $L$ records the elimination multiplier. To solve $A\mathbf x=\mathbf b$, solve $L\mathbf z=\mathbf b$ from the top down, then $U\mathbf x=\mathbf z$ from the bottom up. With row swaps the common convention is $PA=LU$, so use $P\mathbf b$ on the right of the first solve.
+The entry $2$ in $L$ records the elimination multiplier. To solve $A\mathbf x=\mathbf b$, solve $L\mathbf z=\mathbf b$ from the top down, then $U\mathbf x=\mathbf z$ from the bottom up. With row swaps we write $PA=LU$, where the permutation matrix $P$ applies the same swaps in order. Use $P\mathbf b$ on the right of the first solve.
 
 ::: compute Verify a factorisation and solve
 ```python

@@ -16,7 +16,7 @@ A smooth form $\omega$ is **closed** if $d\omega=0$ and **exact** if $\omega=d\e
 $$
 \int_Cd\eta=\int_{\partial C}\eta=0.
 $$
-An integral around a cycle is called a **period** here. A nonzero period obstructs a primitive. Conversely, if a closed form is integrated over the boundary of any one-higher-dimensional chain within the domain, its period there vanishes. A cycle need not bound such a chain.
+An integral around a cycle is called a **period** here. A nonzero period obstructs a primitive. Stokes’ formula also shows that the integral of a closed $k$-form vanishes on the boundary of any $(k+1)$-chain in its domain. A cycle need not bound such a chain.
 
 ## One extra variable {#homotopy}
 

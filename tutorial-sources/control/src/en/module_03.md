@@ -10,7 +10,7 @@ goals:
   - Decide stability with block-diagram algebra and the Routh–Hurwitz test; the loop $L=K/(s+1)^3$ is stable exactly when $-1<K<8$, and at $K=8$ it oscillates at $\sqrt3=1.732$ rad/s
 ---
 
-Module 2 described a dynamic system by a differential equation or a state-space model and answered questions about it by simulating. Design needs the answers before the simulation: will this loop settle, how fast, at what value, and for which gains does it stay stable? This lesson gives linear systems a second description that answers those questions with algebra. The Laplace transform turns a linear differential equation into a ratio of polynomials, the system's **transfer function**. Connecting systems in series or in a loop becomes multiplying and dividing those ratios, and the roots of the denominator, the **poles**, decide how the system behaves. Poles are usually complex numbers, which nothing earlier in this series needed, so the lesson begins with the part of complex numbers that control uses. It then finds transfer functions three ways (by table, with SymPy and from a state-space model), checks their poles against the eigenvalues of the state matrix, and reads final values from a transfer function, including two cases where that reading is wrong. It ends with the Routh–Hurwitz test, which counts a loop's unstable poles from its polynomial's coefficients without computing a single root.
+Module 2 described a dynamic system by a differential equation or a state-space model and answered questions about it by simulating. Design needs the answers before the simulation: will this loop settle, how fast, at what value, and for which gains does it stay stable? This lesson gives linear systems a second description that answers those questions with algebra. For a linear constant-coefficient differential equation with zero initial conditions, the Laplace transform gives a ratio of polynomials called the system's **transfer function**. Connecting systems in series or in a loop becomes multiplying and dividing those ratios, and the roots of the denominator, the **poles**, decide how the system behaves. Poles are usually complex numbers, which nothing earlier in this series needed, so the lesson begins with the part of complex numbers that control uses. It then finds transfer functions three ways (by table, with SymPy and from a state-space model), checks their poles against the eigenvalues of the state matrix, and reads final values from a transfer function, including two cases where that reading is wrong. It ends with the Routh–Hurwitz test, which counts a loop's unstable poles from its polynomial's coefficients without computing a single root.
 
 ## Complex numbers and the s-plane {#complex}
 
@@ -32,7 +32,7 @@ Control needs one consequence. For $s=\sigma+j\omega$,
 $$
 e^{st}=e^{\sigma t}\,(\cos\omega t+j\sin\omega t).
 $$
-The real part $\sigma$ sets the size $e^{\sigma t}$, which decays if $\sigma<0$ and grows if $\sigma>0$; the imaginary part $\omega$ turns it at $\omega$ radians per second. A polynomial with real coefficients has real roots and pairs of conjugate roots $s$ and $\bar s$, and in a real signal their terms carry conjugate weights $c$ and $\bar c$. Their sum is real:
+The real part $\sigma$ sets the size $e^{\sigma t}$, which decays if $\sigma<0$ and grows if $\sigma>0$; the imaginary part $\omega$ turns it at $\omega$ radians per second. The nonreal roots of a polynomial with real coefficients occur in conjugate pairs $s$ and $\bar s$, and in a real signal their terms carry conjugate weights $c$ and $\bar c$. Their sum is real:
 $$
 ce^{st}+\bar ce^{\bar st}=2|c|\,e^{\sigma t}\cos(\omega t+\angle c).
 $$
@@ -139,7 +139,7 @@ is the car's **transfer function**: the transform of the output divided by that 
 $$
 G(s)=C(sI-A)^{-1}B+D.
 $$
-The inverse of $sI-A$ is its adjugate divided by its determinant, so the denominator of $G$ is $\det(sI-A)$, the characteristic polynomial of $A$. The roots of the denominator are the **poles** of $G$ and the roots of the numerator its **zeros**. So the poles are eigenvalues of $A$ ([Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#eigenpairs)): all of them, unless a factor of the denominator cancels against the numerator. For one input, one output and $D=0$, the numerator comes from characteristic polynomials too. The matrix determinant lemma,
+The inverse of $sI-A$ is its adjugate divided by its determinant, so the denominator of $G$ is $\det(sI-A)$, the characteristic polynomial of $A$. Cancel any common factors first. The remaining denominator roots are the **poles** of $G$ and the remaining numerator roots its **zeros**. So the poles are eigenvalues of $A$ ([Linear Algebra, Module 9](../linear-algebra/module_09_EN.html#eigenpairs)): all of them, unless a factor of the denominator cancels against the numerator. For one input, one output and $D=0$, the numerator comes from characteristic polynomials too. The matrix determinant lemma,
 $$
 \begin{aligned}
 &\det(sI-A+BC)\\
@@ -248,7 +248,7 @@ Transfer functions turn block diagrams into algebra. Two systems in **series** m
 $$
 \frac{Y}{R}=\frac{G}{1+GH}.
 $$
-In the standard loop of Module 1 a controller $C$ drives a plant $P$, and the measured output is subtracted from the reference $r$. The **loop transfer function** is $L=PC$, and
+In Module 1's basic loop without feedforward, a controller $C$ drives a plant $P$, and the measured output is subtracted from the reference $r$. The **loop transfer function** is $L=PC$, and
 $$
 \begin{aligned}
 Y&=T\,R, & T&=L/(1+L),\\
@@ -281,7 +281,7 @@ Closed-loop poles in closed form stop being practical beyond degree two, and wit
 $$
 r_{i,j}=\frac{r_{i-1,0}\,r_{i-2,j+1}-r_{i-2,0}\,r_{i-1,j+1}}{r_{i-1,0}},
 $$
-with missing entries taken as 0. The **Routh–Hurwitz test**: when no entry of the first column is zero, the number of sign changes down the first column is the number of roots in the right half-plane, so the polynomial is stable exactly when the whole column is positive. For a cubic $a_0s^3+a_1s^2+a_2s+a_3$ the column is $a_0$, $a_1$, $(a_1a_2-a_0a_3)/a_1$, $a_3$: stable exactly when every coefficient is positive and $a_1a_2>a_0a_3$. A row of zeros signals roots placed symmetrically about the origin, often a pair on the imaginary axis; they are the roots of the **auxiliary polynomial** formed from the row above it. The compute block's `routh_table` is `loops.routh_table`.
+with missing entries taken as 0. The **Routh–Hurwitz test**: when no entry of the first column is zero, the number of sign changes down the first column is the number of roots in the right half-plane, so the polynomial is stable exactly when the whole column is positive. For a cubic $a_0s^3+a_1s^2+a_2s+a_3$ the column is $a_0$, $a_1$, $(a_1a_2-a_0a_3)/a_1$, $a_3$: stable exactly when every coefficient is positive and $a_1a_2>a_0a_3$. A row of zeros signals roots placed symmetrically about the origin, often a pair on the imaginary axis; they are the roots of the **auxiliary polynomial** formed from the row above it. The compute block uses `loops.routh_table`. Its recurrence divides by a first-column entry, so treat zero entries separately as in the boundary case below.
 
 ::: example Three lags in a loop
 Close the loop $L(s)=K/(s+1)^3$. Its closed-loop poles are the roots of $(s+1)^3+K=s^3+3s^2+3s+1+K$, and the Routh array has the rows $(1,\ 3)$, $(3,\ 1+K)$, $\big((8-K)/3\big)$ and $(1+K)$. The first column is positive exactly when $-1<K<8$. At $K=2$ it reads 1, 3, 2, 3: stable, and the gain could grow by a factor of $8/2=4$ before the loop became unstable, which Module 6 calls the gain margin. At $K=10$ it reads 1, 3, $-2/3$, 11: two sign changes, so two poles in the right half-plane, $0.0772\pm1.8658j$. At $K=8$ the third row is zero, and the auxiliary polynomial from the row above, $3s^2+9$, has the roots $\pm j\sqrt3$. The loop then oscillates steadily at $\sqrt3=1.732$ rad/s, with period $2\pi/\sqrt3=3.628$ s; indeed $s^3+3s^2+3s+9=(s+3)(s^2+3)$. Those two numbers, the gain at which a proportional loop oscillates and the period of the oscillation, are where Ziegler and Nichols' tuning rule starts ([Module 4](module_04_EN.html#tuning)).

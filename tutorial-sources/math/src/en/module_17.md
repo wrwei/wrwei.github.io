@@ -10,7 +10,7 @@ Partition a closed interval $[a,b]$ with $a<b$ at points $a=x_0<x_1<\cdots<x_n=b
 
 For bounded $f$, replace each sampled value by the infimum on its subinterval to get a lower sum, or by the supremum to get an upper sum. Refining the partition can only increase or preserve the lower sum and decrease or preserve the upper sum. Indeed, on a smaller interval the infimum cannot decrease and the supremum cannot increase. Any two partitions have a common refinement obtained by combining their division points. Hence every lower sum is at most every upper sum. By completeness, the lower sums have a supremum and the upper sums have an infimum. Equality of these bounds is an equivalent criterion for Riemann integrability. See the [proof using partitions](../real-analysis/module_07_EN.html).
 
-A continuous function on a closed bounded interval is uniformly continuous: one input tolerance controls output differences for every pair throughout the interval. To see why pointwise continuity suffices here, suppose uniform continuity failed. Then pairs at distances tending to zero could have output distances at least some fixed ε. Compactness supplies a convergent subsequence of the first inputs; the second inputs share its limit, and continuity makes their output difference vanish, a contradiction. The finite interval hypotheses are doing the work. Pointwise continuity on an open or unbounded domain need not provide the same uniform guarantee.
+A continuous function on a closed bounded interval is uniformly continuous: one input tolerance controls output differences for every pair throughout the interval. To see why pointwise continuity suffices here, suppose uniform continuity failed. Then pairs at distances tending to zero could have output distances at least some fixed $\varepsilon>0$. Compactness supplies a convergent subsequence of the first inputs; the second inputs share its limit, and continuity makes their output difference vanish, a contradiction. Both closedness and boundedness matter here. Pointwise continuity on an open or unbounded domain need not provide the same uniform guarantee.
 
 Given $\varepsilon>0$, uniform continuity lets us choose a mesh small enough that the oscillation of $f$ on each subinterval is at most $\varepsilon$. The gap between upper and lower sums is at most $\varepsilon\sum_i\Delta x_i=\varepsilon(b-a)$. Since this can be arbitrarily small, the bounds coincide and every sufficiently fine tagged sum lies close to their common value. Some discontinuous functions are integrable too, for instance bounded step functions with finitely many jumps. Boundedness alone is insufficient. The indicator of the rationals on $[a,b]$ takes both values 0 and 1 on every nontrivial subinterval, so every lower sum is zero and every upper sum is $b-a$.
 
@@ -22,16 +22,16 @@ Take $f(x)=x$ on $[0,1]$ with $n$ equal widths $1/n$. At the left endpoints the 
 Left and right rectangles enclose the increasing function's integral; their widths and gap shrink together.
 :::
 
-The integral measures signed accumulation. For $f(x)=x$ on $[-1,1]$, the signed integral is zero, while the geometric area $\int_{-1}^1 |x|\,dx$ is one. Define $\int_a^a f=0$ and $\int_b^a f=-\int_a^b f$. Linearity, additivity over adjacent intervals and preservation of inequalities for increasing limits follow from finite sums. In particular, if $m\le f\le M$ on $[a,b]$, then $m(b-a)\le \int_a^b f\le M(b-a)$ and $\lvert\int_a^b f\rvert\le\int_a^b |f|$. Multiply the units of the integrand by those of the variable. Integrating metres per second over seconds gives metres.
+The integral measures signed accumulation. For $f(x)=x$ on $[-1,1]$, the signed integral is zero, while the geometric area $\int_{-1}^1 |x|\,dx$ is one. Define $\int_a^a f=0$ and $\int_b^a f=-\int_a^b f$. Linearity, additivity over adjacent intervals and preservation of inequalities when $a<b$ follow from finite sums. In particular, if $m\le f\le M$ on $[a,b]$, then $m(b-a)\le \int_a^b f\le M(b-a)$ and $\lvert\int_a^b f\rvert\le\int_a^b |f|$. Multiply the units of the integrand by those of the variable. Integrating metres per second over seconds gives metres.
 
 ::: check
-Does signed integral zero prove f is zero everywhere? Does n→∞ guarantee a general partition's mesh→0? Why does continuity on a closed interval ensure integrability?
+Does a zero signed integral imply that $f$ is zero everywhere? Does the mesh of every partition tend to zero as $n\to\infty$? Why does continuity on a closed bounded interval ensure integrability?
 :::
 ::: answer
-Positive and negative contributions can cancel. More subintervals can leave one large width unchanged, so inspect the mesh. Compactness gives uniform continuity, which bounds upper-minus-lower sums by arbitrarily small ε(b−a).
+Positive and negative contributions can cancel. More subintervals can leave one large width unchanged, so inspect the mesh. Compactness gives uniform continuity, which bounds the difference between upper and lower sums by $\varepsilon(b-a)$ for any $\varepsilon>0$ once the mesh is small enough.
 :::
 
-## Fundamental theorem and antiderivative families {#s2}
+## The fundamental theorem of calculus and families of antiderivatives {#s2}
 
 Let $f$ be continuous on $[a,b]$ and let $A(x)=\int_a^x f(t)\,dt$. At an interior point $x$, choose $h\ne0$ small enough to stay in the interval. Then
 
@@ -41,7 +41,7 @@ $$
 
 For any $\varepsilon>0$, continuity gives a neighbourhood in which $|f(t)-f(x)|<\varepsilon$. Keep the whole segment between $x$ and $x+h$ inside it. The integral has magnitude at most $\varepsilon|h|$, so the quotient error is at most $\varepsilon$ for either sign of $h$. Thus $A'(x)=f(x)$. Here $t$ is a bound variable and $x$ controls the moving endpoint.
 
-Now let $F$ be continuous on $[a,b]$ with $F'=f$ on $(a,b)$. Since $(F-A)'=0$ on the interior, the mean value theorem makes $F-A$ constant throughout the closed interval. Evaluating at the endpoints gives $\int_a^b f(t)\,dt=F(b)-F(a)$. This fixed definite integral is a number. The indefinite integral describes the family $F+C$, where any constant $C$ gives the same derivative.
+Now let $F$ be continuous on $[a,b]$ with $F'=f$ on $(a,b)$. The bound $|A(y)-A(x)|\le \max_{[a,b]}|f|\cdot|y-x|$ gives continuity of $A$ up to both endpoints. Since $(F-A)'=0$ on the interior, the mean value theorem makes $F-A$ constant throughout the closed interval. Evaluating at the endpoints gives $\int_a^b f(t)\,dt=F(b)-F(a)$. This fixed definite integral is a number. The indefinite integral describes the family $F+C$, where any constant $C$ gives the same derivative.
 
 ::: worked title="Accumulating a changing rate"
 A particle moves at $r(t)=3t^2$ metres per second, with $t$ in seconds. Its velocity is nonnegative on $[0,2]$, so the distance travelled is $[t^3]_0^2=8$ metres. If the particle starts at position 5 metres, its position at time $t$ is $5+t^3$ metres. Differentiating removes the initial constant and recovers $3t^2$.
@@ -49,17 +49,17 @@ A particle moves at $r(t)=3t^2$ metres per second, with $t$ in seconds. Its velo
 
 An antiderivative of $x^p$ for $x>0$ and $p\ne-1$ is $x^{p+1}/(p+1)$. For nonnegative integer powers the polynomial formula works on all of $\mathbb R$. The excluded power $p=-1$ gives $\ln|x|$ on either side of zero. Reversing the derivative rules for $e^x$, $\sin x$ and $\cos x$ gives their antiderivatives $e^x$, $-\cos x$ and $\sin x$. Linearity extends these rules to sums.
 
-On a disconnected domain, the integration constants may differ. An antiderivative of $1/x$ on $\mathbb R\setminus\{0\}$ has form $\ln|x|+C_-$ for $x<0$ and $\ln|x|+C_+$ for $x>0$. No derivative condition connects $C_-$ and $C_+$. Using $F(b)-F(a)$ across a singularity requires a separate study of the limits in Section 4.
+On a disconnected domain, the integration constants may differ. An antiderivative of $1/x$ on $\mathbb R\setminus\{0\}$ has form $\ln|x|+C_-$ for $x<0$ and $\ln|x|+C_+$ for $x>0$. No derivative condition connects $C_-$ and $C_+$. Using $F(b)-F(a)$ across a singularity requires a separate study of the limits in Section 5.
 
 If $f$ is continuous and $u,v$ are differentiable with values in its interval of continuity, write $B(x)=\int_{u(x)}^{v(x)} f(t)\,dt=A(v(x))-A(u(x))$. Apply the chain rule to both terms to get $B'(x)=f(v(x))v'(x)-f(u(x))u'(x)$. For instance, the derivative of $\int_0^{x^2}e^t\,dt$ is $2xe^{x^2}$. The factor $2x$ is the rate at which the upper endpoint moves.
 
-The first theorem above assumes continuous f. For discontinuous but integrable f, accumulation can still be continuous, while its derivative at a jump may fail or need separate analysis. At a point of continuity the local average argument remains valid. Do not assert A′ equals an arbitrarily assigned point value at every discontinuity. Changing a bounded integrand at finitely many points leaves its integral unchanged, because those points can be enclosed in intervals of arbitrarily small total width. The accumulation process therefore need not encode those isolated assignments in a derivative everywhere.
+The derivative formula above assumes that $f$ is continuous. For any bounded Riemann-integrable $f$, the same estimate with $\sup|f|$ in place of the maximum shows that $A$ is continuous. At a jump in $f$, however, the left and right slopes of $A$ disagree. At a point of continuity the local average argument remains valid. Do not assert $A'$ equals an arbitrarily assigned point value at every discontinuity. Changing a bounded integrand at finitely many points leaves its integral unchanged, because those points can be enclosed in intervals of arbitrarily small total width. The accumulation process therefore need not encode those isolated assignments in a derivative everywhere.
 
 ::: check
 How does $\int_0^2 3t^2\,dt$ differ from a family of antiderivatives? Why do both moving endpoints contribute? Can the endpoint rule cross an unexamined singularity?
 :::
 ::: answer
-The former is the number eight; the latter is t³+C on an interval. Endpoint composition produces a chain contribution for each bound. A singularity requires separate improper limits rather than a direct proper-integral endpoint subtraction.
+The definite integral is the number eight. The antiderivatives on an interval are $t^3+C$. Both moving bounds contribute because the chain rule applies to each term of $A(v(x))-A(u(x))$. At a singularity, split the interval and check the improper limits separately.
 :::
 
 ## Substitution and integration by parts {#s3}
@@ -90,7 +90,7 @@ For $\int_0^1 xe^x\,dx$, take $u=x$ and $v'=e^x$, so $u'=1$ and $v=e^x$. The bou
 
 For $\int_1^e \ln x\,dx$, choose $u=\ln x$ and $v'=1$. Then $v=x$, the boundary term is $[x\ln x]_1^e=e$ and the remaining integral is $\int_1^e x(1/x)\,dx=e-1$. Again the answer is 1. This interval lies entirely in the domain of $\ln x$. For an improper integral, work first on truncated intervals and check the boundary and integral limits before using the formula.
 
-These transformations can be checked by differentiation for indefinite claims and by explicit boundaries for definite ones. Differentiating a proposed antiderivative is often simpler than finding it, but the check must happen on its claimed domain. Multiple antiderivative forms may differ by a constant on a connected interval. If their difference is not constant or a domain piece has been lost, the formulas do not describe the same family there. In applications, units also provide a useful check: substitution changes the input coordinate, while the derivative factor accounts for its rate of scaling.
+Check indefinite integrals by differentiation. For definite integrals also check the limits of integration and the boundary terms. Differentiating a proposed antiderivative is often simpler than finding it, but the check must happen on its claimed domain. Multiple antiderivative forms may differ by a constant on a connected interval. If their difference is not constant or a domain piece has been lost, the formulas do not describe the same family there. In applications, units also provide a useful check: substitution changes the input coordinate, while the derivative factor accounts for its rate of scaling.
 
 ::: check
 Why does $\int e^{x^2}\,dx$ resist the substitution used for $\int 2xe^{x^2}\,dx$? What must be retained when integrating by parts? When might a change of variable require two inverse branches?
@@ -99,7 +99,7 @@ Why does $\int e^{x^2}\,dx$ resist the substitution used for $\int 2xe^{x^2}\,dx
 The required derivative factor is missing. Retain the endpoint product and the remaining integral with their signs. An inverse-variable change may need separate branches even though the direct chain-rule identity does not require monotonicity.
 :::
 
-## Improper limits and density normalisation {#s4}
+## Improper integrals and density normalisation {#s4}
 
 An improper integral assigns a value by taking a limit of proper integrals. At a singular left endpoint, $\int_a^b f=\lim_{\varepsilon\downarrow0}\int_{a+\varepsilon}^b f$ if the limit is finite. On an infinite interval, $\int_a^\infty f=\lim_{R\to\infty}\int_a^R f$ under the same condition. At an interior singularity split the integral there and require both one-sided limits to converge independently.
 
@@ -117,20 +117,20 @@ Let $p(x)=cx$ on $[0,1]$ and zero elsewhere. Nonnegativity requires $c\ge0$. The
 Density height, interval mass and total normalisation are different quantities. The linear candidate has a height above one and total mass one.
 :::
 
-A probability-density candidate must be nonnegative and have total integral one over its whole support. For an unnormalised nonnegative q with finite positive integral Z, define p=q/Z. If Z=0 or infinite, that division does not produce a valid unit-mass density. Sign-changing q can have integral one while still failing nonnegativity. A grid's sampled nonnegative values do not certify that condition everywhere without structural evidence. In the linear lab, c≥0 proves it for all x∈[0,1]; the proof is not replaced by the grid.
+A probability-density candidate must be nonnegative and have total integral one over its whole support. For an unnormalised nonnegative function $q$ with finite positive integral $Z$, define $p=q/Z$. If $Z$ is zero or infinite, that division does not produce a valid unit-mass density. A sign-changing function $q$ can have integral one while still failing nonnegativity. A grid's sampled nonnegative values do not certify that condition everywhere without structural evidence. For the linear family in Lab 2, $c\ge0$ implies $cx\ge0$ for every $x\in[0,1]$, including points omitted by the grid.
 
 For $\lambda>0$, let $q(x)=e^{-\lambda x}$ on $x\ge0$ and zero elsewhere. Since the integral is $1/\lambda$, the normalised density on this half-line is $p(x)=\lambda e^{-\lambda x}$. The mass on $[0,t]$ is $1-e^{-\lambda t}$ for $t\ge0$. Integration by parts gives $\int_0^R xp(x)\,dx= -Re^{-\lambda R}+(1-e^{-\lambda R})/\lambda$. The exponential series gives $e^{\lambda R}\ge(\lambda R)^2/2$ for $R>0$, so $0\le Re^{-\lambda R}\le2/(\lambda^2R)\to0$. The mean is therefore $1/\lambda$.
 
 Probability models will clarify event definitions and expectations later. Here the mathematical distinction already matters: probability assigned to an interval is an integral, while a single point has zero mass for these continuous density models. Changing a density at one isolated point does not change its integrals. Density units are reciprocal input units, so its numerical height can change under a unit conversion without changing event probabilities. Keep the support, scale and integration measure explicit.
 
 ::: check
-Can a density exceed one? Does every finite improper cutoff imply a finite integral? Can symmetric cancellation of 1/x supply a normalisation constant?
+Can a density exceed one? If every truncated integral is finite, must the improper integral converge? Can symmetric cancellation of $1/x$ supply a normalisation constant?
 :::
 ::: answer
 Yes, height is not mass. A cutoff sequence can diverge, as $-\ln\varepsilon$ does. The symmetric principal value is a different limit; the separately divergent $1/x$ sides do not define an ordinary convergent improper integral.
 :::
 
-## Numerical quadrature with mesh and error conditions {#s5}
+## Numerical quadrature, mesh size and error bounds {#s5}
 
 Numerical quadrature approximates a definite integral with a weighted sum. For $n$ equal subintervals, set $h=(b-a)/n$ and $x_i=a+ih$. Integrating the linear interpolant over each subinterval gives the composite trapezoidal rule
 
@@ -142,7 +142,7 @@ Each interior height contributes to two neighbouring trapezoids. Only the endpoi
 
 Suppose $f$ has a continuous second derivative with $|f''|\le M_2$. On one panel $[u,v]$ let $L$ be the line interpolating the endpoints. For an interior $t$, choose $c$ so that $f(x)-L(x)-c(x-u)(x-v)$ vanishes at $t$. It also vanishes at $u,v$. Applying Rolle's theorem twice gives $2c=f''(\xi)$ at some interior $\xi$. Thus $|f(t)-L(t)|\le M_2(t-u)(v-t)/2$. Integrating gives an error bound $M_2h^3/12$ per panel and $(b-a)M_2h^2/12$ overall. For convex $f$, each chord lies above the graph or touches it, so $T_n$ is an upper bound.
 
-For even $n\ge2$, group the subintervals in pairs. On each pair the Simpson rule integrates the quadratic interpolant using the two endpoints and the midpoint. Adding the panels gives
+For even $n\ge2$, group the subintervals in pairs. On each pair Simpson’s rule integrates the quadratic interpolant using the two endpoints and the midpoint. Adding the panels gives
 
 $$
 S_n=\frac{h}{3}\left[f(x_0)+4\sum_{j=1}^{n/2}f(x_{2j-1})+2\sum_{j=1}^{n/2-1}f(x_{2j})+f(x_n)\right].
@@ -154,38 +154,38 @@ When $n=2$ the second sum is empty. The rule also integrates cubics exactly beca
 For $f(x)=x^4$ on $[0,1]$, the exact integral is $1/5$. We can take $M_2=12$ and $M_4=24$. The two bounds are $h^2$ and $24h^4/180$. With $n=10$, the absolute errors are $0.00333$ and approximately $0.000013333333$. Halving $h$ reduces the leading trapezoidal error by a factor of four and the Simpson error for this polynomial by a factor of sixteen. These predictions depend on smoothness and can fail when rounding dominates.
 :::
 
-The fourth-order result cannot be attached to an integrand with an unexamined kink or singularity. Splitting a known kink into separate smooth intervals can restore suitable bounds on each piece; a singular improper endpoint may require a substitution, explicit tail bound or specialised method. Applying an endpoint rule directly to $1/\sqrt{x}$ at zero would attempt to evaluate an infinite value, even though its improper integral converges. Mathematical integrability and suitability for a particular sampling formula are different questions.
+The fourth-order result cannot be attached to an integrand with an unexamined kink or singularity. Splitting a known kink into separate smooth intervals can restore suitable bounds on each piece; a singular improper endpoint may require a substitution, explicit tail bound or specialised method. Applying an endpoint rule directly to $1/\sqrt{x}$ at zero would attempt to sample a point outside the function’s domain, even though its improper integral converges. Mathematical integrability and suitability for a particular sampling formula are different questions.
 
 ::: figure #fig-17-3
 Trapezoids use linear interpolation; Simpson panels use quadratic interpolation and require an even number of equal subintervals.
 :::
 
-An error estimate from comparing n and $2n$ values is empirical unless further assumptions link their difference to the true error. A narrow feature can be missed by both grids, just as in Module 15. A derivative bound and maximum mesh size can certify unsampled variation, while two matching sums alone cannot. Adaptive methods subdivide where a local estimate indicates difficulty, but they still require an error model and can miss a feature that every inspected sample avoids. Record what information underlies a claimed tolerance.
+An error estimate from comparing estimates on grids with $n$ and $2n$ subintervals is empirical unless further assumptions link their difference to the true error. A narrow feature can be missed by both grids, just as in Module 15. A derivative bound and maximum mesh size can certify unsampled variation, while two matching sums alone cannot. Adaptive methods subdivide where a local estimate indicates difficulty, but they still require an error model and can miss a feature that every inspected sample avoids. Record what information underlies a claimed tolerance.
 
-Arithmetic error adds to truncation. If every sampled value has absolute error at most E, the trapezoidal weights are nonnegative and sum to b−a, so value-error contribution is at most (b−a)E. Simpson weights also sum to b−a for positive even n, giving the same value-error bound. Summation and weight computation can add more error. Refining indefinitely eventually offers diminishing benefit if function evaluation or accumulation dominates, so a convergence table should inspect both trend and plateau.
+Arithmetic error adds to truncation. The trapezoidal weights are nonnegative and sum to $b-a$. If every sampled value has absolute error at most $E$, these errors contribute at most $(b-a)E$ to the total error. The weights in Simpson’s rule are also nonnegative and sum to $b-a$ for positive even $n$, giving the same bound. Summation and weight computation can add more error. Refining indefinitely eventually offers diminishing benefit if function evaluation or accumulation dominates, so a convergence table should inspect both trend and plateau.
 
-For a signed integral near zero, relative error can be misleading or undefined because large positive and negative contributions cancel. Use a stated absolute tolerance and, where appropriate, a scale based on $\int|f|$ or other problem information. Numerical quadrature evaluates an approximation to the mathematical integral; it does not establish an event model, density nonnegativity or differential-equation stability by itself. Those contracts need their own checks.
+For a signed integral near zero, relative error can be misleading or undefined because large positive and negative contributions cancel. Use a stated absolute tolerance and, where appropriate, a scale based on $\int|f|$ or other problem information. Numerical quadrature evaluates an approximation to the mathematical integral; it does not establish an event model, density nonnegativity or differential-equation stability by itself. Check each of these properties separately.
 
 ::: check
-Why must Simpson n be even? Does convergence of two grids certify a missed narrow feature is absent? Is an integrable singularity necessarily usable by an endpoint sampling rule?
+Why must the number of subintervals in Simpson’s rule be even? Can two agreeing grids rule out a narrow unsampled peak? Is an integrable singularity necessarily usable by an endpoint sampling rule?
 :::
 ::: answer
 Panels consume two equal subintervals. Two grids can miss the same feature without a regularity bound. An unbounded endpoint value can make the sampling formula undefined even when the improper integral has a finite limit.
 :::
 
-## Differential equations and Euler decay stability {#s6}
+## Differential equations and the stability of Euler’s method {#s6}
 
-A first-order ordinary differential equation specifies x′(t)=F(t,x(t)). A solution is a differentiable function on a stated time interval satisfying the equation there; an initial condition x(t₀)=x₀ selects a candidate trajectory. An ODE is not simply a recurrence or a list of samples. Existence and uniqueness depend on conditions on F. This lesson solves selected examples explicitly rather than claiming every right-hand side and initial value has a unique global solution.
+A first-order ordinary differential equation (ODE) specifies $x'(t)=F(t,x(t))$. A solution is a differentiable function on a stated time interval satisfying the equation there; an initial condition $x(t_0)=x_0$ selects a candidate trajectory. An ODE is not simply a recurrence or a list of samples. Existence and uniqueness depend on conditions on $F$. This lesson solves selected examples explicitly rather than claiming every right-hand side and initial value has a unique global solution.
 
-For x′=−ax with constant a, direct differentiation verifies x(t)=C exp(−at). The initial condition at zero gives C=x₀. Uniqueness follows without dividing by x: the product exp(at)x(t) has derivative exp(at)[ax+x′]=0, so it is constant on the interval. This includes the equilibrium solution x≡0. For a>0, magnitudes decay and a nonnegative initial state stays nonnegative; a=0 preserves the state, while a<0 causes growth for nonzero initial state. The sign assumption on a determines the dynamical interpretation.
+For $x'=-ax$ with constant $a$, direct differentiation verifies $x(t)=Ce^{-at}$. The initial condition $x(0)=x_0$ gives $C=x_0$. To prove uniqueness without dividing by $x$, observe that the product $e^{at}x(t)$ has derivative $e^{at}[ax+x']=0$, so it is constant on the interval. This includes the equilibrium solution $x\equiv0$. For $a>0$, magnitudes decay and a nonnegative initial state stays nonnegative. The case $a=0$ preserves the state, while $a<0$ gives exponential growth in magnitude whenever the initial state is nonzero.
 
-Separation is another route when division is legitimate: x′/x=−a integrates to ln|x|=−at+C on intervals where x≠0. But dividing by x excludes the zero solution, so recover it separately from the original equation. For a general separable x′=g(x)r(t), division by g(x) similarly excludes equilibria at roots of g. Check those roots directly and specify branches and domains before inverting an implicit antiderivative. Transformations can remove valid solutions or introduce implicit expressions outside the original interval.
+When $x\ne0$, separating variables gives $x'/x=-a$, which integrates to $\ln|x|=-at+C$. Dividing by $x$ excludes the zero solution, so check it separately in the original equation. For a general separable equation $x'=g(x)r(t)$, dividing by $g(x)$ similarly excludes equilibria at roots of $g$. Check those roots directly. Choose a branch and specify the domain before inverting an implicit antiderivative. Otherwise a transformation can remove valid solutions or introduce expressions outside the original interval.
 
 ::: worked title="Exact decay and its finite-step approximation"
 For $x'=-2x$ with $x(0)=1$, the exact solution is $e^{-2t}$. Forward Euler uses $x_{k+1}=x_k+h(-2x_k)=(1-2h)x_k$ at $t_k=kh$. With $h=0.1$ the factor is $0.8$, so $x_{20}=0.8^{20}\approx0.0115292$. The exact value at $t=2$ is $e^{-4}\approx0.0183156$. Both trajectories decay, but the numerical value is about 37% too small at this time.
 :::
 
-Euler uses the derivative at the start of each step to make a tangent prediction. With sufficiently smooth exact solution, Taylor gives one-step local discrepancy of order h². Repeated propagation over a fixed final interval can produce global error of order h under appropriate Lipschitz and stability assumptions. For this scalar linear example the formula proves the limiting behaviour directly: with T=nh and h=T/n, the endpoint is x₀(1−aT/n)^n→x₀exp(−aT). The convergence statement holds for fixed T as n→∞, and differs from letting k→∞ at a fixed potentially unsuitable h.
+Euler uses the derivative at the start of each step to make a tangent prediction. For a sufficiently smooth exact solution, Taylor’s theorem gives a local error of order $h^2$ for one step from the exact state. Accumulating the errors over a fixed time interval gives a global error of order $h$ under appropriate Lipschitz and stability assumptions. For this scalar linear example the formula proves the limiting behaviour directly: with $T=nh$ and $h=T/n$, the endpoint satisfies $x_n=x_0(1-aT/n)^n\to x_0e^{-aT}$. This convergence holds for fixed $T$ as $n\to\infty$. The next question concerns $k\to\infty$ at a fixed and potentially unsuitable step size $h$.
 
 For $a>0$ and $h>0$, the Euler step for $x'=-ax$ multiplies the current value by the fixed factor $q=1-ah$. After $k$ steps, $x_k=q^k x_0$. The iterates converge to zero for every initial value exactly when $|q|<1$, or $0<ah<2$. At $ah=2$ a nonzero state alternates signs at constant magnitude. For $ah>2$ its magnitude grows. The exact solution $x_0 e^{-at}$ decays in all three cases.
 
@@ -224,10 +224,10 @@ Raise all three positive factors to the same integer power and multiply by 8. Th
 :::
 
 ::: check
-Why must separation restore x≡0? For a=2, which positive steps give stable Euler decay and which preserve nonnegativity? Does stable imply accurate?
+Why must we check $x\equiv0$ after separating variables? For $a=2$, which positive steps give stable Euler decay and which preserve nonnegativity? Does stability guarantee accuracy?
 :::
 ::: answer
-Division by x removed a valid equilibrium. Stability requires $0<h<1$. Nonnegativity requires $0<h\le0.5$ for nonnegative starts. A stable but coarse method can have substantial finite-time error, and an alternating stable method can violate nonnegative-state requirements.
+Division by $x$ removed a valid equilibrium. Stability requires $0<h<1$. Nonnegativity requires $0<h\le0.5$ for nonnegative starts. A stable but coarse method can have substantial finite-time error, and an alternating stable method can violate nonnegative-state requirements.
 :::
 
 ## Common misconceptions {#misconceptions}
@@ -240,7 +240,7 @@ Division by x removed a valid equilibrium. Stability requires $0<h<1$. Nonnegati
 | Finite cutoffs prove improper convergence. | Their limit can diverge. |
 | Density height must stay below one. | Interval integrals are probabilities; height has reciprocal units. |
 | Matching quadrature grids prove accuracy. | Both can miss an unsampled feature. |
-| Stable continuous decay guarantees a stable simulation. | Euler stability depends on ah. |
+| Stable continuous decay guarantees a stable simulation. | Euler stability depends on $ah$. |
 | Stable Euler means nonnegative and accurate. | Check those properties separately. |
 
 ## Three reproducible labs {#labs}
@@ -249,13 +249,13 @@ Division by x removed a valid equilibrium. Stability requires $0<h<1$. Nonnegati
 
 {{LAB:lab1}}
 
-Derive both derivative bounds for x⁴ before running. Compare refinement ratios, note the final rounding allowance, and explain why odd Simpson subinterval counts are rejected. Use the sine example as a second smooth integrand rather than assume the polynomial evidence proves all functions.
+Derive both derivative bounds for $x^4$ before running. Compare refinement ratios, note the final rounding allowance, and explain why odd Simpson subinterval counts are rejected. Repeat the comparison with the sine function. Which derivative bounds change?
 
-### Lab 2 · Normalisation heights and improper limits {#lab2}
+### Lab 2 · Density heights, normalisation and improper integrals {#lab2}
 
 {{LAB:lab2}}
 
-Explain the all-domain nonnegativity proof for the linear family, calculate its exact total and interval masses, and compare the weighted integral with 2/3. The improper examples use exact antiderivative formulas at finite cutoffs; prove their limiting claims separately.
+Explain the all-domain nonnegativity proof for the linear family, calculate its exact total and interval masses, and compare the weighted integral with $2/3$. The improper examples use exact antiderivative formulas at finite cutoffs; prove their limiting claims separately.
 
 ### Lab 3 · Decay stability and fixed-time refinement {#lab3}
 
@@ -289,7 +289,7 @@ Put $u=x^2$. Then $du=2x\,dx$ and the endpoints become 1 and 4. The result is $\
 :::
 
 ::: exercise #e4 level=1 kind=calculation minutes=6
-Decide convergence of the integrals of $x^{-3/2}$ on $(0,1]$ and $[1,\infty)$ by computing the limits.
+Compute the limits for the integrals of $x^{-3/2}$ on $(0,1]$ and $[1,\infty)$. Which integrals converge?
 :::
 ::: solution
 Near zero, $\int_\varepsilon^1 x^{-3/2}\,dx=2(\varepsilon^{-1/2}-1)\to\infty$, so the first integral diverges. At infinity, $\int_1^R x^{-3/2}\,dx=2(1-R^{-1/2})\to2$, so the second converges.
@@ -313,7 +313,7 @@ For continuously differentiable functions, integrate $(uv)'=u'v+uv'$ to obtain $
 For $a,h>0$, find when Euler applied to $x'=-ax$ gives decay to zero from every initial value. When does it preserve nonnegative states?
 :::
 ::: solution
-Euler gives $x_k=(1-ah)^k x_0$. Decay for every initial value requires and suffices that $|1-ah|<1$, equivalent to $0<ah<2$. At magnitude 1 nonzero states never decay, and above 1 their magnitudes grow. Nonnegative states remain nonnegative precisely when $1-ah\ge0$, hence $0<ah\le1$.
+Euler gives $x_k=(1-ah)^k x_0$. Decay occurs for every initial value exactly when $|1-ah|<1$, equivalent to $0<ah<2$. At magnitude 1 nonzero states never decay, and above 1 their magnitudes grow. Nonnegative states remain nonnegative precisely when $1-ah\ge0$, hence $0<ah\le1$.
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=10
@@ -369,24 +369,24 @@ The normalising integral is finite exactly for $p<1$, with $Z=1/(1-p)$. The dens
 
 ```quiz
 ? What is a definite integral with fixed endpoints?
-- [x] A limiting accumulated number
+- [x] A number obtained as the limit of sums of signed contributions
 - [ ] Always a function family with arbitrary constant
 - [ ] Always the maximum integrand height
 > Antiderivatives are functions; a definite integral is a signed accumulated quantity for stated bounds.
 
-? Signed integral zero implies what?
+? What follows if the signed integral is zero?
 - [ ] The function is zero everywhere
-- [x] Net contributions cancel or vanish, with no such pointwise conclusion
+- [x] The net contribution is zero, even if the function takes nonzero values
 - [ ] Total geometric area must be zero
 > On $[-1,1]$, $f(x)=x$ has zero signed integral and positive absolute area.
 
 ? For continuous $f$, what is $\frac{d}{dx}\int_0^{x^2} f(t)\,dt$?
-- [ ] f(x²)
-- [ ] f(x)
-- [x] 2x f(x²)
+- [ ] $f(x^2)$
+- [ ] $f(x)$
+- [x] $2x f(x^2)$
 > The fundamental theorem supplies the endpoint value and the chain rule supplies the endpoint derivative.
 
-? In a definite substitution, what must change consistently?
+? What must you account for when substituting in a definite integral?
 - [x] Integrand, derivative factor and bounds
 - [ ] Only the name of the variable
 - [ ] The answer's sign can be discarded
@@ -404,15 +404,15 @@ The normalising integral is finite exactly for $p<1$, with $Z=1/(1-p)$. The dens
 - [x] No; interval probabilities are integrals, while height has reciprocal units
 > The density $2x$ on $[0,1]$ has total mass one and height two at 1.
 
-? What does composite Simpson require here?
-- [x] Positive even subinterval count; fourth-derivative control for the stated bound
+? What do the composite Simpson rule and its stated error bound require?
+- [x] A positive even number of equal subintervals and a bound on the continuous fourth derivative
 - [ ] Any odd mesh with an unchanged weighting pattern
 - [ ] Only bounded sampled heights for the fourth-order certificate
 > Two-subinterval panels and smoothness support the stated method and error result.
 
 ? For $x'=-ax$ with $a,h>0$, when does forward Euler converge to zero from every initial value?
-- [ ] Every positive h
-- [x] 0<ah<2
+- [ ] Every positive $h$
+- [x] $0<ah<2$
 - [ ] Only when the exact model is unstable
 > The recurrence factor $1-ah$ must have magnitude below one.
 
@@ -424,7 +424,7 @@ The normalising integral is finite exactly for $p<1$, with $Z=1/(1-p)$. The dens
 ```
 
 <div class="free-response" data-free-response data-key="math-series:m17:q10">
-<label for="q10-response">10. State a density normalisation and interval-mass calculation for q(x)=x on [0,1]. Then derive Euler's decay factor, stability region and nonnegativity region, and distinguish fixed-time refinement from fixed-step long-time decay.</label>
+<label for="q10-response">10. State a density normalisation and interval-mass calculation for q(x)=x on [0,1]. Then derive the forward Euler factor for x′ = −ax with a > 0, its stability region and nonnegativity region, and distinguish fixed-time refinement from fixed-step long-time decay.</label>
 <textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="Include support, positivity, integral, recurrence and separate numerical checks."></textarea>
 <label class="self-check" id="q10-review"><input type="checkbox"> I distinguished height from mass and stability from state constraints and accuracy.</label>
 </div>
@@ -433,7 +433,7 @@ The normalising integral is finite exactly for $p<1$, with $Z=1/(1-p)$. The dens
 On $[0,1]$, $q\ge0$ and $Z=1/2$, giving $p(x)=2x$. The mass on $[u,v]\subseteq[0,1]$ is $v^2-u^2$, while $p(1)=2$ is a height. For $x'=-ax$ with $a,h>0$, the Euler factor $1-ah$ gives decay for $0<ah<2$ and preserves nonnegative states for $0<ah\le1$. At fixed $T$, taking $h=T/n\to0$ gives endpoint convergence to $x_0e^{-aT}$. At fixed $h$ and increasing step count we study long-time stability.
 :::
 
-## Reading with a purpose {#reading}
+## Guided reading {#reading}
 
 Read integration, improper limits and differential-equation selections in the primary [MIT OpenCourseWare calculus course](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/). Consult [NIST's quadrature formulas](https://dlmf.nist.gov/3.5) for the stated trapezoidal and Simpson remainder conventions. The accumulation, substitution, normalisation and decay derivations above are original lesson arguments.
 
@@ -442,15 +442,15 @@ Read integration, improper limits and differential-equation selections in the pr
 | Session 1 · 20 minutes | Definite integral and fundamental theorem: which limit and continuity hypotheses connect accumulation to a rate? |
 | Session 4 · 20 minutes | Improper integrals and decay: which limit is taken, and which numerical step changes stability? |
 
-## Retrieval exit task and next step {#summary}
+## Review and next steps {#summary}
 
-Construct a partition sum, explain why continuity gives integrability, and derive both fundamental-theorem connections. Evaluate a substitution and integration-by-parts example with boundaries. Analyse a convergent and divergent improper limit, normalise a density, and state the quadrature smoothness contracts.
+Construct a Riemann sum, explain why continuity on a closed bounded interval gives integrability and derive both parts of the fundamental theorem of calculus. Evaluate one integral by substitution and another by parts, checking the bounds and boundary terms. Analyse one convergent and one divergent improper integral, normalise a density and state the smoothness assumptions for each quadrature rule.
 
-**Exit task.** For $x'=-3x$ and $x(0)=2$, the exact solution is $2e^{-3t}$. Euler gives decay for $0<h<2/3$ and preserves nonnegative states for $0<h\le1/3$. Choose a stable step that produces alternating signs. Then refine the mesh at a fixed final time and explain the difference between the two experiments.
+**Exit task:** For $x'=-3x$ and $x(0)=2$, the exact solution is $2e^{-3t}$. Euler gives decay for $0<h<2/3$ and preserves nonnegative states for $0<h\le1/3$. Choose a stable step that produces alternating signs. Then refine the mesh at a fixed final time and explain the difference between the two experiments.
 
 **Ready to move on:** you can distinguish continuous mathematical models, accumulated quantities and finite numerical approximations. Multivariable derivatives next extend local sensitivity and chain dependencies to vectors, matrices and automatic differentiation. See the [course overview](index.html).
 
-## Notation and bilingual terminology {#terms}
+## Notation and bilingual terms {#terms}
 
 | Term or notation | Meaning | 中文 |
 |---|---|---|
@@ -459,7 +459,7 @@ Construct a partition sum, explain why continuity gives integrability, and deriv
 | Fundamental theorem | Derivative–accumulation connection under hypotheses | 微积分基本定理 |
 | Substitution / parts | Chain-rule / product-rule integration transformations | 换元、分部积分 |
 | Improper / principal value | Separate endpoint limits / specified symmetric limit | 反常积分、主值 |
-| Z / p=q/Z | Finite positive normalising integral / unit-mass density | 归一化常数、密度 |
+| $Z$ / $p=q/Z$ | Finite positive normalising integral / unit-mass density | 归一化常数、密度 |
 | Quadrature / trapezoid / Simpson | Weighted finite approximation and mesh rules | 求积、梯形、辛普森 |
 | ODE / equilibrium | Continuous state equation / constant solution | 常微分方程、平衡解 |
 | Euler / stability / positivity | Tangent-step simulation / decay of modes / admissible signs | 欧拉、稳定性、非负性 |

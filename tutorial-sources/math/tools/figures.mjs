@@ -50,16 +50,16 @@ for(const lang of ['en','zh']){
   body=box(70,45,220,245)+box(465,45,220,245,'#faf5ff','#7e22ce')+text(180,30,zh?'定义域 D':'Domain D',18,'middle')+text(575,30,zh?'陪域 C':'Codomain C',18,'middle');
   [0,1,2].forEach((v,i)=>{let y=95+i*65;body+=text(180,y,v,22,'middle')+text(575,y,2*v+1,22,'middle')+arrow(225,y-7,525,y-7);});
   body+=text(575,275,'9',22,'middle','#c2410c')+text(380,317,zh?'像 = {1, 3, 5}，9 没有原像':'Image = {1, 3, 5}; 9 is not attained',17,'middle');
-  fs.writeFileSync(path.join(directory,'fig-01-2.svg'),svg(zh?'定义域、陪域与像':'Domain codomain and image',zh?'0 映射到 1，1 映射到 3，2 映射到 5；陪域还有未使用的 9。':'0 maps to 1, 1 maps to 3, and 2 maps to 5. The codomain also contains the unused value 9.',body));
+  fs.writeFileSync(path.join(directory,'fig-01-2.svg'),svg(zh?'定义域、陪域与像':'Domain, codomain and image',zh?'0 映射到 1，1 映射到 3，2 映射到 5；陪域还有未使用的 9。':'0 maps to 1, 1 maps to 3, and 2 maps to 5. The codomain also contains the unused value 9.',body));
   body=text(35,38,zh?'先 g，再 f：f(g(3))':'g first, then f: f(g(3))',18)+text(35,195,zh?'先 f，再 g：g(f(3))':'f first, then g: g(f(3))',18);
   [[70,3,'g(t) = t²',9,'f(t) = 2t+1',19],[225,3,'f(t) = 2t+1',7,'g(t) = t²',49]].forEach(([y,x,inner,middle,outer,result])=>{
     body+=box(35,y,100,70)+text(85,y+43,x,24,'middle')+arrow(140,y+35,245,y+35)+text(190,y-8,inner,15,'middle')+box(250,y,100,70)+text(300,y+43,middle,24,'middle')+arrow(355,y+35,515,y+35)+text(435,y-8,outer,15,'middle')+box(520,y,180,70,'#f0fdf4','#15803d')+text(610,y+43,result,24,'middle');
   });
-  fs.writeFileSync(path.join(directory,'fig-01-3.svg'),svg(zh?'两种复合顺序':'Two composition orders',zh?'相同输入 3：先平方再乘二加一得到 19；先乘二加一再平方得到 49。':'Starting at 3, square then double and add one to obtain 19; reversing the rules obtains 49.',body));
+  fs.writeFileSync(path.join(directory,'fig-01-3.svg'),svg(zh?'两种复合顺序':'Two composition orders',zh?'相同输入 3：先平方再乘二加一得到 19；先乘二加一再平方得到 49。':'Starting at 3, squaring first and then doubling and adding one gives 19. Applying the two functions in the opposite order gives 49.',body));
   body=text(380,33,zh?'项 = 10i + j':'Term = 10i + j',20,'middle');
   for(let j=1;j<=3;j++){body+=text(130+j*125,71,`j = ${j}`,17,'middle');}
   for(let i=1;i<=2;i++){body+=text(90,122+(i-1)*78,`i = ${i}`,17,'middle');for(let j=1;j<=3;j++){body+=box(80+j*125,90+(i-1)*78,100,56)+text(130+j*125,125+(i-1)*78,10*i+j,22,'middle');}body+=text(650,125+(i-1)*78,i===1?'= 36':'= 66',20,'middle');}
   body+=text(380,288,zh?'总和：36 + 66 = 102':'Total: 36 + 66 = 102',22,'middle');
-  fs.writeFileSync(path.join(directory,'fig-01-4.svg'),svg(zh?'矩形双重求和':'Rectangular double sum',zh?'第一行为 11、12、13，总和 36；第二行为 21、22、23，总和 66；合计 102。':'Row one contains 11, 12, 13 and totals 36. Row two contains 21, 22, 23 and totals 66. Combined total is 102.',body));
+  fs.writeFileSync(path.join(directory,'fig-01-4.svg'),svg(zh?'矩形双重求和':'Rectangular double sum',zh?'第一行为 11、12、13，总和 36；第二行为 21、22、23，总和 66；合计 102。':'Row one contains 11, 12, 13 and totals 36. Row two contains 21, 22, 23 and totals 66. The combined total is 102.',body));
 }
 console.log('Generated original bilingual figures for Modules 01–32.');

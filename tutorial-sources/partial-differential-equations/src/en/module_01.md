@@ -131,7 +131,7 @@ The paths satisfy $X'=X$ and start at $xe^{-t}$. Along them $u$ stays constant w
 - [ ] $x+ct$
 - [x] $x-ct$
 - [ ] $ct$
-> Subtract the distance travelled since time zero.
+> Subtract the signed displacement $ct$ since time zero.
 
 ? With $c<0$ on $[0,L]$, where should we prescribe inflow?
 - [ ] $x=0$

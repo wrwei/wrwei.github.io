@@ -104,7 +104,7 @@ same(sum(1**2 for j in range(5)),5)
 :::: exercise Infer the missing dimensions {#ex-5-2} ★★
 Suppose a group has order 24, exactly five conjugacy classes and exactly two one-dimensional irreducible types. Determine the other dimensions.
 ::: solution
-Three dimensions at least two must have squares summing to 22. None can be at least four since $16+4+4>22$. If $k$ of the three have dimension three, the sum is $12+5k$. Thus $k=2$ and the dimensions are $2,3,3$.
+The three remaining dimensions are each at least two, and their squares must sum to 22. None can be at least four since $16+4+4>22$. If $k$ of the three have dimension three, the sum is $12+5k$. Thus $k=2$ and the dimensions are $2,3,3$.
 ```check
 same([(i,j,k) for i in range(2,5) for j in range(i,5) for k in range(j,5) if i*i+j*j+k*k==22],[(2,3,3)])
 same(1+1+4+9+9,24)

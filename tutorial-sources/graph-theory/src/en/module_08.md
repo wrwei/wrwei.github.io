@@ -31,7 +31,7 @@ The minimum length of a closed walk traversing every edge is the total original 
 :::
 
 ::: proof
-**Construct an upper bound.** Choose any pairing. Duplicate the edges along one shortest path for each pair. Each path adds one to the degrees of its endpoints and two to each internal degree. Overlaps cause no problem because we keep all copies. The odd degrees become even, every other degree remains even and the original connected graph remains present. An Euler tour now gives a closed walk with the claimed added cost.
+**Construct an upper bound.** If the graph has only one vertex and no edges, the walk of length zero already attains the formula. Otherwise choose any pairing. Duplicate the edges along one shortest path for each pair. Each path adds one to the degrees of its endpoints and two to each internal degree. Overlaps cause no problem because we keep all copies. The odd degrees become even, every other degree remains even and the original connected graph remains present. An Euler tour now gives a closed walk with the claimed added cost.
 
 **Prove a lower bound.** Begin with any successful closed walk. Keep one traversal of each street in the base graph and put all additional traversals into a second multigraph $H$. At each vertex the sum of the two degrees is even. Thus the odd vertices of $H$ are exactly $O$.
 

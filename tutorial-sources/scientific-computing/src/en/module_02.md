@@ -18,7 +18,7 @@ In row-major order each of the $i$ preceding rows takes $n$ slots, so the elemen
 $$
 k(i,j)=b+i s_0+j s_1 .
 $$
-With fixed element size $w$ bytes the byte address is the buffer's base address plus $wk(i,j)$. Some interfaces already report strides in bytes. Multiply by the element size just once. A nested Python list is a collection of references and does not in general obey this single-buffer formula.
+With fixed element size $w$ bytes the byte address is the buffer's base address plus $wk(i,j)$. If an interface reports strides in bytes, use those strides directly with a base offset in bytes. A nested Python list is a collection of references and does not in general obey this single-buffer formula.
 
 ::: example A sliced transpose
 A row-major $4$ by $6$ array starts at offset zero. Keep rows $1,2,3$ and columns $0,2,4$. The resulting shape is $(3,3)$, base offset $6$ and strides $(6,2)$. Its entry $(2,1)$ refers to the original $(3,2)$ at offset $20$. Transposing the slice exchanges the strides to $(2,6)$, so the transposed entry $(1,2)$ still refers to offset $20$.
@@ -95,7 +95,7 @@ The first four offsets are $0,8,16,24$, in blocks $0,2,4,6$. Read 5 asks for off
 
 Consider the grid update $y_i=(x_{i-1}+x_{i+1})/2$ with fixed endpoints. The right side uses the old grid for both neighbours. A separate output buffer lets us change traversal order freely. In-place left-to-right replacement can read a newly computed value as the next left neighbour.
 
-On $(0,0,4,0)$ a simultaneous update gives $(0,2,0,0)$, while the in-place sweep gives $(0,2,1,0)$. Both sweeps have uses in iterative methods, but they implement different linear maps. Before reordering, ask which reads depend on earlier writes. Disjoint array names alone cannot guarantee independence when views share storage.
+On $(0,0,4,0)$ a simultaneous update gives $(0,2,0,0)$, while the in-place sweep gives $(0,2,1,0)$. Both sweeps have uses in iterative methods, but they implement different linear maps. Before reordering, ask which reads depend on earlier writes. Arrays with different names may still share storage through overlapping views.
 
 For a streaming calculation $y_i=\alpha x_i+z_i$ with distinct arrays of eight-byte numbers, even the idealised traffic of two reads and one write is $24$ bytes per output for two floating-point operations. The arithmetic intensity is $2/24=1/12$ operations per byte at that memory boundary. With sustained bandwidth $W$ bytes per second this implies a rate ceiling of $W/12$ operations per second under that traffic assumption. Other bottlenecks can lower the observed rate.
 

@@ -120,7 +120,7 @@ The orthogonality condition passes to uniform limits, so the same compactness pr
 ## Check yourself {#quiz}
 
 ```quiz
-? For a nonzero trial shape satisfying both endpoint conditions, what does $R[u]$ bound from above?
+? For a nonzero trial shape $u\in H_0^1(0,1)$, what does $R[u]$ bound from above?
 - [ ] Every eigenvalue
 - [ ] The mass at each point
 - [x] The lowest squared angular frequency

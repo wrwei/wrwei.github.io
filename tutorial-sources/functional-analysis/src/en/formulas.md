@@ -21,13 +21,13 @@ $$
 \norm{(I-A)^{-1}}\le(1-q)^{-1}.
 $$
 
-[Hahn–Banach](module_04_EN.html#extension) extends a bounded real functional from a subspace without changing its norm. It gives $\norm x=\sup_{\norm F\le1}\abs{F(x)}$ over $F\in X^*$.
+[Hahn–Banach](module_04_EN.html#extension) extends a bounded real linear functional from a subspace without changing its norm. It gives $\norm x=\sup_{\norm F\le1}\abs{F(x)}$ over $F\in X^*$.
 
 ## Hilbert geometry {#geometry}
 
 For an [orthonormal sequence](module_05_EN.html#bessel), $\sum_j\abs{\langle x,e_j\rangle}^2\le\norm x^2$, with equality for every $x$ if its span is dense. A [closed subspace](module_06_EN.html#projection) $M$ of a Hilbert space has a nearest-point map satisfying $x-P_Mx\perp M$ and $\norm{P_M}\le1$.
 
-For real Hilbert spaces each bounded functional is $F(x)=\langle x,y\rangle$ with $\norm F=\norm y$. The adjoint satisfies $\langle Ax,y\rangle=\langle x,A^*y\rangle$. A least-squares solution satisfies $A^*Ax=A^*b$.
+On a real Hilbert space each bounded linear functional has the form $F(x)=\langle x,y\rangle$ with $\norm F=\norm y$. The adjoint satisfies $\langle Ax,y\rangle=\langle x,A^*y\rangle$. A least-squares solution satisfies $A^*Ax=A^*b$.
 
 ## Completeness and approximation {#theorems}
 

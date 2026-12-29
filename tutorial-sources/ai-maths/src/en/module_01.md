@@ -22,7 +22,7 @@ For events $A$ and $B$ with $P(B)>0$, $P(A\mid B)=P(A\cap B)/P(B)$. The numerato
 $$
 P(t_1,\ldots,t_T)=\prod_{i=1}^T P(t_i\mid t_1,\ldots,t_{i-1}).
 $$
-For a given prompt, condition every factor on that prompt as well. If a prefix has probability zero, every continuation of it also has probability zero. In that case stop multiplying at the first zero factor. Repeatedly expand the probability of a prefix and its next token as a product. Factors for the specified path suffice, even though each factor comes from a distribution over all possible next tokens. For an exact completed sequence, include the probability of the stop token. Stop is unnecessary when the question is whether the sequence begins with a prefix.
+For a given prompt, condition both sides on that prompt. The first factor then gives the probability of the first generated token given the prompt alone. If a prefix has probability zero, every continuation of it also has probability zero. In that case stop multiplying at the first zero factor. Repeatedly expand the probability of a prefix and its next token as a product. Factors for the specified path suffice, even though each factor comes from a distribution over all possible next tokens. For an exact completed sequence, include the probability of the stop token. Stop is unnecessary when the question is whether the sequence begins with a prefix.
 :::
 
 ::: example Prefix versus completed string

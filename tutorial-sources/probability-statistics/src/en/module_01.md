@@ -30,7 +30,7 @@ $$
 P(A\mid B)=\frac{P(A\cap B)}{P(B)}.
 $$
 
-For $P(B)>0$, suppose $H_1,\ldots,H_m$ are disjoint, cover $\Omega$ and have positive probability. Each outcome in $B$ belongs to exactly one $B\cap H_j$. Add these contributions and use the definition twice to obtain **total probability** and **Bayes' rule**.
+For $P(B)>0$, suppose $H_1,\ldots,H_m$ are disjoint, cover $\Omega$ and have positive probability. Each outcome in $B$ belongs to exactly one of the sets $B\cap H_j$. Add these contributions and use the definition twice to obtain **total probability** and **Bayes' rule**.
 
 $$
 \begin{aligned}
@@ -56,7 +56,7 @@ same(Rational(9,10)*100+Rational(1,20)*9900,585)
 :::
 
 ::: widget name=alarm-sources
-With one monitor keep sensitivity at 90% and the false alarm rate at 5%. Raise the late rate from 1% to 10%. Predict whether the fraction late among alarms will pass 50%. After studying independence below, compare requiring two alarms with copying the first signal.
+With one monitor keep sensitivity at 90% and the false alarm rate at 5%. Raise the late rate from 1% to 10%. Predict whether more than half the requests that trigger an alarm will be late. After studying independence below, compare requiring two alarms with copying the first signal.
 :::
 
 The first bar shows the composition of the log. The second keeps the same denominator and shows only the requests that trigger the rule. The third expands those triggers to fill the bar. Switching denominators is exactly what conditioning does. The displayed counts are expectations per ten thousand requests and can be fractional. A dash means the rule never triggers.
@@ -68,7 +68,7 @@ Events $A,B$ are **independent** if $P(A\cap B)=P(A)P(B)$. When $P(B)>0$ this is
 Two monitors observe the *same* random request. Assume they have the preceding error rates and operate independently within each class, late and on time. This **conditional independence** permits multiplication inside each class. After pooling the classes, the alarms can be dependent.
 
 ::: example Two alarms on one request
-The joint probability of two alarms is $0.01(0.9)^2+0.99(0.05)^2=0.010575$. The product of the marginal probabilities is only $(0.0585)^2=0.00342225$. The first alarm selects more late requests, which makes the second alarm more likely.
+The joint probability of two alarms is $0.01(0.9)^2+0.99(0.05)^2=0.010575$. The product of the marginal probabilities is only $(0.0585)^2=0.00342225$. The first alarm raises the conditional probability that the request is late. That makes a second alarm more likely.
 ```check
 q_,s_,f_=Rational(1,100),Rational(9,10),Rational(1,20)
 j_=q_*s_**2+(1-q_)*f_**2

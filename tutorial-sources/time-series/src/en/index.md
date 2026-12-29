@@ -5,7 +5,7 @@ lead: Learn what survives a change of sampling interval, how to forecast from a 
 
 ## Two questions for every record {#start}
 
-Does yesterday's information help predict tomorrow? Would that information actually have been available at the time of the forecast? Starting with two short records that have the same histogram, we will derive models of persistence, seasonal behaviour and random changes in level. The final experiment compares daily and weekly forecasts on a synthetic service-load record.
+Does yesterday's information help predict tomorrow? Would that information actually have been available at the time of the forecast? Starting with two short records that have the same histogram, we will derive models of persistence, seasonal behaviour and random changes in level. The final experiment compares forecasts made one and seven days ahead on a synthetic service-load record.
 
 Start with [probability and statistics](../probability-statistics/index.html), basic [linear algebra](../linear-algebra/index.html) and geometric series. [Stochastic Processes](../stochastic-processes/index.html) supplies background on sample paths. For the best-prediction argument, see [conditional expectation](../measure-probability/module_04_EN.html#prediction). For frequency calculations, see the [discrete Fourier transform](../fourier-analysis/module_07_EN.html#dft).
 

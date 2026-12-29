@@ -138,7 +138,7 @@ rounds(Rational(1,20)**Rational(1,20),"0.860892")
 ::::
 
 :::: exercise Several services {#ex-7-3} ★★★
-Twenty services are tested once each. How can we guarantee probability at most 5% of one or more false alarms, with arbitrary dependence between services?
+Twenty services are tested once each. How can we keep the probability of at least one false alarm at or below 5%, regardless of dependence between services?
 ::: solution
 Use level $0.05/20=0.0025$ per service. The probability of a union of false alarms is bounded by the sum over true nulls, at most $20(0.0025)=0.05$. This Bonferroni correction can reduce power.
 ```check

@@ -12,7 +12,7 @@ goals:
 
 ## Which clock is a frequency using? {#conventions}
 
-A daily record that repeats every seven days has frequency $1/7$ cycles per observation and angular frequency $2\pi/7$ radians per observation. If the same process is recorded hourly, the weekly angular frequency is $2\pi/168$. Write the sampling interval next to every frequency. An unlabeled peak can easily move a factor of 24 in a report.
+A daily record that repeats every seven days has frequency $1/7$ cycles per observation and angular frequency $2\pi/7$ radians per observation. If the same process is recorded hourly, the weekly angular frequency is $2\pi/168$. Write the sampling interval next to every frequency. Confusing hourly and daily sampling can put the reported frequency off by a factor of 24.
 
 For integer observation times, $e^{i(\omega+2\pi)t}=e^{i\omega t}$, so one interval of length $2\pi$ covers distinct frequencies. We use $[-\pi,\pi]$ with its endpoints identified. Real signals have matching positive and negative frequency powers. With a physical sampling interval $\Delta$, the highest distinct nonnegative frequency is $1/(2\Delta)$ cycles per unit time. Faster signals can alias into this range. See [Fourier Analysis, Module 7](../fourier-analysis/module_07_EN.html#alias) for the sampling argument.
 
@@ -81,7 +81,7 @@ $$
 
 Under absolute summability the right side converges to $f(\omega)$ by dominated convergence for the series. Each left side is nonnegative, completing the proof that $f\ge0$. At finite $n$, the triangular weights reveal one source of bias. Subtracting a sample mean forces the periodogram at zero to vanish. That behaviour cannot estimate the true long-run variance at zero directly.
 
-**Expected convergence leaves sampling noise.** For independent Gaussian white noise of variance $\sigma^2$ at a Fourier frequency $\omega_k=2\pi k/n$ with $0<k<n/2$, the cosine and sine sums are independent centred normal variables, each of variance $n\sigma^2/2$. Orthogonality of the sampled sine and cosine gives zero covariance and the squared lengths are both $n/2$. Consequently $I_n(\omega_k)/f(\omega_k)$ is distributed as $(Z_1^2+Z_2^2)/2$ for independent standard normals. Its mean and variance are both one, regardless of record length.
+**Convergence of the expected periodogram does not control its sampling variability.** For independent Gaussian white noise of variance $\sigma^2$ at a Fourier frequency $\omega_k=2\pi k/n$ with $0<k<n/2$, the cosine and sine sums are independent centred normal variables, each of variance $n\sigma^2/2$. Orthogonality of the sampled sine and cosine gives zero covariance and the squared lengths are both $n/2$. Consequently $I_n(\omega_k)/f(\omega_k)$ is distributed as $(Z_1^2+Z_2^2)/2$ for independent standard normals. Its mean and variance are both one, regardless of record length.
 
 A raw ordinate can therefore remain noisy in a very long record. In this white Gaussian case, averaging $m$ distinct positive interior Fourier ordinates divides the variance by $m$, since the corresponding Fourier directions are orthogonal and jointly Gaussian. For a varying spectrum, averaging nearby frequencies trades resolution for reduced variability. Too wide a band can hide a narrow peak.
 

@@ -1,14 +1,14 @@
 ---
 title: Limits
 part: 1
-lead: Learn what it means for a function to approach a value, and how to find limits from tables, graphs and algebra. You will prove the limit on which the calculus of sine and cosine rests, use the precise ε–δ definition in proofs, and see when a computer gets a limit wrong.
+lead: Use tables and graphs to estimate limits, then use algebra and the ε–δ definition to prove them. You will derive the limit behind the derivatives of sine and cosine and see how rounding can mislead you.
 minutes: 240
 needs: Module 1
 goals:
-  - Estimate a limit from a table of values or a graph, and recognise the three ways in which a limit can fail to exist
+  - Estimate a limit from a table of values or a graph, and recognise three common ways in which a limit can fail to exist
   - Find one-sided limits, and use them to decide whether a limit exists
   - Evaluate limits with the limit laws, direct substitution, factoring, rationalising and combining fractions
-  - Use the squeeze theorem, and prove that sin θ/θ approaches 1 as θ approaches 0
+  - Use the squeeze theorem, and prove that $\sin\theta/\theta$ approaches 1 as $\theta$ approaches 0
   - State the ε–δ definition of a limit, and use it to prove limits of linear and quadratic functions
   - Explain cancellation error in floating-point arithmetic, and compute limits with SymPy
 ---
@@ -967,7 +967,7 @@ same([wins_(lambda q: q**2, 3, 9, 0.5, d_) for d_ in (0.1, 0.0825, 0.082, 1/14)]
 
 ### Cancellation {#cancellation}
 
-At the end of Module 1, Python computed the falling ball's average speed over $[1, 1.001]$ as 9.804899999998895, where the exact value is 9.8049, and the series promised an explanation. A computer stores a real number in **floating point**: in binary, rounded to about 16 significant decimal digits. So almost every number is stored slightly wrong, typically in its 16th digit (even 4.9 has no exact binary form). Subtracting nearly equal numbers can greatly magnify the relative effect of this rounding. Here $s(1.001) = 4.9098049$ and $s(1) = 4.9$ agree in their first three digits; in the difference, 0.0098049, those digits cancel, and the rounding errors, which were in the 16th digit of $s(1.001)$, are now in the 13th digit of the result. Dividing by $h = 0.001$ does not repair them. This loss of accuracy when nearly equal numbers are subtracted is called **cancellation error**. The closer the two numbers, the more digits cancel: subtracting numbers that agree in their first $k$ digits loses about $k$ of the 16.
+At the end of Module 1, Python computed the falling ball's average speed over $[1, 1.001]$ as 9.804899999998895. Why does this differ from the exact value 9.8049? Python stores these numbers in **floating point**, using binary digits with a precision of about 16 significant decimal digits. Many decimals, including 4.9, have no finite binary representation and must be rounded. Subtracting nearly equal numbers can greatly magnify the relative effect of this rounding. Here $s(1.001) = 4.9098049$ and $s(1) = 4.9$ differ by only 0.0098049. The difference is about 500 times smaller than either distance, so a tiny error in one distance can have about 500 times the relative effect on the difference. Dividing by $h = 0.001$ does nothing to recover the lost digits. This loss of accuracy when nearly equal numbers are subtracted is called **cancellation error**. When the first $k$ significant digits cancel, the result can lose roughly $k$ digits of accuracy.
 
 ```check
 holds(Rational(4.9) != Rational(49, 10)); holds(abs(Rational(4.9) - Rational(49, 10)) < Rational(49, 10)/10**15)   # 4.9 is stored slightly wrong, in about the 16th digit
@@ -1142,13 +1142,13 @@ same(limit(1/x, x, 0, '+-'), zoo)
 
 - $\lim_{x\to a} f(x) = L$ means that $f(x)$ can be made as close to $L$ as you like by taking $x$ close enough to $a$, but not equal to $a$. The value $f(a)$, if there is one, plays no part.
 - Tables and graphs suggest limits but can mislead; algebra and proofs confirm them.
-- One-sided limits, $x \to a^-$ and $x \to a^+$, look at one side only. The limit exists exactly when both one-sided limits exist and are equal.
+- One-sided limits, $x \to a^-$ and $x \to a^+$, look at one side only. A two-sided limit exists exactly when both one-sided limits exist and are equal.
 - A limit can fail to exist through a jump, a blow-up or an oscillation.
 - The limit laws give the limits of sums, differences, constant multiples, products, quotients (when the limit of the denominator is not 0), powers and roots. For polynomials, and for rational functions whose denominator is not 0 at $a$, the limit is the value: direct substitution.
 - $0/0$ is an indeterminate form, a signal to do more work: factor and cancel, rationalise with the conjugate, or combine fractions, then substitute.
 - The squeeze theorem traps a function between two functions with the same limit. With areas in the unit circle it proves $\lim_{\theta\to0}\dfrac{\sin\theta}{\theta} = 1$ and $\lim_{\theta\to0}\dfrac{1 - \cos\theta}{\theta} = 0$, with $\theta$ in radians.
 - Precisely, $\lim_{x\to a} f(x) = L$ means that for every $\varepsilon > 0$ there is a $\delta > 0$ such that $0 < \abs{x - a} < \delta$ implies $\abs{f(x) - L} < \varepsilon$. A proof is a rule that turns any $\varepsilon$ into a winning $\delta$; to disprove a limit, find one $\varepsilon$ that no $\delta$ answers.
-- Floating-point numbers keep about 16 significant digits, and subtracting nearly equal numbers loses them: cancellation error. Rearranging the formula can avoid it. SymPy's `sp.limit` computes limits exactly; without a fourth argument it computes the limit from the right, so write `'+-'` for the two-sided limit.
+- Python's floating-point numbers carry about 16 significant digits. Subtracting nearly equal numbers can cost many digits of accuracy through cancellation error. Rearranging the formula can avoid it. SymPy's `sp.limit` can compute limits symbolically. At a finite point it defaults to the limit from the right, so write `'+-'` for the two-sided limit.
 
 ## Exercises {#exercises}
 
@@ -1387,16 +1387,16 @@ holds(Abs((5 - 2*x7) - 7) >= Rational(1, 100))
 ::::
 
 :::: exercise How accurately must a tile be cut? {#ex-2-8} ★★
-A square tile should have an area of 400 cm², and the customer accepts any area between 399 and 401 cm². In the language of Section 2.7, this is the challenge $\varepsilon = 1$ for $\lim_{s\to20} s^2 = 400$, where $s$ is the side in centimetres.
+A square tile should have an area of 400 cm², and the customer accepts any area strictly between 399 and 401 cm². In the language of Section 2.7, this is the challenge $\varepsilon = 1$ for $\lim_{s\to20} s^2 = 400$, where $s$ is the side in centimetres.
 
 - (a) Use the method of Example 2.13, agreeing first on $\delta \le 1$, to find a $\delta$ such that $\abs{s - 20} < \delta$ guarantees the tolerance.
 - (b) Find the largest such $\delta$, to three significant figures, and say what it means in millimetres.
 - (c) Turn (a) into a proof from Definition 2.3 that $\lim_{s\to20} s^2 = 400$: give a $\delta$ that wins against every $\varepsilon > 0$.
 
 ::: solution
-**(a)** $\abs{s^2 - 400} = \abs{s - 20}\,\abs{s + 20}$. If $\abs{s - 20} < 1$, then $19 < s < 21$, so $39 < s + 20 < 41$ and $\abs{s + 20} < 41$. Then $\abs{s^2 - 400} < 41\abs{s - 20}$, which is less than 1 when $\abs{s - 20} < \tfrac{1}{41}$. So $\delta = \min\big(1, \tfrac{1}{41}\big) = \tfrac{1}{41} \approx 0.0244$ cm works.
+**(a)** $\abs{s^2 - 400} = \abs{s - 20}\,\abs{s + 20}$. If $\abs{s - 20} < 1$, then $19 < s < 21$, so $39 < s + 20 < 41$ and $\abs{s + 20} < 41$. Then $\abs{s^2 - 400} \le 41\abs{s - 20}$, which is less than 1 when $\abs{s - 20} < \tfrac{1}{41}$. So $\delta = \min\big(1, \tfrac{1}{41}\big) = \tfrac{1}{41} \approx 0.0244$ cm works.
 
-**(b)** For $s > 0$, the tolerance $399 < s^2 < 401$ holds exactly when $\sqrt{399} < s < \sqrt{401}$, that is, approximately $19.97498 < s < 20.02498$. The interval around 20 must fit on both sides, and the two sides are not equal: $20 - \sqrt{399} \approx 0.025016$ and $\sqrt{401} - 20 \approx 0.024984$. The largest $\delta$ is the smaller, $\sqrt{401} - 20 \approx 0.0250$ cm: the side must be cut to within about a quarter of a millimetre. The $\delta$ of (a) is a little smaller, as Example 2.13 led you to expect.
+**(b)** For $s > 0$, the tolerance $399 < s^2 < 401$ holds exactly when $\sqrt{399} < s < \sqrt{401}$, that is, approximately $19.97498 < s < 20.02498$. The interval around 20 must fit on both sides, and the two sides are not equal: $20 - \sqrt{399} \approx 0.025016$ and $\sqrt{401} - 20 \approx 0.024984$. The largest $\delta$ is the smaller distance, $\sqrt{401} - 20 \approx 0.0250$ cm. The tolerance is slightly less than a quarter of a millimetre. For a guaranteed tolerance, use the exact expression or round down. The $\delta$ of (a) is a little smaller, as Example 2.13 led you to expect.
 
 **(c)** Replace the tolerance 1 by any $\varepsilon > 0$ in (a). *Proof.* Let $\varepsilon > 0$ and $\delta = \min(1, \varepsilon/41)$. Suppose that $0 < \abs{s - 20} < \delta$. Since $\delta \le 1$, $19 < s < 21$, and so $\abs{s + 20} < 41$. Since $\delta \le \varepsilon/41$, $\abs{s - 20} < \varepsilon/41$. Therefore
 
@@ -1557,7 +1557,7 @@ for xv in (1e-2, 1e-4, 1e-6, 1e-7, 1e-8):
 - [ ] is 1
 - [ ] does not exist
 - [x] is 4
-> $0/0$ is an indeterminate form, a signal to do more work: for $x \ne 2$, $\dfrac{x^2 - 4}{x - 2} = x + 2$, which approaches 4. The other three answers treat $0/0$ as if it were a value.
+> The form $0/0$ alone tells us neither whether the limit exists nor what its value is. For $x \ne 2$, $\dfrac{x^2 - 4}{x - 2} = x + 2$, which approaches 4.
 
 ? $\lim_{x\to0}\dfrac{\sqrt{1 + x} - 1}{x}$ equals
 - [x] $\dfrac12$
@@ -1571,7 +1571,7 @@ for xv in (1e-2, 1e-4, 1e-6, 1e-7, 1e-8):
 - [x] 4
 - [ ] $\dfrac14$
 - [ ] 0
-> $\dfrac{\sin 4x}{x} = 4\cdot\dfrac{\sin 4x}{4x} \to 4 \cdot 1 = 4$. Theorem 2.5 gives 1 only when the angle above is the same as the denominator below. $\tfrac14$ turns the factor upside down, and 0 comes from $\sin 0 = 0$ in the numerator alone.
+> $\dfrac{\sin 4x}{x} = 4\cdot\dfrac{\sin 4x}{4x} \to 4 \cdot 1 = 4$. The factor 4 puts the inner quotient in the form $\sin u/u$ required by Theorem 2.5, with $u = 4x$. $\tfrac14$ turns the factor upside down, and 0 comes from $\sin 0 = 0$ in the numerator alone.
 
 ? If $1 - x^2 \le f(x) \le 1 + x^2$ for every $x\ne0$, then $\lim_{x\to0} f(x)$
 - [ ] cannot be found without a formula for $f$

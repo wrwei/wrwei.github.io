@@ -58,7 +58,7 @@ v(t)&=v_*+(v_0-v_*)e^{-t/\tau},\\
 y(t)&=y_0+v_*t+(v_0-v_*)\tau(1-e^{-t/\tau}).
 \end{aligned}
 $$
-Differentiate the second line to check the first. The velocity error falls to $1/e$ of its initial size every $\tau$ units of time. For $v_0<0$ the resistance points downwards before the particle turns, as the sign rule requires.
+Differentiate the second line to check the first. Over each interval of length $\tau$ the difference from terminal velocity is multiplied by $1/e$. For $v_0<0$ the resistance points downwards before the particle turns, as the sign rule requires.
 
 ## Let the equation choose its scales {#scaling}
 

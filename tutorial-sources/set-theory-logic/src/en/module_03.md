@@ -110,9 +110,9 @@ For $x$ in the union, let $i$ be the least index with $x\in A_i$ and use the cod
 
 ```quiz
 
-? What does repeating a rational in the grid list change?
+? What follows from the fact that the grid lists some rationals more than once?
 - [ ] It prevents countability
-- [x] The list is no longer injective
+- [x] The list is not injective
 - [ ] No first occurrence exists
 > Repeats leave the least-index argument intact.
 

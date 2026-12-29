@@ -32,7 +32,7 @@ export const LABELS = {
     compute: 'Compute it', exercise: 'Exercise', solution: 'Show solution', figure: 'Figure', interactive: 'Try it',
     trouble: 'If something went wrong', copy: 'Copy', copied: 'Copied', quizReset: 'Try again',
     terminal: 'Terminal', python: 'Python', pyFails: 'raises an error on purpose', pyNorun: 'not run', output: 'Output',
-    error: 'Error', checked: 'Checked', checkedTitle: 'The results in this box were verified with the SymPy computer algebra system',
+    error: 'Error', checked: 'Checked', checkedTitle: 'The course test script verified a calculation in this box',
     undefined: 'undefined',
   },
   zh: {

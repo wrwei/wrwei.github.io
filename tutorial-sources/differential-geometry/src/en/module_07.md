@@ -50,7 +50,7 @@ Thus the transport equations depend on the metric and its first derivatives. On 
 
 ## A full turn around a parallel of latitude {#latitude}
 
-On the outward unit sphere use fixed colatitude $0<u<\pi$ and longitude $v$ increasing eastward. Use the orthonormal frame pointing south and east.
+On the unit sphere with the outward orientation, use fixed colatitude $0<u<\pi$ and longitude $v$ increasing eastward. Use the orthonormal frame pointing south and east.
 
 $$
 \begin{aligned}
@@ -68,7 +68,7 @@ $$
 Parallelism requires $\theta'=-\cos u$. The frame returns to itself after one circuit, so the return angle is $-2\pi\cos u$ modulo $2\pi$. Adding one full turn gives $2\pi(1-\cos u)$, exactly the unit [cap area](module_04_EN.html#cap). This calculation covers a particular family of loops.
 
 ::: widget name=latitude-transport
-Start pointing south. Set colatitude $u=60^\circ$ and move east by $180^\circ$ of longitude. Predict the arrow relative to the local frame, then finish the circuit. Repeat at $u=120^\circ$ or reverse the direction of travel. The plot shows the continuous angle. On the dial south points right and east points up, matching the oriented basis. For the full loop, convert the northern cap area on the unit sphere from radians to degrees, using a negative sign for westward travel.
+Start pointing south. Set colatitude $u=60^\circ$ and move east by $180^\circ$ of longitude. Predict the arrow relative to the local frame, then finish the circuit. Repeat at $u=120^\circ$ or reverse the direction of travel. The plot shows the continuous angle. On the dial south points right and east points up, matching the oriented basis. For the full loop, use the area of the northern cap on the unit sphere as the rotation angle in radians, then convert that angle to degrees, using a negative sign for westward travel.
 :::
 
 At $u=60^\circ$ we have $\cos u=1/2$. Half a turn eastward changes the angle to $-90^\circ$, so the arrow points west. After a full turn the angle is $-180^\circ$, the same direction as $180^\circ$. At $u=120^\circ$ both changes reverse sign. The full-loop result agrees modulo one turn but the halfway arrow points east. For an open path this is a comparison with the local frame. Only a closed loop brings the arrow back to the original tangent plane at the original point.
@@ -148,7 +148,7 @@ Along the first arc the arrow is the unit tangent to a geodesic, so it arrives a
 - [x] The metric and its first derivatives along the path
 > The inner products involving second derivatives of the patch reduce to metric derivatives.
 
-? What happens to the angle between two vectors parallel transported together?
+? What happens to the angle between two vectors as you transport them in parallel along the same path?
 - [x] It stays constant for nonzero vectors
 - [ ] It increases by the cap area
 - [ ] It becomes zero

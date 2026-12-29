@@ -28,7 +28,7 @@ $$
 X_t=\sum_{j=0}^\infty\phi^j\varepsilon_{t-j},\qquad \gamma(0)=\frac{\sigma^2}{1-\phi^2}.
 $$
 
-Shifting the series one step and multiplying by $\phi$ verifies the equation. Matching common inputs gives $\gamma(h)=\phi^{\lvert h\rvert}\gamma(0)$. This solution is **causal**, expressed in terms of current and earlier shocks. For independent Gaussian shocks, sampling $X_0$ from the centred normal law with this variance independently of future noise gives a stationary forward simulation. For other input laws the correct initial distribution generally needs more than its first two moments for strict stationarity.
+Shifting the series one step and multiplying by $\phi$ verifies the equation. Matching common inputs gives $\gamma(h)=\phi^{\lvert h\rvert}\gamma(0)$. This solution is **causal**, expressed in terms of current and earlier shocks. For independent Gaussian shocks, sampling $X_0$ from the centred normal law with this variance independently of future noise gives a stationary forward simulation. For independent, identically distributed non-Gaussian shocks, strict stationarity generally requires matching the entire initial law. With dependent shocks, the initial state may also need to depend on future shocks.
 
 For a series with nonzero mean, writing $Y_t=c+\phi Y_{t-1}+\varepsilon_t$ gives the stationary mean $\mu=c/(1-\phi)$ when $\lvert\phi\rvert<1$. Subtracting $\mu$ recovers the centred equation. Confusing the intercept with the mean can move every long-horizon forecast.
 
@@ -86,7 +86,7 @@ same(1/(1-f_*rho1_-g_*rho2_),Rational(64,35))
 ```
 :::
 
-For a causal ARMA(1,1) the coefficients of $(1+\theta z)/(1-\phi z)$ are $\psi_0=1$ and $\psi_j=(\phi+\theta)\phi^{j-1}$ for $j\ge1$. The variance sums their squares. The lag-one equation also includes a moving average term, since $\varepsilon_{t-1}$ is correlated with $X_{t-1}$.
+For a causal ARMA(1,1) the coefficients of $(1+\theta z)/(1-\phi z)$ are $\psi_0=1$ and $\psi_j=(\phi+\theta)\phi^{j-1}$ for $j\ge1$. The variance equals the sum of their squares multiplied by the shock variance $\sigma^2$. The lag-one equation also includes a moving average term, since $\varepsilon_{t-1}$ is correlated with $X_{t-1}$.
 
 $$
 \gamma(0)=\sigma^2\left(1+\frac{(\phi+\theta)^2}{1-\phi^2}\right),\qquad \gamma(1)=\phi\gamma(0)+\theta\sigma^2.

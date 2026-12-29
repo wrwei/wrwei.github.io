@@ -116,7 +116,7 @@ same(integrate(cos(2*t),(t,0,s)),sin(2*s)/2)
 ::::
 
 :::: exercise A new clock {#ex-1-3} ★★★
-For a twice continuously differentiable time change $t=\phi(u)$ with nonzero derivative, prove how signed curvature transforms.
+How does signed curvature change under a twice continuously differentiable time change $t=\phi(u)$ with nonzero derivative? Prove your answer.
 ::: solution nocheck
 The new velocity is $\gamma'(\phi)\phi'$. Acceleration adds the parallel term $\gamma'(\phi)\phi''$ to $\gamma''(\phi)(\phi')^2$. The determinant therefore gains $(\phi')^3$ while speed cubed gains $|\phi'|^3$. The result is $k(\phi(u))$ for increasing time and its negative for decreasing time.
 :::

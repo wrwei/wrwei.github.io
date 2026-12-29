@@ -47,7 +47,7 @@ experiment('sequence-tail', {
                 '从第 '+N+' 项开始，所有误差都严格小于 ε。')
            : t('The error at n = '+worst+' exceeds ε. This index rules out N = '+N+'.',
                '第 '+worst+' 项的误差超过 ε，因此不能取 N = '+N+'。')
-    const why = evenOnly ? t('The first even index in the shaded tail has its largest error.',
+    const why = evenOnly ? t('The largest error in the shaded tail occurs at its first even index.',
       '阴影尾部的首个偶数下标对应整个尾部的最大误差。')
       : t('The errors decrease, so the shaded tail starts at its largest error.',
           '误差递减，阴影尾部的第一项误差最大。')

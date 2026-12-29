@@ -22,7 +22,7 @@ We call such a set an **affine algebraic set**. Write $V(f,g)$ for two equations
 
 For any $S$, the ideal $(S)$ consists of finite sums $\sum h_i f_i$ with $f_i\in S$ and polynomial $h_i$. A common zero of $S$ annihilates every such sum. Since $S\subseteq(S)$ we obtain $V(S)=V((S))$. We can therefore change generating sets of an ideal freely when finding its zeros.
 
-For instance $V(y-x^2,y-1)$ in $\mathbb A^2$ has precisely the points $(1,1),(-1,1)$. Subtracting the two equations gives $x^2-1$ up to sign, and we may replace the pair of generators by $y-1,x^2-1$. Dropping the first equation altogether after subtraction would give two whole vertical lines.
+For instance $V(y-x^2,y-1)$ in $\mathbb A^2$ has precisely the points $(1,1),(-1,1)$. Subtracting the two equations gives $x^2-1$ up to sign, and we may replace the pair of generators by $y-1,x^2-1$. Keeping only $x^2-1=0$ after subtraction would give two whole vertical lines.
 
 ## A topology built from polynomials {#topology}
 

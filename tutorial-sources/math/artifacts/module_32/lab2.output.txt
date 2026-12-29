@@ -31,12 +31,12 @@ calibration bin 1: n=30; mean predicted=0.302816; observed fraction=0.300000
 calibration bin 2: n=32; mean predicted=0.488911; observed fraction=0.437500
 calibration bin 3: n=36; mean predicted=0.717846; observed fraction=0.777778
 calibration bin 4: n=45; mean predicted=0.917400; observed fraction=0.977778
-approximate conditional stratified percentile 95% intervals; 1000 repeats, PCG64 seed32032:
+approximate conditional stratified percentile 95% intervals; 1000 repeats, PCG64 seed 32032:
 NLL [0.33920608 0.46799432]
 accuracy [0.77  0.875]
 paired NLL difference primary-minus-baseline [-0.35396333 -0.22517509]
 Frozen predictions; fixed observed class counts. Intervals omit refitting and prevalence uncertainty; no universal population guarantee.
 trace first training ID: 623 ; raw row: [-0.43464826  3.15570979 -0.44138343  0.02479421 -0.69902493] ; standardised row: [-0.36537528  0.04637014 -0.37203117  0.04652208 -0.67181286] ; label: 0
-trace model row: [ 1.         -0.36537528  0.04637014 -0.37203117  0.04652208 -0.67181286] ; initial z=0,p=.5,loss=log2; row gradient: [ 0.5        -0.18268764  0.02318507 -0.18601558  0.02326104 -0.33590643]
+trace model row: [ 1.         -0.36537528  0.04637014 -0.37203117  0.04652208 -0.67181286] ; initial z=0,p=.5,loss=ln(2); row gradient: [ 0.5        -0.18268764  0.02318507 -0.18601558  0.02326104 -0.33590643]
 trace full mean g0: [-0.00333333 -0.17202693  0.23010693 -0.17178737 -0.08341481  0.00668106] ; first updated w: [ 0.00016667  0.00860135 -0.01150535  0.00858937  0.00417074 -0.00033405] ; first updated probability: 0.49842835081599035
 trace final w: [-0.00846219  0.66168633 -1.65527811  0.65585103  0.48320526  0.03208655] ; final row logit: -0.5700549555373021 ; probability: 0.36122414424442933

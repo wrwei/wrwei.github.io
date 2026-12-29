@@ -1,5 +1,5 @@
 ---
-title: Boundaries and cubical Stokes
+title: Boundaries and Stokes’ formula on cubes
 part: 2
 minutes: 90
 needs: Modules 1–2 and iterated integration
@@ -27,7 +27,7 @@ $$
 In three dimensions with $\alpha=P\,dx+Q\,dy+R\,dz$, the coefficients of $d\alpha$ in cyclic order $dy\wedge dz,dz\wedge dx,dx\wedge dy$ are the components of the curl. Applying $d$ to the flux form $\star\alpha$ gives the divergence times the volume form.
 
 ::: proof Three identities used in integration
-First, $d^2\omega=0$. Terms with repeated differentials vanish. The terms with indices $i,j$ and $j,i$ cancel since mixed partials agree and wedge signs differ. Second, for degree $p$ of $\eta$,
+First, $d^2\omega=0$. Terms with repeated differentials vanish. The terms with indices $i,j$ and $j,i$ cancel since mixed partials agree and wedge signs differ. Second, if $\eta$ has degree $p$, then
 $$
 d(\eta\wedge\omega)=d\eta\wedge\omega+(-1)^p\eta\wedge d\omega .
 $$
@@ -62,7 +62,7 @@ $$
 where the hat deletes one factor. In $d(\sigma^*\omega)$ only $\partial_i a_i$ survives from term $i$. Reordering cancels its sign. Integrating each $\partial_i a_i$ first in $s^i$ gives the upper face value of $a_i$ minus the lower. On a face with $s^i$ fixed, every other term in the original pullback vanishes because it contains $ds^i$. The surviving sign $(-1)^{i-1}$ cancels the position sign in $\partial\sigma$, leaving exactly the same difference. Add over $i$ and then over cells.
 :::
 
-A triangle with vertices $A,B,C$ is accessible through $\sigma(s,t)=A+s(B-A)+(1-s)t(C-A)$. Its Jacobian in these two edge directions is $1-s$, positive inside. The edge $s=1$ collapses to $B$, with zero integral for a one-form. The other three give the oriented triangle boundary $A\to B\to C\to A$. We will use this case on a mesh.
+Parametrise a nondegenerate triangle with vertices $A,B,C$ by $\sigma(s,t)=A+s(B-A)+(1-s)t(C-A)$. Its Jacobian in these two edge directions is $1-s$, positive inside. The edge $s=1$ collapses to $B$, with zero integral for a one-form. The other three give the oriented triangle boundary $A\to B\to C\to A$. We will use this case on a mesh.
 
 ::: compute Cancel shared edges before integrating
 Tile an L-shaped region with three unit squares. For $\omega=x^2\,dy$, vertical edges at $x$ carry $x^2$ per upward unit. Compare the surviving boundary integral with the integral of $2x\,dx\wedge dy$ over all faces.

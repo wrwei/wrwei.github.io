@@ -3,7 +3,7 @@ title: Surface patches and tangent planes
 part: 2
 minutes: 70
 needs: Partial derivatives, chain rule and cross products
-lead: On a globe every longitude meets at a pole. Decide whether a collapsing coordinate grid signals a singular surface or a poor choice of map.
+lead: On a globe all meridians meet at the poles. Decide whether a collapsing coordinate grid signals a singular surface or a poor choice of map.
 goals:
   - Check when two parameters provide valid local coordinates
   - Identify the tangent plane using curves and partial derivatives
@@ -123,7 +123,7 @@ For each of $(1,0,1),(-1,0,1),(0,1,1)$ the line $t\mapsto tw$ with that directio
 - [x] $\nabla f$
 - [ ] Every velocity along the level set
 - [ ] The position vector on every surface
-> The chain rule annihilates every tangent velocity.
+> By the chain rule, the gradient has zero dot product with every tangent velocity.
 
 ? What changes when we swap the two parameters?
 - [ ] The tangent space

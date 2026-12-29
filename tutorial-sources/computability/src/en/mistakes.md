@@ -13,7 +13,7 @@ lead: Use a short input or a change of quantifiers to locate the first unjustifi
 
 ## Losing a quantifier {#quantifiers}
 
-**“My search kept running, so the problem is undecidable.”** A search for a square root by equality alone diverges on 2. Testing for an overshoot gives a decider for the same language. Undecidability rules out every candidate decider.
+**“My search kept running, so the problem is undecidable.”** A search for an integer square root by equality alone diverges on 2. Testing for an overshoot gives a decider for the same language. Undecidability rules out every candidate decider.
 
 **“A reduction may wait until the source answer is known.”** A mapping reduction must finish producing the target instance on every input. Write a description containing the simulation as in [Module 7](module_07_EN.html#emptiness).
 

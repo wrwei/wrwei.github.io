@@ -47,7 +47,7 @@ same(vel[1],3)
 
 ## Apply a vector to a function {#derive}
 
-For a real smooth function $f$ near $p$, define $v(f)=(f\circ\gamma)'(0)$. Writing $x^j$ for coordinate functions, the chain rule gives
+For a smooth real-valued function $f$ near $p$, define $v(f)=(f\circ\gamma)'(0)$. Writing $x^j$ for coordinate functions, the chain rule gives
 
 $$
 v(f)=\sum_{j=1}^m v_x^j
@@ -115,7 +115,7 @@ same(diff(t**2,t).subs(t,0),0)
 ::::
 
 :::: exercise Differentiate height {#ex-2-2} ★★
-Compute the differential of sphere height $Z$ at north-chart coordinates $(1,0)$ on velocity $(2,3)$.
+In the north chart on the sphere, evaluate the differential of the height function $Z$ at $(1,0)$ on the velocity vector $(2,3)$.
 ::: solution
 The formula is $Z=(u^2+v^2-1)/(1+u^2+v^2)$. Its partial derivatives at $(1,0)$ are $1,0$, so $dZ_p(v)=2$. In the south chart the height formula is negated, and the first velocity component is also negated, giving the same answer.
 ```check

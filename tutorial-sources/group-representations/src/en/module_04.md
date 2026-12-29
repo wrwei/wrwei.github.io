@@ -24,7 +24,7 @@ The first identity makes the character a **class function**, a function constant
 
 For a permutation matrix the diagonal entry at $x$ is 1 precisely if $gx=x$. The character counts **fixed points**. On three corners the identity fixes three, each reflection one, and each nontrivial rotation zero. Subtracting the constant line leaves values $2,0,-1$ for the standard representation.
 
-## An average that counts fixed vectors {#average}
+## The dimension of the fixed subspace {#average}
 
 For any representation $U$ set $P_U=|G|^{-1}\sum_{g\in G}\rho_U(g)$. Multiplication on the left by $\rho_U(h)$ only reorders the sum, so every vector in the image is fixed. Every fixed vector is unchanged by the average. Thus $P_U$ is a projection onto $U^G$. In a basis for the image followed by one for the kernel its matrix is $\operatorname{diag}(I,0)$, giving
 

@@ -48,12 +48,12 @@ experiment('queue-design',{
         '当前设定下，1 至 15 中没有可行容量。'):
         t('The smallest feasible capacity is '+(first+1)+'.','最小可行容量为 '+(first+1)+'。'))
     return {height:330,art,summary,
-      alt:t('Blocking decreases and late admissions increase with capacity. Dashed lines mark each target. ',
+      alt:t('As capacity grows, blocking falls and a larger fraction of admitted packets finish late. Dashed lines mark each target. ',
         '随着容量增加，拒绝比例下降而接纳后的超时比例增加。虚线标出各项目标。')+summary,
       results:[
         [t('Blocked','拒绝比例'),(100*block).toFixed(4)+'%',blue],
         [t('Late if admitted','接纳后超时'),(100*late).toFixed(4)+'%',orange],
-        [t('Per min admitted','每分钟接纳数'),(arrival*(1-block)).toFixed(5),ink],
+        [t('Admitted per minute','每分钟接纳数'),(arrival*(1-block)).toFixed(5),ink],
         [t('Meets both?','均满足？'),works?t('Yes','是'):t('No','否'),works?teal:orange]]}
   }
 })

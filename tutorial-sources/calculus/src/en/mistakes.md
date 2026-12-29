@@ -61,7 +61,7 @@ same(Piecewise((9,Eq(x,2)),(x+1,True)).subs(x,2),9); limit_is(x+1,x,2,3)
 
 ### Using only one side of a limit {#using-only-one-side-of-a-limit}
 
-The quotient $\abs{x}/x$ is $1$ for positive $x$ and $-1$ for negative $x$. Those two values disagree at the approach to $0$.
+The quotient $\abs{x}/x$ is $1$ for positive $x$ and $-1$ for negative $x$. The one-sided limits at $0$ therefore differ.
 
 At an interior point the two-sided limit exists only when both one-sided limits exist and agree. [Section 2.2](module_02_EN.html#one-sided)
 
@@ -123,7 +123,7 @@ lo_m=Rational(3,4); hi_m=(lo_m+1)/2; same(hi_m,Rational(7,8)); holds(0<lo_m<hi_m
 
 In $1/x$, the denominator tends to $0$ from both sides, but the values tend to $-\infty$ on the left and $+\infty$ on the right.
 
-When a quotient has nonzero numerator limit and vanishing denominator, track the signs on each side. [Section 3.6](module_03_EN.html#infinite-limits)
+If the numerator tends to a nonzero number and the denominator tends to zero, check the signs on each side. [Section 3.6](module_03_EN.html#infinite-limits)
 
 ```check
 limit_is(1/x,x,0,-oo,dir='-'); limit_is(1/x,x,0,oo,dir='+')
@@ -161,7 +161,7 @@ A constant contributes zero to the derivative. A constant factor multiplying a f
 same(diff(7,x),0); same(diff(3*x+7,x),3)
 ```
 
-### Choosing the smallest possible finite difference {#choosing-the-smallest-possible-finite-difference}
+### Choosing the smallest possible step in a finite difference {#choosing-the-smallest-possible-finite-difference}
 
 With $a=1$ and $h=10^{-18}$, ordinary Python floats satisfy $1+h=1$. The forward difference for $x^2$ then gives $0$ even though the derivative is $2$.
 
@@ -225,7 +225,7 @@ same(diff(2**x,x),log(2)*2**x); same((2**x).subs(x,0),1); rounds(log(2),'0.693')
 
 At $x=y=1$, $\ln(x+y)=\ln2$, while $\ln x+\ln y=0$.
 
-The addition law is $\ln(xy)=\ln x+\ln y$ for positive $x$ and $y$. It applies to a product. [Section 6.3](module_06_EN.html#logarithms)
+The product rule for logarithms is $\ln(xy)=\ln x+\ln y$ for positive $x$ and $y$. It applies to a product. [Section 6.3](module_06_EN.html#logarithms)
 
 ```check
 same(log(1+1),log(2)); same(log(1)+log(1),0); holds(log(2)>0)
@@ -255,7 +255,7 @@ same(asin(Rational(1,2)),pi/6); rounds(1/sin(Rational(1,2)),'2.086')
 
 For a ladder of length $5$, $x^2+y^2=25$. At $(3,4)$ with $dx/dt=2$, the differentiated equation gives $dy/dt=-3/2$. Plugging in both lengths first gives an identity between constants and loses the rates.
 
-Differentiate the relation in time while the changing quantities are still functions. Use the values at the instant afterwards. [Section 7.1](module_07_EN.html#related-rates)
+Differentiate the relation in time while the changing quantities are still functions. Then substitute the values at the instant in question. [Section 7.1](module_07_EN.html#related-rates)
 
 ```check
 same(3**2+4**2,25); same(solve(2*3*2+2*4*v,v),[-Rational(3,2)])
@@ -271,7 +271,7 @@ Use $f(a)+f'(a)(x-a)$ for a differentiable function near $a$. Check an error bou
 same(2**2+diff(x**2,x).subs(x,2)*(3-2),8); same(3**2,9)
 ```
 
-### Dividing by a zero Newton slope {#dividing-by-a-zero-newton-slope}
+### Taking a Newton step at a point with zero slope {#dividing-by-a-zero-newton-slope}
 
 Starting at $x_0=0$ for $f(x)=x^2-2$ would require dividing $-2$ by $f'(0)=0$. That step is undefined.
 
@@ -281,7 +281,7 @@ Check that the slope is nonzero at each iterate. Even with a defined step, conve
 same((x**2-2).subs(x,0),-2); same(diff(x**2-2,x).subs(x,0),0)
 ```
 
-### Applying L’Hôpital’s rule to a determinate quotient {#applying-lho-pitals-rule-to-a-determinate-quotient}
+### Applying L'Hôpital's rule to a determinate quotient {#applying-lho-pitals-rule-to-a-determinate-quotient}
 
 As $x$ tends to $2$, $(x^2+1)/x$ tends to $5/2$. The quotient of the derivatives is $2x$, which tends to $4$.
 
@@ -321,11 +321,11 @@ Use zeros of the second derivative as candidates and check for a change of conca
 same(diff(x**4,x,2),12*x**2); same(diff(x**4,x,2).subs(x,0),0); holds(12*Symbol('w',nonzero=True)**2>0)
 ```
 
-### Leaving endpoints out of an absolute-extrema search {#leaving-endpoints-out-of-an-absolute-extrema-search}
+### Overlooking endpoints when finding absolute extrema {#leaving-endpoints-out-of-an-absolute-extrema-search}
 
 On $[0,3]$, $x^2$ has values $0$ and $9$ at the endpoints and no interior stationary points. Both extreme values occur at endpoints.
 
-For a continuous function on a closed interval, compare endpoint values with values at all interior critical points. [Section 8.6](module_08_EN.html#optimisation)
+For a continuous function on a closed interval, compare the endpoint values with the values at all interior critical numbers. [Section 8.1](module_08_EN.html#closed-interval)
 
 ```check
 same([0**2,3**2],[0,9]); same(solve(diff(x**2,x),x),[0])
@@ -347,7 +347,7 @@ same((0+Rational(1,2))*Rational(1,2),Rational(1,4)); same((1-0)/Integer(2),Ratio
 
 For $x^2$ on $[0,1]$ with one left rectangle, the estimate is $0$ and the integral is $1/3$. The error is $+1/3$.
 
-Use exact value minus approximation. Put absolute value signs around that difference if you want its magnitude. [Section 9.3](module_09_EN.html#riemann-sums)
+Subtract the approximation from the exact value. Put absolute value signs around that difference if you want its magnitude. [Section 9.3](module_09_EN.html#riemann-sums)
 
 ```check
 left_m=0**2*(1-0); exact_m=integrate(x**2,(x,0,1)); same([left_m,exact_m,exact_m-left_m],[0,Rational(1,3),Rational(1,3)])
@@ -387,7 +387,7 @@ antideriv(x**2,2*x,x); antideriv(x**2+3,2*x,x); same([(x**2).subs(x,0),(x**2+3).
 
 For $A(x)=\int_0^{x^2}t\,dt$, the integral is $x^4/2$. Its derivative at $x=2$ is $16$, while substituting the upper limit into the integrand alone gives $4$.
 
-With a fixed lower limit and continuous integrand, evaluate the integrand at the upper limit and multiply by the derivative of that limit. [Section 10.4](module_10_EN.html#ftc1)
+For a continuous integrand, a fixed lower limit and a differentiable upper limit, evaluate the integrand at the upper limit and multiply by the derivative of that limit. [Section 10.4](module_10_EN.html#ftc1)
 
 ```check
 A_m=integrate(t,(t,0,x**2)); same(A_m,x**4/2); same(diff(A_m,x).subs(x,2),16); same((x**2).subs(x,2),4)
@@ -485,7 +485,7 @@ same(1+1,2); same(sqrt(1**2+1**2),sqrt(2)); same(integrate(sqrt(1+diff(x,x)**2),
 
 ### Dividing by zero area in a centroid formula {#dividing-by-zero-area-in-a-centroid-formula}
 
-If the upper and lower curves are both $y=x$ on $[0,1]$, their area difference and both first moments vanish. The centroid quotients have zero denominators.
+If the upper and lower curves are both $y=x$ on $[0,1]$, the area between them and both first moments vanish. The centroid quotients have zero denominators.
 
 Use the plate centroid formulas for positive area. For a density-weighted centre of mass, require positive total mass. [Section 12.7](module_12_EN.html#centre-of-mass)
 
@@ -525,7 +525,7 @@ same([diff(p,t)-p*(1-p) for p in (0,1)],[0,0])
 
 ### Multiplying only one term by the integrating factor {#multiplying-only-one-term-by-the-integrating-factor}
 
-For $y'+2y=3$, the factor is $e^{2t}$. If the right side stays $3$, the transformed equation gives the wrong solutions. For example, the constant solution $y=3/2$ gives transformed derivative $3e^{2t}$.
+For $y'+2y=3$, the factor is $e^{2t}$. If the right side stays $3$, the transformed equation gives the wrong solutions. For example, the constant solution $y=3/2$ satisfies $(e^{2t}y)^\prime=3e^{2t}$.
 
 Multiply the whole equation by the integrating factor and recognise the product derivative on the left. [Section 13.7](module_13_EN.html#linear)
 
@@ -549,7 +549,7 @@ same(factor(r**2-2*r+1),(r-1)**2); same([diff(F,t,2)-2*diff(F,t)+F for F in (exp
 
 The terms of $(-1)^n$ stay between $-1$ and $1$, but even and odd indices give different values.
 
-Boundedness gives convergence when the sequence is also monotone. Otherwise, check the behaviour of its terms. [Section 14.1](module_14_EN.html#sequences)
+A bounded monotone sequence converges. For an oscillating sequence, try comparing the limits of its even and odd terms. [Section 14.2](module_14_EN.html#mct)
 
 ```check
 same([(-1)**i for i in (2,3,4,5)],[1,-1,1,-1])
@@ -569,7 +569,7 @@ limit_is(2**(-x),x,oo,0); same(summation(2**(-n),(n,1,oo)),1)
 
 The terms $1/n$ tend to $0$, yet the harmonic series diverges. For example, the four terms with indices $5$ through $8$ add to at least $4/8=1/2$, and each successive doubled block adds at least another $1/2$.
 
-Use the term test to rule out convergence when terms fail to tend to zero. Use another test to establish convergence. [Section 14.4](module_14_EN.html#harmonic)
+Use the divergence test to rule out convergence when the terms fail to tend to zero. Use another test to establish convergence. [Section 14.4](module_14_EN.html#harmonic)
 
 ```check
 limit_is(1/x,x,oo,0); same(Rational(4,8),Rational(1,2)); holds(sum(Rational(1,j) for j in range(5,9))>=Rational(1,2))
@@ -579,7 +579,7 @@ limit_is(1/x,x,oo,0); same(Rational(4,8),Rational(1,2)); holds(sum(Rational(1,j)
 
 The harmonic terms $1/n$ exceed $1/n^2$ for $n>1$. The smaller series converges, while the larger one diverges.
 
-For non-negative terms, a convergent upper series proves convergence below it. A divergent lower series proves divergence above it. [Section 14.6](module_14_EN.html#comparison)
+For non-negative terms, prove convergence by comparison with a larger convergent series. Prove divergence by comparison with a smaller divergent series. [Section 14.6](module_14_EN.html#comparison)
 
 ```check
 N_m=Symbol('N_m',integer=True,positive=True); holds(factor(1/(N_m+1)-1/(N_m+1)**2).is_positive); same(summation(1/n**2,(n,1,oo)),pi**2/6); holds(summation(1/n,(n,1,oo))==oo)
@@ -609,7 +609,7 @@ limit_is(x/(x+1),x,oo,1); limit_is((x/(x+1))**2,x,oo,1); holds(summation(1/n,(n,
 
 For $\sum_{n=1}^\infty x^n/n$, the radius is $1$. At $x=1$ the series is harmonic. At $x=-1$ it converges by the alternating series test.
 
-Use the radius for the open interval about the centre. Test each finite endpoint on its own. [Section 15.1](module_15_EN.html#power-series)
+For a finite positive radius, the series converges inside the interval. Test each endpoint separately. [Section 15.1](module_15_EN.html#power-series)
 
 ```check
 limit_is(x/(x+1),x,oo,1); holds(summation(1/n,(n,1,oo))==oo); same(summation((-1)**n/n,(n,1,oo)),-log(2))
@@ -649,7 +649,7 @@ same(diff(exp(x),x,2).subs(x,0),1); same(diff(x**2,x,2).subs(x,0),2); same(diff(
 
 For $e^x$ at $x=1$, the constant Taylor approximation about zero is $1$. The next term is $1$, but the error $e-1$ exceeds it.
 
-Bound the needed derivative on the interval and apply Taylor’s inequality. The next-term bound requires a separate result such as the alternating series estimate. [Section 15.5](module_15_EN.html#taylor-theorem)
+Bound the needed derivative on the interval and apply Taylor's inequality. The next-term bound requires a separate result such as the alternating series estimate. [Section 15.5](module_15_EN.html#taylor-theorem)
 
 ```check
 same(exp(0)+exp(0)*1,2); holds(E-1>1)
@@ -679,7 +679,7 @@ same([diff(t**2,t).subs(t,0),diff(t,t)],[0,1])
 
 ### Using arctangent without checking the quadrant {#using-arctangent-without-checking-the-quadrant}
 
-At $(-1,1)$, $\arctan(y/x)=-\pi/4$. For radius $\sqrt2$, that angle gives $(1,-1)$. The correct angle is $3\pi/4$.
+At $(-1,1)$, $\arctan(y/x)=-\pi/4$. For radius $\sqrt2$, that angle gives $(1,-1)$. One correct angle is $3\pi/4$.
 
 Choose the angle from both coordinates, for example with a two-argument arctangent, when taking a positive radius. [Section 16.3](module_16_EN.html#polar)
 
@@ -711,7 +711,7 @@ i_m,j_m,k_m=(Matrix(v_m) for v_m in ([1,0,0],[0,1,0],[0,0,1])); same(i_m.cross(j
 
 For $f(x,y)=x^2y/(x^4+y^2)$, the limit along each line through the origin is $0$. Along $y=x^2$, the values are $1/2$ away from the origin.
 
-Two paths with different limits disprove a limit. To prove a limit, find a bound that holds for all points sufficiently close. [Section 17.2](module_17_EN.html#paths)
+Two paths with different limits rule out a common limit. To prove a proposed limit, bound the absolute error by a quantity that tends to zero along every approach. [Section 17.2](module_17_EN.html#paths)
 
 ```check
 F_m=x**2*y/(x**4+y**2); q_m=Symbol('q_m',real=True,nonzero=True); limit_is(F_m.subs(y,q_m*x),x,0,0); same(F_m.subs(y,0),0); same(F_m.subs(x,0),0); same(F_m.subs(y,x**2),Rational(1,2))
@@ -729,7 +729,7 @@ same(diff(x*y**2,x),y**2); same(diff(x*y**2,y),2*x*y); same([diff(x*y**2,v_m).su
 
 ### Equating the differential with the actual change {#equating-the-differential-with-the-actual-change}
 
-At $(1,1)$ for $z=x^2+y^2$, changing $x$ by $1$ gives $dz=2$ and actual change $\Delta z=3$.
+For $z=x^2+y^2$, start at $(1,1)$ and increase $x$ by 1 while holding $y$ fixed. Then $dz=2$ and the actual change is $\Delta z=3$.
 
 For a differentiable function, use the differential as the linear approximation to a small change. [Section 17.4](module_17_EN.html#tangent-planes)
 
@@ -749,7 +749,7 @@ v_m=Matrix([3,4]); g_m=Matrix([1,0]); same([v_m.norm(),g_m.dot(v_m/v_m.norm()),g
 
 ### Classifying by one second partial alone {#classifying-by-one-second-partial-alone}
 
-At the origin for $x^2-y^2$, $f_{xx}=2$, but the Hessian determinant is $-4$. Along the coordinate axes the function takes opposite signs near the origin.
+For $f(x,y)=x^2-y^2$ at the origin, $f_{xx}=2$, but the Hessian determinant is $-4$. Along the coordinate axes the function takes opposite signs near the origin.
 
 At a stationary point with continuous second partial derivatives, a negative determinant gives a saddle, regardless of the sign of $f_{xx}$. [Section 18.2](module_18_EN.html#second-derivative-test)
 
@@ -759,9 +759,9 @@ F_m=x**2-y**2; same(hessian(F_m,(x,y)).det(),-4); same(diff(F_m,x,2),2); same([F
 
 ### Taking a zero Hessian determinant as a classification {#taking-a-zero-hessian-determinant-as-a-classification}
 
-Both $x^4+y^2$ and $x^4-y^2$ have determinant $0$ at the origin. The first has a minimum there. The second has signs of both kinds arbitrarily close by.
+The Hessian determinant at the origin is $0$ for both $x^4+y^2$ and $x^4-y^2$. The first has a minimum there. The second takes both positive and negative values arbitrarily close to the origin.
 
-A zero determinant leaves the test inconclusive. Check the function on nearby points or use another argument. [Section 18.2](module_18_EN.html#second-derivative-test)
+A zero determinant leaves the test inconclusive. Compare function values throughout a neighbourhood or find paths showing a saddle. [Section 18.2](module_18_EN.html#second-derivative-test)
 
 ```check
 F_m,G_m=x**4+y**2,x**4-y**2; same([hessian(X,(x,y)).det().subs({x:0,y:0}) for X in (F_m,G_m)],[0,0]); p_m=Symbol('p_m',positive=True); holds(F_m.subs({x:p_m,y:p_m})>0); holds(G_m.subs({x:p_m,y:0})>0); holds(G_m.subs({x:0,y:p_m})<0)
@@ -801,7 +801,7 @@ xs_m,ys_m=Matrix([0,1,2]),Matrix([0,2,2]); xc_m,yc_m=xs_m-ones(3,1),ys_m-ones(3,
 
 For $f(x)=x^2$, the update is $x\mapsto(1-2\eta)x$. Starting at $1$, step size $\eta=1/2$ reaches $0$ immediately, but $\eta=3/4$ reaches $-1/2$.
 
-Check how the step size and curvature affect each update. A larger step can oscillate and an oversized one can diverge. [Section 18.6](module_18_EN.html#gradient-descent)
+Check how the step size and curvature affect each update. A larger step can make the iterates oscillate or even diverge. [Section 18.6](module_18_EN.html#gradient-descent)
 
 ```check
 same([1-h_m*diff(x**2,x).subs(x,1) for h_m in (Rational(1,2),Rational(3,4))],[0,-Rational(1,2)])
@@ -881,7 +881,7 @@ r_m=Matrix([3*t,4*t]); same(integrate(r_m.diff(t).norm(),(t,0,1)),5); same(integ
 
 ### Ignoring orientation for the work integral {#ignoring-orientation-for-the-work-integral}
 
-For field $\vb F=\langle1,0\rangle$, moving from $(0,0)$ to $(2,0)$ gives work $2$. Reversing the path gives $-2$.
+For the field $\vb F=\langle1,0\rangle$, moving from $(0,0)$ to $(2,0)$ gives work $2$. Reversing the path gives $-2$.
 
 Keep the path orientation when integrating $\vb F\cdot d\vb r$. Scalar arc-length integrals use positive length elements. [Section 20.2](module_20_EN.html#direction)
 
@@ -893,7 +893,7 @@ F_m=Matrix([1,0]); same([integrate(F_m.dot(Matrix([X,0]).diff(t)),(t,0,1)) for X
 
 The field $\langle-y,x\rangle/(x^2+y^2)$ satisfies $P_y=Q_x$ away from the origin. Its anticlockwise circulation around the unit circle is $2\pi$, so it has no potential on the punctured plane.
 
-For the planar derivative test check continuous first partial derivatives and simple connectivity. When the domain has a hole, test path independence or construct a potential directly. [Section 20.3](module_20_EN.html#test)
+Before using the planar derivative test to prove that a field is conservative, check that its first partial derivatives are continuous on an open, simply connected region. When the domain has a hole, test path independence or construct a potential directly. [Section 20.3](module_20_EN.html#test)
 
 ```check
 P_m,Q_m=-y/(x*x+y*y),x/(x*x+y*y); same(diff(P_m,y),diff(Q_m,x)); circ_m=Matrix([P_m,Q_m]).subs({x:cos(t),y:sin(t)},simultaneous=True).dot(Matrix([cos(t),sin(t)]).diff(t)); same(integrate(simplify(circ_m),(t,0,2*pi)),2*pi)
@@ -903,15 +903,15 @@ P_m,Q_m=-y/(x*x+y*y),x/(x*x+y*y); same(diff(P_m,y),diff(Q_m,x)); circ_m=Matrix([
 
 For $f_x=2x$ and $f_y=2y$, integrating in $x$ gives $x^2+g(y)$. A numeric constant would give $f_y=0$. Choosing $g(y)=y^2$ gives the required first derivative with respect to $y$.
 
-After integrating a partial derivative, allow an arbitrary function of the held-fixed variables. Determine it from the other partial derivatives. [Section 20.3](module_20_EN.html#potential)
+After integrating a partial derivative, allow an arbitrary function of the variables you held fixed. Determine it from the other partial derivatives. [Section 20.3](module_20_EN.html#potential)
 
 ```check
 same(diff(x**2+3,y),0); same([diff(x*x+y*y,v_m) for v_m in (x,y)],[2*x,2*y])
 ```
 
-### Using the clockwise sign in Green’s circulation formula {#using-the-clockwise-sign-in-greens-circulation-formula}
+### Using the clockwise sign in Green's circulation formula {#using-the-clockwise-sign-in-greens-circulation-formula}
 
-For $\vb F=\langle-y/2,x/2\rangle$ on the unit circle, the anticlockwise circulation is $\pi$. Traversing clockwise gives $-\pi$.
+For $\vb F=\langle-y/2,x/2\rangle$ on the unit circle, the anticlockwise circulation is $\pi$. Traversing the circle clockwise gives $-\pi$.
 
 For Green's circulation formula, orient the boundary with the region on your left. Reverse the sign for the opposite traversal. [Section 20.4](module_20_EN.html#green)
 

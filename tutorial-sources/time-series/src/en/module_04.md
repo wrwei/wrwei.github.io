@@ -65,7 +65,7 @@ $$
 The error variance falls by $\operatorname{Cov}(Y,v_k)^2/\operatorname{Var}(v_k)$. If the new observation is predicted exactly it adds no information to the linear span, and the zero-variance term is skipped. Finite-record innovations can differ from the model shocks because earlier unrecorded inputs are unavailable.
 
 ::: compute Follow finite-history errors towards the shock variance
-For the MA(1) example, $X_{k+1}$ is uncorrelated with every observation up to $k-1$. The only useful new direction is $v_k$, with covariance $1/2$ with the target. Therefore its next error variance satisfies $V_{k+1}=5/4-(1/2)^2/V_k$. Print the coefficient on each new innovation and the next mean squared error.
+For the MA(1) example, $X_{k+1}$ is uncorrelated with every observation up to $k-1$. The only useful new direction is $v_k$, with covariance $1/2$ with the target. Write $V_k=\operatorname{Var}(v_k)$, so $V_1=5/4$. The next error variance satisfies $V_{k+1}=5/4-(1/2)^2/V_k$. Print the coefficient on each new innovation and the next mean squared error.
 ```python
 from fractions import Fraction as F
 

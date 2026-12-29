@@ -12,7 +12,7 @@ goals:
 
 ## Two ways to count coordinates {#degree}
 
-Scalar multiplication by elements of $F$ makes an extension $L/F$ into a vector space over $F$. Its dimension is the **degree** $[L:F]$. A basis is a list in which every element has unique coordinates. We focus on finite degrees. In particular $[F:F]=1$, with basis $1$. Conversely, if $[L:F]=1$, the nonzero element $1$ is a basis, so $L=F$.
+Scalar multiplication by elements of $F$ makes an extension $L/F$ into a vector space over $F$. Its dimension is the **degree** $[L:F]$. A basis is a family of vectors in which every element of $L$ has a unique expression as a finite linear combination over $F$. We focus on finite degrees. In particular $[F:F]=1$, with basis $1$. Conversely, if $[L:F]=1$, the nonzero element $1$ is a basis, so $L=F$.
 
 Module 1 proved that $[F(\alpha):F]$ equals the degree of the minimal polynomial for algebraic $\alpha$. Conversely, in a degree-$d$ extension the $d+1$ elements $1,\alpha,\ldots,\alpha^d$ are dependent for every $\alpha\in L$. A nontrivial relation is a polynomial of degree at most $d$ vanishing at $\alpha$. Thus every element of a finite extension is algebraic.
 

@@ -3,14 +3,14 @@ title: Formula sheet
 lead: The formulas of the series in one place, from limits to vector calculus, each with the conditions under which it holds and the module that teaches it.
 ---
 
-Every formula on this page was checked with the SymPy computer algebra system, as the worked examples
-of the modules are. Angles are in radians, $\ln$ is the natural logarithm, and $C$ is an arbitrary
+We used SymPy to check calculations on this page and in the worked examples.
+Angles are in radians, $\ln$ is the natural logarithm, and $C$ is an arbitrary
 constant. The conditions beside a formula are part of it: outside them the formula can be false.
 
 ## Algebra and trigonometry {#algebra}
 
-The series assumes school algebra; the [Optional algebra refresher](../math/module_00_EN.html) of
-Mathematical Foundations revises it. [Module 1](module_01_EN.html) recalls the exponential,
+To revise the school algebra used here, see the [Optional algebra refresher](../math/module_00_EN.html) in
+Mathematical Foundations. [Module 1](module_01_EN.html) recalls the exponential,
 logarithmic and trigonometric functions.
 
 ### Algebra {#school-algebra}
@@ -231,7 +231,7 @@ limit_is(x**pp/(1 + qq)**x, x, oo, 0); limit_is((1 + qq)**n/factorial(n), n, oo,
 
 For finite differences we use the exact value minus the estimate, namely
 $f'(a)$ minus the difference. The two error estimates hold for small $h > 0$ when $f''$ (forward) or
-$f'''$ (central) is continuous near $a$. In floating point, rounding adds an error of size about
+$f'''$ (central) is continuous near $a$. In floating-point arithmetic, the rounding error can be of order
 $\varepsilon/h$ for function values of order 1, where $\varepsilon$ is the scale of floating-point rounding.
 In double precision, steps of about $10^{-8}$ (forward) and $10^{-5}$ (central) can work well on that
 scale. The choice depends on the function values and derivatives.
@@ -254,7 +254,8 @@ for F_ in (sin(x), exp(2*x), log(1 + x**2)):                   # the leading ter
 
 ### Rules {#derivative-rules}
 
-For the sum, product and quotient rules, $f$ and $g$ are differentiable at $x$.
+The constant multiple and logarithmic rules require $f$ to be differentiable at $x$.
+The sum, difference, product and quotient rules require both $f$ and $g$ to be differentiable there.
 For the chain rule, $g$ is differentiable at $x$ and $f$ at $g(x)$. The letter $c$ is a constant.
 
 | Rule | Formula | Module |
@@ -350,7 +351,7 @@ same(diff(sin(pi*x/180), x), pi/180*cos(pi*x/180))           # sin of x degrees
 
 **Inverse trigonometric functions** ([Module 6](module_06_EN.html)):
 
-| ${f(x)}$ | ${f'(x)}$ | Holds for | Values in |
+| ${f(x)}$ | ${f'(x)}$ | Derivative valid for | Range of $f$ |
 |---|---|---|---|
 | ${\arcsin x}$ | ${\dfrac{1}{\sqrt{1 - x^2}}}$ | ${-1 < x < 1}$ | ${[-\pi/2, \pi/2]}$ |
 | ${\arccos x}$ | ${-\dfrac{1}{\sqrt{1 - x^2}}}$ | ${-1 < x < 1}$ | ${[0, \pi]}$ |
@@ -627,8 +628,8 @@ derivative is continuous on $[a,b]$.
 | Trapezoidal ${T_n}$ | ${\abs{E_T} \le \dfrac{K(b - a)^3}{12n^2},}$ where ${\abs{f''(x)} \le K}$ on ${[a, b]}$ | polynomials of degree ${\le 1}$ |
 | Simpson ${S_n}$ | ${\abs{E_S} \le \dfrac{K(b - a)^5}{180n^4},}$ where ${\abs{f^{(4)}(x)} \le K}$ on ${[a, b]}$ | polynomials of degree ${\le 3}$ |
 
-The bounds cannot be improved: for $f(x) = x^2$ the midpoint and trapezoidal errors attain their bounds in absolute value.
-The same holds for Simpson's error on $f(x)=x^4$.
+These bounds are sharp. With the smallest possible $K$, the midpoint and trapezoidal rules attain their absolute error bounds for $f(x)=x^2$.
+Simpson's rule attains its bound for $f(x)=x^4$.
 
 ```check
 def M_(f_, a_, b_, n_):
@@ -722,7 +723,7 @@ For the area and volume rules use continuous boundary functions or slice areas o
 | Arc length | ${L = \displaystyle\int_a^b \sqrt{1 + f'(x)^2}\,dx}$ | a curve ${y = f(x)}$ with ${f'}$ continuous on ${[a, b]}$ |
 | Arc length, parametric | ${L = \displaystyle\int_\alpha^\beta \sqrt{x'(t)^2 + y'(t)^2}\,dt}$ | a curve ${\big(x(t), y(t)\big)}$ traced once for ${\alpha \le t \le \beta,}$ with ${x',}$ ${y'}$ continuous |
 | Average value | ${f_{\text{avg}} = \dfrac{1}{b - a}\displaystyle\int_a^b f(x)\,dx}$ | ${f}$ integrable on ${[a,b]}$, with ${a<b}$ |
-| Work | ${W = \displaystyle\int_a^b F(x)\,dx}$ | ${F(x)}$ is the signed force component along the line. The force required to stretch an ideal spring slowly is ${kx}$, opposite the spring's own force. For pumping, integrate each layer's weight times its lift distance |
+| Work | ${W = \displaystyle\int_a^b F(x)\,dx}$ | ${F(x)}$ is the continuous signed force component along the line. The force required to stretch an ideal spring slowly is ${kx}$, opposite the spring's own force. For pumping, integrate each layer's weight times its lift distance |
 | Centre of mass of a rod | ${\bar{x} = \dfrac{\int_a^b x\,\rho(x)\,dx}{\int_a^b \rho(x)\,dx}}$ | a rod on ${[a,b]}$ with integrable nonnegative density ${\rho(x)}$ and positive total mass |
 | Centroid of a plate | ${\bar{x} = \dfrac{1}{A}\displaystyle\int_a^b x\big(f(x) - g(x)\big)\,dx}$ | a uniform plate ${g(x) \le y \le f(x),}$ ${a \le x \le b,}$ of positive area ${A}$ |
 | | ${\bar{y} = \dfrac{1}{A}\displaystyle\int_a^b \tfrac12\big(f(x)^2 - g(x)^2\big)\,dx}$ | the same plate |
@@ -942,13 +943,13 @@ limit_is(n/(2*n + 1), n, oo, Rational(1, 2)); same(Rational(1, 2) - nn/(2*nn + 1
 
 ### Taylor's formula {#taylor}
 
-If $f$ has $n + 1$ derivatives on an open interval containing $a$ and $x$
+If $n$ is a nonnegative integer and $f$ has $n + 1$ derivatives on an open interval containing $a$ and $x\ne a$
 ([Module 15](module_15_EN.html)), then
 $$f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x - a)^k + R_n(x), \qquad R_n(x) = \frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}$$
-for some $c$ between $a$ and $x$ (the Lagrange form of the remainder). The sum is the Taylor
+for some $c$ strictly between $a$ and $x$ (the Lagrange form of the remainder). At $x=a$ the remainder is zero. The sum is the Taylor
 polynomial $T_n(x)$ of degree at most $n$ about $a$. With $a=0$ it is a Maclaurin polynomial.
 
-**Taylor's inequality.** If $\abs{f^{(n+1)}(t)} \le M$ for every $t$ between $a$ and $x$, then
+**Taylor's inequality.** Under the same differentiability assumptions, if $\abs{f^{(n+1)}(t)} \le M$ for every $t$ between $a$ and $x$, then
 $$\abs{R_n(x)} \le \frac{M}{(n + 1)!}\,\abs{x - a}^{n+1}.$$
 **Taylor series.** If $f$ has derivatives of every order near $a$, the series $\sum_{k=0}^{\infty} c_k(x - a)^k$ with $c_k = f^{(k)}(a)/k!$ equals
 $f(x)$ exactly when $R_n(x) \to 0$ as $n \to \infty$.
@@ -1147,7 +1148,7 @@ same_set(solve(nP.dot(Matrix([x - 1, y - 2, z - 3])), z), [3 + diff(zg, x).subs(
 
 ### Optimisation {#optimisation}
 
-[Module 18](module_18_EN.html) teaches these. A **critical point** of $f(x, y)$ is a point where
+[Module 18](module_18_EN.html) teaches these. A **critical point** of $f(x, y)$ is a point of its domain where
 $\nabla f = \vb{0}$ or a partial derivative does not exist; local maxima and minima inside the
 domain occur only at critical points. At an interior critical point $(a,b)$ with both first partials zero and the second partials
 continuous nearby, let
@@ -1214,7 +1215,7 @@ covered once, apart from seams, axes and collapsed boundary points of zero area 
   $$\iint_R f(x, y)\,dA = \iint_S f\big(g(u, v), h(u, v)\big)\,\abs{\frac{\partial(x, y)}{\partial(u, v)}}\,du\,dv, \qquad \frac{\partial(x, y)}{\partial(u, v)} = \det\begin{pmatrix} x_u & x_v\\ y_u & y_v\end{pmatrix}.$$
 - **Mass and centre of mass** of a bounded plate $D$ with continuous density $\rho(x,y)\ge0$ and positive total mass $m$:
   $$m = \iint_D \rho\,dA, \qquad \bar{x} = \frac{1}{m}\iint_D x\rho\,dA, \qquad \bar{y} = \frac{1}{m}\iint_D y\rho\,dA.$$
-- **The Gaussian integral.** On a disc of radius $R$, the double integral of $e^{-(x^2+y^2)}$ is
+- **The Gaussian integral.** On a disc of radius $R$ centred at the origin, the double integral of $e^{-(x^2+y^2)}$ is
   $\pi(1-e^{-R^2})$ by polar coordinates. Compare discs and squares as $R\to\infty$ to obtain
   $\int_{-\infty}^{\infty}e^{-x^2}\,dx=\sqrt{\pi}$ ([Module 19](module_19_EN.html#gaussian)).
 
@@ -1263,8 +1264,8 @@ path, add the integrals over its pieces.
 | Surface integral | ${\displaystyle\iint_S f\,dS = \iint_D f\big(\vb{r}(u, v)\big)\,\norm{\vb{r}_u\times\vb{r}_v}\,du\,dv}$ | ${f}$ continuous on ${S}$, with a smooth parametrisation that covers ${S}$ once, apart from possible boundary repeats |
 | Flux | ${\displaystyle\iint_S \vb{F}\cdot d\vb{S} = \iint_D \vb{F}\big(\vb{r}(u, v)\big)\cdot(\vb{r}_u\times\vb{r}_v)\,du\,dv}$ | the same parametrisation, with ${\vb{F}}$ continuous and ${\vb{r}_u\times\vb{r}_v}$ pointing to the chosen side of ${S}$ |
 
-Simple connectivity guarantees that the derivative test is sufficient. A field with a potential can
-also be conservative on a region with holes. For a case where the test fails to establish a potential, $\vb{F} = \dfrac{\langle -y, x\rangle}{x^2 + y^2}$ has
+On a simply connected region the derivative test is sufficient. On a region with holes
+it is still necessary, but verifying it alone does not establish that a potential exists. For example, the field $\vb{F} = \dfrac{\langle -y, x\rangle}{x^2 + y^2}$ has
 $\partial P/\partial y = \partial Q/\partial x$ away from the origin, yet its line integral once
 anticlockwise round the unit circle is $2\pi$, so it is not conservative on the punctured plane.
 
@@ -1347,7 +1348,7 @@ module column points to explanations and examples.
 | `sp.N(f, 10)` | a numerical approximation to `f` at 10 significant digits of precision | [1](module_01_EN.html) |
 | `sp.lambdify(x, f)` | turns `f` into a callable for numerical evaluation | [1](module_01_EN.html) |
 | `sp.log(x)` | ${\ln x,}$ as is `math.log(x)`; `sp.log(x, 10)` is ${\log_{10} x}$ | [1](module_01_EN.html) |
-| `sp.limit(f, x, a, '+-')` | the limit as ${x \to a;}$ without `'+-'` SymPy gives the limit from the right (`'+'`, its default); `'-'` gives the limit from the left | [2](module_02_EN.html) |
+| `sp.limit(f, x, a, '+-')` | the two-sided limit as ${x \to a}$ for finite ${a}$. Without `'+-'` SymPy gives the limit from the right (`'+'`, its default); `'-'` gives the limit from the left | [2](module_02_EN.html) |
 | `sp.oo` | ${\infty,}$ as in `sp.limit(f, x, sp.oo)` | [2](module_02_EN.html), [3](module_03_EN.html) |
 | `sp.diff(f, x)` | the derivative; `sp.diff(f, x, 2)` is the second derivative | [4](module_04_EN.html) |
 | `sp.solve(f, x)` | tries to solve ${f=0}$ for `x`. It returns a list when it solves a single equation for one symbol | [8](module_08_EN.html) |

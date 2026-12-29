@@ -100,7 +100,7 @@ same(limit(pi*r/(r**2-aa**2),r,oo),0)
 :::: exercise A quartic denominator {#ex-8-2} ★★
 Compute $\int_{-\infty}^\infty dx/(1+x^4)$ and justify the limit.
 ::: solution
-The tails converge by comparison with $1/x^4$. The upper poles are $p=(1+i)/\sqrt2$ and $q=(-1+i)/\sqrt2$. At either root $w$, $w^4=-1$ gives residue $1/(4w^3)=-w/4$. Their sum is $-i\sqrt2/4$. On $R>1$ the arc integral is bounded in modulus by $\pi R/(R^4-1)\to0$. Multiplying the residue sum by $2\pi i$ gives $\pi/\sqrt2$.
+The tails converge by comparison with $1/x^4$. The upper poles are $p=(1+i)/\sqrt2$ and $q=(-1+i)/\sqrt2$. At either root $w$, $w^4=-1$ gives residue $1/(4w^3)=-w/4$. Their sum is $-i\sqrt2/4$. For $R>1$ the arc integral is bounded in modulus by $\pi R/(R^4-1)\to0$. Multiplying the residue sum by $2\pi i$ gives $\pi/\sqrt2$.
 ```check
 p0,q0=(1+I)/sqrt(2),(-1+I)/sqrt(2)
 same(p0**4,-1)

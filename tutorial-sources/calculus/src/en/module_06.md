@@ -1,12 +1,12 @@
 ---
 title: Exponentials, logarithms and implicit differentiation
 part: 2
-lead: Find out where the number e comes from and why e to the x is its own derivative. Then differentiate logarithms, inverse functions, the inverse trigonometric and hyperbolic functions and curves given by equations, and check the formulas of exponential growth and decay.
+lead: Find out where the number e comes from and why the natural exponential is its own derivative. Differentiate logarithms, inverse functions and hyperbolic functions, find slopes on curves given by equations, and model growth and decay.
 minutes: 270
 needs: Modules 1 to 5, especially the chain rule
 goals:
   - Explain how compound interest and the slope of $a^x$ at 0 both lead to the number $e$, and what is proved and what is assumed
-  - Differentiate exponential and logarithmic functions with any base
+  - Differentiate exponential and logarithmic functions for any valid base
   - Find derivatives of inverse functions, including $\ln x$ and the inverse trigonometric functions
   - Use implicit and logarithmic differentiation to find slopes and tangent lines
   - Work with the hyperbolic functions and their derivatives
@@ -863,7 +863,7 @@ same(diff(yq, xp).subs(xp, 1), 13)
 :::
 
 ::: pitfall
-$\dfrac{d}{dx}x^x$ is not $x \cdot x^{x-1}$ (the power rule, which needs a constant exponent), and not $x^x\ln x$ (the rule for exponentials, which needs a constant base). The right answer, $x^x\ln x + x^x$, is the sum of the two: each rule accounts for one of the places where $x$ appears. And take the logarithm only of a positive quantity: $\ln y$ needs $y > 0$; otherwise use $\ln{\abs{y}}$.
+$\dfrac{d}{dx}x^x$ is not $x \cdot x^{x-1}$ (the power rule, which needs a constant exponent), and not $x^x\ln x$ (the rule for exponentials, which needs a constant base). The right answer, $x^x\ln x + x^x$, is the sum of the two: each rule accounts for one of the places where $x$ appears. Use $\ln y$ for $y > 0$ and $\ln{\abs{y}}$ for $y < 0$. Check any zeros of $y$ separately, since $\ln 0$ is undefined.
 
 ```check
 same(xp*xp**(xp - 1), xp**xp); same(xp**xp*log(xp) + xp*xp**(xp - 1), diff(xp**xp, xp))
@@ -1153,14 +1153,14 @@ They are $k \approx -0.08664$, the fraction 0.0743 left after 30 days, and 53.15
 ## What you learned {#summary}
 
 - Compound interest, $\big(1 + \tfrac1n\big)^n$, and the slope of $a^x$ at 0 lead to the same number, $e \approx 2.71828$. The series defines $e$ by $\lim_{h\to0}(e^h - 1)/h = 1$, taking on trust Module 1's real powers and that $2^x$ has a slope at 0, and proves that $\big(1 + \tfrac{x}{n}\big)^n \to e^x$.
-- The derivative of $a^x$ is its slope at 0 times $a^x$, and the slope at 0 is $\ln a$: $(e^x)' = e^x$ and $(a^x)' = a^x\ln a$.
+- For $a > 0$, the derivative of $a^x$ is its slope at 0 times $a^x$, and the slope at 0 is $\ln a$: $(e^x)' = e^x$ and $(a^x)' = a^x\ln a$.
 - If $f$ is continuous and one-to-one on an open interval and $f'(a) \ne 0$, then $(f^{-1})'\big(f(a)\big) = 1/f'(a)$: reflection in $y = x$ turns slope $m$ into slope $1/m$.
-- $(\ln x)' = 1/x$ for $x > 0$, $(\ln\abs{x})' = 1/x$ for $x \ne 0$, $(\ln\abs{u})' = u'/u$ where $u \ne 0$, and $(\log_a x)' = 1/(x\ln a)$.
-- Implicit differentiation: differentiate the equation of a curve with $y = y(x)$, using the chain rule on every term with $y$, then solve for $y'$. Where the coefficient of $y'$ is not 0, the implicit function theorem guarantees that $y$ is a differentiable function of $x$.
-- ${\arcsin}$, $\arccos$ and $\arctan$ invert $\sin$ on $[-\pi/2, \pi/2]$, $\cos$ on $[0, \pi]$ and $\tan$ on $(-\pi/2, \pi/2)$. Their derivatives are $1/\sqrt{1 - x^2}$, $-1/\sqrt{1 - x^2}$ and $1/(1 + x^2)$. $\sin^{-1}x$ means $\arcsin x$, not $1/\sin x$.
+- $(\ln x)' = 1/x$ for $x > 0$, $(\ln\abs{x})' = 1/x$ for $x \ne 0$, $(\ln\abs{u})' = u'/u$ where $u \ne 0$, and $(\log_a x)' = 1/(x\ln a)$ for $x > 0$, $a > 0$, $a \ne 1$.
+- Implicit differentiation: differentiate the equation of a curve with $y = y(x)$, using the chain rule on every term with $y$, then solve for $y'$. For a smooth equation, a non-zero coefficient of $y'$ at a point on the curve guarantees a differentiable function $y(x)$ near that point by the implicit function theorem.
+- ${\arcsin}$, $\arccos$ and $\arctan$ invert $\sin$ on $[-\pi/2, \pi/2]$, $\cos$ on $[0, \pi]$ and $\tan$ on $(-\pi/2, \pi/2)$. Their derivatives are $1/\sqrt{1 - x^2}$, $-1/\sqrt{1 - x^2}$ and $1/(1 + x^2)$ respectively. The first two require $\abs{x} < 1$. $\sin^{-1}x$ means $\arcsin x$, not $1/\sin x$.
 - Logarithmic differentiation handles products, quotients and variable exponents, as in $(x^x)' = x^x(\ln x + 1)$; the power rule $(x^r)' = rx^{r-1}$ holds for every real $r$ and $x > 0$.
 - $\cosh^2 x - \sinh^2 x = 1$, $\sinh' = {\cosh}$, $\cosh' = {\sinh}$, $\tanh' = 1/\cosh^2$; a hanging chain is a catenary, $y = a\cosh(x/a)$.
-- $y = Ce^{kt}$ solves $y' = ky$ with $y(0) = C$; the doubling time is $\ln 2/k$ and the half-life $\ln 2/{\abs{k}}$. Module 13 solves such equations.
+- $y = Ce^{kt}$ solves $y' = ky$ with $y(0) = C$. For $C > 0$, the doubling time is $\ln 2/k$ when $k > 0$, and the half-life is $\ln 2/{\abs{k}}$ when $k < 0$. Module 13 solves such equations.
 
 ## Exercises {#exercises}
 
@@ -1536,7 +1536,7 @@ Section 6.1 wrote $m(a)$ for the slope of $a^x$ at $x = 0$, and Section 6.3 prov
 
 - (a) Let $a > 0$ and $b > 0$, and suppose that $m(a)$ and $m(b)$ exist. Show, without using logarithms, that $m(ab)$ exists and $m(ab) = m(a) + m(b)$. (Hint: $(ab)^h = a^hb^h$. Why does $a^h$ approach 1 as $h \to 0$?)
 - (b) Use (a), Theorem 6.2 and the estimates $m(2) \approx 0.6931$ and $m(3) \approx 1.0986$ of Section 6.1 to estimate $m(6)$ and $m\big(\tfrac32\big)$ without a calculator. Which law of logarithms does (a) look like, and why is that no accident?
-- (c) Bank A pays interest at 6% a year, added monthly; bank B pays 5.9% a year, added continuously. Which turns £1000 into more in one year, and by how much?
+- (c) Bank A pays interest at a nominal annual rate of 6%, compounded monthly. Bank B pays 5.9% a year, compounded continuously. Which bank gives the higher balance on £1000 after one year, and by how much?
 
 ::: solution
 **(a)** For $h \ne 0$, subtract and add $a^h$ in the numerator, and split the fraction:
@@ -1551,7 +1551,7 @@ $$\begin{aligned} m\big(\tfrac32\big) &= m(3) + m\big(\tfrac12\big) \\ &= m(3) -
 
 A calculator gives $\ln 6 \approx 1.7918$ and $\ln 1.5 \approx 0.4055$: the same, apart from the last digit of $m(6)$, where the rounding errors of the two estimates add up. Part (a) has the form of the first law of logarithms, $\ln(xy) = \ln x + \ln y$, and Theorem 6.2 that of the third, $\ln\big(x^r\big) = r\ln x$. That is no accident: by Theorem 6.3, $m(a) = \ln a$ for every base $a$.
 
-**(c)** Bank A multiplies the balance by $1 + \tfrac{0.06}{12} = 1.005$ each month, so in a year £1000 becomes $1000 \cdot 1.005^{12} \approx 1061.68$ pounds. For bank B, Theorem 6.6 with $x = 0.059$ gives $1000e^{0.059} \approx 1060.78$ pounds, as in Example 6.4. Bank A pays about £0.90 more. Adding interest continuously instead of monthly is worth less than the extra 0.1% a year: at 5.9%, it gains only about £0.15.
+**(c)** Bank A multiplies the balance by $1 + \tfrac{0.06}{12} = 1.005$ each month, so in a year £1000 becomes $1000 \cdot 1.005^{12} \approx 1061.68$ pounds. For Bank B, Theorem 6.6 with $x = 0.059$ gives $1000e^{0.059} \approx 1060.78$ pounds, as in Example 6.4. Bank A pays about £0.90 more. At 5.9%, switching from monthly to continuous compounding adds only about £0.15. This is too little to offset Bank A's advantage of 0.1 percentage points in the annual rate.
 
 ```check
 aq_, bq_ = symbols('a b', positive=True)
@@ -1578,14 +1578,14 @@ rounds(bankB - monthly59, '0.15'); holds(bankB - monthly59 < bankA - monthly59) 
 - [ ] $x\,2^{x-1}$
 - [ ] $2^x$
 - [ ] $\dfrac{2^x}{\ln 2}$
-> By Theorem 6.3, $(a^x)' = a^x\ln a$. $x\,2^{x-1}$ applies the power rule, which needs the variable in the base, not in the exponent. $2^x$ leaves out the factor $\ln 2$, which is 1 only for the base $e$. $\dfrac{2^x}{\ln 2}$ is a function whose derivative is $2^x$ (Module 10), not the derivative of $2^x$.
+> By Theorem 6.3, $(a^x)' = a^x\ln a$. $x\,2^{x-1}$ applies the power rule, which needs the variable in the base, not in the exponent. $2^x$ leaves out the factor $\ln 2$. The factor $\ln a$ equals 1 only when $a = e$. $\dfrac{2^x}{\ln 2}$ is a function whose derivative is $2^x$ (Module 10), not the derivative of $2^x$.
 
 ? $\dfrac{d}{dx}\cosh x$ equals
 - [ ] $-\sinh x$
 - [x] $\sinh x$
 - [ ] $\cosh x$
 - [ ] $\dfrac{1}{\cosh^2 x}$
-> $\cosh x = \tfrac12\big(e^x + e^{-x}\big)$, so its derivative is $\tfrac12\big(e^x - e^{-x}\big) = \sinh x$. The minus sign belongs to $(\cos x)' = -\sin x$, not to the hyperbolic functions; $\cosh x$ is the derivative of $\sinh x$; and $1/\cosh^2 x$ is the derivative of $\tanh x$.
+> $\cosh x = \tfrac12\big(e^x + e^{-x}\big)$, so its derivative is $\tfrac12\big(e^x - e^{-x}\big) = \sinh x$. Ordinary cosine has a minus sign in its derivative, $(\cos x)' = -\sin x$. The other two derivatives are $(\sinh x)' = \cosh x$ and $(\tanh x)' = 1/\cosh^2 x$.
 
 ? $\dfrac{d}{dx}\ln\big(x^2 + 1\big)$ equals
 - [ ] $\dfrac{1}{x^2 + 1}$

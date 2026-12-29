@@ -53,7 +53,7 @@ $$
 Compared with the unpenalised estimate, each coefficient is multiplied by $1/(1+2\alpha\lambda_j^2/m)$. A positive penalty shrinks the poorly observed high modes most. It can also bias a genuine high-frequency source towards zero.
 
 ::: widget name=source-mode
-Isolate one mode with true coefficient $1$. Replace the random noise by a controlled perturbation $\delta s_j$ at the training sensors. For $\alpha=0$ and $\delta=0.0007$, compare $j=1$ and $j=8$. If both give zero sensor error, how close are the source estimates? Increase the penalty, then try $j=16$. The fitted curve uses sine interpolation of the predicted grid temperatures.
+Isolate one mode with true coefficient $1$. Replace the random noise by a controlled perturbation $\delta s_j$ at the training sensors. For $\alpha=0$ and $\delta=0.0007$, compare $j=1$ and $j=8$. If both give zero training residuals, how close are the source estimates? Increase the penalty, then try $j=16$. The fitted curve uses sine interpolation of the predicted grid temperatures.
 
 For $j<16$ the data are $y=((j\pi)^{-2}+\delta)s_j$. With no penalty the estimate is $\lambda_j/(j\pi)^2+\lambda_j\delta$. At $j=8$ the first term is about $0.987$ and the second about $0.437$. Perfect agreement on these sensor data can conceal a source error over $40\%$. Regularisation shrinks both terms. At $j=16$, $s_j=0$ makes the data term independent of the coefficient. A zero estimate selected by a positive penalty now has an entirely different explanation.
 :::

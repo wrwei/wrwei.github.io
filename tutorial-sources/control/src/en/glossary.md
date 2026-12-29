@@ -41,13 +41,13 @@ lead: Look up the terms used in the lessons.
 | s-plane | The complex plane of the Laplace variable $s$, where poles are drawn: modes in the left half decay, in the right half they grow. |
 | Laplace transform | $F(s)=\int_0^\infty f(t)e^{-st}\,dt$, which turns linear differential equations from rest into algebra. |
 | Transfer function | The transform of the output divided by the transform of the input, with every initial condition zero: $G(s)=Y(s)/U(s)$. |
-| Pole | A root of a transfer function's denominator; each contributes a mode $e^{pt}$ to the response. |
-| Zero | A root of a transfer function's numerator; it changes the weights of the modes, not the modes themselves. |
+| Pole | A root $p$ of the denominator after cancellation. A simple pole gives a mode $e^{pt}$ and repeated poles also give terms such as $te^{pt}$. |
+| Zero | A root of the numerator after cancellation. Zeros affect the weights of the modes. |
 | Stable | Every pole in the open left half-plane: every mode decays, and bounded inputs give bounded outputs. |
 | Marginally stable | No pole in the right half-plane and some on the imaginary axis, each of them simple, so that their modes neither grow nor decay; a repeated pole on the axis makes the system unstable. |
 | DC gain | $G(0)$, the steady output per unit of constant input of a stable system; Module 2's steady-state gain. |
 | Final-value theorem | $\lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s)$, for strictly proper rational $Y(s)$ exactly when every pole of $sY(s)$ has a negative real part. |
-| Closed-loop poles | The roots of $1+L(s)=0$; they decide whether a loop is stable. |
+| Closed-loop poles | For unity feedback with $L=n/d$ in lowest terms, the roots of $d+n$. Check for hidden unstable modes before judging internal stability. |
 | Routh array | A table built from a polynomial's coefficients; when its first column has no zero, the column's sign changes count the roots in the right half-plane. |
 | PID controller | A controller whose output is $k_pe+k_i\int e\,dt+k_d\,de/dt$, often with the derivative taken of $-y$ instead of $e$. |
 | Proportional, integral and derivative action | The three terms: on the present error, on its accumulated past, and on its rate of change. |
@@ -80,7 +80,7 @@ lead: Look up the terms used in the lessons.
 | Bandwidth | The frequency at which a system's gain has fallen to $1/\sqrt2$ (3.01 dB below) of its value at zero frequency; python-control's `bandwidth` uses exactly 3 dB. |
 | Impulse response | For $D=0$, $g(t)=Ce^{At}B$, the output after a unit impulse at $t=0$ from rest. |
 | Convolution | $(g*u)(t)=\int_0^tg(t-\sigma)u(\sigma)\,d\sigma$, the output of a linear time-invariant system from rest. |
-| Eigenfunction of a system | An input that comes out multiplied by a number: $e^{j\omega t}$ comes out multiplied by $G(j\omega)$. |
+| Eigenfunction of a system | An input that produces a constant multiple of itself. In sinusoidal steady state, $e^{j\omega t}$ is multiplied by $G(j\omega)$. |
 | Argument principle | As $s$ goes once clockwise round a simple closed curve avoiding zeros and poles of a rational $f$, $f(s)$ goes clockwise round the origin as many times as $f$ has zeros minus poles inside it, counted with multiplicity. |
 | Nyquist contour | Up the imaginary axis and back round a large half-circle through the right half-plane: a clockwise curve enclosing it. |
 | Nyquist plot | The curve $L(j\omega)$ in the complex plane; usually drawn for $\omega>0$, the negative frequencies giving its mirror image. |
@@ -107,7 +107,7 @@ lead: Look up the terms used in the lessons.
 | Alias | A component above the Nyquist frequency that appears in the samples as a slower one, as a 20 s burst read every 15 s appears as a 60 s wave. |
 | Deadbeat | Reaching the target in a finite number of samples: every discrete pole at $z=0$. The ideal ratio rule has this property for constant load with a current inverse-replica metric, continuous counts and no limits or tolerance band. |
 | Dead zone | A band of error inside which a controller does nothing; Kubernetes' tolerance of ±0.1 on the ratio of metric to target. |
-| Rate limit | A bound on how fast a controller's output may change; Kubernetes' scale-up cap of $\max(2\times\text{current},4)$ replicas per sync. |
+| Rate limit | A bound on how fast a controller's output may change. The testbed caps the new replica count at $\max(2\times\text{current},4)$ on each scale-up. |
 | Stabilisation window | Kubernetes' scale-down rule: the replica count may fall only to the largest recommendation of the last 300 s, a running maximum that delays decreases without limiting their size. |
 | State feedback | A control law $u=-Kx$ that uses the whole state; the closed loop is $\dot x=(A-BK)x$. |
 | Controllable | The input can take the state from any point to any other in finite time; $\operatorname{rank}W_c=n$. |
@@ -162,7 +162,7 @@ lead: Look up the terms used in the lessons.
 | KKT conditions | The optimality conditions of a constrained problem; for distinct box bounds a gradient component is zero inside, nonnegative at the lower bound and nonpositive at the upper bound. |
 | Terminal cost | A weight $Q_f$ on the last predicted state that stands for the cost after the horizon; with $Q_f=P$ it is exact for LQR. |
 | Clipped LQR | $u=\operatorname{clip}(-Kx)$: an LQR whose output is saturated afterwards, without planning for the limit. |
-| Soft constraint | A state constraint allowed to be violated at a price in the cost, so that the QP always has a solution. |
+| Soft constraint | A constraint that may be violated at a penalty in the cost. The remaining hard constraints must still be feasible. |
 | Projected gradient | A gradient step followed by projection back onto the feasible set; for a box, clipping each variable. |
 | L-BFGS-B | SciPy's limited-memory quasi-Newton method with bounds; `loops.mpc_control` uses it with the exact gradient. |
 | Step test | An experiment that changes an input in steps, here one replica a minute from a standing backlog, to identify a model from its response. |

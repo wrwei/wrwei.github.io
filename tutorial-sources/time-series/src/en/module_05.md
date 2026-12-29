@@ -53,7 +53,7 @@ $$
 \ell_c(c,\phi,\sigma^2)=-\tfrac N2\log(2\pi\sigma^2)-\frac{S(c,\phi)}{2\sigma^2}.
 $$
 
-For fixed variance, maximising this likelihood reproduces least squares. When the residual sum of squares is positive, the unconstrained variance estimate is $\widehat\sigma^2=S(\widehat c,\widehat\phi)/N$. This is a likelihood estimate. An unbiased finite-sample correction would need its own derivation for dependent regressors. If stationarity is imposed and $\lvert\widehat\phi\rvert\ge1$, the unrestricted fit violates the parameter constraint.
+For fixed variance, maximising this likelihood reproduces least squares. When the residual sum of squares is positive, the unconstrained variance estimate is $\widehat\sigma^2=S(\widehat c,\widehat\phi)/N$. This is a likelihood estimate. An unbiased finite-sample correction would need its own derivation for dependent regressors. If causal stationarity is imposed and $\lvert\widehat\phi\rvert\ge1$, the unrestricted fit violates the parameter constraint.
 
 For a **stationary Gaussian likelihood**, include the density of the first value under $\mu=c/(1-\phi)$ and variance $\sigma^2/(1-\phi^2)$ for $\lvert\phi\rvert<1$. The extra term in the log likelihood is
 
@@ -79,7 +79,7 @@ The covariance of $D_t$ is absolutely summable. Its time average therefore conve
 
 ## What do the residuals remember? {#diagnostics}
 
-After fitting, inspect residuals in order, autocorrelations of residuals and of their squares, and changes in scale across time. A correlation near zero at lag one leaves many ways for a model to fail. Under white noise with dependent squares even every population residual autocorrelation away from zero can vanish. A repeatable seasonal pattern may first appear at lag seven or twenty-four.
+After fitting, inspect residuals in order, autocorrelations of residuals and of their squares, and changes in scale across time. A correlation near zero at lag one leaves many ways for a model to fail. All nonzero-lag autocorrelations can vanish even when the squared errors are dependent. A repeatable seasonal pattern may first appear at lag seven or twenty-four.
 
 ::: compute Omit a lag and then restore it
 Generate a synthetic AR(2) with coefficients $0.5,0.3$. Discard the early values to reduce dependence on the arbitrary initial state. Fit both models to the same 500 responses, with an intercept in each. Print the intercept, two lag coefficients, residual correlations at lags one through four and the mean squared residual.

@@ -27,7 +27,7 @@ $$
 \sigma(n)=\prod_{i=1}^r(1+p_i+\cdots+p_i^{e_i}).
 $$
 
-For $36$ the sum is $(1+2+4)(1+3+9)=91$. Each parenthesis is a finite geometric sum $(p_i^{e_i+1}-1)/(p_i-1)$. For coprime $a,b$ the prime lists are disjoint, so both functions are **multiplicative**. For instance $\sigma(ab)=\sigma(a)\sigma(b)$ in this case. The condition matters because $\sigma(4)=7$ while $\sigma(2)^2=9$.
+For $36$ the sum is $(1+2+4)(1+3+9)=91$. Each factor in brackets is a finite geometric sum $(p_i^{e_i+1}-1)/(p_i-1)$. For coprime $a,b$ the prime lists are disjoint, so both functions are **multiplicative**. For instance $\sigma(ab)=\sigma(a)\sigma(b)$ in this case. The condition matters because $\sigma(4)=7$ while $\sigma(2)^2=9$.
 
 ## A number equal to the sum of its proper divisors {#perfect}
 
@@ -97,7 +97,7 @@ Each divisor $d$ is paired with $n/d$. A fixed point occurs exactly when $d^2=n$
 ## Check yourself {#quiz}
 
 ```quiz
-? How many choices does a prime exponent of 4 give a divisor?
+? If a prime has exponent 4 in $n$, how many exponents can it have in a positive divisor of $n$?
 - [ ] 4
 - [ ] 3
 - [x] 5

@@ -1,7 +1,7 @@
 ---
 title: Area and the definite integral
 part: 3
-lead: Find areas and distances by adding up thin rectangles, and make the idea exact. You will compute Riemann sums by hand and by computer, find areas exactly as limits of sums, define the definite integral, and evaluate and estimate integrals with their properties, with geometry and with symmetry.
+lead: Estimate distances and areas by adding up thin rectangles. See how the limit of Riemann sums defines the definite integral, then use geometry, symmetry and the properties of integrals to find exact values and bounds.
 minutes: 270
 needs: Modules 1 to 8, in particular limits (Module 2), continuity and the Extreme Value Theorem (Module 3) and velocity (Module 4)
 goals:
@@ -77,7 +77,7 @@ same(diff(Rational(49, 10)*t**2, t), Rational(98, 10)*t)
 Usually there is no formula for the speed, only readings.
 
 ::: example Distance from a speedometer
-Suppose a passenger reads a car's speedometer every 2 seconds as the car speeds up from rest, and converts the readings to metres per second. The numbers are made up:
+Suppose a car starts from rest and its speed increases throughout the next 10 seconds. A passenger reads the speedometer every 2 seconds and converts the readings to metres per second. Here are some hypothetical readings.
 
 | Time $t$ (s) | Speed $v$ (m/s) |
 |---|---|
@@ -1142,12 +1142,12 @@ Riemann sums remain essential all the same. They define the integral; they turn 
 ## What you learned {#summary}
 
 - The area under a curve and the distance travelled at a changing speed are the same problem: cut the interval into short pieces, approximate each piece by a rectangle, add up, and let the pieces shrink.
-- Sigma notation writes $a_m + \dots + a_n$ as $\sum_{i=m}^{n} a_i$; sums split over $+$ and $-$, and constants come out. $\sum i = \tfrac{n(n+1)}{2}$, $\sum i^2 = \tfrac{n(n+1)(2n+1)}{6}$ and $\sum i^3 = \big(\tfrac{n(n+1)}{2}\big)^2$, proved by pairing, by a telescoping sum and by induction.
+- Sigma notation writes $a_m + \dots + a_n$ as $\sum_{i=m}^{n} a_i$; sums split over addition and subtraction, and constant factors come out. For $i$ running from 1 to $n$, $\sum i = \tfrac{n(n+1)}{2}$, $\sum i^2 = \tfrac{n(n+1)(2n+1)}{6}$ and $\sum i^3 = \big(\tfrac{n(n+1)}{2}\big)^2$, proved by pairing, by a telescoping sum and by induction.
 - The left, right and midpoint sums $L_n$, $R_n$ and $M_n$ take heights at the left ends, right ends or midpoints of $n$ equal subintervals of width $\Delta x = \tfrac{b - a}{n}$. For a continuous increasing $f$, $L_n \le \int_a^b f \le R_n$; for a continuous decreasing $f$, the other way round. For $x^2$ on $[0, 1]$, the errors of $L_n$ and $R_n$ shrink like $\tfrac1n$ and that of $M_n$ like $\tfrac{1}{n^2}$.
 - The definite integral $\int_a^b f(x)\,dx$ is the limit of Riemann sums $\sum f(x_i^*)\,\Delta x_i$ as the norm of the partition shrinks to 0, for every choice of sample points. Continuous functions, and bounded functions with finitely many discontinuities, are integrable, and then $\int_a^b f = \lim L_n = \lim R_n = \lim M_n$. Exact limits gave $\int_0^b x^2\,dx = \tfrac{b^3}{3}$.
 - The integral is a signed area: area above the axis counts as positive, area below as negative. The total area is $\int_a^b \abs{f}$. The integral of a velocity is a displacement; the distance travelled is the integral of the speed $\abs{v}$.
 - The integral is linear, additive over intervals ($\int_a^b f + \int_b^c f = \int_a^c f$, with $\int_b^a f = -\int_a^b f$), and respects inequalities: $m(b - a) \le \int_a^b f \le M(b - a)$ when $m \le f \le M$ on $[a, b]$, $a < b$.
-- Areas of triangles, trapezoids and discs give integrals directly; over $[-a, a]$, odd functions integrate to 0 and even functions to twice their integral over $[0, a]$.
+- Areas of triangles, trapezoids and discs give integrals directly; over $[-a, a]$, integrable odd functions integrate to 0 and integrable even functions to twice their integral over $[0, a]$.
 - The average value of $f$ on $[a, b]$ is $\tfrac{1}{b - a}\int_a^b f(x)\,dx$, and a continuous function takes its average value somewhere in $[a, b]$ (the Mean Value Theorem for integrals).
 - Differentiating $\int_0^b x^2\,dx = \tfrac{b^3}{3}$ with respect to $b$ gives back $b^2$: a first sight of the Fundamental Theorem of Calculus, Module 10.
 
@@ -1219,7 +1219,7 @@ same(Rational(16, 3) - Rational(425, 100), Rational(13, 12)); rounds(Rational(13
 ::::
 
 :::: exercise A car slowing down {#ex-9-3} ★
-A driver brakes, and a passenger reads the speedometer every 5 seconds until the car stops. The readings, converted to metres per second, are made up:
+A car brakes, slowing down throughout the next 25 seconds until it stops. A passenger reads the speedometer every 5 seconds. The table gives hypothetical readings in metres per second.
 
 | Time $t$ (s) | Speed $v$ (m/s) |
 |---|---|
@@ -1231,7 +1231,7 @@ A driver brakes, and a passenger reads the speedometer every 5 seconds until the
 | 25 | 0 |
 
 - (a) Find the left and right sums. Which of them is an upper estimate of the braking distance, and why?
-- (b) How often would the speedometer have to be read for the two estimates to differ by at most 20 m?
+- (b) How far apart can equally spaced readings be if the two estimates are to differ by at most 20 m? Include the initial and final readings.
 
 ::: solution
 **(a)** With $\Delta t = 5$ s,
@@ -1244,7 +1244,7 @@ The car slows down throughout, so during each interval its speed is at most the 
 
 $$\begin{aligned} L - R &= \Delta t\,\big(v(0) - v(25)\big) \\ &= 20\,\Delta t. \end{aligned}$$
 
-This is at most 20 m when $\Delta t \le 1$: the speedometer must be read at least every second.
+This is at most 20 m when $\Delta t \le 1$. The readings must be no more than one second apart.
 
 ```check
 V3 = [20, 18, 15, 11, 6, 0]

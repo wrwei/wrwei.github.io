@@ -21,6 +21,6 @@ lead: Check the state space, the time variable and the quantifiers before interp
 
 ## Reading computations {#experiments}
 
-**A large Euler step reveals population oscillation.** Check the [exact logistic flow](module_03_EN.html#logistic). Its trajectories approach carrying capacity from a single side. Changing the time step can change the stability of the approximation.
+**A large Euler step reveals population oscillation.** Check the [exact logistic flow](module_03_EN.html#logistic). Trajectories starting strictly between zero and carrying capacity approach capacity from below. Those starting above capacity approach it from above. Changing the time step can change the stability of the approximation.
 
 **An irregular numerical trace proves chaos.** Specify the invariant set, then prove the claimed properties. In the [symbolic example](module_08_EN.html#experiment) a rational orbit of period three separates quickly from its rounded copy. A single trace cannot establish density of periodic points or topological mixing.

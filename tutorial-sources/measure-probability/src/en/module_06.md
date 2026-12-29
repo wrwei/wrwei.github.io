@@ -31,7 +31,7 @@ Let $Y_1,Y_2,\ldots$ be independent, centred and square-integrable. If $\sum_i E
 **Proof.** Let $\mathcal F_n=\sigma(Y_1,\ldots,Y_n)$ and $M_n=\sum_{i=1}^n Y_i$. Independence gives $E[Y_{n+1}\mid\mathcal F_n]=0$, so the partial sums form a martingale. Independence and centring give $E[M_n^2]=\sum_{i=1}^n E[Y_i^2]$, bounded uniformly by hypothesis. Apply the [mean-square martingale theorem](module_05_EN.html#maximal).
 
 ::: example The signed harmonic series
-Let $\xi_i$ be independent fair signs. The random series $\sum_{i\ge1}\xi_i/i$ converges almost surely because $\sum_i1/i^2<\infty$. Every path has divergent sum of absolute values. For a truncation after $n$ terms, the remaining mean squared error is $\sum_{i>n}1/i^2\le\int_n^\infty x^{-2}\,dx=1/n$. This equality of the squared error with the tail variance uses convergence in $L^2$.
+Let $\xi_i$ be independent fair signs. The random series $\sum_{i\ge1}\xi_i/i$ converges almost surely because $\sum_i1/i^2<\infty$. Every path has divergent sum of absolute values. For a truncation after $n$ terms, the remaining mean squared error is $\sum_{i>n}1/i^2\le\int_n^\infty x^{-2}\,dx=1/n$. This equality of the mean squared error with the tail variance uses convergence in $L^2$.
 ```check
 n_=symbols('n_',positive=True)
 same(integrate(x**-2,(x,n_,oo)),1/n_)
@@ -171,7 +171,7 @@ same(integrate(x*density_,(x,1,100))+100*tail_,Rational(14,5))
 - [ ] The truncated observations remain identically distributed.
 > The tail sum of change probabilities is finite.
 
-? Under the independent identical-law assumptions, what first moment suffices for almost sure convergence of averages to a finite mean?
+? For independent and identically distributed observations, which moment condition suffices for almost sure convergence of averages to a finite mean?
 - [ ] A finite second moment is necessary.
 - [x] A finite first absolute moment.
 - [ ] No moment condition is needed.

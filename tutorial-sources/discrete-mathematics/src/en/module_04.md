@@ -111,7 +111,7 @@ With $j$ dominoes there are $n-2j$ squares, hence $n-j$ tiles altogether. Choose
 - [x] 2
 > One domino or two squares fill the strip.
 
-? Which suffix is forced for a valid binary word ending in 1 of length at least two?
+? A valid binary word has length at least two and ends in 1. Which suffix must it have?
 - [ ] 11
 - [x] 01
 - [ ] 10

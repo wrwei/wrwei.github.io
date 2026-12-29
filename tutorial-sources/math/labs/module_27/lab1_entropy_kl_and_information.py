@@ -40,4 +40,4 @@ if __name__ == "__main__":
     assert abs(mi-(1-entropy([.1,.9]))) < 1e-12
     code_p, lengths = [.5,.25,.25], [1,2,2]
     expected = math.fsum(x*l for x,l in zip(code_p,lengths))
-    print(f"Prefix code0/10/11: expected length={expected:.6f}; entropy={entropy(code_p):.6f}")
+    print(f"Prefix code 0/10/11: expected length={expected:.6f}; entropy={entropy(code_p):.6f}")

@@ -59,7 +59,7 @@ The bound $(2\norm f_p)^p\rho(z)$ permits dominated convergence. For locally $L^
 If locally integrable $f,g$ define the same distribution, then $(f-g)*\rho_\varepsilon=0$ wherever defined. Take the local $L^1$ limit to obtain $f=g$ almost everywhere on each compact subset. Countably many closed balls inside the domain cover it, so equality holds almost everywhere throughout. This proves uniqueness of a density whenever a distribution has one.
 
 ::: compute Watch the transition layer
-For the step $H_0$, the smoothed value at $\varepsilon t$ is $\int_{-1}^t\rho(z)\,\dd z$ for $\abs t\le1$. Midpoint bins approximate that cumulative integral. Print the radius, midpoint value, integrated absolute error and root integrated squared error over the whole line. Only the transition layer contributes.
+For the step $H_0$, the smoothed value at $\varepsilon t$ is $\int_{-1}^t\rho(z)\,\dd z$ for $\abs t\le1$. Midpoint bins approximate that cumulative integral. Print the radius, the value at the jump and the $L^1$ and $L^2$ errors over the whole line. Only the transition layer contributes.
 ```python
 from math import exp, fsum, sqrt
 

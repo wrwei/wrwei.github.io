@@ -68,7 +68,7 @@ The empty list alone would only rule out meetings in the first hundred days. The
 :::
 
 ::: widget name=calendar
-The market opens every six days. The calendar displays days $0$ through $\operatorname{lcm}(6,n)-1$. Why does this shorter search settle the question for all time? Set the bus to run every nine days and the first market day to 2. Predict which of the six bus offsets give a meeting before moving the slider.
+The market opens every six days. The calendar displays days $0$ through $\operatorname{lcm}(6,n)-1$. Why does this shorter search settle the question for all time? Set the bus to run every nine days and the first market day to 2. Predict which of the six bus offsets on the slider give a meeting before moving the slider.
 :::
 
 ## Exercises {#exercises}
@@ -112,7 +112,7 @@ same([k for k in range(15) if (6*k-12)%15==0],[2,7,12])
 - [ ] $17-9$
 > The difference is 18, so $17\equiv-1\pmod9$.
 
-? When can the factor 3 be cancelled while retaining the same modulus for every congruence?
+? For which modulus can the factor 3 always be cancelled without changing the modulus?
 - [ ] 12
 - [ ] 15
 - [x] 10

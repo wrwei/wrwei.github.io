@@ -36,7 +36,7 @@ same(Rational(1+sum(obs_),10+160),Rational(1,10))
 
 A **posterior predictive check** compares a chosen feature of the observed record with that feature in replicated records $Y^{\mathrm{rep}}$. Under our common-probability model, first draw **one** $p$ from $\operatorname{Beta}(17,153)$. Then draw eight conditionally independent $\operatorname{Binomial}(20,p)$ counts. A fresh posterior draw per batch would change the model. The inspection sizes stay fixed because they were fixed in the observation plan.
 
-Suppose a quality engineer is concerned about exceptionally bad batches and specifies $T(y)=\max_i y_i$. For large values as the direction of concern, report the predictive tail area
+Suppose a quality engineer is concerned about exceptionally bad batches and specifies $T(y)=\max_i y_i$. If unusually large maxima are the concern, report the predictive tail area
 
 $$
 p_{\mathrm{rep}}=P(T(Y^{\mathrm{rep}})\ge T(y)\mid y)=\int P_p(T(Y^{\mathrm{rep}})\ge T(y))\,\Pi(dp\mid y).
@@ -124,7 +124,7 @@ Keep the next complete batch out of both fitting and revision. A held-out item f
 ## Exercises {#exercises}
 
 :::: exercise A smaller allocation calculation {#ex-5-1} ★
-Two batches of three items have a common defect probability. Given a total of two defects, find the probability they are both in the same batch.
+Six items in two batches of three have independent defect indicators with a common probability $0<p<1$. Given a total of two defects, find the probability they are both in the same batch.
 ::: solution
 Of $\binom62=15$ possible position pairs, $2\binom32=6$ are within one batch. Thus the conditional probability is $2/5$. The result holds for every common probability strictly between zero and one.
 ```check

@@ -2,7 +2,7 @@
 title: Substitution and local proof reductions
 part: 1
 minutes: 65
-needs: The five forms of rule in Module 1 and weakening
+needs: The five rules in Module 1 and weakening
 lead: Replace a temporary assumption by a proof. One carefully chosen example shows why a name may have to change first.
 goals:
   - Perform capture-free substitution in proof expressions

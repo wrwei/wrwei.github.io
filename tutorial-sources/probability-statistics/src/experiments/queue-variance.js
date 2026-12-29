@@ -1,7 +1,7 @@
 experiment('queue-variance', {
   title:t('Reallocate the eight late requests', '重新分配八个超时请求'),
   controls:[
-    {key:'joint',text:t('Late with queue 2, out of 32','32 个请求中队列长度为 2 且超时的个数'),min:0,max:8,initial:4,format:n=>n+'/32'},
+    {key:'joint',text:t('Late with two jobs waiting (of all 32)','32 个请求中队列长度为 2 且超时的个数'),min:0,max:8,initial:4,format:n=>n+'/32'},
     {key:'prediction',text:t('Prediction rule','预测规则'),initial:'group',options:[
       ['group',t('Each group mean','按各组均值')],
       ['constant',t('Overall mean','按总均值')],

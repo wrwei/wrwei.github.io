@@ -44,7 +44,7 @@ $$
 \pi_Z(z)=\pi_P(p(z))p(z)(1-p(z)).
 $$
 
-A uniform prior on the probability gives a logistic density on the log odds. A uniform prior on $[-L,L]$ in log odds gives density $1/(2Lp(1-p))$ on the corresponding probability interval and zero elsewhere. For a beta prior the transformed density is proportional to $p(z)^a(1-p(z))^b$. The extra powers come from the **Jacobian**.
+A uniform prior on the probability gives a logistic density on the log odds. For $L>0$, a uniform prior on $[-L,L]$ in log odds gives density $1/(2Lp(1-p))$ on the corresponding probability interval and zero elsewhere. For a beta prior the transformed density is proportional to $p(z)^a(1-p(z))^b$. The extra powers come from the **Jacobian**.
 
 The likelihood for fixed data merely composes with the inverse parameter map, $L_Z(z)=L_P(p(z))$. It is a density in the observed variable. Transform the parameter density with the Jacobian once. Updating on the probability scale and then transforming gives the same law as transforming the prior and updating on the log-odds scale.
 

@@ -40,7 +40,7 @@ experiment('latitude-transport',{
       +line(cx,cy,...tip,teal,3.3)+dot(cx,cy,3.5,teal)
       +pathLine([point(theta-7,r*.69),tip,point(theta+7,r*.69)],teal,3)
     const summary=distance===360?
-      t('The frame has returned. The two full-loop angles differ by '+(sign>0?'−':'')+'360° and point the same way.',
+      t('The frame has returned. Subtracting the cap angle from the frame angle gives '+(sign>0?'−':'')+'360°. Both angles give the same direction.',
         '标架已回到原状。连续转角减去有向球冠面积对应的角为 '+(sign>0?'−':'')+'360°，方向相同。')
       :distance===0?t('The initial arrow points south. Move the longitude control to begin.',
                      '初始箭头指向南。调整经度开始行进。')

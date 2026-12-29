@@ -17,9 +17,9 @@ for(const lang of ['en','zh']){
     ['AB','AC','CD',...(side?[]:['CE'])].forEach(([u,v])=>{const p=positions[u],q=positions[v];body+='<path d="M'+p.join(',')+'L'+q.join(',')+'" stroke="#2563eb" stroke-width="3"/>';});
     ['A','B','C','D',...(side?[]:['E'])].forEach(v=>{const p=positions[v];body+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="17" fill="'+(v==='E'?'#fff7ed':'#f0f9ff')+'" stroke="#2563eb"/>'+text(p[0],p[1]+6,v,18,'middle');});
   }
-  body+=text(380,309,zh?'其余顶点之间仍有路径。归纳基础是只有一个顶点、没有边的树。':'Remaining paths survive; base case: one vertex, zero edges.',17,'middle');
+  body+=text(380,309,zh?'其余顶点之间仍有路径。归纳基础是只有一个顶点、没有边的树。':'Paths between remaining vertices never use the deleted leaf.',17,'middle');
   write(2,zh?'删叶归纳':'Induction by leaf deletion',zh?'树有四条边 AB、AC、CD、CE。删去叶节点 E 及边 CE，剩下四个顶点和三条边，仍然连通且无环。':'A tree with edges AB, AC, CD, CE loses leaf E and edge CE, leaving four vertices and three edges, still connected and acyclic.',body,340);
-  body=text(380,30,zh?'按距离分层，沿父节点回溯得到边数最少的路径':'Distance layers: parent edges certify minimum edge counts',19,'middle');
+  body=text(380,30,zh?'按距离分层，沿父节点回溯得到边数最少的路径':'BFS parent paths use the fewest edges from the start',19,'middle');
   const p={A:[80,160],B:[255,100],C:[255,220],D:[430,160],E:[605,160],F:[670,290]};
   ['AB','AC','BD','CD','DE'].forEach(([u,v])=>body+='<path d="M'+p[u].join(',')+'L'+p[v].join(',')+'" stroke="'+(u==='C'?'#94a3b8':'#2563eb')+'" stroke-width="3"/>');
   Object.keys(p).forEach(v=>body+='<circle cx="'+p[v][0]+'" cy="'+p[v][1]+'" r="22" fill="#f0f9ff" stroke="#2563eb"/>'+text(p[v][0],p[v][1]+7,v,20,'middle'));
@@ -30,6 +30,6 @@ for(const lang of ['en','zh']){
   const nodes=[['idle,0,F',35,75],['waiting,1,F',285,75],['waiting,2,F',285,205],['idle,1,T',535,75],['idle,2,T',535,205],['idle,2,F',285,345]];
   nodes.forEach(([label,x,y],i)=>{body+=box(x,y,185,55,i===5?'#fff1f2':'#f0f9ff',i===5?'#be123c':'#2563eb')+text(x+92,y+34,label,18,'middle');});
   body+=arrow(225,102,275,102)+text(250,91,'send',14,'middle')+arrow(377,135,377,195)+text(405,170,'retry',15)+arrow(475,102,525,102)+text(500,90,'ack',14,'middle')+arrow(475,232,525,232)+text(500,220,'ack',14,'middle')+arrow(377,265,377,335)+text(405,298,zh?'错误 timeout':'faulty timeout',15);
-  body+='<path d="M315,260C200,320 200,190 285,220" fill="none" stroke="#15803d" stroke-width="2.5" marker-end="url(#arrow)"/>'+text(50,305,zh?'修复 timeout：保持 waiting':'Repair timeout: stay waiting',15)+text(380,438,zh?'红色状态不安全。绿色自环虽安全，却可能使系统一直等待。':'Red state is unsafe; a safe self-loop can still wait forever.',17,'middle');
+  body+='<path d="M315,260C200,320 200,190 285,220" fill="none" stroke="#15803d" stroke-width="2.5" marker-end="url(#arrow)"/>'+text(50,305,zh?'修复 timeout：保持 waiting':'Repair timeout: stay waiting',15)+text(380,438,zh?'红色状态不安全。绿色自环虽安全，却可能使系统一直等待。':'The red state is unsafe. The repaired loop can still wait forever.',17,'middle');
   write(4,zh?'重试协议的乘积状态':'Product states in the retry protocol',zh?'依次执行 send、retry、timeout，系统会在尚未收到确认时回到空闲状态。两次发送后都可通过 ack 进入对应的已确认状态。修复后，第二次超时仍保持等待状态。':'Send, retry, timeout reach unacknowledged idle. Acknowledgement reaches two acknowledged states; repaired timeout stays in the second waiting state.',body,465);
 }

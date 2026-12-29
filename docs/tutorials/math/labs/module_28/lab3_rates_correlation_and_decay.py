@@ -8,7 +8,7 @@ if __name__ == "__main__":
         w = start
         for _ in range(10):
             w -= eta*curvature*w
-        print(f"F=.5*10*w^2, eta={eta:.2f}: factor={1-eta*curvature:.2f}, w after10={w:.6f}, loss={.5*curvature*w*w:.6f}")
+        print(f"F=.5*10*w^2, eta={eta:.2f}: factor={1-eta*curvature:.2f}, w after 10 steps={w:.6f}, loss={.5*curvature*w*w:.6f}")
     gradients = [-2.,0.,2.,0.]
     mean = sum(gradients)/4
     variance = sum((g-mean)**2 for g in gradients)/4

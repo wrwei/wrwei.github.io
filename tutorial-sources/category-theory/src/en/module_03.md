@@ -120,7 +120,7 @@ Identities and composites act separately on the two coordinates, giving the func
 :::: exercise Composing translations {#ex-3-3} ★★★
 If $\eta:F\Rightarrow G$ and $\theta:G\Rightarrow H$, prove the components $\theta_A\circ\eta_A$ are natural. What are the identity components?
 ::: solution nocheck
-For $f:A\to B$ we get $H(f)\theta_A\eta_A=\theta_BG(f)\eta_A=\theta_B\eta_BF(f)$, writing juxtaposition for composition. The identity transformation of $F$ has components $1_{F(A)}$. These operations make functors from a small category into $\mathcal D$ into the objects of a category, with natural transformations as arrows.
+For $f:A\to B$ we get $H(f)\theta_A\eta_A=\theta_BG(f)\eta_A=\theta_B\eta_BF(f)$, writing juxtaposition for composition. The identity transformation of $F$ has components $1_{F(A)}$. For a small category $\mathcal C$, these operations define a category whose objects are functors $\mathcal C\to\mathcal D$ and whose arrows are natural transformations. The laws hold component by component in $\mathcal D$.
 :::
 ::::
 

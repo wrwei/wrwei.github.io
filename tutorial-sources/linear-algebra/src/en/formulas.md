@@ -49,7 +49,7 @@ same(A*R.upper_triangular_solve(Q.T*b),p)
 | Eigenpair | $A\mathbf v=\lambda\mathbf v$ for square $A$ and $\mathbf v\ne0$. The candidate values solve $\det(A-\lambda I)=0$. [Module 9](module_09_EN.html#eigenpairs) |
 | Diagonalisation | $A=PDP^{-1}$ when the columns of $P$ form an eigenbasis and $D$ stores the corresponding eigenvalues. [Module 9](module_09_EN.html#diagonalisation) |
 | Symmetric diagonalisation | $A=Q\Lambda Q^\mathsf T$ for real symmetric $A$ with orthonormal eigenvectors in $Q$. [Module 10](module_10_EN.html#spectral) |
-| Singular values | For $m\times n$ matrix $A$, use the square roots of the largest $\min(m,n)$ eigenvalues of $A^\mathsf TA$, with multiplicity. For $\sigma_i>0$, $\mathbf u_i=A\mathbf v_i/\sigma_i$. [Module 11](module_11_EN.html#svd) |
+| Singular values | For an $m\times n$ matrix $A$, use the square roots of the largest $\min(m,n)$ eigenvalues of $A^\mathsf TA$, with multiplicity. For $\sigma_i>0$, $\mathbf u_i=A\mathbf v_i/\sigma_i$. [Module 11](module_11_EN.html#svd) |
 | Condition number | $\kappa_2(A)=\sigma_{\max}/\sigma_{\min}$ for full column rank, and $\kappa_2(A^\mathsf TA)=\kappa_2(A)^2$. [Module 11](module_11_EN.html#sizes) |
 | Pseudoinverse | $A^+=\sum_{\sigma_i>0}\mathbf v_i\mathbf u_i^\mathsf T/\sigma_i$. It gives the minimum-norm least-squares coefficients $A^+\mathbf b$. [Module 11](module_11_EN.html#pseudoinverse) |
 | Truncation error | $\lVert A-A_k\rVert_F^2=\sum_{i>k}\sigma_i^2$ when $A_k$ keeps the first $k$ singular values. [Module 12](module_12_EN.html#low-rank) |

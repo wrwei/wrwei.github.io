@@ -13,7 +13,7 @@ lead: Read each definition with its domain in mind. Tangent vectors live at one 
 | Smooth structure | 光滑结构 | A maximal smooth atlas. |
 | Diffeomorphism | 微分同胚 | A smooth bijection with smooth inverse. |
 | Differential | 微分 | A linear map between tangent spaces induced by a smooth map at a point. |
-| Regular value | 正则值 | A value at all of whose preimages the differential is onto. |
+| Regular value | 正则值 | A target point $q$ such that the differential of the map is onto at every point mapping to $q$. |
 | Embedded submanifold | 嵌入子流形 | A subspace that locally becomes a coordinate slice. |
 
 ## Vectors and forms {#tangent}
@@ -36,7 +36,7 @@ lead: Read each definition with its domain in mind. Tangent vectors live at one 
 
 | English | 中文 | Meaning |
 |---|---|---|
-| Orientation | 定向 | A continuous choice of positive ordered bases up to positive determinant. |
+| Orientation | 定向 | A continuous choice, at each point, of which class of ordered bases counts as positive. |
 | Support | 支撑 | Closure of the set where the form or function is nonzero. |
 | Partition of unity | 单位分解 | Nonnegative functions adding to one on the region of interest, smooth and locally finite here. |
 | Boundary orientation | 边界定向 | The induced sign obtained by putting an outward vector before a boundary basis. |

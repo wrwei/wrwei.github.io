@@ -34,7 +34,7 @@ Boundedness gives $\norm{Tx-Ty}\le\norm T\norm{x-y}$, hence continuity everywher
 
 ## Find the sharp constant {#sharp}
 
-For the integration operator on the supremum norm, $\abs{(Vf)(t)}\le t\norm f_\infty\le\norm f_\infty$ gives $\norm V\le1$. The constant function $f=1$ has norm one and $Vf(t)=t$ also has norm one. Hence $\norm V=1$. The upper estimate protects all inputs. One carefully chosen input certifies sharpness.
+For the integration operator with the supremum norm on both spaces, $\abs{(Vf)(t)}\le t\norm f_\infty\le\norm f_\infty$ gives $\norm V\le1$. The constant function $f=1$ has norm one and $Vf(t)=t$ also has norm one. Hence $\norm V=1$. The upper estimate protects all inputs. One carefully chosen input certifies sharpness.
 
 Now differentiate. Let $D:C^1[0,1]\to C[0,1]$ send $f$ to $f'$, using the supremum norm on both spaces. The inputs $t^n$ have norm one, while the output norms are $n$. This linear map is unbounded. Equip the domain instead with $\norm f_{C^1}=\norm f_\infty+\norm{f'}_\infty$, and the same rule has operator norm at most one. The spaces and norms belong in every operator claim.
 

@@ -4,8 +4,8 @@
  * f′ and f″ are central differences (api.num.deriv, deriv2) on a grid of 1000 cells across the window.
  * A critical number is found where f′ changes sign between grid points (refined by bisection), or where
  * |f′| touches 0 without changing sign (refined by golden-section search); an inflection point where f″
- * changes sign. A point where f is undefined or not continuous (an asymptote, a jump) is a break, never an
- * extremum or an inflection point. Two sign charts under the graph give the signs of f′ and f″, and a
+ * changes sign. A point where f is undefined or not continuous (an asymptote, a jump) is marked as a break
+ * and excluded from the numerical tests. Two sign charts under the graph give the signs of f′ and f″, and a
  * slider moves a point along the curve, reading off f(x), f′(x) and f″(x). */
 CalcWidgets.register('shape-explorer', function (root, api) {
   var t = api.t, h = api.h, num = api.num
@@ -419,7 +419,7 @@ CalcWidgets.register('shape-explorer', function (root, api) {
     lines.push(t('Critical numbers: ', '临界点：') + (cr.length ? cr.join(', ') : t('none', '无')))
     var inf = A.infl.map(function (p) { return 'x ≈ ' + fx(p.x) })
     lines.push(t('Inflection points: ', '拐点：') + (inf.length ? inf.join(', ') : t('none', '无')))
-    if (A.breaks.length) lines.push(t('Not defined or not continuous at: ', '无定义或不连续之处：') + A.breaks.map(function (p) { return 'x ≈ ' + fx(p.x) }).join(', ') + t(' (no extremum or inflection point can be there)', '（这些点不可能是极值点或拐点）'))
+    if (A.breaks.length) lines.push(t('Not defined or not continuous at: ', '无定义或不连续之处：') + A.breaks.map(function (p) { return 'x ≈ ' + fx(p.x) }).join(', ') + t(' (at a discontinuity, check whether f is defined and has an extremum there)', '（这些点不可能是极值点或拐点）'))
     if (A.gaps.length) lines.push(t('Undefined on part of the window.', '在窗口的一部分上无定义。'))
     return lines.join('\n')
   }

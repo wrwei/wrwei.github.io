@@ -3,7 +3,7 @@ title: Estimation and risk
 part: 2
 minutes: 110
 needs: Modules 1–3, conditional expectation and squared error
-lead: How often will tomorrow's count be zero? Use conditioning and completeness to build a best unbiased estimator, then ask how allowing bias changes the choice.
+lead: What is the probability of recording no faults tomorrow? Use conditioning and completeness to build a best unbiased estimator, then ask how allowing bias changes the choice.
 goals:
   - Compare estimators by risk over a model
   - Construct a uniformly minimum variance unbiased estimator by conditioning
@@ -103,7 +103,7 @@ $$
 A rule attaining the rightmost infimum is a **Bayes rule** for this prior. If it has constant risk, the inequalities become equalities for that rule. No competitor can improve its worst risk. We can search for a prior to make the proof work without claiming the physical parameter was actually drawn from it.
 
 ::: example Construct a constant-risk Bayes rule
-Choose a prior density proportional to $p^{a-1}(1-p)^{a-1}$ for $a>0$. Multiplying by the binomial likelihood gives a posterior density proportional to $p^{k+a-1}(1-p)^{n-k+a-1}$ given $K=k$. Under squared error the conditional mean minimises conditional loss by the same square expansion used above. For this beta density it gives
+Choose a prior density proportional to $p^{a-1}(1-p)^{a-1}$ for $a>0$. Multiplying by the binomial likelihood gives a posterior density proportional to $p^{k+a-1}(1-p)^{n-k+a-1}$ given $K=k$. Under squared error the posterior mean minimises expected loss given the data by the same square expansion used above. For this beta density it gives
 
 $$
 D_a(K)=\frac{K+a}{n+2a}.

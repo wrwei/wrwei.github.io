@@ -12,7 +12,7 @@ goals:
 
 ## A batch arrives without a label {#joint}
 
-Imagine a workshop with two line settings. Under setting $A$ an item is defective with probability $p_A=0.05$. Under $B$ this probability is $p_B=0.20$. A single setting governs the whole batch. Conditional on it, the ten inspected items are independent and have that same defect probability. Three quarters of batches are believed to use $A$, so assign $P(A)=3/4$ and $P(B)=1/4$. All workshop records in this course are synthetic.
+Imagine a workshop with two line settings. Under setting $A$ an item is defective with probability $p_A=0.05$. Under $B$ this probability is $p_B=0.20$. A single setting governs the whole batch. Given the setting, the ten inspected items and any further items from this batch have independent defect indicators with the same defect probability. Three quarters of batches are believed to use $A$, so assign $P(A)=3/4$ and $P(B)=1/4$. All workshop records in this course are synthetic.
 
 Let $K$ count the defective items. The **prior** records what is assumed about the setting before these observations. The **sampling model** records what we expect to observe conditional on the setting. For $h\in\{A,B\}$ these two parts determine the joint distribution
 

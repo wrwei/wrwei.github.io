@@ -1,6 +1,6 @@
 ---
 title: Matrix Lie Groups
-lead: A rotation matrix, a quaternion and a velocity field can describe the same motion. Move between these descriptions, see how noncommuting motions produce a bracket and reconstruct the axis of a turning screw.
+lead: A rotation matrix and a unit quaternion can describe the same rotation. An angular velocity field tells us how that rotation evolves. Move between these descriptions, see how noncommuting motions produce a bracket and reconstruct the axis of a turning screw.
 ---
 
 ## Start at the identity {#start}

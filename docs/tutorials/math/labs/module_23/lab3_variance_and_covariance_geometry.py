@@ -17,7 +17,7 @@ if __name__ == "__main__":
     centered = [[row[i]-mean[i] for i in range(2)] for row in data]
     covariance = [[sum(row[i]*row[j] for row in centered)/n for j in range(2)] for i in range(2)]
     principal, orthogonal = [2/sqrt(5), 1/sqrt(5)], [-1/sqrt(5), 2/sqrt(5)]
-    print("AI geometry (Modules12/14): covariance uses denominator N, training mean only")
+    print("AI geometry (Modules 12 and 14): covariance uses denominator N, training mean only")
     print("mean:", mean, "covariance:", covariance)
     for name, direction, eigenvalue in (("principal", principal, 3.125), ("orthogonal", orthogonal, 0.)):
         scores = [sum(row[i]*direction[i] for i in range(2)) for row in centered]

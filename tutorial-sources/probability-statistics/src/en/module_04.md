@@ -112,14 +112,14 @@ $$
 Keep the fast-to-slow probability at 25%. Change the recovery probability from 0% to 100% and compare the two traces. Which trace stays fixed? Finally set both probabilities to 100% to see a period-two chain.
 :::
 
-The gap is the probability that the service slowed earlier and is fast again at minute $n$. Recovery cannot change whether the **first** visit has already occurred. When $a=b=0$ both states are absorbing and any starting distribution is stationary. Starting fast we never visit the slow state, so the first-step equation for a finite mean would read $h_F=1+h_F$. Before solving such equations, check that reaching the target has finite mean. [Stochastic Processes](../stochastic-processes/module_02_EN.html#equations) gives a block argument and a counterexample.
+The gap between the two probabilities is the chance that the service slowed earlier and is fast again at minute $n$. Recovery cannot change whether the **first** visit has already occurred. When $a=b=0$ both states are absorbing and any starting distribution is stationary. Starting fast we never visit the slow state, so the first-step equation for a finite mean would read $h_F=1+h_F$. Before solving such equations, check that reaching the target has finite mean. [Stochastic Processes](../stochastic-processes/module_02_EN.html#equations) gives a block argument and a counterexample.
 
 ## Exercises {#exercises}
 
 :::: exercise Returning rather than hitting {#ex-4-1} ★
 Starting in $S$, find the expected number of steps until the next visit to $S$ at a strictly positive time.
 ::: solution
-Always pay one step. With probability $1/2$ we are now fast and need four further steps on average. Otherwise we have returned. The mean is $1+(1/2)4=3$.
+The first transition always takes one step. With probability $1/2$ we are now fast and need four further steps on average. Otherwise we have returned. The mean is $1+(1/2)4=3$.
 ```check
 same(1+P_[1,0]*4,3)
 ```

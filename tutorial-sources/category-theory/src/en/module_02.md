@@ -24,7 +24,7 @@ $$
 g=g\circ1_B=g\circ(f\circ h)=(g\circ f)\circ h=1_A\circ h=h.
 $$
 
-Thus a two-sided inverse is unique. In $\mathbf{Set}$ the isomorphisms are exactly the bijections. An inverse forces injectivity by applying it to equal outputs, and gives a preimage for every element of the target. Conversely each target of a bijection has a unique preimage, defining the required inverse.
+Thus a two-sided inverse is unique. In $\mathbf{Set}$ the isomorphisms are exactly the bijections. An inverse forces injectivity by applying it to equal outputs, and gives a preimage for every element of the target. Conversely, each element of the target of a bijection has a unique preimage, defining the required inverse.
 
 ## What if the inverse is unavailable? {#cancel}
 

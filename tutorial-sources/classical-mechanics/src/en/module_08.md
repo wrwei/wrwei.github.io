@@ -63,7 +63,7 @@ for $ns\le T$. Halving the step should reduce an error with nonzero leading quad
 
 ## A reproducible experiment {#experiment}
 
-::: compute Refine once, then extend the horizon
+::: compute Halve the step repeatedly, then extend the horizon
 The columns are steps per period, periods elapsed, final position error, largest sampled energy error and a pass flag for absolute angular momentum error below $10^{-11}$. Python complex numbers encode planar vectors. The imaginary part of $\overline q v$ is the signed cross product.
 ```python
 from math import pi, sqrt

@@ -22,7 +22,7 @@ if __name__ == "__main__":
     residual = y[train]-design[train]@fitted
     sigma2 = residual@residual/(len(train)-2)
     covariance = sigma2*np.linalg.solve(design[train].T@design[train], np.eye(2))
-    print("NumPy baseline1.26.4; seed26027; fixed160 training /80 test observations")
+    print("NumPy baseline 1.26.4, seed 26027, fixed split of 160 training and 80 test observations")
     print(f"OLS rank={rank}; intercept={fitted[0]:.6f}; slope={fitted[1]:.6f}")
     print(f"estimated coefficient SEs={np.sqrt(np.diag(covariance)).round(6).tolist()}; residual variance={sigma2:.6f}")
     print(f"normal equation residual max={np.max(np.abs(design[train].T@residual)):.3e}; held-out MSE={np.mean((y[test]-design[test]@fitted)**2):.6f}")

@@ -69,7 +69,7 @@ $$
 ::: proof
 For terms the statement about equal values follows by induction. The variable $x$ receives $d$ either way, other variables and constants retain their values, and functions applied to equal argument lists return equal values. This proves the formula equivalence for atoms. Connectives combine the same truth values on both sides.
 
-For a quantifier binding $x$, no substitution enters its body and the quantifier overwrites the assignment to $x$. For a different binder $z$, use a fresh name absent from $t$. Updating $z$ cannot change $d$, and updating $x$ and $z$ commutes. Apply the induction hypothesis to the body for each candidate value of $z$. The universal and existential tests therefore agree on the two sides.
+For a quantifier binding $x$, no substitution enters its body and the quantifier overwrites the assignment to $x$. For a different binder $z$, use a fresh name absent from $t$. Updating $z$ cannot change $d$, and the updates to $x$ and $z$ commute. Apply the induction hypothesis to the body for each candidate value of $z$. The universal and existential tests therefore agree on the two sides.
 :::
 
 ::: compute Exhaust the two quantifier orders

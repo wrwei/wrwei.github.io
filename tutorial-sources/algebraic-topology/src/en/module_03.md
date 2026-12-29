@@ -51,16 +51,16 @@ Conversely, if the winding numbers agree, the two lifts from zero have identical
 The map $[\alpha]\mapsto w(\alpha)$ gives an isomorphism $\pi_1(S^1,1)\cong\mathbb Z$ under addition.
 :::
 ::: proof
-We proved well-definedness and injectivity. For each integer $n$, the loop $t\mapsto p(nt)$ lifts to $nt$, so every integer occurs. For a concatenation, follow the first lift and then the second lift shifted up by the first lift's endpoint. The shift is an integer so the projection stays unchanged. The final height is the sum.
+The two directions above show that the map is well defined and injective. For each integer $n$, the loop $t\mapsto p(nt)$ lifts to $nt$, so every integer occurs. For a concatenation, follow the first lift and then the second lift translated by the first lift's endpoint. The shift is an integer so the projection stays unchanged. The final height is the sum.
 :::
 
 ## A missing retraction {#disk}
 
-The punctured plane deformation retracts onto $S^1$, so its fundamental group is also infinite cyclic. The closed disk $D^2$ is convex, hence has trivial fundamental group. A retraction $D^2\to S^1$ onto its boundary would make the inclusion injective on fundamental groups by [Module 2](module_02_EN.html#induced). An infinite cyclic group cannot inject into the trivial group. Therefore no such retraction exists.
+The circle $S^1$ is a deformation retract of the punctured plane, so its fundamental group is also infinite cyclic. The closed disk $D^2$ is convex, hence has trivial fundamental group. A retraction $D^2\to S^1$ onto its boundary would make the inclusion injective on fundamental groups by [Module 2](module_02_EN.html#induced). An infinite cyclic group cannot inject into the trivial group. Therefore no such retraction exists.
 
 ## Reconstructing a loop from samples {#sampling}
 
-Take $\alpha(t)=p(kt)$ with integer $k$. Suppose only the positions at $t=j/n$, $j=0,\ldots,n$, are given. For any integer $m$ the loop $p((k+mn)t)$ gives exactly these positions, since at a sample its angle differs by the integer $mj$. If the true motion is known to follow a constant angular speed and $|k|/n<1/2$, joining each pair by the shorter arc recovers the motion. Without that bound it can lose whole turns.
+Take $\alpha(t)=p(kt)$ with integer $k$. Suppose only the positions at $t=j/n$, $j=0,\ldots,n$, are given. For any integer $m$ the loop $p((k+mn)t)$ gives exactly these positions, since at a sample its angle differs by the integer $mj$. If the true motion is known to have constant angular velocity and $|k|/n<1/2$, joining each pair by the shorter arc recovers the motion. Without that bound it can lose whole turns.
 
 ::: widget name=sampled-winding
 Compare the true lift with a lift made by joining consecutive samples along shortest arcs. Start at three turns and four intervals. Predict what will happen at six intervals and then at seven. What changes if you reverse the motion?

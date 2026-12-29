@@ -18,7 +18,7 @@ Write $A\subseteq B$ if every $x\in A$ also belongs to $B$. Proving $A=B$ by two
 
 ## Which collections exist? {#construction}
 
-We work in classical set theory. We assume the natural numbers $\mathbb N=\{0,1,2,\ldots\}$ and the usual set axioms. Here are four particular permissions we will use. They are assumptions about existence, and each has a different input.
+We work in classical set theory. We assume the natural numbers $\mathbb N=\{0,1,2,\ldots\}$ and the usual set axioms. Here are four set constructions we will use. They are assumptions about existence, and each has a different input.
 
 - **Pairing** gives $\{a,b\}$ for sets $a,b$. Taking $a=b$ produces a singleton.
 - **Union** gives $\bigcup F$, whose members belong to at least one member of $F$.

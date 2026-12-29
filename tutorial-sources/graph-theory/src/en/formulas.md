@@ -3,9 +3,9 @@ title: Graph invariants and useful bounds
 lead: Check whether the graph must be connected, simple, planar or a tree before applying each result.
 ---
 
-## Distances and independent edges {#structure}
+## Distances, cycles and cuts {#structure}
 
-In an undirected unweighted graph, [distance layers](module_01_EN.html#layers) from a root satisfy $|d(u)-d(v)|\le1$ on every reachable edge. For a nonbipartite graph the shortest odd cycle length is the minimum of $2d(u)+1$ over roots and reachable edges with $d(u)=d(v)$.
+In an undirected unweighted graph, [distance layers](module_01_EN.html#layers) from a root satisfy $|d(u)-d(v)|\le1$ on every reachable edge. For a simple nonbipartite graph the length of a shortest odd cycle is the minimum of $2d(u)+1$ over roots and reachable edges with $d(u)=d(v)$.
 
 For a [tree](module_02_EN.html#diameter) with diameter endpoints $a,b$,
 

@@ -52,7 +52,7 @@ Cut the first with the third on $A$, obtaining $\Gamma,B,\Pi\Rightarrow\Delta,\L
 This reduction relies on the cut formula being introduced at the last step of each proof. Other cases require additional work in a fully local proof of elimination. Our semantic argument has already covered them for the stated calculus.
 
 ::: compute How many copies of the background?
-To isolate the cost of this pattern, imagine splitting a conjunction of $n$ atoms by this method before contracting the duplicated backgrounds. Each leaf carries its own copy of the left proof’s background. A balanced binary grouping limits depth but leaves $n$ copies.
+To isolate the cost of this pattern, imagine splitting a conjunction of $n$ atoms by this method before contracting the duplicated backgrounds. Each leaf carries its own copy of the left proof’s background. A balanced binary grouping limits depth but leaves $n$ copies. In the example, the background contains three formula occurrences, so each extra copy adds three occurrences.
 ```python
 def split_cost(n):
     if n == 1:

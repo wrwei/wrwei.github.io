@@ -60,7 +60,7 @@ same(diff(y_[1],t).subs(t,log(2)/2),0)
 :::
 
 ::: compute Separate the time scales
-The last column gives $v/u$. Both temperatures approach ambient, but their difference vanishes faster than their mean.
+The last column gives $v/u$, the ratio of the two excess temperatures. Both approach zero, and their difference decays faster than their mean.
 ```python
 from math import exp
 

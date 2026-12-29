@@ -12,7 +12,7 @@ goals:
 
 ## From vertices to edges {#barycentric}
 
-Let $T=[p_0,p_1,p_2]$ be a nondegenerate counterclockwise triangle in the plane with area $S$. Its **barycentric coordinates** are affine functions $\lambda_i$ equal to one at $p_i$ and zero at the other two vertices. They exist uniquely by invertibility of the two edge directions. The identities
+Let $T=[p_0,p_1,p_2]$ be a nondegenerate counterclockwise triangle in the plane with area $S$. Its **barycentric coordinates** are affine functions $\lambda_i$ equal to one at $p_i$ and zero at the other two vertices. The matrix with columns $p_1-p_0$ and $p_2-p_0$ is invertible, so each point has a unique pair of coordinates $\lambda_1,\lambda_2$ relative to $p_0$. Set $\lambda_0=1-\lambda_1-\lambda_2$. The identities
 $$
 \sum_i\lambda_i=1,\qquad x=\sum_i\lambda_i(x)p_i
 $$
@@ -70,7 +70,7 @@ $$
 For a uniform Lipschitz bound $L$ and triangles with $h/b$ uniformly bounded this guarantees first-order accuracy in $h$. If elements become very thin this estimate alone can lose its force.
 
 ::: compute Recover an average curl
-Scale the reference triangle to legs of length $s$. Take $\alpha=x^2\,dy$. Only its diagonal edge contributes. Integrate along it with Simpson's rule, exact for a quadratic. Compare the reconstructed curl to $2x$ at the centroid and at the far vertex.
+Scale the reference triangle to legs of length $s$. Take $\alpha=x^2\,dy$. Only its diagonal edge contributes. Integrate along it with Simpson's rule, exact for a quadratic. Compare the reconstructed curl to $2x$ at the centroid and at the vertex $(s,0)$.
 ```python
 from fractions import Fraction as F
 
@@ -97,7 +97,7 @@ The average of an affine scalar on a triangle equals its value at the centroid. 
 :::: exercise Write the first basis form {#ex-7-1} ★
 On the reference triangle compute $w_{01}$ and $d w_{01}$.
 ::: solution
-With $\lambda_0=1-x-y$ and $\lambda_1=x$ we get $w_{01}=(1-y)\,dx+x\,dy$ and $d w_{01}=2\,dx\wedge dy$. Its derivative integrates to one on the half-unit area.
+With $\lambda_0=1-x-y$ and $\lambda_1=x$ we get $w_{01}=(1-y)\,dx+x\,dy$ and $d w_{01}=2\,dx\wedge dy$. Its derivative integrates to one over the triangle of area $1/2$.
 ```check
 a,b=1-x-y,x
 P,Q=a*diff(b,x)-b*diff(a,x),a*diff(b,y)-b*diff(a,y)

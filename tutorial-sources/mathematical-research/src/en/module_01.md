@@ -63,7 +63,7 @@ Can $n$ be arbitrarily large if $d$ and $f$ stay fixed? This is a useful next qu
 
 ## Start a research notebook {#notebook}
 
-On one page record your conventions, the existence question, two drawings that force different answers to an earlier conjecture, one proved inequality and a still unresolved case. Label each entry as a question, computation, conjecture or proof. Leave the rejected conjecture visible. It records why the current question has the quantifier it does.
+On one page record your conventions, the existence question, two drawings that together refute an earlier conjecture, one proved inequality and a still unresolved case. Label each entry as a question, computation, conjecture or proof. Leave the rejected conjecture visible. It records why the current question has the quantifier it does.
 
 ## Exercises {#exercises}
 

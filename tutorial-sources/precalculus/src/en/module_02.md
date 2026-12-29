@@ -43,7 +43,7 @@ $$
 The roots of $ax^2+bx+c=0$ therefore satisfy $(2ax+b)^2=D$. The sign of $D$, the **discriminant**, gives three cases.
 
 * If $D<0$ there is no real root, since a real square cannot be negative.
-* If $D=0$ the only root is $-b/(2a)$. Both factors coincide.
+* If $D=0$ the only root is $-b/(2a)$. The polynomial is $a(x+b/(2a))^2$, so this is a repeated root.
 * If $D>0$, take both signs of the square root. Then $2ax+b=\pm\sqrt D$.
 
 For $D\ge0$ this gives the quadratic formula
@@ -76,7 +76,7 @@ The continuous upper bound remains valid. The best attainable area has fallen to
 
 ## Why a root gives a factor {#factor}
 
-For any real $r$ and integer $n\ge1$ the product below cancels in adjacent pairs after expansion.
+For any real $r$ and integer $n\ge1$ all the intermediate terms cancel in pairs when we expand the product on the right.
 
 $$
 x^n-r^n=(x-r)\sum_{j=0}^{n-1}x^{n-1-j}r^j.

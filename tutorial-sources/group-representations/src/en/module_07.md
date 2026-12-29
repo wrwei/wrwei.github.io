@@ -77,7 +77,7 @@ U\otimes U\simeq\mathbf1\oplus\varepsilon\oplus U.
 $$
 
 ::: compute Build both subspaces as matrices
-In the basis $e_0-e_2,e_1-e_2$ of the triangle standard representation, the rotation and reflection have the matrices below. For columns $(a,c)$ and $(b,d)$, track the new coefficients of the two diagonal tensors and the symmetric off-diagonal tensor.
+In the basis $e_0-e_2,e_1-e_2$ of the triangle standard representation, the code lists the matrices for the identity, reflection and rotation, in that order. For columns $(a,c)$ and $(b,d)$, track the new coefficients of the two diagonal tensors and the symmetric off-diagonal tensor.
 ```python
 actions = [[[1,0],[0,1]], [[1,0],[-1,-1]], [[-1,-1],[1,0]]]
 for A in actions:

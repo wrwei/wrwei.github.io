@@ -3,7 +3,7 @@ title: Hitting times and returns
 part: 1
 minutes: 90
 needs: Module 1, geometric series and elementary recurrences
-lead: Time how long a buffer takes to fill. A walk on an infinite line then shows how certain return can coexist with an infinite mean wait.
+lead: Time how long a buffer takes to fill. A walk on the integers then shows how a return can be almost sure even when the mean wait is infinite.
 goals:
   - Specify when the clock starts and which visits count
   - Solve a first-step system and justify that the answer is finite
@@ -119,10 +119,10 @@ p v_{i+1}+q v_{i-1}
 = L u_i-p(i+1)-q(i-1)=v_i-(p-q).
 $$
 
-Divide by $p-q$. The resulting equation has the unit time charge and zero boundary values of the mean exit time problem, so uniqueness gives $e_i=(L u_i-i)/(p-q)$. The numerator and denominator can both be negative. For the fair walk this expression is $0/0$ and we use the earlier quadratic.
+Divide by $p-q$. The resulting equation adds one step in the interior and has zero boundary values, just like the equation for mean exit time, so uniqueness gives $e_i=(L u_i-i)/(p-q)$. The numerator and denominator can both be negative. For the fair walk this expression is $0/0$ and we use the earlier quadratic.
 
 ::: widget name=exit-race
-Start at 4 with $L=10$. Sweep $p$ from 0.35 to 0.65. Does increasing the chance of an upper exit always shorten the wait? Then set $p=1/2$ and double the interval length with the starting fraction held fixed.
+Set $L=10$ and the initial fraction $i/L=0.4$, so the walk starts at 4. Sweep $p$ from 0.35 to 0.65. Does increasing the chance of an upper exit always shorten the wait? Then set $p=1/2$ and double the interval length with the starting fraction held fixed.
 :::
 
 At $p=0.4$ the walk usually exits through the nearby lower wall. Raising $p$ to $0.5$ lengthens the average wait. At $p=0.65$ the drift towards the upper wall is strong enough to make the mean shorter again. In the fair case, doubling both $L$ and $i$ multiplies $i(L-i)$ by four while leaving $i/L$ unchanged.

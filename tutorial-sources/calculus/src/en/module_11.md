@@ -1,11 +1,11 @@
 ---
 title: Techniques of integration
 part: 3
-lead: Integrate products, powers of trigonometric functions, square roots of quadratics and rational functions, by parts, with identities, with trigonometric substitutions and with partial fractions. You will also learn to choose a method, to check a computer's answer, to recognise integrands with no elementary antiderivative, and to bound the error of a numerical approximation when the integrand has the required derivatives.
+lead: Choose between integration by parts, trigonometric identities, substitutions and partial fractions. Learn to check an antiderivative, recognise when no elementary one exists and bound numerical errors for sufficiently smooth integrands.
 minutes: 270
 needs: Modules 1 to 10, especially the product and chain rules (Module 5), the derivatives of Modules 5 and 6, and antiderivatives and substitution (Module 10)
 goals:
-  - Integrate by parts, choosing $u$ and $dv$, repeatedly or in a table, in definite integrals and to derive reduction formulas
+  - Choose $u$ and $dv$ for integration by parts, repeat the method using a table, and apply it to definite integrals and reduction formulas
   - Integrate powers of sines, cosines, tangents and secants with identities and substitutions
   - Evaluate integrals containing $\sqrt{a^2 - x^2}$, $\sqrt{a^2 + x^2}$ or $\sqrt{x^2 - a^2}$ by trigonometric substitution, and return to $x$ with a triangle
   - Integrate rational functions by long division and partial fractions
@@ -952,7 +952,7 @@ same(apart(1/(x**2 - 2), x, extension=sqrt(2)), (1/(2*sqrt(2)))*(1/(x - sqrt(2))
 
 ## A strategy for integration {#strategy}
 
-Differentiation is mechanical: the rules of Modules 4 to 6 differentiate every formula built from the catalogue of Module 1. Integration is not. No set of rules always works, the same integrand may give way to several methods, and some integrands give way to none (Section 11.6). What you have is a toolbox and a checklist.
+For a product, quotient or composition of differentiable functions, the form of the expression usually tells you which differentiation rule to use. When integrating, you often have a choice of methods. Sometimes several work, and sometimes no elementary antiderivative exists (Section 11.6). The following checklist will help you choose a starting point.
 
 ::: keyidea
 **A strategy for integration.**
@@ -1389,7 +1389,7 @@ The three points give $y_0 = Ah^2 - Bh + C$, $y_1 = C$ and $y_2 = Ah^2 + Bh + C$
 
 $$\frac{h}{3}\big(y_0 + 4y_1 + y_2\big).$$
 
-Such a parabola always exists: $C = y_1$, $B = \tfrac{y_2 - y_0}{2h}$ and $A = \tfrac{y_0 - 2y_1 + y_2}{2h^2}$ (a straight line if $A = 0$). The area depends only on the three heights and the spacing $h$, so it is the same for any three equally spaced points, wherever they are on the $x$-axis: sliding the picture sideways does not change it. Now cut $[a, b]$ into an even number $n$ of subintervals, pass a parabola through the points of the graph above $x_0$, $x_1$ and $x_2$, another through those above $x_2$, $x_3$ and $x_4$, and so on, and add up the areas under them (Figure 11.5, left).
+Such a parabola always exists: $C = y_1$, $B = \tfrac{y_2 - y_0}{2h}$ and $A = \tfrac{y_0 - 2y_1 + y_2}{2h^2}$ (a straight line if $A = 0$). The signed area depends only on the three heights and the spacing $h$. Sliding all three points horizontally by the same amount leaves the signed area unchanged. Now cut $[a, b]$ into an even number $n$ of subintervals, pass a parabola through the points of the graph above $x_0$, $x_1$ and $x_2$, another through those above $x_2$, $x_3$ and $x_4$, and so on, and add up the areas under them (Figure 11.5, left).
 
 ```check
 Ap, Bp, Cp, hp, y0p, y1p, y2p = symbols('A B C h y_0 y_1 y_2'); par = Ap*x**2 + Bp*x + Cp
@@ -1401,7 +1401,7 @@ same(integrate(par.subs(x, x - cs_), (x, cs_ - hp, cs_ + hp)), integrate(par, (x
 ```
 
 ::: definition Simpson's rule
-Let $n$ be even, $\Delta x = \tfrac{b - a}{n}$ and $x_i = a + i\,\Delta x$. **Simpson's rule** with $n$ subintervals is
+Let $n$ be a positive even integer, $\Delta x = \tfrac{b - a}{n}$ and $x_i = a + i\,\Delta x$. **Simpson's rule** with $n$ subintervals is
 
 $$\begin{aligned} S_n = \frac{\Delta x}{3}\big[&f(x_0) + 4f(x_1) + 2f(x_2) \\ &+ 4f(x_3) + \dots + 2f(x_{n-2}) \\ &+ 4f(x_{n-1}) + f(x_n)\big]. \end{aligned}$$
 :::
@@ -1467,7 +1467,7 @@ Let $f^{(4)}$ be continuous on $[a, b]$, and let $K$ be a number with $\abs{f^{(
 $$\abs{E_S} \le \frac{K(b - a)^5}{180n^4}.$$
 :::
 
-The proof uses the idea of the Going deeper box with a longer calculation, and this series omits it. The bound agrees with Theorem 11.9: for a cubic, $f^{(4)} = 0$, so $K = 0$ and the error is 0. It shrinks like $\tfrac{1}{n^4}$: doubling $n$ divides it by $2^4 = 16$, and for a smooth $f$ the error itself usually falls by about the same factor, as the Compute it box below shows. For $\ln 2$, $f^{(4)}(x) = \tfrac{24}{x^5} \le 24$ on $[1, 2]$, and $\tfrac{24}{180n^4} \le 10^{-6}$ needs $n^4 \ge 133{,}334$, that is, $n \ge 19.11$. With $n$ even, $n = 20$ suffices: twenty subintervals, where the trapezoidal rule needed 409.
+The proof extends the argument in the Going deeper box and is omitted here. For a cubic, $f^{(4)} = 0$, so we can take $K = 0$ and recover Theorem 11.9. In general the bound is proportional to $\tfrac{1}{n^4}$. Doubling $n$ divides this bound by $2^4 = 16$, and for a smooth $f$ the error itself usually falls by about the same factor, as the Compute it box below shows. For $\ln 2$, $f^{(4)}(x) = \tfrac{24}{x^5} \le 24$ on $[1, 2]$, and $\tfrac{24}{180n^4} \le 10^{-6}$ requires $n \ge (24 \times 10^6/180)^{1/4} \approx 19.11$. With $n$ even, $n = 20$ suffices: twenty subintervals, where the trapezoidal rule needed 409.
 
 ```check
 same(diff(1/x, x, 4), 24/x**5); same(maximum(24/x**5, x, Interval(1, 2)), 24); same(diff(24/x**5, x), -120/x**6); same((24/x**5).subs(x, 1), 24)
@@ -1594,13 +1594,13 @@ Three slips with Simpson's rule. **(1)** It needs an even number of subintervals
 
 ## What you learned {#summary}
 
-- **Integration by parts** reverses the product rule: $\int u\,dv = uv - \int v\,du$, and $\int_a^b f g'\,dx = \big[fg\big]_a^b - \int_a^b f'g\,dx$ for definite integrals. Choose $u$ to get simpler when differentiated (LIATE is a rough guide) and $dv$ to be integrable. Repeat it, organise the rounds in a table, solve for an integral that comes back ($\int e^x\sin x\,dx$), or derive a reduction formula ($\int \sin^n x\,dx$).
+- **Integration by parts** reverses the product rule: $\int u\,dv = uv - \int v\,du$, and $\int_a^b f g'\,dx = \big[fg\big]_a^b - \int_a^b f'g\,dx$ for definite integrals. Choose $u$ to get simpler when differentiated (LIATE is a rough guide) and $dv$ so that you can find $v$. Repeat it, organise the rounds in a table, solve for an integral that comes back ($\int e^x\sin x\,dx$), or derive a reduction formula ($\int \sin^n x\,dx$).
 - **Trigonometric integrals**: for $\sin^m x\cos^n x$, save one factor of an odd power and substitute, or use the half-angle identities $\sin^2 x = \tfrac12(1 - \cos 2x)$ and $\cos^2 x = \tfrac12(1 + \cos 2x)$; for $\tan^m x\sec^n x$, save $\sec^2 x$ or $\sec x\tan x$. $\int \sec x\,dx = \ln\abs{\sec x + \tan x} + C$.
 - **Trigonometric substitution**: $x = a\sin\theta$, $a\tan\theta$ or $a\sec\theta$ removes $\sqrt{a^2 - x^2}$, $\sqrt{a^2 + x^2}$ or $\sqrt{x^2 - a^2}$; on the ranges of $\theta$ in the table the square roots need no absolute value signs (the secant row is for $x \ge a$), and a right triangle takes the answer back to $x$. It gives the areas $\pi r^2$ of a disc and $\pi ab$ of an ellipse.
-- **Partial fractions**: divide first if the rational function is improper; then write it as a sum of terms $\dfrac{A}{(x - r)^j}$ and $\dfrac{Bx + C}{(x^2 + px + q)^j}$. The cover-up method finds the coefficients of distinct linear factors, because multiplying by $x - r$ and letting $x \to r$ isolates them.
+- **Partial fractions**: divide first if the rational function is improper. Decompose the proper fraction that remains into terms of the form $\dfrac{A}{(x - r)^j}$ and $\dfrac{Bx + C}{(x^2 + px + q)^j}$. The cover-up method finds the coefficients of distinct linear factors, because multiplying by $x - r$ and letting $x \to r$ isolates them.
 - **Strategy**: simplify, substitute, classify (parts, trigonometric, substitution, partial fractions, roots), try again. Check every antiderivative by differentiating it.
-- **By computer**: SymPy's antiderivatives may differ from yours by a constant, drop absolute values or use complex logarithms; differentiate to check. **Elementary** functions need not have elementary antiderivatives: by Liouville's theorem (quoted here, not proved) $e^{-x^2}$, $\tfrac{\sin x}{x}$ and $\tfrac{1}{\ln x}$ have none, and their antiderivatives are named by integrals: $\operatorname{erf}$, $\operatorname{Si}$, $\operatorname{Li}$.
-- **Numerical integration**: the midpoint rule $M_n$, the trapezoidal rule $T_n = \tfrac12(L_n + R_n)$ and Simpson's rule $S_n$ ($n$ even, weights $1, 4, 2, \dots, 4, 1$). With $\abs{f''} \le K$, $\abs{E_T} \le \tfrac{K(b - a)^3}{12n^2}$ and $\abs{E_M} \le \tfrac{K(b - a)^3}{24n^2}$; with $\abs{f^{(4)}} \le K$, $\abs{E_S} \le \tfrac{K(b - a)^5}{180n^4}$. Doubling $n$ divides the errors by about 4, 4 and 16; Simpson's rule is exact for cubics; concavity gives the signs of $E_T$ and $E_M$.
+- **By computer**: SymPy's antiderivatives may differ from yours by a constant, drop absolute values or use complex logarithms; differentiate to check. **Elementary** functions need not have elementary antiderivatives: by Liouville's theorem (quoted here, not proved) $e^{-x^2}$, $\tfrac{\sin x}{x}$ and $\tfrac{1}{\ln x}$ have none, and corresponding antiderivatives are $\tfrac{\sqrt\pi}{2}\operatorname{erf} x$, $\operatorname{Si} x$ and, for $x > 1$, $\operatorname{Li} x$.
+- **Numerical integration**: the midpoint rule $M_n$, the trapezoidal rule $T_n = \tfrac12(L_n + R_n)$ and Simpson's rule $S_n$ ($n$ even, weights $1, 4, 2, \dots, 4, 1$). With $\abs{f''} \le K$, $\abs{E_T} \le \tfrac{K(b - a)^3}{12n^2}$ and $\abs{E_M} \le \tfrac{K(b - a)^3}{24n^2}$; with $\abs{f^{(4)}} \le K$, $\abs{E_S} \le \tfrac{K(b - a)^5}{180n^4}$. Doubling $n$ divides the midpoint and trapezoidal bounds by 4 and the Simpson bound by 16. Simpson's rule is exact for cubics. Concavity gives the signs of $E_T$ and $E_M$.
 
 ## Exercises {#exercises}
 
@@ -2089,7 +2089,7 @@ same(nq*(Kq/24)*((bq_ - aq)/nq)**3, Kq*(bq_ - aq)**3/(24*nq**2))
 - [ ] $x = 4\sec\theta$
 - [x] $x = 4\tan\theta$
 - [ ] $x = 16\tan\theta$
-> $\sqrt{x^2 + a^2}$ with $a = 4$ calls for $x = 4\tan\theta$, since $16\tan^2\theta + 16 = 16\sec^2\theta$. The sine suits $\sqrt{16 - x^2}$ and the secant $\sqrt{x^2 - 16}$. $x = 16\tan\theta$ uses $a^2$ instead of $a$: $256\tan^2\theta + 16$ is not a perfect square.
+> $\sqrt{x^2 + a^2}$ with $a = 4$ calls for $x = 4\tan\theta$, since $16\tan^2\theta + 16 = 16\sec^2\theta$. The sine suits $\sqrt{16 - x^2}$ and the secant $\sqrt{x^2 - 16}$. $x = 16\tan\theta$ uses $a^2$ instead of $a$, so $256\tan^2\theta + 16$ does not simplify to $16\sec^2\theta$.
 
 ? The form of the partial fraction decomposition of $\dfrac{x + 3}{x^2(x - 1)}$ is
 - [ ] $\dfrac{A}{x^2} + \dfrac{B}{x - 1}$
@@ -2124,7 +2124,7 @@ same(nq*(Kq/24)*((bq_ - aq)/nq)**3, Kq*(bq_ - aq)**3/(24*nq**2))
 - [ ] 4
 - [ ] 8
 - [x] 16
-> The bound $\dfrac{K(b - a)^5}{180n^4}$ is divided by $2^4 = 16$ when $n$ doubles, and for a smooth function such as $e^x$ the errors themselves fall by about the same factor, as the widget and the Compute it box show. 4 is the factor for the midpoint and trapezoidal rules, whose bounds shrink like $\tfrac{1}{n^2}$; 2 is the factor for left and right sums.
+> The bound $\dfrac{K(b - a)^5}{180n^4}$ is divided by $2^4 = 16$ when $n$ doubles, and for $e^x$ on this interval the error itself falls by about the same factor until rounding takes over, as the widget and the Compute it box show. 4 is the factor for the midpoint and trapezoidal rules, whose bounds shrink like $\tfrac{1}{n^2}$; 2 is the factor for left and right sums.
 ```
 
 ```check

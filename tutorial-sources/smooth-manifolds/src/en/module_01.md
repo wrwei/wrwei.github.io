@@ -70,7 +70,7 @@ same(limit(t**Rational(1,3)/t,t,0,dir='+'),oo)
 :::
 
 ::: compute Move between the two sphere charts
-For three north-chart coordinates reconstruct the point and recover its south-chart coordinates. Compare with inversion in the unit circle.
+For each of three coordinate pairs in the north chart, reconstruct the point on the sphere and find its coordinates in the south chart. Compare with inversion in the unit circle.
 ```python
 from fractions import Fraction as Q
 

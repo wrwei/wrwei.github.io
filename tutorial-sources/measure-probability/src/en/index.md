@@ -1,6 +1,6 @@
 ---
 title: Measure-Theoretic Probability
-lead: Learn why rare events can control expectations, which information a forecast uses and how independent sums converge.
+lead: Learn why rare events can control expectations, which information a forecast uses and when averages of independent observations converge.
 ---
 
 ## A sequence of experiments on one probability space {#goal}
@@ -9,7 +9,7 @@ A monitor raises alarms with smaller and smaller probabilities. Will the alarms 
 
 This course builds on [Probability and Mathematical Statistics](../probability-statistics/index.html) and [Measure Theory](../measure-theory/index.html). Review [monotone convergence](../measure-theory/module_05_EN.html#mct), [dominated convergence](../measure-theory/module_06_EN.html#dct), [products](../measure-theory/module_07_EN.html#product) and [densities](../measure-theory/module_08_EN.html#rn). Module 7 also uses elementary complex exponentials.
 
-Each lesson includes a proof to reconstruct, three solved exercises, a short quiz and a reproducible calculation. The [Python examples](measure-probability-code.zip) use the standard library. Run `python module_08.py` to see how a proposal that generates almost entirely successful trials can still yield a poor estimate.
+Each lesson includes a proof to reconstruct, three solved exercises, a short quiz and a reproducible calculation. The [Python examples](measure-probability-code.zip) use the standard library. Run `python module_08.py` to see how a sampling law that makes a rare event nearly certain can still yield a poor estimate.
 
 <!-- modules -->
 

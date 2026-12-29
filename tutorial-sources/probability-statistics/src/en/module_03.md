@@ -71,7 +71,7 @@ same(between_/(within_+between_),Rational(1,45))
 ```
 :::
 
-Multiply each cell probability by 32 to construct a matching table of counts. For example, $32(4/8)=16$ requests finished on time with an empty queue. There are twenty with an empty queue, twelve with two jobs and eight late requests in total. Let $j$ of the eight late requests have a queue of two. The group means become $(8-j)/20$ and $j/12$. Moving late requests between the groups keeps both marginal laws fixed.
+Multiply each cell probability by 32 to construct a matching table of counts. For example, $32(4/8)=16$ requests finished on time with an empty queue. There are twenty with an empty queue, twelve with two jobs and eight late requests in total. Let $j$ of the eight late requests have a queue of two. The group means become $(8-j)/20$ and $j/12$. Exchange a late request from one group for an on-time request from the other. This keeps both marginal distributions fixed.
 
 ::: widget name=queue-variance
 Start at four late requests in the second group. Move that count to three, then to eight. Compare the orange predictions for the group means, the constant rule and the rule predicting lateness whenever there is a queue. Which rule's error stays fixed?
@@ -112,7 +112,7 @@ for rule in ({0: F(1, 4), 2: F(1, 4)},
 
 ## Covariance and dependence {#covariance}
 
-For variables of finite variance, $\operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y]$. This follows by expanding the expectation of the product of centred values. Our table gives $2/8-(1/4)(3/4)=1/16$. Independence makes the joint law factor, so $E[XY]=E[X]E[Y]$. The reverse can fail when the relation is curved, as Exercise 2 shows.
+For variables of finite variance, $\operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y]$. This follows by expanding the expectation of the product of centred values. Our table gives $2/8-(1/4)(3/4)=1/16$. Independence makes the joint law factor, so $E[XY]=E[X]E[Y]$. Zero covariance need not imply independence, even when one variable determines the other, as Exercise 2 shows.
 
 ### When a squared error and a decision disagree {#decision}
 

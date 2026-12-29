@@ -305,7 +305,7 @@ lang: zh-CN
 
 | 主题 | 讲授位置 |
 |---|---|
-| <span data-alias="Linear approximation in every direction">适用于所有方向的线性近似</span> | 多元分析 [1](../../multivariable-analysis/module_01_ZH.html) |
+| <span data-alias="Total and directional derivatives">适用于所有方向的线性近似</span> | 多元分析 [1](../../multivariable-analysis/module_01_ZH.html) |
 | <span data-alias="The chain rule and segment estimates">链式法则与线段估计</span> | 多元分析 [2](../../multivariable-analysis/module_02_ZH.html) |
 | <span data-alias="Mixed derivatives and Taylor’s theorem">混合偏导数与泰勒定理</span> | 多元分析 [3](../../multivariable-analysis/module_03_ZH.html) |
 | <span data-alias="The inverse function theorem">反函数定理</span> | 多元分析 [4](../../multivariable-analysis/module_04_ZH.html) |
@@ -338,7 +338,7 @@ lang: zh-CN
 |---|---|
 | <span data-alias="Sigma-algebras and measures">σ 代数与测度</span> | 测度论 [1](../../measure-theory/module_01_ZH.html), [2](../../measure-theory/module_02_ZH.html) |
 | <span data-alias="Outer measure and Lebesgue measure">外测度与勒贝格测度</span> | 测度论 [3](../../measure-theory/module_03_ZH.html) |
-| <span data-alias="Measurable functions and almost everywhere">可测函数与几乎处处</span> | 测度论 [4](../../measure-theory/module_04_ZH.html) |
+| <span data-alias="Measurable functions and almost-everywhere statements">可测函数与几乎处处</span> | 测度论 [4](../../measure-theory/module_04_ZH.html) |
 | <span data-alias="Lebesgue integrals, monotone and dominated convergence">勒贝格积分、单调收敛与控制收敛</span> | 测度论 [5](../../measure-theory/module_05_ZH.html), [6](../../measure-theory/module_06_ZH.html) |
 | <span data-alias="Product measures and iterated integrals">乘积测度与累次积分</span> | 测度论 [7](../../measure-theory/module_07_ZH.html) |
 | <span data-alias="Densities and changes of measure">密度与测度变换</span> | 测度论 [8](../../measure-theory/module_08_ZH.html) |
@@ -426,7 +426,7 @@ lang: zh-CN
 | <span data-alias="Principal component analysis (PCA)">主成分分析（PCA）</span> | 线性代数 [12](../../linear-algebra/module_12_ZH.html#pca) · 数学基础 [14](../../math/module_14_ZH.html#s5), [23](../../math/module_23_ZH.html#s6) |
 | <span data-alias="Matrix powers, spectral radius and stability">矩阵幂、谱半径与稳定性</span> | 数学基础 [13](../../math/module_13_ZH.html#s5) · AI 数学 [17](../../ai-maths/module_17_ZH.html#products) |
 | <span data-alias="Gradients through time and graph message passing">随时间传播的梯度与图上的消息传递</span> | AI 数学 [17](../../ai-maths/module_17_ZH.html) |
-| <span data-alias="The geometry of attention and rotary positions">注意力的几何与旋转位置编码</span> | AI 数学 [15](../../ai-maths/module_15_ZH.html) |
+| <span data-alias="Attention and rotary position embeddings">注意力的几何与旋转位置编码</span> | AI 数学 [15](../../ai-maths/module_15_ZH.html) |
 
 </section>
 
@@ -473,7 +473,7 @@ lang: zh-CN
 | <span data-alias="Intertwiners and Schur’s lemma">交织映射与舒尔引理</span> | 群表示 [3](../../group-representations/module_03_ZH.html) |
 | <span data-alias="Characters and orthogonality">特征标与正交性</span> | 群表示 [4](../../group-representations/module_04_ZH.html) |
 | <span data-alias="The regular representation and completeness">正则表示与特征标的完备性</span> | 群表示 [5](../../group-representations/module_05_ZH.html) |
-| <span data-alias="The triangle character table">三角形对称群的特征标表</span> | 群表示 [6](../../group-representations/module_06_ZH.html) |
+| <span data-alias="The character table of the symmetric group on three letters">三角形对称群的特征标表</span> | 群表示 [6](../../group-representations/module_06_ZH.html) |
 | <span data-alias="Tensor products and squares">张量积、对称平方与外平方</span> | 群表示 [7](../../group-representations/module_07_ZH.html) |
 | <span data-alias="Eight vertices of a rotating cube">旋转立方体的八个顶点</span> | 群表示 [8](../../group-representations/module_08_ZH.html) |
 
@@ -620,7 +620,7 @@ lang: zh-CN
 |---|---|
 | <span data-alias="Work, flux and the Hodge star">功、通量与霍奇星算子</span> | 微分形式 [1](../../differential-forms/module_01_ZH.html) |
 | <span data-alias="Integrals over parametrised cells">参数化胞腔上的积分</span> | 微分形式 [2](../../differential-forms/module_02_ZH.html) |
-| <span data-alias="Boundaries and cubical Stokes">边界与立方体上的斯托克斯公式</span> | 微分形式 [3](../../differential-forms/module_03_ZH.html) |
+| <span data-alias="Boundaries and Stokes’ formula on cubes">边界与立方体上的斯托克斯公式</span> | 微分形式 [3](../../differential-forms/module_03_ZH.html) |
 | <span data-alias="Homotopies and the Poincaré lemma">同伦与庞加莱引理</span> | 微分形式 [4](../../differential-forms/module_04_ZH.html) |
 | <span data-alias="Periods and de Rham cohomology">周期与德拉姆上同调</span> | 微分形式 [5](../../differential-forms/module_05_ZH.html) |
 | <span data-alias="Edge data and discrete cochains">边数据与离散上链</span> | 微分形式 [6](../../differential-forms/module_06_ZH.html) |
@@ -839,7 +839,7 @@ lang: zh-CN
 | <span data-alias="Convolution and Fourier transforms">卷积与傅里叶变换</span> | AI 数学 [16](../../ai-maths/module_16_ZH.html) · 控制理论 [5](../../control/module_05_ZH.html#bandwidth) |
 | <span data-alias="Markov decision processes and Bellman equations">马尔可夫决策过程与贝尔曼方程</span> | 强化学习 [2](../../rl/module_02_ZH.html), [3](../../rl/module_03_ZH.html) |
 | <span data-alias="Policy gradients">策略梯度</span> | AI 数学 [12](../../ai-maths/module_12_ZH.html) · 强化学习 [9](../../rl/module_09_ZH.html) |
-| <span data-alias="PPO, estimating KL and preference optimisation">PPO、KL 估计与偏好优化</span> | AI 数学 [13](../../ai-maths/module_13_ZH.html), [14](../../ai-maths/module_14_ZH.html) · 强化学习 [10](../../rl/module_10_ZH.html) |
+| <span data-alias="PPO, KL divergence estimation and preference optimisation">PPO、KL 估计与偏好优化</span> | AI 数学 [13](../../ai-maths/module_13_ZH.html), [14](../../ai-maths/module_14_ZH.html) · 强化学习 [10](../../rl/module_10_ZH.html) |
 
 </section>
 

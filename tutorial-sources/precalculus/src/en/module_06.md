@@ -53,7 +53,7 @@ $$
 
 The centre height 5 is the **midline**. The radius 4 is the **amplitude**, half the difference between the maximum 9 and minimum 1. A **period** is a positive time shift that preserves every height. Increasing $t$ by 12 seconds adds $2\pi$ to the angle. This is the smallest positive period, called the **fundamental period**, since the point reaches the top just once per turn. A point starting at the top instead has an initial angle, or **phase**, of $\pi/2$. Its height is $5+4\sin(\pi t/6+\pi/2)=5+4\cos(\pi t/6)$.
 
-For the original point, $h(t)=7$ means $\sin(\pi t/6)=1/2$. The two angles in the first turn are $\pi/6$ and $5\pi/6$. Multiplying by $6/\pi$ gives $t=1$ and $t=5$. The height is at least 7 from 1 to 5 seconds inclusive, a duration of four seconds. It is exactly 7 at the endpoints only within this first cycle.
+For the original point, $h(t)=7$ means $\sin(\pi t/6)=1/2$. The two angles in the first turn are $\pi/6$ and $5\pi/6$. Multiplying by $6/\pi$ gives $t=1$ and $t=5$. The height is at least 7 from 1 to 5 seconds inclusive, a duration of four seconds. Within the first cycle, the height is exactly 7 only at these two times.
 
 ## Two waves with one frequency {#phase}
 
@@ -96,7 +96,7 @@ Move the point from 1 to 5 seconds. The wheel shows its position and the graph s
 :::: exercise A double angle {#ex-6-1} ★
 If $\sin\theta=3/5$ and $\cos\theta=4/5$, compute $\cos(2\theta)$ and $\sin(2\theta)$.
 ::: solution
-The cosine is $(16-9)/25=7/25$ and the sine is $2(3)(4)/25=24/25$. Their squared sum is one, which checks the arithmetic.
+The cosine is $(16-9)/25=7/25$ and the sine is $2(3)(4)/25=24/25$. The sum of their squares is one, which checks the arithmetic.
 ```check
 same(7**2+24**2,25**2)
 ```
@@ -142,5 +142,5 @@ same(5**2+12**2,13**2)
 - [x] Sine and cosine cannot both equal 1 at the same angle
 - [ ] Sine never equals 1
 - [ ] Cosine is always negative
-> Their squared sum is 1. The phase calculation gives the actual maximum of 5.
+> The sum of their squares is 1. The phase calculation gives the actual maximum of 5.
 ```

@@ -1,7 +1,7 @@
 ---
 title: Multiple integrals
 part: 5
-lead: Add up quantities spread over a region of the plane or of space, such as the volume under a surface, the mass of a plate, the balance point of a solid or the probability that a random point lands in a region. You will define double and triple integrals as limits of Riemann sums, evaluate them one variable at a time, choose the coordinates (polar, cylindrical, spherical or your own) that make them easy, and prove the value of the Gaussian integral that Module 12 quoted.
+lead: Use double and triple integrals to find volumes, masses, centres of mass and probabilities. Choose coordinates to simplify a calculation and use polar coordinates to prove the formula for the Gaussian integral.
 minutes: 270
 needs: Modules 1 to 18, in particular the definite integral (Module 9), the Fundamental Theorem and substitution (Module 10), applications and improper integrals (Module 12), polar coordinates and vectors (Module 16) and partial derivatives (Module 17)
 goals:
@@ -10,7 +10,7 @@ goals:
   - Evaluate double integrals in polar coordinates, and prove that $\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt\pi$
   - Compute areas, volumes, masses, centres of mass, moments of inertia and probabilities with multiple integrals
   - Set up and evaluate triple integrals in rectangular, cylindrical and spherical coordinates
-  - Change the variables of a double integral with the Jacobian
+  - Use the Jacobian to change variables in a double integral
 ---
 
 ## Volumes and double integrals {#double-integrals}
@@ -127,7 +127,7 @@ $$\begin{aligned} \iint_R (f + g)\,dA &= \iint_R f\,dA + \iint_R g\,dA, \\ \iint
 and if $f(x, y) \le g(x, y)$ at every point of $R$, then $\iint_R f\,dA \le \iint_R g\,dA$.
 
 ::: pitfall
-Each term of a double Riemann sum is a volume, the height $f(x_{ij}^*, y_{ij}^*)$ times the area $\Delta A = \Delta x\,\Delta y$ of the small rectangle, not the height alone. In Example 19.1 with $n = 4$ the sixteen far-corner heights add up to 68, and only multiplying by $\Delta A = 0.25$ gives the lower sum $L_4 = 17$.
+Each term of a double Riemann sum is a signed volume, the height $f(x_{ij}^*, y_{ij}^*)$ times the area $\Delta A = \Delta x\,\Delta y$ of the small rectangle, not the height alone. In Example 19.1 with $n = 4$ the sixteen far-corner heights add up to 68, and only multiplying by $\Delta A = 0.25$ gives the lower sum $L_4 = 17$.
 
 ```check
 same(sum(f191.subs({x: Rational(p, 2), y: Rational(q, 2)}) for p in range(1, 5) for q in range(1, 5)), 68); same(68*Rational(1, 4), 17)
@@ -897,7 +897,7 @@ $$x = r\cos\theta, \qquad y = r\sin\theta, \qquad z = z.$$
 The cylinder $x^2 + y^2 = 4$ becomes $r = 2$, and the paraboloid $z = x^2 + y^2$ becomes $z = r^2$. For a type 1 solid whose shadow is described in polar coordinates, Theorem 19.6 with Theorem 19.4 for the double integral gives $dV = dz\,dA = r\,dz\,dr\,d\theta$:
 
 ::: theorem Triple integrals in cylindrical coordinates
-Let $E$ be the solid $u_1(x, y) \le z \le u_2(x, y)$ over the region $D$ given by $\alpha \le \theta \le \beta$, $h_1(\theta) \le r \le h_2(\theta)$, with $h_1$ and $h_2$ as in Theorem 19.4 and $u_1 \le u_2$ continuous. If $f$ is continuous on $E$, then
+Let $E$ be the solid $u_1(x, y) \le z \le u_2(x, y)$ over the region $D$ given by $\alpha \le \theta \le \beta$, $h_1(\theta) \le r \le h_2(\theta)$, where $0 < \beta - \alpha \le 2\pi$, $h_1$ and $h_2$ satisfy the conditions in Theorem 19.4, and $u_1$ and $u_2$ are continuous on $D$ with $u_1 \le u_2$. If $f$ is continuous on $E$, then
 
 $$\iiint_E f\,dV = \int_\alpha^\beta\int_{h_1(\theta)}^{h_2(\theta)}\int_{u_1}^{u_2} f\,r\,dz\,dr\,d\theta,$$
 
@@ -1209,10 +1209,10 @@ same(3/Rational(1, 3), 9)
 ## What you learned {#summary}
 
 - A **double integral** $\iint_R f\,dA$ is the limit of double Riemann sums $\sum_i\sum_j f(x_{ij}^*, y_{ij}^*)\,\Delta A$: boxes on small rectangles. For $f \ge 0$ it is the volume under the graph; in general a signed volume. On a rectangle, continuous functions are integrable, as are bounded functions continuous except along finitely many continuous graphs on closed intervals.
-- **Fubini's theorem**: for $f$ continuous on a rectangle, $\iint_R f\,dA = \int_a^b\int_c^d f\,dy\,dx = \int_c^d\int_a^b f\,dx\,dy$, computed from the inside out. Without suitable integrability hypotheses, the two improper orders can disagree. For continuous $g$ and $h$ on their intervals, $\iint_R g(x)h(y)\,dA = \int g\,dx\int h\,dy$. On a region of positive area, the average value of an integrable $f$ is $\tfrac{1}{\text{area}}\iint f\,dA$.
+- **Fubini's theorem**: for $f$ continuous on a rectangle, $\iint_R f\,dA = \int_a^b\int_c^d f\,dy\,dx = \int_c^d\int_a^b f\,dx\,dy$, computed from the inside out. For improper integrals, the two orders can give different answers unless suitable integrability conditions hold. For continuous $g$ and $h$ on their intervals, $\iint_R g(x)h(y)\,dA = \big(\int_a^b g(x)\,dx\big)\big(\int_c^d h(y)\,dy\big)$. On a region of positive area, the average value of an integrable $f$ is $\tfrac{1}{\text{area}}\iint f\,dA$.
 - For continuous $f$ on a **type I** region $a \le x \le b$, $g_1(x) \le y \le g_2(x)$ with continuous boundary functions, the integral is $\int_a^b\int_{g_1(x)}^{g_2(x)} f\,dy\,dx$; over a **type II** region, $\int_c^d\int_{h_1(y)}^{h_2(y)} f\,dx\,dy$. Read the inner limits from a slice of a sketch; outer limits are constants. **Reversing the order** can make an integral easier: $\int_0^1\int_x^1 e^{y^2}\,dy\,dx = \tfrac{e - 1}{2}$.
 - In **polar coordinates**, use $r \ge 0$ and cover the region once, apart from its boundary: $dA = r\,dr\,d\theta$. Squaring the Gaussian integral, squeezing the integral over a square between two discs and letting the size grow proves $\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt\pi$, and for $c > 0$, $\int_{-\infty}^{\infty} e^{-ct^2}\,dt = \sqrt{\pi/c}$.
-- A bounded plate with integrable density $\rho \ge 0$ and positive mass $m = \iint_D \rho\,dA$ has centre of mass $\big(\tfrac{M_y}{m}, \tfrac{M_x}{m}\big)$ with $M_y = \iint x\rho\,dA$ and $M_x = \iint y\rho\,dA$, and moments of inertia $I_x = \iint y^2\rho\,dA$, $I_y = \iint x^2\rho\,dA$, $I_0 = I_x + I_y$; a uniform disc of radius $a > 0$ has $I_0 = \tfrac12 Ma^2$. A **joint density** is nonnegative and has total integral 1; it gives $P\big((X, Y) \in D\big) = \iint_D f\,dA$. Independent random variables with densities $f_1$ and $f_2$ have joint density $f_1(x)f_2(y)$.
+- A bounded plate with integrable density $\rho \ge 0$ and positive mass $m = \iint_D \rho\,dA$ has centre of mass $\big(\tfrac{M_y}{m}, \tfrac{M_x}{m}\big)$ with $M_y = \iint x\rho\,dA$ and $M_x = \iint y\rho\,dA$, and moments of inertia $I_x = \iint y^2\rho\,dA$, $I_y = \iint x^2\rho\,dA$, $I_0 = I_x + I_y$; a uniform disc of mass $m$ and radius $a > 0$ has $I_0 = \tfrac12 ma^2$ about its centre. A **joint density** is nonnegative and has total integral 1; it gives $P\big((X, Y) \in D\big) = \iint_D f\,dA$. Independent random variables with densities $f_1$ and $f_2$ have joint density $f_1(x)f_2(y)$.
 - On a box, a continuous $f$ has the same **triple integral** $\iiint_E f\,dV$ in any of six orders. For other solids, choose suitable bounds, splitting when needed; for a continuous $f$ on a solid between two continuous surfaces over a type I or type II region, integrate in $z$ first. With nonnegative radial coordinates and limits covering the solid once apart from boundary coincidences, **cylindrical coordinates** give $dV = r\,dz\,dr\,d\theta$; **spherical coordinates**, with $\varphi$ measured from the positive $z$-axis and $0 \le \varphi \le \pi$, give $dV = \rho^2\sin\varphi\,d\rho\,d\theta\,d\varphi$. A ball of radius $a > 0$ has volume $\tfrac43\pi a^3$.
 - **Change of variables**: for a continuously differentiable, one-to-one coordinate map with nonzero Jacobian in the interior, allowing the boundary exceptions stated in Section 19.8, $dA = \abs{\partial(x, y)/\partial(u, v)}\,du\,dv$. The Jacobian is $x_uy_v - x_vy_u$, and its absolute value is the local area scale factor. Polar coordinates have Jacobian $r$; for $a, b > 0$, $x = au$, $y = bv$ maps the unit disc to an ellipse of area $\pi ab$. Suitable linear substitutions turn parallelograms into rectangles.
 
@@ -1667,21 +1667,21 @@ same(integrate(r*exp(-r**2/2)*r/(2*pi), (r, 0, oo), (theta, 0, 2*pi)), sqrt(pi/2
 - [ ] 1
 - [x] 3
 - [ ] 2
-> The Jacobian is $x_uy_v - x_vy_u = 2 \cdot (-1) - 1 \cdot 1 = -3$, and areas scale by its absolute value: $3 \cdot 1 = 3$. $-3$ forgets the absolute value (an area is never negative); 1 adds the two products, $-2 + 1 = -1$, instead of subtracting them.
+> The Jacobian is $x_uy_v - x_vy_u = 2 \cdot (-1) - 1 \cdot 1 = -3$, and areas scale by its absolute value: $3 \cdot 1 = 3$. $-3$ forgets the absolute value (an area is never negative). Adding the two products gives $-2 + 1 = -1$, whose absolute value is 1.
 
 ? In spherical coordinates, with $\rho \ge 0$ and $0 \le \varphi \le \pi$ measured from the positive $z$-axis, the volume element $dV$ is
 - [ ] $\rho\sin\varphi\,d\rho\,d\theta\,d\varphi$
 - [x] $\rho^2\sin\varphi\,d\rho\,d\theta\,d\varphi$
 - [ ] $\rho^2\cos\varphi\,d\rho\,d\theta\,d\varphi$
 - [ ] $\rho^2\,d\rho\,d\theta\,d\varphi$
-> A small wedge has edges $\Delta\rho$, $\rho\,\Delta\varphi$ and $\rho\sin\varphi\,\Delta\theta$, so $dV = \rho^2\sin\varphi\,d\rho\,d\theta\,d\varphi$. $\rho\sin\varphi$ misses one factor $\rho$; $\cos\varphi$ would be right only if $\varphi$ were measured from the $xy$-plane, like a latitude; and without $\sin\varphi$ a ball of radius $a$ would get the volume $\tfrac23\pi^2a^3$ instead of $\tfrac43\pi a^3$.
+> A small wedge has approximate side lengths $\Delta\rho$, $\rho\,\Delta\varphi$ and $\rho\sin\varphi\,\Delta\theta$, so $dV = \rho^2\sin\varphi\,d\rho\,d\theta\,d\varphi$. $\rho\sin\varphi$ misses one factor $\rho$; $\cos\varphi$ would be right only if $\varphi$ were measured from the $xy$-plane, like a latitude; and without $\sin\varphi$ a ball of radius $a$ would get the volume $\tfrac23\pi^2a^3$ instead of $\tfrac43\pi a^3$.
 
 ? $X$ and $Y$ are independent and each uniform on $[0, 1]$. $P\big(X + Y \le \tfrac12\big)$ is
 - [ ] $\tfrac14$
 - [ ] $\tfrac12$
 - [ ] $\tfrac{1}{16}$
 - [x] $\tfrac18$
-> The joint density is 1 on the unit square, so the probability is the area of the triangle $x \ge 0$, $y \ge 0$, $x + y \le \tfrac12$, with legs $\tfrac12$: $\tfrac12 \cdot \tfrac12 \cdot \tfrac12 = \tfrac18$. $\tfrac14$ is the square $\big[0, \tfrac12\big] \times \big[0, \tfrac12\big]$; $\tfrac12$ is $P(X + Y \le 1)$; $\tfrac{1}{16}$ is $P\big(X \le \tfrac14 \text{ and } Y \le \tfrac14\big)$, the area of a square inside the triangle, as if the $\tfrac12$ had to be split evenly between $X$ and $Y$.
+> The joint density is 1 on the unit square, so the probability is the area of the triangle $x \ge 0$, $y \ge 0$, $x + y \le \tfrac12$, with legs $\tfrac12$: $\tfrac12 \cdot \tfrac12 \cdot \tfrac12 = \tfrac18$. $\tfrac14$ is the area of the square $\big[0, \tfrac12\big] \times \big[0, \tfrac12\big]$; $\tfrac12$ is $P(X + Y \le 1)$; $\tfrac{1}{16}$ is $P\big(X \le \tfrac14 \text{ and } Y \le \tfrac14\big)$, the area of a square inside the triangle, as if the $\tfrac12$ had to be split evenly between $X$ and $Y$.
 
 ? $\displaystyle\int_0^\infty e^{-x^2}\,dx$ equals
 - [x] $\dfrac{\sqrt\pi}{2}$

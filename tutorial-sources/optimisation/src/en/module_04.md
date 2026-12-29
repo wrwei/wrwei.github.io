@@ -44,7 +44,7 @@ For example $f(x,y)=x^2-y^2$ has a saddle at the origin in the plane. Under $y=1
 
 ## Keep the equations instead {#multipliers}
 
-At a local minimum of a differentiable objective with affine equalities, each feasible line $x+sd$ admits both signs of $s$. Its derivative at zero must vanish. Hence $\nabla f(x)\perp\ker A$. By the row-space theorem there exists a vector $\nu$ such that $\nabla f(x)+A^\top\nu=0$. The sign matches the Lagrangian $f(x)+\nu^\top(Ax-b)$. For a quadratic the equations become
+At a local minimum of a differentiable objective with affine equalities, each feasible line $x+sd$ admits both signs of $s$. The derivative of $s\mapsto f(x+sd)$ at zero must vanish. Hence $\nabla f(x)\perp\ker A$. By the row-space theorem there exists a vector $\nu$ such that $\nabla f(x)+A^\top\nu=0$. The sign matches the Lagrangian $f(x)+\nu^\top(Ax-b)$. For a quadratic the equations become
 
 $$
 \begin{pmatrix} Q&A^\top\\A&0\end{pmatrix}
@@ -80,7 +80,7 @@ Substituting the readings gives $V(b)=2(12-b)^2/5$, so $V'(10)=-8/5=-\nu$. Incre
 :::: exercise A different basis {#ex-4-1} ★
 For $x+y=10$ use the feasible point $(5,5)$ and basis column $(2,-2)^\top$ to solve the meter problem again.
 ::: solution
-Substitute $(5+2t,5-2t)$ to get $10t^2-16t+8$. The optimum is at $t=4/5$, giving $(33/5,17/5)$ as before. The parameter changes, the physical solution stays the same.
+Substitute $(5+2t,5-2t)$ to get $10t^2-16t+8$. The optimum is at $t=4/5$, giving $(33/5,17/5)$ as before. The parameter changes but the physical solution stays the same.
 ```check
 t = Symbol("t")
 same((4*(-2+2*t)**2+(-2*t)**2)/2,10*t*t-16*t+8)

@@ -23,7 +23,7 @@ I(a,b)&=Ea^2+2Fab+Gb^2.
 \end{aligned}
 $$
 
-With $A$ the matrix of columns $X_u,X_v$, we have $g=A^\top A$. Independence of the columns means $I(a,b)>0$ for every nonzero arrow. For coordinate columns $w,z$, the actual dot product is $w^\top g z$. Divide by the corresponding lengths to obtain the cosine of their angle. The coordinate grid is orthogonal precisely when $F=0$.
+With $A$ the matrix of columns $X_u,X_v$, we have $g=A^\top A$. Independence of the columns means $I(a,b)>0$ for every nonzero arrow. For coordinate columns $w,z$, the actual dot product is $w^\top g z$. For two nonzero vectors, divide this dot product by the product of their lengths to obtain the cosine of the angle between them. The coordinate grid is orthogonal precisely when $F=0$.
 
 For a path with coordinate velocity $w(t)=(\dot u,\dot v)^\top$, its length on the surface is $\int\sqrt{w^\top g w}\,dt$, evaluating $g$ along the path. The customary notation $ds^2=E\,du^2+2F\,du\,dv+G\,dv^2$ records the same rule.
 

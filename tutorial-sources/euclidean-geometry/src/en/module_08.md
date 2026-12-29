@@ -49,7 +49,7 @@ s^2+k^2=x^2+(h-k)^2,\qquad
 k=\frac{x^2+h^2-s^2}{2h}.
 $$
 
-Thus $k>0$. More generally this calculation for **any** side shows that the circumcentre lies on the same side of the line as the opposite vertex exactly when the opposite angle is acute. Repeat for all three sides. A point strictly on the inward side of each side line is inside the triangle, so $O$ is inside.
+Thus $k>0$. More generally this calculation for **any** side shows that the circumcentre lies on the same side of the line as the opposite vertex exactly when the opposite angle is acute. Repeat for all three sides. The three open half-planes facing the opposite vertices intersect in the interior of the triangle. Hence $O$ lies inside.
 
 ## Why moving the antenna cannot help {#optimal}
 
@@ -88,7 +88,7 @@ for x, h in [(4, 1), (4, 4), (4, 6), (2, 4), (2, 0)]:
 2 4 1/2 65/4
 2 0 0 16
 ```
-For $C=(4,6)$, the midpoint alone would require range 6. The optimal centre lies $5/3$ units above it, with range $\sqrt{169/9}=13/3$. For $C=(2,4)$ the centre is only $1/2$ units above the baseline. Explain why the numerator uses $x-4$ instead of $x$ in the code.
+For $C=(4,6)$, the midpoint alone would require range 6. The optimal centre lies $5/3$ units above it, with range $\sqrt{169/9}=13/3$. For $C=(2,4)$ the centre is only half a unit above the baseline. Explain why the numerator uses $x-4$ instead of $x$ in the code.
 :::
 
 Distinguish the towns lying on the boundary from those needed to prove the lower bound. In a right triangle all three lie on the boundary, yet the two endpoints of the hypotenuse alone force the optimal radius. In your report explain what changes for acute and obtuse triangles. If your map positions come from rounded readings, explain why a tiny positive computed difference near the switch may be inconclusive. For a broader discussion of feasibility and certificates see [Optimisation](../optimisation/module_01_EN.html#projection).

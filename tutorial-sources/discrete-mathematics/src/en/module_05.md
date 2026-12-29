@@ -21,7 +21,7 @@ $$
 Write $[x^3]F(x)$ for the coefficient of $x^3$ in a series $F$. Here it is 3 because the splits are $(0,3),(1,2),(2,1)$. If individual notebooks were distinguishable we would need different coefficients even on the left.
 
 ::: definition Ordinary generating function
-For counts $a_0,a_1,\ldots$, form $A(x)=\sum_{n\ge0}a_n x^n$. Treat $x$ as a formal symbol that tracks size. The product rule is
+For counts $a_0,a_1,\ldots$, form $A(x)=\sum_{n\ge0}a_n x^n$. Treat $x$ as a formal symbol that tracks size. For a second series $B(x)=\sum_{n\ge0}b_n x^n$, the product rule is
 
 $$
 [x^n]A(x)B(x)=\sum_{k=0}^n a_k b_{n-k}.
@@ -51,7 +51,7 @@ $$
 The division makes formal sense because the denominator has constant term 1. Comparing coefficients successively determines exactly one answer. You can also build a strip by choosing a sequence of $m$ tiles. Each contributes $x$ or $x^2$, giving $(x+x^2)^m$. Summing over $m\ge0$ produces the same geometric series. Only $m\le n$ matters at degree $n$.
 
 ::: compute Multiply coefficient lists
-The entry at index $k$ stores the coefficient of $x^k$. Two terms contribute to index $i+j$. Compare the result with the original notebook problem, then add a shelf of two green notebooks.
+The entry at index $k$ stores the coefficient of $x^k$. Multiply the entries at indices $i$ and $j$ and add their product to the entry at index $i+j$. Compare the result with the original notebook problem, then add a shelf of two green notebooks.
 ```python
 def multiply(a, b):
     c = [0] * (len(a) + len(b) - 1)

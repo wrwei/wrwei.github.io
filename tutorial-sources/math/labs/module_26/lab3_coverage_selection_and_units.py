@@ -16,7 +16,7 @@ def coverage(n, p, method):
 if __name__ == "__main__":
     for p in (.5, .01):
         for method in ("Wald plug-in", "Hoeffding"):
-            print(f"Exact model coverage n=20, p={p:.2f}, {method} nominal95%: {coverage(20,p,method):.6f}")
+            print(f"Exact model coverage n=20, p={p:.2f}, {method} nominal 95%: {coverage(20,p,method):.6f}")
     rng = random.Random(26028)
     candidates, n_val, n_test = 50, 100, 2000
     val = [sum(rng.random() < .5 for _ in range(n_val))/n_val for _ in range(candidates)]

@@ -14,7 +14,7 @@ goals:
 
 A loop of rope marked into twelve equal lengths can form a right triangle with sides $3,4,5$. Doubling each side gives another triangle with perimeter 24. With 30 sections we can instead make $5,12,13$. Are all possibilities just a few shapes at different scales?
 
-A **Pythagorean triple** consists of positive integers $a,b,c$ with $a^2+b^2=c^2$. It is **primitive** if $\gcd(a,b,c)=1$. Divide any triple by its common greatest divisor to get a primitive one. In a primitive triple any two sides are coprime. Indeed, a prime dividing two sides divides the square of the third by the equation, hence divides the third by Euclid's lemma. This contradicts primitivity.
+A **Pythagorean triple** consists of positive integers $a,b,c$ with $a^2+b^2=c^2$. It is **primitive** if $\gcd(a,b,c)=1$. Divide any triple by the greatest common divisor of its entries to get a primitive one. In a primitive triple any two sides are coprime. Indeed, a prime dividing two sides divides the square of the third by the equation, hence divides the third by Euclid's lemma. This contradicts primitivity.
 
 The legs cannot both be even. Nor can they both be odd, since every square is 0 or 1 modulo 4 and the sum of two odd squares is 2 modulo 4. Name the odd leg $a$ and the even leg $b$. The hypotenuse $c$ is then odd.
 

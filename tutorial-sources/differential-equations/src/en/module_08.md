@@ -101,7 +101,7 @@ At $t=\pi/2$, compare the third and second modes. Move the sensor away from the 
 
 ### A worked comparison {#comparison}
 
-Let $n>1$ be the added mode. The rod temperature $U$ and string displacement $V$ are
+Let the integer $n>1$ index the added mode. The rod temperature $U$ and string displacement $V$ are
 
 $$
 \begin{aligned}

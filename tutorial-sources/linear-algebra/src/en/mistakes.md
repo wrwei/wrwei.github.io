@@ -91,7 +91,7 @@ same(diag(2,-3).singular_values(),[3,2])
 
 ### Skipping the centring step in PCA {#pca-centre}
 
-For points $(9,0),(11,0)$, the raw sum of squared first coordinates is $202$. Subtracting their mean leaves $(-1,0),(1,0)$, with squared sum $2$. Centre the data so PCA measures variation about the mean. [Module 12](module_12_EN.html#pca)
+For points $(9,0),(11,0)$, the raw sum of squared first coordinates is $202$. Subtracting their mean leaves $(-1,0),(1,0)$, with sum of squares $2$. Centre the data so PCA measures variation about the mean. [Module 12](module_12_EN.html#pca)
 ```check
 same(9**2+11**2,202); same((9-10)**2+(11-10)**2,2)
 ```

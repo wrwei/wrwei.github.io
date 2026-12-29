@@ -27,7 +27,7 @@ $$
 \Delta=\int_0^h\int_0^k
 \partial_j\partial_i f(a+se_i+te_j)\,\dd t\,\dd s.
 $$
-Grouping instead by the changes along $j$ gives the reverse derivative averaged over the same rectangle after division by $hk$. Each average differs from the corresponding derivative at $a$ by at most its largest deviation there on the rectangle. Both deviations tend to zero by continuity. The common quotient $\Delta/(hk)$ therefore has both mixed derivatives as limits, proving equality.
+Grouping instead by the changes along $j$ gives the reverse derivative averaged over the same rectangle after division by $hk$. Each average differs from the corresponding derivative at $a$ by at most the largest deviation from its value at $a$ anywhere on the rectangle. Both deviations tend to zero by continuity. The common quotient $\Delta/(hk)$ therefore has both mixed derivatives as limits, proving equality.
 :::
 
 Existence only at the base point is weaker. Set $f(0,0)=0$ and $f(x,y)=xy(x^2-y^2)/(x^2+y^2)$ elsewhere. Directly from one-variable differences along each axis, $\partial_y f(x,0)=x$ and $\partial_x f(0,y)=-y$, including the origin. Therefore $\partial_x\partial_y f(0,0)=1$ and $\partial_y\partial_x f(0,0)=-1$. The corner quotient is $(h^2-k^2)/(h^2+k^2)$, which depends on the aspect ratio even on tiny rectangles.
@@ -104,7 +104,7 @@ Both Hessians are $\operatorname{diag}(2,0)$ at zero. The plus sign gives a stri
 ::::
 
 :::: exercise Even all the lines can mislead {#ex-3-3} ★★★
-For $f(x,y)=(y-x^2)(y-2x^2)$ show that every line through zero has a strict local minimum there, yet the plane does not.
+For $f(x,y)=(y-x^2)(y-2x^2)$ show that the restriction of $f$ to every line through the origin has a strict local minimum there, although $f$ has no local minimum there on the plane.
 ::: solution
 On $(at,bt)$ with $b\ne0$ the leading term is $b^2t^2$. For $b=0$ and $a\ne0$ the value is $2a^4t^4$. Both are positive for small nonzero $t$ on a fixed line. Yet on $y=3x^2/2$ the value is $-x^4/4$. No common radius works for all the lines.
 ```check

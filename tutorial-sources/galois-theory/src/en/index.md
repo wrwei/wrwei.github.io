@@ -1,6 +1,6 @@
 ---
 title: Field Extensions and Galois Theory
-lead: A polynomial can hide a group of symmetries among its roots. Learn to find that group, recover intermediate fields from its subgroups and use field degrees to decide which lengths can be constructed.
+lead: A polynomial can hide a group of symmetries among its roots. Learn to find that group, recover intermediate fields from its subgroups and use field degrees to rule out impossible straightedge and compass constructions.
 ---
 
 ## Follow one cubic through the course {#start}

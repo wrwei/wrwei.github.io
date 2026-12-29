@@ -12,7 +12,7 @@ goals:
 
 ## One set, several sizes {#measure}
 
-The event $\{2,4,6\}$ contains three outcomes. A fair die gives it probability $1/2$, while a weighted die might give it $3/4$. The event itself fixes none of these units. A measure specifies how we count and combine sizes.
+The event $\{2,4,6\}$ contains three outcomes. A fair die gives it probability $1/2$, while a weighted die might give it $3/4$. The set alone does not determine its probability. A measure specifies how we count and combine sizes.
 
 ::: definition Measure
 On a measurable space $(X,\mathcal F)$, a **measure** $\mu:\mathcal F\to[0,\infty]$ satisfies $\mu(\varnothing)=0$ and is countably additive. For pairwise disjoint measurable $A_n$,
@@ -94,7 +94,7 @@ same(q/(1-q),Rational(1,3))
 :::
 ::::
 
-:::: exercise A finite point later in the chain {#ex-2-2} ★★
+:::: exercise A set of finite measure later in the sequence {#ex-2-2} ★★
 If $A_n\downarrow A$ and $\mu(A_7)<\infty$, must $\mu(A_n)\to\mu(A)$?
 ::: solution nocheck
 Yes. Start the decreasing sequence at $A_7$. Removing those first six sets preserves its intersection since all of them contain $A_7$. Continuity from above now applies to the tail.

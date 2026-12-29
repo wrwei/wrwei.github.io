@@ -34,7 +34,7 @@ The partial derivatives $f_{xx}$, $f_{xy}$, $f_{yx}$ and $f_{yy}$ of $f_x$ and $
 
 ## Clairaut's theorem
 links: 17.3#higher
-If $f$ is defined on a disc $D$ containing $(a, b)$, and $f_{xy}$ and $f_{yx}$ are both continuous on $D$, then $f_{xy}(a, b) = f_{yx}(a, b)$.
+If $f$ is defined on an open disc $D$ containing $(a, b)$, and $f_{xy}$ and $f_{yx}$ are both continuous on $D$, then $f_{xy}(a, b) = f_{yx}(a, b)$.
 
 ## partial differential equation
 links: 17.3#higher 20.8#next
@@ -42,7 +42,7 @@ An equation between partial derivatives of an unknown function of several variab
 
 ## tangent plane
 links: 17.4#tangent-planes 17.6#tangent-planes-3d
-If the partial derivatives of $f$ exist near $(a, b)$ and are continuous at $(a, b)$, the tangent plane to $z = f(x, y)$ there is $z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)$. For a level surface $F = k$, it is the plane through the point with normal vector $\nabla F$, where $\nabla F \ne \vb{0}$.
+If the partial derivatives of $f$ exist near $(a, b)$ and are continuous at $(a, b)$, the tangent plane to $z = f(x, y)$ there is $z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)$. For a level surface $F = k$ with continuous first partials of $F$ nearby, it is the plane through the point with normal vector $\nabla F$, where $\nabla F \ne \vb{0}$.
 
 ## differentiable (two variables)
 links: 17.4#differentiability
@@ -66,7 +66,7 @@ For a unit vector $\vb{u} = \langle u_1, u_2\rangle$, $D_{\vb{u}} f(a, b) = \lim
 
 ## gradient
 links: 17.6#gradient
-The vector of partial derivatives, $\nabla f = \langle f_x, f_y\rangle$, or $\langle f_x, f_y, f_z\rangle$ in three variables. Where it is not $\vb{0}$, it points in the direction of steepest ascent, its length is the largest rate of increase, and it is perpendicular to the level curve.
+The vector of partial derivatives, $\nabla f = \langle f_x, f_y\rangle$, or $\langle f_x, f_y, f_z\rangle$ in three variables. If $f$ has continuous first partial derivatives nearby and $\nabla f \ne \vb{0}$, the gradient points in the direction of steepest ascent. Its length is the largest rate of increase. The gradient is perpendicular to the level curve or surface.
 
 ## steepest ascent
 links: 17.6#steepest-ascent
@@ -98,7 +98,7 @@ A point $(a, b)$ of the domain of $f$ where $\nabla f(a, b) = \vb{0}$, or where 
 
 ## saddle point
 links: 18.1#critical-points
-A critical point at which $f$ has neither a local maximum nor a local minimum: every open disc around it contains points where $f$ is larger and points where it is smaller, as the origin for $x^2 - y^2$.
+An interior critical point at which $f$ has neither a local maximum nor a local minimum: every open disc around it contains points where $f$ is larger and points where it is smaller, as the origin for $x^2 - y^2$.
 
 ## Hessian matrix
 links: 18.2#second-derivative-test
@@ -130,7 +130,7 @@ An equation $g(x, y) = c$ that ties the variables of an optimisation problem tog
 
 ## Lagrange multipliers
 links: 18.4#lagrange 18.4#two-constraints
-If $f$, restricted to the curve $g(x, y) = c$, has a local extremum at a point where $\nabla g \ne \vb{0}$ (with continuous first partial derivatives), then $\nabla f = \lambda\nabla g$ there for some number $\lambda$, the Lagrange multiplier. With two constraints $g = c$ and $h = d$, $\nabla f = \lambda\nabla g + \mu\nabla h$.
+Suppose $f$ and the constraint functions have continuous first partial derivatives near a constrained local extremum. For the constraint $g=c$ with $\nabla g\ne\vb{0}$, we have $\nabla f=\lambda\nabla g$ for some number $\lambda$, the Lagrange multiplier. For $g=c$ and $h=d$ with linearly independent constraint gradients, $\nabla f=\lambda\nabla g+\mu\nabla h$.
 
 ## shadow price
 links: 18.4#lagrange
@@ -150,19 +150,19 @@ $\big(\sum x_i^2\big)m + \big(\sum x_i\big)b = \sum x_iy_i$ and $\big(\sum x_i\b
 
 ## ill-conditioned
 links: 18.6#ill-conditioning
-A function whose level curves near its minimum are long, thin ellipses (a large condition number): gradient descent zigzags and converges slowly on it.
+An optimisation problem can be ill-conditioned when its level curves near the minimum are long, thin ellipses. The large ratio of curvatures can make gradient descent zigzag and converge slowly.
 
 ## standardise
 links: 18.6#rescaling
-To shift data to mean 0 and scale it to a similar spread, as is done to a model's input features before training, so that gradient descent is not ill-conditioned.
+To centre a feature by subtracting its mean and scale it, often by dividing by its standard deviation when this is nonzero. Standardising features can improve the conditioning of an optimisation problem.
 
 ## eigenvalues
 links: 18.6#rescaling
-For a bowl with tilted elliptical level curves, its curvatures along the axes of the ellipses: the eigenvalues of the Hessian matrix, which the Mathematical Foundations series studies.
+The eigenvalues of a square matrix $A$ are the numbers $\lambda$ for which $A\vb{v}=\lambda\vb{v}$ for some nonzero vector $\vb{v}$. For a quadratic bowl, the eigenvalues of its Hessian give the second directional derivatives along the principal axes.
 
 ## double integral
 links: 19.1#double-integrals
-$\iint_R f(x, y)\,dA$, the limit of double Riemann sums $\sum\sum f(x_{ij}^*, y_{ij}^*)\,\Delta A$ over a rectangle $R$, cut into $m \times n$ small rectangles of area $\Delta A$, when it exists. For $f \ge 0$ it is the volume under the surface $z = f(x, y)$.
+$\iint_R f(x, y)\,dA$, the limit of double Riemann sums $\sum\sum f(x_{ij}^*, y_{ij}^*)\,\Delta A$ over a rectangle $R$, cut into $m \times n$ small rectangles of area $\Delta A$, as both side lengths shrink to zero, provided the limit is independent of the sample points. For $f \ge 0$ it is the volume under the surface $z = f(x, y)$.
 
 ## element of area
 links: 19.1#double-integrals 19.4#polar
@@ -174,7 +174,7 @@ An integral of an integral, such as $\int_a^b\int_c^d f(x, y)\,dy\,dx$, computed
 
 ## partial integration
 links: 19.2#iterated
-Integrating with respect to one variable while treating the other as a constant, as a partial derivative differentiates.
+Integrating with respect to one variable while holding the others fixed, as in the inner integral of an iterated integral.
 
 ## Fubini's theorem
 links: 19.2#iterated
@@ -186,7 +186,7 @@ A region $a \le x \le b$, $g_1(x) \le y \le g_2(x)$ between the graphs of two co
 
 ## reversing the order of integration
 links: 19.3#general-regions
-Rewriting an iterated integral over a region with the other order of integration, with new limits read from a sketch of the region; it can turn an impossible integral into an easy one.
+Rewriting an iterated integral over a region with the other order of integration, with new limits read from a sketch of the region; it can avoid an inner integral with no elementary antiderivative.
 
 ## polar rectangle
 links: 19.4#polar
@@ -206,11 +206,11 @@ Random variables $X$ and $Y$, with densities $f_1$ and $f_2$, whose joint densit
 
 ## Monte Carlo method
 links: 19.5#joint-densities
-Estimating an integral or a probability from many random trials. Its error shrinks only like $1/\sqrt{N}$, but it works in many dimensions, where grids need too many points.
+Estimating an integral or probability by random sampling. For an average of $N$ independent samples from the same distribution with finite variance, the standard error is proportional to $1/\sqrt{N}$. The error of a particular estimate can fluctuate.
 
 ## triple integral
 links: 19.6#triple
-$\iiint_E f(x, y, z)\,dV$, the limit of triple Riemann sums over small boxes of volume $\Delta V$, computed as an iterated integral in any of six orders. With $f = 1$ it is the volume of $E$.
+$\iiint_E f(x, y, z)\,dV$, the limit of triple Riemann sums over small boxes of volume $\Delta V$. For $f$ continuous on a rectangular box, all six orders of integration give the same value. With $f = 1$ it is the volume of $E$.
 
 ## type 1 solid
 links: 19.6#triple
@@ -230,11 +230,11 @@ A function $T$ that sends each point $(u, v)$ of a region $S$ of the $uv$-plane 
 
 ## Jacobian
 links: 19.8#change-of-variables
-For $x = x(u, v)$, $y = y(u, v)$ with continuous first partial derivatives, the determinant $\dfrac{\partial(x, y)}{\partial(u, v)} = x_uy_v - x_vy_u$: the factor by which the transformation multiplies small areas.
+For $x = x(u, v)$, $y = y(u, v)$ with continuous first partial derivatives, the determinant $\dfrac{\partial(x, y)}{\partial(u, v)} = x_uy_v - x_vy_u$. Its absolute value gives the local area scale. A negative sign indicates a reversal of orientation.
 
 ## change of variables
 links: 19.8#change-of-variables
-$\iint_D f(x, y)\,dA = \iint_S f\big(x(u, v), y(u, v)\big)\abs{\dfrac{\partial(x, y)}{\partial(u, v)}}\,du\,dv$, for a transformation with continuous first partial derivatives that maps $S$ onto $D$ one-to-one, with nonzero Jacobian, except perhaps on the boundary of $S$; $S$ and $D$ of type I or II.
+$\iint_D f(x, y)\,dA = \iint_S f\big(x(u, v), y(u, v)\big)\abs{\dfrac{\partial(x, y)}{\partial(u, v)}}\,du\,dv$, for $f$ continuous on $D$ and bounded closed regions $S$ and $D$ of type I or II. The map must have continuous first partial derivatives near $S$, take $S$ onto $D$ and be one-to-one with nonzero Jacobian in the interior of $S$.
 
 ## vector field
 links: 20.1#fields
@@ -274,7 +274,7 @@ A vector field $\vb{F} = \nabla f$ for some function $f$, its potential. On an o
 
 ## potential function
 links: 20.3#conservative
-A function $f$ with $\nabla f = \vb{F}$; physicists call $U = -f$ the potential energy.
+A function $f$ with $\nabla f = \vb{F}$; for a conservative force $\vb{F}$, the potential energy is $U=-f$ up to an additive constant.
 
 ## independent of the path
 links: 20.3#conservative
@@ -294,11 +294,11 @@ A region with a disc (a ball, in space) around each of its points that lies in t
 
 ## simple curve
 links: 20.3#test
-A curve that does not cross itself; a simple closed curve meets itself only where it ends at its start.
+A curve whose parametrisation never visits the same point twice, except that a simple closed curve ends where it starts.
 
 ## simply connected
 links: 20.3#test 20.5#identities
-A connected region of the plane in which every simple closed curve encloses only points of the region: it has no holes. In space, a region in which every closed curve can be shrunk to a point without leaving it.
+A connected region of the plane in which every simple closed curve encloses only points of the region: it has no holes. In space, a connected region in which every closed curve can be shrunk to a point without leaving it.
 
 ## test for conservative fields
 links: 20.3#test
@@ -326,11 +326,11 @@ For a curve traced anticlockwise in the plane, the unit tangent turned a quarter
 
 ## shoelace formula
 links: 20.4#area
-The area of a polygon with vertices $(x_1, y_1), \dots, (x_n, y_n)$, in order anticlockwise, from Green's theorem: $\tfrac12\sum (x_iy_{i+1} - x_{i+1}y_i)$, with $(x_{n+1}, y_{n+1}) = (x_1, y_1)$. Also called the surveyor's formula.
+The area of a simple polygon with vertices $(x_1, y_1), \dots, (x_n, y_n)$, in order anticlockwise, from Green's theorem: $\tfrac12\sum (x_iy_{i+1} - x_{i+1}y_i)$, with $(x_{n+1}, y_{n+1}) = (x_1, y_1)$. Also called the surveyor's formula.
 
 ## curl
 links: 20.5#curl-divergence 20.5#meaning
-$\operatorname{curl}\vb{F} = \nabla\times\vb{F} = \langle R_y - Q_z,\ P_z - R_x,\ Q_x - P_y\rangle$ for $\vb{F} = \langle P, Q, R\rangle$: the circulation per unit area round small loops, how strongly the field turns about each point.
+$\operatorname{curl}\vb{F} = \nabla\times\vb{F} = \langle R_y - Q_z,\ P_z - R_x,\ Q_x - P_y\rangle$ for $\vb{F} = \langle P, Q, R\rangle$. For a field with continuous first partial derivatives, the component of curl along a unit normal is the limiting circulation per unit area around small loops perpendicular to that normal, oriented by the right-hand rule.
 
 ## divergence
 links: 20.5#curl-divergence 20.5#meaning
@@ -358,7 +358,7 @@ A surface with a choice of unit normal $\vb{n}$ at each point, varying continuou
 
 ## Stokes' theorem
 links: 20.7#stokes
-For an oriented piecewise smooth surface $S$ with a simple closed piecewise smooth boundary $C$ oriented by the right-hand rule, $\oint_C\vb{F}\cdot d\vb{r}=\iint_S\operatorname{curl}\vb{F}\cdot d\vb{S}$ if $\vb{F}$ has continuous first partial derivatives on an open neighbourhood of $S$.
+For a compact, oriented piecewise smooth surface $S$ with a simple closed piecewise smooth boundary $C$ oriented by the right-hand rule, $\oint_C\vb{F}\cdot d\vb{r}=\iint_S\operatorname{curl}\vb{F}\cdot d\vb{S}$ if $\vb{F}$ has continuous first partial derivatives on an open neighbourhood of $S$.
 
 ## divergence theorem
 links: 20.7#divergence-theorem
@@ -387,7 +387,7 @@ The study of curves and surfaces with calculus: how they bend, and the shortest 
 
 ## bootstrap sample
 links: ex7.8
-A sample of $n$ items drawn at random, one at a time with replacement, from a data set of $n$ items, as statistics and machine learning use.
+A sample of $n$ items drawn at random, one at a time with replacement, from a data set of $n$ items. This lets you estimate how a statistic varies from sample to sample.
 
 ## mean squared error
 links: ex8.9
@@ -395,7 +395,7 @@ The average of the squares of a model's errors on its data points: a common loss
 
 ## maximum power transfer theorem
 links: ex8.7
-A source delivers the most power to a load whose resistance matches its own.
+A constant-voltage source with positive internal resistance delivers the most power to a load whose resistance matches its own.
 
 ## level set
 links: 17.1#level-curves

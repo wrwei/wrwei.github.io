@@ -1,5 +1,5 @@
 ---
-title: Linear approximation in every direction
+title: Total and directional derivatives
 part: 1
 minutes: 85
 needs: Limits, partial derivatives, matrices and the Euclidean norm

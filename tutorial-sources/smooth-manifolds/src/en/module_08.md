@@ -26,7 +26,7 @@ At an edge point the full tangent space has dimension $n$. We use all coordinate
 
 ## Choose the outward direction first {#sign}
 
-An outward vector $\nu$ has positive first component in our half-space chart. This sign is intrinsic. The first coordinate of a transition vanishes along the edge, so its tangential partials vanish. Its normal derivative is positive since the interior stays on the negative side and the derivative matrix is invertible.
+An outward-pointing vector $\nu$ has positive first component in our half-space chart. This sign is intrinsic. The first coordinate of a transition vanishes along the edge, so its tangential partials vanish. Its normal derivative is positive since the interior stays on the negative side and the derivative matrix is invertible.
 
 Give $\partial M$ the **outward-first orientation**. For $n\ge2$ a boundary basis $v_2,\ldots,v_n$ is positive precisely when $(\nu,v_2,\ldots,v_n)$ is a positive basis of $T_pM$. Replacing $\nu$ by a positive multiple plus a tangent vector to the boundary preserves this sign.
 
@@ -44,7 +44,7 @@ $$
 ::: proof
 The [partition construction](module_07_EN.html#integral) works in boundary charts by restricting ordinary bumps to the half-space. Write $\omega=\sum_j\rho_j\omega$ as a finite sum of chart-supported forms. Differentiating the entire sum gives $d\omega=\sum_j d(\rho_j\omega)$. The terms involving $d\rho_j$ cancel because the sum of the weights is one near the support. It suffices by linearity and naturality of $d$ to prove the formula in a single chart.
 
-For $n=1$ on each oriented interval the result is the fundamental theorem of calculus with signed endpoint values. A chart extending indefinitely contributes zero at its open ends because the form is supported away from them.
+For $n=1$ on each oriented interval the result is the fundamental theorem of calculus with signed endpoint values. Any open end of the coordinate interval contributes zero because the form has compact support away from it.
 
 For $n\ge2$ take a positive chart, reversing a tangential coordinate if needed, and extend the supported form by zero to the whole model space. Write
 

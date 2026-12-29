@@ -55,7 +55,7 @@ If $b$ were a repeated root of irreducible $p$, then $p'(b)=0$. By Module 1 the 
 A finite extension $L/F$ is **normal** if every irreducible polynomial in $F[t]$ having one root in $L$ splits completely over $L$. A single counterexample refutes normality. The real cubic field $\mathbb Q(\alpha)$ above fails because it misses $\omega\alpha$. To certify normality in general we must address every irreducible polynomial meeting the field. Module 4 proves why a splitting field of one polynomial passes that apparently stronger test.
 
 ::: compute A derivative test with exact coefficients
-Use the coefficient order from constant to highest power. Check the real integer roots of $p(t)=(t-1)^2(t+2)=t^3-3t+2$.
+Use the coefficient order from constant to highest power. Check the integer roots of $p(t)=(t-1)^2(t+2)=t^3-3t+2$.
 ```python
 def value(coeffs, x):
     return sum(a*x**k for k, a in enumerate(coeffs))

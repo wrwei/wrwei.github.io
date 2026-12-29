@@ -87,7 +87,7 @@ for phi in (0, pi/2, pi, 3*pi/2):
 (-0.5, 0, 0.866) (0.866, 0, 0.5) True
 (0, -1.0, 0) (0.866, 0, 0.5) True
 ```
-Reverse the two factors on paper. The new view direction is $R_z(\phi)(\sin\theta,0,\cos\theta)^\top$. Why does it now depend on $\phi$?
+Reverse the two factors on paper. The new view direction is $R_z(\phi)(\sin\theta,0,\cos\theta)^\top$. Why does it now depend on $\phi$ whenever $\sin\theta\ne0$? What happens if the camera still points along the vertical axis?
 :::
 
 ## Exercises {#exercises}

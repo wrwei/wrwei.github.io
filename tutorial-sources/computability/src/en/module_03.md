@@ -18,7 +18,7 @@ At each nonhalting state a table entry specifies the next state, the symbol writ
 
 ## Cross out the matching symbols {#machine}
 
-Decide $B=\{0^k1^k:k\ge0\}$. Mark a used zero with X and a used one with Y. The following table uses $q,a,D$ for next state, written symbol and direction. A dash means reject. A or R halts with no change of symbol or position. Start in F, looking for the first unused zero.
+Decide $B=\{0^k1^k:k\ge0\}$. Mark a used zero with X and a used one with Y. The following table uses $q,a,D$ for next state, written symbol and direction. A dash means reject. A standalone A or R means halt and accept or reject, respectively, leaving the symbol and head position unchanged. In a triple, R means move right. Start in F, looking for the first unused zero.
 
 | State | 0 | 1 | X | Y | $\square$ |
 | --- | --- | --- | --- | --- | --- |

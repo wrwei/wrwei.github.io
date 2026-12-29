@@ -63,7 +63,7 @@ For conjunction, the truth table says the conjunction is true exactly when both 
 
 For implication introduction fix $\mathcal M,v$ satisfying $\Gamma$. If $\phi$ is false the implication is true. Otherwise $\mathcal M,v$ satisfies the larger context $\Gamma,\phi$. By induction the subproof gives $\psi$ there, so the implication holds either way.
 
-For universal elimination, induction gives the universal premise. Use the value of $t$ as the candidate for $x$. The substitution theorem in Module 6 gives the claimed instance. For existential introduction reverse that reasoning. A true instance supplies a witness, the value of $t$.
+For universal elimination, induction gives the universal premise. Use the value of $t$ as the candidate for $x$. The substitution theorem in Module 6 gives the claimed instance. For existential introduction, induction gives a true instance. The substitution theorem then shows that the value of $t$ witnesses the existential formula.
 
 For universal introduction fix $\mathcal M,v$ satisfying $\Gamma$ and any $d$ in the domain. Since $x$ is free in no assumption, $v[x:=d]$ still satisfies every assumption in this structure. Induction now gives $\phi$ under that modified assignment. The value $d$ was arbitrary, so $\forall x\,\phi$ holds under the original assignment. This exhausts the rules.
 :::

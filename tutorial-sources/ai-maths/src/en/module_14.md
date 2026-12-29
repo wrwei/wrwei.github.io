@@ -178,7 +178,7 @@ rounds(exp(-Rational(1,2)), "0.607")
 ```quiz
 ? Given the exact Bradley–Terry comparison probabilities on each edge, what can we identify?
 - [ ] Each answer's absolute reward
-- [x] Differences of rewards within one connected comparison graph
+- [x] Reward differences within each connected component of the comparison graph
 - [ ] The probability of each answer
 > Adding a constant to every reward leaves every $\sigma(r_w-r_l)$ unchanged.
 

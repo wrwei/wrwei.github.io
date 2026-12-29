@@ -36,13 +36,13 @@ The fraction of time spent full is $\pi_K$. To identify it with the fraction of 
 
 Use [uniformisation](module_05_EN.html#uniformisation) with a clock of rate $\lambda+\mu$. At each tick choose an arrival with probability $\lambda/(\lambda+\mu)$, otherwise a potential completion. Marks are independent across ticks. The independent splitting rule generates the two required Poisson streams. Ignore completion attempts while idle, and count arrival attempts while full. Exponential memorylessness makes the construction equivalent to the queue above.
 
-In stationarity the pre-tick state has law $\pi$ and is independent of the **current** mark. Consequently an arrival sees the same law immediately before it joins. To justify long-run fractions, include the fresh mark with each pre-tick state in a finite chain. Given that pair, update the state and draw a fresh independent mark. This chain is irreducible and has the product of $\pi$ and the mark law as its invariant law. Apply the [time-average theorem](module_03_EN.html#cycles) to count state-and-arrival pairs and divide by the fraction of arrival marks. This proves **Poisson arrivals see time averages**, often called PASTA, for this model.
+In stationarity the pre-tick state has law $\pi$ and is independent of the **current** mark. Consequently an attempted arrival sees the same occupancy distribution just before admission or rejection. To justify long-run fractions, include the fresh mark with each pre-tick state in a finite chain. Given that pair, update the state and draw a fresh independent mark. This chain is irreducible and has the product of $\pi$ and the mark law as its invariant law. Apply the [time-average theorem](module_03_EN.html#cycles) to count state-and-arrival pairs and divide by the fraction of arrival marks. This proves **Poisson arrivals see time averages**, often called PASTA, for this model.
 
 Thus the blocking probability is $B=\pi_K$ and the admitted rate is $\lambda_{\rm eff}=\lambda(1-B)$. Sum the neighbouring balance equations to obtain a useful independent check, $\lambda_{\rm eff}=\mu(1-\pi_0)$. This is the rate at which service finishes while busy, averaged over all time.
 
 ## A delay distribution for admitted packets {#delay}
 
-An admitted packet sees $i<K$ existing packets with probability $w_i=\pi_i/(1-\pi_K)$. It needs $i+1$ completions including its own. The residual service of the first packet is exponential, and later arrivals cannot move ahead. Thus its time $W$ in the system, conditional on that state, is the sum of $i+1$ independent exponential waits of rate $\mu$. By [Module 4](module_04_EN.html#arrivals),
+An admitted packet sees $i<K$ existing packets with probability $w_i=\pi_i/(1-\pi_K)$. It needs $i+1$ completions including its own. If a packet is already in service, its remaining service time is exponential by memorylessness. Later arrivals cannot move ahead. Thus its time $W$ in the system, conditional on that state, is the sum of $i+1$ independent exponential waits of rate $\mu$. By [Module 4](module_04_EN.html#arrivals),
 
 $$
 P(W>d)=\sum_{i=0}^{K-1}w_i e^{-\mu d}\sum_{j=0}^{i}\frac{(\mu d)^j}{j!},\qquad E[W]=\sum_{i=0}^{K-1}w_i\frac{i+1}{\mu}.
@@ -229,7 +229,7 @@ The numerators in the first average have mean zero. The independent-run central 
 :::: exercise A critical finite queue {#ex-8-1} ★
 Take $\lambda=\mu=5$ per minute and $K=4$. Find the blocking probability, throughput, mean occupancy and mean total delay for admitted packets.
 ::: solution
-All five states have probability $1/5$. Thus $B=1/5$, throughput is four packets per minute, $L=2$ and $E[W]=2/4=1/2$ minute. A uniform admission position among zero to three existing packets gives the same mean.
+All five states have probability $1/5$. Thus $B=1/5$, throughput is four packets per minute, $L=2$ and $E[W]=2/4=1/2$ minute. An admitted packet is equally likely to find zero, one, two or three packets ahead of it. Averaging the corresponding mean delays gives the same result.
 ```check
 same(sum(Rational(i_,5) for i_ in range(5)),2)
 same(sum(Rational(i_+1,20) for i_ in range(4)),Rational(1,2))

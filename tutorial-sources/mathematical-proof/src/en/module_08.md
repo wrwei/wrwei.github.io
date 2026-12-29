@@ -17,6 +17,8 @@ A planner proposes a quick audit. “There are four stations and three tracks. W
 ::: definition The objects under discussion
 A **finite simple undirected graph** consists of a finite vertex set and a set of unordered pairs of distinct vertices called edges. A **path** is a sequence of distinct vertices with successive vertices joined by edges. A path of length zero is allowed. A graph is **connected** if every pair of vertices can be joined by a path.
 
+A **connected component** consists of a vertex and all vertices reachable from it, together with the edges between them. An isolated vertex forms a component on its own.
+
 A **cycle** is a closed route with at least three edges, repeating only its starting vertex at the end. A **tree** is a nonempty connected graph with no cycles.
 :::
 
@@ -46,7 +48,7 @@ The number of unchosen vertices decreases by one each time. After $n-1$ steps we
 ::: proof
 **Tree implies the count.** Suppose an original edge was left over. Its endpoints are joined by a path in the spanning tree. That path must have at least two edges because our graph has no parallel edges. Closing the path with the unused edge produces a cycle in the original graph, contradicting the tree assumption. Thus every edge was used.
 
-**Connected and the count implies tree.** Our construction already used $n-1$ distinct edges. That is the entire edge set. Hence the original graph is the spanning tree we constructed.
+**Connectedness and the edge count imply that the graph is a tree.** Our construction already used $n-1$ distinct edges. That is the entire edge set. Hence the original graph is the spanning tree we constructed.
 :::
 
 ## Try every four-station design {#lab}

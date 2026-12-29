@@ -40,11 +40,11 @@ Points in the plane project to the same torus point if and only if they differ b
 
 By the product rule and [circle classification](module_03_EN.html#classification), the endpoint gives the isomorphism $\pi_1(T^2,(1,1))\cong\mathbb Z^2$. A representative for $(m,n)$ is $t\mapsto q(mt,nt)$. The intersection of a path with a drawn square edge may be complicated. The lift endpoint works even when the path travels along an edge for a while.
 
-For example take the horizontal loop $a$ of class $(1,0)$ and vertical loop $b$ of class $(0,1)$. The commutator $a*b*\bar a*\bar b$ lifts to the boundary of a unit square ending at its starting corner. The lifted loop contracts linearly in the plane, and projecting gives a based contraction on the torus. This explains geometrically why the two classes commute.
+For example, take the horizontal loop $a(t)=q(t,0)$ of class $(1,0)$ and the vertical loop $b(t)=q(0,t)$ of class $(0,1)$. The commutator $a*b*\bar a*\bar b$ lifts to the boundary of a unit square ending at its starting corner. The lifted loop contracts linearly in the plane, and projecting gives a based contraction on the torus. This explains geometrically why the two classes commute.
 
 ## Maps built from matrices {#matrices}
 
-Let $A$ be a two-by-two integer matrix. With $v$ a real column vector define $f_A(q(v))=q(Av)$. If $v$ changes by an integer vector, $Av$ also changes by one, so the definition is independent of the representative. On each evenly covered neighbourhood use a local inverse of $q$ and compose with $A$ and $q$. This proves continuity. The base point $q(0)$ is fixed.
+Let $A$ be a two-by-two integer matrix. With $v$ a real column vector define $f_A(q(v))=q(Av)$. If $v$ changes by an integer vector $z$, then $Av$ changes by the integer vector $Az$, so the definition is independent of the representative. On each evenly covered neighbourhood use a local inverse of $q$ and compose with $A$ and $q$. This proves continuity. The base point $q(0)$ is fixed.
 
 Lift a loop based at $q(0)$ to a path starting at zero and ending at $w\in\mathbb Z^2$. Applying $A$ to this path gives the lift of the image loop from zero to $Aw$. Thus the induced map on $\mathbb Z^2$ is multiplication by $A$.
 

@@ -5,7 +5,7 @@ lead: Start by checking regularity, speed and the choice of normal. The formulas
 
 ## Curves {#curves}
 
-For a [regular curve](module_01_EN.html#speed), $v=\|\dot\gamma\|>0$ and $T=\dot\gamma/v$. Use $d/ds=(1/v)d/dt$. In the oriented plane $J(x,y)=(-y,x)$, and
+For a [regular curve](module_01_EN.html#speed), $v=\|\dot\gamma\|>0$ and $T=\dot\gamma/v$. Use $d/ds=(1/v)d/dt$. For a $C^2$ curve in the oriented plane, let $J(x,y)=(-y,x)$. Then
 
 $$
 T_s=kJT,\qquad

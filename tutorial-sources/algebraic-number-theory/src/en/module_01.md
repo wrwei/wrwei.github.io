@@ -3,7 +3,7 @@ title: Quadratic fields and conjugation
 part: 1
 minutes: 65
 needs: Rational numbers, elementary field theory and determinants
-lead: The product of two irrational numbers can be an integer. Pair a number with its conjugate to make this happen systematically and discover a measure of multiplication called the norm.
+lead: Multiplying a quadratic irrational by its conjugate gives a rational number. Discover why this product, called the norm, is also the determinant of a linear map.
 goals:
   - Construct a quadratic field and prove uniqueness of its coordinates
   - Calculate trace and norm using conjugation

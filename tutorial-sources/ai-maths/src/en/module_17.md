@@ -12,7 +12,7 @@ goals:
 
 ## Growth and decay over many steps {#products}
 
-A recurrent network applies the same weights at every step. Backpropagation through time therefore multiplies the gradient by one Jacobian $J_s=\partial h_s/\partial h_{s-1}$ per step. For the loss at the last step,
+A recurrent network applies the same weights at every step. Backpropagation through time therefore multiplies the gradient by one Jacobian $J_s=\partial h_s/\partial h_{s-1}$ per step. For a loss $L_T$ that depends on earlier states only through $h_T$, using column gradients gives
 $$
 \frac{\partial\mathcal L_T}{\partial h_t}=J_{t+1}^{\mathsf T}J_{t+2}^{\mathsf T}\cdots J_T^{\mathsf T}\,\frac{\partial\mathcal L_T}{\partial h_T}.
 $$
@@ -166,7 +166,7 @@ same(P**3*ones6, Q**3*ones6)
 - [x] The largest $|\lambda_i|$ of $W$, its spectral radius
 - [ ] The smallest eigenvalue of $W$
 - [ ] The trace of $W$
-> Each eigen-direction is scaled by $\lambda_i^k$; the largest $|\lambda_i|$ wins in the long run.
+> For almost every starting vector the spectral radius determines the long-run exponential rate. A start confined to a slower invariant subspace can behave differently.
 
 ? What does clipping a gradient by its norm change?
 - [ ] Its direction

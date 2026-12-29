@@ -123,7 +123,7 @@ same(diff(V,x)*y+diff(V,y)*rhs,-b*y**2)
 :::: exercise Why exclude a hole? {#ex-7-3} ★★★
 Restrict the Hopf example at $\mu=1$ to the annulus $0.9<r<1.1$. Show that the divergence is strictly negative and yet there is a periodic orbit. Locate the failed hypothesis.
 ::: solution nocheck
-On this annulus $2-4r^2<2-4(0.9)^2<0$, and $r=1$ is a periodic orbit. The annulus is not simply connected. The disk enclosed by the orbit includes points outside the annulus, where the assumed sign information is unavailable.
+On this annulus $2-4r^2<2-4(0.9)^2<0$, and $r=1$ is a periodic orbit. The annulus is not simply connected. The disk enclosed by the orbit extends outside the annulus. In fact the divergence $2-4r^2$ is positive near the centre of that disk.
 :::
 ::::
 

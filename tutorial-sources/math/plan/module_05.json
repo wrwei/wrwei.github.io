@@ -2,34 +2,34 @@
   "number":5,"hours":8,
   "title":{"en":"Counting, combinatorics, and finite probability","zh":"计数、组合数学与有限概率"},
   "lead":{"en":"Count possibilities by modelling what makes outcomes distinct. Derive selection formulas, handle overlap and repeated objects, and calculate finite probabilities only after declaring the sampling rule.","zh":"先明确怎样区分不同的结果，再建立计数模型。推导选择公式，处理重叠情形与重复对象，并根据明确的抽样规则计算有限样本空间中的概率。"},
-  "prerequisites":{"en":"Modules 03–04: finite sets, products, bijections, proof by cases, and induction. Explain why a representation can overcount the same outcome. Labs require basic Python and no packages.","zh":"模块 03–04 中的有限集合、笛卡尔积、双射、分类证明与归纳法。解释为什么同一结果有多种表示时可能被重复计数。实验需要 Python 基础，无需安装第三方包。"},
+  "prerequisites":{"en":"Modules 03–04: finite sets, products, bijections, proof by cases, and induction. Explain why a representation can overcount the same outcome. The labs use basic Python and the standard library.","zh":"模块 03–04 中的有限集合、笛卡尔积、双射、分类证明与归纳法。解释为什么同一结果有多种表示时可能被重复计数。实验需要 Python 基础，无需安装第三方包。"},
   "outcomes":{"en":["Choose addition or multiplication rules and state disjointness or branch assumptions.","Derive permutation and combination counts for distinct and repeated objects.","Use stars and bars only when its distinguishability and constraint assumptions hold.","Apply inclusion–exclusion, complementary counting, and the pigeonhole principle.","Compute exact finite probabilities under a declared uniform model and distinguish chance from guarantee."],"zh":["选择加法或乘法规则，明确不交与分支假设。","推导不同及重复对象的排列组合数。","判断对象是否可区分、分配受哪些约束，据此正确使用隔板法。","应用容斥、补集计数与抽屉原理。","在明确的等可能模型下计算精确概率，区分可能性和必然性。"]},
   "labs":[{"id":"lab1","file":"lab1_selections.py"},{"id":"lab2","file":"lab2_collisions.py"},{"id":"lab3","file":"lab3_repeated_labels.py"}],
   "sessions":[
     {"minutes":120,"title":{"en":"Decision trees and ordered choices","zh":"决策树与有序选择"},"activities":[
-      {"minutes":50,"anchor":"s1","kind":"read","text":{"en":"Read Sections 1–2 and draw the small choice trees.","zh":"阅读第 1–2 节并画小型选择树。"}},
+      {"minutes":50,"anchor":"s1","kind":"read","text":{"en":"Read Sections 2–3 and draw the small choice trees.","zh":"阅读第 2–3 节并画小型选择树。"}},
       {"minutes":40,"anchor":"lab1","kind":"lab","text":{"en":"Enumerate selections and compare their formulas.","zh":"枚举选择并比较公式。"}},
       {"minutes":20,"anchor":"e1","kind":"exercises","text":{"en":"Complete Exercises 1–4.","zh":"完成练习 1–4。"}},
-      {"minutes":10,"anchor":"summary","kind":"review","text":{"en":"Retrieve order, repetition, and disjoint-case assumptions.","zh":"回忆顺序、重复与不交假设。"}}
+      {"minutes":10,"anchor":"summary","kind":"review","text":{"en":"Recall when order matters, when repetition is allowed and when cases are disjoint.","zh":"回忆顺序、重复与不交假设。"}}
     ]},
     {"minutes":120,"title":{"en":"Combinations and distributions","zh":"组合与分配"},"activities":[
-      {"minutes":55,"anchor":"s3","kind":"read","text":{"en":"Read Sections 3–4 and use the selection explorer.","zh":"阅读第 3–4 节并使用选择探索器。"}},
+      {"minutes":55,"anchor":"s3","kind":"read","text":{"en":"Read Sections 4–5 and use the selection explorer.","zh":"阅读第 4–5 节并使用选择探索器。"}},
       {"minutes":40,"anchor":"lab3","kind":"lab","text":{"en":"Diagnose repeated-label overcounting and unequal probabilities.","zh":"分析重复标签引起的重复计数，以及不同结果不等可能的问题。"}},
       {"minutes":10,"anchor":"e5","kind":"exercises","text":{"en":"Prove Pascal's identity in Exercise 5.","zh":"证明练习 5 的帕斯卡恒等式。"}},
-      {"minutes":15,"anchor":"reading","kind":"papers","text":{"en":"Read the counting-rule and combination selection.","zh":"阅读计数规则与组合选段。"}}
+      {"minutes":15,"anchor":"reading","kind":"papers","text":{"en":"Read the passage on counting rules and combinations.","zh":"阅读计数规则与组合选段。"}}
     ]},
     {"minutes":120,"title":{"en":"Overlap, complements, and guarantees","zh":"重叠、补集与保证"},"activities":[
-      {"minutes":40,"anchor":"s5","kind":"read","text":{"en":"Read Section 5 and identify overlapping cases.","zh":"阅读第 5 节并找重叠情况。"}},
-      {"minutes":20,"anchor":"e6","kind":"exercises","text":{"en":"Complete proof Exercises 6–7.","zh":"完成证明练习 6–7。"}},
-      {"minutes":30,"anchor":"e8","kind":"exercises","text":{"en":"Complete application Exercises 8–10.","zh":"完成应用练习 8–10。"}},
-      {"minutes":20,"anchor":"reading","kind":"papers","text":{"en":"Read inclusion–exclusion and finite probability assumptions.","zh":"阅读容斥与有限概率假设。"}},
+      {"minutes":40,"anchor":"s5","kind":"read","text":{"en":"Read Section 6 and identify overlapping cases.","zh":"阅读第 6 节并找重叠情况。"}},
+      {"minutes":20,"anchor":"e6","kind":"exercises","text":{"en":"Write the proofs in Exercises 6–7.","zh":"完成证明练习 6–7。"}},
+      {"minutes":30,"anchor":"e8","kind":"exercises","text":{"en":"Apply the counting rules in Exercises 8–10.","zh":"完成应用练习 8–10。"}},
+      {"minutes":20,"anchor":"reading","kind":"papers","text":{"en":"Read about inclusion–exclusion and the assumptions behind finite probability models.","zh":"阅读容斥与有限概率假设。"}},
       {"minutes":10,"anchor":"summary","kind":"review","text":{"en":"Explain why the pigeonhole guarantee differs from a probability.","zh":"解释抽屉原理给出的必然结论与概率有何区别。"}}
     ]},
-    {"minutes":120,"title":{"en":"Exact uncertainty and fault diagnosis","zh":"精确概率与错误诊断"},"activities":[
-      {"minutes":35,"anchor":"s6","kind":"read","text":{"en":"Read Section 6 and the modelling failures.","zh":"阅读第 6 节，分析建模中常见的错误。"}},
+    {"minutes":120,"title":{"en":"Exact probabilities and errors in modelling","zh":"精确概率与错误诊断"},"activities":[
+      {"minutes":35,"anchor":"s6","kind":"read","text":{"en":"Read Section 7 and the modelling failures.","zh":"阅读第 7 节，分析建模中常见的错误。"}},
       {"minutes":40,"anchor":"lab2","kind":"lab","text":{"en":"Compare exact collision probability with the fixed-seed simulation.","zh":"比较精确碰撞概率与固定种子模拟。"}},
-      {"minutes":30,"anchor":"e11","kind":"exercises","text":{"en":"Diagnose Exercises 11–12.","zh":"找出练习 11–12 中的问题。"}},
-      {"minutes":15,"anchor":"quiz","kind":"quiz","text":{"en":"Complete choices, written response, and exit check.","zh":"完成选择题、简答题和课末自测。"}}
+      {"minutes":30,"anchor":"e11","kind":"exercises","text":{"en":"Identify and explain the mistakes in Exercises 11–12.","zh":"找出练习 11–12 中的问题。"}},
+      {"minutes":15,"anchor":"quiz","kind":"quiz","text":{"en":"Answer the multiple-choice questions, write your explanation and complete the exit task.","zh":"完成选择题、简答题和课末自测。"}}
     ]}
   ]
 }

@@ -24,7 +24,7 @@ lead: Look up each term alongside the quantity it measures. Some terms depend on
 | Orientation | 定向 | A continuous choice of unit normal on a regular surface in three-space. |
 | First fundamental form | 第一基本形式 | The tangent dot product expressed in surface coordinates. |
 | Shape operator | 形算子 | Minus the derivative of the unit normal in tangent directions. |
-| Second fundamental form | 第二基本形式 | Pair the image of one tangent under the shape operator with another tangent by dot product. |
+| Second fundamental form | 第二基本形式 | The bilinear form that takes the dot product of $S(w)$ with $z$ for tangent vectors $w,z$. |
 | Principal curvatures | 主曲率 | The eigenvalues of the shape operator. |
 | Gaussian curvature | 高斯曲率 | Product of the principal curvatures. |
 | Mean curvature | 平均曲率 | Arithmetic mean of the two signed principal curvatures. |

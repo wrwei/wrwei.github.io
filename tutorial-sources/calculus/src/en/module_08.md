@@ -1,7 +1,7 @@
 ---
 title: The shape of a graph and optimisation
 part: 2
-lead: Use derivatives to find the largest and smallest values of a function, to see where its graph rises, falls and bends, and to solve optimisation problems from geometry, physics and economics. You will prove the Mean Value Theorem and the tests that rest on it, sketch graphs from their derivatives, and minimise a function the way machine learning does, by gradient descent.
+lead: Prove the Mean Value Theorem and use derivatives to sketch graphs and find extreme values. Solve optimisation problems in geometry, physics and economics, then try gradient descent on a machine learning example.
 minutes: 270
 needs: Modules 1 to 7, in particular the Intermediate and Extreme Value Theorems and asymptotes (Module 3), the rules of differentiation (Modules 4 to 6) and linearisation (Module 7)
 goals:
@@ -10,7 +10,7 @@ goals:
   - Classify critical numbers with the first and second derivative tests, and find intervals of concavity and inflection points
   - Sketch a graph from its domain, intercepts, symmetry, asymptotes and the signs of its first and second derivatives
   - Solve optimisation problems, and justify that the answer is an absolute maximum or minimum
-  - Minimise a function by gradient descent, and explain how the step size decides whether it converges
+  - Minimise a function by gradient descent, and explain how the step size affects convergence
 ---
 
 ## Maximum and minimum values {#extrema}
@@ -324,7 +324,7 @@ The **mean** in the name is the average: the average rate of change of $f$ over 
 ::: example Average speed cameras
 Prove the claim about the car that passed the two cameras, 5 km apart, 3 minutes apart.
 
-Measure time $t$ in hours from the moment the car passes the first camera, and let $s(t)$ be the distance in kilometres that it has travelled by then. So $s(0) = 0$ and $s\big(\tfrac{1}{20}\big) = 5$. A car does not jump, and its velocity $s'(t)$ exists at every instant (it is what the speedometer shows), so $s$ is continuous on $\big[0, \tfrac{1}{20}\big]$ and differentiable on $\big(0, \tfrac{1}{20}\big)$. By the Mean Value Theorem there is a time $c$ between 0 and $\tfrac{1}{20}$ with
+Measure time $t$ in hours from the moment the car passes the first camera, and let $s(t)$ be the distance in kilometres that it has travelled by then. So $s(0) = 0$ and $s\big(\tfrac{1}{20}\big) = 5$. Assume the distance travelled varies continuously and the car has a well-defined speed $s'(t)$ throughout the trip, as shown by its speedometer. Then $s$ is continuous on $\big[0, \tfrac{1}{20}\big]$ and differentiable on $\big(0, \tfrac{1}{20}\big)$. By the Mean Value Theorem there is a time $c$ between 0 and $\tfrac{1}{20}$ with
 
 $$s'(c) = \frac{s\big(\tfrac{1}{20}\big) - s(0)}{\tfrac{1}{20} - 0} = \frac{5}{1/20} = 100 \text{ km/h}.$$
 
@@ -475,7 +475,7 @@ same(solve_univariate_inequality(2*x > 0, x, relational=False), Interval.open(0,
 same(diff(x**3, x), 3*x**2); same(solve(3*x**2, x), [0])
 ```
 
-To use the test you need the intervals on which $f'$ has one sign. If $f'$ is continuous on an interval and never 0 there, it cannot change sign there, because by the Intermediate Value Theorem a change of sign would need a zero in between. Every derivative in this module is continuous wherever it exists, so it can change sign only at critical numbers and at points outside the domain of $f$. Mark those points on the number line; they cut it into intervals, and the sign of $f'$ at one test point of each interval is its sign on the whole interval. A table of these signs is a **sign chart**.
+To use the test you need the intervals on which $f'$ has one sign. If $f'$ is continuous on an interval and never 0 there, it cannot change sign there, because by the Intermediate Value Theorem a change of sign would need a zero in between. In the examples below, $f'$ is continuous on each interval where it exists. A change of sign can occur only at a critical number or a point outside the domain of $f$. Mark those points on the number line; they cut it into intervals, and the sign of $f'$ at one test point of each interval is its sign on the whole interval. A table of these signs is a **sign chart**.
 
 ::: note
 Not every derivative is continuous. The function $x^2\sin(1/x)$ of [Exercise 4.11](module_04_EN.html#ex-4-11), with the value 0 at 0, has a derivative at every point; but for $x \ne 0$ its derivative is $2x\sin(1/x) - \cos(1/x)$, which keeps swinging between values near $-1$ and near 1 as $x \to 0$, so it is not continuous at 0.
@@ -746,7 +746,7 @@ same(f810.subs(x, 0), 0); same(f810.subs(x, 2), -16)
 :::
 
 ::: tip
-Which test should you use? The second derivative test is quick when $f''$ is easy to compute, and it decides most critical numbers where $f'(c) = 0$. The first derivative test decides whenever $f'$ keeps one sign on each side of $c$, as it does for every function in this module, even where $f''(c) = 0$ or $f'(c)$ does not exist. Its sign chart also tells you where $f$ increases and decreases.
+Which test should you use? The second derivative test is quick when $f''$ is easy to compute, and it decides most critical numbers where $f'(c) = 0$. If $f$ is continuous at $c$ and $f'$ has a strict sign on each side of $c$, the first derivative test works even when $f''(c) = 0$ or $f'(c)$ does not exist. Its sign chart also tells you where $f$ increases and decreases.
 :::
 
 ## Curve sketching {#sketching}
@@ -829,7 +829,7 @@ rounds(2*exp(-2), '0.271')
 The two sketches. Left: $y = \dfrac{x^2}{x^2 - 4}$, with vertical asymptotes $x = \pm2$, horizontal asymptote $y = 1$ (dashed), and a local maximum at the origin; it is concave up outside $[-2, 2]$ and concave down inside, without inflection points. Right: $y = xe^{-x}$, with its maximum $\tfrac1e$ at $x = 1$ and its inflection point at $x = 2$.
 :::
 
-The widget below does the sign charts for you, numerically. Use it to check a sketch, not to replace one: it looks only at its window and at the points of its grid.
+The widget below estimates sign charts from a grid of sample points. Use it to check a sketch. It may miss features between grid points or outside its window. If the graph has a jump, check the function value at the jump separately. A discontinuous function can still have a local extremum there.
 
 ::: widget name=shape-explorer
 The curve is blue where $f$ is increasing and orange where it is decreasing; the background is green where the graph is concave up and purple where it is concave down. Dots mark the critical numbers, squares the inflection points, and the two charts below the graph give the signs of $f'$ and $f''$. Choose $x^4 - 4x^3$ and compare with Example 8.10: the flat point at 0 is a critical number but not an extremum, and it is also an inflection point. Choose $x\,e^{-x}$ and compare with Example 8.12. Then type `x^2/(x^2 - 4)` (Example 8.11), and `x^(2/3)(x - 5)`, the function of Example 8.7 (unlike Python, the widget takes $x^{2/3}$ with the real cube root, as this series does), and move the point with the slider to read $f(x)$, $f'(x)$ and $f''(x)$.
@@ -1075,7 +1075,7 @@ Why does this go downhill? If $f'(x_k) > 0$, the graph slopes upwards at $x_k$, 
 
 $$\begin{aligned} f(x_{k+1}) &\approx f(x_k) + f'(x_k)(x_{k+1} - x_k) \\ &= f(x_k) - \eta f'(x_k)^2, \end{aligned}$$
 
-which is less than $f(x_k)$ when $f'(x_k) \ne 0$, at least when the step is small enough for the approximation to be good. And the steps stop moving exactly at critical numbers: $x_{k+1} = x_k$ means $f'(x_k) = 0$. How large should $\eta$ be? A parabola answers that completely.
+which is less than $f(x_k)$ when $f'(x_k) \ne 0$, at least when the step is small enough for the approximation to be good. In exact arithmetic, $x_{k+1} = x_k$ holds precisely at a stationary point, where $f'(x_k) = 0$. How large should $\eta$ be? A parabola answers that completely.
 
 ```check
 xk, eta_ = symbols('x_k eta', positive=True)
@@ -1085,7 +1085,7 @@ same(fm(xk) + diff(fm(xk), xk)*((xk - eta_*diff(fm(xk), xk)) - xk), fm(xk) - eta
 ::: example Gradient descent on a parabola
 Let $f(x) = \tfrac{q}{2}x^2$, where $q > 0$ is a constant, so that $f'(x) = qx$, $f''(x) = q$, and the minimum is at $x = 0$. Show that gradient descent gives $x_k = (1 - q\eta)^kx_0$, and find the step sizes for which $x_k$ approaches the minimum.
 
-One step gives $x_{k+1} = x_k - \eta qx_k = (1 - q\eta)x_k$. Every step multiplies by the same factor $1 - q\eta$, so after $k$ steps $x_k = (1 - q\eta)^kx_0$. Powers of a number between $-1$ and 1 shrink towards 0, and powers of a number beyond $\pm1$ grow without bound. With $x_0 \ne 0$:
+One step gives $x_{k+1} = x_k - \eta qx_k = (1 - q\eta)x_k$. Every step multiplies by the same factor $1 - q\eta$, so after $k$ steps $x_k = (1 - q\eta)^kx_0$. Powers of a number between $-1$ and 1 shrink towards 0, and powers of a number with absolute value greater than 1 grow without bound in magnitude. With $x_0 \ne 0$:
 
 | Step size | Factor $1 - q\eta$ | The steps |
 |---|---|---|
@@ -1095,7 +1095,7 @@ One step gives $x_{k+1} = x_k - \eta qx_k = (1 - q\eta)x_k$. Every step multipli
 | $\eta = 2/q$ | $-1$ | bounce between $x_0$ and $-x_0$ for ever |
 | $\eta > 2/q$ | below $-1$ | zigzag outwards: diverge |
 
-So gradient descent finds the minimum exactly when $0 < \eta < 2/q$: the more sharply the parabola curves, the smaller the steps must be.
+So gradient descent converges to the minimum from every starting point exactly when $0 < \eta < 2/q$. The more sharply the parabola curves, the smaller the step size must be.
 
 ```check
 qq8 = symbols('q', positive=True); x0_ = symbols('x_0')
@@ -1121,7 +1121,7 @@ $$x_{k+1} - c \approx \big(1 - \eta f''(c)\big)(x_k - c),$$
 the parabola of Example 8.18 with $q = f''(c)$. Started close to $c$, gradient descent settles at $c$ when $0 < \eta < 2/f''(c)$, and fastest when $\eta$ is near $1/f''(c)$. This argument is a rule of thumb, not a proof: the approximation holds only close to $c$. (When $f''$ is continuous near $c$, the Mean Value Theorem applied to $f'$ turns it into a proof that the steps converge for $0 < \eta < 2/f''(c)$.)
 :::
 
-Choosing $\eta = 1/f''(x_k)$ afresh at every step turns gradient descent into $x_{k+1} = x_k - f'(x_k)/f''(x_k)$: Newton's method (Module 7) for the equation $f'(x) = 0$. It converges fast, but it needs $f''$, which for a model with millions of parameters is too expensive to compute; gradient descent needs only $f'$.
+Where $f''(x_k) > 0$, choosing $\eta = 1/f''(x_k)$ at each step gives $x_{k+1} = x_k - f'(x_k)/f''(x_k)$. This is Newton's method (Module 7) for $f'(x) = 0$. It can converge quickly near a minimum with positive second derivative. For models with millions of parameters, the cost of computing all the second derivatives can be prohibitive. Gradient descent needs only first derivatives.
 
 Figure 8.5 tries three step sizes on
 
@@ -1208,7 +1208,7 @@ _x9 = _gd(1.4, 9)[-1]; holds(-_x9 > 710)            # x_10 needs e^(-x_9): a flo
 In machine learning, $x$ is a long list of parameters, $f$ is the **loss**, a measure of the model's error on its training data, $f'$ becomes the gradient of Module 17, and $\eta$ is the learning rate. The lessons of this section carry over: too small a learning rate wastes computing time, too large a rate makes the loss blow up, and the curvature of the loss decides which is which. Module 17 extends gradient descent to several variables, and Module 18 studies step sizes and what goes wrong when a function curves much more steeply in some directions than in others. The [Mathematical Foundations series](../math/module_19_EN.html) treats gradient methods and convexity from the computing side.
 
 ::: pitfall
-Gradient descent finds a critical number, not necessarily the absolute minimum. On a function with several valleys, small steps settle in the valley where they start, and the steps can stall where $f'$ is nearly 0 without there being a minimum. For $f(x) = x^4 - 4x^3$ of Example 8.10, started at $x_0 = -1$ with $\eta = 0.01$, it creeps towards the flat point 0, which is not a minimum at all; after 1000 steps it is still at $x \approx -0.0081$, and it never gets past 0 to the true minimum at 3.
+Gradient descent can diverge or converge to a point other than the absolute minimum. On a function with several valleys, small steps may settle in the valley where they start. The steps can also stall where $f'$ is nearly 0 even when there is no minimum nearby. For $f(x) = x^4 - 4x^3$ of Example 8.10, started at $x_0 = -1$ with $\eta = 0.01$, it creeps towards the flat point 0, which is not a minimum at all; after 1000 steps it is still at $x \approx -0.0081$, and it never gets past 0 to the true minimum at 3.
 :::
 
 ```check
@@ -1224,11 +1224,11 @@ rounds(xg, '-0.0081'); holds(xg < 0)
 - The closed interval method: a continuous function on $[a, b]$ takes its absolute extreme values at critical numbers inside the interval or at the endpoints; compare the values there.
 - Rolle's theorem and the Mean Value Theorem: if $f$ is continuous on $[a, b]$ and differentiable on $(a, b)$, then $f'(c) = \dfrac{f(b) - f(a)}{b - a}$ for some $c$ in $(a, b)$. An average rate of change is an instantaneous rate somewhere. Cauchy's version proves L'Hôpital's rule.
 - Consequences: $f' = 0$ on an interval makes $f$ constant there; equal derivatives on an interval mean that the functions differ by a constant; $f' > 0$ makes $f$ increasing and $f' < 0$ decreasing.
-- The first derivative test classifies a critical number by the change of sign of $f'$; the second derivative test by the sign of $f''(c)$ when $f'(c) = 0$, and it says nothing when $f''(c) = 0$.
-- $f'' > 0$ makes the graph concave up (convex), lying above its tangents; $f'' < 0$ concave down. Inflection points are where the concavity changes; $f''(c) = 0$ there if $f''(c)$ exists, but $f''(c) = 0$ alone does not make one.
+- At a critical number where $f$ is continuous, the first derivative test compares the signs of $f'$ on the two sides. Where $f'(c) = 0$, the second derivative test uses the sign of $f''(c)$ and is inconclusive if $f''(c) = 0$.
+- $f'' > 0$ makes the graph concave up (convex), lying above its tangents; $f'' < 0$ concave down. At an inflection point the function is continuous and its graph changes concavity; $f''(c) = 0$ there if $f''(c)$ exists, but $f''(c) = 0$ alone does not make one.
 - To sketch a graph: domain, intercepts, symmetry, asymptotes, sign charts of $f'$ and $f''$, extrema and inflection points.
 - Optimisation: write the quantity as a function of one variable on the interval its meaning allows, find the critical numbers, and justify the absolute extremum by the closed interval method, by the sign of $f'$ on each side, or by concavity.
-- Gradient descent, $x_{k+1} = x_k - \eta f'(x_k)$, walks downhill. As a rule of thumb, near a minimum $c$ it converges when $0 < \eta < 2/f''(c)$, fastest near $\eta = 1/f''(c)$; too large a step makes it diverge, and it can settle at a local minimum or stall at a flat point.
+- Gradient descent uses the update $x_{k+1} = x_k - \eta f'(x_k)$. Near a minimum $c$ with $f''(c) > 0$, a useful rule of thumb is $0 < \eta < 2/f''(c)$, with fastest local convergence near $\eta = 1/f''(c)$. Large steps can cause divergence. Even small steps can lead to a local minimum or stall at a flat point.
 
 ## Exercises {#exercises}
 
@@ -1438,13 +1438,13 @@ same((VV**2/(4*rr8)).subs({VV: 12, rr8: Rational(1, 2)}), 72); same(maximum(P8.s
 ::::
 
 :::: exercise The best step for a central difference {#ex-8-8} ★★
-Section 4.7 bounded the size of the error of the central difference of $x^3$ at 1, in floating point, by about $E(h) = h^2 + \dfrac{\varepsilon}{h}$, where $\varepsilon = 2^{-52} \approx 2.2 \times 10^{-16}$, and stated that this bound is smallest at $h = (\varepsilon/2)^{1/3}$.
+Section 4.7 modelled the size of the floating-point error in the central difference of $x^3$ at 1 by $E(h) = h^2 + \dfrac{\varepsilon}{h}$, where $\varepsilon = 2^{-52} \approx 2.2 \times 10^{-16}$, and stated that this estimate is smallest at $h = (\varepsilon/2)^{1/3}$.
 
 - (a) Prove it: show that $E$ has its absolute minimum on $(0, \infty)$ at $h^* = (\varepsilon/2)^{1/3}$, and that $E(h^*) = 3h^{*2}$.
 - (b) Compute $h^*$ and $E(h^*)$, and compare with [Section 4.7](module_04_EN.html#rounding).
 
 ::: solution
-**(a)** $E'(h) = 2h - \dfrac{\varepsilon}{h^2}$, which is 0 when $2h^3 = \varepsilon$, that is, at $h^* = (\varepsilon/2)^{1/3}$, its only critical number in $(0, \infty)$. And $E''(h) = 2 + \dfrac{2\varepsilon}{h^3} > 0$ for $h > 0$, so $E$ is concave up on $(0, \infty)$, and by Theorem 8.11 $E(h^*)$ is the absolute minimum. Since $h^{*3} = \varepsilon/2$, $\dfrac{\varepsilon}{h^*} = \dfrac{\varepsilon h^{*2}}{h^{*3}} = 2h^{*2}$, so $E(h^*) = h^{*2} + 2h^{*2} = 3h^{*2}$: at the best step, the rounding part of the bound, $\varepsilon/h^*$, is twice the truncation part, $h^{*2}$.
+**(a)** $E'(h) = 2h - \dfrac{\varepsilon}{h^2}$, which is 0 when $2h^3 = \varepsilon$, that is, at $h^* = (\varepsilon/2)^{1/3}$, its only critical number in $(0, \infty)$. And $E''(h) = 2 + \dfrac{2\varepsilon}{h^3} > 0$ for $h > 0$, so $E$ is concave up on $(0, \infty)$, and by Theorem 8.11 $E(h^*)$ is the absolute minimum. Since $h^{*3} = \varepsilon/2$, $\dfrac{\varepsilon}{h^*} = \dfrac{\varepsilon h^{*2}}{h^{*3}} = 2h^{*2}$, so $E(h^*) = h^{*2} + 2h^{*2} = 3h^{*2}$: at the best step, the rounding part of the estimate, $\varepsilon/h^*$, is twice the truncation part, $h^{*2}$.
 
 **(b)** $h^* = \big(2^{-53}\big)^{1/3} \approx 4.8 \times 10^{-6}$ and $E(h^*) = 3h^{*2} \approx 6.9 \times 10^{-11}$. Section 4.7 gave "about $5 \times 10^{-6}$" and "about $7 \times 10^{-11}$", the same numbers rounded, and its table had its smallest central errors in size, about $10^{-10}$, near these steps.
 
@@ -1470,7 +1470,7 @@ A machine-learning model predicts $y = wx$ from $x$, with one parameter $w$. On 
 $$L(w) = \frac{(w - 2)^2 + (2w - 3)^2 + (3w - 7)^2}{3}.$$
 
 - (a) Expand $L$, and find the $w$ that minimises it.
-- (b) Show that gradient descent with step size $\eta$ satisfies $w_{k+1} - w^* = \big(1 - \tfrac{28}{3}\eta\big)(w_k - w^*)$, where $w^*$ is the minimiser. For which $\eta$ does it converge? Which $\eta$ lands on $w^*$ in one step?
+- (b) Show that gradient descent with step size $\eta$ satisfies $w_{k+1} - w^* = \big(1 - \tfrac{28}{3}\eta\big)(w_k - w^*)$, where $w^*$ is the minimiser. For which $\eta$ does it converge to $w^*$ from every starting point? Which $\eta$ lands on $w^*$ in one step?
 - (c) Starting from $w_0 = 0$, compute $w_1$, $w_2$, $w_3$ with $\eta = 0.05$, and then with $\eta = 0.25$.
 
 ::: solution
@@ -1610,14 +1610,14 @@ same(diff(c*exp(x**2), x), 2*x*c*exp(x**2))
 - [x] The tangent line at $x = 3$ is horizontal, but $f$ may have no extremum there
 - [ ] 3 is not a critical number of $f$
 - [ ] $f$ is constant near 3
-> $f'(3) = 0$ says that the slope at 3 is 0, so 3 is a critical number with a horizontal tangent. Fermat's theorem does not work backwards: $(x - 3)^3$ has derivative 0 at 3 and no extremum there. A derivative that is 0 at one point says nothing about nearby points, so $f$ need not be constant.
+> $f'(3) = 0$ says that the slope at 3 is 0, so 3 is a critical number with a horizontal tangent. Fermat's theorem does not work backwards: $(x - 3)^3$ has derivative 0 at 3 and no extremum there. A zero derivative at one point does not force $f$ to be constant nearby.
 
 ? The absolute maximum value of $f(x) = x^2 - 2x$ on $[0, 3]$ is
 - [x] $3$
 - [ ] $1$
 - [ ] $0$
 - [ ] $-1$
-> The only critical number is 1, where $f'(x) = 2x - 2 = 0$. The values are $f(0) = 0$, $f(1) = -1$ and $f(3) = 3$, so the maximum is 3, at the endpoint 3. $-1$ is the minimum value; 1 is the critical number itself, not a value; 0 is the value at the other endpoint.
+> The only interior critical number is 1, where $f'(x) = 2x - 2 = 0$. The values are $f(0) = 0$, $f(1) = -1$ and $f(3) = 3$, so the maximum is 3, at the endpoint 3. The minimum value is $-1$, attained at the input 1. The value at the other endpoint is 0.
 
 ? $f$ is differentiable on $\R$, $f(1) = 2$ and $f(4) = 11$. The Mean Value Theorem guarantees a number $c$ in $(1, 4)$ with
 - [ ] $f(c) = 12$
@@ -1638,7 +1638,7 @@ same(diff(c*exp(x**2), x), 2*x*c*exp(x**2))
 - [ ] $f$ has a local minimum at 2
 - [ ] $f$ has an inflection point at 2
 - [ ] the second derivative test gives no information
-> By the second derivative test, $f''(2) < 0$ at a critical number with a horizontal tangent means concave down there: a peak, a local maximum. A local minimum needs $f''(2) > 0$. At an inflection point where $f''$ exists it is 0 (Theorem 8.12), and $f''(2) = -3$ is not. The test is silent only when $f''(2) = 0$.
+> Since $f'(2) = 0$ and $f''(2) = -3 < 0$, the second derivative test gives a strict local maximum. The non-zero second derivative also rules out an inflection point (Theorem 8.12). A positive second derivative would suffice for a local minimum here, but a minimum is also possible when the test is inconclusive, as for $x^4$ at 0.
 
 ? Which of these functions has an inflection point at $x = 0$?
 - [ ] $x^4$

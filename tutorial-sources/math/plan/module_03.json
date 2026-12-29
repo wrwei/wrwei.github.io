@@ -7,29 +7,29 @@
   "labs":[{"id":"lab1","file":"lab1_set_identities.py"},{"id":"lab2","file":"lab2_relations.py"},{"id":"lab3","file":"lab3_grouping.py"}],
   "sessions":[
     {"minutes":120,"title":{"en":"Collections and membership proofs","zh":"集合与成员证明"},"activities":[
-      {"minutes":50,"anchor":"s1","kind":"read","text":{"en":"Read Sections 1–2 and expand the membership arguments.","zh":"阅读第 1–2 节，写出利用元素归属进行证明的详细步骤。"}},
-      {"minutes":40,"anchor":"lab1","kind":"lab","text":{"en":"Predict and run the set-identity enumeration.","zh":"预测枚举结果，运行程序检验集合恒等式。"}},
+      {"minutes":50,"anchor":"s1","kind":"read","text":{"en":"Read Sections 2–3 and expand the membership arguments.","zh":"阅读第 2–3 节，写出利用元素归属进行证明的详细步骤。"}},
+      {"minutes":40,"anchor":"lab1","kind":"lab","text":{"en":"Predict how many triples Lab 1 will check, then run the script.","zh":"预测枚举结果，运行程序检验集合恒等式。"}},
       {"minutes":20,"anchor":"e1","kind":"exercises","text":{"en":"Complete Exercises 1–4.","zh":"完成练习 1–4。"}},
-      {"minutes":10,"anchor":"summary","kind":"review","text":{"en":"Retrieve membership, inclusion, and the universe convention.","zh":"回忆属于、包含与全集约定。"}}
+      {"minutes":10,"anchor":"summary","kind":"review","text":{"en":"Explain membership, inclusion and the choice of a universe from memory.","zh":"回忆属于、包含与全集约定。"}}
     ]},
     {"minutes":120,"title":{"en":"Relations and equivalence","zh":"关系与等价"},"activities":[
-      {"minutes":55,"anchor":"s3","kind":"read","text":{"en":"Read Sections 3–4 and inspect counterexample triples.","zh":"阅读第 3–4 节并检查反例三元组。"}},
+      {"minutes":55,"anchor":"s3","kind":"read","text":{"en":"Read Sections 4–5 and inspect counterexample triples.","zh":"阅读第 4–5 节并检查反例三元组。"}},
       {"minutes":40,"anchor":"lab2","kind":"lab","text":{"en":"Run the relation classifier and use the explorer.","zh":"运行关系分类器并使用探索器。"}},
       {"minutes":10,"anchor":"e5","kind":"exercises","text":{"en":"Prove the membership identity in Exercise 5.","zh":"用元素的归属关系证明练习 5 中的集合恒等式。"}},
-      {"minutes":15,"anchor":"reading","kind":"papers","text":{"en":"Read the assigned sets and relation definitions.","zh":"阅读指定的集合与关系定义。"}}
+      {"minutes":15,"anchor":"reading","kind":"papers","text":{"en":"Read the definitions of sets and relations.","zh":"阅读指定的集合与关系定义。"}}
     ]},
     {"minutes":120,"title":{"en":"Orders and incomparable objects","zh":"序与不可比对象"},"activities":[
-      {"minutes":40,"anchor":"s5","kind":"read","text":{"en":"Read Section 5 and draw the inclusion order.","zh":"阅读第 5 节，画出包含序的哈斯图。"}},
-      {"minutes":20,"anchor":"e6","kind":"exercises","text":{"en":"Complete reasoning Exercises 6–7.","zh":"完成推理练习 6–7。"}},
-      {"minutes":30,"anchor":"e8","kind":"exercises","text":{"en":"Complete application Exercises 8–10.","zh":"完成应用练习 8–10。"}},
-      {"minutes":20,"anchor":"reading","kind":"papers","text":{"en":"Read equivalence and partial orders; compare their axioms.","zh":"阅读等价与偏序，比较公理。"}},
+      {"minutes":40,"anchor":"s5","kind":"read","text":{"en":"Read Section 6 and draw the inclusion order.","zh":"阅读第 6 节，画出包含序的哈斯图。"}},
+      {"minutes":20,"anchor":"e6","kind":"exercises","text":{"en":"Write the proofs for Exercises 6–7.","zh":"完成推理练习 6–7。"}},
+      {"minutes":30,"anchor":"e8","kind":"exercises","text":{"en":"Apply the definitions in Exercises 8–10.","zh":"完成应用练习 8–10。"}},
+      {"minutes":20,"anchor":"reading","kind":"papers","text":{"en":"Read about equivalence relations and partial orders, then compare their axioms.","zh":"阅读等价与偏序，比较公理。"}},
       {"minutes":10,"anchor":"summary","kind":"review","text":{"en":"Explain antisymmetry and transitivity from memory.","zh":"凭记忆解释反对称与传递。"}}
     ]},
     {"minutes":120,"title":{"en":"Mappings and reliable grouping","zh":"映射与可靠分组"},"activities":[
-      {"minutes":35,"anchor":"s6","kind":"read","text":{"en":"Read Section 6 and the failure analysis.","zh":"阅读第 6 节与故障分析。"}},
+      {"minutes":35,"anchor":"s6","kind":"read","text":{"en":"Read Section 7 and the failure analysis.","zh":"阅读第 7 节与故障分析。"}},
       {"minutes":40,"anchor":"lab3","kind":"lab","text":{"en":"Run Lab 3 and explain order-dependent grouping.","zh":"运行实验 3，解释分组结果为何依赖输入顺序。"}},
-      {"minutes":30,"anchor":"e11","kind":"exercises","text":{"en":"Diagnose Exercises 11–12.","zh":"找出练习 11–12 中的问题。"}},
-      {"minutes":15,"anchor":"quiz","kind":"quiz","text":{"en":"Complete choices, written explanation, and exit assessment.","zh":"完成选择题、书面说明和课末自测。"}}
+      {"minutes":30,"anchor":"e11","kind":"exercises","text":{"en":"Identify and explain the errors in Exercises 11–12.","zh":"找出练习 11–12 中的问题。"}},
+      {"minutes":15,"anchor":"quiz","kind":"quiz","text":{"en":"Answer the multiple-choice questions, write your explanation and complete the exit task.","zh":"完成选择题、书面说明和课末自测。"}}
     ]}
   ]
 }

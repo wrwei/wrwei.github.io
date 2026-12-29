@@ -86,7 +86,7 @@ A different target can change which restrictions matter. Trying the same equal r
 :::: exercise Which assumption matters? {#ex-1-1} ★
 Give a nonempty convex subset of the real line with no nearest point to zero. Then give a closed set with two nearest points to zero.
 ::: solution nocheck
-On $(0,1]$ the distances approach zero without reaching it. This set lacks closedness. The closed set $\{-1,1\}$ has two nearest points because it omits their midpoint and is nonconvex.
+On $(0,1]$ the distances approach zero without reaching it. This set lacks closedness. In the closed set $\{-1,1\}$ both points have distance one from zero, so both are nearest. The set is nonconvex because it omits their midpoint.
 :::
 ::::
 

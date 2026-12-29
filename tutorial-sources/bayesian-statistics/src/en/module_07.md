@@ -151,7 +151,7 @@ The numerical simulation should be judged against the scale of Monte Carlo error
 
 ## What if enumeration is impossible? {#diagnostics}
 
-Run independently seeded chains from dispersed plausible starts. Inspect traces of the actual quantities used for decisions and compare early and late parts of runs. Look for long stays in one region and check whether independent runs visit other regions. Repeated failures to move may indicate a proposal scale or a disconnected support problem. A high acceptance rate can also come from tiny moves with strong dependence.
+Run independently seeded chains from dispersed plausible starts. Inspect traces of the actual quantities used for decisions and compare early and late parts of runs. Look for long stays in one region and check whether independent runs visit other regions. Repeated failures to move may indicate that the proposed steps are too large or that the proposal cannot reach another part of the support. A high acceptance rate can also come from tiny moves with strong dependence.
 
 For a long, approximately stationary mixing run, divide the retained sequence into many contiguous batches much longer than the visible dependence scale. The sample standard deviation of the batch averages divided by the square root of the number of batches estimates Monte Carlo error when batches are nearly independent. Vary their lengths and extend the run. If diagnostics or decisions change substantially, investigate before reporting. No finite choice of discarded steps or single diagnostic can guarantee convergence for all targets.
 
@@ -160,7 +160,7 @@ For a long, approximately stationary mixing run, divide the retained sequence in
 :::: exercise A two-state acceptance rule {#ex-7-1} ★
 The target masses are $4/5,1/5$. From either state propose the other with probability $1/2$, otherwise stay. Find the transition matrix and verify detailed balance.
 ::: solution
-The move to the smaller state has acceptance probability $1/4$ and the reverse move is always accepted. The rows are $(7/8,1/8)$ and $(1/2,1/2)$. Flow in either direction is $1/10$.
+The move to the state with smaller posterior mass has acceptance probability $1/4$ and the reverse move is always accepted. The rows are $(7/8,1/8)$ and $(1/2,1/2)$. Flow in either direction is $1/10$.
 ```check
 P_=Matrix([[Rational(7,8),Rational(1,8)],[Rational(1,2),Rational(1,2)]])
 pi_=Matrix([[Rational(4,5),Rational(1,5)]])

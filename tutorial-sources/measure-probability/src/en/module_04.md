@@ -23,7 +23,7 @@ $$
 The measurability requirement says the prediction can be made with the information provided. The integral identity says every error test using an available event has mean zero. Taking $A=\Omega$ gives $E[Y]=E[X]$. The condition for the whole space alone would permit the constant $E[X]$ even when the observation reveals the exact value.
 
 ::: example A two-group report
-Four outcomes have probabilities $(1,2,3,2)/8$ and values $(0,3,4,10)$. The label separates the first two from the last two. The first conditional mean is $(0+6)/3=2$, the second is $(12+20)/5=32/5$. The random variable $Y$ therefore takes the four values $(2,2,32/5,32/5)$. Its mean is $19/4$, equal to that of $X$.
+Four outcomes have probabilities $(1,2,3,2)/8$ and values $(0,3,4,10)$. The label separates the first two from the last two. The first conditional mean is $(0+6)/3=2$ and the second is $(12+20)/5=32/5$. The random variable $Y$ therefore takes the four values $(2,2,32/5,32/5)$. Its mean is $19/4$, equal to that of $X$.
 ```check
 p_=Matrix([1,2,3,2])/8
 X_=Matrix([0,3,4,10])
@@ -127,7 +127,7 @@ This is $E[Y\mathbf1_{\{U\in B\}}]$, proving the prediction. The function $u\map
 :::: exercise A conditional second moment {#ex-4-1} ★
 In the triangle example find $E[X^2\mid U]$ and $\operatorname{Var}(X\mid U)$. Check that the first gives the unconditional second moment.
 ::: solution
-The test integral has inner value $\int_0^u2x^2\,dx=2u^3/3$. Dividing by $2u$ on the open support gives $U^2/3$. Subtracting $(U/2)^2$ gives variance $U^2/12$. Integrating the second moment against the marginal density gives $1/6$.
+The test integral has inner value $\int_0^u2x^2\,dx=2u^3/3$. Dividing by $2u$ for $0<u<1$ gives $U^2/3$. Subtracting $(U/2)^2$ gives variance $U^2/12$. Integrating the second moment against the marginal density gives $1/6$.
 ```check
 second_=integrate(2*x**2,(x,0,u))/(2*u)
 same(second_,u**2/3)

@@ -185,7 +185,7 @@ analysis. You can start with school algebra and the Pythagorean theorem.
 
 **8 modules** · [English](../abstract-algebra/index.html) · [中文](../abstract-algebra/index_ZH.html)
 
-Compose symmetries of a triangle, count colourings with group actions and build a field from
+Compose symmetries of an equilateral triangle, count colourings with group actions and build a field from
 polynomials. You will need functions, equivalence relations and some proof experience.
 [Modular arithmetic](../math/module_08_EN.html) provides useful examples of rings.
 
@@ -311,7 +311,7 @@ Build a model for faults across batches, test its predictions and [score a decis
 
 **8 modules** · [English](../time-series/index.html) · [中文](../time-series/index_ZH.html)
 
-Learn to describe dependence over time and compare [daily and weekly forecasts](../time-series/module_08_EN.html#experiment) using only observations available when each forecast is made. Review [Probability and Mathematical Statistics](../probability-statistics/index.html) first.
+Learn to describe dependence over time and compare [forecasts one and seven days ahead](../time-series/module_08_EN.html#experiment) using only observations available when each forecast is made. Review [Probability and Mathematical Statistics](../probability-statistics/index.html) first.
 
 ### Maths for AI and LLMs
 
@@ -354,7 +354,7 @@ Work from forces and conservation laws to rotating bodies, constrained motion an
 **12 modules** · [English](../control/index.html) · [中文](../control/index_ZH.html)
 
 Design feedback loops for a queue, a motor and an inverted pendulum. Study stability, digital control,
-state estimation and optimisation, then build an autoscaler and compare it with Kubernetes' rule.
+state estimation and optimisation, then build an autoscaler and compare it with the Kubernetes autoscaling rule.
 For the prerequisites, review differential equations in [Calculus](../calculus/module_13_EN.html)
 and eigenvalues in [Linear Algebra](../linear-algebra/module_09_EN.html).
 

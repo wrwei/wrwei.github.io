@@ -12,7 +12,7 @@ goals:
 
 ## The next thousand terms {#tails}
 
-After adding $1+1/2+\cdots+1/1000$, the next term is less than $0.001$. How large a change could the next thousand terms make? Each is at least $1/2000$, so together they add at least $1/2$. The same surprise awaits after a million terms.
+After adding $1+1/2+\cdots+1/1000$, the next term is less than $0.001$. How large a change could the next thousand terms make? Each is at least $1/2000$, so together they add at least $1/2$. After a million terms, the next million likewise add at least $1/2$.
 
 ::: definition Series and partial sums
 The series $\sum_{k=1}^\infty a_k$ **converges** to $S$ when its partial sums $S_n=\sum_{k=1}^n a_k$ satisfy $S_n\to S$. Its remainder after $n$ terms is then $R_n=S-S_n$.

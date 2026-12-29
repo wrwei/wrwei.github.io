@@ -11,7 +11,7 @@ $$
 \langle\delta_c,\phi\rangle=\phi(c),\quad
 \langle D^\alpha T,\phi\rangle=(-1)^{\abs\alpha}\langle T,D^\alpha\phi\rangle.
 $$
-For piecewise $C^1$ functions with finitely many breaks and one-sided $C^1$ extensions, [each jump](module_02_EN.html#jump) contributes a signed mass.
+For piecewise $C^1$ functions on an interval with finitely many breaks and one-sided $C^1$ extensions, [each jump](module_02_EN.html#jump) contributes a signed mass.
 $$
 Df=f'_{\rm pw}+\sum_c(f(c+)-f(c-))\delta_c .
 $$
@@ -33,7 +33,7 @@ The second constant is sharp by the [Green function](module_06_EN.html#green).
 
 ## Weak formulation and energy {#energy}
 
-If $0<\lambda\le k\le\Lambda$ almost everywhere and $L\in V^*$ for $V=H_0^1(0,1)$ with the slope norm, [Lax–Milgram](module_06_EN.html#lax) gives a unique $u\in V$ with
+If $k$ is measurable, $0<\lambda\le k\le\Lambda<\infty$ almost everywhere and $L\in V^*$ for $V=H_0^1(0,1)$ with the slope norm, [Lax–Milgram](module_06_EN.html#lax) gives a unique $u\in V$ with
 $$
 a(u,v)=\int_0^1ku'v'=L(v)\quad(v\in V),\qquad
 \norm{u'}_2\le\norm L_{V^*}/\lambda .

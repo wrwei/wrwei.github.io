@@ -110,7 +110,7 @@ batch 2 0.10170
 batch 8 0.32495
 new 0.11605
 ```
-The posterior places most of its mass on the two smaller concentrations. The eight-defect batch remains riskier than a randomly selected new batch. The zero-defect batch retains a positive predicted defect probability. The word “new” matters because the next unit will receive a fresh batch-specific probability.
+The posterior places most of its mass on the two smaller concentrations. The eight-defect batch remains riskier than a randomly selected new batch. The zero-defect batch retains a positive predicted defect probability. All items inspected in that new batch will share a single fresh draw of the batch probability.
 :::
 
 ## Which batch will we inspect next? {#predict}

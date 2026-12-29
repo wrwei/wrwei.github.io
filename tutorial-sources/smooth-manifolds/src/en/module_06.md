@@ -88,7 +88,7 @@ Its coefficients satisfy $Q_x=P_y=(y^2-x^2)/r^4$, so it is closed. Substitution 
 If $\alpha=df$ globally, its pullback would be $d(f\circ\gamma)$ and the integral would be the difference of two identical endpoint values. This contradiction rules out a global potential. The quotient of closed one-forms by exact one-forms is the first **de Rham cohomology** group. This argument detects a nonzero class on the punctured plane without classifying every class.
 
 ::: compute Compare loops around different centres
-For $\gamma(t)=(c+\cos t,\sin t)$ the angular form pulls back to a coefficient $(1+c\cos t)/(1+c^2+2c\cos t)$ times $dt$. Approximate its integral in turns. Exclude both $c=1$ and $c=-1$. The first loop hits the missing origin at $t=\pi$ and the second at $t=0$.
+For $\gamma(t)=(c+\cos t,\sin t)$ the angular form pulls back to a coefficient $(1+c\cos t)/(1+c^2+2c\cos t)$ times $dt$. Approximate its integral in turns. Exclude both $c=1$ and $c=-1$. The loop with $c=1$ hits the missing origin at $t=\pi$, and the loop with $c=-1$ hits it at $t=0$.
 ```python
 from math import cos, pi
 
@@ -105,7 +105,7 @@ for c in (0, 0.75, 1.1, 2):
 1.1 0.178732 0.002238 0.000000
 2 0.000015 0.000000 0.000000
 ```
-The output shows absolute values to hide tiny signed rounding errors near zero. Which loop needs a finer partition? Inspect the denominator near $t=\pi$.
+The output shows the magnitude of each estimate, since rounding can produce small values of either sign near zero. Which loop needs a finer partition? Inspect the denominator near $t=\pi$.
 :::
 
 ## Exercises {#exercises}

@@ -24,7 +24,7 @@ $$
 \frac{B(a+1,b)}{B(a,b)}=\frac{a}{a+b},\qquad \frac{B(a,b+1)}{B(a,b)}=\frac{b}{a+b}.
 $$
 
-Write $s=a+b$ for the **concentration** and $\mu=a/s$ for the mean. Applying the recursion twice gives $E[p^2]=a(a+1)/(s(s+1))$, so $\operatorname{Var}(p)=\mu(1-\mu)/(s+1)$. At fixed mean a larger concentration narrows the prior in variance. It also changes what patterns of inspected items are plausible.
+Write $s=a+b$ for the **concentration** and $\mu=a/s$ for the mean. Applying the recursion twice gives $E[p^2]=a(a+1)/(s(s+1))$, so $\operatorname{Var}(p)=\mu(1-\mu)/(s+1)$. At a fixed mean, increasing the concentration reduces the prior variance. It also changes what patterns of inspected items are plausible.
 
 ## Which factors survive normalisation? {#conjugacy}
 
@@ -80,7 +80,7 @@ $$
 
 The first line separates randomness of the new items at a fixed probability from uncertainty about that probability. To obtain the second line use $E[p^2\mid K]=u^2+\operatorname{Var}(p\mid K)$. The extra variation vanishes at $m=1$, as it should for a single binary outcome.
 
-There is another derivation. Each predictive indicator has variance $u(1-u)$. Two distinct indicators have covariance $E[p^2\mid K]-u^2=u(1-u)/(S+1)$. Summing $m$ variances and $m(m-1)$ ordered covariances gives the same expression. Independently drawing a fresh $p$ from the posterior for every item would erase this covariance. In a simulation of a future batch, sample one common parameter first and hold it fixed across the items.
+There is another derivation. Each predictive indicator has variance $u(1-u)$. Two distinct indicators have covariance $E[p^2\mid K]-u^2=u(1-u)/(S+1)$. Summing $m$ variances and $m(m-1)$ ordered covariances gives the same expression. Independently drawing a fresh $p$ from the posterior for every item would erase this covariance. To simulate more items from this batch, draw one probability from its posterior and use it for all the additional items.
 
 ::: compute Compare every probability in the two predictions
 Compute the beta–binomial and the fixed-probability binomial distributions with the same mean using exact arithmetic. Check both total mass and variance.

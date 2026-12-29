@@ -66,7 +66,7 @@ The same argument cannot automatically start with a smallest positive real count
 :::: exercise Locate the contradiction {#ex-5-1} ★
 Someone stops at “$p$ is even” in the proof. What remains to show?
 ::: solution nocheck
-A reduced fraction can have even numerator, as $2/3$ shows. Substitute $p=2r$ and establish evenness of the denominator as well.
+A reduced fraction can have an even numerator, as $2/3$ shows. Substitute $p=2r$ and establish evenness of the denominator as well.
 :::
 ::::
 

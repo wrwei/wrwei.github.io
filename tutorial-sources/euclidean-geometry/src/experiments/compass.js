@@ -2,7 +2,7 @@ experiment('compass',{
   title:t('Construct the perpendicular bisector','作垂直平分线'),
   controls:[
     {key:'r',text:t('Common radius','公共半径'),min:3,max:6,step:0.25,initial:5},
-    {key:'y',text:t('Well height above AB','水井相对 AB 的高度'),min:-5,max:5,step:0.5,initial:1}
+    {key:'y',text:t('Signed height of P above AB','水井相对 AB 的高度'),min:-5,max:5,step:0.5,initial:1}
   ],
   draw({r,y},w) {
     const {ink,teal,blue,orange,muted}=palette
@@ -26,7 +26,7 @@ experiment('compass',{
     art+=dot(cx,cy-y*unit,5,orange,'white')+label(cx-9,cy-y*unit-4,'P','end',orange,14)
     const dist=Math.hypot(4,y).toFixed(3)
     const summary=count===0?t('The circles are too small to meet.','两圆半径太小，没有交点。'):
-      count===1?t('Only the midpoint is common. It cannot determine a line on its own.','两圆只在中点相切，单凭一个点无法确定唯一直线。'):
+      count===1?t('The circles touch at the midpoint. One point alone cannot determine a line.','两圆只在中点相切，单凭一个点无法确定唯一直线。'):
         t('The two intersections U and V determine the same line for every radius above 4.','只要半径大于 4，两个交点 U、V 所确定的直线就相同。')
     return {height:2*cy,art,summary,alt:'AB = 8, PA = PB ≈ '+dist+'. '+summary,
       results:[[t('Intersections','交点数'),count,blue],['PA',dist,orange],['PB',dist,orange]]}

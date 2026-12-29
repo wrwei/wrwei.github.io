@@ -3,7 +3,7 @@ title: Rotations in three dimensions
 part: 3
 minutes: 85
 needs: Cross products, eigenvalues and skew-symmetric matrices
-lead: A three-dimensional rotation has a fixed axis. Use the cross product to reconstruct its exponential, then recover an axis and angle from the rotation matrix, including a half-turn.
+lead: A three-dimensional rotation has a fixed axis. Use the cross product to express it as a matrix exponential, then recover an axis and angle from the rotation matrix, including a half-turn.
 goals:
   - Identify the bracket on the rotation algebra with the cross product
   - Derive Rodrigues’ rotation formula
@@ -22,7 +22,7 @@ u_3&0&-u_1\\
 \end{pmatrix}.
 $$
 
-Then $\widehat u\,v=u\times v$. This is a linear bijection from $\mathbb R^3$ to $\mathfrak{so}(3)$ because every skew matrix has these three independent entries. We call its inverse the vee map. In particular $\widehat{e_3}e_1=e_2$, fixing the sign of positive rotation about the vertical axis.
+Then $\widehat u\,v=u\times v$. This is a linear bijection from $\mathbb R^3$ to $\mathfrak{so}(3)$ because every skew-symmetric matrix of size three has these three independent entries. We call its inverse the vee map. In particular $\widehat{e_3}e_1=e_2$, fixing the sign of positive rotation about the vertical axis.
 
 The vector triple product identity $u\times(v\times w)=v(u\cdot w)-w(u\cdot v)$ follows by expanding the components. Subtracting the expression with $u,v$ exchanged leaves $(u\times v)\times w$. Since the identity holds for all $w$,
 

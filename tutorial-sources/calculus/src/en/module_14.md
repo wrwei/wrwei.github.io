@@ -1,14 +1,14 @@
 ---
 title: Sequences and series
 part: 4
-lead: Learn when an infinite list of numbers settles down to a limit, and what it means to add up infinitely many numbers. You will sum geometric and telescoping series, see why the harmonic series diverges although its terms shrink to 0, decide convergence with a toolkit of tests, and estimate sums with a guaranteed bound on the error.
+lead: Learn when a sequence has a limit and what it means to add infinitely many terms. Sum geometric and telescoping series, explain why the harmonic series diverges, choose a convergence test and bound the error of a partial sum.
 minutes: 270
 needs: Modules 1 to 13, especially limits (Modules 2 and 3), L'Hôpital's rule (Module 7) and improper integrals (Module 12)
 goals:
   - Find limits of sequences with the limit laws, the squeeze theorem and limits of functions, and prove simple limits with ε and N
   - Use the Monotone Convergence Theorem to show that a sequence converges, and find the limit of a recursive sequence
   - Sum geometric and telescoping series, and explain why the harmonic series diverges although its terms tend to 0
-  - Decide whether a series converges with the divergence, integral, comparison, alternating series, ratio and root tests, choosing the test by strategy
+  - Choose and apply the divergence, integral, comparison, alternating series, ratio and root tests
   - Estimate the sum of a series with a guaranteed error bound, from the integral test or the alternating series test
   - Tell absolute from conditional convergence, and explain what rearranging a series can do to its sum
 ---
@@ -143,7 +143,7 @@ The second sentence follows from the first, since $-\abs{a_n} \le a_n \le \abs{a
 The most important sequences of this module are the powers $r^n$ of a fixed number $r$.
 
 ::: theorem Geometric sequences
-For a constant $r$, the sequence $r^n$, for $n = 0, 1, 2, \dots$:
+For a real constant $r$, consider the sequence $r^n$ for $n = 0, 1, 2, \dots$. As in the power rule in Module 4, we take $r^0 = 1$ even for $r = 0$. The sequence
 
 - converges to 0 if $-1 < r < 1$;
 - converges to 1 if $r = 1$;
@@ -1517,11 +1517,11 @@ Deciding whether a series converges is one question; finding its sum is another,
 ## What you learned {#summary}
 
 - A sequence $(a_n)$ converges to $L$ if for every $\varepsilon > 0$ there is an $N$ with $\abs{a_n - L} < \varepsilon$ for every $n > N$. The limit laws, the squeeze theorem and limits of functions ($a_n = f(n)$, with L'Hôpital's rule applied to $f$) compute limits. The powers $r^n$ tend to 0 exactly when $\abs{r} < 1$.
-- The **Monotone Convergence Theorem**, a form of the completeness of the real numbers: an increasing sequence that is bounded above converges, and so does a decreasing sequence that is bounded below. For a recursion $a_{n+1} = g(a_n)$: show that the sequence is monotone and bounded (often by induction), and only then solve $L = g(L)$.
-- A **series** $\sum a_n$ converges when its partial sums $S_N$ converge, and its sum is their limit. The geometric series $\sum_{n=0}^{\infty} ar^n$ has sum $\dfrac{a}{1 - r}$ when $\abs{r} < 1$ and diverges otherwise; a telescoping series has $S_N = b_1 - b_{N+1}$.
+- The **Monotone Convergence Theorem**, a form of the completeness of the real numbers: an increasing sequence that is bounded above converges, and so does a decreasing sequence that is bounded below. For a recurrence $a_{n+1} = g(a_n)$, one way to prove convergence is to show that the sequence is monotone and bounded. If $g$ is continuous at the limit $L$, then $L = g(L)$.
+- A **series** $\sum a_n$ converges when its partial sums $S_N$ converge, and its sum is their limit. For $a \ne 0$, the geometric series $\sum_{n=0}^{\infty} ar^n$ has sum $\dfrac{a}{1 - r}$ when $\abs{r} < 1$ and diverges otherwise. For the telescoping series with $a_n = b_n - b_{n+1}$ starting at $n = 1$, $S_N = b_1 - b_{N+1}$.
 - If $\sum a_n$ converges, then $a_n \to 0$, so terms that do not tend to 0 mean divergence. The converse is false: the **harmonic series** $\sum 1/n$ diverges, though its partial sums grow only like $\ln N$.
-- **Integral test** ($f$ continuous, positive and decreasing): $\sum f(n)$ and $\int_1^{\infty} f(x)\,dx$ converge or diverge together, and $\int_{N+1}^{\infty} f(x)\,dx \le R_N \le \int_N^{\infty} f(x)\,dx$. The $p$-series $\sum 1/n^p$ converges exactly when $p > 1$; $\sum 1/n^2 = \pi^2/6$.
-- **Comparison** ($0 \le a_n \le b_n$) and **limit comparison** ($a_n/b_n \to L$ with $0 < L < \infty$) measure a series against one you know.
+- **Integral test** ($f$ continuous, positive and decreasing): $\sum f(n)$ and $\int_1^{\infty} f(x)\,dx$ converge or diverge together. In the convergent case, $\int_{N+1}^{\infty} f(x)\,dx \le R_N \le \int_N^{\infty} f(x)\,dx$. The $p$-series $\sum 1/n^p$ converges exactly when $p > 1$; $\sum 1/n^2 = \pi^2/6$.
+- **Comparison** ($0 \le a_n \le b_n$) and **limit comparison** ($a_n, b_n > 0$, $a_n/b_n \to L$ with $0 < L < \infty$) measure a series against one you know.
 - **Alternating series test** ($b_n$ positive, decreasing, tending to 0): $\sum (-1)^{n-1}b_n$ converges, and $\abs{S - S_N} \le b_{N+1}$. The alternating harmonic series converges to $\ln 2$, but only **conditionally**; rearranging it can change its sum.
 - **Absolute convergence** implies convergence. The **ratio** and **root tests**: $\rho < 1$ means absolute convergence, $\rho > 1$ divergence, and $\rho = 1$ no conclusion.
 - **Strategy**: the divergence test first; then known series; comparison for powers of $n$; the ratio test for factorials and exponentials, the root test for $n$th powers; the integral test for functions you can integrate; absolute convergence before the alternating series test.

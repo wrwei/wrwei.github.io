@@ -86,9 +86,9 @@ same((1/2)**2,1/4)
 ::::
 
 :::: exercise A reversed ratio {#ex-4-2} ★★
-A student writes $h/1.5=2/14$ for a tree with a 14 metre shadow. Explain the error without solving the equation.
+A student writes $h/1.5=2/14$ for a tree with a 14-metre shadow. Explain the error without solving the equation.
 ::: solution nocheck
-The left compares tree with stick, the right stick with tree. A longer shadow here belongs to a taller object. The displayed right side is less than one and would make the tree shorter than the stick.
+On the left, the tree’s height is divided by the stick’s height. On the right, the shadows are compared in the reverse order. A longer shadow here belongs to a taller object. The displayed right side is less than one and would make the tree shorter than the stick.
 :::
 ::::
 

@@ -20,9 +20,9 @@ lead: Follow a reading from its observation time through a fitted model to an ev
 - **[Autoregression](module_03_EN.html#first) · 自回归.** A model using previous values of the same series, a new shock and possibly a constant.
 - **[Causality](module_03_EN.html#first) · 因果性.** Here the present value is a filter of current and earlier shocks. This use of the term concerns time ordering of the representation.
 - **[Backshift operator](module_03_EN.html#polynomials) · 后移算子.** An operator replacing each observation by the preceding one.
-- **[Impulse response](module_03_EN.html#covariance) · 脉冲响应.** Contribution of one unit shock to each subsequent value with other shocks fixed.
+- **[Impulse response](module_03_EN.html#covariance) · 脉冲响应.** Contribution of a unit shock to the current and each subsequent value with other shocks fixed.
 - **[Innovation](module_04_EN.html#innovations) · 新息.** The part of a new observation left after subtracting its best one-step linear prediction from available history.
-- **[Conditional likelihood](module_05_EN.html#likelihood) · 条件似然.** Here the product of one-step densities conditional on the first observed value through the chain rule.
+- **[Conditional likelihood](module_05_EN.html#likelihood) · 条件似然.** Here the joint density of all observations after the first, given the first. It factors into one-step conditional densities.
 - **[Parametric bootstrap](module_05_EN.html#calibration) · 参数自助法.** Simulating from a fitted model and repeating the estimation procedure to approximate a sampling distribution.
 
 ## Frequencies and changes {#frequencies}

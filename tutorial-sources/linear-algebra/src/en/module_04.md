@@ -24,7 +24,7 @@ Change the generating vectors. Compare the two directions when they are independ
 
 A list is **linearly independent** when the zero vector has only one representation as a combination of the list, with all coefficients zero. Otherwise at least one vector is redundant: solve a nonzero relation for any vector with a nonzero coefficient.
 
-A **basis** is an independent spanning list. Spanning gives coordinates for every vector. Independence makes those coordinates unique, because two different coordinate lists for the same vector would yield a nonzero relation on subtraction. The **dimension** is the number of vectors in a basis. One way to justify that the count is fixed: a basis of $k$ vectors identifies the space with $\mathbb R^k$, where more than $k$ vectors are dependent by elimination and fewer than $k$ cannot span because their matrix has fewer than $k$ pivots.
+A **basis** is an independent spanning list. Spanning gives coordinates for every vector. Independence makes those coordinates unique, because two different coordinate lists for the same vector would yield a nonzero relation on subtraction. The **dimension** is the number of vectors in a basis. To see why this count is independent of the basis, note that a basis of $k$ vectors identifies the space with $\mathbb R^k$, where more than $k$ vectors are dependent by elimination and fewer than $k$ cannot span because their matrix has fewer than $k$ pivots.
 
 ::: example A basis in a plane
 In $\mathbb R^3$ take the plane $x+y+z=0$. Put $x=s$, $y=t$ and then $z=-s-t$. The vectors $(1,0,-1)^\mathsf T$ and $(0,1,-1)^\mathsf T$ span the plane. Comparing their first two entries proves independence. The dimension is $2$.

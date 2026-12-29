@@ -26,8 +26,8 @@ $$
 
 This is an equation between **parallel arrows**, meaning that they have the same source and the same target. A diagram **commutes** when the paths claimed to agree have equal composites. Here one misplaced entry refutes the equation. Having compatible types makes the claim meaningful, but it does not establish the claim.
 
-::: compute Find the first disagreement
-Represent each total function by a dictionary. Check its domain and range before testing the equation. Why do we check both dictionaries out of $S$ against an independent set of specimen identifiers?
+::: compute Find all disagreements
+Represent each total function by a dictionary. Check that its keys cover exactly the declared domain and that every value belongs to the declared target. Why do we check both dictionaries out of $S$ against an independent set of specimen identifiers?
 ```python
 S, C, R = {1, 2, 3}, {'a', 'b'}, {'east', 'west'}
 case = {1:'a', 2:'b', 3:'a'}

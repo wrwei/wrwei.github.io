@@ -31,4 +31,4 @@ lead: When a conclusion changes unexpectedly, trace the record, the conditional 
 
 **Reporting the number of draws as independent information.** Compute or estimate dependence for the [specific posterior average](module_07_EN.html#errors) used in the decision. Compare dispersed runs and numerical uncertainty with the distance to the decision threshold.
 
-**Declaring a winner after one held-out batch.** A probability forecast and a thresholded decision can be scored in different ways. A [strictly proper score](module_08_EN.html#score) is optimal in expectation. Keep forecasts issued before the outcome and compare performance across many batches.
+**Declaring a winner after one held-out batch.** A probability forecast and a thresholded decision can be scored in different ways. Under a [strictly proper scoring rule](module_08_EN.html#score), reporting the true distribution uniquely optimises the expected score. Keep forecasts issued before the outcome and compare performance across many batches.

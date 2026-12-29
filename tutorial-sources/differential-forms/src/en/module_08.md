@@ -20,7 +20,7 @@ $$
 \sigma=\tfrac12(x\,dy-y\,dx),\quad
 \tau=\frac{-y\,dx+x\,dy}{2\pi(x^2+y^2)}.
 $$
-The unknown smooth potential $g$ contributes only endpoint differences. The rotation term has $d\sigma=dx\wedge dy$ so the curl coefficient is $\lambda$ everywhere on the mesh. The vortex term has $d\tau=0$ there but unit period around the obstacle. Our task is to recover $\lambda,\Gamma$ and the sampled values of $g$ up to an additive constant. Off the mesh many smooth functions can share those values.
+The unknown smooth potential $g$ contributes only endpoint differences. The rotation term has $d\sigma=dx\wedge dy$ so the curl coefficient is $\lambda$ everywhere on the mesh. The vortex term has $d\tau=0$ there but unit period around the obstacle. Our task is to recover $\lambda,\Gamma$ and the sampled values of $g$ up to an additive constant. Many smooth functions agree at the vertices but differ along the edges or inside the triangles.
 
 For each directed edge from $a=(x,y)$ to $b=(X,Y)$ store the signed area contribution and signed turn
 $$
@@ -165,7 +165,7 @@ same(4*(-x/32)+9*x/8,x)
 :::: exercise An undetectable perturbation {#ex-8-3} ★★★
 Give a smooth change to $g$ that alters its gradient inside a triangle but leaves all thirty-two readings unchanged.
 ::: solution nocheck
-Add $h(x,y)=(x^2-1)(x^2-9)$. It vanishes at all grid vertices and has nonzero derivative on many interior points. The integral of $dh$ on every edge is the difference of two zeros. Even exact measurements identify only the vertex values up to a common constant.
+Add $h(x,y)=(x^2-1)(x^2-9)$. It vanishes at all grid vertices and has a nonzero derivative at many interior points. The integral of $dh$ on every edge is the difference of two zeros. Even exact measurements identify only the vertex values up to a common constant.
 :::
 ::::
 

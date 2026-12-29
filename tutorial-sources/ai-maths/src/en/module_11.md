@@ -16,7 +16,7 @@ Here we learn without class labels, using pairs such as two augmented copies of 
 $$
 \mathcal L_i=-\ln\frac{e^{s_{ii}/\tau}}{\sum_{j=1}^{N}e^{s_{ij}/\tau}}.
 $$
-**InfoNCE** averages $\mathcal L_i$ over the rows. It is the next-token loss of [Module 4](module_04_EN.html#loss) with the batch as the vocabulary. The pair $(u_i,v_i)$ is row $i$'s **positive**, and the other $N-1$ examples are its **negatives**. Models that match images with captions also average the loss over the columns, so that each caption must find its image as well.
+**InfoNCE** averages $\mathcal L_i$ over the rows. It has the same form as the next-token loss of [Module 4](module_04_EN.html#loss) with the batch as the vocabulary. The pair $(u_i,v_i)$ is row $i$'s **positive**, and the other $N-1$ examples are its **negatives**. Models that match images with captions also average the loss over the columns, so that each caption must find its image as well.
 
 ::: example A batch of three
 If each positive pair has similarity 1, every other pair 0, and $\tau=1$, each row's loss is $-\ln\big(e/(e+2)\big)\approx0.551$ nats.

@@ -30,11 +30,11 @@ For each original arc make two **residual** options. We can add up to $c-f$ in t
 Travel along $s,b,a,t$ in the residual network. Increase the flows on $s\to b$ and $a\to t$ by one. The step $b\to a$ cancels the flow on $a\to b$. The result is exactly the two separate routes above. No physical arc from $b$ to $a$ was needed.
 :::
 
-In general use a simple residual path from $s$ to $t$. Increase by its smallest residual capacity, the bottleneck. This amount respects every bound. At an internal vertex arrival increases net inflow, even when it cancels outgoing flow. Departure offsets this change. Thus conservation survives and the flow value increases by the bottleneck.
+In general, use a simple residual path from $s$ to $t$. Increase by its smallest residual capacity, the bottleneck. This amount respects every bound. At an internal vertex arrival increases net inflow, even when it cancels outgoing flow. Departure offsets this change. Thus conservation survives and the flow value increases by the bottleneck.
 
 ## A matching upper bound {#cut}
 
-A **cut** selects a set $S$ containing $s$ but excluding $t$. Its capacity is the sum of capacities on original arcs going from $S$ to its complement. Sum the net outflows of the vertices in $S$. Internal arcs cancel and conservation makes every term except that at $s$ zero. Consequently
+A **cut** selects a set $S$ containing $s$ but excluding $t$. Its capacity is the sum of capacities on original arcs going from $S$ to its complement. Sum the net outflows of the vertices in $S$. Internal arcs cancel and conservation makes every term except that at $s$ zero. Write $f(S,\bar S)$ for the sum of flows on arcs leaving $S$, and use the same convention for capacities and the reverse direction. Then
 
 $$
 |f|=f(S,\bar S)-f(\bar S,S)\le c(S,\bar S).

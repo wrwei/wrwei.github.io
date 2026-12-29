@@ -3,7 +3,7 @@ title: Taylor and Laurent series
 part: 3
 minutes: 75
 needs: Geometric series, convergence and Modules 4–5
-lead: The same rational function can have different expansions centred at zero. The missing detail is where the series must converge. Derive the expansions by choosing which ratios are smaller than one.
+lead: The same rational function can have different expansions centred at zero. The missing detail is where the series must converge. Derive the expansions by choosing which ratios have modulus less than one.
 goals:
   - Obtain a Taylor series from Cauchy’s integral formula
   - Choose positive and negative powers to fit an annulus
@@ -12,7 +12,7 @@ goals:
 
 ## Expand the Cauchy kernel {#taylor}
 
-The geometric series $\sum_{n=0}^\infty q^n=1/(1-q)$ holds for $|q|<1$. The finite sum differs from the limit by $q^{N+1}/(1-q)$ after degree $N$. If $|q|\le\rho<1$, the modulus of that remainder is at most $\rho^{N+1}/(1-\rho)$, independent of $q$. This **uniform** bound lets us control a whole contour at once.
+The geometric series $\sum_{n=0}^\infty q^n=1/(1-q)$ holds for $|q|<1$. Subtracting the sum through degree $N$ from the limit leaves $q^{N+1}/(1-q)$. If $|q|\le\rho<1$, the modulus of that remainder is at most $\rho^{N+1}/(1-\rho)$, independent of $q$. This **uniform** bound lets us control a whole contour at once.
 
 ::: theorem Holomorphic functions have Taylor expansions
 If $f$ is holomorphic in $|z-a|<R$, then throughout that disk

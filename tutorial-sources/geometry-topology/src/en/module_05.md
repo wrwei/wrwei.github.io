@@ -79,7 +79,7 @@ for n in (10, 100, 1000, 10000):
 1000 0.0010000 6.2821853
 10000 0.0001000 6.2830853
 ```
-The circle uses the chord distance inherited from the plane. The two columns move toward different limits.
+The circle uses the chord distance inherited from the plane. The chord distance tends to zero, while the distance in the parameter interval tends to $2\pi$.
 :::
 
 ## Exercises {#exercises}

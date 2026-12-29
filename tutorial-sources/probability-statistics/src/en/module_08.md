@@ -53,7 +53,7 @@ E[\hat b]=b,\qquad
 \operatorname{Var}(\hat b)=\sigma^2\sum_iw_i^2=\frac{\sigma^2}{S_{xx}}.
 $$
 
-Spreading the design points apart makes the slope more precise *if* the model keeps holding. To estimate $\sigma^2$, use $s^2=\sum_i e_i^2/(n-2)$. Why subtract two? Expand the squared length of the error vector in three mutually orthogonal components. The first is the mean error, the second follows the centred $x$ direction, and the rest form the residual vector.
+Spreading the design points apart makes the slope more precise if the linear model and common variance still apply. To estimate $\sigma^2$, use $s^2=\sum_i e_i^2/(n-2)$. Why subtract two? Expand the squared length of the error vector in three mutually orthogonal components. The first is a constant vector with every entry equal to the mean error. The second lies along the centred $x$ direction. The third is the residual vector.
 
 $$
 \sum_i\varepsilon_i^2
@@ -147,7 +147,7 @@ rounds(3+Rational(3182,1000)*se_,"4.162")
 ::::
 
 :::: exercise Where is the mean most precise? {#ex-8-2} ★★
-Minimise $h_0$ over possible $x_0$. How many times as large is the new-run variance as the fitted-mean variance there in our example?
+Minimise $h_0$ over possible $x_0$. At that point, what is the ratio of the prediction error variance for a new run to the variance of the fitted mean in our example?
 ::: solution
 The square term vanishes at $\bar x=2$, giving $h_0=1/5$. The variance ratio is $(1+1/5)/(1/5)=6$. The ratio of standard errors is $\sqrt6$.
 ```check
@@ -184,7 +184,7 @@ same(Z_.T*r_,zeros(2,1))
 - [ ] An interval for the slope
 > A new run has its own error in addition to uncertainty in the fitted mean.
 
-? What does a zero residual sum establish in the fitted model with intercept?
+? What does it tell us if the residuals sum to zero in a fit with an intercept?
 - [ ] Independent errors
 - [ ] Gaussian errors
 - [x] The intercept equation holds.

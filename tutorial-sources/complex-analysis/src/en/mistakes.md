@@ -21,7 +21,7 @@ The example in [Module 3](module_03_EN.html#ex-3-3) has zero difference quotient
 
 ### Dropping the differential {#differential}
 
-On $z=e^{it}$ one has $dz=ie^{it}\,dt$. Omitting this factor turns the [integral of $1/z$](module_04_EN.html#definition) into an average of rotating directions and incorrectly suggests zero.
+On $z=e^{it}$ one has $dz=ie^{it}\,dt$. Omitting this factor turns the [integral of $1/z$](module_04_EN.html#definition) into $\int_0^{2\pi}e^{-it}\,dt$ and incorrectly suggests zero.
 
 ### Checking holomorphicity only on a path {#interior}
 

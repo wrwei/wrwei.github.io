@@ -90,7 +90,7 @@ same(isqrt(225)+1,16)
 ::::
 
 :::: exercise A stage bound {#ex-4-2} ★★
-If $w_{12}$ accepts in 9 steps, in which stage will the printer first emit it? How many runs start up through that stage?
+If the recogniser accepts $w_{12}$ in 9 steps, in which stage will the printer first emit it? How many runs start up through that stage?
 ::: solution
 Stage 12 is its first opportunity. There have been $1+2+\cdots+13=91$ runs including restarted simulations.
 ```check

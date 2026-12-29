@@ -1,13 +1,13 @@
 ---
 title: The derivative
 part: 2
-lead: Turn the average rates of Module 1 into instantaneous ones. You will define the derivative as a limit, read it as the slope of a tangent line and as a velocity, prove the first rules of differentiation, and compute derivatives by computer, exactly with SymPy and numerically, where small steps meet the limits of floating-point arithmetic.
+lead: Use limits to turn an average rate of change into a derivative. Interpret it as a tangent slope or an instantaneous rate, prove the first differentiation rules and explore how rounding affects numerical estimates.
 minutes: 255
 needs: Modules 1, 2 and 3
 goals:
   - Compute derivatives from the limit definition, and write the equation of a tangent line
   - Interpret a derivative as a slope, a velocity and a rate of change, with its units
-  - Sketch the graph of f′ from the graph of f, and recognise where a function has no derivative
+  - Sketch the graph of $f'$ from the graph of $f$, and recognise where a function has no derivative
   - Prove the power, constant multiple and sum rules, and use them to differentiate polynomials
   - Find higher derivatives, and the velocity, acceleration and jerk of a moving object
   - Estimate derivatives numerically, and choose a step that balances truncation and rounding error
@@ -833,7 +833,7 @@ For a step $h > 0$, the **forward difference** and the **central difference** of
 
 $$\begin{aligned} &\text{forward:} && \frac{f(a + h) - f(a)}{h}, \\ &\text{central:} && \frac{f(a + h) - f(a - h)}{2h}. \end{aligned}$$
 
-The **error** of such an estimate is $f'(a)$ minus the estimate: the exact value minus the approximation, as for every approximation in this series. It is positive when the estimate is too small, and negative when it is too large.
+The **error** of such an estimate is $f'(a)$ minus the estimate: the exact value minus the approximation. The signed errors of numerical approximations follow this convention throughout the series, except for the offsets $e_n = x_n - r$ used to study Newton's method in Module 7. It is positive when the estimate is too small, and negative when it is too large.
 :::
 
 The forward difference is the difference quotient itself, the slope of the secant from $a$ to $a + h$. The central difference is the slope of the secant from $a - h$ to $a + h$, over an interval centred on $a$. It is the average of the forward difference and the **backward difference** $\dfrac{f(a) - f(a - h)}{h}$, the quotient with $-h$ in place of $h$. If $f$ is differentiable at $a$, the forward and backward differences both tend to $f'(a)$ as $h \to 0$, and so does their average.
@@ -922,10 +922,10 @@ same((s49.subs(t, Rational(3, 2)) - s49.subs(t, Rational(1, 2)))/1, Rational(98,
 The error that remains when the arithmetic is exact comes from stopping at a step $h > 0$ instead of going to the limit; it is called **truncation error**. To compare such errors, use the big-O notation of Module 3, now as $h \to 0$ rather than for large inputs.
 
 ::: definition Big-O as $h \to 0$
-An error $E(h)$ is $O(h^p)$ as $h \to 0$, read "big O of h to the p", if there are constants $C$ and $\delta > 0$ such that $\abs{E(h)} \le C\abs{h}^p$ whenever $0 < \abs{h} < \delta$.
+An error $E(h)$ is $O(h^p)$ as $h \to 0$, read "big O of h to the p", if there are constants $C > 0$ and $\delta > 0$ such that $\abs{E(h)} \le C\abs{h}^p$ whenever $0 < \abs{h} < \delta$.
 :::
 
-For $x^3$ at $a$, the forward error $-3ah - h^2$ is $O(h)$, because for $0 < h < 1$, $h^2 \le h$ and so $\abs{3ah + h^2} \le (3\abs{a} + 1)h$; the central error $-h^2$ is $O(h^2)$. A method whose error is $O(h^p)$, and no better, has **order** $p$: the forward difference has order 1 and the central difference order 2. Halving $h$ roughly halves an error of order 1, and quarters an error of order 2.
+For $x^3$ at $a$, the forward error $-3ah - h^2$ is $O(h)$, because for $0 < \abs{h} < 1$ we have $h^2 \le \abs{h}$ and hence $\abs{3ah + h^2} \le (3\abs{a} + 1)\abs{h}$. The central error $-h^2$ is $O(h^2)$. A method has **order** $p$ if its error is $O(h^p)$ in general and no higher power works in general. For sufficiently smooth functions, the forward difference has order 1 and the central difference order 2. A particular function or point may give a smaller error. At $a = 0$ in this example, even the forward error is $-h^2$. When the leading error term is a non-zero multiple of $h^p$, halving $h$ roughly halves the error for $p = 1$ and quarters it for $p = 2$.
 
 ```check
 hq = symbols('h', positive=True)
@@ -1053,7 +1053,7 @@ Figure 4.5 plots the sizes of the same errors for 481 values of $h$. On logarith
 The sizes of the errors of the forward (blue) and central (orange) differences of $f(x) = x^3$ at $a = 1$, computed in floating point for 481 steps $h$ between $10^{-16}$ and 1, on logarithmic scales. On the right, truncation error dominates, along the dashed lines $3h$ and $h^2$. On the left, rounding error dominates, ragged and close to $\varepsilon/h$ (dashed grey). The dotted lines mark the best steps, about $10^{-8}$ for the forward difference and $5 \times 10^{-6}$ for the central one.
 :::
 
-The best step is where the two kinds of error balance. For the forward difference, the error estimate $3h + \varepsilon/h$ is smallest when its two parts are equal (Exercise 4.12 proves it), at $h = \sqrt{\varepsilon/3} \approx 9 \times 10^{-9}$, where it is about $2\sqrt{3\varepsilon} \approx 5 \times 10^{-8}$. For the central difference, the model for the size of the error is $h^2 + \varepsilon/h$, which is smallest at $h = (\varepsilon/2)^{1/3} \approx 5 \times 10^{-6}$ (Module 8 shows how to find such minima), where it is about $7 \times 10^{-11}$. The table agrees: its smallest errors, in size, lie near those steps. The central ones, about $10^{-10}$, match the estimate; the forward one, $-4 \times 10^{-9}$ at $h = 10^{-8}$, beats it, thanks to the lucky cancellation (Exercise 4.12 looks at the rows near the best step).
+Balancing the two sources of error suggests a good step size. For the forward difference, the error estimate $3h + \varepsilon/h$ is smallest when its two parts are equal (Exercise 4.12 proves it), at $h = \sqrt{\varepsilon/3} \approx 9 \times 10^{-9}$, where it is about $2\sqrt{3\varepsilon} \approx 5 \times 10^{-8}$. For the central difference, the model for the size of the error is $h^2 + \varepsilon/h$, which is smallest at $h = (\varepsilon/2)^{1/3} \approx 5 \times 10^{-6}$ (Module 8 shows how to find such minima), where it is about $7 \times 10^{-11}$. The table agrees: its smallest errors, in size, lie near those steps. The central ones, about $10^{-10}$, match the estimate; the forward one, $-4 \times 10^{-9}$ at $h = 10^{-8}$, beats it, thanks to the lucky cancellation (Exercise 4.12 looks at the rows near the best step).
 
 ```check
 eps_ = Integer(2)**-52
@@ -1082,7 +1082,7 @@ rounds(abs(((1.0 + 1e-15)**3 - 1.0)/1e-15 - 3.0), '0.33'); same(((1.0 + 1e-16)**
 - The velocity of a moving object and the slope of the tangent line to a graph are both limits of difference quotients. That limit is the derivative, $f'(a) = \lim_{h\to0}\dfrac{f(a + h) - f(a)}{h} = \lim_{x\to a}\dfrac{f(x) - f(a)}{x - a}$.
 - The tangent line at $(a, f(a))$ is $y = f(a) + f'(a)(x - a)$; zoomed in, the graph of a differentiable function looks like it. A derivative is measured in units of $f$ per unit of $x$.
 - The derivative is a function, $f'$, whose height at $x$ is the slope of $f$ at $x$; it is written $f'(x)$, $y'$, $\dfrac{dy}{dx}$, $\dfrac{d}{dx}f(x)$ or $Df(x)$.
-- A function has no derivative at a corner, a cusp, a vertical tangent or a discontinuity, nor where its difference quotients keep oscillating. Differentiable implies continuous; continuous does not imply differentiable ($\abs{x}$ at 0).
+- A function has no derivative at a corner, a cusp, a vertical tangent or a discontinuity, nor where its difference quotients oscillate without settling to a limit. Differentiable implies continuous; continuous does not imply differentiable ($\abs{x}$ at 0).
 - $\dfrac{d}{dx}(c) = 0$, $\dfrac{d}{dx}\big(x^n\big) = nx^{n-1}$ for positive integers $n$, $(cf)' = cf'$ and $(f \pm g)' = f' \pm g'$: polynomials are differentiated term by term.
 - Higher derivatives $f''$, $f'''$, $f^{(n)}$. For motion along a line, velocity $v = s'$, acceleration $a = s''$ and jerk $j = s'''$; an object speeds up when $v$ and $a$ have the same sign.
 - For sufficiently smooth functions, the truncation errors of the forward and central differences are $O(h)$ and $O(h^2)$ respectively. Here rounding error can grow like $\varepsilon/h$. For $x^3$ at 1 in double precision this suggests steps near $10^{-8}$ and $10^{-5}$ respectively. The best steps depend on the function and the precision.
@@ -1462,7 +1462,7 @@ A square is never negative, so $Ch + \dfrac{K}{h} \ge 2\sqrt{CK}$. Equality hold
 
 **(b)** $h^* = \sqrt{\varepsilon/3} \approx 8.6 \times 10^{-9}$ and $E(h^*) = 2\sqrt{3\varepsilon} \approx 5.2 \times 10^{-8}$. The table in Section 4.7 has its smallest forward error, in size, at $h = 10^{-8}$, the step nearest $h^*$, as predicted. The error there, about $-4 \times 10^{-9}$, is much smaller in size than the model's $5.2 \times 10^{-8}$, because by luck the rounding error had the opposite sign to the truncation error and cancelled most of it. At the neighbouring steps $10^{-7}$ and $10^{-9}$ the errors, about $-3 \times 10^{-7}$ and $-2.5 \times 10^{-7}$, have the sizes that the model predicts ($3.0 \times 10^{-7}$ and $2.3 \times 10^{-7}$).
 
-**(c)** $h^* = \sqrt{10^{-8}/3} \approx 5.8 \times 10^{-5}$, and $E(h^*) = 2\sqrt{3 \times 10^{-8}} \approx 3.5 \times 10^{-4}$. With values good to 8 digits, a forward difference gives only about 4 correct digits, and it needs a much larger step. Noisy data give rough derivatives.
+**(c)** $h^* = \sqrt{10^{-8}/3} \approx 5.8 \times 10^{-5}$, and $E(h^*) = 2\sqrt{3 \times 10^{-8}} \approx 3.5 \times 10^{-4}$. For values accurate to 8 digits, this model predicts about 4 correct digits in the forward difference and suggests a much larger step. Noise in the data can make numerical differentiation less accurate.
 
 ```check
 Cp, Kp, hp_ = symbols('C K h', positive=True)
@@ -1520,11 +1520,11 @@ rounds(sqrt(Rational(1, 10**8)/3), '5.8e-5'); rounds(2*sqrt(3*Rational(1, 10**8)
 - [ ] $0$
 > Differentiate first, then substitute: $\dfrac{dy}{dx} = 3x^2$, which is 12 at $x = 2$. 8 is the value of $y$, not of its derivative; 6 is $3x$ at $x = 2$, which forgets the square in $3x^2$; 0 is what you get by substituting first and differentiating the constant 8.
 
-? At a point where the graph of $f$ has a horizontal tangent, the graph of $f'$
-- [x] meets the $x$-axis
-- [ ] has a horizontal tangent
-- [ ] has its highest point
-- [ ] is not defined
+? At an interior point where the graph of $f$ has a horizontal tangent, which statement about the graph of $f'$ must hold?
+- [x] It meets the $x$-axis
+- [ ] It has a horizontal tangent
+- [ ] It has its highest point
+- [ ] It is not defined
 > The height of $f'$ is the slope of $f$, and a horizontal tangent has slope 0, so $f'$ is 0 there: its graph meets the $x$-axis. The other answers describe the shape of $f'$ itself, which a horizontal tangent of $f$ does not determine; in Figure 4.2, $f'$ crosses the axis at $x = \pm1$ with no horizontal tangent and no maximum there. $f'$ is undefined only where $f$ is not differentiable.
 
 ? A particle moves along a line with position $s(t) = t^3 - 3t$ metres after $t$ seconds. Its acceleration at $t = 2$ is
@@ -1537,7 +1537,7 @@ rounds(sqrt(Rational(1, 10**8)/3), '5.8e-5'); rounds(2*sqrt(3*Rational(1, 10**8)
 ? In the binary64 calculation in this module, why is the forward difference of $x^3$ at 1 worse with $h = 10^{-14}$ than with $h = 10^{-8}$?
 - [ ] Its truncation error grows as $h$ shrinks
 - [ ] $x^3$ is not differentiable at 1
-- [ ] Python cannot store the number $10^{-14}$
+- [ ] $10^{-14}$ is so small that Python rounds it to zero
 - [x] The typical scale of rounding error, about $\varepsilon/h$, grows as $h$ shrinks
 > $f(1 + h)$ and $f(1)$ agree in almost all their digits, so their difference loses most of its accuracy, and dividing by the tiny $h$ magnifies the rounding error, about $\varepsilon/h$ with $\varepsilon \approx 2.2 \times 10^{-16}$. The truncation error, $-3h - h^2$, shrinks in size with $h$; $x^3$ is differentiable everywhere; and $10^{-14}$ is stored without trouble, to about 16 significant digits.
 ```

@@ -54,7 +54,7 @@ If $f$ is differentiable at $a$, then $f$ is continuous at $a$. The converse is 
 
 ## power rule
 links: 4.5#power-rule 5.3#negative-powers 6.6#real-powers
-$\dfrac{d}{dx}x^n = nx^{n-1}$: for every $x$ when $n$ is a positive integer (Module 4), for $x \ne 0$ when $n$ is an integer $\le 0$ (Module 5), and for $x > 0$ when $n$ is any real number (Module 6).
+$\dfrac{d}{dx}x^n = nx^{n-1}$: for every $x$ when $n$ is a positive integer (Module 4), for $x \ne 0$ when $n$ is a nonpositive integer (Module 5), and for $x > 0$ when $n$ is any real number (Module 6).
 
 ## constant rule
 links: 4.5#power-rule
@@ -66,7 +66,7 @@ $(x + h)^n = \sum_{k=0}^{n}\dbinom{n}{k}x^{n-k}h^k$ for every positive integer $
 
 ## binomial coefficient
 links: 4.5#power-rule 15.4#standard
-$\dbinom{n}{k} = \dfrac{n!}{k!\,(n - k)!}$, read "n choose k": the number of ways to choose $k$ things from $n$. For any real $k$, $\dbinom{k}{n} = \dfrac{k(k - 1)\cdots(k - n + 1)}{n!}$, the coefficients of the binomial series.
+$\dbinom{n}{k} = \dfrac{n!}{k!\,(n - k)!}$, read "n choose k": the number of ways to choose $k$ things from $n$ for integers $0 \le k \le n$. For real $k$ and integers $n\ge1$, $\dbinom{k}{n} = \dfrac{k(k - 1)\cdots(k - n + 1)}{n!}$, the coefficient of $x^n$ in the binomial series for $(1+x)^k$. The constant term is 1.
 
 ## constant multiple rule
 links: 4.5#sum-rule
@@ -86,7 +86,7 @@ The second derivative $f'' = (f')'$, the third derivative $f''' = (f'')'$, and i
 
 ## acceleration
 links: 4.6#motion 16.8#velocity
-The rate of change of velocity: $a(t) = v'(t) = s''(t)$ on a line, $\vb{a}(t) = \vb{v}'(t) = \vb{r}''(t)$ in space. An object speeds up when its velocity and acceleration have the same sign, and slows down when their signs differ.
+The rate of change of velocity: $a(t) = v'(t) = s''(t)$ on a line, $\vb{a}(t) = \vb{v}'(t) = \vb{r}''(t)$ in space. In straight-line motion an object speeds up when its velocity and acceleration have the same sign, and slows down when their signs differ.
 
 ## jerk
 links: 4.6#motion
@@ -94,15 +94,15 @@ The rate of change of acceleration, $j(t) = a'(t) = s'''(t)$: what you feel as a
 
 ## forward difference
 links: 4.7#differences
-$\dfrac{f(a + h) - f(a)}{h}$, for a step $h > 0$: an estimate of $f'(a)$ with error $O(h)$. The backward difference $\dfrac{f(a) - f(a - h)}{h}$ uses $-h$ in place of $h$.
+$\dfrac{f(a + h) - f(a)}{h}$, for a step $h > 0$: an estimate of $f'(a)$ with truncation error $O(h)$ if $f''$ is continuous near $a$. The backward difference $\dfrac{f(a) - f(a - h)}{h}$ uses $-h$ in place of $h$.
 
 ## central difference
 links: 4.7#differences
-$\dfrac{f(a + h) - f(a - h)}{2h}$, for a step $h > 0$: the average of the forward and backward differences, an estimate of $f'(a)$ with error $O(h^2)$.
+$\dfrac{f(a + h) - f(a - h)}{2h}$, for a step $h > 0$: the average of the forward and backward differences, an estimate of $f'(a)$ with truncation error $O(h^2)$ if $f'''$ is continuous near $a$.
 
 ## error (of an approximation)
 links: 4.7#differences 7.3#errors 9.3#riemann-sums
-The exact value minus the approximation. It is positive when the approximation is too small and negative when it is too large.
+The exact value minus the approximation. It is positive when the approximation is too small and negative when it is too large. Newton's iteration instead tracks the signed displacement $e_n=x_n-r$.
 
 ## truncation error
 links: 4.7#truncation
@@ -110,15 +110,15 @@ The error of a method that remains when the arithmetic is exact, because it stop
 
 ## order (of a method)
 links: 4.7#truncation 13.4#euler-error
-A method whose error is $O(h^p)$, and no better, has order $p$. The forward difference and Euler's method have order 1, the central difference order 2, RK4 order 4.
+Under suitable smoothness conditions, a method whose error is $O(h^p)$, and no better, has order $p$. The forward difference and Euler's method have order 1, the central difference order 2, RK4 order 4.
 
 ## machine epsilon
 links: 4.7#rounding
-The gap between 1 and the next larger floating-point number: $2^{-52} \approx 2.2 \times 10^{-16}$.
+In binary double precision, the gap between 1 and the next larger floating-point number: $2^{-52} \approx 2.2 \times 10^{-16}$.
 
 ## rounding error
 links: 4.7#rounding
-The part of an error that comes from the computer's rounding. In a difference quotient its size is about $\varepsilon\abs{f(a)}/h$, where $\varepsilon$ is the machine epsilon, so it grows as $h$ shrinks.
+The part of an error that comes from the computer's rounding. For accurately evaluated function values near a nonzero $f(a)$, a typical scale in a difference quotient is $\varepsilon\abs{f(a)}/h$, where $\varepsilon$ is the machine epsilon, though the actual error can fluctuate.
 
 ## product rule
 links: 5.2#rectangle
@@ -130,11 +130,11 @@ If $f$ and $g$ are differentiable at $x$ and $g(x) \ne 0$, then $\Big(\dfrac{f}{
 
 ## chain rule
 links: 5.5#rates-multiply 17.5#chain-rule
-If $g$ is differentiable at $x$ and $f$ at $g(x)$, then $\big(f(g(x))\big)' = f'\big(g(x)\big)\,g'(x)$; in Leibniz's notation, $\dfrac{dy}{dx} = \dfrac{dy}{du}\,\dfrac{du}{dx}$: rates multiply. In several variables, $\dfrac{dz}{dt} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}$.
+If $g$ is differentiable at $x$ and $f$ at $g(x)$, then $\big(f(g(x))\big)' = f'\big(g(x)\big)\,g'(x)$; in Leibniz's notation, $\dfrac{dy}{dx} = \dfrac{dy}{du}\,\dfrac{du}{dx}$: rates multiply. For differentiable $z=f(x,y)$ with differentiable $x(t)$ and $y(t)$, $\dfrac{dz}{dt} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}$.
 
 ## finite differences
 links: 5.8#autodiff
-Estimating a derivative by running a program at $a$ and at $a + h$ and computing the difference quotient. It needs nothing but the program, but a large $h$ gives a truncation error and a small one a rounding error.
+Estimates of derivatives from nearby function values. A large step can introduce truncation error, while a very small step can amplify rounding errors.
 
 ## symbolic differentiation
 links: 5.8#autodiff
@@ -142,7 +142,7 @@ Differentiating a formula exactly by the rules of differentiation, as SymPy does
 
 ## automatic differentiation
 links: 5.8#autodiff 5.8#backprop
-Computing the derivative of a program by running it once on numbers that carry a derivative along with their value, updated at every step by the rules of differentiation: exact apart from rounding. Dual numbers do it in forward mode.
+Applying the chain rule as a program evaluates a function. Forward mode uses dual numbers to carry derivatives alongside values. Reverse mode works back from the output. For differentiable operations, neither mode introduces finite-difference truncation error.
 
 ## dual number
 links: 5.8#autodiff
@@ -194,7 +194,7 @@ The curve $x^2 - y^2 = 1$; the point $(\cosh t, \sinh t)$ moves along its right-
 
 ## catenary
 links: 6.7#hanging-chain
-The shape of a chain or cable hanging under its own weight: the graph of $y = a\cosh(x/a)$, with its lowest point at $(0, a)$.
+The shape of a uniform flexible chain or cable hanging under its own weight. In suitable coordinates its graph is $y = a\cosh(x/a)$ for $a>0$, with its lowest point at $(0, a)$.
 
 ## differential equation
 links: 6.8#growth-decay 10.2#initial-value 13.1#what
@@ -202,15 +202,15 @@ An equation that involves an unknown function and one or more of its derivatives
 
 ## exponential growth and decay
 links: 6.8#growth-decay 13.5#growth-decay
-The solutions of $y' = ky$, for a constant $k$: exactly the functions $y = Ce^{kt}$, with $C = y(0)$. For $k > 0$ they grow, for $k < 0$ they decay. Module 6 checks that they are solutions; Module 13 proves that there are no others.
+The solutions of $y' = ky$, for a constant $k$: exactly the functions $y = Ce^{kt}$, with $C = y(0)$. For $C>0$, a positive $k$ gives growth and a negative $k$ gives decay. The solution is identically zero if $C=0$. Module 6 checks the formula and Module 13 proves that it gives every solution.
 
 ## doubling time
 links: 6.8#doubling
-The time $T = \dfrac{\ln 2}{k}$ in which $y = Ce^{kt}$, with $k > 0$, doubles, whatever the starting value and whenever the clock starts.
+The time $T = \dfrac{\ln 2}{k}$ in which $y = Ce^{kt}$, with $C > 0$ and $k > 0$, doubles, regardless of when the clock starts.
 
 ## half-life
 links: 6.8#doubling
-The time $T_{1/2} = \dfrac{\ln 2}{\abs{k}}$ in which $y = Ce^{kt}$, with $k < 0$, halves.
+The time $T_{1/2} = \dfrac{\ln 2}{\abs{k}}$ in which $y = Ce^{kt}$, with $C>0$ and $k < 0$, falls to half its starting value.
 
 ## related rates
 links: 7.1#related-rates
@@ -238,7 +238,7 @@ $\abs{\Delta x}/\abs{x}$, for $x \ne 0$: the size of the error compared with the
 
 ## condition number
 links: 7.3#errors 18.6#ill-conditioning
-(1) $\abs{xf'(x)/f(x)}$, the factor by which computing $f(x)$ multiplies the relative error of $x$. (2) For the bowl $\tfrac12(ax^2 + cy^2)$, $0 < a \le c$, the ratio $\kappa = c/a$; gradient descent is slow when it is large.
+(1) $\abs{xf'(x)/f(x)}$, the first-order amplification of relative error when a nonzero $x$ is mapped to a nonzero $f(x)$ by a differentiable function. (2) For the bowl $\tfrac12(ax^2 + cy^2)$, $0 < a \le c$, the ratio $\kappa = c/a$; a large ratio can slow gradient descent.
 
 ## Newton's method
 links: 7.4#newton
@@ -255,7 +255,7 @@ An approximation $\tilde x$ of $r$ is correct to $d$ decimal places if $\abs{r -
 
 ## quadratic convergence
 links: 7.4#quadratic
-Convergence in which each error is roughly a fixed multiple of the square of the one before, so that the number of correct digits roughly doubles at each step. Newton's method converges quadratically to a root $r$ with $f'(r) \ne 0$ when $f'$ and $f''$ are continuous near $r$ and $x_0$ is close enough to $r$.
+Convergence in which the magnitude of each error is asymptotically a positive constant times the square of the preceding error, so that the number of correct digits roughly doubles at each step. Newton's method converges at least quadratically to a root $r$ with $f'(r) \ne 0$ when $f'$ and $f''$ are continuous near $r$ and $x_0$ is close enough to $r$.
 
 ## L'Hôpital's rule
 sort: LHopitals rule
@@ -316,7 +316,7 @@ A table of the signs of $f'$ (or $f''$) on the intervals between its zeros and t
 
 ## first derivative test
 links: 8.3#first-derivative-test 8.6#optimisation
-At a critical number $c$ where $f$ is continuous: if $f'$ changes from positive to negative, $f(c)$ is a local maximum; from negative to positive, a local minimum; no change of sign, no extremum. If the signs hold on the whole of an interval $I$ around $c$, $f(c)$ is the absolute maximum or minimum on $I$.
+Suppose $f$ is continuous at $c$ and differentiable on either side of $c$ nearby. If $f'$ changes from positive to negative at $c$, then $f(c)$ is a local maximum. A change from negative to positive gives a local minimum. If $f'$ is strictly positive on both sides or strictly negative on both sides, there is no local extremum.
 
 ## sigmoid
 links: 8.4#concavity 13.6#logistic
@@ -348,7 +348,7 @@ Finding the largest or smallest value of a quantity: write it as a function of o
 
 ## Fermat's principle
 links: 8.6#optimisation
-Light takes the path of least time. It implies Snell's law of refraction.
+The travel time of a ray is stationary under small variations of the path with fixed endpoints. For refraction at a plane interface the time is minimal.
 
 ## Snell's law
 links: 8.6#optimisation
@@ -364,11 +364,11 @@ The size of each step of a numerical method: $\eta > 0$ in gradient descent, whe
 
 ## learning rate
 links: 8.7#gradient-descent 18.6#gradient-descent
-Machine learning's name for the step size $\eta$ of gradient descent. On the bowl $\tfrac12(ax^2 + cy^2)$ with $0 < a \le c$, gradient descent converges exactly when $\eta < 2/c$.
+Machine learning's name for the step size $\eta$ of gradient descent. On the bowl $\tfrac12(ax^2 + cy^2)$ with $0 < a \le c$, gradient descent converges to the minimum from every starting point exactly when $0 < \eta < 2/c$.
 
 ## loss
 links: 8.7#gradient-descent 17.7#gradient-descent
-In machine learning, a measure of a model's error on its training data, as a function of the model's parameters; training minimises it by gradient descent.
+In machine learning, a measure of a model's error on its training data, as a function of the model's parameters; training often uses gradient descent to reduce it.
 
 ## contrapositive
 links: 4.4#continuity

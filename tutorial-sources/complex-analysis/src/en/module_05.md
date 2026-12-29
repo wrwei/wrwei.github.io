@@ -68,7 +68,7 @@ f^{(n)}(a)=\frac{n!}{2\pi i}
 $$
 
 ::: example Read the correct derivative
-Integrate $e^z/(z-1)^3$ on the positive circle $|z|=2$. The centre of the denominator is inside. Its exponent $3$ calls for the second derivative, divided by $2!$. The result is $2\pi i\,e/2!=\pi i e$.
+Integrate $e^z/(z-1)^3$ on the positive circle $|z|=2$. The denominator vanishes at $z=1$ inside the circle. Its exponent $3$ calls for the second derivative, divided by $2!$. The result is $2\pi i\,e/2!=\pi i e$.
 ```check
 same(2*pi*I*diff(exp(z),z,2).subs(z,1)/factorial(2),pi*I*E)
 ```

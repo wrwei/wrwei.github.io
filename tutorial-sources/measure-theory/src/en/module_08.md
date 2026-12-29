@@ -65,7 +65,7 @@ print(original, target, weighted)
 ## Is the null-set condition sufficient? {#rn}
 
 ::: theorem Radon–Nikodym theorem for finite measures
-If $\mu,\nu$ are finite positive measures on $(X,\mathcal F)$ and $\nu\ll\mu$, then a density $h\ge0$ exists. It is unique up to $\mu$-almost everywhere equality.
+If $\mu,\nu$ are finite positive measures on $(X,\mathcal F)$ and $\nu\ll\mu$, then a density $h\ge0$ exists. Any two such densities agree $\mu$-almost everywhere.
 :::
 
 We will build the largest possible total contribution from densities that never overcharge a set. The key difficulty is showing that any leftover mass would let us raise a candidate somewhere.

@@ -62,7 +62,7 @@ $$
 L(k)=\frac{2^{-20}}{q^k(1-q)^{20-k}},\qquad p=2^{-20}\sum_{k=16}^{20}\binom{20}k=\frac{1549}{262144}.
 $$
 
-::: example A proposal can be too enthusiastic
+::: example When the proposal makes the event too likely
 Take $q=0.8$, so the expected count under simulation is sixteen. Compute the one-path second moment by summing $P(K=k)^2/Q_q(K=k)$ over $16\le k\le20$. Subtract $p^2$ to obtain a variance near $0.00006893$. Direct simulation gives $p(1-p)\approx0.00587405$. At equal path counts the variance ratio is about $85.22$ in favour of the proposal. The standard error improves by its square root.
 
 For $q=0.99$ almost all simulations exceed the threshold, but paths with exactly sixteen heads contain four very rare tails. Their weights inflate the one-path variance to about $0.51872$. The event frequency alone would suggest the wrong choice.
@@ -109,7 +109,7 @@ for q in (F(1, 2), F(7, 10), F(4, 5), F(19, 20), F(99, 100)):
 19/20 0.99742606 0.00590897 0.00158700
 99/100 0.99999863 0.00590897 0.51872157
 ```
-Compare the third numerical column after the proposal label to a sample variance in the next experiment. A simulation run that contains no examples of an important count can badly underestimate the variance.
+Compare the final column, the exact variance of one weighted contribution, with the sample variance in the next experiment. A simulation run that contains no examples of an important count can badly underestimate the variance.
 :::
 
 ::: compute Check the actual frequency of the high-weight paths
@@ -140,7 +140,7 @@ Even 20,000 paths may represent the four-tail contribution poorly when $q=0.99$.
 
 ## An infinite record changes the question {#infinity}
 
-Now consider an infinite sequence of binary observations. Under $P$ the observations are independent fair bits, under $Q$ independent bits with success probability $4/5$. Both laws can be realised by [independent uniforms](module_02_EN.html#construction) mapped to the binary sequence space. Let $\mathcal F_n$ record the first $n$ outcomes and $K_n$ count their successes. On this finite information set, the ratio of the two restricted laws is
+Now consider an infinite sequence of binary observations. Under $P$ the observations are independent fair bits. Under $Q$ they are independent bits with success probability $4/5$. Both laws can be realised by [independent uniforms](module_02_EN.html#construction) mapped to the binary sequence space. Let $\mathcal F_n$ record the first $n$ outcomes and $K_n$ count their successes. On this finite information set, the ratio of the two restricted laws is
 
 $$
 L_n=(5/8)^{K_n}(5/2)^{n-K_n}.
@@ -152,7 +152,7 @@ $$
 \frac1n\log L_n\to\tfrac45\log(5/8)+\tfrac15\log(5/2)<0.
 $$
 
-Strict concavity of the logarithm gives the strict inequality since the multiplier varies and has mean one. Consequently $L_n\to0$ almost surely under $Q$. The means cannot converge to the mean of the limit. This is precisely the lack of [uniform integrability](module_03_EN.html#tails) seen in martingale convergence.
+Strict concavity of the logarithm gives the strict inequality since the multiplier varies and has mean one. Consequently $L_n\to0$ almost surely under $Q$. Each mean is one, yet the limit has mean zero. This is precisely the lack of [uniform integrability](module_03_EN.html#tails) seen in martingale convergence.
 
 Let $D=\{\lim_n K_n/n=1/2\}$. The strong law gives $P(D)=1$ and $Q(D)=0$. The full laws are **mutually singular**, concentrated on disjoint measurable sets. Every finite binary record still has positive probability under both. A global density $dP/dQ$ would give $P(D)=0$, a contradiction. We never assumed such a density when constructing the finite ratios.
 

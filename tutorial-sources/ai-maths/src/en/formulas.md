@@ -39,7 +39,7 @@ lead: Keep the conditions and units beside each equation.
 | Quantity | Formula | Conditions |
 |---|---|---|
 | Evidence lower bound | $\mathrm{ELBO}(q)=\mathbb E_q[\ln p(x\mid z)]-D_{\rm KL}(q\Vert p(z))$ | Assume $0<p(x)<\infty$, common support of $q$ and $p(z\mid x)$ and finite log expectations as in Module 9. The gap is $D_{\rm KL}(q\Vert p(z\mid x))$. |
-| Gaussian KL divergence | $\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12$ | From $\mathcal N(\mu_1,\sigma_1^2)$ to $\mathcal N(\mu_2,\sigma_2^2)$ with $\sigma_1,\sigma_2>0$. Independent coordinates add. |
+| Gaussian KL divergence | $\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12$ | From $\mathcal N(\mu_1,\sigma_1^2)$ to $\mathcal N(\mu_2,\sigma_2^2)$ with $\sigma_1,\sigma_2>0$. If both laws factor across coordinates, the coordinate divergences add. |
 | Reparameterised sample | $z=\mu+\sigma\varepsilon$ | $\varepsilon\sim\mathcal N(0,1)$, independent of the parameters. |
 | Diffusion forward process | $x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\varepsilon$ | $0<\beta_s<1$, $\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$, $\varepsilon\sim\mathcal N(0,1)$ independent of $x_0$. |
 | Score of the forward process | $\nabla_{x_t}\ln q(x_t\mid x_0)=-\varepsilon/\sqrt{1-\bar\alpha_t}$ | The $\varepsilon$ that produced $x_t$. |

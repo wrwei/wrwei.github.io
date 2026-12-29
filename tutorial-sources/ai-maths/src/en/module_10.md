@@ -6,7 +6,7 @@ needs: Module 9, and the variance of a sum of independent variables
 lead: Add Gaussian noise one step at a time, then learn to take it away.
 goals:
   - Derive the distribution of $x_t$ given $x_0$ from the one-step noising rule
-  - Recover $x_0$ from $x_t$ and its noise, and explain why predicting the noise is enough
+  - Recover $x_0$ given the actual noise and estimate it given a noise prediction
   - Relate a noise prediction to the score of a Gaussian
 ---
 
@@ -40,7 +40,7 @@ Rearranging the closed form gives the data value from a noisy value and the nois
 $$
 x_0=\frac{x_t-\sqrt{1-\bar\alpha_t}\,\varepsilon}{\sqrt{\bar\alpha_t}}.
 $$
-Given $x_t$ and $t$, many combinations of $x_0$ and $\varepsilon$ are possible. During training we know both because we generated the noisy example. We train a network $\varepsilon_\theta(x_t,t)$ with the loss $\lVert\varepsilon-\varepsilon_\theta(x_t,t)\rVert^2$. Substituting its prediction gives the estimate $\hat x_0=\big(x_t-\sqrt{1-\bar\alpha_t}\,\varepsilon_\theta\big)/\sqrt{\bar\alpha_t}$.
+In general, $x_t$ and $t$ alone do not determine $x_0$ and the accumulated noise $\varepsilon$. During training we know both because we generated the noisy example. We train a network $\varepsilon_\theta(x_t,t)$ with the loss $\lVert\varepsilon-\varepsilon_\theta(x_t,t)\rVert^2$. Substituting its prediction gives the estimate $\hat x_0=\big(x_t-\sqrt{1-\bar\alpha_t}\,\varepsilon_\theta\big)/\sqrt{\bar\alpha_t}$.
 
 For Gaussian reverse steps with fixed variance and the noise-based mean below, the intermediate terms ($t\ge2$) of the negative [ELBO](module_09_EN.html#elbo) reduce to weighted expected squared errors plus constants. The chain also has a reconstruction term at $t=1$ and a terminal prior term. The simple unweighted noise loss is a training objective with no general bound guarantee.
 

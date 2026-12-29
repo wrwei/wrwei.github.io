@@ -15,7 +15,7 @@ goals:
 Under counting measure on the positive integers, a nonnegative integral is a sum. Apply monotone convergence to truncations on $\{1,\ldots,n\}$ to see this. What should the integral of $f(k)=(-1)^{k-1}/k$ be? The alternating series converges in its natural order, but its positive and negative contributions each have infinite total magnitude. The even reciprocals already sum to half the divergent harmonic series, and each preceding odd reciprocal is larger.
 
 ::: definition Integrable function
-For a measurable real $f$ set $f^+=\max(f,0)$ and $f^-=\max(-f,0)$. Then $f=f^+-f^-$ and $\abs f=f^++f^-$. Call $f$ **integrable**, or in $L^1(\mu)$ up to almost everywhere equality, if $\int\abs f\,\dd\mu<\infty$. In that case
+For a measurable real $f$ set $f^+=\max(f,0)$ and $f^-=\max(-f,0)$. Then $f=f^+-f^-$ and $\abs f=f^++f^-$. Call $f$ **integrable**, or in $L^1(\mu)$ up to equality almost everywhere, if $\int\abs f\,\dd\mu<\infty$. In that case
 $$
 \int f\,\dd\mu=\int f^+\,\dd\mu-\int f^-\,\dd\mu.
 $$
@@ -52,7 +52,7 @@ $$
 Since $\int g$ is finite, $\limsup_n\int d_n\le0$. The errors are nonnegative, so they tend to zero. Finally $\abs{\int f_n-\int f}\le\int d_n$.
 :::
 
-On a finite measure space any common constant bound is integrable. On an infinite space it may fail. For Lebesgue measure on $\R$, $f_n=\mathbf1_{[n,n+1)}$ tends pointwise to zero with $0\le f_n\le1$, while $\int f_n=1$. Here the mass escapes to the right.
+On a finite measure space any common constant bound is integrable. On a space of infinite measure a positive constant is never integrable. For Lebesgue measure on $\R$, $f_n=\mathbf1_{[n,n+1)}$ tends pointwise to zero with $0\le f_n\le1$, while $\int f_n=1$. Here the mass escapes to the right.
 
 ## A bound that grows with the input {#weights}
 

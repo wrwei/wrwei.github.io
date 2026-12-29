@@ -67,7 +67,7 @@ Multiplying the equation by $mR^2\dot\theta$ and integrating gives the constant
 $$
 E_L=\tfrac12mR^2\dot\theta^2-\tfrac12mR^2\Omega^2\sin^2\theta-mgR\cos\theta .
 $$
-The bead's actual $K+U$ exceeds $E_L$ by $mR^2\Omega^2\sin^2\theta$, which can change. The drive maintaining the hoop speed can transfer energy to the bead.
+The difference between the bead's mechanical energy $K+U$ and $E_L$ is $mR^2\Omega^2\sin^2\theta$, which can change. The drive maintaining the hoop speed can transfer energy to the bead.
 
 ::: compute Follow the stable positions
 Use $g/R=1$. Print the angular speed, one stable angle in degrees and its small-oscillation frequency from the linearisation.

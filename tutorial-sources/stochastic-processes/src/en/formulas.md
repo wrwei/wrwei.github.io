@@ -17,11 +17,11 @@ $$
 P_i(T_A>n)=(D^n\mathbf1)_i,\qquad E_i[T_A]=((I-D)^{-1}\mathbf1)_i.
 $$
 
-**[Equilibrium](module_03_EN.html#cycles).** A probability row satisfies $\pi P=\pi$ in equilibrium. Pairwise balance $\pi_iP_{ij}=\pi_jP_{ji}$ is sufficient. Finite irreducibility gives unique $\pi$, almost sure convergence of time fractions and $E_i[T_i^+]=1/\pi_i$. Aperiodicity also gives convergence of the one-time laws from every start.
+**[Equilibrium](module_03_EN.html#cycles).** A probability row satisfies $\pi P=\pi$ in equilibrium. Pairwise balance $\pi_iP_{ij}=\pi_jP_{ji}$ is sufficient. A finite irreducible chain has a unique invariant distribution $\pi$. Its time fractions converge almost surely to the corresponding entries of $\pi$, and $E_i[T_i^+]=1/\pi_i$. Aperiodicity also gives convergence of the one-time laws from every start.
 
 ## Continuous time {#clocks}
 
-**[Poisson counts](module_04_EN.html#counts).** For a homogeneous Poisson process of rate $\lambda>0$, disjoint intervals have independent counts. Interarrival times are independent exponentials of mean $1/\lambda$. Conditional on $N(t)=k$, arrival times are ordered independent uniform draws on $(0,t)$. For $k\ge1$,
+**[Poisson counts](module_04_EN.html#counts).** For a homogeneous Poisson process of rate $\lambda>0$, disjoint intervals have independent counts. Interarrival times are independent exponentials of mean $1/\lambda$. Conditional on $N(t)=k$, the arrival times have the law obtained by sorting $k$ independent uniform draws on $(0,t)$. For $k\ge1$,
 
 $$
 P(S_k>t)=P(N(t)<k)=e^{-\lambda t}\sum_{j=0}^{k-1}\frac{(\lambda t)^j}{j!}.

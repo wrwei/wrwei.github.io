@@ -3,11 +3,11 @@ title: Characteristic functions and the central limit theorem
 part: 3
 minutes: 110
 needs: Modules 1 and 3, complex exponentials, dominated convergence and Fubini's theorem
-lead: Why does standardising an independent sum produce a Gaussian limit? Prove the central limit theorem using characteristic functions and a small independent Gaussian perturbation.
+lead: When does a standardised sum of independent observations have a Gaussian limit? Prove the central limit theorem using characteristic functions and a small independent Gaussian perturbation.
 goals:
   - Compute characteristic functions and combine independent terms
   - Prove a continuity theorem using Gaussian smoothing
-  - Derive the independent identical-law central limit theorem without a third moment assumption
+  - Prove the central limit theorem for independent and identically distributed variables without assuming a finite third moment
 ---
 
 ## A bounded test for every real distribution {#transform}
@@ -26,7 +26,7 @@ $$
 \varphi_{X+Y}(t)=E[e^{itX}e^{itY}]=\varphi_X(t)\varphi_Y(t).
 $$
 
-The last step follows by integrating a bounded product against the product law. A fair sign has characteristic function $\cos t$, whereas a Poisson variable of mean $\lambda$ has $\exp(\lambda(e^{it}-1))$ by summing its probability series. Independent Poisson rates add because the exponents add.
+The last step follows by integrating a bounded product against the product law. A fair sign has characteristic function $\cos t$, whereas a Poisson variable of mean $\lambda$ has $\exp(\lambda(e^{it}-1))$ by summing its probability series. A sum of independent Poisson variables is Poisson with mean equal to the sum of their means, since the exponents add.
 
 ## Compute the Gaussian transform once {#gaussian}
 

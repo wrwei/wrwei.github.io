@@ -3,7 +3,7 @@ title: What are we counting?
 part: 1
 minutes: 45
 needs: Factorials, fractions and finite sets
-lead: Count an ordered team, an unordered team and a team with a captain. Prove a binomial identity by counting the last object twice.
+lead: Count an ordered team, an unordered team and a team with a captain. Prove a binomial identity by counting teams with a captain in two ways.
 goals:
   - Decide when to add and when to multiply
   - Explain a factorial denominator by counting repeated descriptions

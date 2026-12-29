@@ -90,7 +90,7 @@ same((-2)*1+2-3*0,0)
 :::: exercise A change of scale {#ex-6-2} ★★
 Does $[S:T]\mapsto[S^2:T]$ define a map of projective lines? Check $[1:1]$.
 ::: solution
-The representatives $(1,1)$ and $(2,2)$ map to $[1:1]$ and $[4:2]=[2:1]$. These differ, so the expression fails to define a map. The two coordinate degrees scale differently.
+The representatives $(1,1)$ and $(2,2)$ map to $[1:1]$ and $[4:2]=[2:1]$. These differ, so the expression fails to define a map. The two coordinates scale by different powers of the same factor.
 ```check
 same(Matrix([[1,1],[4,2]]).det(),-2)
 ```
@@ -124,5 +124,5 @@ In the two affine charts the function is represented by polynomials $P(s)$ and $
 - [ ] It would increase the total degree
 - [ ] Zero coordinates are individually forbidden
 - [x] All zero coordinates together represent no point
-> At least one output coordinate is needed to choose a target chart.
+> At least one output coordinate must be nonzero to choose a target chart.
 ```

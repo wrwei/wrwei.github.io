@@ -23,7 +23,7 @@ $$
 ## One calculation, two cases {#power}
 
 ::: definition Power of a point
-The **power** of $P$ with respect to the circle is $OP^2-r^2$. It is positive outside, zero on the circle and negative inside. Its units are units of area.
+The **power** of $P$ with respect to the circle is $OP^2-r^2$. It is positive outside, zero on the circle and negative inside. Power has units of length squared.
 :::
 
 Take a secant through $P$ and put $u=PH$ and $v=AH$. By Pythagoras, including the limiting cases of zero horizontal or vertical distance,
@@ -57,7 +57,7 @@ $$
 The first equality is Pythagoras in $\triangle OTP$. The second was proved above. Both tangent lengths are therefore equal. To **construct** the contact points, draw the circle with diameter $OP$. It meets the given circle twice because $0<r<OP$ and the midpoint of $OP$ is at distance $OP/2$ from $O$. At each intersection $T$, Thales’ theorem gives $\angle OTP=90^\circ$. Conversely every contact point satisfies this condition and lies on the diameter circle. This also proves we have found all the tangents.
 
 ::: compute Which reports are consistent?
-The gate is $7.5$ metres from the centre of a garden of radius $4.5$. Check four pairs giving the distance to entry and the length travelled **inside**. Use doubled distances to keep the test integral.
+The gate is $7.5$ metres from the centre of a garden of radius $4.5$. Check four pairs giving the distance to entry and the length travelled **inside**. Double each distance so that the calculation uses only integers.
 ```python
 four_power = 15**2-9**2
 for near, inside in [(3, 9), (4, 5), (2, 16), (6, 0)]:
@@ -74,7 +74,7 @@ The distance product is necessary but it does not check every condition. A propo
 :::
 
 ::: widget name=garden
-The radius is $4.5$. For $OP=7.5$ start at $0^\circ$ and rotate the line. The distances change, but what happens to their product? Now set $OP=9$ and the angle to $30^\circ$ for a tangent. Finish with $OP=3$ and compare the sign of the power with the sign of the distance product. The readouts round each distance and the product separately to three decimal places.
+The radius is $4.5$. For $OP=7.5$ start at $0^\circ$ and rotate the line. While the line still cuts the circle twice, the distances change. What happens to their product? Now set $OP=9$ and the angle to $30^\circ$ for a tangent. Finish with $OP=3$ and compare the sign of the power with the sign of the distance product. The readouts round each distance and the product separately to three decimal places.
 :::
 
 ## Exercises {#exercises}

@@ -40,7 +40,7 @@ There are 26 nonzero strings, forming 13 opposite pairs. For a fixed weighing, n
 
 ## A schedule and its certificate {#plan}
 
-Here is one orientation. Read the rows as instructions and the columns as the heavy-coin predictions.
+Here is one orientation. Each row gives the instructions for one weighing. To predict the results for a heavy coin, follow its letter through the three rows and record which pan it occupies each time, using $0$ when it sits out.
 
 | Round | Left | Right | Off the balance |
 |---|---|---|---|
@@ -53,7 +53,7 @@ The left pan is heavier, then the right pan is heavier, then the left pan is hea
 :::
 
 ::: compute Construct the orientation and check every possibility
-Choose the representative of each opposite pair whose first nonzero symbol is positive. Search the $2^{12}$ sign choices in a fixed order for one that balances every row. The second loop checks the resulting comparisons for every possible odd coin and both directions of error.
+Choose the representative of each opposite pair whose first nonzero symbol is positive. Search the $2^{12}$ sign choices in a fixed order for one that balances every row. The final nested loops check the resulting comparisons for every possible odd coin, both heavy and light.
 
 ```python
 from itertools import product
@@ -147,7 +147,7 @@ same(2*14-3**3,1)
 > Four unused coins could each be heavy or light.
 
 ? Why can two coins never have opposite columns in a successful fixed schedule?
-- [x] A heavy one could imitate the other being light.
+- [x] One coin being heavy would give the same results as the other being light.
 - [ ] Both would always remain off the balance.
 - [ ] One column would have to contain four symbols.
 > Negating a column reverses every tilt while preserving balances.

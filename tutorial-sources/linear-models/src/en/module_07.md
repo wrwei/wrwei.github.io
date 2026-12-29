@@ -35,7 +35,7 @@ $$
 \mu_{ab}=\beta_0+\beta_A a+\beta_B b+\beta_{AB}ab.
 $$
 
-The four columns $1,a,b,ab$ in the table are mutually orthogonal and each has squared length 4. Thus this is a full-rank re-expression of four unrestricted means. Multiply each mean by a column's sign and average to recover its coefficient. For instance, $\beta_{AB}=(\mu_{--}-\mu_{+-}-\mu_{-+}+\mu_{++})/4$.
+The intercept column together with the three sign columns $a,b,ab$ are mutually orthogonal and each has squared length 4. Thus this is a full-rank re-expression of four unrestricted means. Multiply each mean by a column's sign and average to recover its coefficient. For instance, $\beta_{AB}=(\mu_{--}-\mu_{+-}-\mu_{-+}+\mu_{++})/4$.
 
 Holding $b$ fixed, changing $a$ from minus to plus alters the mean by $2\beta_A+2b\beta_{AB}$. Averaging over $b$ gives $2\beta_A$. Subtracting the short-dwell effect from the long-dwell effect gives $4\beta_{AB}$. In this course the **factorial interaction effect** compares the average of the two cells with $ab=1$ to the average of the two with $ab=-1$. Thus it equals $2\beta_{AB}$, half the difference of differences. Always state the convention.
 

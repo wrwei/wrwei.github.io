@@ -104,7 +104,7 @@ same(integrate(D*(x+y),(x,0,1),(y,0,1)),-2)
 :::: exercise A folded strip {#ex-2-2} ★★
 Use $F(s,t)=(s^2,t)$ for $-1\le s\le1$ and $0\le t\le1$. Compare the signed integral of $dx\wedge dy$, the integral of the absolute determinant and the area of the image.
 ::: solution
-The determinant $2s$ integrates to zero. Its absolute value integrates to two. The image is the unit square of area one, covered twice in opposite orientations except along a boundary.
+The determinant $2s$ integrates to zero. Its absolute value integrates to two. The image is the unit square of area one. Every point with $x>0$ is covered twice with opposite orientations. Points on $x=0$ have a single preimage where the determinant vanishes.
 ```check
 same(integrate(2*x,(x,-1,1)),0)
 same(2*integrate(2*x,(x,0,1)),2)

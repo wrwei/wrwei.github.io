@@ -13,7 +13,7 @@ lead: Use these short examples to check which ring, norm and kind of factorisati
 
 **Composite norm leaves a question open.** In $\mathbb Z[\sqrt{-5}]$ the norm of two is four. A decomposition into nonunits would require two norm-two factors. The equation $x^2+5y^2=2$ has no integer solution, so two is irreducible. Yet it divides $(1+\sqrt{-5})(1-\sqrt{-5})$ without dividing either factor. See [the example of six](module_04_EN.html#six).
 
-**Two additive generators can describe a principal ideal.** The ideal $(2)$ has additive basis $2,2\omega$ and norm four in a quadratic integer ring. The ideal $P=(2,1+\sqrt{-5})$ has additive basis $2,1+\sqrt{-5}$ and norm two. It is the missing element norm two that prevents a principal generator for $P$. See [ideals as lattices](module_05_EN.html#normal).
+**Two additive generators can describe a principal ideal.** The ideal $(2)$ has additive basis $2,2\omega$ and norm four in a quadratic integer ring. The ideal $P=(2,1+\sqrt{-5})$ has additive basis $2,1+\sqrt{-5}$ and norm two. A generator of $P$ would have to have norm two, but no element of this ring has that norm. See [ideals as lattices](module_05_EN.html#normal).
 
 ## Which way does containment go? {#containment}
 

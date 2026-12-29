@@ -111,7 +111,7 @@ for rate in (2, 8, 18):
  8 41.42 41 59 0.62174
 18 32.04 32 68 2.33824
 ```
-After the rate, the columns show the fractional observation time, chosen integer hours, calibration trials and resulting variance bound. The larger the rate, the more expensive a small error in the detection probability becomes.
+After the rate, the columns show the optimal number of hours before rounding, chosen integer hours, calibration trials and resulting variance bound. The larger the rate, the more expensive a small error in the detection probability becomes.
 :::
 
 ## What fails for a moving endpoint? {#support}

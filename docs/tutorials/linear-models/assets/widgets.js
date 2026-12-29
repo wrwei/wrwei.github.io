@@ -169,7 +169,7 @@ experiment('partial-slope',{
     art+=label(w/2,249,t('Residual dwell time','停留时间残差'),'middle',ink)
     const summary=d?t('The adjusted slope uses the four within-temperature deviations. The blue pair is at low temperature.',
       '调整后的斜率使用四个温度组内的偏差。蓝色一对为低温组。'):
-      t('The dwell column equals temperature. No separate slope can be estimated.',
+      t('The coded dwell and temperature columns coincide. No separate slope can be estimated.',
         '停留时间列与温度列相同，无法单独估计斜率。')
     return {height:260,art,summary,
       alt:t('Within-temperature coordinates at spread ','温度组内坐标，离散程度 ')+d+t('. ','。')+summary,
@@ -236,7 +236,7 @@ experiment('strip-influence',{
     art+=dot(X(x),Y(10+2*x+d),5,teal,'white')
     for(let j=-2;j<=12;j+=2)art+=label(X(j),238,String(j),'middle',muted,11)
     art+=label(w/2,259,t('Centred time x','中心化时间 x'),'middle',ink)
-    const summary=t('The new strip has force '+(10+2*x+d)+' N. Predicting it without this strip gives error '+d+' N.',
+    const summary=t('The new strip has force '+(10+2*x+d)+' N. The prediction error from the original line is '+d+' N.',
       '新增胶带的剥离力为 '+(10+2*x+d)+' 牛顿。将它留出后的预测误差为 '+d+' 牛顿。')
     return {height:271,art,summary,
       alt:t('The five original measurements, added point and both lines. ',

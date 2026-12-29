@@ -48,7 +48,7 @@ $$
 E[g(X)]=\int_\Omega g(X(\omega))\,dP(\omega)=\int_{\mathbb R}g(x)\,dP_X(x).
 $$
 
-**Proof.** For $g=\mathbf1_B$ the identity is the definition of $P_X$. Add finite nonnegative multiples to obtain the result for simple functions. Increase simple functions to the target and use [monotone convergence](../measure-theory/module_05_EN.html#mct) on both spaces. Applying the result to $\lvert g\rvert$ shows absolute integrability is the same on both sides. Subtract the positive and negative parts in that case.
+**Proof.** For $g=\mathbf1_B$ the identity is the definition of $P_X$. Add finite nonnegative multiples to obtain the result for simple functions. Approximate a nonnegative function from below by an increasing sequence of nonnegative simple functions and use [monotone convergence](../measure-theory/module_05_EN.html#mct) on both spaces. Applying the result to $\lvert g\rvert$ shows absolute integrability is the same on both sides. In that case, subtract the integral of the negative part from that of the positive part.
 
 For the sensor, $E[g(X)]=g(0)/3+\int_{1/3}^1 g(x)\,dx$ when $g$ is bounded and Borel. The term at zero disappears when computing $E[X]=4/9$. It matters for $g(x)=e^{-x}$, giving $E[e^{-X}]=1/3+e^{-1/3}-e^{-1}$. A missing atom can pass a check of the first moment. Testing $g=1$ catches the missing total mass.
 
@@ -101,7 +101,7 @@ for n in (5, 6, 12, 25):
 12 [4, 2, 6] 17/6
 25 [8, 5, 12] 14/5
 ```
-A grid size divisible by six represents these weights exactly. At a breakpoint, changing the left search to a right search changes which value a deterministic input receives. Uniform continuous draws hit the finite set of breakpoints with probability zero, so these conventions can induce the same law.
+A grid size divisible by six represents these weights exactly. At a breakpoint, changing the left search to a right search changes which value a deterministic input receives. A draw from the continuous uniform distribution hits this finite set of breakpoints with probability zero, so these conventions can induce the same law.
 :::
 
 ## What a law leaves undecided {#joint}

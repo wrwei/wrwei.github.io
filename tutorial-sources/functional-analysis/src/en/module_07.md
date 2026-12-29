@@ -18,7 +18,7 @@ Module 2 showed that $c_{00}$ is incomplete. On a Banach space this pattern cann
 
 ## A closed set with room inside {#baire}
 
-Write $B(x,r)=\{y:\norm{y-x}<r\}$ for an open ball and $\overline B(x,r)$ for the corresponding closed ball with $\le r$. A set is open if each of its points lies in a ball contained in the set. A set has nonempty interior if it contains some open ball of positive radius.
+Write $B(x,r)=\{y:\norm{y-x}<r\}$ for an open ball and $\overline B(x,r)$ for the corresponding closed ball with $\le r$. A set is open if each of its points lies in an open ball contained in the set. A set has nonempty interior if it contains some open ball of positive radius.
 
 ::: theorem Baire category theorem for Banach spaces
 If a Banach space is a countable union of closed sets $F_n$, at least one $F_n$ contains an open ball of positive radius.
@@ -82,7 +82,7 @@ Now take $\norm y<\delta/2$. Using the scaled inclusion choose $\norm{x_1}<1/2$ 
 By completeness of $X$, the series $\sum_j x_j$ converges to $x$ with $\norm x<1$, since already the first term is strictly below its budget. Continuity gives $Tx=y$. Thus $T(U)$ contains $B_Y(0,\delta/2)$. Translating and scaling show that the image of every open set contains an open ball about each image point.
 :::
 
-The proof uses completeness twice. The codomain gives a ball of approximate solutions. Completeness of the domain lets the corrections sum to an exact input.
+The proof uses completeness twice. Completeness of the codomain gives a ball of outputs that can be approximated by images of unit-ball inputs. Completeness of the domain lets the corrections sum to an exact input.
 
 ## Two consequences for inverse problems {#closedgraph}
 

@@ -98,7 +98,7 @@ same(F.dot(w.cross(v)),-9)
 ::::
 
 :::: exercise Two readings determine a field {#ex-1-2} ★★
-Given a nonzero segment $v=(a,b)$, work $W$ and rightward flux $J$, recover $P,Q$.
+A constant field $(P,Q)$ gives work $W$ and rightward flux $J$ along a nonzero directed segment $v=(a,b)$. Recover $P$ and $Q$.
 ::: solution
 The measurement matrix has rows $(a,b)$ and $(b,-a)$. Its square is $(a^2+b^2)I$, giving $P=(aW+bJ)/(a^2+b^2)$ and $Q=(bW-aJ)/(a^2+b^2)$.
 ```check
@@ -122,7 +122,7 @@ Adding and subtracting $\omega$ and $\star\omega$ gives $\omega_\pm=(\omega\pm\s
 - [ ] Their length product
 - [x] Zero
 - [ ] Their dot product
-> Alternation kills repeated directions.
+> An alternating form vanishes on linearly dependent vectors.
 
 ? On an oriented Euclidean plane what is $\star dy$ in positively oriented orthonormal coordinates?
 - [ ] $dx$

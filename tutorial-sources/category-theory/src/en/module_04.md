@@ -26,7 +26,7 @@ $$
 Write $u=\langle f,g\rangle$. The two equations and the unique factorisation are the **universal property**. They refer only to arrows and their composites.
 :::
 
-What goes wrong if $P$ contains just the combinations present in one catalogue? If a red wooden specimen is missing from that catalogue, maps from a singleton picking red and wood have no lift. Conversely if two different entries in $P$ encode the same pair, a singleton picking that pair has two lifts. Existence excludes missing combinations and uniqueness excludes duplicates.
+What goes wrong if $P$ contains just the combinations present in one catalogue? If the catalogue contains no red wooden specimens, maps from a singleton picking red and wood have no lift. Conversely if two different entries in $P$ encode the same pair, a singleton picking that pair has two lifts. Existence excludes missing combinations and uniqueness excludes duplicates.
 
 ::: compute Count the lifts
 Use two colours and two materials, each encoded as 0 or 1. Treat each row number as a separate element of a proposed product. Count the choices of a row for every pair of values.
@@ -83,7 +83,7 @@ Existence depends on the category. Take a discrete category on two different obj
 
 ## Exercises {#exercises}
 
-:::: exercise Same number of objects? {#ex-4-1} ★
+:::: exercise Same number of elements? {#ex-4-1} ★
 In sets take $A=\{1,2\}$ and $B=\{2,3,4\}$. Count elements of $A\times B$, $A\sqcup B$ and $A\cup B$.
 ::: solution
 There are $2\cdot3=6$ ordered pairs and $2+3=5$ tagged elements. The ordinary union has 4 elements since the two occurrences of 2 coincide.

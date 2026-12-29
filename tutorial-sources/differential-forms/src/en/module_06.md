@@ -55,7 +55,7 @@ $$
 \dim(\ker\delta_1/\operatorname{im}\delta_0)
 =E-F-(V-1)=mn-F .
 $$
-On the full grid every closed one-cochain is exact. Omit one interior face while retaining its edges and the quotient has dimension one. Its missing boundary sum, taken counterclockwise, decides exactness of a closed one-cochain. If that sum also vanishes, restoring the face produces a closed one-cochain on the full grid. This is the discrete counterpart of the period calculation in Module 5.
+On the full grid every closed one-cochain is exact. Omit one interior face while retaining its edges and the quotient has dimension one. For a closed one-cochain, the counterclockwise sum around the missing face is the only remaining test for exactness. If that sum also vanishes, restoring the face produces a closed one-cochain on the full grid. This is the discrete counterpart of the period calculation in Module 5.
 
 ::: compute Send a unit circulation through a cut
 In a three by three grid omit the central face. Give vertical edges on the row of that face value one from its right side eastward, using upward orientation. Give all other edges zero. Compute the boundary sums on the full grid first.

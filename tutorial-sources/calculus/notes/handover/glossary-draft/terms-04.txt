@@ -10,7 +10,7 @@ One of the numbers $a_n$ of a sequence, or one of the numbers added in a series.
 
 ## limit of a sequence
 links: 14.1#limit
-$\lim_{n\to\infty} a_n = L$ means: for every $\varepsilon > 0$ there is a number $N$ such that $\abs{a_n - L} < \varepsilon$ for every $n > N$. Then the sequence converges to $L$, written $a_n \to L$; otherwise it diverges.
+$\lim_{n\to\infty} a_n = L$ means: for every $\varepsilon > 0$ there is a number $N$ such that $\abs{a_n - L} < \varepsilon$ for every $n > N$. Then the sequence converges to $L$, written $a_n \to L$. The sequence diverges if no real $L$ meets this condition.
 
 ## converge
 links: 12.8#infinite-intervals 14.1#limit 14.3#partial-sums
@@ -99,7 +99,7 @@ A series whose terms alternate in sign, such as $\sum (-1)^{n-1}b_n = b_1 - b_2 
 
 ## alternating series test
 links: 14.7#alternating
-If $b_n > 0$, $b_{n+1} \le b_n$ for every $n$ and $b_n \to 0$, then $\sum (-1)^{n-1}b_n$ converges, and its sum $S$ satisfies $\abs{S - S_N} \le b_{N+1}$: the error is at most the first term left out.
+If $b_n > 0$, $b_{n+1} \le b_n$ for every $n$ and $b_n \to 0$, then $\sum (-1)^{n-1}b_n$ converges, and its sum $S$ satisfies $\abs{S - S_N} \le b_{N+1}$: the absolute error is at most the magnitude of the first omitted term.
 
 ## alternating harmonic series
 links: 14.7#alternating 15.3#endpoints
@@ -143,7 +143,7 @@ The number $R$ such that a power series $\sum c_n(x - a)^n$ converges absolutely
 
 ## interval of convergence
 links: 15.1#convergence
-The set of all $x$ at which a power series converges: the interval from $a - R$ to $a + R$, with each endpoint included or not, which must be tested separately.
+The set of real $x$ for which a power series centred at $a$ converges. If $0<R<\infty$, it contains $(a-R,a+R)$ and each endpoint must be tested separately. For $R=0$ only $a$ is included, and for $R=\infty$ every real $x$ is included.
 
 ## term-by-term differentiation and integration
 links: 15.3#term-by-term
@@ -155,11 +155,11 @@ If a power series with radius $0 < R < \infty$ converges at an endpoint, its sum
 
 ## Taylor series
 links: 15.4#taylor-series
-For $f$ with derivatives of every order at $a$, the power series $\sum_{n=0}^{\infty} \dfrac{f^{(n)}(a)}{n!}(x - a)^n$. If $f$ is the sum of a power series centred at $a$, that series is its Taylor series.
+For $f$ with derivatives of every order at $a$, the power series $\sum_{n=0}^{\infty} \dfrac{f^{(n)}(a)}{n!}(x - a)^n$. If $f$ is the sum of a power series on an open interval centred at its expansion point $a$, that series is its Taylor series.
 
 ## Taylor polynomial
 links: 15.4#taylor-series
-$T_n(x) = \sum_{k=0}^{n} \dfrac{f^{(k)}(a)}{k!}(x - a)^k$, the partial sum of degree $n$ of the Taylor series of $f$ about $a$. $T_1$ is the linearisation.
+$T_n(x) = \sum_{k=0}^{n} \dfrac{f^{(k)}(a)}{k!}(x - a)^k$, the partial sum of degree at most $n$ of the Taylor series of $f$ about $a$. $T_1$ is the linearisation.
 
 ## Maclaurin series
 links: 15.4#taylor-series
@@ -175,7 +175,7 @@ If $f$ has derivatives through order $n+1$ on an open interval containing $a$ an
 
 ## Taylor's inequality
 links: 15.5#taylor-theorem
-If $\abs{f^{(n+1)}(t)} \le M$ for every $t$ between $a$ and $x$, then $\abs{f(x) - T_n(x)} \le \dfrac{M}{(n + 1)!}\abs{x - a}^{n+1}$.
+Under the hypotheses of Taylor's theorem, if $\abs{f^{(n+1)}(t)} \le M$ for every $t$ between $a$ and $x$, then $\abs{f(x) - T_n(x)} \le \dfrac{M}{(n + 1)!}\abs{x - a}^{n+1}$.
 
 ## Lagrange form (of the remainder)
 links: 15.5#taylor-theorem
@@ -195,11 +195,11 @@ The first step of a mathematics library computing $\sin x$ or $e^x$: use the fun
 
 ## Horner's rule
 links: 15.6#libraries
-Evaluating a polynomial from the inside out, $c_0 + u\big(c_1 + u(c_2 + \cdots)\big)$: one multiplication and one addition per coefficient.
+Evaluating a polynomial from the inside out, $c_0 + u\big(c_1 + u(c_2 + \cdots)\big)$: one multiplication and one addition for each coefficient after the leading one.
 
 ## minimax polynomial
 links: 15.6#libraries
-A polynomial whose coefficients are tuned to spread the error evenly over an interval, so that a lower degree than a Taylor polynomial's reaches full precision. Mathematics libraries use them.
+Among polynomials of a given degree or less, one that minimises the largest absolute approximation error over a specified interval.
 
 ## complex number
 links: 15.7#complex
@@ -259,7 +259,7 @@ A curve traced when $x$ and $y$ oscillate at different rates, such as $x = \sin 
 
 ## slope of a parametric curve
 links: 16.2#tangents
-$\dfrac{dy}{dx} = \dfrac{dy/dt}{dx/dt}$ where $dx/dt \ne 0$, if $f'$ is continuous. The tangent is horizontal where $dy/dt = 0 \ne dx/dt$, and vertical where $dx/dt = 0 \ne dy/dt$.
+For $x=f(t)$ and $y=g(t)$ with continuous derivatives, $\dfrac{dy}{dx} = \dfrac{dy/dt}{dx/dt}$ where $dx/dt \ne 0$. The tangent is horizontal where $dy/dt = 0 \ne dx/dt$, and vertical where $dx/dt = 0 \ne dy/dt$.
 
 ## double-angle formulas
 links: 16.2#tangents
@@ -267,7 +267,7 @@ $\sin 2u = 2\sin u\cos u$ and $\cos 2u = \cos^2 u - \sin^2 u = 1 - 2\sin^2 u$: t
 
 ## uniformly continuous
 links: 16.2#arc-length
-$g$ is uniformly continuous on an interval if for every $\varepsilon > 0$ there is a $\delta > 0$ with $\abs{g(s) - g(s')} < \varepsilon$ for all points $s$, $s'$ of the interval with $\abs{s - s'} < \delta$. A function continuous on a closed interval is uniformly continuous there.
+$g$ is uniformly continuous on an interval if for every $\varepsilon > 0$ there is a $\delta > 0$ with $\abs{g(s) - g(s')} < \varepsilon$ for all points $s$, $s'$ of the interval with $\abs{s - s'} < \delta$. A function continuous on a closed, bounded interval is uniformly continuous there.
 
 ## polar coordinates
 links: 16.3#polar 19.4#polar
@@ -295,7 +295,7 @@ For $f$ continuous and $f \ge 0$ on $[\alpha, \beta]$, $0 < \beta - \alpha \le 2
 
 ## elliptic integral
 links: 16.3#polar-area
-An integral such as the perimeter of an ellipse, whose integrand has no elementary antiderivative, so that it is computed numerically.
+An integral of a type that occurs in finding the perimeter of an ellipse. In general the antiderivative cannot be expressed in elementary functions.
 
 ## right-hand rule
 links: 16.4#space 16.6#cross 20.7#stokes
@@ -307,7 +307,7 @@ The points at distance $R$ from a point $(a, b, c)$: $(x - a)^2 + (y - b)^2 + (z
 
 ## vector
 links: 16.4#components
-A quantity with a length and a direction, drawn as an arrow; arrows with the same length and direction are the same vector. In components, $\vb{a} = \langle a_1, a_2, a_3\rangle$ in space and $\langle a_1, a_2\rangle$ in the plane.
+A quantity with a length and, unless it is zero, a direction. Arrows of equal length pointing in the same direction represent the same vector. In components, $\vb{a} = \langle a_1, a_2, a_3\rangle$ in space and $\langle a_1, a_2\rangle$ in the plane.
 
 ## component
 links: 16.4#components 20.1#fields
@@ -367,7 +367,7 @@ Perpendicular: $\vb{a}\cdot\vb{b} = 0$. The zero vector counts as orthogonal to 
 
 ## cosine similarity
 links: 16.5#angles
-The cosine of the angle between two vectors, $\dfrac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}\,\norm{\vb{b}}}$, which search engines and language models use to measure how alike two documents or words are.
+The cosine of the angle between two nonzero vectors, $\dfrac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}\,\norm{\vb{b}}}$, which search engines and language models use to measure how alike two documents or words are.
 
 ## Cauchy–Schwarz inequality
 sort: Cauchy Schwarz inequality
@@ -388,7 +388,7 @@ $\vb{a}\times\vb{b} = \langle a_2b_3 - a_3b_2,\ a_3b_1 - a_1b_3,\ a_1b_2 - a_2b_
 
 ## determinant
 links: 16.6#cross 18.2#second-derivative-test 19.8#change-of-variables
-The number $ps - qr$ of the $2 \times 2$ array with rows $p, q$ and $r, s$. Each component of a cross product is one; so are the determinant $D$ of the Hessian and the Jacobian.
+The number $ps - qr$ of the $2 \times 2$ array with rows $p, q$ and $r, s$. The components of a cross product, the determinant $D$ of a two-variable Hessian and the Jacobian of a planar change of variables are examples.
 
 ## Lagrange's identity
 links: 16.6#cross
@@ -396,7 +396,7 @@ $\norm{\vb{a}\times\vb{b}}^2 = \norm{\vb{a}}^2\norm{\vb{b}}^2 - (\vb{a}\cdot\vb{
 
 ## torque
 links: 16.6#cross
-The turning effect $\boldsymbol{\tau} = \vb{r}\times\vb{F}$ of a force $\vb{F}$ applied at the point with position vector $\vb{r}$ from the axis.
+The turning effect $\boldsymbol{\tau} = \vb{r}\times\vb{F}$ of a force $\vb{F}$ applied at the point with position vector $\vb{r}$ measured from the point about which the torque is taken.
 
 ## vector equation of a line
 links: 16.7#lines
@@ -412,7 +412,7 @@ Lines in space that are not parallel and never meet.
 
 ## normal vector
 links: 16.7#planes 20.6#parametric-surfaces
-A nonzero vector perpendicular to a plane or surface. The plane through $P_0$ with normal $\vb{n} = \langle a, b, c\rangle$ is $a(x - x_0) + b(y - y_0) + c(z - z_0) = 0$; a parametric surface has the normal $\vb{r}_u\times\vb{r}_v$.
+A nonzero vector perpendicular to a plane or surface. The plane through $P_0$ with normal $\vb{n} = \langle a, b, c\rangle$ is $a(x - x_0) + b(y - y_0) + c(z - z_0) = 0$; on a parametric surface, $\vb{r}_u\times\vb{r}_v$ is a normal vector wherever it is nonzero.
 
 ## distance from a point to a plane
 links: 16.7#planes
@@ -432,7 +432,7 @@ The space curve $\vb{r}(t) = \langle \cos t, \sin t, t\rangle$, which winds roun
 
 ## derivative of a vector function
 links: 16.8#velocity
-$\vb{r}'(t) = \lim_{h\to0}\dfrac{\vb{r}(t + h) - \vb{r}(t)}{h} = \langle f'(t), g'(t), h'(t)\rangle$. Where it is not $\vb{0}$, it is a tangent vector, pointing the way the curve is traced.
+For $\vb{r}(t) = \langle f(t),g(t),h(t)\rangle$ with differentiable components, $\vb{r}'(t) = \lim_{s\to0}\dfrac{\vb{r}(t + s) - \vb{r}(t)}{s} = \langle f'(t), g'(t), h'(t)\rangle$. Where it is nonzero, the derivative is a tangent vector, pointing the way the curve is traced.
 
 ## unit tangent vector
 links: 16.8#integrals
@@ -440,7 +440,7 @@ $\vb{T}(t) = \dfrac{\vb{r}'(t)}{\norm{\vb{r}'(t)}}$, where $\vb{r}'(t) \ne \vb{0
 
 ## arc length function
 links: 16.8#integrals
-$s(t) = \int_a^t \norm{\vb{r}'(u)}\,du$, the distance travelled along a curve since time $a$; $ds/dt = \norm{\vb{r}'(t)}$.
+For a continuously differentiable path $\vb{r}$, $s(t) = \int_a^t \norm{\vb{r}'(u)}\,du$, the distance travelled along a curve since time $a$; $ds/dt = \norm{\vb{r}'(t)}$.
 
 ## projectile motion
 links: 16.8#projectiles
@@ -448,7 +448,7 @@ Motion under gravity alone, $\vb{a} = \langle 0, -g\rangle$. Launched at speed $
 
 ## curvature
 links: 16.8#projectiles
-$\kappa = \Big\lVert\dfrac{d\vb{T}}{ds}\Big\rVert = \dfrac{\norm{\vb{T}'(t)}}{\norm{\vb{r}'(t)}}$: how fast the direction of a curve turns per unit of distance travelled. A circle of radius $R$ has curvature $1/R$.
+$\kappa = \Big\lVert\dfrac{d\vb{T}}{ds}\Big\rVert = \dfrac{\norm{\vb{T}'(t)}}{\norm{\vb{r}'(t)}}$ for a twice differentiable curve with nonzero velocity. It measures how fast the direction turns per unit of distance travelled. A circle of radius $R$ has curvature $1/R$.
 
 ## centripetal acceleration
 links: ex16.10

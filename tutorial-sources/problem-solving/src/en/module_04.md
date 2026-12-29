@@ -44,7 +44,7 @@ Why exchange these endpoints? Joining $A$ to $B$ would also shorten a route thro
 Start with any matching. Pick a crossing and exchange its blue endpoints. Repeat while any crossing remains. A replacement may meet a third segment. We have no need to count crossings. The total length decreases strictly, so no matching can recur. Finiteness of the family forces termination after at most $n!-1$ exchanges.
 
 ::: example Stopping at a long drawing nocheck
-Colour the opposite corners $(0,0),(5,1)$ red and the other two corners of this rectangle blue. The two horizontal sides form a crossing-free matching of total length 10. The vertical sides form another of total length 2. The procedure stops immediately on either drawing. It solves the drawing problem but does not always find the shortest solution.
+Take an axis-aligned rectangle with red corners $(0,0),(5,1)$ and blue corners $(0,1),(5,0)$. The two horizontal sides form a crossing-free matching of total length 10. The vertical sides form another of total length 2. The procedure stops immediately on either drawing. It solves the drawing problem but does not always find the shortest solution.
 :::
 
 ::: compute Compare all drawings of a small instance

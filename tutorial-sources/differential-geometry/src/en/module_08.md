@@ -34,7 +34,7 @@ A+B+C-\pi=\frac{\Delta}{R^2}.
 $$
 :::
 ::: proof
-Call the three vertex vectors a basis. Each point on the sphere has three coordinates in this basis. The planes of the great circles occur where one coordinate vanishes. Disregard these boundaries, which have zero area. The sign pattern $(+,+,+)$ describes the interior of our triangle.
+Use the three linearly independent vertex vectors as a basis. Each point on the sphere has three coordinates in this basis. The planes of the great circles occur where one coordinate vanishes. Disregard these boundaries, which have zero area. The sign pattern $(+,+,+)$ describes the interior of our triangle.
 
 At each vertex take the lune containing the triangle between its two incident great circles. In the interior of the lune at the first vertex the second and third coordinates are positive, while the first can have either sign. The other two lunes work cyclically. Their summed areas count the triangle three times and each region with exactly two positive coordinates once.
 
@@ -140,7 +140,7 @@ same(sqrt(3/Rational(1,12)),6)
 :::: exercise Predict one tetrahedral corner {#ex-8-3} ★★★
 Show directly from dot products that every angle in the projected regular tetrahedron is $2\pi/3$.
 ::: solution
-Distinct unit vertices have dot product $d=-1/3$. At $p$, the projections of $q,r$ have squared lengths $1-d^2$ and dot product $d-d^2$. The angle cosine is $(d-d^2)/(1-d^2)=d/(1+d)=-1/2$. The angle is $2\pi/3$ and each excess is $\pi$.
+Distinct unit vertices have dot product $d=-1/3$. At $p$, the projections of $q,r$ have squared lengths $1-d^2$ and dot product $d-d^2$. The cosine of the angle is $(d-d^2)/(1-d^2)=d/(1+d)=-1/2$. The angle is $2\pi/3$ and each excess is $\pi$.
 ```check
 d=-Rational(1,3)
 same(acos((d-d**2)/(1-d**2)),2*pi/3)

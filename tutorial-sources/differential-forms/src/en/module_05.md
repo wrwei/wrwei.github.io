@@ -18,7 +18,7 @@ H^k_{\rm dR}(U)=
 \frac{\ker(d:\Omega^k(U)\to\Omega^{k+1}(U))}
      {d\Omega^{k-1}(U)} .
 $$
-Take the denominator to be zero in degree zero. Two closed forms define the same class $[\omega]$ when their difference is exact. On a nonempty connected open set a function with zero differential is locally constant and hence constant, giving $H^0_{\rm dR}(U)\cong\R$. On a star-shaped set all positive degrees vanish by Module 4.
+Take the denominator to be zero in degree zero. Two closed forms define the same class $[\omega]$ when their difference is exact. On a nonempty connected open set a function with zero differential is locally constant and hence constant, giving $H^0_{\rm dR}(U)\cong\R$. On a star-shaped open set the cohomology groups in all positive degrees vanish by Module 4.
 
 For a closed form $\omega$ and a cycle $C$ of the same degree, the period $\int_C\omega$ is unchanged when $\omega$ is replaced by $\omega+d\eta$. It is also unchanged if we replace $C$ by $C+\partial B$ since $\int_{\partial B}\omega=\int_Bd\omega=0$. Thus integration pairs classes of closed forms with cycles modulo boundaries. We will compute a particular case directly.
 
@@ -56,7 +56,7 @@ On $\R^3\setminus\{0\}$ let $r=\sqrt{x^2+y^2+z^2}$ and take the flux form
 $$
 \Omega=\frac{x\,dy\wedge dz+y\,dz\wedge dx+z\,dx\wedge dy}{4\pi r^3}.
 $$
-The divergence coefficient is $(3r^{-3}-3r^2r^{-5})/(4\pi)=0$. On a sphere of radius $R>0$ centred at the origin the field has outward component $1/(4\pi R^2)$. In colatitude $\theta$ then longitude $\varphi$, the outward area factor is $R^2\sin\theta$, so the pullback coefficient is $\sin\theta/(4\pi)$. Integrating over $[0,\pi]\times[0,2\pi]$ gives one.
+The divergence coefficient is $(3r^{-3}-3r^2r^{-5})/(4\pi)=0$. On a sphere of radius $R>0$ centred at the origin the field has outward component $1/(4\pi R^2)$. With parameters ordered as colatitude $\theta$ followed by longitude $\varphi$, the outward area factor is $R^2\sin\theta$, so the pullback coefficient is $\sin\theta/(4\pi)$. Integrating over $[0,\pi]\times[0,2\pi]$ gives one.
 
 Were $\Omega=d\eta$, the integral would vanish by cubical Stokes. The two meridians in the boundary of the parameter rectangle coincide with opposite signs, and each polar edge collapses to a point so integrates a one-form to zero. Therefore $[\Omega]\ne0$ in degree two. The filled ball contains the missing point, so applying Stokes to that ball with $\Omega$ would violate the domain assumption.
 

@@ -1,7 +1,7 @@
 ---
 title: Power series and Taylor series
 part: 4
-lead: Turn functions into polynomials that never end. You will find where a power series converges, build the series of the standard functions, bound the error of every approximation with Taylor's theorem, and use series to compute e, π and ln 2, evaluate limits, simplify formulas of physics and see how a computer evaluates a sine. At the end, the series of the exponential, the sine and the cosine combine into Euler's formula.
+lead: Find where a power series converges and when it represents a given function. Use Taylor polynomials and error bounds to approximate constants and evaluate limits, then combine the series for the exponential, sine and cosine to derive Euler's formula.
 minutes: 270
 needs: Modules 1 to 14, especially the rules of differentiation (Modules 4 to 7), the Mean Value Theorem (Module 8) and series with the ratio test (Module 14)
 goals:
@@ -9,7 +9,7 @@ goals:
   - Build power series from the geometric series, and differentiate and integrate them term by term
   - Find Taylor and Maclaurin series from derivatives, and know the standard series and where they converge
   - Bound the error of a Taylor polynomial with Taylor's theorem, and prove that $e^x$, $\sin x$ and $\cos x$ equal their series
-  - Use series to compute constants and limits, and to make the approximations of physics and of mathematics libraries
+  - Use series to compute constants and limits, and to understand approximations used in physics and in mathematical software
   - Derive Euler's formula $e^{i\theta} = \cos\theta + i\sin\theta$ from the series, and use it to explain oscillating solutions of differential equations
 ---
 
@@ -454,7 +454,7 @@ limit_is(log(1 + x), x, 1, log(2), '-'); limit_is(atan(x), x, -1, -pi/4, '+')
 ```
 
 ::: pitfall
-The interval of convergence of a series for $f$ is not the domain of $f$. $\ln(1 + x)$ is defined for every $x > -1$, but its series converges only on $(-1, 1]$: at $x = 2$ its terms $\pm 2^n/n$ grow without bound, although $\ln 3$ exists. Outside its interval of convergence a series tells you nothing about the function.
+The interval of convergence of a series for $f$ need not be the whole domain of $f$. $\ln(1 + x)$ is defined for every $x > -1$, but its series converges only on $(-1, 1]$: at $x = 2$ its terms $\pm 2^n/n$ grow without bound in magnitude, although $\ln 3$ exists. Outside its interval of convergence a series tells you nothing about the function.
 
 ```check
 limit_is(2**n/n, n, oo, oo); same(log(1 + 2), log(3))
@@ -874,7 +874,7 @@ holds(ln_errors[2] < ln_errors[3]); holds(ln_errors[3] < ln_errors[4])
 
 ## Taylor's theorem {#taylor-theorem}
 
-A Taylor polynomial is useful only when you know how far it is from the function. The difference
+To judge the accuracy of a Taylor polynomial, estimate how far it is from the function. The difference
 
 $$R_n(x) = f(x) - T_n(x)$$
 
@@ -1323,7 +1323,7 @@ Put $x = v^2/c^2$ in Example 15.10(b), $\dfrac{1}{\sqrt{1 - x}} = 1 + \dfrac{x}{
 
 $$\begin{aligned} E_k &= mc^2\Big(\frac{v^2}{2c^2} + \frac{3v^4}{8c^4} + \cdots\Big) \\ &= \frac12 mv^2 + \frac{3mv^4}{8c^2} + \cdots. \end{aligned}$$
 
-Newton's formula is the first term. The second, divided by the first, is $\tfrac34\,v^2/c^2$: that is roughly the relative error of $\tfrac12mv^2$. At $v = 0.1c$ it is 0.75%; the exact values are $E_k \approx 0.0050378\,mc^2$ against $\tfrac12mv^2 = 0.005\,mc^2$, a relative error of 0.75% indeed. For any speed up to 300 m/s, $v^2/c^2 < 1.1 \times 10^{-12}$, and Newton's formula is right to about one part in a million million.
+Newton's formula is the first term. For $v>0$, dividing the second term by the first gives the leading approximation $\tfrac34\,v^2/c^2$ to the relative error. At $v=0.1c$ this predicts 0.75%. Indeed, $E_k\approx0.0050378\,mc^2$ and $\tfrac12mv^2=0.005\,mc^2$, so the relative error rounds to 0.75%. For $0<v\le 300$ m/s we have $v^2/c^2<1.1\times10^{-12}$, giving an estimated relative error below $10^{-12}$. At rest both energies vanish and the relative error is undefined.
 
 ```check
 same(series(1/sqrt(1 - x) - 1, x, 0, 3).removeO(), x/2 + 3*x**2/8)
@@ -1361,7 +1361,7 @@ rounds(100*(2/pi*elliptic_k(sin(Rational(1, 4))**2) - 1), '1.6')
 
 Mathematics libraries often evaluate functions such as $\sin x$ and $e^x$ using range reduction and polynomial approximations. Python's `math` functions mostly call the platform's C mathematics library, so the details depend on the system. Here is the idea in two steps.
 
-**Range reduction.** The Maclaurin series of $\sin$ converges for every $x$, but for large $x$ it is useless: at $x = 100$ its terms grow to about $10^{42}$ before they shrink, and in floating point their sum, a number between $-1$ and 1, is lost in the rounding. So the library first uses the symmetries of $\sin$ to make $x$ small. Write $x = k\cdot\tfrac{\pi}{2} + r$, with $k$ the whole number nearest to $x/(\pi/2)$, so that $\abs{r} \le \pi/4$. By the addition formulas of Module 1, $\sin x$ is $\sin r$, $\cos r$, $-\sin r$ or $-\cos r$, according as $k$ leaves the remainder 0, 1, 2 or 3 when divided by 4.
+**Range reduction.** The Maclaurin series of $\sin$ converges for every $x$, but evaluating it directly in floating point can fail for large $x$. At $x = 100$ its terms grow in magnitude to about $10^{42}$ before they shrink, and in floating point their sum, a number between $-1$ and 1, is lost in the rounding. So the library first uses the symmetries of $\sin$ to make $x$ small. Write $x = k\cdot\tfrac{\pi}{2} + r$, with $k$ the integer nearest to $x/(\pi/2)$, so that $\abs{r} \le \pi/4$. By the addition formulas of Module 1, $\sin x$ is $\sin r$, $\cos r$, $-\sin r$ or $-\cos r$, according as $k$ leaves the remainder 0, 1, 2 or 3 when divided by 4.
 
 **A polynomial.** For $\abs{r} \le \pi/4$ Taylor polynomials converge fast. Since $T_{15} = T_{16}$ for $\sin$, Taylor's inequality gives
 
@@ -1532,7 +1532,7 @@ same(expand((cos(xr2) + I*sin(xr2))*(cos(yr2) + I*sin(yr2))), (cos(xr2)*cos(yr2)
 same(expand_trig(cos(xr2 + yr2)), cos(xr2)*cos(yr2) - sin(xr2)*sin(yr2)); same(expand_trig(sin(xr2 + yr2)), sin(xr2)*cos(yr2) + cos(xr2)*sin(yr2))
 ```
 
-Complex numbers also answer the question of Section 15.2: why does the series of $1/(1 + x^2)$ stop converging at $x = \pm1$, where nothing happens to the function? Allow complex $z$ in $1/(1 + z^2)$: the denominator is 0 at $z = \pm i$, at distance 1 from 0 in the complex plane. A theorem of complex analysis, beyond this course, says that the Taylor series of a rational function in lowest terms, about a real $a$, has as its radius of convergence the distance from $a$ to the nearest complex number at which the denominator is 0. The function blows up at $\pm i$, out of sight of the real line, and the series cannot converge beyond that distance. About $a = 1$ the radius is $\abs{1 - i} = \sqrt2$. And since $\arctan x$ is an integral of $1/(1 + x^2)$, and integration keeps the radius (Theorem 15.2), the series of $\arctan x$ about $a$ has radius $\abs{a - i} = \sqrt{1 + a^2}$: the widget of Section 15.4 shows it.
+Complex numbers also answer the question of Section 15.2: why does the series of $1/(1 + x^2)$ stop converging at $x = \pm1$, where nothing happens to the function? Allow complex $z$ in $1/(1 + z^2)$: the denominator is 0 at $z = \pm i$, at distance 1 from 0 in the complex plane. A theorem of complex analysis, beyond this course, says that for a rational function in lowest terms the Taylor series about a real point $a$ in its domain has radius of convergence equal to the distance from $a$ to the nearest complex zero of the denominator. If the denominator is constant, the function is a polynomial and the radius is infinite. The function blows up at $\pm i$, out of sight of the real line, and the series cannot converge beyond that distance. About $a = 1$ the radius is $\abs{1 - i} = \sqrt2$. And since $\arctan x$ is an integral of $1/(1 + x^2)$, and integration keeps the radius (Theorem 15.2), the series of $\arctan x$ about $a$ has radius $\abs{a - i} = \sqrt{1 + a^2}$: the widget of Section 15.4 shows it.
 
 ```check
 zc = symbols('z'); same_set(solve(1 + zc**2, zc), [I, -I]); same(Abs(I), 1); same(Abs(1 - I), sqrt(2))
@@ -1652,13 +1652,13 @@ rounds(pi - Float(3.141592653589793, 40), '1.22e-16'); rounds(sin(Float(3.141592
 
 ## What you learned {#summary}
 
-- A power series $\sum c_n(x - a)^n$ converges absolutely for $\abs{x - a} < R$ and diverges for $\abs{x - a} > R$. The radius $R$, possibly 0 or $\infty$, usually comes from the ratio test; the endpoints $a \pm R$ must be tested separately.
+- A power series $\sum c_n(x - a)^n$ converges absolutely for $\abs{x - a} < R$ and diverges for $\abs{x - a} > R$. The ratio test often gives the radius $R$. If $0 < R < \infty$, test the endpoints $a \pm R$ separately. When $R = 0$ only the centre gives convergence, and when $R = \infty$ the series converges for every real $x$.
 - Substituting into the geometric series $1/(1 - u) = \sum u^n$, $\abs{u} < 1$, gives series for $1/(1 + x)$, $1/(1 + x^2)$ and many more, once the condition $\abs{u} < 1$ is translated.
 - Inside the interval of convergence a power series can be differentiated and integrated term by term, with the same radius. This gives the series of $\ln(1 + x)$ and $\arctan x$, and at the endpoints $1 - \tfrac12 + \tfrac13 - \cdots = \ln 2$ and $1 - \tfrac13 + \tfrac15 - \cdots = \tfrac{\pi}{4}$. Abel's theorem covers every series that converges at an endpoint.
 - If $f$ has a power series about $a$, its coefficients are $f^{(n)}(a)/n!$: it is the Taylor series of $f$ (the Maclaurin series when $a = 0$). Know the series of $1/(1 - x)$, $\ln(1 + x)$, $\arctan x$, $e^x$, $\sin x$, $\cos x$ and $(1 + x)^k$, with their intervals.
 - The Taylor polynomial $T_n$ matches $f$ and its first $n$ derivatives at $a$. Taylor's theorem: $f(x) = T_n(x) + \dfrac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}$ for some $c$ between $a$ and $x$, so $\abs{f(x) - T_n(x)} \le \dfrac{M}{(n + 1)!}\abs{x - a}^{n+1}$ when $\abs{f^{(n+1)}} \le M$. It proves the error estimates of Modules 4 and 7.
-- A Taylor series equals $f$ exactly where the remainder tends to 0: for $e^x$, $\sin x$ and $\cos x$, at every $x$. A convergent Taylor series can have the wrong sum, as $e^{-1/x^2}$ shows.
-- Series compute $e$, $\pi$ and $\ln 2$, turn limits into algebra, give the approximations of physics and, after range reduction, the polynomials of mathematics libraries.
+- A Taylor series equals $f$ exactly where the remainder tends to 0: for $e^x$, $\sin x$ and $\cos x$, at every $x$. A Taylor series can converge to a value different from $f(x)$. For $f(x) = e^{-1/x^2}$ when $x \ne 0$ and $f(0) = 0$, the Maclaurin series sums to 0 everywhere.
+- We can use series to compute $e$, $\pi$ and $\ln 2$, evaluate limits and approximate physical quantities. Range reduction lets us use short polynomials to approximate functions in mathematics libraries.
 - $e^{i\theta} = \cos\theta + i\sin\theta$, so $e^{i\pi} + 1 = 0$. Complex roots $a \pm bi$ of a characteristic equation give the oscillations $e^{at}\cos bt$ and $e^{at}\sin bt$, and the complex zeros $\pm i$ of $1 + z^2$ explain the radius 1 of the series of $1/(1 + x^2)$.
 - SymPy: `sp.series(f, x, a, n)` gives the terms up to $(x - a)^{n-1}$; `.removeO()` drops the $O$ term.
 
@@ -2007,7 +2007,7 @@ holds(16*Rational(1, 5)**17/17 > Rational(1, 10**12)); holds(16*Rational(1, 5)**
 :::
 ::::
 
-:::: exercise Newton's method converges quadratically {#ex-15-12} ★★★
+:::: exercise Newton's method converges at least quadratically {#ex-15-12} ★★★
 Prove Theorem 7.3. Let $f(r) = 0$, let $f'$ and $f''$ be continuous on an open interval containing $r$, and let $f'(r) \ne 0$.
 
 - (a) Show that there are numbers $\delta > 0$ and $K \ge 0$ with $K\delta \le \tfrac12$ such that $f'(x) \ne 0$ and $\abs{\dfrac{f''(c)}{2f'(x)}} \le K$ for all $x$ and $c$ in $[r - \delta, r + \delta]$.
@@ -2081,7 +2081,7 @@ Bs, Fs = symbols('B F', positive=True); same(Bs/(2*Fs/2), Bs/Fs)
 - [ ] $2 + 3(x - 1) + 4(x - 1)^2$
 - [x] $2 + 3(x - 1) + 2(x - 1)^2$
 - [ ] $2 + 3(x - 1) + 8(x - 1)^2$
-> $T_2(x) = f(1) + f'(1)(x - 1) + \dfrac{f''(1)}{2!}(x - 1)^2$, and $4/2! = 2$. Forgetting to divide by $2!$ gives $4(x - 1)^2$, multiplying instead gives $8(x - 1)^2$, and powers of $x$ instead of $x - 1$ give a polynomial about 0.
+> $T_2(x) = f(1) + f'(1)(x - 1) + \dfrac{f''(1)}{2!}(x - 1)^2$, and $4/2! = 2$. Forgetting to divide by $2!$ gives $4(x - 1)^2$, multiplying instead gives $8(x - 1)^2$. Using powers of $x$ with these coefficients gives 7 at $x = 1$, whereas $f(1) = 2$.
 
 ? Using $T_3 = T_4$ for $\sin x$, which bound does Taylor's inequality with $n = 4$ and $M = 1$ give for $\abs{\sin 0.1 - \big(0.1 - \dfrac{0.1^3}{6}\big)}$?
 - [ ] $\dfrac{0.1^4}{4!} \approx 4.2 \times 10^{-6}$

@@ -1,5 +1,5 @@
 ---
-title: Measurable functions and almost everywhere
+title: Measurable functions and almost-everywhere statements
 part: 2
 minutes: 75
 needs: Modules 1–3
@@ -7,7 +7,7 @@ lead: Decide whether a recorded quantity is measurable by testing thresholds, th
 goals:
   - Test measurability using inverse images
   - Build increasing simple approximations
-  - Identify the exceptional set in an almost everywhere statement
+  - Identify the exceptional set in a statement that holds almost everywhere
 ---
 
 ## A quantity we can observe {#thresholds}
@@ -51,7 +51,7 @@ There are at most $n2^n+1$ values, each on a measurable level set obtained from 
 :::
 
 ::: compute Which error comes from the cap?
-Follow the approximation at three input points. The largest value needs several steps before rounding becomes the only source of error.
+Follow the approximation at three input points. The cap keeps the largest value below $9/2$ for the first four steps. At step five the grid represents it exactly.
 ```python
 from fractions import Fraction
 
@@ -74,7 +74,7 @@ for n in range(1, 6):
 
 A property holds **almost everywhere** with respect to $\mu$ if it holds outside a measurable set of measure zero. We write $f=g$ a.e. if the two functions agree there. For Lebesgue measure on $[0,1]$, $\mathbf1_{\Q}$ equals zero almost everywhere. For counting measure on the same space the only null set is empty, so equality almost everywhere means equality everywhere.
 
-A countable list of almost everywhere conclusions holds simultaneously outside the union of the exceptional sets. The countability matters. Returning to Lebesgue measure on $[0,1]$, each condition $x\ne t$ holds almost everywhere for a fixed $t$, yet no point meets these conditions for **every** $t\in[0,1]$.
+If each of countably many statements holds almost everywhere, they all hold simultaneously outside the union of their exceptional sets. The countability matters. Returning to Lebesgue measure on $[0,1]$, each condition $x\ne t$ holds almost everywhere for a fixed $t$, yet no point meets these conditions for **every** $t\in[0,1]$.
 
 ## Exercises {#exercises}
 

@@ -12,13 +12,13 @@ goals:
 
 ## Which resource is shared? {#maps}
 
-Let $s$ and $t$ be two distinct vertices of an undirected graph. The paths $s,a,c,d,t$ and $s,b,c,e,t$ share no edge. Yet closing $c$ blocks both. Suppose these eight edges make up the entire graph. At most two **edge-disjoint** paths are possible because only two edges leave $s$. At most one pairwise **internally vertex-disjoint** path can be chosen because every path uses $c$ internally. The endpoints $s,t$ are allowed to be shared.
+Let $s$ and $t$ be two distinct vertices of an undirected graph. The paths $s,a,c,d,t$ and $s,b,c,e,t$ share no edge. Yet closing $c$ blocks both. Suppose these eight edges make up the entire graph. At most two **edge-disjoint** paths are possible because only two edges leave $s$. Every path uses $c$ internally, so no two paths are **internally vertex-disjoint**. The endpoints $s,t$ are allowed to be shared.
 
-An **edge separator** is a set of edges whose removal destroys all $s$–$t$ paths. A **vertex separator** is a set of vertices other than $s,t$ whose removal does the same. Any family of disjoint paths gives a lower bound on the size of a matching kind of separator. Each path must meet it, and the paths have to meet it in different resources. The remarkable point is that the best bounds agree.
+An **edge separator** is a set of edges whose removal destroys all $s$–$t$ paths. A **vertex separator** is a set of vertices other than $s,t$ whose removal does the same. Any family of disjoint paths gives a lower bound on the size of the corresponding type of separator. Each path must meet it, and the paths have to meet it in different resources. The remarkable point is that the best bounds agree.
 
 ## Edge capacities {#edges}
 
-We use the [integral max-flow min-cut theorem](../discrete-mathematics/module_08_EN.html#cut). A directed network with nonnegative integer capacities admits an integer-valued maximum flow, and its value equals the capacity of a minimum directed cut. Flow conserves the amount at every vertex except the source and sink.
+We use the [integral max-flow min-cut theorem](../discrete-mathematics/module_08_EN.html#cut). A directed network with nonnegative integer capacities admits an integer-valued maximum flow, and its value equals the capacity of a minimum directed cut. At every vertex except the source and sink, the inflow equals the outflow.
 
 ::: theorem Edge version of Menger’s theorem
 The maximum number of pairwise edge-disjoint $s$–$t$ paths equals the minimum size of an edge separator.
@@ -43,7 +43,7 @@ For nonadjacent $s,t$, the maximum number of internally vertex-disjoint $s$–$t
 ::: proof
 Every original path lifts to a directed path crossing the capacity-one arc of each internal vertex it visits. Conversely a simple directed path from $s$ to $t$ uses the two halves of each internal vertex together and projects to an original path. Deleting the capacity-one arcs corresponding to a vertex separator disconnects the network. The cut formed by the remaining reachable vertices has capacity at most the size of the separator.
 
-Deleting every internal vertex works, so the minimum cut has capacity at most $n-2<n$. No capacity-$n$ connection can cross it in the outgoing direction. Its crossing arcs therefore correspond to internal vertices, and those vertices meet every original path. This proves equality of the two minima. Extract unit paths from an integer maximum flow as before. Two extracted paths cannot use the same internal vertex because its own arc has capacity one. Their projections attain the bound.
+Deleting every internal vertex works, so the minimum cut has capacity at most $n-2<n$. No capacity-$n$ connection can cross it in the outgoing direction. The arcs leaving the source side of this cut therefore correspond to internal vertices, and those vertices meet every original path. This proves equality of the two minima. Extract unit paths from an integer maximum flow as before. Two extracted paths cannot use the same internal vertex because its own arc has capacity one. Their projections attain the bound.
 :::
 
 ::: compute Compare two graph designs

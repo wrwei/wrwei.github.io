@@ -89,7 +89,7 @@ def fig_13_2(L):
             dot(ax, tt, yy, color=col, size=5.5, zorder=6)
         val = f'{ys[-1]:.4f}'.rstrip('0')
         label(ax, 2.08, ys[-1], f'$h = {h:g}$: ${val}$', color=col, size=11)
-    label(ax, 2.08, exact(2) + 0.035, f'exact: ${exact(2):.4f}$', color=C['blue'], size=11)
+    label(ax, 2.08, exact(2) + 0.035, rf'$y(2) \approx {exact(2):.4f}$', color=C['blue'], size=11)
     label(ax, 0.06, 1.07, r'$(0, 1)$', size=11)
     ax.plot([2, 2], [0.35, 1.45], color=C['slate'], lw=1.0, ls=(0, (4, 3)), zorder=3)
     label(ax, 0.03, 0.5, 'first step:\nslope $-1$', color=C['orange'], size=10.5, va='center')

@@ -76,7 +76,7 @@ $$
 
 For any group contrast with coefficients $c_j$, its estimate $\hat L_c=\sum_j c_j\bar Y_j$ has variance $\sigma^2\sum_j c_j^2/n_j$. This follows from independence and the variance of each group mean. The covariance with another contrast $d$ is $\sigma^2\sum_j c_jd_j/n_j$. A zero weighted sum gives **orthogonal contrasts**. The estimates are then independent in the Gaussian model, although their studentised statistics use the same estimated noise scale.
 
-The observation weight vector for $c$ repeats $c_j/n_j$ on group $j$. It lies in the group space and is perpendicular to the all-ones column. Squaring its unit-length projection of $Y$ gives the contrast sum of squares
+The observation weight vector for $c$ repeats $c_j/n_j$ on group $j$. It lies in the group space and is perpendicular to the all-ones column. Normalise this vector to unit length, take its dot product with $Y$ and square the result. This gives the contrast sum of squares
 
 $$
 \mathrm{SS}_c=\frac{\hat L_c^2}{\sum_j c_j^2/n_j},\qquad t_c=\frac{\hat L_c}{s\sqrt{\sum_j c_j^2/n_j}},\qquad t_c^2=\mathrm{SS}_c/s^2.
@@ -85,7 +85,7 @@ $$
 Our two orthogonal directions span the entire two-dimensional extra space. They give $\hat L_1=3.5$ and $\hat L_2=1$, with sums of squares $3.5^2/(1/2)=24.5$ and $1^2/(2/3)=1.5$. Their sum is 26. Almost all of the evidence lies along the first direction. Its studentised value is $3.5/\sqrt2\approx2.475$, exceeding the two-sided 5% cutoff $t_{6,0.975}\approx2.447$. The omnibus test averages the gain over both directions, diluting this particular signal.
 
 ::: widget name=contrast-plane
-Keep the spread fixed at 2. Move B and C in opposite directions while keeping their sum fixed. Which comparison changes? Then increase the within-group spread and watch the scaled statistics.
+Set the within-group offset to 2. Move B and C in opposite directions while keeping their sum fixed. Which comparison changes? Then increase the within-group spread and watch the scaled statistics.
 :::
 
 ::: compute Compute a tail probability without a table

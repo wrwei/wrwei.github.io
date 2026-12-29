@@ -90,7 +90,7 @@ $$
 \le f\le n-d+1.
 $$
 
-Why is the interval nonempty? Since $n\ge d+1$, the left endpoint is at least two. Also the construction in [Module 1](module_01_EN.html#exercises) gives a tree with $f=n-d+1$. Necessity therefore places that value above or at the left endpoint. The theorem makes every integer in the interval attainable. Its lower endpoint gives exactly [the minimum read in Module 4](module_04_EN.html#translate).
+Why is the interval nonempty? Since $n\ge d+1$, the left endpoint is at least two. Also the construction in [Module 1](module_01_EN.html#exercises) gives a tree with $f=n-d+1$. The necessary lower bound therefore puts this value at or above the left endpoint. The theorem makes every integer in the interval attainable. Its lower endpoint gives exactly [the minimum read in Module 4](module_04_EN.html#translate).
 
 Notice the proof order. The two bounds were proved for arbitrary trees. A single special family now supplies the witnesses. Restricting the initial search to that family without the general bounds would have left a gap.
 

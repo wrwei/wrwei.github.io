@@ -1,16 +1,16 @@
 ## A random variable is a function {#start}
 
-Two coins land heads and tails. You record only the number of heads. Someone who sees your record can recover whether there was a head, but cannot recover which coin showed it. What probabilities survive this loss of information? We will follow the outcomes through the recording rule, then run the process backwards to sample from a desired distribution. The same reasoning explains what happens when a sensor rounds a reading, a program squares an error, or a queue records the wait for its first arrival.
+You toss two coins and get one head and one tail. You record only the number of heads. Someone who sees your record can recover whether there was a head, but cannot recover which coin showed it. What probabilities survive this loss of information? We will follow the outcomes through the recording rule, then run the process backwards to sample from a desired distribution. The same reasoning explains what happens when a sensor rounds a reading, a program squares an error, or a queue records the wait for its first arrival.
 
 **Before you start**
 
-Recall events, conditioning and independence from [Module 21](module_21_EN.html#s1). The CS route develops probability mass functions, distribution functions, quantiles and discrete transformations without calculus. On that route use the discrete exercise alternatives. The continuous AI route also uses integration and differentiation from [Module 17](module_17_EN.html#s1) for densities and changes of variable. Both routes use the same endpoint conventions.
+Recall events, conditioning and independence from [Module 21](module_21_EN.html#s1). The CS route develops probability mass functions, distribution functions, quantiles and discrete transformations without calculus. On that route use the discrete exercise alternatives. The AI route also uses differentiation from Module 16 and integration from [Module 17](module_17_EN.html#s1) for densities and changes of variable. Both routes use the same endpoint conventions.
 
 ## Outcomes, observations and cumulative probabilities {#s1}
 
 A real **random variable** is a function $X:\Omega\to\mathbb R$. It is defined before the experiment runs. Once an outcome $\omega$ occurs, we observe the number $x=X(\omega)$. Several outcomes may share that number. For two coin flips, the words $\mathrm{HT}$ and $\mathrm{TH}$ give the same head count. To assign probabilities, we need $\{\omega:X(\omega)\le t\}$ to be an event for every real $t$. This condition is called **measurability**. It holds automatically in a finite model **when every subset is an event**.
 
-To find the **distribution** of $X$, ask which original outcomes give values in a specified set $S$. These outcomes form the **preimage**. For any Borel set $S$ (in particular, any interval),
+To find the **distribution** of $X$, ask which original outcomes give values in a specified set $S$. These outcomes form the **preimage**. We use Borel sets, the sets in the smallest sigma-algebra containing all real intervals. For any such set $S$,
 
 $$P(X\in S)=P(\{\omega:X(\omega)\in S\}).$$
 
@@ -32,14 +32,14 @@ For $a<b$, split $\{X\le b\}$ into the disjoint parts $\{X\le a\}$ and $\{a<X\le
 
 $$P(a<X\leq b)=F_X(b)-F_X(a),\qquad P(X=t)=F_X(t)-F_X(t^-).$$
 
-When drawing a discrete CDF, sort the possible values and add the masses in that order. Draw horizontal segments between consecutive values, with a filled point at each step's left edge and an open point at its right edge. A sloping line would put probability between neighbouring counts, where no outcomes exist. To read a PMF from a CDF, measure each vertical jump, rather than the height of its top. To read the CDF from a PMF, add the bars up to and including the threshold.
+When drawing a CDF for finitely many discrete values, sort the possible values and add the masses in that order. Draw horizontal segments between consecutive values, with a filled point at each step's left edge and an open point at its right edge. A sloping line would put probability between neighbouring counts, where no outcomes exist. To read a PMF from a CDF, measure each vertical jump, rather than the height of its top. To read the CDF from a PMF, add the bars up to and including the threshold.
 
 The marginal distribution of one variable tells you little about how it moves with another. For example, let $X$ be a fair bit. Setting $Y=X$, setting $Y=1-X$ or drawing $Y$ independently as another fair bit all give the same distribution for $Y$. Yet the three probabilities of $X=Y$ are respectively $1,0,1/2$. To answer such a question we need a joint distribution. Module 23 will build one explicitly.
 
 A rounding rule is also a random variable when its input is random. Suppose a sensor reports the nearest tenth, rounding halfway cases upwards. A reported $0.3$ means the underlying value lies in $[0.25,0.35)$. The appropriate probability is $F_X(0.35^-)-F_X(0.25^-)$. Repeated readings of exactly the same displayed value can therefore be common even when an exact repeat at full precision has probability zero. Ask whether the data record the quantity itself or the result of a measurement rule.
 
 ::: figure #fig-22-1
-Four outcomes give three head counts. The middle value has two preimages, so its CDF jump is twice as high as the other two.
+Four outcomes give three head counts. Two outcomes map to the middle value, so its CDF jump is twice as high as the other two.
 :::
 
 ::: check
@@ -79,9 +79,9 @@ A **Poisson** variable with parameter $\lambda>0$ has mass
 
 $$P(X=k)=e^{-\lambda}\frac{\lambda^k}{k!},\qquad k=0,1,\ldots.$$
 
-The exponential series $\sum_{k=0}^\infty\lambda^k/k!=e^\lambda$ gives a total of one. The CS route may take this identity as given. At $\lambda=0$, set $X=0$ with probability one. In a homogeneous Poisson process the count in an interval follows this law with parameter equal to the rate times the interval length. The model requires more than a constant average rate. Events must arrive independently in disjoint intervals and simultaneous batches must be negligible on short time scales.
+The exponential series $\sum_{k=0}^\infty\lambda^k/k!=e^\lambda$ gives a total of one. The CS route may take this identity as given. At $\lambda=0$, set $X=0$ with probability one. In a homogeneous Poisson process the count in an interval follows this law with parameter equal to the rate times the interval length. The model requires more than a constant average rate. Counts in disjoint intervals must be independent. For a short interval of length $h$ at rate $r$, the chance of one arrival is approximately $rh$, and the probability of two or more arrivals divided by $h$ must tend to zero as $h\downarrow0$.
 
-At $\lambda=2$, the first two masses are $e^{-2}\approx0.135335$ and $2e^{-2}\approx0.270671$. Dividing one term by its predecessor gives the recursion $p(k+1)=\lambda p(k)/(k+1)$. This lets you build a short table without calculating factorials. Any finite prefix through $K$ misses a positive tail when $\lambda>0$. Dividing every entry by the partial sum changes the model to the conditional distribution given $X\le K$. At very large rates even the initial mass may underflow in floating point, so a stable implementation may need log probabilities.
+At $\lambda=2$, the first two masses are $e^{-2}\approx0.135335$ and $2e^{-2}\approx0.270671$. For positive $\lambda$, dividing one term by its predecessor gives the recursion $p(k+1)=\lambda p(k)/(k+1)$. This lets you build a short table without calculating factorials. Any finite prefix through $K$ misses a positive tail when $\lambda>0$. Dividing every entry by the partial sum changes the model to the conditional distribution given $X\le K$. At very large rates even the initial mass may underflow in floating point, so a stable implementation may need log probabilities.
 
 **Sampling without replacement.** Choose $n$ objects uniformly without replacement from $N$ objects of which $M$ are marked. A sample containing $k$ marked objects must also contain $n-k$ unmarked objects. Counting the two choices separately gives the **hypergeometric** law
 
@@ -98,7 +98,7 @@ The number of trials must be fixed, with independent outcomes and a common succe
 
 ## Probability density and interval probability {#s3}
 
-**Discrete route.** Return to the head-count distribution and compare $P(1<X\le2)$ with $P(1\le X\le2)$. The first interval contains only the count two, so its probability is $1/4$. The second contains both one and two, so its probability is $3/4$. The difference is exactly the jump at one. Practise drawing the steps by hand, then continue to the discrete quantiles in Section 4. The rest of this section uses the integration rules in Module 17.
+**Discrete route.** Return to the head-count distribution and compare $P(1<X\le2)$ with $P(1\le X\le2)$. The first interval contains only the count two, so its probability is $1/4$. The second contains both one and two, so its probability is $3/4$. The difference is exactly the jump at one. Practise drawing the steps by hand, then continue to the discrete quantiles in Section 5. The rest of this section uses the integration rules in Module 17.
 
 **Continuous route.** A distribution is **absolutely continuous** when it can be described by a nonnegative probability density function (PDF) $f_X$ satisfying
 
@@ -122,7 +122,7 @@ The **Gaussian** or normal law $N(\mu,\sigma^2)$ with $\sigma>0$ has density
 
 $$f_X(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right),\qquad x\in\mathbb R.$$
 
-Set $z=(x-\mu)/\sigma$. Then $dx=\sigma\,dz$ cancels the reciprocal scale and the standard integral $\int_{\mathbb R}e^{-z^2/2}\,dz=\sqrt{2\pi}$ supplies the rest of the normalisation. We use this integral without proof here. There is no elementary antiderivative for the Gaussian density. Lab 2 evaluates the CDF through the error function. At zero scale the limiting distribution is a point mass at $\mu$.
+Set $z=(x-\mu)/\sigma$. Then $dx=\sigma\,dz$ cancels the reciprocal scale and the standard integral $\int_{\mathbb R}e^{-z^2/2}\,dz=\sqrt{2\pi}$ supplies the rest of the normalisation. We use this integral without proof here. There is no elementary antiderivative for the Gaussian density. Lab 2 evaluates the standard normal CDF as $\Phi(t)=(1+\operatorname{erf}(t/\sqrt2))/2$, using the error function $\operatorname{erf}(v)=(2/\sqrt\pi)\int_0^v e^{-s^2}\,ds$. To see the connection, split the normal integral at zero and substitute $s=z/\sqrt2$ in the remaining integral. At zero scale the limiting distribution is a point mass at $\mu$.
 
 A **Laplace** distribution with location $\mu$ and scale $b>0$ has density $e^{-\lvert x-\mu\rvert/b}/(2b)$. Splitting the integral at $\mu$ gives two exponential halves of area $1/2$ each. For $t<\mu$, its CDF is $\tfrac12 e^{(t-\mu)/b}$. For $t\ge\mu$ it is $1-\tfrac12 e^{-(t-\mu)/b}$. Both pieces meet at one half. The density has a sharp peak and decays more slowly in the far tails than a Gaussian of fixed scale. A symmetric histogram alone cannot decide between these models.
 
@@ -130,7 +130,7 @@ Some sensors return exactly zero when no signal arrives and otherwise return a p
 
 $$F_X(t)=\begin{cases}0&t<0,\\0.3+0.7t&0\le t<1,\\1&t\ge1.\end{cases}$$
 
-The jump at zero accounts for $0.3$ of the mass. The density of the continuous part is $0.7$ on $(0,1)$ and integrates to only $0.7$. Dropping the jump would lose three tenths of the observations in the long run.
+The point mass, or **atom**, at zero accounts for $0.3$ of the mass. The density of the continuous part is $0.7$ on $(0,1)$ and integrates to only $0.7$. Dropping the jump would leave three tenths of the probability unaccounted for.
 
 For an absolutely continuous law, $F_X$ is the integral of a density and $F_X'=f_X$ wherever that density is continuous. More generally equality holds almost everywhere. A continuous CDF alone does not guarantee the existence of a density. A jump, on the other hand, immediately proves there is a point mass. When in doubt, calculate interval probabilities from the CDF, which works for all these cases.
 
@@ -151,18 +151,18 @@ Suppose you want the smallest threshold that covers a specified fraction of the 
 
 $$Q(u)=\inf\{x:F_X(x)\ge u\}.$$
 
-The set is nonempty and bounded below by the limits of the CDF at the two ends of the line. Its infimum $q$ is finite. For each positive integer $n$ there is a qualifying value below $q+1/n$, so monotonicity gives $F_X(q+1/n)\ge u$. Right continuity yields $F_X(q)\ge u$. Thus $Q(u)\le t$ exactly when $u\le F_X(t)$. The input is a probability level and the output has the units of $X$.
+Since $F_X(t)\to1$ as $t\to\infty$, the set is nonempty. Since $F_X(t)\to0$ as $t\to-\infty$, it is bounded below. Its infimum $q$ is finite. For each positive integer $n$ there is a qualifying value below $q+1/n$, so monotonicity gives $F_X(q+1/n)\ge u$. Right continuity yields $F_X(q)\ge u$. Thus $Q(u)\le t$ exactly when $u\le F_X(t)$. The input is a probability level and the output has the units of $X$.
 
 This equivalence proves **inverse sampling**. If $U$ is uniform on $(0,1)$, then for every threshold $t$,
 
 $$P(Q(U)\le t)=P(U\le F_X(t))=F_X(t).$$
 
-The last equality is the probability that a uniform number falls in an interval of length $F_X(t)$. Consequently $Q(U)$ has the distribution we wanted. For a strictly increasing continuous CDF on its support this is ordinary inversion. With jumps, the generalised inverse works even for a level that the CDF skips.
+The last equality is the probability that a uniform number falls in an interval of length $F_X(t)$. Consequently $Q(U)$ has the distribution we wanted. Where the CDF is continuous and strictly increasing over an interval covering the full range of probability levels, this is ordinary inversion. With jumps, the generalised inverse works even for a level that the CDF skips.
 
 For sorted discrete values $x_1<\cdots<x_m$, put $c_0=0$ and $c_j=\sum_{i=1}^jp_X(x_i)$. Return the first $x_j$ for which $c_j\ge u$. The interval $(c_{j-1},c_j]$ has length $p_X(x_j)$. Zero masses give empty intervals and may be removed. The head-count model therefore gives $Q(0.2)=0$, $Q(0.5)=1$ and $Q(0.9)=2$. At the exact boundary $Q(0.25)=0$. This convention matters if the random generator can hit a boundary exactly.
 
 ::: worked title="The median number of trials until success"
-Take $p=1/4$. Since $F_T(k)=1-(3/4)^k$, we have $F_T(2)=7/16<0.5$ and $F_T(3)=37/64>0.5$. Three trials are enough to achieve at least a half chance of success, while two fall short. Thus $Q(0.5)=3$.
+Take $p=1/4$. Since $F_T(k)=1-(3/4)^k$, we have $F_T(2)=7/16<0.5$ and $F_T(3)=37/64>0.5$. Three trials are enough to achieve a success probability of at least one half, while two fall short. Thus $Q(0.5)=3$.
 
 For $0<p<1$, solving $(1-p)^k\le1-u$ reverses the inequality when we divide by the negative logarithm $\log(1-p)$. Taking the least integer gives
 
@@ -173,7 +173,7 @@ If $p=1$, return one directly. Lab 2 treats the possible generator value zero se
 
 **Continuous route.** Solve $u=1-e^{-\lambda x}$ for the exponential quantile to get $x=-\log(1-u)/\lambda$. Use `log1p(-u)` to evaluate the logarithm accurately for small $u$. Exclude $u=1$, since the quantile would be infinite. For a uniform draw on $(a,b)$ the corresponding transformation is $a+(b-a)u$. A pseudorandom generator chooses from a finite grid. The calculations approximate the ideal continuous mechanism and can be reproduced with a suitable local seed.
 
-Given observations $x_1,\ldots,x_N$, their **empirical CDF** is
+Given observations $x_1,\ldots,x_N$, their **empirical CDF** (ECDF) is
 
 $$F_N(t)=\frac1N\sum_{i=1}^N\mathbf1\{x_i\le t\}.$$
 
@@ -202,7 +202,7 @@ $$p_Y(y)=\sum_{x:g(x)=y}p_X(x).$$
 ::: worked title="Squaring combines the two signs"
 Let $X$ take the values $-2,-1,1,2$ with probability $1/4$ each, and put $Y=X^2$. The values $-1$ and $1$ both contribute to $Y=1$. Similarly both signs of two contribute to $Y=4$. Thus $p_Y(1)=p_Y(4)=1/2$. Keeping only positive inputs would account for half the mass. The new CDF is zero below 1, one half on $[1,4)$ and one from 4 onwards.
 
-To check dependence, knowing $X=2$ makes $Y=4$ certain even though its marginal probability is one half. A deterministic transformation of a real variable is independent of that variable only if the output is almost surely constant. To see why in this discrete example, any event determined by the output is also determined by the input. If the two were independent, such an event with probability $q$ would be independent of itself, forcing $q=q^2$.
+To check dependence, knowing $X=2$ makes $Y=4$ certain even though its marginal probability is one half. A deterministic transformation of a real variable is independent of that variable only if the output is almost surely constant. To see why in this discrete example, any event determined by the output is also determined by the input. If the two were independent, such an event with probability $q$ would be independent of itself, forcing $q=q^2$. Therefore each output event must have probability zero or one. In this finite example that would put all mass on one output, contrary to the two masses of $1/2$.
 :::
 
 **Continuous route.** Suppose $X$ has a density continuous inside an interval carrying all its probability and $g$ is continuously differentiable there, strictly monotone and has nonzero derivative in the interior. Write $h=g^{-1}$. If $g$ increases, then $F_Y(y)=F_X(h(y))$ in the interior of the image. The chain rule gives $f_Y(y)=f_X(h(y))h'(y)$. If $g$ decreases, the event becomes $X\ge h(y)$. There is no point mass at the boundary, so $F_Y(y)=1-F_X(h(y))$ and differentiation introduces a minus sign. The two cases combine in the absolute inverse derivative, or **Jacobian**, below.
@@ -211,7 +211,7 @@ $$f_Y(y)=f_X\!\left(g^{-1}(y)\right)\left|\frac{d}{dy}g^{-1}(y)\right|.$$
 
 For $Y=cX+d$ with $c\ne0$, the formula reads $f_Y(y)=f_X((y-d)/c)/\lvert c\rvert$. For instance, if $X$ is uniform on $(0,1)$ and $Y=2X$, the original interval doubles in length, so the density halves. Its new value $1/2$ on $(0,2)$ gives total probability one. Omitting the Jacobian would give a total of two. If $c=0$, the output is constant at $d$ and is represented by a point mass.
 
-If a function has several monotone branches, add the contributions of all relevant branches. For $X$ uniform on $(-1,1)$ and $Y=X^2$, start with the CDF. For $0\le y\le1$,
+If the input interval splits into finitely many branches satisfying the monotonicity and derivative assumptions above, add the contributions of all relevant branches at interior output points. Check branch endpoints separately. For $X$ uniform on $(-1,1)$ and $Y=X^2$, start with the CDF. For $0\le y\le1$,
 
 $$F_Y(y)=P(-\sqrt y\le X\le\sqrt y)=\frac{2\sqrt y}{2}=\sqrt y.$$
 
@@ -244,7 +244,7 @@ Imagine choosing one integer uniformly from $1,\ldots,m$ and observing 3. A cand
 **Continuous analogue.** For a uniform law on $(0,\theta)$ with $\theta>0$, take the density version $f_\theta(x)=\theta^{-1}\mathbf1\{0<x<\theta\}$. At the observation $x=3$, the same comparison between $\theta=4$ and $\theta=8$ gives density values $1/4$ and $1/8$. This time the numbers describe densities. The probability of one exact point is zero under both laws. At a moving endpoint, specify the density version before discussing maximisation over the parameter.
 :::
 
-A numerical implementation should name units and conventions. Does a parameter mean a rate or a scale? Does a normal routine accept variance or standard deviation? Do geometric counts include the final attempt? For a categorical model reject negative weights, an empty list and a zero total before normalising. For a finite table check the sum, using exact fractions when practical. For an infinite table also account for the tail. A missing inverse branch can halve the total, a problem that rounding the entries cannot repair.
+A numerical implementation should name units and conventions. Does a parameter mean a rate or a scale? Does a normal routine accept variance or standard deviation? Do geometric counts include the final attempt? For a categorical model reject nonfinite or negative weights, an empty list and a total that is zero or nonfinite before normalising. For a finite table check the sum, using exact fractions when practical. For an infinite table also account for the tail. A missing inverse branch can halve the total, a problem that rounding the entries cannot repair.
 
 Numerical cancellation can hide a positive tail. Suppose $T$ is geometric with $p=1/2$. Then $P(T>60)=2^{-60}$, about $8.7\times10^{-19}$. Rounding $1-2^{-60}$ to ordinary double precision gives 1. Subtracting this rounded CDF from 1 would report zero, even though the tail is representable directly. A dedicated survival function or an exact formula for the tail can avoid this loss. The same issue occurs in continuous models when subtracting two nearly equal CDF values.
 
@@ -269,7 +269,7 @@ Counts need a generating mechanism. Uniform width, exponential rate, Laplace sca
 |---|---|
 | A random variable is the number already observed. | It is a map; the number is a realisation. |
 | Possible numerical values are automatically uniform. | Combine the masses of their preimages. |
-| A PDF value is a point probability. | Integrate densities; continuous points have zero mass. |
+| A PDF value is a point probability. | Integrate the density over intervals. A single point has zero mass under an absolutely continuous law. |
 | Every distribution has an ordinary PDF. | Discrete and mixed distributions retain atoms. |
 | A CDF excludes its threshold. | $F_X(t)=P(X\le t)$ includes the full mass at $t$. |
 | Geometric support always starts at zero. | Specify failures versus trials. |
@@ -288,13 +288,13 @@ Predict the binomial tail and the remaining geometric mass after ten trials. For
 
 {{LAB:lab2}}
 
-Use `bisect_right` to include ties. On the CS route derive the geometric quantile and verify the four theoretical probabilities. On the AI route also derive the two continuous CDFs using Module 17. Repeat with a different seed and identify which quantities change.
+Use `bisect_right` to include ties. On the CS route derive the geometric quantile and verify the four theoretical probabilities. On the AI route also derive the exponential CDF and use the error function from Section 4 to express the standard normal CDF. Repeat with a different seed and identify which quantities change.
 
 ### Lab 3 · Transformation and support faults {#lab3}
 
 {{LAB:lab3}}
 
-The discrete part sums over all preimages of the square map and checks the waiting-time convention. The continuous part uses Module 17 to restore the missing scale factor and the missing inverse branch. Explain why a density of $2$ can coexist with a point mass of zero.
+The discrete part sums over all preimages of the square map and checks the waiting-time convention. The continuous part uses Module 17 to restore the missing scale factor and the missing inverse branch. Explain why a density of $2$ can coexist with zero probability at each individual point.
 
 ## Fourteen exercises with full solutions {#exercises}
 
@@ -327,7 +327,7 @@ A success on the first trial has probability $1/4$. Three failures have probabil
 **AI.** For $X$ uniform on $(0,0.5)$, find the density and point probability at $0.25$.
 :::
 ::: solution
-**CS.** Both signs of one give output 1, both signs of two give 4. Thus $p_Y(1)=p_Y(4)=2/4=1/2$.
+**CS.** Both signs of one give output 1 and both signs of two give 4. Thus $p_Y(1)=p_Y(4)=2/4=1/2$.
 
 **AI.** The interval has width $0.5$, so the constant height is $1/0.5=2$. A single point has zero length, hence $P(X=0.25)=0$.
 :::
@@ -379,7 +379,7 @@ The cumulative levels are $1/4,3/4,1$. Uniform inputs in $(0,1/4]$ give 0, those
 Consider independent attempts with fixed $0<p<1$. Compare the number of successes in ten attempts with the number of attempts to the first success. Give both distributions and their supports.
 :::
 ::: solution
-In ten attempts, the count is $\operatorname{Bin}(10,p)$ on $\{0,\ldots,10\}$. When attempts continue until success, trial $k$ is first with probability $(1-p)^{k-1}p$, a geometric law on $\{1,2,\ldots\}$. The first experiment fixes the length, the second fixes the stopping event.
+In ten attempts, the count is $\operatorname{Bin}(10,p)$ on $\{0,\ldots,10\}$. When attempts continue until success, the first success occurs on trial $k$ with probability $(1-p)^{k-1}p$, a geometric law on $\{1,2,\ldots\}$. The first experiment fixes the length and the second fixes the stopping event.
 :::
 
 ::: exercise #e11 level=2 kind=diagnosis minutes=10
@@ -401,9 +401,9 @@ A table ending at $K$ omits $1-F_X(K)$. Report the remainder separately or expli
 :::
 
 ::: exercise #e13 level=3 kind=extension minutes=15
-**CS.** Derive geometric memorylessness for trial counts.
+**CS.** Derive geometric memorylessness for trial counts. State when the denominator is positive.
 
-**AI.** Derive exponential memorylessness. In each case state the condition on the denominator.
+**AI.** Derive exponential memorylessness. State the condition on the denominator.
 :::
 ::: solution
 **CS.** For integers $m,n\ge0$ with $P(T>m)>0$, the conditional probability $P(T>m+n\mid T>m)$ equals $(1-p)^{m+n}/(1-p)^m=(1-p)^n$ when $0<p<1$. For certain success, only conditioning at time zero is available.
@@ -489,12 +489,12 @@ Find the distribution of $Y=\max(X,0)$.
 </div>
 
 ::: answer
-**CS.** Each output 1 or 4 has two preimages, so both masses are $1/2$. The CDF is zero below 1, one half on $[1,4)$ and one from 4 onwards. The intervals $(0,1/2]$ and $(1/2,1)$ return 1 and 4 respectively.
+**CS.** Two inputs map to 1 and two map to 4, so both masses are $1/2$. The CDF is zero below 1, one half on $[1,4)$ and one from 4 onwards. The intervals $(0,1/2]$ and $(1/2,1)$ return 1 and 4 respectively. No input maps to zero, so $P(Y=0)=0$.
 
 **AI.** For $0\le y\le1$, $F_Y(y)=P(-\sqrt y\le X\le\sqrt y)=\sqrt y$, with zero below and one above. Each branch contributes $1/(4\sqrt y)$ inside the interval. Together they integrate to $\int_0^1(2\sqrt y)^{-1}\,dy=1$. The singleton preimage of zero has mass zero.
 :::
 
-## Reading with a purpose {#reading}
+## Guided reading {#reading}
 
 Use the random-variable material in [MIT 6.041SC](https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/) and the probability selections in the [Mathematics for Machine Learning companion](https://mml-book.com/). The continuous route uses Module 17. CS readers can focus on discrete masses, distribution functions and transformations.
 
@@ -503,23 +503,23 @@ Use the random-variable material in [MIT 6.041SC](https://ocw.mit.edu/courses/6-
 | Session 1 · 15 minutes | Which preimages and assumptions determine each mass? |
 | Session 4 · 15 minutes | How do the endpoints and density factors change under transformation? |
 
-## Exit task and next step {#summary}
+## Review and next steps {#summary}
 
 Distinguish an outcome, a random variable and a realised observation. Derive one PMF, compute interval probabilities, specify a quantile sampler and check a many-to-one transformation. On the AI route also verify the density integrals.
 
 **Exit task**
 
-Recover the binomial tail $992/3125$, the geometric median $3$ and a square-map distribution that accounts for both signs. Explain what each height on your graphs measures.
+Recover the binomial tail $992/3125$ for $n=5$, $p=0.4$ and at least three successes. Show that the median trial of the first success is $3$ for $p=1/4$. Derive the distribution of a squared variable, accounting for both signs, and explain what the height of each graph measures.
 
 **Ready to move on:** you can choose and transform distributions with stated assumptions. Expectation and joint models next connect these probabilities to average costs, variation and dependence. See the [course overview](index.html).
 
-## Notation and bilingual terminology {#terms}
+## Notation and bilingual terms {#terms}
 
 | Term or notation | Meaning | 中文 |
 |---|---|---|
 | $X$, $x$, preimage | Recording rule, observed value, inputs giving an event | 随机变量、观测值、原像 |
 | PMF / PDF / CDF | Point mass / continuous density / cumulative probability | 质量、密度、分布函数 |
-| Support / atom | Supported values / positive point mass | 支持、原子 |
+| Closed support / atom | Values whose every neighbourhood has positive probability / positive point mass | 支持、原子 |
 | Rate, scale, $\sigma^2$ | Inverse-time parameter, reciprocal rate, variance | 发生率、尺度、方差 |
 | $Q(u)$, ECDF | Generalised quantile, empirical CDF | 广义分位数、经验分布函数 |
 | Jacobian / branch | Coordinate volume factor / separate inverse piece | Jacobian、逆分支 |

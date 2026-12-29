@@ -5,14 +5,14 @@ minutes: 110
 needs: Modules 2–4, conditional Jensen inequality and Fatou's lemma
 lead: Read a number one binary digit at a time. Prove that successive forecasts settle down, then identify the information captured by their limit.
 goals:
-  - Derive orthogonality of successive forecast errors
-  - Prove almost sure and mean-square convergence of a bounded-in-mean-square martingale
+  - Prove that successive changes in a forecast are orthogonal
+  - Prove almost sure and mean-square convergence for martingales with uniformly bounded second moments
   - Use upcrossings and uniform integrability to distinguish path limits from expectation limits
 ---
 
 ## Information arrives in stages {#forecasts}
 
-A uniform $U$ on $[0,1)$ is being read in binary. After each digit, predict the event $U<1/3$. The first digit one settles the question immediately. A prefix matching the binary expansion of $1/3$ keeps it open. Your best current prediction changes as information arrives. In what sense must these forecasts converge?
+A uniform $U$ on $[0,1)$ is being read in binary. After each digit, predict the event $U<1/3$. If the very first binary digit after the point is one, then $U\ge1/2$, so the event is already ruled out. A prefix matching the binary expansion of $1/3$ keeps it open. Your best current prediction changes as information arrives. In what sense must these forecasts converge?
 
 A **filtration** $(\mathcal F_n)$ is an increasing sequence of sigma-algebras. A real process $M_n$ is a **martingale** for this filtration if each $M_n$ is integrable and $\mathcal F_n$-measurable, and $E[M_{n+1}\mid\mathcal F_n]=M_n$ almost surely. The tower property gives $E[M_m\mid\mathcal F_n]=M_n$ for $m\ge n$. A standard example takes any integrable $X$ and sets $M_n=E[X\mid\mathcal F_n]$. Each prediction is the conditional mean of every later prediction.
 
@@ -98,7 +98,7 @@ for n in range(8):
 6 21 1/3 1/288
 7 42 2/3 1/576
 ```
-The unresolved forecast keeps alternating between two probabilities. It does so along the single exceptional input $U=1/3$ forever. The probability of being in that cell tends to zero, and almost every other input is eventually classified with certainty.
+The unresolved forecast keeps alternating between two probabilities. It does so along the single exceptional input $U=1/3$ forever. The probability of being in that cell tends to zero, and every other input is eventually classified with certainty.
 :::
 
 ## What remains with only a first moment? {#upcrossings}

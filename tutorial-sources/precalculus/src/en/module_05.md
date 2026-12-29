@@ -125,7 +125,7 @@ In the first turn a vertical line at $-1/2$ meets the circle at angles $2\pi/3$ 
 - [x] $\pi/2$
 > The cosine vanishes at $\pi/2$, so the corresponding line is vertical.
 
-? How far does a point travel in a turn of $-2$ radians on a radius of 3?
+? How far does a point travel in a turn of $-2$ radians on a circle of radius 3?
 - [ ] $-6$
 - [x] $6$
 - [ ] $6\pi$

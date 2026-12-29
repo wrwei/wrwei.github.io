@@ -167,7 +167,7 @@ same(-1/n_-1/n_+n_/n_**2,-1/n_)
 ## Check yourself {#quiz}
 
 ```quiz
-? What makes the residual sum of squares independent of the coefficients in this proof?
+? What makes the residual sum of squares independent of the fitted coefficients in this proof?
 - [ ] The errors sum to zero.
 - [x] Orthogonal blocks of spherical Gaussian noise are independent.
 - [ ] The fitted sample is very large.

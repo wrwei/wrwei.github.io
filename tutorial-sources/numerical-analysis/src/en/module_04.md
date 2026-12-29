@@ -23,7 +23,7 @@ $$
 
 If both large negative coefficients round to the same number, the first calculation returns $y=1$. The second then returns zero for $x$. A small error in $y$ was divided by a much smaller number.
 
-**Partial pivoting** chooses the entry of largest magnitude in the active column among rows still under consideration. Swap its row into the pivot position, including the right-hand side. Every multiplier below the pivot then has magnitude at most 1 in exact arithmetic. This avoids our large multiplier. In general matrix entries can still grow during elimination, so pivoting alone does not give a universal small-error bound.
+**Partial pivoting** chooses the entry of largest magnitude in the active column among rows still under consideration. If that magnitude is zero, no nonzero pivot is available in this column. Otherwise, swap the selected row into the pivot position, including the right-hand side. Every multiplier below the pivot then has magnitude at most 1 in exact arithmetic. This avoids our large multiplier. In general matrix entries can still grow during elimination, so pivoting alone does not give a universal small-error bound.
 
 ::: compute Change only the pivot choice
 The last column is the larger absolute residual across the two original equations. This two-row routine assumes both pivots used are nonzero.

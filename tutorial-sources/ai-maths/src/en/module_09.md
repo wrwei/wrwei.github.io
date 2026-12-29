@@ -48,7 +48,7 @@ In a common variational autoencoder the prior of each latent coordinate is $\mat
 $$
 D_{\rm KL}\big(\mathcal N(\mu_1,\sigma_1^2)\,\|\,\mathcal N(\mu_2,\sigma_2^2)\big)=\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12,
 $$
-for $\sigma_1,\sigma_2>0$. When both distributions factor across coordinates, these KL terms add. The logarithm charges a $q$ narrower than the prior; the second term charges a spread wider than the prior and a mean far from it.
+for $\sigma_1,\sigma_2>0$. When both distributions factor across coordinates, these KL terms add. To derive the formula, take the expectation of the log density ratio under the first Gaussian. The expected squared distances from $\mu_1$ and $\mu_2$ are $\sigma_1^2$ and $\sigma_1^2+(\mu_1-\mu_2)^2$, respectively. The ratio of the normalising constants gives the logarithmic term.
 
 ::: example A shifted, narrow distribution
 For $q=\mathcal N(1,0.5^2)$ against $\mathcal N(0,1)$ the formula gives $\ln2+(0.25+1)/2-1/2\approx0.818$ nats. Integrating $q\ln(q/p)$ directly gives the same value.

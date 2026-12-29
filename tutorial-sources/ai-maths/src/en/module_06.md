@@ -29,7 +29,7 @@ When training for next-token loss, choose the unit whose average defines the obj
 
 ## Track gradient moments {#adam}
 
-Adam keeps two exponential moving averages, initialised at zero. For gradient $g_t$, its first moment is $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$ and its raw second moment is $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$. Squaring and all divisions below are coordinatewise. For $0\le\beta_1,\beta_2<1$, use $\hat m_t=m_t/(1-\beta_1^t)$ and $\hat v_t=v_t/(1-\beta_2^t)$ to correct for zero initialisation. The update subtracts $\eta\hat m_t/(\sqrt{\hat v_t}+\varepsilon)$ for a positive $\varepsilon$. The denominator adapts the scale of the step in each coordinate.
+Adam keeps two exponential moving averages, initialised at zero. For gradient $g_t$, its estimate of the first moment is $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$ and its estimate of the raw second moment is $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$. Squaring and all divisions below are coordinatewise. For $0\le\beta_1,\beta_2<1$, use $\hat m_t=m_t/(1-\beta_1^t)$ and $\hat v_t=v_t/(1-\beta_2^t)$ to correct for zero initialisation. The update subtracts $\eta\hat m_t/(\sqrt{\hat v_t}+\varepsilon)$ for a positive $\varepsilon$. The denominator adapts the scale of the step in each coordinate.
 
 Adding $\lambda\lVert w\rVert^2/2$ to the loss adds $\lambda w$ to its gradient. Decoupled weight decay instead subtracts $\eta\lambda w$ directly alongside the parameter update. In plain gradient descent these operations agree. In Adam, adding the penalty to the gradient changes the moment estimates and their scaling, while direct decay leaves the moments based on the data gradient.
 

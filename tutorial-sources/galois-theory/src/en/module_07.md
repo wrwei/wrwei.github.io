@@ -27,7 +27,7 @@ $$
 For instance $\rho(\omega)=r_2/r_1=\omega$. On indices the composite $\tau\rho\tau$ sends $j$ to $-(-j+1)=j-1$. Hence $\tau\rho\tau=\rho^{-1}$. The six maps $\rho^k$ and $\rho^k\tau$ for $k=0,1,2$ give six distinct permutations $j\mapsto j+k$ and $j\mapsto -j+k$, accounting for the full group.
 
 ::: example Compute a noncommuting pair
-Act on $\alpha$ with the rightmost map first. Then $\rho\tau(\alpha)=\omega\alpha$, while $\tau\rho(\alpha)=\omega^2\alpha$. Their actions on $\omega$ agree, since $\rho$ fixes both cube roots $\omega,\omega^2$. The two composites on the root indices are respectively $(0\,1)$ and $(0\,2)$.
+Act on $\alpha$ with the rightmost map first. Then $\rho\tau(\alpha)=\omega\alpha$, while $\tau\rho(\alpha)=\omega^2\alpha$. Their actions on $\omega$ agree, since $\rho$ fixes both primitive cube roots of unity $\omega,\omega^2$. The two composites on the root indices are respectively $(0\,1)$ and $(0\,2)$.
 ```check
 def mul(p,q): return tuple(p[i] for i in q)
 rot=(1,2,0)

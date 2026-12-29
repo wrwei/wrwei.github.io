@@ -43,4 +43,4 @@ At twice the benchmark rate, the [twenty-request test](module_07_EN.html#power) 
 
 ### Reporting uncertainty in the wrong response {#prediction}
 
-A [new run](module_08_EN.html#prediction) at the average load has error variance $\sigma^2(1+1/n)$. The fitted mean there has variance $\sigma^2/n$. Even a very large experiment cannot remove the variability of an individual run.
+A [new run](module_08_EN.html#prediction) at the average load has prediction error variance $\sigma^2(1+1/n)$. The fitted mean there has variance $\sigma^2/n$. Even a very large experiment cannot remove the variability of an individual run.

@@ -34,7 +34,7 @@ For a [smooth deformation](module_04_EN.html#homotopy) with $H^*\omega=dt\wedge\
 $$
 H_1^*\omega-H_0^*\omega=dK\omega+Kd\omega.
 $$
-The straight contraction yields a primitive for closed positive-degree forms on a star-shaped domain. On the [punctured plane](module_05_EN.html#classification), every closed one-form is $df+\Gamma\tau$ with
+The straight contraction yields a primitive for closed positive-degree forms on a star-shaped domain. On the [punctured plane](module_05_EN.html#classification), every closed one-form $\omega$ can be written as $df+\Gamma\tau$ with
 $$
 \tau=\frac{x\,dy-y\,dx}{2\pi(x^2+y^2)},\qquad
 \Gamma=\int_{\gamma}\omega,\quad

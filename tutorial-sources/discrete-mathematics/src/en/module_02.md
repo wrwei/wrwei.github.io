@@ -87,7 +87,7 @@ same(18+15-2*7,19)
 :::: exercise Exactly one fixed point {#ex-2-2} ★★
 How many permutations of four names fix exactly one name?
 ::: solution
-Choose the fixed name in four ways, then derange the other three. They have two possible cyclic shifts, so the answer is $4D_3=8$.
+Choose the fixed name in four ways, then derange the other three. The two nontrivial cyclic shifts are their only derangements, so the answer is $4D_3=8$.
 ```check
 same(4*(6-3*2+3-1),8)
 ```
@@ -119,7 +119,7 @@ same(3**4-3*2**4+3,36)
 - [ ] Exactly one of them gets their own name
 > An intersection imposes no extra condition on the others.
 
-? For a prescribed set of three fixed people among five, how many permutations are allowed?
+? Among five people, three specified people must draw their own names. How many permutations meet this requirement?
 - [x] $2!$
 - [ ] $3!$
 - [ ] $\binom53$

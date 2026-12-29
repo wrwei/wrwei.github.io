@@ -15,7 +15,7 @@ The nonnegative integers contain zero and are closed under addition but lack an 
 
 ### Reversing Lagrange’s theorem {#divisibility}
 
-The order of an element divides the finite group order. The converse can fail. In the [bit-pair group](module_03_EN.html#lagrange) the order of the group is four while every nonidentity element has order two.
+Every element order divides the order of a finite group. A divisor of the group order need not occur as the order of any element. In the [bit-pair group](module_03_EN.html#lagrange) the order of the group is four while every nonidentity element has order two.
 
 ### Ignoring the representative {#representatives}
 

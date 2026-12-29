@@ -51,7 +51,7 @@ $$
 d_i=2-1/d_{i-1},\quad y_i=b_i+y_{i-1}/d_{i-1},\qquad
 U_i=(y_i+U_{i+1})/d_i .
 $$
-The first two recurrences run forwards, the last backwards from $U_N=0$. Induction gives $d_i=(i+1)/i>1$. Every row costs a bounded number of operations. In Python the first interior value is stored at index zero.
+The first two recurrences run forwards, the last backwards from $U_N=0$. Induction gives $d_i=(i+1)/i>1$. Every row costs a bounded number of operations. The Python lists of source values, pivots and reduced right-hand sides start at the first interior node, index zero in those lists. The solution list includes both endpoints, so its first interior value has index one.
 
 ::: compute Verify the predicted error
 For a computed solution $\widehat U$ form the physical-scale residual $r=f_h-A_h\widehat U$. Print $N$, the maximum temperature error $E_N$, the ratio $E_N/h^2$, the observed order $\log_2(E_{N/2}/E_N)$ and whether the residual maximum is below $10^{-9}$.

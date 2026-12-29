@@ -32,7 +32,7 @@ $$
 |---|---|
 | [Open ball](module_03_EN.html#metric) | $B(x,r)=\{y:d(x,y)<r\}$ for $r>0$. |
 | [Limit](module_03_EN.html#limit) | $x_n\to p$ if every ball about $p$ contains all sufficiently late terms. |
-| [Openness](module_04_EN.html#open) | Every point of the set has a ball lying in the set, for metric spaces. |
+| [Openness](module_04_EN.html#open) | In a metric space, each point of the set is the centre of an open ball contained in the set. |
 | [Boundary](module_04_EN.html#relative) | $\partial A=\overline A\setminus\operatorname{int}A$ in the chosen space. |
 | [Continuity](module_05_EN.html#preimage) | Every open set in the target has an open preimage. |
 

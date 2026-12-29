@@ -36,7 +36,7 @@ experiment('beacon-circles', {
     const fmt = v=>String(Number(v.toFixed(3)))
     const position = count===0 ? t('None','无') :
       '('+fmt(x)+', '+(count===2?'±':'')+fmt(y)+')'
-    const summary = count===2?t('Both positions have the same horizontal coordinate. A third distance measured from the horizontal axis would still leave two possibilities.',
+    const summary = count===2?t('Both positions have the same horizontal coordinate. A distance measured from a third beacon on the horizontal axis would still leave two possibilities.',
       '两个位置的横坐标相同。如果从横轴上的第三个信标测距，仍会留下两种可能。'):
       count===1?t('The circles touch at a single point on the line joining the beacons.',
         '两圆相切，唯一交点位于连接两个信标的直线上。'):

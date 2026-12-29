@@ -87,7 +87,7 @@ function experiment(name, {title, controls, draw}) {
 
 ;
 experiment('balanced-arms',{
-  title:t('Grow a shortest-diameter tree','构造直径最小的树'),
+  title:t('Grow a tree of minimum diameter','构造直径最小的树'),
   controls:[
     {key:'f',text:t('Leaves','叶子数'),min:2,max:8,initial:4},
     {key:'extra',text:t('Vertices added to the star','星形树上新增顶点数'),min:0,max:16,initial:9}

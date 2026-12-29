@@ -3,10 +3,10 @@ title: Why feedback
 part: 1
 minutes: 90
 needs: Python and NumPy; derivatives and first-order differential equations (Calculus, Module 13)
-lead: Close a loop around a system and see what it buys, disturbances and model errors divided by 1 + L and an unstable system held upright, what it costs, and how to simulate it in a few lines of NumPy.
+lead: See how feedback reduces the effects of disturbances and model errors, balances an unstable system and can itself become unstable. Simulate the loop in a few lines of NumPy.
 goals:
   - Draw a loop as a block diagram, name its signals, and tell an open loop from a closed one
-  - Derive the factor 1/(1 + L) by which feedback divides a disturbance or a model error at steady state; for cruise control on a 2% grade, from 3.92 m/s to 0.356 m/s at a loop gain of 10
+  - Derive the factor 1/(1 + L) by which feedback scales a disturbance’s steady effect. On a 2% grade, cruise control with a loop gain of 10 reduces the speed loss from 3.92 m/s to 0.356 m/s
   - Simulate a sampled loop in NumPy and find where feedback fails; sampled once a second, the same cruise control diverges above about 2,400.5 N per m/s, and an autoscaler that integrates its queue never settles
 ---
 
@@ -16,7 +16,7 @@ A cruise control holds a car at 25 m/s. Nobody tells it the grade of the road, t
 
 The system you want to steer is the **plant**. For cruise control it is the car: its input $u$ is the engine's force in newtons and its output $y$ the speed in m/s. For a processor's thermal loop the input is the power it draws and the output its temperature; for an autoscaler, the input is the number of replicas and the output the length of the request queue. A **disturbance** $d$ is whatever else acts on the plant, which you do not choose: the grade of the road, the temperature of the room, the arrivals of requests. The output you want is the **reference** $r$, or setpoint.
 
-The series' car (`cruise()` in the project's library) has mass $m=1{,}200$ kg, and its drag, linearised about cruising speed, is $b=60$ N per m/s:
+The series' car (`cruise()` in the project's library) has mass $m=1{,}200$ kg, and its linear drag coefficient near cruising speed is $b=60$ N per m/s:
 $$
 m\,\dot v=u-b\,v+d .
 $$
@@ -32,7 +32,7 @@ A **block diagram** draws a loop. Each block is a system that turns the signal o
 r ──►[ C ]──►(+)──►[ P ]──► y
 ```
 
-The closed loop feeds the output back and subtracts it from the reference:
+The basic closed loop feeds the output back and subtracts it from the reference. We will add a separate feedforward path below.
 
 ```text norun
                     d
@@ -48,7 +48,7 @@ At steady state each block is a number: the change in its output per unit change
 $$
 y-r=\frac{P\,d}{1+L},\qquad L=PC .
 $$
-Open loop ($C=0$) the disturbance moves the output by $P\,d$. Closing the loop divides that by $1+L$, where $L$ is the **loop gain**: the factor by which a change is multiplied on its way round the loop, through the controller and the plant and back. Here it is a number; [Module 3](module_03_EN.html#laplace) turns $P$, $C$ and $L$ into transfer functions, which carry a system's dynamics as well as its steady state.
+With feedforward alone ($C=0$ in this equation), the disturbance moves the output by $P\,d$. Closing the loop divides that by $1+L$, where $L$ is the **loop gain**: the factor by which a change is multiplied on its way round the loop, through the controller and the plant and back. Here it is a number; [Module 3](module_03_EN.html#laplace) turns $P$, $C$ and $L$ into transfer functions, which carry a system's dynamics as well as its steady state.
 
 ::: example A hill, open and closed loop
 The car cruises at $r=25$ m/s on 1,500 N. Using the small-angle approximation for a 2% grade, the opposing force is $m g\times0.02=1{,}200\times9.8\times0.02=235.2$ N. Open loop, the speed falls by $235.2/60=3.92$ m/s, to 21.08 m/s, over the car's 20 s time constant. A proportional controller $u=1{,}500+600\,(r-v)$ has $C=600$ N per m/s, so $L=600/60=10$, and the speed falls by only $3.92/11=0.356$ m/s; the controller settles at $1{,}500+600\times0.3564=1{,}713.8$ N. The closed loop is faster too: $m\dot v=1{,}500+600\,(r-v)-60\,v+d$ has time constant $1{,}200/660=1.82$ s, eleven times shorter than the car's own.
@@ -72,7 +72,7 @@ same(Rational(mc_, bc_)/Rational(mc_, bc_ + kpc_), 11)
 ```
 :::
 
-The compute block's part 1 simulates both loops, and python-control's steady-state gains agree: the speed falls by 3.9200 m/s open loop and 0.3564 m/s closed loop. An open-loop autoscaler fares worse than an open-loop car. Six replicas of 10 requests per second each serve 60 requests per second; if arrivals rise to 90, the queue grows by 30 requests every second, 1,800 in a minute, and never stops. A queue integrates the difference between arrivals and service, so an error in the plan has no steady state at all.
+The compute block's part 1 simulates both loops, and python-control's steady-state gains agree: the speed falls by 3.9200 m/s open loop and 0.3564 m/s closed loop. An open-loop autoscaler fares worse than an open-loop car. Six replicas of 10 requests per second each serve 60 requests per second; if arrivals rise to 90, the queue grows by 30 requests every second, 1,800 in a minute, and never stops. A nonempty queue integrates the difference between arrivals and service. A sustained shortfall in capacity leaves no steady state.
 ```check
 same(6*10, 60)
 same(90 - 6*10, 30)
@@ -91,7 +91,7 @@ where $L_1=P(1+\varepsilon)C$ is the loop gain of the real plant. The general fo
 $$
 \frac{dT}{T}=\frac{1}{1+L}\,\frac{dP}{P} .
 $$
-A relative change in the plant reaches the closed loop divided by $1+L$. This factor is the **sensitivity**, $S=1/(1+L)$, and $T$ is the **complementary sensitivity**; together $S+T=1$. Both names and symbols are Åström and Murray's, and Module 6 follows them across frequency.
+To first order, the relative change in $T$ is the relative change in the plant divided by $1+L$. This factor is the **sensitivity**, $S=1/(1+L)$, and $T$ is the **complementary sensitivity**; together $S+T=1$. Both names and symbols are Åström and Murray's, and Module 6 follows them across frequency.
 
 ::: example A dusty heatsink
 The series' CPU (`thermal()`) has thermal resistance $R=0.3$ K/W and heat capacity 50 J/K: $50\,\dot T=P-T/R$, where $T$ is the temperature above ambient and $P$ the power, with time constant 15 s. To hold the die 45 K above ambient, the model asks for $45/0.3=150$ W. Dust raises $R$ by 20%, to 0.36 K/W. Open loop the die rises to $0.36\times150=54$ K, 9 K and 20% too hot. With feedback, $P=150+30\,(45-T)$ W, the dusty loop has $L_1=0.36\times30=10.8$, so the error is $20\%/11.8=1.69\%$, 0.763 K, and the controller settles at 127.1 W. At the design point $L=9$, so the first-order estimate, $S\times20\%=2\%$, is a little pessimistic.
@@ -511,7 +511,7 @@ print(f"   after the first minute the queue rises through 20 every {np.mean(np.d
 
 The loop written out by hand and the library's `run_loop` agree to rounding, and both agree with python-control on the steady state: the grade costs 3.92 m/s open loop and 0.3564 m/s closed loop, a factor of 11. The dusty heatsink's error is 20% open loop and 1.69% closed loop. Feedback holds the pole up but lets the cart drift. Sampled once a second, the cruise control behaves as the factor $a-b_hk_p$ predicts: at 3,000 N per m/s the speed error is already 29.7 m/s after 20 s and hundreds of millions of m/s after a minute, a simulation of a loop that no longer means anything physical. The widget's readouts in part 5 are the numbers its prompt quotes.
 
-**A puzzle.** The autoscaler in part 6 runs a service in which each replica serves $\mu=10$ requests per second. The queue grows by arrivals minus service, $\dot q=\lambda-\mu n$, and cannot go below 0; replicas can be fractional in this fluid model. The autoscaler aims for a queue of 20 and integrates its error, $\dot n=k_i\,(q-20)$ with $k_i=0.02$ replicas per second per queued request: it keeps adding replicas while the queue is long and removing them while it is short, and once a second it reads the queue and sets the replicas. Integrating the error is the standard way to remove a steady-state error, and at 90 requests per second this loop has only one steady state, the right one: 9 replicas, so that service matches arrivals, with the queue at 20, so that the integral stops. Arrivals step from 60 to 90 requests per second at $t=10$ s, with the loop at rest at 6 replicas. The queue peaks at 87.2 at 13 s; the replicas overshoot to 12.01 at 16 s, and the queue is empty from 18 s to 25 s. That first swing is cut short. The loop would drive the queue below 0 if it could; instead the queue sits empty while the replicas fall back to about 9, and the swing that is left starts from an empty queue, so its lowest point is 0. From then on the loop swings, the queue between 0 and 40 and the replicas between 8.1 and 9.9, rising through 20 every 13.9 s, and the swing is as wide after ten minutes as after one. It never settles. The widget's integrator does the same (it even grows, slowly, an effect of how its integral is sampled). Why does a loop made of nothing but a queue and an integrator oscillate for ever, and what would make it settle? [Module 4](module_04_EN.html#terms) answers both.
+**A puzzle.** The autoscaler in part 6 runs a service in which each replica serves $\mu=10$ requests per second. The queue grows by arrivals minus service, $\dot q=\lambda-\mu n$, and cannot go below 0; replicas can be fractional in this fluid model. The autoscaler aims for a queue of 20 and integrates its error, $\dot n=k_i\,(q-20)$ with $k_i=0.02$ replicas per second per queued request: it keeps adding replicas while the queue is long and removing them while it is short, and once a second it reads the queue and sets the replicas. Integrating the error is the standard way to remove a steady-state error, and at 90 requests per second this loop has only one steady state, the right one: 9 replicas, so that service matches arrivals, with the queue at 20, so that the integral stops. Arrivals step from 60 to 90 requests per second at $t=10$ s, with the loop at rest at 6 replicas. The queue peaks at 87.2 at 13 s; the replicas overshoot to 12.01 at 16 s, and the queue is empty from 18 s to 25 s. That first swing is cut short. The loop would drive the queue below 0 if it could; instead the queue sits empty while the replicas fall back to about 9, and the swing that is left starts from an empty queue, so its lowest point is 0. From then on the loop swings, the queue between 0 and 40 and the replicas between 8.1 and 9.9, rising through 20 every 13.9 s, and the swing is as wide after ten minutes as after one. It never settles. The widget's integrator also oscillates. Its amplitude grows slowly because the widget updates the integral after computing the output. Why does a loop made of nothing but a queue and an integrator oscillate for ever, and what would make it settle? [Module 4](module_04_EN.html#terms) answers both.
 ```check
 mu_, ki_ = 10, Rational(2, 100)
 same(Rational(90, mu_), 9)
@@ -569,7 +569,7 @@ rounds(60*coth(hmax_/40), "880.8")
 ::::
 
 :::: exercise Feedback trusts its sensor {#ex-1-3} ★★★
-The car's speedometer reads $\beta=0.5$ m/s high. (a) Find the steady speed error open loop and with $u=1{,}500+600\,(r-v_{\rm measured})$. (b) Show that, for a proportional loop with feedforward, the output's steady error is $S\,P\,d-T\beta$, so that a disturbance's effect is multiplied by $S$ and the sensor's error by $T$, with $S+T=1$. (c) On the 2% grade, with the bias of either sign, what is the worst steady error at $L=10$, and what does it approach as the gain grows?
+The car's speedometer reads $\beta=0.5$ m/s high. (a) Find the steady speed error open loop and with $u=1{,}500+600\,(r-v_{\rm measured})$. (b) Show that, for a proportional loop with feedforward, the steady output deviation $y-r$ is $S\,P\,d-T\beta$, so that a disturbance's effect is multiplied by $S$ and the sensor's error by $-T$, with $S+T=1$. (c) On the 2% grade, with the bias of either sign, what is the worst steady error at $L=10$, and what does it approach as the gain grows?
 ::: solution
 (a) On level ground the open loop ignores the speedometer, so the bias causes no speed error. In closed loop $v=25+10(25-v-\beta)$, hence $v=25-T\beta$ with $T=10/11$. The car runs about 0.455 m/s too slowly. The measured speed is $25+(1-T)\beta\approx25.045$ m/s, still slightly above the setpoint.
 

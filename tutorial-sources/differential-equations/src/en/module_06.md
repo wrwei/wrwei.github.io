@@ -76,7 +76,7 @@ Take $k>0$. Starting with $u(0)=0$, an initial slope $u'(0)=kB$ launches $u=B\si
 Choose $k=1$ and move $B$. Compare the targets 0 and 1. Next keep the target at 1 and move from $k=0.99$ to $k=1.01$. Why do the fitted shapes change sign near the midpoint?
 :::
 
-For integer $k$, all slopes hit the target zero and none hit a nonzero target. For $k=1+\varepsilon$ with small nonzero $\varepsilon$, we have $\sin(k\pi)=-\sin(\pi\varepsilon)\approx-\pi\varepsilon$. Thus $B\approx-r/(\pi\varepsilon)$, while $\sin(k\pi/2)$ stays close to 1. The endpoint uniquely specifies the solution on either side of 1, but a small absolute error $\Delta r$ produces the coefficient error $\Delta B=\Delta r/\sin(k\pi)$. Its size can be much larger than the original error.
+For positive integer $k$, all slopes hit the target zero and none hit a nonzero target. For $k=1+\varepsilon$ with small nonzero $\varepsilon$, we have $\sin(k\pi)=-\sin(\pi\varepsilon)\approx-\pi\varepsilon$. Thus $B\approx-r/(\pi\varepsilon)$, while $\sin(k\pi/2)$ stays close to 1. The endpoint uniquely specifies the solution on either side of 1, but a small absolute error $\Delta r$ produces the coefficient error $\Delta B=\Delta r/\sin(k\pi)$. Its size can be much larger than the original error.
 ```check
 e_=symbols("e_",real=True)
 same(limit(e_/sin(pi*(1+e_)), e_, 0),-1/pi)

@@ -7,7 +7,7 @@ lead: Solve a large symmetric positive definite system using only products, dot 
 goals:
   - Derive the conjugate gradient iteration from quadratic minimisation
   - Prove residual orthogonality and finite termination in exact arithmetic
-  - Construct a positive definite preconditioner and monitor the true residual
+  - Construct a positive definite preconditioner and monitor the independently recomputed residual
 ---
 
 ## Turn a system into a minimisation {#quadratic}

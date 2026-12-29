@@ -53,7 +53,7 @@ v_1=V-\frac{m_2}{M}ed,\qquad
 v_2=V+\frac{m_1}{M}ed,\qquad
 K_{\rm in}-K_{\rm out}=\frac12\mu(1-e^2)d^2.
 $$
-Elastic impact corresponds to $e=1$. With $e=0$ the bodies leave contact with equal velocity in this one-dimensional model. Equality of velocities immediately after impact alone does not specify their later forces.
+Elastic impact corresponds to $e=1$. With $e=0$ the bodies have equal velocities immediately after impact in this one-dimensional model. This alone does not specify the forces acting on them later.
 
 ::: compute Change the restitution while holding momentum fixed
 Use masses $2,1$ and incoming velocities $3,-1$. Print restitution, both outgoing velocities, total momentum and kinetic energy loss.
@@ -105,7 +105,7 @@ same((u+v)/2+(u-v)/2,u)
 :::: exercise A glancing blow {#ex-3-2} ★★
 Take $m_1=m_2=1$, $\mathbf n=(1,0)$, $\mathbf u_1=(4,3)$, $\mathbf u_2=(0,-1)$ and $e=1/2$. Find the outgoing velocities and energy loss.
 ::: solution
-Here $d=4$ and $J=(1/2)(3/2)4=3$. The velocities become $(1,3)$ and $(3,-1)$. Their total kinetic energy drops from $13$ to $10$, a loss of $3$.
+Here $d=4$ and $J=(1/2)(3/2)4=3$. The velocities become $(1,3)$ and $(3,-1)$. Their translational kinetic energy drops from $13$ to $10$, a loss of $3$.
 ```check
 same(S.Half*(1+S.Half)*4,3)
 same(S.Half*(25+1-10-10),3)

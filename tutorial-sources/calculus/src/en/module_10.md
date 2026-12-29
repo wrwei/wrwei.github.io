@@ -1,11 +1,11 @@
 ---
 title: The Fundamental Theorem of Calculus
 part: 3
-lead: Connect the two halves of calculus. You will find functions from their derivatives, watch the area under a graph grow as its right end moves, prove that it grows at a rate equal to the height of the graph, evaluate integrals with antiderivatives instead of limits of sums, reverse the chain rule with substitution, and integrate with SymPy.
+lead: Prove that the rate of change of accumulated signed area equals the height of a continuous graph at the moving endpoint. Use this connection to evaluate integrals with antiderivatives, practise substitution and check your work with SymPy.
 minutes: 255
 needs: Modules 1 to 9, especially the chain rule (Module 5), the Mean Value Theorem and its consequences (Module 8) and the definite integral (Module 9)
 goals:
-  - Find antiderivatives with a table of basic ones, explain the constant $C$, and solve initial value problems such as finding position from velocity
+  - Use a table of basic antiderivatives, explain the constant $C$, and solve initial value problems such as finding position from velocity
   - Read the area function $A(x) = \int_a^x f(t)\,dt$ from a graph and from numbers, and say where it increases, decreases and is largest
   - State both parts of the Fundamental Theorem of Calculus with their hypotheses, prove them, and differentiate integrals whose limits vary
   - Evaluate definite integrals with antiderivatives, and use the net change theorem for displacement, distance travelled and accumulated amounts
@@ -1033,14 +1033,14 @@ No formula built from the functions of Module 1's catalogue has derivative $e^{-
 
 ## What you learned {#summary}
 
-- An **antiderivative** of $f$ on an interval is a function $F$ with $F' = f$. On an interval, all antiderivatives are $F + C$ (Theorem 10.1, from Module 8's theorem that equal derivatives mean a constant difference); on a domain made of several intervals, the constant may differ on each.
+- An **antiderivative** of $f$ on an interval is a function $F$ with $F' = f$. On an interval, all antiderivatives are $F + C$ (Theorem 10.1, from Module 8's theorem that equal derivatives mean a constant difference); on a domain with separate interval components, the constant can differ from one component to the next.
 - A table of basic antiderivatives follows from the rules of differentiation read backwards: $\dfrac{x^{n+1}}{n + 1}$ for $x^n$ ($n \ne -1$), $\ln\abs{x}$ for $\dfrac1x$, $-\cos x$ for $\sin x$, $\arctan x$ for $\dfrac{1}{1 + x^2}$, and so on. Check every antiderivative by differentiating it.
-- An **initial value problem** $F' = f$, $F(x_0) = y_0$ has exactly one solution on an interval where $f$ is continuous; from a constant acceleration and two initial conditions come $v(t) = v_0 + at$ and $s(t) = s_0 + v_0t + \tfrac12at^2$, the falling ball's $s = 4.9t^2$ among them.
+- An **initial value problem** $F' = f$, $F(x_0) = y_0$ has exactly one solution on an interval containing $x_0$ where $f$ is continuous. From a constant acceleration and two initial conditions come $v(t) = v_0 + at$ and $s(t) = s_0 + v_0t + \tfrac12at^2$, the falling ball's $s = 4.9t^2$ among them.
 - The **area function** $A(x) = \int_a^x f(t)\,dt$ accumulates signed area: it increases where $f > 0$ and decreases where $f < 0$.
 - **Fundamental Theorem, Part 1:** if $f$ is continuous on an interval that contains $a$, then $\dfrac{d}{dx}\displaystyle\int_a^x f(t)\,dt = f(x)$ there (a one-sided derivative at an endpoint). So every continuous function on an interval has an antiderivative, and with the chain rule, $\dfrac{d}{dx}\displaystyle\int_a^{u(x)} f(t)\,dt = f\big(u(x)\big)u'(x)$.
 - **Fundamental Theorem, Part 2:** if $f$ is continuous on $[a, b]$ and $F$ is an antiderivative of $f$ there, then $\int_a^b f(x)\,dx = F(b) - F(a) = \big[F(x)\big]_a^b$. Limits of Riemann sums become two-line computations; the speedometer and the odometer undo each other.
-- The **indefinite integral** $\int f(x)\,dx = F(x) + C$ is the general antiderivative. The **net change theorem**, $\int_a^b F'(x)\,dx = F(b) - F(a)$: the integral of a rate is the net change. Displacement is $\int v\,dt$; distance travelled is $\int \abs{v}\,dt$.
-- **Substitution** reverses the chain rule: $\int f\big(g(x)\big)g'(x)\,dx = \int f(u)\,du$ with $u = g(x)$, $du = g'(x)\,dx$; in a definite integral, change the limits to $g(a)$ and $g(b)$. Over $[-a, a]$, even functions give twice the integral over $[0, a]$ and odd functions give 0.
+- The **indefinite integral** $\int f(x)\,dx = F(x) + C$ is the general antiderivative. For continuous $F'$, the **net change theorem** gives $\int_a^b F'(x)\,dx = F(b) - F(a)$. The integral of a rate gives the net change. Displacement is $\int v\,dt$; distance travelled is $\int \abs{v}\,dt$.
+- **Substitution** reverses the chain rule: $\int f\big(g(x)\big)g'(x)\,dx = \int f(u)\,du$ with $u = g(x)$, $du = g'(x)\,dx$; in a definite integral, change the limits to $g(a)$ and $g(b)$. Over $[-a, a]$, continuous even functions give twice the integral over $[0, a]$ and continuous odd functions give 0.
 - SymPy: `sp.integrate(f, x)` (no $+\,C$), `sp.integrate(f, (x, a, b))`, `sp.Integral(...)` and `.doit()`. Its answers may differ from yours by a constant, write $\ln x$ for $\ln\abs{x}$, or use special functions such as $\operatorname{erf}$, defined as area functions.
 
 ## Exercises {#exercises}

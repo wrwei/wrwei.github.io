@@ -10,7 +10,7 @@ $$
 u_t+cu_x=s,\qquad
 u(x,t)=f(x-ct)+\int_0^t s(x-c(t-\tau),\tau)\,\dd\tau.
 $$
-With a finite pipe stop at whichever is reached first when tracing backwards, the initial line or the inflow boundary.
+In a finite pipe, trace the characteristic backwards until it first meets the initial line or the inflow boundary. Integrate the source only from that time onwards.
 
 For $u_t+\partial_xF(u)=0$, a [jump](module_02_EN.html#weak) of speed $s$ must satisfy $s(u_R-u_L)=F(u_R)-F(u_L)$. The Burgers flux $F(u)=u^2/2$ gives speed $(u_L+u_R)/2$ for distinct states. For a single initial step, decreasing states give a shock and increasing states a rarefaction under the convex entropy condition.
 

@@ -1,6 +1,6 @@
 ---
 title: Stochastic Processes
-lead: Follow packets through a finite buffer, track how often a signal crosses a limit and design a queue that meets a deadline.
+lead: Follow packets through a finite buffer, estimate the chance that a signal crosses a limit and design a queue that meets a deadline.
 ---
 
 ## What can one record tell you? {#start}

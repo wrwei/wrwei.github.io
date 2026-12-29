@@ -106,7 +106,7 @@ The refinement rates refer to $\log_2$ of successive error ratios. The final two
 :::
 
 ::: widget name=heat-step
-Set $r=0.53$ and select the highest mode. Before switching from $N=8$ to $N=16$, predict whether the explicit amplitude will decay, change sign or grow. Each plot starts from a unit sine amplitude. Lines connect discrete time samples, and the vertical axis expands to keep all twelve steps visible.
+Set $r=0.53$ and select the highest mode. Before switching from $N=8$ to $N=16$, predict whether the explicit amplitude will alternate in sign and whether its magnitude will decay or grow. Each plot starts from a unit sine amplitude. Lines connect discrete time samples, and the vertical axis expands to keep all twelve steps visible.
 
 Here $G_{N-1}=1-4r\cos^2(\pi/(2N))$. With $N=8$ the all-mode limit is about $0.51978$, so this mode already grows. At $N=16$ the limit falls to about $0.50485$. Now reduce $r$ to $0.51$ and switch grids again. The sign alternates on both, but only the finer grid amplifies the mode. Selecting $k=1$ hides that instability. An arbitrary perturbation can contain the fastest growing mode even when the intended data are smooth.
 :::

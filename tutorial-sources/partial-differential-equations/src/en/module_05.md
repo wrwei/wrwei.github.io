@@ -12,13 +12,13 @@ goals:
 
 ## Subtract the steady profile {#steady}
 
-Imagine a rod on $[0,L]$ with both ends held at fixed temperatures $A$ and $B$. If heat flux is proportional to the negative temperature gradient and heat capacity is constant, conservation gives
+Imagine a rod on $[0,L]$ with both ends held at fixed temperatures $A$ and $B$. Assume constant conductivity and heat capacity, with no sources or side losses. Heat flux is proportional to the negative temperature gradient, so conservation gives
 $$
 u_t=\kappa u_{xx},\qquad u(0,t)=A,\qquad u(L,t)=B,\qquad \kappa>0.
 $$
 The diffusivity $\kappa$ has dimensions length squared per unit time. A time-independent solution must have zero second derivative, so its graph is the line $\ell(x)=A+(B-A)x/L$. Set $v=u-\ell$ and $h=f-\ell$ for initial temperature $f$. The function $v$ satisfies the same PDE with zero endpoint values and initial profile $h$.
 
-A time-dependent boundary could also be removed by subtracting its linear spatial interpolant $\ell(x,t)$. This produces a source term $-\ell_t$ in the equation for $v$. Always substitute the change of variable into the equation as well as the data.
+Differentiable time-dependent endpoint values can also be removed by subtracting their linear spatial interpolant $\ell(x,t)$. This produces a source term $-\ell_t$ in the equation for $v$. Always substitute the change of variable into the equation as well as the data.
 
 ## The sine modes decay {#series}
 

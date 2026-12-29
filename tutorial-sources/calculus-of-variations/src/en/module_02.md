@@ -56,7 +56,7 @@ J[u_*]=\frac{1}{2\log2}.
 $$
 The slope is larger in the softer region. To verify global minimality, expand $J[u_*+\eta]$. The cross term is $C\int_0^1\eta'\,\dd x=0$ at fixed endpoints. The remaining difference is the positive weighted integral of $\eta'^2/2$ for any nonzero admissible perturbation.
 
-::: compute Compare slopes and transmitted forces
+::: compute Compare slopes and energies
 Divide the layer into equal elements. Use midpoint stiffnesses $k_i$ and a piecewise constant slope $s_i=C_h/k_i$. Choose $C_h$ so the total extension is one. Compare with the constant-slope competitor.
 ```python
 from math import fsum, log

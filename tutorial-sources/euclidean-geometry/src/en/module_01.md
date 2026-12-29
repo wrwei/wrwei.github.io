@@ -62,7 +62,7 @@ for a, reading in [(48, 67), (80, 110), (90, 90)]:
 80 110 [('turn', 30)]
 90 90 []
 ```
-For the first row both interpretations work. A diagram of the direction the observer was facing would settle the ambiguity. The second row can only describe a turn at $B$. What happens when the two sight lines are parallel?
+For the first row both interpretations work. A diagram of the direction the observer was facing would settle the ambiguity. The second row can only describe a turn at $B$. In the third row both readings give $90^\circ$ at each end of the baseline. The sight lines are parallel, so there is no point $C$ where they meet.
 :::
 
 ## Exercises {#exercises}

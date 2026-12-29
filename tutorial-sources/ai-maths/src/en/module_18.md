@@ -16,7 +16,7 @@ A fixed model with population accuracy $p$, scored on $n$ independent cases draw
 $$
 \operatorname{SE}(\hat p)=\sqrt{\frac{p(1-p)}{n}}.
 $$
-Since $p$ is unknown, an approximate 95% interval puts $\hat p$ in its place: $\hat p\pm1.96\sqrt{\hat p(1-\hat p)/n}$. Inverting the formula sizes a test set: for a half-width $h$ you need about $n=1.96^2\,p(1-p)/h^2$ cases. Expecting at least ten errors and ten successes is a rough guide, with no guarantee of nominal coverage. Below that, use an exact binomial or a Wilson interval. A percentile bootstrap can also fail. With no errors, every resample is perfect and its interval is $[1,1]$.
+Since $p$ is unknown, an approximate 95% interval puts $\hat p$ in its place: $\hat p\pm1.96\sqrt{\hat p(1-\hat p)/n}$. Inverting the formula sizes a test set: for a target half-width $h$ and planning value $p$, use approximately $n=1.96^2\,p(1-p)/h^2$ cases. Expecting at least ten errors and ten successes is a rough guide, with no guarantee of nominal coverage. Below that, use an exact binomial or a Wilson interval. A percentile bootstrap can also fail. With no errors, every resample is perfect and its interval is $[1,1]$.
 
 ::: example A reasoning benchmark
 For a model with population accuracy 80% on 1,319 independent problems, $\operatorname{SE}=\sqrt{0.8\times0.2/1319}\approx0.0110$, so the approximate 95% interval has half-width $2.2$ percentage points. Pinning the accuracy down to $\pm1$ point would need about $6{,}147$ problems.

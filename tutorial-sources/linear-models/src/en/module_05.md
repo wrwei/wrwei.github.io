@@ -40,7 +40,7 @@ $$
 \hat\beta-\hat\beta_{(-i)}=\frac{G^{-1}x_i e_i}{1-h_i},\qquad y_i-x_i^\mathsf T\hat\beta_{(-i)}=\frac{e_i}{1-h_i}.
 $$
 
-If the same degree and predictors were specified in advance, averaging the squares of these deleted residuals equals the leave-one-out prediction error estimate from $n$ separate fits. Preprocessing or model selection that uses all responses may leak information into the held-out prediction. Refit every data-dependent choice within each training subset.
+If the model was specified in advance and every deletion preserves rank, averaging the squares of these deleted residuals equals the leave-one-out prediction error estimate from $n$ separate fits. Preprocessing or model selection that uses all responses may leak information into the held-out prediction. Refit every data-dependent choice within each training subset.
 
 ## A change in all fitted values {#influence}
 
@@ -97,7 +97,7 @@ Under an exact line and independent equal-variance Gaussian errors use [Module 4
 
 ## Measurements with different precision {#weights}
 
-Suppose the conditional mean is correct but errors are uncorrelated with known relative variances $\sigma^2 v_i$, where $v_i>0$ are fixed. Divide observation $i$ and its entire design row by $\sqrt{v_i}$. The new errors have common variance $\sigma^2$ and zero cross-covariances. By [Gauss–Markov](module_02_EN.html#best), minimising $\sum_i(y_i-x_i^\mathsf Tb)^2/v_i$ gives minimum-variance linear unbiased estimates. The weights are inverse **variances**.
+Suppose the conditional mean is correct but errors are uncorrelated with variances $\sigma^2 v_i$, where the relative variances $v_i>0$ are known. Divide observation $i$ and its entire design row by $\sqrt{v_i}$. The new errors have common variance $\sigma^2$ and zero cross-covariances. By [Gauss–Markov](module_02_EN.html#best), minimising $\sum_i(y_i-x_i^\mathsf Tb)^2/v_i$ gives minimum-variance linear unbiased estimates. The weights are proportional to the inverse **variances**.
 
 More generally, for $\operatorname{Cov}(\varepsilon)=\sigma^2\Omega$ with known positive definite $\Omega=LL^\mathsf T$, solve triangular systems to transform both $Y$ and $X$ by $L^{-1}$. The transformed covariance is $\sigma^2I$. This is **generalised least squares**. If the covariance is estimated from the same data, exact finite-sample guarantees require further work. Reweighting observations cannot create independent replications of a single strip.
 

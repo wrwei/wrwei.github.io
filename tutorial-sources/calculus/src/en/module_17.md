@@ -1,12 +1,12 @@
 ---
 title: Partial derivatives and the gradient
 part: 5
-lead: Extend the derivative to functions of several variables. You will read surfaces and contour maps, compute partial derivatives, tangent planes and linear approximations, and use the chain rule with tree diagrams; then you will find the direction of steepest ascent with the gradient and put it to work as machine learning does, in gradient descent and backpropagation.
+lead: Read surfaces and contour maps, compute partial derivatives and approximate a surface by its tangent plane. Use the gradient to find the direction of steepest ascent and the chain rule to explain backpropagation.
 minutes: 270
 needs: Modules 1 to 16, especially limits (Module 2), the chain rule (Module 5), linearisation (Module 7), gradient descent (Module 8), and vectors, the dot product and planes (Module 16)
 goals:
   - Describe a function of two or three variables by its domain, its graph, and its level curves or level surfaces
-  - Decide whether a limit in two variables exists, by comparing paths or by squeezing
+  - Disprove a two-variable limit by comparing paths, or establish one by squeezing
   - Compute partial derivatives of every order, and use Clairaut's theorem
   - Find tangent planes and linear approximations, and explain why differentiability needs more than partial derivatives
   - Apply the chain rule with tree diagrams, including implicit differentiation
@@ -380,7 +380,7 @@ same(diff(g175, x, y), diff(g175, y, x))
 The agreement is no accident.
 
 ::: theorem Clairaut's theorem
-Suppose that $f$ is defined on a disc $D$ that contains the point $(a, b)$. If the functions $f_{xy}$ and $f_{yx}$ are both continuous on $D$, then $f_{xy}(a, b) = f_{yx}(a, b)$.
+Suppose that $f$ is defined on an open disc $D$ containing $(a, b)$. If the functions $f_{xy}$ and $f_{yx}$ are both continuous on $D$, then $f_{xy}(a, b) = f_{yx}(a, b)$.
 :::
 
 The mixed partial derivatives in Examples 17.5 and 17.6 are continuous wherever the functions are defined, so there the order of differentiation does not matter. The hypothesis cannot be dropped: Exercise 17.10 gives a function with $f_{xy}(0, 0) = -1$ but $f_{yx}(0, 0) = 1$. The theorem extends to higher derivatives: for example, $f_{xyy} = f_{yxy} = f_{yyx}$ on a disc where all partial derivatives through order 3 exist and are continuous.
@@ -1170,7 +1170,7 @@ In many machine-learning models, $\vb{x}$ is the list of parameters, such as wei
 The loss of a neural network is computed by a long chain of simple operations: multiplications by weights, sums, and simple functions of one variable. [Section 5.8](module_05_EN.html#autodiff) showed how a program can differentiate such a computation with dual numbers, carrying derivatives forwards, one input at a time. With that implementation, a million parameters take a million runs. For a computation whose operations are differentiable at their inputs, **backpropagation** finds the derivative of the loss with respect to every parameter in one backward pass, at a cost of a small multiple of computing the loss itself. It is the chain rule of Section 17.5, organised on a graph.
 
 ::: definition Computational graph
-A **computational graph** of a computation is a directed graph with no cycles: it has a node for each input and for each intermediate result, and one arrow for each use of a node as an input to another node. The nodes that a node points to are its **children**, and the nodes it is computed from are its **parents**. For differentiable operations, each arrow carries a **local derivative**: the partial derivative of the child's operation with respect to that input argument, holding the other arguments fixed. If a node supplies two arguments, as in $e\cdot e$, there are two arrows, each carrying $e$. If the computation ends with the number $L$, the **adjoint** of a node $v$ is $\bar v = \partial L/\partial v$, read "v bar".
+A **computational graph** is a directed graph with no cycles. It has a node for each input and for each intermediate result, and one arrow for each use of a node as an input to another node. The arrows point from the **parents** of a node, which supply its inputs, to the node itself and then to its **children**, which use its value. For differentiable operations, each arrow carries a **local derivative**: the partial derivative of the child's operation with respect to that input argument, holding the other arguments fixed. If a node supplies two arguments, as in $e\cdot e$, there are two arrows, each carrying $e$. If the computation ends with the number $L$, the **adjoint** of a node $v$ is $\bar v = \partial L/\partial v$, read "v bar".
 :::
 
 The graph is evaluated in two passes.
@@ -1630,7 +1630,7 @@ holds(all(abs(fC.subs({x: p_, y: q_})) <= abs(p_*q_) for p_ in (Rational(1, 2), 
 :::: exercise Backpropagation through a shared weight {#ex-17-11} ★★★
 A recurrent network applies the same step twice, with the same parameters $w$ and $b$: from an input $x$ it computes $h_1 = wx + b$, then $h_2 = wh_1 + b$, and its loss is $L = (h_2 - t)^2$ for a target $t$.
 
-- (a) Draw the computational graph, with its local derivatives. Which nodes have two children?
+- (a) Draw the computational graph with $w$ and $b$ as inputs, treating $x$ and $t$ as constants. Label each arrow with its local derivative. Which nodes have two children?
 - (b) With $x = 1$, $t = 5$, $w = 2$ and $b = 1$, do a forward and a backward pass to find $\partial L/\partial w$ and $\partial L/\partial b$.
 - (c) Check by writing $L$ as a function of $w$ and $b$ and differentiating.
 - (d) Take one step of gradient descent with $\eta = 0.01$. Does the loss decrease?
@@ -1682,7 +1682,7 @@ same(w1*xv + b1, Rational(268, 100)); same(w1*(w1*xv + b1) + b1, Rational(5704, 
 - [ ] $3x^2y^2$
 - [ ] $2xy^3 + 3x^2y^2$
 - [ ] $6xy^2$
-> Hold $y$ fixed: $y^3$ is a constant factor, and the derivative of $x^2$ is $2x$. $3x^2y^2$ is $f_y$; $2xy^3 + 3x^2y^2$ differentiates with respect to both variables at once; $6xy^2$ is the mixed partial derivative $f_{xy}$.
+> Hold $y$ fixed: $y^3$ is a constant factor, and the derivative of $x^2$ is $2x$. $3x^2y^2$ is $f_y$; $2xy^3 + 3x^2y^2$ adds the two first partial derivatives; $6xy^2$ is the mixed partial derivative $f_{xy}$.
 
 ? Along the line $y = 2x$, with $x \ne 0$, the function $\dfrac{xy}{x^2 + y^2}$ equals
 - [ ] $\dfrac12$

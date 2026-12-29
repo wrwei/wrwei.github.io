@@ -58,7 +58,7 @@ $$
 Write $f_p(s)$ for the probability of sequence $s$. Its log derivative is the same $U(s)$ as for the count. Differentiate the finite sum $E_p[T]=\sum_s T(s)f_p(s)$. The statistic is fixed as $p$ varies, and $\partial_p f_p=f_p U$. Hence $1=E_p[TU]=\operatorname{Cov}_p(T,U)$. By Cauchy–Schwarz the square of the covariance is at most $\operatorname{Var}_p(T)I_n(p)$. Divide by the positive information.
 :::
 
-This is a **Cramér–Rao bound** in a finite model. The sample proportion attains it by [Module 5](module_05_EN.html#sampling). The proof relies on an interior parameter and unbiasedness over the family. It says nothing against a biased estimator with smaller mean squared error for some $p$.
+This is a **Cramér–Rao bound** in a finite model. The sample proportion attains it by [Module 5](module_05_EN.html#sampling). The proof relies on an interior parameter and unbiasedness over the family. A biased estimator may have smaller mean squared error for some values of $p$.
 
 ## From a prior to a prediction {#bayesian}
 
@@ -74,7 +74,7 @@ Conditional on $p$, suppose the next trial is independent of the data with succe
 
 ### Average or peak? {#mode}
 
-Write $A=a+k$ and $B=b+n-k$. For $A,B>1$, the derivative of the posterior log density is $(A-1)/p-(B-1)/(1-p)$. It vanishes at the **mode** $(A-1)/(A+B-2)$. The density increases up to this point and decreases afterwards. With $A=1<B$ its continuous extension peaks at zero, with $B=1<A$ at one and with $A=B=1$ the density is constant. A density peak gives a different summary from the predictive mean. Neither endpoint has positive probability under these continuous priors.
+Write $A=a+k$ and $B=b+n-k$. For $A,B>1$, the derivative of the posterior log density is $(A-1)/p-(B-1)/(1-p)$. It vanishes at the **mode** $(A-1)/(A+B-2)$. The density increases up to this point and decreases afterwards. With $A=1<B$ its continuous extension peaks at zero, with $B=1<A$ at one and with $A=B=1$ the density is constant. If either shape parameter is below one, the density is unbounded near the corresponding endpoint (zero for $A<1$, one for $B<1$). The posterior mode and predictive mean can differ. Neither endpoint has positive probability under these continuous priors.
 
 ::: widget name=rate-posterior
 Start with five late and fifteen on-time requests under a uniform prior. Keep the total at twenty by moving the counts to zero and twenty. Compare the two curve heights using their own scales, and the positions of the posterior mode and mean. What would remain if both observed counts were zero?

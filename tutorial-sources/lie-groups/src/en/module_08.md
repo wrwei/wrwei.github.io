@@ -3,7 +3,7 @@ title: Rigid motions and screw axes
 part: 3
 minutes: 95
 needs: Axis-angle rotations, exponential curves and the adjoint action
-lead: A hinged door and a turning screw both rotate about lines that may miss the origin. Find that line from an instantaneous velocity field and recover a complete finite motion.
+lead: A door swings about its hinges and a screw turns about its axis. In each case the axis can miss the origin. Find the axis from an instantaneous velocity field and recover a complete finite motion.
 goals:
   - Compose and invert rigid motions in homogeneous coordinates
   - Recover the axis and pitch of a constant generator

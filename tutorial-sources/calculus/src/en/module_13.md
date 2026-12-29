@@ -1,16 +1,16 @@
 ---
 title: Differential equations
 part: 3
-lead: Write down the equations that describe growth, cooling, falling and mixing, and read their solutions from a picture before you solve anything. Then compute solutions step by step with Euler's method, solve the main kinds of equation exactly, from separable and linear equations to the vibrations of a spring, and check every answer by substituting it back.
+lead: Model growth, cooling, falling bodies and mixing with differential equations. Sketch solutions using direction fields, approximate them with Euler's method and find exact solutions for separable and linear equations, including the equation for a vibrating spring.
 minutes: 270
 needs: Modules 1 to 12, especially the rules of differentiation (Modules 4 to 6) and the techniques of integration (Modules 10 and 11)
 goals:
   - Explain what a differential equation, its order and its solutions are, and check a solution by substituting it
   - Model growth, cooling, a falling body and a mixing tank with differential equations
   - Read direction fields, find equilibrium solutions and decide whether they are stable
-  - Approximate solutions with Euler's method, and explain why its error is proportional to the step size
+  - Approximate solutions with Euler's method and explain when the error is bounded by a constant times the step size
   - Solve separable, logistic and first-order linear equations, and second-order linear equations with constant coefficients
-  - Solve and check differential equations with SymPy, and numerically
+  - Use SymPy to solve differential equations and check solutions, then compare numerical approximations
 ---
 
 ## What a differential equation is {#what}
@@ -112,7 +112,7 @@ has a solution on some open interval containing $t_0$, and only one: two solutio
 
 The proof, by a sequence of better and better approximations, belongs to a course on differential equations; this series uses the theorem without proof. Outside $R$ it promises nothing, which is why the graphs must stay in $R$. Two examples show what it promises and what it does not.
 
-- **The interval can be short.** $F(t, y) = y^2$ and $F_y = 2y$ are continuous everywhere, yet the solution of $y' = y^2$, $y(0) = 1$, is $y = \dfrac{1}{1 - t}$ (check: $y' = \dfrac{1}{(1 - t)^2} = y^2$), which exists only for $t < 1$: it **blows up**, growing without bound as $t$ approaches 1. Nothing in the equation warns you.
+- **The interval can be short.** $F(t, y) = y^2$ and $F_y = 2y$ are continuous everywhere, yet the solution of $y' = y^2$, $y(0) = 1$, is $y = \dfrac{1}{1 - t}$ (check: $y' = \dfrac{1}{(1 - t)^2} = y^2$), which exists only for $t < 1$: it **blows up**, growing without bound as $t$ approaches 1 from below.
 - **Without the hypothesis on $F_y$, uniqueness can fail.** The problem $y' = 3y^{2/3}$, $y(0) = 0$, has two solutions, $y = 0$ and $y = t^3$: for $y = t^3$, $y' = 3t^2$ and $3y^{2/3} = 3(t^3)^{2/3} = 3t^2$ (with $y^{2/3}$ the square of the real cube root). Here $F_y = 2y^{-1/3}$ is not defined at $y = 0$.
 
 ```check
@@ -298,7 +298,7 @@ for T_, Y_ in zip(ts6[1:], ys6[1:]):
 :::
 
 ::: figure id=fig-13-2
-Euler's method for $y' = t - y$, $y(0) = 1$, on its direction field (light grey). With $h = 0.5$ (orange), the four steps of Example 13.6 end at 1.125; with $h = 0.25$ (green), eight steps end at 1.2002. The exact value is $y(2) = 1 + 2e^{-2} \approx 1.2707$ (blue). Each step follows the slope at its starting point. Halving the step roughly halves the error at $t = 2$, from 0.146 to 0.070.
+Euler's method for $y' = t - y$, $y(0) = 1$, on its direction field (light grey). With $h = 0.5$ (orange), the four steps of Example 13.6 end at 1.125; with $h = 0.25$ (green), eight steps end at approximately 1.2002. The exact value is $y(2) = 1 + 2e^{-2} \approx 1.2707$ (blue). Each step follows the slope at its starting point. Halving the step roughly halves the error at $t = 2$, from 0.146 to 0.070.
 :::
 
 ```check
@@ -344,7 +344,7 @@ same(diff(exp(t), t, 2)*h**2/2*exp(1 - t), h**2/2*E); same(h**2/2*E*(1/h), E*h/2
 ```
 
 ::: keyidea
-Euler's method has **order 1**: at a fixed time, its error is about a constant times $h$, that is, $O(h)$ in the notation of [Section 4.7](module_04_EN.html#truncation). Halving $h$ roughly halves the error and doubles the work; one more correct decimal costs about ten times as many steps.
+Under the smoothness assumptions below, Euler's method has **order 1**. At a fixed time its error is bounded in magnitude by a constant times $h$, that is, $O(h)$ in the notation of [Section 4.7](module_04_EN.html#truncation). When a non-zero linear term dominates the error, halving $h$ roughly halves the error and doubles the work. One more correct decimal place then costs about ten times as many steps.
 :::
 
 ::: deeper A bound for the error of Euler's method
@@ -386,7 +386,7 @@ Euler's method uses one slope per step, the slope at the start. Better methods s
 
 $$\begin{aligned} k_1 &= F(t_n, y_n), \\ k_2 &= F\big(t_n + \tfrac{h}{2},\ y_n + \tfrac{h}{2}k_1\big), \\ k_3 &= F\big(t_n + \tfrac{h}{2},\ y_n + \tfrac{h}{2}k_2\big), \\ k_4 &= F(t_n + h,\ y_n + h\,k_3), \\ y_{n+1} &= y_n + \tfrac{h}{6}\big(k_1 + 2k_2 + 2k_3 + k_4\big). \end{aligned}$$
 
-$k_1$ is Euler's slope at the start of the step; $k_2$ and $k_3$ are slopes at the middle of the step, at points reached with $k_1$ and then with $k_2$; $k_4$ is a slope at the end. When $F$ depends on $t$ only, so that the equation is $y' = F(t)$ and the answer is an integral, $k_2 = k_3$ and the step is Simpson's rule (Module 11) for $\int F(t)\,dt$ over the step. When $F$ is smooth, RK4's error at a fixed time is $O(h^4)$: halving $h$ divides it by about 16. Methods of this family, with a step size that the program adjusts as it goes, are standard in numerical software. The `solve_ivp` function of SciPy, a Python library that this series does not install, uses one unless told otherwise: RK45, a Runge–Kutta method of order 5(4). Each of its steps makes two estimates, of orders 5 and 4, and their difference serves to adapt the step size to an error tolerance.
+$k_1$ is Euler's slope at the start of the step; $k_2$ and $k_3$ are slopes at the middle of the step, at points reached with $k_1$ and then with $k_2$; $k_4$ is a slope at the end. When $F$ depends on $t$ only, so that the equation is $y' = F(t)$ and the answer is an integral, $k_2 = k_3$ and the step is Simpson's rule (Module 11) for $\int F(t)\,dt$ over the step. When $F$ is smooth, RK4's error at a fixed time is $O(h^4)$. If the fourth-order term dominates, halving $h$ divides the error by about 16. Methods of this family, with a step size that the program adjusts as it goes, are standard in numerical software. The `solve_ivp` function of SciPy, a Python library that this series does not install, uses one unless told otherwise: RK45, a Runge–Kutta method of order 5(4). Each of its steps makes two estimates, of orders 5 and 4, and their difference serves to adapt the step size to an error tolerance.
 
 ```check
 Ft = Function('F')
@@ -423,7 +423,7 @@ h = 0.05   error = 0.013646   error/h = 0.2729
 h = 0.025  error = 0.006795   error/h = 0.2718
 ```
 
-Halving $h$ halves the error, and the error divided by $h$ settles near 0.27. (`y, t = y + h*F(t, y), t + h` updates both variables at once, using the old values on the right.) Now RK4, at the same step sizes:
+Here halving $h$ roughly halves the error, and the error divided by $h$ settles near 0.27. (`y, t = y + h*F(t, y), t + h` updates both variables at once, using the old values on the right.) Now RK4, at the same step sizes:
 
 ```python
 def rk4(F, t, y, h, n):
@@ -616,7 +616,7 @@ The cooling equation $T' = -k(T - T_s)$ becomes the decay equation if you measur
 
 $$T(t) = T_s + \big(T(0) - T_s\big)e^{-kt}.$$
 
-The difference from the surroundings decays exponentially: the temperature approaches $T_s$, a stable equilibrium, and never quite reaches it. The same shift solves every equation of the form $y' = -k(y - A)$, with constants $k$ and $A$: the falling body, $v' = 9.8 - 0.2v = -0.2(v - 49)$, and the mixing tank, $y' = 0.6 - 0.03y = -0.03(y - 20)$, are two more (Exercise 13.6).
+The temperature difference from the surroundings decays exponentially. If the temperature starts above or below $T_s$, it approaches that equilibrium without reaching it in finite time. The same shift solves every equation of the form $y' = -k(y - A)$, with constants $k$ and $A$: the falling body, $v' = 9.8 - 0.2v = -0.2(v - 49)$, and the mixing tank, $y' = 0.6 - 0.03y = -0.03(y - 20)$, are two more (Exercise 13.6).
 
 ```check
 Ts, T0 = symbols('T_s T_0')
@@ -896,7 +896,7 @@ same(diff(t - 1 + c, t) - (t - (t - 1 + c)), c)
 
 ## Second-order linear equations {#second-order}
 
-Pull a mass on a spring and let go: it moves back and forth, less and less, and comes to rest. Think of a mass of $m$ kilograms on a smooth horizontal table, attached to a spring, and let $x(t)$ be its displacement in metres from the rest position after $t$ seconds, positive when the spring is stretched and negative when it is compressed. Two forces act on it. The spring pulls back with a force $-kx$ proportional to the displacement (**Hooke's law**; the constant $k > 0$, in newtons per metre, is the spring's stiffness). A damper, such as a car's shock absorber, resists the motion with a force $-cx'$ proportional to the velocity, with a **damping constant** $c \ge 0$ in newton-seconds per metre. Mass times acceleration is the total force, so $mx'' = -kx - cx'$, that is,
+Pull a mass on a spring and let go. With light damping it swings back and forth in ever smaller oscillations. With enough damping it returns to rest without oscillating. Think of a mass of $m$ kilograms on a smooth horizontal table, attached to a spring, and let $x(t)$ be its displacement in metres from the rest position after $t$ seconds, positive when the spring is stretched and negative when it is compressed. Two forces act on it. The spring pulls back with a force $-kx$ proportional to the displacement (**Hooke's law**; the constant $k > 0$, in newtons per metre, is the spring's stiffness). A damper, such as a car's shock absorber, resists the motion with a force $-cx'$ proportional to the velocity, with a **damping constant** $c \ge 0$ in newton-seconds per metre. Mass times acceleration is the total force, so $mx'' = -kx - cx'$, that is,
 
 $$mx'' + cx' + kx = 0.$$
 
@@ -1013,7 +1013,7 @@ In case 3 the characteristic equation has no real roots. In the complex numbers,
 
 - **Overdamped**, $c^2 > 4mk$: two negative roots (their sum $-c/m$ is negative and their product $k/m$ positive), so $x$ is a combination of two decaying exponentials and does not oscillate.
 - **Critically damped**, $c^2 = 4mk$: $x = (C_1 + C_2t)e^{-ct/(2m)}$, which does not oscillate either.
-- **Underdamped**, $c^2 < 4mk$: $x = e^{-ct/(2m)}\big(C_1\cos\beta t + C_2\sin\beta t\big)$ with $\beta = \sqrt{4mk - c^2}/(2m)$, an oscillation whose size shrinks like $e^{-ct/(2m)}$. With $c = 0$ it is simple harmonic motion.
+- **Underdamped** when $0 < c^2 < 4mk$, with $x = e^{-ct/(2m)}\big(C_1\cos\beta t + C_2\sin\beta t\big)$ and $\beta = \sqrt{4mk - c^2}/(2m)$. The amplitude decays like $e^{-ct/(2m)}$. For $c = 0$ the same formula gives **undamped** simple harmonic motion with constant amplitude.
 
 ```check
 cd_ = symbols('c', nonnegative=True)
@@ -1228,19 +1228,19 @@ same(x1313.subs(t, 3), exp(-3)*(cos(6) + sin(6)/2)); rounds(x1313.subs(t, 3), '0
 holds(abs(u_[0] - float(N(x1313.subs(t, 3), 20))) < 1e-9)
 ```
 
-[Module 2 of the Control Theory series](../control/module_02_EN.html#state-space) writes a pair of first-order equations such as the spring's $x' = v$, $v' = -2v - 5x$ as one equation for a vector, the state-space form that every model in that series takes, and [reads a step response](../control/module_02_EN.html#responses) from a few numbers: the time constant of a first-order equation, or the natural frequency $\omega_n = \sqrt{k/m}$ and damping ratio $\zeta = c/(2\sqrt{km})$ of a spring like those of Section 13.8. At $\zeta = 0.3$ the response to a step overshoots by 37.23%, whatever $\omega_n$ is. [Its Module 1](../control/module_01_EN.html#loops) models a car's speed with the first-order linear equation $1200v' = u - 60v + d$, where $u$ is the engine's force and $d$ the pull of the road, in newtons, so the time constant is 20 seconds; it then shows what feedback buys: on a 2% hill a fixed engine force lets the speed fall by 3.92 m/s, a controller that measures the speed by 0.356 m/s.
+[Module 2 of the Control Theory series](../control/module_02_EN.html#state-space) shows how to write the spring's equations $x' = v$, $v' = -2v - 5x$ as a single vector equation in state-space form. You can [predict the response to a step](../control/module_02_EN.html#responses) from the time constant for a first-order system, or from the natural frequency $\omega_n = \sqrt{k/m}$ and damping ratio $\zeta = c/(2\sqrt{km})$ for a spring like the one in Section 13.8. For a spring initially at rest at equilibrium, a step in force with $\zeta = 0.3$ gives a 37.23% overshoot whatever the value of $\omega_n$. [Module 1 of that series](../control/module_01_EN.html#loops) models a car's speed with $1200v' = u - 60v + d$, where $u$ is the engine force and $d$ is the disturbance force due to the slope, both in newtons. The time constant is 20 seconds. On a 2% uphill grade the steady speed drops by 3.92 m/s with fixed engine force and by only 0.356 m/s with a proportional controller of loop gain 10.
 
 ## What you learned {#summary}
 
 - A differential equation relates an unknown function to its derivatives; its order is that of the highest derivative. A solution makes the equation true on an interval, and you check one by substituting it. An initial value problem adds $y(t_0) = y_0$, and $y'(t_0) = v_0$ for a second-order equation.
 - If $F$ and $F_y$ are continuous, $y' = F(t, y)$, $y(t_0) = y_0$ has exactly one solution near $t_0$ (Theorem 13.1), although it may blow up after a finite time; without the condition on $F_y$, uniqueness can fail.
 - Models come from "rate of change = rate in − rate out": growth and decay $y' = ky$, cooling $T' = -k(T - T_s)$, a falling body $mv' = mg - cv$, and mixing tanks.
-- A direction field shows the solutions before you solve anything. For $y' = f(y)$, the equilibria are the zeros of $f$; an equilibrium is stable if $f'(y^*) < 0$ and unstable if $f'(y^*) > 0$, and the signs of $f$ on the phase line tell where every solution goes.
-- Euler's method, $y_{n+1} = y_n + h\,F(t_n, y_n)$, follows tangent lines. Its error at a fixed time is $O(h)$, so halving $h$ roughly halves it; for a smooth $F$, RK4's is $O(h^4)$. Too large a step can make Euler's method swing out of control.
+- A direction field shows the solutions before you solve anything. For $y' = f(y)$, the equilibria are the zeros of $f$; for continuously differentiable $f$, an equilibrium is asymptotically stable if $f'(y^*) < 0$ and unstable if $f'(y^*) > 0$. The signs of $f$ on the phase line give the direction of motion.
+- Euler's method, $y_{n+1} = y_n + h\,F(t_n, y_n)$, follows tangent lines. For smooth $F$, the errors at a fixed time are $O(h)$ for Euler's method and $O(h^4)$ for RK4. When the first-order term dominates, halving $h$ roughly halves Euler's error. Too large a step can make Euler's method swing out of control.
 - Separable equations $y' = g(t)h(y)$: $\int\frac{dy}{h(y)} = \int g(t)\,dt$, justified by the chain rule; constant solutions with $h(y^*) = 0$ get lost and must be added back. The solutions of $y' = ky$ are exactly $y(t_0)e^{k(t - t_0)}$, and those of $y' = -k(y - A)$ are $A + \big(y(0) - A\big)e^{-kt}$: cooling, falling bodies, tanks and RC circuits.
-- The logistic equation $y' = ry(1 - y/K)$ has the S-shaped solution $y = K\big/\big(1 + \frac{K - y_0}{y_0}e^{-rt}\big)$, with carrying capacity $K$ and the fastest growth at $y = K/2$.
-- Linear equations $y' + p(t)y = q(t)$: multiply by $\mu = e^{\int p\,dt}$, so that the left side is $(\mu y)'$, and integrate; the solution exists wherever $p$ and $q$ are continuous.
-- $ay'' + by' + cy = 0$: the roots of $ar^2 + br + c = 0$ give $C_1e^{r_1t} + C_2e^{r_2t}$, $(C_1 + C_2t)e^{rt}$ or $e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)$; for springs these are overdamped, critically damped and underdamped motion.
+- For $r, K > 0$ and $y(0) = y_0 > 0$, the logistic equation $y' = ry(1 - y/K)$ has solution $y = K\big/\big(1 + \frac{K - y_0}{y_0}e^{-rt}\big)$ with carrying capacity $K$. For $0 < y_0 < K$ the full curve is S-shaped, with fastest growth at $y = K/2$. Both $y = 0$ and $y = K$ are equilibria.
+- Linear equations $y' + p(t)y = q(t)$: multiply by $\mu = e^{\int p\,dt}$, so that the left side is $(\mu y)'$, and integrate; the solution exists throughout any interval containing the initial time on which $p$ and $q$ are continuous.
+- For $ay'' + by' + cy = 0$ with $a \ne 0$, the roots of $ar^2 + br + c = 0$ give $C_1e^{r_1t} + C_2e^{r_2t}$, $(C_1 + C_2t)e^{rt}$ or $e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)$. For a spring with positive damping, these correspond to overdamped, critically damped and underdamped motion, respectively. Zero damping gives simple harmonic motion.
 - SymPy: `sp.Function`, `sp.dsolve(ode, ics=...)` and `sp.checkodesol`; numerically, RK4, with a second-order equation turned into a first-order system.
 
 ## Exercises {#exercises}
@@ -1257,7 +1257,7 @@ holds(abs(u_[0] - float(N(x1313.subs(t, 3), 20))) < 1e-9)
 
 $$y = 3 - 2e^{-2t}.$$
 
-**(c)** $C = 0$ gives the constant solution $y = 3$, the equilibrium: $6 - 2 \cdot 3 = 0$. For every other $C$, $Ce^{-2t} \to 0$, so every solution approaches 3: the equilibrium is stable, as Theorem 13.2 confirms, since $f(y) = 6 - 2y$ has $f'(3) = -2 < 0$.
+**(c)** $C = 0$ gives the constant solution $y = 3$, the equilibrium: $6 - 2 \cdot 3 = 0$. For every other $C$, $Ce^{-2t} \to 0$, so every solution approaches 3: the equilibrium is asymptotically stable, as Theorem 13.2 confirms, since $f(y) = 6 - 2y$ has $f'(3) = -2 < 0$.
 
 ```check
 y1e = 3 + c*exp(-2*t)
@@ -1555,7 +1555,7 @@ for N_ in (3, 4, 10, 100):
 ::::
 
 :::: exercise Air resistance proportional to $v^2$ {#ex-13-11} ★★★
-For fast bodies, air resistance is closer to proportional to $v^2$. Suppose that a body falling from rest satisfies $v' = 9.8 - \dfrac{v^2}{245}$, $v(0) = 0$ (hypothetical numbers).
+For a body moving rapidly through air, a useful model takes the magnitude of the drag force to be proportional to $v^2$. Suppose that a body falling from rest satisfies $v' = 9.8 - \dfrac{v^2}{245}$, $v(0) = 0$ (hypothetical numbers).
 
 - (a) Find the terminal velocity.
 - (b) Solve the equation with partial fractions, and show that $v = 49\tanh(t/5)$.
@@ -1582,7 +1582,7 @@ since $\tanh x = \dfrac{\sinh x}{\cosh x} = \dfrac{e^x - e^{-x}}{e^x + e^{-x}}$ 
 
 $$t = \frac52\ln 39 \approx 9.16 \text{ seconds},$$
 
-against 15.0 seconds in Exercise 13.6. For $0 < v < 49$, $\dfrac{v^2}{245} < \dfrac{49v}{245} = 0.2v$: at every speed below the terminal velocity the quadratic resistance is the weaker of the two, so this body speeds up faster.
+against 15.0 seconds in Exercise 13.6. For $0 < v < 49$, $\dfrac{v^2}{245} < \dfrac{49v}{245} = 0.2v$: at any given positive speed below the terminal speed, the quadratic drag is weaker, so the body has greater acceleration at that speed.
 
 ```check
 same(Rational(98, 10)*245, 2401); same(sqrt(2401), 49)
@@ -1675,7 +1675,7 @@ same(diff(qw, t) + qw, sin(wq*t)); same(sqrt(1 + wq**2)/(1 + wq**2), 1/sqrt(1 + 
 - [x] 2.25
 - [ ] 2
 - [ ] 2.718
-> Each step multiplies by $1 + h = 1.5$, and two steps reach $t = 1$: $1.5^2 = 2.25$. 1.5 is the value after one step, at $t = 0.5$; 2 is what one step with $h = 1$ gives, or two steps that keep the starting slope 1; 2.718 is the exact value $e$, which no finite number of Euler steps reaches.
+> Each step multiplies by $1 + h = 1.5$, and two steps reach $t = 1$: $1.5^2 = 2.25$. 1.5 is the value after one step, at $t = 0.5$; 2 is what one step with $h = 1$ gives, or two steps that keep the starting slope 1. The exact value is $e$, which rounds to 2.718. No finite number of equal Euler steps reaches it.
 
 ? Assume the leading first-order error term dominates. With step $h = 0.1$, Euler's method has error 0.04 at $t = 2$. With $h = 0.05$ its error at $t = 2$ is about
 - [ ] 0.04
@@ -1696,7 +1696,7 @@ same(diff(qw, t) + qw, sin(wq*t)); same(sqrt(1 + wq**2)/(1 + wq**2), 1/sqrt(1 + 
 - [ ] $e^{-2t}\big(C_1\cos t + C_2\sin t\big)$
 - [x] $e^{-t}\big(C_1\cos 2t + C_2\sin 2t\big)$
 - [ ] $(C_1 + C_2t)\,e^{-t}$
-> The characteristic equation $r^2 + 2r + 5 = 0$ has discriminant $4 - 20 = -16 < 0$, so $\alpha = -1$ and $\beta = \sqrt{16}/2 = 2$. Swapping $\alpha$ and $\beta$ gives the second option; real exponentials would need real roots (1 and $-5$ are the roots of $r^2 + 4r - 5$); $(C_1 + C_2t)e^{-t}$ needs a repeated root.
+> The characteristic equation $r^2 + 2r + 5 = 0$ has discriminant $4 - 20 = -16 < 0$, so $\alpha = -1$ and $\beta = \sqrt{16}/2 = 2$. The second option reverses the magnitudes, with decay rate 2 and angular frequency 1. Real exponentials would need real roots (1 and $-5$ are the roots of $r^2 + 4r - 5$); $(C_1 + C_2t)e^{-t}$ needs a repeated root.
 ```
 
 ```check

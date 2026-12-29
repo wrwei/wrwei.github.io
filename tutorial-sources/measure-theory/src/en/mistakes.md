@@ -5,7 +5,7 @@ lead: A counterexample often reveals the role of a hypothesis more quickly than 
 
 ## Taking arbitrary unions {#unions}
 
-A singleton has Lebesgue measure zero, yet the union of all singletons in $[0,1]$ has measure one. Both [countable additivity](module_02_EN.html#measure) and the rule for combining almost everywhere statements require attention to countability.
+A singleton has Lebesgue measure zero, yet the union of all singletons in $[0,1]$ has measure one. Both [countable additivity](module_02_EN.html#measure) and the rule for combining statements that hold almost everywhere require attention to countability.
 
 ## Subtracting infinite measures {#infinity}
 

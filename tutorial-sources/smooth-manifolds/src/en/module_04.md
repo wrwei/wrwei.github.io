@@ -3,7 +3,7 @@ title: Vector fields, flows and brackets
 part: 2
 minutes: 85
 needs: Tangent vectors, partial derivatives and ordinary differential equations
-lead: Move east, then north, then undo both moves. What if the northward speed depends on your eastward position? The small displacement left over measures a Lie bracket.
+lead: Move east, then north, then west, then south, spending the same time on each leg. What if the northward speed depends on your eastward position? The small displacement left over measures a Lie bracket.
 goals:
   - Describe a smooth vector field in local coordinates
   - Solve integral curves and check whether a flow exists for all time
@@ -57,11 +57,11 @@ $$
 [X,[Y,Z]]+[Y,[Z,X]]+[Z,[X,Y]]
 $$
 
-gives each ordered triple of operators once with each sign. The sum vanishes, the **Jacobi identity**.
+gives each ordered triple of operators once with each sign. The sum therefore vanishes. This is the **Jacobi identity**.
 
 ## Sign check with two flows {#sign}
 
-Take $X=\partial_x$ and $Y=x\partial_y$ on the plane. Their brackets satisfy $[X,Y]=\partial_y$. The flows are horizontal translation by time $t$ and vertical translation by $tx$. Starting at $(x,y)$, apply in travel order the flows $X,Y,-X,-Y$ each for time $h$.
+Take $X=\partial_x$ and $Y=x\partial_y$ on the plane. Their bracket is $[X,Y]=\partial_y$. The flows are horizontal translation by time $t$ and vertical translation by $tx$. Starting at $(x,y)$, apply in travel order the flows $X,Y,-X,-Y$ each for time $h$.
 
 $$
 \begin{aligned}
@@ -107,7 +107,7 @@ for h in (0.5, 0.25, 0.125, 0.0625):
 0.125 0.064453125 4.125
 0.0625 0.015869140625 4.0625
 ```
-The last column equals $4+h$. Reverse the first two fields and then retrace them in the same new order with negative time. Which limiting sign do you expect?
+The last column equals $4+h$. Now follow $Y$ and then $X$ for time $h$ each, followed by $Y$ and then $X$ for time $-h$ each. Which limiting sign do you expect?
 :::
 
 ## Exercises {#exercises}

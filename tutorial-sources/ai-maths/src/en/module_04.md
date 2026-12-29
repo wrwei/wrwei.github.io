@@ -27,7 +27,7 @@ same(exp(log(4)),4)
 ```
 :::
 
-Compare perplexities using the same data, tokenization, available context and scored positions. Using different tokenizations changes the unit being averaged. A model that assigns all observed tokens probability $1/K$ has perplexity $K$, which motivates the name. Perplexity is a probability score and offers no direct guarantee about the factual accuracy of generated text.
+Compare perplexities using the same data, tokenisation, available context and scored positions. Using different tokenisations changes the unit being averaged. A model that assigns all observed tokens probability $1/K$ has perplexity $K$, which motivates the name. Perplexity is a probability score and offers no direct guarantee about the factual accuracy of generated text.
 
 ## Generate a continuation {#sampling}
 
@@ -48,7 +48,7 @@ for temperature in (1.0, 0.5):
 ```
 :::
 
-[Module 1 of the Foundation Models and Pre-training series](../llm/module_01_EN.html#loss) compares models with different tokenizers in bits per byte, and [its Module 5](../llm/module_05_EN.html#training) trains a small language model and compares its mean loss with the entropy lower bound on expected log loss under the source distribution.
+[Module 1 of the Foundation Models and Pre-training series](../llm/module_01_EN.html#loss) compares models with different tokenisers in bits per byte, and [its Module 5](../llm/module_05_EN.html#training) trains a small language model and compares its mean loss with the entropy lower bound on expected log loss under the source distribution.
 
 ## Exercises {#exercises}
 

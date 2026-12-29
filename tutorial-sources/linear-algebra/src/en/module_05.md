@@ -23,7 +23,7 @@ Row operations preserve linear relations between columns, since they amount to a
 Row operations preserve the span of the rows, since each operation and its inverse take linear combinations of rows. The nonzero reduced rows are independent by their pivot positions. They form a basis of the row space, which therefore also has dimension $r$. The homogeneous system has $n-r$ free coordinates. Set one free coordinate to one and the rest to zero, then solve for the pivot variables. Repeat for each free coordinate. The resulting vectors are independent because their free coordinates form the standard basis of $\mathbb R^{n-r}$. They span the kernel because the pivot variables are determined by the free coordinates. The **nullity** is the dimension of the null space, $n-r$. Hence rank plus nullity is $n$.
 
 ::: example A map with one output direction
-Let $A=\begin{pmatrix}1&2&3\\2&4&6\end{pmatrix}$. The second row is twice the first, so there is one pivot. The first column $(1,2)^\mathsf T$ spans the image. Choosing the second and third inputs as free variables gives null-space basis $(-2,1,0)^\mathsf T$, $(-3,0,1)^\mathsf T$. The dimensions add to $1+2=3$.
+Let $A=\begin{pmatrix}1&2&3\\2&4&6\end{pmatrix}$. The second row is twice the first, so there is one pivot. The first column $(1,2)^\mathsf T$ spans the image. Choosing the second and third inputs as free variables gives a basis for the null space consisting of the two vectors $(-2,1,0)^\mathsf T$ and $(-3,0,1)^\mathsf T$. The dimensions add to $1+2=3$.
 ```check
 A5=Matrix([[1,2,3],[2,4,6]])
 same(A5.rank(),1)
@@ -96,7 +96,7 @@ same([B5.rank(),B5.T.rank(),len(B5.nullspace()),len(B5.T.nullspace())],[3,3,5,2]
 - [ ] In $\mathbb R^{11}$
 > Its vectors are inputs, and there are seven input coordinates.
 
-? Where should you take pivot columns when finding a basis of the image?
+? Once you know the pivot positions, which matrix supplies the corresponding columns for a basis of the original image?
 - [ ] From the identity matrix
 - [ ] From the reduced matrix
 - [x] From the original matrix

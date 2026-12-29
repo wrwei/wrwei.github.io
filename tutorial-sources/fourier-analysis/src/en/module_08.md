@@ -82,7 +82,7 @@ $$
 With $N=0$, the equilibrium is $\bar f=c_0(f)$ and $\norm{u-\bar f}_2\le e^{-\kappa t}\norm{f-\bar f}_2$. The initial profile $\cos x$ attains this bound. For square-wave data and $\kappa=1$, time $t\ge\log 100$ is sufficient for root mean squared distance at most $0.01$ from equilibrium.
 
 ::: compute Choose a cutoff at three times
-Use $\kappa=1$ and $\norm q_2=1$. For $0<\varepsilon<1$, to guarantee root mean squared truncation error at most $\varepsilon$, it suffices that $N+1\ge\sqrt{\log(1/\varepsilon)/t}$. Also compute the approximate temperature at the hottest initial semicircle's centre.
+Use $\kappa=1$ and $\norm q_2=1$. For $0<\varepsilon<1$, to guarantee root mean squared truncation error at most $\varepsilon$, it suffices that $N+1\ge\sqrt{\log(1/\varepsilon)/t}$. Also approximate the temperature at the centre of the initially hotter semicircle.
 ```python
 from math import pi, exp, log, ceil, sqrt, fsum
 
@@ -99,7 +99,7 @@ for t in (0.01, 0.1, 1.0):
 0.1 11 0.9991119 5.574e-07
 1.0 3 0.4683463 1.125e-07
 ```
-Later times require fewer modes. The last column certifies a norm bound for exact arithmetic. A separate pointwise estimate is needed for the centre value, as in Exercise 3.
+Later times require fewer modes. The last column shows the norm bound rounded to four significant figures. The unrounded formula gives the guarantee in exact arithmetic. A separate pointwise estimate is needed for the centre value, as in Exercise 3.
 :::
 
 ## Exercises {#exercises}

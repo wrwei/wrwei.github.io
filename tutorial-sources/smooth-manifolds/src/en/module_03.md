@@ -47,7 +47,7 @@ One useful consequence of the slice description is that a map into an embedded s
 
 For $F(x)=x\cdot x$ on $\mathbb R^{n+1}$, the differential $h\mapsto2x\cdot h$ is onto $\mathbb R$ whenever $x\ne0$. Hence $S^n=F^{-1}(1)$ has dimension $n$ and $T_xS^n=x^\perp$. The explicit stereographic formulas in Module 1 are smooth in these slice charts, and their inverses have smooth ambient components. They define the same structure.
 
-For real square matrices set $F(A)=A^\top A$ with target the vector space of symmetric matrices. This target has dimension $n(n+1)/2$ because the entries below the diagonal are determined. The level $F(A)=I$ is the orthogonal group $O(n)$. Expand $F(A+tH)$ and take the linear coefficient.
+For real $n\times n$ matrices set $F(A)=A^\top A$ with target the vector space of symmetric matrices. This target has dimension $n(n+1)/2$ because the entries below the diagonal are determined. The level $F(A)=I$ is the orthogonal group $O(n)$. Expand $F(A+tH)$ and take the linear coefficient.
 
 $$
 dF_A(H)=A^\top H+H^\top A.
@@ -65,7 +65,7 @@ $$
 Indeed $K=A^\top H$ is skew-symmetric precisely when $H$ lies in the kernel. Using all matrices as target instead would make this derivative nonsurjective when $n>1$, since its outputs are always symmetric.
 
 ::: compute First-order and second-order error
-At the identity compare a skew direction $K$ with a symmetric direction $H$. Compute the largest absolute entry of $(I+tD)^\top(I+tD)-I$.
+At the identity compare a skew-symmetric direction $K$ with a symmetric direction $H$. For $D=K$ and $D=H$, compute the largest absolute entry of $(I+tD)^\top(I+tD)-I$.
 ```python
 def defect(D, t):
     cols = [[(i == j) + t*D[i][j] for i in range(2)]

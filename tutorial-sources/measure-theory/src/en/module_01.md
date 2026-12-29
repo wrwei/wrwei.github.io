@@ -100,7 +100,7 @@ A singleton is closed because its complement is open. The rationals are a counta
 :::: exercise A family that stops too early {#ex-1-3} ★★★
 On the positive integers take all finite sets and their complements. Prove closure under finite unions and find a countable union outside the family.
 ::: solution nocheck
-A finite union of finite sets is finite. If any member has finite complement, the union has an even smaller or equal complement. However $\bigcup_{n\ge1}\{2n\}$ and its complement are both infinite.
+A finite union of finite sets is finite. If any member has finite complement, the complement of the union is a subset of that finite complement. However $\bigcup_{n\ge1}\{2n\}$ and its complement are both infinite.
 :::
 ::::
 

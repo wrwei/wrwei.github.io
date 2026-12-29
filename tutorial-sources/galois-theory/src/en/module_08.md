@@ -53,7 +53,7 @@ $$
 This constructs $\sqrt d$. If all elements of $K_j$ are individually constructible, so are the elements $a+b\sqrt{d_j}$ of the next field. Induction proves the converse.
 
 ::: theorem Constructibility criterion
-A real number is constructible from zero and one exactly when it belongs to some finite tower of real square-root adjunctions starting at $\mathbb Q$. Degree a power of two is a necessary test. Passing this numerical test alone does not exhibit the required tower.
+A real number is constructible from zero and one exactly when it belongs to some finite tower of real square-root adjunctions starting at $\mathbb Q$. The degree over $\mathbb Q$ must be a power of two. Passing this numerical test alone does not exhibit the required tower.
 :::
 
 In the biquadratic example, the subgroup chain $\{1\}\le\langle s\rangle\le G$ has index two at each step. The correspondence gives the reverse chain $\mathbb Q\subseteq\mathbb Q(\sqrt3)\subseteq\mathbb Q(\sqrt2,\sqrt3)$. Both square roots can be constructed, so all its real field expressions are available.
@@ -77,7 +77,7 @@ same(cos(2*pi/5),cos5)
 
 **Doubling a cube.** A cube of volume twice that of the unit cube needs side $\sqrt[3]2$. Its degree is three by Module 1, so it cannot be constructed. For a square the analogous length is $\sqrt2$, directly available as the diagonal of a unit square.
 
-**Trisecting an angle.** An equilateral triangle gives a constructible $60^\circ$ angle. If its third were constructible, projecting the unit-circle point onto the number line and doubling its coordinate would give $x=2\cos20^\circ$. The triple-angle identity yields $x^3-3x=2\cos60^\circ=1$. The monic cubic $t^3-3t-1$ has no rational root. A reduced rational root must have denominator one by clearing denominators, and its numerator divides one. Neither $1$ nor $-1$ works. Its degree three rules out this trisection. This one counterexample rules out a method for **every** angle. Some angles, such as $90^\circ$, do have constructible thirds.
+**Trisecting an angle.** An equilateral triangle gives a constructible $60^\circ$ angle. If its third were constructible, projecting the unit-circle point onto the number line and doubling its coordinate would give $x=2\cos20^\circ$. The triple-angle identity yields $x^3-3x=2\cos60^\circ=1$. The monic cubic $t^3-3t-1$ has no rational root. A reduced rational root must have denominator one by clearing denominators, and its numerator divides one. Neither $1$ nor $-1$ works, so the cubic is irreducible. Thus $x$ has degree three, ruling out this trisection. This one counterexample rules out a method for **every** angle. Some angles, such as $90^\circ$, do have constructible thirds.
 
 ::: compute Exact checks for two geometric steps
 Check the circle identity on rational data, then test the complete rational-root candidate list for the trisection polynomial.

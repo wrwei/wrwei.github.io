@@ -20,7 +20,7 @@ The expression in parentheses is the kinetic energy $K$. The right side is insta
 $$
 K(t_2)-K(t_1)=\int_{t_1}^{t_2}\mathbf F\cdot\dot{\mathbf r}\,\dd t=W.
 $$
-For a force field depending on position alone this work is the line integral $\int_C\mathbf F\cdot\dd\mathbf r$ along the oriented path. It can depend on the path between the endpoints. For $\mathbf F=(-y,x)$, a unit circle traversed once anticlockwise gives work $2\pi$ because both the field and the unit-speed tangent are $(-\sin t,\cos t)$.
+For a force field depending on position alone this work is the line integral $\int_C\mathbf F\cdot\dd\mathbf r$ along the oriented path. It can depend on the path between the endpoints. For $\mathbf F=(-y,x)$, traverse the circle $\mathbf r(t)=(\cos t,\sin t)$ for $0\le t\le2\pi$. Both the field and the unit tangent are $(-\sin t,\cos t)$, so the work is $2\pi$.
 
 ## A potential accounts for stored energy {#potential}
 
@@ -91,7 +91,7 @@ Angles in the first column are degrees. Close to $180$ degrees the integrand has
 :::: exercise A path-dependent field {#ex-2-1} ★
 For $\mathbf F=(-y,x)$ compute the work from $(0,0)$ to $(1,1)$ along the straight diagonal and along the horizontal segment followed by the vertical one.
 ::: solution
-On $(t,t)$ the integrand is $-t+t=0$. The horizontal part at $y=0$ also gives zero. The vertical part at $x=1$ gives $\int_0^1 1\,\dd y=1$. The two works differ, so the field has no potential on the plane.
+On $(t,t)$ the integrand is $-t+t=0$. The horizontal part at $y=0$ also gives zero. The vertical part at $x=1$ gives $\int_0^1 1\,\dd y=1$. The work depends on the path, so the field has no potential on the plane.
 ```check
 same(Matrix([-t,t]).dot(Matrix([1,1])),0)
 same(integrate(Matrix([-y,1]).dot(Matrix([0,1])),(y,0,1)),1)

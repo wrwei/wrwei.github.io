@@ -305,7 +305,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 | Topic | Where it is taught |
 |---|---|
-| <span data-alias="适用于所有方向的线性近似">Linear approximation in every direction</span> | Multivariable Analysis [1](../multivariable-analysis/module_01_EN.html) |
+| <span data-alias="适用于所有方向的线性近似">Total and directional derivatives</span> | Multivariable Analysis [1](../multivariable-analysis/module_01_EN.html) |
 | <span data-alias="链式法则与线段估计">The chain rule and segment estimates</span> | Multivariable Analysis [2](../multivariable-analysis/module_02_EN.html) |
 | <span data-alias="混合偏导数与泰勒定理">Mixed derivatives and Taylor’s theorem</span> | Multivariable Analysis [3](../multivariable-analysis/module_03_EN.html) |
 | <span data-alias="反函数定理">The inverse function theorem</span> | Multivariable Analysis [4](../multivariable-analysis/module_04_EN.html) |
@@ -338,7 +338,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 |---|---|
 | <span data-alias="σ 代数与测度">Sigma-algebras and measures</span> | Measure Theory [1](../measure-theory/module_01_EN.html), [2](../measure-theory/module_02_EN.html) |
 | <span data-alias="外测度与勒贝格测度">Outer measure and Lebesgue measure</span> | Measure Theory [3](../measure-theory/module_03_EN.html) |
-| <span data-alias="可测函数与几乎处处">Measurable functions and almost everywhere</span> | Measure Theory [4](../measure-theory/module_04_EN.html) |
+| <span data-alias="可测函数与几乎处处">Measurable functions and almost-everywhere statements</span> | Measure Theory [4](../measure-theory/module_04_EN.html) |
 | <span data-alias="勒贝格积分、单调收敛与控制收敛">Lebesgue integrals, monotone and dominated convergence</span> | Measure Theory [5](../measure-theory/module_05_EN.html), [6](../measure-theory/module_06_EN.html) |
 | <span data-alias="乘积测度与累次积分">Product measures and iterated integrals</span> | Measure Theory [7](../measure-theory/module_07_EN.html) |
 | <span data-alias="密度与测度变换">Densities and changes of measure</span> | Measure Theory [8](../measure-theory/module_08_EN.html) |
@@ -426,7 +426,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="主成分分析（PCA）">Principal component analysis (PCA)</span> | Linear Algebra [12](../linear-algebra/module_12_EN.html#pca) · Mathematical Foundations [14](../math/module_14_EN.html#s5), [23](../math/module_23_EN.html#s6) |
 | <span data-alias="矩阵幂、谱半径与稳定性">Matrix powers, spectral radius and stability</span> | Mathematical Foundations [13](../math/module_13_EN.html#s5) · Maths for AI [17](../ai-maths/module_17_EN.html#products) |
 | <span data-alias="随时间传播的梯度与图上的消息传递">Gradients through time and graph message passing</span> | Maths for AI [17](../ai-maths/module_17_EN.html) |
-| <span data-alias="注意力的几何与旋转位置编码">The geometry of attention and rotary positions</span> | Maths for AI [15](../ai-maths/module_15_EN.html) |
+| <span data-alias="注意力的几何与旋转位置编码">Attention and rotary position embeddings</span> | Maths for AI [15](../ai-maths/module_15_EN.html) |
 
 </section>
 
@@ -473,7 +473,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="交织映射与舒尔引理">Intertwiners and Schur’s lemma</span> | Group Representations [3](../group-representations/module_03_EN.html) |
 | <span data-alias="特征标与正交性">Characters and orthogonality</span> | Group Representations [4](../group-representations/module_04_EN.html) |
 | <span data-alias="正则表示与特征标的完备性">The regular representation and completeness</span> | Group Representations [5](../group-representations/module_05_EN.html) |
-| <span data-alias="三角形对称群的特征标表">The triangle character table</span> | Group Representations [6](../group-representations/module_06_EN.html) |
+| <span data-alias="三角形对称群的特征标表">The character table of the symmetric group on three letters</span> | Group Representations [6](../group-representations/module_06_EN.html) |
 | <span data-alias="张量积、对称平方与外平方">Tensor products and squares</span> | Group Representations [7](../group-representations/module_07_EN.html) |
 | <span data-alias="旋转立方体的八个顶点">Eight vertices of a rotating cube</span> | Group Representations [8](../group-representations/module_08_EN.html) |
 
@@ -620,7 +620,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 |---|---|
 | <span data-alias="功、通量与霍奇星算子">Work, flux and the Hodge star</span> | Differential Forms [1](../differential-forms/module_01_EN.html) |
 | <span data-alias="参数化胞腔上的积分">Integrals over parametrised cells</span> | Differential Forms [2](../differential-forms/module_02_EN.html) |
-| <span data-alias="边界与立方体上的斯托克斯公式">Boundaries and cubical Stokes</span> | Differential Forms [3](../differential-forms/module_03_EN.html) |
+| <span data-alias="边界与立方体上的斯托克斯公式">Boundaries and Stokes’ formula on cubes</span> | Differential Forms [3](../differential-forms/module_03_EN.html) |
 | <span data-alias="同伦与庞加莱引理">Homotopies and the Poincaré lemma</span> | Differential Forms [4](../differential-forms/module_04_EN.html) |
 | <span data-alias="周期与德拉姆上同调">Periods and de Rham cohomology</span> | Differential Forms [5](../differential-forms/module_05_EN.html) |
 | <span data-alias="边数据与离散上链">Edge data and discrete cochains</span> | Differential Forms [6](../differential-forms/module_06_EN.html) |
@@ -839,7 +839,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="卷积与傅里叶变换">Convolution and Fourier transforms</span> | Maths for AI [16](../ai-maths/module_16_EN.html) · Control Theory [5](../control/module_05_EN.html#bandwidth) |
 | <span data-alias="马尔可夫决策过程与贝尔曼方程">Markov decision processes and Bellman equations</span> | Reinforcement Learning [2](../rl/module_02_EN.html), [3](../rl/module_03_EN.html) |
 | <span data-alias="策略梯度">Policy gradients</span> | Maths for AI [12](../ai-maths/module_12_EN.html) · Reinforcement Learning [9](../rl/module_09_EN.html) |
-| <span data-alias="PPO、KL 估计与偏好优化">PPO, estimating KL and preference optimisation</span> | Maths for AI [13](../ai-maths/module_13_EN.html), [14](../ai-maths/module_14_EN.html) · Reinforcement Learning [10](../rl/module_10_EN.html) |
+| <span data-alias="PPO、KL 估计与偏好优化">PPO, KL divergence estimation and preference optimisation</span> | Maths for AI [13](../ai-maths/module_13_EN.html), [14](../ai-maths/module_14_EN.html) · Reinforcement Learning [10](../rl/module_10_EN.html) |
 
 </section>
 

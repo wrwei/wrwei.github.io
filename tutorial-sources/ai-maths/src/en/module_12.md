@@ -6,7 +6,7 @@ needs: Modules 1, 4, 5 and 6
 lead: Differentiate an expected reward when the model itself chooses what to sample.
 goals:
   - Derive $\nabla_\theta\mathbb E_{y\sim\pi_\theta}[R(y)]=\mathbb E[R(y)\nabla_\theta\ln\pi_\theta(y)]$ and compute it exactly for a softmax over three answers
-  - Show that subtracting a baseline keeps the estimate unbiased, and measure how much it cuts the variance in an example
+  - Show that subtracting a baseline preserves the expected gradient when the baseline is independent of the sampled answer, and measure how much it cuts the variance in an example
   - Compute group-relative advantages, and say what a group with equal rewards teaches
 ---
 
@@ -63,9 +63,9 @@ same(3*Rational(2,81), Rational(6,81))
 
 In this version of GRPO, we independently sample $G\ge2$ answers to the same prompt, assign rewards $r_1,\dots,r_G$, and standardise within the group when the sample standard deviation $s_r$ is positive.
 $$
-A_i=\frac{r_i-\bar r}{s_r},
+A_i=\frac{r_i-\bar r}{s_r}.
 $$
-Here $\bar r$ is the group mean and $s_r^2=\sum_i(r_i-\bar r)^2/(G-1)$ is the sample variance. It estimates the prompt's expected reward without a value model. When $s_r=0$, define all task advantages to be zero. Then $\sum_i A_i=0$ in every group. Only groups with different rewards contribute a task gradient.
+Here $\bar r$ is the group mean and $s_r^2=\sum_i(r_i-\bar r)^2/(G-1)$ is the sample variance. The group mean $\bar r$ estimates the prompt's expected reward without a separate value model. When $s_r=0$, define all task advantages to be zero. Then $\sum_i A_i=0$ in every group. Only groups with different rewards contribute a task gradient.
 
 The group mean includes answer $i$ itself. However, $r_i-\bar r=\tfrac{G-1}{G}(r_i-\bar r_{-i})$, where $\bar r_{-i}$ is the mean of the other answers and is independent of answer $i$ for a fixed prompt. Before standardisation, this centring scales the expected REINFORCE gradient by $(G-1)/G$. Dividing by $s_r$ can change its direction as well. A smaller spread gives a larger multiplier, but every nonconstant group has $\sum_i A_i^2=G-1$.
 

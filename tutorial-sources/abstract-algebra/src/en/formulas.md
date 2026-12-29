@@ -28,7 +28,7 @@ If $X$ is also finite, [Burnside’s lemma](module_05_EN.html#burnside) counts t
 
 | Rule | Statement and conditions |
 |---|---|
-| [Cancellation](module_06_EN.html#domains) | In a domain, $ax=ay$ with $a\ne0$ gives $x=y$. In a field $ax=b$ then has solution $a^{-1}b$. |
+| [Cancellation](module_06_EN.html#domains) | In a domain, $ax=ay$ with $a\ne0$ gives $x=y$. In a field, $ax=b$ has the unique solution $a^{-1}b$ for $a\ne0$. |
 | [Quotient ring](module_07_EN.html#quotients) | For an ideal $I$, $[a]=[b]$ if and only if $a-b\in I$. Add and multiply representatives, then take the class. |
 | [Polynomial division](module_08_EN.html#division) | Over a field and for $f\ne0$, $p=qf+r$ uniquely with $r=0$ or $\deg r<\deg f$. |
 | [Field criterion](module_08_EN.html#irreducible) | For a field $F$ and $\deg f>0$, $F[t]/(f)$ is a field if and only if $f$ is irreducible over $F$. |

@@ -121,7 +121,7 @@ For a valid pair use the same machine $T$ that ignores its input and accepts aft
 - [x] The language contains the word 01.
 > Membership of one fixed word depends on the language and varies among languages.
 
-? What does the reduction from H to N do on a simulated rejection?
+? What does the machine constructed by the reduction from $H$ to $N$ do when the simulated machine rejects?
 - [ ] Loops forever.
 - [x] Accepts its input.
 - [ ] Rejects its input.

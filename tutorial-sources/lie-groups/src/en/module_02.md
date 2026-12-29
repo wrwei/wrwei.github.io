@@ -22,7 +22,7 @@ Use the operator norm $\|A\|=\sup_{\|v\|=1}\|Av\|$ for the Euclidean vector norm
 
 The map $X\mapsto e^X$ is smooth. For a derivative of order $j$ of $X^k$ in directions of norm at most one, the product rule inserts the $j$ directions into distinct slots in at most $k!/(k-j)!$ ways when $k\ge j$. For $k<j$ it gives zero. After division by $k!$, the norm of a differentiated term is bounded by $R^{k-j}/(k-j)!$ on the ball. The derivative series of each order converges uniformly there, justifying termwise differentiation.
 
-For a fixed $X$, powers of $X$ commute with $X$. Differentiating the scalar time parameter gives
+For a fixed $X$, powers of $X$ commute with $X$. Differentiating with respect to the scalar time parameter gives
 
 $$
 \frac{d}{dt}e^{tX}=Xe^{tX}=e^{tX}X.
@@ -93,7 +93,7 @@ $$
 
 Reversing the order negates the quadratic term. The symmetric step $(I+hX/2)(I+hY)(I+hX/2)$ includes both $h^2XY/2$ and $h^2YX/2$, so its error starts at order three.
 
-Why do small step errors suffice? For either approximation $B_h$, telescope the difference
+Why do small step errors suffice? For any of these approximations $B_h$, telescope the difference
 
 $$
 B_h^n-A_h^n=\sum_{j=0}^{n-1}B_h^{n-1-j}(B_h-A_h)A_h^j.

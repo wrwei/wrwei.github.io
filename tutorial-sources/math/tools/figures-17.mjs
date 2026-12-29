@@ -25,7 +25,7 @@ for(const lang of ['en','zh']){
   body+=`<path d="M${left},235H${left+270}M${left},260V70" stroke="#94a3b8"/><path d="M${points.join('L')}" fill="none" stroke="#c2410c" stroke-width="3"/>`;
   const truePoints=[];for(let i=0;i<=100;i++){const x=i/100;truePoints.push(`${px(x)},${py(x**4)}`);}body+=`<path d="M${truePoints.join('L')}" fill="none" stroke="#2563eb" stroke-width="3"/>`;
   for(const x of [0,.5,1])body+=`<circle cx="${px(x)}" cy="${py(x**4)}" r="5" fill="#1a2e4a"/>`;
-  body+=text(left+135,292,kind==='trap'?(zh?'梯形法的线性插值':'Linear trapezoids'):(zh?'辛普森法的二次插值':'Quadratic Simpson'),21,'middle');
+  body+=text(left+135,292,kind==='trap'?(zh?'梯形法的线性插值':'Trapezoidal rule'):(zh?'辛普森法的二次插值':'Simpson’s rule'),21,'middle');
  }
  body+=text(380,330,zh?'蓝 x⁴；橙插值；二次插值可能低于零。':'Blue x⁴; orange interpolant; the quadratic can dip below zero.',17,'middle');
  write(3,zh?'梯形与辛普森插值':'Trapezoidal and Simpson interpolation',zh?'用函数 x⁴ 在 0、1/2、1 处的三个样本点作分段线性插值或二次插值。二次插值曲线在部分区间上可能低于零。':'Samples at zero, one-half and one use linear or quadratic interpolation of x to the fourth power. The quadratic interpolant can locally dip below zero.',body);

@@ -32,7 +32,7 @@ $$
 v-(i\ j)v=(v_i-v_j)(e_i-e_j)
 $$
 
-lies in $U$. Divide by its nonzero scalar coefficient and use all permutations to get every $e_a-e_b$ with $a\ne b$. Taking $b$ fixed gives a basis for $W$ because the other coordinates determine the last one. Thus $U=W$.
+lies in $U$. Divide by its nonzero scalar coefficient and use all permutations to get every $e_a-e_b$ with $a\ne b$. Fix $b$ and let $a$ range over all other indices. These differences form a basis of $W$ because $v=\sum_{a\ne b}v_a(e_a-e_b)$ for $v\in W$, and the coordinates outside position $b$ determine the coefficients uniquely. Thus $U=W$.
 :::
 
 ## Average a projection {#maschke}

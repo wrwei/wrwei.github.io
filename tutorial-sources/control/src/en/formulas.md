@@ -24,7 +24,7 @@ lead: Keep the conditions beside each equation.
 | Complex pole pair | $s=-\zeta\omega_n\pm j\,\omega_n\sqrt{1-\zeta^2}$; overshoot $e^{-\pi\lvert\operatorname{Re}s\rvert/\operatorname{Im}s}$ | $\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$, no zeros, $0<\zeta<1$, use the pole with $\operatorname{Im}s>0$; $\lvert s\rvert=\omega_n$, and the peak comes at $\pi/\operatorname{Im}s$. |
 | Final-value theorem | $\lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s)$; after a unit step, $G(0)$ | For strictly proper rational $Y$, exactly when every pole of $sY(s)$ has a negative real part. |
 | Feedback loop | $\dfrac{Y}{R}=\dfrac{G}{1+GH}$; closed-loop poles: roots of $d(s)+n(s)$ | Negative feedback; the second for unity feedback with $L=n/d$ in lowest terms. |
-| Routh condition for a cubic | $a_0,a_1,a_2,a_3>0$ and $a_1a_2>a_0a_3$ | $a_0s^3+a_1s^2+a_2s+a_3$; with nonzero first-column entries, sign changes down the Routh array's first column count the roots in the right half-plane. |
+| Routh condition for a cubic | $a_0,a_1,a_2,a_3>0$ and $a_1a_2>a_0a_3$ | For $a_0s^3+a_1s^2+a_2s+a_3$ normalised so $a_0>0$. With nonzero first-column entries, sign changes down the Routh array's first column count the roots in the right half-plane. |
 | PID controller | $C(s)=k_p+\dfrac{k_i}{s}+k_ds=K\Big(1+\dfrac1{T_is}+T_ds\Big)$ | $k_p=K$, $k_i=K/T_i$, $k_d=KT_d$; in practice the derivative is filtered, $k_ds/(T_fs+1)$. |
 | Steady-state error | Unit step: $1/(1+L(0))$ for type 0, 0 for type 1 or more; unit ramp: $1/\lim_{s\to0}sL(s)$ for type 1 | Stable loop; the type is the number of poles of $L$ at $s=0$. |
 | PI on a first-order plant | $k_p=2\zeta\omega_nm-b$, $k_i=\omega_n^2m$ | $P=1/(ms+b)$; with $k_p>0$ the numerator has a zero at $-k_i/k_p$, which can increase overshoot. |
@@ -36,7 +36,7 @@ lead: Keep the conditions beside each equation.
 
 | Quantity | Formula | Conditions |
 |---|---|---|
-| Frequency response | $G(j\omega)=C(j\omega I-A)^{-1}B+D$; $\sin\omega t\mapsto\lvert G(j\omega)\rvert\sin(\omega t+\arg G(j\omega))$ | Stable, linear and time-invariant; the steady answer once the transient $e^{At}(x(0)-X)$ has died away. |
+| Frequency response | $G(j\omega)=C(j\omega I-A)^{-1}B+D$; $\sin\omega t\mapsto\lvert G(j\omega)\rvert\sin(\omega t+\arg G(j\omega))$ | Steady response of a stable linear time-invariant system after the transient has died away. |
 | Phase as a time lag | lag $=-\arg G(j\omega)/\omega$ seconds | $\arg G$ in radians; for the CPU package at $2\pi/60$ rad/s, $57.52°$ is 9.59 s. |
 | Real pole on a Bode plot | Asymptotes at 0 dB below $p$, $-20$ dB per decade above; $-3.01$ dB and $-45°$ at $\omega=p$ | $1/(1+s/p)$, $p>0$; phase $-5.71°$ at $p/10$ and $-84.29°$ at $10p$; a zero is the mirror image. |
 | Second-order peak and bandwidth | $\omega_r=\omega_n\sqrt{1-2\zeta^2}$, $M_r=\dfrac1{2\zeta\sqrt{1-\zeta^2}}$; $\omega_{bw}=\omega_n\sqrt{1-2\zeta^2+\sqrt{(1-2\zeta^2)^2+1}}$ | $\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$; $\omega_n>0$, $\zeta>0$, a resonant peak only for $\zeta<1/\sqrt2$. |
@@ -58,7 +58,7 @@ lead: Keep the conditions beside each equation.
 | Controllability Gramian | $AW+WA^{\mathsf T}=-BB^{\mathsf T}$; limiting minimum input energy from rest to $x$ is $x^{\mathsf T}W^{-1}x$ | $A$ stable, pair controllable, horizon tending to infinity; $W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$. |
 | Observability | $W_o=\begin{bmatrix}C\\CA\\\vdots\\CA^{n-1}\end{bmatrix}$; observable iff $\operatorname{rank}W_o=n$ | $W_o(A,C)=W_c(A^{\mathsf T},C^{\mathsf T})^{\mathsf T}$ (duality). |
 | Ackermann's formula | $K=\begin{bmatrix}0&\cdots&0&1\end{bmatrix}W_c^{-1}\varphi(A)$ | One input, controllable; $\varphi$ the desired characteristic polynomial, whose roots become the eigenvalues of $A-BK$; repeated roots allowed. |
-| Observer | $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$, error $\dot e=(A-LC)e$; $L^{\mathsf T}$ = Ackermann's gain for $(A^{\mathsf T},C^{\mathsf T})$ | Observable, $y=Cx$. the error does not depend on $u$ or $x$; the dual formula needs one output. |
+| Observer | $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$, error $\dot e=(A-LC)e$; $L^{\mathsf T}$ = Ackermann's gain for $(A^{\mathsf T},C^{\mathsf T})$ | Observable, $y=Cx$. The error dynamics are independent of $u$ and $x$. The dual formula needs one output. |
 | Separation principle | $\begin{bmatrix}A-BK&BK\\0&A-LC\end{bmatrix}$ has the eigenvalues of $A-BK$ and of $A-LC$ | Coordinates $(x,e)$ with $u=-K\hat x$; holds in discrete time with $A_d$, $B_d$; promises the poles, not robustness. |
 | Gymnasium's step, linearised | $A_E=I+\tau A$, $B_E=\tau B$ | Exact linearisation of the Euler step $x+\tau f(x,u)$, $\tau=0.02$ s; a hold would give $e^{A\tau}$, differing by up to 0.0032. |
 
@@ -87,5 +87,5 @@ lead: Keep the conditions beside each equation.
 | Served requests from logs | $s_k=\lambda_k+q_{k-1}-q_k=\mu\,n_{k-d}$ | While the queue is positive; fit $b=\mu$ and the dead time $d$ by least squares, $b=\sum n_{k-d}s_k/\sum n_{k-d}^2$. |
 | Sampled queue loop | $L(z)=\mu C(z)z^{-41}/(1-z^{-1})\approx\mu C(s)e^{-40.5s}/s$ | 31 samples from request to service, 10 of metric delay; the running sum leads the integral by half a sample. |
 | PI with delay: phase margin | $\text{PM}=\pi/2-\omega_c\tau-\arctan\big(1/(\omega_cT_i)\big)$ | Integrating plant $\mu e^{-s\tau}/s$, $C=k_p(1+1/(T_is))$; with $\mu k_p\sqrt{1+1/(\omega_cT_i)^2}=\omega_c$. |
-| Integrated error after a load step | $\int e\,dt=\Delta\lambda/(\mu k_i)$ | PI on the queue, arrivals stepping by $\Delta\lambda$, loop settled; 694,694 request-seconds for $\Delta\lambda=30$, $k_i=4.3184\times10^{-6}$. |
+| Integrated error after a load step | $\int e\,dt=\Delta\lambda/(\mu k_i)$ | PI alone, once the loop has settled after a step in arrivals. The example gives 694,694 request-seconds with $\mu=10$, $\Delta\lambda=30$ and $k_i\approx4.3184\times10^{-6}$. |
 | Random-walk filter gain | $p=\tfrac12\big(q_w+\sqrt{q_w^2+4q_wr}\big)$, $K=p/(p+r)$ | Rate $\lambda_{k+1}=\lambda_k+w_k$ read through noise; $K$ depends only on $q_w/r$. |

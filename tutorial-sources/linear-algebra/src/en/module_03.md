@@ -12,7 +12,7 @@ goals:
 
 ## A matrix as a rule for vectors {#maps}
 
-A linear map preserves addition and scalar multiplication. The two properties combine to give $T(a\mathbf u+b\mathbf v)=aT(\mathbf u)+bT(\mathbf v)$. In particular, it sends zero to zero. A matrix with $m$ rows and $n$ columns sends vectors in $\mathbb R^n$ to vectors in $\mathbb R^m$. Its columns say where the coordinate vectors go.
+A linear map preserves addition and scalar multiplication. The two properties combine to give $T(a\mathbf u+b\mathbf v)=aT(\mathbf u)+bT(\mathbf v)$. In particular, it sends zero to zero. A matrix with $m$ rows and $n$ columns sends vectors in $\mathbb R^n$ to vectors in $\mathbb R^m$. Its columns say where the coordinate vectors go. If the columns of $A$ are $\mathbf a_1,\ldots,\mathbf a_n$, then $A\mathbf x=x_1\mathbf a_1+\cdots+x_n\mathbf a_n$.
 
 ::: example Build the matrix of a shear
 Let $T(x,y)=(x+2y,y)$. The first coordinate vector goes to $(1,0)$ and the second to $(2,1)$. The matrix therefore has columns $(1,0)^\mathsf T$ and $(2,1)^\mathsf T$. At $(0,3)$ its output is $(6,3)$, three times the second column.
@@ -28,7 +28,7 @@ Apply a matrix to the square and to $(1,1)^\mathsf T$. Start with the identity, 
 
 ## Composition and transpose {#composition}
 
-To apply $B$ first and $A$ second, form $AB$. Its $j$th column is $A$ applied to column $j$ of $B$. The inner dimensions must agree. If $A$ is $m\times n$ and $B$ is $n\times p$, then $AB$ is $m\times p$.
+To apply $B$ first and $A$ second, form $AB$. Its $j$th column is $A$ applied to column $j$ of $B$. The inner dimensions must agree. If $A$ is $m\times n$ and $B$ is $n\times p$, then $AB$ is $m\times p$. Its entry $(AB)_{ij}=\sum_{k=1}^n A_{ik}B_{kj}$ is the dot product of row $i$ of $A$ with column $j$ of $B$.
 
 The **transpose** swaps rows with columns. For each row $i$ and column $j$ of the transpose,
 
@@ -50,7 +50,7 @@ same((S3*H3).T,H3.T*S3.T)
 
 ## Affine maps {#affine}
 
-A map of the form $A\mathbf x+\mathbf b$ is **affine**. Its translation term moves every output by the same amount. It is linear exactly when $\mathbf b=\mathbf 0$. If coordinates represent points on a map, translating the origin changes positions but keeps every displacement transformed by $A$.
+A map of the form $A\mathbf x+\mathbf b$ is **affine**. Its translation term moves every output by the same amount. It is linear exactly when $\mathbf b=\mathbf 0$. For $F(\mathbf x)=A\mathbf x+\mathbf b$, the translation cancels when we compare two outputs. A displacement $\mathbf h$ becomes $F(\mathbf x+\mathbf h)-F(\mathbf x)=A\mathbf h$.
 
 ::: compute Compare the two products
 ```python

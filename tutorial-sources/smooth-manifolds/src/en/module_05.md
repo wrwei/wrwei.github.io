@@ -128,7 +128,7 @@ same(trigsimp(a*diff(b,t)-b*diff(a,t)),4)
 :::: exercise A square that survives {#ex-5-3} ★★★
 On $\mathbb R^4$ let $\omega=dx^1\wedge dx^2+dx^3\wedge dx^4$. Is $\omega\wedge\omega$ zero?
 ::: solution nocheck
-The two diagonal terms vanish by repeated factors. Swapping the two blocks of degree two requires four swaps of one-forms. The cross terms therefore add, giving twice $dx^1\wedge dx^2\wedge dx^3\wedge dx^4$. Alternating multiplication forces every odd-degree form to have square zero over the reals. Even degrees allow this example.
+The two diagonal terms vanish by repeated factors. Swapping the two blocks of degree two requires four swaps of one-forms. The cross terms therefore add, giving twice $dx^1\wedge dx^2\wedge dx^3\wedge dx^4$. For a form of odd degree, exchanging the two identical factors negates the product. Over the reals this forces its wedge square to vanish. Even degrees allow this example.
 :::
 ::::
 

@@ -72,7 +72,7 @@ A=\frac{\pi^2}8+\frac A4,\qquad A=\frac{\pi^2}6.
 $$
 
 ::: compute Estimate the decay rate of the root mean square
-For $m$ positive odd harmonics, the squared residual is the omitted energy. The decreasing function $g(t)=(2t+1)^{-2}$ bounds the tail sum between $\int_m^\infty g$ and $g(m)+\int_m^\infty g$. Hence $m\norm{q-S_{2m-1}q}_2^2\to2/\pi^2$.
+When we retain the first $m$ positive odd harmonics and their negative-frequency partners, the squared residual is the omitted energy. The decreasing function $g(t)=(2t+1)^{-2}$ bounds the tail sum between $\int_m^\infty g$ and $g(m)+\int_m^\infty g$. Hence $m\norm{q-S_{2m-1}q}_2^2\to2/\pi^2$.
 ```python
 from math import pi, fsum, sqrt
 

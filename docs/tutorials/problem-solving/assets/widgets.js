@@ -239,7 +239,7 @@ experiment('lamp-corners',{
     }
     art+=label(w/2,Y(2)+unit*.5+15,t('Filled = on · Rings = failed test','实心为亮灯 · 橙环表示未通过检验'))
     const moves=chosen.flatMap((v,i)=>v?[i<3?'R'+(i+1):'C'+(i-2)]:[]).join(' ')
-    const summary=failed.length?t('The four ringed lamps contain an odd number of lights. No order of ordinary presses can give this picture.',
+    const summary=failed.length?t('An odd number of the four ringed lamps are lit. No order of ordinary presses can give this picture.',
       '橙环标出的四盏灯中，亮灯数为奇数。只按行列开关无法得到这幅图案。'):
       t('All six corner tests pass. Complement every switch to get the other solution.',
         '六个矩形都通过检验。把每个开关的选择取反，就能得到另一组解。')

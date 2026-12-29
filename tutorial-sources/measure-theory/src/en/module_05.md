@@ -138,7 +138,7 @@ On $[0,1]$, take $f_n=1-1/n$ and $s=f=1$. Then $\{f_n\ge s\}$ is empty at every 
 - [ ] Every term has finite integral.
 - [x] Every term is nonnegative and measurable.
 - [ ] Every term is bounded.
-> Nonnegative partial sums increase, so monotone convergence applies.
+> Adding nonnegative terms makes the partial sums nondecreasing, so monotone convergence applies.
 
 ? How does Fatou’s lemma apply to the shrinking rectangles of area one?
 - [ ] $1\le0$

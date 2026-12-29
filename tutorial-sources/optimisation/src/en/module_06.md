@@ -84,7 +84,7 @@ for tau in (2, 1, 0.1):
 1 [0.422319, 0.422319, 0.155362] 0.861995
 0.1 [0.499989, 0.499989, 2.3e-05] 0.069317
 ```
-As the temperature falls, total probability concentrates on the tied leaders and divides equally between them. The smooth value approaches the common top score. The inequality controls values even at this tie, where the ordinary maximum has no unique gradient.
+As the temperature falls, total probability concentrates on the tied leaders and divides equally between them. The smooth value approaches the common top score. The inequality controls values even at this tie, where the ordinary maximum is not differentiable.
 :::
 
 ## Exercises {#exercises}

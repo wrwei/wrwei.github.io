@@ -12,7 +12,7 @@ goals:
 
 ## Write down the test first {#protocol}
 
-The studio usually records the first 16 minutes, then needs a forecast for the next half hour. A random split of all times might use minute 48 to help predict minute 24. That would be a reasonable interpolation exercise, but the studio does not have the later reading when it makes its forecast. Keep time order. Use the four readings at minutes 4 through 16 to fit or check the candidates and reserve minutes 24, 32, 40 and 48 for comparison.
+The studio usually records the first 16 minutes, then needs a forecast up to minute 48. A random split of all times might use minute 48 to help predict minute 24. That would be a reasonable interpolation exercise, but the studio does not have the later reading when it makes its forecast. Keep time order. Use the four readings at minutes 4 through 16 to fit or check the candidates and reserve minutes 24, 32, 40 and 48 for comparison.
 
 Here are the two candidates. In this hypothetical experiment a separate test of the incoming water, available at the start, suggested a background concentration of 0.30 mg/L. We want to know whether including that background helps. Both models start at 8 mg/L and assume no fading. The sensor has been checked against a clear sample.
 
@@ -86,7 +86,7 @@ same([sum(v) for v in [(-2,2,-2,2),(-2,-2,2,2)]],[0,0])
 ::::
 
 :::: exercise Bracket an observed crossing {#ex-6-3} ★★★
-Suppose a later sample at minute 56 is $0.76$ mg/L and the minute 48 reading is exact. If both samples are exact and the concentration decreases continuously, what interval contains the first crossing? What changes with $\pm0.05$ mg/L measurement error?
+Suppose a later sample at minute 56 reads $0.76$ mg/L. Use this reading and the one at minute 48. If both samples are exact and the concentration decreases continuously, what interval contains the first crossing? What changes with $\pm0.05$ mg/L measurement error?
 ::: solution nocheck
 With exact measurements the crossing lies strictly between 48 and 56 minutes. With bounded error the earlier concentration still exceeds $0.8$, but the later one might be $0.81$. We retain the lower bound of 48 minutes and lose the upper bound of 56.
 :::

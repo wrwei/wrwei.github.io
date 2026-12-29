@@ -46,7 +46,7 @@ for k_ in range(6):
 
 ## Can more records resolve the ambiguity? {#repeat}
 
-For $n$ independent hours with unchanged parameters the joint probability is a product of the same single-hour probabilities. Equal one-hour laws remain equal for every $n$. The [strong law](../measure-probability/module_06_EN.html#truncate) gives $\bar K_n\to r$ almost surely. The sample average identifies the recorded rate with increasing precision. No statistic can tell which of the two physical-rate models above generated the data, even as the number of hours grows.
+For $n$ independent hours with unchanged parameters the joint probability is a product of the same single-hour probabilities. Equal one-hour laws remain equal for every $n$. The [strong law](../measure-probability/module_06_EN.html#truncate) gives $\bar K_n\to r$ almost surely. The sample average estimates the recorded rate with increasing precision. No statistic can tell which of the two physical-rate models above generated the data, even as the number of hours grows.
 
 A **consistent estimator** of $g$ satisfies $P_\theta(\lvert T_n-g(\theta)\rvert>\varepsilon)\to0$ for each fixed $\theta$ and $\varepsilon>0$. Suppose the same sequence were consistent for the physical rate under both models. The probability that $T_n$ lies in $[7,9]$ would tend to one under the first law. The probability that it lies in $[11,13]$ would tend to one under the second law. Since the laws coincide and the intervals are disjoint, their probabilities cannot both tend to one.
 
@@ -123,7 +123,7 @@ same(((x-8)**2+(x-12)**2)/2,(x-10)**2+4)
 ::::
 
 :::: exercise A fixed calibration sample {#ex-1-3} ★★★
-For the two detector parameter pairs, prove that fixing the calibration count of attempts at $m$ prevents consistent estimation of the physical rate at both pairs, even with arbitrarily many independent one-hour records.
+For the two detector parameter pairs, prove that holding the number of calibration attempts fixed at $m$ prevents consistent estimation of the physical rate at both pairs, even with arbitrarily many independent one-hour records.
 ::: solution nocheck
 Consider $C=0$. Under each pair this has a fixed positive probability. Conditional on it the recorded data have the same law by independence. If the unconditional error probability at tolerance one tended to zero under each pair, the conditional error probabilities would also tend to zero, since we divide by a fixed positive event probability. That contradicts the disjoint interval argument above.
 :::

@@ -41,7 +41,7 @@ The positive integers $\N=\{1,2,\ldots\}$ are unbounded above in $\R$.
 :::
 
 ::: proof
-If they were bounded above, let $s=\sup\N$. Take a positive integer $n>s-1$ by the approximation property. Then $n+1>s$ is also a positive integer, contradicting the upper bound. In particular, we can choose $n>1/\varepsilon$.
+Suppose they are bounded above and let $s=\sup\N$. Take a positive integer $n>s-1$ by the approximation property. Then $n+1>s$ is also a positive integer, contradicting the upper bound. In particular, we can choose $n>1/\varepsilon$.
 :::
 
 It follows that **every open interval** $(a,b)$ with $a<b$ **contains a rational number**. Choose $n$ with $1/n<b-a$. Take the smallest integer $m$ strictly greater than $na$. This integer exists because the integers extend beyond $na$ in both directions, so one can search a finite interval of integers. Now $m-1\le na<m$, giving $a<m/n\le a+1/n<b$. Picture a grid with spacing $1/n$ and take the first grid point to the right of $a$.
@@ -110,7 +110,7 @@ Write $s=\sup A$ and $t=\sup B$. Every sum is at most $s+t$. Given $\varepsilon>
 :::: exercise A gap in the rational line {#ex-1-3} ★★★
 Show that $\sqrt2$ is irrational. Deduce that $\{q\in\Q:q\ge0,\ q^2<2\}$ has no least upper bound among the rational numbers.
 ::: solution nocheck
-A reduced fraction $p/q$ with square $2$ would give $p^2=2q^2$, so $p$ is even since odd squares are odd. Writing $p=2k$ gives $q^2=2k^2$, forcing $q$ even too. This contradicts lowest terms. Now any rational below $\sqrt2$ misses a larger member of the set by density, using the interval between $\max(0,q)$ and $\sqrt2$ for a candidate $q$. Any rational above $\sqrt2$ has a smaller rational upper bound between them. Equality is impossible.
+A reduced fraction $p/q$ with square $2$ would give $p^2=2q^2$, so $p$ is even since odd squares are odd. Writing $p=2k$ gives $q^2=2k^2$, forcing $q$ even too. This contradicts the assumption that $p/q$ is in lowest terms. For any rational $u<\sqrt2$, density gives a rational between $\max(0,u)$ and $\sqrt2$. This member of the set exceeds $u$. For any rational $u>\sqrt2$, density gives a smaller rational upper bound between $\sqrt2$ and $u$. Equality is impossible.
 :::
 ::::
 

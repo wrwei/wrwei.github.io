@@ -21,7 +21,7 @@ A bounded sequence in $(0,1)$ has a subsequence convergent in $\R$, but $1/(n+1)
 
 ## Applying a theorem across a corner {#corner}
 
-On $[-1,1]$, $\abs x$ has equal endpoint values. It has no point with derivative zero because the only candidate is a corner. Check differentiability throughout the open interval before applying [Rolle’s theorem](module_06_EN.html#rolle).
+On $[-1,1]$, $\abs x$ has equal endpoint values. Its derivative is $-1$ to the left of zero and $1$ to the right. At zero the derivative does not exist. Check differentiability throughout the open interval before applying [Rolle’s theorem](module_06_EN.html#rolle).
 
 ## Sampling a single grid {#sample}
 

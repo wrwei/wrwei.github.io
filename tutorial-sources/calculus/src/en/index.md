@@ -8,9 +8,8 @@ lead: A complete course from functions and limits to vector calculus. Learn how 
 You remember school algebra: fractions, powers, equations, the graph of a straight line. You have not
 studied calculus, or you studied it long ago and want to understand it properly this time. You may be a
 student, or you may work in computing, engineering or science and meet derivatives, integrals and
-gradients in your work. The series assumes nothing else. If your algebra is rusty, the
-[Optional algebra refresher](../math/module_00_EN.html) of Mathematical Foundations is a good place to
-start.
+gradients in your work. You need no previous calculus. For more practice with algebra, start with the
+[Optional algebra refresher](../math/module_00_EN.html) in Mathematical Foundations.
 
 ## What you will be able to do {#outcomes}
 
@@ -46,7 +45,7 @@ computing examples and separate scripts for exercises that use Python.
 
 ## Going further {#further}
 
-On this site, [Mathematical Foundations for Computer Science and AI](../math/index.html) applies
+On this site, [Mathematical Foundations for Computer Science and AI](../math/index.html) combines
 calculus with linear algebra, probability and optimisation, and
 [AI: From Machine Learning to Large Language Models](../ai/index.html) shows gradients at work in
 machine learning. For more practice, try the free [OpenStax *Calculus* textbooks](https://openstax.org/new-subjects/math-books)

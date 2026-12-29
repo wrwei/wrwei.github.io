@@ -119,7 +119,7 @@ same(M1[::2, :], Matrix([[2, -1, 0, 0], [0, 0, 2, -1]]))
 :::: exercise Scatter a gradient {#ex-16-2} ★★
 For the matrix $M$ of the kernel $(1,0,-1)$ above, compute $M^{\mathsf T}g$ for $g=(1,0,2)$, and say which inputs receive gradient from which outputs.
 ::: solution
-$M^{\mathsf T}g=1\cdot(1,0,-1,0,0)+2\cdot(0,0,1,0,-1)=(1,0,1,0,-2)$. Counting from 0, as the formulas do, output 0 sends its gradient to inputs 0 and 2, and output 2 to inputs 2 and 4; output 1 sends nothing, since $g_1=0$. Input 2 hears from both, with weights $-1$ and $+1$, giving $-1+2=1$.
+$M^{\mathsf T}g=1\cdot(1,0,-1,0,0)+2\cdot(0,0,1,0,-1)=(1,0,1,0,-2)$. Counting from 0, as the formulas do, output 0 sends its gradient to inputs 0 and 2, and output 2 to inputs 2 and 4; output 1 sends nothing, since $g_1=0$. Input 2 receives contributions from both, with weights $-1$ and $+1$, giving $-1+2=1$.
 ```check
 M = Matrix([[1, 0, -1, 0, 0], [0, 1, 0, -1, 0], [0, 0, 1, 0, -1]])
 same(M.T*Matrix([1, 0, 2]), Matrix([1, 0, 1, 0, -2]))

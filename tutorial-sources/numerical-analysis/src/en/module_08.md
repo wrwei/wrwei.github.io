@@ -35,7 +35,7 @@ Initialise $U_j^0=f(jh)$ and fix the two boundary values to zero at every step. 
 
 ## A stability bound from an average {#stability}
 
-For $0\le r\le1/2$, the weights are nonnegative and sum to one. Each new interior value lies between its three old neighbours, including itself. In particular nonnegative initial temperatures remain nonnegative. For the difference $E^n$ between any two numerical solutions satisfying the same zero boundary conditions, linearity gives the identical update. Hence
+For $0\le r\le1/2$, the weights are nonnegative and sum to one. Each new interior value lies between the smallest and largest of the three old values used in its update. In particular nonnegative initial temperatures remain nonnegative. For the difference $E^n$ between any two numerical solutions satisfying the same zero boundary conditions, linearity gives the identical update. Hence
 
 $$
 \|E^{n+1}\|_\infty=\max_j|E_j^{n+1}|
@@ -229,7 +229,7 @@ same(1+2*r-2*r*cos(x),1+4*r*sin(x/2)**2)
 - [ ] Set the boundary equal to the midpoint.
 > The derivation uses only the previous time level on the right.
 
-? What error ratio is expected when $N$ doubles at fixed stable $r$ and the leading spatial-scale error is proportional to $h^2$?
+? What ratio of coarse-grid error to fine-grid error is expected when $N$ doubles at fixed stable $r$ and the leading spatial-scale error is proportional to $h^2$?
 - [ ] 2
 - [ ] 8
 - [x] 4

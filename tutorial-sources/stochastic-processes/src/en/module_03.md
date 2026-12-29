@@ -16,7 +16,7 @@ Imagine a large room of independent copies of the [buffer](module_01_EN.html#mar
 
 A probability row $\pi$ is **invariant** if $\pi P=\pi$. This says all incoming probability flows to state $j$ sum to $\pi_j$. If the chain starts with this distribution, every shifted block of consecutive observations has the same joint law as the original block of the same length. Indeed, the probability of a block starts with the same initial factor $\pi_i$ and then uses the same transition factors. This stronger property of the process is **stationarity**.
 
-A convenient sufficient condition is **detailed balance**, $\pi_iP_{ij}=\pi_jP_{ji}$ for each pair. Sum over $i$ and use the row sum at $j$ to verify invariance. Positive masses also give a path interpretation. Multiply the pairwise identities along a path and cancel interior masses. In stationarity the probability of any path equals the probability of its reverse. Such a chain is **reversible**.
+A convenient sufficient condition is **detailed balance**, $\pi_iP_{ij}=\pi_jP_{ji}$ for each pair. Sum over $i$ and use the row sum at $j$ to verify invariance. Positive masses also give a path interpretation. Multiply the pairwise identities along a path and cancel interior masses. Under detailed balance, starting the chain in its invariant distribution gives every finite path the same probability as its reverse. Such a chain is **reversible**.
 
 ::: example Equal flow across the two links
 For the buffer, balance across $0,1$ gives $\pi_0/2=\pi_1/4$, and across $1,2$ gives $\pi_1/4=\pi_2/2$. Normalisation yields $\pi=(1/4,1/2,1/4)$. The room's expected proportions are unchanged. A stationary buffer can still be predictable. Its probability of being full next given that it is full now is $1/2$, while the marginal probability is $1/4$.
@@ -64,7 +64,7 @@ $$
 
 The positive and negative parts of $\mu-\nu$ have equal mass. Taking the positive coordinates as $A$ proves the second equality. Multiplication by a stochastic matrix cannot increase this distance. Apply the triangle inequality to each output coordinate and sum the row probabilities.
 
-Suppose $K=P^m$ has column minima $b_j=\min_i K_{ij}$ with sum $\alpha>0$. Each row contains the common mass $b$. If $\alpha=1$, the rows coincide. Otherwise remove that mass and divide by $1-\alpha$ to leave a stochastic matrix $R$. For any two starting laws,
+Suppose $K=P^m$ has column minima $b_j=\min_i K_{ij}$ with sum $\alpha>0$. Each row contains the common mass $b$. If $\alpha=1$, the rows coincide and the distance after one block is zero. For $0<\alpha<1$, remove that mass and divide by $1-\alpha$ to leave a stochastic matrix $R$. For any two starting laws,
 
 $$
 d(\mu K,\nu K)=(1-\alpha)d(\mu R,\nu R)\le(1-\alpha)d(\mu,\nu).

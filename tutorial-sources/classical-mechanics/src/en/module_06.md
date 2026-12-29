@@ -102,7 +102,7 @@ for kappa in (0.4, 0.5, 1.0):
 0.5 0.1925 1.5641
 1.0 0.2887 ---
 ```
-The hoop requires more friction than is available, so its entry is left blank. With enough friction the disk beats the hoop by having the smaller $\kappa$.
+The hoop requires more friction than is available, so dashes replace its travel time. With enough friction the disk beats the hoop by having the smaller $\kappa$.
 :::
 
 ::: widget name=rolling-limit

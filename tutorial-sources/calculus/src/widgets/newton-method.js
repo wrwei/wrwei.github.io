@@ -303,12 +303,12 @@ CalcWidgets.register('newton-method', function (root, api) {
       render(); return
     }
     if (isFinite(d) && Math.abs(cur.fx / d) > 1e12) {
-      stop(t('f′(' + N + ') is almost 0: the tangent is almost horizontal, and it meets the x-axis more than 10¹² units away. Choose another x₀.',
+      stop(t('f′(' + N + ') gives a Newton step longer than 10¹² units. Choose another x₀.',
         'f′(' + N + ') 几乎为 0：切线几乎是水平的，它与 x 轴的交点在 10¹² 个单位以外。请换一个 x₀。'), 'bad')
       render(); return
     }
     if (!isFinite(d)) {
-      stop(t('f′(' + N + ') could not be computed (f is not differentiable there, or not defined on both sides): the method cannot continue.',
+      stop(t('f′(' + N + ') could not be computed. Check the domain and differentiability of f at this point.',
         '无法计算 f′(' + N + ')（f 在该点不可导，或在两侧没有定义）：方法无法继续。'), 'bad')
       render(); return
     }
@@ -317,34 +317,34 @@ CalcWidgets.register('newton-method', function (root, api) {
     it.push({ x: nx, fx: fnx })
     if (!isFinite(nx)) { stop(t('The next point is not a finite number: the method cannot continue.', '下一个点不是有限数：方法无法继续。'), 'bad'); render(); return }
     if (!isFinite(fnx)) {
-      stop(t(N1 + ' = ' + fmtX(nx) + ' is outside the domain of f, so f(' + N1 + ') is not defined: Newton\'s method has left the domain and cannot continue.',
+      stop(t(N1 + ' = ' + fmtX(nx) + ' gives no finite value for f. The point may be outside the domain, or the calculation may have overflowed.',
         N1 + ' = ' + fmtX(nx) + ' 不在 f 的定义域内，f(' + N1 + ') 无定义：牛顿法离开了定义域，无法继续。'), 'bad')
       render(); return
     }
     if (fnx === 0) {
-      stop(t('f(' + N1 + ') = 0 in double precision: ' + N1 + ' is a root, and further steps change nothing.',
+      stop(t('f(' + N1 + ') = 0 in double precision: ' + N1 + ' is a numerical root. Check the result if you need an exact root.',
         '在双精度下 f(' + N1 + ') = 0：' + N1 + ' 就是根，再迭代也不会改变。'), 'good')
       render(); return
     }
     if (nx === cur.x) {
-      stop(t(N1 + ' = ' + N + ' in double precision: the method has converged, and further steps change nothing.',
+      stop(t(N1 + ' = ' + N + ' in double precision. The iterates appear to have converged. Check that |f(xₙ)| is small.',
         '在双精度下 ' + N1 + ' = ' + N + '：方法已经收敛，再迭代也不会改变。'), 'good')
       render(); return
     }
     if (Math.abs(nx - cur.x) <= 2 * ulp(cur.x)) {
-      stop(t(N1 + ' and ' + N + ' differ only in their last binary digit: the method has converged as far as double precision allows.',
+      stop(t(N1 + ' and ' + N + ' differ by at most two units in the last place. The iterates appear to have converged in double precision. Check that |f(xₙ)| is small.',
         N1 + ' 与 ' + N + ' 只在最后一位二进制数字上不同：在双精度允许的范围内，方法已经收敛。'), 'good')
       render(); return
     }
     for (var k = 0; k < n; k++) {
       if (it[k].x === nx) {
-        stop(t(N1 + ' = x' + sub(k) + ': the iterates repeat, so Newton\'s method goes round this cycle for ever and never reaches a root.',
+        stop(t(N1 + ' = x' + sub(k) + ': the computed iterates repeat. Further steps at this precision will follow the same cycle.',
           N1 + ' = x' + sub(k) + '：迭代值重复出现，牛顿法会永远在这个循环里打转，到不了根。'), 'bad')
         render(); return
       }
     }
     if (Math.abs(nx) > 1e6) {
-      stop(t('|' + N1 + '| is larger than a million: the iterates have run away from the root.', '|' + N1 + '| 已超过一百万：迭代值跑离了根。'), 'bad')
+      stop(t('|' + N1 + '| is larger than a million. The widget stops here. Try another starting point.', '|' + N1 + '| 已超过一百万：迭代值跑离了根。'), 'bad')
       render(); return
     }
     if (n + 1 >= MAX_STEPS) { stop(t('Stopped after ' + MAX_STEPS + ' steps. Press Reset to start again.', '已迭代 ' + MAX_STEPS + ' 步，停止。按“复位”重新开始。')); render(); return }
@@ -353,7 +353,7 @@ CalcWidgets.register('newton-method', function (root, api) {
     if (m >= 3) {
       var s1 = Math.abs(it[m].x - it[m - 1].x), s2 = Math.abs(it[m - 1].x - it[m - 2].x), s3 = Math.abs(it[m - 2].x - it[m - 3].x)
       if (s1 > s2 && s2 > s3 && Math.abs(it[m].fx) > Math.abs(it[m - 1].fx) && Math.abs(it[m - 1].fx) > Math.abs(it[m - 2].fx)) {
-        say(t('Each step is longer than the one before and |f(xₙ)| keeps growing: the iterates are running away from the root.',
+        say(t('The last three steps have grown in length and |f(xₙ)| is increasing. The iterates may be running away from a root.',
           '每一步都比前一步长，|f(xₙ)| 也不断增大：迭代值正在跑离根。'), 'bad')
         render(); return
       }

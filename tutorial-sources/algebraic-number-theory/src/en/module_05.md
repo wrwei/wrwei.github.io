@@ -3,7 +3,7 @@ title: Ideals as lattices
 part: 2
 minutes: 90
 needs: Integral bases, quotient rings and two-dimensional determinants
-lead: The condition that two coefficients have the same parity defines a grid halfway as dense as the original ring. Show that this grid is an ideal, measure its index and prove it cannot come from one generator.
+lead: The condition that two coefficients have the same parity defines a grid half as dense as the original ring. Show that this grid is an ideal, measure its index and prove it cannot come from one generator.
 goals:
   - Represent a nonzero ideal by a two-vector integer basis
   - Calculate the ideal norm as a lattice index
@@ -79,7 +79,7 @@ Fix $s=\sqrt{-5}$ and consider the additive group $L=\mathbb Z a+\mathbb Z(b+s)$
 The dark points belong to $L$. At $a=3$ try $b=0,1,2$. Predict whether multiplication by $s$ keeps the blue point inside the grid. Does the first generator ever detect a failure?
 :::
 
-Multiplication takes $(x,y)$ to $(-5y,x)$. The first generator goes to $(0,a)$, with remainder zero for every $b$. The second goes to $(-5,b)$ with remainder congruent to $-5-b^2$ modulo $a$. For $a=3,b=0$ the second test fails. For $b=1,2$ it passes, giving two different ideals of index three. Indeed $1+s$ belongs to the first of these two and fails the second membership test. The index alone cannot distinguish the ideals.
+Multiplication takes $(x,y)$ to $(-5y,x)$. The first generator goes to $(0,a)$, with remainder zero for every $b$. The second goes to $(-5,b)$ with remainder congruent to $-5-b^2$ modulo $a$. For $a=3,b=0$ the second test fails. For $b=1,2$ it passes, giving two different ideals of index three. Indeed $1+s$ belongs to the ideal with $b=1$ but fails the membership test for $b=2$. The index alone cannot distinguish the ideals.
 
 ::: compute A fundamental set of representatives
 Reduce coordinates using the two divisions. Compare $P$ with the scaled ideal $2P$ whose basis is $4,2+2s$.

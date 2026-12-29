@@ -18,7 +18,7 @@ experiment('strip-influence',{
     art+=dot(X(x),Y(10+2*x+d),5,teal,'white')
     for(let j=-2;j<=12;j+=2)art+=label(X(j),238,String(j),'middle',muted,11)
     art+=label(w/2,259,t('Centred time x','中心化时间 x'),'middle',ink)
-    const summary=t('The new strip has force '+(10+2*x+d)+' N. Predicting it without this strip gives error '+d+' N.',
+    const summary=t('The new strip has force '+(10+2*x+d)+' N. The prediction error from the original line is '+d+' N.',
       '新增胶带的剥离力为 '+(10+2*x+d)+' 牛顿。将它留出后的预测误差为 '+d+' 牛顿。')
     return {height:271,art,summary,
       alt:t('The five original measurements, added point and both lines. ',

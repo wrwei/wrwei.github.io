@@ -20,7 +20,7 @@ If both dimensions are even, counting lit lamps modulo 2 settles this. Each move
 An invariant is a quantity that has the same value before and after every allowed move. Different values rule out a path between two states. Equal values leave the question open until we prove a converse.
 :::
 
-Choose any two rows and any two columns. A switch touches zero or two of the four corners. Flipping two lamps changes their number lit by $-2,0$ or $2$. Thus the corners of **every** rectangle must have an even number lit. A single lit lamp violates this on any rectangle containing it as a corner.
+Choose any two rows and any two columns. A switch touches zero or two of the four corners. Flipping two lamps changes the number of lit corners by $-2,0$ or $2$. Thus the corners of **every** rectangle must have an even number lit. A single lit lamp violates this on any rectangle containing it as a corner.
 
 ## Build a pattern from its border {#border}
 

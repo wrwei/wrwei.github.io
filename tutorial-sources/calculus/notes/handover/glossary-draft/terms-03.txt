@@ -34,7 +34,7 @@ A way to prove a statement $P(n)$ for every whole number $n \ge 1$: prove the ba
 
 ## base case
 links: ex5.10 9.2#power-sums
-The first step of a proof by induction: the statement for $n = 1$.
+The statement you prove directly for the starting index of an induction, often $n = 0$ or $n = 1$.
 
 ## inductive step
 links: ex5.10 9.2#power-sums
@@ -54,7 +54,7 @@ The midpoint sum $M_n = \sum_{i=1}^{n} f(\bar x_i)\,\Delta x$, with $n$ equal su
 
 ## Riemann sum
 links: 9.3#riemann-sums 9.4#definite-integral 19.1#double-integrals
-$\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i$, for a partition of $[a, b]$ with widths $\Delta x_i$ and a sample point $x_i^*$ in each subinterval: a total of rectangles. The left, right and midpoint sums are Riemann sums; double and triple Riemann sums add up boxes.
+$\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i$, for a partition of $[a, b]$ with widths $\Delta x_i$ and a sample point $x_i^*$ in each subinterval: a sum of signed rectangle areas. Double and triple Riemann sums weight each sampled value by area and volume respectively.
 
 ## partition
 links: 9.4#definite-integral
@@ -90,11 +90,11 @@ The area between a graph and the $x$-axis with every part counted as positive: t
 
 ## displacement
 links: 9.4#signed-area 10.6#net-change-theorem 16.4#arithmetic
-The net change in position, $s(b) - s(a) = \int_a^b v(t)\,dt$. In space, the vector from where something starts to where it ends.
+For continuous velocity $v$ on a line, the net change in position is $s(b) - s(a) = \int_a^b v(t)\,dt$. In space, the vector from where something starts to where it ends.
 
 ## distance travelled
 links: 9.4#signed-area
-$\int_a^b \abs{v(t)}\,dt$: the distance a moving object covers, with every movement counted as positive.
+$\int_a^b \abs{v(t)}\,dt$: the distance covered on a line with continuous velocity $v$, counting movement in either direction as positive.
 
 ## additivity over intervals
 links: 9.5#properties 10.3#area-function
@@ -106,7 +106,7 @@ For $a < b$ and integrable $f$ and $g$: if $f \le g$ on $[a, b]$, then $\int_a^b
 
 ## average value
 links: 9.7#average 19.2#iterated
-The average value of $f$ on $[a, b]$, where $a < b$, is $f_{\text{avg}} = \dfrac{1}{b - a}\int_a^b f(x)\,dx$. On a rectangle $R$ it is $\dfrac{1}{A(R)}\iint_R f\,dA$.
+The average value of an integrable function $f$ on $[a, b]$, where $a < b$, is $f_{\text{avg}} = \dfrac{1}{b - a}\int_a^b f(x)\,dx$. On a rectangle $R$ it is $\dfrac{1}{A(R)}\iint_R f\,dA$.
 
 ## Mean Value Theorem for integrals
 links: 9.7#average
@@ -238,11 +238,11 @@ $T_n = \dfrac{\Delta x}{2}\big[f(x_0) + 2f(x_1) + \dots + 2f(x_{n-1}) + f(x_n)\b
 
 ## Simpson's rule
 links: 11.7#simpson
-$S_n = \dfrac{\Delta x}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + \dots + 4f(x_{n-1}) + f(x_n)\big]$, for even $n$. It is exact for polynomials of degree at most 3, and if $f^{(4)}$ is continuous and $\abs{f^{(4)}} \le K$ on $[a, b]$, its error is at most $\dfrac{K(b - a)^5}{180n^4}$.
+$S_n = \dfrac{\Delta x}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + \dots + 4f(x_{n-1}) + f(x_n)\big]$, for $n$ equal subintervals of width $\Delta x=(b-a)/n$, with $n$ positive and even. It is exact for polynomials of degree at most 3, and if $f^{(4)}$ is continuous and $\abs{f^{(4)}} \le K$ on $[a, b]$, its error is at most $\dfrac{K(b - a)^5}{180n^4}$.
 
 ## adaptive rule
 links: 11.7#which-rule
-A numerical integration rule that keeps halving the subintervals only where the integrand changes fast, as library routines do.
+A numerical integration rule that refines the partition where the estimated local error is too large.
 
 ## density
 links: 12.1#method 19.5#mass
@@ -266,7 +266,7 @@ The solid swept out when a region of the plane rotates about a line in that plan
 
 ## disc method
 links: 12.3#washers
-The volume of the solid swept out when the region under $y = f(x) \ge 0$, $a \le x \le b$, rotates about the $x$-axis: $V = \pi\int_a^b f(x)^2\,dx$, adding discs of radius $f(x)$.
+The volume of the solid swept out when the region under a continuous graph $y = f(x) \ge 0$, $a \le x \le b$, rotates about the $x$-axis: $V = \pi\int_a^b f(x)^2\,dx$, adding discs of radius $f(x)$.
 
 ## washer
 links: 12.3#washers
@@ -282,23 +282,23 @@ A thin tube of radius $x$, height $f(x)$ and thickness $\Delta x$, swept out whe
 
 ## shell method
 links: 12.4#shells
-When the region under the graph of a continuous $f \ge 0$, for $0 \le a \le x \le b$, rotates about the $y$-axis, the solid has volume $V = 2\pi\int_a^b x\,f(x)\,dx$; in general $2\pi\int (\text{radius})(\text{height})\,dx$.
+When the region under the graph of a continuous $f \ge 0$, for $0 \le a \le x \le b$, rotates about the $y$-axis, the solid has volume $V = 2\pi\int_a^b x\,f(x)\,dx$; in general $2\pi\int (\text{radius})(\text{height})\,dx$ for vertical strips on one side of a vertical axis.
 
 ## arc length
 links: 12.5#arc-length 16.2#arc-length 16.8#integrals
-The length of a curve: the limit of the lengths of inscribed polygons, if it exists. For $y = f(x)$ with $f'$ continuous on $[a, b]$, $L = \int_a^b \sqrt{1 + f'(x)^2}\,dx$; for a path, $\int_a^b \norm{\vb{r}'(t)}\,dt$.
+The length of a curve, obtained as the limit of the lengths of inscribed polygonal paths as the partition gets finer. For $y = f(x)$ with $f'$ continuous on $[a, b]$, $L = \int_a^b \sqrt{1 + f'(x)^2}\,dx$; for a continuously differentiable path $\vb{r}$, $\int_a^b \norm{\vb{r}'(t)}\,dt$.
 
 ## work
 links: 12.6#work 16.5#dot 20.2#work
-A constant force $F$ acting through a distance $d$ does work $W = Fd$; a continuous force $F(x)$ moving an object along a line from $a$ to $b$ does work $\int_a^b F(x)\,dx$. For a force vector, $W = \vb{F}\cdot\vb{D}$, and along a curve the line integral $\int_C \vb{F}\cdot d\vb{r}$.
+A constant force $F$ acting in the direction of motion over a distance $d$ does work $W = Fd$; a continuous force $F(x)$ moving an object along a line from $a$ to $b$ does work $\int_a^b F(x)\,dx$. For a constant force vector and displacement $\vb{D}$, $W = \vb{F}\cdot\vb{D}$. In general, $W=\int_C \vb{F}\cdot d\vb{r}$.
 
 ## joule
 links: 12.6#work 16.5#work
-The unit of work and energy: a force of 1 newton acting through 1 metre does 1 joule (J) of work.
+The unit of work and energy. A force of 1 newton does 1 joule (J) of work when its point of application moves 1 metre in the direction of the force.
 
 ## Hooke's law
 links: 12.6#work 13.8#second-order
-A spring stretched $x$ metres beyond its natural length pulls back with a force proportional to $x$: $F(x) = kx$, where the spring constant $k > 0$ is measured in N/m.
+The restoring force of an ideal spring is $-kx$ for displacement $x$ from its natural length. The force needed to hold the spring there is $kx$. The spring constant $k>0$ is measured in N/m.
 
 ## spring constant
 links: 12.6#work
@@ -339,11 +339,11 @@ If $f$ and $g$ are continuous and positive with $f(x)/g(x) \to L$ as $x \to \inf
 
 ## Gabriel's horn
 links: 12.8#gabriel
-The solid swept out when the graph of $y = 1/x$, $x \ge 1$, rotates about the $x$-axis: its volume is finite ($\pi$), but its surface area is infinite.
+The solid swept out when the region $0 \le y \le 1/x$, $x \ge 1$, rotates about the $x$-axis: its volume is finite ($\pi$), but its surface area is infinite.
 
 ## probability
 links: 12.9#densities
-The probability of an event, $P(\text{event})$, is a number from 0 to 1: the fraction of the time the event happens in a long run of repetitions. 1 means certain.
+The probability of an event is a number from 0 to 1. In independent repetitions under the same conditions, the fraction of trials in which the event occurs tends towards its probability. An event with probability 1 is said to occur almost surely.
 
 ## random variable
 links: 12.9#densities 19.5#joint-densities
@@ -355,7 +355,7 @@ A function $f$ with $f(x) \ge 0$ for every $x$ and $\int_{-\infty}^{\infty} f(x)
 
 ## uniform density
 links: 12.9#densities
-The density on $[0, 1]$ equal to 1 there and 0 elsewhere: for $0 \le a \le b \le 1$, $P(a \le X \le b) = b - a$.
+A probability density that is constant on its interval and zero elsewhere. On $[u,v]$ with $u<v$, the constant is $1/(v-u)$. On $[0,1]$ this gives $P(a\le X\le b)=b-a$ for $0\le a\le b\le1$.
 
 ## expected value
 links: 12.9#expected-value
@@ -363,7 +363,7 @@ The expected value, or mean, of a random variable $X$ with density $f$ is $\mu =
 
 ## exponential distribution
 links: 12.9#exponential-distribution
-The density $f(x) = \lambda e^{-\lambda x}$ for $x \ge 0$ and 0 for $x < 0$, with rate $\lambda > 0$: a model for the waiting time for events that happen at random, at a steady average rate $\lambda$. Its mean is $1/\lambda$, and it has no memory: $P(X > s + t \mid X > s) = P(X > t)$.
+The density $f(x) = \lambda e^{-\lambda x}$ for $x \ge 0$ and 0 for $x < 0$, with rate $\lambda > 0$: a model for the waiting time for events that happen at random, at a constant average rate $\lambda$ with independent arrivals. Its mean is $1/\lambda$. The memoryless property says that for $s,t\ge0$, $P(X > s + t \mid X > s) = P(X > t)$.
 
 ## conditional probability
 links: 12.9#exponential-distribution
@@ -419,7 +419,7 @@ If $F$ and $F_y$ are continuous on an open rectangle containing $(t_0, y_0)$, th
 
 ## blow up
 links: 13.1#existence
-A solution blows up when it grows without bound as $t$ approaches a finite time: $y = 1/(1 - t)$, the solution of $y' = y^2$, $y(0) = 1$, blows up as $t \to 1$.
+A solution blows up when it grows without bound as $t$ approaches a finite time: $y = 1/(1 - t)$, the solution of $y' = y^2$, $y(0) = 1$, blows up as $t \to 1^-$.
 
 ## model
 links: 13.2#models
@@ -431,7 +431,7 @@ The rate at which an object's temperature $T$ changes is proportional to its dif
 
 ## terminal velocity
 links: 13.2#models
-The constant speed $v_T = mg/c$ at which a body falling with air resistance $cv$ stops speeding up: its weight $mg$ and the resistance balance.
+For a body falling under gravity with linear drag of magnitude $cv$, $c>0$, weight and drag balance at the downward velocity $v_T=mg/c$. A body dropped from rest approaches it as time increases.
 
 ## direction field
 links: 13.3#direction-fields
@@ -447,20 +447,20 @@ A differential equation $y' = f(y)$ whose right side does not depend on $t$.
 
 ## equilibrium solution
 links: 13.3#equilibria
-A constant solution $y = y^*$ of $y' = f(y)$: a number with $f(y^*) = 0$. It is stable if every solution that starts close enough to it approaches it as $t \to \infty$, and unstable if some solutions that start as close to it as you like move away. If $f'$ is continuous, $f'(y^*) < 0$ makes it stable and $f'(y^*) > 0$ unstable.
+A constant solution $y = y^*$ of $y' = f(y)$: a number with $f(y^*) = 0$. Stability means sufficiently close starts stay as close as prescribed for all future time. Asymptotic stability also requires convergence to the equilibrium. If $f'$ is continuous, $f'(y^*) < 0$ makes it asymptotically stable and $f'(y^*) > 0$ unstable.
 
 ## phase line
 links: 13.3#equilibria
-A sketch of the $y$-axis with arrows, up where $f > 0$ and down where $f < 0$, which shows where every solution of $y' = f(y)$ goes.
+A sketch of the $y$-axis with arrows, up where $f > 0$ and down where $f < 0$, which shows the local direction of motion for $y' = f(y)$.
 
 ## Euler's method
 links: 13.4#euler 13.4#euler-error
-A numerical method for $y' = F(t, y)$, $y(t_0) = y_0$: with a step size $h > 0$, compute $t_{n+1} = t_n + h$ and $y_{n+1} = y_n + h\,F(t_n, y_n)$, following the direction field in straight steps. It has order 1: its error at a fixed time is $O(h)$.
+A numerical method for $y' = F(t, y)$, $y(t_0) = y_0$: with a step size $h > 0$, compute $t_{n+1} = t_n + h$ and $y_{n+1} = y_n + h\,F(t_n, y_n)$, following the direction field in straight steps. If the solution has bounded second derivative and $F$ is uniformly Lipschitz in $y$ nearby, the error at a fixed grid time on that interval is $O(h)$.
 
 ## Runge–Kutta method (RK4)
 sort: Runge Kutta method
 links: 13.4#rk4
-The classical fourth-order method for $y' = F(t, y)$: each step averages four slopes, $y_{n+1} = y_n + \tfrac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4)$. Its error at a fixed time is $O(h^4)$.
+The classical fourth-order method for $y' = F(t, y)$: each step averages four slopes, $y_{n+1} = y_n + \tfrac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4)$. For sufficiently smooth $F$, its error at a fixed time is $O(h^4)$.
 
 ## stiff
 links: 13.4#rk4
@@ -468,7 +468,7 @@ A differential equation with fast-decaying parts, which force ordinary methods t
 
 ## separable equation
 links: 13.5#separable
-A first-order equation that can be written $y' = g(t)\,h(y)$. Separating the variables, $\int \dfrac{dy}{h(y)} = \int g(t)\,dt$, gives its solutions where $h \ne 0$.
+A first-order equation that can be written $y' = g(t)\,h(y)$. For continuous $g$ and $h$, separating the variables, $\int \dfrac{dy}{h(y)} = \int g(t)\,dt$, gives its solutions where $h \ne 0$.
 
 ## time constant
 links: 13.5#cooling 13.7#linear
@@ -476,7 +476,7 @@ For $y' = -k(y - A)$ with $k > 0$, the time $1/k$ in which the distance from the
 
 ## logistic equation
 links: 13.6#logistic
-$y' = ry\Big(1 - \dfrac{y}{K}\Big)$, with constants $r > 0$ and $K > 0$: growth that is nearly exponential while $y$ is small and slows to 0 as $y$ approaches the carrying capacity $K$. Its solutions, $y = \dfrac{K}{1 + \frac{K - y_0}{y_0}e^{-rt}}$, trace S-shaped logistic curves.
+$y' = ry\Big(1 - \dfrac{y}{K}\Big)$, with constants $r > 0$ and $K > 0$: growth that is nearly exponential while $y$ is small and slows to 0 as $y$ approaches the carrying capacity $K$. For $y(0)=y_0>0$ and $t\ge0$, the solution is $y = \dfrac{K}{1 + \frac{K - y_0}{y_0}e^{-rt}}$. If $y_0=0$, the solution is $y=0$. For $0<y_0<K$, the full curve is S-shaped.
 
 ## carrying capacity
 links: 13.6#logistic
@@ -504,7 +504,7 @@ If $y_1$ and $y_2$ solve $ay'' + by' + cy = 0$, so does $C_1y_1 + C_2y_2$ for al
 
 ## characteristic equation
 links: 13.8#second-order
-$ar^2 + br + c = 0$, the equation for the numbers $r$ that make $y = e^{rt}$ a solution of $ay'' + by' + cy = 0$. Two real roots give the solutions $C_1e^{r_1t} + C_2e^{r_2t}$, one root gives $(C_1 + C_2t)e^{rt}$, and no real roots give $e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)$ with $\alpha = -\dfrac{b}{2a}$ and $\beta = \dfrac{\sqrt{4ac - b^2}}{2a}$.
+For real constants $a,b,c$ with $a\ne0$, the equation $ar^2 + br + c = 0$ determines the values of $r$ for which $y = e^{rt}$ solves $ay'' + by' + cy = 0$. Two real roots give the solutions $C_1e^{r_1t} + C_2e^{r_2t}$, one root gives $(C_1 + C_2t)e^{rt}$, and no real roots give $e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)$ with $\alpha = -\dfrac{b}{2a}$ and $\beta = \dfrac{\sqrt{4ac - b^2}}{2a}$.
 
 ## simple harmonic motion
 links: 13.8#second-order
@@ -512,7 +512,7 @@ The undamped oscillation $x = C_1\cos\omega t + C_2\sin\omega t$, with $\omega =
 
 ## damping
 links: 13.8#second-order
-A resisting force $-cx'$ proportional to the velocity, with damping constant $c \ge 0$. A mass on a spring is overdamped if $c^2 > 4mk$, critically damped if $c^2 = 4mk$ (neither oscillates), and underdamped if $c^2 < 4mk$ (it oscillates with shrinking size).
+A resisting force $-cx'$ proportional to the velocity, with damping constant $c \ge 0$. A mass on a spring is overdamped if $c^2 > 4mk$, critically damped if $c^2 = 4mk$ (neither oscillates), and underdamped if $0 < c^2 < 4mk$ (oscillations decay). When $c=0$, the motion is undamped.
 
 ## quadrature
 links: 11.7#numerical

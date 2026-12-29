@@ -123,7 +123,7 @@ for n in (4,8,16,32,64,128):
 
 ## Report the evidence {#report}
 
-The uniform errors drop by about four under bisection. For $\rho=1+x$ the last eigenvalue differences are approximately $0.00402$ and $0.00101$, also consistent with a quadratic leading error. The finest angular frequency estimate is about $2.55905$. The peak near $0.52$ lies to the right of the midpoint, though a nodal peak is limited by the mesh resolution.
+For the uniform string, each bisection reduces the eigenvalue error by a factor of about four. For $\rho=1+x$ the last eigenvalue differences are approximately $0.00402$ and $0.00101$, also consistent with a quadratic leading error. The finest angular frequency estimate is about $2.55905$. The peak near $0.52$ lies to the right of the midpoint, though a nodal peak is limited by the mesh resolution.
 
 Module 7 obtained $6.5484587$ with two sine modes. That is a tighter upper estimate than $6.5487303$ at $128$ elements. There is no contradiction with monotonicity because neither trial space contains the other. Extending the loop to $256$ and $512$ elements gives $6.5484791$ and $6.5484162$, so the piecewise linear family eventually improves on the sine trial.
 

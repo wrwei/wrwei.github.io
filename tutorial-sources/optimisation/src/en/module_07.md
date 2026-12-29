@@ -20,7 +20,7 @@ f(x)=\tfrac12\|Ax-b\|_2^2,\quad
 g(x)=\lambda\|x\|_1=\lambda\sum_j |x_j|.
 $$
 
-This is a sum of residual squares with a factor of one half. A mean loss would give a different trade-off at the same $\lambda$. The function is continuous and tends to infinity as $\|x\|_2$ grows, since $\|x\|_1\ge\|x\|_2$. A minimiser therefore exists by restricting the search to a sufficiently large ball. Identical columns can still make the minimiser nonunique.
+The loss $f$ is half the sum of squared residuals. A mean loss would give a different trade-off at the same $\lambda$. The function is continuous and tends to infinity as $\|x\|_2$ grows, since $\|x\|_1\ge\|x\|_2$. A minimiser therefore exists by restricting the search to a sufficiently large ball. Identical columns can still make the minimiser nonunique.
 
 For the smooth part, $\nabla f(x)=A^\top(Ax-b)$. The second term has corners wherever a coefficient is zero. A method that simply differentiates absolute value away from zero still needs a rule at precisely the points we most want to reach.
 
@@ -152,7 +152,7 @@ Put $s=x_1+x_2$. The triangle inequality gives $\|x\|_1\ge|s|$, attained when th
 ? Why keep $g$ exact inside the step?
 - [ ] It makes the entire objective differentiable
 - [ ] It removes the need to check the step size
-- [x] Its corner can be solved by a scalar minimisation
+- [x] Each coordinate can be minimised exactly, even at the corner
 > The quadratic model applies to the smooth term. The absolute values are handled by the proximal map.
 
 ? Which check makes $D(u)$ a lower bound here?

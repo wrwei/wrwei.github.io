@@ -48,7 +48,7 @@ The reflected straight route spans 12 horizontally and $3+6=9$ vertically, so it
 
 ## Only part of the bank is open {#constraint}
 
-Suppose the accessible segment starts at position 7 and ends at 11, including both endpoints. The crossing at 4 is unavailable. How do we know the closest endpoint, 7, is optimal? A sketch of a longer path proves little about the other infinitely many choices.
+Suppose the accessible segment starts at position 7 and ends at 11, including both endpoints. The crossing at 4 is unavailable. How do we know the closest endpoint, 7, is optimal? Comparing a few routes leaves infinitely many other choices unchecked.
 
 ::: proof
 Take two stops $P,Q$ on the same side of $P_*$ along the line, with $P$ strictly between $P_*$ and $Q$. Consider the triangle $A'QB$. Its base $A'B$ contains $P_*$, so $P$ is inside it. Continue the ray $A'P$ to meet $QB$ at $X$. Then

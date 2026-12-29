@@ -62,7 +62,7 @@ $$
 
 The left side increases to $E[T]$ by monotone convergence. The square on the right is bounded by $L^2$. Thus $E[T]=L^2(i/L)-i^2=i(L-i)$. This recovers both formulas from Module 2 without solving recurrences.
 
-**Remove the lower wall.** Return to the opening proposal, starting at zero and letting $T$ be the first time $S_T=1$. We have $E[S_{T\wedge n}]=0$ at every finite deadline but $E[S_T]=1$. In fact,
+**Remove the lower wall.** Return to the opening proposal, starting at zero and setting $T=\inf\{n\ge0:S_n=1\}$. We have $E[S_{T\wedge n}]=0$ at every finite deadline but $E[S_T]=1$. In fact,
 
 $$
 E[S_n\mathbf1\{T>n\}]=-P(T\le n)\longrightarrow-1.
@@ -115,7 +115,7 @@ for n in range(1, 101):
 50 0.03759
 100 0.04089
 ```
-The probability rises with the deadline. The threshold may be overshot, and the surviving paths still carry positive likelihood ratios. Each effect can make the bound strict. Try changing the threshold and its matching assertion together.
+Extending the deadline cannot decrease the crossing probability. The threshold may be overshot, and the surviving paths still carry positive likelihood ratios. Each effect can make the bound strict. Try changing the threshold and its matching assertion together.
 :::
 
 ## What does checking more often buy? {#tradeoff}
@@ -138,7 +138,7 @@ For an indefinite run started under the alternative, the strong law gives $\log 
 ## Exercises {#exercises}
 
 :::: exercise A predictable stake {#ex-6-1} ★
-For a fair walk with independent signs, let $H_k$ be chosen by time $k-1$ with $\lvert H_k\rvert\le2$. Show that $G_n=\sum_{k=1}^n H_k\xi_k$ is a martingale. What if $H_k=\xi_k$?
+For a fair walk with independent signs, choose $H_k$ using only the signs observed by time $k-1$, with $\lvert H_k\rvert\le2$. Show that $G_n=\sum_{k=1}^n H_k\xi_k$ is a martingale. What if $H_k=\xi_k$?
 ::: solution nocheck
 The bounded stakes give integrability at each time. By conditioning, $E[H_k\xi_k\mid\mathcal F_{k-1}]=H_k E[\xi_k\mid\mathcal F_{k-1}]=0$. Choosing after seeing the sign gives $H_k\xi_k=1$ and $G_n=n$. The stake then uses information unavailable at the decision time.
 :::

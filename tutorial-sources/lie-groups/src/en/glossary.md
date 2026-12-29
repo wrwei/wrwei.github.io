@@ -24,7 +24,7 @@ lead: Use the notation to identify whether a quantity is a group element, a gene
 |---|---|---|
 | Lie bracket | 李括号 | For matrices the difference $XY-YX$. |
 | Adjoint action | 伴随作用 | The derivative of group conjugation at the identity, acting on generators. |
-| Hat map | 帽映射 | Identifies a vector with its matrix of left cross multiplication. |
+| Hat map | 帽映射 | Sends a vector $u$ to the matrix of the map $v\mapsto u\times v$. |
 | Unit quaternion | 单位四元数 | A quaternion of norm one, representing a rotation by conjugation. |
 | Double cover | 二重覆叠 | A covering with two sheets over each sufficiently small neighbourhood. |
 | Orbit | 轨道 | All images of a chosen point under a group action. |

@@ -12,7 +12,7 @@ goals:
 
 ## One price per letter {#words}
 
-An archive labels boxes with finite words in an alphabet $X$. Each letter carries a nonnegative integer processing time. The empty word takes zero time, and concatenating two labels adds their times. Once the times for single letters are fixed, there is no freedom left. A label $aba$ must cost twice the cost of $a$ plus the cost of $b$.
+An archive labels boxes with finite words in an alphabet $X$. Each letter carries a nonnegative integer processing time. The empty word takes zero time, and concatenating two labels adds their times. Once the times for single letters are fixed, there is no freedom left. Processing $aba$ takes twice the time for $a$ plus the time for $b$.
 
 Replace addition by the operation of any **monoid** $M$, with identity $e_M$. A **monoid homomorphism** preserves the operation and identity. Write $\mathbf{Mon}$ for monoids with these maps. Their identity functions and composites still preserve both, giving a category. The **forgetful functor** $U:\mathbf{Mon}\to\mathbf{Set}$ takes each monoid to its underlying set and each homomorphism to its underlying function.
 
@@ -148,7 +148,7 @@ For every $T$ the left side is contained in $T$ exactly when both $S_i\subseteq 
 ## Check yourself {#quiz}
 
 ```quiz
-? What must a monoid homomorphism do to the empty word?
+? What must a homomorphism from a free monoid send the empty word to?
 - [x] The target identity
 - [ ] An arbitrary generator
 - [ ] An element chosen separately for each word
@@ -160,7 +160,7 @@ For every $T$ the left side is contained in $T$ exactly when both $S_i\subseteq 
 - [x] $\mathcal D(LX,M)\cong\mathcal C(X,UM)$
 > The left adjoint acts on the source on the left side. The right adjoint acts on the target on the right side.
 
-? For which $S$ does $\forall_f S$ include a point with empty fibre?
+? Suppose $y$ has empty fibre. For which $S$ does $y$ belong to $\forall_f S$?
 - [ ] Only $S=X$
 - [x] Every $S$
 - [ ] No $S$

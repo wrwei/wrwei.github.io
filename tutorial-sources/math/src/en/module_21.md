@@ -4,11 +4,11 @@ A classifier flags 90% of the records it ought to find. You pick a flagged recor
 
 **Before you start**
 
-Recall the meanings of union, intersection and complement from [Module 03](module_03_EN.html#s1). In [Module 05](module_05_EN.html#s1) counting relied on a choice of equally likely outcomes. Here we make that choice explicit and also work with unequal weights. The examples use invented rates. The labs use the Python standard library, exact fractions and a seeded generator.
+Recall the meanings of union, intersection and complement from [Module 03](module_03_EN.html#s1). In [Module 05](module_05_EN.html#s1) we calculated probabilities by counting equally likely outcomes. Here we make that choice explicit and also work with unequal weights. The examples use invented rates. The labs use the Python standard library, exact fractions and a seeded generator.
 
 ## Sample spaces, events and probability axioms {#s1}
 
-An experiment produces one **outcome** $\omega$ in a **sample space** $\Omega$. An **event** $A$ is a set of outcomes. It happens when $\omega\in A$. A probability model $(\Omega,\mathcal F,P)$ specifies the sample space, the collection of events and the probability of each event. In a finite model we can take $\mathcal F$ to be all subsets of $\Omega$. In general $\mathcal F$ must be a **sigma-algebra**. It contains $\Omega$ and is closed under complements and countable unions. This ensures that questions we build from events by these operations are still events.
+An experiment produces one **outcome** $\omega$ in a **sample space** $\Omega$. An **event** $A$ is a set of outcomes in the collection $\mathcal F$ specified by the model. It happens when $\omega\in A$. A probability model $(\Omega,\mathcal F,P)$ specifies the sample space, the collection of events and the probability of each event. In a finite model we can take $\mathcal F$ to be all subsets of $\Omega$. In general $\mathcal F$ must be a **sigma-algebra**. It contains $\Omega$ and is closed under complements and countable unions. This ensures that questions we build from events by these operations are still events.
 
 The first two axioms say that $P(A)\ge0$ and $P(\Omega)=1$. The third, **countable additivity**, says that for pairwise disjoint events $A_1,A_2,\ldots$,
 
@@ -18,7 +18,7 @@ Apply this first to $\Omega,\varnothing,\varnothing,\ldots$. The left side is 1,
 
 In a finite space, assign a mass $p_\omega\ge0$ to each outcome so that $\sum_{\omega\in\Omega}p_\omega=1$. Set $P(A)=\sum_{\omega\in A}p_\omega$. Each outcome enters a disjoint union at most once, so the axioms hold. To convert nonnegative weights to probabilities, divide each $w_\omega$ by the same positive total $W=\sum_{\omega\in\Omega}w_\omega$. Only equal weights give the uniform model $p_\omega=1/\lvert\Omega\rvert$.
 
-::: worked title="Two letters drawn from a box"
+::: worked title="Drawing a card printed with two letters"
 Draw one of ten cards uniformly. One says $\mathrm{HH}$, two say $\mathrm{HT}$, three say $\mathrm{TH}$ and four say $\mathrm{TT}$. If we record only the printed pair, our sample space is $\{\mathrm{HH},\mathrm{HT},\mathrm{TH},\mathrm{TT}\}$ with weights $1,2,3,4$. Let $A$ mean the first letter is H and $B$ the second is H. Counting the cards gives
 
 $$P(A)=\frac{1+2}{10},\qquad P(B)=\frac{1+3}{10},\qquad P(A\cap B)=\frac1{10}.$$
@@ -26,13 +26,13 @@ $$P(A)=\frac{1+2}{10},\qquad P(B)=\frac{1+3}{10},\qquad P(A\cap B)=\frac1{10}.$$
 A different experiment with two independent fair coin tosses would give each printed pair probability $1/4$.
 :::
 
-For a countably infinite example, put $p_n=2^{-n}$ on $n=1,2,\ldots$. The first $N$ masses sum to $1-2^{-N}$, tending to 1. Could we give every positive integer the same mass $c$? If $c>0$, choose $N>1/c$, and the partial sum $Nc$ exceeds one. If $c=0$, countable additivity gives total mass zero. A uniform choice from a finite range works precisely because the range stops.
+For a countably infinite example, put $p_n=2^{-n}$ on $n=1,2,\ldots$. The first $N$ masses sum to $1-2^{-N}$, tending to 1. Could we give every positive integer the same mass $c$? If $c>0$, choose $N>1/c$, and the partial sum $Nc$ exceeds one. If $c=0$, countable additivity gives total mass zero. For a finite range of $m$ integers, taking $c=1/m$ makes the total exactly one.
 
 If $A_1\subseteq A_2\subseteq\cdots$, the newly admitted parts $D_1=A_1$ and $D_k=A_k\setminus A_{k-1}$ for $k\ge2$ are disjoint. Finite additivity gives $P(A_n)=\sum_{k=1}^n P(D_k)$. Taking limits and applying countable additivity gives
 
 $$\lim_{n\to\infty}P(A_n)=P\left(\bigcup_{n=1}^\infty A_n\right).$$
 
-For decreasing events, apply this to the complements to get $\lim_nP(A_n)=P(\bigcap_n A_n)$. Countability matters. In the next module every single point of a uniform draw from an interval has probability zero, yet their uncountable union has probability one.
+For decreasing events, apply this to the complements to get $\lim_{n\to\infty}P(A_n)=P(\bigcap_n A_n)$. Countability matters. In the next module every single point of a uniform draw from an interval has probability zero, yet their uncountable union has probability one.
 
 The event $A\cap B$ means both occur, $A\cup B$ means at least one occurs, and $A^c$ means $A$ fails to occur. Exactly one occurs on $(A\setminus B)\cup(B\setminus A)$. A **partition** consists of disjoint cases covering $\Omega$. We will use partitions to calculate probabilities by cases.
 
@@ -59,7 +59,7 @@ For a list of events, count only the part of each event that previous events mis
 
 $$P\left(\bigcup_{i=1}^m A_i\right)=\sum_{i=1}^mP(D_i)\le\sum_{i=1}^mP(A_i).$$
 
-The same proof works for countably many events. If the sum exceeds one, the bound $P(\Omega)=1$ is tighter. No independence assumption is needed.
+The same proof works for countably many events. If the sum exceeds one, the bound $P(\bigcup_i A_i)\le1$ is tighter. No independence assumption is needed.
 
 ::: worked title="What can three failure rates tell us?"
 Suppose three components have failure probabilities $0.01,0.02,0.03$ during one operation. The event $F$ that at least one fails includes the third component's failure, so $0.03\le P(F)\le0.06$ by monotonicity and the union bound. Both endpoints are possible. Nested failures attain the lower end, disjoint failures the upper. Under mutual independence we can multiply success probabilities and take the complement, giving
@@ -106,7 +106,7 @@ Return to the classifier. A record has target label $D$ with probability $0.01$.
 Read across the first row for sensitivity, $P(+\mid D)=900/1000=0.9$. Read down the flagged column for the probability we wanted, $P(D\mid +)=900/5850=2/13\approx0.154$. A random sample need not realise these counts exactly.
 :::
 
-Multiplying back by the denominator gives $P(A\cap B)=P(B)P(A\mid B)$. Apply this repeatedly to a list of events. Put $C_0=\Omega$ and $C_i=A_1\cap\cdots\cap A_i$. Provided each conditioning prefix has positive probability,
+Multiplying back by the denominator gives $P(A\cap B)=P(B)P(A\mid B)$. Apply this repeatedly to a list of events. Put $C_0=\Omega$ and $C_i=A_1\cap\cdots\cap A_i$. Provided all the conditioning events $C_0,\ldots,C_{k-1}$ have positive probability,
 
 $$P(C_k)=\prod_{i=1}^k P(A_i\mid C_{i-1}).$$
 
@@ -138,7 +138,7 @@ Imagine a service that stores each record on two machines. The record is unavail
 
 Start with the events $A,B$ that the respective machines are down on a randomly chosen request. We know $P(A)=P(B)=0.01$. At one extreme the two machines could always fail on different requests. At the other they could always fail together. Monotonicity and nonnegativity give $0\le P(A\cap B)\le0.01$. This already tells us that the reported product comes from an assumption about the relationship between the machines.
 
-Now suppose that the shared supply fails with probability $0.005$, disabling both machines. When the supply is working, the machines fail independently, each with probability $q$. Choose $q$ so that the marginal rates stay at one percent. Conditioning on the supply gives
+Now suppose that the shared supply fails with probability $0.005$, disabling both machines. When the supply is working, the machines fail independently, each with probability $q$. Choose $q$ so that the marginal rates stay at one per cent. Conditioning on the supply gives
 
 $$0.01=0.005+0.995q,\qquad q=\frac{0.005}{0.995}=\frac1{199}.$$
 
@@ -163,7 +163,7 @@ Compute $P(A\cap B)$ in two orders. Equating $P(A\mid B)P(B)$ to $P(B\mid A)P(A)
 
 $$P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}.$$
 
-The **prior** $P(A)$ describes the case before observing $B$. The **likelihood** $P(B\mid A)$ gives the chance of that evidence under the case. The **posterior** $P(A\mid B)$ is the updated probability. To compute the evidence denominator, sum the prior times the likelihood over an exhaustive partition.
+The **prior** $P(A)$ gives the probability of $A$ before observing $B$. The **likelihood** $P(B\mid A)$ gives the probability of that evidence assuming $A$ holds. The **posterior** $P(A\mid B)$ is the updated probability. To compute the evidence denominator, sum the prior times the likelihood over an exhaustive partition.
 
 In our binary model put $\pi=P(D)$, $s=P(+\mid D)$ and $r=P(+\mid D^c)$, with $0<\pi<1$. Then
 
@@ -181,7 +181,7 @@ Why multiply? Divide the two Bayes expressions and cancel $P(B)$. When $0<P(D)<1
 
 $$\frac{P(D\mid B)}{P(D^c\mid B)}=\frac{P(B\mid D)}{P(B\mid D^c)}\frac{P(D)}{P(D^c)}.$$
 
-If $r=0$ and $\pi s>0$, the direct probability formula gives posterior one even though the finite odds ratio breaks down. If $P(+)=0$, the elementary posterior is undefined.
+If $r=0$ and $\pi s>0$, the direct probability formula gives posterior one even though the posterior odds cannot be expressed as a finite number. If $P(+)=0$, the elementary posterior is undefined.
 
 What if the classifier works in a population split equally between the classes? Holding $s,r$ fixed while setting $\pi=0.5$ gives $0.9/(0.9+0.05)=18/19\approx0.9474$. This calculation assumes both class-specific response rates carry over to the new population. In an application we would need evidence that they do.
 
@@ -198,7 +198,7 @@ Use the explorer to change the prior, sensitivity and false-positive rate. Predi
 
 ::: worked title="How rare can the target be before false flags dominate?"
 
-Instead of evaluating a posterior for one chosen prior, suppose you want at least half the flagged records to belong to the target class. Keep the two response rates fixed at $s=0.9$ and $r=0.05$. How large must the target share $\pi$ be? Before doing algebra, look back at the table. In the flagged column, the count from the target row has to equal or exceed the count from the other row.
+Instead of evaluating a posterior for one chosen prior, suppose you want a randomly chosen flagged record to have probability at least $1/2$ of belonging to the target class. Keep the two response rates fixed at $s=0.9$ and $r=0.05$. How large must the target share $\pi$ be? Before doing algebra, look back at the table. In the flagged column, the count from the target row has to equal or exceed the count from the other row.
 
 The expected counts in a population of size $N$ are $N\pi s$ and $N(1-\pi)r$. Cancel $N$ and collect the terms involving the prior. For positive response rates the result is
 
@@ -206,7 +206,7 @@ $$\pi s\ge(1-\pi)r\quad\Longleftrightarrow\quad \pi\ge\frac{r}{s+r}=\frac1{19}.$
 
 At the threshold, imagine 1,900 records with exactly 100 in the target class. We expect 90 correct flags from those 100 records and another 90 flags from the 1,800 others. The two contributions are equal even though a target record is eighteen times as likely to be flagged. This count also checks the direction of the inequality. Increasing the target share increases the first contribution and decreases the second.
 
-You can also turn the question around. If the target share is fixed at one percent and the sensitivity stays at ninety percent, how low must the false-positive rate be? Use the same inequality, this time solving for $r$. It requires $r\le \pi s/(1-\pi)=1/110$, just under one percent. The original five percent is too high for this target. Whether a classifier can actually achieve that lower rate while keeping its sensitivity is an empirical question. This calculation gives a requirement against which to test it.
+You can also turn the question around. If the target share is fixed at one per cent and the sensitivity stays at ninety per cent, how low must the false-positive rate be? Use the same inequality, this time solving for $r$. It requires $r\le \pi s/(1-\pi)=1/110$, just under one per cent. The original five per cent is too high for this target. Whether a classifier can actually achieve that lower rate while keeping its sensitivity is an empirical question. This calculation gives a requirement against which to test it.
 
 :::
 
@@ -223,13 +223,13 @@ Events $A,B$ are **independent** when $P(A\cap B)=P(A)P(B)$. If $P(B)>0$, this i
 
 $$P(A\cap B^c)=P(A)-P(A\cap B)=P(A)(1-P(B)).$$
 
-Repeating the argument handles either or both complements. The product identity concerns model probabilities. Empirical proportions from a finite sample can differ slightly from the products even when sampling is independent.
+Repeating the argument handles either or both complements. The product identity concerns model probabilities. Even for independent events, their observed joint frequency can differ from the product of their observed frequencies in a finite sample. With small samples the difference can be substantial.
 
 For $k$ events, **mutual independence** requires a product for every nonempty subcollection with index set $I\subseteq\{1,\ldots,k\}$.
 
 $$P\left(\bigcap_{i\in I} A_i\right)=\prod_{i\in I}P(A_i).$$
 
-**Pairwise independence** checks only sets $I$ of size two. To see what the pair tests can miss, draw two independent fair bits $X,Y$. Let $A=\{X=1\}$, $B=\{Y=1\}$ and $C=\{X\ne Y\}$. The third event says their exclusive OR (xor) equals one.
+**Pairwise independence** checks only sets $I$ of size two. To see what the pair tests can miss, draw two independent fair bits $X,Y$. Let $A=\{X=1\}$, $B=\{Y=1\}$ and $C=\{X\ne Y\}$. The third event says their exclusive OR (XOR) equals one.
 
 ::: worked title="Three events that pass every pair test"
 List the four equiprobable pairs $(0,0),(0,1),(1,0),(1,1)$. Each event contains two pairs. The three intersections $A\cap B$, $A\cap C$, $B\cap C$ contain only $(1,1)$, $(1,0)$, $(0,1)$ respectively, so their probabilities are all $1/4=(1/2)^2$. However, the first two events together force equal bits. Thus $A\cap B\cap C=\varnothing$, with probability zero instead of $(1/2)^3=1/8$.
@@ -250,23 +250,23 @@ Seeing one event makes the high-rate group more plausible, which raises the chan
 **Filtering records.** Return to the fair bits $X,Y$ and keep only $S=A\cup B$. The retained outcomes $(1,0),(0,1),(1,1)$ each have conditional probability $1/3$. Consequently $P(A\mid S)=P(B\mid S)=2/3$ but $P(A\cap B\mid S)=1/3\ne4/9$. In the selected population, observing $X=0$ forces $Y=1$.
 
 ::: figure #fig-21-3
-Each pair in the xor example passes the independence test. Knowing the first two bits together determines the third event completely.
+Each pair in the XOR example passes the independence test. Knowing the first two bits together determines the third event completely.
 :::
 
 A fixed seed lets you reproduce a simulation. Rerunning it from that same seed and appending the identical results to the first run would count every observation twice. To assess how much information a simulation contains, specify how the random draws are generated and which are reused.
 
-**Is checking the full intersection enough?** Let $A$ and $B$ both be the event that a fair die shows an even number. Let $C$ be the full sample space. These three events already fail pairwise independence. To see that even a correct triple product can hide such a failure, keep $A,B$ and take $C$ to mean the die shows one of $1,2,3,5$. Now $P(C)=4/6$. The triple intersection contains only 2, so its probability is $1/6=(1/2)(1/2)(4/6)$. Yet $P(A\cap B)=1/2\ne1/4$. This is why the definition tests every subcollection.
+**Is checking the full intersection enough?** Let $A$ and $B$ both be the event that a fair die shows an even number. These two events are dependent. To see how a correct triple product can hide that dependence, take $C$ to mean the die shows one of $1,2,3,5$. Now $P(C)=4/6$. The triple intersection contains only 2, so its probability is $1/6=(1/2)(1/2)(4/6)$. Yet $P(A\cap B)=1/2\ne1/4$. This is why the definition tests every subcollection.
 
 ::: check
 Does pairwise independence suffice for a triple product? Does independence within every group guarantee independence overall? What happens if we retain only records with at least one bit set?
 :::
 ::: answer
-The xor example rules out the first claim. Mixing the two groups above gives joint probability $0.41$ versus a marginal product of $0.25$. Removing $(0,0)$ from the fair-bit model gives $1/3$ versus $4/9$. Both operations can introduce dependence.
+The XOR example rules out the first claim. Mixing the two groups above gives joint probability $0.41$ versus a marginal product of $0.25$. Removing $(0,0)$ from the fair-bit model gives $1/3$ versus $4/9$. Both operations can introduce dependence.
 :::
 
 ## Selection and fair comparisons across populations {#s6}
 
-A random sample **from the flagged records** estimates $P(D\mid +)=2/13$ through its fraction of target records. Our original population has $P(D)=1/100$. Taking more records at random from the flagged group can make the first estimate very precise without bringing it any closer to the second quantity. A valid comparison starts by specifying the population.
+A random sample **from the flagged records** estimates $P(D\mid +)=2/13$ through its fraction of target records. Our original population has $P(D)=1/100$. Taking a larger random sample from the flagged group can estimate the first probability very precisely while leaving the discrepancy with the second probability intact. A valid comparison starts by specifying the population.
 
 Suppose we compare two systems on different sets of easy and hard records. The entries below give successes divided by attempts.
 
@@ -287,7 +287,7 @@ More generally, if the easy share is $w$, the rates become $0.3+0.6w$ and $0.2+0
 
 To check a finite model, list the outcomes or draw the tree. Verify nonnegative masses and a total of one. For each partition, check coverage and disjointness. At every conditional probability, name the population in the denominator. Exact enumeration can prove a claim about this particular finite table. How well it represents a real population is a separate question.
 
-Lab 1 enumerates card outcomes and xor pairs exactly. Lab 2 simulates a million records and prints cumulative frequencies at checkpoints. The errors can increase between successive checkpoints. A single trace cannot prove convergence. Module 24 will give precise hypotheses for convergence and error bounds. If a checkpoint has no positives, report the corresponding proportion as undefined.
+Lab 1 enumerates card outcomes and XOR pairs exactly. Lab 2 simulates a million records and prints cumulative frequencies at checkpoints. The errors can increase between successive checkpoints. A single trace cannot prove convergence. Module 24 will give precise hypotheses for convergence and error bounds. If a checkpoint has no positives, report the corresponding proportion as undefined.
 
 Lab 3 uses exact fractions to compare sensitivity and posterior, filter fair bits and demonstrate the ranking reversal. With real data, a group rate calculated from just ten attempts can be much less precise than one calculated from a hundred. The table arithmetic alone does not quantify that uncertainty.
 
@@ -295,13 +295,13 @@ Lab 3 uses exact fractions to compare sensitivity and posterior, filter fair bit
 Within-group rates use the same difficulty level. Pooled rates also depend on how often each system encounters that level.
 :::
 
-Try one last change to the classifier. Let the target class become rarer while holding both conditional response rates fixed and positive. Which probability stays the same? Which approaches zero? The sensitivity stays fixed by assumption. The positive posterior approaches zero because the true-positive mass vanishes while the false-positive mass approaches $r$.
+Try one last change to the classifier. Let the target class become rarer while holding both conditional response rates fixed and positive. Which probability stays the same? Which approaches zero? The sensitivity stays fixed by assumption. The posterior probability of the target given a positive flag approaches zero because the true-positive mass vanishes while the false-positive mass approaches $r$.
 
 ::: check
 Does taking more flagged records estimate the population prevalence? Can one simulation prove Bayes' rule? What assumption makes a common-mixture comparison meaningful?
 :::
 ::: answer
-The flagged fraction estimates a conditional rate. Bayes' rule follows from the definition of conditional probability, while simulation illustrates it in one model. Applying common weights to observed group rates assumes those rates remain valid in the target population.
+The target fraction among sampled positives estimates $P(D\mid +)$. Bayes' rule follows from the definition of conditional probability, while simulation illustrates it in one model. Applying common weights to observed group rates assumes those rates remain valid in the target population.
 :::
 
 ## Common misconceptions {#misconceptions}
@@ -309,13 +309,13 @@ The flagged fraction estimates a conditional rate. Bayes' rule follows from the 
 | Claim | Repair |
 |---|---|
 | Finite outcomes are automatically uniform. | Specify elementary masses or a mechanism establishing uniformity. |
-| Disjoint events are independent. | Positive disjoint events cannot factor. |
+| Disjoint events are independent. | Disjoint events with positive probabilities are dependent. |
 | $P(A\mid B)=P(B\mid A)$ always. | The denominators can differ, even with a common numerator. |
 | The chain rule assumes independence. | It uses conditional factors wherever the prefix probabilities are positive. |
 | High sensitivity means a high positive posterior. | The prior and false-positive mass also matter. |
 | Pairwise independence allows every product. | Mutual independence requires factorisation for every subcollection. |
 | Conditioning preserves independence. | Mixture and selection can alter it. |
-| More selected data fixes selection bias. | More data can estimate a different target more precisely. |
+| A larger sample eliminates selection bias. | More data can estimate a different target more precisely. |
 
 ## Three reproducible labs {#labs}
 
@@ -349,7 +349,7 @@ Divide the weights by 10. The first two events $A,B$ have masses $3/10$ and $4/1
 :::
 
 ::: exercise #e2 level=1 kind=calculation minutes=6
-Using the same weights, find $P(A\mid B)$ and $P(B\mid A)$.
+Using the same weights and the events $A$ (first letter H) and $B$ (second letter H), find $P(A\mid B)$ and $P(B\mid A)$.
 :::
 ::: solution
 Restricting to $B$ leaves HH and TH, with weights 1 and 3. Restricting to $A$ leaves HH and HT, with weights 1 and 2. Therefore $P(A\mid B)=1/(1+3)=1/4$ and $P(B\mid A)=1/(1+2)=1/3$.
@@ -373,7 +373,7 @@ The two contributions are $0.01(0.9)=0.009$ and $0.99(0.05)=0.0495$. Hence $P(+)
 Prove the complement identity and monotonicity from the probability axioms.
 :::
 ::: solution
-The disjoint decomposition $\Omega=A\cup A^c$ gives $1=P(A)+P(A^c)$, so $P(A^c)=1-P(A)$. If $A\subseteq B$, then $B=A\cup(B\setminus A)$ is disjoint. Thus $P(B)=P(A)+P(B\setminus A)\ge P(A)$ by nonnegativity.
+The disjoint decomposition $\Omega=A\cup A^c$ gives $1=P(A)+P(A^c)$, so $P(A^c)=1-P(A)$. If $A\subseteq B$, then the union $B=A\cup(B\setminus A)$ is disjoint. Thus $P(B)=P(A)+P(B\setminus A)\ge P(A)$ by nonnegativity.
 :::
 
 ::: exercise #e6 level=2 kind=proof minutes=14
@@ -391,7 +391,7 @@ Subtract the part where both occur. Then $P(A\cap B^c)=P(A)-P(A\cap B)=P(A)(1-P(
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=10
-A box has three red and two blue tokens. Draw uniformly twice. Compare the chance of two reds with independent replacement and without replacement.
+A box has three red and two blue tokens. Draw uniformly twice. Compare the chance of two reds for independent draws with replacement and for draws without replacement.
 :::
 ::: solution
 Given a red first draw, replacing it restores the original three red tokens among five, giving $(3/5)^2=9/25$. Without replacement, only two of the four remaining tokens are red, giving $(3/5)(2/4)=3/10$.
@@ -405,17 +405,17 @@ Total probability gives $P(E)=0.2(0.8)+0.8(0.1)=0.24$. The first term $0.16$ is 
 :::
 
 ::: exercise #e10 level=2 kind=application minutes=10
-Set $\pi=0.5$ and keep $s=0.9,r=0.05$. Compute the new positive posterior. Which assumption lets you reuse the old rates?
+Set $\pi=0.5$ and keep $s=0.9,r=0.05$. Compute the new probability of a target record given a positive flag. Which assumption lets you reuse the old rates?
 :::
 ::: solution
 The two positive masses are $0.45$ and $0.025$, giving posterior $0.45/0.475=18/19$. This assumes that, within each class, changing populations leaves the chance of a positive response unchanged.
 :::
 
 ::: exercise #e11 level=2 kind=diagnosis minutes=10
-A report multiplies the three event probabilities in the xor example because every pair is independent. Find the error and the correct answer.
+A report multiplies the three event probabilities in the XOR example because every pair is independent. Find the error and the correct answer.
 :::
 ::: solution
-Each pair has probability $1/4$, yet $X=Y=1$ rules out $X\ne Y$. The triple intersection is empty, so its probability is zero. Multiplying the three marginals gives $1/8$ and would require a separate justification for the triple.
+Each pairwise intersection has probability $1/4$, yet $X=Y=1$ rules out $X\ne Y$. The triple intersection is empty, so its probability is zero. Multiplying the three marginals gives $1/8$ and would require a separate justification for the triple.
 :::
 
 ::: exercise #e12 level=2 kind=diagnosis minutes=10
@@ -479,10 +479,10 @@ Pooling gives A $(9+30)/110=39/110$ and B $(80+2)/110=82/110$. Equal weights giv
 > Among positives, the target fraction is $0.009/0.0585$.
 
 ? Does pairwise independence imply mutual independence?
-- [x] No, the xor example fails the triple test.
+- [x] No, the XOR example fails the triple test.
 - [ ] Yes, for any finite set of events.
 - [ ] Yes, whenever the sample space has four outcomes.
-> In the four-outcome xor model, every pair factors while the triple has mass $0$ and the product is $1/8$.
+> In the four-outcome XOR model, every pair factors while the triple has mass $0$ and the product is $1/8$.
 
 ? How can conditioning affect independence?
 - [ ] It always preserves independence.
@@ -490,7 +490,7 @@ Pooling gives A $(9+30)/110=39/110$ and B $(80+2)/110=82/110$. Equal weights giv
 - [ ] It changes the probabilities in the original unconditioned population.
 > A group label can explain an association. Selecting at least one success from two independent attempts can introduce one.
 
-? A random sample from positives gives a target-class fraction. What does it estimate directly?
+? You randomly sample flagged records. What does the fraction belonging to the target class estimate directly?
 - [ ] Population prevalence
 - [ ] Sensitivity
 - [x] $P(D\mid +)$
@@ -511,7 +511,7 @@ $$\begin{pmatrix}0.009&0.001\\0.0495&0.9405\end{pmatrix}.$$
 Its entries sum to one. The positive column sums to $0.0585>0$, so $P(D\mid +)=0.009/0.0585=2/13$. The odds update gives $(1/99)18=2/11$ and hence probability $2/13$. A copied flag leaves the evidence unchanged. Sampling uniformly from positives estimates the posterior directly, whereas population prevalence is $0.01$.
 :::
 
-## Reading with a purpose {#reading}
+## Guided reading {#reading}
 
 Use the probability-model and conditioning materials in [MIT 6.041SC](https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/) and the discrete probability selections in [MIT Mathematics for Computer Science](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/). All worked tables and demonstrations here are original constructions with explicit assumptions.
 
@@ -520,7 +520,7 @@ Use the probability-model and conditioning materials in [MIT 6.041SC](https://oc
 | Session 1 · 15 minutes | Models and axioms: where does uniformity enter a counting calculation? |
 | Session 4 · 15 minutes | Conditioning and independence: what denominator and factorisation does each claim require? |
 
-## Exit task and next step {#summary}
+## Review and next steps {#summary}
 
 Create a weighted model, calculate a union and two reversed conditionals, derive Bayes' rule in probabilities and odds, and give a counterexample to the claim that pairwise independence always implies mutual independence.
 
@@ -530,14 +530,14 @@ Reproduce the four-cell count table and posterior $2/13$. Explain why sensitivit
 
 **Ready to move on:** you can specify probabilistic assumptions and conditional denominators. Random variables next map outcomes to numerical observations and distinguish discrete masses, continuous densities and distribution functions. See the [course overview](index.html).
 
-## Notation and bilingual terminology {#terms}
+## Notation and bilingual terms {#terms}
 
 | Term or notation | Meaning | 中文 |
 |---|---|---|
 | $\Omega,\omega,A$ | Sample space, outcome, event | 样本空间、结果、事件 |
 | $P(A\mid B)$ | Conditional probability for $P(B)>0$ | 条件概率 |
 | Partition / union bound | Exhaustive disjoint cases / upper bound on a union | 划分、并集界 |
-| Prior / likelihood / posterior | Before-evidence mass / evidence rate / updated mass | 先验、似然、后验 |
+| Prior / likelihood / posterior | Initial probability / probability of evidence given the hypothesis / updated probability | 先验、似然、后验 |
 | Odds / likelihood ratio | $p/(1-p)$ / ratio of evidence probabilities | 几率、似然比 |
-| Pairwise / mutual independence | Pair products / every subcollection product | 两两、相互独立 |
+| Pairwise / mutual independence | Factorisation for each pair / for every subcollection | 两两、相互独立 |
 | Selection / target mixture | Conditional population / specified group weights | 选择、目标混合 |

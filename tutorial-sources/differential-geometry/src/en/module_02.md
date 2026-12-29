@@ -3,7 +3,7 @@ title: Frames along space curves
 part: 1
 minutes: 75
 needs: Arc length, dot and cross products
-lead: A circular helix bends at a constant rate, yet it leaves every plane. Follow three perpendicular arrows to measure how the plane of bending rotates.
+lead: A circular helix with nonzero pitch bends at a constant rate, yet no plane contains it. Follow three perpendicular arrows to measure how the plane of bending rotates.
 goals:
   - Construct the Frenet frame where curvature is positive
   - Derive the frame equations from orthogonality
@@ -96,7 +96,7 @@ for h in (0.5, 0.1, 0.01, 0.001):
 0.01 0.19999667
 0.001 0.19999997
 ```
-Compare with $1/5$. Omitting the last division would instead measure the change per unit time.
+For $a=2$ and $b=1$, compare the estimate with the exact torsion $b/(a^2+b^2)=1/5$. Omitting the last division would instead measure the change per unit time.
 :::
 
 ## Exercises {#exercises}

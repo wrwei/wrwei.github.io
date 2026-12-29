@@ -191,7 +191,7 @@ for _ in range(1000):
     indices = np.concatenate([rng.choice(group,len(group),replace=True) for group in strata])
     bootstrap.append((test_loss[indices].mean(),test_correct[indices].mean(),(test_loss[indices]-base_loss[indices]).mean()))
 intervals = np.quantile(np.array(bootstrap),[.025,.975],axis=0)
-print('approximate conditional stratified percentile 95% intervals; 1000 repeats, PCG64 seed32032:')
+print('approximate conditional stratified percentile 95% intervals; 1000 repeats, PCG64 seed 32032:')
 for j,name in enumerate(('NLL','accuracy','paired NLL difference primary-minus-baseline')):
     print(name,intervals[:,j])
 print('Frozen predictions; fixed observed class counts. Intervals omit refitting and prevalence uncertainty; no universal population guarantee.')
@@ -202,7 +202,7 @@ g0 = gradient(first_A,y[train],np.zeros(first_A.shape[1]),chosen['penalty'])
 w1 = -chosen['rate']*g0
 row = first_A[0]
 print('trace first training ID:',int(train[0]),'; raw row:',X[train[0]],'; standardised row:',Z[train[0]],'; label:',int(y[train[0]]))
-print('trace model row:',row,'; initial z=0,p=.5,loss=log2; row gradient:',(.5-y[train[0]])*row)
+print('trace model row:',row,'; initial z=0,p=.5,loss=ln(2); row gradient:',(.5-y[train[0]])*row)
 print('trace full mean g0:',g0,'; first updated w:',w1,'; first updated probability:',float(sigmoid(np.array([row@w1]))[0]))
 print('trace final w:',chosen['w'],'; final row logit:',float(row@chosen['w']),'; probability:',float(sigmoid(np.array([row@chosen['w']]))[0]))
 

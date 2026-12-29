@@ -12,14 +12,14 @@ goals:
 
 ## Operations {#flops}
 
-Multiplying an $m\times k$ matrix by a $k\times n$ matrix computes $mn$ dot products of length $k$: $mnk$ multiplications and $mn(k-1)$ additions in the direct formula. We count each multiply–accumulate as two **FLOPs** (floating-point operations), giving the conventional $2mnk$ FLOPs. A layer with a $d_{\rm out}\times d_{\rm in}$ weight matrix applied to one token costs $2d_{\rm in}d_{\rm out}$ FLOPs, two per weight. A transformer's forward pass therefore costs about $2N$ FLOPs per token, where $N$ counts the weights in its matrix products. The backward pass needs gradients with respect to both the activations and the weights, which costs about twice the forward pass. Training on $D$ tokens thus costs about
+Multiplying an $m\times k$ matrix by a $k\times n$ matrix computes $mn$ dot products of length $k$: $mnk$ multiplications and $mn(k-1)$ additions in the direct formula. We count each multiply–accumulate as two **FLOPs** (floating-point operations), giving the conventional $2mnk$ FLOPs. A layer with a $d_{\rm out}\times d_{\rm in}$ weight matrix applied to one token costs $2d_{\rm in}d_{\rm out}$ FLOPs, two per weight. For a dense transformer, the weight matrix products in the forward pass cost about $2N$ FLOPs per token, where $N$ counts the weights in its matrix products. The backward pass needs gradients with respect to both the activations and the weights, which costs about twice the forward pass. Training on $D$ tokens thus costs about
 $$
 C\approx6ND\ \text{FLOPs}.
 $$
 Attention adds a term that grows with the context length: with $L$ layers of width $d$, a token attending to $t$ positions including itself costs about $4Ldt$ forward FLOPs for scores and weighted sums. Averaging $t=1,\ldots,T$ over a causal sequence gives $2Ld(T+1)\approx2LdT$ for large $T$. The $6ND$ shortcut leaves it out. Dividing $C$ by the sustained rate, the number of devices times their peak rate times the **model FLOPs utilisation** (the fraction of peak achieved), gives the training time.
 
 ::: example A small model's budget
-A 135-million-parameter model trained on $2\times10^{12}$ tokens needs $6\times1.35\times10^8\times2\times10^{12}=1.62\times10^{21}$ FLOPs. A GPU with a 989 TFLOP/s peak, running at 40% utilisation, would take about 47 days.
+A 135-million-parameter model trained on $2\times10^{12}$ tokens needs $6\times1.35\times10^8\times2\times10^{12}=1.62\times10^{21}$ FLOPs. A GPU with a peak throughput of 989 TFLOP/s, running at 40% utilisation, would take about 47 days.
 ```check
 C = 6*135*10**6*2*10**12
 rounds(C, "1.62e21")
@@ -39,7 +39,7 @@ Moving bytes takes time too. The **arithmetic intensity** of an operation is $I=
 $$
 P(I)=\min\big(P_{\rm peak},\ I\cdot\mathrm{BW}\big),\qquad I^*=\frac{P_{\rm peak}}{\mathrm{BW}}.
 $$
-In the roofline model operations below the **ridge point** $I^*$ are **bandwidth-bound**; operations above it are **compute-bound**. A bf16 $d\times d$ weight matrix applied to $B$ vectors does $2Bd^2$ FLOPs, and, assuming one transfer per element, moves $2d^2$ bytes of weights and $4Bd$ bytes of inputs and outputs. Its intensity is therefore $I=Bd/(d+2B)$ FLOP/byte: about $B$ while $B$ is much smaller than $d$, and never more than $d/2$. Consider dense single-sequence decoding ($B=1$) with weights and cache streamed from device memory at each step. Ignoring the new cache write and other traffic, each token takes at least $(W+kt)/\mathrm{BW}$ seconds for $W$ bytes of weights and a cache of $t$ tokens at $k$ bytes each. Serving $B$ sequences together reuses each weight $B$ times.
+In the roofline model operations below the **ridge point** $I^*$ are **bandwidth-bound**; operations above it are **compute-bound**. A bf16 $d\times d$ weight matrix applied to $B$ vectors does $2Bd^2$ FLOPs, and, assuming one transfer per element, moves $2d^2$ bytes of weights and $4Bd$ bytes of inputs and outputs. Its intensity is therefore $I=Bd/(d+2B)$ FLOP/byte: about $B$ while $B$ is much smaller than $d$, and never more than $d/2$. Consider dense single-sequence decoding ($B=1$) with weights and cache streamed from device memory at each step. Ignoring the new cache write and other traffic, each token takes at least $(W+kt)/\mathrm{BW}$ seconds for $W$ bytes of weights and a cache of $t$ tokens at $k$ bytes each. In the ideal batched case, one read of each weight serves all $B$ sequences.
 
 ::: example The KV cache and the ridge
 Llama-3.1-8B has $L=32$, $n_{\rm kv}=8$ and $d_{\rm head}=128$. In bf16 its cache is $2\times32\times8\times128\times2=131{,}072$ bytes per token, so 4,096 tokens take $0.537$ GB per sequence. For the H100 SXM example, use a dense bf16 Tensor Core peak of $P_{\rm peak}=989$ TFLOP/s and $\mathrm{BW}=3.35$ TB/s, so its ridge point is $989/3.35\approx295$ FLOP/byte, far above the roughly 1 FLOP/byte of a single-sequence bf16 weight product.

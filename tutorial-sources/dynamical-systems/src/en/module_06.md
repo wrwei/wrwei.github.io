@@ -12,7 +12,7 @@ goals:
 
 ## What should a bifurcation diagram show? {#branches}
 
-Consider a one-parameter family $\dot x=f(x,\mu)$ of scalar autonomous equations, smooth in state $x$ and parameter $\mu$. A **bifurcation** occurs when the qualitative dynamics changes as a parameter passes a critical value. Here we track the number and stability of nearby equilibria or periodic orbits. Plot $\mu$ horizontally and the state vertically. Draw stable branches solid and unstable branches dashed, marking neutral cases separately. A single vertical slice is a phase line for a fixed parameter.
+Consider a one-parameter family $\dot x=f(x,\mu)$ of scalar autonomous equations, smooth in state $x$ and parameter $\mu$. A **bifurcation** occurs when the dynamics change qualitatively as a parameter passes a critical value. Here we track the number and stability of nearby equilibria or periodic orbits. Plot $\mu$ horizontally and the state vertically. Draw stable branches solid and unstable branches dashed, marking neutral cases separately. A single vertical slice is a phase line for a fixed parameter.
 
 Suppose $f(p,\mu_0)=0$ and $f_x(p,\mu_0)\ne0$. The implicit function theorem gives a unique nearby equilibrium branch $x=p(\mu)$ with
 $$

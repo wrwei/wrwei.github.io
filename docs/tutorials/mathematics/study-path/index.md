@@ -4,7 +4,7 @@
 
 Begin with a problem you can solve on paper. Try the question below without looking at the answer, then write down which step took the most thought. If you are already comfortable with proofs, [choose a direction](#directions) by trying one of the problems there.
 
-**Where should I begin?** A student divides x² = x by x and gets x = 1. Is that the full set of real solutions? What if the equation is x² ≤ x instead?
+**Where should I begin?** A student divides x² = x by x and gets x = 1. Is that the full set of real solutions? How does the solution set change for the inequality x² ≤ x?
 
 <details class="rw-path-check" markdown="1">
 <summary>Check your reasoning and choose a starting point</summary>
@@ -190,7 +190,7 @@ Toss a fair coin independently until two heads occur in a row. How many tosses d
 <details class="rw-path-check" markdown="1">
 <summary>Remember whether the last toss was heads</summary>
 
-Write A for the expected number still needed from a fresh start and B for the number expected after a single head. These are finite. Even if we only inspect disjoint pairs, success has probability 1/4 per pair, with mean wait four pairs. Looking at the next toss gives A = 1 + (A + B)/2 and B = 1 + A/2. Hence A = 2 + B and A = 6. The second head can complete a pair that straddles two blocks.
+Write A for the expected number still needed from a fresh start and B for the number expected after a single head. These are finite. Even if we only inspect disjoint pairs, success has probability 1/4 per pair, with mean wait four pairs. Looking at the next toss gives A = 1 + (A + B)/2 and B = 1 + A/2. Hence A = 2 + B and A = 6. This is less than the eight tosses expected when checking only disjoint pairs, since two consecutive heads can straddle a block boundary.
 
 </details>
 
@@ -198,7 +198,7 @@ Write A for the expected number still needed from a fresh start and B for the nu
 
 In [Statistical Inference](../../statistical-inference/index.html), reconstruct the observation rule before analysing failure times. In [Linear Models and Experimental Design](../../linear-models/index.html), compare [different pressing conditions](../../linear-models/module_08_EN.html#brief) within the same roll of material to separate their effects from variation between rolls. Use [Bayesian Statistics](../../bayesian-statistics/index.html) to [predict defects in a new batch](../../bayesian-statistics/module_08_EN.html). For data ordered in time, learn to [compare forecasts](../../time-series/module_08_EN.html) in [Time Series](../../time-series/index.html) without using future observations.
 
-Two machines have observed defect rates of 1 in 10 and 9 in 30. What fraction of the combined output is defective? What quantity would averaging the two rates estimate?
+One machine made 10 items, of which 1 was defective. Another made 30 items, of which 9 were defective. What fraction of these 40 items is defective? What quantity would averaging the two rates estimate?
 
 <details class="rw-path-check" markdown="1">
 <summary>Specify what you sample first</summary>

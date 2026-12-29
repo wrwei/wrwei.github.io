@@ -43,7 +43,7 @@ is a nonzero homogeneous polynomial of degree $2d$ in two variables. Its project
 
 At a finite parameter $[s:1]$ define the intersection multiplicity along $C$ to be the order of the root $s$ in $H(s,1)$. At $[1:0]$ take the order at $u=0$ of $H(1,u)$. The order of a polynomial at a point is the largest exponent of the corresponding linear factor dividing it, with order zero at a nonroot.
 
-These orders agree wherever either chart can be used. On the overlap $H(1,u)=u^{2d}H(1/u,1)$. At $u_0=1/s_0\ne0$ the prefactor is nonzero, and $1/u-s_0=-s_0(u-u_0)/u$ is a nonvanishing factor times $u-u_0$. Hence no root order changes.
+The two charts give the same orders on their overlap. On the overlap $H(1,u)=u^{2d}H(1/u,1)$. At $u_0=1/s_0\ne0$ the prefactor is nonzero, and $1/u-s_0=-s_0(u-u_0)/u$ is a nonvanishing factor times $u-u_0$. Hence no root order changes.
 
 ::: theorem Degree count on this conic
 Under the stated hypotheses the sum of all intersection multiplicities along $C$ is $2d$.

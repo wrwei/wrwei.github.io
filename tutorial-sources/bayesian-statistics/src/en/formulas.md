@@ -37,7 +37,7 @@ Here $(a)_j=\prod_{i=0}^{j-1}(a+i)$ and the empty product equals one. The prior 
 
 **[Partial pooling](module_06_EN.html#shrink).** For fixed $h=(\mu,\kappa)$ and $p_i\mid h\sim\operatorname{Beta}(\mu\kappa,(1-\mu)\kappa)$, independent binomial inspection within batch $i$ yields posterior mean $(\kappa\mu+y_i)/(\kappa+n_i)$. A fresh batch has conditional mean $\mu$. Average either expression over the hyperparameter posterior.
 
-**[Metropolis–Hastings](module_07_EN.html#mh).** For positive target weights $w$ and a proposed move with $Q(i,j)>0$, accept with probability $\min(1,w(j)Q(j,i)/(w(i)Q(i,j)))$. Record stays. For a stationary run with autocovariances $\gamma_k$,
+**[Metropolis–Hastings](module_07_EN.html#mh).** For positive target weights $w$ and a proposed move with $Q(i,j)>0$, accept with probability $\min(1,w(j)Q(j,i)/(w(i)Q(i,j)))$. Record the current state at every step, including after a rejection. For a stationary run with autocovariances $\gamma_k$,
 
 $$
 \operatorname{Var}(\bar f_N)=\frac1N\left(\gamma_0+2\sum_{k=1}^{N-1}(1-k/N)\gamma_k\right).

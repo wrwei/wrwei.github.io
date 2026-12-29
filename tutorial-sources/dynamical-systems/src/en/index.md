@@ -5,7 +5,7 @@ lead: Learn what repeated motion reveals about stability, how a parameter change
 
 ## Start here {#start}
 
-A population can settle to a constant, alternate between two levels or move through an entire interval. A pendulum can lose energy while the rate of energy loss briefly vanishes. This course starts from the rules of motion and asks which long-time predictions can be proved.
+A population can settle at one level, alternate between two levels or visit values scattered throughout an interval. A pendulum can lose energy while the rate of energy loss briefly vanishes. This course starts from the rules of motion and asks which long-time predictions can be proved.
 
 Modules 1–2 introduce iteration. Modules 3–5 move to continuous time, using [Differential Equations](../differential-equations/index.html) and [Linear Algebra](../linear-algebra/index.html). [Real Analysis](../real-analysis/index.html) reviews the compactness, limits and continuity arguments used throughout. Modules 6–7 combine maps and flows to study bifurcations and periodic orbits. Module 8 returns to the discrete setting of Modules 1–2.
 

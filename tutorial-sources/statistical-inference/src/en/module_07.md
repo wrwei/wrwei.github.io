@@ -72,7 +72,7 @@ $$
 \lambda_0S\le q_\alpha,\qquad \beta(\lambda)=F_n\left(\frac{\lambda}{\lambda_0}q_\alpha\right).
 $$
 
-Power increases with the rate and equals $\alpha$ at the null boundary. Thus the test satisfies the composite constraint. Every competing test satisfying that constraint has level at most $\alpha$ at the boundary, where the lemma gives this same best region against **each** alternative. This proves uniform optimality. The one-sided p-value for observed $s$ is $F_n(\lambda_0 s)$, the largest probability under the null of a total at least as small.
+Power increases with the rate and equals $\alpha$ at the null boundary. Thus the test satisfies the composite constraint. Every competing test satisfying that constraint has level at most $\alpha$ at the boundary, where the lemma gives this same best region against **each** alternative. This proves uniform optimality. The one-sided p-value for observed $s$ is $F_n(\lambda_0 s)$, the largest probability under the null of observing a total no greater than $s$.
 
 ## From tests to coverage {#invert}
 

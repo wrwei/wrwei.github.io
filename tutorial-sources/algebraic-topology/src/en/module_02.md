@@ -119,14 +119,14 @@ Use $\phi(t)=\min(2t,1)$. On the first half it runs the full path and on the sec
 :::: exercise Check the cancellation {#ex-2-2} ★★
 At deformation time $u=3/4$, how far along the parameter of $\alpha$ does the cancellation homotopy go? At which path time does it turn?
 ::: solution
-The tent function $m$ increases from zero to one at $t=1/2$ and then decreases to zero. Multiplication by $1-u$ reduces its peak to $1/4$. Thus the outermost parameter is $1/4$ at path time $1/2$, regardless of the speed of $\alpha$.
+The tent function $m$ increases from zero to one at $t=1/2$ and then decreases to zero. Multiplication by $1-u$ reduces its peak to $1/4$. Thus the largest parameter reached on the original path is $1/4$ at path time $1/2$, regardless of the speed of $\alpha$.
 ```check
 same(((1-u)*(1-Abs(2*t-1))).subs({u:Rational(3,4),t:Rational(1,2)}),Rational(1,4))
 ```
 :::
 ::::
 
-:::: exercise When can a map factor through a disk? {#ex-2-3} ★★★
+:::: exercise What follows if a map factors through a disk? {#ex-2-3} ★★★
 If $f:X\to Y$ factors through a closed disk by continuous maps, show that $f_*$ sends every loop class to the identity.
 ::: solution nocheck
 Write $f=h\circ g$ where $g$ maps into the disk. The disk is convex, so every loop there contracts to its base point by straight interpolation. Therefore $g_*$ has trivial image, and applying $h_*$ keeps that image trivial.

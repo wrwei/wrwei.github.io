@@ -41,7 +41,7 @@ In the remaining tree at any stage, each available label has one edge from its o
 This gives $n^{n-2}$ labelled trees. For another account with labels starting at 1, see [MIT 18.212, Lecture 19](https://math.mit.edu/~apost/courses/18.212_2021/lectures/18212_lecture19.pdf). Changing the labels in order preserves which leaf is least.
 
 ::: compute Enumerate the possible measurements
-Recompute the leaves from the edges and compare them with the absent labels. Measure diameter by [two searches](../graph-theory/module_02_EN.html#search). Keep the set of distinct pairs, with the leaf count first. The limit seven is an explicit choice of experiment size.
+Recompute the leaf count from the edges and compare it with the number of absent labels. Measure diameter by [two searches](../graph-theory/module_02_EN.html#search). Keep the set of distinct pairs, with the leaf count first. We stop at seven vertices to keep the enumeration small.
 ```python
 from itertools import product
 

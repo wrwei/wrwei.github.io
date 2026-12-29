@@ -3,7 +3,7 @@ title: Identifiability and better experiments
 part: 2
 minutes: 55
 needs: The balance equation in Module 2 and elementary linear algebra
-lead: A perfect exponential curve can leave two physical parameters completely undetermined. Find what the curve does identify, then choose one extra experiment that separates the parameters.
+lead: A perfect exponential curve can fix a combination of two physical parameters without determining either one separately. Find what the curve does identify, then choose one extra experiment that separates the parameters.
 goals:
   - Exhibit different parameter values with identical predictions
   - Recover separate effects by changing a known input
@@ -19,7 +19,7 @@ M'=-qM/V-dM,\qquad
 \frac{C(t)}{C_0}=e^{-(q/V+d)t}.
 $$
 
-We measure the flow $q$ accurately. The effective mixed volume $V$ and fading rate $d$ are unknown. Imagine that an instrument supplies the entire curve with no noise and $C_0>0$. For any $t>0$ we can recover
+We measure the flow $q$ accurately. Here we treat the effective mixed volume $V$ and fading rate $d$ as unknown, with no upper bound on $V$ imposed by the tank label. Imagine that an instrument supplies the entire curve with no noise and $C_0>0$. For any $t>0$ we can recover
 
 $$
 k=-\frac{1}{t}\log\frac{C(t)}{C_0}=\frac qV+d.

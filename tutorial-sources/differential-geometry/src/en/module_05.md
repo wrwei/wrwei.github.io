@@ -49,8 +49,8 @@ In an orthonormal tangent basis the matrix of $S$ is symmetric. Apply the spectr
 
 Define **Gaussian curvature** $K=k_1k_2=\det b/\det g$ and **mean curvature** $H=(k_1+k_2)/2$. Reversing the normal reverses both signed principal curvatures and $H$, preserving $K$. Our sign convention is $S=-Dn$ throughout.
 
-- On the outward sphere of radius $R$ centred at zero, $n(p)=p/R$. Thus $S=-I/R$ with $I$ the identity, giving $K=1/R^2$ and $H=-1/R$.
-- On the outward cylinder the normal is radial in the horizontal plane. Its derivative is zero along the axis direction and $1/R$ times the velocity along the circle. The principal curvatures are $0,-1/R$, so $K=0$.
+- On a sphere of radius $R$ centred at the origin with the outward normal, $n(p)=p/R$. Thus $S=-I/R$ with $I$ the identity, giving $K=1/R^2$ and $H=-1/R$.
+- On a circular cylinder of radius $R$ with vertical axis, the outward normal points radially outwards in the horizontal plane. Its derivative is zero along the axis direction and $1/R$ times the velocity along the circle. The principal curvatures are $0,-1/R$, so $K=0$.
 - At the origin of $z=x^2-y^2$, the graph metric is the identity and the upward normal is vertical. The matrix $b$ is the Hessian with diagonal $2,-2$. Thus $K=-4,H=0$. In the two diagonal directions $k_n=0$.
 
 ## Cut the surface in a chosen direction {#section}
@@ -90,7 +90,7 @@ Which coordinate vector points along the physical $y$-axis? Multiplying it by te
 ## Exercises {#exercises}
 
 :::: exercise Tilt a direction on a cylinder {#ex-5-1} ★
-On an outward cylinder of radius two, find normal curvature at angle $\pi/3$ from the circumferential direction.
+On a cylinder of radius two with the outward normal, find the normal curvature at an angle of $\pi/3$ from the circumferential direction.
 ::: solution
 The circumferential curvature is $-1/2$ and the axial curvature is zero. Euler's formula gives $-\cos^2(\pi/3)/2=-1/8$.
 ```check

@@ -62,7 +62,7 @@ Variable positive conductivities $k_j$ at the edges give $A=D^\mathsf T\operator
 ## Cross-check three implementations {#products}
 
 ::: compute Use basis vectors to test every column
-The code tests a one-node grid and several larger ones. Applying a linear map to every coordinate vector recovers its columns. For these small integer tests the operations are exact in the integer arithmetic used here.
+The code tests a grid with one interior node and several larger grids. Applying a linear map to every coordinate vector recovers its columns. For these small integer tests the operations are exact in the integer arithmetic used here.
 ```python
 def assemble(n):
     a, c, p = [], [], [0]

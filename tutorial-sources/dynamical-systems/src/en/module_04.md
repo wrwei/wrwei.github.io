@@ -48,7 +48,7 @@ For a repeated eigenvalue $\lambda=T/2$, the same characteristic identity gives 
 $$
 e^{At}=e^{\lambda t}(I+tN).
 $$
-If $N=0$, every direction is an eigenvector direction. If $N\ne0$ there is only one eigenline and a shear term grows linearly before the exponential scaling. When $\lambda<0$ both $e^{\lambda t}$ and $te^{\lambda t}$ vanish. For $\lambda=0$ the shear alone makes the origin unstable whenever $N\ne0$. If $A=0$ every point is stationary.
+If $N=0$, every direction is an eigenvector direction. If $N\ne0$ there is only one eigenline and a shear term grows linearly before the exponential scaling. When $\lambda<0$ both $e^{\lambda t}$ and $te^{\lambda t}$ tend to zero as $t\to\infty$. For $\lambda=0$ the shear alone makes the origin unstable whenever $N\ne0$. If $A=0$ every point is stationary.
 
 Finally, if $D=0$ but $T\ne0$ the eigenvalues are $0,T$. The kernel of $A$ is a line of equilibria. For $T<0$ each trajectory approaches a point on that line determined by its initial zero-mode component. The origin is stable without attracting all nearby starts. For $T>0$ it is unstable.
 
@@ -88,9 +88,9 @@ In exact arithmetic the grid maximum is a lower bound on the continuous maximum 
 :::
 
 ::: widget name=shear-gain
-Replace $20$ by $b\ge0$ and take a unit start $x_0=(\cos\theta,\sin\theta)^\top$. Predict the gain $\norm{x(t)}_2$ at $\theta=0^\circ$ and $90^\circ$. Now try to reach the green curve at $t=1$ with $b=8$. That curve maximises over the initial direction separately at each time.
+Replace $20$ by $b\ge0$ and take a unit start $x_0=(\cos\theta,\sin\theta)^\top$. Predict the gain $\norm{x(t)}_2$ at $\theta=0^\circ$ and $90^\circ$. Now find the available angle that comes closest to the green curve at $t=1$ with $b=8$. That curve maximises over the initial direction separately at each time.
 
-Write $e^{At}=e^{-t}S$ with $S=\begin{pmatrix}1&bt\\0&1\end{pmatrix}$. The first direction gives $e^{-t}$, the second $e^{-t}\sqrt{1+b^2t^2}$. To get the green curve, $S^\top S$ has trace $2+b^2t^2$ and determinant one. For $t\ge0$, taking the square root of its largest eigenvalue and restoring the exponential gives
+Write $e^{At}=e^{-t}S$ with $S=\begin{pmatrix}1&bt\\0&1\end{pmatrix}$. The first direction gives $e^{-t}$, the second $e^{-t}\sqrt{1+b^2t^2}$. To obtain the green curve, note that $S^\top S$ has trace $2+b^2t^2$ and determinant one. For $t\ge0$, taking the square root of its largest eigenvalue and restoring the exponential gives
 $$
 \max_{\norm{x_0}_2=1}\norm{x(t)}_2=e^{-t}\frac{\sqrt{4+b^2t^2}+bt}{2}.
 $$

@@ -1,5 +1,5 @@
-F=.5*10*w^2, eta=0.10: factor=0.00, w after10=0.000000, loss=0.000000
-F=.5*10*w^2, eta=0.25: factor=-1.50, w after10=57.665039, loss=16626.283650
+F=.5*10*w^2, eta=0.10: factor=0.00, w after 10 steps=0.000000, loss=0.000000
+F=.5*10*w^2, eta=0.25: factor=-1.50, w after 10 steps=57.665039, loss=16626.283650
 Two IID gradient indices: mean variance=1.000000; one index copied twice: variance=2.000000
 SGD L2-gradient=1.989000000, decoupled decay=1.989000000 (equal under this convention)
 Bias-corrected Adam first step: coupled L2=1.990000000, decoupled decay=1.980000001 (different)

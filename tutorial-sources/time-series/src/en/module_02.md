@@ -71,7 +71,7 @@ $$
 \sum_{h=-q}^q\gamma(h)=\sigma^2\left(\sum_{j=0}^q b_j\right)^2.
 $$
 
-For the seven-day display the sum of coefficients is one. Averaging a long sequence of displays has the same leading variance as averaging the original daily errors, because the falling one-day variance is offset by positive dependence. The endpoints of the observation window create a finite correction.
+For the seven-day display the sum of coefficients is one. Averaging a long sequence of displays has the same leading variance as averaging the original daily errors, because the reduction in variance for a single day is offset by positive dependence. The endpoints of the observation window create a finite correction.
 
 For a first difference $X_t=\varepsilon_t-\varepsilon_{t-1}$ the sum of coefficients is zero. The sample mean telescopes to $(\varepsilon_n-\varepsilon_0)/n$ and its variance is $2\sigma^2/n^2$. A zero long-run variance can coexist with substantial short-term movement.
 

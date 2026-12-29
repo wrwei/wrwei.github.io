@@ -49,10 +49,10 @@ Write $b_0=p(e_0)$. The induced homomorphism $p_*:\pi_1(E,e_0)\to\pi_1(B,b_0)$ i
 
 The image consists exactly of classes whose lifts from $e_0$ end at $e_0$. A closed lift represents a preimage class. Conversely a loop in an image class is homotopic to a projected loop, whose lift closes. The square argument transfers closure to the original loop.
 
-For $q_m$, let $a(t)$ be the real lift of the base loop starting at zero. The path $P((a(t)+j)/m)$ starts at $P(j/m)$ and its $m$th power is the base loop, so uniqueness identifies it as the lift through that point. A loop of winding $k$ closes upstairs exactly when $P((k+j)/m)=P(j/m)$, or $m\mid k$. Thus the image subgroup corresponds to $m\mathbb Z$.
+For $q_m$, take a loop based at $1$ and let $a(t)$ be its real lift with $a(0)=0$. The path $P((a(t)+j)/m)$ starts at $P(j/m)$ and its $m$th power is the base loop, so uniqueness identifies it as the lift through that point. A loop of winding $k$ closes upstairs exactly when $P((k+j)/m)=P(j/m)$, or $m\mid k$. Thus the image subgroup corresponds to $m\mathbb Z$.
 
 ::: compute Track the endpoint sheet
-For $q_m$ label the points above $1$ by $j=0,\ldots,m-1$. A loop of winding $k$ lifts from label $j$ to label $j+k$ modulo $m$. Predict the smallest number of repetitions that brings the initial sheet back.
+For $q_m$ label the points above $1$ by $j=0,\ldots,m-1$. A loop of winding $k$ lifts from label $j$ to label $j+k$ modulo $m$. Predict how many times you must traverse the loop before its lift first returns to its starting point.
 ```python
 m = 6
 for k in (1, 2, -3, 6):

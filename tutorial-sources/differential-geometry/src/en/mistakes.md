@@ -21,7 +21,7 @@ On $X=(u+v,v,0)$ the parameter velocity $(1,1)$ gives physical velocity $(2,1,0)
 
 ## Diagonalising the wrong matrix {#operator}
 
-The entries of the second fundamental form depend on the scale of the grid. In general solve $\det(b-\lambda g)=0$. Only in an orthonormal tangent basis is $g$ the identity. On an outward sphere the convention $S=-Dn$ gives negative principal curvatures and positive Gaussian curvature. Compare the [skew saddle](module_05_EN.html#ex-5-2).
+The entries of the second fundamental form depend on the scale of the grid. In general solve $\det(b-\lambda g)=0$. Only in an orthonormal tangent basis is $g$ the identity. On a sphere with the outward normal the convention $S=-Dn$ gives negative principal curvatures and positive Gaussian curvature. Compare the [skew saddle](module_05_EN.html#ex-5-2).
 
 ## Assuming every geodesic is the shortest route {#global}
 

@@ -54,7 +54,7 @@ $$
 $$
 :::
 
-At a sample location every sinc factor except the matching one vanishes. For a smaller spacing, enlarge the frequency interval to $[-\pi/\Delta,\pi/\Delta]$ by padding $H$ with zeros. At the critical spacing the pure sinusoid $\sin(Bt)$ vanishes on the grid, but it has infinite energy and is outside this theorem. For pure tones of arbitrary phase one normally requires a strict upper frequency below $\pi/\Delta$.
+At a sample location every sinc factor except the matching one vanishes. For a smaller spacing, enlarge the frequency interval to $[-\pi/\Delta,\pi/\Delta]$ by padding $H$ with zeros. At the critical spacing the pure sinusoid $\sin(Bt)$ vanishes on the grid, but it has infinite energy and is outside this theorem. For pure tones of arbitrary phase one normally requires an upper frequency limit strictly below $\pi/\Delta$.
 
 ## What a finite transform actually recovers {#dft}
 

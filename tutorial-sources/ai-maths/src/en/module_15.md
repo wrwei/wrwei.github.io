@@ -1,11 +1,11 @@
 ---
-title: "The geometry of attention: scaling and rotary positions"
+title: "The geometry of attention: scaling and rotary position embeddings"
 part: 7
 minutes: 85
 needs: Module 4, dot products, and complex numbers with Euler's formula
 lead: See why attention divides its scores by the square root of the head width, and how rotating vectors tells attention how far apart two tokens are.
 goals:
-  - Show that the dot product of two random vectors with mutually independent, zero-mean, unit-variance entries has variance $d_k$, and why dividing by $\sqrt{d_k}$ reduces the risk of softmax saturation
+  - Show that the dot product of two $d_k$-dimensional random vectors with mutually independent, zero-mean, unit-variance entries has variance $d_k$, and why dividing by $\sqrt{d_k}$ reduces the risk of softmax saturation
   - Write the rotation of a coordinate pair as multiplication by $e^{\mathrm i\varphi}$, and show that rotating queries and keys by their positions introduces position into the dot product only through the offset
   - Compute the RoPE frequencies $\theta_i=b^{-2i/d_k}$ and their wavelengths, and say what interpolating the positions changes
 ---
@@ -67,7 +67,7 @@ rounds(cos(2), "-0.416")
 :::
 
 ::: widget name=rope
-The dial display uses $q=k$ with equal nonzero length in every coordinate pair, for instance $(1,0)$ in each. Dividing the rotated dot product by $\|q\|\|k\|$ then gives the simple average of the cosines. For unequal lengths, the weights would be proportional to the squared pair lengths. Start with $d_k=16$ and move the offset. The first dial spins once every roughly six tokens while the last barely moves. Then set the interpolation factor to 4. Which wavelengths change, and what happens to the score of two neighbouring tokens?
+The dial display uses $q=k$ with equal nonzero length in every coordinate pair, for instance $(1,0)$ in each. Dividing the rotated dot product by $\|q\|\|k\|$ then gives the simple average of the cosines. If $q=k$ but the lengths vary across pairs, the weights are proportional to the squared pair lengths. Start with $d_k=16$ and move the offset. The first dial spins once every roughly six tokens while the last barely moves. Then set the interpolation factor to 4. Which wavelengths change, and what happens to the score of two neighbouring tokens?
 :::
 
 ::: compute Only the offset matters

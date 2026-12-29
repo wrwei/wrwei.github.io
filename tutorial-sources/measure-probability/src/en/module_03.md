@@ -37,7 +37,7 @@ $$
 F(x-\varepsilon)-e_n\le F_n(x)\le F(x+\varepsilon)+e_n.
 $$
 
-First take lower and upper limits in $n$, then let $\varepsilon$ decrease to zero at a continuity point of $F$. Both bounds converge to $F(x)$. The reverse implication fails in general. On a uniform space let $X_n=1-U$ for every $n$ and let $X=U$. Their distributions coincide, yet $P(\lvert X_n-X\rvert>1/2)=1/2$.
+First take lower and upper limits in $n$, then let $\varepsilon$ decrease to zero at a continuity point of $F$. Both bounds converge to $F(x)$. The reverse implication fails in general. Let $U$ be uniform on $(0,1)$ and set $X_n=1-U$ for every $n$ and let $X=U$. Their distributions coincide, yet $P(\lvert X_n-X\rvert>1/2)=1/2$.
 
 ## A small event that visits every point {#moving}
 
@@ -87,7 +87,7 @@ Conversely, failure of convergence in probability yields some $\varepsilon,\eta>
 
 ## When can we exchange the integral and limit? {#tails}
 
-::: example A stationary spike location with a changing height
+::: example A spike that grows taller as its support shrinks
 On $(0,1)$ set $Y_n=n\mathbf1_{(0,1/n)}$. For every fixed point $u>0$, eventually $1/n\le u$ so $Y_n(u)=0$. Yet $E[Y_n]=1$ always. The expectations of the absolute values are bounded, but for any cutoff $K$ choose $n>K$. Then $E[Y_n\mathbf1\{Y_n>K\}]=1$. All the mass in the integral lies beyond the cutoff.
 ```check
 d_=symbols('d_',positive=True)
@@ -96,7 +96,7 @@ same(integrate(d_**2,(x,0,1/d_)),d_)
 ```
 :::
 
-An integrable family $\mathcal H$ is **uniformly integrable** if
+A family of integrable random variables $\mathcal H$ is **uniformly integrable** if
 
 $$
 \lim_{K\to\infty}\sup_{Y\in\mathcal H}E[\lvert Y\rvert\mathbf1\{\lvert Y\rvert>K\}]=0.
@@ -116,7 +116,7 @@ $$
 E[\lvert C_K(X_n)-C_K(X)\rvert]\le\varepsilon+2K P(\lvert X_n-X\rvert>\varepsilon).
 $$
 
-First choose $K$ to make both tail errors small. With it fixed, the last display tends to at most $\varepsilon$ in upper limit. Letting $\varepsilon$ be arbitrarily small and using the triangle inequality proves convergence in mean.
+First choose $K$ to make both tail errors small. For this fixed $K$, the limit superior of the expectation on the left is at most $\varepsilon$. Letting $\varepsilon$ be arbitrarily small and using the triangle inequality proves convergence in mean.
 
 **Necessity.** On $\{\lvert X_n\rvert>K\}$, either $\lvert X\rvert>K/2$ or $\lvert X_n-X\rvert\ge\lvert X_n\rvert/2$. In either case,
 

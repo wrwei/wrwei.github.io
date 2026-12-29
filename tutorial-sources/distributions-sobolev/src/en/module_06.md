@@ -16,7 +16,7 @@ Write $V=H_0^1(0,1)$ with inner product $(u,v)_V=\int_0^1u'v'$ and norm $\norm v
 $$
 \norm L_{V^*}=\sup_{\norm v_V\le1}\abs{L(v)} .
 $$
-Restricting a bounded functional to tests gives a distribution. Indeed the $H^1$ norm of a test supported in a fixed compact set is bounded by a constant times the largest absolute value of the test and its first derivatives. The restriction determines the functional by density.
+Restricting a bounded linear functional to tests gives a distribution. Indeed the $H^1$ norm of a test supported in a fixed compact set is bounded by a constant times the largest absolute value of the test and its first derivatives. The restriction determines the functional by density.
 
 For $f,g\in L^2(0,1)$, $P\in\R$ and $0<c<1$ consider the load $f+Dg+P\delta_c$. Its work on $v$ is
 $$

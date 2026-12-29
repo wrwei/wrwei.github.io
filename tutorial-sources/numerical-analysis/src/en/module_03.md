@@ -105,7 +105,7 @@ A second stopping rule follows from the mean value theorem. If $|f'|\ge m>0$ bet
 Return to $f(x)=x^3-2x+2$. Start on $[-2,0]$. Propose a tangent step from the endpoint with smaller $|f|$, taking the left endpoint in a tie. For this experiment each graph enlarges the **previous** bracket and draws the retained interval below it.
 
 ::: widget name=bracket-steps
-Check each of the first three updates. Why does a tangent point close to the root get rejected twice? Compare the two midpoint error bounds after three updates.
+Check each of the first three updates. Why does the algorithm reject the same Newton proposal twice even though it lies close to the root? Compare the two midpoint error bounds after three updates.
 :::
 
 At $-2$ the tangent proposes $-2+2/10=-1.8$. This is outside $[-1.5,-0.5]$, so the first test uses $-1$ and keeps $[-2,-1]$. The same proposal misses the new middle half $[-1.75,-1.25]$. Testing $-1.5$ gives $f(-1.5)=1.625$, leaving $[-2,-1.5]$.

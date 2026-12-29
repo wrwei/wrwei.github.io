@@ -149,7 +149,7 @@ same(rem((t**2+1)*(t**2+2),f8,t),0)
 > The remainder is zero or has degree below three. Each such polynomial is its own remainder. A monic cubic can represent a class, but division will reduce it further.
 
 ? Why is $t^2-2$ irreducible over $\Q$?
-- [x] A factorisation of a quadratic would give a rational root
+- [x] A factorisation into two linear polynomials over $\Q$ would give a rational root
 - [ ] Every quadratic is irreducible
 - [ ] It has no real root
 > The parity argument excludes rational roots, so no linear factor exists over $\Q$.

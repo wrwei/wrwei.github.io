@@ -1,7 +1,7 @@
 ---
 title: Rules of differentiation
 part: 2
-lead: Differentiate products, quotients, trigonometric functions and compositions by rule instead of by limit, know why each rule is true, and check your answers by hand, on a graph and with SymPy. You will also see how a program differentiates another program exactly, with dual numbers.
+lead: Derive the rules for differentiating products, quotients, trigonometric functions and compositions. Check your results with graphs and SymPy, then see how a program can use dual numbers to compute a value and its derivative together.
 minutes: 255
 needs: Modules 1 to 4, in particular the derivative and its first rules (Module 4)
 goals:
@@ -10,7 +10,7 @@ goals:
   - Recognise a composition and differentiate it with the chain rule, through chains of any length
   - Combine the rules systematically, and simplify and check the results
   - Use SymPy to differentiate, and decide whether two different-looking answers are equal
-  - Explain how automatic differentiation with dual numbers computes exact derivatives
+  - Explain how dual numbers let a program differentiate without a finite step size
 ---
 
 ## Building derivatives from pieces {#pieces}
@@ -436,7 +436,7 @@ A mass bounces on a spring. Suppose its height above its resting point after $t$
 
 $$\begin{aligned} v(t) &= 4\cos t - 3\sin t \ \text{cm/s}, \\ a(t) &= -4\sin t - 3\cos t \ \text{cm/s}^2. \end{aligned}$$
 
-So $a(t) = -s(t)$ at every instant: the acceleration always points back towards the resting point, and is proportional to the distance from it. That is how a spring pulls (Hooke's law), and Module 13 shows that every motion with this property is a combination of a sine and a cosine. At $t = 0$ the mass is 3 cm up and moving upwards at 4 cm/s.
+So $a(t) = -s(t)$ at every instant: the acceleration is zero at the rest position and otherwise points back towards it, with magnitude proportional to the distance from it. That is how a spring pulls (Hooke's law), and Module 13 shows that every motion with this property is a combination of a sine and a cosine. At $t = 0$ the mass is 3 cm up and moving upwards at 4 cm/s.
 
 ```check
 s6 = 4*sin(t) + 3*cos(t)
@@ -524,7 +524,7 @@ The way round the division by $\Delta u$ is to describe the differentiability of
 
 $$E(k) = \frac{f(u + k) - f(u)}{k} - f'(u),$$
 
-the amount by which the difference quotient exceeds $f'(u)$, and let $E(0) = 0$. That $f$ is differentiable at $u$ says exactly that $E(k) \to 0$ as $k \to 0$; since $E(0) = 0$, $E$ is continuous at 0. Multiplying by $k$,
+the signed difference between the difference quotient and $f'(u)$, and let $E(0) = 0$. That $f$ is differentiable at $u$ says exactly that $E(k) \to 0$ as $k \to 0$; since $E(0) = 0$, $E$ is continuous at 0. Multiplying by $k$,
 
 $$f(u + k) - f(u) = \big(f'(u) + E(k)\big)\,k,$$
 
@@ -763,7 +763,7 @@ steps(Derivative(inner15**4, x), 4*inner15**3*2/(x + 1)**2, 8*(x - 1)**3/(x + 1)
 ```
 :::
 
-The grapher draws a function and its derivative together. It computes $f'$ numerically, with a central difference (Module 4), so it can check a formula that you found by hand.
+The grapher draws a function and its derivative together. It computes $f'$ numerically, with a central difference (Module 4), so it can help you spot errors in a formula that you found by hand.
 
 ::: widget name=derivative-grapher
 The top graph shows $y = f(x)$ and its tangent line at $x = a$; the bottom graph shows $y = f'(x)$, computed numerically, with the point $(a, f'(a))$. Move $a$ with the slider, or click either graph. Start with $x^3 - 3x$: find the two points where the readout says the graph is flat, and watch the lower graph cross zero there. Then choose $x\sin x$ and predict $f'(0)$ with the product rule before you move $a$ to 0. Finally type `sin(x)/(1 + cos(x))` from Example 5.13: its derivative $\dfrac{1}{1 + \cos x}$ is positive, so the readout should say rising wherever the function is defined.
@@ -862,7 +862,7 @@ cos(x)/(cos(x) + 1) + sin(x)**2/(cos(x) + 1)**2
 0
 ```
 
-The difference simplifies to 0, so the answers agree. A wrong answer leaves something behind. Suppose you forgot the inner derivative of $\sin(x^2)$ and wrote $\cos(x^2)$:
+The difference simplifies to 0, so the answers agree. To see what happens with a different answer, suppose you forgot the inner derivative of $\sin(x^2)$ and wrote $\cos(x^2)$:
 
 ```python
 wrong = sp.cos(x**2)
@@ -876,7 +876,7 @@ print([round(float(gap.subs(x, v)), 4) for v in (0.5, 1, 2)])
 [0.0, 0.5403, -1.9609]
 ```
 
-The last line evaluates the difference at three numbers. At $x = 0.5$ the wrong answer happens to be right, because $2x - 1 = 0$ there; at 1 and 2 it is not, and one non-zero value is enough to prove two expressions different.
+The last line evaluates the difference at three numbers. At $x = 0.5$ the wrong answer happens to be right, because $2x - 1 = 0$ there; at 1 and 2 the discrepancy is large. At $x = 1$ the exact difference is $\cos 1 \ne 0$, so the formulas differ.
 :::
 
 ```check
@@ -886,7 +886,7 @@ same(((2*x - 1)*cos(x**2)).subs(x, Rational(1, 2)), 0); rounds(cos(1), '0.5403')
 ```
 
 ::: keyidea
-To check that two answers $A$ and $B$ are equal, simplify $A - B$. If you get 0, they are equal wherever both are defined. If not, evaluate $A - B$ at a few numbers: a value that is not 0 proves them different. `simplify` does not find every simplification, so a difference that does not simplify to 0 does not by itself prove the answers different; a non-zero value does.
+To check whether two answers $A$ and $B$ agree, simplify $A - B$. A result of 0 establishes equality on their common domain. If the result is more complicated, remember that `simplify` can miss a simplification. Try a few inputs. A single exact non-zero difference proves the answers different, but a small numerical discrepancy may be due to rounding.
 :::
 
 ::: pitfall
@@ -904,7 +904,7 @@ Training a neural network, fitting a model to data, steering a robot arm: each n
 The simplest way to carry derivatives along is with dual numbers.
 
 ::: definition Dual numbers
-A **dual number** is an expression $a + b\varepsilon$, where $a$ and $b$ are real numbers and $\varepsilon$ (the Greek letter epsilon) is a new symbol with $\varepsilon^2 = 0$. Dual numbers are added and multiplied like polynomials in $\varepsilon$, with $\varepsilon^2$ replaced by 0:
+A **dual number** is an expression $a + b\varepsilon$, where $a$ and $b$ are real numbers and $\varepsilon$ (the Greek letter epsilon) is a new non-zero symbol with $\varepsilon^2 = 0$. Dual numbers are added and multiplied like polynomials in $\varepsilon$, with $\varepsilon^2$ replaced by 0:
 
 $$\begin{aligned} &(a + b\varepsilon) + (c + d\varepsilon) \\ &\quad= (a + c) + (b + d)\varepsilon, \\ &(a + b\varepsilon)(c + d\varepsilon) \\ &\quad= ac + (ad + bc)\varepsilon. \end{aligned}$$
 
@@ -1085,12 +1085,12 @@ Automatic differentiation differentiates the steps that the program takes, not t
 
 ## What you learned {#summary}
 
-- The **product rule** $(fg)' = f'g + fg'$ and the **quotient rule** $\Big(\dfrac{f}{g}\Big)' = \dfrac{f'g - fg'}{g^2}$ (where $g \ne 0$); a growing rectangle explains the first. The derivative of a product is not the product of the derivatives.
+- The **product rule** $(fg)' = f'g + fg'$ and the **quotient rule** $\Big(\dfrac{f}{g}\Big)' = \dfrac{f'g - fg'}{g^2}$ (where $g \ne 0$); a growing rectangle explains the first. Multiplying the derivatives generally gives the wrong answer.
 - The power rule $\dfrac{d}{dx}x^n = nx^{n-1}$ holds for every integer $n$ ($x \ne 0$ when $n \le 0$), and $\dfrac{d}{dx}\sqrt x = \dfrac{1}{2\sqrt x}$ for $x > 0$.
 - In radians, $(\sin x)' = \cos x$ and $(\cos x)' = -\sin x$, from the addition formulas and the limits of Module 2; then $(\tan x)' = \sec^2 x$, $(\sec x)' = \sec x\tan x$, $(\cot x)' = -\csc^2 x$ and $(\csc x)' = -\csc x\cot x$.
 - The **chain rule** $\big(f(g(x))\big)' = f'\big(g(x)\big)\,g'(x)$, or $\dfrac{dy}{dx} = \dfrac{dy}{du}\cdot\dfrac{du}{dx}$: rates multiply, like gear ratios and unit conversions. Longer chains multiply more rates, from the outside in.
 - To combine the rules, find the last operation, apply its rule, repeat on the pieces, then simplify (factor) and check.
-- `sp.diff` differentiates; SymPy's answer may look different from yours, so compare by simplifying the difference, and evaluate it at several points if it does not simplify to 0.
+- `sp.diff` differentiates; SymPy's answer may look different from yours, so simplify the difference. A non-zero exact value at a single input proves a discrepancy. Agreement at a few points cannot prove an identity.
 - Programs differentiate programs by **automatic differentiation**: dual numbers $a + b\varepsilon$ with $\varepsilon^2 = 0$ carry each value's derivative along, exactly apart from rounding, unlike finite differences. Backpropagation is the chain rule run backwards (Module 17).
 
 ## Exercises {#exercises}

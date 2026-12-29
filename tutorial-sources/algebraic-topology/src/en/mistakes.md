@@ -9,7 +9,7 @@ The straight contraction $H(x,u)=(1-u)x$ of a unit circle to zero leaves the cir
 
 ## Multiplying parametrised loops literally {#classes}
 
-The two ways of grouping three paths generally put the traveller at different places at $t=1/2$. A change of time gives the required fixed-endpoint homotopy. The associative law in [Module 2](module_02_EN.html#laws) is a law of classes.
+Let $\alpha,\beta,\gamma$ be loops at the same base point. At $t=1/4$, $(\alpha*\beta)*\gamma$ has just finished $\alpha$, while $\alpha*(\beta*\gamma)$ is at $\alpha(1/2)$. These positions differ if $\alpha$ is away from the base point halfway through its trip. A change of time gives the required fixed-endpoint homotopy. The associative law in [Module 2](module_02_EN.html#laws) is a law of classes.
 
 ## Counting only the principal angle {#angle}
 

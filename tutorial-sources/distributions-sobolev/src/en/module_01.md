@@ -111,7 +111,7 @@ On the open interval each fixed test vanishes near zero. Its readings eventually
 ? What is fixed when testing distributional convergence?
 - [ ] The maximum density
 - [x] Each test function in turn
-- [ ] The support of every source
+- [ ] A common support for all the sources
 > A changing test could zoom in on a shrinking pulse.
 
 ? Which bound works for a Dirac mass?

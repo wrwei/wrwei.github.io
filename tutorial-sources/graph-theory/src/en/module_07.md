@@ -62,7 +62,7 @@ The determinant obtained by deleting any one row of the graph Laplacian and the 
 :::
 
 ::: proof
-If the $n-1$ selected edges form a disconnected graph, choose a component that excludes the root. Sum the rows of $Q_S$ belonging to this component. Every selected edge has either both ends inside or both outside, so the sum is the zero row. This is a nontrivial dependence. Its determinant is zero.
+If the $n-1$ selected edges form a disconnected graph, choose a component that excludes the root. Sum the rows of $Q_S$ belonging to this component. Every selected edge has either both ends inside or both outside, so the sum is the zero row. This nontrivial row dependence gives $\det(Q_S)=0$.
 
 If the selected edges are connected, they form a tree. Choose a nonroot leaf, for instance a vertex farthest from the root. Its row contains a single nonzero entry, equal to $1$ or $-1$. Expanding along that row changes at most the sign and removes that leaf and its incident edge. Repeat down to a tree on two vertices, where the reduced matrix is simply $[1]$ or $[-1]$. Each tree therefore contributes exactly one to the sum of squares. This also explains why the deleted root can be chosen freely.
 :::

@@ -6,9 +6,9 @@ A training loss, resource budget or scheduling objective becomes a different pro
 
 ## Feasible sets, active constraints and nearest points {#s1}
 
-Write a constrained problem as minimise f(x) subject to x∈D, g_i(x)≤0 and h_j(x)=0. The set C of points satisfying every restriction is the feasible set. D is the common domain on which objective and constraints are defined. An infeasible point has no standing as a proposed primal solution, however attractive its objective value. A feasible set may be empty, disconnected, unbounded or a lower-dimensional surface; these properties affect both existence and methods. A continuous objective on a nonempty compact C attains a minimum, while closedness alone does not suffice on an unbounded set.
+A constrained minimisation problem asks us to minimise $f(x)$ subject to $x\in D$, $g_i(x)\le0$ and $h_j(x)=0$. Here $D$ is the common domain on which the objective and all the constraints are defined. The **feasible set** $C$ contains exactly the points satisfying every restriction. An infeasible point cannot solve this original, or **primal**, problem, however attractive its objective value. A feasible set may be empty, disconnected, unbounded or a lower-dimensional surface; these properties affect both existence and methods. A continuous objective on a nonempty compact set $C$ attains a minimum, while closedness alone does not suffice on an unbounded set.
 
-An inequality is active at x when g_i(x)=0; it is inactive when g_i(x)<0. Equality constraints are always imposed, rather than being switched on by a solver. For the box 0≤x_i≤1, write the lower restriction as −x_i≤0 and the upper as x_i−1≤0. Their gradients are −e_i and +e_i. Reversing one restriction without reversing its multiplier convention changes the stationarity equation. Redundant descriptions can give the same C with different, even nonunique, multiplier representations.
+An inequality is active at a feasible point $x$ when $g_i(x)=0$ and inactive when $g_i(x)<0$. Equality constraints are always imposed, rather than being switched on by a solver. For the box $0\le x_i\le 1$, write the lower restriction as $-x_i\le 0$ and the upper as $x_i-1\le 0$. Their gradients are $-e_i$ and $+e_i$. Reversing one restriction without reversing its multiplier convention changes the stationarity equation. Redundant descriptions can give the same feasible set $C$ with different, even nonunique, multiplier representations.
 
 Consider a feasible curve $\gamma(t)$ for $t\ge0$ with $\gamma(0)=x$ and right derivative $d$ at zero. For an active differentiable constraint, $g_i(\gamma(t))\le g_i(x)=0$ implies $\nabla g_i(x)^\top d\le0$. Equalities require $\nabla h_j(x)^\top d=0$. These are necessary tests. Passing them can still leave no feasible curve. For instance, $x^2=0$ has zero derivative at the origin and permits every linearised direction, although the only feasible velocity is zero.
 
@@ -32,7 +32,7 @@ $$
 \theta_j=\frac{\sum_{i=1}^j u_i-1}{j},\qquad \rho=\max\{j:u_j>\theta_j\}.
 $$
 
-The set is nonempty because $u_1>u_1-1$. Put $\theta=\theta_\rho$. The first $\rho$ entries exceed $\theta$. If $\rho<n$, maximality gives $u_{\rho+1}\le\theta_{\rho+1}=(\rho\theta+u_{\rho+1})/(\rho+1)$, so $u_{\rho+1}\le\theta$ as well. Thus $\sum_i\max(v_i-\theta,0)=\sum_{i=1}^{\rho}u_i-\rho\theta=1$. Section 3 proves optimality. Sorting takes $O(n\log n)$ comparisons, followed by a linear scan with a running sum.
+The set is nonempty because $u_1>u_1-1$. Put $\theta=\theta_\rho$. The first $\rho$ entries exceed $\theta$. If $\rho<n$, maximality gives $u_{\rho+1}\le\theta_{\rho+1}=(\rho\theta+u_{\rho+1})/(\rho+1)$, so $u_{\rho+1}\le\theta$ as well. Thus $\sum_i\max(v_i-\theta,0)=\sum_{i=1}^{\rho}u_i-\rho\theta=1$. Section 4 proves optimality. Sorting takes $O(n\log n)$ comparisons, followed by a linear scan with a running sum.
 
 ::: figure #fig-20-1
 The feasible set determines the nearest point: a box permits independent clipping, whereas a simplex couples coordinates through a shared threshold.
@@ -42,7 +42,7 @@ The feasible set determines the nearest point: a box permits independent clippin
 Does a small objective repair infeasibility? Is an active inequality the same as a positive multiplier? Can passing a linearised direction test establish feasibility at a singular constraint?
 :::
 ::: answer
-No: primal feasibility is a separate requirement. An active constraint can have zero multiplier, as later examples show. The equation x²=0 has zero linearisation at its only feasible point, so linearisation alone admits spurious directions.
+Primal feasibility is a separate requirement. An active constraint can have zero multiplier, as later examples show. The equation $x^2=0$ has zero linearisation at its only feasible point, so linearisation alone admits spurious directions.
 :::
 
 ## Equality multipliers and the regularity they require {#s2}
@@ -55,13 +55,13 @@ $$
 
 This is stationarity in $x$ for the Lagrangian $L(x,\nu)=f(x)+\nu^\top h(x)$.
 
-The step from tangent vectors to actual nearby feasible curves uses the regular level-set theorem, a consequence of the implicit function theorem. We state that regularity result here; linear algebra alone cannot prove that arbitrary null vectors describe the actual surface at a singular point. This is why full row rank is part of the necessity theorem. Equality multipliers have unrestricted signs because an equality has neither a one-sided interior nor an inequality orientation. Multipliers are attached to the stated equations, so rescaling an equation rescales its multiplier inversely.
+The step from tangent vectors to actual nearby feasible curves uses the regular level-set theorem, a consequence of the implicit function theorem. We state that regularity result here; linear algebra alone cannot prove that arbitrary null vectors describe the actual surface at a singular point. This is why full row rank is part of the necessity theorem. Equality multipliers may have either sign. For example, changing $h_j(x)=0$ to $-h_j(x)=0$ preserves the equation and simply reverses the corresponding multiplier. Multipliers are attached to the stated equations, so rescaling an equation rescales its multiplier inversely.
 
 ::: worked title="Minimum distance to a line with an equality multiplier"
 Minimise $(x^2+y^2)/2$ subject to $x+y=b$. Using $L=f+\nu(x+y-b)$ gives $x+\nu=y+\nu=0$, so $x=y=b/2$ and $\nu=-b/2$. Along the line, $(x,y)=(b/2+s,b/2-s)$ gives $f=b^2/4+s^2$. This proves uniqueness and gives the optimal value $V(b)=b^2/4$. At $b=2$ the answer is $(1,1)$ with $\nu=-1$ and value 1.
 :::
 
-For $f(x)=x^\top Qx/2+c^\top x$ with symmetric $Q$ and $Ax=b$, the stationarity and feasibility equations form a **saddle-point system**
+For $f(x)=x^\top Qx/2+c^\top x$ with symmetric $Q$ and $Ax=b$, the stationarity and feasibility equations for this equality-constrained quadratic programme (QP) form a **saddle-point system**
 
 $$
 \begin{pmatrix}Q&A^\top\\A&0\end{pmatrix}\begin{pmatrix}x\\\nu\end{pmatrix}=\begin{pmatrix}-c\\b\end{pmatrix}.
@@ -69,12 +69,12 @@ $$
 
 If $Q$ is positive definite and $A$ has independent rows, the system is invertible. Indeed a homogeneous solution satisfies $Qd+A^\top w=0$ and $Ad=0$. Left multiplication by $d^\top$ gives $d^\top Qd=0$, hence $d=0$. Then $A^\top w=0$ implies $w=0$. Solve the system directly.
 
-Positive definiteness on all of Rⁿ is sufficient but stronger than necessary. Only directions preserving Ax=b are relevant to primal uniqueness: if dᵀQd>0 for every nonzero d∈N(A), the objective is strictly convex along that affine feasible space. With independent rows this also makes the block system invertible by the same argument restricted to N(A). Curvature normal to the feasible space can be negative without harming this particular constrained minimum. General nonlinear constraints add curvature through the Hessian of the Lagrangian, so checking ∇²f alone along a curved surface may be inadequate.
+Positive definiteness on all of $\mathbb R^n$ is sufficient but stronger than necessary. Only directions preserving $Ax=b$ are relevant to primal uniqueness: if $d^{\top}Qd>0$ for every nonzero $d\in N(A)$, the objective is strictly convex along that affine feasible space. With independent rows this also makes the block system invertible by the same argument restricted to $N(A)$. Curvature normal to the feasible space can be negative without harming this particular constrained minimum. General nonlinear constraints add curvature through the Hessian of the Lagrangian, so checking $\nabla ^2f$ alone along a curved surface may be inadequate.
 
-Stationarity is a necessary candidate condition under regularity, not an unconditional minimum certificate. Minimise x²+y² on the unit circle x²+y²=1: every feasible point has the same value, and a suitable multiplier satisfies stationarity everywhere. For minimising x on that circle, stationarity produces both (−1,0) and (1,0); one is the minimum and one the maximum. Compare values, use suitable second-order conditions, or use a convex global certificate when its assumptions hold. The circle equality is nonlinear and its feasible set is not convex.
+Under the rank assumption above, stationarity is necessary for a local minimum. It does not establish that the candidate is a minimum. Minimise $x^2+y^2$ on the unit circle $x^2+y^2=1$: every feasible point has the same value, and a suitable multiplier satisfies stationarity everywhere. For minimising $x$ on that circle, stationarity produces both $(-1,0)$ and $(1,0)$; one is the minimum and one the maximum. Compare values, use suitable second-order conditions, or use a convex global certificate when its assumptions hold. The circle equality is nonlinear and its feasible set is not convex.
 
 ::: worked title="A genuine optimum can have no equality multiplier"
-Minimise f(x)=x subject to h(x)=x²=0. The only feasible point is zero, so zero is the global minimiser. But h′(0)=0 and f′(0)=1, making stationarity 1+ν·0=0 impossible for every finite ν. The constraint Jacobian is singular. This does not disprove the qualified multiplier theorem; it disproves applying it without its rank assumption. Replacing the equation by x=0 preserves the feasible set and restores an ordinary multiplier.
+Minimise $f(x)=x$ subject to $h(x)=x^2=0$. The only feasible point is zero, so zero is the global minimiser. But $h'(0)=0$ and $f'(0)=1$, making stationarity $1+\nu \cdot 0=0$ impossible for every finite $\nu$. The constraint Jacobian is singular. The rank assumption of the multiplier theorem fails here. Replacing the equation by $x=0$ preserves the feasible set and restores an ordinary multiplier.
 :::
 
 For the scalar equality $h(x)-b=0$ let $x_*(b)$ be a differentiable branch of optimal solutions. The chain rule gives $\nabla h(x_*)^\top x_*'(b)=1$. Using stationarity,
@@ -83,10 +83,10 @@ $$
 V'(b)=\nabla f(x_*)^\top x_*'(b)=-\nu_*\nabla h(x_*)^\top x_*'(b)=-\nu_*.
 $$
 
-In the line example $V'(b)=b/2$. Reversing the sign of the equation reverses the multiplier. A change of optimal branch can also make $V$ nondifferentiable. A local derivative cannot generally price a finite change.
+In the line example $V'(b)=b/2$. Reversing the sign of the equation reverses the multiplier. A change of optimal branch can also make $V$ nondifferentiable. The derivative describes the response to a small change. For a finite budget change the slope itself may vary.
 
 ::: check
-Why are equality multipliers unrestricted? What breaks in the x²=0 example? With a constraint written h(x)−b=0, which sign gives value sensitivity?
+Why are equality multipliers unrestricted? What breaks in the $x^2=0$ example? With a constraint written $h(x)-b=0$, which sign gives value sensitivity?
 :::
 ::: answer
 Equality multipliers may have either sign. For $x^2=0$ the constraint gradient vanishes at zero, violating the rank hypothesis. For a differentiable optimal branch with $h(x)-b=0$ the sensitivity is $-\nu_*$.
@@ -110,7 +110,7 @@ g_i(x)&\leq0, & h_j(x)&=0,\\
 \end{aligned}
 $$
 
-For smooth problems, a local optimum has KKT multipliers under a suitable constraint qualification. One sufficient qualification is linear independence of the equality gradients and gradients of all active inequalities at the point, abbreviated LICQ. It excludes redundant active gradients and singular descriptions. We state the qualified necessity theorem rather than derive it from an unproved direction argument. Other qualifications can be weaker, so failure of LICQ does not establish that no multipliers exist. Conversely an unqualified optimum need not possess them, as the singular equality example demonstrated.
+For smooth problems, a local minimum has KKT multipliers under a suitable constraint qualification. One sufficient qualification is the **linear independence constraint qualification** (LICQ). This requires the equality gradients and the gradients of all active inequalities at the point to form one linearly independent list. It excludes redundant active gradients and singular descriptions. We state the qualified necessity theorem rather than derive it from an unproved direction argument. Other qualifications can be weaker, so failure of LICQ does not establish that no multipliers exist. Conversely an unqualified optimum need not possess them, as the singular equality example demonstrated.
 
 ::: worked title="A scalar lower bound requires the correct multiplier sign"
 Minimise $(x-a)^2/2$ subject to $x\ge0$. Write $g(x)=-x\le0$, giving stationarity $x-a-\lambda=0$. If $a>0$ then $x=a$ and $\lambda=0$. If $a<0$ then $x=0$ and $\lambda=-a>0$. For $a=0$ the bound is active with $\lambda=0$. At $a=-2$ the raw gradient is 2 at the optimum and the multiplier balances it exactly.
@@ -124,7 +124,7 @@ $$
 
 The last equality uses feasibility and complementarity. This proof starts with a supplied certificate. A constraint qualification is useful in the reverse direction, when we want to infer existence of multipliers at a minimum.
 
-For projection onto the simplex, take $g_i(x)=-x_i$ and $h(x)=\sum_i x_i-1$. Denote the equality multiplier by $\theta$. For $x_i=\max(v_i-\theta,0)$ choose $\lambda_i=\max(\theta-v_i,0)$. In either case $v_i>\theta$ or $v_i\le\theta$ we have $x_i-v_i+\theta-\lambda_i=0$ and $\lambda_i x_i=0$. Section 1 ensured $\sum_i x_i=1$. For $v=(1.2,0.4,-0.2)$ the solution is $x_*=(0.9,0.1,0)$ with $\theta=0.3$ and $\lambda=(0,0,0.5)$. Strict convexity ensures uniqueness.
+For projection onto the simplex, take $g_i(x)=-x_i$ and $h(x)=\sum_i x_i-1$. Denote the equality multiplier by $\theta$. For $x_i=\max(v_i-\theta,0)$ choose $\lambda_i=\max(\theta-v_i,0)$. In either case $v_i>\theta$ or $v_i\le\theta$ we have $x_i-v_i+\theta-\lambda_i=0$ and $\lambda_i x_i=0$. Section 2 ensured $\sum_i x_i=1$. For $v=(1.2,0.4,-0.2)$ the solution is $x_*=(0.9,0.1,0)$ with $\theta=0.3$ and $\lambda=(0,0,0.5)$. Strict convexity ensures uniqueness.
 
 Now minimise $\|x-(3,1)\|^2/2$ with $x\ge0$ and $x_1+x_2\le B$. At $B=2$ the solution $(2,0)$ has budget multiplier 1 and lower-bound multipliers $(0,0)$. The second lower bound is active but has zero price. To see what happens when the budget changes, check stationarity and feasibility on both sides of 2.
 
@@ -132,22 +132,22 @@ $$
 x_*(B)=\begin{cases}(B,0)&0\le B\le2,\\((B+2)/2,(B-2)/2)&2\le B\le4.\end{cases}
 $$
 
-On the first interval the budget multiplier is $3-B$ and the second lower multiplier is $2-B$. On the second interval the budget multiplier is $(4-B)/2$ and both lower multipliers are zero. The optimal values are $((3-B)^2+1)/2$ and $(4-B)^2/4$, respectively. Both derivatives at 2 equal $-1$, even though the active set changes.
+On the first interval the budget multiplier is $3-B$ and the second lower multiplier is $2-B$. On the second interval the budget multiplier is $(4-B)/2$ and both lower multipliers are zero. The optimal values are $((3-B)^2+1)/2$ and $(4-B)^2/4$, respectively. Both one-sided derivatives at $B=2$ equal $-1$, even though the active set changes. For $B>4$ the unconstrained minimiser $(3,1)$ is feasible, so the objective value and the budget multiplier both stay at zero.
 
 ::: figure #fig-20-2
 Primal feasibility, dual feasibility, stationarity and complementary slackness are separate checks. An active bound can still have a zero price.
 :::
 
-Outside convexity, KKT points can be maxima or saddles. For f(x)=−x² on −1≤x≤1, x=0 with both multipliers zero satisfies KKT, but the global minimum value −1 occurs at the endpoints. All active-gradient qualification concerns at zero are harmless because there are no active inequalities, yet sufficiency still fails: necessity regularity cannot supply missing objective convexity. A numerical residual table should therefore identify the theorem under which the residuals are being used, rather than label every small stationarity number “global optimum.”
+Outside convexity, KKT points can be maxima or saddles. For $f(x)=-x^2$ on $-1\le x\le1$, the point $x=0$ with both multipliers zero satisfies all four KKT conditions. Yet the global minimum value $-1$ occurs at the endpoints. LICQ holds at zero because there are no active inequalities. It justifies necessity at a minimum but cannot supply the convexity needed for sufficiency. When reporting numerical residuals, specify which theorem allows you to infer optimality from the exact conditions, and how any approximation affects the conclusion.
 
 ::: check
-What are all four KKT lines? Does an active inequality force a positive multiplier? Does the convex sufficiency proof require LICQ?
+What are the four KKT conditions? Does an active inequality force a positive multiplier? Does the convex sufficiency proof require LICQ?
 :::
 ::: answer
-Check primal feasibility, dual feasibility, complementarity and stationarity. Active bounds may have zero multiplier. The convex proof uses a supplied feasible KKT certificate; it needs convex objective/inequalities and affine equalities, but no rank qualification for sufficiency. Qualification is a separate necessity issue.
+Check primal feasibility, dual feasibility, complementarity and stationarity. Active bounds may have zero multiplier. The convex proof uses a supplied feasible KKT certificate; it needs a convex domain, a convex objective, convex inequality functions and affine equalities, but no rank qualification for sufficiency. Qualification is a separate necessity issue.
 :::
 
-## Dual functions and weak duality as a proved lower bound {#s4}
+## Dual functions and the lower bound from weak duality {#s4}
 
 Fix $\lambda\ge0$ and any $\nu$. The **dual function** $q(\lambda,\nu)=\inf_{x\in D}L(x,\lambda,\nu)$ takes the infimum over the common domain, without reimposing the constraints we have put into $L$. Its value may be $-\infty$. A single trial value of $L$ is an upper bound on this infimum. We need a lower bound to certify primal accuracy.
 
@@ -159,7 +159,7 @@ $$
 
 No convexity was used. Equality of the two optimal values is called **strong duality**.
 
-The dual function is concave in the multipliers even when the primal problem is nonconvex. For two multiplier vectors and t∈[0,1], each Lagrangian at fixed x is affine in those vectors. Its mixed value is at least t times the first infimum plus (1−t) times the second infimum; taking an infimum over x preserves that lower bound. Thus q at the mixture is at least the mixture of q values, the concave inequality. Extended values of −∞ require care, but do not make an arbitrary nonconvex primal easy to solve or eliminate a duality gap.
+The dual function is concave in the multipliers even when the primal problem is nonconvex. Fix two multiplier vectors and a weight $0<t<1$. At fixed $x$ the Lagrangian is affine in the multipliers, so its value at the weighted average is at least $t$ times the first infimum plus $(1-t)$ times the second. Taking the infimum over $x$ preserves this lower bound. Thus $q$ at the weighted average is at least the weighted average of its values. At $t=0$ or $t=1$ the result is immediate, avoiding multiplication of $-\infty$ by zero. Concavity of $q$ alone cannot eliminate a duality gap.
 
 ::: worked title="An equality-constrained quadratic has an explicit dual"
 For $f=(x^2+y^2)/2$ and $x+y=b$, completing squares gives
@@ -173,7 +173,7 @@ The infimum occurs at $x=y=-\nu$, so $q(\nu)=-\nu^2-\nu b$. Maximising gives $\n
 
 For projection onto the simplex write $a=v=(1.2,0.4,-0.2)$ as in the labs. The Lagrangian adds $\theta(\mathbf1^\top x-1)-\lambda^\top x$ to $\|x-a\|^2/2$. Its unconstrained minimiser is $x=a-\theta\mathbf1+\lambda$. Substitution at $\theta=0.3$ and $\lambda=(0,0,0.5)$ gives $0.11$, the same as the primal value. At other multipliers the unconstrained minimiser can lie outside the simplex. The general formula is
 
-$$q(\theta,\lambda)=\theta(\mathbf1^Ta-1)-\lambda^Ta-\frac12\|\theta\mathbf1-\lambda\|^2.$$
+$$q(\lambda,\theta)=\theta(\mathbf1^\top a-1)-\lambda^\top a-\frac12\|\theta\mathbf1-\lambda\|^2.$$
 
 For a feasible $x$ and a finite valid dual bound $q$,
 
@@ -183,10 +183,10 @@ $$
 
 The **primal–dual gap** bounds objective error without requiring the exact optimiser. For an infeasible point, $f(x)<q$ is possible. A negative inequality multiplier also removes the sign argument. Report feasibility and multiplier signs alongside the difference.
 
-If a computed q is approximate, an upper-biased approximation is unsafe as a lower certificate. Suppose a Lagrangian minimiser solve returns value L(x_trial,λ,ν); this is ≥q, so it cannot simply replace q in a certified gap. A proven lower error allowance can repair it: if L_trial−q≤ε, then L_trial−ε is a valid lower bound. In small quadratics complete the square and solve accurately with suitable error analysis. In larger systems a useful approximate numerical trace is still distinct from a rigorous bound unless its error direction is controlled.
+A numerical approximation that overestimates $q$ can invalidate a lower bound. Suppose an inner minimisation returns a trial value $L_{\rm trial}=L(x_{\rm trial},\lambda,\nu)$. We know that $L_{\rm trial}\ge q$, so using it in place of $q$ could underestimate the primal error. If we can prove $L_{\rm trial}-q\le\varepsilon$, then $L_{\rm trial}-\varepsilon$ is a valid lower bound. For small quadratics we can complete the square to quantify this error. The final worked example shows how to make a similar correction for a strongly convex inner problem.
 
 ::: check
-Over which set is q's infimum taken? Does one trial Lagrangian value certify a lower bound? Can an infeasible primal candidate have an objective below a valid dual bound?
+Over which set do we take the infimum defining $q$? Does one trial Lagrangian value certify a lower bound? Can an infeasible primal candidate have an objective below a valid dual bound?
 :::
 ::: answer
 Over the common domain, without reimposing the primal restrictions. A trial value is an upper bound on the infimum, so it is insufficient without a downward error allowance. An infeasible candidate is outside the weak-duality comparison and can indeed fall below the dual bound.
@@ -196,12 +196,12 @@ Over the common domain, without reimposing the primal restrictions. A trial valu
 
 We use the following finite-dimensional **Slater theorem**. Let $f$ and every $g_i$ be finite convex functions on $\mathbb R^n$, and let the equalities be $Ax=b$. Suppose there is a point $\bar x$ with $A\bar x=b$ and $g_i(\bar x)<0$ for all $i$. If $p_*$ is finite, then $d_*=p_*$ and a dual maximiser exists. We invoke this theorem without proof. The proof uses separating hyperplanes. Our proofs of weak duality and convex KKT sufficiency above are independent of this result.
 
-For functions with restricted convex domains, a corresponding condition uses a feasible point in the relative interior of the common domain, rather than demanding interior in the whole ambient space. Relative interior means interior within its affine hull. The domain and theorem version must be stated: a simplex has empty ambient interior yet nonempty relative interior within its sum-one hyperplane. Some affine inequalities admit weaker refined Slater versions, but the stricter finite-valued version above is sufficient for this lesson's examples. Do not transform a sufficient condition into an unconditional equivalence.
+For functions with restricted convex domains, a corresponding condition uses a point in the relative interior of the common domain that satisfies the equalities and strictly satisfies the inequalities, rather than demanding interior in the whole ambient space. Relative interior means interior within its affine hull. The domain and theorem version must be stated: a simplex has empty ambient interior yet nonempty relative interior within its sum-one hyperplane. Some affine inequalities admit weaker refined Slater versions, but the stricter finite-valued version above is sufficient for this lesson's examples. Do not transform a sufficient condition into an unconditional equivalence.
 
 Strong duality concerns values. For example, minimising $e^x$ on $\mathbb R$ without constraints gives the same primal and dual value 0, yet no finite $x$ attains it. If both optima are attained and their finite values agree, $q\le L\le f$ must be an equality throughout at the optimal pair. This gives complementarity and global minimisation of the Lagrangian. At an interior point of the common domain, differentiability then gives stationarity. None of this requires the multipliers to be unique.
 
-::: worked title="Slater holds for the simplex QP and supplies a necessity route"
-For the three-coordinate simplex, x̄=(1/3,1/3,1/3) satisfies the affine sum equality and all −x_i<0. The squared-distance objective and inequalities are convex and finite on R³. Compactness supplies primal attainment, Slater supplies zero optimal gap and dual attainment, and strict convexity supplies a unique primal minimiser. None of these statements forces every active multiplier to be strictly positive or ensures every numerical iterate is already feasible.
+::: worked title="Slater’s condition for the simplex projection"
+For the three-coordinate simplex, $\bar x=(1/3,1/3,1/3)$ satisfies the affine sum equality and all strict inequalities $-x_i<0$. The squared-distance objective and inequalities are convex and finite on $\mathbb R^3$. Compactness supplies primal attainment, Slater supplies zero optimal gap and dual attainment, and strict convexity supplies a unique primal minimiser. None of these statements forces every active multiplier to be strictly positive or ensures every numerical iterate is already feasible.
 :::
 
 Slater's condition is sufficient. To see that it can fail while strong duality holds, minimise $x^2$ subject to $x=0$ and $x\le0$. The equality prevents strict feasibility, yet the feasible point zero and the zero multipliers both give value zero. The redundant inequality is enough to make the strict condition above fail.
@@ -223,10 +223,10 @@ Weak duality is always a sign-based lower bound. Zero gap, attainment and convex
 :::
 
 ::: check
-Does Slater failure imply a positive gap? Does zero optimal gap imply a finite optimal multiplier? Can strict feasibility compensate for a nonconvex objective?
+Does failure of Slater’s condition imply a positive gap? Does zero optimal gap imply a finite optimal multiplier? Can strict feasibility compensate for a nonconvex objective?
 :::
 ::: answer
-No: redundant constraints can violate strict feasibility while retaining zero gap. The x²≤0 example has zero gap with no attained finite dual optimum. The downward quadratic on a box is strictly feasible but has dual value −∞; the convex theorem's objective assumption is essential.
+No. Redundant constraints can violate strict feasibility while retaining zero gap. The $x^2\le 0$ example has zero gap with no attained finite dual optimum. The downward quadratic on a box is strictly feasible but has dual value $-\infty$; the convex theorem's objective assumption is essential.
 :::
 
 ## Projected gradients, penalties and a quadratic programme {#s6}
@@ -241,7 +241,7 @@ Here $L>0$ bounds the Lipschitz constant of the gradient on the feasible segment
 
 The **projected-gradient mapping** is $G_\alpha(x)=(x-x^+)/\alpha$. By the projection inequality it vanishes exactly when $\nabla f(x)^\top(z-x)\ge0$ for every $z\in C$. For convex $f$ the supporting inequality proves global minimality at such a point. The ordinary gradient can be nonzero there. To turn a small measured mapping into a distance guarantee we also need an error bound and control of projection and rounding errors.
 
-Suppose $f$ is convex with a minimiser $x_*$ on $C$, and $0<\alpha\le1/L$ is fixed. Combine convex support at $x$ with the smooth upper bound at $x^+$. Apply the projection inequality with $z=x_*$ and expand the inner product to obtain
+Suppose $f$ is convex with a minimiser $x_*$ on $C$, the same gradient Lipschitz constant $L>0$ applies to every step and $0<\alpha\le1/L$ is fixed. Combine convex support at $x$ with the smooth upper bound at $x^+$. Apply the projection inequality with $z=x_*$ and expand the inner product to obtain
 
 $$
 \begin{aligned}
@@ -253,7 +253,7 @@ $$
 
 The last term is nonpositive. Drop it, sum over the first $k$ steps and use monotonicity to bound the last gap by the average gap. For $k\ge1$, $f(x_k)-f(x_*)\le\|x_0-x_*\|^2/(2\alpha k)$.
 
-::: worked title="Projected descent solves the simplex problem without forcing zero raw gradient"
+::: worked title="A simplex optimum with a nonzero gradient"
 Minimise $\|x-a\|^2/2$ for $a=(1.2,0.4,-0.2)$ on the simplex. Here $L=1$. Starting at $(1/3,1/3,1/3)$ with $\alpha=1/2$, the first projected step gives $(0.7,0.3,0)$ and value $0.15$. At $x_*=(0.9,0.1,0)$ the raw gradient is $(-0.3,-0.3,0.2)$. The trial point $(1.05,0.25,-0.1)$ projects straight back to $x_*$. The matching dual and primal values of $0.11$ certify optimality independently of the iteration.
 :::
 
@@ -265,12 +265,12 @@ The nonsmooth penalty $\rho|x|$ behaves differently. At zero the left and right 
 Projection enforces feasibility at each accepted iterate. A squared penalty generally trades objective decrease against a remaining violation at finite weight.
 :::
 
-The full QP workflow is to specify Q,c,C, check convexity and feasibility, derive an analytic candidate where possible, run a method with its step and projection contract, then check the resulting primal and dual quantities. Lab 3 deliberately supplies an infeasible point that passes stationarity and a negative multiplier that invalidates a dual bound. Tolerances should be stated in the units of each equation; rescaling constraints alters raw residuals and multipliers. Solver termination, mathematical feasibility and certified objective accuracy remain separate conclusions.
+For a quadratic programme, specify the matrix $Q$, linear coefficient $c$ and feasible set $C$. Check convexity and feasibility, and derive an analytic candidate where possible. State the step-size and projection rules before running the method, then check both primal and dual quantities. Lab 3 deliberately supplies an infeasible point that passes stationarity and a negative multiplier that invalidates a dual bound. Tolerances should be stated in the units of each equation; rescaling constraints alters raw residuals and multipliers. Solver termination, mathematical feasibility and certified objective accuracy remain separate conclusions.
 
 ::: widget name=projection
 :::
 
-The explorer uses the two-coordinate simplex x+y=1, x,y≥0 and half-squared distance to a=(a₁,a₂). Its exact projection has x=clip((a₁−a₂+1)/2,0,1), y=1−x. Move a through an active-set switch, then choose an infeasible candidate or negative-multiplier fault. The displayed stationarity and dual expressions are recomputed for that candidate; a small stationarity residual or candidate difference cannot bypass the feasibility and sign checks.
+The explorer uses the two-coordinate simplex $x+y=1$, $x,y\ge0$ and minimises half the squared distance to $a=(a_1,a_2)$. Its exact projection has $x=\operatorname{clip}((a_1-a_2+1)/2,0,1)$ and $y=1-x$. Here clipping sets any value below zero to zero and any value above one to one. Move $a$ so that the active set changes, then try an infeasible candidate or a negative multiplier. The explorer recomputes stationarity and the dual expression. Even a small difference between the displayed values is inconclusive until you have checked feasibility and multiplier signs.
 
 The same foundations support allocation, constrained learning and support-vector formulations later. Applications can add nonsmooth losses, very large sparse systems or noisy gradients, which require their own method contracts. This lesson's outcome is a complete small convex certificate and a justified feasible algorithm, together with precise reasons why a nonconvex KKT point, failed qualification or finite penalty cannot inherit those conclusions automatically.
 
@@ -283,10 +283,10 @@ The same reasoning extends to a differentiable inner objective that is $\mu$-str
 :::
 
 ::: check
-Which gradient quantity can vanish at a boundary optimum? What assumptions give the projected O(1/k) gap bound? Is a finite squared penalty an exact feasibility method?
+Which gradient quantity can vanish at a boundary optimum? What assumptions give the $O(1/k)$ gap bound for projected gradient descent? Is a finite squared penalty an exact feasibility method?
 :::
 ::: answer
-The projected-gradient mapping can vanish while the ordinary gradient is nonzero. The rate requires convex smooth f, an attained minimiser, exact projection onto closed convex C and fixed 0<α≤1/L. The scalar penalty example has positive violation at every finite ρ, so it does not enforce exact equality.
+The projected-gradient mapping can vanish while the ordinary gradient is nonzero. The rate requires a convex function $f$ with $L$-Lipschitz gradient, an attained minimiser, exact projection onto a closed convex set $C$ and a fixed step $0<\alpha\le1/L$. The scalar penalty example has positive violation at every finite $\rho$, so it does not enforce exact equality.
 :::
 
 ## Common misconceptions {#misconceptions}
@@ -297,9 +297,9 @@ The projected-gradient mapping can vanish while the ordinary gradient is nonzero
 | Normalised clipping is a simplex projection. | A shared threshold solves the nearest-point problem. |
 | Every optimum has multipliers. | Necessity needs a qualification or another applicable theorem. |
 | Every active constraint has positive price. | Active constraints may have zero multiplier. |
-| KKT always certifies a global minimum. | Convex sufficiency requires convex objective/inequalities and affine equalities. |
+| KKT always certifies a global minimum. | Convex sufficiency requires a convex domain, a convex objective, convex inequalities and affine equalities. |
 | A trial Lagrangian value is a dual lower bound. | It is an upper bound on the domain infimum. |
-| Failed Slater means positive gap. | The condition is sufficient, not necessary. |
+| Failure of Slater’s condition implies a positive gap. | The condition is sufficient, not necessary. |
 | Finite squared penalties enforce equalities exactly. | They generally leave a violation. |
 
 ## Three reproducible labs {#labs}
@@ -316,39 +316,39 @@ Derive both nearest points and predict the threshold before running. Compare squ
 
 Check the sum, nonnegativity and objective at every iterate. Compare the ordinary gradient and the projected mapping at $x_*$. The script prints $x_{k+1}$ beside the norm of the mapping evaluated at $x_k$. Save the Lab 1 script in the same directory so Lab 2 can import its projection routine.
 
-### Lab 3 · KKT duality and penalty faults {#lab3}
+### Lab 3 · KKT conditions, duality and penalty errors {#lab3}
 
 {{LAB:lab3}}
 
-Report the five residuals, keeping equality and inequality violations separate. Explain why the infeasible candidate can have objective $0.06$ below a valid lower bound of $0.10$. In the third test, which sign check fails? A printed difference of $-0.00000000$ in the first test reflects roundoff. Use the exact calculation from Section 4 to establish zero gap.
+Report the five residuals, keeping equality and inequality violations separate. Explain why the infeasible candidate can have an objective value of $0.06$, below a valid lower bound of $0.10$. In the third test, which sign check fails? A printed difference of $-0.00000000$ in the first test reflects roundoff. Use the exact calculation from Section 5 to establish zero gap.
 
 ## Fourteen exercises with full solutions {#exercises}
 
 Exercises 1–12 are required. Optional Exercises 13–14 add 35 minutes beyond the twelve-hour core schedule.
 
 ::: exercise #e1 level=1 kind=calculation minutes=7
-Project (−.5,.3,1.4) onto [0,1]³ and state the squared distance.
+Project $(-0.5,0.3,1.4)$ onto $[0,1]^3$ and state the squared distance.
 :::
 ::: solution
-Coordinate clipping gives (0,.3,1). Squared displacement is .25+0+.16=.41. The separable nearest-point objective justifies clipping for this box; a sum constraint would couple the coordinates.
+Coordinate clipping gives $(0,0.3,1)$. The squared displacement is $0.25+0+0.16=0.41$. Each coordinate can be minimised independently for this box. Adding a sum constraint would couple the coordinates.
 :::
 
 ::: exercise #e2 level=1 kind=calculation minutes=7
-Project (1.2,.4,−.2) onto the simplex and give its equality and lower-bound multipliers for half-squared distance.
+Project $(1.2,0.4,-0.2)$ onto the probability simplex. Give the equality and lower-bound multipliers for half the squared distance.
 :::
 ::: solution
 The threshold $\theta=0.3$ gives $x=(0.9,0.1,0)$ and $\lambda=(0,0,0.5)$. Check $x-v+\theta\mathbf1-\lambda=0$, $x\ge0$, $\sum_i x_i=1$, $\lambda\ge0$ and $\lambda_i x_i=0$. The convex KKT argument proves optimality and strict convexity gives uniqueness.
 :::
 
 ::: exercise #e3 level=1 kind=calculation minutes=7
-Solve min (x²+y²)/2 subject to x+y=4 and interpret its equality multiplier.
+Minimise $(x^2+y^2)/2$ subject to $x+y=4$ and interpret the equality multiplier.
 :::
 ::: solution
-Stationarity x+ν=y+ν=0 yields x=y=2 and ν=−2. Value V(4)=4. Since V(b)=b²/4, sensitivity at b=4 is V′=2=−ν. The sign corresponds to writing x+y−b=0.
+Stationarity gives $x+\nu=y+\nu=0$. Applying the equality constraint gives $x=y=2$, $\nu=-2$ and $V(4)=4$. Since $V(b)=b^2/4$, the sensitivity at $b=4$ is $V'(4)=2=-\nu$. The sign corresponds to writing $x+y-b=0$.
 :::
 
 ::: exercise #e4 level=1 kind=calculation minutes=7
-Solve min (x+3)²/2 subject to x≥0 with g=−x. List every KKT line.
+Minimise $(x+3)^2/2$ subject to $x\ge0$ using $g(x)=-x$. Check all four KKT conditions.
 :::
 ::: solution
 Take $x_*=0$ and $\lambda=3$. We have $-x_*\le0$, $\lambda\ge0$, $\lambda(-x_*)=0$ and $x_*+3-\lambda=0$. Strict convexity gives a unique global solution. The raw objective gradient is 3.
@@ -358,7 +358,7 @@ Take $x_*=0$ and $\lambda=3$. We have $-x_*\le0$, $\lambda\ge0$, $\lambda(-x_*)=
 Prove the projection variational characterisation on a nonempty closed convex feasible set.
 :::
 ::: solution
-At a nearest point p, differentiate ‖p+t(z−p)−v‖²/2 along its feasible segment to obtain (p−v)ᵀ(z−p)≥0. Conversely expand squared distance as in Section 1: the variational sign makes every z at least as far as p. Strict convexity supplies uniqueness. Existence follows separately from closedness, nonemptiness and a bounded sublevel set.
+At a nearest point $p$, differentiate $\|p+t(z-p)-v\|^2/2$ from the right at $t=0$ along the feasible segment. This gives $(p-v)^\top(z-p)\ge0$. Conversely, expanding the squared distance as in Section 2 gives $\|z-v\|^2\ge\|p-v\|^2+\|z-p\|^2$. Thus $p$ is the unique nearest point. Existence follows separately by restricting the continuous objective to a nonempty compact sublevel set.
 :::
 
 ::: exercise #e6 level=2 kind=proof minutes=15
@@ -376,35 +376,35 @@ At the proposed multipliers $\lambda_*\ge0$ and $\nu_*$, the Lagrangian is conve
 :::
 
 ::: exercise #e8 level=2 kind=application minutes=12
-Allocate nonnegative (x₁,x₂) under x₁+x₂≤2 to minimise half-squared distance to (3,1). Give the optimum and multipliers.
+Choose nonnegative $x_1,x_2$ subject to $x_1+x_2\le2$ to minimise half the squared distance to $(3,1)$. Give the optimum and multipliers.
 :::
 ::: solution
-x=(2,0), budget multiplier 1 and lower-bound multipliers (0,0). Gradient (−1,−1) is cancelled by budget gradient times 1. The budget is active; the second lower bound is also active but has zero price. All KKT lines hold and convexity gives global optimality. Objective is 1 and the minimiser is unique.
+The optimum is $x=(2,0)$ with budget multiplier $1$ and lower-bound multipliers $(0,0)$. The objective gradient $(-1,-1)$ cancels the budget gradient $(1,1)$ multiplied by $1$. The budget and the second lower bound are active, but the latter has zero price. The KKT conditions hold and convexity gives global optimality. The objective value is $1$ and strict convexity gives uniqueness.
 :::
 
 ::: exercise #e9 level=2 kind=application minutes=12
-Derive the dual q for min (x²+y²)/2 subject to x+y=2. Compare ν=0 and ν=−1.
+Derive the dual function $q$ for minimising $(x^2+y^2)/2$ subject to $x+y=2$. Compare $\nu=0$ and $\nu=-1$.
 :::
 ::: solution
-Completing squares gives q(ν)=−ν²−2ν. At zero it gives the lower bound 0; at −1 it gives 1, equal to the feasible value at (1,1). The Lagrangian infimum was taken over R², and its minimiser (−ν,−ν) need not be feasible at a nonoptimal multiplier.
+Completing the square gives $q(\nu)=-\nu^2-2\nu$. At zero it gives the lower bound $0$. At $-1$ it gives $1$, the feasible value at $(1,1)$. The infimum of the Lagrangian is taken over $\mathbb R^2$, so its minimiser $(-\nu,-\nu)$ need not be feasible for a nonoptimal multiplier.
 :::
 
 ::: exercise #e10 level=2 kind=application minutes=12
 For the simplex problem with $a=(1.2,0.4,-0.2)$, verify the dual bound at $\theta=0.3$ and $\lambda=(0,0,0.5)$. A feasible candidate has objective $0.1102$. Bound its objective error and distance to the solution.
 :::
 ::: solution
-Since $\sum_i a_i-1=0.4$, $-\lambda^\top a=0.1$ and $\|\theta\mathbf1-\lambda\|^2=0.22$, we get $q=0.12+0.1-0.11=0.11$. The objective gap is at most $0.0002$. The projection inequality from Section 1 gives $f(x)-f(x_*)\ge\|x-x_*\|^2/2$, hence $\|x-x_*\|\le\sqrt{0.0004}=0.02$. Both bounds require feasibility.
+Since $\sum_i a_i-1=0.4$, $-\lambda^\top a=0.1$ and $\|\theta\mathbf1-\lambda\|^2=0.22$, we get $q=0.12+0.1-0.11=0.11$. The objective gap is at most $0.0002$. The projection inequality from Section 2 gives $f(x)-f(x_*)\ge\|x-x_*\|^2/2$, hence $\|x-x_*\|\le\sqrt{0.0004}=0.02$. Both bounds require feasibility.
 :::
 
 ::: exercise #e11 level=2 kind=diagnosis minutes=12
-A solver finds x=0 with zero KKT residuals for min −x² subject to −1≤x≤1 and claims global optimality from strict feasibility. Repair the claim.
+A solver minimising $-x^2$ on $[-1,1]$ finds zero KKT residuals at $x=0$. It claims that strict feasibility proves global optimality. Identify the mistake.
 :::
 ::: solution
 At zero, $\lambda=(0,0)$ satisfies KKT, but $f(\pm1)=-1<f(0)=0$. The objective is nonconvex, so strict feasibility does not justify convex sufficiency or Slater's theorem. With domain $\mathbb R$ and inequalities $x-1\le0$ and $-x-1\le0$, the Lagrangian is $-x^2+(\lambda_1-\lambda_2)x-\lambda_1-\lambda_2$. Its infimum is $-\infty$ for every multiplier pair.
 :::
 
 ::: exercise #e12 level=2 kind=diagnosis minutes=12
-For min x subject to x²≤0, a report says failed Slater implies positive gap and that every optimum has finite KKT multipliers. Repair both claims.
+For the problem of minimising $x$ subject to $x^2\le0$, a report claims that failure of Slater’s condition implies a positive gap and that every optimum has finite KKT multipliers. Correct both claims.
 :::
 ::: solution
 Only zero is feasible, so $p_*=0$. For $\lambda>0$ we get $q=-1/(4\lambda)$ and at zero $q(0)=-\infty$. The supremum is zero and is never attained. Stationarity $1+2\lambda x=0$ is impossible at zero. Failure of a sufficient qualification leaves open both the size of the gap and the existence of multipliers.
@@ -414,14 +414,14 @@ Only zero is feasible, so $p_*=0$. For $\lambda>0$ we get $q=-1/(4\lambda)$ and 
 Derive the projected-gradient decrease coefficient and the fixed-point optimality certificate.
 :::
 ::: solution
-With d=x⁺−x, projection using z=x yields gᵀd≤−‖d‖²/α. Smooth descent gives f(x⁺)≤f(x)−(1/α−L/2)‖d‖². At a fixed point the projection inequality for every z∈C gives gᵀ(z−x)≥0; convex support then gives f(z)≥f(x). Feasibility, convex C, exact projection and a valid smoothness interval belong to the method's contract.
+Write $g=\nabla f(x)$ and $d=x^+-x$. Applying the projection inequality with $z=x$ yields $g^\top d\le-\|d\|^2/\alpha$. The descent lemma gives $f(x^+)\le f(x)-(1/\alpha-L/2)\|d\|^2$. At a fixed point the projection inequality gives $g^\top(z-x)\ge0$ for every $z\in C$. For convex $f$ the supporting inequality then gives $f(z)\ge f(x)$. The decrease estimate requires exact projection onto a nonempty closed convex set and an $L$-Lipschitz gradient along the step.
 :::
 
 ::: exercise #e14 level=3 kind=extension minutes=20
-For min (x−2)²/2 subject to x=0, compare squared penalty ρx²/2 with absolute penalty ρ|x|.
+For the problem of minimising $(x-2)^2/2$ subject to $x=0$, compare the squared penalty $\rho x^2/2$ with the absolute penalty $\rho|x|$.
 :::
 ::: solution
-Squared-penalty stationarity (x−2)+ρx=0 gives x=2/(1+ρ), infeasible at every finite ρ. For the absolute penalty, convexity and the left/right derivatives −2−ρ and −2+ρ at zero show that zero is optimal for ρ≥2. This example demonstrates qualified exactness of a nonsmooth penalty without implying exactness of smooth squared penalties in general.
+The squared penalty gives the stationarity equation $(x-2)+\rho x=0$. Its solution $x=2/(1+\rho)$ violates the constraint for every finite $\rho\ge0$. With the absolute penalty, the left and right derivatives at zero are $-2-\rho$ and $-2+\rho$. For $\rho\ge2$ these bracket zero, so convexity makes zero the minimiser. This example shows that a nonsmooth penalty can enforce exact feasibility at a finite weight.
 :::
 
 ## Ten-question self-check {#quiz}
@@ -433,20 +433,20 @@ Squared-penalty stationarity (x−2)+ρx=0 gives x=2/(1+ρ), infeasible at every
 - [ ] It automatically satisfies weak duality as a feasible point
 > Feasibility is independent of objective size; the weak-duality comparison requires a feasible point.
 
-? What projects onto a simplex?
+? Which operation gives the Euclidean projection onto the probability simplex?
 - [ ] Always clip then normalise
 - [x] Subtract the shared threshold and clip at zero
-- [ ] Project each coordinate independently onto [0,1] and stop
+- [ ] Project each coordinate independently onto $[0,1]$ and stop
 > The threshold must make the positive coordinates sum to one; box clipping solves a different set.
 
-? At an active inequality, the multiplier must be what?
+? At an active inequality, which signs are permitted for a KKT multiplier?
 - [ ] Strictly positive
-- [ ] Negative for every lower bound written g≤0
+- [ ] Negative for every lower bound written $g\le0$
 - [x] Nonnegative, possibly zero
-> Complementarity only forces zero on inactive constraints. A lower bound written −x≤0 still uses nonnegative λ.
+> Complementarity only forces zero on inactive constraints. A lower bound written $-x\le0$ still uses a nonnegative multiplier $\lambda$.
 
 ? What supplies global KKT sufficiency in this lesson?
-- [x] Convex objective and inequalities, affine equalities, and all KKT lines
+- [x] Convex objective and inequalities, affine equalities, and all KKT conditions
 - [ ] Stationarity alone for any smooth objective
 - [ ] Strict feasibility without convexity
 > The convex Lagrangian supports the global proof. A downward quadratic supplies a nonconvex counterexample.
@@ -463,8 +463,8 @@ Squared-penalty stationarity (x−2)+ρx=0 gives x=2/(1+ρ), infeasible at every
 - [x] No; the signs and feasibility prove the bound
 > Strong duality needs additional assumptions; the elementary lower-bound chain does not.
 
-? What does failure of Slater prove?
-- [x] This sufficient theorem cannot be used without other justification
+? What follows when Slater’s condition fails?
+- [x] We cannot invoke this version of Slater’s theorem
 - [ ] The duality gap must be positive
 - [ ] No KKT multipliers can ever exist
 > Other qualifications or direct certificates may work; some zero-gap problems have no attained dual optimum.
@@ -475,15 +475,15 @@ Squared-penalty stationarity (x−2)+ρx=0 gives x=2/(1+ρ), infeasible at every
 - [ ] Both the projected mapping and the raw gradient must be nonzero
 > Projection encodes the one-sided feasible geometry; ordinary zero-gradient stationarity is unsuitable at a boundary.
 
-? A finite squared equality penalty guarantees what?
+? What does adding a finite squared penalty for an equality constraint guarantee?
 - [ ] Exact feasibility for every positive weight
 - [ ] The original objective and problem stay identical
 - [x] A modified objective that can retain constraint violations
-> The scalar penalised minimiser 2/(1+ρ) remains nonzero at every finite ρ.
+> The scalar penalised minimiser $2/(1+\rho)$ remains nonzero for every finite $\rho\ge0$.
 ```
 
 <div class="free-response" data-free-response data-key="math-series:m20:q10">
-<label for="q10-response">10. Certify the simplex projection of (1.2,.4,−.2) by listing primal feasibility, dual signs, stationarity and complementarity. Compute its dual value, state the convex and Slater assumptions, and distinguish zero gap from primal and dual attainment.</label>
+<label for="q10-response">10. Certify the simplex projection of (1.2, 0.4, −0.2) by listing primal feasibility, dual signs, stationarity and complementarity. Compute its dual value, state the convex and Slater assumptions, and distinguish zero gap from primal and dual attainment.</label>
 <textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="Give the point, threshold, lower multipliers, objective and every assumption."></textarea>
 <label class="self-check" id="q10-review"><input type="checkbox"> I checked feasibility and signs and separated necessity, sufficiency, gap and attainment.</label>
 </div>
@@ -492,7 +492,7 @@ Squared-penalty stationarity (x−2)+ρx=0 gives x=2/(1+ρ), infeasible at every
 Take $x_*=(0.9,0.1,0)$, $\theta=0.3$ and $\lambda=(0,0,0.5)$. The coordinates are nonnegative and sum to one. Also $\lambda\ge0$, $x_*-a+\theta\mathbf1-\lambda=0$ and $\lambda_i(x_*)_i=0$. Both values are $0.11$. Convexity with an affine equality proves KKT sufficiency. The strictly positive point $(1/3,1/3,1/3)$ verifies Slater's condition and compactness gives primal attainment. Equality of the optimal values alone would guarantee neither kind of attainment.
 :::
 
-## Reading with a purpose {#reading}
+## Guided reading {#reading}
 
 Use the duality and constrained-minimisation chapters in the authors' [Convex Optimization companion](https://web.stanford.edu/~boyd/cvxbook/). Read the qualified Slater theorem as a theorem with hypotheses, then compare it with the direct weak-duality and convex KKT proofs above.
 
@@ -501,22 +501,22 @@ Use the duality and constrained-minimisation chapters in the authors' [Convex Op
 | Session 1 · 20 minutes | Equality constraints and Lagrangians: what rank and dimension assumptions justify necessity? |
 | Session 4 · 20 minutes | Duality and Slater: which hypotheses guarantee zero gap, and which additional facts establish attainment? |
 
-## Retrieval exit task and next step {#summary}
+## Review and next steps {#summary}
 
-Specify a feasible set, derive projections, solve one line-constrained quadratic, and write all KKT conditions with the g≤0 sign convention. Prove weak duality and convex KKT sufficiency, and recognise exactly when Slater supplies a further theorem.
+Specify a feasible set, derive projections, solve one line-constrained quadratic, and write all KKT conditions with the $g\le0$ sign convention. Prove weak duality and convex KKT sufficiency, and recognise exactly when Slater supplies a further theorem.
 
 **Exit task:** complete the simplex QP certificate, derive one projected step and its decrease coefficient, and diagnose the singular qualification and nonconvex stationary examples without conflating gap, attainment and feasibility.
 
-**Ready to move on:** you can connect constrained algorithms to feasible geometry and certificates. Probability next develops explicit models, conditioning and uncertainty, rather than treating numerical frequencies as unspecified mathematical facts. [Control Theory, Module 11](../control/module_11_EN.html#qp) uses the KKT conditions to certify a controller's plan, a quadratic programme in 20 inputs with box constraints: for a cart 2 m from its target with acceleration limited to 1 m/s², the 14 inputs at the lower bound have gradients of at least .040, the 3 at the upper bound at most −.009 and the 3 inside below 10⁻⁶, and projected gradient descent reaches the same plan. See the [course overview](index.html).
+**Ready to move on:** you can use feasible directions, projections and dual bounds to check constrained solutions. The next module introduces probability models and conditioning. For a control application, [Control Theory, Module 11](../control/module_11_EN.html#qp) checks a quadratic programme with 20 inputs. A cart starts 2 m from its target with acceleration limited to 1 m/s². The 14 inputs at the lower bound have gradient components of at least $0.040$, the three at the upper bound have components at most $-0.009$ and the three interior components have magnitudes below $10^{-6}$. Projected gradient descent reaches the same plan. See the [course overview](index.html).
 
-## Notation and bilingual terminology {#terms}
+## Notation and bilingual terms {#terms}
 
 | Term or notation | Meaning | 中文 |
 |---|---|---|
-| C / active constraint | Feasible set / inequality at equality | 可行集、活跃约束 |
-| P_C / θ | Euclidean projection / simplex threshold | 欧氏投影、单纯形阈值 |
-| λ / ν | Nonnegative inequality / unrestricted equality multiplier | 不等式、等式乘子 |
+| $C$ / active constraint | Feasible set / inequality at equality | 可行集、活跃约束 |
+| $P_C$ / $\theta$ | Euclidean projection / simplex threshold | 欧氏投影、单纯形阈值 |
+| $\lambda$ / $\nu$ | Nonnegative inequality / unrestricted equality multiplier | 不等式、等式乘子 |
 | KKT / LICQ | Four conditions / independent active gradients | KKT条件、线性独立约束资格 |
 | $q,p_*,d_*$ | Dual function, primal infimum and dual supremum | 对偶函数、原始下确界、对偶上确界 |
 | Slater / relative interior | Qualified strict feasibility / interior in affine hull | Slater条件、相对内部 |
-| G_α / penalty | Projected mapping / modified objective discouraging violation | 投影梯度映射、罚函数 |
+| $G_\alpha$ / penalty | Projected mapping / modified objective discouraging violation | 投影梯度映射、罚函数 |

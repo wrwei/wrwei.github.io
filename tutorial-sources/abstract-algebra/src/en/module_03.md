@@ -140,7 +140,7 @@ Inversion sends each left coset $gH$ to the right coset $Hg^{-1}$ and reverses i
 - [ ] $ab\in H$
 - [x] $a^{-1}b\in H$
 - [ ] $a=b$
-> It is enough and necessary for $b$ to belong to $aH$.
+> The cosets agree exactly when $b$ belongs to $aH$.
 
 ? A subgroup of order six has index five. How large is the group?
 - [x] $30$

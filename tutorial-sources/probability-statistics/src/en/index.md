@@ -5,7 +5,7 @@ lead: Follow a request through a busy service. Explain false alarms, predict wai
 
 ## What you will investigate {#start}
 
-A monitor reports too many slow requests. How much evidence does one alarm provide? What if the alarms arrive in bursts? By the end you will have a model for these questions, a test of a proposed late rate, and an experiment for estimating the cost of extra work. The examples use synthetic data so that you can check the answers by hand.
+A monitor reports too many slow requests. How much evidence does one alarm provide? What if the alarms arrive in bursts? By the end you will have a model for these questions, a test of a proposed proportion of late requests, and an experiment for estimating the cost of extra work. The examples use synthetic data so that you can check the answers by hand.
 
 Start with fractions, sets and algebra. From Module 2 you will use basic [calculus](../calculus/index.html) and from Module 4 a little [linear algebra](../linear-algebra/index.html). For an introductory review, try [Mathematical Foundations, Modules 21–26](../math/module_21_EN.html).
 

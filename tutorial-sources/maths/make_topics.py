@@ -210,7 +210,7 @@ TABLE = [
         ("Matrix calculus and automatic differentiation", "矩阵微积分与自动微分", [("SC", [7]), ("F", [18])]),
     ]),
     ("Multivariable analysis", "多元分析", [
-        ("Linear approximation in every direction", "适用于所有方向的线性近似", [("MVA", [1])]),
+        ("Total and directional derivatives", "适用于所有方向的线性近似", [("MVA", [1])]),
         ("The chain rule and segment estimates", "链式法则与线段估计", [("MVA", [2])]),
         ("Mixed derivatives and Taylor’s theorem", "混合偏导数与泰勒定理", [("MVA", [3])]),
         ("The inverse function theorem", "反函数定理", [("MVA", [4])]),
@@ -229,7 +229,7 @@ TABLE = [
     ("Measure theory", "测度论", [
         ("Sigma-algebras and measures", "σ 代数与测度", [("MT", [1, 2])]),
         ("Outer measure and Lebesgue measure", "外测度与勒贝格测度", [("MT", [3])]),
-        ("Measurable functions and almost everywhere", "可测函数与几乎处处", [("MT", [4])]),
+        ("Measurable functions and almost-everywhere statements", "可测函数与几乎处处", [("MT", [4])]),
         ("Lebesgue integrals, monotone and dominated convergence", "勒贝格积分、单调收敛与控制收敛", [("MT", [5, 6])]),
         ("Product measures and iterated integrals", "乘积测度与累次积分", [("MT", [7])]),
         ("Densities and changes of measure", "密度与测度变换", [("MT", [8])]),
@@ -282,7 +282,7 @@ TABLE = [
         ("Principal component analysis (PCA)", "主成分分析（PCA）", [("LA", [(12, "pca")]), ("F", [(14, "s5"), (23, "s6")])]),
         ("Matrix powers, spectral radius and stability", "矩阵幂、谱半径与稳定性", [("F", [(13, "s5")]), ("AIM", [(17, "products")])]),
         ("Gradients through time and graph message passing", "随时间传播的梯度与图上的消息传递", [("AIM", [17])]),
-        ("The geometry of attention and rotary positions", "注意力的几何与旋转位置编码", [("AIM", [15])]),
+        ("Attention and rotary position embeddings", "注意力的几何与旋转位置编码", [("AIM", [15])]),
     ]),
     ("Abstract algebra", "抽象代数", [
         ("Groups, symmetries and subgroups", "群、对称与子群", [("AA", [1, 2])]),
@@ -308,7 +308,7 @@ TABLE = [
         ("Intertwiners and Schur’s lemma", "交织映射与舒尔引理", [("REP", [3])]),
         ("Characters and orthogonality", "特征标与正交性", [("REP", [4])]),
         ("The regular representation and completeness", "正则表示与特征标的完备性", [("REP", [5])]),
-        ("The triangle character table", "三角形对称群的特征标表", [("REP", [6])]),
+        ("The character table of the symmetric group on three letters", "三角形对称群的特征标表", [("REP", [6])]),
         ("Tensor products and squares", "张量积、对称平方与外平方", [("REP", [7])]),
         ("Eight vertices of a rotating cube", "旋转立方体的八个顶点", [("REP", [8])]),
     ]),
@@ -392,7 +392,7 @@ TABLE = [
     ("Differential forms and integration", "微分形式与积分", [
         ("Work, flux and the Hodge star", "功、通量与霍奇星算子", [("DF", [1])]),
         ("Integrals over parametrised cells", "参数化胞腔上的积分", [("DF", [2])]),
-        ("Boundaries and cubical Stokes", "边界与立方体上的斯托克斯公式", [("DF", [3])]),
+        ("Boundaries and Stokes’ formula on cubes", "边界与立方体上的斯托克斯公式", [("DF", [3])]),
         ("Homotopies and the Poincaré lemma", "同伦与庞加莱引理", [("DF", [4])]),
         ("Periods and de Rham cohomology", "周期与德拉姆上同调", [("DF", [5])]),
         ("Edge data and discrete cochains", "边数据与离散上链", [("DF", [6])]),
@@ -534,7 +534,7 @@ TABLE = [
         ("Convolution and Fourier transforms", "卷积与傅里叶变换", [("AIM", [16]), ("CT", [(5, "bandwidth")])]),
         ("Markov decision processes and Bellman equations", "马尔可夫决策过程与贝尔曼方程", [("RL", [2, 3])]),
         ("Policy gradients", "策略梯度", [("AIM", [12]), ("RL", [9])]),
-        ("PPO, estimating KL and preference optimisation", "PPO、KL 估计与偏好优化", [("AIM", [13, 14]), ("RL", [10])]),
+        ("PPO, KL divergence estimation and preference optimisation", "PPO、KL 估计与偏好优化", [("AIM", [13, 14]), ("RL", [10])]),
     ]),
     ("Mathematical modelling", "数学建模", [
         ("Quantities, units and dimensional analysis", "变量、单位与量纲分析", [("MOD", [1])]),

@@ -23,7 +23,7 @@ lead: Return to the lesson that introduces each term.
 
 **[Almost everywhere](module_04_EN.html#ae)**. Outside a measurable set of measure zero. This always refers to a particular measure.
 
-**[Integrable](module_06_EN.html#signed)**. The integral of the absolute value is finite. The resulting equivalence classes modulo almost everywhere equality form $L^1$.
+**[Integrable](module_06_EN.html#signed)**. The integral of the absolute value is finite. The resulting equivalence classes under equality almost everywhere form $L^1$.
 
 **[Sigma-finite measure](module_07_EN.html#product)**. The space is covered by countably many measurable sets of finite measure.
 

@@ -130,7 +130,7 @@ Reflection in $y=0$ preserves the readings. The reflected region and the origina
 :::: exercise A different scaling law {#ex-8-3} ★★★
 At $b=0$ show $A/d^{3/2}\to1$ as $d\downarrow0$. Compare with fixed $b>0$.
 ::: solution nocheck
-Put $v=dt$. At $b=0$ the ratio becomes $\int_0^1\sqrt{1-dt^2/4}\,\dd t$, tending uniformly in the integrand to one. For fixed $b>0$ eventually no clipping occurs. Rationalise the difference of square roots to get $2d$ divided by their sum, which tends uniformly to $2b$. Hence $A/d^2\to1/b$. The change of exponent reflects loss of first-order height sensitivity.
+Put $v=dt$. At $b=0$ the ratio becomes $\int_0^1\sqrt{1-dt^2/4}\,\dd t$. The integrand tends uniformly to one. For fixed $b>0$ eventually no clipping occurs. Rationalise the difference of square roots to get $2d$ divided by their sum, which tends uniformly to $2b$. Hence $A/d^2\to1/b$. The change of exponent reflects loss of first-order height sensitivity.
 :::
 ::::
 

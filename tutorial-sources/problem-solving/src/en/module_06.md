@@ -37,7 +37,7 @@ $$
 :::
 
 ::: proof
-Count pairs $(\pi,v)$ where $\pi$ is one of the $n!$ orders and $v$ is marked in it. For fixed $\pi$, the count is the size $s(\pi)$ of its marked set. For fixed $v$, look only at $v$ and its neighbours. Each of these $d(v)+1$ vertices occurs first among them equally often. Indeed, exchanging two names in all orders bijects the two corresponding cases. Thus $v$ is marked in exactly $n!/(d(v)+1)$ orders.
+Count pairs $(\pi,v)$ where $\pi$ is one of the $n!$ orders and $v$ is marked in it. For fixed $\pi$, the count is the size $s(\pi)$ of its marked set. For fixed $v$, look only at $v$ and its neighbours. Each of these $d(v)+1$ vertices occurs first among them equally often. Indeed, swapping two names in each order gives a bijection between the two corresponding cases. Thus $v$ is marked in exactly $n!/(d(v)+1)$ orders.
 
 $$
 \frac{1}{n!}\sum_\pi s(\pi)=\sum_v\frac{1}{d(v)+1}.

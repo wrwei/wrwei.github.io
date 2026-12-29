@@ -26,7 +26,7 @@ If the rate is two per minute, a silent minute has probability $e^{-2}$. Given t
 
 ## The joint density that explains the count law {#counts}
 
-Fix $t>0$ and suppose exactly $k\ge1$ arrivals occur before it. To compute the **joint** probability of this count and their positions, write $0<s_1<\cdots<s_k<t$. The transformation from arrival times to gaps $w_j=s_j-s_{j-1}$ is triangular with unit determinant. Multiply the densities of the first $k$ gaps and the chance that the next gap exceeds $t-s_k$. The exponents telescope.
+Fix $t>0$ and suppose exactly $k\ge1$ arrivals occur before it. To compute the **joint density** for this count and the ordered arrival times, write $0<s_1<\cdots<s_k<t$. The transformation from arrival times to gaps $w_j=s_j-s_{j-1}$ is triangular with unit determinant. Multiply the densities of the first $k$ gaps and the chance that the next gap exceeds $t-s_k$. The exponents telescope.
 
 $$
 \left(\prod_{j=1}^k\lambda e^{-\lambda(s_j-s_{j-1})}\right)e^{-\lambda(t-s_k)}=\lambda^k e^{-\lambda t}.
@@ -84,7 +84,7 @@ The first identity follows by expanding both covariances and cancelling $E[E[A\m
 
 ## A deadline for the third packet {#arrivals}
 
-For $k\ge1$, the event $S_k>t$ means fewer than $k$ arrivals have occurred. This dual description gives the tail immediately. Differentiate its negative to obtain the **Erlang density**.
+For $k\ge1$, the event $S_k>t$ means fewer than $k$ arrivals have occurred. This dual description gives the tail immediately. Negate the derivative of the tail to obtain the **Erlang density**.
 
 $$
 P(S_k>t)=e^{-\lambda t}\sum_{j=0}^{k-1}\frac{(\lambda t)^j}{j!},\qquad f_{S_k}(t)=\frac{\lambda^k t^{k-1} e^{-\lambda t}}{(k-1)!}\quad(t>0).

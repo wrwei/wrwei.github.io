@@ -33,7 +33,7 @@ $$
 
 ## Integrals and approximation {#integrals}
 
-For bounded $f$, [Riemann integrability](module_07_EN.html#criterion) is equivalent to $\inf_P(U(f,P)-L(f,P))=0$. For continuous $f$ on $[a,b]$, if $G$ is continuous there and $G'=f$ inside, then $\int_a^b f(x)\,\dd x=G(b)-G(a)$.
+For bounded $f$ on $[a,b]$ with $a<b$, [Riemann integrability](module_07_EN.html#criterion) is equivalent to $\inf_P(U(f,P)-L(f,P))=0$. For continuous $f$ on $[a,b]$, if $G$ is continuous there and $G'=f$ inside, then $\int_a^b f(x)\,\dd x=G(b)-G(a)$.
 
 If $f_n$ are continuous on $[a,b]$ and converge [uniformly](module_08_EN.html#preservation) to $f$, then $f$ is continuous and
 $$

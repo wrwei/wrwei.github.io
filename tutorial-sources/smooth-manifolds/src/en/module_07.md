@@ -14,7 +14,7 @@ goals:
 
 In a real vector space of positive dimension, ordered bases fall into two classes according to the sign of the change-of-basis determinant. An **orientation** selects one class as positive. On an $n$-manifold we require the choice to vary continuously. Equivalently one can choose a covering atlas whose transition determinants are everywhere positive. The coordinate bases of these charts then define a consistent choice.
 
-A nowhere vanishing top form $\Omega$ specifies an orientation by declaring a basis $v_1,\ldots,v_n$ positive if $\Omega(v_1,\ldots,v_n)>0$. Its sign on a local coordinate basis varies continuously and cannot change on a connected chart. If the sign is negative, reverse one coordinate.
+A nowhere-vanishing top form $\Omega$ specifies an orientation by declaring a basis $v_1,\ldots,v_n$ positive if $\Omega(v_1,\ldots,v_n)>0$. Its sign on a local coordinate basis varies continuously and cannot change on a connected chart. If the sign is negative, reverse one coordinate.
 
 The two stereographic charts of [Module 1](module_01_EN.html#ex-1-3) have a negative transition determinant. Reversing one coordinate in just one of them makes the determinant positive. A sign mismatch in a particular atlas alone is insufficient to prove nonorientability.
 
@@ -50,7 +50,7 @@ $$
 {h(t-\epsilon/2)+h(\epsilon-t)}.
 $$
 
-Set $\rho_i=b_i\eta(B)/B$ where $B>0$ and zero elsewhere. These functions are smooth because the cutoff vanishes near $B=0$. Now define the integral as the sum of the single-chart integrals of $\rho_i\omega$. For another such partition $\sigma_j$, insert $\sum_j\sigma_j$ into each summand. The pieces $\rho_i\sigma_j\omega$ are supported in overlaps and have equal integrals in either chart. Summing in the other order gives the second definition. The zero form has integral zero.
+Set $\rho_i=b_i\eta(B)/B$ where $B>0$ and zero elsewhere. These functions are smooth because the cutoff vanishes near $B=0$. Now define the integral as the sum of the single-chart integrals of $\rho_i\omega$. For another such partition $\sigma_j$, insert $\sum_j\sigma_j$ into each summand. The pieces $\rho_i\sigma_j\omega$ are supported in overlaps and have equal integrals in either chart. Summing in the other order gives the second definition. If the support is empty, the form vanishes everywhere and its integral is zero.
 
 ## A global area form on a sphere {#sphere}
 

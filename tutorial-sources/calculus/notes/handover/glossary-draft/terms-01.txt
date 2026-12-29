@@ -34,7 +34,7 @@ The derivative of $f$ at $a$ is $f'(a) = \lim_{h\to0}\dfrac{f(a + h) - f(a)}{h}$
 
 ## integral
 links: 1.1#two-problems 9.4#definite-integral 10.6#indefinite
-The area under a curve, found as the limit of sums of thin rectangles; made precise as the definite integral. The indefinite integral is the general antiderivative.
+The definite integral measures signed area, obtained as a limit of Riemann sums. The indefinite integral is the family of antiderivatives on an interval.
 
 ## gradient descent
 links: 1.1#uses 8.7#gradient-descent 17.7#gradient-descent 18.6#gradient-descent
@@ -42,7 +42,7 @@ A method for minimising a differentiable function: from a starting point, repeat
 
 ## function
 links: 1.3#functions
-A rule $f$ that assigns to each number $x$ in a set $D$, its domain, exactly one number $f(x)$.
+A rule $f$ that assigns exactly one output $f(x)$ to each input $x$ in a set $D$, its domain.
 
 ## domain
 links: 1.3#functions 17.1#functions
@@ -118,15 +118,15 @@ $y - y_1 = m(x - x_1)$: the line through $(x_1, y_1)$ with slope $m$.
 
 ## power function
 links: 1.4#polynomials
-A function $f(x) = x^n$. Negative powers are reciprocals, $x^{-n} = 1/x^n$, defined for $x \ne 0$; fractional powers are roots.
+A function $f(x) = x^n$. Negative integer powers are reciprocals, $x^{-n} = 1/x^n$, defined for $x \ne 0$; fractional powers are roots.
 
 ## even function
 links: 1.4#polynomials 9.6#symmetry
-A function with $f(-x) = f(x)$ for every $x$ in its domain. Its graph is its own mirror image in the $y$-axis, and $\int_{-a}^{a} f = 2\int_0^a f$.
+A function with $f(-x) = f(x)$ for every $x$ in its domain. Its graph is its own mirror image in the $y$-axis, and $\int_{-a}^{a} f = 2\int_0^a f$ if $f$ is integrable on $[-a,a]$.
 
 ## odd function
 links: 1.4#polynomials 9.6#symmetry
-A function with $f(-x) = -f(x)$ for every $x$ in its domain. A half turn about the origin leaves its graph unchanged, and $\int_{-a}^{a} f = 0$.
+A function with $f(-x) = -f(x)$ for every $x$ in its domain. A half turn about the origin leaves its graph unchanged, and $\int_{-a}^{a} f = 0$ if $f$ is integrable on $[-a,a]$.
 
 ## polynomial
 links: 1.4#polynomials
@@ -182,7 +182,7 @@ $\ln x$, the logarithm to base $e$: for $x > 0$, $\ln x = y$ means $e^y = x$. In
 
 ## laws of logarithms
 links: 1.4#logarithms
-For $x > 0$, $y > 0$ and every real $r$: $\ln(xy) = \ln x + \ln y$, $\ln(x/y) = \ln x - \ln y$ and $\ln(x^r) = r\ln x$; the same for $\log_a$.
+For $x > 0$, $y > 0$ and every real $r$: $\ln(xy) = \ln x + \ln y$, $\ln(x/y) = \ln x - \ln y$ and $\ln(x^r) = r\ln x$; the same for $\log_a$ when $a>0$ and $a\ne1$.
 
 ## unit circle
 links: 1.4#trig
@@ -242,7 +242,7 @@ Cutting down the domain of a function that is not one-to-one so that it becomes 
 
 ## average rate of change
 links: 1.6#rates
-The average rate of change of $f$ over $[a, b]$ is $\dfrac{f(b) - f(a)}{b - a} = \dfrac{\Delta y}{\Delta x}$, the slope of the secant line through $(a, f(a))$ and $(b, f(b))$.
+The average rate of change of $f$ over $[a, b]$, with $a < b$, is $\dfrac{f(b) - f(a)}{b - a} = \dfrac{\Delta y}{\Delta x}$, the slope of the secant line through $(a, f(a))$ and $(b, f(b))$.
 
 ## difference quotient
 links: 1.6#difference-quotient
@@ -274,11 +274,11 @@ A name for an unknown number in SymPy, created with `symbols`, so that formulas 
 
 ## floating-point number
 links: 1.7#first-session 2.8#cancellation
-A computer's fast approximation to a real number, stored in binary and rounded to about 16 significant decimal digits.
+A number represented by a sign, a finite sequence of significant digits and an exponent. The binary double-precision format used here gives about 16 significant decimal digits in its normal range.
 
 ## array
 links: 1.7#first-session
-In NumPy, a list of numbers that arithmetic acts on all at once.
+In NumPy, a collection of values with a specified shape, such as a row of numbers or a rectangular grid. Arithmetic can act on all the entries at once.
 
 ## left-hand limit
 links: 2.2#one-sided
@@ -343,7 +343,7 @@ $\abs{a + b} \le \abs{a} + \abs{b}$ for all real numbers $a$ and $b$. For vector
 
 ## cancellation error
 links: 2.8#cancellation
-The loss of accuracy when a computer subtracts two nearly equal floating-point numbers: if they agree in their first $k$ digits, about $k$ of the 16 significant digits are lost.
+Loss of relative accuracy when subtracting nearly equal approximations. If the operands agree in their first $k$ significant digits, rounding errors in them can cost the difference about $k$ digits of accuracy.
 
 ## continuous
 links: 3.1#continuity 3.1#one-sided 17.2#continuity
@@ -375,7 +375,7 @@ A discontinuity at $a$ where, from at least one side, $f(x)$ becomes and stays l
 
 ## oscillating discontinuity
 links: 3.1#kinds
-A discontinuity that is not removable, a jump or infinite: at least one one-sided limit fails to exist without becoming infinite, as when $\sin\big(1/(x - 2)\big)$ swings between $-1$ and 1 near 2.
+A discontinuity that is not removable, a jump or infinite: on at least one side there is neither a finite nor an infinite limit, as when $\sin\big(1/(x - 2)\big)$ swings between $-1$ and 1 near 2.
 
 ## sinc function
 links: 3.1#kinds
@@ -395,11 +395,11 @@ The property of the real numbers that the number line has no gaps. The proofs of
 
 ## bisection method
 links: 3.4#bisection
-A way to find a root of a continuous $f$ on $[a, b]$ with $f(a)$ and $f(b)$ of opposite signs: halve the bracket again and again, keeping the half where the sign changes. After $n$ steps the midpoint is within $(b - a)/2^{n+1}$ of a root.
+A way to find a root of a continuous $f$ on $[a, b]$ with $f(a)$ and $f(b)$ of opposite signs: halve the bracket again and again, stopping if the midpoint is a root and otherwise keeping the half where the sign changes. After $n$ steps the midpoint is within $(b - a)/2^{n+1}$ of a root.
 
 ## bracket
 links: 3.4#bisection
-In the bisection method, an interval $[a_n, b_n]$ at whose ends $f$ has opposite signs, so that it contains a root.
+In the bisection method, an interval $[a_n, b_n]$ at whose ends the continuous function $f$ has opposite signs, so that it contains a root.
 
 ## maximum value
 links: 3.5#evt 8.1#extrema
@@ -415,7 +415,7 @@ A maximum or minimum value, absolute or local; also called an extremum (plural e
 
 ## Extreme Value Theorem
 links: 3.5#evt 18.3#absolute-extrema
-A function continuous on a closed interval $[a, b]$ has a maximum value and a minimum value there. In two variables: a function continuous on a closed, bounded set has an absolute maximum and an absolute minimum on it.
+A function continuous on a closed interval $[a, b]$ has a maximum value and a minimum value there. In two variables: a function continuous on a nonempty closed, bounded set has an absolute maximum and an absolute minimum on it.
 
 ## vertical asymptote
 links: 3.6#infinite-limits

@@ -58,7 +58,7 @@ print([n % p for p in known])
 30031 30031
 [1, 1, 1, 1, 1, 1]
 ```
-The equal products give a composite number. Both 59 and 509 exceed 1. The remainders show why this example is consistent with the proof.
+The factorisation $30031=59\cdot509$ proves that the number is composite. Both 59 and 509 exceed 1. The remainders show why this example is consistent with the proof.
 :::
 
 ## Exercises {#exercises}

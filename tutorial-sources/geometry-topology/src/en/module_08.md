@@ -20,7 +20,7 @@ $$
 (x,y,\sqrt{1-x^2-y^2}).
 $$
 
-Both maps are continuous. Repeat with each coordinate taking either sign to obtain six charts covering the sphere. A point on the equator of the first chart has some other nonzero coordinate, so another chart reaches it. A **closed surface** here means a compact surface without boundary. The unit sphere is compact by Heine–Borel, since it is a bounded closed subset of $\R^3$.
+Both maps are continuous. Repeat with each coordinate taking either sign to obtain six charts covering the sphere. A point on the equator, where $z=0$, has some other nonzero coordinate, so another chart reaches it. A **closed surface** here means a compact surface without boundary. The unit sphere is compact by Heine–Borel, since it is a bounded closed subset of $\R^3$.
 
 ## Keeping a count through subdivision {#euler}
 
@@ -39,7 +39,7 @@ is independent of the decomposition. Homeomorphic surfaces have equal Euler char
 Splitting one edge by a new vertex increases $V$ and $E$ by one. Cutting a disk face into two disk faces along a new edge joining existing vertices increases $E$ and $F$ by one. In each case the changes cancel in $V-E+F$. These checks explain why refining a mesh in these ways leaves the count unchanged.
 
 ::: example The boundary of a cube
-Take the cube $[-1,1]^3$. Each ray from the origin meets its boundary and the unit sphere once. The map $p\mapsto p/\|p\|_2$ on the cube boundary and the inverse $u\mapsto u/\|u\|_\infty$ on the sphere are continuous. Here $\|u\|_\infty$ is the largest absolute coordinate. Thus the cube boundary and sphere are homeomorphic. Its eight vertices, twelve edges and six faces give $\chi(S^2)=8-12+6=2$. Cutting each face along a diagonal gives $8-18+12=2$.
+Take the cube $[-1,1]^3$. Each ray from the origin meets its boundary and the unit sphere once. The map $p\mapsto p/\|p\|_2$ on the cube boundary and the inverse $u\mapsto u/\|u\|_\infty$ on the sphere are continuous. Here $\|u\|_\infty$ is the largest absolute coordinate. Thus the cube boundary and sphere are homeomorphic. The cube’s eight vertices, twelve edges and six faces give $\chi(S^2)=8-12+6=2$. Cutting each face along a diagonal gives $8-18+12=2$.
 In two dimensions the same radial formulas identify a square outline with a circle. An isometry for the inherited Euclidean distances cannot do this. The midpoint of a side has distance half the side length from each endpoint. In the plane these distances force its image to be the midpoint of the chord joining the endpoint images, by equality in the triangle inequality. The midpoint of a nontrivial chord lies strictly inside the circle.
 ```check
 same(8-12+6,2)
@@ -72,7 +72,7 @@ for n in (1, 2, 4, 8):
 4 16 32 16 0
 8 64 128 64 0
 ```
-Each refinement gives $n^2$ vertices, $2n^2$ edges and $n^2$ faces. Try cutting each square along one diagonal and predict both new counts.
+Each refinement gives $n^2$ vertices, $2n^2$ edges and $n^2$ faces. Try cutting each square along one diagonal and predict the new edge and face counts.
 :::
 
 ## Exercises {#exercises}

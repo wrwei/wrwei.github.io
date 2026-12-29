@@ -12,7 +12,7 @@ goals:
 
 ## Keep the rules a distance needs {#metric}
 
-The trip from $(0,0)$ to $(3,4)$ covers five units in a straight line and seven along horizontal and vertical streets. A third model lets two motors change the two coordinates simultaneously at up to one unit per second. The trip then takes four seconds, the slower of the two coordinate journeys. These are three different ways to measure separation.
+The trip from $(0,0)$ to $(3,4)$ covers five units in a straight line and seven along horizontal and vertical streets. A third model lets two motors change the two coordinates simultaneously at up to one unit per second. The trip then takes four seconds, the longer of the two travel times. These are three different ways to measure separation.
 
 ::: definition Metric space
 A metric on a set $X$ assigns each pair of points a finite number $d(x,y)\ge0$. For any $x,y,z\in X$ it satisfies

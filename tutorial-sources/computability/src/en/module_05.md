@@ -10,7 +10,7 @@ goals:
   - Distinguish a finite simulation bound from an eventual answer
 ---
 
-## A programme can be an input {#encoding}
+## A program can be an input {#encoding}
 
 An interpreter reads a finite description of another machine and acts on its behalf. To make this idea precise we need a way to separate fields, reject malformed data and locate one transition. We use binary input words even if the simulated tape alphabet is much larger.
 

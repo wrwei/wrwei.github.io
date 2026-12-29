@@ -61,7 +61,7 @@ To evaluate quantisation over a set of inputs, report the scale rule, tie rule, 
 ## Exercises {#exercises}
 
 :::: exercise Reconstruct a weight {#ex-8-1} ★
-At scale $1/10$, reconstruct the integer code $-7$.
+At scale $1/10$, what value does the integer code $-7$ represent?
 ::: solution
 Multiply the code by the scale, giving $-7/10$.
 ```check
@@ -73,7 +73,7 @@ same(-7*Rational(1,10),Rational(-7,10))
 :::: exercise An exact rounding tie {#ex-8-2} ★★
 At scale $1/4$, which code does $5/8$ get with ties to even and $K=3$?
 ::: solution
-The scaled input is $5/2$. It lies halfway between $2$ and $3$, so ties to even selects $2$. The reconstructed value is $1/2$ and the absolute error is $1/8$.
+The scaled input is $5/2$. It lies halfway between $2$ and $3$, so the ties-to-even rule selects $2$. The reconstructed value is $1/2$ and the absolute error is $1/8$.
 ```check
 same(round(Rational(5,2)),2)
 same(Rational(5,8)-Rational(1,2),Rational(1,8))

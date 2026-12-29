@@ -3,7 +3,7 @@ title: Continuous-time chains and generators
 part: 2
 minutes: 100
 needs: Modules 1, 3 and 4, matrix multiplication and first-order differential equations
-lead: A device alternates between working and repair. Half of its observed state changes start a repair, yet only a quarter of its hours are spent there.
+lead: A device alternates between working and repair. In the long run, half of its state changes start a repair, yet it spends only a quarter of its time under repair.
 goals:
   - Transform competing exponential clocks into transition rates
   - Derive the forward equations and a Poisson series for the transition matrix
@@ -58,7 +58,7 @@ rounds(1-exp(-Rational(1,2)),"0.3935")
 
 ## A single clock that may leave the state unchanged {#uniformisation}
 
-Choose a rate $c>0$ at least as large as every exit rate. The matrix $K=I+Q/c$ is stochastic. At the events of an independent Poisson clock of rate $c$, take a step using $K$, allowing a self-loop. While in state $i$, a tick causes a genuine departure with probability $q_i/c$. The splitting rule from [Module 4](module_04_EN.html#split) gives the correct exponential holding time, and conditional on leaving the destination has law $R_{ij}$.
+Choose a rate $c>0$ at least as large as every exit rate. The matrix $K=I+Q/c$ is stochastic. At the events of an independent Poisson clock of rate $c$, take a step using $K$, allowing a self-loop. While in state $i$, a tick causes a genuine departure with probability $q_i/c$. The splitting rule from [Module 4](module_04_EN.html#split) gives the correct exponential holding time, and, conditional on leaving, the destination has law $R_{ij}$.
 
 This construction, called **uniformisation**, proves there are almost surely finitely many jumps on any bounded time interval. The number of actual changes is at most the number of ticks. For an infinite state space with unbounded rates that conclusion needs separate justification. Conditioning on the number of ticks gives a nonnegative series.
 
@@ -66,7 +66,7 @@ $$
 P(t)=e^{-ct}\sum_{n=0}^\infty \frac{(ct)^n}{n!}K^n.
 $$
 
-Every term is an ordinary discrete-time transition matrix times a Poisson probability. Stop at $n=M$ without renormalising. For any event, the partial sum is a lower bound, and its error is at most $P(\operatorname{Poisson}(ct)>M)$. The omitted probability is exactly the missing row sum in exact arithmetic.
+Every term is an ordinary discrete-time transition matrix times a Poisson probability. Stop at $n=M$ without renormalising. For any set of final states, the partial sum of their probabilities is a lower bound, and its error is at most $P(\operatorname{Poisson}(ct)>M)$. The omitted probability is exactly the missing row sum in exact arithmetic.
 
 ::: compute Enclose the repair probability
 Take $c=4$ per hour and $t=1/2$ hour. Update Poisson weights by a ratio and propagate the distribution one tick at a time.

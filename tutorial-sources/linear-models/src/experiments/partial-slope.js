@@ -13,7 +13,7 @@ experiment('partial-slope',{
     art+=label(w/2,249,t('Residual dwell time','停留时间残差'),'middle',ink)
     const summary=d?t('The adjusted slope uses the four within-temperature deviations. The blue pair is at low temperature.',
       '调整后的斜率使用四个温度组内的偏差。蓝色一对为低温组。'):
-      t('The dwell column equals temperature. No separate slope can be estimated.',
+      t('The coded dwell and temperature columns coincide. No separate slope can be estimated.',
         '停留时间列与温度列相同，无法单独估计斜率。')
     return {height:260,art,summary,
       alt:t('Within-temperature coordinates at spread ','温度组内坐标，离散程度 ')+d+t('. ','。')+summary,

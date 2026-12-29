@@ -11,7 +11,7 @@ if __name__ == "__main__":
     center, scale = features[train].mean(axis=0), features[train].std(axis=0)
     scaled = (features-center)/scale
     response_center = response[train].mean()
-    print("NumPy1.26.4; seed28029; fixed144/48/48 split; transformations fitted on training only")
+    print("NumPy 1.26.4, seed 28029, fixed 144/48/48 split; transformations fitted on training only")
     print(f"raw Hessian condition={np.linalg.cond(features[train].T@features[train]):.6f}; scaled condition={np.linalg.cond(scaled[train].T@scaled[train]):.6f}")
     candidates = [0., .01, .1, 1.]
     fitted = []

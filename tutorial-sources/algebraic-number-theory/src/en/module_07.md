@@ -108,7 +108,7 @@ same(expand((1+I)*(1-I)),2)
 :::: exercise Use the correct integral basis {#ex-7-3} ★★★
 Determine the behaviour of two in $\mathbb Q(\sqrt5)$. Explain why reducing $t^2-5$ modulo two would be misleading.
 ::: solution
-Use $\omega=(1+\sqrt5)/2$ with polynomial $t^2-t-1$. Modulo two this is $t^2+t+1$, which equals one at both residue classes. It is irreducible, so two is inert. The element $\sqrt5$ generates an index-two subring, and its polynomial modulo two describes that smaller ring's quotient.
+Use $\omega=(1+\sqrt5)/2$ with polynomial $t^2-t-1$. Modulo two this is $t^2+t+1$, which equals one at both residue classes. It is irreducible, so two is inert. By contrast, $t^2-5$ reduces to $(t+1)^2$ modulo two. It describes the quotient of the index-two subring $\mathbb Z[\sqrt5]$, so its repeated root does not imply ramification in the full ring.
 ```check
 same(sum((j*j+j+1)%2==0 for j in range(2)),0)
 ```

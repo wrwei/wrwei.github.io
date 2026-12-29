@@ -45,7 +45,7 @@ For every row with goal $S$ and premises $S_i$ we have $F(S)=\bigcup_i F(S_i)$. 
 ::: proof
 Fix a valuation satisfying the background requirements, namely truth of $\Gamma$ and falsity of $\Delta$. A left conjunction must be true, requiring both parts true. A right conjunction must be false, requiring at least one part false. A left disjunction must have at least one true part. A right disjunction must have both parts false.
 
-For a left implication we need truth of $A\to B$. Either $A$ is false, placing $A$ on the right in the first premise, or $B$ is true, placing $B$ on the left in the second. The possibilities can overlap. A right implication is false precisely when $A$ is true and $B$ false in the same valuation. These are the listed premises. A valuation violating the background requirements lies in none of the refutation sets. Finally, a union is empty exactly when each summand is empty.
+For a left implication we need truth of $A\to B$. Either $A$ is false, placing $A$ on the right in the first premise, or $B$ is true, placing $B$ on the left in the second. The possibilities can overlap. A right implication is false precisely when $A$ is true and $B$ false in the same valuation. These are the listed premises. A valuation violating the background requirements lies in none of the refutation sets. Finally, a union is empty exactly when each set in the union is empty.
 :::
 
 ## A proof and a failed attempt {#example}
@@ -72,7 +72,7 @@ overlap [(0, 1, 0)]
 :::
 
 ::: widget name=refutations
-Remove the background formulas and vary the selected connective and side. Can you account for every cross in the top row by looking at the premises below it? In each column, 0 means false and 1 means true.
+The display omits the background formulas. Vary the connective and the side on which it appears. Can you account for every cross in the top row by looking at the premises below it? In each column, 0 means false and 1 means true.
 :::
 
 ## Exercises {#exercises}
@@ -116,7 +116,7 @@ No. $P\Rightarrow P\land Q$ has the valid premise $P\Rightarrow P$ but fails whe
 - [ ] Some formula on each side false.
 > One true conclusion would already prevent refutation.
 
-? Which connective on the left creates two premises here?
+? Which of $\land$ and $\lor$ creates two premises when it appears on the left?
 - [ ] $\land$
 - [ ] Neither of them.
 - [x] $\lor$

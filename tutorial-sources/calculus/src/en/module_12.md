@@ -1,7 +1,7 @@
 ---
 title: Applications of integration and improper integrals
 part: 3
-lead: Use integrals to add up quantities that are spread out (areas between curves, volumes, lengths of curves, the work done by varying forces, centres of mass), all with one method: slice, approximate, add and take the limit. Then extend integrals to infinite intervals and to functions that blow up, and use them to compute probabilities.
+lead: Build integrals from thin slices to find areas, volumes, arc lengths, work and centres of mass. Then extend integration to infinite intervals and unbounded functions, and use improper integrals to compute probabilities.
 minutes: 270
 needs: Modules 1 to 11, in particular the definite integral (Module 9), the Fundamental Theorem and substitution (Module 10), and integration by parts and Simpson's rule (Module 11)
 goals:
@@ -396,9 +396,9 @@ holds(all(sqrt(v) >= v for v in (0, Rational(1, 4), Rational(1, 2), 1)))
 
 ## Arc length {#arc-length}
 
-How long is one arch of the curve $y = \sin x$, from $x = 0$ to $x = \pi$? A ruler measures straight segments, so approximate the curve by a polygon. Choose $n + 1$ equally spaced points $x_0 = 0, x_1, \dots, x_n = \pi$, and join the neighbouring points of the curve by straight chords. By Pythagoras' theorem, the chord from $\big(x_{i-1}, f(x_{i-1})\big)$ to $\big(x_i, f(x_i)\big)$ has length $\sqrt{(\Delta x)^2 + (\Delta y_i)^2}$, where $\Delta y_i = f(x_i) - f(x_{i-1})$. As $n$ grows, the polygons hug the curve more closely:
+How long is one arch of the curve $y = \sin x$, from $x = 0$ to $x = \pi$? A ruler measures straight segments, so approximate the curve by a **polygonal path**, a chain of straight segments. Choose $n + 1$ equally spaced points $x_0 = 0, x_1, \dots, x_n = \pi$, and join the neighbouring points of the curve by straight chords. By Pythagoras' theorem, the chord from $\big(x_{i-1}, f(x_{i-1})\big)$ to $\big(x_i, f(x_i)\big)$ has length $\sqrt{(\Delta x)^2 + (\Delta y_i)^2}$, where $\Delta y_i = f(x_i) - f(x_{i-1})$. As $n$ grows, the polygonal paths follow the curve more closely.
 
-| Chords $n$ | Length of the polygon |
+| Chords $n$ | Length of the polygonal path |
 |---|---|
 | 1 | 3.14159 |
 | 2 | 3.72419 |
@@ -407,7 +407,7 @@ How long is one arch of the curve $y = \sin x$, from $x = 0$ to $x = \pi$? A rul
 | 16 | 3.81827 |
 | 64 | 3.82008 |
 
-The lengths increase: the corners of each polygon are among the corners of the next, and replacing a chord by two chords with the same ends cannot shorten the path, because a straight segment is the shortest path between its ends. And they settle near 3.820. That number is what the length of the curve means.
+Each row retains all the points from the previous row and adds new ones. Replacing a chord by several shorter chords with the same overall endpoints cannot shorten the path, since a straight segment is the shortest path between its ends. The lengths in the table increase towards a value near 3.820. Their limiting value gives the length of the curve.
 
 ```check
 import mpmath
@@ -421,7 +421,7 @@ rounds(poly12(64), '3.820')
 ```
 
 ::: definition Arc length
-The **length** (or **arc length**) of the graph of $f$ from $x = a$ to $x = b$ is the limit, as $n \to \infty$, of the lengths of the polygons whose vertices are the points of the graph at $n + 1$ equally spaced values $a = x_0 < x_1 < \dots < x_n = b$, if the limit exists.
+Let $f$ be continuous on $[a, b]$. Join consecutive points of its graph at $n + 1$ equally spaced values $a = x_0 < x_1 < \dots < x_n = b$ by straight chords. The **length** (or **arc length**) of the graph from $x = a$ to $x = b$ is the limit of the lengths of these polygonal paths as $n \to \infty$, if the limit exists.
 :::
 
 ::: theorem The arc length formula
@@ -435,7 +435,7 @@ By the Mean Value Theorem (Module 8), applied to $f$ on $[x_{i-1}, x_i]$, there 
 
 $$\begin{aligned} &\sqrt{(\Delta x)^2 + f'(x_i^*)^2(\Delta x)^2} \\ &\qquad= \sqrt{1 + f'(x_i^*)^2}\,\Delta x, \end{aligned}$$
 
-and the polygon has length $\sum_{i=1}^{n} \sqrt{1 + f'(x_i^*)^2}\,\Delta x$. This is a Riemann sum of the function $\sqrt{1 + f'(x)^2}$, which is continuous on $[a, b]$ because $f'$ is. So, as $n \to \infty$, the polygon lengths approach $\int_a^b \sqrt{1 + f'(x)^2}\,dx$ (Module 9).
+and the polygonal path has length $\sum_{i=1}^{n} \sqrt{1 + f'(x_i^*)^2}\,\Delta x$. This is a Riemann sum of the function $\sqrt{1 + f'(x)^2}$, which is continuous on $[a, b]$ because $f'$ is. So, as $n \to \infty$, the lengths of the paths approach $\int_a^b \sqrt{1 + f'(x)^2}\,dx$ (Module 9).
 :::
 
 ```check
@@ -971,7 +971,7 @@ When the graph of $f \ge 0$, with $f'$ continuous on $[a, b]$, rotates about the
 
 $$S = 2\pi\int_a^b f(x)\sqrt{1 + f'(x)^2}\,dx.$$
 
-The idea of the proof: each chord of the polygon of Section 12.5 sweeps out a band, the curved side of a cone with its tip cut off. Cutting the band open and flattening it shows that its area is $\pi(r_1 + r_2)\ell$, where $r_1$ and $r_2$ are the radii of its two ends and $\ell$ is its slant length, here the length of the chord, $\sqrt{1 + f'(x_i^*)^2}\,\Delta x$. With $r_1 + r_2 \approx 2f(x_i^*)$, the bands add up to approximately a Riemann sum of $2\pi f(x)\sqrt{1 + f'(x)^2}$. (Module 20 treats the area of surfaces in general.) A check: for a ball of radius $a$, $f(x) = \sqrt{a^2 - x^2}$ gives $f(x)\sqrt{1 + f'(x)^2} = a$ for $-a < x < a$. The formula needs $f'$ continuous, and $f'$ is unbounded near $\pm a$, so take the band of the sphere between $x = -b$ and $x = b$, for $0 < b < a$: its area is $2\pi \cdot a \cdot 2b = 4\pi ab$, which approaches $4\pi a^2$, the familiar area of a sphere, as $b \to a$.
+The idea of the proof: each chord of the polygonal path of Section 12.5 sweeps out a band, the curved side of a cone with its tip cut off. Cutting the band open and flattening it shows that its area is $\pi(r_1 + r_2)\ell$, where $r_1$ and $r_2$ are the radii of its two ends and $\ell$ is its slant length, here the length of the chord, $\sqrt{1 + f'(x_i^*)^2}\,\Delta x$. With $r_1 + r_2 \approx 2f(x_i^*)$, the bands add up to approximately a Riemann sum of $2\pi f(x)\sqrt{1 + f'(x)^2}$. (Module 20 treats the area of surfaces in general.) A check: for a ball of radius $a$, $f(x) = \sqrt{a^2 - x^2}$ gives $f(x)\sqrt{1 + f'(x)^2} = a$ for $-a < x < a$. The formula needs $f'$ continuous, and $f'$ is unbounded near $\pm a$, so take the band of the sphere between $x = -b$ and $x = b$, for $0 < b < a$: its area is $2\pi \cdot a \cdot 2b = 4\pi ab$, which approaches $4\pi a^2$, the familiar area of a sphere, as $b \to a$.
 
 For the horn, $f(x) = 1/x$ and $f'(x) = -1/x^2$, so the integrand is
 
@@ -1041,7 +1041,7 @@ A `Piecewise` result reads like a definition by cases: $1/(p - 1)$ when $p > 1$,
 
 ### Probability densities {#densities}
 
-Some quantities are random: the time until the next request reaches a web server, the lifetime of a component, the error of a measurement. Their values cannot be predicted, but their probabilities can. The **probability** of an event, $P(\text{event})$, is a number from 0 to 1, the fraction of the time the event happens in a long run of repetitions; 1 means certain. A **random variable** $X$ is a quantity whose value is decided by chance. A waiting time or a lifetime can take any value in an interval, so its probabilities cannot be listed value by value; a curve describes them instead.
+The time until the next request reaches a web server, the lifetime of a component and the error in a measurement can all vary at random. We may be able to model their probabilities even when we cannot predict individual outcomes. The **probability** of an event, $P(\text{event})$, is a number from 0 to 1. Over many independent repetitions under the same conditions, the fraction of trials in which the event occurs tends to its probability. An event of probability 1 occurs **almost surely**. A **random variable** $X$ is a quantity whose value is decided by chance. For a waiting time or lifetime that has a continuous distribution with a density, we use a curve to describe the probabilities of intervals.
 
 Measure such an $X$ many times and draw a histogram in which the area of each bar is the fraction of the measurements in its bin. With more measurements and narrower bins, the tops of the bars settle onto a curve $y = f(x)$, and the fraction of the values between $a$ and $b$ settles onto the area under the curve from $a$ to $b$.
 
@@ -1057,7 +1057,7 @@ $$P(a \le X \le b) = \int_a^b f(x)\,dx.$$
 A random variable with a density is called **continuous**.
 :::
 
-The total area 1 says that $X$ is certain to take some value. A density may jump, as the exponential density below does at 0; split the integrals at the jumps. Two consequences: a single value has probability $P(X = a) = \int_a^a f(x)\,dx = 0$, so it does not matter whether the inequalities are strict ($<$) or not ($\le$); and $f(x)$ is not a probability but a probability per unit length, $P(x \le X \le x + \Delta x) \approx f(x)\,\Delta x$ for a small $\Delta x$, so $f(x)$ can be larger than 1.
+The total area is 1 because the distribution accounts for all possible values of $X$. A density may jump, as the exponential density below does at 0. Split the integrals at the jumps. A single value has probability $P(X = a) = \int_a^a f(x)\,dx = 0$, so including or excluding the endpoints leaves the probability of an interval unchanged. Where $f$ is continuous, $P(x \le X \le x + \Delta x) \approx f(x)\,\Delta x$ for small $\Delta x > 0$. The density $f(x)$ measures probability per unit length and can exceed 1.
 
 The simplest density is the **uniform** density on $[0, 1]$, equal to 1 there and 0 elsewhere: for $0 \le a \le b \le 1$, $P(a \le X \le b) = b - a$, the length of the interval. A computer's random-number generator, such as Python's `random.random()`, imitates it.
 
@@ -1091,7 +1091,7 @@ $$\mu = E(X) = \int_{-\infty}^{\infty} x\,f(x)\,dx,$$
 provided the integral converges. ($\mu$ is the Greek letter "mu".)
 :::
 
-This is the centre of mass of a rod (Definition 12.5) with density $f$ and total mass 1: the mean is the point where the graph of the density would balance. The density of Example 12.20 is symmetric about $x = 1$, so its mean is 1, and the integral agrees: $\tfrac34\int_0^2 x^2(2 - x)\,dx = \tfrac34 \cdot \tfrac43 = 1$.
+Think of a rod with density $f$ and total mass 1 (Definition 12.5). The mean is the point at which the rod would balance. The density of Example 12.20 is symmetric about $x = 1$, so its mean is 1, and the integral agrees: $\tfrac34\int_0^2 x^2(2 - x)\,dx = \tfrac34 \cdot \tfrac43 = 1$.
 
 ```check
 same(Rational(3, 4)*integrate(x**2*(2 - x), (x, 0, 2)), 1); same(integrate(x**2*(2 - x), (x, 0, 2)), Rational(4, 3))
@@ -1269,7 +1269,7 @@ for cv, txt in ((1, '0.68'), (2, '0.95'), (3, '0.997')):
 ```
 
 ::: example A sensor's error
-Suppose a thermometer's error, its reading minus the true temperature, is normally distributed with mean 0 °C and standard deviation 0.4 °C (a hypothetical sensor). Find the probability that (a) a reading is within 0.5 °C of the true temperature, and (b) the error is more than 1 °C either way.
+For a hypothetical thermometer, let the error be the true temperature minus the reading. Suppose the error is normally distributed with mean 0 °C and standard deviation 0.4 °C. Find the probability that (a) a reading is within 0.5 °C of the true temperature, and (b) the error is more than 1 °C either way.
 
 **(a)** Standardise with $z = x/0.4$: $0.5$ °C becomes $z = 1.25$, so
 
@@ -1347,14 +1347,14 @@ same(1/Rational(2), Rational(1, 2)); rounds(exp(-2), '0.135'); rounds(exp(-1), '
 
 ## What you learned {#summary}
 
-- **Slice, approximate, add, take the limit.** A quantity spread over $[a, b]$ whose slice near $x$ holds about $q(x)\,\Delta x$ is $\int_a^b q(x)\,dx$. The true amount in each slice must lie between $\Delta x$ times the least and the greatest values of $q$ there; check the units of $q(x)\,dx$.
+- **Slice, approximate, add, take the limit.** A quantity spread over $[a, b]$ whose slice near $x$ holds about $q(x)\,\Delta x$ is $\int_a^b q(x)\,dx$. One way to justify this for continuous $q$ is to bound the amount in each slice by $\Delta x$ times the smallest and largest values of $q$ there. Check the units of $q(x)\,dx$.
 - **Areas**: $\int_a^b (\text{top} - \text{bottom})\,dx$ with vertical strips, $\int_c^d (\text{right} - \text{left})\,dy$ with horizontal strips. Find where the curves meet, and split where they cross.
-- **Volumes**: $\int_a^b A(x)\,dx$ for known cross-sections (a pyramid or cone is $\tfrac13$ base times height). For solids of revolution: discs $\pi\int f^2$, washers $\pi\int (R^2 - r^2)$, shells $2\pi\int (\text{radius})(\text{height})$, with radii measured from the axis.
-- **Arc length**: $L = \int_a^b \sqrt{1 + f'(x)^2}\,dx$, the limit of the lengths of inscribed polygons (Pythagoras and the Mean Value Theorem). Most arc length integrals need numerical evaluation.
-- **Work**: $W = \int_a^b F(x)\,dx$, in joules when the force is in newtons and the distance in metres. A spring obeys $F = kx$ (Hooke's law); for ropes and tanks, slice the object and multiply each slice's weight by its own distance.
-- **Centre of mass**: $\bar x = \int x\rho\,dx \big/ \int \rho\,dx$ for a rod; for a plate, the centroid $\bar x = \frac1A\int x(f - g)\,dx$, $\bar y = \frac1A\int \tfrac12\big(f^2 - g^2\big)\,dx$, on any line of symmetry.
+- **Volumes**: $\int_a^b A(x)\,dx$ for known cross-sections (the volume of a pyramid or cone is $\tfrac13$ of the base area times the height). For solids of revolution: discs $\pi\int f^2$, washers $\pi\int (R^2 - r^2)$, shells $2\pi\int (\text{radius})(\text{height})$, with radii measured from the axis.
+- **Arc length**: $L = \int_a^b \sqrt{1 + f'(x)^2}\,dx$, the limit of the lengths of inscribed polygonal paths (Pythagoras and the Mean Value Theorem). Most arc length integrals need numerical evaluation.
+- **Work**: $W = \int_a^b F(x)\,dx$, in joules when the force is in newtons and the distance in metres. An ideal spring exerts a restoring force $-kx$, so holding it at extension $x$ requires an applied force $kx$ (Hooke's law). For ropes and tanks, multiply each slice's weight by its lifting distance.
+- **Centre of mass**: $\bar x = \int x\rho\,dx \big/ \int \rho\,dx$ for a rod; for a uniform plate, the centroid has coordinates $\bar x = \frac1A\int x(f - g)\,dx$, $\bar y = \frac1A\int \tfrac12\big(f^2 - g^2\big)\,dx$. The centroid lies on every line of symmetry.
 - **Improper integrals** are limits of ordinary integrals, over infinite intervals or of unbounded integrands; they converge or diverge. $\int_1^\infty dx/x^p$ converges exactly when $p > 1$, $\int_0^1 dx/x^p$ exactly when $p < 1$. The comparison and limit comparison tests decide convergence without evaluating. Look for hidden infinities before using the Fundamental Theorem. Gabriel's horn has volume $\pi$ but infinite surface area.
-- **Probability**: a density $f \ge 0$ with total area 1 gives $P(a \le X \le b) = \int_a^b f(x)\,dx$ and mean $\mu = \int x f(x)\,dx$ (when it converges). The exponential density $\lambda e^{-\lambda x}$ has $P(X > t) = e^{-\lambda t}$, mean $1/\lambda$ and no memory. The normal density rests on the Gaussian integral $\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt\pi$ (proved in Module 19); its probabilities come from the error function or numerical integration: $P(\abs{Z} \le c) = \operatorname{erf}(c/\sqrt2)$, the 68–95–99.7 rule.
+- **Probability**. A density $f \ge 0$ with total area 1 gives $P(a \le X \le b) = \int_a^b f(x)\,dx$ and mean $\mu = \int_{-\infty}^\infty x f(x)\,dx$ when this integral converges. For $\lambda > 0$, the exponential density is $\lambda e^{-\lambda x}$ for $x \ge 0$ and 0 otherwise. It gives $P(X > t) = e^{-\lambda t}$ for $t \ge 0$, mean $1/\lambda$ and the memoryless property. The Gaussian integral $\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt\pi$ (proved in Module 19) ensures that the normal density has total area 1. For standard normal $Z$ and $c \ge 0$, $P(\abs{Z} \le c) = \operatorname{erf}(c/\sqrt2)$. Taking $c = 1, 2, 3$ gives the 68–95–99.7 rule.
 
 ```check
 same(integrate(exp(-x**2), (x, -oo, oo)), sqrt(pi))
@@ -1587,7 +1587,7 @@ The lifetime, in hours, of a type of electronic component has the exponential de
 
 $$\begin{aligned} &P(X > 4000 \mid X > 1000) \\ &\qquad= P(X > 3000) \approx 0.223. \end{aligned}$$
 
-Directly: $\dfrac{P(X > 4000)}{P(X > 1000)} = \dfrac{e^{-2}}{e^{-0.5}} = e^{-1.5}$. The component's past 1000 hours make no difference.
+Directly: $\dfrac{P(X > 4000)}{P(X > 1000)} = \dfrac{e^{-2}}{e^{-0.5}} = e^{-1.5}$. In this model, the 1000 hours already worked make no difference to the chance of lasting another 3000 hours.
 
 **(c)** $1 - e^{-m/2000} = \tfrac12$ gives $e^{-m/2000} = \tfrac12$, so $m = 2000\ln 2 \approx 1386$ hours, well below the mean.
 
@@ -1745,7 +1745,7 @@ same(integrate((x - mu_)**2*fN, (x, -oo, oo)), sg**2)
 - [x] 980 J
 - [ ] 100 J
 - [ ] 196 J
-> The piece at depth $y$ weighs $2 \times 9.8\,\Delta y$ N and rises $y$ metres: $W = \int_0^{10} 19.6\,y\,dy = 19.6 \times 50 = 980$ J. 1960 J lifts the whole weight, 196 N, through 10 m, but only the bottom end rises that far; 100 J forgets $g$ (it is in kg m, not joules); and 196 N is the chain's weight, a force, not a work.
+> The piece at depth $y$ weighs $2 \times 9.8\,\Delta y$ N and rises $y$ metres: $W = \int_0^{10} 19.6\,y\,dy = 19.6 \times 50 = 980$ J. 1960 J lifts the whole weight, 196 N, through 10 m, but only the bottom end rises that far. Omitting $g$ gives 100 kg m, a mass times a distance. The chain weighs 196 N, which measures force.
 
 ? Which of these improper integrals converges?
 - [ ] $\displaystyle\int_1^\infty \frac{dx}{x^{0.9}}$
@@ -1766,7 +1766,7 @@ same(integrate((x - mu_)**2*fN, (x, -oo, oo)), sg**2)
 - [ ] 0.683
 - [ ] 1.000
 - [x] 0.977
-> Standardise: $z = (70 - 50)/10 = 2$. $P(Z \le 2) = \tfrac12 + \tfrac12P(-2 \le Z \le 2) \approx 0.5 + 0.477 = 0.977$. 0.954 is $P(-2 \le Z \le 2)$, which leaves out the lower tail; 0.683 is the probability within one standard deviation; and 1.000 comes from forgetting to standardise, treating 70 as a value of $Z$.
+> Standardise: $z = (70 - 50)/10 = 2$. $P(Z \le 2) = \tfrac12 + \tfrac12P(-2 \le Z \le 2) \approx 0.5 + 0.477 = 0.977$. The central probability $P(-2 \le Z \le 2) \approx 0.954$ leaves out the lower tail. The probability within one standard deviation is about 0.683. Treating 70 as a value of $Z$ without standardising gives 1.000 to three decimal places.
 ```
 
 ```check

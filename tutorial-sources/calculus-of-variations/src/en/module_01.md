@@ -12,7 +12,7 @@ goals:
 
 ## What is being varied? {#functional}
 
-Fix a string at both ends and pull it sideways with a distributed load. A proposed displacement is an entire function $u(x)$. For a small-slope model with unit tension and a constant load of two, the total potential energy on $[0,1]$ is
+Fix a string at both ends and pull it sideways with a distributed load. The function $u(x)$ describes the proposed displacement at each point along the string. For a small-slope model with unit tension and a constant load of two, the total potential energy on $[0,1]$ is
 $$
 J[u]=\int_0^1\left(\tfrac12u'(x)^2-2u(x)\right)\,\dd x.
 $$
@@ -105,7 +105,7 @@ same(integrate(profile,(x,0,1)),Rational(1,6))
 :::: exercise A different integrand {#ex-1-2} ★★
 Find the first variation of $\int_0^1(u'^2+u^4)\,\dd x$. Is the zero function the unique global minimiser with zero endpoints?
 ::: solution
-Differentiation gives $\int_0^1(2u'\eta'+4u^3\eta)\,\dd x$. The integrand of the original functional is nonnegative. For a continuous function its integral can vanish only when $u$ vanishes everywhere, so zero is the unique minimiser.
+Differentiation gives $\int_0^1(2u'\eta'+4u^3\eta)\,\dd x$. The integrand of the original functional is nonnegative. Since $u^4$ is continuous and nonnegative, the integral can vanish only when $u$ vanishes everywhere, so zero is the unique minimiser.
 ```check
 same(diff((v+t*w)**2+(u+t*z)**4,t).subs(t,0),2*v*w+4*u**3*z)
 ```

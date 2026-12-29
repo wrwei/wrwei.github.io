@@ -10,7 +10,7 @@ goals:
   - Prove that a failed search exposes a shortage
 ---
 
-## The last applicant has nowhere to go {#choices}
+## A greedy choice leaves Bo without a shift {#choices}
 
 Three people need separate shifts. Ana can take shifts 1 or 2, Bo only 1, and Chi either 2 or 3. Giving Ana the first available shift leaves Bo stranded. Move Ana to shift 2 and give Bo shift 1. Chi can then take shift 3.
 

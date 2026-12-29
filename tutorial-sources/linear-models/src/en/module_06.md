@@ -3,7 +3,7 @@ title: Randomisation, blocking and replication
 part: 3
 minutes: 100
 needs: Modules 1 and 4, sampling without replacement and elementary counting
-lead: Six independent switch assignments can support a causal comparison. Sixty readings from the same two press runs cannot supply the missing replication. Work out which assignments the experiment could actually have produced.
+lead: Six independent coin tosses, one per pair of sheets, can support a causal comparison. Sixty readings from the same two press runs cannot supply the missing replication. Work out which assignments the experiment could actually have produced.
 goals:
   - Define a causal effect for a fixed set of experimental units
   - Derive the variance of a completely randomised comparison
@@ -74,7 +74,7 @@ print(extreme, len(totals), Fraction(extreme, len(totals)))
 ```output
 2 64 1/32
 ```
-Only the two unanimous sign patterns attain the observed absolute sum. A zero **average** effect allows positive and negative individual effects to cancel. It would not justify filling in both missing potential outcomes as though swapping labels left the responses fixed. The sharp null supplies that stronger information.
+Only the two unanimous sign patterns attain the observed absolute sum. A zero **average** effect allows positive and negative individual effects to cancel. It would not justify filling in each pair's two missing potential outcomes as though swapping labels left the responses fixed. The sharp null supplies that stronger information.
 :::
 
 ## Exercises {#exercises}

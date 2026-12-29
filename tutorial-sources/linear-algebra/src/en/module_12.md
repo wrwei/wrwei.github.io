@@ -37,9 +37,9 @@ Increase the retained rank. Compare the reconstruction with the original matrix 
 
 ## Find the directions of greatest sample variance {#pca}
 
-Store $m>1$ observations as rows. Subtract each column mean to get the centred matrix $X$. Its sample covariance matrix is $C=X^\mathsf TX/(m-1)$. A unit direction $\mathbf v$ gives scores $X\mathbf v$, with sample variance $\mathbf v^\mathsf TC\mathbf v$. In eigenvector coordinates this is a weighted average of the covariance eigenvalues. The maximum is the largest eigenvalue. Restricting each additional direction to be perpendicular to the previous ones gives the following principal components.
+Store $m>1$ observations as rows. Subtract each column mean to get the centred matrix $X$. Its sample covariance matrix is $C=X^\mathsf TX/(m-1)$. A unit direction $\mathbf v$ gives scores $X\mathbf v$, with sample variance $\mathbf v^\mathsf TC\mathbf v$. In eigenvector coordinates this is a weighted average of the covariance eigenvalues. The maximum is the largest eigenvalue. To find each subsequent principal direction, maximise the variance again over unit vectors perpendicular to the directions already chosen.
 
-The first $k$ right singular vectors of $X$ therefore span a principal subspace. Form the score matrix $XV_k$ and reconstruct the centred observations as $XV_k V_k^\mathsf T$. Add the mean back to express the reconstruction in the original coordinate system. The covariance eigenvalues are the squared singular values divided by $m-1$, padded with zeros if there are more features than observations. When the total variance is positive, the fraction explained by a component is its eigenvalue divided by their sum.
+The first $k$ right singular vectors of $X$ therefore span a principal subspace. Collect these directions as the columns of $V_k$. Form the score matrix $XV_k$ and reconstruct the centred observations as $XV_k V_k^\mathsf T$. Add the mean back to express the reconstruction in the original coordinate system. The covariance eigenvalues are the squared singular values divided by $m-1$, padded with zeros if there are more features than observations. When the total variance is positive, the fraction explained by a component is its eigenvalue divided by their sum.
 
 ::: example Four centred observations
 Take $(3,0),(-3,0),(0,1),(0,-1)$. Both means are zero. The scatter matrix $X^\mathsf TX$ has diagonal entries $18,2$ and zero off-diagonal entries. The first component lies along the first coordinate and explains $18/(18+2)=9/10$ of the variance. Reconstruction with one component sends the last two observations to the origin. The squared reconstruction error is $2$.
@@ -126,7 +126,7 @@ same(Y12.T*Y12,diag(18,32)); same(Rational(32,50),Rational(16,25))
 :::: exercise A rotated principal component {#ex-12-3} ★★★
 For centred observations $(2,2),(-2,-2),(1,-1),(-1,1)$, find a unit first component and the squared one-component reconstruction error.
 ::: solution
-The scatter matrix has rows $(10,6)$ and $(6,10)$. Along $(1,1)^\mathsf T/\sqrt2$ its eigenvalue is $16$. Along $(1,-1)^\mathsf T/\sqrt2$ the eigenvalue is $4$. The first direction leads. Projecting onto it drops the last two observations, each of squared length $2$, so the total squared error is $4$.
+The scatter matrix has rows $(10,6)$ and $(6,10)$. Along $(1,1)^\mathsf T/\sqrt2$ its eigenvalue is $16$. Along $(1,-1)^\mathsf T/\sqrt2$ the eigenvalue is $4$. The first direction leads. Projecting onto it sends the last two observations to the origin, each of squared length $2$, so the total squared error is $4$.
 ```check
 X12=Matrix([[2,2],[-2,-2],[1,-1],[-1,1]])
 v12=Matrix([1,1])/sqrt(2)

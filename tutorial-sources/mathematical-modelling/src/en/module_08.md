@@ -45,7 +45,7 @@ $$
 (a-h)(b+h)-ab=h(a-b)-h^2<0.
 $$
 
-Their contribution to $R$ is $1-(a+b)/120+ab/120^2$. It decreases. If a batch becomes empty, omit it. Otherwise the time is unchanged. At least one partial batch disappears at each transfer. The final arrangement is therefore full batches plus a possible remainder, and no other arrangement with that water total can improve either quantity.
+Their contribution to $R$ is $1-(a+b)/120+ab/120^2$. It decreases. If a batch becomes empty, omit it and save two minutes. Otherwise the time is unchanged. At least one partial batch disappears at each transfer. The final arrangement is therefore full batches plus a possible remainder, and no other arrangement with that water total can improve either quantity.
 :::
 
 ## A lower bound and a plan that attains it {#plan}

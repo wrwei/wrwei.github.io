@@ -12,7 +12,7 @@ goals:
 
 ## Work on a fresh page first {#project}
 
-Fix $n\ge3$ and $2\le f\le n-1$. Find the minimum diameter $D(n,f)$. Write a conjecture in terms of quotient and remainder when $n-1$ is divided by $f$. Try the four orders $13,14,15,16$ with $f=4$. Before reading the solution, draw your shortest trees and write a reason a shorter one cannot exist.
+Fix $n\ge3$ and $2\le f\le n-1$. Find the minimum diameter $D(n,f)$. Write a conjecture in terms of quotient and remainder when $n-1$ is divided by $f$. Try the four orders $13,14,15,16$ with $f=4$. Before reading the solution, draw trees of minimum diameter and explain why a smaller diameter is impossible.
 
 This is a reconstruction of [Qiao and Zhan’s Theorem 3, page 368](https://dml.cz/bitstream/handle/10338.dmlcz/150406/CzechMathJ_72-2022-2_4.pdf#page=5). Our route uses the centre bound and integer division. When writing your paper, identify the result you are deriving and cite the source next to its first use.
 
@@ -37,6 +37,8 @@ By the [covering bound](module_05_EN.html#bound), a tree of diameter $d=2h+s$ ha
 
 A tree on $n$ vertices needs exactly $n-1$ edges. Each smaller diameter falls short of that requirement, proving minimality.
 :::
+
+To compare this formula with the three cases in [Theorem 3](https://dml.cz/bitstream/handle/10338.dmlcz/150406/CzechMathJ_72-2022-2_4.pdf#page=5), first set $n=f+1$. Then $q=1$ and $r=0$, giving diameter two. When $n=kf+2$, we have $q=k$ and $r=1$, giving $2k+1$. In the remaining range $kf+3\le n\le(k+1)f+1$, the result is $2k+2$. Below the upper endpoint we have $q=k$ and $r\ge2$. At the endpoint the quotient increases to $k+1$ and the remainder returns to zero, giving the same diameter.
 
 ::: compute Check the inverse calculation
 Search the full interval criterion from Module 6 for the first feasible diameter. Compare it with the formula and the balanced construction. This is a consistency check between consequences of the same argument. Module 3 gives a separate small-case check directly on graphs.
@@ -104,7 +106,7 @@ Write two sentences summarising the theorem and its proof without claiming prior
 ::::
 
 :::: exercise Count and interpret the tests {#ex-8-2} ★★
-How many pairs are checked by the script? Which pairs use a genuinely odd optimum?
+How many pairs are checked by the script? For which pairs is the minimum diameter odd?
 ::: solution
 There are $\sum_{n=3}^{100}(n-2)=4851$ pairs. The minimum is odd exactly at $r=1$, that is, when $n-2$ is a multiple of $f$.
 ```check
@@ -134,7 +136,7 @@ same((15-4+1)+1+4-2,15)
 > The arm lengths are 4, 3, 3 and 3.
 
 ? What must a proof of a minimum supply?
-- [x] An attaining construction and an exclusion of smaller values.
+- [x] A construction attaining that value and a proof that smaller values are impossible.
 - [ ] Only a picture with that value.
 - [ ] Only a lower bound.
 > Each half resolves a different inequality.

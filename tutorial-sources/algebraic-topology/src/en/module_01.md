@@ -58,7 +58,7 @@ Fix $x_0\in A$. Every loop $\alpha$ in $X$ based there deforms to $i\circ r\circ
 
 Thus inclusion gives a bijection on based loop classes. Module 2 will show how to multiply these classes and Module 3 will count them for the circle.
 
-::: compute Watch a landing on the unit circle
+::: compute Follow the deformation onto the unit circle
 Move points from inside and outside the circle. Compare the lengths with the linear interpolation $(1-u)\|x\|+u$.
 ```python
 from math import hypot
@@ -96,7 +96,7 @@ The constant map to $a$ is continuous and fixes $a$. A deformation would give a 
 ::::
 
 :::: exercise Choose a radius {#ex-1-3} ★★★
-Deform $2\le\|x\|\le5$ onto the radius-three circle. Where is a point of radius five halfway through?
+Deform the annulus $2\le\|x\|\le5$ onto the radius-three circle. Where is a point of radius five halfway through?
 ::: solution
 Use $H(x,u)=(1-u+3u/\|x\|)x$. Radius interpolates between the original radius and three, so stays in the annulus. The radius-three points are fixed. The given point is on the same ray at radius four when $u=1/2$.
 ```check
@@ -123,7 +123,7 @@ same(((1-u)*5+3*u).subs(u,Rational(1,2)),4)
 
 ? What distinguishes the punctured plane from the unit circle as topological spaces?
 - [ ] Only the punctured plane is path connected
-- [ ] They have different sets of based loop classes up to bijection
+- [ ] Their sets of based loop classes have different cardinalities
 - [x] Only the circle is compact
 > The circle is closed and bounded in the plane. The punctured plane is unbounded.
 ```

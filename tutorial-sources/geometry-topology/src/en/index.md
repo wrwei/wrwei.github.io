@@ -5,7 +5,7 @@ lead: How much can you change a shape before it becomes a different object? Star
 
 ## From measured distances to surfaces {#start}
 
-Try tracing a circle and a square on paper. A rigid motion cannot turn one into the other. Yet projecting from their common centre gives a continuous correspondence between their outlines that you can undo continuously. In this series you will make both claims precise.
+Draw a circle and a square with the same centre. A rigid motion cannot turn one into the other. Yet projecting from their common centre gives a continuous correspondence between their outlines that you can undo continuously. In this series you will make both claims precise.
 
 Modules 1–3 measure lengths, turns and distances. Modules 4–5 replace distances by open sets and use them to describe continuity. Modules 6–8 prove global properties of spaces, distinguish a circle from an interval and count cells on glued surfaces. Keep a sheet of paper nearby for the folding and gluing arguments.
 
@@ -15,4 +15,4 @@ Review [functions and inverse images](../math/module_03_EN.html), [linear maps](
 
 ## Study resources {#resources}
 
-Each lesson contains an experiment, three worked exercises and a self-test. The [Python scripts](geometry-topology-code.zip) use only the standard library. Use the [formula sheet](formulas_EN.html) for hypotheses, the [glossary](glossary_EN.html) for definitions and [common mistakes](mistakes_EN.html) for counterexamples.
+Each lesson contains a Python experiment, three worked exercises and a self-test. The [Python scripts](geometry-topology-code.zip) use only the standard library. Use the [formula sheet](formulas_EN.html) for hypotheses, the [glossary](glossary_EN.html) for definitions and [common mistakes](mistakes_EN.html) for counterexamples.

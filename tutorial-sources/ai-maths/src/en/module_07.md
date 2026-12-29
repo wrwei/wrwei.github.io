@@ -91,7 +91,7 @@ same(diff(u1-log(1+u1),u1),u1/(1+u1))
 
 ```quiz
 ? Why subtract the largest logit?
-- [x] Every shifted exponential is at most one and one equals one
+- [x] Every shifted exponential is at most one and at least one equals one
 - [ ] Every shifted exponential is greater than one
 - [ ] The shift makes all token probabilities equal
 > The largest shifted logit is zero, and the others are nonpositive.

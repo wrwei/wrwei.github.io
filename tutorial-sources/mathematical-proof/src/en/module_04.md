@@ -51,7 +51,7 @@ $$
 n^2=4r^2+4r+1=2(2r^2+2r)+1.
 $$
 
-The parenthesis is an integer, so $n^2$ is odd. This proves the contrapositive, completing the argument.
+The expression in brackets is an integer, so $n^2$ is odd. This proves the contrapositive, completing the argument.
 :::
 
 ## Read the arrow {#necessary}

@@ -13,7 +13,7 @@ lead: Write down the observation law and target before using a bound, a likeliho
 
 ## Risk and information {#errors}
 
-**[Conditioning](module_04_EN.html#improve).** For square-integrable estimates and sufficient $T$, choose a common $D^*=E_\theta[D\mid T]$. Under squared error
+**[Conditioning](module_04_EN.html#improve).** For square-integrable estimators and sufficient $T$, choose a common $D^*=E_\theta[D\mid T]$. Under squared error
 
 $$
 R(\theta,D)=\operatorname{Var}_\theta D+(E_\theta D-g(\theta))^2=R(\theta,D^*)+E_\theta[(D-D^*)^2].

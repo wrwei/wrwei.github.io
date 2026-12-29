@@ -39,7 +39,7 @@ experiment('lift-contraction',{
         [t('Rotation path','旋转路径'),status,closes?ink:orange]],
       summary:!closes?t('The final rotation has moved away from the identity. This intermediate path fails the loop condition.',
         '终点旋转偏离了恒等变换。这个中间阶段的路径不是环路。'):
-        s===1?t('The quaternion path is constant. Every based rotation is now the identity.',
+        s===1?t('The quaternion path is constant. The rotation stays at the identity for the whole trip.',
           '四元数路径为常值，修正基点后的所有旋转都是恒等变换。'):
         k==='1'?t('The two endpoints are opposite lifts of the identity. Increase s to test whether this persists.',
           '两个端点互为相反数，都映到恒等旋转。增大 s 检验这种关系能否保持。'):

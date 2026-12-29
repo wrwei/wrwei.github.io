@@ -56,7 +56,7 @@ Only data in $[x-ct,x+ct]$ occur in the formula. This interval is the **domain o
 $$
 e=\frac12(u_t^2+c^2u_x^2),\qquad J=-c^2u_tu_x .
 $$
-Direct differentiation gives $e_t+J_x=u_t(u_{tt}-c^2u_{xx})=0$. On a fixed interval the energy changes by $J(a,t)-J(b,t)$. For compactly supported smooth initial data the solution has bounded support on each finite time strip by the formula, so total energy is conserved.
+Direct differentiation gives $e_t+J_x=u_t(u_{tt}-c^2u_{xx})=0$. On a fixed interval the rate of change of the energy is $J(a,t)-J(b,t)$. For compactly supported smooth initial data the solution has bounded support on each finite time strip by the formula, so total energy is conserved.
 
 Fix a target $(x_*,t_*)$ and set $a(t)=x_*-c(t_*-t)$, $b(t)=x_*+c(t_*-t)$. Apply the moving-boundary rule to $E(t)=\int_{a(t)}^{b(t)}e\,\dd x$. Then
 $$
@@ -152,5 +152,5 @@ Zero initial difference energy forces both derivatives of the difference to rema
 - [ ] Always positive
 - [ ] Always zero
 - [x] Nonpositive
-> Two negative squared terms measure the energy leaving the cone.
+> Each term is a nonpositive multiple of a square and measures energy leaving one side of the cone.
 ```

@@ -45,7 +45,7 @@ The dot product of two edge vectors modulo two records whether their overlap is 
 Each cut is the sum of singleton cuts for the vertices in $S$. Replacing $S$ by its complement preserves the cut, so we can omit any fixed vertex from this generating family. The remaining $n-1$ vectors are independent. A nonempty sum corresponds to a nonempty proper subset of vertices, which must have an edge to its complement by connectedness. This proves the cut dimension directly.
 
 ::: compute Exhaust both spaces of a small graph
-Here sets contain edge indices. Python's set intersection counts common coordinates. Compare the list of even sets with the two-triangle construction.
+Here sets contain edge indices. The size of a set intersection counts the edges selected by both vectors. Compare the list of even sets with the two-triangle construction.
 ```python
 from itertools import combinations
 

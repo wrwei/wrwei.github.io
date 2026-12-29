@@ -12,9 +12,9 @@ goals:
 
 ## From a displacement to a column {#vectors}
 
-Walk three metres east and four metres north. The displacement is the column vector $\mathbf v=\begin{pmatrix}3\\4\end{pmatrix}$. Moving the arrow to another starting point leaves the displacement the same. The entries are coordinates relative to two chosen axes.
+Walk three metres east and four metres north. The displacement is the column vector $\mathbf v=\begin{pmatrix}3\\4\end{pmatrix}$. Moving the arrow to another starting point leaves the displacement the same. The entries are coordinates relative to two chosen axes. We also write this column as $(3,4)^\mathsf T$. The superscript $\mathsf T$ means that we transpose the row into a column.
 
-A vector can also hold data. If the coordinates are temperatures at two stations, subtracting two days gives the change at each station. You can add vectors with the same coordinate convention and multiply a vector by a scalar, a single number. Multiplying a nonzero vector by a negative number reverses its direction.
+A vector can also hold data. If the coordinates are temperatures at two stations, subtracting yesterday's temperature vector from today's gives the change at each station. You can add vectors with the same coordinate convention and multiply a vector by a scalar, a single number. Multiplying a nonzero vector by a negative number reverses its direction.
 
 ::: example Combining moves
 Take $\mathbf u=(2,1)^\mathsf T$ and $\mathbf v=(-1,3)^\mathsf T$. Two copies of $\mathbf u$ followed by one $\mathbf v$ give $2\mathbf u+\mathbf v=(4,2)^\mathsf T+(-1,3)^\mathsf T=(3,5)^\mathsf T$. A sum of scaled vectors is a **linear combination**.
@@ -48,11 +48,11 @@ same(u1.dot(v1),0); same(u1.norm(),sqrt(5)); same(v1.norm(),sqrt(5))
 :::
 
 ::: pitfall
-The sign of the dot product says something about the angle, not the length. The vector $(-3,-4)^\mathsf T$ still has length $5$.
+A negative dot product means the angle between the vectors is greater than $90^\circ$. Lengths are always nonnegative. For instance, $(-3,-4)^\mathsf T$ has length $5$.
 :::
 
 ::: compute Exact vector arithmetic
-SymPy uses a column when you pass a list to Matrix.
+SymPy treats a flat list passed to its Matrix constructor as a column vector.
 ```python
 from sympy import Matrix
 

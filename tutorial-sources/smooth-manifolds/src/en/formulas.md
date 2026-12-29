@@ -33,7 +33,7 @@ $$
 \end{aligned}
 $$
 
-For [one-forms](module_05_EN.html#wedge), the value of $\alpha_1\wedge\cdots\wedge\alpha_k$ on $v_1,\ldots,v_k$ is $\det(\alpha_i(v_j))$. Swapping forms of degrees $k,\ell$ contributes $(-1)^{k\ell}$. A pullback feeds $dF_p$ of each argument into the target form.
+For [one-forms](module_05_EN.html#wedge), the value of $\alpha_1\wedge\cdots\wedge\alpha_k$ on $v_1,\ldots,v_k$ is $\det(\alpha_i(v_j))$. Swapping forms of degrees $k,\ell$ contributes $(-1)^{k\ell}$. To evaluate a pullback, apply $dF_p$ to each argument and evaluate the target form on the resulting vectors.
 
 $$
 \begin{aligned}

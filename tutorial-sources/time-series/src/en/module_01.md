@@ -3,7 +3,7 @@ title: Stationarity and autocovariance
 part: 1
 minutes: 80
 needs: Expectation, covariance and elementary matrix algebra
-lead: Two records have exactly the same histogram. One stays high for days and one alternates. Learn how time order changes what an average tells you.
+lead: Two records have exactly the same histogram. One stays high for four consecutive hours and the other alternates every hour. Learn how time order changes what an average tells you.
 goals:
   - Distinguish weak stationarity, strict stationarity and the behaviour of a single path
   - Check whether proposed autocovariances can belong to any process
@@ -19,7 +19,7 @@ A service measures the number of requests in eight consecutive hours. Look at th
 | A | 8 | 8 | 8 | 8 | 12 | 12 | 12 | 12 |
 | B | 8 | 12 | 8 | 12 | 8 | 12 | 8 | 12 |
 
-Both rows have mean ten, the same range and the same empirical distribution. A random permutation preserves each of those properties while destroying the evidence about succession. A **time series** records values in their observation order. Throughout this course a **lag** of one means one sampling interval. If a timestamp is missing, the next row may be several intervals away. Restore the time index before calculating lags.
+Both rows have mean ten, the same range and the same empirical distribution. Shuffling the readings preserves all three properties but can change which values follow one another. A **time series** records values in their observation order. Throughout this course a **lag** of one means one sampling interval. If a timestamp is missing, the next row may be several intervals away. Restore the time index before calculating lags.
 
 Use $X_t$ for the random observation at time $t$ and $x_t$ for a realised value. The data are a finite window on a [stochastic process](../stochastic-processes/module_01_EN.html#paths). For theoretical calculations we often imagine a process indexed by all integers, including times before the first recorded reading. This lets us ask whether the model changes under a time shift.
 
@@ -49,7 +49,7 @@ $$
 \operatorname{Var}\!\left(\sum_{i=1}^m a_iX_i\right)=\sum_{i,j=1}^m a_i a_j\gamma(i-j)\ge0.
 $$
 
-The matrix $\Gamma_m=(\gamma(i-j))_{1\le i,j\le m}$ is therefore **positive semidefinite**. Each diagonal parallel to the main diagonal is constant, a structure called **Toeplitz**. Positive semidefiniteness holds for any finite selection of times. Toeplitz structure is guaranteed by equal spacing and can fail for uneven spacing. To test a proposed covariance it suffices to find one choice of coefficients yielding a negative variance to refute it.
+The matrix $\Gamma_m=(\gamma(i-j))_{1\le i,j\le m}$ is therefore **positive semidefinite**. Each diagonal parallel to the main diagonal is constant, a structure called **Toeplitz**. Positive semidefiniteness holds for any finite selection of times. Toeplitz structure is guaranteed by equal spacing and can fail for uneven spacing. A single choice of coefficients yielding a negative variance rules out a proposed autocovariance function.
 
 ::: example Correlations inside the interval can still be impossible
 Suppose $\gamma(0)=1$, $\gamma(1)=0.9$ and $\gamma(2)=-0.9$. For the contrast $X_1-2X_2+X_3$, the variance would be $6-8(0.9)+2(-0.9)=-3$. The adjacent pairs are claimed to agree so closely that the endpoints cannot disagree that strongly.

@@ -34,7 +34,7 @@ $$
 w_h^*=\frac{w_h\prod_i b_h(y_i)}{\sum_vw_v\prod_i b_v(y_i)},\qquad P(J=j\mid y)=\sum_h w_h^* b_h(j).
 $$
 
-The first model couples the new items through a posterior probability that was also shared by the previous batches. The second couples them through a fresh latent probability with a population distribution learned from those batches. A poor previous batch can increase predicted heterogeneity even when the grand total looks ordinary.
+In the pooled model, all the old and new items share one unknown defect probability. The second couples them through a fresh latent probability with a population distribution learned from those batches. A poor previous batch can increase predicted heterogeneity even when the grand total looks ordinary.
 
 ## Would new repetitions reproduce the original warning? {#replication}
 
@@ -178,7 +178,7 @@ Multiply each previous posterior weight $w_h^*$ by $b_h(3)$ and normalise. For b
 ```quiz
 ? What is the main prediction target?
 - [ ] The old training total
-- [x] The defect count in one new batch of twenty
+- [x] The defect count among twenty items inspected in one new batch
 - [ ] The posterior mode of the concentration
 > The loss is determined by a future count and the action.
 

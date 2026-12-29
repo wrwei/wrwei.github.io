@@ -60,7 +60,7 @@ $$
 Solving $\abs{m_2}<1$ in this range gives $3<r<1+\sqrt6$. At the upper endpoint the multiplier is $-1$, so the strict test again leaves a question open.
 
 ::: compute Compare even and odd iterates
-For $r=3.2$ inspect the distances to the two points separately and compare the signed error ratio after two updates with $m_2$.
+For $r=3.2$ inspect the signed errors relative to the two points separately and compare the signed error ratio after two updates with $m_2$.
 ```python
 from math import sqrt
 
@@ -93,7 +93,7 @@ The two-step ratio approaches the predicted value before rounding becomes import
 ::: widget name=logistic-return
 Begin at $x_0=0.3$. Predict whether the gaps $\abs{x_n-x_{n-1}}$ and $\abs{x_n-x_{n-2}}$ will both approach zero at $r=2.8$ and $r=3.2$. Increase the iteration count. In the cobweb each vertical segment reads $F_r(x)$ off the blue graph, and the horizontal segment takes that value back to the diagonal as the next input.
 
-At $2.8$ the fixed-point multiplier is $-0.8$. Both gaps shrink in its basin. At $3.2$ the two-cycle has multiplier $0.16$. Once the orbit is attracted to that pair, the two-step gap tends to zero and the one-step gap tends to $p_+-p_-=\sqrt{0.84}/3.2$. Try $3.5$ next. The marked two-cycle persists but its multiplier is $-1.25$. Small displayed gaps may round to zero and a finite plot alone cannot prove a period.
+At $2.8$ the fixed-point multiplier is $-0.8$. Both gaps tend to zero for starts in its basin. At $3.2$ the two-cycle has multiplier $0.16$. Once the orbit is attracted to that pair, the two-step gap tends to zero and the one-step gap tends to $p_+-p_-=\sqrt{0.84}/3.2$. Try $3.5$ next. The marked two-cycle persists but its multiplier is $-1.25$. Small displayed gaps may round to zero and a finite plot alone cannot prove a period.
 :::
 
 ## Exercises {#exercises}

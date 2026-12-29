@@ -3,7 +3,7 @@ title: The Lie algebra at the identity
 part: 2
 minutes: 85
 needs: Tangent spaces, flows and the matrix exponential
-lead: An allowed initial velocity determines a motion through the entire group. Prove why the matrix exponential stays in the group and how multiplication leaves a bracket on the tangent space.
+lead: An initial velocity at the identity determines a unique one-parameter subgroup. Prove that the matrix exponential stays in the group and derive the Lie bracket on the tangent space.
 goals:
   - Show that every tangent generator exponentiates inside the group
   - Derive the matrix commutator from left-invariant fields
@@ -26,7 +26,7 @@ For $X\in T_IG$ we have $e^{tX}\in G$ for every real $t$. Conversely, if $e^{tX}
 ::: proof
 The [local flow theorem](../smooth-manifolds/module_04_EN.html#flow) applied to the smooth field $\widetilde X$ gives a curve $A(t)$ in $G$ for small $|t|$, satisfying $A(0)=I$ and $A'=AX$. In the ambient matrix space differentiate $A(t)e^{-tX}$. The two terms $AXe^{-tX}$ and $-AXe^{-tX}$ cancel. Thus the product is constantly $I$, giving $A(t)=e^{tX}$ locally.
 
-For an arbitrary $t$ choose an integer $m>0$ with $|t/m|$ inside that interval. Since $e^{tX}=(e^{(t/m)X})^m$, group closure gives the result globally. For the converse, the exponential curve through $I$ has initial derivative $X$ by Module 2. This is a tangent vector by definition.
+For an arbitrary $t$ choose a positive integer $m$ large enough that $t/m$ lies in that interval. Since $e^{tX}=(e^{(t/m)X})^m$, group closure gives the result globally. For the converse, the exponential curve through $I$ has initial derivative $X$ by Module 2. This is a tangent vector by definition.
 :::
 
 Starting at $g$, the integral curve of $\widetilde X$ is $ge^{tX}$. Notice that a left-invariant field flows by multiplying on the **right**. A smooth homomorphism $A:(\mathbb R,+)\to G$ is called a **one-parameter subgroup**. Every such homomorphism is $A(t)=e^{tX}$ for $X=A'(0)$. Differentiate $A(t+s)=A(t)A(s)$ in $s$ at zero to get the same differential equation with $A(0)=I$.

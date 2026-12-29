@@ -30,7 +30,7 @@ A **Kripke model** here consists of a nonempty partially ordered set of worlds a
 
 In particular $u\Vdash\neg A$ means no extension forces $A$. Failure to force $A$ at $u$ alone does not establish that claim.
 
-**Persistence.** If $u\Vdash A$ and $u\le v$, then $v\Vdash A$. Induct on the formula. Atoms use upward closure and falsity is vacuous. For a conjunction persist both parts. For a disjunction persist the part already forced. For an implication every extension of $v$ also extends $u$ by transitivity, so the required universal condition still holds.
+**Persistence.** If $u\Vdash A$ and $u\le v$, then $v\Vdash A$. Induct on the formula. Atoms use upward closure and falsity is vacuous. For a conjunction, apply the induction hypothesis to both parts. For a disjunction, apply it to whichever part is already forced. For an implication every extension of $v$ also extends $u$ by transitivity, so the required universal condition still holds.
 
 ::: theorem Soundness for forcing
 If $\Gamma\vdash A$, every world forcing all of $\Gamma$ forces $A$.
@@ -47,7 +47,7 @@ Disjunction introduction supplies a forced part. For elimination, a forced disju
 Take $0<1$ and force $P$ only at 1. World 0 does not force $P$, but its extension 1 does. Thus 0 forces neither $P$ nor $\neg P$. It cannot force $P\lor\neg P$. Soundness rules out a closed proof of that formula in this system. Compare the classical proof in [Module 3](module_03_EN.html#exercises).
 
 ::: compute Two possible inspection results
-World 0 now has two incomparable extensions. Only world 1 forces $P$. World 2 is terminal and does not force $P$, so it forces $\neg P$. The entries list every extension including the world itself.
+World 0 now has two incomparable extensions. Write $E=P\lor\neg P$ for excluded middle. Only world 1 forces $P$. World 2 is terminal and does not force $P$, so it forces $\neg P$. The entries list every extension including the world itself.
 ```python
 future = {0: {0,1,2}, 1: {1}, 2: {2}}
 P = {1}

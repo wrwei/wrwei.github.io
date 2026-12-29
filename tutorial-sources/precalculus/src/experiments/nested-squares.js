@@ -33,7 +33,7 @@ experiment('nested-squares', {
        (rest<1?t(' The remaining line totals less than 1 cm.','余下的总长度不足 1 厘米。'):
          t(' The remaining line totals at least 1 cm.','余下的总长度至少为 1 厘米。'))
     return {height:y+230,art,alt:t('Nested squares. Number of outlines ','嵌套正方形，已画轮廓数 ')+count+
-      t('. The first 16 perimeter lengths appear as bars.','。条形图显示前 16 个正方形的周长。')+summary,results:[
+      t('. The first 16 perimeters appear as bars. ','。条形图显示前 16 个正方形的周长。')+summary,results:[
       [t('Last side','最后一条边'),latest.toFixed(3)+' cm',orange],
       [t('Drawn','已画长度'),(limit-rest).toFixed(3)+' cm',teal],
       [t('Remaining','剩余长度'),rest.toFixed(3)+' cm',ink]

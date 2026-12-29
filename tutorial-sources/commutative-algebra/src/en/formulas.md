@@ -12,7 +12,7 @@ V(I)=\{\mathfrak p\in\operatorname{Spec}R:I\subseteq\mathfrak p\},\qquad
 \sqrt I=\bigcap_{\mathfrak p\in V(I)}\mathfrak p.
 $$
 
-For an $R$-linear $f:M\to N$, we have $M/\ker f\simeq\operatorname{im} f$. A short exact sequence $0\to L\xrightarrow{i}M\xrightarrow{p}N\to0$ gives $M/i(L)\simeq N$. A section $s$ with $ps=\operatorname{id}$ gives an isomorphism $L\oplus N\to M$ sending $(l,n)$ to $i(l)+s(n)$.
+For an $R$-linear $f:M\to N$, we have $M/\ker f\simeq\operatorname{im} f$. A short exact sequence $0\to L\xrightarrow{i}M\xrightarrow{p}N\to0$ gives $M/i(L)\simeq N$. An $R$-linear section $s$ with $ps=\operatorname{id}$ gives an isomorphism $L\oplus N\to M$ sending $(l,n)$ to $i(l)+s(n)$.
 
 ## Local tests {#local}
 

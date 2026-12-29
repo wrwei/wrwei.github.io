@@ -124,7 +124,7 @@ One round makes every entry nonnegative. Multiply the new row by a common positi
 ## Check yourself {#quiz}
 
 ```quiz
-? Why does the first parity after two rounds ignore the original second entry?
+? Why is the parity of the first entry after two rounds independent of the original second entry?
 - [ ] It is the smallest entry.
 - [x] It occurs twice modulo 2.
 - [ ] Absolute value turns it into zero.

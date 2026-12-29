@@ -72,7 +72,7 @@ $$
 Hence $F(u^2,u,1,u^3)$ is a polynomial in $u$ vanishing at every nonzero value. It vanishes at zero as well, giving $F(q)=0$ in the chosen representative. Thus the three displayed homogeneous equations together give exactly the projective closure as a set. This projective curve is the **twisted cubic**.
 
 ::: compute Test the equations at infinity
-Compare the two initial equations with the additional equation. Then test the whole parametrised family near the missing point, including the value $u=0$.
+Compare the two initial equations with the additional equation. Then test five members of the parametrised family near the missing point, including the value $u=0$.
 ```python
 def equations(X, Y, Z, W):
     return Y*W-X*X, Z*W-X*Y, X*Z-Y*Y

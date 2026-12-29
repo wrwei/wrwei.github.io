@@ -113,7 +113,7 @@ for j in range(9):
 7 (0.7071, -0.7071) (0, -1, 0)
 8 (1.0, 0.0) (1, 0, 0)
 ```
-A continuous choice of sign along this path matters. Forcing the scalar component always to be positive would introduce a jump when it crosses zero.
+A continuous choice of sign along this path matters. Forcing the scalar component always to be nonnegative would introduce a jump when it crosses zero.
 :::
 
 ## Exercises {#exercises}

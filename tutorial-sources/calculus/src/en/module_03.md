@@ -1,7 +1,7 @@
 ---
 title: Continuity and infinity
 part: 1
-lead: Learn what it means for a function to be continuous, and what continuity guarantees: solutions of equations, which the bisection method finds to any accuracy you ask for, and largest and smallest values. Then follow functions out to infinity, through asymptotes and limits at infinity, to the orders of growth behind big-O notation.
+lead: Learn when a continuous function must have a root or attain its largest and smallest values. Use bisection to locate roots, then study asymptotes and compare rates of growth using big-O notation.
 minutes: 270
 needs: Modules 1 and 2
 goals:
@@ -117,7 +117,7 @@ A function $f$ is **continuous from the right** at $a$ if $\lim_{x\to a^+} f(x) 
 $f$ is **continuous on an interval** $I$ if it is continuous at every number of $I$, except that at an endpoint that belongs to $I$ it need only be continuous from the side of $I$: from the right at a left endpoint, from the left at a right endpoint.
 :::
 
-So $\lfloor x\rfloor$ is continuous from the right at every integer, and continuous on each interval $[n, n + 1)$, but not on $[n, n + 1]$: at $n + 1$ it is not continuous from the left. The square root is defined only for $x \ge 0$, so at 0 only one side counts: $\lim_{x\to0^+}\sqrt x = 0 = \sqrt0$, and $\sqrt x$ is continuous on $[0, \infty)$ (Section 3.2). Since a limit exists exactly when both one-sided limits exist and are equal (Module 2), $f$ is continuous at $a$ exactly when it is continuous from both sides there.
+So $\lfloor x\rfloor$ is continuous from the right at every integer, and continuous on each interval $[n, n + 1)$, but not on $[n, n + 1]$: at $n + 1$ it is not continuous from the left. The square root is defined only for $x \ge 0$, so at 0 only one side counts: $\lim_{x\to0^+}\sqrt x = 0 = \sqrt0$, and $\sqrt x$ is continuous on $[0, \infty)$ (Section 3.2). At an interior point $a$, both one-sided limits must exist and agree for a two-sided limit to exist (Module 2). So $f$ is continuous at an interior point exactly when it is continuous from both sides there.
 
 Staircases are everywhere in computing: a digital thermometer that shows whole degrees, rounding down, displays $\lfloor T\rfloor$ for a true temperature $T$, and its reading jumps at every whole degree.
 
@@ -139,7 +139,7 @@ Let $a$ be a discontinuity of $f$. The discontinuity is
 - **removable** if $\lim_{x\to a} f(x)$ exists;
 - a **jump** if both one-sided limits exist but are different;
 - **infinite** if, as $x$ approaches $a$ from at least one side, the values $f(x)$ become, and stay, larger than any number you name, or smaller than any number you name (Section 3.6 writes this $\lim_{x\to a^+} f(x) = \infty$, $\lim_{x\to a^-} f(x) = -\infty$, and so on);
-- **oscillating** in every other case: then at least one one-sided limit fails to exist without becoming infinite, as when $f$ keeps swinging between values.
+- **oscillating** in every other case: on at least one side there is neither a finite nor an infinite limit, as when $f$ keeps swinging between values.
 :::
 
 A removable discontinuity is removed by defining, or redefining, $f$ at the single point $a$: set $f(a) = \lim_{x\to a} f(x)$. That repairs $g$ of Example 3.1: give it the value 4 at 2. No single value repairs the other three kinds, because at them $\lim_{x\to a} f(x)$ does not exist.
@@ -299,7 +299,7 @@ $$0 < \abs{x - a} < \delta \ \text{implies}\ \abs{g(x) - b} < \eta.$$
 
 Chain the two: if $0 < \abs{x - a} < \delta$, then $u = g(x)$ satisfies $\abs{u - b} < \eta$, so $\abs{f(g(x)) - f(b)} < \varepsilon$. That is the definition of $\lim_{x\to a} f(g(x)) = f(b)$.
 
-Continuity of $f$ at $b$, not merely a limit of $f$ at $b$, is needed. Let $f(u) = 0$ for $u \ne 0$ and $f(0) = 1$, and let $g(x) = 0$ for every $x$. Then $\lim_{u\to0} f(u) = 0$, but $f(g(x)) = f(0) = 1$ for every $x$, so $\lim_{x\to0} f(g(x)) = 1$. The proof breaks because $u = g(x)$ can equal $b$, and the limit of $f$ at $b$ says nothing about $f(b)$ itself; continuity does.
+The existence of a limit of $f$ at $b$ alone cannot guarantee the conclusion. Let $f(u) = 0$ for $u \ne 0$ and $f(0) = 1$, and let $g(x) = 0$ for every $x$. Then $\lim_{u\to0} f(u) = 0$, but $f(g(x)) = f(0) = 1$ for every $x$, so $\lim_{x\to0} f(g(x)) = 1$. The proof breaks because $u = g(x)$ can equal $b$, and the limit of $f$ at $b$ says nothing about $f(b)$ itself; continuity does.
 :::
 
 ::: example Where is it continuous?
@@ -350,7 +350,7 @@ limit_is(sin(x)/x, x, 0, 1); limit_is(exp(sin(x)/x), x, 0, E); rounds(E, '2.718'
 :::
 
 ::: pitfall
-A limit moves inside a function only if the function is continuous at the inner limit. The floor function is not continuous at 1: as $x \to 0$, $\cos x \to 1$, but for $0 < \abs{x} < \pi/2$, $0 < \cos x < 1$, so $\lfloor\cos x\rfloor = 0$. Hence $\lim_{x\to0}\lfloor\cos x\rfloor = 0$, not $\lfloor 1\rfloor = 1$.
+If the outer function is discontinuous at the inner limit, moving the limit inside can give the wrong result. The floor function is not continuous at 1: as $x \to 0$, $\cos x \to 1$, but for $0 < \abs{x} < \pi/2$, $0 < \cos x < 1$, so $\lfloor\cos x\rfloor = 0$. Hence $\lim_{x\to0}\lfloor\cos x\rfloor = 0$, not $\lfloor 1\rfloor = 1$.
 
 ```check
 limit_is(cos(x), x, 0, 1); limit_is(floor(cos(x)), x, 0, 0); same(floor(cos(0)), 1)
@@ -475,7 +475,7 @@ $f$ is continuous and $f(1) = -1 < 0 < 2 = f(2)$, so the method can start. For $
 | 5 | 1.40625 | 1.4375 | 1.421875 | 0.02173 |
 | 6 | 1.40625 | 1.421875 | 1.4140625 | −0.0004272 |
 
-After six steps the root lies in $[a_6, b_6] = [1.40625, 1.421875]$, a bracket of width $\tfrac{1}{64} = 0.015625$. Both ends begin 1.4, so $\sqrt2 = 1.4\ldots$ is certain; the second decimal is not yet, since the ends begin 1.40 and 1.42. The midpoint $m_6 = 1.4140625$ is within half the width, $\tfrac{1}{128} = 0.0078125$, of $\sqrt2$. In fact $\sqrt2 = 1.41421356\ldots$, so $m_6$ is off by only about 0.00015: the guarantee is a worst case.
+After six steps the root lies in $[a_6, b_6] = [1.40625, 1.421875]$, a bracket of width $\tfrac{1}{64} = 0.015625$. Both endpoints begin with 1.4, so we know that $\sqrt2 = 1.4\ldots$. We cannot yet tell the second decimal digit, since the endpoints begin with 1.40 and 1.42. The midpoint $m_6 = 1.4140625$ is within half the width, $\tfrac{1}{128} = 0.0078125$, of $\sqrt2$. In fact $\sqrt2 = 1.41421356\ldots$, so $m_6$ is off by only about 0.00015: the guarantee is a worst case.
 
 ```check
 f_bis = lambda t: t**2 - 2
@@ -535,7 +535,7 @@ same(2**10, 1024); rounds(1/log(2, 10), '3.3')
 ```
 :::
 
-**Strengths and weaknesses.** Bisection always works when its hypotheses hold, with a guaranteed error. But it is slow, one binary digit per step whatever the function; Newton's method (Module 7) usually doubles the number of correct digits at every step, though it can fail. Bisection needs a sign change, so it cannot find a root where the graph touches the axis without crossing it, as $(x - 1)^2$ does at 1; and when a bracket contains several roots, it finds only one.
+**Strengths and weaknesses.** When its hypotheses hold, bisection halves the error bound at every step. In contrast, near a simple root of a sufficiently smooth function, Newton's method (Module 7) typically doubles the number of correct digits at each step, though it can fail from a poor starting point. Bisection needs a sign change to bracket a root. This rules out bracketing the root of $(x - 1)^2$, whose graph touches the axis at 1 without crossing it. When a bracket contains several roots, bisection finds only one of them.
 
 ::: pitfall
 The bisection method needs continuity, as the theorem behind it does. On $[1, 2]$, $f(x) = \tan x$ has $f(1) \approx 1.557 > 0$ and $f(2) \approx -2.185 < 0$, and bisection closes in on $1.5708\ldots = \pi/2$, the asymptote, where $\tan x$ has no root at all. The warning sign is in the values $f(m_n)$: instead of shrinking towards 0, they grow in size, from $f(m_0) \approx 14.1$ to $f(m_3) \approx 120.5$ and $f(m_6) \approx 2067$. Try it in the widget below.
@@ -1261,7 +1261,7 @@ holds(gfun.subs(tg, nb) > 0); holds(gfun.subs(tg, nb - 1) < 0); holds(gfun.subs(
 Computer scientists compare algorithms by how their running time grows with the size $n$ of the input, such as the number of items to sort. Constant factors depend on the computer and the programmer, so the comparison ignores them.
 
 ::: definition Big-O notation
-Let $f$ and $g$ be functions of a whole number $n$. Then $f(n) = O\big(g(n)\big)$ as $n \to \infty$, read "$f$ of $n$ is big-O of $g$ of $n$", if there are constants $C$ and $N$ such that
+Let $f$ and $g$ be functions of a whole number $n$. Then $f(n) = O\big(g(n)\big)$ as $n \to \infty$, read "$f$ of $n$ is big-O of $g$ of $n$", if there are constants $C > 0$ and $N$ such that
 
 $$\abs{f(n)} \le C\,\abs{g(n)} \quad\text{for every } n \ge N.$$
 :::
@@ -1377,14 +1377,14 @@ rounds(factorial(20)/Integer(10**9)/(Rational(36525, 100)*24*3600), '77')
 ## What you learned {#summary}
 
 - $f$ is continuous at $a$ when $\lim_{x\to a} f(x) = f(a)$: $f(a)$ is defined, the limit exists, and the two are equal. One-sided continuity handles jumps and the ends of intervals.
-- A discontinuity is removable (the limit exists), a jump (the one-sided limits differ), infinite (the values grow without bound) or oscillating. Only a removable one can be repaired by changing one value.
+- A discontinuity is removable (the limit exists), a jump (the one-sided limits are finite and differ), infinite (at least one side tends to $+\infty$ or $-\infty$) or oscillating. Only a removable one can be repaired by changing one value.
 - Sums, products, quotients (where the denominator is not 0) and compositions of continuous functions are continuous, and limits pass inside continuous functions: $\lim f\big(g(x)\big) = f\big(\lim g(x)\big)$. Polynomials, rational functions, roots, exponentials, logarithms and the trigonometric functions are continuous on their domains.
 - The Intermediate Value Theorem: a function continuous on $[a, b]$ takes every value between $f(a)$ and $f(b)$, so a change of sign brackets a root.
 - The bisection method halves the bracket at every step: after $n$ steps its width is $(b - a)/2^n$, and its midpoint is within $(b - a)/2^{n+1}$ of a root.
 - The Extreme Value Theorem: a function continuous on a closed interval $[a, b]$ has a maximum and a minimum value there; on an open or unbounded interval, or with a discontinuity, it may not.
 - $\lim_{x\to a} f(x) = \pm\infty$ describes values that grow without bound; then $x = a$ is a vertical asymptote, typically where a non-zero numerator meets a zero denominator. $\infty$ is not a number: $\infty - \infty$ and $\infty/\infty$ have no fixed value.
 - $\lim_{x\to\pm\infty} f(x) = L$ gives the horizontal asymptote $y = L$. Rational functions behave like the ratio of their leading terms; when the numerator's degree exceeds the denominator's by one, division gives an oblique asymptote.
-- $\ln x \ll x^p \ll a^x$ for $p > 0$ and $a > 1$, and $a^n \ll n! \ll n^n$. Big-O notation, $f = O(g)$, bounds $f$ by a constant multiple of $g$ and ranks algorithms by how their cost grows.
+- $\ln x \ll x^p \ll a^x$ for $p > 0$ and $a > 1$, and $a^n \ll n! \ll n^n$. Big-O notation, $f = O(g)$, bounds $\abs{f}$ by a constant multiple of $\abs{g}$ for large inputs. It helps compare how the cost of algorithms grows.
 
 ## Exercises {#exercises}
 
@@ -1455,7 +1455,7 @@ same(ge2.subs(x, -3), Rational(1, 3)); same((1/(sqrt(x + 4) + 2)).subs(x, -3), R
 
 **(b)** Rewrite the equation as $g(x) = 0$ with $g(x) = e^{-x} - x$, continuous on $\R$ ($e^{-x}$ is the composition of $e^u$ with $u = -x$). Then $g(0) = 1 > 0$ and $g(1) = e^{-1} - 1 \approx 0.3679 - 1 = -0.6321 < 0$, so $g$ has a root in $(0, 1)$: $e^{-x} = x$ there. (It is $c \approx 0.5671$.)
 
-**(c)** The theorem needs $f$ to be continuous on the whole of $[-1, 1]$, and $1/x$ is not even defined at 0: it has an infinite discontinuity there. So the theorem says nothing. And $f$ has no root: $\dfrac1x = 0$ would need $1 = 0 \cdot x = 0$. The sign changes because the graph jumps from $-\infty$ to $\infty$ at the asymptote $x = 0$, not because it crosses the axis.
+**(c)** The theorem needs $f$ to be continuous on the whole of $[-1, 1]$, and $1/x$ is not even defined at 0: it has an infinite discontinuity there. So the theorem says nothing. And $f$ has no root: $\dfrac1x = 0$ would need $1 = 0 \cdot x = 0$. The branches on either side of the vertical asymptote $x = 0$ have opposite signs. Neither branch crosses the axis.
 
 ```check
 p4 = x**5 + x - 1; same(p4.subs(x, 0), -1); same(p4.subs(x, 1), 1); r4 = nsolve(p4, x, 0.75); holds(0 < r4 < 1); rounds(r4, '0.7549')
@@ -1509,7 +1509,7 @@ same(2**13, 8192); same(2**14, 16384); holds(2**13 < 10**4 <= 2**14)
 ::::
 
 :::: exercise Extreme values or not {#ex-3-5} ★★
-For each function and interval, decide whether the Extreme Value Theorem applies. Then find the maximum and minimum values, or explain why there is none.
+For each function and interval, decide whether the Extreme Value Theorem applies. Find the maximum and minimum values where they exist. Explain any missing maximum or minimum.
 
 - (a) $f(x) = 4x - x^2$ on $[0, 3]$
 - (b) $g(x) = \dfrac{1}{x^2}$ on $[-1, 1]$, where $g$ is not defined at 0
@@ -1552,7 +1552,7 @@ $$\begin{aligned} \lim_{x\to1^+} f(x) &= \infty, \\ \lim_{x\to1^-} f(x) &= -\inf
 
 and $x = 1$ is the only vertical asymptote.
 
-**(b)** As $x \to 0^+$, $u = \dfrac1x$ grows without bound, and so does $e^u$ (Section 3.7): $\lim_{x\to0^+} e^{1/x} = \infty$. As $x \to 0^-$, $u = \dfrac1x$ tends to $-\infty$, and $e^u \to 0$: $\lim_{x\to0^-} e^{1/x} = 0$. Since one one-sided limit is infinite, 0 is an infinite discontinuity, and $x = 0$ is a vertical asymptote, on the right side only. As $x \to \pm\infty$, $\dfrac1x \to 0$ and $e^u$ is continuous at 0, so $e^{1/x} \to e^0 = 1$ (Theorem 3.4): the line $y = 1$ is a horizontal asymptote at both ends.
+**(b)** As $x \to 0^+$, $u = \dfrac1x$ grows without bound, and so does $e^u$ (Section 3.7): $\lim_{x\to0^+} e^{1/x} = \infty$. As $x \to 0^-$, $u = \dfrac1x$ tends to $-\infty$, and $e^u \to 0$: $\lim_{x\to0^-} e^{1/x} = 0$. Since the right-hand limit is infinite, 0 is an infinite discontinuity, and $x = 0$ is a vertical asymptote, on the right side only. As $x \to \pm\infty$, $\dfrac1x \to 0$ and $e^u$ is continuous at 0, so $e^{1/x} \to e^0 = 1$ (Theorem 3.4): the line $y = 1$ is a horizontal asymptote at both ends.
 
 ```check
 fe7 = (x + 2)/(x**2 + x - 2)
@@ -1797,7 +1797,7 @@ rounds(sv, '0.618'); rounds(7 + 8*sv, '11.94'); rounds((7 + 8*sv - 11)*60, '57')
 - [x] $x = 1$ only
 - [ ] $x = 2$ only
 - [ ] $x = -2$ and $x = 1$
-> Factor: $\dfrac{(x - 2)(x + 2)}{(x - 2)(x - 1)} = \dfrac{x + 2}{x - 1}$ for $x \ne 2$. At 2 the factor cancels and the limit is 4: a hole, not an asymptote. At 1 the numerator tends to 3 while the denominator tends to 0, so the values blow up. $x = -2$ is where the function is 0, not an asymptote.
+> For $x \ne 1, 2$, $\dfrac{(x - 2)(x + 2)}{(x - 2)(x - 1)} = \dfrac{x + 2}{x - 1}$. As $x$ approaches 2, the simplified expression approaches 4, so the graph has a hole there. As $x$ approaches 1, the numerator tends to 3 while the denominator tends to 0, giving a vertical asymptote. At $x = -2$ the function is zero.
 
 ? The graph of $y = \dfrac{6x^2 + x}{2x^2 - 8}$ has
 - [ ] the horizontal asymptote $y = 3$ and no vertical asymptote

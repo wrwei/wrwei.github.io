@@ -38,7 +38,7 @@ The pair $(D,W)$ is sufficient by factorisation. Its components describe two dif
 ## How six surviving units change the answer {#estimate}
 
 ::: example Fit the complete record
-For $D>0$ the log likelihood derivative $D/\lambda-W$ vanishes at $\widehat\lambda=D/W$. The second derivative $-D/\lambda^2$ is strictly negative. The data give a rate of $4/40=0.1$ per hour. Keeping only recorded failures would give $4/10=0.4$ per hour. Their conditional density given a failure before the deadline is $\lambda e^{-\lambda t}/(1-e^{-\lambda c})$ on the observed segment, so the observed failures are selected for short lifetimes.
+For $D>0$ the log likelihood derivative $D/\lambda-W$ vanishes at $\widehat\lambda=D/W$. The second derivative $-D/\lambda^2$ is strictly negative. The data give a rate of $4/40=0.1$ per hour. Treating the four recorded failures as a complete, uncensored sample would give $4/10=0.4$ per hour. For a unit known to fail by the deadline, the conditional failure-time density is $\lambda e^{-\lambda t}/(1-e^{-\lambda c})$ on the observed segment, so the observed failures are selected for short lifetimes.
 
 At $D=0$ the likelihood is strictly decreasing for positive rates. Its supremum is approached as $\lambda\downarrow0$. With parameter space $(0,\infty)$ there is no maximiser then. Assigning zero as an extended estimate is useful for calculations but does not demonstrate infinite lifetime.
 ```check
@@ -57,7 +57,7 @@ $$
 q=P_\lambda(\Delta=1)=1-e^{-\lambda c},\qquad E_\lambda[Y]=\int_0^cP_\lambda(T>t)\,dt=\frac q\lambda.
 $$
 
-The integral follows by writing $Y$ as the integral of its survival indicator. With fixed $c$, the strong law makes $D/W$ consistent as the number of units grows, taking zero on no-failure samples. The expected information per unit is $q/\lambda^2$ from the curvature identity. For fixed $\lambda>0$ the maximum likelihood limit theorem applies because the support is fixed and the observation and indicator are bounded. The asymptotic standard error of $\log\widehat\lambda$ is $1/\sqrt{nq}$. Estimating $nq$ by $D$ is reasonable asymptotically. Four failures give little assurance that the normal approximation is accurate.
+The integral follows by writing $Y$ as the integral of its survival indicator. With fixed $c$, the strong law makes $D/W$ consistent as the number of units grows, taking zero on no-failure samples. The expected information per unit is $q/\lambda^2$ from the curvature identity. For fixed $\lambda>0$ the maximum likelihood limit theorem applies because the support is fixed and the observation and indicator are bounded. The probability of $D=0$ tends to zero, so assigning any finite value to the log estimate on that event leaves its limit law unchanged. The asymptotic standard error of $\log\widehat\lambda$ is $1/\sqrt{nq}$. Estimating $nq$ by $D$ is reasonable asymptotically. Four failures give little assurance that the normal approximation is accurate.
 
 ## A finite-sample analysis that uses the count {#exact}
 

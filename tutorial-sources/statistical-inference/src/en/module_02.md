@@ -14,7 +14,7 @@ goals:
 
 Let $f_\theta(x)$ denote the probability mass or density of an observation relative to one common reference measure. Fixing $\theta$ gives a sampling law as $x$ varies. Fixing the realised data $x$ gives the **likelihood** $L_x(\theta)=f_\theta(x)$ as the parameter varies. A likelihood compares parameter values at the observed data. It need not integrate to one in the parameter.
 
-For two values with a positive denominator the **likelihood ratio** is $L_x(\theta_1)/L_x(\theta_0)$. Multiplying $L_x$ by any positive finite function of $x$ alone preserves these ratios and maximisers. This matters when changing units. If a lifetime measured in hours is recorded in minutes, the density becomes $f_\theta(y/60)/60$. The factor $1/60$ cancels in the ratio for the same observation. A support indicator depending on $\theta$ cannot be removed this way.
+When $L_x(\theta_0)>0$, the **likelihood ratio** comparing $\theta_1$ with $\theta_0$ is $L_x(\theta_1)/L_x(\theta_0)$. Multiplying $L_x$ by any positive finite function of $x$ alone preserves these ratios and maximisers. This matters when changing units. If a lifetime measured in hours is recorded in minutes, the density becomes $f_\theta(y/60)/60$. The factor $1/60$ cancels in the ratio for the same observation. A support indicator depending on $\theta$ cannot be removed this way.
 
 For independent observations the joint likelihood is the product of individual densities. With dependence, use successive conditional densities if available. Before multiplying, check how the sample was selected and what the recorder retains. A blank entry can encode valuable survival information in a lifetime experiment. [Module 8](module_08_EN.html#observed) develops that example.
 
@@ -34,7 +34,7 @@ $$
 P_\lambda(X=x\mid T=t)=\frac{t!}{\prod_i x_i!}\prod_i(w_i/W)^{x_i}.
 $$
 
-This is a multinomial allocation over the observed windows. No unknown parameter remains. Given the total, one could regenerate a statistically equivalent allocation using only the known window lengths. This refers to the *conditional law*. The original ordering of the events cannot be reconstructed exactly.
+This is a multinomial allocation over the observed windows. No unknown parameter remains. Given the total, one could regenerate a statistically equivalent allocation using only the known window lengths. This refers to the *conditional law*. The total alone cannot tell us which allocation actually occurred.
 
 ::: example Two counters with unequal exposure
 Set $w_1=1$ and $w_2=3$. If the total is four, the chance of observing counts $(1,3)$ is $\binom41(1/4)(3/4)^3=27/64$. For either $(1,3)$ or $(2,2)$ the likelihood ratio of rate two to rate one is $2^4 e^{-4}$. The absolute probabilities of these records differ. Their evidence about the two candidate rates is the same.
@@ -125,7 +125,7 @@ same((t/x-w).subs(x,t/w),0)
 :::: exercise Keep the support indicator {#ex-2-2} ★★
 For $n$ independent uniform observations on $(0,\theta]$ with $0<\theta\le1$, show that the maximum is sufficient. Use the displayed endpoint convention for the density. What likelihood maximiser does it give for data with $0<x_i\le1$ for every $i$?
 ::: solution nocheck
-Take the law at $\theta=1$ as reference. For positive observations at most one, the density ratio is $\theta^{-n}\mathbf1\{\max_i x_i\le\theta\}$. It is a function of the maximum. For any such sample the likelihood decreases for $\theta$ at or above the observed maximum, with zero likelihood below it. Thus the maximum itself is the maximiser for this version.
+Take the law at $\theta=1$ as reference. For observations satisfying $0<x_i\le1$, the density ratio is $\theta^{-n}\mathbf1\{\max_i x_i\le\theta\}$. It is a function of the maximum. For any such sample the likelihood decreases for $\theta$ at or above the observed maximum, with zero likelihood below it. Thus the maximum itself is the maximiser for this version.
 :::
 ::::
 

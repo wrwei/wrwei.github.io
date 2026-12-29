@@ -20,7 +20,7 @@ Throughout these lessons a **ring** $R$ has addition and multiplication. Additio
 
 The integers, rational numbers and real numbers all meet these conditions. So does $\Z/n\Z$ for each positive $n$. For instance, replacing $a$ by $a+kn$ changes the product $ab$ by $knb$, a multiple of $n$. Hence multiplication makes sense on residue classes. The ring laws come from those of the integers by taking remainders. More general ring conventions allow noncommutative multiplication, as in square matrices.
 
-The identity $a0=0$ follows from distribution. Since $0+0=0$, we have $a0=a0+a0$. Add the additive inverse of $a0$ to both sides. The same idea gives $a(-b)=-(ab)$ by expanding $a(b+(-b))$.
+The identity $a\cdot0=0$ follows from distributivity. Since $0+0=0$, we have $a0=a0+a0$. Add the additive inverse of $a0$ to both sides. The same idea gives $a(-b)=-(ab)$ by expanding $a(b+(-b))$.
 
 ## When can you divide? {#units}
 
@@ -106,7 +106,7 @@ same_set({6*i%15 for i in range(15)},{0,3,6,9,12})
 :::: exercise Detect a product structure {#ex-6-3} ★★★
 Use componentwise addition and multiplication on pairs of rational numbers. Identify the identity for multiplication, characterise all units and exhibit two nonzero elements with product zero.
 ::: solution
-The identity is $(1,1)$. To solve $(a,b)(c,d)=(1,1)$ we need both $ac=1$ and $bd=1$. Thus $a,b$ must both be nonzero and the inverse is $(1/a,1/b)$. The two nonzero elements $(1,0)$ and $(0,1)$ multiply to $(0,0)$. A product of two fields with these operations can have zero divisors.
+The identity is $(1,1)$. To solve $(a,b)(c,d)=(1,1)$ we need both $ac=1$ and $bd=1$. Thus $a,b$ must both be nonzero and the inverse is $(1/a,1/b)$. The two nonzero elements $(1,0)$ and $(0,1)$ multiply to $(0,0)$. This construction gives zero divisors in the product of any two fields.
 ```check
 def cmul(u,v): return tuple(a*b for a,b in zip(u,v))
 same(cmul((1,0),(0,1)),(0,0))
