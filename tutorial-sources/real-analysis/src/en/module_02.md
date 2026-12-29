@@ -45,6 +45,12 @@ for n in range(698, 702):
 ```
 :::
 
+::: widget name=sequence-tail
+Try $\varepsilon=1/2$ and $N=11$. In the modified sequence the odd terms equal $3$ and the even terms keep their original values. Does the first term in the tail settle the question? Compare $N=12$ with $N=13$, then switch back to the original sequence.
+
+The plot stops at $32$, but the test covers the entire tail. With $\varepsilon=1/q$, a nonzero error fails precisely when $7q\ge n+2$. The last failure for the original sequence is $7q-2$. For the modified sequence take the largest even index at most $7q-2$. In each case add one to find the least valid $N$.
+:::
+
 ## How to spend an error budget {#laws}
 
 A limit is unique. If $a_n$ converged to distinct $L$ and $M$, put $\varepsilon=\abs{L-M}/2$ and choose an index beyond both thresholds. The triangle inequality would give $\abs{L-M}\le\abs{L-a_n}+\abs{a_n-M}<2\varepsilon$, a contradiction.

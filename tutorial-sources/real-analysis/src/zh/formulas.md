@@ -14,11 +14,11 @@ $$
 
 ## 级数余项 {#series}
 
-加到第 $n$ 项后，可用[比较法](module_03_ZH.html#comparison)或[交错级数估计](module_03_ZH.html#alternating)得到以下结论。
+求和到下标 $n$ 后，可用[比较法](module_03_ZH.html#comparison)或[交错级数估计](module_03_ZH.html#alternating)得到以下结论。
 
 | 通项与条件 | 余项 |
 | --- | --- |
-| $r^k,\ \abs r<1$ | $R_n=r^{n+1}/(1-r)$ |
+| $r^k,\ k\ge0,\ \abs r<1$ | $R_n=r^{n+1}/(1-r)$ |
 | $1/k^2,\ n\ge1$ | $1/(n+1)\le R_n\le1/n$ |
 | $(-1)^{k-1}b_k,\ b_k\downarrow0$ | $\abs{R_n}\le b_{n+1}$ |
 

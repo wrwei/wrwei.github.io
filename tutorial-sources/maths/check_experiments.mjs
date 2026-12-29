@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import {fileURLToPath} from 'node:url'
+import {checkAnalysis} from './experiment_analysis.mjs'
 import {checkFoundations} from './experiment_foundations.mjs'
 
 const runtime = fs.readFileSync(new URL('./interactive/runtime.js', import.meta.url), 'utf8')
@@ -221,6 +222,7 @@ function research(lang) {
 }
 
 for (const lang of ['en','zh']) {
+  checkAnalysis(load, lang)
   checkFoundations(load, lang)
   research(lang)
   proofs(lang)

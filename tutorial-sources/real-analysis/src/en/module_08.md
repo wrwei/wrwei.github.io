@@ -84,6 +84,12 @@ for n in (4, 8, 16, 32, 64):
 
 Even uniform convergence does not control derivatives by itself. On $[-1,1]$, $h_n(x)=x/(1+n^2x^2)$ has $\abs{h_n(x)}\le1/(2n)$ because $(n\abs x-1)^2\ge0$. Yet $h_n'(0)=\lim_{t\to0}1/(1+n^2t^2)=1$, whereas the derivative of the zero limit is zero.
 
+::: widget name=spike-grid
+Keep $m=16$ and compare $n=8,12,16$. The two plots show the same function at different horizontal scales. The dashed segments join the sampled values, so the area under those segments is the composite trapezoidal estimate. A grid with $m$ intervals has $m+1$ points. Once $n\ge m$, the first positive grid location $1/m$ lies at or beyond $1/n$. Every sample is then zero.
+
+Now change the scaling to a fixed peak of one. The graph represents $g_n/(2n)$. Compare the true areas and the supremum errors for the two families before attempting Exercise 2.
+:::
+
 ## A series you can integrate term by term {#mtest}
 
 ::: theorem Weierstrass M-test

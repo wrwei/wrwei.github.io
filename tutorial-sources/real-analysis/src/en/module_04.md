@@ -21,7 +21,7 @@ x\in D,\quad 0<\abs{x-a}<\delta\quad\Longrightarrow\quad\abs{f(x)-L}<\varepsilon
 $$
 :::
 
-For **continuity at** $a\in D$, require $\abs{f(x)-f(a)}<\varepsilon$ whenever $x\in D$ and $\abs{x-a}<\delta$. At an accumulation point in the domain, this says exactly that the limit equals $f(a)$. At an isolated point choose a small enough interval that $a$ is the only input. Continuity then holds automatically. Endpoints of intervals use just the available side.
+For **continuity at** $a\in D$, require that for every $\varepsilon>0$ there exists $\delta>0$ such that $\abs{f(x)-f(a)}<\varepsilon$ whenever $x\in D$ and $\abs{x-a}<\delta$. At an accumulation point in the domain, this says exactly that the limit equals $f(a)$. At an isolated point choose a small enough interval that $a$ is the only input. Continuity then holds automatically. Endpoints of intervals use just the available side.
 
 ## Pick the tolerance before the input {#delta}
 

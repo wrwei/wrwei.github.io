@@ -14,11 +14,11 @@ For real sequences the [Cauchy criterion](module_02_EN.html#cauchy) avoids namin
 
 ## Series remainders {#series}
 
-After term $n$, [comparison](module_03_EN.html#comparison) and [alternation](module_03_EN.html#alternating) give the following bounds.
+After summing through index $n$, [comparison](module_03_EN.html#comparison) and [alternation](module_03_EN.html#alternating) give the following bounds.
 
 | Terms and conditions | Remainder |
 | --- | --- |
-| $r^k,\ \abs r<1$ | $R_n=r^{n+1}/(1-r)$ |
+| $r^k,\ k\ge0,\ \abs r<1$ | $R_n=r^{n+1}/(1-r)$ |
 | $1/k^2,\ n\ge1$ | $1/(n+1)\le R_n\le1/n$ |
 | $(-1)^{k-1}b_k,\ b_k\downarrow0$ | $\abs{R_n}\le b_{n+1}$ |
 
