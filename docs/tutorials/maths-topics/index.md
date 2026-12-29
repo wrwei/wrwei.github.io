@@ -32,10 +32,13 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Functional Analysis](../functional-analysis/index.html) | <span data-alias="泛函分析">Functional Analysis</span> |
 | [Fourier Analysis](../fourier-analysis/index.html) | <span data-alias="傅里叶分析">Fourier Analysis</span> |
 | [Calculus of Variations](../calculus-of-variations/index.html) | <span data-alias="变分法">Variations</span> |
+| [Distributions and Sobolev Spaces](../distributions-sobolev/index.html) | <span data-alias="广义函数与索伯列夫空间">Distributions and Sobolev Spaces</span> |
 | [Linear Algebra](../linear-algebra/index.html) | <span data-alias="线性代数">Linear Algebra</span> |
 | [Abstract Algebra](../abstract-algebra/index.html) | <span data-alias="抽象代数">Abstract Algebra</span> |
 | [Field Extensions and Galois Theory](../galois-theory/index.html) | <span data-alias="域扩张与伽罗瓦理论">Galois Theory</span> |
+| [Commutative Algebra](../commutative-algebra/index.html) | <span data-alias="交换代数">Commutative Algebra</span> |
 | [Algebraic Geometry](../algebraic-geometry/index.html) | <span data-alias="代数几何">Algebraic Geometry</span> |
+| [Category Theory](../category-theory/index.html) | <span data-alias="范畴论">Category Theory</span> |
 | [Euclidean Geometry](../euclidean-geometry/index.html) | <span data-alias="欧氏几何">Euclidean Geometry</span> |
 | [Geometry and Topology](../geometry-topology/index.html) | <span data-alias="几何与拓扑">Geometry and Topology</span> |
 | [Differential Geometry](../differential-geometry/index.html) | <span data-alias="微分几何">Differential Geometry</span> |
@@ -97,7 +100,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="代数复习">Algebra refresher</span> | Mathematical Foundations [0](../math/module_00_EN.html) |
 | <span data-alias="数学语言、数与函数">Mathematical language, numbers and functions</span> | Mathematical Foundations [1](../math/module_01_EN.html) · Calculus [1](../calculus/module_01_EN.html) |
 | <span data-alias="逻辑与量词">Logic and quantifiers</span> | Proof [1](../mathematical-proof/module_01_EN.html) · Formal Methods [2](../formal-methods/module_02_EN.html), [3](../formal-methods/module_03_EN.html) · Mathematical Foundations [2](../math/module_02_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
-| <span data-alias="集合、关系与函数">Sets, relations and functions</span> | Proof [3](../mathematical-proof/module_03_EN.html) · Mathematical Foundations [3](../math/module_03_EN.html) · Formal Methods [4](../formal-methods/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| <span data-alias="集合、关系与函数">Sets, relations and functions</span> | Category Theory [1](../category-theory/module_01_EN.html), [2](../category-theory/module_02_EN.html) · Proof [3](../mathematical-proof/module_03_EN.html) · Mathematical Foundations [3](../math/module_03_EN.html) · Formal Methods [4](../formal-methods/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
 | <span data-alias="直接证明与整除">Direct proof and divisibility</span> | Proof [2](../mathematical-proof/module_02_EN.html) |
 | <span data-alias="逆否命题与逆命题">Contraposition and the converse</span> | Proof [4](../mathematical-proof/module_04_EN.html) |
 | <span data-alias="反证法与最小反例">Contradiction and least counterexamples</span> | Proof [5](../mathematical-proof/module_05_EN.html) |
@@ -351,6 +354,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 </section>
 
+<section class="rw-topic-group" data-alias="广义函数与索伯列夫空间" markdown="1">
+
+## Distributions and Sobolev spaces
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="试验函数与广义函数">Test functions and distributions</span> | Distributions and Sobolev Spaces [1](../distributions-sobolev/module_01_EN.html) |
+| <span data-alias="跳跃处的求导">Differentiating jumps</span> | Distributions and Sobolev Spaces [2](../distributions-sobolev/module_02_EN.html) |
+| <span data-alias="磨光核与逼近">Mollifiers and approximation</span> | Distributions and Sobolev Spaces [3](../distributions-sobolev/module_03_EN.html) |
+| <span data-alias="弱导数与索伯列夫空间">Weak derivatives and Sobolev spaces</span> | Distributions and Sobolev Spaces [4](../distributions-sobolev/module_04_EN.html) |
+| <span data-alias="边界迹与紧性">Boundary traces and compactness</span> | Distributions and Sobolev Spaces [5](../distributions-sobolev/module_05_EN.html) |
+| <span data-alias="对偶空间中的载荷与弱解">Dual loads and weak solutions</span> | Distributions and Sobolev Spaces [6](../distributions-sobolev/module_06_EN.html) |
+| <span data-alias="界面两侧的扩散">Diffusion across an interface</span> | Distributions and Sobolev Spaces [7](../distributions-sobolev/module_07_EN.html) |
+| <span data-alias="用有限元解析点源">Resolving a point source with finite elements</span> | Distributions and Sobolev Spaces [8](../distributions-sobolev/module_08_EN.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="线性代数" markdown="1">
 
 ## Linear algebra
@@ -381,7 +401,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="陪集与拉格朗日定理">Cosets and Lagrange’s theorem</span> | Abstract Algebra [3](../abstract-algebra/module_03_EN.html) |
 | <span data-alias="同态与商群">Homomorphisms and quotient groups</span> | Abstract Algebra [4](../abstract-algebra/module_04_EN.html) |
 | <span data-alias="群作用与计数">Group actions and counting</span> | Abstract Algebra [5](../abstract-algebra/module_05_EN.html) |
-| <span data-alias="环、单位、理想与商环">Rings, units, ideals and quotient rings</span> | Abstract Algebra [6](../abstract-algebra/module_06_EN.html), [7](../abstract-algebra/module_07_EN.html) |
+| <span data-alias="环、单位、理想与商环">Rings, units, ideals and quotient rings</span> | Commutative Algebra [1](../commutative-algebra/module_01_EN.html), [3](../commutative-algebra/module_03_EN.html) · Abstract Algebra [6](../abstract-algebra/module_06_EN.html), [7](../abstract-algebra/module_07_EN.html) |
 | <span data-alias="多项式与扩域">Polynomials and field extensions</span> | Galois Theory [1](../galois-theory/module_01_EN.html) · Abstract Algebra [8](../abstract-algebra/module_08_EN.html) |
 
 </section>
@@ -403,6 +423,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 </section>
 
+<section class="rw-topic-group" data-alias="交换代数" markdown="1">
+
+## Commutative algebra
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="素理想与理想的根">Prime ideals and radicals</span> | Commutative Algebra [1](../commutative-algebra/module_01_EN.html) |
+| <span data-alias="模与正合列">Modules and exact sequences</span> | Commutative Algebra [2](../commutative-algebra/module_02_EN.html) |
+| <span data-alias="局部化与保留下来的素理想">Localisation and surviving primes</span> | Commutative Algebra [3](../commutative-algebra/module_03_EN.html) |
+| <span data-alias="局部环与局部判据">Local rings and local tests</span> | Commutative Algebra [4](../commutative-algebra/module_04_EN.html) |
+| <span data-alias="诺特环与诺特模">Noetherian rings and modules</span> | Commutative Algebra [5](../commutative-algebra/module_05_EN.html) |
+| <span data-alias="中山引理与最少生成元">Nakayama’s lemma and minimal generators</span> | Commutative Algebra [6](../commutative-algebra/module_06_EN.html) |
+| <span data-alias="整依赖与有限扩张">Integral dependence and finite extensions</span> | Commutative Algebra [7](../commutative-algebra/module_07_EN.html) |
+| <span data-alias="尖点曲线的正规化">Normalising the cusp</span> | Commutative Algebra [8](../commutative-algebra/module_08_EN.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="代数几何" markdown="1">
 
 ## Algebraic geometry
@@ -417,6 +454,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="射影空间及其坐标图">Projective space and its charts</span> | Algebraic Geometry [6](../algebraic-geometry/module_06_EN.html) |
 | <span data-alias="射影闭包">Projective closure</span> | Algebraic Geometry [7](../algebraic-geometry/module_07_EN.html) |
 | <span data-alias="计算二次曲线上的交点数">Counting intersections on a conic</span> | Algebraic Geometry [8](../algebraic-geometry/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="范畴论" markdown="1">
+
+## Category theory
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="对象、态射与交换图">Objects, arrows and commuting diagrams</span> | Category Theory [1](../category-theory/module_01_EN.html) |
+| <span data-alias="同构、消去律与特殊对象">Isomorphisms, cancellation and special objects</span> | Category Theory [2](../category-theory/module_02_EN.html) |
+| <span data-alias="函子与自然变换">Functors and natural transformations</span> | Category Theory [3](../category-theory/module_03_EN.html) |
+| <span data-alias="积、余积与泛性质">Products, coproducts and universal properties</span> | Category Theory [4](../category-theory/module_04_EN.html) |
+| <span data-alias="拉回、推出与极限">Pullbacks, pushouts and limits</span> | Category Theory [5](../category-theory/module_05_EN.html) |
+| <span data-alias="可表函子与米田引理">Representable functors and the Yoneda lemma</span> | Category Theory [6](../category-theory/module_06_EN.html) |
+| <span data-alias="伴随与自由构造">Adjunctions and free constructions</span> | Category Theory [7](../category-theory/module_07_EN.html) |
+| <span data-alias="保持连接结果的目录迁移">A catalogue migration that preserves joins</span> | Category Theory [8](../category-theory/module_08_EN.html) |
 
 </section>
 
@@ -743,7 +797,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="边界条件与简正模态">Boundary conditions and normal modes</span> | PDEs [4](../partial-differential-equations/module_04_EN.html) |
 | <span data-alias="区间上的扩散">Diffusion on an interval</span> | PDEs [5](../partial-differential-equations/module_05_EN.html) |
 | <span data-alias="调和函数与狄利克雷问题">Harmonic functions and the Dirichlet problem</span> | PDEs [6](../partial-differential-equations/module_06_EN.html) |
-| <span data-alias="泊松方程的弱解">Weak solutions of Poisson’s equation</span> | PDEs [7](../partial-differential-equations/module_07_EN.html) |
+| <span data-alias="泊松方程的弱解">Weak solutions of Poisson’s equation</span> | Distributions and Sobolev Spaces [4](../distributions-sobolev/module_04_EN.html), [6](../distributions-sobolev/module_06_EN.html), [8](../distributions-sobolev/module_08_EN.html) · PDEs [7](../partial-differential-equations/module_07_EN.html) |
 | <span data-alias="有限差分与稳定性">Finite differences and stability</span> | PDEs [8](../partial-differential-equations/module_08_EN.html) |
 
 </section>

@@ -95,6 +95,12 @@ integer sides. The course uses school algebra and a first experience of inductio
 
 Find a stationary path, test whether it minimises energy and [estimate the fundamental frequency of a string](../calculus-of-variations/module_08_EN.html#target). Start with [Differential Equations](../differential-equations/index.html). Review weak convergence in [Functional Analysis](../functional-analysis/index.html) before the existence proof.
 
+### Distributions and Sobolev Spaces
+
+**8 modules** · [English](../distributions-sobolev/index.html) · [中文](../distributions-sobolev/index_ZH.html)
+
+Represent a point heat source, define weak derivatives and [explain how exact temperatures at the nodes can hide an error between them](../distributions-sobolev/module_08_EN.html#exact). Review [Measure Theory](../measure-theory/index.html) and [Functional Analysis](../functional-analysis/index.html) first.
+
 ## Algebraic Number Theory
 
 **8 modules** · [English](../algebraic-number-theory/index.html) · [中文](../algebraic-number-theory/index_ZH.html)
@@ -176,11 +182,23 @@ polynomials. You will need functions, equivalence relations and some proof exper
 
 Find the symmetries of the roots of a cubic and use the degrees of field extensions to explain why a cube cannot be doubled with straightedge and compass. Start after [Abstract Algebra](../abstract-algebra/index.html).
 
+### Commutative Algebra
+
+**8 modules** · [English](../commutative-algebra/index.html) · [中文](../commutative-algebra/index_ZH.html)
+
+Use modules and localisation to study equations near a point, then [recover the missing function on a cusp](../commutative-algebra/module_08_EN.html#normal). Begin with [Abstract Algebra](../abstract-algebra/index.html) and [Linear Algebra](../linear-algebra/index.html).
+
 ### Algebraic Geometry
 
 **8 modules** · [English](../algebraic-geometry/index.html) · [中文](../algebraic-geometry/index_ZH.html)
 
 Connect polynomial equations to ideals, locate singular points and [count intersections on a conic](../algebraic-geometry/module_08_EN.html#count), including points at infinity. Review [Abstract Algebra](../abstract-algebra/index.html) first.
+
+### Category Theory
+
+**8 modules** · [English](../category-theory/index.html) · [中文](../category-theory/index_ZH.html)
+
+Read commuting diagrams, prove the Yoneda lemma and use a [museum catalogue](../category-theory/module_08_EN.html#comparison) to decide whether merging identifiers creates new matches. Begin with functions and [quotient sets](../set-theory-logic/module_02_EN.html#quotient).
 
 ## Geometry and topology { #geometry-and-topology-courses }
 

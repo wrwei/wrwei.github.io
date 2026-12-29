@@ -32,10 +32,13 @@ lang: zh-CN
 | [泛函分析](../../functional-analysis/index_ZH.html) | <span data-alias="Functional Analysis">泛函分析</span> |
 | [傅里叶分析](../../fourier-analysis/index_ZH.html) | <span data-alias="Fourier Analysis">傅里叶分析</span> |
 | [变分法](../../calculus-of-variations/index_ZH.html) | <span data-alias="Calculus of Variations">变分法</span> |
+| [广义函数与索伯列夫空间](../../distributions-sobolev/index_ZH.html) | <span data-alias="Distributions and Sobolev Spaces">广义函数与索伯列夫空间</span> |
 | [线性代数](../../linear-algebra/index_ZH.html) | <span data-alias="Linear Algebra">线性代数</span> |
 | [抽象代数](../../abstract-algebra/index_ZH.html) | <span data-alias="Abstract Algebra">抽象代数</span> |
 | [域扩张与伽罗瓦理论](../../galois-theory/index_ZH.html) | <span data-alias="Field Extensions and Galois Theory">伽罗瓦理论</span> |
+| [交换代数](../../commutative-algebra/index_ZH.html) | <span data-alias="Commutative Algebra">交换代数</span> |
 | [代数几何](../../algebraic-geometry/index_ZH.html) | <span data-alias="Algebraic Geometry">代数几何</span> |
+| [范畴论](../../category-theory/index_ZH.html) | <span data-alias="Category Theory">范畴论</span> |
 | [欧氏几何](../../euclidean-geometry/index_ZH.html) | <span data-alias="Euclidean Geometry">欧氏几何</span> |
 | [几何与拓扑](../../geometry-topology/index_ZH.html) | <span data-alias="Geometry and Topology">几何与拓扑</span> |
 | [微分几何](../../differential-geometry/index_ZH.html) | <span data-alias="Differential Geometry">微分几何</span> |
@@ -97,7 +100,7 @@ lang: zh-CN
 | <span data-alias="Algebra refresher">代数复习</span> | 数学基础 [0](../../math/module_00_ZH.html) |
 | <span data-alias="Mathematical language, numbers and functions">数学语言、数与函数</span> | 数学基础 [1](../../math/module_01_ZH.html) · 微积分 [1](../../calculus/module_01_ZH.html) |
 | <span data-alias="Logic and quantifiers">逻辑与量词</span> | 数学证明 [1](../../mathematical-proof/module_01_ZH.html) · 形式化方法 [2](../../formal-methods/module_02_ZH.html), [3](../../formal-methods/module_03_ZH.html) · 数学基础 [2](../../math/module_02_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
-| <span data-alias="Sets, relations and functions">集合、关系与函数</span> | 数学证明 [3](../../mathematical-proof/module_03_ZH.html) · 数学基础 [3](../../math/module_03_ZH.html) · 形式化方法 [4](../../formal-methods/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
+| <span data-alias="Sets, relations and functions">集合、关系与函数</span> | 范畴论 [1](../../category-theory/module_01_ZH.html), [2](../../category-theory/module_02_ZH.html) · 数学证明 [3](../../mathematical-proof/module_03_ZH.html) · 数学基础 [3](../../math/module_03_ZH.html) · 形式化方法 [4](../../formal-methods/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
 | <span data-alias="Direct proof and divisibility">直接证明与整除</span> | 数学证明 [2](../../mathematical-proof/module_02_ZH.html) |
 | <span data-alias="Contraposition and the converse">逆否命题与逆命题</span> | 数学证明 [4](../../mathematical-proof/module_04_ZH.html) |
 | <span data-alias="Contradiction and least counterexamples">反证法与最小反例</span> | 数学证明 [5](../../mathematical-proof/module_05_ZH.html) |
@@ -351,6 +354,23 @@ lang: zh-CN
 
 </section>
 
+<section class="rw-topic-group" data-alias="Distributions and Sobolev spaces" markdown="1">
+
+## 广义函数与索伯列夫空间 { #distributions-and-sobolev-spaces }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Test functions and distributions">试验函数与广义函数</span> | 广义函数与索伯列夫空间 [1](../../distributions-sobolev/module_01_ZH.html) |
+| <span data-alias="Differentiating jumps">跳跃处的求导</span> | 广义函数与索伯列夫空间 [2](../../distributions-sobolev/module_02_ZH.html) |
+| <span data-alias="Mollifiers and approximation">磨光核与逼近</span> | 广义函数与索伯列夫空间 [3](../../distributions-sobolev/module_03_ZH.html) |
+| <span data-alias="Weak derivatives and Sobolev spaces">弱导数与索伯列夫空间</span> | 广义函数与索伯列夫空间 [4](../../distributions-sobolev/module_04_ZH.html) |
+| <span data-alias="Boundary traces and compactness">边界迹与紧性</span> | 广义函数与索伯列夫空间 [5](../../distributions-sobolev/module_05_ZH.html) |
+| <span data-alias="Dual loads and weak solutions">对偶空间中的载荷与弱解</span> | 广义函数与索伯列夫空间 [6](../../distributions-sobolev/module_06_ZH.html) |
+| <span data-alias="Diffusion across an interface">界面两侧的扩散</span> | 广义函数与索伯列夫空间 [7](../../distributions-sobolev/module_07_ZH.html) |
+| <span data-alias="Resolving a point source with finite elements">用有限元解析点源</span> | 广义函数与索伯列夫空间 [8](../../distributions-sobolev/module_08_ZH.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="Linear algebra" markdown="1">
 
 ## 线性代数 { #_13 }
@@ -381,7 +401,7 @@ lang: zh-CN
 | <span data-alias="Cosets and Lagrange’s theorem">陪集与拉格朗日定理</span> | 抽象代数 [3](../../abstract-algebra/module_03_ZH.html) |
 | <span data-alias="Homomorphisms and quotient groups">同态与商群</span> | 抽象代数 [4](../../abstract-algebra/module_04_ZH.html) |
 | <span data-alias="Group actions and counting">群作用与计数</span> | 抽象代数 [5](../../abstract-algebra/module_05_ZH.html) |
-| <span data-alias="Rings, units, ideals and quotient rings">环、单位、理想与商环</span> | 抽象代数 [6](../../abstract-algebra/module_06_ZH.html), [7](../../abstract-algebra/module_07_ZH.html) |
+| <span data-alias="Rings, units, ideals and quotient rings">环、单位、理想与商环</span> | 交换代数 [1](../../commutative-algebra/module_01_ZH.html), [3](../../commutative-algebra/module_03_ZH.html) · 抽象代数 [6](../../abstract-algebra/module_06_ZH.html), [7](../../abstract-algebra/module_07_ZH.html) |
 | <span data-alias="Polynomials and field extensions">多项式与扩域</span> | 伽罗瓦理论 [1](../../galois-theory/module_01_ZH.html) · 抽象代数 [8](../../abstract-algebra/module_08_ZH.html) |
 
 </section>
@@ -403,6 +423,23 @@ lang: zh-CN
 
 </section>
 
+<section class="rw-topic-group" data-alias="Commutative algebra" markdown="1">
+
+## 交换代数 { #commutative-algebra }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Prime ideals and radicals">素理想与理想的根</span> | 交换代数 [1](../../commutative-algebra/module_01_ZH.html) |
+| <span data-alias="Modules and exact sequences">模与正合列</span> | 交换代数 [2](../../commutative-algebra/module_02_ZH.html) |
+| <span data-alias="Localisation and surviving primes">局部化与保留下来的素理想</span> | 交换代数 [3](../../commutative-algebra/module_03_ZH.html) |
+| <span data-alias="Local rings and local tests">局部环与局部判据</span> | 交换代数 [4](../../commutative-algebra/module_04_ZH.html) |
+| <span data-alias="Noetherian rings and modules">诺特环与诺特模</span> | 交换代数 [5](../../commutative-algebra/module_05_ZH.html) |
+| <span data-alias="Nakayama’s lemma and minimal generators">中山引理与最少生成元</span> | 交换代数 [6](../../commutative-algebra/module_06_ZH.html) |
+| <span data-alias="Integral dependence and finite extensions">整依赖与有限扩张</span> | 交换代数 [7](../../commutative-algebra/module_07_ZH.html) |
+| <span data-alias="Normalising the cusp">尖点曲线的正规化</span> | 交换代数 [8](../../commutative-algebra/module_08_ZH.html) |
+
+</section>
+
 <section class="rw-topic-group" data-alias="Algebraic geometry" markdown="1">
 
 ## 代数几何 { #algebraic-geometry }
@@ -417,6 +454,23 @@ lang: zh-CN
 | <span data-alias="Projective space and its charts">射影空间及其坐标图</span> | 代数几何 [6](../../algebraic-geometry/module_06_ZH.html) |
 | <span data-alias="Projective closure">射影闭包</span> | 代数几何 [7](../../algebraic-geometry/module_07_ZH.html) |
 | <span data-alias="Counting intersections on a conic">计算二次曲线上的交点数</span> | 代数几何 [8](../../algebraic-geometry/module_08_ZH.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="Category theory" markdown="1">
+
+## 范畴论 { #category-theory }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Objects, arrows and commuting diagrams">对象、态射与交换图</span> | 范畴论 [1](../../category-theory/module_01_ZH.html) |
+| <span data-alias="Isomorphisms, cancellation and special objects">同构、消去律与特殊对象</span> | 范畴论 [2](../../category-theory/module_02_ZH.html) |
+| <span data-alias="Functors and natural transformations">函子与自然变换</span> | 范畴论 [3](../../category-theory/module_03_ZH.html) |
+| <span data-alias="Products, coproducts and universal properties">积、余积与泛性质</span> | 范畴论 [4](../../category-theory/module_04_ZH.html) |
+| <span data-alias="Pullbacks, pushouts and limits">拉回、推出与极限</span> | 范畴论 [5](../../category-theory/module_05_ZH.html) |
+| <span data-alias="Representable functors and the Yoneda lemma">可表函子与米田引理</span> | 范畴论 [6](../../category-theory/module_06_ZH.html) |
+| <span data-alias="Adjunctions and free constructions">伴随与自由构造</span> | 范畴论 [7](../../category-theory/module_07_ZH.html) |
+| <span data-alias="A catalogue migration that preserves joins">保持连接结果的目录迁移</span> | 范畴论 [8](../../category-theory/module_08_ZH.html) |
 
 </section>
 
@@ -743,7 +797,7 @@ lang: zh-CN
 | <span data-alias="Boundary conditions and normal modes">边界条件与简正模态</span> | 偏微分方程 [4](../../partial-differential-equations/module_04_ZH.html) |
 | <span data-alias="Diffusion on an interval">区间上的扩散</span> | 偏微分方程 [5](../../partial-differential-equations/module_05_ZH.html) |
 | <span data-alias="Harmonic functions and the Dirichlet problem">调和函数与狄利克雷问题</span> | 偏微分方程 [6](../../partial-differential-equations/module_06_ZH.html) |
-| <span data-alias="Weak solutions of Poisson’s equation">泊松方程的弱解</span> | 偏微分方程 [7](../../partial-differential-equations/module_07_ZH.html) |
+| <span data-alias="Weak solutions of Poisson’s equation">泊松方程的弱解</span> | 广义函数与索伯列夫空间 [4](../../distributions-sobolev/module_04_ZH.html), [6](../../distributions-sobolev/module_06_ZH.html), [8](../../distributions-sobolev/module_08_ZH.html) · 偏微分方程 [7](../../partial-differential-equations/module_07_ZH.html) |
 | <span data-alias="Finite differences and stability">有限差分与稳定性</span> | 偏微分方程 [8](../../partial-differential-equations/module_08_ZH.html) |
 
 </section>

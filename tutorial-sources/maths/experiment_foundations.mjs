@@ -4,6 +4,7 @@ export function checkFoundations(load, lang) {
   discrete(load, lang)
   numbers(load, lang)
   optimisation(load, lang)
+  categories(load, lang)
   const seats=load('mathematical-proof','seats',lang)
   const stations=load('mathematical-proof','stations',lang)
   const yn=value=>value?(lang==='en'?'Yes':'是'):(lang==='en'?'No':'否')
@@ -127,5 +128,39 @@ function optimisation(load, lang) {
       assert.equal(+gap,+v-best)
       assert.equal(answer==='[0, 2]' || Number(answer)===c, +gap===0)
     }
+  }
+}
+
+function categories(load, lang) {
+  const path=load('category-theory','museum-routes',lang)
+  const law=load('category-theory','pair-rule',lang)
+  const join=load('category-theory','catalogue-join',lang)
+  const room=east=>lang==='en'?(east?'East':'West'):(east?'东厅':'西厅')
+  const yes=flag=>lang==='en'?(flag?'Yes':'No'):(flag?'是':'否')
+  for (let s=1;s<=3;s++) for (const c of 'ab') for (const d of 'EW') {
+    const works=(c==='a')===(d==='E')
+    const result=Array.from(path({s,c,d}))
+    assert.deepEqual(result,[room(s===1||s===3&&d==='E'),room(s===1||s===3&&c==='a'),yes(works)])
+  }
+  for (let id=0;id<16;id++) {
+    const table=id.toString(2).padStart(4,'0')
+    // A constant tests only its diagonal entry. Complement commutes with a
+    // binary operation iff the output table equals its reversed complement.
+    const swaps=Array.from(table).filter((x,i)=>table[3-i]!==x).length
+    const rows={'01':4,'10':swaps,'00':table[0]==='0'?4:0,'11':table[3]==='1'?4:0}
+    const maps=Object.values(rows).filter(n=>n===4).length
+    assert.equal(maps===4,id===3||id===5)
+    for (const [map,n] of Object.entries(rows)) {
+      assert.deepEqual(Array.from(law({table,map})),[n+' / 4',maps+' / 4',table[1]])
+    }
+  }
+  for (const unit of ['-','ab','ac','bc','abc']) for (const s of 'abc') for (const i of 'abc') {
+    const counts=x=>[Number(x!=='c'&&x!=='-')+Number(s===x),2*Number(x==='a')+Number(i===x)]
+    const sum=letters=>Array.from(letters,x=>counts(x)).reduce(([a,b],[c,d])=>[a+c,b+d],[0,0])
+    const product=([a,b])=>a*b
+    const before=Array.from('abc',x=>product(counts(x))).reduce((a,b)=>a+b)
+    const alone=Array.from('abc').filter(x=>!unit.includes(x))
+    const after=alone.reduce((n,x)=>n+product(counts(x)),product(sum(unit)))
+    assert.deepEqual(Array.from(join({unit,s,i})),[before,after,after-before,yes(before===after)].map(String))
   }
 }

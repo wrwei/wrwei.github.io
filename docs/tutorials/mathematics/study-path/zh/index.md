@@ -34,9 +34,9 @@
 
 从自己想解决的问题出发，可以选择一个方向，也可以结合多个方向。
 
-- **代数与数论。** 群作用、[域扩张与伽罗瓦理论](../../../galois-theory/index_ZH.html)、[代数数论](../../../algebraic-number-theory/index_ZH.html)和[代数几何](../../../algebraic-geometry/index_ZH.html)。
+- **代数与数论。** 群作用、[域扩张与伽罗瓦理论](../../../galois-theory/index_ZH.html)、[代数数论](../../../algebraic-number-theory/index_ZH.html)、[交换代数](../../../commutative-algebra/index_ZH.html)、[代数几何](../../../algebraic-geometry/index_ZH.html)和[范畴论](../../../category-theory/index_ZH.html)。
 - **几何与拓扑。** [光滑流形](../../../smooth-manifolds/index_ZH.html)、[微分几何](../../../differential-geometry/index_ZH.html)、[代数拓扑](../../../algebraic-topology/index_ZH.html)和[矩阵李群](../../../lie-groups/index_ZH.html)。
-- **分析。** 测度论、勒贝格积分、泛函分析、[傅里叶分析](../../../fourier-analysis/index_ZH.html)、[变分法](../../../calculus-of-variations/index_ZH.html)和[偏微分方程](../../../partial-differential-equations/index_ZH.html)。
+- **分析。** 测度论、勒贝格积分、泛函分析、[傅里叶分析](../../../fourier-analysis/index_ZH.html)、[变分法](../../../calculus-of-variations/index_ZH.html)和[偏微分方程](../../../partial-differential-equations/index_ZH.html)。接着学习[广义函数与索伯列夫空间](../../../distributions-sobolev/index_ZH.html)。
 - **概率与统计。** [测度概率论](../../../measure-probability/index_ZH.html)、[随机过程](../../../stochastic-processes/index_ZH.html)、鞅、[统计推断](../../../statistical-inference/index_ZH.html)、[贝叶斯统计](../../../bayesian-statistics/index_ZH.html)和[时间序列](../../../time-series/index_ZH.html)。
 - **离散数学与数学基础。** 组合数学、[图论](../../../graph-theory/index_ZH.html)、[集合论与数理逻辑](../../../set-theory-logic/index_ZH.html)、[可计算性理论](../../../computability/index_ZH.html)和[证明论](../../../proof-theory/index_ZH.html)。
 - **应用数学与计算数学。** [经典力学](../../../classical-mechanics/index_ZH.html)、[数学建模](../../../mathematical-modelling/index_ZH.html)、[动力系统](../../../dynamical-systems/index_ZH.html)、[数值分析](../../../numerical-analysis/index_ZH.html)、[最优化](../../../optimisation/index_ZH.html)和[科学计算](../../../scientific-computing/index_ZH.html)。可以在[控制理论](../../../control/index_ZH.html)和 [AI 与大语言模型的数学基础](../../../ai-maths/index_ZH.html)中探索相关应用。
