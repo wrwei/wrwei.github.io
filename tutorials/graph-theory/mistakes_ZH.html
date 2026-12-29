@@ -1,0 +1,35 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用小图检验图论中的常见错误 · 图论</title>
+  <meta name="description" content="在开始长篇证明之前，先用小反例找出遗漏的条件。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="graph-theory" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">图论</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>距离分层与奇圈<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>树的直径与中心<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>圈空间与割空间<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>不交路与瓶颈<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>平面嵌入与欧拉公式<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>贪心着色与五色定理<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>用行列式计算生成树数目<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>最短闭合巡检路线<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">图的不变量与常用界</a><a href="glossary_ZH.html">图论术语表</a><a href="mistakes_ZH.html">用小图检验图论中的常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#traversal"><span class="num">1</span><span class="side-t">遍历可能造成误解的情形</span></a><a href="#count"><span class="num">2</span><span class="side-t">数错了对象</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">图的不变量与常用界</a><a href="glossary_ZH.html">图论术语表</a><a href="mistakes_ZH.html">用小图检验图论中的常见错误</a><a href="graph-theory-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">图论 · 参考</div>
+  <h1 class="module-title">用小图检验图论中的常见错误</h1>
+  <p class="module-lead">在开始长篇证明之前，先用小反例找出遗漏的条件。</p></div>
+  <div class="content"><span class="section-anchor" id="traversal"></span>
+<div class="section-header"><span class="section-num">1</span><h2>遍历可能造成误解的情形</h2></div>
+<p><strong>选一个根就能得到奇围长。</strong> 给三角形接一条路，可以让<a href="module_01_ZH.html#girth">分层分数</a>任意大，即使最短奇圈仍然只有三条边。</p>
+<p><strong>两次搜索法能求出每个连通图的直径。</strong> 从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">K_4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 中删去一条边，试试<a href="module_02_ZH.html#ex-2-3">练习 3</a>中的并列选择。证明需要树中的唯一路径。</p>
+<p><strong>边不交路不会在内部相遇。</strong> 两条支路可以使用不同街道经过同一个路口。<a href="module_04_ZH.html#vertices">拆点构造</a>让每个内部路口至多供一条路使用。</p>
+<span class="section-anchor" id="count"></span>
+<div class="section-header"><span class="section-num">2</span><h2>数错了对象</h2></div>
+<p><strong>每个偶边集都是一个圈。</strong> 两个分离的三角形合在一起，每个顶点的度数都是偶数。要考虑整个<a href="module_03_ZH.html#parity">圈空间</a>。</p>
+<p><strong>每条边都与两个不同的面相邻。</strong> 桥在同一个面的边界上出现两次。试着沿<a href="module_05_ZH.html#bounds">带叶子的四边形</a>的边界行走，沿桥两个方向各走一次。</p>
+<p><strong>贪心着色总能达到色数。</strong> 在<a href="module_06_ZH.html#greedy">冠图</a>中，交错顺序可以使二分图用掉任意多种颜色。</p>
+<p><strong>完整的拉普拉斯行列式能计算生成树数目。</strong> 检查每行之和，再<a href="module_07_ZH.html#laplacian">删除对应的一行和一列</a>。</p>
+<p><strong>每对顶点都应该通过直达街道连接。</strong> 额外重复行程时，绕行可能更短。在<a href="module_08_ZH.html#route">巡检问题</a>中，直达街道仍然必须至少经过一次。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">图论</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

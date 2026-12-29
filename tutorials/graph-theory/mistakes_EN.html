@@ -1,0 +1,35 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Graph theory mistakes to test on small maps · Graph Theory</title>
+  <meta name="description" content="A small counterexample can expose a missing condition before a long proof goes wrong.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="graph-theory" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Graph Theory</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Distance layers and odd cycles<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Diameter and the centre of a tree<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Cycle and cut spaces<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Disjoint paths and bottlenecks<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Plane drawings and Euler’s formula<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Greedy colouring and the five-colour theorem<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Counting spanning trees with a determinant<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>A shortest closed inspection walk<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Graph invariants and useful bounds</a><a href="glossary_EN.html">Graph theory glossary</a><a href="mistakes_EN.html">Graph theory mistakes to test on small maps</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#traversal"><span class="num">1</span><span class="side-t">When a traversal is misleading</span></a><a href="#count"><span class="num">2</span><span class="side-t">Counting the wrong object</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Graph invariants and useful bounds</a><a href="glossary_EN.html">Graph theory glossary</a><a href="mistakes_EN.html">Graph theory mistakes to test on small maps</a><a href="graph-theory-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Graph Theory · Reference</div>
+  <h1 class="module-title">Graph theory mistakes to test on small maps</h1>
+  <p class="module-lead">A small counterexample can expose a missing condition before a long proof goes wrong.</p></div>
+  <div class="content"><span class="section-anchor" id="traversal"></span>
+<div class="section-header"><span class="section-num">1</span><h2>When a traversal is misleading</h2></div>
+<p><strong>One root gives the odd girth.</strong> A path attached to a triangle can make a <a href="module_01_EN.html#girth">layer score</a> arbitrarily large even though the shortest odd cycle still has three edges.</p>
+<p><strong>The two-search diameter method works on every connected graph.</strong> Delete one edge from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">K_4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> and try a poor tie choice in <a href="module_02_EN.html#ex-2-3">Exercise 3</a>. The proof needs the unique paths of a tree.</p>
+<p><strong>Edge-disjoint paths never meet internally.</strong> Two branches may use different streets through a shared junction. The <a href="module_04_EN.html#vertices">split-vertex construction</a> limits each junction to one path.</p>
+<span class="section-anchor" id="count"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Counting the wrong object</h2></div>
+<p><strong>Every even edge set is a single cycle.</strong> Two disjoint triangles together have even degree at every vertex. Think of the entire <a href="module_03_EN.html#parity">cycle space</a>.</p>
+<p><strong>Every edge has two distinct incident faces.</strong> A bridge appears twice on the same face. Trace the <a href="module_05_EN.html#bounds">square with a leaf</a> in both directions along the bridge.</p>
+<p><strong>A greedy colouring always attains the chromatic number.</strong> The <a href="module_06_EN.html#greedy">crown graph</a> forces the interleaved order to use arbitrarily many colours on a bipartite graph.</p>
+<p><strong>The full Laplacian determinant counts trees.</strong> Check the row sums, then <a href="module_07_EN.html#laplacian">remove one matching row and column</a>.</p>
+<p><strong>Every pair should be connected by its direct street.</strong> An indirect route may be shorter when a trip is repeated. In the <a href="module_08_EN.html#route">inspection problem</a> the direct street still has to be covered once.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Graph Theory</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
