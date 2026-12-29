@@ -25,6 +25,8 @@
             {{ category.title }}
             <span class="md-icon" aria-hidden="true">{% include ".icons/octicons/arrow-right-24.svg" %}</span>
           </a>
+          <a href="{{ (guide.url ~ 'zh/') | url }}" lang="zh-CN" hreflang="zh-CN"
+             aria-label="{{ category.title | e }} 中文课程目录">中文</a>
         </h2>
         <ul>
           {% for topic in category.children[1:] %}

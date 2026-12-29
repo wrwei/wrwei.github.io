@@ -132,7 +132,7 @@ def check_catalogue(site):
     # courses linked in the index are related examples and have separate checks.
     from make_topics import MATHS, TABLE
     guides = [base / folder / "index.html" for folder in (
-        "", "mathematics", "mathematics/study-path", "mathematics/study-path/zh",
+        "", "mathematics", "mathematics/zh", "mathematics/study-path", "mathematics/study-path/zh",
         "maths-topics", "maths-topics/zh")]
     for guide in guides:
         verify(guide)
@@ -144,6 +144,14 @@ def check_catalogue(site):
         if want != got:
             require(False, guides[1], f"heading {position} expected {want}, got {got}")
             break
+    translated = {english: chinese for _, _, _, english, chinese in MATHS.values()}
+    zh = Outline(guides[2]).items
+    require([level for level, _ in zh] == [level for level, _ in expected],
+            guides[2], "course group sizes differ between catalogues")
+    require([name for level, name in zh if level == "h3"] ==
+            [translated.get(name) for level, name in expected if level == "h3"],
+            guides[2], "Chinese course names or order differ from the topic index and menu")
+
     refs = {key: set() for key in MATHS}
     for _, _, rows in TABLE:
         for _, _, items in rows:
@@ -154,7 +162,7 @@ def check_catalogue(site):
     for key, (folder, *_) in MATHS.items():
         course = base / folder
         for first in ("index.html", "index_ZH.html"):
-            for guide in guides[:2]:
+            for guide in guides[:3]:
                 links = {(guide.parent / urlsplit(href).path).resolve()
                          for href in parse(guide).links if not urlsplit(href).scheme}
                 target = course / first

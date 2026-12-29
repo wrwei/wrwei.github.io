@@ -1,6 +1,10 @@
+---
+template: formal-methods-zh.html
+---
+
 # 数学学习路线
 
-[数学](../../index.md) · [数学主题索引](../../../maths-topics/zh/index.md) · [English](../index.md)
+[数学](../../zh/index.md) · [数学主题索引](../../../maths-topics/zh/index.md) · [English](../index.md){ hreflang=en }
 
 先选一道能用纸笔解答的题。暂时别看答案，做完后记下最费思量的一步。如果你已经能独立写证明，可以从后面的[选方向](#directions)开始，挑一道感兴趣的题试试。
 

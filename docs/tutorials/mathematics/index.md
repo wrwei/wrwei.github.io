@@ -4,15 +4,14 @@ icon: material/sigma
 
 # Mathematics
 
+[中文](zh/index.md){ hreflang=zh-CN } · [A path through mathematics](study-path/index.md) · [Mathematics by topic](../maths-topics/index.md)
+
 Start with the [entry diagnostic](../math/diagnostic_EN.html). For a quick review, try the
 [algebra refresher](../math/module_00_EN.html). For more practice, work through
 [Precalculus](../precalculus/index.html) and [Euclidean Geometry](../euclidean-geometry/index.html). Then begin writing proofs alongside Calculus and Linear Algebra.
 
-- **Plan your studies** with [A path through mathematics](study-path/index.md) or
-  [数学学习路线](study-path/zh/index.md), from writing your first proof to choosing a research area.
-  Try a [sample problem in each field](study-path/index.md#directions) or [按方向试做例题](study-path/zh/index.md#directions).
-- **Find a lesson** in [Mathematics by topic](../maths-topics/index.md) or
-  [数学主题索引](../maths-topics/zh/index.md), including examples from computer science and AI.
+- **Plan your studies.** The study path takes you from writing your first proof to choosing a research area. Try a [sample problem in each field](study-path/index.md#directions) to decide where to start.
+- **Find a lesson.** Search the topic index in English or Chinese for individual modules and applications in computer science and AI.
 
 <span id="proof-and-discrete-mathematics"></span>
 
@@ -30,8 +29,8 @@ Build fluency with equations and graphs, then explore angles, growth and sequenc
 
 Learn to reason about proofs, graphs and algorithms, then work with matrices, calculus, probability,
 statistics and optimisation. Choose the computer science route to build a verified dependency planner
-or the AI route to test a learning pipeline. The course includes 90 labs, 420 exercises with solutions
-and optional Python and NumPy primers.
+or the AI route to test a learning pipeline. The first 30 modules include 90 labs and 420 exercises with solutions.
+Optional primers cover [Python](../math/python_primer_EN.html) and [NumPy](../math/numpy_primer_EN.html).
 
 ### Mathematical Reasoning and Proof
 
@@ -45,7 +44,7 @@ Start here if you want more practice writing arguments before Real Analysis or A
 
 **8 modules** · [English](../problem-solving/index.html) · [中文](../problem-solving/index_ZH.html)
 
-Practise finding the first step of a proof. Try reversing an operation, constructing an invariant and averaging over arrangements. Finish by [identifying an odd coin in three weighings](../problem-solving/module_08_EN.html#brief) and proving that the method handles as many coins as possible. Start with [Mathematical Reasoning and Proof](../mathematical-proof/index.html).
+Practise finding the first step of a proof. Try reversing an operation, constructing an invariant and averaging over arrangements. With no reference coin, [find the odd coin in three weighings](../problem-solving/module_08_EN.html#brief), determine whether it is heavier or lighter and prove that twelve coins is the limit. Start with [Mathematical Reasoning and Proof](../mathematical-proof/index.html).
 
 ### Set Theory and Mathematical Logic
 
@@ -79,14 +78,14 @@ Investigate a question about trees from the first counterexample to a [short pap
 **8 modules** · [English](../discrete-mathematics/index.html) · [中文](../discrete-mathematics/index_ZH.html)
 
 Count the same objects in two ways. Derive recurrences and generating functions, then prove when a
-route can cover every street once. Use matchings and network flows to decide where an extra shift
+route can cover every street once. Use matchings and network flows to decide where an extra place on a shift
 would let more people work.
 
 ### Graph Theory
 
 **8 modules** · [English](../graph-theory/index.html) · [中文](../graph-theory/index_ZH.html)
 
-Find the centre of a tree, prove a colouring bound and plan a [shortest inspection walk](../graph-theory/module_08_EN.html#route). Start with the graphs and counting arguments in [Discrete Mathematics and Combinatorics](../discrete-mathematics/index.html).
+Find the centre of a tree, prove that every finite simple planar graph admits a proper colouring with at most five colours and plan a [shortest closed walk covering every street](../graph-theory/module_08_EN.html#route). Start with the graphs and counting arguments in [Discrete Mathematics and Combinatorics](../discrete-mathematics/index.html).
 
 ### Number Theory
 
@@ -161,7 +160,7 @@ Modules 4–8 also draw on [Measure Theory](../measure-theory/index.html).
 
 **8 modules** · [English](../calculus-of-variations/index.html) · [中文](../calculus-of-variations/index_ZH.html)
 
-Find a stationary path, test whether it minimises energy and [estimate the fundamental frequency of a string](../calculus-of-variations/module_08_EN.html#target). Start with [Differential Equations](../differential-equations/index.html). Review weak convergence in [Functional Analysis](../functional-analysis/index.html) before the existence proof.
+Find a stationary path, test whether it minimises energy and [estimate the lowest angular frequency of a vibrating string](../calculus-of-variations/module_08_EN.html#target). Start with [Differential Equations](../differential-equations/index.html). Review weak convergence in [Functional Analysis](../functional-analysis/index.html) before the existence proof.
 
 ### Distributions and Sobolev Spaces
 
@@ -225,7 +224,7 @@ Read commuting diagrams, prove the Yoneda lemma and use a [museum catalogue](../
 
 **8 modules** · [English](../euclidean-geometry/index.html) · [中文](../euclidean-geometry/index_ZH.html)
 
-Prove the Pythagorean theorem, locate a boat using two harbour lights and find the [smallest disk covering three towns](../euclidean-geometry/module_08_EN.html#project). Each lesson has an interactive diagram. Start alongside [Precalculus](../precalculus/index.html).
+Prove the Pythagorean theorem, find all possible boat positions from which two harbour lights subtend a right angle and find the [smallest disk covering three towns](../euclidean-geometry/module_08_EN.html#project). Each lesson has an interactive diagram. Start alongside [Precalculus](../precalculus/index.html).
 
 ### Geometry and Topology
 
@@ -239,7 +238,7 @@ and faces. You can start the topology sequence at Module 3.
 
 **8 modules** · [English](../differential-geometry/index.html) · [中文](../differential-geometry/index_ZH.html)
 
-Reconstruct a curve from its curvature, find geodesics and carry a vector around a spherical triangle. Review vector calculus and [Geometry and Topology](../geometry-topology/index.html) before starting.
+Reconstruct a plane curve from its starting point, initial heading and signed curvature as a function of arc length. Find geodesics and parallel transport a vector around a spherical triangle. Review vector calculus and [Geometry and Topology](../geometry-topology/index.html) before starting.
 
 ### Algebraic Topology
 
@@ -257,13 +256,13 @@ Follow a velocity between coordinate charts, integrate differential forms and pr
 
 **8 modules** · [English](../differential-forms/index.html) · [中文](../differential-forms/index_ZH.html)
 
-Learn how orientation governs integration, prove Stokes’ formula on a cube and [reconstruct a vortex from edge measurements](../differential-forms/module_08_EN.html#periods). Review [Linear Algebra](../linear-algebra/index.html) and [vector calculus](../calculus/module_20_EN.html) first.
+Learn how orientation governs integration, prove Stokes’ formula on a cube and [recover the strength of a hidden vortex from integrals along grid edges](../differential-forms/module_08_EN.html#periods). Review [Linear Algebra](../linear-algebra/index.html) and [vector calculus](../calculus/module_20_EN.html) first.
 
 ### Matrix Lie Groups
 
 **8 modules** · [English](../lie-groups/index.html) · [中文](../lie-groups/index_ZH.html)
 
-Describe rotations by matrices and unit quaternions, then recover a screw axis from a rigid motion. Review [group actions](../abstract-algebra/module_05_EN.html#actions) and [Smooth Manifolds](../smooth-manifolds/index.html).
+Describe rotations by matrices and unit quaternions, then find the screw axis of a rigid motion with nonzero rotation. Review [group actions](../abstract-algebra/module_05_EN.html#actions) and [Smooth Manifolds](../smooth-manifolds/index.html).
 
 <span id="probability-and-ai"></span>
 
@@ -273,8 +272,8 @@ Describe rotations by matrices and unit quaternions, then recover a screw axis f
 
 **8 modules** · [English](../probability-statistics/index.html) · [中文](../probability-statistics/index_ZH.html)
 
-Start with conditional probability and follow random processes over time. Calculate how long a
-Markov chain takes to reach a target. Study estimation, confidence intervals and testing, then
+Start with conditional probability and follow random processes over time. Calculate the expected time
+for a Markov chain to first reach a target state. Study estimation, confidence intervals and testing, then
 use regression to evaluate predictions. Review counting, derivatives and integrals as needed.
 
 ### Measure-Theoretic Probability
@@ -305,7 +304,7 @@ Identify estimable effects, compare regression models and [design a blocked expe
 
 **8 modules** · [English](../bayesian-statistics/index.html) · [中文](../bayesian-statistics/index_ZH.html)
 
-Build a model for faults across batches, test its predictions and [score a decision on an unseen batch](../bayesian-statistics/module_08_EN.html#score). Begin after [Statistical Inference](../statistical-inference/index.html).
+Build a model for faults across batches, test its predictions and [score predictions on a held-out batch and check the cost of screening](../bayesian-statistics/module_08_EN.html#score). Begin after [Statistical Inference](../statistical-inference/index.html).
 
 ### Time Series
 
@@ -319,7 +318,7 @@ Learn to describe dependence over time and compare [forecasts one and seven days
 
 Calculate the probability of a token sequence, measure prediction errors and follow a gradient update.
 Then explore diffusion, attention, reinforcement learning and the numerical costs of training and
-serving models. Each topic links to applications in the [AI series](../ai/index.html).
+serving models. Modules 9–20 link to applications in the [AI series](../ai/index.html).
 
 ## Differential equations and dynamics
 
@@ -347,14 +346,14 @@ Track orbits, decide whether equilibria attract nearby points and study how peri
 
 **8 modules** · [English](../classical-mechanics/index.html) · [中文](../classical-mechanics/index_ZH.html)
 
-Work from forces and conservation laws to rotating bodies, constrained motion and the [orbit project](../classical-mechanics/module_08_EN.html#benchmark). Review [Calculus](../calculus/index.html) and [Differential Equations](../differential-equations/index.html).
+Work from forces and conservation laws to rotating bodies and constrained motion. In the [orbit project](../classical-mechanics/module_08_EN.html#benchmark), measure the position error after one orbital period. Review [Calculus](../calculus/index.html) and [Differential Equations](../differential-equations/index.html).
 
 ### Control Theory
 
 **12 modules** · [English](../control/index.html) · [中文](../control/index_ZH.html)
 
 Design feedback loops for a queue, a motor and an inverted pendulum. Study stability, digital control,
-state estimation and optimisation, then build an autoscaler and compare it with the Kubernetes autoscaling rule.
+state estimation and optimisation, then build an autoscaler and compare it with a simplified model of the Kubernetes Horizontal Pod Autoscaler under the same workload.
 For the prerequisites, review differential equations in [Calculus](../calculus/module_13_EN.html)
 and eigenvalues in [Linear Algebra](../linear-algebra/module_09_EN.html).
 

@@ -1,6 +1,6 @@
 # A path through mathematics
 
-[Mathematics](../index.md) · [Mathematics by topic](../../maths-topics/index.md) · [中文版](zh/index.md)
+[Mathematics](../index.md) · [Mathematics by topic](../../maths-topics/index.md) · [中文版](zh/index.md){ hreflang=zh-CN }
 
 Begin with a problem you can solve on paper. Try the question below without looking at the answer, then write down which step took the most thought. If you are already comfortable with proofs, [choose a direction](#directions) by trying one of the problems there.
 

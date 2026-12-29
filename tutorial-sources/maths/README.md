@@ -1,6 +1,6 @@
 # Mathematics tutorials
 
-The [mathematics catalogue](../../docs/tutorials/mathematics/index.md) groups courses by subject. The [study path](../../docs/tutorials/mathematics/study-path/index.md) and its [Chinese edition](../../docs/tutorials/mathematics/study-path/zh/index.md) explain prerequisites. `make_topics.py` is the source of both topic indexes. The older `SCOPE.md` concerns a previous AI curriculum.
+The [English](../../docs/tutorials/mathematics/index.md) and [Chinese](../../docs/tutorials/mathematics/zh/index.md) catalogues group courses by subject. The [study path](../../docs/tutorials/mathematics/study-path/index.md) and its [Chinese edition](../../docs/tutorials/mathematics/study-path/zh/index.md) explain prerequisites. `make_topics.py` is the source of both topic indexes. The older `SCOPE.md` concerns a previous AI curriculum.
 
 Run these commands from the repository root. GitHub Pages deploys the files under `docs` through MkDocs, so commit the rendered pages and downloads alongside their sources.
 
@@ -23,7 +23,7 @@ node tutorial-sources/maths/check_courses.mjs site/tutorials
 * `check_tables.py` checks pipe-delimited tables, fenced code and the nesting of lesson blocks in both editions. Within a formula in a table use `\lVert x\rVert` for a norm and `\mid` for a conditioning bar. Markdown can split a formula at a pipe or consume an escape before KaTeX sees it.
 * `check_pairs.py` compares English and Chinese source pages before the build. It checks lesson structure, links and anchors, exercise settings, quiz keys, figures, widgets, labs and executable examples. Review the translated prose, mathematical assumptions and explanations side by side as well.
 * `make_topics.py` resolves module and section references against the published HTML. Add course names to `MATHS` and lesson references to `TABLE`, then regenerate both indexes.
-* `check_site.py` compares the catalogue headings with the rendered menu, follows local links and fragments, compares the topic map to the published lessons, checks paired answer keys and exercise counts, and inspects download archives.
+* `check_site.py` compares both sets of catalogue headings with the topic index and the rendered menu, follows local links and fragments, compares the topic map to the published lessons, checks paired answer keys and exercise counts, and inspects download archives.
 * `check_examples.py` runs each shared course's standard-library-only Python scripts from the ZIP in a temporary directory and compares their output to the English and Chinese pages. Courses with numerical dependencies use their own checkers below.
 
 * `check_experiments.mjs` independently checks the results of the interactive examples at different settings and in both languages.
@@ -55,7 +55,7 @@ node tutorial-sources/linear-algebra/tools/build.mjs "docs/tutorials/$course" "$
 
 After a calculation changes, run both Python commands with `--update` first and inspect the captured results. Then repeat the full checks above without that flag to build the download. To preview the course separately, use `"$source_dir/out/site"` as the first argument to the Node builder.
 
-For a new course, add both entry points to the catalogue and add the English entry to [the navigation](../../mkdocs.yml). Check its placement in the study path, register the lessons in the topic index and run the catalogue checks.
+For a new course, add both entry points and a localised description to each catalogue and add the English entry to [the navigation](../../mkdocs.yml). Check its placement in the study path, register the lessons in the topic index and run the catalogue checks.
 
 ## Add an interactive experiment
 

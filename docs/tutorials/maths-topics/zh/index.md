@@ -5,7 +5,7 @@ lang: zh-CN
 
 # 数学主题索引
 
-[数学](../../mathematics/index.md) · [数学学习路线](../../mathematics/study-path/zh/index.md) · [English](../index.md)
+[数学](../../mathematics/zh/index.md) · [数学学习路线](../../mathematics/study-path/zh/index.md) · [English](../index.md)
 
 点击模块编号即可打开相应课程。不知道从哪里开始时，可以先做[入门诊断](../../math/diagnostic_ZH.html)，或从[代数复习](../../math/module_00_ZH.html)开始。
 

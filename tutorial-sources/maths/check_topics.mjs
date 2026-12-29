@@ -14,10 +14,46 @@ try {
   assert(catalogue.length, 'no mathematics courses listed')
   let baseline
   let studyOutline
+  let catalogueLinks
   for (const width of [390,1360]) {
     await tab.setViewport({width, height:900})
+    await tab.goto(origin + '/tutorials/', {waitUntil:'load'})
+    const guides = await tab.$$eval('.rw-tutorials section > h2', headings => headings.map(heading => {
+      const [main, translation] = heading.querySelectorAll('a')
+      if (!translation?.checkVisibility() || translation.hreflang !== 'zh-CN' ||
+          translation.pathname !== main.pathname + 'zh/' || heading.scrollWidth > heading.clientWidth + 1)
+        throw new Error('Missing or clipped Chinese subject link for ' + main.textContent.trim())
+      return translation.pathname
+    }))
+    assert(guides.includes('/tutorials/mathematics/zh/'))
     for (const lang of ['en','zh']) {
       const suffix = lang === 'zh' ? 'zh/' : ''
+      await tab.goto(origin + '/tutorials/mathematics/' + suffix, {waitUntil:'load'})
+      const groups = await tab.evaluate(async lang => {
+        await document.fonts.ready
+        const article = document.querySelector('article')
+        if (document.documentElement.scrollWidth > innerWidth + 1) throw new Error('Catalogue overflow')
+        const counterpart = article.querySelector('a[hreflang]')
+        if (counterpart?.pathname !== '/tutorials/mathematics/' + (lang === 'zh' ? '' : 'zh/'))
+          throw new Error('Missing link to the other catalogue')
+        return [...article.querySelectorAll('h3')].map(h => {
+          const info = h.nextElementSibling
+          const links = [...info.querySelectorAll('a'), ...info.nextElementSibling.querySelectorAll('a')]
+          const amount = Number(info.textContent.match(/\d+/)?.[0])
+          if (!(amount > 0) || links.length < 2) throw new Error('Incomplete entry for ' + h.textContent)
+          const urls = links.map(a => a.pathname + a.hash)
+          if (lang === 'en') {
+            for (let i=2; i<urls.length; i++)
+              urls[i] = urls[i].replace(/\/(?:index\.html)?(?=#|$)/, '/index_ZH.html').replace('_EN.html','_ZH.html')
+          }
+          return {amount, urls}
+        })
+      }, lang)
+      catalogueLinks ??= groups
+      assert.deepEqual(groups, catalogueLinks, 'course totals or links differ')
+      assert.deepEqual(groups.map(({urls})=>new URL('.',origin + urls[0]).pathname).sort(), catalogue)
+      for (const {urls} of groups)
+        assert.equal(urls[1], new URL('index_ZH.html', origin + urls[0]).pathname)
       await tab.goto(origin + '/tutorials/mathematics/study-path/' + suffix, {waitUntil:'load'})
       const outline = await tab.evaluate(async lang => {
         await document.fonts.ready

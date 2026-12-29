@@ -645,7 +645,7 @@ def page(lang, root):
         groups = [("Mathematics series", MATHS), ("Related series", RELATED)]
     else:
         out += ["# 数学主题索引", "",
-                "[数学](../../mathematics/index.md) · [数学学习路线](../../mathematics/study-path/zh/index.md) · [English](../index.md)", "",
+                "[数学](../../mathematics/zh/index.md) · [数学学习路线](../../mathematics/study-path/zh/index.md) · [English](../index.md)", "",
                 "点击模块编号即可打开相应课程。不知道从哪里开始时，可以先做[入门诊断](../../math/diagnostic_ZH.html)，"
                 "或从[代数复习](../../math/module_00_ZH.html)开始。", ""]
         groups = [("数学系列", MATHS), ("相关系列", RELATED)]
@@ -680,7 +680,7 @@ def page(lang, root):
 if __name__ == "__main__":
     root = Path(sys.argv[1])
     en, zh = page("en", root), page("zh", root)
-    for extra in ("mathematics/index.md", "mathematics/study-path/index.md", "mathematics/study-path/zh/index.md",
+    for extra in ("mathematics/index.md", "mathematics/zh/index.md", "mathematics/study-path/index.md", "mathematics/study-path/zh/index.md",
                   "math/diagnostic_EN.html", "math/diagnostic_ZH.html"):
         if not (root / extra).is_file():
             missing.append(extra)
