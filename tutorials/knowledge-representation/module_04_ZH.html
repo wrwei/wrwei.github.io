@@ -1,0 +1,141 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>哪家画室把藏品与北区联系起来？ · 知识表示与推理</title>
+  <meta name="description" content="一册档案记录作品署名，另一册记录画室地址。找出同时出现在两册中的一家画室，证明藏品与北区有关。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="knowledge-representation" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">知识表示与推理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>两幅同名的《晨曦》<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪些结论能从记录中推出？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>推导所有有依据的标签<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>哪家画室把藏品与北区联系起来？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>何时可以把空白当作否定？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>核验证明，质疑解释<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——核查博物馆导览册<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">知识表示与推理速查表</a><a href="glossary_ZH.html">知识表示与推理术语表</a><a href="mistakes_ZH.html">知识表示与推理中的常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#schema"><span class="num">1</span><span class="side-t">三种对象</span></a><a href="#join"><span class="num">2</span><span class="side-t">同一次代入要同时满足两处要求</span></a><a href="#project"><span class="num">3</span><span class="side-t">答案去重，解释保留</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">知识表示与推理速查表</a><a href="glossary_ZH.html">知识表示与推理术语表</a><a href="mistakes_ZH.html">知识表示与推理中的常见错误</a><a href="knowledge-representation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">知识表示与推理 · 规则、关系与例外</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>哪家画室把藏品与北区联系起来？</h1>
+  <p class="module-lead">一册档案记录作品署名，另一册记录画室地址。找出同时出现在两册中的一家画室，证明藏品与北区有关。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 的谓词参数和模块 3 的正规则</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在应用规则前检查参数类型</li><li>将共享变量转化为按同一标识符进行的连接</li><li>区分查询答案和支持它的见证</li></ul></section>
+  <div class="content"><span class="section-anchor" id="schema"></span>
+<div class="section-header"><span class="section-num">1</span><h2>三种对象</h2></div>
+<p>这里的<strong>论域</strong>包括三件版画、四家画室和两个城区。三种类型互不相交，每个编号指代一个对象。谓词的<strong>签名</strong>按顺序规定参数类型。类型检查判断一个元组能否作为该关系的候选项。通过检查仍然无法断定这条断言为真。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>谓词</th>
+<th>参数类型</th>
+<th>已记录的元组</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>made</code></td>
+<td>版画、画室</td>
+<td><code>(a,reed) (a,lark) (b,heron) (c,kite)</code></td>
+</tr>
+<tr>
+<td><code>based</code></td>
+<td>画室、城区</td>
+<td><code>(reed,north) (lark,north) (heron,south)</code></td>
+</tr>
+<tr>
+<td><code>photo</code></td>
+<td>版画</td>
+<td><code>a b c</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>在这里，<code>made(reed,a)</code> 的参数顺序有误。<code>based(kite,north)</code> 的类型正确，只是尚未记录。我们没有规定一家画室只能设在一个区，署名清单也可能不完整。因此，即使已知苍鹭画室在南区，也无法排除 <code>b</code> 与北区有关。</p>
+<span class="section-anchor" id="join"></span>
+<div class="section-header"><span class="section-num">2</span><h2>同一次代入要同时满足两处要求</h2></div>
+<p>记 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(x,s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span> 为署名关系，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">B(s,d)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span> 为画室地址，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span> 为北区关联标签。下列规则中，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 遍历版画，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 遍历画室。符号 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∀</mi></mrow><annotation encoding="application/x-tex">\forall</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">∀</span></span></span></span> 表示“对于每个”，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi></mrow><annotation encoding="application/x-tex">\mathrm{north}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">north</span></span></span></span></span> 是常量。</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∀</mi><mi>x</mi><mtext> </mtext><mi mathvariant="normal">∀</mi><mi>s</mi><mtext> </mtext><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>s</mi><mo stretchy="false">)</mo><mo>∧</mo><mi>B</mi><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi></mrow><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>→</mo><mi>N</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\forall x\,\forall s\,\big((M(x,s)\land B(s,\mathrm{north}))\to N(x)\big).
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord">∀</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∀</span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathrm">north</span></span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mord"><span class="delimsizing size1">)</span></span><span class="mord">.</span></span></span></span></span></div>
+<p>选定一件版画和一家画室，把同一变量出现的所有位置都换成相应的名称，就得到一条<a href="module_03_ZH.html#rules">正规则</a>的<strong>基实例</strong>。这里有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">3\cdot4=12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span> 个可能的实例，只有两个实例的规则体有事实支持，都能推出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">N(a)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>要查询哪些藏品可通过这条规则得到标签，需要判断是否<strong>存在</strong>至少一家满足条件的画室。这样的画室称为<strong>见证</strong>。</p>
+<p><strong>连接</strong>按共享的画室编号匹配署名和地址。试把 <code>b</code> 的苍鹭画室署名与芦苇画室的北区地址配在一起。两条记录确实都在档案中，却找不到同一个 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 满足这对记录。若为两处画室分别使用独立变量，就会错误地推出标签。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">先保留匹配对，再投影到藏品编号</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+prints = set('abc')
+studios = {'reed','lark','heron','kite'}
+districts = {'north','south'}
+made = {('a','reed'), ('a','lark'), ('b','heron'), ('c','kite')}
+based = {('reed','north'), ('lark','north'), ('heron','south')}
+
+def typed(rows, left, right):
+    return all(x in left and y in right for x,y in rows)
+
+assert typed(made, prints, studios)
+assert typed(based, studios, districts)
+assert not typed({('reed','a')}, prints, studios)
+
+witnesses = {(x,s) for x,s in made for t,d in based
+             if s == t and d == 'north'}
+answers = {x for x,s in witnesses}
+broken = {x for x,s in made for t,d in based if d == 'north'}
+print(sorted(witnesses))
+print(sorted(answers), sorted(broken))
+assert witnesses == {(x,s) for x,s in product(prints, studios)
+                     if (x,s) in made and (s,'north') in based}">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+prints = <span class="py-bi">set</span>(<span class="py-str">'abc'</span>)
+studios = {<span class="py-str">'reed'</span>,<span class="py-str">'lark'</span>,<span class="py-str">'heron'</span>,<span class="py-str">'kite'</span>}
+districts = {<span class="py-str">'north'</span>,<span class="py-str">'south'</span>}
+made = {(<span class="py-str">'a'</span>,<span class="py-str">'reed'</span>), (<span class="py-str">'a'</span>,<span class="py-str">'lark'</span>), (<span class="py-str">'b'</span>,<span class="py-str">'heron'</span>), (<span class="py-str">'c'</span>,<span class="py-str">'kite'</span>)}
+based = {(<span class="py-str">'reed'</span>,<span class="py-str">'north'</span>), (<span class="py-str">'lark'</span>,<span class="py-str">'north'</span>), (<span class="py-str">'heron'</span>,<span class="py-str">'south'</span>)}
+
+<span class="py-kw">def</span> <span class="py-def">typed</span>(rows, left, right):
+    <span class="py-kw">return</span> <span class="py-bi">all</span>(x <span class="py-kw">in</span> left <span class="py-kw">and</span> y <span class="py-kw">in</span> right <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows)
+
+<span class="py-kw">assert</span> <span class="py-fn">typed</span>(made, prints, studios)
+<span class="py-kw">assert</span> <span class="py-fn">typed</span>(based, studios, districts)
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">typed</span>({(<span class="py-str">'reed'</span>,<span class="py-str">'a'</span>)}, prints, studios)
+
+witnesses = {(x,s) <span class="py-kw">for</span> x,s <span class="py-kw">in</span> made <span class="py-kw">for</span> t,d <span class="py-kw">in</span> based
+             <span class="py-kw">if</span> s == t <span class="py-kw">and</span> d == <span class="py-str">'north'</span>}
+answers = {x <span class="py-kw">for</span> x,s <span class="py-kw">in</span> witnesses}
+broken = {x <span class="py-kw">for</span> x,s <span class="py-kw">in</span> made <span class="py-kw">for</span> t,d <span class="py-kw">in</span> based <span class="py-kw">if</span> d == <span class="py-str">'north'</span>}
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(witnesses))
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(answers), <span class="py-bi">sorted</span>(broken))
+<span class="py-kw">assert</span> witnesses == {(x,s) <span class="py-kw">for</span> x,s <span class="py-kw">in</span> <span class="py-fn">product</span>(prints, studios)
+                     <span class="py-kw">if</span> (x,s) <span class="py-kw">in</span> made <span class="py-kw">and</span> (s,<span class="py-str">'north'</span>) <span class="py-kw">in</span> based}</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[('a', 'lark'), ('a', 'reed')]
+['a'] ['a', 'b', 'c']</code></pre></div>
+<p>第二行分别给出正确结果和漏掉相等条件的结果。漏掉该条件后，只要存在一家北区画室，每件有署名的版画都会通过。最后的断言穷举十二种代入来核对连接结果。两种方法产生候选项的方式不同，但查到的每个见证都应一致。</p>
+</div>
+<span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">3</span><h2>答案去重，解释保留</h2></div>
+<p><strong>投影</strong>只保留指定的列。将两个见证对投影到藏品编号列，并按集合去重，只得到一个答案 <code>a</code>。这样可以回答编辑的问题，但会抹掉两种解释之间的区别。将两个配对都随答案保存下来。即使芦苇画室迁址，云雀画室仍可能支持这项关联。若需要考虑重复记录，可对照<a href="../databases/module_03_ZH.html#bags">数据库课程的行数统计</a>。</p>
+<p>这里用单向规则根据已知见证推导标签。若直接断言 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">N(c)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mopen">(</span><span class="mord mathnormal">c</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>就会得到一个没有指明见证的标签。任务若要求提供画室编号，应查询匹配对。仅靠这个蕴含式无法倒推并凭空补出署名。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">统计代入和结论</span></div>
+<p>在地址档案中加入 <code>(kite,north)</code>。分别统计可能的代入数、匹配对数和不同藏品的数量。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>论域没有改变，仍有十二种代入。风筝画室的署名新增一个匹配对，总计三个，对应 <code>a</code> 和 <code>c</code> 两件藏品。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">追踪错误的连接</span></div>
+<p>使用原始档案，若只检查城区，会留下多少对记录？两项检查都做会留下多少对？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>四条署名各与两个北区地址配对，得到八对。要求画室编号相同后只剩两对。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">把问题改成“所有画室”</span></div>
+<p>只考虑至少有一条署名记录的藏品，要求档案中每家署名画室都有北区地址记录。在原始署名中加入 <code>(a,kite)</code>，原地址不变。<code>a</code> 在两种检验下还通过吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>存在性检验可用芦苇画室作为见证，因此通过。新检验因缺少风筝画室的地址而失败。失败反映的是档案覆盖情况，无法据此认定风筝画室不在北区。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪个变量连接两册档案？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">作品名</button></li><li><button type="button" class="quiz-opt" data-i="1">画室编号</button></li><li><button type="button" class="quiz-opt" data-i="2">资料卡数量</button></li></ol><div class="quiz-expl" hidden>同一家画室必须既出现在署名里，又出现在北区地址记录中。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>投影到藏品编号时会丢掉什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">哪些画室支持该答案</button></li><li><button type="button" class="quiz-opt" data-i="1">所有匹配藏品的编号</button></li><li><button type="button" class="quiz-opt" data-i="2">统计不同匹配藏品的能力</button></li></ol><div class="quiz-expl" hidden>画室列被移去，重复的藏品编号在集合中合并。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>这里一条类型正确却缺失的地址记录意味着什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">该地址已经被否定。</button></li><li><button type="button" class="quiz-opt" data-i="1">版画和画室必为同一个对象。</button></li><li><button type="button" class="quiz-opt" data-i="2">它是可能的候选项，但没有记录支持。</button></li></ol><div class="quiz-expl" hidden>签名检查参数类别，无法补出缺失的地址。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">推导所有有依据的标签</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">何时可以把空白当作否定？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

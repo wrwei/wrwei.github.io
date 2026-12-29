@@ -1,0 +1,141 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which studio connects the print to the north? · Knowledge Representation and Reasoning</title>
+  <meta name="description" content="The archive has credits in one ledger and studio addresses in another. Prove a northern connection using one studio that appears in both ledgers.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="knowledge-representation" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Knowledge Representation and Reasoning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Two prints called Dawn<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which claims follow from the records?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Derive every supported tag<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>Which studio connects the print to the north?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When does a blank mean no?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Check a proof and challenge an explanation<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — audit the museum guide<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Knowledge representation and reasoning reference sheet</a><a href="glossary_EN.html">Knowledge representation and reasoning glossary</a><a href="mistakes_EN.html">Common mistakes in knowledge representation and reasoning</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#schema"><span class="num">1</span><span class="side-t">Three kinds of objects</span></a><a href="#join"><span class="num">2</span><span class="side-t">One binding must work twice</span></a><a href="#project"><span class="num">3</span><span class="side-t">Keep one answer and all its explanations</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Knowledge representation and reasoning reference sheet</a><a href="glossary_EN.html">Knowledge representation and reasoning glossary</a><a href="mistakes_EN.html">Common mistakes in knowledge representation and reasoning</a><a href="knowledge-representation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Knowledge Representation and Reasoning · Rules, relations and exceptions</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>Which studio connects the print to the north?</h1>
+  <p class="module-lead">The archive has credits in one ledger and studio addresses in another. Prove a northern connection using one studio that appears in both ledgers.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Arguments from Module 1 and positive rules from Module 3</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Check argument types before applying a rule</li><li>Translate a shared variable into a join on the same identifier</li><li>Distinguish an answer from the witnesses supporting it</li></ul></section>
+  <div class="content"><span class="section-anchor" id="schema"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Three kinds of objects</h2></div>
+<p>Our <strong>domain</strong> consists of three prints, four studios and two districts. These types are disjoint, and each ID names one object. A predicate’s <strong>signature</strong> fixes its argument types in order. A type check asks whether a tuple is even a candidate for the relation. Passing that check tells us nothing about the truth of the claim.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Predicate</th>
+<th>Argument types</th>
+<th>Recorded tuples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>made</code></td>
+<td>Print, studio</td>
+<td><code>(a,reed) (a,lark) (b,heron) (c,kite)</code></td>
+</tr>
+<tr>
+<td><code>based</code></td>
+<td>Studio, district</td>
+<td><code>(reed,north) (lark,north) (heron,south)</code></td>
+</tr>
+<tr>
+<td><code>photo</code></td>
+<td>Print</td>
+<td><code>a b c</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The argument order in <code>made(reed,a)</code> is invalid here. By contrast, <code>based(kite,north)</code> has the right types but no record. We have no rule limiting a studio to a single district, and the list of credits can be incomplete. Even the recorded southern address of Heron cannot rule out a northern connection for <code>b</code>.</p>
+<span class="section-anchor" id="join"></span>
+<div class="section-header"><span class="section-num">2</span><h2>One binding must work twice</h2></div>
+<p>Write <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(x,s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span> for a credit, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">B(s,d)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span> for a studio address and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span> for the northern tag. In the following rule <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> ranges over prints and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> over studios. The symbol <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∀</mi></mrow><annotation encoding="application/x-tex">\forall</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">∀</span></span></span></span> means “for every”. The name <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi></mrow><annotation encoding="application/x-tex">\mathrm{north}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">north</span></span></span></span></span> is a constant.</p>
+<div class="math-display"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∀</mi><mi>x</mi><mtext> </mtext><mi mathvariant="normal">∀</mi><mi>s</mi><mtext> </mtext><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>s</mi><mo stretchy="false">)</mo><mo>∧</mo><mi>B</mi><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi></mrow><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>→</mo><mi>N</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\forall x\,\forall s\,\big((M(x,s)\land B(s,\mathrm{north}))\to N(x)\big).
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord">∀</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∀</span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathrm">north</span></span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mord"><span class="delimsizing size1">)</span></span><span class="mord">.</span></span></span></span></span></div>
+<p>Substitute one print and one studio everywhere they occur. This gives a <strong>ground instance</strong> of the <a href="module_03_EN.html#rules">positive rules</a>. There are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">3\cdot4=12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span> possible instances here. Only two have their bodies supported. Both conclude <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">N(a)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> When asking which prints qualify for this tag via the rule, we ask whether <strong>there exists</strong> at least one studio that works. Such a studio is a <strong>witness</strong>.</p>
+<p>A <strong>join</strong> matches credits and addresses on the shared studio. To see why that matters, pair the Heron credit on <code>b</code> with Reed’s northern address. Each record is real within the example, yet there is no single value of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> in that pair. A rule using two independent studio variables would give the wrong tag.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Keep the matching pairs before projecting to print IDs</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+prints = set('abc')
+studios = {'reed','lark','heron','kite'}
+districts = {'north','south'}
+made = {('a','reed'), ('a','lark'), ('b','heron'), ('c','kite')}
+based = {('reed','north'), ('lark','north'), ('heron','south')}
+
+def typed(rows, left, right):
+    return all(x in left and y in right for x,y in rows)
+
+assert typed(made, prints, studios)
+assert typed(based, studios, districts)
+assert not typed({('reed','a')}, prints, studios)
+
+witnesses = {(x,s) for x,s in made for t,d in based
+             if s == t and d == 'north'}
+answers = {x for x,s in witnesses}
+broken = {x for x,s in made for t,d in based if d == 'north'}
+print(sorted(witnesses))
+print(sorted(answers), sorted(broken))
+assert witnesses == {(x,s) for x,s in product(prints, studios)
+                     if (x,s) in made and (s,'north') in based}">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+prints = <span class="py-bi">set</span>(<span class="py-str">'abc'</span>)
+studios = {<span class="py-str">'reed'</span>,<span class="py-str">'lark'</span>,<span class="py-str">'heron'</span>,<span class="py-str">'kite'</span>}
+districts = {<span class="py-str">'north'</span>,<span class="py-str">'south'</span>}
+made = {(<span class="py-str">'a'</span>,<span class="py-str">'reed'</span>), (<span class="py-str">'a'</span>,<span class="py-str">'lark'</span>), (<span class="py-str">'b'</span>,<span class="py-str">'heron'</span>), (<span class="py-str">'c'</span>,<span class="py-str">'kite'</span>)}
+based = {(<span class="py-str">'reed'</span>,<span class="py-str">'north'</span>), (<span class="py-str">'lark'</span>,<span class="py-str">'north'</span>), (<span class="py-str">'heron'</span>,<span class="py-str">'south'</span>)}
+
+<span class="py-kw">def</span> <span class="py-def">typed</span>(rows, left, right):
+    <span class="py-kw">return</span> <span class="py-bi">all</span>(x <span class="py-kw">in</span> left <span class="py-kw">and</span> y <span class="py-kw">in</span> right <span class="py-kw">for</span> x,y <span class="py-kw">in</span> rows)
+
+<span class="py-kw">assert</span> <span class="py-fn">typed</span>(made, prints, studios)
+<span class="py-kw">assert</span> <span class="py-fn">typed</span>(based, studios, districts)
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-fn">typed</span>({(<span class="py-str">'reed'</span>,<span class="py-str">'a'</span>)}, prints, studios)
+
+witnesses = {(x,s) <span class="py-kw">for</span> x,s <span class="py-kw">in</span> made <span class="py-kw">for</span> t,d <span class="py-kw">in</span> based
+             <span class="py-kw">if</span> s == t <span class="py-kw">and</span> d == <span class="py-str">'north'</span>}
+answers = {x <span class="py-kw">for</span> x,s <span class="py-kw">in</span> witnesses}
+broken = {x <span class="py-kw">for</span> x,s <span class="py-kw">in</span> made <span class="py-kw">for</span> t,d <span class="py-kw">in</span> based <span class="py-kw">if</span> d == <span class="py-str">'north'</span>}
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(witnesses))
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(answers), <span class="py-bi">sorted</span>(broken))
+<span class="py-kw">assert</span> witnesses == {(x,s) <span class="py-kw">for</span> x,s <span class="py-kw">in</span> <span class="py-fn">product</span>(prints, studios)
+                     <span class="py-kw">if</span> (x,s) <span class="py-kw">in</span> made <span class="py-kw">and</span> (s,<span class="py-str">'north'</span>) <span class="py-kw">in</span> based}</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[('a', 'lark'), ('a', 'reed')]
+['a'] ['a', 'b', 'c']</code></pre></div>
+<p>The second line contrasts the correct result with a query that drops the equality test. In that query any northern studio makes every credited print pass. The final assertion checks the joined result against a complete enumeration of the twelve substitutions. The two methods generate candidates differently but must agree on every witness.</p>
+</div>
+<span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Keep one answer and all its explanations</h2></div>
+<p><strong>Projection</strong> keeps selected columns. Projecting the two witness pairs onto print IDs and using sets gives one answer, <code>a</code>. This step answers the editor’s question but erases the distinction between two explanations. Save both pairs alongside the answer. If Reed moves, Lark may still support the tag. Compare the <a href="../databases/module_03_EN.html#bags">database lesson on row counts</a> when duplicates are important.</p>
+<p>Here a one-way rule populates the tag from known witnesses. A fact asserting <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N(c)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mopen">(</span><span class="mord mathnormal">c</span><span class="mclose">)</span></span></span></span> directly would give a tag without naming a witness. If obtaining a studio ID is part of the task, ask for the matching pairs. The implication alone cannot run backwards and invent a credit.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count substitutions and conclusions</span></div>
+<p>Add <code>(kite,north)</code> to the address ledger. Count the possible substitutions, matching pairs and distinct print answers.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The domains stay fixed, so there are still twelve substitutions. The Kite credit adds a third match, now giving two print IDs, <code>a</code> and <code>c</code>.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Trace the broken join</span></div>
+<p>With the original ledgers, how many pairs of rows survive if only the district test is kept? How many survive both tests?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Each of four credits pairs with each of two northern addresses, giving eight pairs. Enforcing studio equality leaves two.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Change the question to every studio</span></div>
+<p>For each print with at least one recorded credit, require a northern address record for every credited studio on file. Add <code>(a,kite)</code> to the original credits but leave the original addresses unchanged. Does <code>a</code> still pass each test?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The existential test passes using Reed. The new test fails because the Kite address is missing. This failure concerns coverage of the records. It supplies no evidence that Kite is outside the north.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which variable connects the two ledgers?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The title</button></li><li><button type="button" class="quiz-opt" data-i="1">The studio ID</button></li><li><button type="button" class="quiz-opt" data-i="2">The number of source slips</button></li></ol><div class="quiz-expl" hidden>The same studio must occur in a credit and in a northern address.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does projection onto print IDs omit?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Which studios supported the answer</button></li><li><button type="button" class="quiz-opt" data-i="1">The IDs of all matching prints</button></li><li><button type="button" class="quiz-opt" data-i="2">The ability to count distinct matching prints</button></li></ol><div class="quiz-expl" hidden>The studio column disappears, and duplicate print IDs collapse in a set.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does a well-typed missing address mean here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The address has been disproved.</button></li><li><button type="button" class="quiz-opt" data-i="1">The print and studio must be the same object.</button></li><li><button type="button" class="quiz-opt" data-i="2">It is a possible candidate with no recorded support.</button></li></ol><div class="quiz-expl" hidden>The signature checks argument categories. It cannot supply a missing address.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Derive every supported tag</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">When does a blank mean no?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

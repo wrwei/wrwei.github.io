@@ -1,0 +1,198 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — is the sprinkler log worth opening? · Probabilistic Reasoning</title>
+  <meta name="description" content="The craft fair needs a location for the next ten-minute demonstration. The organiser can pay for one more observation before choosing. Deliver a recommendation and a program that checks both possible answers from the gardener.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="probabilistic-reasoning" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Probabilistic Reasoning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What does an open umbrella tell us?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>When can two reports be multiplied?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Why a wet courtyard connects two independent events<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Eliminate hidden variables one at a time<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Sample possible mornings without losing the evidence<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Filter a sequence of gate reports<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — is the sprinkler log worth opening?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Probabilistic reasoning reference sheet</a><a href="glossary_EN.html">Probabilistic reasoning glossary</a><a href="mistakes_EN.html">Where probabilistic reasoning goes wrong</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">Freeze the timing and losses</span></a><a href="#forecast"><span class="num">2</span><span class="side-t">Condition first, then advance the clock</span></a><a href="#value"><span class="num">3</span><span class="side-t">Put the minimum inside the average</span></a><a href="#program"><span class="num">4</span><span class="side-t">Audit the policy against the original tables</span></a><a href="#challenge"><span class="num">5</span><span class="side-t">Defend the recommendation</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Probabilistic reasoning reference sheet</a><a href="glossary_EN.html">Probabilistic reasoning glossary</a><a href="mistakes_EN.html">Where probabilistic reasoning goes wrong</a><a href="probabilistic-reasoning-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Probabilistic Reasoning · Forecasts and decisions</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — is the sprinkler log worth opening?</h1>
+  <p class="module-lead">The craft fair needs a location for the next ten-minute demonstration. The organiser can pay for one more observation before choosing. Deliver a recommendation and a program that checks both possible answers from the gardener.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need The courtyard network, the sampling comparison and the transition table from Modules 3–6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Forecast the target interval under each possible observation</li><li>Compare a fixed choice with a policy that can respond to the log</li><li>Price the information and stress-test the recommendation</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Freeze the timing and losses</h2></div>
+<p>Start a new morning with the priors and observations from <a href="module_04_EN.html">Module 4</a>. During interval one a volunteer sees an umbrella and the stones end up wet. Denote these observations by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>w</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">e=(u,w)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> There is no microphone result. The gardener can reveal exactly whether the sprinkler ran in interval one. Asking costs one point of staff effort, paid regardless of the reply. The organiser must then choose a location for interval two, before knowing its weather.</p>
+<p>Use the following fictional loss points. Moving indoors means extra setup. Outdoors, a drizzle would interrupt the paper-folding demonstration. Assume the tables are under cover until the demonstration begins, so current wet stones cause no additional loss. Checking the log and choosing a location have no effect on the weather. Minimise expected total loss, breaking location ties in favour of the hall.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Dry in interval two</th>
+<th>Rain in interval two</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hall</td>
+<td>60</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Courtyard</td>
+<td>0</td>
+<td>100</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before reading on, write a small decision tree. At the root compare asking with choosing immediately. The ask branch must include both log entries. At each location choice show the two possible weather outcomes. Submit a policy, the maximum fee you would pay, a numerical consistency check and one assumption that could reverse the recommendation.</p>
+<span class="section-anchor" id="forecast"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Condition first, then advance the clock</h2></div>
+<p>At a forecast rain probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">p\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the hall costs 60 and the courtyard costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>p</mi></mrow><annotation encoding="application/x-tex">100p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">100</span><span class="mord mathnormal">p</span></span></span></span> on average. Choose the hall when <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≥</mo><mn>0.6</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">p\ge 0.6\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The 60% threshold concerns <strong>next</strong> interval rain. Apply the <a href="module_06_EN.html#recursion">transition model</a> to the current posterior <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">b\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">b</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> giving <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.1</mn><mo>+</mo><mn>0.6</mn><mi>b</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">p=0.1+0.6b\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">0.6</span><span class="mord mathnormal">b</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> This assumes the current weather screens the next state from all the current reports and the timer.</p>
+<p>Express the four joint probabilities compatible with the evidence in thousandths, drawing one ticket for each thousandth of probability. This gives 149 tickets in total. For instance the rainy, sprinkler-on contribution is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mo stretchy="false">(</mo><mn>0.2</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>0.25</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>0.8</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>0.95</mn><mo stretchy="false">)</mo><mo>=</mo><mn>38</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1000(0.2)(0.25)(0.8)(0.95)=38\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1000</span><span class="mopen">(</span><span class="mord">0.2</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">0.25</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">0.8</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">0.95</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">38</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The four surviving counts suffice for pricing the log.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Information</th>
+<th>Dry now</th>
+<th>Rain now</th>
+<th>Next rain probability</th>
+<th>Best location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No log</td>
+<td>15</td>
+<td>134</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>953</mn><mi mathvariant="normal">/</mi><mn>1490</mn></mrow><annotation encoding="application/x-tex">953/1490</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">953/1490</span></span></span></span></td>
+<td>Hall</td>
+</tr>
+<tr>
+<td>Sprinkler off</td>
+<td>3</td>
+<td>96</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi mathvariant="normal">/</mi><mn>22</mn></mrow><annotation encoding="application/x-tex">15/22</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">15/22</span></span></span></span></td>
+<td>Hall</td>
+</tr>
+<tr>
+<td>Sprinkler on</td>
+<td>12</td>
+<td>38</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>139</mn><mi mathvariant="normal">/</mi><mn>250</mn></mrow><annotation encoding="application/x-tex">139/250</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">139/250</span></span></span></span></td>
+<td>Courtyard</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="value"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Put the minimum inside the average</h2></div>
+<p>Without the log, the best loss is 60. If the sprinkler ran, the courtyard has expected loss 55.6, saving 4.4. Otherwise the hall remains best, saving nothing. The chance of hearing “on” is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mi mathvariant="normal">/</mi><mn>149</mn></mrow><annotation encoding="application/x-tex">50/149</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">50/149</span></span></span></span> given the evidence. Using the timer prior of 0.25 would ignore the wet stones. The log’s <strong>expected value of information</strong> before fees is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>50</mn><mi mathvariant="normal">/</mi><mn>149</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>4.4</mn><mo stretchy="false">)</mo><mo>=</mo><mn>220</mn><mi mathvariant="normal">/</mi><mn>149</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">(50/149)(4.4)=220/149\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">50/149</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">4.4</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">220/149</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> about 1.48 points.</p>
+<p>The option to choose after learning the log is essential. Averaging each location’s losses over the log before taking the minimum would force the same action on both branches. With a free optional report we can always imitate the original choice. A strictly positive gain requires that the information help improve that choice on some branch of positive probability.</p>
+<span class="section-anchor" id="program"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Audit the policy against the original tables</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Rebuild the branches with exact fractions</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction as F
+from itertools import product
+
+rain = [F(4, 5), F(1, 5)]
+spray = [F(3, 4), F(1, 4)]
+gate = [F(1, 10), F(4, 5)]
+wet = [[F(1, 20), F(3, 5)], [F(4, 5), F(19, 20)]]
+next_rain = [F(1, 10), F(7, 10)]
+cells = {(r, s): rain[r]*spray[s]*gate[r]*wet[r][s]
+         for r, s in product((0, 1), repeat=2)}
+
+def decide(p):
+    return (&quot;hall&quot;, 60) if 100*p &gt;= 60 else (&quot;yard&quot;, 100*p)
+
+z = sum(cells.values())
+forecast = sum(m*next_rain[r] for (r, s), m in cells.items())/z
+location, fixed = decide(forecast)
+print(&quot;skip&quot;, forecast, location, fixed)
+adaptive = average = 0
+for s in (0, 1):
+    mass = cells[0, s] + cells[1, s]
+    prob = mass/z
+    p = sum(cells[r, s]*next_rain[r] for r in (0, 1))/mass
+    action, cost = decide(p)
+    print(s, prob, p, action, cost)
+    average += prob*p
+    adaptive += prob*cost
+
+assert average == forecast
+assert z == F(149, 1000) and adaptive &lt;= fixed
+fee = 1
+value = fixed-adaptive
+print(&quot;value&quot;, value, &quot;total&quot;, adaptive+fee)
+print(&quot;ask&quot; if value &gt; fee else &quot;skip&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction <span class="py-kw">as</span> F
+<span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+rain = [<span class="py-fn">F</span>(<span class="py-num">4</span>, <span class="py-num">5</span>), <span class="py-fn">F</span>(<span class="py-num">1</span>, <span class="py-num">5</span>)]
+spray = [<span class="py-fn">F</span>(<span class="py-num">3</span>, <span class="py-num">4</span>), <span class="py-fn">F</span>(<span class="py-num">1</span>, <span class="py-num">4</span>)]
+gate = [<span class="py-fn">F</span>(<span class="py-num">1</span>, <span class="py-num">10</span>), <span class="py-fn">F</span>(<span class="py-num">4</span>, <span class="py-num">5</span>)]
+wet = [[<span class="py-fn">F</span>(<span class="py-num">1</span>, <span class="py-num">20</span>), <span class="py-fn">F</span>(<span class="py-num">3</span>, <span class="py-num">5</span>)], [<span class="py-fn">F</span>(<span class="py-num">4</span>, <span class="py-num">5</span>), <span class="py-fn">F</span>(<span class="py-num">19</span>, <span class="py-num">20</span>)]]
+next_rain = [<span class="py-fn">F</span>(<span class="py-num">1</span>, <span class="py-num">10</span>), <span class="py-fn">F</span>(<span class="py-num">7</span>, <span class="py-num">10</span>)]
+cells = {(r, s): rain[r]*spray[s]*gate[r]*wet[r][s]
+         <span class="py-kw">for</span> r, s <span class="py-kw">in</span> <span class="py-fn">product</span>((<span class="py-num">0</span>, <span class="py-num">1</span>), repeat=<span class="py-num">2</span>)}
+
+<span class="py-kw">def</span> <span class="py-def">decide</span>(p):
+    <span class="py-kw">return</span> (<span class="py-str">&quot;hall&quot;</span>, <span class="py-num">60</span>) <span class="py-kw">if</span> <span class="py-num">100</span>*p &gt;= <span class="py-num">60</span> <span class="py-kw">else</span> (<span class="py-str">&quot;yard&quot;</span>, <span class="py-num">100</span>*p)
+
+z = <span class="py-bi">sum</span>(cells.<span class="py-fn">values</span>())
+forecast = <span class="py-bi">sum</span>(m*next_rain[r] <span class="py-kw">for</span> (r, s), m <span class="py-kw">in</span> cells.<span class="py-fn">items</span>())/z
+location, fixed = <span class="py-fn">decide</span>(forecast)
+<span class="py-bi">print</span>(<span class="py-str">&quot;skip&quot;</span>, forecast, location, fixed)
+adaptive = average = <span class="py-num">0</span>
+<span class="py-kw">for</span> s <span class="py-kw">in</span> (<span class="py-num">0</span>, <span class="py-num">1</span>):
+    mass = cells[<span class="py-num">0</span>, s] + cells[<span class="py-num">1</span>, s]
+    prob = mass/z
+    p = <span class="py-bi">sum</span>(cells[r, s]*next_rain[r] <span class="py-kw">for</span> r <span class="py-kw">in</span> (<span class="py-num">0</span>, <span class="py-num">1</span>))/mass
+    action, cost = <span class="py-fn">decide</span>(p)
+    <span class="py-bi">print</span>(s, prob, p, action, cost)
+    average += prob*p
+    adaptive += prob*cost
+
+<span class="py-kw">assert</span> average == forecast
+<span class="py-kw">assert</span> z == <span class="py-fn">F</span>(<span class="py-num">149</span>, <span class="py-num">1000</span>) <span class="py-kw">and</span> adaptive &lt;= fixed
+fee = <span class="py-num">1</span>
+value = fixed-adaptive
+<span class="py-bi">print</span>(<span class="py-str">&quot;value&quot;</span>, value, <span class="py-str">&quot;total&quot;</span>, adaptive+fee)
+<span class="py-bi">print</span>(<span class="py-str">&quot;ask&quot;</span> <span class="py-kw">if</span> value &gt; fee <span class="py-kw">else</span> <span class="py-str">&quot;skip&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>skip 953/1490 hall 60
+0 99/149 15/22 hall 60
+1 50/149 139/250 yard 278/5
+value 220/149 total 8869/149
+ask</code></pre></div>
+<p>The first number in each numbered branch is the sprinkler state. The program verifies that averaging the two branch forecasts recovers the forecast without the log. The recommended policy costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8869</mn><mi mathvariant="normal">/</mi><mn>149</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">8869/149\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8869/149</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> about 59.52 points including the fee. Ask, use the courtyard if the sprinkler ran, and use the hall otherwise. A single rainy demonstration in the courtyard would still be possible.</p>
+</div>
+<span class="section-anchor" id="challenge"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Defend the recommendation</h2></div>
+<p>The expected advantage is less than half a point. For this small network prefer the exact check. If using the sampler from <a href="module_05_EN.html">Module 5</a>, group weighted draws by the timer state, then recompute the entire policy over independent runs. Watch for decisions that switch as the estimate fluctuates. Report sensitivity to a model change separately from sampling variation.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Raise the fee</span></div>
+<p>Would you pay two points? What happens if the fee exactly matches the information value?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Two exceeds <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>220</mn><mi mathvariant="normal">/</mi><mn>149</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">220/149\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">220/149</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> so choose the hall immediately. At equality both policies have expected loss 60. The program skips the check on a fee tie.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Delay the log</span></div>
+<p>If the gardener replies after the location is fixed, what is the value of the reply for this one decision?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The action cannot depend on the reply. The same forecast is recovered by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>99</mn><mi mathvariant="normal">/</mi><mn>149</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>15</mn><mi mathvariant="normal">/</mi><mn>22</mn><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mn>50</mn><mi mathvariant="normal">/</mi><mn>149</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>139</mn><mi mathvariant="normal">/</mi><mn>250</mn><mo stretchy="false">)</mo><mo>=</mo><mn>953</mn><mi mathvariant="normal">/</mi><mn>1490</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(99/149)(15/22)+(50/149)(139/250)=953/1490\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">99/149</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">15/22</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">50/149</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">139/250</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">953/1490</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The best loss stays at 60 before fees, so the reply is worth zero.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Change persistence</span></div>
+<p>Raise the chance of rain following rain from 0.7 to 0.8. Keep all other inputs fixed, adjusting the complementary probability. Which policy now wins?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The smallest current rain posterior across the log branches is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>38</mn><mi mathvariant="normal">/</mi><mn>50</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">38/50\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">38/50</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Even this gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mo>+</mo><mn>0.7</mn><mo stretchy="false">(</mo><mn>38</mn><mi mathvariant="normal">/</mi><mn>50</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.632</mn></mrow><annotation encoding="application/x-tex">0.1+0.7(38/50)=0.632</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.7</span><span class="mopen">(</span><span class="mord">38/50</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.632</span></span></span></span> for next rain. Both branches now choose the hall. Skip the log and save the fee. This reverses the purchase decision even with exact inference.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which probability weights the sprinkler-on branch?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/4</span></span></span></span></button></li><li><button type="button" class="quiz-opt" data-i="1"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mi mathvariant="normal">/</mi><mn>149</mn></mrow><annotation encoding="application/x-tex">50/149</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">50/149</span></span></span></span></button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>38</mn><mi mathvariant="normal">/</mi><mn>50</mn></mrow><annotation encoding="application/x-tex">38/50</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">38/50</span></span></span></span></button></li></ol><div class="quiz-expl" hidden>The branch includes all fifty matching tickets with the sprinkler on.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>When does the courtyard beat the hall?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The next rain probability is below 0.6.</button></li><li><button type="button" class="quiz-opt" data-i="1">The current rain probability is above 0.6.</button></li><li><button type="button" class="quiz-opt" data-i="2">A wet courtyard is reported.</button></li></ol><div class="quiz-expl" hidden>The demonstration loss depends on the next interval.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why can a free optional log never worsen optimal expected loss here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The log predicts future rain perfectly.</button></li><li><button type="button" class="quiz-opt" data-i="1">The two branches have equal probabilities.</button></li><li><button type="button" class="quiz-opt" data-i="2">The same original action is still available on both branches.</button></li></ol><div class="quiz-expl" hidden>The organiser can ignore a reply when it does not help.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Filter a sequence of gate reports</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,182 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>约束满足术语表 · 约束满足</title>
+  <meta name="description" content="结合工作室的例子，区分保留下来的值、可行课表和最优课表。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="constraint-solving" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">约束满足</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>哪些课可以同时上？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一个时段何时会失去最后一个支持？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>试排失败后怎样撤销？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>先让哪门课挑时间？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>为什么两门课能占住两个时段？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>迁就老师的时间偏好要付出多少代价？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目：排出工作室开放日课表<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">约束满足速查表</a><a href="glossary_ZH.html">约束满足术语表</a><a href="mistakes_ZH.html">约束满足常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#model"><span class="num">1</span><span class="side-t">从课程到约束</span></a><a href="#filter"><span class="num">2</span><span class="side-t">什么能通过检查？</span></a><a href="#choose"><span class="num">3</span><span class="side-t">搜索与偏好</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">约束满足速查表</a><a href="glossary_ZH.html">约束满足术语表</a><a href="mistakes_ZH.html">约束满足常见错误</a><a href="constraint-solving-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">约束满足 · 参考</div>
+  <h1 class="module-title">约束满足术语表</h1>
+  <p class="module-lead">结合工作室的例子，区分保留下来的值、可行课表和最优课表。</p></div>
+  <div class="content"><span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">1</span><h2>从课程到约束</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Variable</td>
+<td>变量</td>
+<td>待定的量，如折页课的时段</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td>值域</td>
+<td>一个变量当前可选的值</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>作用域</td>
+<td>一条规则涉及的变量</td>
+</tr>
+<tr>
+<td>Relation</td>
+<td>关系</td>
+<td>按约定列顺序排列的允许元组的集合</td>
+</tr>
+<tr>
+<td>Arity</td>
+<td>元数</td>
+<td>作用域中的变量个数</td>
+</tr>
+<tr>
+<td>Partial assignment</td>
+<td>部分赋值</td>
+<td>给一部分变量确定取值</td>
+</tr>
+<tr>
+<td>Solution</td>
+<td>解</td>
+<td>满足所有硬约束的完整赋值</td>
+</tr>
+<tr>
+<td>Constraint graph</td>
+<td>约束图</td>
+<td>在二元问题中，变量作顶点，受同一约束的变量之间连边</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="filter"></span>
+<div class="section-header"><span class="section-num">2</span><h2>什么能通过检查？</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Support</td>
+<td>支持</td>
+<td>包含指定值且符合当前各值域的允许元组</td>
+</tr>
+<tr>
+<td>Arc consistency</td>
+<td>弧一致性</td>
+<td>二元约束弧尾的每个值都在弧头有支持</td>
+</tr>
+<tr>
+<td>Propagation</td>
+<td>约束传播</td>
+<td>把值域变化传递给受影响的约束</td>
+</tr>
+<tr>
+<td>Fixed point</td>
+<td>不动点</td>
+<td>继续应用选定的检查也不会再改变的值域状态</td>
+</tr>
+<tr>
+<td>Global constraint</td>
+<td>全局约束</td>
+<td>利用一组变量的共同结构表达的约束，如全异约束</td>
+</tr>
+<tr>
+<td>Generalised arc consistency</td>
+<td>广义弧一致性</td>
+<td>每个保留值都能在涉及该变量的每条约束中分别找到联合支持</td>
+</tr>
+<tr>
+<td>Hall set</td>
+<td>Hall 集</td>
+<td>全异约束中值域并集大小恰好等于变量个数的变量子集</td>
+</tr>
+<tr>
+<td>Matching</td>
+<td>匹配</td>
+<td>没有公共端点的一组边，本例中把课程配到互不相同的时段</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="choose"></span>
+<div class="section-header"><span class="section-num">3</span><h2>搜索与偏好</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forward checking</td>
+<td>前向检查</td>
+<td>做出决定后过滤未赋值邻居的值域</td>
+</tr>
+<tr>
+<td>Backtracking</td>
+<td>回溯</td>
+<td>回到先前的决策点，探索其他选择</td>
+</tr>
+<tr>
+<td>Minimum remaining values</td>
+<td>最少剩余值</td>
+<td>先选当前可选值最少的变量</td>
+</tr>
+<tr>
+<td>Least constraining value</td>
+<td>最少限制值</td>
+<td>先试预计会删去最少其他选项的值</td>
+</tr>
+<tr>
+<td>Hard constraint</td>
+<td>硬约束</td>
+<td>每个解都必须满足的要求</td>
+</tr>
+<tr>
+<td>Soft constraint</td>
+<td>软约束</td>
+<td>在本课中用罚分函数表示的偏好</td>
+</tr>
+<tr>
+<td>Incumbent</td>
+<td>当前最优可行解</td>
+<td>迄今找到的最好可行赋值</td>
+</tr>
+<tr>
+<td>Branch and bound</td>
+<td>分支定界法</td>
+<td>探索不同选择，用界排除不能提供所需答案的子树</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">约束满足</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

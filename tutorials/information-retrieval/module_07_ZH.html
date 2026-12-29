@@ -1,0 +1,159 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目——档案库该换系统吗？ · 信息检索</title>
+  <meta name="description" content="在演示查询上，融合系统获胜。档案库还服务于查找指定录音的技师。做出两组人都能核查的发布决定。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="information-retrieval" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">信息检索</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>检索应该返回什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>建立保留位置的索引<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>为什么排第一的是屋顶？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用 BM25 控制重复词的影响<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>按语义检索并融合列表<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>衡量听众能找到什么<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目——档案库该换系统吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#project"><span class="num">1</span><span class="side-t">写出决策规则</span></a><a href="#compare"><span class="num">2</span><span class="side-t">找到第一个有用的结果</span></a><a href="#repair"><span class="num">3</span><span class="side-t">提出可检验的修正</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="information-retrieval-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">信息检索 · 评估检索系统</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目——档案库该换系统吗？</h1>
+  <p class="module-lead">在演示查询上，融合系统获胜。档案库还服务于查找指定录音的技师。做出两组人都能核查的发布决定。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1–6</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>查看结果前固定比较方案</li><li>对照任务与延迟要求检查均值</li><li>提出修正与独立复测方案</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>写出决策规则</h2></div>
+<p>把猫头鹰检索作为开发数据，先放在一边。同事记录了两个已冻结系统对另外四种需求返回的前三项。下表是用来评估排序输出的<strong>模拟测试数据</strong>。这些系统还检索其他编目字段，仅凭六条简短描述无法重建这张表。小组先按每个任务听完六段录音，再查看排名。</p>
+<p>查看结果前，档案库为试运行约定三个条件。四个任务等权计算的平均倒数排名必须提高。每个指定录音查找任务仍须把目标排第一。另测二十个混合检索请求，其中至少 95% 必须在 80 毫秒以内完成，含 80 毫秒。这些是本练习设定的要求。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>类型</th>
+<th>相关项</th>
+<th>词项</th>
+<th>混合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>录音机测试</td>
+<td>指定</td>
+<td>E</td>
+<td>EAB</td>
+<td>AEB</td>
+</tr>
+<tr>
+<td>有声野外指南</td>
+<td>指定</td>
+<td>D</td>
+<td>DCE</td>
+<td>DEC</td>
+</tr>
+<tr>
+<td>毛毛雨中的猫头鹰</td>
+<td>探索</td>
+<td>F</td>
+<td>BCA</td>
+<td>FCA</td>
+</tr>
+<tr>
+<td>听得见雨声，包括雨打屋顶</td>
+<td>探索</td>
+<td>BCF</td>
+<td>EAB</td>
+<td>CBE</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="compare"></span>
+<div class="section-header"><span class="section-num">2</span><h2>找到第一个有用的结果</h2></div>
+<p>假设制作人找到第一段有用录音就停止。若其名次为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≤</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">r\le3\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>就得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>r</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1/r\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>漏检得零。最后一个任务把首次命中从第三提前到第一，增加 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2/3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>第一个任务从第一落到第二，损失 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1/2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>先记录这两项变化，再计算前三位平均倒数排名（MRR@3）。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">分别检查试运行条件</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+
+tasks = [
+    (&quot;known&quot;, &quot;E&quot;, &quot;EAB&quot;, &quot;AEB&quot;),
+    (&quot;known&quot;, &quot;D&quot;, &quot;DCE&quot;, &quot;DEC&quot;),
+    (&quot;discover&quot;, &quot;F&quot;, &quot;BCA&quot;, &quot;FCA&quot;),
+    (&quot;discover&quot;, &quot;BCF&quot;, &quot;EAB&quot;, &quot;CBE&quot;),
+]
+times = [46, 52, 57, 49, 51, 80, 48, 60, 65, 47,
+         72, 59, 53, 68, 61, 57, 63, 94, 79, 60]
+
+def rr(relevant, rank):
+    assert len(rank) == len(set(rank)) == 3
+    return next((Fraction(1, r) for r, i in enumerate(rank, 1)
+                 if i in relevant), Fraction(0))
+
+old = [rr(t[1], t[2]) for t in tasks]
+new = [rr(t[1], t[3]) for t in tasks]
+print([str(b-a) for a, b in zip(old, new)])
+print(sum(old)/len(tasks), sum(new)/len(tasks))
+improved = sum(new) &gt; sum(old)
+known = all(t[3][0] in t[1] for t in tasks if t[0] == &quot;known&quot;)
+fast = sum(ms &lt;= 80 for ms in times)
+checks = [improved, known, fast*100 &gt;= 95*len(times)]
+print(fast, checks, all(checks))
+assert checks == [True, False, True]">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+tasks = [
+    (<span class="py-str">&quot;known&quot;</span>, <span class="py-str">&quot;E&quot;</span>, <span class="py-str">&quot;EAB&quot;</span>, <span class="py-str">&quot;AEB&quot;</span>),
+    (<span class="py-str">&quot;known&quot;</span>, <span class="py-str">&quot;D&quot;</span>, <span class="py-str">&quot;DCE&quot;</span>, <span class="py-str">&quot;DEC&quot;</span>),
+    (<span class="py-str">&quot;discover&quot;</span>, <span class="py-str">&quot;F&quot;</span>, <span class="py-str">&quot;BCA&quot;</span>, <span class="py-str">&quot;FCA&quot;</span>),
+    (<span class="py-str">&quot;discover&quot;</span>, <span class="py-str">&quot;BCF&quot;</span>, <span class="py-str">&quot;EAB&quot;</span>, <span class="py-str">&quot;CBE&quot;</span>),
+]
+times = [<span class="py-num">46</span>, <span class="py-num">52</span>, <span class="py-num">57</span>, <span class="py-num">49</span>, <span class="py-num">51</span>, <span class="py-num">80</span>, <span class="py-num">48</span>, <span class="py-num">60</span>, <span class="py-num">65</span>, <span class="py-num">47</span>,
+         <span class="py-num">72</span>, <span class="py-num">59</span>, <span class="py-num">53</span>, <span class="py-num">68</span>, <span class="py-num">61</span>, <span class="py-num">57</span>, <span class="py-num">63</span>, <span class="py-num">94</span>, <span class="py-num">79</span>, <span class="py-num">60</span>]
+
+<span class="py-kw">def</span> <span class="py-def">rr</span>(relevant, rank):
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(rank) == <span class="py-bi">len</span>(<span class="py-bi">set</span>(rank)) == <span class="py-num">3</span>
+    <span class="py-kw">return</span> <span class="py-bi">next</span>((<span class="py-fn">Fraction</span>(<span class="py-num">1</span>, r) <span class="py-kw">for</span> r, i <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(rank, <span class="py-num">1</span>)
+                 <span class="py-kw">if</span> i <span class="py-kw">in</span> relevant), <span class="py-fn">Fraction</span>(<span class="py-num">0</span>))
+
+old = [<span class="py-fn">rr</span>(t[<span class="py-num">1</span>], t[<span class="py-num">2</span>]) <span class="py-kw">for</span> t <span class="py-kw">in</span> tasks]
+new = [<span class="py-fn">rr</span>(t[<span class="py-num">1</span>], t[<span class="py-num">3</span>]) <span class="py-kw">for</span> t <span class="py-kw">in</span> tasks]
+<span class="py-bi">print</span>([<span class="py-bi">str</span>(b-a) <span class="py-kw">for</span> a, b <span class="py-kw">in</span> <span class="py-bi">zip</span>(old, new)])
+<span class="py-bi">print</span>(<span class="py-bi">sum</span>(old)/<span class="py-bi">len</span>(tasks), <span class="py-bi">sum</span>(new)/<span class="py-bi">len</span>(tasks))
+improved = <span class="py-bi">sum</span>(new) &gt; <span class="py-bi">sum</span>(old)
+known = <span class="py-bi">all</span>(t[<span class="py-num">3</span>][<span class="py-num">0</span>] <span class="py-kw">in</span> t[<span class="py-num">1</span>] <span class="py-kw">for</span> t <span class="py-kw">in</span> tasks <span class="py-kw">if</span> t[<span class="py-num">0</span>] == <span class="py-str">&quot;known&quot;</span>)
+fast = <span class="py-bi">sum</span>(ms &lt;= <span class="py-num">80</span> <span class="py-kw">for</span> ms <span class="py-kw">in</span> times)
+checks = [improved, known, fast*<span class="py-num">100</span> &gt;= <span class="py-num">95</span>*<span class="py-bi">len</span>(times)]
+<span class="py-bi">print</span>(fast, checks, <span class="py-bi">all</span>(checks))
+<span class="py-kw">assert</span> checks == [<span class="py-kw">True</span>, <span class="py-kw">False</span>, <span class="py-kw">True</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>['-1/2', '0', '1', '2/3']
+7/12 7/8
+19 [True, False, True] False</code></pre></div>
+<p>均值分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi mathvariant="normal">/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">7/12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/12</span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi mathvariant="normal">/</mi><mn>8</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">7/8\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/8</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>十九个请求按时完成。混合系统在录音机测试任务中丢了第一名。调查失败原因期间保留现有服务。二十次计时只描述本次运行，两个探索任务也与开发任务的主题重叠。规划更大规模评估时应认真考虑这两项限制。</p>
+</div>
+<span class="section-anchor" id="repair"></span>
+<div class="section-header"><span class="section-num">3</span><h2>提出可检验的修正</h2></div>
+<p>E 排第二，说明最终候选集里有它。检查它在两路的名次、查询处理方式和同分规则。可试用显式的“按编目标题查找”模式。若用路由器暗中猜测意图，会多出一种错误来源，采用时应统计误分流。</p>
+<p>这四行现在也成了开发样例，留作回归测试。下次决策时从不同主题收集未见任务，对每个任务记录两套系统的输出，汇集结果进行盲评，并在有代表性的负载下测量整个请求。配对决策可看<a href="../model-evaluation/index_ZH.html">机器学习模型评估</a>。下一步可读<a href="../agent/module_08_ZH.html">构建 AI 智能体模块 8</a>，研究生成的答案是否忠实使用了检索到的证据。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">核查差值</span></div>
+<p>平均倒数排名提高了多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi mathvariant="normal">/</mi><mn>8</mn><mo>−</mo><mn>7</mn><mi mathvariant="normal">/</mi><mn>12</mn><mo>=</mo><mn>7</mn><mi mathvariant="normal">/</mi><mn>24</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">7/8-7/12=7/24\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/24</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>正的平均变化掩盖了一行的退步。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">改变延迟约定</span></div>
+<p>如果要求严格小于 80 毫秒，混合系统还能通过计时条件吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>不能。只有二十个中的十八个达标，即 90%。测量前要写清不等式。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">避免偷用答案</span></div>
+<p>按评判组给的任务类型，对指定查找用词项系统，对探索用混合系统。得分多少？它能说明什么？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>每个首项都相关，得一分。这展示了这些样例上完美分流的潜力。实际部署需要可观测信号或用户选择，并重新测试。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>为什么未获准试运行？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">均值下降。</button></li><li><button type="button" class="quiz-opt" data-i="1">一段指定录音落到第二。</button></li><li><button type="button" class="quiz-opt" data-i="2">只有十八个请求在规定时间内完成。</button></li></ol><div class="quiz-expl" hidden>三个条件必须同时满足。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>首次命中后再命中，对倒数排名多贡献多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0</button></li><li><button type="button" class="quiz-opt" data-i="1">1</button></li><li><button type="button" class="quiz-opt" data-i="2">取决于后续名次。</button></li></ol><div class="quiz-expl" hidden>只计第一个有用结果。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>利用这些失败样例修改系统后，什么应决定下次发布？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只用这四行</button></li><li><button type="button" class="quiz-opt" data-i="1">表现最好的开发查询</button></li><li><button type="button" class="quiz-opt" data-i="2">新的独立评估</button></li></ol><div class="quiz-expl" hidden>旧样例参与了修正方案的选择。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">衡量听众能找到什么</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,247 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — publish the studio’s open day · Constraint Satisfaction</title>
+  <meta name="description" content="The gallery and the teaching room share one tutor. Produce a timetable, prove its score and explain how two harmless-looking changes can cancel the entire event.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="constraint-solving" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Constraint Satisfaction</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who can teach at the same time?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>When does a period lose its last support?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How do we undo a failed booking?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Which class should choose first?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Why can two classes reserve two periods?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What is the cost of pleasing a tutor?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — publish the studio’s open day<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Constraint satisfaction reference sheet</a><a href="glossary_EN.html">Constraint satisfaction glossary</a><a href="mistakes_EN.html">Common mistakes in constraint satisfaction</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#project"><span class="num">1</span><span class="side-t">Read the final brief</span></a><a href="#model"><span class="num">2</span><span class="side-t">Keep the scopes separate</span></a><a href="#audit"><span class="num">3</span><span class="side-t">Compare two independent enumerations</span></a><a href="#deliver"><span class="num">4</span><span class="side-t">Publish the timetable and proof</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Constraint satisfaction reference sheet</a><a href="glossary_EN.html">Constraint satisfaction glossary</a><a href="mistakes_EN.html">Common mistakes in constraint satisfaction</a><a href="constraint-solving-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Constraint Satisfaction · Shared resources and preferences</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — publish the studio’s open day</h1>
+  <p class="module-lead">The gallery and the teaching room share one tutor. Produce a timetable, prove its score and explain how two harmless-looking changes can cancel the entire event.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need Propagation, backtracking, global constraints and penalties from Modules 1–6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Translate a booking brief into domains and separate constraint scopes</li><li>Build a solver and audit every solution with a second representation</li><li>Explain infeasibility and give a minimal repair for a changed request</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Read the final brief</h2></div>
+<p>The open day is a new instance with four numbered periods. The <strong>teaching room</strong> hosts one demonstration each of folding A, binding B, marbling C and stamping D. They each take a whole period and the room holds one class at a time. The <strong>gallery</strong> hosts one exhibition E lasting one period. The folding group must attend A, B and E in that strict order. Its members need no free period between sessions. The stamping tutor also presents the exhibition. C has its own tutor and visitors and may coincide with E. No other conflict applies.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Available periods</th>
+<th>Preferred period</th>
+<th>Points if missed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1, 2, 3</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1, 2, 3</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>C</td>
+<td>1, 2, 3, 4</td>
+<td>None</td>
+<td>0</td>
+</tr>
+<tr>
+<td>D</td>
+<td>1, 2, 3, 4</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>E</td>
+<td>3, 4</td>
+<td>3</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before reading the solution, prepare a room-by-period timetable and a penalty breakdown. Include every tied optimum. Then test two changes separately and together. In the first, C’s tutor must leave after period 3. In the second, the gallery is available only in period 4. For each version record the number of feasible schedules. If there are none, give an explanation that the organiser can check by hand.</p>
+<span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Keep the scopes separate</h2></div>
+<p>Put <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">AllDifferent</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>A</mi><mo separator="true">,</mo><mi>B</mi><mo separator="true">,</mo><mi>C</mi><mo separator="true">,</mo><mi>D</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{AllDifferent}(A,B,C,D)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">AllDifferent</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mclose">)</span></span></span></span> on the teaching room. Add <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>&lt;</mo><mi>B</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">A&lt;B\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>&lt;</mo><mi>E</mi></mrow><annotation encoding="application/x-tex">B&lt;E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo mathvariant="normal">≠</mo><mi>E</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">D\ne E\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The last rule concerns the shared tutor. Adding E to the room constraint would demand five different periods. Omitting the tutor rule would wrongly permit D to overlap the exhibition. Try to reject the tuple <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,2,4,3,3)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span> for precisely that reason. All tuples in this lesson use the order A, B, C, D, E.</p>
+<p>For a tiny instance we can store allowed tuples for each rule separately. A revision keeps rows consistent with the current domains, then projects the surviving rows onto each variable in that rule. Repeat sweeps until no domain changes. Split a nonsingleton domain of minimum size and repeat propagation for each choice. We need counts of <strong>all</strong> feasible schedules, so postpone ranking until enumeration finishes.</p>
+<span class="section-anchor" id="audit"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Compare two independent enumerations</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Audit the full set before reporting a winner</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations, product
+
+slots = range(1, 5)
+before = [(i, j) for i in slots for j in slots if i &lt; j]
+tables = [('ABCD', list(permutations(slots))), ('AB', before), ('BE', before),
+          ('DE', list(permutations(slots, 2)))]
+
+def solve(dom):
+    while True:
+        changed = False
+        for scope, allowed in tables:
+            live = [row for row in allowed
+                    if all(v in dom[x] for x, v in zip(scope, row))]
+            if not live:
+                return
+            for i, x in enumerate(scope):
+                kept = {row[i] for row in live}
+                if kept != dom[x]:
+                    dom[x] = kept
+                    changed = True
+        if not changed:
+            break
+    free = [x for x in dom if len(dom[x]) &gt; 1]
+    if not free:
+        yield tuple(next(iter(dom[x])) for x in 'ABCDE')
+        return
+    x = min(free, key=lambda y: (len(dom[y]), y))
+    for v in sorted(dom[x]):
+        yield from solve({**dom, x: {v}})
+
+def points(row):
+    wishes = [(1, 2), (2, 1), (None, 0), (3, 3), (3, 1)]
+    return sum(w for v, (goal, w) in zip(row, wishes) if v != goal)
+
+def review(last_c, first_e):
+    domains = dict(A={1,2,3}, B={1,2,3}, C=set(range(1, last_c+1)),
+                   D=set(slots), E=set(range(first_e, 5)))
+    found = list(solve(domains))
+    audit = {}
+    for a,b,c,d,e in product(slots, repeat=5):
+        if not (a &lt; b &lt; e and c &lt;= last_c and e &gt;= first_e and d != e):
+            continue
+        if sorted((a,b,c,d)) != list(slots):
+            continue
+        audit[a,b,c,d,e] = 2*(a != 1) + (b != 2) + 3*(d != 3) + (e != 3)
+    assert len(found) == len(audit)
+    assert {row: points(row) for row in found} == audit
+    if not found:
+        return 0, None, []
+    best = min(map(points, found))
+    return len(found), best, sorted(row for row in found if points(row) == best)
+
+for limits in [(4,3), (3,3), (4,4), (3,4)]:
+    print(limits, review(*limits))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations, product
+
+slots = <span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">5</span>)
+before = [(i, j) <span class="py-kw">for</span> i <span class="py-kw">in</span> slots <span class="py-kw">for</span> j <span class="py-kw">in</span> slots <span class="py-kw">if</span> i &lt; j]
+tables = [(<span class="py-str">'ABCD'</span>, <span class="py-bi">list</span>(<span class="py-fn">permutations</span>(slots))), (<span class="py-str">'AB'</span>, before), (<span class="py-str">'BE'</span>, before),
+          (<span class="py-str">'DE'</span>, <span class="py-bi">list</span>(<span class="py-fn">permutations</span>(slots, <span class="py-num">2</span>)))]
+
+<span class="py-kw">def</span> <span class="py-def">solve</span>(dom):
+    <span class="py-kw">while</span> <span class="py-kw">True</span>:
+        changed = <span class="py-kw">False</span>
+        <span class="py-kw">for</span> scope, allowed <span class="py-kw">in</span> tables:
+            live = [row <span class="py-kw">for</span> row <span class="py-kw">in</span> allowed
+                    <span class="py-kw">if</span> <span class="py-bi">all</span>(v <span class="py-kw">in</span> dom[x] <span class="py-kw">for</span> x, v <span class="py-kw">in</span> <span class="py-bi">zip</span>(scope, row))]
+            <span class="py-kw">if</span> <span class="py-kw">not</span> live:
+                <span class="py-kw">return</span>
+            <span class="py-kw">for</span> i, x <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(scope):
+                kept = {row[i] <span class="py-kw">for</span> row <span class="py-kw">in</span> live}
+                <span class="py-kw">if</span> kept != dom[x]:
+                    dom[x] = kept
+                    changed = <span class="py-kw">True</span>
+        <span class="py-kw">if</span> <span class="py-kw">not</span> changed:
+            <span class="py-kw">break</span>
+    free = [x <span class="py-kw">for</span> x <span class="py-kw">in</span> dom <span class="py-kw">if</span> <span class="py-bi">len</span>(dom[x]) &gt; <span class="py-num">1</span>]
+    <span class="py-kw">if</span> <span class="py-kw">not</span> free:
+        <span class="py-kw">yield</span> <span class="py-bi">tuple</span>(<span class="py-bi">next</span>(<span class="py-bi">iter</span>(dom[x])) <span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-str">'ABCDE'</span>)
+        <span class="py-kw">return</span>
+    x = <span class="py-bi">min</span>(free, key=<span class="py-kw">lambda</span> y: (<span class="py-bi">len</span>(dom[y]), y))
+    <span class="py-kw">for</span> v <span class="py-kw">in</span> <span class="py-bi">sorted</span>(dom[x]):
+        <span class="py-kw">yield</span> <span class="py-kw">from</span> <span class="py-fn">solve</span>({**dom, x: {v}})
+
+<span class="py-kw">def</span> <span class="py-def">points</span>(row):
+    wishes = [(<span class="py-num">1</span>, <span class="py-num">2</span>), (<span class="py-num">2</span>, <span class="py-num">1</span>), (<span class="py-kw">None</span>, <span class="py-num">0</span>), (<span class="py-num">3</span>, <span class="py-num">3</span>), (<span class="py-num">3</span>, <span class="py-num">1</span>)]
+    <span class="py-kw">return</span> <span class="py-bi">sum</span>(w <span class="py-kw">for</span> v, (goal, w) <span class="py-kw">in</span> <span class="py-bi">zip</span>(row, wishes) <span class="py-kw">if</span> v != goal)
+
+<span class="py-kw">def</span> <span class="py-def">review</span>(last_c, first_e):
+    domains = <span class="py-bi">dict</span>(A={<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">3</span>}, B={<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">3</span>}, C=<span class="py-bi">set</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>, last_c+<span class="py-num">1</span>)),
+                   D=<span class="py-bi">set</span>(slots), E=<span class="py-bi">set</span>(<span class="py-bi">range</span>(first_e, <span class="py-num">5</span>)))
+    found = <span class="py-bi">list</span>(<span class="py-fn">solve</span>(domains))
+    audit = {}
+    <span class="py-kw">for</span> a,b,c,d,e <span class="py-kw">in</span> <span class="py-fn">product</span>(slots, repeat=<span class="py-num">5</span>):
+        <span class="py-kw">if</span> <span class="py-kw">not</span> (a &lt; b &lt; e <span class="py-kw">and</span> c &lt;= last_c <span class="py-kw">and</span> e &gt;= first_e <span class="py-kw">and</span> d != e):
+            <span class="py-kw">continue</span>
+        <span class="py-kw">if</span> <span class="py-bi">sorted</span>((a,b,c,d)) != <span class="py-bi">list</span>(slots):
+            <span class="py-kw">continue</span>
+        audit[a,b,c,d,e] = <span class="py-num">2</span>*(a != <span class="py-num">1</span>) + (b != <span class="py-num">2</span>) + <span class="py-num">3</span>*(d != <span class="py-num">3</span>) + (e != <span class="py-num">3</span>)
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(found) == <span class="py-bi">len</span>(audit)
+    <span class="py-kw">assert</span> {row: <span class="py-fn">points</span>(row) <span class="py-kw">for</span> row <span class="py-kw">in</span> found} == audit
+    <span class="py-kw">if</span> <span class="py-kw">not</span> found:
+        <span class="py-kw">return</span> <span class="py-num">0</span>, <span class="py-kw">None</span>, []
+    best = <span class="py-bi">min</span>(<span class="py-bi">map</span>(points, found))
+    <span class="py-kw">return</span> <span class="py-bi">len</span>(found), best, <span class="py-bi">sorted</span>(row <span class="py-kw">for</span> row <span class="py-kw">in</span> found <span class="py-kw">if</span> <span class="py-fn">points</span>(row) == best)
+
+<span class="py-kw">for</span> limits <span class="py-kw">in</span> [(<span class="py-num">4</span>,<span class="py-num">3</span>), (<span class="py-num">3</span>,<span class="py-num">3</span>), (<span class="py-num">4</span>,<span class="py-num">4</span>), (<span class="py-num">3</span>,<span class="py-num">4</span>)]:
+    <span class="py-bi">print</span>(limits, <span class="py-fn">review</span>(*limits))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(4, 3) (4, 1, [(1, 2, 4, 3, 4)])
+(3, 3) (1, 3, [(1, 2, 3, 4, 3)])
+(4, 4) (3, 1, [(1, 2, 4, 3, 4)])
+(3, 4) (0, None, [])</code></pre></div>
+<p>Each line starts with C’s last and E’s first available period. The result gives the solution count, best score and all winners. The audit loops over <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>4</mn><mn>5</mn></msup><mo>=</mo><mn>1024</mn></mrow><annotation encoding="application/x-tex">4^5=1024</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1024</span></span></span></span> assignments and tests room occupancy by sorting. Strict order with E at most 4 automatically keeps A and B out of period 4. Comparing both the dictionary and the count catches duplicate emissions as well as missing rows and scoring mistakes.</p>
+</div>
+<span class="section-anchor" id="deliver"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Publish the timetable and proof</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Room</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Teaching room</td>
+<td>A</td>
+<td>B</td>
+<td>D</td>
+<td>C</td>
+</tr>
+<tr>
+<td>Gallery</td>
+<td>Free</td>
+<td>Free</td>
+<td>Free</td>
+<td>E</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only E misses its preference, costing one point. A zero-point schedule would require both D and E in period 3, impossible for their shared tutor. This proves optimality independently of the enumeration. At cost one, D must still take 3, forcing E to 4. All other preferences must then hold. The remaining room cell is C’s, proving uniqueness.</p>
+<p>At the exhibition time the teaching room always contains one class. A and B are already over. D’s tutor is in the gallery. Hence <strong>C and E must coincide</strong>. The two changes together make this impossible. Restoring either C’s period 4 or the gallery’s period 3 suffices, as the two middle trials demonstrate. Report both repairs with their scores. The organiser can decide which single availability restriction to revisit.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Check a near miss</span></div>
+<p>Why should the audit reject <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,2,4,3,3)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span> even though the preferences are all met?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The teaching room order is valid and the group attends in sequence. But D and E both require the stamping tutor in period 3, breaking <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo mathvariant="normal">≠</mo><mi>E</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">D\ne E\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A zero score cannot repair that collision.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Count without a program</span></div>
+<p>Derive the original number of solutions from the exhibition period alone.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>When E is 3, A and B must be 1 and 2 in that order. When E is 4, choose two of the three earlier periods and put the smaller first. In both cases C takes E’s time and D the leftover time. This gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1+3=4\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Reprice the exhibition</span></div>
+<p>In the original brief raise E’s penalty from 1 to 3. What is the best score now and which schedules attain it?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>At least one of D and E must miss period 3, costing at least three points. A and B must get their preferred times to attain that bound. The schedules <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,2,4,3,4)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mclose">)</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,2,3,4,3)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span> both do so. Every other row adds a penalty for B.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why leave E outside the room constraint?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It takes no time.</button></li><li><button type="button" class="quiz-opt" data-i="1">It uses the gallery.</button></li><li><button type="button" class="quiz-opt" data-i="2">It has no tutor.</button></li></ol><div class="quiz-expl" hidden>The gallery is separate, while the tutor still needs a conflict rule.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What proves that one point is optimal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A one-point witness and a conflict ruling out zero</button></li><li><button type="button" class="quiz-opt" data-i="1">The order in which the solver branches</button></li><li><button type="button" class="quiz-opt" data-i="2">One successful run with no comparison</button></li></ol><div class="quiz-expl" hidden>The witness and lower bound agree.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why do the two changes fail together?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The exhibition needs the teaching room.</button></li><li><button type="button" class="quiz-opt" data-i="1">All missed preferences become forbidden.</button></li><li><button type="button" class="quiz-opt" data-i="2">C must run during E but loses that period.</button></li></ol><div class="quiz-expl" hidden>The other three teaching-room classes are excluded from E’s period.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">What is the cost of pleasing a tutor?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,144 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Build an index that remembers positions · Information Retrieval</title>
+  <meta name="description" content="A technician wants to find the words rain owl next to one another. Scanning every description answers the question once. Build something the next query can reuse.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="information-retrieval" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Information Retrieval</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 2 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What should the search return?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html" class="active"><span class="dd-n">2</span>Build an index that remembers positions<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Why does the roof come first?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Control repetition with BM25<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Retrieve by meaning and combine the lists<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Measure what the listener finds<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the archive switch?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_02_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#postings"><span class="num">1</span><span class="side-t">Read the collection backwards</span></a><a href="#merge"><span class="num">2</span><span class="side-t">Intersect the lists by hand</span></a><a href="#offsets"><span class="num">3</span><span class="side-t">Check the next position</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="information-retrieval-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Information Retrieval · Documents and exact matches</div>
+  <h1 class="module-title"><span class="title-n">Module 2</span>Build an index that remembers positions</h1>
+  <p class="module-lead">A technician wants to find the words rain owl next to one another. Scanning every description answers the question once. Build something the next query can reuse.</p><div class="hero-chips"><span class="chip chip-time">40 min</span><span class="chip chip-needs">You need Module 1 and ordered lists</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Invert the mapping from documents to terms</li><li>Prove when it is safe to advance a pointer</li><li>Use offsets to distinguish order from co-occurrence</li></ul></section>
+  <div class="content"><span class="section-anchor" id="postings"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Read the collection backwards</h2></div>
+<p>For each term, make a sorted list of document identifiers. Each entry, called a posting, also records the zero-based positions of that term in this document. Each document occurs once in a term’s list, even when the term occurs three times. Together the dictionary and lists form an <strong>inverted index</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Postings with positions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rain</code></td>
+<td><code>A[3] B[0,1,2] C[3] E[0]</code></td>
+</tr>
+<tr>
+<td><code>owl</code></td>
+<td><code>A[0] C[0] D[1] E[1]</code></td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="merge"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Intersect the lists by hand</h2></div>
+<p>Start at A on both lists. Emit A and advance both pointers. Now B faces C. Every remaining ID on the second list is at least C, so B cannot match. Advance the first pointer. C matches, then E faces D. Advance the second pointer to E and emit the final match.</p>
+<p>At each comparison at least one pointer advances. For lists of lengths <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo separator="true">,</mo><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">m,n\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">m</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the merge takes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(m+n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> comparisons or fewer. This bound covers the document intersection. Checking positions takes additional work that depends on the number of occurrences in the shared documents.</p>
+<span class="section-anchor" id="offsets"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Check the next position</h2></div>
+<p>To match <code>rain owl</code>, find a rain position <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> with an owl at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> in the same document. A and C both have the owl first. E alone has the required adjacency. Compare the <a href="https://web.stanford.edu/class/cs276/19handouts/lecture2-intro-boolean-1per.pdf" target="_blank" rel="noopener">Stanford lecture on positional indexes (PDF)</a>.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Build once and issue two phrase queries</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="docs = dict(A=&quot;owl calls after rain&quot;, B=&quot;rain rain rain on roof&quot;,
+            C=&quot;owl call in rain&quot;, D=&quot;barn owl field guide&quot;,
+            E=&quot;rain owl recorder test&quot;, F=&quot;tawny hoot in drizzle&quot;)
+index = {}
+for doc in sorted(docs):
+    for pos, term in enumerate(docs[doc].split()):
+        index.setdefault(term, {}).setdefault(doc, []).append(pos)
+
+def common(a, b):
+    i = j = 0
+    while i &lt; len(a) and j &lt; len(b):
+        if a[i] == b[j]:
+            yield a[i]
+            i += 1
+            j += 1
+        elif a[i] &lt; b[j]:
+            i += 1
+        else:
+            j += 1
+
+def phrase(x, y):
+    left, right = index.get(x, {}), index.get(y, {})
+    for d in common(list(left), list(right)):
+        ends = set(right[d])
+        if any(p+1 in ends for p in left[d]):
+            yield d
+
+print(list(phrase(&quot;rain&quot;, &quot;owl&quot;)))
+print(list(phrase(&quot;rain&quot;, &quot;rain&quot;)))
+assert list(phrase(&quot;rain&quot;, &quot;rain&quot;)) == [&quot;B&quot;]
+assert not list(phrase(&quot;missing&quot;, &quot;owl&quot;))">Copy</button></div><pre class="pycode-body"><code>docs = <span class="py-bi">dict</span>(A=<span class="py-str">&quot;owl calls after rain&quot;</span>, B=<span class="py-str">&quot;rain rain rain on roof&quot;</span>,
+            C=<span class="py-str">&quot;owl call in rain&quot;</span>, D=<span class="py-str">&quot;barn owl field guide&quot;</span>,
+            E=<span class="py-str">&quot;rain owl recorder test&quot;</span>, F=<span class="py-str">&quot;tawny hoot in drizzle&quot;</span>)
+index = {}
+<span class="py-kw">for</span> doc <span class="py-kw">in</span> <span class="py-bi">sorted</span>(docs):
+    <span class="py-kw">for</span> pos, term <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(docs[doc].<span class="py-fn">split</span>()):
+        index.<span class="py-fn">setdefault</span>(term, {}).<span class="py-fn">setdefault</span>(doc, []).<span class="py-fn">append</span>(pos)
+
+<span class="py-kw">def</span> <span class="py-def">common</span>(a, b):
+    i = j = <span class="py-num">0</span>
+    <span class="py-kw">while</span> i &lt; <span class="py-bi">len</span>(a) <span class="py-kw">and</span> j &lt; <span class="py-bi">len</span>(b):
+        <span class="py-kw">if</span> a[i] == b[j]:
+            <span class="py-kw">yield</span> a[i]
+            i += <span class="py-num">1</span>
+            j += <span class="py-num">1</span>
+        <span class="py-kw">elif</span> a[i] &lt; b[j]:
+            i += <span class="py-num">1</span>
+        <span class="py-kw">else</span>:
+            j += <span class="py-num">1</span>
+
+<span class="py-kw">def</span> <span class="py-def">phrase</span>(x, y):
+    left, right = index.<span class="py-fn">get</span>(x, {}), index.<span class="py-fn">get</span>(y, {})
+    <span class="py-kw">for</span> d <span class="py-kw">in</span> <span class="py-fn">common</span>(<span class="py-bi">list</span>(left), <span class="py-bi">list</span>(right)):
+        ends = <span class="py-bi">set</span>(right[d])
+        <span class="py-kw">if</span> <span class="py-bi">any</span>(p+<span class="py-num">1</span> <span class="py-kw">in</span> ends <span class="py-kw">for</span> p <span class="py-kw">in</span> left[d]):
+            <span class="py-kw">yield</span> d
+
+<span class="py-bi">print</span>(<span class="py-bi">list</span>(<span class="py-fn">phrase</span>(<span class="py-str">&quot;rain&quot;</span>, <span class="py-str">&quot;owl&quot;</span>)))
+<span class="py-bi">print</span>(<span class="py-bi">list</span>(<span class="py-fn">phrase</span>(<span class="py-str">&quot;rain&quot;</span>, <span class="py-str">&quot;rain&quot;</span>)))
+<span class="py-kw">assert</span> <span class="py-bi">list</span>(<span class="py-fn">phrase</span>(<span class="py-str">&quot;rain&quot;</span>, <span class="py-str">&quot;rain&quot;</span>)) == [<span class="py-str">&quot;B&quot;</span>]
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-bi">list</span>(<span class="py-fn">phrase</span>(<span class="py-str">&quot;missing&quot;</span>, <span class="py-str">&quot;owl&quot;</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>['E']
+['B']</code></pre></div>
+<p>The text is already normalised. Insertion in ID order keeps each dictionary’s keys in the order the merge needs. For B the second query has two matching starts, yet the generator yields one document. A concordance showing each occurrence would instead return both offsets.</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">Exercise 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the comparisons</span></div>
+<p>How many pairs of current IDs are inspected in the first merge?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Five pairs, in order <code>AA BC CC ED EE</code>.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">Exercise 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Remove a common word</span></div>
+<p>Delete <code>in</code> before numbering C. Which new two-word phrase appears?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p><code>call rain</code> becomes adjacent. Retain the original offsets to preserve the gap, and index the missing word too if the user must be able to search for it.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">Exercise 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Extend the phrase</span></div>
+<p>Would finding both adjacent pairs of a three-word phrase in the same document suffice?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>No. <code>a b x b c</code> has both pairs but lacks <code>a b c</code>. Check positions <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo separator="true">,</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mi>p</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">p,p+1,p+2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> for a common start.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>How many postings does rain have?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">6</button></li><li><button type="button" class="quiz-opt" data-i="1">3</button></li><li><button type="button" class="quiz-opt" data-i="2">4</button></li></ol><div class="quiz-expl" hidden>Count documents with the term.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which property justifies discarding the smaller unmatched ID?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Descriptions have equal length.</button></li><li><button type="button" class="quiz-opt" data-i="1">Both lists use the same ascending order.</button></li><li><button type="button" class="quiz-opt" data-i="2">The term is rare.</button></li></ol><div class="quiz-expl" hidden>The opposite pointer cannot return to a smaller ID.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Where does the phrase rain rain start in B?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0 and 1</button></li><li><button type="button" class="quiz-opt" data-i="1">Only 0</button></li><li><button type="button" class="quiz-opt" data-i="2">Only 2</button></li></ol><div class="quiz-expl" hidden>The two occurrences overlap.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">What should the search return?</span></a>
+  <a class="mnav next" href="module_03_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Why does the roof come first?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

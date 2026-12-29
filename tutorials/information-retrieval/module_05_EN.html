@@ -1,0 +1,152 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Retrieve by meaning and combine the lists · Information Retrieval</title>
+  <meta name="description" content="F has the right sound and none of the query words. Give it a second way to enter the results, then work out which clip loses a place.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="information-retrieval" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Information Retrieval</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What should the search return?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Build an index that remembers positions<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Why does the roof come first?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Control repetition with BM25<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Retrieve by meaning and combine the lists<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Measure what the listener finds<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the archive switch?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#space"><span class="num">1</span><span class="side-t">Make a second representation</span></a><a href="#fusion"><span class="num">2</span><span class="side-t">Compare positions on the same scale</span></a><a href="#window"><span class="num">3</span><span class="side-t">Separate candidate errors from ordering errors</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="information-retrieval-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Information Retrieval · Scoring and combining evidence</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Retrieve by meaning and combine the lists</h1>
+  <p class="module-lead">F has the right sound and none of the query words. Give it a second way to enter the results, then work out which clip loses a place.</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Modules 3–4 and sorting</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Use a shared vector space to generate candidates</li><li>Fuse rankings with reciprocal ranks</li><li>Locate a failure before or after candidate selection</li></ul></section>
+  <div class="content"><span class="section-anchor" id="space"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Make a second representation</h2></div>
+<p>Imagine a catalogue team has assigned two numbers to each description after interpreting its meaning. The axes express evidence for owl sounds and wet weather. These are invented inputs to study ranking. A learned text encoder might supply hundreds of coordinates whose individual meanings are harder to name. Whichever method you use, the query and document vectors must be comparable.</p>
+<p>Use <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q=(1,1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> and the vectors below. The cosine for F is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>5</mn><msqrt><mn>2</mn></msqrt><mo stretchy="false">)</mo><mo>≈</mo><mn>0.990</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">7/(5\sqrt{2})\approx0.990\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1572em;vertical-align:-0.25em;"></span><span class="mord">7/</span><span class="mopen">(</span><span class="mord">5</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.990</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> For A it is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi mathvariant="normal">/</mi><msqrt><mn>26</mn></msqrt><mo>≈</mo><mn>0.981</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">5/\sqrt{26}\approx0.981\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1572em;vertical-align:-0.25em;"></span><span class="mord">5/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">26</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.981</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Even a vector with much smaller coordinates could win by having the same direction as the query. E has no usable vector, so this branch skips it. The lexical branch can still find it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Clip</th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+<th>E</th>
+<th>F</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vector</td>
+<td>(3,2)</td>
+<td>(0,3)</td>
+<td>(2,2)</td>
+<td>(1,0)</td>
+<td>(0,0)</td>
+<td>(4,3)</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="fusion"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Compare positions on the same scale</h2></div>
+<p>A cosine and a BM25 score have different scales. Use <a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion" target="_blank" rel="noopener">reciprocal rank fusion</a> to combine <strong>positions</strong>. Keep three results per branch. In each list where a document appears at rank <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">r\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> starting at one, add <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>k</mi><mo>+</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/(k+r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span></span></span></span> to its total. Missing entries contribute zero. Choose <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> for hand calculation.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Reproduce both candidate windows and their union</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+from math import hypot
+
+vectors = dict(A=(3,2), B=(0,3), C=(2,2), D=(1,0), E=(0,0), F=(4,3))
+cos = {i: (x+y)/(hypot(x,y)*hypot(1,1))
+       for i, (x,y) in vectors.items() if x or y}
+dense = sorted(cos, key=lambda i: (-cos[i], i))
+lexical = list(&quot;ACEBD&quot;)
+
+def combine(lists, depth, k=2):
+    scores = {}
+    for ranking in lists:
+        assert len(set(ranking)) == len(ranking)
+        for r, i in enumerate(ranking[:depth], 1):
+            scores[i] = scores.get(i, 0) + Fraction(1, k+r)
+    return sorted(scores, key=lambda i: (-scores[i], i)), scores
+
+order, scores = combine([lexical, dense], 3)
+print(lexical[:3], dense[:3])
+print([(i, str(scores[i])) for i in order])
+assert order == list(&quot;CAFE&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+<span class="py-kw">from</span> math <span class="py-kw">import</span> hypot
+
+vectors = <span class="py-bi">dict</span>(A=(<span class="py-num">3</span>,<span class="py-num">2</span>), B=(<span class="py-num">0</span>,<span class="py-num">3</span>), C=(<span class="py-num">2</span>,<span class="py-num">2</span>), D=(<span class="py-num">1</span>,<span class="py-num">0</span>), E=(<span class="py-num">0</span>,<span class="py-num">0</span>), F=(<span class="py-num">4</span>,<span class="py-num">3</span>))
+cos = {i: (x+y)/(<span class="py-fn">hypot</span>(x,y)*<span class="py-fn">hypot</span>(<span class="py-num">1</span>,<span class="py-num">1</span>))
+       <span class="py-kw">for</span> i, (x,y) <span class="py-kw">in</span> vectors.<span class="py-fn">items</span>() <span class="py-kw">if</span> x <span class="py-kw">or</span> y}
+dense = <span class="py-bi">sorted</span>(cos, key=<span class="py-kw">lambda</span> i: (-cos[i], i))
+lexical = <span class="py-bi">list</span>(<span class="py-str">&quot;ACEBD&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">combine</span>(lists, depth, k=<span class="py-num">2</span>):
+    scores = {}
+    <span class="py-kw">for</span> ranking <span class="py-kw">in</span> lists:
+        <span class="py-kw">assert</span> <span class="py-bi">len</span>(<span class="py-bi">set</span>(ranking)) == <span class="py-bi">len</span>(ranking)
+        <span class="py-kw">for</span> r, i <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(ranking[:depth], <span class="py-num">1</span>):
+            scores[i] = scores.<span class="py-fn">get</span>(i, <span class="py-num">0</span>) + <span class="py-fn">Fraction</span>(<span class="py-num">1</span>, k+r)
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(scores, key=<span class="py-kw">lambda</span> i: (-scores[i], i)), scores
+
+order, scores = <span class="py-fn">combine</span>([lexical, dense], <span class="py-num">3</span>)
+<span class="py-bi">print</span>(lexical[:<span class="py-num">3</span>], dense[:<span class="py-num">3</span>])
+<span class="py-bi">print</span>([(i, <span class="py-bi">str</span>(scores[i])) <span class="py-kw">for</span> i <span class="py-kw">in</span> order])
+<span class="py-kw">assert</span> order == <span class="py-bi">list</span>(<span class="py-str">&quot;CAFE&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>['A', 'C', 'E'] ['C', 'F', 'A']
+[('C', '7/12'), ('A', '8/15'), ('F', '1/4'), ('E', '1/5')]</code></pre></div>
+<p>C earns <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo>+</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo>=</mo><mn>7</mn><mi mathvariant="normal">/</mi><mn>12</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1/4+1/3=7/12\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/12</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A earns <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo>+</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>5</mn><mo>=</mo><mn>8</mn><mi mathvariant="normal">/</mi><mn>15</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1/3+1/5=8/15\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8/15</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> F’s single second place beats E’s single third place. Those fractions express agreement and position. They do not estimate the probability of relevance.</p>
+</div>
+<span class="section-anchor" id="window"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Separate candidate errors from ordering errors</h2></div>
+<p>Reduce the depth to one. The union now contains A and C only, so a perfect reranker would still miss F. At depth three, inspect the union before tuning fusion. If F enters but appears too late, the second stage has a chance to fix it. If a faster approximate vector search drops F, compare that search with exact cosine on a sample first. Nearest-neighbour agreement measures approximation error. Listening judgements measure usefulness.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Scale a vector</span></div>
+<p>Replace F by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>8</mn><mo separator="true">,</mo><mn>6</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(8,6)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">8</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Does it overtake C?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>No. Both numerator and norm double. C remains aligned with the query.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Change the depth</span></div>
+<p>At depth two, what does A lose and where does it finish?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>It loses <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">1/5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/5</span></span></span></span> from the vector list. Its <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/3</span></span></span></span> still beats F’s <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/4</span></span></span></span> and trails C’s <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi mathvariant="normal">/</mi><mn>12</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">7/12\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/12</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> It stays second.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Tune the constant</span></div>
+<p>Can any positive <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> put F ahead of A at depth three?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>No. A’s first-place contribution alone exceeds F’s only contribution, and A receives a further positive term.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why might F be retrieved by a vector search?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It has the longest description.</button></li><li><button type="button" class="quiz-opt" data-i="1">Its literal term count is highest.</button></li><li><button type="button" class="quiz-opt" data-i="2">Its direction is close to the query.</button></li></ol><div class="quiz-expl" hidden>The two representations capture different evidence.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does a missing branch contribute?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">1</button></li><li><button type="button" class="quiz-opt" data-i="1">0</button></li><li><button type="button" class="quiz-opt" data-i="2"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">1/k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></button></li></ol><div class="quiz-expl" hidden>Only observed ranks contribute.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which measure checks whether a reranker even saw the relevant items?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Recall of the candidate union</button></li><li><button type="button" class="quiz-opt" data-i="1">The biggest cosine</button></li><li><button type="button" class="quiz-opt" data-i="2">Average vector length</button></li></ol><div class="quiz-expl" hidden>Count relevant items available before reranking.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Control repetition with BM25</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Measure what the listener finds</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

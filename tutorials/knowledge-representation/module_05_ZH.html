@@ -1,0 +1,137 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>何时可以把空白当作否定？ · 知识表示与推理</title>
+  <meta name="description" content="一册档案还在誊录，另一册列出了本期所有暂缓刊登的藏品。在这两册中都查不到记录时，编辑该如何分别处理？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="knowledge-representation" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">知识表示与推理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>两幅同名的《晨曦》<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪些结论能从记录中推出？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>推导所有有依据的标签<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>哪家画室把藏品与北区联系起来？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>何时可以把空白当作否定？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>核验证明，质疑解释<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——核查博物馆导览册<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">知识表示与推理速查表</a><a href="glossary_ZH.html">知识表示与推理术语表</a><a href="mistakes_ZH.html">知识表示与推理中的常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#scope"><span class="num">1</span><span class="side-t">两种空白</span></a><a href="#policy"><span class="num">2</span><span class="side-t">暂缓登记改变编辑动作</span></a><a href="#revision"><span class="num">3</span><span class="side-t">比较三份快照</span></a><a href="#monotonic"><span class="num">4</span><span class="side-t">哪些结果可能消失？</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">知识表示与推理速查表</a><a href="glossary_ZH.html">知识表示与推理术语表</a><a href="mistakes_ZH.html">知识表示与推理中的常见错误</a><a href="knowledge-representation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">知识表示与推理 · 规则、关系与例外</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>何时可以把空白当作否定？</h1>
+  <p class="module-lead">一册档案还在誊录，另一册列出了本期所有暂缓刊登的藏品。在这两册中都查不到记录时，编辑该如何分别处理？</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 模块 3 和模块 4 的正规则闭包与连接结果</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>说明一项完整性声明所覆盖的谓词和快照</li><li>区分逻辑上的入选资格和编辑采取的动作</li><li>出现新例外时重新计算决策</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">1</span><h2>两种空白</h2></div>
+<p>画室地址尚未誊录完毕。按<strong>开放世界假设</strong>，缺失的地址为新信息留下了余地。对本课的正事实和规则，最小模型不含 <code>c</code> 的北区关联标签，但也可以有另一个模型，其中风筝画室有北区地址，并由此得到标签。查询结果未知。同理，单凭缺少照片记录也无法确定是否有照片。</p>
+<p>编辑在中午确认本期的<strong>暂缓刊登</strong>登记表完整，涵盖 <code>a</code>、<code>b</code>、<code>c</code> 三件藏品。仅对这一时点、这些编号和这个谓词采用<strong>封闭世界假设</strong>。若表中只有 <code>b</code>，中午决策时可以使用“<code>a</code> 未被暂缓”和“<code>c</code> 未被暂缓”。这项保证不涉及第四件藏品、明天的登记表或画室地址的完整性。</p>
+<p>对象清单有限与事实清单完整是两个不同的约定。知道三件藏品的编号，就能列举每个可能的暂缓项。知道登记表完整，才能由缺项判定哪些暂缓项为假。<a href="https://www.w3.org/TR/owl2-primer/" target="_blank" rel="noopener">万维网联盟的 OWL 2 入门指南</a>介绍了本体中的开放世界推理。本课的小程序另行规定了适用范围和命名方式。</p>
+<span class="section-anchor" id="policy"></span>
+<div class="section-header"><span class="section-num">2</span><h2>暂缓登记改变编辑动作</h2></div>
+<p>回看<a href="module_04_ZH.html#schema">署名连接结果</a>。三件藏品都有照片。<code>a</code> 的署名画室可以证明它与北区有关，策展人另将 <code>b</code> 指定为特选。中午时应用两条资格规则，有依据的入选集合为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false">{</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">E_t=\{a,b\}\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>没有任何一条规则会因暂缓登记而取消入选资格。编辑先计算这个集合，再查登记表，决定哪些条目可以送排。</p>
+<p>若该范围内的暂缓集合 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">H_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 完整，送排队列为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>t</mi></msub><mo>=</mo><msub><mi>E</mi><mi>t</mi></msub><mo>∖</mo><msub><mi>H</mi><mi>t</mi></msub><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">Q_t=E_t\setminus H_t\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>通常符合条件的条目可以送排，暂缓登记是这一操作的<strong>例外</strong>。登记表不完整时，已登记的暂缓项仍须拦下。若已能证明入选资格却查不到暂缓项，应先核实再送排。尚无法证明资格的条目仍待考证。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>按顺序检查，取首个成立的条件</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有暂缓记录</td>
+<td><code>held</code>，暂缓刊登</td>
+</tr>
+<tr>
+<td>资格缺乏依据</td>
+<td><code>research</code>，继续考证</td>
+</tr>
+<tr>
+<td>登记表没有完整性保证</td>
+<td><code>verify</code>，核实暂缓状态</td>
+</tr>
+<tr>
+<td>前面三个条件均不成立</td>
+<td><code>queue</code>，送排</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="revision"></span>
+<div class="section-header"><span class="section-num">3</span><h2>比较三份快照</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">固定资格证据，改变登记表</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="scope = set('abc')
+north, photo, feature = {'a'}, set('abc'), {'b'}
+eligible = (north &amp; photo) | feature
+
+def action(x, holds, complete):
+    if x not in scope or not holds &lt;= scope:
+        raise ValueError('outside snapshot')
+    if x in holds:
+        return 'held'
+    if x not in eligible:
+        return 'research'
+    return 'queue' if complete else 'verify'
+
+for version,holds,complete in [('noon', {'b'}, True),
+                               ('draft', {'b'}, False),
+                               ('update', {'a','b'}, True)]:
+    results = {x:action(x,holds,complete) for x in sorted(scope)}
+    print(version, results)
+    queued = {x for x in results if results[x] == 'queue'}
+    assert queued == (eligible - holds if complete else set())
+assert eligible == {'a','b'}">复制</button></div><pre class="pycode-body"><code>scope = <span class="py-bi">set</span>(<span class="py-str">'abc'</span>)
+north, photo, feature = {<span class="py-str">'a'</span>}, <span class="py-bi">set</span>(<span class="py-str">'abc'</span>), {<span class="py-str">'b'</span>}
+eligible = (north &amp; photo) | feature
+
+<span class="py-kw">def</span> <span class="py-def">action</span>(x, holds, complete):
+    <span class="py-kw">if</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> scope <span class="py-kw">or</span> <span class="py-kw">not</span> holds &lt;= scope:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'outside snapshot'</span>)
+    <span class="py-kw">if</span> x <span class="py-kw">in</span> holds:
+        <span class="py-kw">return</span> <span class="py-str">'held'</span>
+    <span class="py-kw">if</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> eligible:
+        <span class="py-kw">return</span> <span class="py-str">'research'</span>
+    <span class="py-kw">return</span> <span class="py-str">'queue'</span> <span class="py-kw">if</span> complete <span class="py-kw">else</span> <span class="py-str">'verify'</span>
+
+<span class="py-kw">for</span> version,holds,complete <span class="py-kw">in</span> [(<span class="py-str">'noon'</span>, {<span class="py-str">'b'</span>}, <span class="py-kw">True</span>),
+                               (<span class="py-str">'draft'</span>, {<span class="py-str">'b'</span>}, <span class="py-kw">False</span>),
+                               (<span class="py-str">'update'</span>, {<span class="py-str">'a'</span>,<span class="py-str">'b'</span>}, <span class="py-kw">True</span>)]:
+    results = {x:<span class="py-fn">action</span>(x,holds,complete) <span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-bi">sorted</span>(scope)}
+    <span class="py-bi">print</span>(version, results)
+    queued = {x <span class="py-kw">for</span> x <span class="py-kw">in</span> results <span class="py-kw">if</span> results[x] == <span class="py-str">'queue'</span>}
+    <span class="py-kw">assert</span> queued == (eligible - holds <span class="py-kw">if</span> complete <span class="py-kw">else</span> <span class="py-bi">set</span>())
+<span class="py-kw">assert</span> eligible == {<span class="py-str">'a'</span>,<span class="py-str">'b'</span>}</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>noon {'a': 'queue', 'b': 'held', 'c': 'research'}
+draft {'a': 'verify', 'b': 'held', 'c': 'research'}
+update {'a': 'held', 'b': 'held', 'c': 'research'}</code></pre></div>
+<p>草稿是稍后导出的一份覆盖范围待确认的登记表，恰好与中午的内容相同。此时同样的空白会让 <code>a</code> 转入核实环节。更新后的完整登记表又将 <code>a</code> 列为暂缓。三份快照中 <code>b</code> 始终既有资格又被暂缓，馆方也一直无法证明 <code>c</code> 有资格。</p>
+</div>
+<span class="section-anchor" id="monotonic"></span>
+<div class="section-header"><span class="section-num">4</span><h2>哪些结果可能消失？</h2></div>
+<p>从正事实和正规则作出的推导具有<strong>单调性</strong>。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>⊆</mo><msup><mi>F</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">F\subseteq F&#x27;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span> 且正规则不变，从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> 出发的每次推导都可从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">F&#x27;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span> 重放。把缺项作为默认依据的策略对输入记录具有<strong>非单调性</strong>，添加例外可能让送排条目消失。使用已确认完整的登记表时，旧快照及其完整性声明应一起更新。若追加暂缓记录，却同时保留对同一藏品同一时刻的明确否定，就会产生冲突。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">哪些条目可以送排？</span></div>
+<p>中午的登记表完整。编辑解除 <code>b</code> 的暂缓，确认新的空表完整。现在送排哪些条目？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p><code>a</code> 和 <code>b</code> 都有资格依据，也都未被暂缓。<code>c</code> 没有暂缓记录仍然不足以证明它有入选资格。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">只改变一个谓词</span></div>
+<p>保持中午的暂缓登记不变。新记录表明风筝画室位于北区。<code>c</code> 的结果有何变化？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>风筝画室的署名现在能证明北区关联，再加上照片即可证明资格。完整登记表又能排除暂缓，因此 <code>c</code> 从待考证变为与 <code>a</code> 一起送排。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">缩小完整性保证的范围</span></div>
+<p>假设三件藏品的资格均有证明。登记表含 <code>b</code>，但只对 <code>a</code> 和 <code>b</code> 保证完整。分别给出三个动作，并说明为何一个覆盖全表的布尔值会丢失信息。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p><code>a</code> 送排，<code>b</code> 暂缓，<code>c</code> 待核实。全表标为真会让缺乏覆盖保证的 <code>c</code> 通过，标为假又会让 <code>a</code> 多做一次核实。应逐件检查是否处于完整性保证范围内。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>什么依据允许在这里把缺项当作否定？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">档案用字典存储。</button></li><li><button type="button" class="quiz-opt" data-i="1">版画数量少。</button></li><li><button type="button" class="quiz-opt" data-i="2">编辑确认了该谓词在给定范围和快照内记录完整。</button></li></ol><div class="quiz-expl" hidden>这项保证针对特定时点某个关系的覆盖范围。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>按此策略，哪种组合可能出现？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">同一快照中既送排又暂缓</button></li><li><button type="button" class="quiz-opt" data-i="1">有资格且暂缓</button></li><li><button type="button" class="quiz-opt" data-i="2">没有资格依据却送排</button></li></ol><div class="quiz-expl" hidden>暂缓改变编辑动作，原有的资格推导仍可成立。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>为何在检查例外前先计算资格？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这样能保留被拦下藏品的独立资格依据。</button></li><li><button type="button" class="quiz-opt" data-i="1">这样所有缺失地址就都为假了。</button></li><li><button type="button" class="quiz-opt" data-i="2">这样今后的送排队列就具有单调性。</button></li></ol><div class="quiz-expl" hidden>编辑可以分别解释资格依据和暂缓原因。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">哪家画室把藏品与北区联系起来？</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">核验证明，质疑解释</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

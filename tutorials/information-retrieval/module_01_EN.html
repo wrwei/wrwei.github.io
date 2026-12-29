@@ -1,0 +1,140 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>What should the search return? · Information Retrieval</title>
+  <meta name="description" content="A listener types two words into a sound archive. One recording contains both words in its description and no owl at all. A much better recording contains neither word in its description.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="information-retrieval" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Information Retrieval</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>What should the search return?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Build an index that remembers positions<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Why does the roof come first?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Control repetition with BM25<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Retrieve by meaning and combine the lists<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Measure what the listener finds<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the archive switch?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#need"><span class="num">1</span><span class="side-t">Write the listening test first</span></a><a href="#tokens"><span class="num">2</span><span class="side-t">Decide what counts as the same word</span></a><a href="#diagnose"><span class="num">3</span><span class="side-t">Make one change and predict the errors</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="information-retrieval-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Information Retrieval · Documents and exact matches</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>What should the search return?</h1>
+  <p class="module-lead">A listener types two words into a sound archive. One recording contains both words in its description and no owl at all. A much better recording contains neither word in its description.</p><div class="hero-chips"><span class="chip chip-time">35 min</span><span class="chip chip-needs">You need Fractions and Python sets</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Distinguish a need, a query and a judgement</li><li>Apply one text processing rule to documents and queries</li><li>Trace one false match and one miss to their causes</li></ul></section>
+  <div class="content"><span class="section-anchor" id="need"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Write the listening test first</h2></div>
+<p>A radio producer wants <strong>a clip in which an owl can be heard during or just after rain</strong>. Drizzle counts. Her query is <code>rain owl</code>. She wants to play the clip, so one result should identify one recording. For a two-hour tape we might instead return a time span. That would change the set of units to judge and the meaning of a duplicate.</p>
+<p>Here are all six recordings in a fictional collection. The search program sees the ID and the English description only. The last column records an independent listening panel’s decisions. These judgements let us check a search rule without feeding the answers into it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Indexed description</th>
+<th>Listening judgement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>owl calls after rain</code></td>
+<td>Relevant, calls just after the shower, no rain audible</td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>rain rain rain on roof</code></td>
+<td>Irrelevant, roof noise only</td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>owl call in rain</code></td>
+<td>Relevant, both audible</td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>barn owl field guide</code></td>
+<td>Irrelevant, spoken guide</td>
+</tr>
+<tr>
+<td>E</td>
+<td><code>rain owl recorder test</code></td>
+<td>Irrelevant, technician says the words</td>
+</tr>
+<tr>
+<td>F</td>
+<td><code>tawny hoot in drizzle</code></td>
+<td>Relevant, a tawny owl in light rain</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="tokens"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Decide what counts as the same word</h2></div>
+<p>For this controlled vocabulary, fold case and take each maximal run of the letters a through z. The query <code>Rain, OWL!</code> yields the same two terms. Keep <code>call</code> and <code>calls</code> distinct for now. Splitting, folding and reducing word variants each change which distinctions the index retains. Chapter 2 of <a href="https://www.cambridge.org/highereducation/books/introduction-to-information-retrieval/669D108D20F556C5C30957D63B5AB65C" target="_blank" rel="noopener">Introduction to Information Retrieval</a> discusses these choices.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Require every query term</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import re
+
+docs = dict(A=&quot;owl calls after rain&quot;, B=&quot;rain rain rain on roof&quot;,
+            C=&quot;owl call in rain&quot;, D=&quot;barn owl field guide&quot;,
+            E=&quot;rain owl recorder test&quot;, F=&quot;tawny hoot in drizzle&quot;)
+
+def terms(s):
+    return re.findall(&quot;[a-z]+&quot;, s.casefold())
+
+q = set(terms(&quot;Rain, OWL!&quot;))
+if not q:
+    raise ValueError(&quot;Empty query after analysis&quot;)
+found = {i for i, s in docs.items() if q &lt;= set(terms(s))}
+relevant = set(&quot;ACF&quot;)
+print(sorted(found), sorted(found - relevant), sorted(relevant - found))
+print(len(found &amp; relevant), len(found), len(relevant))
+assert found == set(&quot;ACE&quot;)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> re
+
+docs = <span class="py-bi">dict</span>(A=<span class="py-str">&quot;owl calls after rain&quot;</span>, B=<span class="py-str">&quot;rain rain rain on roof&quot;</span>,
+            C=<span class="py-str">&quot;owl call in rain&quot;</span>, D=<span class="py-str">&quot;barn owl field guide&quot;</span>,
+            E=<span class="py-str">&quot;rain owl recorder test&quot;</span>, F=<span class="py-str">&quot;tawny hoot in drizzle&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">terms</span>(s):
+    <span class="py-kw">return</span> re.<span class="py-fn">findall</span>(<span class="py-str">&quot;[a-z]+&quot;</span>, s.<span class="py-fn">casefold</span>())
+
+q = <span class="py-bi">set</span>(<span class="py-fn">terms</span>(<span class="py-str">&quot;Rain, OWL!&quot;</span>))
+<span class="py-kw">if</span> <span class="py-kw">not</span> q:
+    <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;Empty query after analysis&quot;</span>)
+found = {i <span class="py-kw">for</span> i, s <span class="py-kw">in</span> docs.<span class="py-fn">items</span>() <span class="py-kw">if</span> q &lt;= <span class="py-bi">set</span>(<span class="py-fn">terms</span>(s))}
+relevant = <span class="py-bi">set</span>(<span class="py-str">&quot;ACF&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(found), <span class="py-bi">sorted</span>(found - relevant), <span class="py-bi">sorted</span>(relevant - found))
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(found &amp; relevant), <span class="py-bi">len</span>(found), <span class="py-bi">len</span>(relevant))
+<span class="py-kw">assert</span> found == <span class="py-bi">set</span>(<span class="py-str">&quot;ACE&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>['A', 'C', 'E'] ['E'] ['F']
+2 3 3</code></pre></div>
+<p>The first line gives results, false matches and misses, in that order. The second counts useful results, returned clips and relevant clips. <strong>Precision</strong> divides the first count by the second, <strong>recall</strong> by the third. Both are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2/3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span></span></span></span> here. A set loses order and repetition. This rule gives no extra credit to B for repeating a word.</p>
+</div>
+<span class="section-anchor" id="diagnose"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Make one change and predict the errors</h2></div>
+<p>Accepting <strong>either</strong> term adds B and D. Precision falls to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2/5\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/5</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Recall stays at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2/3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span></span></span></span> because F uses different vocabulary for both concepts. A new ranker operating on just these five candidates has no opportunity to place F first. We will revisit that constraint in Module 5.</p>
+<p>Try the query “雨中鸮鸣”. The demonstration analyser discards every character. Detect the empty result before testing inclusion, since the empty set is a subset of every set. A Chinese-language collection needs a different analyser, perhaps overlapping pairs of characters. Searching the English descriptions in Chinese would also require a bridge between languages.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the terms</span></div>
+<p>How many occurrences and how many distinct words does B contribute?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Five occurrences and three distinct words. The first three occurrences collapse into a single set member.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A different need</span></div>
+<p>A producer now wants spoken examples of the exact words in the query. Should E keep its old label?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>E is a positive example for this new need. Keep the old judgement with the original task and assess each clip again for the new one.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Recover the missing clip</span></div>
+<p>Require one of <code>rain</code> and <code>drizzle</code> together with one of <code>owl</code> and <code>hoot</code>. What changes?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>F joins A, C and E. Precision becomes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/4</span></span></span></span> and recall reaches one. A car horn might also hoot. Test the expansion on more queries before adopting it.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which object is judged here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An isolated word</button></li><li><button type="button" class="quiz-opt" data-i="1">A recording for a particular need</button></li><li><button type="button" class="quiz-opt" data-i="2">An analyser’s running time</button></li></ol><div class="quiz-expl" hidden>Listeners check entire clips against the stated task.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which clip is missed even with either term allowed?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">F</button></li><li><button type="button" class="quiz-opt" data-i="1">C</button></li><li><button type="button" class="quiz-opt" data-i="2">A</button></li></ol><div class="quiz-expl" hidden>Neither term appears in its description.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does a high recall guarantee on a fully judged set with relevant items?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Most returned items are useful.</button></li><li><button type="button" class="quiz-opt" data-i="1">The first result is relevant.</button></li><li><button type="button" class="quiz-opt" data-i="2">A large share of relevant items is returned.</button></li></ol><div class="quiz-expl" hidden>The denominator includes every relevant item.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Information Retrieval</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Build an index that remembers positions</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

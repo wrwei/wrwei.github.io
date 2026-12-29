@@ -1,0 +1,184 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目——核查博物馆导览册 · 知识表示与推理</title>
+  <meta name="description" content="排版员收到两条题为《晨曦》的记录，却找不到《渡口》。判断哪件藏品可以送排、哪件应暂缓、哪件仍需补充证据。让编辑能逐一核验每个决定。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="knowledge-representation" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">知识表示与推理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>两幅同名的《晨曦》<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪些结论能从记录中推出？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>推导所有有依据的标签<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>哪家画室把藏品与北区联系起来？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>何时可以把空白当作否定？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>核验证明，质疑解释<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目——核查博物馆导览册<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">知识表示与推理速查表</a><a href="glossary_ZH.html">知识表示与推理术语表</a><a href="mistakes_ZH.html">知识表示与推理中的常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#project"><span class="num">1</span><span class="side-t">给编辑一份可核验的交接记录</span></a><a href="#independent"><span class="num">2</span><span class="side-t">用另一种方法核对结果</span></a><a href="#handover"><span class="num">3</span><span class="side-t">从编辑的角度阅读报告</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">知识表示与推理速查表</a><a href="glossary_ZH.html">知识表示与推理术语表</a><a href="mistakes_ZH.html">知识表示与推理中的常见错误</a><a href="knowledge-representation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">知识表示与推理 · 证据与独立核验</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目——核查博物馆导览册</h1>
+  <p class="module-lead">排版员收到两条题为《晨曦》的记录，却找不到《渡口》。判断哪件藏品可以送排、哪件应暂缓、哪件仍需补充证据。让编辑能逐一核验每个决定。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 模块 4 至 6 的类型化连接、暂缓登记与反模型</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>按藏品编号给出决定及其依据</li><li>独立枚举模型，核验有依据的结论</li><li>重放见证和登记表覆盖范围的变化</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>给编辑一份可核验的交接记录</h2></div>
+<p>固定快照 V1。采用<a href="module_04_ZH.html#schema">两册档案</a>中的三个藏品编号、四条署名、三个地址和三张照片。只有 <code>b</code> 有特选记录。中午的暂缓登记表列出 <code>b</code>，并对三个编号都保证完整。署名已去重，请保留<a href="module_01_ZH.html#objects">原始资料卡</a>，以解释为什么两张芦苇画室的卡片只算一条署名。本项目所有记录和规则只描述这一虚构版本。</p>
+<p>用三条正规则。署名和北区地址中的画室编号相同，就能推出北区关联。有北区关联且有照片，即可推出入选资格。特选作品也有资格。项目不使用模块 3 的两个索引标签，也没有直接断言北区关联或入选资格的其他事实。先收集正向证据，再应用<a href="module_05_ZH.html#policy">四种编辑动作</a>。</p>
+<p>运行程序前，先为每个编号写一行。列出常规途径下每个不同的画室见证，以及可能存在的特选证据。入选资格的判定和编辑动作分列。若结果未知，给出两个答案不同的模型。然后预测撤回一条北区地址、撤回两条北区地址分别会怎样改变报告。</p>
+<span class="section-anchor" id="independent"></span>
+<div class="section-header"><span class="section-num">2</span><h2>用另一种方法核对结果</h2></div>
+<p>报告生成程序遍历已记录的署名并查找地址。独立核验程序则枚举三个北区标签和三个资格标记的全部 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>6</mn></msup><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">2^6=64</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">64</span></span></span></span> 种赋值，在完整的类型化论域上逐条检验规则。某件藏品在所有保留的赋值中都有资格，当且仅当其编号属于这些资格集合的交集。求交集前先确认至少存在一个模型。</p>
+<p>为什么回答开放世界问题时，核验程序可以只保留输入档案中已记录的行？对于任何另含署名、地址、照片或特选记录的模型，删掉额外的输入行，保留其标签和资格取值，结果仍是模型。这些输入只出现在正前提中，删除它们不会增加必须满足的结论。反过来，只保留已记录输入也符合约定。若某条规则能够推出新的输入行，或要求某行缺失，就要重新检验这段论证。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用全部 64 种赋值核对证据报告</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+ids = 'abc'
+studios = {'reed','lark','heron','kite'}
+made = {('a','reed'), ('a','lark'), ('b','heron'), ('c','kite')}
+addresses = {('reed','north'), ('lark','north'), ('heron','south')}
+photos, features = set('abc'), {'b'}
+subsets = [{x for x,bit in zip(ids,bits) if bit}
+           for bits in product([0,1], repeat=len(ids))]
+
+def model(based, north, eligible):
+    for x,s in product(ids,studios):
+        if (x,s) in made and (s,'north') in based and x not in north:
+            return False
+    for x in ids:
+        if x in north and x in photos and x not in eligible:
+            return False
+        if x in features and x not in eligible:
+            return False
+    return True
+
+def report(based, holds, covered):
+    assert holds &lt;= set(ids) and covered &lt;= set(ids)
+    assert all(s in studios and d in {'north','south'} for s,d in based)
+    reasons = {x:[] for x in ids}
+    for x,s in sorted(made):
+        if (s,'north') in based and x in photos:
+            reasons[x].append('photo+' + s)
+    for x in features:
+        reasons[x].append('feature')
+
+    answers = [e for n,e in product(subsets, repeat=2) if model(based,n,e)]
+    assert answers
+    supported = {x for x in ids if reasons[x]}
+    assert supported == set.intersection(*answers)
+    rows = {}
+    for x in ids:
+        action = ('held' if x in holds else 'research' if x not in supported
+                  else 'queue' if x in covered else 'verify')
+        rows[x] = (reasons[x], action)
+    queued = {x for x in ids if rows[x][1] == 'queue'}
+    assert queued == (supported &amp; covered) - holds
+    return rows
+
+holds, covered = {'b'}, set(ids)
+first = report(addresses, holds, covered)
+for x in ids:
+    print('V1', x, *first[x])
+once = addresses - {('reed','north')}
+twice = once - {('lark','north')}
+for version,ledger in [('V2',once), ('V3',twice)]:
+    print(version, 'a', *report(ledger,holds,covered)['a'])
+
+assert model(addresses, {'a'}, {'a','b'})
+assert model(addresses, {'a','c'}, set(ids))
+assert report(addresses, holds, {'b','c'})['a'][1] == 'verify'
+assert report(addresses, {'a','b'}, covered)['a'][1] == 'held'">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+ids = <span class="py-str">'abc'</span>
+studios = {<span class="py-str">'reed'</span>,<span class="py-str">'lark'</span>,<span class="py-str">'heron'</span>,<span class="py-str">'kite'</span>}
+made = {(<span class="py-str">'a'</span>,<span class="py-str">'reed'</span>), (<span class="py-str">'a'</span>,<span class="py-str">'lark'</span>), (<span class="py-str">'b'</span>,<span class="py-str">'heron'</span>), (<span class="py-str">'c'</span>,<span class="py-str">'kite'</span>)}
+addresses = {(<span class="py-str">'reed'</span>,<span class="py-str">'north'</span>), (<span class="py-str">'lark'</span>,<span class="py-str">'north'</span>), (<span class="py-str">'heron'</span>,<span class="py-str">'south'</span>)}
+photos, features = <span class="py-bi">set</span>(<span class="py-str">'abc'</span>), {<span class="py-str">'b'</span>}
+subsets = [{x <span class="py-kw">for</span> x,bit <span class="py-kw">in</span> <span class="py-bi">zip</span>(ids,bits) <span class="py-kw">if</span> bit}
+           <span class="py-kw">for</span> bits <span class="py-kw">in</span> <span class="py-fn">product</span>([<span class="py-num">0</span>,<span class="py-num">1</span>], repeat=<span class="py-bi">len</span>(ids))]
+
+<span class="py-kw">def</span> <span class="py-def">model</span>(based, north, eligible):
+    <span class="py-kw">for</span> x,s <span class="py-kw">in</span> <span class="py-fn">product</span>(ids,studios):
+        <span class="py-kw">if</span> (x,s) <span class="py-kw">in</span> made <span class="py-kw">and</span> (s,<span class="py-str">'north'</span>) <span class="py-kw">in</span> based <span class="py-kw">and</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> north:
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">for</span> x <span class="py-kw">in</span> ids:
+        <span class="py-kw">if</span> x <span class="py-kw">in</span> north <span class="py-kw">and</span> x <span class="py-kw">in</span> photos <span class="py-kw">and</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> eligible:
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+        <span class="py-kw">if</span> x <span class="py-kw">in</span> features <span class="py-kw">and</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> eligible:
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">return</span> <span class="py-kw">True</span>
+
+<span class="py-kw">def</span> <span class="py-def">report</span>(based, holds, covered):
+    <span class="py-kw">assert</span> holds &lt;= <span class="py-bi">set</span>(ids) <span class="py-kw">and</span> covered &lt;= <span class="py-bi">set</span>(ids)
+    <span class="py-kw">assert</span> <span class="py-bi">all</span>(s <span class="py-kw">in</span> studios <span class="py-kw">and</span> d <span class="py-kw">in</span> {<span class="py-str">'north'</span>,<span class="py-str">'south'</span>} <span class="py-kw">for</span> s,d <span class="py-kw">in</span> based)
+    reasons = {x:[] <span class="py-kw">for</span> x <span class="py-kw">in</span> ids}
+    <span class="py-kw">for</span> x,s <span class="py-kw">in</span> <span class="py-bi">sorted</span>(made):
+        <span class="py-kw">if</span> (s,<span class="py-str">'north'</span>) <span class="py-kw">in</span> based <span class="py-kw">and</span> x <span class="py-kw">in</span> photos:
+            reasons[x].<span class="py-fn">append</span>(<span class="py-str">'photo+'</span> + s)
+    <span class="py-kw">for</span> x <span class="py-kw">in</span> features:
+        reasons[x].<span class="py-fn">append</span>(<span class="py-str">'feature'</span>)
+
+    answers = [e <span class="py-kw">for</span> n,e <span class="py-kw">in</span> <span class="py-fn">product</span>(subsets, repeat=<span class="py-num">2</span>) <span class="py-kw">if</span> <span class="py-fn">model</span>(based,n,e)]
+    <span class="py-kw">assert</span> answers
+    supported = {x <span class="py-kw">for</span> x <span class="py-kw">in</span> ids <span class="py-kw">if</span> reasons[x]}
+    <span class="py-kw">assert</span> supported == set.<span class="py-fn">intersection</span>(*answers)
+    rows = {}
+    <span class="py-kw">for</span> x <span class="py-kw">in</span> ids:
+        action = (<span class="py-str">'held'</span> <span class="py-kw">if</span> x <span class="py-kw">in</span> holds <span class="py-kw">else</span> <span class="py-str">'research'</span> <span class="py-kw">if</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> supported
+                  <span class="py-kw">else</span> <span class="py-str">'queue'</span> <span class="py-kw">if</span> x <span class="py-kw">in</span> covered <span class="py-kw">else</span> <span class="py-str">'verify'</span>)
+        rows[x] = (reasons[x], action)
+    queued = {x <span class="py-kw">for</span> x <span class="py-kw">in</span> ids <span class="py-kw">if</span> rows[x][<span class="py-num">1</span>] == <span class="py-str">'queue'</span>}
+    <span class="py-kw">assert</span> queued == (supported &amp; covered) - holds
+    <span class="py-kw">return</span> rows
+
+holds, covered = {<span class="py-str">'b'</span>}, <span class="py-bi">set</span>(ids)
+first = <span class="py-fn">report</span>(addresses, holds, covered)
+<span class="py-kw">for</span> x <span class="py-kw">in</span> ids:
+    <span class="py-bi">print</span>(<span class="py-str">'V1'</span>, x, *first[x])
+once = addresses - {(<span class="py-str">'reed'</span>,<span class="py-str">'north'</span>)}
+twice = once - {(<span class="py-str">'lark'</span>,<span class="py-str">'north'</span>)}
+<span class="py-kw">for</span> version,ledger <span class="py-kw">in</span> [(<span class="py-str">'V2'</span>,once), (<span class="py-str">'V3'</span>,twice)]:
+    <span class="py-bi">print</span>(version, <span class="py-str">'a'</span>, *<span class="py-fn">report</span>(ledger,holds,covered)[<span class="py-str">'a'</span>])
+
+<span class="py-kw">assert</span> <span class="py-fn">model</span>(addresses, {<span class="py-str">'a'</span>}, {<span class="py-str">'a'</span>,<span class="py-str">'b'</span>})
+<span class="py-kw">assert</span> <span class="py-fn">model</span>(addresses, {<span class="py-str">'a'</span>,<span class="py-str">'c'</span>}, <span class="py-bi">set</span>(ids))
+<span class="py-kw">assert</span> <span class="py-fn">report</span>(addresses, holds, {<span class="py-str">'b'</span>,<span class="py-str">'c'</span>})[<span class="py-str">'a'</span>][<span class="py-num">1</span>] == <span class="py-str">'verify'</span>
+<span class="py-kw">assert</span> <span class="py-fn">report</span>(addresses, {<span class="py-str">'a'</span>,<span class="py-str">'b'</span>}, covered)[<span class="py-str">'a'</span>][<span class="py-num">1</span>] == <span class="py-str">'held'</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>V1 a ['photo+lark', 'photo+reed'] queue
+V1 b ['feature'] held
+V1 c [] research
+V2 a ['photo+lark'] queue
+V3 a [] research</code></pre></div>
+<p>每个以 <code>photo+</code> 开头的条目都简写了一份有三个前提的证明。请核对该版画上这家画室的署名、该画室的北区地址以及该版画的照片。<code>feature</code> 条目引用策展人的直接指定。没有依据时列表为空。最后一段中的两个模型在所有输入上都一致，却对 <code>c</code> 的资格给出不同答案。末尾两项断言在档案不变的情况下分别改变覆盖范围和例外记录。</p>
+</div>
+<span class="section-anchor" id="handover"></span>
+<div class="section-header"><span class="section-num">3</span><h2>从编辑的角度阅读报告</h2></div>
+<p>V1 只送排 <code>a</code>。两家画室各提供一个匹配，但共用一张照片，因此失去这张照片会让两个常规证明同时失效。<code>b</code> 暂缓，同时保留特选依据。对于 <code>c</code>，应查询风筝画室的地址。在第一个通过核验的模型中，只有 <code>a</code> 有北区标签，恰好 <code>a</code> 和 <code>b</code> 有资格。第二个模型中 <code>c</code> 也有标签和资格。规则是单向的，第二个模型无需指定画室见证。补入风筝画室的北区地址就能给出明确见证。</p>
+<p>V2 撤回芦苇画室的地址，云雀画室的证明仍然有效。V3 撤回两条北区地址，按剩余记录重算后，<code>a</code> 失去最后一个证明，转入待考证。旧的 V1 证书无法证明新决定。请提交三份快照、报告、一份重放过的证明、两个分别反驳对 <code>c</code> 作肯定和否定判断的例子，以及一个失败测试和修复方法。每份报告都应注明暂缓登记完整性保证的范围和时点。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">从资料卡重放一份证明</span></div>
+<p>在 V2 中，<code>a</code> 的哪张资料卡仍能用于常规资格证明？有几个这样的证明用到了它？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>3 号卡记载云雀画室。它的北区地址还在，藏品照片也在。这是唯一保留下来的常规证明。1、2 号卡记载芦苇画室，但已经查不到其地址。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">质疑共用的前提</span></div>
+<p>回到 V1，撤回 <code>a</code> 的照片。还剩几个北区见证？编辑接下来采取什么动作？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两家画室仍能见证北区关联。两个常规证明都缺了照片，而特选记录属于 <code>b</code>。将 <code>a</code> 转入待考证。由此可见，仅统计画室见证无法衡量面对各种记录更正时结论能否保留。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">核对模型数量</span></div>
+<p>固定 V1 输入，64 个赋值中有几个能保留？其中几个让 <code>c</code> 有资格？为什么这个比例不足以估计它有资格的概率？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p><code>a</code> 的两位都必须为一。<code>b</code> 的资格为真，北区标签可自由取值。<code>c</code> 的北区标签与资格可取 00、01 或 11。因此共有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>⋅</mo><mn>2</mn><mo>⋅</mo><mn>3</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">1\cdot2\cdot3=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> 个模型，其中四个让 <code>c</code> 有资格。逻辑没有给这些模型分配概率权重。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>报告使用哪个键才能区分两幅《晨曦》？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅用作品名</button></li><li><button type="button" class="quiz-opt" data-i="1">藏品编号</button></li><li><button type="button" class="quiz-opt" data-i="2">仅用城区名</button></li></ol><div class="quiz-expl" hidden>同名和地址变更都不会改变藏品编号。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>与模型交集一致，核对了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">给定规则下所有有依据的入选资格结论</button></li><li><button type="button" class="quiz-opt" data-i="1">每张照片的真实性</button></li><li><button type="button" class="quiz-opt" data-i="2">暂缓登记表的完整性</button></li></ol><div class="quiz-expl" hidden>模型检验只使用正规则和给定输入。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪种变化会使 <code>a</code> 的两个常规证明仍然有效，却需要核实暂缓情况？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">撤回两个北区地址。</button></li><li><button type="button" class="quiz-opt" data-i="1">把 <code>a</code> 加到暂缓表。</button></li><li><button type="button" class="quiz-opt" data-i="2">把 <code>a</code> 移出完整性保证范围，又没有登记暂缓。</button></li></ol><div class="quiz-expl" hidden>有资格依据的藏品查不到暂缓记录，而登记表又无法保证没有遗漏，此时需要核实。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">核验证明，质疑解释</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

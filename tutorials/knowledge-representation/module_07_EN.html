@@ -1,0 +1,184 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — audit the museum guide · Knowledge Representation and Reasoning</title>
+  <meta name="description" content="The layout desk receives two entries called Dawn and no entry for Ferry. Decide which print to send, which to hold and which still needs evidence. Give the editor enough information to check every decision.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="knowledge-representation" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Knowledge Representation and Reasoning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Two prints called Dawn<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which claims follow from the records?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Derive every supported tag<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Which studio connects the print to the north?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When does a blank mean no?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Check a proof and challenge an explanation<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — audit the museum guide<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Knowledge representation and reasoning reference sheet</a><a href="glossary_EN.html">Knowledge representation and reasoning glossary</a><a href="mistakes_EN.html">Common mistakes in knowledge representation and reasoning</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#project"><span class="num">1</span><span class="side-t">A handover the editor can verify</span></a><a href="#independent"><span class="num">2</span><span class="side-t">Check the result in a different way</span></a><a href="#handover"><span class="num">3</span><span class="side-t">Read the report like an editor</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Knowledge representation and reasoning reference sheet</a><a href="glossary_EN.html">Knowledge representation and reasoning glossary</a><a href="mistakes_EN.html">Common mistakes in knowledge representation and reasoning</a><a href="knowledge-representation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Knowledge Representation and Reasoning · Evidence and independent checks</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — audit the museum guide</h1>
+  <p class="module-lead">The layout desk receives two entries called Dawn and no entry for Ferry. Decide which print to send, which to hold and which still needs evidence. Give the editor enough information to check every decision.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need Typed joins, hold registers and countermodels from Modules 4–6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Produce a decision and its evidence for every print ID</li><li>Check supported conclusions by independently enumerating models</li><li>Replay changes to witnesses and the scope of a register</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>A handover the editor can verify</h2></div>
+<p>Freeze snapshot V1. Use the three print IDs, four credits, three addresses and three photographs in the <a href="module_04_EN.html#schema">two ledgers</a>. The only recorded special feature is <code>b</code>. The noon register lists <code>b</code> and certifies coverage for all three IDs. The credits are already deduplicated. Retain the <a href="module_01_EN.html#objects">source slips</a> to explain why the two Reed slips count as one credit. All records and rules describe this fictional edition.</p>
+<p>Use three positive rules. A matching credit and northern address imply a northern tag. That tag together with a photo implies eligibility. A special feature also implies eligibility. The two index tags from Module 3 are outside the project. No other facts directly assert the northern tag or eligibility. Apply the <a href="module_05_EN.html#policy">four editorial actions</a> only after collecting the positive evidence.</p>
+<p>Before running the program, write one row per ID. List every distinct studio witness for the ordinary route and any special-feature evidence. Keep the eligibility result separate from the action. For an unknown result, supply two models that disagree. Then predict how the report changes if one northern address is withdrawn and if both are withdrawn.</p>
+<span class="section-anchor" id="independent"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Check the result in a different way</h2></div>
+<p>The report builder loops over recorded credits and looks up addresses. An independent checker tries every assignment to the three northern tags and three eligibility flags, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>6</mn></msup><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">2^6=64</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">64</span></span></span></span> in total. It tests each rule over the full typed domain. A print is eligible in every surviving assignment precisely when the intersection of their eligibility sets contains it. Check that at least one model survives before intersecting.</p>
+<p>Why can the checker fix the input ledgers at their recorded rows while answering this open-world question? Any model with more credits, addresses, photographs or features remains a model after removing the extra input rows and preserving its tag and eligibility values. Those inputs occur only in positive premises, so removing them cannot create a new obligation. Conversely, keeping exactly the recorded inputs is allowed. This argument would need revisiting if a rule could infer a new input row or require one to be absent.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare the evidence report with all 64 assignments</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import product
+
+ids = 'abc'
+studios = {'reed','lark','heron','kite'}
+made = {('a','reed'), ('a','lark'), ('b','heron'), ('c','kite')}
+addresses = {('reed','north'), ('lark','north'), ('heron','south')}
+photos, features = set('abc'), {'b'}
+subsets = [{x for x,bit in zip(ids,bits) if bit}
+           for bits in product([0,1], repeat=len(ids))]
+
+def model(based, north, eligible):
+    for x,s in product(ids,studios):
+        if (x,s) in made and (s,'north') in based and x not in north:
+            return False
+    for x in ids:
+        if x in north and x in photos and x not in eligible:
+            return False
+        if x in features and x not in eligible:
+            return False
+    return True
+
+def report(based, holds, covered):
+    assert holds &lt;= set(ids) and covered &lt;= set(ids)
+    assert all(s in studios and d in {'north','south'} for s,d in based)
+    reasons = {x:[] for x in ids}
+    for x,s in sorted(made):
+        if (s,'north') in based and x in photos:
+            reasons[x].append('photo+' + s)
+    for x in features:
+        reasons[x].append('feature')
+
+    answers = [e for n,e in product(subsets, repeat=2) if model(based,n,e)]
+    assert answers
+    supported = {x for x in ids if reasons[x]}
+    assert supported == set.intersection(*answers)
+    rows = {}
+    for x in ids:
+        action = ('held' if x in holds else 'research' if x not in supported
+                  else 'queue' if x in covered else 'verify')
+        rows[x] = (reasons[x], action)
+    queued = {x for x in ids if rows[x][1] == 'queue'}
+    assert queued == (supported &amp; covered) - holds
+    return rows
+
+holds, covered = {'b'}, set(ids)
+first = report(addresses, holds, covered)
+for x in ids:
+    print('V1', x, *first[x])
+once = addresses - {('reed','north')}
+twice = once - {('lark','north')}
+for version,ledger in [('V2',once), ('V3',twice)]:
+    print(version, 'a', *report(ledger,holds,covered)['a'])
+
+assert model(addresses, {'a'}, {'a','b'})
+assert model(addresses, {'a','c'}, set(ids))
+assert report(addresses, holds, {'b','c'})['a'][1] == 'verify'
+assert report(addresses, {'a','b'}, covered)['a'][1] == 'held'">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
+
+ids = <span class="py-str">'abc'</span>
+studios = {<span class="py-str">'reed'</span>,<span class="py-str">'lark'</span>,<span class="py-str">'heron'</span>,<span class="py-str">'kite'</span>}
+made = {(<span class="py-str">'a'</span>,<span class="py-str">'reed'</span>), (<span class="py-str">'a'</span>,<span class="py-str">'lark'</span>), (<span class="py-str">'b'</span>,<span class="py-str">'heron'</span>), (<span class="py-str">'c'</span>,<span class="py-str">'kite'</span>)}
+addresses = {(<span class="py-str">'reed'</span>,<span class="py-str">'north'</span>), (<span class="py-str">'lark'</span>,<span class="py-str">'north'</span>), (<span class="py-str">'heron'</span>,<span class="py-str">'south'</span>)}
+photos, features = <span class="py-bi">set</span>(<span class="py-str">'abc'</span>), {<span class="py-str">'b'</span>}
+subsets = [{x <span class="py-kw">for</span> x,bit <span class="py-kw">in</span> <span class="py-bi">zip</span>(ids,bits) <span class="py-kw">if</span> bit}
+           <span class="py-kw">for</span> bits <span class="py-kw">in</span> <span class="py-fn">product</span>([<span class="py-num">0</span>,<span class="py-num">1</span>], repeat=<span class="py-bi">len</span>(ids))]
+
+<span class="py-kw">def</span> <span class="py-def">model</span>(based, north, eligible):
+    <span class="py-kw">for</span> x,s <span class="py-kw">in</span> <span class="py-fn">product</span>(ids,studios):
+        <span class="py-kw">if</span> (x,s) <span class="py-kw">in</span> made <span class="py-kw">and</span> (s,<span class="py-str">'north'</span>) <span class="py-kw">in</span> based <span class="py-kw">and</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> north:
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">for</span> x <span class="py-kw">in</span> ids:
+        <span class="py-kw">if</span> x <span class="py-kw">in</span> north <span class="py-kw">and</span> x <span class="py-kw">in</span> photos <span class="py-kw">and</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> eligible:
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+        <span class="py-kw">if</span> x <span class="py-kw">in</span> features <span class="py-kw">and</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> eligible:
+            <span class="py-kw">return</span> <span class="py-kw">False</span>
+    <span class="py-kw">return</span> <span class="py-kw">True</span>
+
+<span class="py-kw">def</span> <span class="py-def">report</span>(based, holds, covered):
+    <span class="py-kw">assert</span> holds &lt;= <span class="py-bi">set</span>(ids) <span class="py-kw">and</span> covered &lt;= <span class="py-bi">set</span>(ids)
+    <span class="py-kw">assert</span> <span class="py-bi">all</span>(s <span class="py-kw">in</span> studios <span class="py-kw">and</span> d <span class="py-kw">in</span> {<span class="py-str">'north'</span>,<span class="py-str">'south'</span>} <span class="py-kw">for</span> s,d <span class="py-kw">in</span> based)
+    reasons = {x:[] <span class="py-kw">for</span> x <span class="py-kw">in</span> ids}
+    <span class="py-kw">for</span> x,s <span class="py-kw">in</span> <span class="py-bi">sorted</span>(made):
+        <span class="py-kw">if</span> (s,<span class="py-str">'north'</span>) <span class="py-kw">in</span> based <span class="py-kw">and</span> x <span class="py-kw">in</span> photos:
+            reasons[x].<span class="py-fn">append</span>(<span class="py-str">'photo+'</span> + s)
+    <span class="py-kw">for</span> x <span class="py-kw">in</span> features:
+        reasons[x].<span class="py-fn">append</span>(<span class="py-str">'feature'</span>)
+
+    answers = [e <span class="py-kw">for</span> n,e <span class="py-kw">in</span> <span class="py-fn">product</span>(subsets, repeat=<span class="py-num">2</span>) <span class="py-kw">if</span> <span class="py-fn">model</span>(based,n,e)]
+    <span class="py-kw">assert</span> answers
+    supported = {x <span class="py-kw">for</span> x <span class="py-kw">in</span> ids <span class="py-kw">if</span> reasons[x]}
+    <span class="py-kw">assert</span> supported == set.<span class="py-fn">intersection</span>(*answers)
+    rows = {}
+    <span class="py-kw">for</span> x <span class="py-kw">in</span> ids:
+        action = (<span class="py-str">'held'</span> <span class="py-kw">if</span> x <span class="py-kw">in</span> holds <span class="py-kw">else</span> <span class="py-str">'research'</span> <span class="py-kw">if</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> supported
+                  <span class="py-kw">else</span> <span class="py-str">'queue'</span> <span class="py-kw">if</span> x <span class="py-kw">in</span> covered <span class="py-kw">else</span> <span class="py-str">'verify'</span>)
+        rows[x] = (reasons[x], action)
+    queued = {x <span class="py-kw">for</span> x <span class="py-kw">in</span> ids <span class="py-kw">if</span> rows[x][<span class="py-num">1</span>] == <span class="py-str">'queue'</span>}
+    <span class="py-kw">assert</span> queued == (supported &amp; covered) - holds
+    <span class="py-kw">return</span> rows
+
+holds, covered = {<span class="py-str">'b'</span>}, <span class="py-bi">set</span>(ids)
+first = <span class="py-fn">report</span>(addresses, holds, covered)
+<span class="py-kw">for</span> x <span class="py-kw">in</span> ids:
+    <span class="py-bi">print</span>(<span class="py-str">'V1'</span>, x, *first[x])
+once = addresses - {(<span class="py-str">'reed'</span>,<span class="py-str">'north'</span>)}
+twice = once - {(<span class="py-str">'lark'</span>,<span class="py-str">'north'</span>)}
+<span class="py-kw">for</span> version,ledger <span class="py-kw">in</span> [(<span class="py-str">'V2'</span>,once), (<span class="py-str">'V3'</span>,twice)]:
+    <span class="py-bi">print</span>(version, <span class="py-str">'a'</span>, *<span class="py-fn">report</span>(ledger,holds,covered)[<span class="py-str">'a'</span>])
+
+<span class="py-kw">assert</span> <span class="py-fn">model</span>(addresses, {<span class="py-str">'a'</span>}, {<span class="py-str">'a'</span>,<span class="py-str">'b'</span>})
+<span class="py-kw">assert</span> <span class="py-fn">model</span>(addresses, {<span class="py-str">'a'</span>,<span class="py-str">'c'</span>}, <span class="py-bi">set</span>(ids))
+<span class="py-kw">assert</span> <span class="py-fn">report</span>(addresses, holds, {<span class="py-str">'b'</span>,<span class="py-str">'c'</span>})[<span class="py-str">'a'</span>][<span class="py-num">1</span>] == <span class="py-str">'verify'</span>
+<span class="py-kw">assert</span> <span class="py-fn">report</span>(addresses, {<span class="py-str">'a'</span>,<span class="py-str">'b'</span>}, covered)[<span class="py-str">'a'</span>][<span class="py-num">1</span>] == <span class="py-str">'held'</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>V1 a ['photo+lark', 'photo+reed'] queue
+V1 b ['feature'] held
+V1 c [] research
+V2 a ['photo+lark'] queue
+V3 a [] research</code></pre></div>
+<p>Each <code>photo+</code> entry abbreviates a proof from three facts. Look up the print’s credit to that studio, that studio’s northern address and the print’s photograph. The <code>feature</code> entry cites the curator’s direct selection. A missing reason gives an empty list. The two model checks in the last block agree on all inputs yet disagree on the eligibility of <code>c</code>. The final two assertions vary coverage and exceptions independently of the ledgers.</p>
+</div>
+<span class="section-anchor" id="handover"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Read the report like an editor</h2></div>
+<p>At V1 send only <code>a</code>. Its two distinct studio matches share a photo, so losing that photo would break both ordinary proofs. Keep <code>b</code> on hold while preserving its feature citation. Ask for Kite’s address for <code>c</code>. In the first checked model only <code>a</code> has a northern tag and exactly <code>a</code> and <code>b</code> qualify. In the second model <code>c</code> also has the tag and qualifies. The rules run in one direction, so the second model need not specify a studio witness. Adding a northern address for Kite would supply one explicitly.</p>
+<p>V2 drops the Reed address. The Lark proof survives. V3 drops both northern addresses. Rebuilding from the remaining rows removes the last proof for <code>a</code> and sends it for research. The old V1 certificate cannot justify the new decision. Submit the three snapshots, the report, one replayed proof, the two counterexamples to a definite answer for <code>c</code> and one failing test with a repair. State the scope and time of the hold guarantee on every report.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Replay one proof from the slips</span></div>
+<p>At V2, which slip for <code>a</code> still supports an ordinary proof? How many such proofs use it?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Slip 3 records Lark. The Lark address remains in the north, and the photo is on file. This is the only surviving ordinary proof. Slips 1 and 2 record Reed, whose address is no longer available.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Challenge the shared premise</span></div>
+<p>Return to V1 and withdraw the photo of <code>a</code>. How many northern witnesses survive? What action follows?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Both studio witnesses survive. Neither ordinary proof can use a photo now, and the feature belongs to <code>b</code>. Put <code>a</code> into research. The example shows why counting studio witnesses alone cannot measure resilience to every type of correction.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Audit the model count</span></div>
+<p>With V1 inputs held fixed, count the surviving assignments out of 64. How many of those make <code>c</code> eligible? Explain why the ratio is insufficient to estimate its chance of qualifying.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>For <code>a</code> both bits must be one. For <code>b</code> eligibility is forced and the northern bit is free. For <code>c</code> the pair of northern and eligibility bits can be 00, 01 or 11. This gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>⋅</mo><mn>2</mn><mo>⋅</mo><mn>3</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">1\cdot2\cdot3=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span> models, four with <code>c</code> eligible. The logic assigns no probability weights to those models.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which report key keeps the two copies of Dawn separate?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Title alone</button></li><li><button type="button" class="quiz-opt" data-i="1">Print ID</button></li><li><button type="button" class="quiz-opt" data-i="2">District name alone</button></li></ol><div class="quiz-expl" hidden>The print ID survives title collisions and address updates.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What does agreement with the model intersection check?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The set of supported eligibility conclusions under the stated rules</button></li><li><button type="button" class="quiz-opt" data-i="1">The authenticity of each photograph</button></li><li><button type="button" class="quiz-opt" data-i="2">The completeness of the hold register</button></li></ol><div class="quiz-expl" hidden>The model test uses only the positive rules and given inputs.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which change makes <code>a</code> require verification while its two ordinary proofs remain valid?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Remove both northern addresses.</button></li><li><button type="button" class="quiz-opt" data-i="1">Add <code>a</code> to the hold list.</button></li><li><button type="button" class="quiz-opt" data-i="2">Remove <code>a</code> from the certified coverage without recording a hold.</button></li></ol><div class="quiz-expl" hidden>Verification is needed when a supported print has no recorded hold and the register cannot establish its absence.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Check a proof and challenge an explanation</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

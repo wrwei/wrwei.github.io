@@ -1,0 +1,144 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>建立保留位置的索引 · 信息检索</title>
+  <meta name="description" content="技师想找 rain owl 两词紧挨着出现的地方。扫描全部描述可以回答一次。现在建一个能供下次查询复用的索引。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="information-retrieval" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">信息检索</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>检索应该返回什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>建立保留位置的索引<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>为什么排第一的是屋顶？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用 BM25 控制重复词的影响<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>按语义检索并融合列表<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>衡量听众能找到什么<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——档案库该换系统吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#postings"><span class="num">1</span><span class="side-t">从词项反查文档</span></a><a href="#merge"><span class="num">2</span><span class="side-t">手算交集</span></a><a href="#offsets"><span class="num">3</span><span class="side-t">检查下一个位置</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="information-retrieval-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">信息检索 · 文档与精确匹配</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>建立保留位置的索引</h1>
+  <p class="module-lead">技师想找 rain owl 两词紧挨着出现的地方。扫描全部描述可以回答一次。现在建一个能供下次查询复用的索引。</p><div class="hero-chips"><span class="chip chip-time">40 分钟</span><span class="chip chip-needs">开始之前 模块 1 与有序列表</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把文档到词项的映射反过来</li><li>证明何时可以放心移动指针</li><li>用位置偏移区分有序出现与一般共现</li></ul></section>
+  <div class="content"><span class="section-anchor" id="postings"></span>
+<div class="section-header"><span class="section-num">1</span><h2>从词项反查文档</h2></div>
+<p>为每个词项建立一份按文档编号排序的列表。每个条目称为倒排记录，还记录该词项在文档中从零开始编号的位置。即使某个词项在文档中出现三次，该文档在对应列表中也只占一条记录。词典和这些列表组成<strong>倒排索引</strong>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>词项</th>
+<th>带位置的倒排记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rain</code></td>
+<td><code>A[3] B[0,1,2] C[3] E[0]</code></td>
+</tr>
+<tr>
+<td><code>owl</code></td>
+<td><code>A[0] C[0] D[1] E[1]</code></td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="merge"></span>
+<div class="section-header"><span class="section-num">2</span><h2>手算交集</h2></div>
+<p>从两个列表的 A 开始。输出 A 并同时移动两个指针。这时 B 对着 C。第二个列表的剩余编号都不小于 C，所以 B 不可能匹配。移动第一个指针。C 匹配后，E 对着 D。移动第二个指针到 E，输出最后一次匹配。</p>
+<p>每次比较至少移动一个指针。长度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo separator="true">,</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m,n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">m</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span></span></span></span> 的列表合并所需比较次数的上界为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">O(m+n)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这个界只涵盖文档求交。检查位置还要额外花费时间，取决于共同文档中的出现次数。</p>
+<span class="section-anchor" id="offsets"></span>
+<div class="section-header"><span class="section-num">3</span><h2>检查下一个位置</h2></div>
+<p>要匹配 <code>rain owl</code>，应找到一个 rain 的位置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">p\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>使同一文档的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 处是 owl。A 和 C 都是 owl 在前，只有 E 符合相邻要求。可对照<a href="https://web.stanford.edu/class/cs276/19handouts/lecture2-intro-boolean-1per.pdf" target="_blank" rel="noopener">斯坦福位置索引讲义（PDF）</a>。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">建一次索引，查询两个短语</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="docs = dict(A=&quot;owl calls after rain&quot;, B=&quot;rain rain rain on roof&quot;,
+            C=&quot;owl call in rain&quot;, D=&quot;barn owl field guide&quot;,
+            E=&quot;rain owl recorder test&quot;, F=&quot;tawny hoot in drizzle&quot;)
+index = {}
+for doc in sorted(docs):
+    for pos, term in enumerate(docs[doc].split()):
+        index.setdefault(term, {}).setdefault(doc, []).append(pos)
+
+def common(a, b):
+    i = j = 0
+    while i &lt; len(a) and j &lt; len(b):
+        if a[i] == b[j]:
+            yield a[i]
+            i += 1
+            j += 1
+        elif a[i] &lt; b[j]:
+            i += 1
+        else:
+            j += 1
+
+def phrase(x, y):
+    left, right = index.get(x, {}), index.get(y, {})
+    for d in common(list(left), list(right)):
+        ends = set(right[d])
+        if any(p+1 in ends for p in left[d]):
+            yield d
+
+print(list(phrase(&quot;rain&quot;, &quot;owl&quot;)))
+print(list(phrase(&quot;rain&quot;, &quot;rain&quot;)))
+assert list(phrase(&quot;rain&quot;, &quot;rain&quot;)) == [&quot;B&quot;]
+assert not list(phrase(&quot;missing&quot;, &quot;owl&quot;))">复制</button></div><pre class="pycode-body"><code>docs = <span class="py-bi">dict</span>(A=<span class="py-str">&quot;owl calls after rain&quot;</span>, B=<span class="py-str">&quot;rain rain rain on roof&quot;</span>,
+            C=<span class="py-str">&quot;owl call in rain&quot;</span>, D=<span class="py-str">&quot;barn owl field guide&quot;</span>,
+            E=<span class="py-str">&quot;rain owl recorder test&quot;</span>, F=<span class="py-str">&quot;tawny hoot in drizzle&quot;</span>)
+index = {}
+<span class="py-kw">for</span> doc <span class="py-kw">in</span> <span class="py-bi">sorted</span>(docs):
+    <span class="py-kw">for</span> pos, term <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(docs[doc].<span class="py-fn">split</span>()):
+        index.<span class="py-fn">setdefault</span>(term, {}).<span class="py-fn">setdefault</span>(doc, []).<span class="py-fn">append</span>(pos)
+
+<span class="py-kw">def</span> <span class="py-def">common</span>(a, b):
+    i = j = <span class="py-num">0</span>
+    <span class="py-kw">while</span> i &lt; <span class="py-bi">len</span>(a) <span class="py-kw">and</span> j &lt; <span class="py-bi">len</span>(b):
+        <span class="py-kw">if</span> a[i] == b[j]:
+            <span class="py-kw">yield</span> a[i]
+            i += <span class="py-num">1</span>
+            j += <span class="py-num">1</span>
+        <span class="py-kw">elif</span> a[i] &lt; b[j]:
+            i += <span class="py-num">1</span>
+        <span class="py-kw">else</span>:
+            j += <span class="py-num">1</span>
+
+<span class="py-kw">def</span> <span class="py-def">phrase</span>(x, y):
+    left, right = index.<span class="py-fn">get</span>(x, {}), index.<span class="py-fn">get</span>(y, {})
+    <span class="py-kw">for</span> d <span class="py-kw">in</span> <span class="py-fn">common</span>(<span class="py-bi">list</span>(left), <span class="py-bi">list</span>(right)):
+        ends = <span class="py-bi">set</span>(right[d])
+        <span class="py-kw">if</span> <span class="py-bi">any</span>(p+<span class="py-num">1</span> <span class="py-kw">in</span> ends <span class="py-kw">for</span> p <span class="py-kw">in</span> left[d]):
+            <span class="py-kw">yield</span> d
+
+<span class="py-bi">print</span>(<span class="py-bi">list</span>(<span class="py-fn">phrase</span>(<span class="py-str">&quot;rain&quot;</span>, <span class="py-str">&quot;owl&quot;</span>)))
+<span class="py-bi">print</span>(<span class="py-bi">list</span>(<span class="py-fn">phrase</span>(<span class="py-str">&quot;rain&quot;</span>, <span class="py-str">&quot;rain&quot;</span>)))
+<span class="py-kw">assert</span> <span class="py-bi">list</span>(<span class="py-fn">phrase</span>(<span class="py-str">&quot;rain&quot;</span>, <span class="py-str">&quot;rain&quot;</span>)) == [<span class="py-str">&quot;B&quot;</span>]
+<span class="py-kw">assert</span> <span class="py-kw">not</span> <span class="py-bi">list</span>(<span class="py-fn">phrase</span>(<span class="py-str">&quot;missing&quot;</span>, <span class="py-str">&quot;owl&quot;</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>['E']
+['B']</code></pre></div>
+<p>文本已规范化。按编号顺序插入，字典的键就保持了合并所需的顺序。第二个查询在 B 中有两个匹配起点，生成器却只产出一篇文档。若编制逐次列出词语用例的索引，则应返回两个偏移量。</p>
+</div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">数比较次数</span></div>
+<p>第一次合并检查了多少对当前编号？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>依次为 <code>AA BC CC ED EE</code>，共五对。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">删掉一个常用词</span></div>
+<p>给 C 编号前删掉 <code>in</code>，会多出哪个双词短语？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p><code>call rain</code> 变得相邻。保留原始偏移量可以保留间隔。如果用户还要能检索被删的词，也要给它建索引。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">延长短语</span></div>
+<p>三词短语的两对相邻词都在同一篇文档中出现，够吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>不够。<code>a b x b c</code> 有两对相邻词，却没有 <code>a b c</code>。须基于同一起点检查位置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo separator="true">,</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mi>p</mi><mo>+</mo><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">p,p+1,p+2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>rain 有几条倒排记录？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">6</button></li><li><button type="button" class="quiz-opt" data-i="1">3</button></li><li><button type="button" class="quiz-opt" data-i="2">4</button></li></ol><div class="quiz-expl" hidden>数包含该词项的文档。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>凭什么可以丢弃较小的未匹配编号？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">描述一样长。</button></li><li><button type="button" class="quiz-opt" data-i="1">两个列表使用相同的升序。</button></li><li><button type="button" class="quiz-opt" data-i="2">词项很少见。</button></li></ol><div class="quiz-expl" hidden>另一指针不会再回到更小的编号。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>短语 rain rain 在 B 中从哪里开始？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0 和 1</button></li><li><button type="button" class="quiz-opt" data-i="1">仅 0</button></li><li><button type="button" class="quiz-opt" data-i="2">仅 2</button></li></ol><div class="quiz-expl" hidden>两次出现有重叠。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">检索应该返回什么？</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">为什么排第一的是屋顶？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

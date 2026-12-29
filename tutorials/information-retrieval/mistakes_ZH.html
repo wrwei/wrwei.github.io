@@ -1,0 +1,38 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常见错误 · 信息检索</title>
+  <meta name="description" content="排序出乎意料时，固定查询，找出结果最早在哪一步发生变化。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="information-retrieval" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">信息检索</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>检索应该返回什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>建立保留位置的索引<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>为什么排第一的是屋顶？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用 BM25 控制重复词的影响<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>按语义检索并融合列表<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>衡量听众能找到什么<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——档案库该换系统吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#analysis"><span class="num">1</span><span class="side-t">凭空出现了短语</span></a><a href="#weight"><span class="num">2</span><span class="side-t">词项消失了</span></a><a href="#candidates"><span class="num">3</span><span class="side-t">换了更好的打分器也找不回 F</span></a><a href="#evaluation"><span class="num">4</span><span class="side-t">满分掩盖了漏检</span></a><a href="#decision"><span class="num">5</span><span class="side-t">均值提高了</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="information-retrieval-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">信息检索 · 参考</div>
+  <h1 class="module-title">常见错误</h1>
+  <p class="module-lead">排序出乎意料时，固定查询，找出结果最早在哪一步发生变化。</p></div>
+  <div class="content"><span class="section-anchor" id="analysis"></span>
+<div class="section-header"><span class="section-num">1</span><h2>凭空出现了短语</h2></div>
+<p>打印删除常用词前后 C 中两个词项的位置。压紧位置编号可能让 <code>call in rain</code> 匹配 <code>call rain</code>。也要测试 B 的重复词。参看<a href="module_02_ZH.html#offsets">短语实验</a>。</p>
+<span class="section-anchor" id="weight"></span>
+<div class="section-header"><span class="section-num">2</span><h2>词项消失了</h2></div>
+<p>是否把雨这个词的六个词次当成文档频率？按文档编号去重后得到四。查询坐标全为零时不要除以范数。把这种情况与非零查询和某篇文档没有共有词项的情况分开记录。</p>
+<span class="section-anchor" id="candidates"></span>
+<div class="section-header"><span class="section-num">3</span><h2>换了更好的打分器也找不回 F</h2></div>
+<p>检查候选并集。深度为一时两路都不返回 F，深度为三时有一路返回。区分检索深度和展示条数。记录 A、C、E 同分时的排序规则，以便复现截断结果。</p>
+<span class="section-anchor" id="evaluation"></span>
+<div class="section-header"><span class="section-num">4</span><h2>满分掩盖了漏检</h2></div>
+<p>词项列表有两个相关项，两处的查准率都为一。除以二会让 AP 得满分。小组找到了三段相关录音，所以正确的分母是三。若只评判了部分馆藏，需报告评判范围。</p>
+<span class="section-anchor" id="decision"></span>
+<div class="section-header"><span class="section-num">5</span><h2>均值提高了</h2></div>
+<p>回看<a href="module_07_ZH.html#compare">录音机测试</a>。答案仍在，但技师现在需要尝试两次。有利于探索的改动可能违反另一类任务的要求。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">信息检索</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

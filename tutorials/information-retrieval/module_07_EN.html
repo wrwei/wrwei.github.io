@@ -1,0 +1,159 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — should the archive switch? · Information Retrieval</title>
+  <meta name="description" content="Fusion won the demonstration query. The archive also supports technicians searching for a known recording. Make a release decision that both groups can inspect.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="information-retrieval" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Information Retrieval</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What should the search return?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Build an index that remembers positions<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Why does the roof come first?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Control repetition with BM25<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Retrieve by meaning and combine the lists<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Measure what the listener finds<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — should the archive switch?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#project"><span class="num">1</span><span class="side-t">Write the decision rule</span></a><a href="#compare"><span class="num">2</span><span class="side-t">Find the first useful result</span></a><a href="#repair"><span class="num">3</span><span class="side-t">Propose a repair that can fail a test</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="information-retrieval-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Information Retrieval · Evaluating a search system</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — should the archive switch?</h1>
+  <p class="module-lead">Fusion won the demonstration query. The archive also supports technicians searching for a known recording. Make a release decision that both groups can inspect.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Modules 1–6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Freeze a comparison before examining the results</li><li>Check a mean against task and latency requirements</li><li>Propose a repair and an independent retest</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Write the decision rule</h2></div>
+<p>Treat the owl search as development data. Put it aside. A colleague has recorded the top three results of two frozen systems on four other needs. The table is a <strong>synthetic test fixture</strong> for evaluating ranked outputs. These systems search additional catalogue fields. You cannot reconstruct the table from the six short descriptions alone. The panel listened to all six clips for each task before inspecting the rankings.</p>
+<p>Before opening the results the archive agreed on three conditions for a pilot. Mean reciprocal rank over these four equally weighted tasks must improve. Every known-item task must still return the target first. At least 95% of a separate batch of twenty timed hybrid requests must finish within 80 milliseconds, including 80. These are local requirements for the exercise.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Type</th>
+<th>Relevant</th>
+<th>Lexical</th>
+<th>Hybrid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recorder test</td>
+<td>Known</td>
+<td>E</td>
+<td>EAB</td>
+<td>AEB</td>
+</tr>
+<tr>
+<td>Spoken field guide</td>
+<td>Known</td>
+<td>D</td>
+<td>DCE</td>
+<td>DEC</td>
+</tr>
+<tr>
+<td>Owl in light drizzle</td>
+<td>Discovery</td>
+<td>F</td>
+<td>BCA</td>
+<td>FCA</td>
+</tr>
+<tr>
+<td>Audible rainfall, including on a roof</td>
+<td>Discovery</td>
+<td>BCF</td>
+<td>EAB</td>
+<td>CBE</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="compare"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Find the first useful result</h2></div>
+<p>Assume the producer stops at the first useful clip. If its rank is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≤</mo><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">r\le3\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">3</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> award <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>r</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1/r\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A miss earns zero. On the last task, moving the first hit from third to first gains <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2/3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> On the first task, dropping from first to second costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1/2\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Record both changes before computing mean reciprocal rank at three (MRR@3).</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Evaluate the pilot conditions separately</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+
+tasks = [
+    (&quot;known&quot;, &quot;E&quot;, &quot;EAB&quot;, &quot;AEB&quot;),
+    (&quot;known&quot;, &quot;D&quot;, &quot;DCE&quot;, &quot;DEC&quot;),
+    (&quot;discover&quot;, &quot;F&quot;, &quot;BCA&quot;, &quot;FCA&quot;),
+    (&quot;discover&quot;, &quot;BCF&quot;, &quot;EAB&quot;, &quot;CBE&quot;),
+]
+times = [46, 52, 57, 49, 51, 80, 48, 60, 65, 47,
+         72, 59, 53, 68, 61, 57, 63, 94, 79, 60]
+
+def rr(relevant, rank):
+    assert len(rank) == len(set(rank)) == 3
+    return next((Fraction(1, r) for r, i in enumerate(rank, 1)
+                 if i in relevant), Fraction(0))
+
+old = [rr(t[1], t[2]) for t in tasks]
+new = [rr(t[1], t[3]) for t in tasks]
+print([str(b-a) for a, b in zip(old, new)])
+print(sum(old)/len(tasks), sum(new)/len(tasks))
+improved = sum(new) &gt; sum(old)
+known = all(t[3][0] in t[1] for t in tasks if t[0] == &quot;known&quot;)
+fast = sum(ms &lt;= 80 for ms in times)
+checks = [improved, known, fast*100 &gt;= 95*len(times)]
+print(fast, checks, all(checks))
+assert checks == [True, False, True]">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+tasks = [
+    (<span class="py-str">&quot;known&quot;</span>, <span class="py-str">&quot;E&quot;</span>, <span class="py-str">&quot;EAB&quot;</span>, <span class="py-str">&quot;AEB&quot;</span>),
+    (<span class="py-str">&quot;known&quot;</span>, <span class="py-str">&quot;D&quot;</span>, <span class="py-str">&quot;DCE&quot;</span>, <span class="py-str">&quot;DEC&quot;</span>),
+    (<span class="py-str">&quot;discover&quot;</span>, <span class="py-str">&quot;F&quot;</span>, <span class="py-str">&quot;BCA&quot;</span>, <span class="py-str">&quot;FCA&quot;</span>),
+    (<span class="py-str">&quot;discover&quot;</span>, <span class="py-str">&quot;BCF&quot;</span>, <span class="py-str">&quot;EAB&quot;</span>, <span class="py-str">&quot;CBE&quot;</span>),
+]
+times = [<span class="py-num">46</span>, <span class="py-num">52</span>, <span class="py-num">57</span>, <span class="py-num">49</span>, <span class="py-num">51</span>, <span class="py-num">80</span>, <span class="py-num">48</span>, <span class="py-num">60</span>, <span class="py-num">65</span>, <span class="py-num">47</span>,
+         <span class="py-num">72</span>, <span class="py-num">59</span>, <span class="py-num">53</span>, <span class="py-num">68</span>, <span class="py-num">61</span>, <span class="py-num">57</span>, <span class="py-num">63</span>, <span class="py-num">94</span>, <span class="py-num">79</span>, <span class="py-num">60</span>]
+
+<span class="py-kw">def</span> <span class="py-def">rr</span>(relevant, rank):
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(rank) == <span class="py-bi">len</span>(<span class="py-bi">set</span>(rank)) == <span class="py-num">3</span>
+    <span class="py-kw">return</span> <span class="py-bi">next</span>((<span class="py-fn">Fraction</span>(<span class="py-num">1</span>, r) <span class="py-kw">for</span> r, i <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(rank, <span class="py-num">1</span>)
+                 <span class="py-kw">if</span> i <span class="py-kw">in</span> relevant), <span class="py-fn">Fraction</span>(<span class="py-num">0</span>))
+
+old = [<span class="py-fn">rr</span>(t[<span class="py-num">1</span>], t[<span class="py-num">2</span>]) <span class="py-kw">for</span> t <span class="py-kw">in</span> tasks]
+new = [<span class="py-fn">rr</span>(t[<span class="py-num">1</span>], t[<span class="py-num">3</span>]) <span class="py-kw">for</span> t <span class="py-kw">in</span> tasks]
+<span class="py-bi">print</span>([<span class="py-bi">str</span>(b-a) <span class="py-kw">for</span> a, b <span class="py-kw">in</span> <span class="py-bi">zip</span>(old, new)])
+<span class="py-bi">print</span>(<span class="py-bi">sum</span>(old)/<span class="py-bi">len</span>(tasks), <span class="py-bi">sum</span>(new)/<span class="py-bi">len</span>(tasks))
+improved = <span class="py-bi">sum</span>(new) &gt; <span class="py-bi">sum</span>(old)
+known = <span class="py-bi">all</span>(t[<span class="py-num">3</span>][<span class="py-num">0</span>] <span class="py-kw">in</span> t[<span class="py-num">1</span>] <span class="py-kw">for</span> t <span class="py-kw">in</span> tasks <span class="py-kw">if</span> t[<span class="py-num">0</span>] == <span class="py-str">&quot;known&quot;</span>)
+fast = <span class="py-bi">sum</span>(ms &lt;= <span class="py-num">80</span> <span class="py-kw">for</span> ms <span class="py-kw">in</span> times)
+checks = [improved, known, fast*<span class="py-num">100</span> &gt;= <span class="py-num">95</span>*<span class="py-bi">len</span>(times)]
+<span class="py-bi">print</span>(fast, checks, <span class="py-bi">all</span>(checks))
+<span class="py-kw">assert</span> checks == [<span class="py-kw">True</span>, <span class="py-kw">False</span>, <span class="py-kw">True</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>['-1/2', '0', '1', '2/3']
+7/12 7/8
+19 [True, False, True] False</code></pre></div>
+<p>The means are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi mathvariant="normal">/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">7/12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/12</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi mathvariant="normal">/</mi><mn>8</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">7/8\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/8</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Nineteen requests finish on time. The hybrid system loses first place on the recorder test. Keep the current service while investigating that failure. Twenty timings describe this run only, and the two discovery tasks share subject matter with development. Treat both limitations seriously when planning a larger evaluation.</p>
+</div>
+<span class="section-anchor" id="repair"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Propose a repair that can fail a test</h2></div>
+<p>E was second, so the final candidate set contained it. Inspect its ranks in both branches, query processing and the tie rule. Try an explicit “find by catalogue title” mode. A router that silently guesses intent introduces another source of errors. Count wrong routes if you use one.</p>
+<p>These four rows are now development cases too. Keep them as regression tests. For the next decision collect unseen tasks across different subjects, record both systems on each, judge pooled results blind and measure the whole request under representative load. See <a href="../model-evaluation/index.html">Evaluating Machine Learning Models</a> for paired decisions and <a href="../agent/module_08_EN.html">AI Agents, Module 8</a> for the next question, whether a generated answer uses the retrieved evidence faithfully.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Check the margin</span></div>
+<p>How much does mean reciprocal rank improve?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi mathvariant="normal">/</mi><mn>8</mn><mo>−</mo><mn>7</mn><mi mathvariant="normal">/</mi><mn>12</mn><mo>=</mo><mn>7</mn><mi mathvariant="normal">/</mi><mn>24</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">7/8-7/12=7/24\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">7/24</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The positive mean hides a negative change on one row.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Change the latency convention</span></div>
+<p>If the requirement said strictly less than 80 ms, would the hybrid pass the timing condition?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>No. Only eighteen of twenty requests qualify, or 90%. Record the inequality before measuring.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Avoid an oracle</span></div>
+<p>Select lexical for known items and hybrid for discovery using the panel’s task types. What score do you get? What does it establish?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Every first result is relevant, giving one. This demonstrates the potential of perfect routing on these rows. A deployed system needs an observable signal or a user choice and a fresh test.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Why does the pilot fail?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The mean falls.</button></li><li><button type="button" class="quiz-opt" data-i="1">A known item slips to second.</button></li><li><button type="button" class="quiz-opt" data-i="2">Only eighteen requests finish within the stated limit.</button></li></ol><div class="quiz-expl" hidden>All three conditions are required.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>How much does another hit after the first add to reciprocal rank?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">0</button></li><li><button type="button" class="quiz-opt" data-i="1">1</button></li><li><button type="button" class="quiz-opt" data-i="2">It depends on the later rank.</button></li></ol><div class="quiz-expl" hidden>Only the first useful result counts.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>After changing the system using these failures, what should decide the next release?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The four rows alone</button></li><li><button type="button" class="quiz-opt" data-i="1">The best development query</button></li><li><button type="button" class="quiz-opt" data-i="2">A new independent evaluation</button></li></ol><div class="quiz-expl" hidden>The old cases helped select the repair.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Measure what the listener finds</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
