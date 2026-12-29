@@ -1,235 +1,182 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MBSE 模块1：什么是MBSE？</title>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBSE · 模块 1 · 什么是 MBSE？</title>
+<meta name="description" content="从预约录音套件到课堂开课，找出一条在看板上显示已覆盖、却缺少相关证据的需求。">
+<link rel="alternate" hreflang="en" href="MBSE_Module1_WhatIsMBSE_EN.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --purple:#7E22CE;--purple-bg:#FDF4FF;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:280px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:white}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green);color:var(--slate)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange);color:var(--slate)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red);color:var(--slate)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
 <link rel="stylesheet" href="../lesson-layout.css">
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">MBSE 系列</a>
-  <span class="sep">/</span>
-  <span class="crumb">模块 1</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 1 / 共 12</button>
-    <div class="dropdown-menu">
-      <a href="MBSE_Module1_WhatIsMBSE_ZH.html" class="active">1 &mdash; What is MBSE?</a>
-      <a href="MBSE_Module2_SELifecycle_ZH.html">2 &mdash; The SE Lifecycle</a>
-      <a href="MBSE_Module3_PillarLanguage_ZH.html">3 &mdash; The Modelling Language</a>
-      <a href="MBSE_Module4_PillarMethod_ZH.html">4 &mdash; The Modelling Method</a>
-      <a href="MBSE_Module5_PillarTool_ZH.html">5 &mdash; The Modelling Tool</a>
-      <a href="MBSE_Module6_OOSEM_ZH.html">6 &mdash; OOSEM</a>
-      <a href="MBSE_Module7_MagicGrid_ZH.html">7 &mdash; MagicGrid</a>
-      <a href="MBSE_Module8_Harmony_ZH.html">8 &mdash; IBM Harmony</a>
-      <a href="MBSE_Module9_AerospaceDef_ZH.html">9 &mdash; Aerospace &amp; Defence</a>
-      <a href="MBSE_Module10_Automotive_ZH.html">10 &mdash; Automotive &amp; Industry 4.0</a>
-      <a href="MBSE_Module11_Practice_ZH.html">11 &mdash; Building an MBSE Practice</a>
-      <a href="MBSE_Module12_Future_ZH.html">12 &mdash; The Future of MBSE</a>
-    </div>
-  </div>
-  <a href="MBSE_Module1_WhatIsMBSE_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index_ZH.html" class="crumb">MBSE</a>
+  <details id="moduleDropdown">
+    <summary>模块 1 / 12</summary>
+    <nav aria-label="全部模块">
+      <a href="MBSE_Module1_WhatIsMBSE_ZH.html" aria-current="page"><span>01</span> 什么是 MBSE？</a>
+      <a href="MBSE_Module2_SELifecycle_ZH.html"><span>02</span> 系统工程生命周期</a>
+      <a href="MBSE_Module3_PillarLanguage_ZH.html"><span>03</span> 建模语言</a>
+      <a href="MBSE_Module4_PillarMethod_ZH.html"><span>04</span> 建模方法</a>
+      <a href="MBSE_Module5_PillarTool_ZH.html"><span>05</span> 建模工具</a>
+      <a href="MBSE_Module6_OOSEM_ZH.html"><span>06</span> OOSEM</a>
+      <a href="MBSE_Module7_MagicGrid_ZH.html"><span>07</span> MagicGrid</a>
+      <a href="MBSE_Module8_Harmony_ZH.html"><span>08</span> IBM Harmony</a>
+      <a href="MBSE_Module9_AerospaceDef_ZH.html"><span>09</span> 航空航天与国防</a>
+      <a href="MBSE_Module10_Automotive_ZH.html"><span>10</span> 汽车系统与工业 4.0</a>
+      <a href="MBSE_Module11_Practice_ZH.html"><span>11</span> 建立 MBSE 实践</a>
+      <a href="MBSE_Module12_Future_ZH.html"><span>12</span> MBSE 的未来</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="en" hreflang="en" href="MBSE_Module1_WhatIsMBSE_EN.html">English</a>
 </header>
 <div id="layout">
-  <aside id="sidebar">
-    <div class="sidebar-label">目录</div>
-    <nav><a href="#s1"><span class="num">1</span>五分钟了解系统工程</a><a href="#s2"><span class="num">2</span>以文档为中心的问题</a><a href="#s3"><span class="num">3</span>以模型为中心的解决方案</a><a href="#s4"><span class="num">4</span>MBSE的定义</a><a href="#s5"><span class="num">5</span>优势与挑战</a><a href="#s6"><span class="num">6</span>MBSE的背景与定位</a></nav>
-  </aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">MBSE 系列 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块 1：<em>什么是MBSE？</em></h1>
-      <p class="module-lead">从以文档为中心到以模型为中心的工程方法 &mdash; MBSE为何存在、解决什么问题、以及它所代表的范式转变。</p>
-    </div>
-
+<aside id="sidebar">
+  <div class="sidebar-label">目录</div>
+  <nav aria-label="本模块内容">
+    <a href="#s1"><span class="num">1</span>五分钟了解系统工程</a>
+    <a href="#s2"><span class="num">2</span>跨文档复制信息的风险</a>
+    <a href="#s3"><span class="num">3</span>把工程信息关联起来</a>
+    <a href="#s4"><span class="num">4</span>MBSE 的含义</a>
+    <a href="#s5"><span class="num">5</span>优势与挑战</a>
+    <a href="#s6"><span class="num">6</span>MBSE 的背景与定位</a>
+    <a href="#practice"><span class="num">7</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">8</span>自测</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">MBSE · 模块 1</div>
+  <h1 class="module-title">什么是 MBSE？</h1>
+  <p class="module-lead">从预约录音套件到课堂开课，找出一条在看板上显示已覆盖、却缺少相关证据的需求。</p>
+  <div class="routes">
+    <a href="index_ZH.html#guide">学习建议</a>
+    <a class="case-link" href="case_ZH.html">案例资料</a>
+    <a href="#practice">套件柜练习</a>
+    <a href="../systems-engineering/study-path/zh/#models">学习路线</a>
+  </div>
+  <details class="local-contents">
+    <summary>目录</summary>
+    <nav aria-label="本模块内容">
+    <a href="#s1"><span class="num">1</span>五分钟了解系统工程</a>
+    <a href="#s2"><span class="num">2</span>跨文档复制信息的风险</a>
+    <a href="#s3"><span class="num">3</span>把工程信息关联起来</a>
+    <a href="#s4"><span class="num">4</span>MBSE 的含义</a>
+    <a href="#s5"><span class="num">5</span>优势与挑战</a>
+    <a href="#s6"><span class="num">6</span>MBSE 的背景与定位</a>
+    <a href="#practice"><span class="num">7</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">8</span>自测</a>
+    </nav>
+  </details>
+</header>
 <span class="section-anchor" id="s1"></span>
 <div class="section-header">
   <span class="section-num">1</span>
   <h2>五分钟了解系统工程</h2>
 </div>
 
-<h3>什么是"系统"？</h3>
-<p>我们每天都在使用"系统"这个词 &mdash; 太阳系、交通系统、医疗系统 &mdash; 但在工程领域，它究竟意味着什么？国际系统工程理事会（INCOSE，International Council on Systems Engineering）将<strong>系统（system）</strong>定义为：<em>"由多个部分或元素组成的组合，它们共同展现出单个组成部分所不具备的行为或意义。"</em> 通俗地说：系统是一组零件的集合，组合在一起后能完成任何单个零件无法独立完成的事情。</p>
+<h3>怎样才算一个系统？</h3>
+<p>城市交通系统包括车辆、线路、时刻表和人员。正是这些要素相互配合，乘客才能多次换乘，抵达目的地。<a href="https://www.incose.org/about-systems-engineering/">国际系统工程理事会（INCOSE）</a>也强调了系统的这一特点。各要素按一定方式组织起来，整体才具备单个要素所没有的能力。</p>
 
-<div class="callout analogy"><div class="callout-label">类比</div><p>想想一辆自行车。一个轮子本身无法带你去任何地方，车把、链条或踏板也不行。但把它们组装在一起，你就拥有了一辆能载人穿越城市的交通工具。自行车就是一个<strong>系统</strong> &mdash; 它的价值来源于各部件之间的协作，而非任何单一部件。</p></div>
+<div class="callout analogy"><div class="callout-label">类比</div><p>以<strong>自行车</strong>为例。脚踏带动牙盘，链条带动后轮，骑车人用车把控制方向。要解释自行车怎样行驶，除了零部件清单，还要说明各部件怎样连接和配合。</p></div>
 
-<h3>盖房子 vs. 建城市</h3>
-<p>如果你要盖一栋房子，一个小团队、几张图纸和一些常识可能就够了。水管工、电工和木匠可以在喝咖啡时协调工作。但如果你要建造一整座城市呢？现在你有成千上万的工人、数百个供应商和数百万个相互依赖关系。五区的水管工需要了解城市另一端团队正在设计的水处理厂。咖啡桌上的谈话已经远远不够了。</p>
+<h3>从一栋房子到一座城市</h3>
+<p>建一栋房子时，水管工和建筑师可以一起在平面图上标出进水口。建设新区时，另一支团队还要知道供水干管延伸到哪里、能提供多大水压、何时能供水。接入点一旦移动，应该通知谁？</p>
 
-<p>这就是<strong>系统工程（Systems Engineering）</strong>所要解决的根本挑战。随着系统复杂度的增长 &mdash; 拥有数百万零件的飞机、由数十个交互子系统组成的自动驾驶汽车、覆盖整个地区的医院信息网络 &mdash; 协调问题变成了核心问题。系统工程正是通过结构化的流程、严格的文档和系统性的分析来管理这种复杂性的学科。</p>
+<p><strong>系统工程</strong>把不同专业的人员组织起来，理解需要解决的问题，比较方案，并在系统的整个生命周期中管理依赖关系，包括使用、保障和退役阶段。INCOSE 的<a href="https://www.incose.org/about-systems-engineering/">系统工程概述</a>介绍了这种全生命周期视角。</p>
 
-<div class="callout note"><div class="callout-label">说明</div><p>系统工程不是关于"造东西"，而是关于确保"造对的东西"，按正确的顺序，并且让所有部分协同工作。系统工程师更像一位交响乐团指挥，而非某个乐器演奏者：他们确保每个声部和谐配合。</p></div>
+<div class="callout note"><div class="callout-label">说明</div><p>先划定系统边界。设计住宅时，供水干管可能在系统之外。规划新区供水时，它又可能属于要设计的系统。无论边界如何划分，都要说清接口。</p></div>
 
 <h3>系统工程师具体做什么？</h3>
-<p>系统工程师贯穿系统的整个生命周期。他们捕获利益相关方的需求（需求分析），设计系统的结构（架构设计），确保各部分协同工作（集成），并确认系统是否满足预期功能（验证与确认）。他们是将一个复杂工程项目黏合在一起的关键角色。</p>
+<p>系统工程师把利益相关方的需要转化为需求，比较架构方案，协调集成工作，并规划如何收集证据。<strong>验证</strong>关注系统是否满足规定的需求，<strong>确认</strong>关注系统能否在预期环境中达到预期用途。评审设计时就应考虑这两个问题。参见 <a href="https://www.nasa.gov/reference/2-0-fundamentals-of-systems-engineering/">NASA 系统工程手册</a>。</p>
 
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
-  <h2>以文档为中心的问题</h2>
+  <h2>跨文档复制信息的风险</h2>
 </div>
 
-<p>数十年来，系统工程的主要工具一直是<strong>文档</strong>。需求写在Word文件中，系统架构用PowerPoint或Visio绘制，接口定义存放在电子表格中，测试计划又占据另一组文档。每个工件由不同的团队、在不同的时间、使用不同的格式创建。</p>
+<p>假设一个团队用文档管理需求，用演示文稿绘制架构图，用电子表格记录接口，把测试计划放在另一个资料库中。每种格式都有用处。问题出在多处记录了同一个决定，却没有人知道变更时该更新哪一份。</p>
 
 <h3>传话游戏</h3>
-<p>还记得小时候的传话游戏吗？一条消息从一个人耳语传到下一个人，到最后一个人时，消息已经被滑稽地扭曲了。以文档为中心的工程方法恰恰面临同样的问题 &mdash; 信息在文档、团队和生命周期阶段之间传递时不断退化。</p>
+<p>传话游戏中，每个人传给下一个人的都是自己的理解。工程项目中，一个团队转述另一个团队的需求，却没有核对原文，也可能丢失信息。</p>
 
-<div class="callout analogy"><div class="callout-label">类比</div><p>想象一家餐厅：顾客把点单写在餐巾纸上，服务员抄到点菜单上，厨师看着点菜单理解菜品，副厨看着厨师的笔记实际做菜。等菜端上桌时，顾客要的"烤三文鱼，不要莳萝，多放柠檬"变成了"炸三文鱼配莳萝酱"。每一次交接都引入了微小的偏差 &mdash; 而微小的偏差会累积成大问题。</p></div>
+<div class="callout analogy"><div class="callout-label">类比</div><p>顾客点了烤三文鱼，要求多放柠檬，不要莳萝。服务员在厨房的单子上只写了“烤三文鱼”。厨师完全按单做菜，也会漏掉两项要求。如果能查到原始订单，就有机会发现遗漏。</p></div>
 
-<h3>一个具体的例子</h3>
-<p>考虑一个真实场景。需求文档写道：<em>"系统应在200毫秒内响应用户输入。"</em> 三个月后由另一个团队编写的架构文档将其理解为一个指导方针，并按500毫秒的平均响应时间进行设计。又过了六个月编写的测试计划测试系统是否"快速响应" &mdash; 根本没有指定具体数值。当系统在实际运行中出现故障时，每个人都指着自己的文档说："但是我们按照规范做的！"</p>
+<h3>需求在传递中怎样走样</h3>
+<p>假设一款预订应用的用户希望及时收到反馈。团队商定需求 <strong>R-17</strong>。在规定的试验条件下，由 10 名用户并发操作，完成 100 次成功预订。从按下提交按钮到出现确认提示，每次都不得超过 200 毫秒。设计说明却把目标写成平均 500 毫秒，测试计划也只问应用响应是否够快。</p>
 
-<p>这不是一个假设的场景。它在大型工程项目中反复发生。需求漂移，设计偏离需求，测试既没有追溯到需求也没有追溯到设计。根本原因始终相同：<strong>信息存在于互不关联的文档中，它们之间没有正式的联系</strong>。</p>
+<p>这里有两处变化。时间上限放宽了，最大值也被换成了平均值。假如 99 次预订各用 150 毫秒，另一次用了 350 毫秒，平均值是 152 毫秒。即使拿平均值与 200 毫秒比较也会通过，但这次试验<strong>没有满足 R-17</strong>。要发现问题，就得把起止事件、负载和验收规则一起保留下来。</p>
 
-<div class="callout pitfall"><div class="callout-label">现实后果</div><p>1999年，火星气候探测器（Mars Climate Orbiter）失联，原因是一个团队使用英制单位，而另一个团队使用公制单位 &mdash; 这一不匹配被埋没在各自独立的文档中，从未通过交叉检查发现。这艘飞船耗资3.276亿美元。以文档为中心的工程方法在应用于复杂系统时，不仅仅是带来不便 &mdash; 它会导致灾难性的失败。</p></div>
+<div class="callout pitfall"><div class="callout-label">火星气候轨道器的接口失效</div><p><a href="https://discovery.larc.nasa.gov/pdf_files/MCO_report_2.pdf#page=17">NASA 对 1999 年火星气候轨道器失事的调查</a>发现，接口规范要求冲量使用牛顿秒（N·s），地面软件却输出了磅力秒（lbf·s）。如果把 1 lbf·s 读作 1 N·s，实际冲量约为读数所对应冲量的 4.45 倍。测试接口时，可以给出相当于 1 lbf·s 的输入，检查接收方得到的数值是否约为 4.45 N·s。</p></div>
 
-<h3>文档为何在规模化时失效</h3>
-<p>文档在管理复杂系统时存在几个根本性的局限：</p>
+<h3>副本缺少管理会带来哪些风险？</h3>
+<p>评审一组文档时，可以留意以下迹象。</p>
 <ul>
-  <li><strong>没有单一事实来源</strong> &mdash; 相同的信息被复制到多个文档中，副本之间不可避免地产生分歧。</li>
-  <li><strong>没有正式的可追溯性</strong> &mdash; 需求、设计和测试之间的链接依赖人工维护（如果有的话）。</li>
-  <li><strong>没有一致性检查</strong> &mdash; 文档之间的矛盾直到集成或测试阶段才会被发现。</li>
-  <li><strong>版本混乱</strong> &mdash; 哪个文档的哪个版本是最新的？谁批准的？设计文档是否反映了最新的需求变更？</li>
-  <li><strong>无法自动化分析</strong> &mdash; 你无法"运行"一个Word文档来检查设计是否满足所有需求。</li>
+  <li><strong>数值冲突。</strong>两个团队使用不同的时间限制，却都说不清获批的是哪一个。</li>
+  <li><strong>缺少关联。</strong>一项测试提到“性能”，却没有指明对应的是 R-17。</li>
+  <li><strong>含义不同。</strong>一方测量服务器处理时间，另一方测量用户能感受到的延迟。</li>
+  <li><strong>版本不明。</strong>测试结果只提到文件名，没有说明所依据的修订版。</li>
+  <li><strong>规则难以检查。</strong>评审人员必须逐份阅读测试计划，才能找出还在沿用旧上限的那些计划。</li>
 </ul>
 
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
-  <h2>以模型为中心的解决方案</h2>
+  <h2>把工程信息关联起来</h2>
 </div>
 
-<p>如果不把信息分散在数十个互不关联的文档中，而是拥有一个<strong>单一的、共享的、始终保持最新的模型</strong>，让每个团队成员都能访问和贡献，会怎样？这就是基于模型的系统工程（MBSE，Model-Based Systems Engineering）的核心理念。</p>
+<p><strong>基于模型的系统工程（MBSE）</strong>让团队可以明确表示并利用这些关系。需求、设计元素、测试用例和测试结果即使分别由不同工具管理，也能通过模型关联起来。</p>
 
-<div class="callout analogy"><div class="callout-label">类比</div><p>想想文档协作是如何演变的。过去，你写一份Word文档，通过邮件发给五个同事，然后收到五个不同的修改版本 &mdash; 每个都有相互冲突的修改。今天，你使用Google Docs（或在线文档）：每个人编辑同一份实时文档，变更实时跟踪，永远不会有"哪个版本是最新的"的困惑。MBSE为系统工程做的事情完全一样 &mdash; 它用一个单一的、共享的、权威的模型取代了"来回用邮件发Word文件"的方式。</p></div>
+<div class="callout analogy"><div class="callout-label">类比</div><p>共享订单能让厨师看到原始要求。模型还可以区分食材和制作要求，并检查每条制作要求是否都对应订单上的某道菜。</p></div>
 
-<h3>模型作为权威工件</h3>
-<p>在MBSE中，<strong>模型</strong> &mdash; 而非任何特定的文档 &mdash; 是系统信息的权威来源。需求、架构、行为、接口和测试用例都存在于同一个模型中。它们不仅仅是存放在一起；它们之间有<em>正式的链接</em>。一条需求关联到满足它的设计元素，设计元素又关联到验证它的测试用例。变更需求后，你可以立即看到哪些设计元素和测试用例受到影响。</p>
+<h3>以哪一份信息为准？</h3>
+<p>假设 R-17 由获批的需求基线管理。架构模型把<strong>预订界面</strong>标为计划满足 R-17 的设计元素之一。测试库则把用于验证该需求的用例 <strong>T-17</strong> 直接关联到 R-17。仅凭这些关联，还无法判断实现是否通过了测试。</p>
 
-<p>在MBSE中，文档并没有消失 &mdash; 在需要时仍然会生成文档（用于合同、评审、认证） &mdash; 但它们是从模型<em>派生出来的</em>，而非独立创建的。模型是单一事实来源；文档只是它的视图。</p>
+<p>团队要规定每项信息以哪一来源为准、谁批准变更，以及怎样维护关联。某条需求可能以合同为准。从模型生成的报告也应注明所依据的获批版本。</p>
 
-<div class="callout tip"><div class="callout-label">一句话总结</div><p>MBSE用一个单一的、共享的、正式关联的模型取代了互不关联的文档，该模型作为所有系统信息的权威事实来源。</p></div>
+<div class="callout tip"><div class="callout-label">要点</div><p>关联的价值在于帮助评审人员回答具体问题。例如，时间上限改变后，哪些设计、测试和结果需要复查？</p></div>
 
-<h3>"以模型为中心"在实践中意味着什么？</h3>
-<p>在以模型为中心的工作流中，工程师直接与模型交互。需求工程师在模型中定义需求。系统架构师在同一个模型中创建系统结构。分析师基于模型数据运行仿真。测试工程师将测试用例追溯到需求 &mdash; 所有这些都在一个集成环境中完成。当一条需求变更时，所有依赖于它的下游工件都会被自动标记为需要审查。</p>
+<h3>如何评审一次变更</h3>
+<p>假设客户提议把上限降到 180 毫秒。从 R-17 出发查询，可以找到预订界面和 T-17。团队还要检查网络和服务器是否也影响延迟，补上遗漏的关联，并复查 T-17 记录时间的方式。旧结果仍归入产生它的那一版基线。</p>
 
-<div class="callout note"><div class="callout-label">说明</div><p>MBSE并不意味着"没有文档"。它意味着文档是模型的输出，而非工程过程的输入。可以把它想象成会计软件：权威数据在数据库中，报表（文档）根据需要从数据库中生成。</p></div>
+<div class="callout note"><div class="callout-label">说明</div><p>工具能标出工程师已经记录的依赖，却未必能推断出遗漏的依赖。应对照从按下按钮到出现确认提示的实际路径，核查查询结果。</p></div>
 
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
-  <h2>MBSE的定义</h2>
+  <h2>MBSE 的含义</h2>
 </div>
 
-<p>在理解了问题和总体解决方案之后，让我们看看正式定义。INCOSE将MBSE定义为：</p>
+<p><a href="https://www.incose.org/group/mbse-initiative/">INCOSE 的 MBSE 倡议工作组</a>介绍了建模在整个生命周期中的作用。下面是对其定义的转述。</p>
 
-<div class="callout note"><div class="callout-label">INCOSE 定义</div><p><em>"建模的形式化应用，用于支持系统需求、设计、分析、验证和确认活动，从概念设计阶段开始，贯穿整个开发和后续生命周期阶段。"</em></p><p style="font-size:.82rem;color:var(--muted);margin-top:.5rem">原文："The formalised application of modelling to support system requirements, design, analysis, verification, and validation activities beginning in the conceptual design phase and continuing throughout development and later lifecycle phases."</p></div>
+<div class="callout note"><div class="callout-label">INCOSE 定义概述</div><p>MBSE 从早期概念设计开始，在开发和后续生命周期阶段中系统地应用建模方法，支持团队定义需求、设计和分析系统，以及开展验证和确认。</p></div>
 
-<p>让我们逐字拆解这个定义：</p>
+<p>在实践中，可以从四个方面理解这一定义。</p>
 <ul>
-  <li><strong>"建模的形式化应用"</strong> &mdash; 这不是在白板上随意涂画。MBSE使用具有精确语义的严格、标准化的建模语言。</li>
-  <li><strong>"系统需求、设计、分析、验证和确认"</strong> &mdash; 模型覆盖整个生命周期，而不仅仅是某个阶段。</li>
-  <li><strong>"从概念设计阶段开始"</strong> &mdash; 建模尽早开始，此时决策的影响最大，变更成本最低。</li>
-  <li><strong>"贯穿整个开发和后续生命周期阶段"</strong> &mdash; 模型随系统一起演化。它不是一次性的工件；它是一个活的表示。</li>
+  <li><strong>约定建模规则。</strong>明确每类元素和关系的含义及评审方式。讨论可以从草图开始，共享模型则需要大家认可的规则。</li>
+  <li><strong>明确工程目的。</strong>决定模型要回答什么问题。对于 R-17，团队要知道每一次测得的延迟是否都在限制以内。</li>
+  <li><strong>尽早探索方案。</strong> 比较本地提示“已收到请求”和预订服务返回“预订成功”这两种反馈。前者能让用户放心一些，但不能证明预订已经成功。要约定 R-17 以哪个事件为计时终点。</li>
+  <li><strong>持续使用。</strong>让相关模型、假设和证据与正在建造、运行或维护的系统版本保持一致。</li>
 </ul>
 
-<h3>MBSE的三大支柱</h3>
-<p>MBSE建立在三个相互依赖的支柱之上。可以把它们想象成凳子的三条腿 &mdash; 拿掉任何一条，整个凳子都会倒塌。</p>
+<h3>MBSE 的三大支柱</h3>
+<p>本系列用三个问题梳理团队在实践中需要做的选择。我们可以表达什么？如何决定要建哪些模型？哪些工具能支持这些工作？</p>
 
-<table><thead><tr><th>支柱</th><th>含义</th><th>示例</th></tr></thead><tbody><tr><td>建模语言（Modelling Language）</td><td>用于表达模型的词汇和语法。定义了存在哪些元素（需求、块、动作）以及它们之间的关系。</td><td>SysML, UML, AADL, SysML v2</td></tr><tr><td>建模方法（Modelling Method）</td><td>指导<em>如何</em>构建模型的过程或方法论。定义创建哪些视图、按什么顺序创建、每个视图回答什么问题。</td><td>OOSEM, Harmony SE, MagicGrid, ARCADIA/Capella</td></tr><tr><td>建模工具（Modelling Tool）</td><td>支持创建、存储、查询和可视化模型的软件平台。</td><td>Cameo Systems Modeler, Rhapsody, Capella, Eclipse SysML v2 Pilot</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 1 &mdash; MBSE的三大支柱</caption></table>
+<table><thead><tr><th>支柱</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td>建模语言</td><td>定义模型元素和关系的词汇、规则及含义。</td><td><a href="https://www.omg.org/spec/SysML/1.7/About-SysML">SysML 1.7</a>、<a href="https://www.omg.org/spec/SysML/2.0/About-SysML">SysML 2.0</a>、UML、AADL</td></tr><tr><td>建模方法</td><td>指导建立和使用模型所需的活动、问题分析、视图选择及评审。</td><td><a href="https://www.incose.org/group/object-oriented-se-method-working-group/">OOSEM</a>、Harmony SE、MagicGrid、Arcadia</td></tr><tr><td>建模工具</td><td>支持创建、保存、查询或展示模型。</td><td><a href="https://www.3ds.com/products/catia/catia-magic">CATIA Magic Cyber Systems Engineer</a>（原名 Cameo Systems Modeler）、Rhapsody、Capella</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 1 &mdash; MBSE 实践的三个方面</caption></table>
 
-<div class="callout analogy"><div class="callout-label">类比</div><p>想想写一部小说。<strong>语言</strong>是中文（词汇和语法）。<strong>方法</strong>是写作过程 &mdash; 先列提纲，再起草，然后修改。<strong>工具</strong>是你使用的文字处理软件。你需要三者齐备才能写出好小说。同样，MBSE需要建模语言、建模方法和建模工具协同配合。</p></div>
+<div class="callout analogy"><div class="callout-label">类比</div><p>以写小说为例。<strong>语言</strong>提供词汇和语法。<strong>方法</strong>可以是先列提纲，再起草和修改。<strong>工具</strong>则可以是文字处理软件。</p></div>
 
-<p>这三大支柱构成一个三角形。语言定义了你<em>能表达什么</em>。方法定义了你<em>如何</em>构建模型。工具提供了你<em>在哪里</em>完成工作的环境。一个强大的MBSE实践要求三者都精心选择且良好集成。我们将在模块2中深入探讨每个支柱。</p>
+<p>以 R-17 为例，需要选择能表达需求与测试关系的语言，规定何时评审这种关系的方法，以及能查出哪些测试可能受到变更影响的工具。模块 3–5 将依次讨论这些选择。</p>
 
 <span class="section-anchor" id="s5"></span>
 <div class="section-header">
@@ -237,78 +184,98 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>优势与挑战</h2>
 </div>
 
-<h3>以文档为中心 vs. 以模型为中心：对比</h3>
-<p>下表从多个关键维度比较了以文档为中心和以模型为中心的方法。这并不是说以文档为中心的工程方法总是错误的 &mdash; 对于简单系统，它可能完全胜任。但随着系统复杂度的增长，以模型为中心方法的优势变得不可忽视。</p>
+<h3>两种评审方式</h3>
+<p>两种方式都可以有效。维护关联和检查规则需要时间，应根据具体决策或风险来选择。</p>
 
-<table><thead><tr><th>维度</th><th>以文档为中心</th><th>以模型为中心（MBSE）</th></tr></thead><tbody><tr><td>一致性</td><td>信息在文档间重复；不一致常见且难以检测</td><td>单一事实来源；一致性由模型保障</td></tr><tr><td>可追溯性</td><td>人工交叉引用（经常不完整或过时）</td><td>从需求到设计到测试的正式、自动化追溯</td></tr><tr><td>沟通</td><td>模糊的自然语言；不同读者有不同理解</td><td>具有明确语义的精确建模语言；可视化和文本化视图</td></tr><tr><td>复用</td><td>从以前的项目文档中复制粘贴（容易出错）</td><td>具有正式定义的、可复用组件的模型库</td></tr><tr><td>变更影响分析</td><td>人工搜索文档以找到受影响的内容</td><td>自动化影响分析：变更一条需求，立即看到所有受影响的元素</td></tr><tr><td>利益相关方参与</td><td>利益相关方必须阅读冗长文档才能理解系统</td><td>为每个利益相关方的关注点定制的交互式模型视图</td></tr><tr><td>验证覆盖率</td><td>难以确认每条需求都有对应的测试</td><td>模型查询可以立即识别未测试的需求</td></tr><tr><td>知识保存</td><td>知识锁定在文档和个人头脑中；人员离开时知识流失</td><td>知识捕获在模型中；不受人员变动影响</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 2 &mdash; 以文档为中心 vs. 以模型为中心的对比</caption></table>
+<table><thead><tr><th>任务</th><th>文档评审</th><th>利用关联模型评审</th></tr></thead><tbody><tr><td>一致性</td><td>核对各份获批文件中重复出现的数值和单位。</td><td>按规则检查结构化数值，调查异常。</td></tr><tr><td>可追溯性</td><td>根据标识符查找记录，评审追溯矩阵。</td><td>沿关联查找，检查是否有遗漏或过时的关联。</td></tr><tr><td>沟通</td><td>一起阅读定义和场景。</td><td>对照基于相同元素编写的场景和绘制的图。</td></tr><tr><td>复用</td><td>调整模板并核查其假设。</td><td>核查可复用元素的使用情境和版本。</td></tr><tr><td>变更影响</td><td>检索文档，咨询负责人。</td><td>查询依赖，排查遗漏。</td></tr><tr><td>利益相关方评审</td><td>为读者摘录相关内容。</td><td>选择能回答评审人员问题的视图。</td></tr><tr><td>验证覆盖情况</td><td>把需求与验证计划和结果逐项核对。</td><td>分别查询缺少计划、缺少证据和验证失败的项目。</td></tr><tr><td>知识留存</td><td>将决策记录与获批文件一同保存。</td><td>把决策及其假设关联到受影响的元素。</td></tr></tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 2 &mdash; 两种方式下的评审工作</caption></table>
 
-<h3>挑战是真实的</h3>
-<p>MBSE不是万能药。采用它面临着组织必须规划应对的真实挑战：</p>
+<h3>如何规划转变</h3>
+<p>既要估算建模能节省的工作量，也要估算它会增加的工作量。</p>
 
-<p><strong>学习曲线。</strong> 习惯于编写文档的工程师必须学习新的建模语言和工具。这需要时间、培训和耐心。一个写了20年Word需求的系统工程师不会一夜之间成为熟练的建模者。</p>
+<p><strong>培训。</strong>用团队的工作实例练习阅读、建立和评审小型模型。</p>
 
-<p><strong>组织变革。</strong> MBSE不仅仅是技术变革；它是文化变革。它需要新的工作流程、新的角色（如模型管理员或模型治理委员会）以及新的协作方式。围绕文档评审建立的流程必须重新设计为围绕模型评审。</p>
+<p><strong>职责。</strong>明确谁提出和批准变更，谁核查与其他团队工作的关联。</p>
 
-<p><strong>工具成本。</strong> 专业的MBSE工具可能很昂贵，包括许可费和支持它们所需的基础设施（服务器、培训、定制）。开源替代方案存在，但可能缺乏成熟度或技术支持。</p>
+<p><strong>成本。</strong>比较商业工具和开源工具的许可、托管、集成、迁移、培训和支持费用。</p>
 
-<p><strong>文化阻力。</strong> "我们一直都是这么做的"是一种强大的力量。一些工程师将MBSE视为不必要的额外负担或对其专业能力的威胁。克服这种阻力需要坚强的领导力、清晰的价值展示和早期的成功案例。</p>
+<p><strong>推广。</strong>询问工程师哪些评审耗时过长或容易漏掉重要变更，再挑选一项试用新流程。</p>
 
-<div class="callout tip"><div class="callout-label">实用建议</div><p>最成功的MBSE推广从小处开始。选择一个项目、一个团队、一个子系统。首先在那里展示价值。让成功自然传播。试图一夜之间改变整个组织是失败的配方。</p></div>
+<div class="callout tip"><div class="callout-label">实用建议</div><p>可以先试点。比较采用新方法前后，变更评审花费的时间和遗漏的事项。也要计入建立和维护模型所花的工时。</p></div>
 
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
-  <h2>MBSE的背景与定位</h2>
+  <h2>MBSE 的背景与定位</h2>
 </div>
 
 <h3>与系统工程标准的关系</h3>
-<p>MBSE不是取代系统工程 &mdash; 而是增强系统工程。国际标准<strong>ISO/IEC/IEEE 15288</strong>（<em>系统与软件工程 &mdash; 系统生命周期过程</em>）定义了治理系统工程的过程。MBSE提供了一种以模型为中心的方式来执行这些相同的过程。无论你是在进行利益相关方需求分析、架构设计还是验证，过程保持不变 &mdash; 但工件从文档变成了模型元素。</p>
+<p><a href="https://www.iso.org/standard/81702.html">ISO/IEC/IEEE 15288:2023</a> 描述了一组通用的系统生命周期过程。模型可支持多个过程。例如，响应时间场景可用于定义利益相关方的需要和需求、定义架构以及规划验证活动。</p>
 
-<div class="callout note"><div class="callout-label">说明</div><p>ISO/IEC/IEEE 15288并不强制要求使用MBSE，但与MBSE完全兼容。许多组织将15288作为其过程框架，将MBSE作为其实施方法。标准定义了<em>做什么</em>；MBSE提供了<em>怎么做</em>的更好方式。</p></div>
+<div class="callout note"><div class="callout-label">说明</div><p>该标准未规定必须选用哪一种生命周期模型、方法体系或建模技术。仅仅采用 MBSE 并不能证明符合标准。</p></div>
 
-<h3>MBSE与软件工程方法的区别</h3>
-<p>如果你有软件工程背景，可能听说过MDD（Model-Driven Development，模型驱动开发）或MDE（Model-Driven Engineering，模型驱动工程）。虽然它们与MBSE共享"以模型为中心"的理念，但存在重要区别：</p>
+<h3>MBSE 与模型驱动工程的关系</h3>
+<p>模型驱动开发（MDD）和模型驱动工程（MDE）也用模型指导工程工作。这些概念有交集。看看同一个预订项目怎样结合使用这些方法。</p>
 
 <ul>
-  <li><strong>范围：</strong> MDD/MDE聚焦于软件系统。MBSE面向整个系统 &mdash; 硬件、软件、人员操作、流程及其交互。</li>
-  <li><strong>目标：</strong> MDD通常以从模型自动生成代码为目标。MBSE旨在更好地理解、沟通和分析系统 &mdash; 代码生成是可能的但并非首要目标。</li>
-  <li><strong>语言：</strong> MDD通常使用UML或领域特定语言。MBSE使用SysML（或SysML v2），它是专门为系统工程关注点（如需求、物理接口和跨领域交互）设计的。</li>
+  <li><strong>范围。</strong>系统团队考虑用户、界面、服务器和操作规程。软件团队可能专注于某项服务。MDE 也可以跨越多个专业。</li>
+  <li><strong>目标。</strong>软件团队可以从接口模型生成客户端代码。系统团队可以利用同一接口分析整个交易过程的响应时间。</li>
+  <li><strong>语言。</strong>团队可以用 SysML 表达系统需求，用领域特定语言描述服务接口。MBSE 并未指定唯一的建模语言。</li>
 </ul>
 
-<div class="callout analogy"><div class="callout-label">类比</div><p>如果MDD像使用建筑师的CAD工具设计一栋建筑，那么MBSE就像使用城市规划平台设计一整个城区 &mdash; 包括建筑、道路、公用设施、公共交通和分区规划。工具和技术有重叠，但范围和关注点根本不同。</p></div>
+<div class="callout analogy"><div class="callout-label">另一个例子</div><p>在城市建设项目中，一个小组可能从建筑模型生成图纸，另一个小组则分析新区的用水需求。双方对接入点的定义必须一致。</p></div>
 
 <h3>本系列后续内容预览</h3>
-<p>本模块已经为你介绍了MBSE的"为什么"和"是什么"。本系列的后续模块将带你深入了解"怎么做"：</p>
+<p>后续模块从系统生命周期讲起，再介绍具体方法和应用。</p>
 <ul>
-  <li><strong>模块2</strong> 深入探讨三大支柱 &mdash; 建模语言、方法和工具。</li>
-  <li><strong>模块3&ndash;5</strong> 分别深入每个支柱。</li>
-  <li><strong>模块6&ndash;9</strong> 涵盖MBSE的核心活动：需求工程、系统架构、行为建模以及验证与确认。</li>
-  <li><strong>模块10&ndash;12</strong> 讨论实践问题：集成与互操作、组织推广和未来趋势。</li>
+  <li><strong>模块 2</strong> 介绍系统工程生命周期以及验证和确认的作用。</li>
+  <li><strong>模块 3–5</strong> 分别介绍建模语言、方法和工具。</li>
+  <li><strong>模块 6–8</strong> 介绍 OOSEM、MagicGrid 和 IBM Harmony。</li>
+  <li><strong>模块 9–12</strong> 讨论航空航天与国防、汽车工程与工业 4.0、如何开展 MBSE 实践以及未来发展方向。</li>
 </ul>
 
-<p>在完成整个系列之后，你将对MBSE有扎实的理解 &mdash; 不仅是理论，还有在实际项目中开始应用所需的实践知识。</p>
-
-<a href="MBSE_Module2_SELifecycle_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一模块</div><p>模块 2 &mdash; MBSE的三大支柱 &mdash; 建模语言、建模方法和建模工具：它们是什么、如何关联、以及如何选择。</p></div></a>
-  </main>
+<p>阅读时可以回想 R-17。哪些证据能让评审人员相信需求已经满足？这些证据也能让用户相信应用符合他们的需要吗？</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">录音套件柜 · 练习 1</div>
+<h2 id="case-title">绿灯亮了，盒子却是空的</h2>
+<p>教师希望每组学生在开课时都能录音。学生在套件柜上看到 READY 和分配的柜位号。指示灯亮着绿灯，柜内放着一个合上的盒子。模型把需求 <code>R-KIT</code> 连到了已通过的指示灯测试 <code>T-LAMP</code>。</p>
+<div class="problem">
+  <p><b>1.1</b>针对麦克风写一条可检查的规则。哪一项课堂结果仍待确认？</p>
+  <details><summary>参考解答</summary>
+    <p>每次显示 READY 时，分配的柜位内必须有预约单上列出的麦克风。这是对特定时刻柜内物品的要求。即使满足要求，麦克风损坏或学生迟到仍可能导致开课时无法录音。</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement;
-  pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});
-  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
-}
-window.addEventListener('scroll',activateNav,{passive:true});
-activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
+<div class="problem">
+  <p><b>1.2</b>设计两次试验，使指示灯测试无法区分两次结果，而物品检查可以。</p>
+  <details><summary>参考解答</summary>
+    <p>在测试环境中固定预约单和 READY 显示。一次放入指定的麦克风，另一次让盒子空着。若两次都是绿灯，就能看出原链接的问题。测试人员在显示 READY 的时刻核对序列号，就能区分两次结果。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>1.3</b>修正模型，同时保留指示灯的有用证据。</p>
+  <details><summary>参考解答</summary>
+    <p>给物品测试一个独立编号 <code>T-KIT</code>，将 <code>R-KIT</code> 连到这项测试。保留 <code>T-LAMP</code> 及其结果，供单独检查显示功能使用。每次物品试验都要记录版本、预约单、预期序列号及实际物品。</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="B" aria-labelledby="quiz-title">
+<h2 id="quiz-title">自测</h2>
+<fieldset><legend>哪一项观测单独就足以推翻物品规则？</legend>
+<label><input type="radio" name="answer" value="A"><span>A. 屏幕显示 REFER 时指示灯为红色</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. 显示 READY 时分配的柜位为空</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 录音开始得较晚</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">检查答案</button><button type="reset">重新作答</button></div>
+<div role="status"></div>
+<details><summary>查看解析</summary><p><b>B.</b> 规则在显示 READY 时生效，此时柜位为空就违反规则。REFER 不触发这条规则，而录音推迟可能有多种原因。</p></details>
+</form>
+<nav class="pager" aria-label="继续学习">
+  <a rel="prev" href="index_ZH.html">← 课程概览</a>
+  <a rel="next" href="MBSE_Module2_SELifecycle_ZH.html">系统工程生命周期 →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
 </body>
 </html>

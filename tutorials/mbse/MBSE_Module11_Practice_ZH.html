@@ -1,221 +1,165 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MBSE 模块11：构建MBSE实践</title>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBSE · 模块 11 · 建立 MBSE 实践</title>
+<meta name="description" content="设计一项有基线、对照和决策规则的小型试点，检查工作构成如何扭曲表面上的收益。">
+<link rel="alternate" hreflang="en" href="MBSE_Module11_Practice_EN.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --purple:#7E22CE;--purple-bg:#FDF4FF;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:280px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:white}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.prereq{font-size:.85rem;color:var(--muted);margin-bottom:0}
-.prereq a{color:var(--blue);text-decoration:none}
-.prereq a:hover{text-decoration:underline}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green);color:var(--slate)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange);color:var(--slate)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red);color:var(--slate)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
 <link rel="stylesheet" href="../lesson-layout.css">
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">MBSE 系列</a>
-  <span class="sep">/</span>
-  <span class="crumb">模块 11</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">模块 11 / 12</button>
-    <div class="dropdown-menu">
-      <a href="MBSE_Module1_WhatIsMBSE_ZH.html">1 &mdash; What is MBSE?</a>
-      <a href="MBSE_Module2_SELifecycle_ZH.html">2 &mdash; The SE Lifecycle</a>
-      <a href="MBSE_Module3_PillarLanguage_ZH.html">3 &mdash; The Modelling Language</a>
-      <a href="MBSE_Module4_PillarMethod_ZH.html">4 &mdash; The Modelling Method</a>
-      <a href="MBSE_Module5_PillarTool_ZH.html">5 &mdash; The Modelling Tool</a>
-      <a href="MBSE_Module6_OOSEM_ZH.html">6 &mdash; OOSEM</a>
-      <a href="MBSE_Module7_MagicGrid_ZH.html">7 &mdash; MagicGrid</a>
-      <a href="MBSE_Module8_Harmony_ZH.html">8 &mdash; IBM Harmony</a>
-      <a href="MBSE_Module9_AerospaceDef_ZH.html">9 &mdash; Aerospace &amp; Defence</a>
-      <a href="MBSE_Module10_Automotive_ZH.html">10 &mdash; Automotive &amp; Industry 4.0</a>
-      <a href="MBSE_Module11_Practice_ZH.html" class="active">11 &mdash; Building an MBSE Practice</a>
-      <a href="MBSE_Module12_Future_ZH.html">12 &mdash; The Future of MBSE</a>
-    </div>
-  </div>
-  <a href="MBSE_Module11_Practice_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index_ZH.html" class="crumb">MBSE</a>
+  <details id="moduleDropdown">
+    <summary>模块 11 / 12</summary>
+    <nav aria-label="全部模块">
+      <a href="MBSE_Module1_WhatIsMBSE_ZH.html"><span>01</span> 什么是 MBSE？</a>
+      <a href="MBSE_Module2_SELifecycle_ZH.html"><span>02</span> 系统工程生命周期</a>
+      <a href="MBSE_Module3_PillarLanguage_ZH.html"><span>03</span> 建模语言</a>
+      <a href="MBSE_Module4_PillarMethod_ZH.html"><span>04</span> 建模方法</a>
+      <a href="MBSE_Module5_PillarTool_ZH.html"><span>05</span> 建模工具</a>
+      <a href="MBSE_Module6_OOSEM_ZH.html"><span>06</span> OOSEM</a>
+      <a href="MBSE_Module7_MagicGrid_ZH.html"><span>07</span> MagicGrid</a>
+      <a href="MBSE_Module8_Harmony_ZH.html"><span>08</span> IBM Harmony</a>
+      <a href="MBSE_Module9_AerospaceDef_ZH.html"><span>09</span> 航空航天与国防</a>
+      <a href="MBSE_Module10_Automotive_ZH.html"><span>10</span> 汽车系统与工业 4.0</a>
+      <a href="MBSE_Module11_Practice_ZH.html" aria-current="page"><span>11</span> 建立 MBSE 实践</a>
+      <a href="MBSE_Module12_Future_ZH.html"><span>12</span> MBSE 的未来</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="en" hreflang="en" href="MBSE_Module11_Practice_EN.html">English</a>
 </header>
 <div id="layout">
-  <aside id="sidebar">
-    <div class="sidebar-label">目录</div>
-    <nav><a href="#s1"><span class="num">1</span>采纳的挑战</a><a href="#s2"><span class="num">2</span>MBSE成熟度模型</a><a href="#s3"><span class="num">3</span>试点项目</a><a href="#s4"><span class="num">4</span>常见障碍</a><a href="#s5"><span class="num">5</span>培训与能力建设</a><a href="#s6"><span class="num">6</span>衡量成功</a></nav>
-  </aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">MBSE 系列 &mdash; Ran Wei</div>
-      <h1 class="module-title">模块 11：<em>构建MBSE实践</em></h1>
-      <p class="module-lead">组织采纳 &mdash; 如何将MBSE引入团队或企业、克服阻力并衡量成功。</p>
-      <p class="prereq">前置要求：<a href="MBSE_Module10_Automotive_ZH.html">MBSE 模块 10</a></p>
-    </div>
-
+<aside id="sidebar">
+  <div class="sidebar-label">目录</div>
+  <nav aria-label="本模块内容">
+    <a href="#s1"><span class="num">1</span>推行 MBSE 的挑战</a>
+    <a href="#s2"><span class="num">2</span>MBSE 成熟度模型</a>
+    <a href="#s3"><span class="num">3</span>试点项目与渐进推广</a>
+    <a href="#s4"><span class="num">4</span>常见障碍及克服方法</a>
+    <a href="#s5"><span class="num">5</span>培训与能力建设</a>
+    <a href="#s6"><span class="num">6</span>衡量 MBSE 的成效</a>
+    <a href="#practice"><span class="num">7</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">8</span>自测</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">MBSE · 模块 11</div>
+  <h1 class="module-title">建立 MBSE 实践</h1>
+  <p class="module-lead">设计一项有基线、对照和决策规则的小型试点，检查工作构成如何扭曲表面上的收益。</p>
+  <div class="routes">
+    <a class="prereq" href="MBSE_Module5_PillarTool_ZH.html">预备知识 · 建模工具</a>
+    <a class="case-link" href="case_ZH.html">案例资料</a>
+    <a href="#practice">套件柜练习</a>
+    <a href="#lab">动手实验</a>
+    <a href="../systems-engineering/study-path/zh/#models">学习路线</a>
+  </div>
+  <details class="local-contents">
+    <summary>目录</summary>
+    <nav aria-label="本模块内容">
+    <a href="#s1"><span class="num">1</span>推行 MBSE 的挑战</a>
+    <a href="#s2"><span class="num">2</span>MBSE 成熟度模型</a>
+    <a href="#s3"><span class="num">3</span>试点项目与渐进推广</a>
+    <a href="#s4"><span class="num">4</span>常见障碍及克服方法</a>
+    <a href="#s5"><span class="num">5</span>培训与能力建设</a>
+    <a href="#s6"><span class="num">6</span>衡量 MBSE 的成效</a>
+    <a href="#practice"><span class="num">7</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">8</span>自测</a>
+    </nav>
+  </details>
+</header>
 <span class="section-anchor" id="s1"></span>
 <div class="section-header">
   <span class="section-num">1</span>
-  <h2>采纳的挑战</h2>
+  <h2>推行 MBSE 的挑战</h2>
 </div>
 
-<p>到目前为止，你已经理解了MBSE的技术基础 &mdash; 语言、方法、工具、框架和领域应用。但了解MBSE<em>是什么</em>和了解<em>如何让组织采纳它</em>是完全不同的两件事。许多MBSE推行计划的失败并非因为技术有问题，而是因为忽视了人的因素和组织层面的问题。</p>
+<p>回到模块 10 中的虚构汽车。整车厂要求在接受新版摄像头之前分析变更影响。建模人员可以画出架构图，但由谁检查受影响的配置清单是否正确？谁有权批准发布？</p>
 
-<p>MBSE的采纳既是一项<strong>组织变革</strong>，也是一项技术变革。你是在要求人们改变他们的思考方式、工作方式和协作方式。这很困难。它触及身份认同、专业能力、工作流程习惯和权力结构。理解这一点是成功采纳的第一步。</p>
+<p>推行 MBSE 会改变团队协作方式。需要约定哪些信息具有权威性、谁负责维护、谁能查看、如何记录分歧，以及如何关联签署后的报告与生成报告所用的模型版本。</p>
 
-<div class="callout analogy"><div class="callout-label">类比</div><p>想想从纸质地图到GPS导航的转变。GPS在几乎所有方面都技术领先 &mdash; 它能实时重新计算路线、显示交通状况，而且永远不会被折错。但当GPS刚出现时，许多经验丰富的司机抵触它。他们"熟悉路况"。他们不信任屏幕。他们担心电池没电了怎么办。有些人觉得依赖GPS会降低自己的技能。这个转变不仅需要购买一个设备，还需要建立信任、学习新习惯，并接受旧方式 &mdash; 无论多么熟悉 &mdash; 确实存在真实的局限性。MBSE的采纳遵循同样的模式。技术已经准备就绪；挑战在于让人们拥抱它。</p></div>
+<div class="callout analogy"><div class="callout-label">试点决策</div><p>假设试点团队想用模型生成的报告代替人工编制的兼容性表。先请独立评审人还原 12 种候选组合，核对排除其中两种的理由。试点期间保留原有审批流程。</p></div>
 
-<h3>变革的人性面</h3>
-<p>变革管理研究一致表明，技术采纳遵循一条可预测的情感曲线。人们从<strong>认知</strong>（"我听说过MBSE"）经过<strong>理解</strong>（"我明白为什么它很重要"）到<strong>接受</strong>（"我愿意尝试"）最终到<strong>投入</strong>（"我无法想象回到过去"）。大多数失败的采纳停滞在理解和接受之间 &mdash; 人们在理智上同意MBSE更好，但他们不愿意承受改变日常工作的不适。</p>
+<h3>从参与者的角度看变革</h3>
+<p>询问参与者这份新报告在什么条件下有用，哪些因素会影响其可靠性。质疑变更的工程师可能知道，供应商会在不同版本沿用同一零件号。评审人也可能无权查看链接所指的证据。</p>
 
-<p>成功的变革需要同时解决三个方面：</p>
+<p>可以从三个方面展开讨论。</p>
 <ul>
-  <li><strong>动力</strong> &mdash; 我为什么要改变？对我个人有什么好处，而不仅仅是对组织？</li>
-  <li><strong>能力</strong> &mdash; 我真的能做到吗？我有所需的培训、工具和支持吗？</li>
-  <li><strong>强化</strong> &mdash; 组织会奖励这种新行为，还是会悄悄地恢复旧方式？</li>
+  <li><strong>动力。</strong> 新做法能改善我的哪项工作？</li>
+  <li><strong>能力。</strong> 我是否获得了完成这项任务所需的培训、工具和支持？</li>
+  <li><strong>持续支持。</strong> 项目评审会实际采用新报告吗？数据变化时由谁更新报告？</li>
 </ul>
 
-<p>如果这三者中缺少任何一个，采纳都会失败。一个充满动力但没有培训的团队会陷入困境。一个训练有素但没有管理层强化的团队会在六个月内回到文档模式。</p>
+<p>如果供应商无法共享模型，可以约定带版本号的数据摘录及其适用范围。如果评审人无法复现查询结果，可以安排有人指导的练习。两类问题需要不同的处理方式。</p>
 
 <span class="section-anchor" id="s2"></span>
 <div class="section-header">
   <span class="section-num">2</span>
-  <h2>MBSE成熟度模型</h2>
+  <h2>MBSE 成熟度模型</h2>
 </div>
 
-<p>在制定采纳路线之前，你需要知道自己的起点在哪里。<strong>MBSE成熟度模型</strong>提供了一种结构化的方式来评估组织的当前能力并规划前进路径。最广泛引用的是INCOSE MBSE成熟度评估，但无论你使用哪种具体框架，一般概念都适用。</p>
+<p>成熟度评估可以找出各项能力的优势和差距。例如，<a href="https://www.incose.org/wp-content/uploads/2026/01/webinar_142_hoheb_leading_the_transformation_of_model_based_engineering.pdf#page=8">INCOSE 关于基于模型的能力矩阵（MBCM）的报告</a>介绍了 42 项能力。一个团队可能擅长架构建模，却缺乏配置控制能力。</p>
 
-<p>成熟度模型通常定义五个级别，每个级别都建立在前一个级别的基础之上：</p>
+<p>摄像头试点仅针对变更影响分析这一项活动，采用<strong>自行设计的五级量表</strong>。下列名称仅用于教学，既不代表 INCOSE 的评级，也不要求所有组织按此顺序发展。</p>
 
-<table><thead><tr><th>级别</th><th>名称</th><th>描述</th><th>特征</th></tr></thead><tbody>
-<tr><td>1</td><td>初始/临时</td><td>没有系统化的建模。工程完全以文档为中心。</td><td>没有建模工具或标准；知识存在于文档和人的头脑中；没有正式的追溯性。</td></tr>
-<tr><td>2</td><td>管理/探索</td><td>个别团队或工程师在选定项目上尝试建模。</td><td>一两个试点项目；建模是自愿的；模型不是权威制品；工具部署有限。</td></tr>
-<tr><td>3</td><td>定义/标准化</td><td>组织已定义MBSE流程、选定语言和工具，并建立培训计划。</td><td>建模方法已文档化；工具许可证可用；模型用于设计评审；基本追溯性已就位。</td></tr>
-<tr><td>4</td><td>量化管理</td><td>MBSE是标准工作方式。收集并使用度量指标来改进实践。</td><td>模型是权威的真实来源；自动化一致性检查；跟踪度量指标（缺陷率、评审效率）；模型库和重用。</td></tr>
-<tr><td>5</td><td>优化/数字线程</td><td>从需求到设计、制造和运营的完全集成数字线程。</td><td>模型驱动下游流程（仿真、代码生成、测试自动化）；基于数据的持续改进；跨项目模型重用；AI辅助建模。</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 1 &mdash; MBSE成熟度级别</caption></table>
+<table><thead><tr><th>级别</th><th>名称</th><th>做法</th><th>待检查的证据</th></tr></thead><tbody>
+<tr><td>1</td><td>临时处理</td><td>分析人员针对每次变更重新梳理依赖关系。</td><td>记录因人而异，未约定输入基线。</td></tr>
+<tr><td>2</td><td>试点</td><td>一个团队在原有评审流程中试用兼容性查询。</td><td>已保存的查询，以及一次与人工表格的对照记录。</td></tr>
+<tr><td>3</td><td>可重复</td><td>明确角色、输入和评审步骤。</td><td>另一位评审人能从记录的基线复现结果。</td></tr>
+<tr><td>4</td><td>可度量</td><td>对同类变更跟踪分析工作量和遗漏项。</td><td>记录了评审发现、工作量和跟踪时段的日志。</td></tr>
+<tr><td>5</td><td>持续改进</td><td>根据评审发现修订方法并复查。</td><td>因漏掉一项依赖关系而修订规则并增加回归测试。</td></tr>
+</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 1 — 变更影响分析能力的示例量表</caption></table>
 
-<div class="callout tip"><div class="callout-label">自我评估</div><p>在继续阅读之前，请暂停并诚实地评估你的组织。你们今天处于哪个级别？大多数认为自己在第3级的组织实际上在第2级 &mdash; 他们有工具和一些培训，但模型尚未成为在正式评审中使用的权威制品。对起点的诚实认知对于制定切实可行的采纳路线图至关重要。INCOSE MBSE成熟度评估提供了结构化的问卷来帮助进行这一评价。</p></div>
+<div class="callout tip"><div class="callout-label">自我评估</div><p>选取近期一次变更，用记录说明每项判断的依据。如果只有报告作者能复现结果，就不满足本例第 3 级的要求。还要区分证据不足与确实不具备某项能力。</p></div>
 
 <h3>为什么成熟度很重要</h3>
-<p>试图一步从第1级跳到第5级是MBSE采纳中最常见的战略错误。每个级别都建立了下一个级别所依赖的能力和组织基础。一个处于第1级的组织如果投资企业建模工具（第4级的活动），将浪费资金 &mdash; 该工具将无人使用，因为没有人知道如何建模，也没有方法来指导他们。</p>
+<p>能够影响决策的评级才有用。例如，两位分析人员得到不同结果时，应先核对输入、工具版本和排除规则，再决定是否增购许可证。</p>
 
-<p>正确的方法是<strong>以下一个级别为目标</strong>，实现它，稳定下来，然后规划下一步。对于大多数组织来说，在两到三年内达到第3级是一个雄心勃勃但可实现的目标。</p>
+<p>根据决策及其风险确定目标，指定负责人和复查日期。团队可能需要立即改善访问控制，同时制定较长期的报告自动化计划。</p>
 
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
-  <h2>试点项目与渐进式采纳</h2>
+  <h2>试点项目与渐进推广</h2>
 </div>
 
-<p>MBSE采纳最有效的策略是<strong>从小处着手</strong>。与其试图一次性转变整个组织，不如从一个团队、一个项目、一个视角开始。这有时被称为<strong>"灯塔项目"</strong>方法 &mdash; 选择一个有可见度的项目，展示MBSE的能力，引导其他人跟随。</p>
+<p><strong>试点</strong>是在限定范围内试用一种新工作方法。先明确要回答的问题，再选工具。本例中，团队能否减少分析工作量，同时找出摄像头改版影响的全部配置，且不增加遗漏的依赖关系？</p>
 
 <h3>灯塔项目</h3>
-<p>灯塔项目有多重目的。它向怀疑者展示具体价值。它在团队内部积累实践经验。它产生可重用的制品（模型模板、方法指南、培训材料），可以与其他团队共享。它还提供关于MBSE成本和收益的真实数据，这对于获得持续投资至关重要。</p>
+<p>可供其他团队借鉴的示范性试点有时称为灯塔项目。应把失败的尝试也记录下来。<a href="https://ntrs.nasa.gov/citations/20160005071">NASA 航天器 Pathfinder 研究</a>既考察了建模成果，也考察了过程和工具链，还探讨了如何将含组件库和数据字典的模板用于教学和后续项目。</p>
 
-<p>关键是选择<em>正确的</em>项目。并非每个项目都适合作为试点。</p>
+<p>选择能让团队观察到成功与失败两种结果的项目。</p>
 
 <div class="callout tip"><div class="callout-label">试点选择标准</div>
-<p>一个好的MBSE试点项目应具备以下特征：</p>
-<p><strong>适当的规模：</strong>大到足以展示价值，小到可以管理。一个为期六个月、有五到十人团队的项目是理想的。太小的话，MBSE设置的开销会占主导；太大的话，失败风险太高。</p>
-<p><strong>适当的复杂度：</strong>项目应涉及足够的跨领域交互（硬件、软件、接口），以从基于模型的追溯性中获益。纯软件或纯机械项目无法展示MBSE的优势。</p>
-<p><strong>支持性的团队：</strong>团队必须至少有几个对MBSE充满热情的人。强迫一个完全不情愿的团队去试点一种新方法注定失败。你需要愿意倡导这项工作的早期采纳者。</p>
-<p><strong>可衡量的结果：</strong>在开始之前定义成功标准。你将跟踪哪些度量指标？你将如何将试点的表现与以前的项目进行比较？没有可衡量的结果，试点就变成了轶事而非证据。</p>
-<p><strong>有影响力的利益相关者：</strong>选择一个对高层领导很重要的项目。一个成功但没有重要人物关注的试点是浪费机会。</p>
+<p>以摄像头试点为例，团队可以先就以下事项达成一致。</p>
+<p><strong>范围。</strong> 试点只涉及一个接口、相应的配置规则和一次发布评审所需的测试结果。</p>
+<p><strong>依赖关系。</strong> 选取一项已知的软硬件兼容性问题，检查模型能否在保留地图版本的同时表达这一问题。</p>
+<p><strong>人员。</strong> 让供应商联系人、模型负责人和独立评审人参与试点，为他们提供必要的权限和练习时间。</p>
+<p><strong>成效。</strong> 记录分析工作量和漏掉的依赖项。选用可比较的变更，由独立评审人裁定两种做法所得结果间的分歧。</p>
+<p><strong>决策。</strong> 明确谁有权继续、调整或停止试点。如果生成的报告漏掉了某种配置，应能回到已批准的流程。</p>
 </div>
 
 <h3>渐进式扩展</h3>
-<p>第一个试点成功后，抵制立即在整个组织推行MBSE的冲动。取而代之的是渐进式扩展：</p>
+<p>如果试点达到了预定标准，再检验方法能否推广。</p>
 <ol>
-  <li><strong>第二个试点：</strong>将经验教训应用到第二个项目，最好是在不同的领域或部门。这可以测试该方法是否能超越原始团队进行推广。</li>
-  <li><strong>实践社区：</strong>将两个试点的参与者聚在一起分享经验、构建通用模板并开发内部培训材料。</li>
-  <li><strong>更广泛推广：</strong>在实践社区的支持下，逐步扩展到更多项目。每个新项目都受益于积累的知识。</li>
-  <li><strong>标准化：</strong>一旦有相当数量的项目使用MBSE，就将该方法正式确立为组织标准。</li>
+  <li><strong>第二个试点。</strong> 在另一个项目中试用该方法，找出无法沿用的假设。</li>
+  <li><strong>实践社群。</strong> 让两个团队交流实例、评审模板和培训材料。</li>
+  <li><strong>扩大范围。</strong> 承接更多项目前，先核实可用的辅导时间和支持成本。</li>
+  <li><strong>标准化。</strong> 记录可复用的步骤、允许调整的部分以及例外情况的审批人。</li>
 </ol>
 
-<p>这种渐进式方法通常需要两到四年才能达到全组织范围的采纳，但其成果比自上而下的命令要持久得多。</p>
+<p>如果工作依赖一名专家，或交接后团队无法维护模型，应暂停推广。检查另一个团队能否仅凭交接材料复现报告。</p>
 
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
@@ -223,26 +167,26 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>常见障碍及克服方法</h2>
 </div>
 
-<p>每次MBSE采纳都会遇到障碍。提前预见并准备好应对策略，远比措手不及要好。下表总结了最常见的障碍、其根本原因和经过验证的应对策略。</p>
+<p>下表列出的解释都是有待检验的假设。先访谈参与者、查阅近期的评审记录，再选择应对措施。</p>
 
-<table><thead><tr><th>障碍</th><th>根本原因</th><th>应对策略</th></tr></thead><tbody>
-<tr><td>抵制变革</td><td>对未知的恐惧；既有专业技能的丧失感；对当前做法的舒适依赖</td><td>从志愿者和早期采纳者开始；展示快速胜利；提供实验和失败的心理安全感；公开庆祝早期成功</td></tr>
-<tr><td>培训不足</td><td>期望工程师自学MBSE；培训预算不足</td><td>投资结构化培训计划（正式课程+导师制）；分配专门的学习时间；提供沙盒环境用于练习</td></tr>
-<tr><td>工具成本</td><td>商业MBSE工具需要大量许可证投资；服务器和管理的基础设施成本</td><td>从评估许可证或开源工具（如Eclipse Papyrus、Capella）开始；基于试点结果建立商业论证；考虑基于云的许可模式</td></tr>
-<tr><td>缺乏管理层支持</td><td>领导层不理解MBSE价值；没有可见的投资回报数据；存在竞争优先级</td><td>将MBSE作为风险降低策略而非成本来呈现；使用试点数据建立商业论证；将MBSE成果与战略目标（上市时间、质量、合规性）联系起来</td></tr>
-<tr><td>"我们一直都是这样做的"</td><td>根深蒂固的组织文化；当前方法的成功使变革显得不必要</td><td>承认过去的成功，同时强调新的挑战（日益增长的复杂性、更短的时间线、监管压力）；将MBSE定位为进化而非革命</td></tr>
-<tr><td>投资回报不清晰</td><td>MBSE的收益是长期的和系统性的；难以直接归因于建模</td><td>在开始之前定义可衡量的指标；跟踪领先指标（评审持续时间、缺陷发现时机）；与可比较的非MBSE项目进行基准对比</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 2 &mdash; 常见MBSE采纳障碍及应对措施</caption></table>
+<table><thead><tr><th>观察到的障碍</th><th>可能的解释</th><th>可尝试的措施</th></tr></thead><tbody>
+<tr><td>评审人没有使用报告</td><td>看不出排除某种配置的理由。</td><td>在结果旁列出规则、输入版本和依据。</td></tr>
+<tr><td>结果不一致</td><td>分析人员未接受过实际操作指导。</td><td>安排时间，由导师指导复现一次变更分析。</td></tr>
+<tr><td>工具成本超出预期</td><td>预算遗漏了集成、托管或维护费用。</td><td>在试点中比较包括迁移和数据导出在内的全部成本。</td></tr>
+<tr><td>未决定是否继续</td><td>项目发起人缺乏风险降低的证据。</td><td>报告遗漏的依赖项、剩余不确定性和工作量估计。</td></tr>
+<tr><td>重复劳动</td><td>两个团队各自维护同一张表。</td><td>为各字段指定权威来源，据此生成另一个视图。</td></tr>
+<tr><td>投资回报不清晰</td><td>不同版本的变更复杂度不同。</td><td>比较相似的变更，单独列出启动成本。</td></tr>
+</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 2 — 可能遇到的障碍及应对措施</caption></table>
 
-<div class="callout pitfall"><div class="callout-label">最常见的失败模式</div><p>MBSE采纳中最常见的失败模式是<strong>只采购工具而不投资方法和培训</strong>。组织购买昂贵的工具许可证，安装在每个工程师的电脑上，然后宣布"我们现在在做MBSE了。"六个月后，工具无人使用，许可证浪费了，组织得出结论"MBSE不管用。"实际上，MBSE从未被尝试过 &mdash; 只是进行了工具采购。没有定义的方法、充分的培训和支持性的文化，仅凭工具什么也实现不了。</p></div>
+<div class="callout pitfall"><div class="callout-label">常见误区</div><p>许可证提供了使用软件的权限。可用的建模方法还需说明应建模哪些元素、怎样维护元素间的关系，以及评审需要哪些证据。请未参与制定方法的同事实际试用。</p></div>
 
-<h3>建设性地应对抵制</h3>
-<p>抵制不是敌人 &mdash; 它是一种信号。当一位经验丰富的工程师说"这行不通"时，他们往往是基于多年实践经验提出合理的关切。最有效的回应不是驳斥他们的担忧，而是与之互动：</p>
+<h3>认真处理异议</h3>
+<p>异议可能揭示遗漏的需求。假设供应商怀疑导出模型时版本标识会丢失。</p>
 <ul>
-  <li><strong>首先倾听。</strong>理解他们为<em>什么</em>会抵制。是害怕被淘汰？是对以往失败项目的经验？还是真正的技术担忧？</li>
-  <li><strong>让他们参与。</strong>邀请持怀疑态度的人参与试点 &mdash; 不是作为被动观察者，而是作为其专业知识受到重视的积极贡献者。</li>
-  <li><strong>展示而非讲述。</strong>演示比演讲更有说服力。展示一个正在解决工程师关心的实际问题的有效模型。</li>
-  <li><strong>要有耐心。</strong>有些人会很快转变；其他人可能需要一年甚至更长时间。这是正常的、可以接受的。</li>
+  <li><strong>倾听。</strong> 询问丢失的是哪个标识符，使用了哪种交换格式。</li>
+  <li><strong>邀请供应商参与。</strong> 选用可以共享的小例子，其中包含同一零件的两个版本。</li>
+  <li><strong>演示。</strong> 将示例导出后重新导入。比较两个版本标识符以及依赖它们的链接。</li>
+  <li><strong>跟进。</strong> 记录丢失的信息，明确修正责任。接受该工作流程前重新检查数据交换结果。</li>
 </ul>
 
 <span class="section-anchor" id="s5"></span>
@@ -251,94 +195,121 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>培训与能力建设</h2>
 </div>
 
-<p>MBSE能力不是单一技能 &mdash; 它是一组必须共同发展的相互关联的技能。一个了解SysML语法但无法从系统架构角度思考的工程师会产生语法正确但语义无用的模型。培训计划必须涵盖所有四个技能维度。</p>
+<p>语法正确的模型仍可能描述错了系统。应按各角色的实际任务安排培训。本例将评估四项相辅相成的技能。</p>
 
 <h3>四个技能维度</h3>
 <ul>
-  <li><strong>系统思维：</strong>将系统视为一个集成整体的能力，理解涌现行为，并推理横切关注点。这是最难教授的技能，因为它是一种思维方式，而非一套知识体系。</li>
-  <li><strong>建模语言熟练度：</strong>精通SysML（或组织选择的任何建模语言）。这包括理解抽象语法（语言元素的含义）和具体语法（如何编写和阅读模型）。</li>
-  <li><strong>方法知识：</strong>理解建模方法 &mdash; 创建哪些视图、按什么顺序、每个视图回答什么问题以及视图之间如何关联。没有方法知识，工程师会创建模型，但不知道该建模什么或为什么。</li>
-  <li><strong>工具熟练度：</strong>有效使用建模工具的实际能力。这不仅包括基本操作（创建元素、绘制图表），还包括高级功能（模型查询、影响分析、报告生成）。</li>
+  <li><strong>系统思维。</strong> 解释摄像头信号变化如何影响下游软件、整车行为及发布所需的证据。</li>
+  <li><strong>建模语言。</strong> 区分抽象语法（元素及其允许的结构）、具体语法（如何书写或绘制）和语义（所表达的含义）。学习 <a href="https://www.omg.org/spec/SysML/2.0/About-SysML">SysML v2</a> 时，练习分别用自然语言和建模记法解释同一关系。</li>
+  <li><strong>建模方法。</strong> 为供应商和评审人选择合适的视图，说明每个视图回答了什么问题、省略了哪些内容。</li>
+  <li><strong>工具操作。</strong> 针对指定基线运行查询，导出结果，并将差异追溯到源头。</li>
 </ul>
 
 <h3>培训路径</h3>
-<p>有效的培训采用混合方法，结合多种学习模式：</p>
+<p>把讲授、反馈和独立操作考核结合起来。</p>
 <ul>
-  <li><strong>正式课程：</strong>涵盖建模语言和方法的结构化课堂或在线课程。基础能力通常需要两到五天。INCOSE和工具供应商等组织提供认证培训。</li>
-  <li><strong>导师制：</strong>在实际项目中将经验较少的建模者与经验丰富的建模者配对。这是传递隐性知识 &mdash; 那种无法在教科书中捕捉的实践智慧 &mdash; 最有效的方式。</li>
-  <li><strong>实践社区：</strong>一个定期（每周或每两周一次）的论坛，从业者在其中分享挑战、解决方案和最佳实践。实践社区构建集体知识并创建支持网络。</li>
-  <li><strong>在实践中学习：</strong>提供沙盒项目，让工程师可以在不担心破坏真实模型的情况下进行实验。动手实践至关重要 &mdash; 建模是一门随着重复练习而提升的技艺。</li>
+  <li><strong>正式学习。</strong> 核对课程或证书涵盖的内容。<a href="https://www.incose.org/certification/start-your-certification/">INCOSE SEP</a> 面向系统工程。OMG 区分<a href="https://www.omg.org/certification/sysml/index.htm">面向 SysML v1 的 OCSMP 系列</a>与<a href="https://www.omg.org/certification/sysml2/">面向 SysML v2 的认证项目</a>。本项目的实际任务还需单独考核。</li>
+  <li><strong>导师指导。</strong> 导师先讲解一条排除规则，再由学员审查另一条规则并说明判断依据。</li>
+  <li><strong>实践社群。</strong> 比较两个团队对同一问题的处理方案，记录各自的适用条件。</li>
+  <li><strong>动手练习。</strong> 在培训用副本中删去一条链接，让学员查明问题并修复，保持发布基线不变。</li>
 </ul>
 
-<h3>MBSE倡导者</h3>
-<p>每一次成功的MBSE采纳都至少有一位<strong>MBSE倡导者</strong> &mdash; 一个推广该方法、支持遇到困难的同事、排除问题，并在热情消退时保持动力的人。倡导者不必是房间里最资深的人，但他们需要三种品质：深厚的MBSE能力、在同事中的信誉以及不懈的热情。</p>
+<h3>MBSE 推动者</h3>
+<p><strong>MBSE 推动者</strong>可以辅导同事、统筹反馈并将未解决的问题提交给项目发起人。这些职责可以分担。还要明确正式的发布审批权限，满足有关评审独立性的要求。</p>
 
-<div class="callout note"><div class="callout-label">注意</div><p>MBSE倡导者的角色往往是非正式的、无报酬的 &mdash; 这是一个错误。正式认可和为这个角色提供资源（专门的时间、培训预算、接触领导层的机会）的组织，其采纳速度明显更快。考虑创建一个正式角色，如"MBSE实践负责人"或"建模教练"，给予倡导者所需的权限和资源。</p></div>
+<div class="callout note"><div class="callout-label">注意</div><p>为辅导预留时间并指定替补人员。检查常任导师不在时，新成员能否依据团队的示例与说明完成建模。</p></div>
 
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
-  <h2>衡量MBSE的成功</h2>
+  <h2>衡量 MBSE 的成效</h2>
 </div>
 
-<p>如果你无法衡量它，你就无法改进它 &mdash; 也无法证明继续投资的合理性。衡量MBSE采纳的成功至关重要，但必须谨慎进行。错误的指标可能比没有指标更糟糕。</p>
+<p>试点前要明确每个指标服务于哪项决策、统计单位是什么、比较时段有多长、谁负责数据。如果漏掉的缺陷更多，评审提速就值得警惕。</p>
 
 <h3>有意义的指标</h3>
-<p>好的MBSE指标将建模活动与业务成果联系起来。它们回答的问题是："MBSE是否使我们的工程变得更好？"下表展示了一组经过验证的指标，按其衡量的内容进行组织。</p>
+<p>下表给出试点可选的指标。要结合各项指标解读期望方向。在相似的评审和缺陷检测条件下比较同类变更，并报告样本量。</p>
 
-<table><thead><tr><th>类别</th><th>指标</th><th>衡量内容</th><th>目标方向</th></tr></thead><tbody>
-<tr><td>质量</td><td>缺陷减少</td><td>设计评审后发现的缺陷数量与历史基准的对比</td><td>减少</td></tr>
-<tr><td>质量</td><td>需求覆盖率</td><td>追溯到设计元素和测试用例的需求百分比</td><td>趋近100%</td></tr>
-<tr><td>效率</td><td>设计评审时长</td><td>每个评审周期中花在设计评审上的时间</td><td>减少</td></tr>
-<tr><td>效率</td><td>上市时间</td><td>从概念到交付的整体项目周期</td><td>减少</td></tr>
-<tr><td>成本</td><td>返工减少</td><td>返工工作量占总工作量的百分比</td><td>减少</td></tr>
-<tr><td>成本</td><td>变更影响分析时间</td><td>评估需求变更影响所需的时间</td><td>减少</td></tr>
-<tr><td>采纳</td><td>模型使用率</td><td>积极使用模型作为主要工程制品的团队百分比</td><td>增加</td></tr>
-<tr><td>采纳</td><td>培训完成率</td><td>完成MBSE培训的目标工程师百分比</td><td>趋近100%</td></tr>
-</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 3 &mdash; MBSE成功度量指标</caption></table>
+<table><thead><tr><th>类别</th><th>指标</th><th>衡量内容</th><th>期望方向</th></tr></thead><tbody>
+<tr><td>质量</td><td>评审遗漏的缺陷</td><td>每 100 项已评审变更中，评审漏掉且在随后 90 天内确认的缺陷数</td><td>减少</td></tr>
+<tr><td>质量</td><td>追溯覆盖率</td><td>同时关联设计元素和验证用例的需求数占适用需求数的比例</td><td>提高，并抽查链接</td></tr>
+<tr><td>效率</td><td>评审工作量</td><td>每次同类评审的参与者总工时</td><td>在质量不降的前提下减少</td></tr>
+<tr><td>效率</td><td>历时</td><td>从提交变更到形成处置决定的天数中位数</td><td>减少</td></tr>
+<tr><td>工作量</td><td>返工占比</td><td>同期返工工时占工程总工时的比例</td><td>减少</td></tr>
+<tr><td>工作量</td><td>影响分析</td><td>每项同类变更的平均分析工时</td><td>减少</td></tr>
+<tr><td>推广</td><td>模型使用率</td><td>引用模型基线的评审占适用评审的比例</td><td>在适用场合提高</td></tr>
+<tr><td>推广</td><td>独立操作</td><td>无需指导即可复现结果的评审人占指定评审人的比例</td><td>提高</td></tr>
+</tbody><caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 3 — 试点指标示例</caption></table>
 
 <h3>避免虚荣指标</h3>
-<p>虚荣指标是那种在幻灯片上看起来令人印象深刻但实际上并不表明成功的指标。MBSE中最常见的虚荣指标有：</p>
+<p>活动数量可辅助规划，但单看数量难以判断工程成效。以以下三项为例。</p>
 <ul>
-  <li><strong>"创建的图表数量"</strong> &mdash; 更多图表并不意味着更好的工程。一个团队可以创建数百个毫无意义的图表。重要的是模型是否支持更好的决策。</li>
-  <li><strong>"模型元素数量"</strong> &mdash; 大模型并不天然优于小模型。一个包含冗余或未使用元素的臃肿模型实际上更糟。</li>
-  <li><strong>"部署的工具许可证数量"</strong> &mdash; 部署许可证是投入，不是成果。重要的是人们是否真正使用这些工具来创造价值。</li>
+  <li><strong>创建的图表数量。</strong> 应关注某个视图是否揭示了不一致之处，或帮助团队理清了决策依据。</li>
+  <li><strong>模型元素数量。</strong> 数量增加可能源于补充了有用的细节、出现重复，也可能源于范围变化。</li>
+  <li><strong>已部署的许可证数量。</strong> 这一数据有助于估算成本。判断工具的使用情况还要查阅实际评审记录。</li>
 </ul>
 
-<p>对付虚荣指标的方法是始终问：<strong>"那又怎样？"</strong>如果有人报告说团队上个季度创建了500个图表，就问："这减少了缺陷吗？提高了设计评审效率吗？帮助团队做出了更好的决策吗？"如果答案不清楚，那这个指标就没有意义。</p>
+<p><strong>覆盖率示例。</strong> 20 项适用需求中，有 18 项同时关联了设计元素和验证用例。只有 16 项具备本次发布认可的验证通过证据。追溯覆盖率为 18/20 = <strong>90%</strong>，已认可证据的覆盖率为 16/20 = <strong>80%</strong>。还需查清剩余 4 项的情况，其中 2 项追溯链不完整。</p>
 
 <h3>与业务价值挂钩</h3>
-<p>最终，MBSE必须从商业角度证明其合理性。工程领导和高管并不关心建模本身 &mdash; 他们关心的是更快、更低成本、更高质量地交付产品。在展示MBSE指标时，始终将其与业务成果联系起来：</p>
+<p>以下用假设数据比较分析工作量。持续投入、一次性成本和其他成效要分开计算。</p>
 <ul>
-  <li><strong>缺陷减少</strong>转化为更低的保修成本和更少的现场故障。</li>
-  <li><strong>更快的设计评审</strong>转化为更短的时间表和更低的人力成本。</li>
-  <li><strong>更好的需求覆盖率</strong>转化为降低的合规风险。</li>
-  <li><strong>更少的返工</strong>直接转化为成本节约 &mdash; 在以文档为中心的项目中，返工通常消耗工程总工作量的20&ndash;40%。</li>
+  <li><strong>基线。</strong> 团队分析了 20 项同类变更，平均每项 12 人时，共 240 人时。</li>
+  <li><strong>试点。</strong> 另 20 项变更平均每项 8 人时，共 160 人时。两组相差 80 人时。</li>
+  <li><strong>启动投入。</strong> 再加上未计入分析工作量的准备和培训时间 90 人时，试点总计 250 人时，比基线<strong>多 10 人时</strong>。</li>
+  <li><strong>解读。</strong> 估算财务回报时，要按工种计价，并纳入许可证、维护和其他增量成本。还要在等长的跟踪期内检查遗漏的依赖关系。</li>
 </ul>
 
-<p>建立这个证据基础需要时间。试点项目提供第一批数据点；每个后续项目会增加更多。两到三年后，积累的证据将变得令人信服。</p>
-
-<a href="MBSE_Module12_Future_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一步</div><p>模块 12 &mdash; MBSE的未来 &mdash; 数字线程、AI辅助建模、SysML v2生态系统，以及MBSE与DevOps的融合。</p></div></a>
-  </main>
+<p>变更复杂度、人员配置和熟练程度的差异都可能解释部分变化。应在后续版本中再做比较，再判断节省的工时能否归因于 MBSE，以及是否扩大试点。</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">录音套件柜 · 练习 11</div>
+<h2 id="case-title">试点真的节省了评审时间吗？</h2>
+<p>两个团队评审套件柜的变更。试点前有 10 项小变更，平均每项 10 分钟，另有 30 项大变更，平均每项 30 分钟。试点期间有 30 项小变更，平均每项 12 分钟，另有 10 项大变更，平均每项 32 分钟。两期使用相同的规模定义。</p>
+<form class="lab" id="lab" hidden data-lab="mix">
+  <p>保持试点中每类变更的平均用时不变。重新分配 40 项变更，观察总体结果何时反转。</p>
+  <label><span>试点的小变更数 <b></b></span><input type="range" name="small" min="0" max="40" step="1" value="30"></label>
+  <div class="chart"></div>
+  <p role="status" aria-atomic="true"></p>
+  <button type="reset">重置实验</button>
+</form>
+<div class="problem">
+  <p><b>11.1</b>比较两期总体平均值。只看这两个数，管理人员会得出什么结论？</p>
+  <details><summary>参考解答</summary>
+    <p>基线平均每项变更用时 (10 × 10 + 30 × 30) ÷ 40 = 25 分钟。试点平均用时 (30 × 12 + 10 × 32) ÷ 40 = 17 分钟。总体均值下降了 8 分钟，即 32%。管理人员可能把节省的时间归功于新方法。</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement;
-  pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});
-  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
-}
-window.addEventListener('scroll',activateNav,{passive:true});
-activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
+<div class="problem">
+  <p><b>11.2</b>按原来的构成对试点重新加权，并解释结论为何改变。</p>
+  <details><summary>参考解答</summary>
+    <p>按原构成计算，试点平均用时为 (10 × 12 + 30 × 32) ÷ 40 = 27 分钟。两类变更都多用了 2 分钟。容易处理的变更占比增加，拉低了总体均值。重新加权只控制了规模，无法确定变慢的原因。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>11.3</b>设计更公平的比较方法和采纳规则。评审提速还可能损害什么？</p>
+  <details><summary>参考解答</summary>
+    <p>条件允许时，在每个规模类别内将可比变更随机分配给两种流程。平衡评审人员的经验并记录培训时间。请独立评审人员在固定跟踪期内统计漏检的接口缺陷。只有按相同构成比较后仍节省时间，且缺陷率满足事先约定的上限，才扩大应用范围。</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="A" aria-labelledby="quiz-title">
+<h2 id="quiz-title">自测</h2>
+<fieldset><legend>如果两期都按大小变更各占一半来比较，会怎样？</legend>
+<label><input type="radio" name="answer" value="A"><span>A. 试点平均多用 2 分钟</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. 试点平均节省 8 分钟</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 两期均值相等</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">检查答案</button><button type="reset">重新作答</button></div>
+<div role="status"></div>
+<details><summary>查看解析</summary><p><b>A.</b> 两类各占一半时，均值分别为 (10 + 30) ÷ 2 = 20 和 (12 + 32) ÷ 2 = 22 分钟。只要两期采用相同构成，差值就是 2 分钟。</p></details>
+</form>
+<nav class="pager" aria-label="继续学习">
+  <a rel="prev" href="MBSE_Module10_Automotive_ZH.html">← 汽车系统与工业 4.0</a>
+  <a rel="next" href="MBSE_Module12_Future_ZH.html">MBSE 的未来 →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
 </body>
 </html>

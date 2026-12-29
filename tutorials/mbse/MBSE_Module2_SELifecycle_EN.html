@@ -2,274 +2,221 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MBSE Module 2: The SE Lifecycle</title>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBSE · Module 2 · The systems engineering life cycle</title>
+<meta name="description" content="Separate verification from validation. Use a V-model to decide what to observe, who should evaluate it and when a result needs revisiting.">
+<link rel="alternate" hreflang="zh-CN" href="MBSE_Module2_SELifecycle_ZH.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --purple:#7E22CE;--purple-bg:#FDF4FF;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:220px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:white}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.prereq-tag{display:inline-block;font-size:.78rem;font-weight:600;color:var(--orange);background:var(--orange-bg);padding:.2rem .7rem;border-radius:6px;margin-bottom:.5rem}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green);color:var(--slate)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange);color:var(--slate)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red);color:var(--slate)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-.v-diagram{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin:1.5rem 0;font-family:var(--font-mono);font-size:.78rem;line-height:1.5;overflow-x:auto;text-align:center;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
 <link rel="stylesheet" href="../lesson-layout.css">
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to lesson</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="./" class="crumb" style="text-decoration:none;">MBSE Series</a>
-  <span class="sep">/</span>
-  <span class="crumb">Module 2</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 2 of 12</button>
-    <div class="dropdown-menu">
-      <a href="MBSE_Module1_WhatIsMBSE_EN.html">1 &mdash; What is MBSE?</a>
-      <a href="MBSE_Module2_SELifecycle_EN.html" class="active">2 &mdash; The SE Lifecycle</a>
-      <a href="MBSE_Module3_PillarLanguage_EN.html">3 &mdash; The Modelling Language</a>
-      <a href="MBSE_Module4_PillarMethod_EN.html">4 &mdash; The Modelling Method</a>
-      <a href="MBSE_Module5_PillarTool_EN.html">5 &mdash; The Modelling Tool</a>
-      <a href="MBSE_Module6_OOSEM_EN.html">6 &mdash; OOSEM</a>
-      <a href="MBSE_Module7_MagicGrid_EN.html">7 &mdash; MagicGrid</a>
-      <a href="MBSE_Module8_Harmony_EN.html">8 &mdash; IBM Harmony</a>
-      <a href="MBSE_Module9_AerospaceDef_EN.html">9 &mdash; Aerospace &amp; Defence</a>
-      <a href="MBSE_Module10_Automotive_EN.html">10 &mdash; Automotive &amp; Industry 4.0</a>
-      <a href="MBSE_Module11_Practice_EN.html">11 &mdash; Building an MBSE Practice</a>
-      <a href="MBSE_Module12_Future_EN.html">12 &mdash; The Future of MBSE</a>
-    </div>
-  </div>
-  <a href="MBSE_Module2_SELifecycle_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index.html" class="crumb">MBSE</a>
+  <details id="moduleDropdown">
+    <summary>Module 2 / 12</summary>
+    <nav aria-label="All modules">
+      <a href="MBSE_Module1_WhatIsMBSE_EN.html"><span>01</span> What is MBSE?</a>
+      <a href="MBSE_Module2_SELifecycle_EN.html" aria-current="page"><span>02</span> The systems engineering life cycle</a>
+      <a href="MBSE_Module3_PillarLanguage_EN.html"><span>03</span> Modelling languages</a>
+      <a href="MBSE_Module4_PillarMethod_EN.html"><span>04</span> Modelling methods</a>
+      <a href="MBSE_Module5_PillarTool_EN.html"><span>05</span> Modelling tools</a>
+      <a href="MBSE_Module6_OOSEM_EN.html"><span>06</span> OOSEM</a>
+      <a href="MBSE_Module7_MagicGrid_EN.html"><span>07</span> MagicGrid</a>
+      <a href="MBSE_Module8_Harmony_EN.html"><span>08</span> IBM Harmony</a>
+      <a href="MBSE_Module9_AerospaceDef_EN.html"><span>09</span> Aerospace and defence</a>
+      <a href="MBSE_Module10_Automotive_EN.html"><span>10</span> Automotive systems and Industry 4.0</a>
+      <a href="MBSE_Module11_Practice_EN.html"><span>11</span> Building an MBSE practice</a>
+      <a href="MBSE_Module12_Future_EN.html"><span>12</span> The future of MBSE</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="zh-CN" hreflang="zh-CN" href="MBSE_Module2_SELifecycle_ZH.html">简体中文</a>
 </header>
 <div id="layout">
-  <aside id="sidebar">
-    <div class="sidebar-label">Contents</div>
-    <nav><a href="#s1"><span class="num">1</span>The V-Model</a><a href="#s2"><span class="num">2</span>ISO 15288 Processes</a><a href="#s3"><span class="num">3</span>Where MBSE Lives</a><a href="#s4"><span class="num">4</span>Iteration &amp; Recursion</a><a href="#s5"><span class="num">5</span>Concept of Operations</a><a href="#s6"><span class="num">6</span>Bridge to the Pillars</a></nav>
-  </aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">MBSE Series &mdash; Ran Wei</div>
-      <h1 class="module-title">Module 2: <em>The SE Lifecycle</em></h1>
-      <p class="module-lead">The V-model, lifecycle stages, and technical processes that MBSE supports &mdash; setting the stage for methodology.</p>
-      <span class="prereq-tag">Prereq: MBSE Module 1</span>
-    </div>
-
-<!-- ====== Section 1 ====== -->
+<aside id="sidebar">
+  <div class="sidebar-label">Contents</div>
+  <nav aria-label="In this module">
+    <a href="#s1"><span class="num">1</span>The V-Model</a>
+    <a href="#s2"><span class="num">2</span>ISO/IEC/IEEE 15288 Technical Processes</a>
+    <a href="#s3"><span class="num">3</span>How MBSE supports life cycle work</a>
+    <a href="#s4"><span class="num">4</span>Iteration and Recursion</a>
+    <a href="#s5"><span class="num">5</span>Concept of Operations (ConOps)</a>
+    <a href="#s6"><span class="num">6</span>From life cycle questions to modelling choices</a>
+    <a href="#practice"><span class="num">7</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">8</span>Self-check</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">MBSE · Module 2</div>
+  <h1 class="module-title">The systems engineering life cycle</h1>
+  <p class="module-lead">Separate verification from validation. Use a V-model to decide what to observe, who should evaluate it and when a result needs revisiting.</p>
+  <div class="routes">
+    <a class="prereq" href="../systems-thinking/index.html">Background · Systems thinking</a>
+    <a class="case-link" href="case_EN.html">Case file</a>
+    <a href="#practice">Locker exercise</a>
+    <a href="#lab">Try the experiment</a>
+    <a href="../systems-engineering/study-path/#models">Study path</a>
+  </div>
+  <details class="local-contents">
+    <summary>Contents</summary>
+    <nav aria-label="In this module">
+    <a href="#s1"><span class="num">1</span>The V-Model</a>
+    <a href="#s2"><span class="num">2</span>ISO/IEC/IEEE 15288 Technical Processes</a>
+    <a href="#s3"><span class="num">3</span>How MBSE supports life cycle work</a>
+    <a href="#s4"><span class="num">4</span>Iteration and Recursion</a>
+    <a href="#s5"><span class="num">5</span>Concept of Operations (ConOps)</a>
+    <a href="#s6"><span class="num">6</span>From life cycle questions to modelling choices</a>
+    <a href="#practice"><span class="num">7</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">8</span>Self-check</a>
+    </nav>
+  </details>
+</header>
 <span class="section-anchor" id="s1"></span>
 <div class="section-header">
   <span class="section-num">1</span>
   <h2>The V-Model</h2>
 </div>
 
-<p>If there is one diagram every systems engineer has seen, it is the <strong>V-model</strong>. It is the most widely used lifecycle model in systems engineering and provides a clear, visual framework for understanding how a system goes from an initial concept to a verified, validated product.</p>
+<p>The <strong>V-model</strong> is one way to organise system development. It pairs decisions about the system with plans to check those decisions. The simplified V below concentrates on definition, integration, verification and validation. The full life cycle also includes operation, maintenance and retirement.</p>
 
-<p>The V-model gets its name from its shape. The <strong>left side</strong> of the V represents <em>decomposition and definition</em> &mdash; the process of breaking a system down into smaller and smaller pieces, defining requirements and architecture at each level. The <strong>right side</strong> represents <em>integration and verification</em> &mdash; the process of building those pieces back up, testing at each level to confirm they work correctly.</p>
+<p>Read down the <strong>left side</strong> from intended use to progressively more detailed requirements, then up the <strong>right side</strong> as elements are integrated. Follow a dashed arrow across the V to find the basis for evaluating the result. <a href="https://www.nasa.gov/reference/2-0-fundamentals-of-systems-engineering/">NASA’s systems engineering handbook</a> distinguishes verification against specified requirements from validation in the intended context of use.</p>
 
-<svg style="max-width:900px;width:100%;display:block;margin:0 auto" width="100%"
- viewBox="45.00 30.00 928.00 792.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(2.08333 2.08333) rotate(0) translate(25.6 376.3)">
-<title>VModel</title>
-<polygon fill="white" stroke="none" points="-4,4 -4,-361.9 419.75,-361.9 419.75,4 -4,4"/>
+<label class="fit-diagram"><input type="checkbox"> Fit the whole diagram. Clear to scroll across the detail.</label>
+<div class="diagram" tabindex="0" role="region" aria-label="V-model">
+<svg role="img" aria-label="V-model. Verify at each level against its requirements. Validate the system against stakeholder needs in its intended context." style="max-width:900px;width:100%;display:block;margin:0 auto" width="100%"
+ viewBox="45.00 30.00 928.00 958.67" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(2.08333 2.08333) rotate(0) translate(25.6 456.3)">
+<title>V-model for verification and validation</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-441.9 419.75,-441.9 419.75,4 -4,4"/><g class="node"><rect fill="#dbeafe" stroke="black" stroke-width="2" x="0" y="-437.9" width="117" height="48.6" rx="12"/><text text-anchor="middle" x="58.5" y="-416.65" font-family="sans-serif" font-size="11">Stakeholder needs</text><text text-anchor="middle" x="58.5" y="-403.15" font-family="sans-serif" font-size="11">and intended use</text></g><g class="node"><rect fill="#f0fdf4" stroke="black" stroke-width="2" x="295.75" y="-437.9" width="103.5" height="48.6" rx="12"/><text text-anchor="middle" x="347.5" y="-416.65" font-family="sans-serif" font-size="11">System validation</text><text text-anchor="middle" x="347.5" y="-403.15" font-family="sans-serif" font-size="11">in context</text></g><g class="edge"><path fill="none" stroke="#64748b" stroke-dasharray="5,2" d="M117.5,-413.6 H284"/><polygon fill="#64748b" points="284,-417.1 294,-413.6 284,-410.1"/><text text-anchor="middle" x="206.38" y="-418.55" font-family="sans-serif" font-size="9" fill="#475569">validation basis</text></g><g class="edge"><path fill="none" stroke="#2563eb" d="M58.5,-388.8 V-369.5"/><polygon fill="#2563eb" points="62,-369.5 58.5,-359.5 55,-369.5"/><text text-anchor="middle" x="92.62" y="-370.55" font-family="sans-serif" font-size="9" fill="#2563eb">define</text></g><g class="edge"><path fill="none" stroke="#16a34a" d="M347.5,-358.4 V-377.7"/><polygon fill="#16a34a" points="344,-377.7 347.5,-387.7 351,-377.7"/><text text-anchor="middle" x="381.62" y="-370.55" font-family="sans-serif" font-size="9" fill="#166534">assess use</text></g>
 <g id="node1" class="node">
-<title>SysReq</title>
+<title>System requirements</title>
 <path fill="#dbeafe" stroke="black" stroke-width="2" d="M105,-357.9C105,-357.9 12,-357.9 12,-357.9 6,-357.9 0,-351.9 0,-345.9 0,-345.9 0,-321.3 0,-321.3 0,-315.3 6,-309.3 12,-309.3 12,-309.3 105,-309.3 105,-309.3 111,-309.3 117,-315.3 117,-321.3 117,-321.3 117,-345.9 117,-345.9 117,-351.9 111,-357.9 105,-357.9"/>
-<text xml:space="preserve" text-anchor="middle" x="58.5" y="-336.65" font-family="Courier New" font-size="11.00">System</text>
-<text xml:space="preserve" text-anchor="middle" x="58.5" y="-323.15" font-family="Courier New" font-size="11.00">Requirements</text>
+<text xml:space="preserve" text-anchor="middle" x="58.5" y="-336.65" font-family="sans-serif" font-size="11.00">System</text>
+<text xml:space="preserve" text-anchor="middle" x="58.5" y="-323.15" font-family="sans-serif" font-size="11.00">Requirements</text>
 </g>
 <g id="node2" class="node">
-<title>SubReq</title>
+<title>Subsystem requirements</title>
 <path fill="#dbeafe" stroke="black" stroke-width="2" d="M105,-254.8C105,-254.8 12,-254.8 12,-254.8 6,-254.8 0,-248.8 0,-242.8 0,-242.8 0,-218.2 0,-218.2 0,-212.2 6,-206.2 12,-206.2 12,-206.2 105,-206.2 105,-206.2 111,-206.2 117,-212.2 117,-218.2 117,-218.2 117,-242.8 117,-242.8 117,-248.8 111,-254.8 105,-254.8"/>
-<text xml:space="preserve" text-anchor="middle" x="58.5" y="-233.55" font-family="Courier New" font-size="11.00">Subsystem</text>
-<text xml:space="preserve" text-anchor="middle" x="58.5" y="-220.05" font-family="Courier New" font-size="11.00">Requirements</text>
+<text xml:space="preserve" text-anchor="middle" x="58.5" y="-233.55" font-family="sans-serif" font-size="11.00">Subsystem</text>
+<text xml:space="preserve" text-anchor="middle" x="58.5" y="-220.05" font-family="sans-serif" font-size="11.00">Requirements</text>
 </g>
 <g id="edge1" class="edge">
-<title>SysReq&#45;&gt;SubReq</title>
+<title>Define subsystem requirements</title>
 <path fill="none" stroke="#2563eb" d="M58.5,-308.9C58.5,-296.22 58.5,-280.37 58.5,-266.32"/>
 <polygon fill="#2563eb" stroke="#2563eb" points="62,-266.57 58.5,-256.57 55,-266.57 62,-266.57"/>
-<text xml:space="preserve" text-anchor="middle" x="92.62" y="-278.75" font-family="Courier New" font-size="9.00" fill="#2563eb"> &#160;decompose &#160;</text>
+<text xml:space="preserve" text-anchor="middle" x="92.62" y="-278.75" font-family="sans-serif" font-size="9.00" fill="#2563eb">decompose</text>
 </g>
 <g id="node7" class="node">
-<title>SysVal</title>
+<title>System verification</title>
 <path fill="#f0fdf4" stroke="black" stroke-width="2" d="M387.25,-357.9C387.25,-357.9 307.75,-357.9 307.75,-357.9 301.75,-357.9 295.75,-351.9 295.75,-345.9 295.75,-345.9 295.75,-321.3 295.75,-321.3 295.75,-315.3 301.75,-309.3 307.75,-309.3 307.75,-309.3 387.25,-309.3 387.25,-309.3 393.25,-309.3 399.25,-315.3 399.25,-321.3 399.25,-321.3 399.25,-345.9 399.25,-345.9 399.25,-351.9 393.25,-357.9 387.25,-357.9"/>
-<text xml:space="preserve" text-anchor="middle" x="347.5" y="-336.65" font-family="Courier New" font-size="11.00">System</text>
-<text xml:space="preserve" text-anchor="middle" x="347.5" y="-323.15" font-family="Courier New" font-size="11.00">Validation</text>
+<text xml:space="preserve" text-anchor="middle" x="347.5" y="-336.65" font-family="sans-serif" font-size="11.00">System</text>
+<text xml:space="preserve" text-anchor="middle" x="347.5" y="-323.15" font-family="sans-serif" font-size="11.00">Verification</text>
 </g>
 <g id="edge7" class="edge">
-<title>SysReq&#45;&gt;SysVal</title>
-<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M117.33,-333.6C165.87,-333.6 234.59,-333.6 284.29,-333.6"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" points="284.02,-337.1 294.02,-333.6 284.02,-330.1 284.02,-337.1"/>
-<text xml:space="preserve" text-anchor="middle" x="206.38" y="-338.55" font-family="Courier New" font-size="9.00" fill="#94a3b8">validates</text>
+<title>System verification basis</title>
+<path fill="none" stroke="#64748b" stroke-dasharray="5,2" d="M117.33,-333.6C165.87,-333.6 234.59,-333.6 284.29,-333.6"/>
+<polygon fill="#64748b" stroke="#64748b" points="284.02,-337.1 294.02,-333.6 284.02,-330.1 284.02,-337.1"/>
+<text xml:space="preserve" text-anchor="middle" x="206.38" y="-338.55" font-family="sans-serif" font-size="9.00" fill="#475569">verification basis</text>
 </g>
 <g id="node3" class="node">
-<title>CompReq</title>
+<title>Component requirements</title>
 <path fill="#dbeafe" stroke="black" stroke-width="2" d="M105,-151.7C105,-151.7 12,-151.7 12,-151.7 6,-151.7 0,-145.7 0,-139.7 0,-139.7 0,-115.1 0,-115.1 0,-109.1 6,-103.1 12,-103.1 12,-103.1 105,-103.1 105,-103.1 111,-103.1 117,-109.1 117,-115.1 117,-115.1 117,-139.7 117,-139.7 117,-145.7 111,-151.7 105,-151.7"/>
-<text xml:space="preserve" text-anchor="middle" x="58.5" y="-130.45" font-family="Courier New" font-size="11.00">Component</text>
-<text xml:space="preserve" text-anchor="middle" x="58.5" y="-116.95" font-family="Courier New" font-size="11.00">Requirements</text>
+<text xml:space="preserve" text-anchor="middle" x="58.5" y="-130.45" font-family="sans-serif" font-size="11.00">Component</text>
+<text xml:space="preserve" text-anchor="middle" x="58.5" y="-116.95" font-family="sans-serif" font-size="11.00">Requirements</text>
 </g>
 <g id="edge2" class="edge">
-<title>SubReq&#45;&gt;CompReq</title>
+<title>Define component requirements</title>
 <path fill="none" stroke="#2563eb" d="M58.5,-205.8C58.5,-193.12 58.5,-177.27 58.5,-163.22"/>
 <polygon fill="#2563eb" stroke="#2563eb" points="62,-163.47 58.5,-153.47 55,-163.47 62,-163.47"/>
-<text xml:space="preserve" text-anchor="middle" x="92.62" y="-175.65" font-family="Courier New" font-size="9.00" fill="#2563eb"> &#160;decompose &#160;</text>
+<text xml:space="preserve" text-anchor="middle" x="92.62" y="-175.65" font-family="sans-serif" font-size="9.00" fill="#2563eb">decompose</text>
 </g>
 <g id="node6" class="node">
-<title>SubVer</title>
+<title>Subsystem verification</title>
 <path fill="#f0fdf4" stroke="black" stroke-width="2" d="M394,-254.8C394,-254.8 301,-254.8 301,-254.8 295,-254.8 289,-248.8 289,-242.8 289,-242.8 289,-218.2 289,-218.2 289,-212.2 295,-206.2 301,-206.2 301,-206.2 394,-206.2 394,-206.2 400,-206.2 406,-212.2 406,-218.2 406,-218.2 406,-242.8 406,-242.8 406,-248.8 400,-254.8 394,-254.8"/>
-<text xml:space="preserve" text-anchor="middle" x="347.5" y="-233.55" font-family="Courier New" font-size="11.00">Subsystem</text>
-<text xml:space="preserve" text-anchor="middle" x="347.5" y="-220.05" font-family="Courier New" font-size="11.00">Verification</text>
+<text xml:space="preserve" text-anchor="middle" x="347.5" y="-233.55" font-family="sans-serif" font-size="11.00">Subsystem</text>
+<text xml:space="preserve" text-anchor="middle" x="347.5" y="-220.05" font-family="sans-serif" font-size="11.00">Verification</text>
 </g>
 <g id="edge8" class="edge">
-<title>SubReq&#45;&gt;SubVer</title>
-<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M117.33,-230.5C163.63,-230.5 228.28,-230.5 277.28,-230.5"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" points="277.24,-234 287.24,-230.5 277.24,-227 277.24,-234"/>
-<text xml:space="preserve" text-anchor="middle" x="203" y="-235.45" font-family="Courier New" font-size="9.00" fill="#94a3b8">verifies</text>
+<title>Subsystem verification basis</title>
+<path fill="none" stroke="#64748b" stroke-dasharray="5,2" d="M117.33,-230.5C163.63,-230.5 228.28,-230.5 277.28,-230.5"/>
+<polygon fill="#64748b" stroke="#64748b" points="277.24,-234 287.24,-230.5 277.24,-227 277.24,-234"/>
+<text xml:space="preserve" text-anchor="middle" x="203" y="-235.45" font-family="sans-serif" font-size="9.00" fill="#475569">verification basis</text>
 </g>
 <g id="node4" class="node">
-<title>Impl</title>
+<title>Implementation</title>
 <path fill="#fef3c7" stroke="black" stroke-width="2" d="M255.75,-48.6C255.75,-48.6 149.25,-48.6 149.25,-48.6 143.25,-48.6 137.25,-42.6 137.25,-36.6 137.25,-36.6 137.25,-12 137.25,-12 137.25,-6 143.25,0 149.25,0 149.25,0 255.75,0 255.75,0 261.75,0 267.75,-6 267.75,-12 267.75,-12 267.75,-36.6 267.75,-36.6 267.75,-42.6 261.75,-48.6 255.75,-48.6"/>
-<text xml:space="preserve" text-anchor="middle" x="202.5" y="-27.35" font-family="Courier New" font-size="11.00">Implementation</text>
-<text xml:space="preserve" text-anchor="middle" x="202.5" y="-13.85" font-family="Courier New" font-size="11.00">&amp; Coding</text>
+<text xml:space="preserve" text-anchor="middle" x="202.5" y="-27.35" font-family="sans-serif" font-size="11.00">Implementation</text>
+<text xml:space="preserve" text-anchor="middle" x="202.5" y="-13.85" font-family="sans-serif" font-size="11.00">Build or code</text>
 </g>
 <g id="edge3" class="edge">
-<title>CompReq&#45;&gt;Impl</title>
+<title>Implement components</title>
 <path fill="none" stroke="#92400e" d="M92.26,-102.7C112.39,-88.56 138.14,-70.48 159.69,-55.36"/>
 <polygon fill="#92400e" stroke="#92400e" points="161.54,-58.34 167.71,-49.72 157.52,-52.61 161.54,-58.34"/>
-<text xml:space="preserve" text-anchor="middle" x="168.94" y="-72.55" font-family="Courier New" font-size="9.00" fill="#92400e"> &#160;implement &#160;</text>
+<text xml:space="preserve" text-anchor="middle" x="168.94" y="-72.55" font-family="sans-serif" font-size="9.00" fill="#92400e">implement</text>
 </g>
 <g id="node5" class="node">
-<title>CompVer</title>
+<title>Component verification</title>
 <path fill="#f0fdf4" stroke="black" stroke-width="2" d="M394,-151.7C394,-151.7 301,-151.7 301,-151.7 295,-151.7 289,-145.7 289,-139.7 289,-139.7 289,-115.1 289,-115.1 289,-109.1 295,-103.1 301,-103.1 301,-103.1 394,-103.1 394,-103.1 400,-103.1 406,-109.1 406,-115.1 406,-115.1 406,-139.7 406,-139.7 406,-145.7 400,-151.7 394,-151.7"/>
-<text xml:space="preserve" text-anchor="middle" x="347.5" y="-130.45" font-family="Courier New" font-size="11.00">Component</text>
-<text xml:space="preserve" text-anchor="middle" x="347.5" y="-116.95" font-family="Courier New" font-size="11.00">Verification</text>
+<text xml:space="preserve" text-anchor="middle" x="347.5" y="-130.45" font-family="sans-serif" font-size="11.00">Component</text>
+<text xml:space="preserve" text-anchor="middle" x="347.5" y="-116.95" font-family="sans-serif" font-size="11.00">Verification</text>
 </g>
 <g id="edge9" class="edge">
-<title>CompReq&#45;&gt;CompVer</title>
-<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M117.33,-127.4C163.63,-127.4 228.28,-127.4 277.28,-127.4"/>
-<polygon fill="#94a3b8" stroke="#94a3b8" points="277.24,-130.9 287.24,-127.4 277.24,-123.9 277.24,-130.9"/>
-<text xml:space="preserve" text-anchor="middle" x="203" y="-132.35" font-family="Courier New" font-size="9.00" fill="#94a3b8">verifies</text>
+<title>Component verification basis</title>
+<path fill="none" stroke="#64748b" stroke-dasharray="5,2" d="M117.33,-127.4C163.63,-127.4 228.28,-127.4 277.28,-127.4"/>
+<polygon fill="#64748b" stroke="#64748b" points="277.24,-130.9 287.24,-127.4 277.24,-123.9 277.24,-130.9"/>
+<text xml:space="preserve" text-anchor="middle" x="203" y="-132.35" font-family="sans-serif" font-size="9.00" fill="#475569">verification basis</text>
 </g>
 <g id="edge4" class="edge">
-<title>Impl&#45;&gt;CompVer</title>
+<title>Verify components</title>
 <path fill="none" stroke="#16a34a" d="M236.53,-49.03C256.74,-63.12 282.55,-81.12 304.2,-96.21"/>
 <polygon fill="#16a34a" stroke="#16a34a" points="302.06,-98.98 312.26,-101.83 306.06,-93.24 302.06,-98.98"/>
-<text xml:space="preserve" text-anchor="middle" x="300.35" y="-72.55" font-family="Courier New" font-size="9.00" fill="#16a34a"> &#160;test &#160;</text>
+<text xml:space="preserve" text-anchor="middle" x="300.35" y="-72.55" font-family="sans-serif" font-size="9.00" fill="#166534">check</text>
 </g>
 <g id="edge5" class="edge">
-<title>CompVer&#45;&gt;SubVer</title>
+<title>Integrate subsystems</title>
 <path fill="none" stroke="#16a34a" d="M347.5,-151.95C347.5,-164.61 347.5,-180.45 347.5,-194.51"/>
 <polygon fill="#16a34a" stroke="#16a34a" points="344,-194.28 347.5,-204.28 351,-194.28 344,-194.28"/>
-<text xml:space="preserve" text-anchor="middle" x="381.62" y="-175.65" font-family="Courier New" font-size="9.00" fill="#16a34a"> &#160;integrate &#160;</text>
+<text xml:space="preserve" text-anchor="middle" x="381.62" y="-175.65" font-family="sans-serif" font-size="9.00" fill="#166534">integrate</text>
 </g>
 <g id="edge6" class="edge">
-<title>SubVer&#45;&gt;SysVal</title>
+<title>Integrate the system</title>
 <path fill="none" stroke="#16a34a" d="M347.5,-255.05C347.5,-267.71 347.5,-283.55 347.5,-297.61"/>
 <polygon fill="#16a34a" stroke="#16a34a" points="344,-297.38 347.5,-307.38 351,-297.38 344,-297.38"/>
-<text xml:space="preserve" text-anchor="middle" x="381.62" y="-278.75" font-family="Courier New" font-size="9.00" fill="#16a34a"> &#160;integrate &#160;</text>
+<text xml:space="preserve" text-anchor="middle" x="381.62" y="-278.75" font-family="sans-serif" font-size="9.00" fill="#166534">integrate</text>
 </g>
 </g>
 </svg>
-<p class="caption">Figure 1 &mdash; The V-model: decomposition on the left, integration and verification on the right</p>
+</div>
+<p class="caption">Figure 1 &mdash; Each level has a verification basis. Validation refers back to stakeholder needs and intended use.</p>
 
-<p>Reading the left side from top to bottom:</p>
+<p>On the left, start by asking who needs the system and how they will use it. Work down towards implementation.</p>
 <ol>
-  <li><strong>System Requirements</strong> &mdash; what the whole system must do.</li>
-  <li><strong>Subsystem Requirements</strong> &mdash; what each major subsystem must do to satisfy the system requirements.</li>
-  <li><strong>Component Requirements</strong> &mdash; what each individual component must do.</li>
-  <li><strong>Implementation</strong> &mdash; the actual building, coding, or manufacturing of each component (the bottom of the V).</li>
+  <li><strong>System requirements.</strong> Specify the capabilities, performance and constraints of the whole system.</li>
+  <li><strong>Subsystem requirements.</strong> Allocate responsibilities and define how the major subsystems must interact.</li>
+  <li><strong>Component requirements.</strong> State what each component must do and what its interfaces must support.</li>
+  <li><strong>Implementation.</strong> Realise the elements, for example by building hardware or writing software.</li>
 </ol>
 
-<p>Reading the right side from bottom to top:</p>
+<p>On the right, combine elements and collect evidence at each level.</p>
 <ol>
-  <li><strong>Component Verification</strong> &mdash; does each component meet its component-level requirements?</li>
-  <li><strong>Subsystem Verification</strong> &mdash; when components are assembled into subsystems, do they meet subsystem requirements?</li>
-  <li><strong>System Validation</strong> &mdash; when everything is integrated, does the full system satisfy the original stakeholder needs?</li>
+  <li><strong>Component verification.</strong> Does each component meet its specified requirements?</li>
+  <li><strong>Subsystem verification.</strong> Do the integrated components meet the subsystem requirements, including interface requirements?</li>
+  <li><strong>System verification.</strong> Does the integrated system meet its specified system requirements?</li><li><strong>Validation.</strong> Can the intended users achieve their goals with the system in a representative operating environment?</li>
 </ol>
 
-<p>The critical insight is that <strong>each level of decomposition on the left has a corresponding verification or validation level on the right</strong>. You do not wait until the very end to discover that something is wrong &mdash; you test at every level.</p>
+<p>Plan the evidence when defining each requirement. Verification can use inspection, analysis, demonstration or testing. Validation can start with stakeholder reviews of scenarios or prototypes and continue with the integrated system. The diagram shows relationships without imposing a single schedule.</p>
 
 <div class="callout analogy"><div class="callout-label">ANALOGY</div>
-<p>Think of planning a wedding. The <strong>left side</strong> of the V is decomposition: you start with "plan the perfect wedding" (system requirement), then break it down into sub-tasks &mdash; book a venue, hire a caterer, find a photographer (subsystem requirements), then into component-level details &mdash; select a menu, choose floral arrangements, design invitations.</p>
-<p>The <strong>right side</strong> is integration and verification: first you check each component individually (taste the food, review the invitation proofs), then you do a dress rehearsal combining multiple elements (rehearsal dinner), and finally the wedding day itself is the "system validation" &mdash; does the whole thing come together as intended?</p>
+<p>For a wedding reception, the couple wants guests to find their tables without asking staff. The planner specifies that each confirmed guest must appear once on a seating chart, with a table number matching the place card.</p>
+<p>Compare the guest list, chart and place cards to verify the rule. Invite guests to try the entrance layout at a rehearsal to help validate the arrangement. If nobody notices the chart, correct names and table numbers alone will not help.</p>
 </div>
 
 <!-- ====== Section 2 ====== -->
@@ -279,58 +226,58 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>ISO/IEC/IEEE 15288 Technical Processes</h2>
 </div>
 
-<p>The V-model gives us the shape of the lifecycle, but the international standard <strong>ISO/IEC/IEEE 15288</strong> gives us the <em>vocabulary</em>. It defines a set of <strong>technical processes</strong> that any systems engineering effort should address. Think of it as a recipe book &mdash; it tells you what dishes (processes) exist, not the order in which you must cook them.</p>
+<p><a href="https://www.iso.org/standard/81702.html">ISO/IEC/IEEE 15288:2023</a> defines a framework of system life cycle processes. The table summarises the 14 technical processes in clause 6.4. These processes can overlap and recur. The examples in the last column are suggestions for a booking service. The standard does not prescribe these models or a V-shaped schedule. See also the <a href="https://www.incose.org/resources-publications/technical-publications/se-handbook/">INCOSE Systems Engineering Handbook, fifth edition</a>.</p>
 
 <table>
-<thead><tr><th>Technical Process</th><th>Purpose</th><th>Typical MBSE Artifact</th></tr></thead>
+<thead><tr><th>Technical process</th><th>Purpose in brief</th><th>Illustrative model or related record</th></tr></thead>
 <tbody>
-<tr><td>Stakeholder Needs Definition</td><td>Identify who the stakeholders are and what they need</td><td>Stakeholder model, use case diagrams</td></tr>
-<tr><td>Requirements Analysis</td><td>Transform stakeholder needs into precise, testable requirements</td><td>Requirements model, requirement diagrams</td></tr>
-<tr><td>Architecture Definition</td><td>Design the system structure (components, interfaces, allocation)</td><td>Block diagrams, internal block diagrams</td></tr>
-<tr><td>Design Definition</td><td>Detail the design of each component</td><td>Parametric models, detailed part models</td></tr>
-<tr><td>Integration</td><td>Assemble components into subsystems and systems</td><td>Integration plan models, interface matrices</td></tr>
-<tr><td>Verification</td><td>Confirm the system meets its requirements ("built the thing right")</td><td>Test case models, verification matrices</td></tr>
-<tr><td>Validation</td><td>Confirm the system meets stakeholder needs ("built the right thing")</td><td>Scenario models, simulation results</td></tr>
-<tr><td>Transition</td><td>Deliver the system to operators and support sustained use</td><td>Deployment models, training plans</td></tr>
+<tr><td>6.4.1 Business or mission analysis</td><td>Understand the problem and compare ways to address it.</td><td>Reasons for reducing duplicate bookings</td></tr><tr><td>6.4.2 Stakeholder needs and requirements definition</td><td>Identify stakeholders, intended outcomes and conditions of use.</td><td>Customer booking scenarios</td></tr>
+<tr><td>6.4.3 System requirements definition</td><td>Specify verifiable behaviour, performance and constraints.</td><td>Requirement R-17 and its acceptance rule</td></tr>
+<tr><td>6.4.4 System architecture definition</td><td>Compare structures, interactions and allocations.</td><td>Interface between the app and booking service</td></tr>
+<tr><td>6.4.5 Design definition</td><td>Detail the chosen solution for implementation.</td><td>State transitions for booking confirmation</td></tr>
+<tr><td>6.4.6 System analysis</td><td>Evaluate alternatives and support decisions.</td><td>End-to-end timing budget</td></tr><tr><td>6.4.7 Implementation</td><td>Realise the specified elements.</td><td>Links from design elements to code versions</td></tr><tr><td>6.4.8 Integration</td><td>Combine elements and check their interactions.</td><td>Integration sequence and interface checks</td></tr>
+<tr><td>6.4.9 Verification</td><td>Gather evidence against specified requirements.</td><td>Results of T-17 linked to R-17</td></tr>
+<tr><td>6.4.10 Transition</td><td>Prepare the service and users for operation.</td><td>Deployment and training plan</td></tr>
+<tr><td>6.4.11 Validation</td><td>Check that the system meets stakeholder needs in its intended context.</td><td>Trial with representative customers</td></tr><tr><td>6.4.12 Operation</td><td>Use the system to deliver the service.</td><td>Service activity and performance records</td></tr><tr><td>6.4.13 Maintenance</td><td>Sustain the ability to provide the service.</td><td>Change history and regression test results</td></tr><tr><td>6.4.14 Disposal</td><td>End use and handle the retired elements.</td><td>Decommissioning and data disposition plan</td></tr>
 </tbody>
-<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 1 &mdash; ISO/IEC/IEEE 15288 technical processes and their MBSE artifacts</caption>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 1 &mdash; Technical processes in clause 6.4 and possible supporting information</caption>
 </table>
 
 <div class="callout note"><div class="callout-label">NOTE</div>
-<p>ISO/IEC/IEEE 15288 is a <strong>standard</strong>, not a mandate. It describes <em>what</em> processes exist, not <em>how</em> you must execute them. Your organisation is free to tailor, combine, or reorder these processes to fit your project. The standard gives a common language so that engineers across organisations and industries can communicate effectively.</p>
+<p>Check contracts, organisational rules and the standard’s conformance provisions before tailoring processes. Record what applies, any approved changes and who agreed to them.</p>
 </div>
 
-<h3>Verification vs Validation</h3>
-<p>A common source of confusion:</p>
+<h3>Verification and validation</h3>
+<p>Return to Module 1’s booking app. The two questions call for different evidence. <a href="https://www.nasa.gov/reference/system-engineering-handbook-appendix/">NASA’s handbook appendices D and E</a> illustrate how to plan for each.</p>
 <ul>
-  <li><strong>Verification</strong> asks: "Did we build the system <em>right</em>?" &mdash; does the product meet its specified requirements?</li>
-  <li><strong>Validation</strong> asks: "Did we build the <em>right</em> system?" &mdash; does the product actually satisfy the stakeholder's real needs?</li>
+  <li><strong>Verification.</strong> Did each of the 100 successful bookings meet the 200 ms limit under R-17’s specified conditions? Use T-17’s timestamp records.</li>
+  <li><strong>Validation.</strong> Can customers tell when a booking is complete and avoid submitting it twice? Observe representative customers using the app in realistic scenarios.</li>
 </ul>
-<p>You can build a perfectly verified bridge (meets all engineering specs) that fails validation (it was built in the wrong location). Both are essential.</p>
+<p>Imagine a revised build that passes T-17. During a customer trial, several users overlook the confirmation and submit twice. The team has verified one timing requirement and found evidence that the design needs improvement for its intended use.</p>
 
 <!-- ====== Section 3 ====== -->
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
-  <h2>Where MBSE Lives in the Lifecycle</h2>
+  <h2>How MBSE supports life cycle work</h2>
 </div>
 
-<p>A critical misconception to clear up right away: <strong>MBSE is not a lifecycle model</strong>. It is not a replacement for the V-model, the spiral model, or any other lifecycle framework. Instead, MBSE is a <em>way of performing lifecycle activities using models</em> rather than documents.</p>
+<p>A life cycle model organises the work over time. MBSE uses models to carry out and connect engineering activities. A team can use MBSE within a V-model, an incremental approach or a combination of approaches.</p>
 
-<p>In a traditional (document-based) approach, each lifecycle activity produces a document &mdash; a stakeholder needs document, a system requirements specification, an architecture description document, a test plan, and so on. In an MBSE approach, those same activities produce <em>models</em>:</p>
+<p>A booking service might use the following linked information alongside its specifications, reports and user research.</p>
 
 <ul>
-  <li><strong>Stakeholder Needs Definition</strong> &rarr; Stakeholder needs model (use cases, scenarios, operational context)</li>
-  <li><strong>Requirements Analysis</strong> &rarr; Requirements model (structured, linked requirements with traceability)</li>
-  <li><strong>Architecture Definition</strong> &rarr; Architecture model (structural decomposition, interfaces, allocations)</li>
-  <li><strong>Design Definition</strong> &rarr; Behaviour and parametric models (state machines, activities, constraints)</li>
-  <li><strong>Verification &amp; Validation</strong> &rarr; Verification model (test cases linked to requirements, simulation results)</li>
+  <li><strong>Stakeholder needs and requirements.</strong> A scenario explains why customers want unambiguous confirmation.</li>
+  <li><strong>System requirements.</strong> R-17 defines a timing limit under stated conditions.</li>
+  <li><strong>System architecture.</strong> A sequence links the app, network and booking service.</li>
+  <li><strong>Design.</strong> A state machine distinguishes a submitted request from a confirmed booking.</li>
+  <li><strong>Verification and validation.</strong> T-17 checks R-17. Customer trials assess whether users understand the confirmation.</li>
 </ul>
 
-<p>The key advantage: because all of these models live in the same modelling environment, they are <strong>connected</strong>. A requirement can be traced to the architecture element that satisfies it, to the test case that verifies it, and to the stakeholder need that motivated it &mdash; all through live, navigable links rather than cross-references between static documents.</p>
+<p>Links can span multiple tools. Record the source, version and purpose of each link. A relationship to a planned test shows intent. The result of running it against an identified build supplies evidence.</p>
 
 <div class="callout tip"><div class="callout-label">TIP</div>
-<p>When someone asks "Should we use MBSE or the V-model?", the answer is "both." The V-model (or whichever lifecycle you choose) tells you <em>what</em> to do and <em>when</em>. MBSE tells you <em>how</em> to capture and manage the information &mdash; using models instead of documents. They are complementary, not competing.</p>
+<p>When planning a review, decide which decision is due and what evidence is needed. Then choose which parts of the model to show and which underlying records reviewers should inspect.</p>
 </div>
 
 <!-- ====== Section 4 ====== -->
@@ -340,22 +287,22 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>Iteration and Recursion</h2>
 </div>
 
-<p>Real-world systems development is never a single, clean pass down one side of the V and up the other. Two important concepts make the lifecycle realistic: <strong>iteration</strong> and <strong>recursion</strong>.</p>
+<p>A V-shaped diagram can hide how often teams revisit decisions. <a href="https://www.iso.org/standard/81702.html">ISO/IEC/IEEE 15288:2023</a> allows concurrent and iterative work on a system, and recursive application of processes to its elements.</p>
 
 <h3>Iteration</h3>
-<p><strong>Iteration</strong> means repeating a process or set of processes within the same level to refine the result. For example, you might go through several rounds of architecture definition before the design stabilises &mdash; each round producing a more mature, more detailed model. Think of a sculptor: the first pass gives rough shape, the second pass adds detail, the third pass polishes. Each pass iterates over the same process.</p>
+<p><strong>Iteration</strong> means repeating work at the same level to refine the result. After the first customer trial, the team may revise the wording of the confirmation and repeat the trial to see whether customers interpret it correctly.</p>
 
 <h3>Recursion</h3>
-<p><strong>Recursion</strong> means applying the same set of processes at different levels of the system hierarchy. The same processes you use to define the system (stakeholder needs, requirements, architecture, verification) are applied again at the subsystem level, and again at the component level.</p>
+<p><strong>Recursion</strong> means applying relevant processes at several levels. Define requirements and plan verification for the booking system. Repeat that work for the server subsystem, then for a component inside it.</p>
 
-<div class="callout analogy"><div class="callout-label">ANALOGY</div>
-<p>Think of <strong>Russian nesting dolls</strong> (matryoshka). Open the outermost doll (the system) and inside is a smaller doll (a subsystem), which contains an even smaller doll (a component). Each doll has the same shape and the same painted features &mdash; just at a different scale. In systems engineering, each "doll" goes through the same lifecycle processes (requirements, architecture, verification), just at a different level of abstraction.</p>
+<div class="callout analogy"><div class="callout-label">WORKED EXAMPLE</div>
+<p>Assume the delay consists of three contributions with no overlap. Budget 40 ms for the app, 60 ms for network transit in both directions combined and 100 ms for the server. The total is 200 ms. Split the server’s allowance into 70 ms for the database and 30 ms for other processing. Counting both the server and its parts would double-count time.</p>
 </div>
 
-<p>This is precisely why models are so valuable in systems engineering. A well-structured model can <strong>represent multiple levels of abstraction</strong> in a single, coherent framework. You can zoom out to see the system-level architecture, or zoom in to see how a specific component is designed &mdash; and the traceability links between levels are maintained automatically. With documents, managing this multi-level consistency is extraordinarily difficult. With models, it is built in.</p>
+<p>Record the assumptions with the budget. Passing the database check alone cannot verify the full 200 ms path. End-to-end checks may reveal queuing delays missing from the model.</p>
 
-<h3>The spiral within the V</h3>
-<p>In practice, most modern projects combine the V-model structure with iterative spirals. At each stage of the V, teams may go through multiple iterations (spirals) to mature their work products before moving on. MBSE supports this naturally: models are inherently incremental. You do not write a model "once and done" &mdash; you evolve it continuously, adding detail and refinement with each iteration.</p>
+<h3>Revisiting an allocation</h3>
+<p>If the server needs 110 ms and the other allocations are unchanged, the revised budget is 210 ms. The team can revisit the design or negotiate the allocations. Keep the original requirement visible and record why the figures changed.</p>
 
 <!-- ====== Section 5 ====== -->
 <span class="section-anchor" id="s5"></span>
@@ -364,93 +311,120 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>Concept of Operations (ConOps)</h2>
 </div>
 
-<p>Before you can define requirements or design architecture, you need to understand <em>how the system will be used</em>. This is the purpose of the <strong>Concept of Operations</strong> (ConOps) &mdash; a description of the system from the user's perspective, in the user's language, focused on operational scenarios.</p>
+<p>A <strong>Concept of Operations (ConOps)</strong> describes how a system is expected to be used, by whom, under what conditions and with what support. <a href="https://www.nasa.gov/wp-content/uploads/2018/09/nasa_systems_engineering_handbook_0.pdf#page=263">NASA’s ConOps guidance</a> includes normal and off-nominal scenarios. Teams can develop these descriptions alongside early requirements and refine both together.</p>
 
-<p>The ConOps is typically the starting point of any MBSE effort. It answers three fundamental questions:</p>
+<p>Start a ConOps discussion with three questions.</p>
 <ol>
-  <li><strong>Who</strong> are the users and stakeholders?</li>
-  <li><strong>What</strong> do they do with (or expect from) the system?</li>
-  <li><strong>What scenarios</strong> must the system handle?</li>
+  <li>Who uses the system and who else is affected?</li>
+  <li>What outcomes do they need?</li>
+  <li>Which normal and exceptional situations matter?</li>
 </ol>
 
-<h3>Example: Smart Home System</h3>
-<p>Consider a smart home security system. A ConOps model would capture:</p>
+<h3>A smart home example</h3>
+<p>For a fictional smart home alarm service, a ConOps could include the following roles, operations and scenarios. These are assumptions to discuss with stakeholders.</p>
 
-<p><strong>Actors (who):</strong></p>
+<p><strong>Actors</strong></p>
 <ul>
   <li><strong>Homeowner</strong> &mdash; primary user, arms/disarms the system, monitors alerts</li>
-  <li><strong>Guest</strong> &mdash; limited access, can enter with a temporary code</li>
+  <li><strong>Guest</strong> &mdash; uses temporary access granted by the homeowner</li>
   <li><strong>Maintenance Technician</strong> &mdash; performs updates and repairs, needs diagnostic access</li>
   <li><strong>Monitoring Service</strong> &mdash; external service that responds to alarm events</li>
 </ul>
 
-<p><strong>Operations (what):</strong></p>
+<p><strong>Operations</strong></p>
 <ul>
   <li>Arm the system (full mode, away mode, night mode)</li>
-  <li>Disarm the system (via keypad, app, or voice)</li>
+  <li>Disarm the system after authorisation</li>
   <li>Monitor cameras and sensor status</li>
-  <li>Configure automation rules (e.g., "if motion detected after 11pm, turn on lights")</li>
+  <li>Configure automation rules, such as turning lights on when motion is detected after 23:00</li>
   <li>Receive and acknowledge alerts</li>
 </ul>
 
-<p><strong>Scenarios (what if):</strong></p>
+<p><strong>Scenarios</strong></p>
 <ul>
   <li><strong>Normal operation</strong> &mdash; homeowner leaves, arms system, system monitors sensors, homeowner returns, disarms</li>
-  <li><strong>Alarm triggered</strong> &mdash; sensor detects intrusion, system sounds alarm, notifies monitoring service, homeowner receives alert</li>
-  <li><strong>Power failure</strong> &mdash; system switches to battery backup, reduces non-essential functions, notifies homeowner</li>
+  <li><strong>Alarm triggered</strong> &mdash; a sensor event triggers an alarm, the monitoring service is notified and the homeowner receives an alert</li>
+  <li><strong>Power failure</strong> &mdash; the system switches to backup power, limits non-essential functions and attempts to notify the homeowner if communications are available</li>
   <li><strong>False alarm</strong> &mdash; homeowner cancels alarm within grace period, system logs event</li>
 </ul>
 
 <div class="callout tip"><div class="callout-label">TIP</div>
-<p><strong>Why ConOps matters:</strong> Without a clear ConOps, engineers often jump straight into designing components without truly understanding how the system will be used. This leads to technically impressive systems that fail in practice &mdash; the classic "solution looking for a problem." In MBSE, the ConOps model becomes a living reference that the rest of the model traces back to: every requirement should link to an operational need, and every test case should trace to an operational scenario.</p>
+<p><strong>Look for missing cases.</strong> What should happen if the power and communications fail together? Link the agreed answer to relevant requirements and validation scenarios. Other requirements may originate in regulations, contracts, interface constraints or analysis. Record the actual source of each one.</p>
 </div>
 
 <!-- ====== Section 6 ====== -->
 <span class="section-anchor" id="s6"></span>
 <div class="section-header">
   <span class="section-num">6</span>
-  <h2>Bridge to the Pillars</h2>
+  <h2>From life cycle questions to modelling choices</h2>
 </div>
 
-<p>In this module, we explored the systems engineering lifecycle &mdash; the V-model, the ISO/IEC/IEEE 15288 technical processes, how MBSE supports (but does not replace) the lifecycle, the concepts of iteration and recursion, and the importance of a Concept of Operations.</p>
+<p>The V-model helps us plan verification at several levels and validation against intended use. A ConOps supplies the operational context. The processes in ISO/IEC/IEEE 15288:2023 can be revisited and applied to individual system elements.</p>
 
-<p>But understanding the lifecycle is only the beginning. To actually <em>practise</em> MBSE, you need three things working together:</p>
+<p>Consider what the home alarm team needs when reviewing a power failure.</p>
 
 <ol>
-  <li><strong>A modelling language</strong> &mdash; a precise, standardised way to express system information (e.g., SysML, SysML v2).</li>
-  <li><strong>A method</strong> &mdash; a systematic process that tells you what to model, in what order, and at what level of detail (e.g., OOSEM, MagicGrid, Harmony).</li>
-  <li><strong>A tool</strong> &mdash; a software environment that supports the language and method, enabling you to create, manage, and analyse models (e.g., Cameo, Rhapsody, Capella).</li>
+  <li><strong>Language.</strong> Can we represent operating modes, triggering events and conditions?</li>
+  <li><strong>Method.</strong> Who reviews the scenario, and how do we derive requirements and checks from it?</li>
+  <li><strong>Tool.</strong> Can reviewers find the requirements and evidence linked to a particular scenario?</li>
 </ol>
 
-<p>These three elements are often called the <strong>three pillars of MBSE</strong>.</p>
+<p>These choices correspond to the <strong>three pillars of MBSE</strong> used in this series.</p>
 
-<div class="callout analogy"><div class="callout-label">ANALOGY</div>
-<p>Think of a <strong>three-legged stool</strong>. The seat is MBSE &mdash; it is what you sit on, what you actually use. But it cannot stand without all three legs: the <em>language</em> leg, the <em>method</em> leg, and the <em>tool</em> leg. Remove any one leg and the stool topples over. A brilliant tool is useless without a language to express your models. A powerful language is impractical without a tool to manage complexity. A language and tool together are directionless without a method to guide you.</p>
+<div class="callout analogy"><div class="callout-label">EXAMPLE</div>
+<p>A state machine could express a transition from normal operation to backup power. The method can require a review of the transition with the operator. A tool can list the events and requirements linked to it.</p>
 </div>
 
-<p>In the next three modules, we will examine each pillar in depth: Module 3 covers Language, Module 4 covers Method, and Module 5 covers Tool.</p>
-
-<a href="MBSE_Module3_PillarLanguage_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 3 &mdash; Pillar: Language &mdash; Modelling languages for MBSE, from SysML v1 to SysML v2 and beyond.</p></div></a>
-  </main>
+<p>Module 3 examines modelling languages. Modules 4 and 5 follow with modelling methods and tools.</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">Recording kit locker · Practice 2</div>
+<h2 id="case-title">Two promises, one set of trials</h2>
+<p>The pilot tracks 100 registered card presentations. In 97 trials a complete READY or REFER direction appeared within 2,000 ms. In 97 trials the direction was correct. A reviewer asks whether at least 95 trials met both conditions. The summary contains no trial IDs.</p>
+<form class="lab" id="lab" hidden data-lab="joint">
+  <p>Keep the two totals fixed and vary how many failures overlap. Watch the number of joint passes.</p>
+  <label><span>Late and wrong <b></b></span><input type="range" name="both" min="0" max="3" step="1" value="0"></label>
+  <div class="chart"></div>
+  <p role="status" aria-atomic="true"></p>
+  <button type="reset">Reset experiment</button>
+</form>
+<div class="problem">
+  <p><b>2.1</b>Give the smallest and largest possible number meeting both conditions. Exhibit a set of failures for each extreme.</p>
+  <details><summary>Worked answer</summary>
+    <p>There are three late directions and three wrong ones. If they are six different trials, 94 meet both conditions. If the same three are late and wrong, 97 meet both. Both summaries are compatible with the totals.</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement;
-  pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});
-  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
-}
-window.addEventListener('scroll',activateNav,{passive:true});
-activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
+<div class="problem">
+  <p><b>2.2</b>What observation would settle the reviewer’s question? Would the same evidence meet a separate rule prohibiting any wrong direction?</p>
+  <details><summary>Worked answer</summary>
+    <p>Join the two flags by a unique trial ID. If at least one trial was both late and wrong, the union of failures is at most five. At least 95 trials then pass the joint rule. All possible joins retain three wrong directions, so the separate rule fails.</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>2.3</b>Put one verification activity and one validation activity on the life cycle.</p>
+  <details><summary>Worked answer</summary>
+    <p>Agree the clock boundaries and joint rule while drafting requirements. At integration, verify the rule against the paired trial log. In a teaching pilot, ask groups to make a usable recording before class and observe delays after collection. If they still miss the start, revisit the service objective.</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="C" aria-labelledby="quiz-title">
+<h2 id="quiz-title">Check your understanding</h2>
+<fieldset><legend>If exactly two trials were both late and wrong, how many were both timely and correct?</legend>
+<label><input type="radio" name="answer" value="A"><span>A. 94</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. 95</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 96</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">Check answer</button><button type="reset">Try again</button></div>
+<div role="status"></div>
+<details><summary>Show explanation</summary><p><b>C.</b> The number of distinct failed trials is 3 + 3 − 2 = 4. Subtract 4 from 100 to obtain 96.</p></details>
+</form>
+<nav class="pager" aria-label="Continue studying">
+  <a rel="prev" href="MBSE_Module1_WhatIsMBSE_EN.html">← What is MBSE?</a>
+  <a rel="next" href="MBSE_Module3_PillarLanguage_EN.html">Modelling languages →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
 </body>
 </html>

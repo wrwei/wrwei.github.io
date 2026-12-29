@@ -2,163 +2,105 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MBSE Module 3: Pillar 1 — The Modelling Language</title>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBSE · Module 3 · Modelling languages</title>
+<meta name="description" content="Choose the kinds of elements and relationships a reviewer needs. Learn where a diagram’s meaning comes from and what can get lost in translation.">
+<link rel="alternate" hreflang="zh-CN" href="MBSE_Module3_PillarLanguage_ZH.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --purple:#7E22CE;--purple-bg:#FDF4FF;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:280px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:white}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.prereq{display:inline-block;font-size:.82rem;font-weight:500;color:var(--orange);background:var(--orange-bg);padding:.25rem .85rem;border-radius:6px;margin-bottom:.5rem}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green);color:var(--slate)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange);color:var(--slate)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red);color:var(--slate)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
 <link rel="stylesheet" href="../lesson-layout.css">
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to lesson</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="./" class="crumb" style="text-decoration:none;">MBSE Series</a>
-  <span class="sep">/</span>
-  <span class="crumb">Module 3</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 3 of 12</button>
-    <div class="dropdown-menu">
-      <a href="MBSE_Module1_WhatIsMBSE_EN.html">1 &mdash; What is MBSE?</a>
-      <a href="MBSE_Module2_SELifecycle_EN.html">2 &mdash; The SE Lifecycle</a>
-      <a href="MBSE_Module3_PillarLanguage_EN.html" class="active">3 &mdash; The Modelling Language</a>
-      <a href="MBSE_Module4_PillarMethod_EN.html">4 &mdash; The Modelling Method</a>
-      <a href="MBSE_Module5_PillarTool_EN.html">5 &mdash; The Modelling Tool</a>
-      <a href="MBSE_Module6_OOSEM_EN.html">6 &mdash; OOSEM</a>
-      <a href="MBSE_Module7_MagicGrid_EN.html">7 &mdash; MagicGrid</a>
-      <a href="MBSE_Module8_Harmony_EN.html">8 &mdash; IBM Harmony</a>
-      <a href="MBSE_Module9_AerospaceDef_EN.html">9 &mdash; Aerospace &amp; Defence</a>
-      <a href="MBSE_Module10_Automotive_EN.html">10 &mdash; Automotive &amp; Industry 4.0</a>
-      <a href="MBSE_Module11_Practice_EN.html">11 &mdash; Building an MBSE Practice</a>
-      <a href="MBSE_Module12_Future_EN.html">12 &mdash; The Future of MBSE</a>
-    </div>
-  </div>
-  <a href="MBSE_Module3_PillarLanguage_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index.html" class="crumb">MBSE</a>
+  <details id="moduleDropdown">
+    <summary>Module 3 / 12</summary>
+    <nav aria-label="All modules">
+      <a href="MBSE_Module1_WhatIsMBSE_EN.html"><span>01</span> What is MBSE?</a>
+      <a href="MBSE_Module2_SELifecycle_EN.html"><span>02</span> The systems engineering life cycle</a>
+      <a href="MBSE_Module3_PillarLanguage_EN.html" aria-current="page"><span>03</span> Modelling languages</a>
+      <a href="MBSE_Module4_PillarMethod_EN.html"><span>04</span> Modelling methods</a>
+      <a href="MBSE_Module5_PillarTool_EN.html"><span>05</span> Modelling tools</a>
+      <a href="MBSE_Module6_OOSEM_EN.html"><span>06</span> OOSEM</a>
+      <a href="MBSE_Module7_MagicGrid_EN.html"><span>07</span> MagicGrid</a>
+      <a href="MBSE_Module8_Harmony_EN.html"><span>08</span> IBM Harmony</a>
+      <a href="MBSE_Module9_AerospaceDef_EN.html"><span>09</span> Aerospace and defence</a>
+      <a href="MBSE_Module10_Automotive_EN.html"><span>10</span> Automotive systems and Industry 4.0</a>
+      <a href="MBSE_Module11_Practice_EN.html"><span>11</span> Building an MBSE practice</a>
+      <a href="MBSE_Module12_Future_EN.html"><span>12</span> The future of MBSE</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="zh-CN" hreflang="zh-CN" href="MBSE_Module3_PillarLanguage_ZH.html">简体中文</a>
 </header>
 <div id="layout">
-  <aside id="sidebar">
-    <div class="sidebar-label">Contents</div>
-    <nav><a href="#s1"><span class="num">1</span>What is a Modelling Language?</a><a href="#s2"><span class="num">2</span>SysML v1: The Established Standard</a><a href="#s3"><span class="num">3</span>SysML v2: The Next Generation</a><a href="#s4"><span class="num">4</span>Other Modelling Languages</a><a href="#s5"><span class="num">5</span>Choosing a Language</a></nav>
-  </aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">MBSE Series &mdash; Ran Wei</div>
-      <h1 class="module-title">Module 3: <em>The Modelling Language</em></h1>
-      <p class="module-lead">What modelling languages are, why they matter, and a survey of SysML v1, SysML v2, UML, and other options &mdash; without teaching any one language in depth.</p>
-      <span class="prereq">Prereq: MBSE Module 2</span>
-    </div>
-
-<!-- ====== Section 1 ====== -->
+<aside id="sidebar">
+  <div class="sidebar-label">Contents</div>
+  <nav aria-label="In this module">
+    <a href="#s1"><span class="num">1</span>What is a Modelling Language?</a>
+    <a href="#s2"><span class="num">2</span>SysML v1: The Established Standard</a>
+    <a href="#s3"><span class="num">3</span>SysML v2: The Next Generation</a>
+    <a href="#s4"><span class="num">4</span>Other Modelling Languages</a>
+    <a href="#s5"><span class="num">5</span>Choosing a Language</a>
+    <a href="#practice"><span class="num">6</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">7</span>Self-check</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">MBSE · Module 3</div>
+  <h1 class="module-title">Modelling languages</h1>
+  <p class="module-lead">Choose the kinds of elements and relationships a reviewer needs. Learn where a diagram’s meaning comes from and what can get lost in translation.</p>
+  <div class="routes">
+    <a class="prereq" href="MBSE_Module1_WhatIsMBSE_EN.html">Background · What is MBSE?</a>
+    <a class="case-link" href="case_EN.html">Case file</a>
+    <a href="#practice">Locker exercise</a>
+    <a href="../systems-engineering/study-path/#models">Study path</a>
+  </div>
+  <details class="local-contents">
+    <summary>Contents</summary>
+    <nav aria-label="In this module">
+    <a href="#s1"><span class="num">1</span>What is a Modelling Language?</a>
+    <a href="#s2"><span class="num">2</span>SysML v1: The Established Standard</a>
+    <a href="#s3"><span class="num">3</span>SysML v2: The Next Generation</a>
+    <a href="#s4"><span class="num">4</span>Other Modelling Languages</a>
+    <a href="#s5"><span class="num">5</span>Choosing a Language</a>
+    <a href="#practice"><span class="num">6</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">7</span>Self-check</a>
+    </nav>
+  </details>
+</header>
 <span class="section-anchor" id="s1"></span>
 <div class="section-header">
   <span class="section-num">1</span>
   <h2>What is a Modelling Language?</h2>
 </div>
 
-<p>Before you can build a model, you need a <strong>language</strong> to express it in. A modelling language is not a programming language &mdash; it does not run on a computer to produce software. Instead, it provides a structured way to <em>describe</em> a system: its parts, behaviours, requirements, and relationships.</p>
+<p>建模语言让团队能够描述系统的组成部分、行为、需求及其相互关系。有些语言还规定了如何执行模型描述的行为。借助相应的工具，团队可以对模型进行仿真，或根据模型生成软件。 modelling language gives a team a way to describe a system's parts, behaviours, requirements and relationships. Some languages also define how to execute a behaviour. With suitable tools, a team may simulate a model or generate software from it.</p>
 
-<p>Every language &mdash; whether human or modelling &mdash; has three fundamental aspects:</p>
+<p>To read a model, distinguish three questions about the language.</p>
 <ul>
-  <li><strong>Syntax</strong> &mdash; the grammar rules that define what constructs are allowed and how they can be combined.</li>
-  <li><strong>Semantics</strong> &mdash; the meaning behind those constructs. Two syntactically correct sentences can mean very different things.</li>
-  <li><strong>Notation</strong> &mdash; the visual or textual representation used to write down expressions of the language.</li>
+  <li><strong>Syntax.</strong> Which constructs are allowed and how can they be combined?</li>
+  <li><strong>Semantics.</strong> What does a well-formed expression mean?</li>
+  <li><strong>Notation.</strong> How do we draw or write the expression? A notation is a concrete syntax. Different notations can represent the same underlying model structure, its abstract syntax.</li>
 </ul>
 
-<div class="callout analogy"><div class="callout-label">Analogy</div><p>Think of the English language. It has <strong>grammar</strong> (syntax) &mdash; rules like "subject + verb + object." It has <strong>meaning</strong> (semantics) &mdash; the sentence "The car accelerates" conveys a specific idea. And it is written in the <strong>Latin alphabet</strong> (notation) &mdash; but the same meaning could be expressed in Cyrillic or Chinese characters. A modelling language works the same way: syntax defines what you can write, semantics defines what it means, and notation defines how it looks on the page or screen.</p></div>
+<div class="callout analogy"><div class="callout-label">Analogy</div><p>Compare “The pump feeds the tank” with “The tank feeds the pump”. Both follow the same grammatical pattern. The flow reverses when we swap the two nouns. In a model, reversing a directed flow can likewise change the meaning even if the diagram still follows the drawing rules.</p></div>
 
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0">
 <table><thead><tr><th>Concept</th><th>Human Language Example</th><th>Modelling Language Example</th></tr></thead><tbody>
-<tr><td>Syntax</td><td>Subject &ndash; Verb &ndash; Object ordering</td><td>A block must have a name; ports connect to connectors</td></tr>
-<tr><td>Semantics</td><td>"The pump delivers fluid" has a specific meaning</td><td>A <code>part</code> typed by a <code>part def</code> means "this is an instance of that definition"</td></tr>
-<tr><td>Notation</td><td>Written in the Latin alphabet (A, B, C&hellip;)</td><td>A box with a label (graphical) or <code>part pump : Pump</code> (textual)</td></tr>
+<tr><td>Syntax</td><td>A subject, verb and object in that order in “The pump feeds the tank”</td><td>A <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=63">SysML v2 part usage</a> can specify a name followed by a colon and a type name.</td></tr>
+<tr><td>Semantics</td><td>Fluid flows from the pump to the tank.</td><td>A part usage named <code>pump</code> typed by <code>Pump</code> describes a role whose values must be instances of <code>Pump</code>. The declaration alone does not identify a particular installed pump.</td></tr>
+<tr><td>Notation</td><td>The sentence written in the Latin alphabet</td><td>A labelled graphical symbol or the text <code>part pump : Pump;</code> with <code>part def Pump;</code> in scope</td></tr>
 </tbody></table>
 </div>
-<p class="caption">Table 1 &mdash; Three aspects of a language: human vs modelling</p>
+<p class="caption">Table 1 &mdash; Three aspects of human language and modelling language</p>
 
 <p>When evaluating any modelling language, ask: <em>Is the syntax well-defined? Are the semantics precise and unambiguous? Does the notation support the way my team works?</em></p>
 
@@ -169,41 +111,41 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>SysML v1: The Established Standard</h2>
 </div>
 
-<p><strong>SysML v1</strong> (Systems Modeling Language, version 1) was published by the OMG in 2007. It was designed as a <em>profile</em> of UML &mdash; meaning it extended and customised UML's software-centric constructs for systems engineering. For nearly two decades, SysML v1 has been the most widely used modelling language in MBSE.</p>
+<p>The Object Management Group (OMG) published <a href="https://www.omg.org/sysml/sysmlv1/">SysML 1.0</a> (Systems Modeling Language) in September 2007. It reuses a subset of UML 2 and extends it via a profile for systems engineering. The <a href="https://www.omg.org/spec/SysML/1.7/About-SysML">SysML 1.7 specification</a> is dated June 2024.</p>
 
 <h3>The nine diagram types</h3>
-<p>SysML v1 organises models into nine diagram types, grouped into three categories:</p>
+<p>Here we group the <a href="https://www.omg.org/sysml/sysmlv1/">nine diagram types</a> by the questions they help answer. The same model element can appear in several diagrams.</p>
 
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0">
 <table><thead><tr><th>Category</th><th>Diagram</th><th>Purpose</th></tr></thead><tbody>
 <tr><td rowspan="4">Structure</td><td>Block Definition Diagram (BDD)</td><td>Defines blocks and their relationships (composition, generalisation)</td></tr>
 <tr><td>Internal Block Diagram (IBD)</td><td>Shows internal structure &mdash; parts, ports, and connectors within a block</td></tr>
 <tr><td>Package Diagram</td><td>Organises model elements into packages (namespaces)</td></tr>
 <tr><td>Parametric Diagram</td><td>Captures constraint equations linking value properties</td></tr>
 <tr><td rowspan="4">Behaviour</td><td>Activity Diagram</td><td>Models workflows, data/control flows, and actions</td></tr>
-<tr><td>Sequence Diagram</td><td>Shows message exchanges between parts over time</td></tr>
+<tr><td>Sequence Diagram</td><td>Shows the order of messages between lifelines in an interaction</td></tr>
 <tr><td>State Machine Diagram</td><td>Models states, transitions, and events for a block</td></tr>
-<tr><td>Use Case Diagram</td><td>Captures actors and their interactions with the system</td></tr>
-<tr><td>Cross-cutting</td><td>Requirement Diagram</td><td>Traces requirements and their satisfy/verify/refine relationships</td></tr>
+<tr><td>Use Case Diagram</td><td>Shows use cases, actors and their relationships. Scenarios can describe the individual steps.</td></tr>
+<tr><td>Requirements</td><td>Requirement Diagram</td><td>Shows requirements and relationships such as <code>«satisfy»</code>, <code>«verify»</code> and <code>«refine»</code></td></tr>
 </tbody></table>
 </div>
 <p class="caption">Table 2 &mdash; The nine SysML v1 diagram types</p>
 
 <h3>Strengths</h3>
 <ul>
-  <li><strong>Widely supported</strong> &mdash; every major MBSE tool (Cameo, Rhapsody, Enterprise Architect, Papyrus) supports SysML v1.</li>
-  <li><strong>Large community</strong> &mdash; extensive training materials, conferences, and practitioner networks.</li>
-  <li><strong>Many textbooks and standards references</strong> &mdash; well-documented in both academic and industrial literature.</li>
+  <li><strong>Shared vocabulary.</strong> A block can represent software, hardware or a person in a role. Teams can describe their interfaces together.</li>
+  <li><strong><a href="https://www.omg.org/spec/SysML/1.7/PDF#page=199">Traceability</a>.</strong> For requirement R-17 from Module 1, draw <code>«satisfy»</code> from the proposed system design to R-17 and <code>«verify»</code> from test case T-17 to R-17. Record the actual test result separately.</li>
+  <li><strong>Links to analysis.</strong> A parametric diagram can connect the time allowances from Module 2 to an equation for total response time.</li>
 </ul>
 
 <h3>Limitations</h3>
 <ul>
-  <li><strong>Inherited UML baggage</strong> &mdash; many UML constructs are irrelevant to systems engineering but cannot be cleanly removed.</li>
-  <li><strong>Imprecise semantics</strong> &mdash; some concepts (e.g., allocation) lack rigorous definitions, leading to inconsistent interpretation across tools.</li>
-  <li><strong>No standard API</strong> &mdash; models are locked inside proprietary tool formats; interoperability requires custom export/import.</li>
+  <li><strong>Learning cost.</strong> Reading a block definition may require both UML concepts such as generalisation and the SysML rules for blocks.</li>
+  <li><strong>Local conventions.</strong> An allocation can map functions to components or software to hardware. Specify the kinds of elements allowed at each end and what the allocation commits the team to do.</li>
+  <li><strong>Exchange.</strong> SysML v1 uses <a href="https://www.omg.org/sysml/sysmlv1/">XMI</a> for model interchange. It lacks a standard model service API of its own. Check which versions, profiles and diagram layouts survive a round trip between tools.</li>
 </ul>
 
-<div class="callout note"><div class="callout-label">Note</div><p>This module surveys SysML v1 at a high level. We do not teach its diagram syntax in depth here &mdash; the goal is to understand what it is and where it fits in the MBSE landscape.</p></div>
+<div class="callout note"><div class="callout-label">Note</div><p>One model element may appear in the requirements table and several diagrams. Check the element identifier before counting how many requirements the diagrams cover. Showing R-17 twice still covers one requirement.</p></div>
 
 <!-- ====== Section 3 ====== -->
 <span class="section-anchor" id="s3"></span>
@@ -212,26 +154,26 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>SysML v2: The Next Generation</h2>
 </div>
 
-<p><strong>SysML v2</strong> is a ground-up redesign of the systems modelling language, released by the OMG in 2024. Rather than extending UML, SysML v2 is built on its own foundation &mdash; <strong>KerML</strong> (Kernel Modeling Language) &mdash; which provides precise, mathematically grounded semantics.</p>
+<p>OMG dates the formal <a href="https://www.omg.org/spec/SysML/2.0/About-SysML">SysML 2.0 specification</a> to September 2025. It builds on the <a href="https://www.omg.org/spec/KerML/1.0/About-KerML">Kernel Modeling Language (KerML) 1.0</a>. For example, the distinction between a type and a feature typed by it underlies the distinction between <code>part def Pump;</code> and <code>part pump : Pump;</code>.</p>
 
 <h3>Key innovations</h3>
 <ul>
-  <li><strong>Textual notation</strong> &mdash; a standard textual syntax (STN) that can be written in any text editor and version-controlled in Git.</li>
-  <li><strong>KerML foundation</strong> &mdash; all language constructs have precise semantic definitions, eliminating the ambiguity problems of v1.</li>
-  <li><strong>Standard API</strong> &mdash; a companion API specification enables tool interoperability: models can be exchanged between conformant tools.</li>
-  <li><strong>Unified behaviour modelling</strong> &mdash; actions, states, and interactions share a coherent semantic framework.</li>
-  <li><strong>No UML dependency</strong> &mdash; a clean-sheet design free from legacy software-engineering constructs.</li>
+  <li><strong>Two standard notations.</strong> The text and graphics share an abstract syntax. You can keep a textual source file in Git. A parser can detect syntax errors that a text diff alone would miss.</li>
+  <li><strong>Semantics.</strong> KerML gives a common basis for interpreting types, features and relationships. Engineers still have to agree on measurement boundaries and units for R-17.</li>
+  <li><strong>Model services.</strong> The separate <a href="https://www.omg.org/spec/SystemsModelingAPI/1.0/About-SystemsModelingAPI">Systems Modeling API and Services 1.0</a> standard defines operations for accessing models. Check which operations each tool implements, including how it handles revisions.</li>
+  <li><strong>Behaviour.</strong> Actions and states use the same definition and usage pattern as parts. A <a href="https://www.omg.org/spec/SysML/2.0/Language/PDF#page=145">state</a> can specify actions that occur on entry or exit.</li>
+  <li><strong>Migration.</strong> The <a href="https://www.omg.org/spec/SysML/2.0/About-SysML">OMG specification package</a> includes a v1-to-v2 transformation. Try it on one requirement and its linked test case. Check the direction and meaning of the links before migrating a project.</li>
 </ul>
 
 <h3>SysML v1 vs v2 comparison</h3>
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0">
 <table><thead><tr><th>Dimension</th><th>SysML v1</th><th>SysML v2</th></tr></thead><tbody>
-<tr><td>Foundation</td><td>UML profile (inherits UML metamodel)</td><td>KerML &mdash; independent, mathematically grounded</td></tr>
-<tr><td>Notation</td><td>Graphical only</td><td>Graphical + standard textual notation (STN)</td></tr>
-<tr><td>Semantics</td><td>Informal, often ambiguous</td><td>Precise, formally defined by KerML</td></tr>
-<tr><td>Interoperability</td><td>No standard API; tool-locked formats</td><td>Standard API for model exchange</td></tr>
-<tr><td>Behaviour modelling</td><td>Multiple disconnected diagram types</td><td>Unified action/state/interaction framework</td></tr>
-<tr><td>Maturity</td><td>Mature (2007); wide tool support</td><td>New (2024); ecosystem growing rapidly</td></tr>
+<tr><td>Foundation</td><td>Subset of UML 2 with profile extensions</td><td>KerML types, features and relationships</td></tr>
+<tr><td>Notation</td><td>Primarily graphical, with text in diagrams and model elements</td><td>Standard graphical and textual syntaxes</td></tr>
+<tr><td>Semantics</td><td>Reuses and extends selected UML semantics</td><td>Builds on KerML semantics and model libraries</td></tr>
+<tr><td>Interoperability</td><td>XMI model interchange</td><td>Companion model service API and interchange specifications</td></tr>
+<tr><td>Behaviour</td><td>UML-based activities, interactions and state machines</td><td>Definitions and usages for actions and states</td></tr>
+<tr><td>Formal versions</td><td>1.0 in 2007, 1.7 in 2024</td><td>2.0 in 2025</td></tr>
 </tbody></table>
 </div>
 <p class="caption">Table 3 &mdash; SysML v1 vs SysML v2 comparison</p>
@@ -245,22 +187,22 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>Other Modelling Languages</h2>
 </div>
 
-<p>SysML is the most general-purpose systems modelling language, but it is not the only option. Depending on your domain, a <strong>domain-specific language</strong> (DSL) may be more appropriate &mdash; or may be used alongside SysML to address specialised concerns.</p>
+<p>SysML is a general-purpose language for systems engineering. A domain-specific language (DSL) can add concepts and analysis rules for a particular engineering discipline. Teams may use both if they can keep the interfaces between their models consistent.</p>
 
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0">
 <table><thead><tr><th>Language</th><th>Domain</th><th>Notation Type</th><th>Key Strength</th></tr></thead><tbody>
-<tr><td>UML</td><td>Software engineering</td><td>Graphical</td><td>Comprehensive software design; 14 diagram types</td></tr>
-<tr><td>AADL</td><td>Real-time / embedded systems</td><td>Textual + graphical</td><td>Precise modelling of timing, scheduling, and resource budgets</td></tr>
-<tr><td>Modelica</td><td>Physics / simulation</td><td>Textual (equation-based)</td><td>Multi-domain physical simulation (thermal, electrical, mechanical)</td></tr>
-<tr><td>EAST-ADL</td><td>Automotive</td><td>Graphical (UML-based)</td><td>Automotive-specific abstractions aligned with AUTOSAR</td></tr>
-<tr><td>Capella / Arcadia</td><td>Systems architecture</td><td>Graphical (method-driven)</td><td>Tightly integrated method + tool; guided architecture workflow</td></tr>
+<tr><td><a href="https://www.omg.org/spec/UML">UML</a></td><td>Software engineering</td><td>Primarily graphical</td><td>Shows classes, relationships and interactions in software designs</td></tr>
+<tr><td><a href="https://saemobilus.sae.org/standards/as5506-architecture-analysis-design-language-aadl">AADL</a></td><td>Real-time embedded systems</td><td>Textual and graphical</td><td>Maps software to execution platforms and describes timing properties</td></tr>
+<tr><td><a href="https://specification.modelica.org/maint/3.6/introduction1.html">Modelica</a></td><td>Physical systems</td><td>Equation-based text with graphical annotations</td><td>Supports simulation of coupled mechanical, electrical and thermal components</td></tr>
+<tr><td><a href="https://east-adl.info/Specification.html">EAST-ADL</a></td><td>Automotive electronics</td><td>Domain model with a <a href="https://www.east-adl.info/repository/documents/ATESSTBrochure2010_FINAL.pdf#page=9">UML profile</a> option</td><td>Connects descriptions at different abstraction levels and aligns with AUTOSAR</td></tr>
+<tr><td><a href="https://mbse-capella.org/arcadia_capella_sysml_tool.html">Arcadia modelling language</a></td><td>Systems architecture</td><td>Graphical views supported by Capella</td><td>Links operational analysis to logical and physical architectures</td></tr>
 </tbody></table>
 </div>
 <p class="caption">Table 4 &mdash; Survey of modelling languages beyond SysML</p>
 
-<p>The key takeaway: <strong>SysML is the most general-purpose</strong> systems modelling language and the de facto standard for MBSE. However, domain-specific languages exist for good reason &mdash; they encode domain knowledge that a general-purpose language cannot. In practice, organisations often use SysML for system-level architecture and a DSL for detailed domain modelling.</p>
+<p>For the pump, a SysML model could identify the motor and its power interface. A Modelica model could estimate temperature under load. To compare designs, agree on a motor identifier, the operating conditions and the units of power. A supplier reporting <strong>0.8 kW</strong> and an analyst using <strong>800 W</strong> may already agree.</p>
 
-<div class="callout note"><div class="callout-label">Note</div><p>This is not an exhaustive list. Other notable languages include BPMN (business processes), ArchiMate (enterprise architecture), and various safety-specific notations (e.g., fault trees, STPA diagrams). The right choice depends on your domain and engineering context.</p></div>
+<div class="callout note"><div class="callout-label">Note</div><p>Arcadia is a method with its own modelling language. <a href="https://mbse-capella.org/resources/arcadia-reference/Arcadia%20User%20Guide.pdf">Capella</a> is a tool that implements the method and language. Keep the three roles separate when comparing alternatives.</p></div>
 
 <!-- ====== Section 5 ====== -->
 <span class="section-anchor" id="s5"></span>
@@ -269,46 +211,66 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>Choosing a Language</h2>
 </div>
 
-<p>Selecting a modelling language is not a purely technical decision. The language must fit your <strong>domain</strong>, your <strong>team</strong>, your <strong>tools</strong>, and your <strong>organisational context</strong>. Most importantly, the language does not exist in isolation &mdash; it must work together with the modelling <em>method</em> (Module 4) and the modelling <em>tool</em> (Module 5). These three pillars are interdependent.</p>
+<p>A language must suit the domain and the team. Consider how the modelling method (Module 4) uses its constructs and whether the tool (Module 5) supports the particular versions and checks you need.</p>
 
 <h3>Decision factors</h3>
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0">
 <table><thead><tr><th>Factor</th><th>Questions to Ask</th></tr></thead><tbody>
 <tr><td>Domain fit</td><td>Does the language support the types of models your domain requires? (e.g., real-time constraints, physical simulation, safety analysis)</td></tr>
 <tr><td>Team familiarity</td><td>Does your team already know this language? What is the training investment required?</td></tr>
 <tr><td>Tool support</td><td>Is the language supported by the tools your organisation uses or can procure?</td></tr>
-<tr><td>Standard compliance</td><td>Does your industry or customer require a specific standard? (e.g., defence contracts often mandate SysML)</td></tr>
+<tr><td>Standards and contracts</td><td>Does the customer specify a language version, profile, exchange format or acceptance test?</td></tr>
 <tr><td>Interoperability</td><td>Can models be exchanged with suppliers, partners, or other tools in your ecosystem?</td></tr>
 <tr><td>Ecosystem maturity</td><td>Are there textbooks, training courses, community forums, and consulting support available?</td></tr>
 </tbody></table>
 </div>
 <p class="caption">Table 5 &mdash; Decision factors for choosing a modelling language</p>
 
-<p>In many organisations, the answer is straightforward: <strong>SysML</strong> (v1 or v2) is the default choice for general-purpose MBSE, supplemented by domain-specific languages where needed. But the choice should always be deliberate, not accidental.</p>
+<p>Run a small trial. Ask two engineers to exchange R-17 and T-17, follow the verification link and identify the acceptance rule. A diagram that looks right after import could still have lost its link to the test case.</p>
 
-<p>Remember: the language is only one of the three MBSE pillars. A well-chosen language with a poor method will still produce poor models. In the next module, we turn to <strong>Pillar 2 &mdash; The Modelling Method</strong>.</p>
-
-<a href="MBSE_Module4_PillarMethod_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 4 &mdash; Pillar 2: The Modelling Method &mdash; Why "just having a language" is not enough &mdash; viewpoints, views, and a preview of the major MBSE frameworks.</p></div></a>
-  </main>
+<p>The team still has to decide who maintains the requirement, when to review a change and what counts as evidence. Module 4 turns to those decisions in the modelling method.</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">Recording kit locker · Practice 3</div>
+<h2 id="case-title">One arrow, three interpretations</h2>
+<p>A diagram shows <code>R-KIT → T-KIT</code>. A reviewer reads “is checked by”, a developer reads “is implemented by”, and a third person reads “has passed”. Give this small model a vocabulary precise enough to stop the disagreement.</p>
+<div class="problem">
+  <p><b>3.1</b>Define the endpoint types and direction of the arrow. Is it a claim about a result?</p>
+  <details><summary>Worked answer</summary>
+    <p>In our teaching notation a Requirement has a <code>checkedBy</code> field naming a Test. The arrow goes from the requirement to the test. It records a plan. A separate Run names the test, build and recorded verdict. The arrow alone says nothing about the verdict.</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement;
-  pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});
-  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
-}
-window.addEventListener('scroll',activateNav,{passive:true});
-activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
+<div class="problem">
+  <p><b>3.2</b>Translate the relationship into a table that still works when someone renames a test.</p>
+  <details><summary>Worked answer</summary>
+    <p>Keep stable IDs in a requirement table and a test table. In the row for <code>R-KIT</code>, store <code>T-KIT</code> in the test reference column. A display name belongs in the test table. Changing that text leaves the reference intact.</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>3.3</b>A colleague draws the arrow in the opposite direction. When could both diagrams mean the same thing?</p>
+  <details><summary>Worked answer</summary>
+    <p>Declare the inverse reading explicitly. “T-KIT checks R-KIT” and “R-KIT is checked by T-KIT” describe the same pair. Match the relationship type and endpoint roles when moving to SysML. A copied arrowhead cannot convey those conventions by itself.</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="A" aria-labelledby="quiz-title">
+<h2 id="quiz-title">Check your understanding</h2>
+<fieldset><legend>Which extra element lets the reviewer distinguish a planned check from one carried out on build B?</legend>
+<label><input type="radio" name="answer" value="A"><span>A. A run record with test ID, build and verdict</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. A larger test symbol</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. A second view of the same unlabelled arrow</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">Check answer</button><button type="reset">Try again</button></div>
+<div role="status"></div>
+<details><summary>Show explanation</summary><p><b>A.</b> The record attaches a specific observation to the plan. Changing a symbol or repeating a view adds no observation.</p></details>
+</form>
+<nav class="pager" aria-label="Continue studying">
+  <a rel="prev" href="MBSE_Module2_SELifecycle_EN.html">← The systems engineering life cycle</a>
+  <a rel="next" href="MBSE_Module4_PillarMethod_EN.html">Modelling methods →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
 </body>
 </html>

@@ -2,160 +2,104 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MBSE Module 6: OOSEM</title>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBSE · Module 6 · OOSEM</title>
+<meta name="description" content="Move from a stakeholder’s need to logical responsibilities and two physical designs. Check how an allocation affects the response budget.">
+<link rel="alternate" hreflang="zh-CN" href="MBSE_Module6_OOSEM_ZH.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --purple:#7E22CE;--purple-bg:#FDF4FF;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:260px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:white}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.prereq{display:inline-block;font-size:.85rem;font-weight:500;color:var(--slate);background:var(--sky-pale);border:1px solid var(--sky-light);padding:.3rem .9rem;border-radius:8px}
-.prereq strong{color:var(--navy)}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green);color:var(--slate)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange);color:var(--slate)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red);color:var(--slate)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
 <link rel="stylesheet" href="../lesson-layout.css">
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to lesson</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="./" class="crumb" style="text-decoration:none;">MBSE Series</a>
-  <span class="sep">/</span>
-  <span class="crumb">Module 6</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 6 of 12</button>
-    <div class="dropdown-menu">
-      <a href="MBSE_Module1_WhatIsMBSE_EN.html">1 &mdash; What is MBSE?</a>
-      <a href="MBSE_Module2_SELifecycle_EN.html">2 &mdash; The SE Lifecycle</a>
-      <a href="MBSE_Module3_PillarLanguage_EN.html">3 &mdash; The Modelling Language</a>
-      <a href="MBSE_Module4_PillarMethod_EN.html">4 &mdash; The Modelling Method</a>
-      <a href="MBSE_Module5_PillarTool_EN.html">5 &mdash; The Modelling Tool</a>
-      <a href="MBSE_Module6_OOSEM_EN.html" class="active">6 &mdash; OOSEM</a>
-      <a href="MBSE_Module7_MagicGrid_EN.html">7 &mdash; MagicGrid</a>
-      <a href="MBSE_Module8_Harmony_EN.html">8 &mdash; IBM Harmony</a>
-      <a href="MBSE_Module9_AerospaceDef_EN.html">9 &mdash; Aerospace &amp; Defence</a>
-      <a href="MBSE_Module10_Automotive_EN.html">10 &mdash; Automotive &amp; Industry 4.0</a>
-      <a href="MBSE_Module11_Practice_EN.html">11 &mdash; Building an MBSE Practice</a>
-      <a href="MBSE_Module12_Future_EN.html">12 &mdash; The Future of MBSE</a>
-    </div>
-  </div>
-  <a href="MBSE_Module6_OOSEM_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index.html" class="crumb">MBSE</a>
+  <details id="moduleDropdown">
+    <summary>Module 6 / 12</summary>
+    <nav aria-label="All modules">
+      <a href="MBSE_Module1_WhatIsMBSE_EN.html"><span>01</span> What is MBSE?</a>
+      <a href="MBSE_Module2_SELifecycle_EN.html"><span>02</span> The systems engineering life cycle</a>
+      <a href="MBSE_Module3_PillarLanguage_EN.html"><span>03</span> Modelling languages</a>
+      <a href="MBSE_Module4_PillarMethod_EN.html"><span>04</span> Modelling methods</a>
+      <a href="MBSE_Module5_PillarTool_EN.html"><span>05</span> Modelling tools</a>
+      <a href="MBSE_Module6_OOSEM_EN.html" aria-current="page"><span>06</span> OOSEM</a>
+      <a href="MBSE_Module7_MagicGrid_EN.html"><span>07</span> MagicGrid</a>
+      <a href="MBSE_Module8_Harmony_EN.html"><span>08</span> IBM Harmony</a>
+      <a href="MBSE_Module9_AerospaceDef_EN.html"><span>09</span> Aerospace and defence</a>
+      <a href="MBSE_Module10_Automotive_EN.html"><span>10</span> Automotive systems and Industry 4.0</a>
+      <a href="MBSE_Module11_Practice_EN.html"><span>11</span> Building an MBSE practice</a>
+      <a href="MBSE_Module12_Future_EN.html"><span>12</span> The future of MBSE</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="zh-CN" hreflang="zh-CN" href="MBSE_Module6_OOSEM_ZH.html">简体中文</a>
 </header>
 <div id="layout">
-  <aside id="sidebar">
-    <div class="sidebar-label">Contents</div>
-    <nav><a href="#s1"><span class="num">1</span>OOSEM Origins &amp; Philosophy</a><a href="#s2"><span class="num">2</span>The OOSEM Process Overview</a><a href="#s3"><span class="num">3</span>Stakeholder Needs &amp; Requirements</a><a href="#s4"><span class="num">4</span>Logical Architecture</a><a href="#s5"><span class="num">5</span>Physical Architecture &amp; Trade Studies</a><a href="#s6"><span class="num">6</span>Summary &amp; When to Use</a></nav>
-  </aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">MBSE Series &mdash; Ran Wei</div>
-      <h1 class="module-title">Module 6: <em>OOSEM</em></h1>
-      <p class="module-lead">Object-Oriented Systems Engineering Method &mdash; from stakeholder needs analysis through logical and physical architecture, with a running home security system example.</p>
-      <div class="prereq"><strong>Prerequisite:</strong> MBSE Module 5 &mdash; Pillar 3: The Modelling Tool</div>
-    </div>
-
-<!-- ════════════════════════════════════════════ Section 1 ════════════════════════════════════════════ -->
+<aside id="sidebar">
+  <div class="sidebar-label">Contents</div>
+  <nav aria-label="In this module">
+    <a href="#s1"><span class="num">1</span>OOSEM Origins and Philosophy</a>
+    <a href="#s2"><span class="num">2</span>The OOSEM Process Overview</a>
+    <a href="#s3"><span class="num">3</span>Stakeholder Needs and Requirements Analysis</a>
+    <a href="#s4"><span class="num">4</span>Logical Architecture</a>
+    <a href="#s5"><span class="num">5</span>Physical Architecture and Trade Studies</a>
+    <a href="#s6"><span class="num">6</span>OOSEM Summary and When to Use</a>
+    <a href="#practice"><span class="num">7</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">8</span>Self-check</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">MBSE · Module 6</div>
+  <h1 class="module-title">OOSEM</h1>
+  <p class="module-lead">Move from a stakeholder’s need to logical responsibilities and two physical designs. Check how an allocation affects the response budget.</p>
+  <div class="routes">
+    <a class="prereq" href="MBSE_Module4_PillarMethod_EN.html">Background · Modelling methods</a>
+    <a class="case-link" href="case_EN.html">Case file</a>
+    <a href="#practice">Locker exercise</a>
+    <a href="#lab">Try the experiment</a>
+    <a href="../systems-engineering/study-path/#models">Study path</a>
+  </div>
+  <details class="local-contents">
+    <summary>Contents</summary>
+    <nav aria-label="In this module">
+    <a href="#s1"><span class="num">1</span>OOSEM Origins and Philosophy</a>
+    <a href="#s2"><span class="num">2</span>The OOSEM Process Overview</a>
+    <a href="#s3"><span class="num">3</span>Stakeholder Needs and Requirements Analysis</a>
+    <a href="#s4"><span class="num">4</span>Logical Architecture</a>
+    <a href="#s5"><span class="num">5</span>Physical Architecture and Trade Studies</a>
+    <a href="#s6"><span class="num">6</span>OOSEM Summary and When to Use</a>
+    <a href="#practice"><span class="num">7</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">8</span>Self-check</a>
+    </nav>
+  </details>
+</header>
 <span class="section-anchor" id="s1"></span>
 <div class="section-header">
   <span class="section-num">1</span>
   <h2>OOSEM Origins and Philosophy</h2>
 </div>
 
-<p>OOSEM &mdash; the <strong>Object-Oriented Systems Engineering Method</strong> &mdash; was developed by <strong>Sanford Friedenthal</strong>, <strong>Alan Moore</strong>, and <strong>Rick Steiner</strong>, the same team behind the widely-used reference text <em>A Practical Guide to SysML</em>. The method emerged from the recognition that while object-oriented thinking had transformed software engineering, systems engineering lacked a comparable, structured approach that fully exploited the power of modelling languages like SysML.</p>
+<p>The <strong>Object-Oriented Systems Engineering Method</strong> (OOSEM) grew out of work by the Software Productivity Consortium with Lockheed Martin in the mid-1990s. In 2000, INCOSE’s Chesapeake Chapter established a working group to continue developing the method. The <a href="https://www.omg.org/sysml/MBSE_Methodology_Survey_RevB.pdf#page=19">INCOSE methodology survey, §3.2</a> documents this history. OOSEM combines systems engineering analysis with object-oriented ways of representing structure and behaviour.</p>
 
 <h3>Core philosophical principles</h3>
-<p>OOSEM brings several fundamental ideas from object-oriented thinking into the systems engineering domain:</p>
+<p>Consider four ideas that shape the home security example.</p>
 <ul>
-  <li><strong>Encapsulation</strong> &mdash; each system element hides internal complexity behind well-defined interfaces, so teams can work on subsystems independently.</li>
-  <li><strong>Abstraction</strong> &mdash; the method deliberately separates <em>what</em> the system must do (logical architecture) from <em>how</em> it does it (physical architecture). This separation is the single most important concept in OOSEM.</li>
-  <li><strong>Hierarchy and decomposition</strong> &mdash; systems are broken down into progressively smaller, manageable elements, each modelled with the same rigour as the whole.</li>
-  <li><strong>Reuse</strong> &mdash; definitions (types) are created once and instantiated many times, promoting consistency across the model.</li>
+  <li><strong>Encapsulation</strong> &mdash; define what an element exchanges across its boundary so the requester need not depend on its internal implementation.</li>
+  <li><strong>Abstraction</strong> &mdash; separate the behaviour visible at the system boundary, the logical responsibilities that produce it and the resources that implement them.</li>
+  <li><strong>Hierarchy and decomposition</strong> &mdash; apply the reasoning again at subsystem level, retaining the parent’s interface and performance constraints.</li>
+  <li><strong>Reuse</strong> &mdash; a door contact and a window contact may share a type, while each has its own identifier and location.</li>
 </ul>
 
-<div class="callout note"><div class="callout-label">NOTE</div><p>The canonical reference for OOSEM is: Friedenthal, S., Moore, A., &amp; Steiner, R., <em>A Practical Guide to SysML: The Systems Modeling Language</em> (3rd edition, Morgan Kaufmann). The book presents OOSEM alongside SysML, but the method itself is language-independent &mdash; it can be applied with any systems modelling language.</p></div>
+<div class="callout note"><div class="callout-label">NOTE</div><p>Sanford Friedenthal, Alan Moore and Rick Steiner illustrate OOSEM in Chapter 17 of <a href="https://www.sciencedirect.com/book/9780128002025/a-practical-guide-to-sysml"><em>A Practical Guide to SysML</em>, third edition</a>, using a residential security system. We use the same domain with our own simplified requirements and illustrative numbers. The book uses SysML 1.4. The <a href="https://www.incose.org/group/object-oriented-se-method-working-group/">INCOSE working group</a> lists extending OOSEM to use SysML v2 capabilities among its goals. When changing notation, check how to represent identities, allocations, scenarios and trace links.</p></div>
 
-<h3>Why "object-oriented" matters for SE</h3>
-<p>Traditional systems engineering often followed a purely functional decomposition &mdash; breaking the system into functions, then allocating functions to components. OOSEM adds the object-oriented dimension: the system is also decomposed into <em>objects</em> (logical entities) that own both structure and behaviour. This dual perspective &mdash; functional <em>and</em> structural &mdash; produces architectures that are more modular, more traceable, and easier to evolve when requirements change.</p>
+<h3>Why object orientation matters for systems engineering</h3>
+<p>Consider the function <em>report an opening</em>. Which element owns the armed state? Who supplies the opening event, and who decides to raise an alarm? Identifying the participants, the information each holds and the messages between them turns a list of functions into an architecture that can be checked against scenarios.</p>
 
 <!-- ════════════════════════════════════════════ Section 2 ════════════════════════════════════════════ -->
 <span class="section-anchor" id="s2"></span>
@@ -164,20 +108,21 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>The OOSEM Process Overview</h2>
 </div>
 
-<p>OOSEM organises the systems engineering effort into five main activities. Although they are presented in sequence, the process is fundamentally iterative &mdash; you will revisit earlier activities as understanding deepens.</p>
+<p>We follow the six groups of development activities in <a href="https://www.omg.org/sysml/MBSE_Methodology_Survey_RevB.pdf#page=20">the INCOSE survey, Figure 3-8 and accompanying text</a>. The numbers help us refer to activities. Work can overlap, repeat and recur at lower levels of the system.</p>
 
 <ol>
-  <li><strong>Analyse Stakeholder Needs</strong> &mdash; Identify who cares about the system and what they need. Capture needs in a structured form.</li>
-  <li><strong>Define System Requirements</strong> &mdash; Transform stakeholder needs into precise, verifiable system requirements that constrain the design.</li>
-  <li><strong>Define Logical Architecture</strong> &mdash; Decompose the system into logical subsystems based on functionality. This is the "what it does" view, independent of technology choices.</li>
-  <li><strong>Synthesise Candidate Physical Architectures</strong> &mdash; Map logical functions onto physical components. Generate multiple candidate solutions.</li>
-  <li><strong>Optimise and Evaluate</strong> &mdash; Conduct trade studies to select the best candidate architecture against requirements and constraints.</li>
+  <li><strong>Analyse stakeholder needs</strong> &mdash; establish the mission, operating context, stakeholders and measures of success.</li>
+  <li><strong>Define system requirements</strong> &mdash; describe observable behaviour and constraints at the system boundary, including exceptions.</li>
+  <li><strong>Define the logical architecture</strong> &mdash; partition responsibilities and data among interacting logical elements.</li>
+  <li><strong>Synthesise candidate allocated architectures</strong> &mdash; map logical responsibilities to nodes and their hardware, software, data and procedures. Section 5 calls these physical architectures.</li>
+  <li><strong>Optimise and evaluate alternatives</strong> &mdash; compare feasible options and record how assumptions affect the ranking.</li>
+  <li><strong>Validate and verify</strong> &mdash; validate requirements with stakeholders, verify the design and implementation against requirements, and validate the system in its intended use.</li>
 </ol>
 
-<div class="callout tip"><div class="callout-label">TIP</div><p>OOSEM is <strong>iterative</strong>, not strictly sequential. In practice, defining the logical architecture often reveals missing or ambiguous requirements, sending you back to step 2. Similarly, trade studies in step 5 may reveal that no candidate architecture meets all requirements, prompting a revision of the logical decomposition. Treat the five activities as a cycle, not a waterfall.</p></div>
+<div class="callout tip"><div class="callout-label">TIP</div><p>Start planning evidence while defining requirements. A proposed test may reveal that “alerted” means delivery to a phone for the owner but acceptance by a messaging service for the supplier. Reconcile those interpretations before comparing designs.</p></div>
 
 <h3>The running example: Home Security System</h3>
-<p>Throughout the remaining sections, we will apply OOSEM to a <strong>Home Security System</strong>. This system must detect intrusions, alert the homeowner, and optionally notify law enforcement. It is simple enough to fit in a tutorial but rich enough to illustrate every OOSEM activity.</p>
+<p>Our fictional <strong>home security system</strong> monitors designated openings when armed. It includes the sensors, controller and outgoing communications. A notification service and a monitoring centre are external. We model event reporting up to those interfaces. Human response, police dispatch and delivery to a phone are outside this boundary.</p>
 
 <!-- ════════════════════════════════════════════ Section 3 ════════════════════════════════════════════ -->
 <span class="section-anchor" id="s3"></span>
@@ -186,35 +131,36 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>Stakeholder Needs and Requirements Analysis</h2>
 </div>
 
-<p>The first OOSEM activity is to understand <em>who</em> cares about the system and <em>what</em> they need. This is not just a formality &mdash; stakeholder needs are the ultimate source of truth against which every design decision will be validated.</p>
+<p>Identify the people affected by operation, installation and maintenance. Separate their desired outcomes from the part of each outcome that the system can deliver. A door opening while armed may be authorised. The sensor alone cannot determine a person’s intent.</p>
 
 <h3>Identifying stakeholders</h3>
-<p>For our home security system, the key stakeholders are:</p>
+<p>Three stakeholder roles shape this example.</p>
 <ul>
-  <li><strong>Homeowner</strong> &mdash; the primary user who wants to feel safe and be alerted to intrusions.</li>
-  <li><strong>Security monitoring company</strong> &mdash; the organisation that monitors alerts 24/7 and dispatches police if needed.</li>
+  <li><strong>Homeowner</strong> &mdash; wants to know promptly if a monitored door or window opens while the system is armed.</li>
+  <li><strong>Monitoring company</strong> &mdash; needs an identifiable alarm event and a way to detect communication failures.</li>
   <li><strong>Installer / technician</strong> &mdash; the person who physically installs, configures, and maintains the system.</li>
 </ul>
 
-<h3>Capturing needs and deriving requirements</h3>
-<p>Each stakeholder has needs expressed in their own language. The systems engineer must translate these into formal, verifiable requirements. The table below shows this mapping for our example:</p>
+<h3>From stakeholder needs to system requirements</h3>
+<p>The table proposes measurable requirements for a test house with two doors and six windows, all instrumented. Use a common test clock. In the nominal test, both external endpoints acknowledge each accepted request without an added processing delay. Capture the contact’s closed-to-open transition, creation of the alarm record and arrival of each acknowledgement at the system boundary. The thresholds below are illustrative design assumptions.</p>
 
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0">
 <table>
-<thead><tr><th>Stakeholder</th><th>Need</th><th>Derived Requirement</th></tr></thead>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 1 &mdash; Proposed requirements for the home security example</caption>
+<thead><tr><th>Stakeholder</th><th>Need</th><th>Proposed system requirement</th></tr></thead>
 <tbody>
-<tr><td>Homeowner</td><td>Detect intrusion</td><td>The system shall detect unauthorised entry through any door or window within 2 seconds.</td></tr>
-<tr><td>Homeowner</td><td>Alert owner</td><td>The system shall send a push notification to the owner's mobile device within 5 seconds of detection.</td></tr>
-<tr><td>Security company</td><td>Notify police</td><td>The system shall transmit an alarm signal to the monitoring centre within 10 seconds of detection.</td></tr>
-<tr><td>Security company</td><td>Reliable communication</td><td>The system shall support at least two independent communication channels (e.g., cellular and Wi-Fi).</td></tr>
-<tr><td>Installer</td><td>Easy installation</td><td>The system shall be installable by one technician within 4 hours for a standard 3-bedroom house.</td></tr>
-<tr><td>Installer</td><td>Remote diagnostics</td><td>The system shall expose a diagnostic interface accessible via a mobile app for fault identification.</td></tr>
+<tr><td>Homeowner</td><td>Detect an opening</td><td>R1. While armed, the system shall record an alarm with the opening’s identifier within 2 s of the closed-to-open transition at any monitored door or window.</td></tr>
+<tr><td>Homeowner</td><td>Initiate an alert</td><td>R2. In the nominal test the system shall obtain acknowledgement of the owner alert from the notification service within 5 s of the R1 alarm record.</td></tr>
+<tr><td>Monitoring company</td><td>Receive alarm reports</td><td>R3. In the nominal test the system shall obtain the centre’s acknowledgement of the alarm ID and location within 10 s of the R1 record.</td></tr>
+<tr><td>Monitoring company</td><td>Continue after a link failure</td><td>R4. With the primary link disconnected before an opening and the backup link available, the system shall meet the R3 acknowledgement deadline over the backup.</td></tr>
+<tr><td>Installer</td><td>Limit installation effort</td><td>R5. One trained technician shall be able to install and commission the supplied kit in the test house within 4 h, from unpacking to a successful check of all eight openings.</td></tr>
+<tr><td>Installer</td><td>Locate faults</td><td>R6. When one sensor loses its connection, the system shall display that sensor’s identifier to the authorised technician within 60 s of disconnection.</td></tr>
 </tbody>
-<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 1 &mdash; Stakeholder needs mapped to derived requirements (Home Security System)</caption>
+
 </table>
 </div>
 
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of stakeholder needs analysis like a doctor's consultation. The patient (stakeholder) says "my chest hurts" (need). The doctor translates this into a precise diagnosis and measurable test criteria &mdash; "blood pressure below 140/90, ECG within normal range" (derived requirements). Without this translation, you cannot verify whether the treatment (design) actually works.</p></div>
+<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of posting a parcel. A receipt at the counter proves that the carrier accepted it. Delivery to the recipient requires separate evidence. Likewise, R1 and R2 together allow up to 2 + 5 = 7 s from opening to service acknowledgement. If the homeowner needs proof of receipt, negotiate a delivery measure and include the external service in validation.</p></div>
 
 <!-- ════════════════════════════════════════════ Section 4 ════════════════════════════════════════════ -->
 <span class="section-anchor" id="s4"></span>
@@ -223,27 +169,27 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>Logical Architecture</h2>
 </div>
 
-<p>Once requirements are established, OOSEM asks you to design the <strong>logical architecture</strong> &mdash; a decomposition of the system into subsystems based purely on <em>what the system does</em>, not on how it is physically built. This is the heart of OOSEM's "separation of concerns" philosophy.</p>
+<p>A <strong>logical architecture</strong> proposes internal elements that collaborate to realise the system’s external behaviour. It is already a design choice. Its value lies in postponing particular technology choices while making responsibilities, interfaces and dependencies explicit.</p>
 
 <h3>Logical subsystems for the Home Security System</h3>
-<p>Analysing the requirements from Section 3, we can identify three primary logical functions:</p>
+<p>For this example, allocate the behaviour to three logical elements. Other partitions are possible.</p>
 <ul>
-  <li><strong>Detection function</strong> &mdash; responsible for sensing unauthorised entry events (doors, windows, motion).</li>
-  <li><strong>Alert function</strong> &mdash; responsible for notifying the homeowner and the monitoring company when an intrusion is detected.</li>
-  <li><strong>Control function</strong> &mdash; responsible for arming/disarming the system, managing sensor states, and coordinating the detection and alert functions.</li>
+  <li><strong>Detection</strong> &mdash; tracks each monitored opening and reports changes of state and connection faults to Control.</li>
+  <li><strong>Alert</strong> &mdash; receives an alarm record, requests the owner alert, transmits the report to the centre and tracks acknowledgements on each path.</li>
+  <li><strong>Control</strong> &mdash; owns the armed state, decides whether to record an alarm and presents diagnostic information to the technician.</li>
 </ul>
 
-<p>Notice that at this stage we say nothing about cameras, motion sensors, sirens, or cloud servers. We only describe <em>capabilities</em>. The detection function detects; the alert function alerts; the control function coordinates. This is deliberate.</p>
+<p>For R1, Detection sends <code>Opened(pointId, time)</code> to Control. If armed, Control looks up the location and creates <code>Alarm(alarmId, pointId, location, recordedAt)</code>. Alert initiates both outgoing requests when it receives that record. R2 and R3 measure time from <code>recordedAt</code>, so their budgets run in parallel and both include any internal handover delay.</p>
 
 <h3>Why separate logical from physical?</h3>
-<p>The logical architecture acts as a stable backbone. Physical technologies change &mdash; today's motion sensor may be replaced by a radar module next year &mdash; but the logical function "detect intrusion" remains the same. By anchoring requirements to logical functions first, you ensure that:</p>
+<p>Suppose the team replaces a wireless contact with a wired one. The external event may be unchanged. Review the following impacts before accepting the substitution.</p>
 <ul>
-  <li>Requirements traceability is clean &mdash; each requirement maps to a logical function, and each logical function maps to one or more physical components.</li>
-  <li>Technology changes only affect the physical layer, not the entire architecture.</li>
-  <li>Multiple candidate physical architectures can be evaluated against the same logical baseline.</li>
+  <li>R1 depends on Detection and Control together. Is their combined worst-case delay still within 2 s?</li>
+  <li>Does the new interface still report loss of connection in time to satisfy R6? If it cannot, revise the fault-monitoring behaviour.</li>
+  <li>Does extra wiring jeopardise R5? The installation requirement applies to the kit, the site and the installation procedure together.</li>
 </ul>
 
-<div class="callout tip"><div class="callout-label">TIP</div><p><strong>Logical vs. Physical &mdash; the litmus test:</strong> If you find yourself naming specific technologies (e.g., "PIR sensor", "AWS Lambda", "Zigbee radio"), you have crossed into physical architecture territory. Logical architecture uses technology-neutral language: "detection", "communication", "processing". Keep the two layers separate until it is time to synthesise physical candidates.</p></div>
+<div class="callout tip"><div class="callout-label">TIP</div><p><strong>Test the abstraction.</strong> If the technology changes, which interface contracts can stay? An agreed event format may survive, while assumptions about latency or failure modes change. Keep any required technology constraint visible with its source.</p></div>
 
 <!-- ════════════════════════════════════════════ Section 5 ════════════════════════════════════════════ -->
 <span class="section-anchor" id="s5"></span>
@@ -252,31 +198,32 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>Physical Architecture and Trade Studies</h2>
 </div>
 
-<p>With the logical architecture defined, the next OOSEM activity is to <strong>synthesise candidate physical architectures</strong>. This means mapping each logical function to concrete, implementable components &mdash; and then evaluating which combination best satisfies the requirements.</p>
+<p>A candidate <strong>physical architecture</strong> assigns responsibilities to implementable elements. Include the software, data and procedures needed to operate the hardware. Record how every candidate preserves the external behaviour of the logical scenario.</p>
 
 <h3>Mapping logical to physical</h3>
-<p>For our Home Security System, the "detection" logical function could be realised by several physical technologies: passive infrared (PIR) motion sensors, door/window magnetic contact sensors, security cameras with video analytics, or a combination. Similarly, the "alert" function could use a local siren, a cloud-based push notification service, a direct cellular link to the monitoring centre, or all three.</p>
+<p>In both candidates, eight contacts and their firmware report openings, a controller stores the armed state and location map, and communications software uses primary and backup links. The installer registers each contact and checks its location. Candidate B also offers a camera image for event review. It does not delay the R1 alarm pending image analysis. A picture may help interpret an event. The proposed requirements leave the false alarm rate unspecified.</p>
 
-<p>OOSEM encourages generating <strong>multiple candidate architectures</strong> and then conducting a <strong>trade study</strong> to select the best one. Below is a simplified trade study comparing two candidates:</p>
+<p>First screen both candidates against R1–R6 and any mandatory privacy constraints. Assume provisionally that both are feasible. For the remaining preferences, suppose stakeholders assign <strong>illustrative utility scores</strong> from 0 (least desirable) to 100 (most desirable). Higher cost and greater privacy impact score lower. These judgements serve only to demonstrate the calculation.</p>
 
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0">
 <table>
-<thead><tr><th>Criterion</th><th>Weight</th><th>Candidate A: Sensor-Only</th><th>Candidate B: Sensor + Camera</th></tr></thead>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 2 &mdash; Trade study comparing two candidate physical architectures</caption>
+<thead><tr><th>Preference</th><th>Weight</th><th>A · Door and window contacts</th><th>B · Contacts and camera images</th></tr></thead>
 <tbody>
-<tr><td>Detection accuracy</td><td>30%</td><td>Good &mdash; PIR + magnetic contacts cover entry points</td><td>Excellent &mdash; cameras add visual verification, reducing false alarms</td></tr>
-<tr><td>Installation cost</td><td>25%</td><td>Low &mdash; sensors are inexpensive and wireless</td><td>Medium &mdash; cameras require power and positioning</td></tr>
-<tr><td>Ongoing cost</td><td>15%</td><td>Low &mdash; minimal bandwidth, battery-powered sensors</td><td>Higher &mdash; video storage and bandwidth costs</td></tr>
-<tr><td>Privacy impact</td><td>15%</td><td>Minimal &mdash; no video recording</td><td>Moderate &mdash; indoor cameras raise privacy concerns</td></tr>
-<tr><td>Scalability</td><td>15%</td><td>Good &mdash; easy to add more sensors</td><td>Good &mdash; cameras and sensors can be added independently</td></tr>
+<tr><td>Context for event review</td><td>30%</td><td>40 · Event log</td><td>100 · Log and image</td></tr>
+<tr><td>Low installation cost</td><td>25%</td><td>90 · Basic kit</td><td>84 · Extra mounting</td></tr>
+<tr><td>Low running cost</td><td>15%</td><td>90 · Log storage</td><td>70 · Image storage as well</td></tr>
+<tr><td>Limited privacy impact</td><td>15%</td><td>80 · Opening history</td><td>50 · Images of occupants possible</td></tr>
+<tr><td>Ease of expansion</td><td>15%</td><td>80 · Spare inputs</td><td>80 · Same spare inputs</td></tr>
 <tr><td colspan="2" style="font-weight:700;color:var(--navy)">Weighted Score</td><td style="font-weight:600">72 / 100</td><td style="font-weight:600">81 / 100</td></tr>
 </tbody>
-<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">Table 2 &mdash; Trade study comparing two candidate physical architectures</caption>
+
 </table>
 </div>
 
-<p>In this example, Candidate B scores higher overall because the improved detection accuracy (reducing false alarms and enabling visual verification) outweighs the additional cost and privacy considerations. The trade study makes the rationale explicit and traceable.</p>
+<p>Multiply each utility by its weight and sum the products. A scores 12 + 22.5 + 13.5 + 12 + 12 = <strong>72</strong>. B scores 30 + 21 + 10.5 + 7.5 + 12 = <strong>81</strong>. The weights sum to 100%. If we move 15 percentage points from event context to privacy, A gains 0.15 × (80 − 40) = 6 and B loses 0.15 × (100 − 50) = 7.5. A now leads 78 to 73.5. Confirm the weights with the people affected before selecting a design.</p>
 
-<div class="callout note"><div class="callout-label">NOTE</div><p>A real trade study would include quantitative scores, sensitivity analysis, and stakeholder review. The simplified version above illustrates the <em>structure</em> of the activity. In OOSEM, the trade study is not an afterthought &mdash; it is a formal, documented decision gate that links the physical architecture back to requirements and stakeholder needs.</p></div>
+<div class="callout note"><div class="callout-label">NOTE</div><p><strong>Check the feasibility assumption.</strong> In a hypothetical nominal test, a window opens at 0 s, Control records the correct alarm at 1.6 s, the owner service acknowledges at 6.8 s and the centre at 9.0 s. R1 passes for this trial. R2 fails because 6.8 − 1.6 = 5.2 s exceeds 5 s. R3 passes at 7.4 s. Even a score of 81 cannot waive R2. Review the delay, correct the design and retest all eight openings. Test R4 separately with the primary link disconnected.</p></div>
 
 <!-- ════════════════════════════════════════════ Section 6 ════════════════════════════════════════════ -->
 <span class="section-anchor" id="s6"></span>
@@ -285,53 +232,80 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>OOSEM Summary and When to Use</h2>
 </div>
 
-<p>OOSEM provides a comprehensive, well-documented method for applying object-oriented thinking to the full systems engineering lifecycle. Let us summarise its strengths, weaknesses, and ideal use cases.</p>
+<p>In this example the method exposed two different questions. Can the design meet a 5 s acknowledgement deadline? Would that acknowledgement actually meet the homeowner’s need? Verification and validation need different evidence.</p>
 
 <h3>Strengths</h3>
 <ul>
-  <li><strong>Comprehensive coverage</strong> &mdash; OOSEM addresses the entire path from stakeholder needs through logical and physical architecture to trade-study-based selection.</li>
-  <li><strong>Well-documented</strong> &mdash; the method is thoroughly described in <em>A Practical Guide to SysML</em>, with worked examples and templates.</li>
-  <li><strong>Language-independent</strong> &mdash; although originally presented alongside SysML, OOSEM's activities and artefacts are not tied to any specific modelling language. It can be applied with SysML v1, SysML v2, or even domain-specific languages.</li>
-  <li><strong>Strong traceability</strong> &mdash; the clean separation of logical and physical layers creates natural traceability chains: Stakeholder Need &rarr; Requirement &rarr; Logical Function &rarr; Physical Component.</li>
+  <li><strong>Connected decisions</strong> &mdash; needs, constraints and alternatives are considered together.</li>
+  <li><strong>Worked examples</strong> &mdash; published SysML examples show how several views can describe a single scenario.</li>
+  <li><strong>Reusable contracts</strong> &mdash; a stable logical interface gives the team a basis for comparing different implementations.</li>
+  <li><strong>Traceability</strong> &mdash; link the owner’s need to R2, the Alert element, the communications software and the failed trial. Update the links when the design changes.</li>
 </ul>
 
 <h3>Weaknesses</h3>
 <ul>
-  <li><strong>Heavyweight for small projects</strong> &mdash; the full five-activity process with formal trade studies can be overkill for small systems or rapid prototyping efforts.</li>
-  <li><strong>Learning curve</strong> &mdash; teams unfamiliar with object-oriented concepts may struggle with the logical/physical separation initially.</li>
-  <li><strong>Less prescriptive on diagrams</strong> &mdash; OOSEM tells you <em>what</em> to produce at each stage but is less specific about <em>which</em> diagram types to use (unlike MagicGrid, which prescribes a specific matrix of views).</li>
+  <li><strong>Modelling effort</strong> &mdash; maintaining detailed allocations for every option can consume more time than a short feasibility study permits.</li>
+  <li><strong>Learning curve</strong> &mdash; distinguishing an operation, the logical element that owns it and the resources that realise it takes practice.</li>
+  <li><strong>Consistency work</strong> &mdash; changing an interface may require updates to scenarios, allocations and verification cases. Name an owner for each link.</li>
 </ul>
 
 <h3>When to use OOSEM</h3>
-<p>OOSEM is best suited for:</p>
+<p>Consider OOSEM when one or more of these conditions apply.</p>
 <ul>
-  <li><strong>Large-scale, complex systems</strong> where the separation of logical and physical architecture pays off in managing complexity.</li>
-  <li><strong>Programmes with multiple candidate solutions</strong> where formal trade studies are needed to justify architecture decisions.</li>
-  <li><strong>Organisations adopting MBSE for the first time</strong> &mdash; the book-length reference and worked examples make it a practical on-ramp.</li>
-  <li><strong>Multi-disciplinary teams</strong> that need a shared, technology-neutral framework before committing to physical design.</li>
+  <li><strong>Complex interfaces</strong> &mdash; separate teams need to agree on behaviour before choosing implementation technologies.</li>
+  <li><strong>Competing designs</strong> &mdash; stakeholders want to see the rationale for a trade-off.</li>
+  <li><strong>Teams learning MBSE</strong> that can pilot one end-to-end scenario and review its trace links before expanding the model.</li>
+  <li><strong>Design changes</strong> &mdash; engineers need to find which requirements and tests depend on a component being replaced.</li>
 </ul>
-
-<a href="MBSE_Module7_MagicGrid_EN.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">Up Next</div><p>Module 7 &mdash; MagicGrid &mdash; A structured matrix approach to organising MBSE models by abstraction level and concern.</p></div></a>
-  </main>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">Recording kit locker · Practice 6</div>
+<h2 id="case-title">Where should the checks run?</h2>
+<p>After a card is registered, the locker must display a direction within a proposed 2,000 ms budget. Assume four upper bounds. Read the booking in 600 ms, inspect the bay in 750 ms, decide in 350 ms and display in 200 ms.</p>
+<form class="lab" id="lab" hidden data-lab="schedule">
+  <p>Change the sensor bound and add a delay after the decision. Assume both checks can start at registration in the parallel design.</p>
+  <label><span>Bay inspection <b></b></span><input type="range" name="sensor" min="100" max="1500" step="50" value="750"></label><label><span>Extra delay <b></b></span><input type="range" name="extra" min="0" max="900" step="50" value="0"></label>
+  <div class="chart"></div>
+  <p role="status" aria-atomic="true"></p>
+  <button type="reset">Reset experiment</button>
+</form>
+<div class="problem">
+  <p><b>6.1</b>Describe the logical behaviour. When could the first two checks overlap?</p>
+  <details><summary>Worked answer</summary>
+    <p>Acquire a booking record and a bay observation. Match them, decide, then display the result. Parallel checks need an independent way to identify the correct bay at registration and to associate both replies with the same attempt. If the booking lookup supplies the only bay ID, the check must wait.</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement;
-  pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});
-  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
-}
-window.addEventListener('scroll',activateNav,{passive:true});
-activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
+<div class="problem">
+  <p><b>6.2</b>Compare serial checks with an independent sensor path. How much extra delay can each accommodate?</p>
+  <details><summary>Worked answer</summary>
+    <p>With no other costs, the serial bound is 600 + 750 + 350 + 200 = 1,900 ms, leaving 100 ms. Starting both checks together and waiting for both gives max(600, 750) + 350 + 200 = 1,300 ms, leaving 700 ms. Charge any added coordination to that margin.</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>6.3</b>Allocate the functions to devices. Name a test that could overturn the faster design.</p>
+  <details><summary>Worked answer</summary>
+    <p>A server can read the booking while a local controller reads the bay sensor. Let the kiosk combine both replies. Change the bay assignment during the checks. A fast READY that combines an old assignment with a new observation shows why version and attempt IDs matter.</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="A" aria-labelledby="quiz-title">
+<h2 id="quiz-title">Check your understanding</h2>
+<fieldset><legend>The serial implementation adds 150 ms of unavoidable work after the decision. What follows from the bound?</legend>
+<label><input type="radio" name="answer" value="A"><span>A. The new bound exceeds the budget by 50 ms</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. Every attempt will be late</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. The first two checks can now overlap</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">Check answer</button><button type="reset">Try again</button></div>
+<div role="status"></div>
+<details><summary>Show explanation</summary><p><b>A.</b> The sum rises to 2,050 ms. An upper bound above the target cannot guarantee compliance. Actual timings and data dependencies need separate evidence.</p></details>
+</form>
+<nav class="pager" aria-label="Continue studying">
+  <a rel="prev" href="MBSE_Module5_PillarTool_EN.html">← Modelling tools</a>
+  <a rel="next" href="MBSE_Module7_MagicGrid_EN.html">MagicGrid →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
 </body>
 </html>

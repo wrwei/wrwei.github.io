@@ -2,172 +2,111 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MBSE Module 12: The Future of MBSE</title>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBSE · Module 12 · The future of MBSE</title>
+<meta name="description" content="Use a digital thread to audit a change, then test an automated recommendation. Finish with an evidence review for a new build of the locker.">
+<link rel="alternate" hreflang="zh-CN" href="MBSE_Module12_Future_ZH.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --purple:#7E22CE;--purple-bg:#FDF4FF;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:280px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:white}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.prereq{display:inline-block;font-size:.82rem;font-weight:500;color:var(--orange);background:var(--orange-bg);padding:.25rem .85rem;border-radius:6px;margin-bottom:.5rem}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green);color:var(--slate)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange);color:var(--slate)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red);color:var(--slate)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-.series-complete{background:linear-gradient(135deg,var(--green-bg),var(--sky-pale));border:2px solid var(--green);border-radius:12px;padding:2rem 2.5rem;margin:3rem 0 0;text-align:center}
-.series-complete .complete-label{font-size:.82rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-bottom:.5rem}
-.series-complete h3{justify-content:center;color:var(--navy);font-size:1.3rem;margin:0 0 .75rem}
-.series-complete h3::before{display:none}
-.series-complete p{color:var(--slate);margin-bottom:.5rem;font-size:.95rem}
-.series-complete p:last-child{margin-bottom:0}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
 <link rel="stylesheet" href="../lesson-layout.css">
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to lesson</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="./" class="crumb" style="text-decoration:none;">MBSE Series</a>
-  <span class="sep">/</span>
-  <span class="crumb">Module 12</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 12 of 12</button>
-    <div class="dropdown-menu">
-      <a href="MBSE_Module1_WhatIsMBSE_EN.html">1 &mdash; What is MBSE?</a>
-      <a href="MBSE_Module2_SELifecycle_EN.html">2 &mdash; The SE Lifecycle</a>
-      <a href="MBSE_Module3_PillarLanguage_EN.html">3 &mdash; The Modelling Language</a>
-      <a href="MBSE_Module4_PillarMethod_EN.html">4 &mdash; The Modelling Method</a>
-      <a href="MBSE_Module5_PillarTool_EN.html">5 &mdash; The Modelling Tool</a>
-      <a href="MBSE_Module6_OOSEM_EN.html">6 &mdash; OOSEM</a>
-      <a href="MBSE_Module7_MagicGrid_EN.html">7 &mdash; MagicGrid</a>
-      <a href="MBSE_Module8_Harmony_EN.html">8 &mdash; IBM Harmony</a>
-      <a href="MBSE_Module9_AerospaceDef_EN.html">9 &mdash; Aerospace &amp; Defence</a>
-      <a href="MBSE_Module10_Automotive_EN.html">10 &mdash; Automotive &amp; Industry 4.0</a>
-      <a href="MBSE_Module11_Practice_EN.html">11 &mdash; Building an MBSE Practice</a>
-      <a href="MBSE_Module12_Future_EN.html" class="active">12 &mdash; The Future of MBSE</a>
-    </div>
-  </div>
-  <a href="MBSE_Module12_Future_ZH.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">中文</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index.html" class="crumb">MBSE</a>
+  <details id="moduleDropdown">
+    <summary>Module 12 / 12</summary>
+    <nav aria-label="All modules">
+      <a href="MBSE_Module1_WhatIsMBSE_EN.html"><span>01</span> What is MBSE?</a>
+      <a href="MBSE_Module2_SELifecycle_EN.html"><span>02</span> The systems engineering life cycle</a>
+      <a href="MBSE_Module3_PillarLanguage_EN.html"><span>03</span> Modelling languages</a>
+      <a href="MBSE_Module4_PillarMethod_EN.html"><span>04</span> Modelling methods</a>
+      <a href="MBSE_Module5_PillarTool_EN.html"><span>05</span> Modelling tools</a>
+      <a href="MBSE_Module6_OOSEM_EN.html"><span>06</span> OOSEM</a>
+      <a href="MBSE_Module7_MagicGrid_EN.html"><span>07</span> MagicGrid</a>
+      <a href="MBSE_Module8_Harmony_EN.html"><span>08</span> IBM Harmony</a>
+      <a href="MBSE_Module9_AerospaceDef_EN.html"><span>09</span> Aerospace and defence</a>
+      <a href="MBSE_Module10_Automotive_EN.html"><span>10</span> Automotive systems and Industry 4.0</a>
+      <a href="MBSE_Module11_Practice_EN.html"><span>11</span> Building an MBSE practice</a>
+      <a href="MBSE_Module12_Future_EN.html" aria-current="page"><span>12</span> The future of MBSE</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="zh-CN" hreflang="zh-CN" href="MBSE_Module12_Future_ZH.html">简体中文</a>
 </header>
 <div id="layout">
-  <aside id="sidebar">
-    <div class="sidebar-label">Contents</div>
-    <nav><a href="#s1"><span class="num">1</span>Digital Engineering Vision</a><a href="#s2"><span class="num">2</span>The Digital Thread</a><a href="#s3"><span class="num">3</span>AI and MBSE</a><a href="#s4"><span class="num">4</span>SysML v2 &amp; the API Ecosystem</a><a href="#s5"><span class="num">5</span>MBSE Meets DevOps</a><a href="#s6"><span class="num">6</span>Series Recap &amp; Next Steps</a></nav>
-  </aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">MBSE Series &mdash; Ran Wei</div>
-      <h1 class="module-title">Module 12: <em>The Future of MBSE</em></h1>
-      <p class="module-lead">Digital threads, AI-assisted modelling, SysML v2 ecosystem, and the convergence of MBSE with DevOps and digital engineering.</p>
-      <span class="prereq">Prereq: MBSE Module 11</span>
-    </div>
-
-<!-- ====== Section 1 ====== -->
+<aside id="sidebar">
+  <div class="sidebar-label">Contents</div>
+  <nav aria-label="In this module">
+    <a href="#s1"><span class="num">1</span>The Digital Engineering Vision</a>
+    <a href="#s2"><span class="num">2</span>The Digital Thread</a>
+    <a href="#s3"><span class="num">3</span>AI and MBSE</a>
+    <a href="#s4"><span class="num">4</span>SysML v2 and the API Ecosystem</a>
+    <a href="#s5"><span class="num">5</span>MBSE Meets DevOps</a>
+    <a href="#s6"><span class="num">6</span>Series Recap and Where to Go Next</a>
+    <a href="#practice"><span class="num">7</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">8</span>Self-check</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">MBSE · Module 12</div>
+  <h1 class="module-title">The future of MBSE</h1>
+  <p class="module-lead">Use a digital thread to audit a change, then test an automated recommendation. Finish with an evidence review for a new build of the locker.</p>
+  <div class="routes">
+    <a class="prereq" href="MBSE_Module11_Practice_EN.html">Background · Building an MBSE practice</a>
+    <a class="case-link" href="case_EN.html">Case file</a>
+    <a href="#practice">Locker exercise</a>
+    <a href="#lab">Try the experiment</a>
+    <a href="../systems-engineering/study-path/#models">Study path</a>
+  </div>
+  <details class="local-contents">
+    <summary>Contents</summary>
+    <nav aria-label="In this module">
+    <a href="#s1"><span class="num">1</span>The Digital Engineering Vision</a>
+    <a href="#s2"><span class="num">2</span>The Digital Thread</a>
+    <a href="#s3"><span class="num">3</span>AI and MBSE</a>
+    <a href="#s4"><span class="num">4</span>SysML v2 and the API Ecosystem</a>
+    <a href="#s5"><span class="num">5</span>MBSE Meets DevOps</a>
+    <a href="#s6"><span class="num">6</span>Series Recap and Where to Go Next</a>
+    <a href="#practice"><span class="num">7</span>Locker exercise</a>
+    <a href="#quiz"><span class="num">8</span>Self-check</a>
+    </nav>
+  </details>
+</header>
 <span class="section-anchor" id="s1"></span>
 <div class="section-header">
   <span class="section-num">1</span>
   <h2>The Digital Engineering Vision</h2>
 </div>
 
-<p>Model-Based Systems Engineering does not exist in a vacuum. It is one piece of a much larger transformation that governments and industries worldwide call <strong>Digital Engineering (DE)</strong>. At its core, digital engineering replaces document-centric artefacts with an interconnected, machine-readable <em>authoritative source of truth</em> that spans the entire system lifecycle &mdash; from concept through disposal.</p>
+<p><strong>Digital engineering (DE)</strong> brings models, data and computing into engineering decisions across the lifecycle. MBSE contributes system requirements, architecture, behaviour and their relationships. Manufacturing, test and service organisations may maintain other authoritative records. The challenge is to know which source governs each question, at which revision.</p>
 
 <h3>The US DoD Digital Engineering Strategy</h3>
-<p>In 2018 the United States Department of Defense published its <strong>Digital Engineering Strategy</strong>, setting five strategic goals:</p>
+<p>The US Department of Defense’s <a href="https://ac.cto.mil/wp-content/uploads/2019/06/2018-Digital-Engineering-Strategy_Approved_PrintVersion.pdf#page=7">2018 Digital Engineering Strategy</a> set five goals. In practical terms, they call for teams to do the following.</p>
 <ol>
-  <li>Formalise the development, integration, and use of <strong>models</strong> to inform enterprise and programme decisions.</li>
-  <li>Provide an enduring, <strong>authoritative source of truth</strong>.</li>
-  <li>Incorporate <strong>technological innovation</strong> to improve the engineering practice.</li>
-  <li>Establish a <strong>digital engineering ecosystem</strong> of infrastructure, policy, and workforce.</li>
-  <li>Transform the <strong>culture and workforce</strong> to adopt digital engineering across the lifecycle.</li>
+  <li>Make it routine to develop and integrate <strong>models</strong> and use them in organisational and programme decisions.</li>
+  <li>Maintain an <strong>authoritative source</strong> that remains available over time.</li>
+  <li>Use <strong>new technologies</strong> to improve engineering practice.</li>
+  <li>Provide <strong>infrastructure and environments</strong> for collaboration across disciplines and organisations.</li>
+  <li>Develop the <strong>workforce and culture</strong> needed to sustain digital engineering throughout the lifecycle.</li>
 </ol>
-<p>MBSE is the principal mechanism for achieving goals 1 and 2: the system model becomes the single source of truth that every stakeholder &mdash; requirements engineer, architect, tester, logistics planner &mdash; references and contributes to.</p>
+<p>As Module 9 explains, <a href="https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodi/500097p.pdf#page=3">DoD Instruction 5000.97, §1.2</a> separately sets policy for programmes based on their initiation date and allows exceptions. A strategy alone cannot tell a supplier which model files to deliver. Check the applicable instruction and contract.</p>
 
-<h3>Other national strategies</h3>
-<p>The digital engineering movement is global:</p>
+<h3>Strategies, projects and standards</h3>
+<p>Notice how the scope of the evidence changes across these examples.</p>
 <ul>
-  <li><strong>United Kingdom</strong> &mdash; The UK Ministry of Defence (MoD) published the <em>Digital Strategy for Defence</em>, emphasising digital twins and model-based acquisition. The Defence Science and Technology Laboratory (Dstl) actively funds MBSE research.</li>
-  <li><strong>European Union</strong> &mdash; The EU's <em>Clean Aviation</em> and <em>Horizon Europe</em> programmes require model-based approaches for collaborative system development across multi-national supply chains.</li>
-  <li><strong>China</strong> &mdash; China's aerospace and defence sectors have adopted MBSE at scale, with standards such as GB/T and GJB increasingly referencing model-based processes. Major programmes in space, rail, and telecommunications mandate MBSE deliverables.</li>
+  <li><strong>United Kingdom.</strong> The Ministry of Defence’s <a href="https://www.gov.uk/government/publications/digital-strategy-for-defence-delivering-the-digital-backbone-and-unleashing-the-power-of-defences-data/digital-strategy-for-defence">Digital Strategy for Defence</a> describes shared digital infrastructure and the use of data across defence.</li>
+  <li><strong>European Union.</strong> Clean Aviation’s <a href="https://clean-aviation.eu/research-and-innovation/clean-aviation/clean-aviation-projects/ode4hera">ODE4HERA project</a> aims to combine MBSE, multidisciplinary design optimisation, simulation data management and product lifecycle data management for hybrid-electric regional aircraft. This is a project objective.</li>
+  <li><strong>China.</strong> The <a href="https://www.gov.cn/zhengce/zhengceku/2021-12/28/5664996/files/a22270cdb0504e518a7630fa318dbcd8.pdf#page=8">Fourteenth Five-Year Plan for Smart Manufacturing</a> included digital twins of equipment and production processes. <a href="https://std.samr.gov.cn//gb/search/gbDetailed?id=33D40F1160E25D92E06397BE0A0A5B93">GB/T 45615-2025</a> is a recommended national standard on methods and tools for model-based systems and software engineering.</li>
 </ul>
 
-<div class="callout note"><div class="callout-label">NOTE</div><p>Digital engineering is the <em>umbrella</em>; MBSE is the <em>engine</em>. You can think of MBSE as the modelling discipline that makes digital engineering concrete. Without MBSE, digital engineering is an aspiration; without the broader digital engineering ecosystem, MBSE remains an isolated practice.</p></div>
+<div class="callout note"><div class="callout-label">NOTE</div><p>An organisation can keep approved documents and linked models side by side. Record who resolves a conflict if a drawing and a model disagree, and which revision was used to approve the product.</p></div>
 
 <!-- ====== Section 2 ====== -->
 <span class="section-anchor" id="s2"></span>
@@ -176,25 +115,25 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>The Digital Thread</h2>
 </div>
 
-<p>The <strong>digital thread</strong> is a communication framework that connects data and models across the entire product lifecycle. It enables traceability from the earliest stakeholder need all the way through to field sustainment and eventual retirement.</p>
+<p>A <strong>digital thread</strong> connects information across lifecycle stages through identifiable relationships. For example, <a href="https://www.nist.gov/publications/enabling-smart-manufacturing-research-and-development-using-product-lifecycle-test-bed">NIST’s product lifecycle test bed concept</a> uses a product model to connect a computer-aided technologies lab with a manufacturing lab, linking design, fabrication and inspection information.</p>
 
 <h3>Lifecycle connectivity</h3>
-<p>Imagine a chain of models linked end to end:</p>
+<p>Follow a fictional battery pack from Module 10. What would a service engineer need in order to interpret a past test result?</p>
 <ol>
-  <li><strong>Requirements</strong> &mdash; Captured in the system model with formal structure and traceability.</li>
-  <li><strong>Design</strong> &mdash; Architecture models that satisfy those requirements, with explicit <code>satisfy</code> links.</li>
-  <li><strong>Manufacturing</strong> &mdash; Manufacturing process models and digital work instructions derived from the design.</li>
-  <li><strong>Operations</strong> &mdash; Operational models and digital twins that monitor the system in service.</li>
-  <li><strong>Sustainment</strong> &mdash; Maintenance schedules, spare-parts logistics, and end-of-life planning, all traceable back to the original design rationale.</li>
+  <li><strong>Requirements.</strong> Identify the applicable revision of requirement R-17 and its acceptance criterion.</li>
+  <li><strong>Design.</strong> Link the pack design to R-17. A <code>satisfy</code> relationship records a claim that requires supporting evidence.</li>
+  <li><strong>Manufacturing.</strong> Record the serial number, as-built configuration, station 4 test procedure revision and actual result.</li>
+  <li><strong>Operations.</strong> Associate a field observation with that serial number, the date and the configuration then in service.</li>
+  <li><strong>Sustainment.</strong> Record a replacement part and decide which evidence still applies and which tests must be repeated.</li>
 </ol>
-<p>When a requirement changes, the digital thread lets you trace forward to every affected design decision, manufacturing step, and test case. When a field failure occurs, you can trace backward to the root requirement and design choice.</p>
+<p>Trace forward from a revision of R-17 to find candidate designs and test procedures for review. Trace backwards from a field observation to reconstruct the configuration at the time. A chain of links suggests what to investigate. It cannot establish the cause of a failure.</p>
 
-<div class="callout analogy"><div class="callout-label">ANALOGY</div><p>Think of a golden thread running through a tapestry. Every colour and pattern is connected by that single thread. Pull it at any point and you can feel the tension everywhere else. The digital thread works the same way &mdash; pull on a requirement and you can trace the impact all the way to the factory floor and the maintenance depot.</p></div>
+<div class="callout analogy"><div class="callout-label">VERSION TRAP</div><p>If the test record points to the latest procedure, tomorrow’s revision can change what yesterday’s evidence appears to mean. Retain the exact procedure version used for that serial number and link later revisions separately.</p></div>
 
-<h3>Cradle-to-grave traceability</h3>
-<p>The digital thread enables what practitioners call <strong>cradle-to-grave traceability</strong>. Every decision, every change, every verification result is linked. This eliminates the "document hand-off" problem where knowledge is lost at phase boundaries. Instead of passing a PDF over the wall, the next phase inherits a living, queryable model.</p>
+<h3>Traceability through retirement</h3>
+<p>Decide which baselines, identifiers, result files and approvals must remain readable after a supplier change, tool migration or product retirement. Check the links after migration and test whether someone with the intended permissions can retrieve the evidence.</p>
 
-<div class="callout tip"><div class="callout-label">TIP</div><p>Start small. You do not need a full digital thread on day one. Begin by connecting your requirements model to your verification model &mdash; that single link already provides more traceability than most document-based processes.</p></div>
+<div class="callout tip"><div class="callout-label">TIP</div><p>Start with one requirement, its verification case and a result for a named configuration. Check the path in both directions. Mark missing evidence explicitly.</p></div>
 
 <!-- ====== Section 3 ====== -->
 <span class="section-anchor" id="s3"></span>
@@ -203,21 +142,21 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>AI and MBSE</h2>
 </div>
 
-<p>Artificial intelligence is beginning to intersect with MBSE in several promising areas. While the field is still maturing, the potential is significant.</p>
+<p>Separate three questions when evaluating an AI assistant. Can a tool load its output? Does the model express the intended requirement? Does the engineering team save time after checking and correcting it?</p>
 
 <h3>AI-assisted model creation</h3>
-<p>Large language models (LLMs) and other generative AI techniques can draft system models from natural-language requirements. A stakeholder writes "the system shall operate in temperatures between -40 C and +85 C," and an AI assistant generates the corresponding <code>requirement def</code> and <code>constraint</code> in SysML v2. The engineer reviews, refines, and approves &mdash; dramatically reducing the manual effort of initial model construction.</p>
+<p>A <a href="https://arxiv.org/abs/2607.14162">preprint by LaVoie and colleagues</a> tested 151 prompts with 4 large language models for translation into SysML v2 (151 × 4 = 604 cases). They report that 51.16% of initial outputs passed their conformance checker, rising to 100% after iterative repair. The endpoint was acceptance by that checker. To see the distinction, suppose the requirement is operation from −40 °C to +85 °C inclusive. A generated constraint <strong>−40 °C ≤ T ≤ +85 °C</strong> accepts both endpoints and rejects +86 °C. It classifies a temperature. Demonstrating operation across the range also requires defining the function, measurement point, test conditions and acceptance criteria.</p>
 
-<h3>Automated model validation</h3>
-<p>AI can check models for consistency: detecting missing allocations, unlinked requirements, dangling ports, or constraint violations that would take a human reviewer hours to spot in a large model. Pattern-matching algorithms and graph-analysis techniques excel at this kind of exhaustive search.</p>
+<h3>Rule checks and engineering review</h3>
+<p>A deterministic query can list applicable requirements with no verification case. It needs an explicit scope and a rule for approved exceptions. No AI is required for that check. Reviewers still need to judge whether each linked case tests the right property and whether the requirement reflects the user’s need.</p>
 
 <h3>Model analytics and pattern discovery</h3>
-<p>Large models (thousands of elements) contain hidden patterns: common architectural motifs, recurring integration issues, or over-constrained subsystems. Machine-learning techniques can surface these patterns, giving architects insights they would not find manually.</p>
+<p>A team might train a model to flag unusual interface mappings. Evaluate it on previously unseen projects with independently reviewed examples. Count both missed faults and false alarms. Repeated copies of the same library in training and evaluation can make performance look better than it is.</p>
 
 <h3>Generative design</h3>
-<p>Given a set of requirements and constraints, generative design algorithms can explore the solution space and propose candidate architectures. The engineer sets the boundaries; the AI explores the possibilities. This is already common in mechanical CAD (topology optimisation) and is now entering the systems-architecture domain.</p>
+<p>A generator could propose alternative allocations of functions to processors. Compare proposals against a simple search over the same options. Reject candidates that violate constraints and inspect missing inputs, objectives and trade-offs before preferring one design. Optimisation can also proceed without a learned model.</p>
 
-<div class="callout note"><div class="callout-label">NOTE &mdash; What is real vs. what is hype</div><p><strong>Real today:</strong> AI-assisted code generation from models, automated consistency checking, natural-language-to-model prototyping for simple structures.<br><br><strong>Near-term (1&ndash;3 years):</strong> Reliable multi-stakeholder model generation, AI-driven trade-study exploration, intelligent model review assistants.<br><br><strong>Still hype:</strong> Fully autonomous system design without human judgement, AI that replaces the systems engineer. The human remains in the loop &mdash; AI amplifies, it does not replace.</p></div>
+<div class="callout note"><div class="callout-label">REVIEW AND PROVENANCE</div><p>The <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=10">NIST Generative AI Profile</a> discusses confabulation, including plausible but false output. An assistant might invent a test identifier. Resolve each reference against the controlled repository, record the generator and review decision, and use only inputs cleared for that service. Keep acceptance authority with the responsible reviewer.</p></div>
 
 <!-- ====== Section 4 ====== -->
 <span class="section-anchor" id="s4"></span>
@@ -226,22 +165,22 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>SysML v2 and the API Ecosystem</h2>
 </div>
 
-<p>One of SysML v2's most consequential innovations is its standardised <strong>API (Application Programming Interface)</strong>. For the first time, the modelling language ships with a formal specification for how tools exchange model data over HTTP.</p>
+<p>OMG publishes three related specifications. <a href="https://www.omg.org/spec/KerML">KerML 1.0</a> provides the kernel language underlying <a href="https://www.omg.org/spec/SysML/2.0/About-SysML">SysML 2.0</a>. <a href="https://www.omg.org/spec/SystemsModelingAPI/1.0/About-SystemsModelingAPI">Systems Modeling API and Services 1.0</a> separately defines a platform-independent application programming interface and technology bindings, including <a href="https://www.omg.org/spec/SystemsModelingAPI/1.0/PDF#page=49">REST over HTTP with JSON representations</a>.</p>
 
 <h3>Tool interoperability</h3>
-<p>In the SysML v1 era, every tool vendor had its own proprietary format. Exchanging models between tools meant lossy XMI exports, manual rework, and frustration. SysML v2's API standard defines CRUD operations (Create, Read, Update, Delete) on model elements, enabling genuine multi-tool workflows. An architect can model structure in one tool while a behaviour specialist models actions in another &mdash; and the two tools synchronise through the standard API.</p>
+<p>Standard exchange mechanisms such as <a href="https://www.omg.org/spec/XMI/">OMG XMI</a> predate SysML v2. The newer API supports working with projects, versions and elements. <a href="https://www.omg.org/spec/SystemsModelingAPI/1.0/PDF#page=34">Commit records are immutable</a>. To compare two tools, retrieve the same project and commit in each, then check element identities, references, units and library versions. Automatic synchronisation and lossless round trips require separate testing.</p>
 
 <h3>Model-as-code workflows</h3>
-<p>SysML v2's textual notation means models can be stored as plain-text files. Combined with the API, this opens up <strong>model-as-code</strong> workflows:</p>
+<p>SysML v2 has a textual notation, illustrated by the <a href="https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation">pilot implementation</a>. A team can manage text files in version control independently of the API. One possible workflow follows.</p>
 <ul>
-  <li>Store models in <strong>Git</strong> repositories alongside source code.</li>
-  <li>Use <strong>pull requests</strong> for model review, just like code review.</li>
-  <li>Run <strong>diff and merge</strong> on textual model files.</li>
-  <li>Apply <strong>branching strategies</strong> (feature branches, release branches) to model development.</li>
+  <li>Store model files, library version references and check definitions together in <strong>Git</strong>.</li>
+  <li>Use <strong>pull requests</strong> to review both textual differences and the engineering rationale.</li>
+  <li>After a <strong>merge</strong>, recheck references and constraints. Edits to separate lines can conflict in meaning even when Git reports no conflict.</li>
+  <li>If an API repository is also used, define which copy governs changes. Record the mapping between the Git revision and the API project and commit identifiers.</li>
 </ul>
 
 <h3>CI/CD for models</h3>
-<p>With models in version control and an API to query them, you can build CI/CD pipelines that automatically validate models on every commit: checking constraint satisfaction, running analysis cases, and generating documentation. This is the same continuous-integration philosophy that transformed software engineering, now applied to systems engineering.</p>
+<p><strong>Continuous integration (CI)</strong> can run selected checks whenever a change is proposed. <strong>Continuous delivery (CD)</strong> can prepare a versioned release candidate with its reports. Publication as an approved baseline still depends on the project’s review process.</p>
 
 <div class="callout tip"><div class="callout-label">TIP &mdash; Explore the SysML v2 series</div><p>This MBSE series covers SysML v2 at a strategic level. For hands-on language tutorials &mdash; syntax, definitions, usages, constraints, and API examples &mdash; see the <a href="../sysml/SysMLv2_Module1_Foundations_EN.html" style="color:var(--green);font-weight:600">SysML v2 Tutorial Series</a> on this site.</p></div>
 
@@ -252,26 +191,26 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>MBSE Meets DevOps</h2>
 </div>
 
-<p>Software engineering has been transformed by <strong>DevOps</strong> &mdash; the cultural and technical practice of integrating development and operations through automation, continuous integration, and continuous delivery. Systems engineering is now adopting the same principles.</p>
+<p>DevOps practices bring development and operations teams into the same feedback loop. For a systems model, this might mean feeding field data back to the design team and automating repeatable checks. A repository can display results as <a href="https://docs.github.com/en/pull-requests/reference/status-checks">status checks on a proposed change</a>.</p>
 
 <h3>Model-based CI/CD</h3>
-<p>In a model-based CI/CD pipeline, every change to the system model triggers an automated workflow:</p>
+<p>Suppose the team proposes a new battery pack enclosure. A pipeline could run these steps for each proposed change.</p>
 <ol>
-  <li><strong>Commit</strong> &mdash; An engineer pushes a model change to the repository.</li>
-  <li><strong>Build</strong> &mdash; The pipeline parses the model and checks syntactic validity.</li>
-  <li><strong>Validate</strong> &mdash; Automated checks verify constraint satisfaction, requirement coverage, and interface compatibility.</li>
-  <li><strong>Analyse</strong> &mdash; Analysis cases (mass budgets, power budgets, timing) are executed against the updated model.</li>
-  <li><strong>Report</strong> &mdash; Results are published to a dashboard; violations trigger alerts.</li>
+  <li><strong>Record.</strong> Identify the model revision, library versions, analysis inputs and tool versions.</li>
+  <li><strong>Build.</strong> Parse the model, resolve references and report missing dependencies.</li>
+  <li><strong>Check.</strong> Apply the agreed trace and interface rules to the relevant configuration. Report exclusions separately.</li>
+  <li><strong>Analyse.</strong> Run a mass budget calculation with explicit units and the correct quantity of each part.</li>
+  <li><strong>Report.</strong> Attach inputs, results and unresolved findings to the revision. Require review before promoting it to an approved baseline.</li>
 </ol>
 
 <h3>Automated verification of model constraints</h3>
-<p>Constraint checking can be automated: "Does every requirement have at least one <code>satisfy</code> link?", "Does total subsystem mass exceed the allocation?", "Are all ports connected?" These checks run on every commit, catching errors within minutes rather than weeks.</p>
+<p>For a simplified enclosure allocation of <strong>at most 5 kg</strong>, take one 4.60 kg shell and two 180 g brackets, with no other parts in scope. The total is 4.60 + 2 × 0.180 = <strong>4.96 kg</strong>, leaving 40 g. Two 210 g brackets would give 5.02 kg, exceeding the limit by 20 g. A missing bracket mass makes the result <strong>unknown</strong>. Block approval until it is resolved. This checks nominal inputs only, so assess tolerances separately.</p>
 
-<h3>ModelOps</h3>
-<p><strong>ModelOps</strong> is the emerging term for applying DevOps principles to model lifecycle management. It covers version control for models, automated testing of models, model deployment (publishing validated baselines), and model monitoring (tracking model health metrics over time). ModelOps bridges the gap between the systems engineer's modelling environment and the organisation's IT/DevOps infrastructure.</p>
+<h3>Maintaining released models</h3>
+<p>Here we use <strong>ModelOps</strong> as shorthand for managing these systems models in operation. Keep approved baselines reproducible, assign owners for failed checks and record which changes invalidate earlier evidence. A newer analysis tool may change a result even when the model text is unchanged.</p>
 
-<h3>Convergence of SE and software engineering</h3>
-<p>As systems models become textual, version-controlled, and API-accessible, the boundary between systems engineering and software engineering blurs. The same tools (Git, CI runners, review platforms) serve both disciplines. This convergence creates a unified engineering workflow where hardware, software, and system-level concerns are managed in a single pipeline.</p>
+<h3>Coordinating systems and software engineering</h3>
+<p>Software and systems teams can share review tools while retaining different release cycles. Link the software build to its compatible hardware revision and system baseline. Hardware testing, independent assessment and formal approvals may occur outside the pipeline.</p>
 
 <!-- DEVOPS-DISABLED: hidden while the DevOps series is being revised; uncomment to restore
 <div class="callout tip"><div class="callout-label">TIP &mdash; Explore the DevOps series</div><p>For a deep dive into CI/CD pipelines, automation, and DevOps culture, see the <a href="../devops/index.html" style="color:var(--green);font-weight:600">DevOps Tutorial Series</a> on this site.</p></div>
@@ -284,33 +223,33 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>Series Recap and Where to Go Next</h2>
 </div>
 
-<p>You have completed all twelve modules of the MBSE Series. The table below summarises the key takeaway from each module.</p>
+<p>The 12 modules approach the same engineering question from different directions. What information would let another person examine a decision and its supporting evidence?</p>
 
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0">
 <table>
 <thead><tr><th>Module</th><th>Key Takeaway</th></tr></thead>
 <tbody>
-<tr><td>1 &mdash; What is MBSE?</td><td>MBSE replaces document-centric engineering with a model as the primary artefact for communication and decision-making.</td></tr>
-<tr><td>2 &mdash; The SE Lifecycle</td><td>Systems engineering follows a structured lifecycle; MBSE provides model-based support at every phase.</td></tr>
-<tr><td>3 &mdash; The Modelling Language</td><td>A modelling language (e.g. SysML) provides the vocabulary and grammar for expressing system designs precisely.</td></tr>
-<tr><td>4 &mdash; The Modelling Method</td><td>A method defines the process and viewpoints for creating models &mdash; the "how" behind the "what."</td></tr>
-<tr><td>5 &mdash; The Modelling Tool</td><td>Tools implement the language and method, providing editors, repositories, and analysis capabilities.</td></tr>
-<tr><td>6 &mdash; OOSEM</td><td>OOSEM is an object-oriented SE method that structures analysis around use cases, logical architecture, and allocation.</td></tr>
-<tr><td>7 &mdash; MagicGrid</td><td>MagicGrid organises modelling into a problem/solution grid across structure, behaviour, and requirements.</td></tr>
-<tr><td>8 &mdash; IBM Harmony</td><td>Harmony integrates SE and software engineering through iterative model-based development.</td></tr>
-<tr><td>9 &mdash; Aerospace &amp; Defence</td><td>Aerospace and defence domains demand rigorous MBSE for safety-critical, long-lifecycle systems.</td></tr>
-<tr><td>10 &mdash; Automotive &amp; Industry 4.0</td><td>Automotive and manufacturing leverage MBSE for variant management, digital twins, and smart factories.</td></tr>
-<tr><td>11 &mdash; Building an MBSE Practice</td><td>Successful MBSE adoption requires organisational change: training, governance, pilot projects, and executive sponsorship.</td></tr>
-<tr><td>12 &mdash; The Future of MBSE</td><td>MBSE is converging with digital engineering, AI, SysML v2 ecosystems, and DevOps to form a unified digital engineering practice.</td></tr>
+<tr><td>1 &mdash; What is MBSE?</td><td>MBSE uses models to support engineering decisions and communication alongside other controlled records.</td></tr>
+<tr><td>2 &mdash; The SE Lifecycle</td><td>Model views and evidence needs change across the system lifecycle.</td></tr>
+<tr><td>3 &mdash; The Modelling Language</td><td>A modelling language defines concepts, syntax and meaning for expressing a system.</td></tr>
+<tr><td>4 &mdash; The Modelling Method</td><td>A method guides which questions to ask, what to model and when to revisit decisions.</td></tr>
+<tr><td>5 &mdash; The Modelling Tool</td><td>Assess tools against the actual editing, review, exchange and analysis tasks.</td></tr>
+<tr><td>6 &mdash; OOSEM</td><td>OOSEM relates stakeholder needs and logical architecture to candidate allocations, trade studies, verification and validation.</td></tr>
+<tr><td>7 &mdash; MagicGrid</td><td>MagicGrid organises requirements, structure, behaviour and parameters across problem, solution and implementation domains.</td></tr>
+<tr><td>8 &mdash; IBM Harmony</td><td>Harmony/SE connects requirements analysis, system functional analysis and design synthesis through iterative modelling.</td></tr>
+<tr><td>9 &mdash; Aerospace &amp; Defence</td><td>Distinguish policy, applicable assurance guidance and the evidence a model can help organise.</td></tr>
+<tr><td>10 &mdash; Automotive &amp; Industry 4.0</td><td>Track vehicle configurations, check operating boundaries and interpret production metrics in context.</td></tr>
+<tr><td>11 &mdash; Building an MBSE Practice</td><td>Choose a bounded pilot, train reviewers and compare both effort and quality.</td></tr>
+<tr><td>12 &mdash; The Future of MBSE</td><td>Link versioned evidence and test what modelling assistants, APIs and automated checks actually establish.</td></tr>
 </tbody>
 </table>
 </div>
 
 <h3>Recommended next steps</h3>
-<p>Your MBSE journey does not end here. Consider exploring these companion series on this site:</p>
+<p>For more practice, choose a companion series.</p>
 <ul>
   <li><strong><a href="../sysml/SysMLv2_Module1_Foundations_EN.html" style="color:var(--blue)">SysML v2 Tutorial Series</a></strong> &mdash; For hands-on language depth: syntax, definitions vs usages, structure and behaviour modelling, requirements, constraints, and the API.</li>
-  <li><strong><a href="../ood/index.html" style="color:var(--blue)">Object-Oriented Design (OOD) Series</a></strong> &mdash; For the foundational object-oriented concepts (classes, encapsulation, inheritance, polymorphism, SOLID) that underpin SysML and MBSE methods.</li>
+  <li><strong><a href="../ood/index.html" style="color:var(--blue)">Object-Oriented Design (OOD) Series</a></strong> &mdash; Compare software design concepts such as classes and encapsulation with the abstractions used in systems models.</li>
   <!-- DEVOPS-DISABLED: hidden while the DevOps series is being revised; uncomment to restore
   <li><strong><a href="../devops/index.html" style="color:var(--blue)">DevOps Tutorial Series</a></strong> &mdash; For CI/CD practices, automation, and the operational culture that ModelOps builds upon.</li>
   -->
@@ -319,37 +258,59 @@ tbody tr:hover{background:var(--sky-pale)}
 <h3>Community resources</h3>
 <ul>
   <li><strong>INCOSE</strong> (International Council on Systems Engineering) &mdash; <a href="https://www.incose.org" style="color:var(--blue)" target="_blank" rel="noopener">incose.org</a> &mdash; the global professional society for systems engineering. Chapters worldwide, annual symposium, working groups on MBSE.</li>
-  <li><strong>OMG</strong> (Object Management Group) &mdash; <a href="https://www.omg.org" style="color:var(--blue)" target="_blank" rel="noopener">omg.org</a> &mdash; the standards body that maintains SysML, KerML, and the SysML v2 API specification.</li>
-  <li><strong>Conferences</strong> &mdash; INCOSE International Symposium, MODELS (ACM/IEEE), MODELSWARD, IEEE Aerospace Conference, and vendor-specific events (e.g. No Magic World Symposium).</li>
+  <li><strong>OMG</strong> (Object Management Group) &mdash; <a href="https://www.omg.org" style="color:var(--blue)" target="_blank" rel="noopener">omg.org</a> &mdash; the standards body that maintains SysML, KerML, and the Systems Modeling API and Services specification.</li>
+  <li><strong>Research and practice.</strong> Explore the <a href="https://conf.researchr.org/series/models">MODELS conference series</a> for modelling research and the <a href="https://www.incose.org/group/mbse-initiative/">INCOSE MBSE Initiative</a> for practitioner resources.</li>
 </ul>
-
-<div class="series-complete">
-  <div class="complete-label">Series Complete</div>
-  <h3>Congratulations!</h3>
-  <p>You have completed all 12 modules of the MBSE Series. You now have a solid foundation in model-based systems engineering &mdash; from fundamental concepts through organisational adoption to future trends.</p>
-  <p>Take what you have learned and apply it: start a pilot project, explore SysML v2, join the INCOSE community, and help shape the future of systems engineering.</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">Recording kit locker · Practice 12</div>
+<h2 id="case-title">Should build B enter the pilot?</h2>
+<p>An assistant reports complete coverage for build B. The team requires a matching test and a passing B result for each of three requirements before considering release. Check <code>R-TIME</code> for response delay, <code>R-KIT</code> for contents at READY and <code>R-HOLD</code> for suppression of automatic release during review. The model uses one selected verdict per test and build.</p>
+<form class="lab" id="lab" hidden data-lab="review">
+  <p>T-CLOCK, T-LAMP and T-KIT passed on B. T-HOLD passed on A. Change the contents link and simulate a new hold test. Your choices leave the original records intact.</p>
+  <label>Test for R-KIT<select name="kit"><option value="T-LAMP">T-LAMP · lamp colour</option><option value="T-KIT">T-KIT · kit contents</option><option value="">No link</option></select></label><label>T-HOLD on build B<select name="hold"><option value="none">No run</option><option value="FAIL">Failed</option><option value="PASS">Passed</option></select></label>
+  <div class="chart"></div>
+  <p role="status" aria-atomic="true"></p>
+  <button type="reset">Reset experiment</button>
+</form>
+<div class="problem">
+  <p><b>12.1</b>Separate link coverage from matching observations and applicable results. What decision do the original records support?</p>
+  <details><summary>Worked answer</summary>
+    <p>All three links resolve. The lamp test observes colour, leaving two matches. The hold test last passed on A, leaving only the timing check with a matching B pass. Defer the decision. A missing current result does not imply the behaviour has failed.</p>
+  </details>
 </div>
-
-  </main>
+<div class="problem">
+  <p><b>12.2</b>Correct the link to <code>T-KIT</code>. A fresh hold test on B detects an automatic release after referral and before resolution. What changes?</p>
+  <details><summary>Worked answer</summary>
+    <p>The existing B result for <code>T-KIT</code> now counts. All three properties match. Two tests pass on B. The third has moved from stale evidence to an observed failure. Keep the A record and add the B failure with the triggering event sequence. Block this release and investigate the defect.</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement;
-  pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});
-  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
-}
-window.addEventListener('scroll',activateNav,{passive:true});
-activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
+<div class="problem">
+  <p><b>12.3</b>Try an alternative scenario in which the B hold test passes. Write one limitation of the automated review and one follow-up before opening the service.</p>
+  <details><summary>Worked answer</summary>
+    <p>All three checks now pass the team’s screening rule. A mislabelled test could still call a lamp signal “kit contents”. Inspect the procedure and original observations, including the empty-case trial. Ask students to collect the kits and make a usable recording under realistic classroom conditions. Keep this scenario separate from the earlier failure record.</p>
+  </details>
+</div>
+<p>To reproduce the report offline, extract the <a href="mbse-code.zip" download>model and checker</a>. Run <code>python audit.py</code> with Python 3.10 or later. Follow <code>README.txt</code> to test alternative records in a copy. Compare your review with <a href="../requirements-engineering/module_07_EN.html">the acceptance review</a> and try <a href="../mde/module_05_EN.html">model validation in Epsilon</a>.</p>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="C" aria-labelledby="quiz-title">
+<h2 id="quiz-title">Check your understanding</h2>
+<fieldset><legend>An assistant proposes copying the A verdict into a new row labelled B. What should the reviewer do?</legend>
+<label><input type="radio" name="answer" value="A"><span>A. Accept because the test name matches</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. Remove the hold requirement from the report</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. Retain the A record and request evidence for B</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">Check answer</button><button type="reset">Try again</button></div>
+<div role="status"></div>
+<details><summary>Show explanation</summary><p><b>C.</b> Relabelling would break the connection between the result and the build actually observed. The rule asks for a B result. Dropping a requirement changes the agreed scope.</p></details>
+</form>
+<nav class="pager" aria-label="Continue studying">
+  <a rel="prev" href="MBSE_Module11_Practice_EN.html">← Building an MBSE practice</a>
+  <a rel="next" href="index.html">Course overview →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
 </body>
 </html>

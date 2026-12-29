@@ -1,0 +1,94 @@
+<!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBSE · 录音套件柜</title>
+<meta name="description" content="十二个 MBSE 模块共用的案例资料。根据规则和示例记录，判断现有证据能支持哪些结论。">
+<link rel="alternate" hreflang="en" href="case_EN.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="../series-landing.css">
+<link rel="stylesheet" href="overview.css">
+</head>
+<body>
+<nav class="series-nav" aria-label="教程导航"><a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a><a class="series-catalogue" href="index_ZH.html">MBSE 课程</a><a class="series-language" lang="en" hreflang="en" href="case_EN.html">English</a></nav>
+<main class="series-main case-file">
+<header class="series-hero">
+<h1>录音套件柜</h1>
+<p>十二个 MBSE 模块共用的案例资料。根据规则和示例记录，判断现有证据能支持哪些结论。</p>
+<div class="start"><a href="#rules">评审规则</a><a href="#trace">事件日志</a><a href="#audit">Python 实验</a><a href="#terms">术语表</a></div>
+</header>
+<section id="guide">
+<h2 id="scope">我们在评审什么？</h2>
+<p>教师希望每组学生都能在开课时录下清晰的声音。持有效预约的学生在有人值守的站点刷卡。终端显示 <strong>READY</strong> 和分配的柜位，或显示 <strong>REFER</strong> 并引导学生前往服务台。管理员可以处理转来的事项。本练习将套件柜、预约服务和服务台纳入系统边界，课堂本身在边界之外。</p>
+<p>以下三条本地规则用于试点前的初筛。此例包含 100 次尝试。<a href="../requirements-engineering/module_03_ZH.html#obligations">需求工程课程</a>讨论另一份按每批 20 次尝试评定的草案。应同时记录每条规则对应的样本范围和验收阈值。</p>
+<h2 id="rules">从需求到测试</h2>
+<div class="records">
+<article><h3><code>R-TIME</code> · 及时指引</h3>
+<p>每批 100 次已登记的尝试中，至少 95 次须在 2,000 毫秒内完整显示指引。从刷卡登记开始，到首次可以读到 READY 或 REFER 为止。恰好 2,000 毫秒算及时，缺失消息算超时。</p>
+<p><code>T-CLOCK</code> 使用同一时钟，按尝试编号配对时间戳。教学记录中，B 版的 100 次尝试有 97 次及时。若另外要求指引同时正确，还要<a href="MBSE_Module2_SELifecycle_ZH.html#practice">关联两项观测</a>。</p></article>
+<article><h3><code>R-KIT</code> · 指定的麦克风</h3>
+<p>每次显示 READY 时，分配的柜位内都必须有预约单指定的麦克风。<code>T-KIT</code> 在该时刻将实测序列号与预期值比较。B 版测试中，预约 18 要求 4 号柜位放置 M42，观察员记录的正是 M42。<code>T-LAMP</code> 记录到绿灯。</p>
+<p>两项测试各自都通过了，但只有一项观测了这里所需的属性。试试<a href="MBSE_Module1_WhatIsMBSE_ZH.html#practice">空盒反例</a>。单个用例通过还无法证明今后的每次领取都符合规则。</p></article>
+<article><h3><code>R-HOLD</code> · 人工复核</h3>
+<p>从进入复核到人工处理完成期间，系统不得为该预约发出自动放行命令。<code>T-HOLD</code> 在此期间观测命令接口。原文件包含一条 A 版通过记录。B 版更改了传递批准与超时事件的队列。</p>
+<p>在 B 版重放相同输入，保留 A 版记录。本练习把计时到期与批准送达视为有先后顺序的不同事件。<a href="MBSE_Module8_Harmony_ZH.html#lab">比较两种处理方式</a>。</p></article>
+</div>
+<h2 id="trace">用事件日志逐条检查规则</h2>
+<p>在 B 版台架测试中使用预约 23。以下事件均采用同一时钟，单位为毫秒。这是拟追加的一次试验，与原始下载记录分开。</p>
+<ol class="events">
+<li><code>0</code> 读卡器登记刷卡。</li>
+<li><code>1,800</code> 控制器超时，进入复核。</li>
+<li><code>1,930</code> 屏幕完整显示 REFER。</li>
+<li><code>2,040</code> 同一预约的批准到达。</li>
+<li><code>2,045</code> 监测器捕获自动放行命令。</li>
+<li><code>8,000</code> 管理员完成处理。</li>
+</ol>
+<details><summary>仅凭这条轨迹能判定哪些规则？</summary>
+<p>这次尝试中，指引显示及时。若将它作为新一批试验的第一次，剩余 99 次中至少还要有 94 次及时才能达标。由于没有出现 READY，这次试验并未考查柜内的麦克风是否正确。系统在 2,045 毫秒时发出命令，当时仍在复核中，因此该版本违反了 <code>R-HOLD</code>。如果监测器丢失数据，即便没有记录到命令也无法下结论。</p></details>
+<h2 id="audit">亲自检查模型</h2>
+<p>解压<a href="mbse-code.zip" download>实验包</a>，打开 <code>model.json</code>。每条需求通过 <code>checkedBy</code> 指向一项测试。每项测试用 <code>observes</code> 声明观测属性。运行记录给出测试编号、版本及判定结果。这个小文件只包含选定的摘要。实际评审还应附上日志、试验计划与操作规程。</p>
+<p>解压后进入相应目录，使用 Python 3.10 或更高版本运行以下命令。加上 <code>--zh</code> 即可切换到中文报告。</p>
+<pre><code>python audit.py
+python audit.py --zh
+python test_audit.py</code></pre>
+<p>先使用未经修改的导出文件。对三条需求依次检查测试是否存在、声明的观测属性是否与需求相符、属性相符的测试是否在 B 版通过。预期分别为 3/3、2/3 和 1/3。对每一行，找到首个未通过的检查，就能解释为什么后续统计没有计入这一行。</p>
+<p>在副本中，将 <code>R-KIT</code> 的链接改为 <code>T-KIT</code>。根据预约 23 的情况为 <code>T-HOLD</code> 添加一条 B 版结果。与<a href="MBSE_Module12_Future_ZH.html#lab">浏览器实验</a>对照，解释为什么只读取标签的工具无法发现误导性的标签。</p>
+<h2 id="terms">双语术语表</h2>
+<dl class="terms">
+<dt>Stakeholder need · 利益相关方需要</dt>
+<dd>服务相关方看重的结果，例如上课时能够录音。</dd>
+<dt>System requirement · 系统需求</dt>
+<dd>对系统约定的义务，包括适用条件和可观测的判据。</dd>
+<dt>System boundary · 系统边界</dt>
+<dd>区分研究对象与环境的界限。本例中服务台在边界内，课堂在边界外。</dd>
+<dt>Model element · 模型元素</dt>
+<dd>模型中可识别的对象，例如一条需求或一项测试。同一元素可以出现在不同视图中。</dd>
+<dt>Viewpoint · 视点</dt>
+<dd>用于处理一组关注点的约定，例如管理员报告应使用哪些字段和筛选规则。</dd>
+<dt>View · 视图</dt>
+<dd>按视点约定生成的表示。例如，某一时刻东侧服务台尚未解决的预约清单就是一个视图。</dd>
+<dt>Allocation · 分配</dt>
+<dd>对职责或资源的指派，例如让控制器负责判断是否允许放行。</dd>
+<dt>Guard · 守卫条件</dt>
+<dd>执行某项转移必须满足的条件。例如，只有在等待状态下，批准才能触发自动放行。</dd>
+<dt>Traceability · 可追溯性</dt>
+<dd>沿关联关系追查的能力，例如从服务需要经需求追溯到支撑该需求的观测记录。</dd>
+<dt>Baseline · 基线</dt>
+<dd>约定用于比较和变更控制的参考配置。评价候选方案时应保留原始记录。</dd>
+<dt>Verification · 验证</dt>
+<dd>用证据判定是否满足规定的需求。例如，检查复核期间发出的命令可以检验禁止自动放行的规则。</dd>
+<dt>Validation · 确认</dt>
+<dd>评价服务在实际情境中能否满足预期用途。例如，观察学生用领取的套件尝试录制一节课。</dd>
+<dt>Digital thread · 数字主线</dt>
+<dd>贯穿生命周期的关联关系，使评审人员可以沿不同版本、测试和结果追溯一项工程决策。</dd>
+</dl>
+</section>
+<p><a href="index_ZH.html#modules">返回课程目录</a></p>
+</main>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
+</body>
+</html>

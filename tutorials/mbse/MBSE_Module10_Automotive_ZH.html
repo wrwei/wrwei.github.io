@@ -1,168 +1,103 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MBSE 第10讲：汽车与工业4.0</title>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBSE · 模块 10 · 汽车系统与工业 4.0</title>
+<meta name="description" content="检查系统模型、实现数据和制造记录之间的接口。找出导入成功后仍可能存在的单位错误。">
+<link rel="alternate" hreflang="en" href="MBSE_Module10_Automotive_EN.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --navy:#1A2E4A;--blue:#2563EB;--sky:#0EA5E9;--sky-light:#DBEAFE;--sky-pale:#F0F9FF;
-  --slate:#475569;--muted:#94A3B8;--border:#E2E8F0;--bg:#FAFBFD;--white:#FFFFFF;
-  --green:#15803D;--green-bg:#F0FDF4;--orange:#C2410C;--orange-bg:#FFF7ED;
-  --red:#DC2626;--red-bg:#FEF2F2;--code-bg:#F1F5F9;--code-text:#0F172A;
-  --purple:#7E22CE;--purple-bg:#FDF4FF;
-  --font-display:'Fraunces',Georgia,serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono','Fira Code',monospace;
-  --sidebar-w:260px;--content-max:1000px;--transition:0.2s cubic-bezier(0.4,0,0.2,1);
-}
-html{scroll-behavior:smooth;font-size:16px}
-body{font-family:var(--font-body);background:var(--bg);color:var(--navy);line-height:1.7;min-height:100vh}
-#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));width:0%;z-index:1000;transition:width 0.1s linear;box-shadow:0 0 8px rgba(14,165,233,.5)}
-#topbar{position:sticky;top:0;z-index:100;background:rgba(250,251,253,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;padding:0 2rem;height:56px}
-#topbar .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--navy);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
-#topbar .brand span{color:var(--sky)}
-#topbar .sep{color:var(--border);font-size:1.2rem}
-#topbar .crumb{color:var(--slate);font-size:.85rem;font-weight:500}
-#topbar .module-dropdown{margin-left:auto;position:relative}
-#topbar .module-dropdown .badge{background:var(--sky-light);color:var(--blue);font-size:.75rem;font-weight:600;padding:.2rem .65rem .2rem .8rem;border-radius:999px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
-#topbar .module-dropdown .badge::after{content:'\25BE';font-size:.7rem}
-#topbar .module-dropdown .dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);min-width:260px;padding:.4rem;z-index:200}
-#topbar .module-dropdown.open .dropdown-menu{display:block}
-#topbar .module-dropdown .dropdown-menu a{display:block;padding:.5rem .75rem;border-radius:7px;font-size:.82rem;font-weight:500;color:var(--slate);text-decoration:none}
-#topbar .module-dropdown .dropdown-menu a:hover{background:var(--sky-pale);color:var(--blue)}
-#topbar .module-dropdown .dropdown-menu a.active{background:var(--sky-light);color:var(--blue);font-weight:600}
-#layout{display:flex;min-height:calc(100vh - 56px)}
-#sidebar{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:2rem 1.25rem 2rem 1.5rem;border-right:1px solid var(--border);background:var(--white);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#sidebar .sidebar-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
-#sidebar nav{display:flex;flex-direction:column;gap:2px}
-#sidebar nav a{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--slate);text-decoration:none;padding:.45rem .75rem;border-radius:8px;transition:var(--transition)}
-#sidebar nav a .num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--slate);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
-#sidebar nav a:hover{background:var(--sky-pale);color:var(--blue)}
-#sidebar nav a:hover .num{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active{background:var(--sky-light);color:var(--blue)}
-#sidebar nav a.active .num{background:var(--blue);color:white}
-#main{flex:1;padding:3rem 3rem 5rem;max-width:calc(var(--sidebar-w) + var(--content-max));min-width:0}
-.module-hero{margin-bottom:4rem;padding-bottom:3rem;border-bottom:1px solid var(--border)}
-.module-hero .series{font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.module-hero .series::before{content:'';display:block;width:24px;height:2px;background:var(--sky)}
-#main .module-eyebrow{display:none}
-#main .module-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:700;color:var(--navy);line-height:1.15;margin-bottom:1rem;letter-spacing:-.03em}
-#main .module-title em{color:var(--blue);font-style:normal}
-#main .module-lead{font-size:1.1rem;color:var(--slate);font-weight:300;max-width:560px;margin-bottom:2rem;line-height:1.65}
-.prereq{font-size:.88rem;color:var(--muted);margin-bottom:0}
-.prereq strong{color:var(--slate)}
-.section-anchor{display:block;height:80px;margin-top:-80px;visibility:hidden}
-.section-header{display:flex;align-items:center;gap:1rem;margin:3rem 0 1.75rem;padding-bottom:1rem;border-bottom:2px solid var(--sky-light)}
-.section-header .section-num{width:36px;height:36px;border-radius:10px;background:var(--navy);color:white;font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.section-header h2{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--navy);letter-spacing:-.02em}
-h3{font-size:1.05rem;font-weight:600;color:var(--blue);margin:2rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
-h3::before{content:'';display:block;width:3px;height:1em;background:var(--sky);border-radius:2px;flex-shrink:0}
-p{margin-bottom:1rem;color:var(--slate);font-size:.97rem}
-p strong{color:var(--navy)}
-ul,ol{margin:.5rem 0 1rem 1.5rem}
-li{margin-bottom:.35rem;color:var(--slate)}
-code{font-family:var(--font-mono);font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:4px;color:#0F172A}
-pre{background:var(--code-bg);border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border);font-family:var(--font-mono);font-size:.82rem;line-height:1.7;color:var(--code-text)}
-pre code{background:none;padding:0;font-size:.82rem;line-height:1.7;color:var(--code-text)}
-.callout{border-radius:10px;padding:1rem 1.25rem;margin:1.5rem 0;font-size:.92rem;border-left:4px solid}
-.callout.note{background:var(--sky-pale);border-color:var(--blue);color:var(--slate)}
-.callout.note .callout-label{color:var(--blue)}
-.callout.tip{background:var(--green-bg);border-color:var(--green);color:var(--slate)}
-.callout.tip .callout-label{color:var(--green)}
-.callout.analogy{background:var(--orange-bg);border-color:var(--orange);color:var(--slate)}
-.callout.analogy .callout-label{color:var(--orange)}
-.callout.pitfall{background:var(--red-bg);border-color:var(--red);color:var(--slate)}
-.callout.pitfall .callout-label{color:var(--red)}
-.callout-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
-.callout p{margin-bottom:.5rem;color:var(--slate);font-size:.92rem}
-.callout p:last-child{margin-bottom:0}
-.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{background:var(--navy);color:white;font-weight:600;text-align:left;padding:.65rem 1rem;font-size:.82rem}
-td{padding:.6rem 1rem;color:var(--slate);vertical-align:top;border-bottom:1px solid var(--border)}
-td:first-child{color:var(--navy);font-weight:500}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--sky-pale)}
-.caption{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin-top:.5rem;margin-bottom:1.5rem}
-.next-box{background:var(--sky-pale);border:1px solid var(--sky-light);border-radius:12px;padding:1.5rem 2rem;margin:3rem 0 0}
-.next-box .next-label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:.25rem}
-.next-box p{margin:0;font-weight:500;color:var(--navy)}
-@media(max-width:900px){#sidebar{display:none}#main{padding:2rem 1.5rem 4rem}#topbar{padding:0 1.25rem}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono&amp;display=swap">
+<link rel="stylesheet" href="lesson.css">
 <link rel="stylesheet" href="../lesson-layout.css">
+<script src="lesson.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">跳至正文</a>
 <div id="progress-bar"></div>
 <header id="topbar">
-  <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
-  <span class="sep">/</span>
-  <a href="index_ZH.html" class="crumb" style="text-decoration:none;">MBSE 系列</a>
-  <span class="sep">/</span>
-  <span class="crumb">第10讲</span>
-  <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">第 10 讲 / 共 12 讲</button>
-    <div class="dropdown-menu">
-      <a href="MBSE_Module1_WhatIsMBSE_ZH.html">1 &mdash; What is MBSE?</a>
-      <a href="MBSE_Module2_SELifecycle_ZH.html">2 &mdash; The SE Lifecycle</a>
-      <a href="MBSE_Module3_PillarLanguage_ZH.html">3 &mdash; The Modelling Language</a>
-      <a href="MBSE_Module4_PillarMethod_ZH.html">4 &mdash; The Modelling Method</a>
-      <a href="MBSE_Module5_PillarTool_ZH.html">5 &mdash; The Modelling Tool</a>
-      <a href="MBSE_Module6_OOSEM_ZH.html">6 &mdash; OOSEM</a>
-      <a href="MBSE_Module7_MagicGrid_ZH.html">7 &mdash; MagicGrid</a>
-      <a href="MBSE_Module8_Harmony_ZH.html">8 &mdash; IBM Harmony</a>
-      <a href="MBSE_Module9_AerospaceDef_ZH.html">9 &mdash; Aerospace &amp; Defence</a>
-      <a href="MBSE_Module10_Automotive_ZH.html" class="active">10 &mdash; Automotive &amp; Industry 4.0</a>
-      <a href="MBSE_Module11_Practice_ZH.html">11 &mdash; Building an MBSE Practice</a>
-      <a href="MBSE_Module12_Future_ZH.html">12 &mdash; The Future of MBSE</a>
-    </div>
-  </div>
-  <a href="MBSE_Module10_Automotive_EN.html" class="lang-switch" style="font-size:0.78rem;font-weight:500;color:var(--slate);text-decoration:none;border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:6px;margin-left:0.5rem;">EN</a>
+  <a class="brand series-brand" href="../../" lang="en">Ran <span>Wei</span></a>
+  <a href="index_ZH.html" class="crumb">MBSE</a>
+  <details id="moduleDropdown">
+    <summary>模块 10 / 12</summary>
+    <nav aria-label="全部模块">
+      <a href="MBSE_Module1_WhatIsMBSE_ZH.html"><span>01</span> 什么是 MBSE？</a>
+      <a href="MBSE_Module2_SELifecycle_ZH.html"><span>02</span> 系统工程生命周期</a>
+      <a href="MBSE_Module3_PillarLanguage_ZH.html"><span>03</span> 建模语言</a>
+      <a href="MBSE_Module4_PillarMethod_ZH.html"><span>04</span> 建模方法</a>
+      <a href="MBSE_Module5_PillarTool_ZH.html"><span>05</span> 建模工具</a>
+      <a href="MBSE_Module6_OOSEM_ZH.html"><span>06</span> OOSEM</a>
+      <a href="MBSE_Module7_MagicGrid_ZH.html"><span>07</span> MagicGrid</a>
+      <a href="MBSE_Module8_Harmony_ZH.html"><span>08</span> IBM Harmony</a>
+      <a href="MBSE_Module9_AerospaceDef_ZH.html"><span>09</span> 航空航天与国防</a>
+      <a href="MBSE_Module10_Automotive_ZH.html" aria-current="page"><span>10</span> 汽车系统与工业 4.0</a>
+      <a href="MBSE_Module11_Practice_ZH.html"><span>11</span> 建立 MBSE 实践</a>
+      <a href="MBSE_Module12_Future_ZH.html"><span>12</span> MBSE 的未来</a>
+    </nav>
+  </details>
+  <a class="lang-switch" lang="en" hreflang="en" href="MBSE_Module10_Automotive_EN.html">English</a>
 </header>
 <div id="layout">
-  <aside id="sidebar">
-    <div class="sidebar-label">目录</div>
-    <nav>
-      <a href="#s1"><span class="num">1</span>汽车MBSE全景</a>
-      <a href="#s2"><span class="num">2</span>标准与框架</a>
-      <a href="#s3"><span class="num">3</span>自动驾驶系统的MBSE</a>
-      <a href="#s4"><span class="num">4</span>工业4.0与数字孪生</a>
-      <a href="#s5"><span class="num">5</span>跨领域通用模式</a>
+<aside id="sidebar">
+  <div class="sidebar-label">目录</div>
+  <nav aria-label="本模块内容">
+    <a href="#s1"><span class="num">1</span>汽车行业的 MBSE 应用</a>
+    <a href="#s2"><span class="num">2</span>标准与框架</a>
+    <a href="#s3"><span class="num">3</span>自动驾驶系统的 MBSE</a>
+    <a href="#s4"><span class="num">4</span>工业 4.0 与数字孪生</a>
+    <a href="#s5"><span class="num">5</span>跨领域通用模式</a>
+    <a href="#practice"><span class="num">6</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">7</span>自测</a>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+<header class="module-hero">
+  <div class="series">MBSE · 模块 10</div>
+  <h1 class="module-title">汽车系统与工业 4.0</h1>
+  <p class="module-lead">检查系统模型、实现数据和制造记录之间的接口。找出导入成功后仍可能存在的单位错误。</p>
+  <div class="routes">
+    <a class="prereq" href="MBSE_Module9_AerospaceDef_ZH.html">预备知识 · 航空航天与国防</a>
+    <a class="case-link" href="case_ZH.html">案例资料</a>
+    <a href="#practice">套件柜练习</a>
+    <a href="../systems-engineering/study-path/zh/#models">学习路线</a>
+  </div>
+  <details class="local-contents">
+    <summary>目录</summary>
+    <nav aria-label="本模块内容">
+    <a href="#s1"><span class="num">1</span>汽车行业的 MBSE 应用</a>
+    <a href="#s2"><span class="num">2</span>标准与框架</a>
+    <a href="#s3"><span class="num">3</span>自动驾驶系统的 MBSE</a>
+    <a href="#s4"><span class="num">4</span>工业 4.0 与数字孪生</a>
+    <a href="#s5"><span class="num">5</span>跨领域通用模式</a>
+    <a href="#practice"><span class="num">6</span>套件柜练习</a>
+    <a href="#quiz"><span class="num">7</span>自测</a>
     </nav>
-  </aside>
-  <main id="main">
-    <div class="module-hero">
-      <div class="series">MBSE 系列 &mdash; Ran Wei</div>
-      <h1 class="module-title">第10讲：<em>汽车与工业4.0</em></h1>
-      <p class="module-lead">MBSE在汽车领域（ISO 26262、AUTOSAR、SOTIF）和智能制造中的应用 &mdash; 领域特定适配与数字孪生。</p>
-      <p class="prereq"><strong>前置知识：</strong>MBSE 第9讲</p>
-    </div>
-
-<!-- ───────────────────── 第1节 ───────────────────── -->
+  </details>
+</header>
 <span class="section-anchor" id="s1"></span>
 <div class="section-header">
   <span class="section-num">1</span>
-  <h2>汽车MBSE全景</h2>
+  <h2>汽车行业的 MBSE 应用</h2>
 </div>
 
-<p>汽车行业正经历百年来最剧烈的变革。三大趋势 &mdash; <strong>电气化</strong>、<strong>自动驾驶</strong>和<strong>软件定义汽车（SDV）</strong>&mdash; 正在汇聚，使现代汽车成为地球上最复杂的工程系统之一。这种复杂性正在推动OEM和一级供应商快速采纳MBSE。</p>
+<p>电气化、驾驶自动化和软件更新让不同供应商、不同产品版本之间产生了依赖。以虚构的高速公路驾驶功能为例。整车厂规定启用条件，供应商提供摄像头，软件团队解读信号。评审人如何判断哪些测试适用于某一辆车？</p>
 
-<h3>复杂度爆炸</h3>
-<p>一辆高端汽车目前可能包含<strong>超过100个电子控制单元（ECU）</strong>、超过<strong>1亿行软件代码</strong>、数千个在子系统之间流动的信号，以及数百个必须依据法规标准验证的安全相关功能。相比之下，一架现代商用飞机大约有1500万行代码。汽车已经成为<em>轮子上的计算机</em>。</p>
+<h3>复杂性来自哪里</h3>
+<p>假设有两版摄像头、三版电子控制单元（ECU）软件和两版地图，初步得到 <strong>2 × 3 × 2 = 12</strong> 种候选配置。无论用哪一版地图，旧摄像头都不兼容最新的 ECU 软件。排除这两种组合后，还剩 <strong>10</strong> 种。模型中要保留排除规则和理由。</p>
 
-<div class="callout note"><div class="callout-label">注意</div><p>汽车的软件内容大约每3至4年翻一番。一辆L4级自动驾驶汽车在包含传感器融合、规划和执行软件后，可能需要超过5亿行代码。在不使用基于模型的方法的情况下管理这种复杂性越来越不可行。</p></div>
+<div class="callout note"><div class="callout-label">注意</div><p>有 10 种配置，并不意味着做 10 项测试就够了。每种配置都可能遇到多种场景。反过来，如果证据表明版本差异不影响待证结论，一项结果也可能适用于多种配置。</p></div>
 
-<h3>传统方法为何失效</h3>
-<p>当一辆汽车只有少数几个ECU且交互简单时，基于文档的系统工程是可行的。如今，软件、电子和机械子系统之间交互的组合爆炸意味着：</p>
+<h3>让变更可追溯</h3>
+<p>发布报告可以描述一种配置。新一版 ECU 软件到来时，先用模型回答四个问题，再更新报告。</p>
 <ul>
-  <li><strong>需求文档</strong>长达数千页，交叉引用多到无法手动维护。</li>
-  <li><strong>接口规范</strong>随着软件通过OTA更新而频繁变化，使静态文档失效。</li>
-  <li><strong>安全分析</strong>（如FMEA、FTA）必须在每次架构变更时重新执行 &mdash; 这一手动过程无法跟上敏捷开发节奏。</li>
-  <li><strong>可追溯性</strong>从客户需求到测试结果横跨多个组织（OEM、一级供应商、二级供应商）和多种工具，使端到端覆盖分析几乎不可能。</li>
+  <li><strong>需求。</strong> 哪些功能和车型版本使用了变更的信号？</li>
+  <li><strong>接口。</strong> 无线更新（OTA）是否改变了信号的单位、有效范围、时序或含义？</li>
+  <li><strong>安全分析。</strong> 失效分析或故障树中有哪些假设需要重新评估？</li>
+  <li><strong>证据。</strong> 哪些供应商测试结果可以复用，哪些测试必须重做，由谁认可这项决定？</li>
 </ul>
-<p>MBSE通过用<strong>单一事实来源</strong>取代静态文档来应对这些挑战 &mdash; 一个结构化的、可查询的系统模型，使架构、需求、安全分析和测试覆盖保持同步。</p>
+<p>维护<strong>有版本记录的配置清单</strong>，关联适用的需求、接口与测试结果。为跨供应商的每条链接指定维护人。查询只能发现其规则和元素范围内的缺失链接。</p>
 
 <!-- ───────────────────── 第2节 ───────────────────── -->
 <span class="section-anchor" id="s2"></span>
@@ -171,110 +106,110 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>标准与框架</h2>
 </div>
 
-<p>汽车领域已经发展出丰富的标准生态系统，规范系统的设计、验证和认证方式。MBSE并不取代这些标准 &mdash; 它提供了一种结构化的方式来<em>一致地、可追溯地实施</em>这些标准。</p>
+<p>安全标准、平台规范和建模语言各有用途。先界定相关项及其预期用途，再记录项目适用的版本、活动和评审人需要的证据。</p>
 
 <h3>ISO 26262 &mdash; 功能安全</h3>
-<p><strong>ISO 26262</strong>是道路车辆功能安全的国际标准。它定义了<strong>汽车安全完整性等级（ASIL）</strong>分类 &mdash; 从ASIL A（最低）到ASIL D（最高） &mdash; 决定了开发和验证活动的严格程度。MBSE对ISO 26262的支持包括：</p>
+<p><a href="https://www.iso.org/standard/68385.html">ISO 26262-3:2018</a> 涵盖概念阶段，包括针对安全相关电气或电子系统故障行为的危害分析与风险评估。<a href="https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/13183-safety_management_electric_070518_v2b_tag.pdf#page=22">美国国家公路交通安全管理局的一项评估</a>展示了如何根据严重度、暴露概率和可控性对危害事件分级。<strong>汽车安全完整性等级（ASIL）</strong>分为 A 至 D 级，D 级要求最严格。评为 QM 时按质量管理要求处理。分级依据是危害事件，不能只看传感器类型。</p>
 <ul>
-  <li>在架构模型中直接进行<strong>ASIL分解</strong> &mdash; 将安全需求分配给冗余子系统。</li>
-  <li>维护从危害、安全目标、功能安全需求、技术安全需求，到设计元素和测试用例的可追溯链接。</li>
-  <li>通过从模型关系自动生成论证结构（如GSN），实现<strong>安全案例构建</strong>的自动化。</li>
+  <li><strong>分解。</strong> <a href="https://www.iso.org/standard/68391.html">ISO 26262-9:2018</a> 涉及安全需求分解和相关失效分析。两条路径若共用电源，就要建模分析单一原因如何同时影响两者。评估两条路径是否具备足够的独立性。仅凭增加冗余，不能降低所分配的 ASIL 等级。</li>
+  <li><strong>追溯。</strong> 将危害事件关联到安全目标、功能安全需求、技术安全需求、设计元素、验证用例和验证结果。</li>
+  <li><strong>安全论证。</strong> 依据模型链接为每项主张收集证据，审查独立性假设、未解决的问题以及由证据推出结论的理由。</li>
 </ul>
 
 <h3>AUTOSAR &mdash; 软件架构</h3>
-<p><strong>AUTOSAR</strong>（AUTomotive Open System ARchitecture）标准化了ECU的软件架构。AUTOSAR Classic为深度嵌入式实时系统提供分层架构，而AUTOSAR Adaptive则支持自动驾驶所需的高性能计算平台。MBSE模型可以映射到AUTOSAR组件定义，实现自动代码生成和配置。</p>
+<p><a href="https://www.autosar.org/standards/classic-platform">AUTOSAR Classic</a> 将微控制器上运行的软件分为应用软件、运行时环境和基础软件。<a href="https://www.autosar.org/standards/adaptive-platform">AUTOSAR Adaptive</a> 支持高性能平台上的面向服务的应用。把系统功能追溯到实现它的组件或服务。能否生成配置与代码取决于工具链、映射规则和平台版本。</p>
 
 <h3>SOTIF / ISO 21448 &mdash; 预期功能安全</h3>
-<p><strong>ISO 21448（SOTIF）</strong>解决的是另一类安全问题：系统按设计运行，但由于传感器、算法或运行条件的<em>局限性</em>而仍然产生危害。这对自动驾驶车辆至关重要 &mdash; 例如，雷达传感器在某些天气条件下可能无法检测到静止物体。MBSE通过系统地建模<strong>运行设计域（ODD）</strong>和触发条件来提供帮助。</p>
+<p><a href="https://www.iso.org/standard/77490.html">ISO 21448:2022</a> 关注因功能不足引发的风险，包括规格定义的缺漏及性能局限，也考虑可合理预见的误用。例如，一种情况是故障导致摄像头信号中断，另一种是摄像头完好却在眩光下漏检车道线。即使元件没有失效，后一种情况也需要分析预期功能的局限。</p>
 
 <h3>EAST-ADL &mdash; 架构描述语言</h3>
-<p><strong>EAST-ADL</strong>是汽车系统的领域特定架构描述语言。它提供的抽象层（车辆级、分析级、设计级、实现级）与MBSE实践自然对应。EAST-ADL模型可以与SysML和AUTOSAR模型集成，弥合系统工程和软件工程之间的鸿沟。</p>
+<p><a href="https://east-adl.info/Specification.html">EAST-ADL</a> 在整车、分析和设计层描述汽车架构，实现层可使用 AUTOSAR。关联模型时，应检查映射后是否保留了信号类型、时序约束和变型信息。</p>
 
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0">
 <table>
-<thead><tr><th>标准</th><th>关注点</th><th>MBSE如何帮助</th></tr></thead>
+<thead><tr><th>参考规范</th><th>关注点</th><th>模型评审时要问的问题</th></tr></thead>
 <tbody>
-<tr><td>ISO 26262</td><td>功能安全（ASIL A&ndash;D）</td><td>可追溯的安全分解；自动化安全案例生成；架构变更时的影响分析</td></tr>
-<tr><td>AUTOSAR</td><td>软件架构（Classic与Adaptive）</td><td>将系统级功能映射到AUTOSAR软件组件；从模型生成配置文件</td></tr>
-<tr><td>ISO 21448（SOTIF）</td><td>预期功能安全</td><td>系统化ODD建模；触发条件分析；场景覆盖跟踪</td></tr>
-<tr><td>EAST-ADL</td><td>架构描述语言</td><td>与MBSE抽象层对齐的多级架构视图；桥接SysML与AUTOSAR</td></tr>
+<tr><td>ISO 26262</td><td>功能安全（ASIL A&ndash;D）</td><td>哪项验证结果覆盖了修改后的安全需求？</td></tr>
+<tr><td>AUTOSAR</td><td>软件架构（Classic与Adaptive）</td><td>哪些组件依赖这个版本的服务？</td></tr>
+<tr><td>ISO 21448（SOTIF）</td><td>预期功能安全</td><td>哪些场景测试了眩光导致的性能局限？</td></tr>
+<tr><td>EAST-ADL</td><td>架构描述语言</td><td>设计层的功能在哪里实现？</td></tr>
 </tbody>
-<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表1 &mdash; 关键汽车标准与MBSE集成点</caption>
+<caption style="caption-side:bottom;font-size:.8rem;color:var(--muted);padding:.5rem;text-align:center">表 1 — 汽车领域规范与模型评审</caption>
 </table>
 </div>
 
-<div class="callout tip"><div class="callout-label">建议</div><p>在汽车组织中启动MBSE时，建议从<strong>ISO 26262可追溯性</strong>入手 &mdash; 这是审计员已经要求提供结构化证据的领域。围绕安全案例构建系统模型，可以立即获得可审计的投资回报。</p></div>
+<div class="callout tip"><div class="callout-label">建议</div><p>从一个有变更的信号入手。请独立评审人仅依据已发布的模型和证据还原变更的影响，记录缺失的链接、耗时和版本冲突。</p></div>
 
 <!-- ───────────────────── 第3节 ───────────────────── -->
 <span class="section-anchor" id="s3"></span>
 <div class="section-header">
   <span class="section-num">3</span>
-  <h2>自动驾驶系统的MBSE</h2>
+  <h2>自动驾驶系统的 MBSE</h2>
 </div>
 
-<p>自动驾驶推动着系统工程的边界。系统必须感知世界、做出决策并采取行动 &mdash; 所有这些都在毫秒级内完成，面对本质上无限多样的驾驶场景。MBSE提供了所需的严谨性，以定义、界定和验证自动驾驶系统应该做什么和不应该做什么。</p>
+<p>针对这个虚构的高速公路驾驶功能，分别回答三个问题。系统何时可以启用？启用后必须执行哪些任务？条件发生变化或无法再判断时，系统应如何处理？</p>
 
 <h3>运行设计域（ODD）建模</h3>
-<p><strong>ODD</strong>定义了自动驾驶系统设计运行的特定条件，包括道路类型、速度范围、天气条件、时间段、地理边界和交通密度。在系统模型中显式建模ODD，确保每个利益相关者对系统运行边界有精确、无歧义的共识。</p>
+<p><strong>运行设计域（ODD）</strong>描述某项功能设计时所针对的运行条件。<a href="https://www.iso.org/standard/78952.html">ISO 34503:2023</a> 给出了描述这些条件的分类体系。<a href="https://saemobilus.sae.org/standards/j3016_202609-taxonomy-definitions-terms-related-driving-automation-systems-road-motor-vehicles">SAE J3016</a> 的驾驶自动化分级涉及系统与人的职责。启用 <a href="https://www.nhtsa.gov/technology-innovation/automated-vehicles-safety">3 级自动化</a>功能后，系统执行全部动态驾驶任务。准备接管的用户需能察觉介入请求及相关故障并作出响应。</p>
 
-<p><strong>示例 &mdash; L3级高速公路自动驾驶ODD：</strong></p>
+<p>虚构的 3 级高速公路驾驶功能的 ODD 示例。须同时满足以下五项条件。</p>
 <ul>
-  <li><strong>道路类型：</strong>每个方向至少两车道的分隔公路，车道标线清晰。</li>
-  <li><strong>速度范围：</strong>0&ndash;130 km/h（交通拥堵辅助在0 km/h以上激活，高速辅助最高130 km/h）。</li>
-  <li><strong>天气条件：</strong>干燥或小雨；大雨、雪、雾（能见度&lt;100米）或结冰路面时不激活。</li>
-  <li><strong>时间段：</strong>全天候，前提是车道标线可被检测。</li>
-  <li><strong>地理范围：</strong>具有高精地图覆盖的已测绘高速公路路段。</li>
+  <li><strong>道路。</strong> 出入口受控、双向分隔、每个方向至少两条车道的高速公路，车道标线清晰。</li>
+  <li><strong>车速。</strong> 30–90 km/h，含两个端点。</li>
+  <li><strong>天气和路面。</strong> 无降水、路面干燥、能见度至少 200 m。</li>
+  <li><strong>光照。</strong> 日间自然光。</li>
+  <li><strong>位置。</strong> 处于已批准的地图版本覆盖的路段。</li>
 </ul>
 
-<div class="callout analogy"><div class="callout-label">类比</div><p>想象一位驾校教练给学员分配练习路线。教练不会说"随便开"，而是仔细定义学员<em>被允许驾驶的范围</em>："仅限居民区街道，限速50，白天，干燥天气，不上高速。"ODD正是如此 &mdash; 对自动驾驶系统被允许运行的地点和条件的正式定义。随着系统证明其能力，ODD可以逐步扩展，就像教练逐渐允许学员上高速一样。</p></div>
+<div class="callout analogy"><div class="callout-label">边界条件</div><p>示例限值不能用作上路许可的依据。还需规定如何测量能见度、定义日间光照、处理过期或不确定的观测数据。针对即将到达边界和意外离开运行设计域两种情况，分别规定过渡要求，包括用户未介入时的响应。</p></div>
 
 <h3>基于场景的测试</h3>
-<p>自动驾驶系统不能仅靠在公共道路上行驶数十亿公里来验证。工程师需要定义<strong>场景</strong> &mdash; 系统必须处理的情境的抽象描述（例如"高速行驶时另一车辆切入"）。MBSE可以实现：</p>
+<p><a href="https://www.iso.org/standard/78951.html">ISO 34502:2022</a> 描述了在出入口受控的高速公路上开展基于场景的安全评价的框架。其他车辆切入等动态场景可用 <a href="https://www.asam.net/standards/detail/openscenario-xml/">ASAM OpenSCENARIO XML</a> 表示。先从更简单的运行设计域判定逻辑入手。</p>
 <ul>
-  <li>与ODD参数链接的<strong>场景目录</strong>，确保完整覆盖。</li>
-  <li>从模型约束生成的<strong>参数变化</strong>（速度、距离、角度）。</li>
-  <li>从每个场景到其验证的安全需求的<strong>可追溯性</strong>。</li>
+  <li><strong>测试输入。</strong> 将 29、30、90、91 km/h 四种车速分别与 199、200 m 两种能见度组合。假设测量精确，其他条件均满足。</li>
+  <li><strong>预期结果。</strong> 8 个用例中只有 2 个在运行设计域内，均为能见度 200 m，车速分别为 30 和 90 km/h。</li>
+  <li><strong>局限。</strong> 将结果关联到判定逻辑的相应版本。这些用例测试的是选定阈值，无法说明有车辆切入时的转向表现。</li>
 </ul>
 
 <h3>传感器与执行器架构建模</h3>
-<p>自动驾驶车辆通常组合使用摄像头、激光雷达、毫米波雷达、超声波传感器和GNSS接收器。MBSE模型捕获传感器布局、视野覆盖、融合架构和降级模式，使工程师能够在确定硬件方案之前，分析传感器套件是否为每种ODD条件提供了足够的冗余和覆盖。</p>
+<p>从摄像头的观测数据出发，沿感知与控制链路追溯到转向执行器。记录视场、延迟、数据时效和降级模式。视场重叠的两台摄像头可能同时受眩光影响，仅靠布置图无法证明两路覆盖相互独立。</p>
 
 <!-- ───────────────────── 第4节 ───────────────────── -->
 <span class="section-anchor" id="s4"></span>
 <div class="section-header">
   <span class="section-num">4</span>
-  <h2>工业4.0与数字孪生</h2>
+  <h2>工业 4.0 与数字孪生</h2>
 </div>
 
-<p>工业4.0将<strong>工厂视为一个系统</strong>。正如MBSE可以建模汽车的架构，它同样可以建模整条生产线 &mdash; 机器人、输送带、检测工位、人工操作员，以及协调它们的控制逻辑。目标是相同的：管理复杂性、确保安全、支持变更。</p>
+<p>把<strong>工厂视为系统</strong>，为生产线上的设备、输送带、检测工位、人员和控制逻辑建模。产品变更可能需要同时修改多个工位及其验收准则。</p>
 
-<h3>生产线设计中的MBSE</h3>
-<p>现代汽车装配工厂是一个<strong>信息物理系统（CPS）</strong>：物理机器与软件控制器、网络基础设施和数据分析紧密耦合。MBSE的帮助包括：</p>
+<h3>生产线设计中的 MBSE</h3>
+<p>物理设备与联网控制器紧密耦合的装配线是一种<strong>信息物理系统（CPS）</strong>。团队可用 MBSE 完成以下工作。</p>
 <ul>
-  <li>将<strong>物理布局</strong>（工位、输送带、缓冲区）建模为系统架构。</li>
-  <li>定义机器人、PLC、MES（制造执行系统）和ERP系统之间的<strong>接口</strong>。</li>
-  <li>将<strong>节拍时间和产能需求</strong>作为可仿真的约束进行规约。</li>
-  <li>捕获<strong>安全区域</strong>和人机协作边界。</li>
+  <li>在系统架构中表示工位、输送带和缓冲区的<strong>物理布局</strong>。</li>
+  <li>定义机器人、可编程逻辑控制器（PLC）、制造执行系统（MES）与企业资源计划（ERP）系统之间的<strong>接口</strong>。</li>
+  <li>使用经过校准、考虑停机和排队的过程仿真，检查<strong>周期时间和吞吐量</strong>是否达到要求。</li>
+  <li>记录<strong>安全区域</strong>和人机协作边界。</li>
 </ul>
 
 <h3>从工程模型到数字孪生</h3>
-<p><strong>数字孪生</strong>是物理资产或过程的运行时副本，通过传感器数据持续更新。它与MBSE的联系是直接的：在设计阶段创建的工程模型成为运营阶段数字孪生的<em>蓝图</em>。</p>
+<p>根据 <a href="https://nvlpubs.nist.gov/nistpubs/ams/NIST.AMS.400-2.pdf#page=8">NIST 对 ISO 23247 框架的解读</a>，制造业中的<strong>数字孪生</strong>针对特定用途表征可观测的制造要素，并与该要素保持同步。设计模型可以提供结构和标识符。团队还要连接实际安装的设备，约定更新频率和精度要求。</p>
 <ul>
-  <li><strong>设计时模型（MBSE）：</strong>定义生产线的结构、行为、需求和约束。</li>
-  <li><strong>运行时数字孪生：</strong>用实时数据实例化模型 &mdash; 实际节拍时间、传感器读数、故障状态 &mdash; 实现监控、预测和优化。</li>
+  <li><strong>设计模型。</strong> 定义生产线的结构、行为、需求和约束。</li>
+  <li><strong>运行阶段的数字孪生。</strong> 将工位标识符绑定到实际设备。为观测数据标注时间戳，对照实际记录与预测的周期时间和故障情况。</li>
 </ul>
 
-<div class="callout tip"><div class="callout-label">建议</div><p>把MBSE模型想象成<strong>蓝图</strong>，数字孪生想象成<strong>活的建筑</strong>。蓝图定义了应该建造什么；数字孪生反映了实际发生的情况。当出现偏差时 &mdash; 例如，机器人手臂的实际节拍时间超过建模的节拍时间 &mdash; 数字孪生会发出警报，工程师参考MBSE模型来诊断根本原因并规划修正措施。</p></div>
+<div class="callout tip"><div class="callout-label">建议</div><p>假设控制器报告的周期为 1.5 s，导入程序要求的单位却是毫秒。直接导入数值 1.5，就会得到 1.5 ms，正确值应为 <strong>1,500 ms</strong>。文件可以导入成功，记录下来的时长却只有实际值的 千分之一（缩小了 1,000 倍）。诊断工艺问题前，先检查单位、数据时效、事件顺序和设备标识。</p></div>
 
 <h3>示例：智能工厂装配线</h3>
-<p>以电动汽车电池包装配线为例：</p>
+<p>以一条简化的虚构电池包装配线为例。它有四个工位。</p>
 <ul>
-  <li><strong>工位1 &mdash; 电芯分选：</strong>来料电芯按容量和内阻进行测试和分选。机器人拾取电芯并放入模组托盘。</li>
-  <li><strong>工位2 &mdash; 模组装配：</strong>电芯被焊接成模组。视觉系统实时检测焊接质量。</li>
-  <li><strong>工位3 &mdash; 电池包集成：</strong>模组安装到电池壳体中，由点胶机器人涂覆导热界面材料。</li>
-  <li><strong>工位4 &mdash; 下线测试：</strong>组装完成的电池包进行电气测试、密封测试和功能验证。</li>
+  <li><strong>工位 1 — 电芯分选。</strong> 按容量和内阻对来料电芯分选。机器人将电芯放入模组托盘。</li>
+  <li><strong>工位 2 — 模组装配。</strong> 将电芯连接成模组，视觉系统筛查可见焊接缺陷。</li>
+  <li><strong>工位 3 — 电池包集成。</strong> 将模组装入电池壳体，由点胶机器人涂覆导热界面材料。</li>
+  <li><strong>工位 4 — 下线测试。</strong> 对组装好的电池包进行电气、密封和功能测试。</li>
 </ul>
-<p>该产线的MBSE模型会将每个工位定义为具有端口（物料输入、物料输出、控制信号、质量数据）、行为模型（节拍时间、故障模式）和需求（产能、良率、安全性）的子系统。数字孪生将镜像这一结构，用实时传感器数据填充它，以实时跟踪OEE（整体设备效率）。</p>
+<p>只看<strong>工位 4</strong>。先定义统计时段及开机、停机和一次验收合格的判定事件。<a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=919754#page=11">设备综合效率（OEE）</a>等于时间开动率 × 性能开动率 × 合格品率。理想周期为每包 1 分钟。计划生产 60 分钟，实际运行 54 分钟，共测试 45 个电池包，一次通过 42 个。OEE = (54/60) × (45 × 1/54) × (42/45) = <strong>70%</strong>。这是单个工位的指标，整线吞吐量还取决于其他工位和缓冲区。</p>
 
 <!-- ───────────────────── 第5节 ───────────────────── -->
 <span class="section-anchor" id="s5"></span>
@@ -283,42 +218,62 @@ tbody tr:hover{background:var(--sky-pale)}
   <h2>跨领域通用模式</h2>
 </div>
 
-<p>汽车和制造业看似领域特定，但这里使用的许多MBSE模式<strong>与航空航天、医疗设备、轨道交通和能源领域共通</strong>。识别这些模式有助于组织构建可复用的MBSE框架，而不是在每个领域从零开始。</p>
+<p>将汽车和工厂示例与模块 9 的航空航天示例对照。可以酌情复用分析问题和证据结构，但要分别核实各行业的要求和术语。</p>
 
 <h3>跨领域的共享模式</h3>
 <ul>
-  <li><strong>安全分析集成：</strong>无论是ISO 26262（汽车）、ARP4754A（航空航天）还是IEC 62278（轨道交通），模式都相同 &mdash; 将危害链接到安全需求，通过架构进行分解，追溯到验证证据。</li>
-  <li><strong>架构权衡：</strong>集中式vs.分布式计算、冗余策略、功率/重量/成本优化 &mdash; 这些权衡模式在每个安全关键领域都反复出现。</li>
-  <li><strong>全生命周期管理：</strong>从概念到设计、生产、运行和退役，对随系统演化的模型的需求是普遍的。</li>
-  <li><strong>供应商集成：</strong>多级供应链需要共享接口模型和基于合同的设计 &mdash; 这一模式在汽车、航空航天和国防领域都很常见。</li>
+  <li><strong>安全分析。</strong> 评审人能否从危害追溯到需求、设计决策和验证证据？不能直接把汽车领域的 ASIL 等同于其他行业的保证等级。</li>
+  <li><strong>架构权衡。</strong> 针对明确的延迟、功耗、质量和成本预算，比较集中式与分布式控制。</li>
+  <li><strong>生命周期管理。</strong> 哪些基线分别描述系统的设计状态、交付状态和维护后的状态？</li>
+  <li><strong>供应商集成。</strong> 约定接口定义、版本标识和各方可以共享的证据。</li>
 </ul>
 
-<div class="callout note"><div class="callout-label">注意</div><p>MBSE社区的趋势是走向<strong>领域无关的工具链</strong>。SysML v2、Capella以及基于Eclipse构建的MBSE框架等工具被设计为跨行业使用。领域特定内容（安全标准、架构模式、库组件）作为层叠加在共享的建模基础之上。这意味着在一个领域学到的技能和方法可以很容易地迁移到另一个领域。</p></div>
+<div class="callout note"><div class="callout-label">注意</div><p><a href="https://www.omg.org/spec/SysML/2.0/About-SysML">SysML v2</a> 是建模语言。<a href="https://mbse-capella.org/arcadia">Capella</a> 是支持 Arcadia 方法的工具。迁移建模方法时，要检查目标语言与工具支持哪些概念、哪些映射会损失信息、还需补充哪些领域规则。</p></div>
 
-<h3>即将到来的融合</h3>
-<p>随着汽车变得软件定义、工厂变得信息物理化，"产品工程"和"生产工程"的边界正在模糊。MBSE是跨越两者的通用语言 &mdash; 从车辆系统模型到工厂数字孪生，从设计时分析到运行时监控。现在投资MBSE能力的组织，正在构建一个将服务于跨领域、跨产品生命周期的基础。</p>
-
-<a href="MBSE_Module11_Practice_ZH.html" style="text-decoration:none;color:inherit;display:block"><div class="next-box"><div class="next-label">下一讲</div><p>第11讲 &mdash; 工具与生态系统 &mdash; MBSE工具链、互操作性标准，以及构建集成建模环境。</p></div></a>
-  </main>
+<h3>连接产品与生产</h3>
+<p>电池包设计变更后，从设计版本追溯到工位 4 适用的测试定义与验收记录。数字孪生即使报告了 70% 的 OEE，如果缺少电池包和测试的版本信息，也无法说明采用的测试是否正确。</p>
+<span class="section-anchor" id="practice"></span>
+<section class="workshop" aria-labelledby="case-title">
+<div class="series">录音套件柜 · 练习 10</div>
+<h2 id="case-title">计时值跨越供应商边界</h2>
+<p>工厂为套件柜控制器配置参数。服务模型中存储的上限为 2,000 毫秒。供应商 A 的计时单位为每个节拍 10 毫秒，供应商 B 为每个节拍 8 毫秒。计时器从零开始，经过设定的节拍数后到期。计算时忽略启动延迟和时钟误差。</p>
+<div class="problem">
+  <p><b>10.1</b>分别计算两种控制器的设定值。若 B 原样收到 A 的整数值，会发生什么？</p>
+  <details><summary>参考解答</summary>
+    <p>A 需要 2,000 ÷ 10 = 200 个节拍，B 需要 2,000 ÷ 8 = 250 个节拍。直接把 200 写入 B 就是 1,600 毫秒。计时器提前 400 毫秒到期，可能使更多学生被转到服务台。</p>
+  </details>
 </div>
-<script>
-const pb=document.getElementById('progress-bar');
-window.addEventListener('scroll',()=>{
-  const h=document.documentElement;
-  pb.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-});
-const links=[...document.querySelectorAll('#sidebar nav a')];
-const sections=[...document.querySelectorAll('.section-anchor')];
-function activateNav(){
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)cur=s.id;});
-  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
-}
-window.addEventListener('scroll',activateNav,{passive:true});
-activateNav();
-</script>
-<footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
-  <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>
-</footer>
+<div class="problem">
+  <p><b>10.2</b>第三种计时器的节拍为 12 毫秒。转换时如何处理上限？</p>
+  <details><summary>参考解答</summary>
+    <p>若唯一约束是在 2,000 毫秒内到期，就向下取整到 166 个节拍，即 1,992 毫秒。取 167 个节拍则为 2,004 毫秒。若同时禁止提前到期，这个计时器就无法表示精确值，发布前须提交评审解决冲突。</p>
+  </details>
+</div>
+<div class="problem">
+  <p><b>10.3</b>制造记录应包含什么？设好计时器就能保证在上限内显示指引吗？</p>
+  <details><summary>参考解答</summary>
+    <p>按序列号记录控制器变型、固件、节拍时长、转换规则、写入值和回读结果。另做端到端测试，计入分派和渲染时间。若计时器耗尽全部预算，这些活动可能使指引显示超时。</p>
+  </details>
+</div>
+</section>
+<span class="section-anchor" id="quiz"></span>
+<form class="quiz" data-key="B" aria-labelledby="quiz-title">
+<h2 id="quiz-title">自测</h2>
+<fieldset><legend>哪个字段能揭示整数 200 的含义？</legend>
+<label><input type="radio" name="answer" value="A"><span>A. 导出文件名</span></label>
+<label><input type="radio" name="answer" value="B"><span>B. 目标配置中每个节拍表示的时长</span></label>
+<label><input type="radio" name="answer" value="C"><span>C. 导入记录数</span></label>
+</fieldset>
+<div class="actions" hidden><button type="submit">检查答案</button><button type="reset">重新作答</button></div>
+<div role="status"></div>
+<details><summary>查看解析</summary><p><b>B.</b> 将计数乘以节拍时长才能换算为实际时间。文件名和记录数都没有定义这个换算关系。</p></details>
+</form>
+<nav class="pager" aria-label="继续学习">
+  <a rel="prev" href="MBSE_Module9_AerospaceDef_ZH.html">← 航空航天与国防</a>
+  <a rel="next" href="MBSE_Module11_Practice_ZH.html">建立 MBSE 实践 →</a>
+</nav>
+</main>
+</div>
+<footer class="series-footer">© Ran Wei · 采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可</footer>
 </body>
 </html>
