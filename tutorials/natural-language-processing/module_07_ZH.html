@@ -1,0 +1,252 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目：服务台要不要遮住地名？ · 自然语言处理</title>
+  <meta name="description" content="露天草坪的英文名 Open Lawn 会干扰问路与开放时间的分类。用十条新消息比较两个完整系统。即使意图选对了，错误的高亮也可能让工作人员查错地点。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="natural-language-processing" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">自然语言处理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>植物园服务台该标出哪几个字？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>怎样分词才能标出地名？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>游客想看地图还是开放时间？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>把地名写成标签序列<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>寻找最优的合法地名标签序列<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>平均分掩盖了哪些错误？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：服务台要不要遮住地名？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">自然语言处理速查表</a><a href="glossary_ZH.html">自然语言处理术语表</a><a href="mistakes_ZH.html">自然语言处理中的常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">先约定试用条件，再看消息</span></a><a href="#systems"><span class="num">2</span><span class="side-t">固定两种方案</span></a><a href="#test"><span class="num">3</span><span class="side-t">打开测试表</span></a><a href="#run"><span class="num">4</span><span class="side-t">只改变送入分类器的文本</span></a><a href="#decision"><span class="num">5</span><span class="side-t">写下决定与修正后的测试</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">自然语言处理速查表</a><a href="glossary_ZH.html">自然语言处理术语表</a><a href="mistakes_ZH.html">自然语言处理中的常见错误</a><a href="natural-language-processing-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">自然语言处理 · 错误分析与系统集成</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目：服务台要不要遮住地名？</h1>
+  <p class="module-lead">露天草坪的英文名 Open Lawn 会干扰问路与开放时间的分类。用十条新消息比较两个完整系统。即使意图选对了，错误的高亮也可能让工作人员查错地点。</p><div class="hero-chips"><span class="chip chip-time">85 分钟</span><span class="chip chip-needs">开始之前 模块 1 至 6 的线索计数、原文跨度与错误分析</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把地名识别器接到意图分类器，预测时不用参考跨度</li><li>统计放弃推荐卡片带来的复核工作量</li><li>说明试用失败的原因，设计独立复测</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先约定试用条件，再看消息</h2></div>
+<p>植物园服务台需要一条包含<strong>起点、终点和意图</strong>的建议。工作人员会按高亮文字查找相应的地点卡片。每条试用问题都只提到一个地名，只有一种意图。若系统不给建议，工作人员就从头人工处理，记为复核。只要给出的建议有一项不对，就算一次完整错误。</p>
+<p>在查看结果之前，服务台规定<strong>每种语言</strong>的五条问题中至少要给出四条建议，而且整批<strong>不能有错误建议</strong>。这些虚构的试用标准分别约束工作量和正确性。全部转人工虽然不会给错建议，却无法满足工作量要求。</p>
+<span class="section-anchor" id="systems"></span>
+<div class="section-header"><span class="section-num">2</span><h2>固定两种方案</h2></div>
+<p>两套系统共用一份<strong>地名词典</strong>，记录已知地点的名字。词典包括 <code>Tea Garden</code>、<code>Pine Hall</code>、<code>Open Lawn</code> 及对应的中文名 <code>茶园</code>、<code>松厅</code>、<code>露天草坪</code>。在原文中按所列大小写直接匹配。英文名两端都不能紧贴其他 ASCII 字母，中文名允许紧邻其他字。使用不重叠匹配，结果必须恰好一处，否则转人工复核。用这个简单的提取器，可以单独考察改变分类器输入的影响。</p>
+<p><strong>原文方案</strong>把整个问题交给<a href="module_03_ZH.html#fit">线索分类器</a>。<strong>遮盖方案</strong>复制一份问题，把预测出的地名替换成一个空格，再送入分类器。两者都保留原始偏移量用于显示。分类打平时都转人工复核。两种方案在预测时都不能读取参考答案。</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">3</span><h2>打开测试表</h2></div>
+<p>这里的编号只在本次试用内有效，合并记录时还要保存批次编号。运行实验前，先为每行写下预测的跨度和类别，或注明转人工复核。按语言提交两套结果、发生变化的编号和有理由的决定。以下新句子用来探查已知的失败情形。它们与开发样例共用词汇和句式，无法据此确定系统面对任意游客消息时的表现。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>消息</th>
+<th>参考地名</th>
+<th>意图</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Where exactly is Open Lawn?</td>
+<td>Open Lawn</td>
+<td>LOC</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Is Open Lawn open today?</td>
+<td>Open Lawn</td>
+<td>HRS</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Map of Tea Garden</td>
+<td>Tea Garden</td>
+<td>LOC</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>When is Pine Hall open?</td>
+<td>Pine Hall</td>
+<td>HRS</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Tea Garden Annex hours?</td>
+<td>Tea Garden Annex</td>
+<td>HRS</td>
+</tr>
+<tr>
+<td>Z1</td>
+<td>请问茶园在哪？</td>
+<td>茶园</td>
+<td>LOC</td>
+</tr>
+<tr>
+<td>Z2</td>
+<td>松厅今天几点开门？</td>
+<td>松厅</td>
+<td>HRS</td>
+</tr>
+<tr>
+<td>Z3</td>
+<td>露天草坪在哪？</td>
+<td>露天草坪</td>
+<td>LOC</td>
+</tr>
+<tr>
+<td>Z4</td>
+<td>请问松厅何时关门？</td>
+<td>松厅</td>
+<td>HRS</td>
+</tr>
+<tr>
+<td>Z5</td>
+<td>露天草坪几点开放？</td>
+<td>露天草坪</td>
+<td>HRS</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="run"></span>
+<div class="section-header"><span class="section-num">4</span><h2>只改变送入分类器的文本</h2></div>
+<p>两个类别的先验相同，每个线索概率的分母也都是十。对每条消息，两个得分都有公因子 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mo>−</mo><mi>m</mi></mrow></msup><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">10^{-m}\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight">m</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 是该输入保留的线索数。只比较平滑后分子的乘积即可。若换数据重新拟合，这些因子未必还能消去。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">把参考答案留在预测函数之外</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import re
+from math import prod
+
+places = re.compile(
+    r&quot;(?&lt;![A-Za-z])(?:Tea Garden|Pine Hall|Open Lawn)(?![A-Za-z])&quot;
+    r&quot;|茶园|松厅|露天草坪&quot;
+)
+loc = {&quot;where&quot;: 1, &quot;map&quot;: 1, &quot;在哪&quot;: 2}
+hrs = {&quot;hours&quot;: 1, &quot;open&quot;: 1, &quot;几点&quot;: 2}
+
+def predict(text, mask):
+    matches = list(places.finditer(text))
+    if len(matches) != 1:
+        return None
+    i, j = matches[0].span()
+    view = text[:i]+&quot; &quot;+text[j:] if mask else text
+    features = [t for t in re.findall(&quot;[a-z]+|在哪|几点&quot;, view.casefold())
+                if t in loc or t in hrs]
+    a, b = (prod(row.get(t, 0)+1 for t in features) for row in (loc, hrs))
+    if a == b:
+        return None
+    return i, j, &quot;LOC&quot; if a &gt; b else &quot;HRS&quot;
+
+cases = {
+    &quot;E1&quot;: (&quot;Where exactly is Open Lawn?&quot;, (17,26,&quot;LOC&quot;)),
+    &quot;E2&quot;: (&quot;Is Open Lawn open today?&quot;, (3,12,&quot;HRS&quot;)),
+    &quot;E3&quot;: (&quot;Map of Tea Garden&quot;, (7,17,&quot;LOC&quot;)),
+    &quot;E4&quot;: (&quot;When is Pine Hall open?&quot;, (8,17,&quot;HRS&quot;)),
+    &quot;E5&quot;: (&quot;Tea Garden Annex hours?&quot;, (0,16,&quot;HRS&quot;)),
+    &quot;Z1&quot;: (&quot;请问茶园在哪？&quot;, (2,4,&quot;LOC&quot;)),
+    &quot;Z2&quot;: (&quot;松厅今天几点开门？&quot;, (0,2,&quot;HRS&quot;)),
+    &quot;Z3&quot;: (&quot;露天草坪在哪？&quot;, (0,4,&quot;LOC&quot;)),
+    &quot;Z4&quot;: (&quot;请问松厅何时关门？&quot;, (2,4,&quot;HRS&quot;)),
+    &quot;Z5&quot;: (&quot;露天草坪几点开放？&quot;, (0,4,&quot;HRS&quot;)),
+}
+
+def audit(mask):
+    offered = {&quot;E&quot;: 0, &quot;Z&quot;: 0}
+    reviews, errors = [], []
+    for key, (text, gold) in cases.items():
+        result = predict(text, mask)
+        if result is None:
+            reviews.append(key)
+            continue
+        offered[key[0]] += 1
+        if result != gold:
+            errors.append((key, result))
+    passed = min(offered.values()) &gt;= 4 and not errors
+    print(offered, reviews, errors, passed)
+
+audit(False)
+audit(True)
+assert predict(&quot;Where is Tea Garden or Pine Hall?&quot;, True) is None
+assert predict(&quot;Hours?&quot;, True) is None">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> re
+<span class="py-kw">from</span> math <span class="py-kw">import</span> prod
+
+places = re.<span class="py-fn">compile</span>(
+    <span class="py-str">r&quot;(?&lt;![A-Za-z])(?:Tea Garden|Pine Hall|Open Lawn)(?![A-Za-z])&quot;</span>
+    <span class="py-str">r&quot;|茶园|松厅|露天草坪&quot;</span>
+)
+loc = {<span class="py-str">&quot;where&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;map&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;在哪&quot;</span>: <span class="py-num">2</span>}
+hrs = {<span class="py-str">&quot;hours&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;open&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;几点&quot;</span>: <span class="py-num">2</span>}
+
+<span class="py-kw">def</span> <span class="py-def">predict</span>(text, mask):
+    matches = <span class="py-bi">list</span>(places.<span class="py-fn">finditer</span>(text))
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(matches) != <span class="py-num">1</span>:
+        <span class="py-kw">return</span> <span class="py-kw">None</span>
+    i, j = matches[<span class="py-num">0</span>].<span class="py-fn">span</span>()
+    view = text[:i]+<span class="py-str">&quot; &quot;</span>+text[j:] <span class="py-kw">if</span> mask <span class="py-kw">else</span> text
+    features = [t <span class="py-kw">for</span> t <span class="py-kw">in</span> re.<span class="py-fn">findall</span>(<span class="py-str">&quot;[a-z]+|在哪|几点&quot;</span>, view.<span class="py-fn">casefold</span>())
+                <span class="py-kw">if</span> t <span class="py-kw">in</span> loc <span class="py-kw">or</span> t <span class="py-kw">in</span> hrs]
+    a, b = (<span class="py-fn">prod</span>(row.<span class="py-fn">get</span>(t, <span class="py-num">0</span>)+<span class="py-num">1</span> <span class="py-kw">for</span> t <span class="py-kw">in</span> features) <span class="py-kw">for</span> row <span class="py-kw">in</span> (loc, hrs))
+    <span class="py-kw">if</span> a == b:
+        <span class="py-kw">return</span> <span class="py-kw">None</span>
+    <span class="py-kw">return</span> i, j, <span class="py-str">&quot;LOC&quot;</span> <span class="py-kw">if</span> a &gt; b <span class="py-kw">else</span> <span class="py-str">&quot;HRS&quot;</span>
+
+cases = {
+    <span class="py-str">&quot;E1&quot;</span>: (<span class="py-str">&quot;Where exactly is Open Lawn?&quot;</span>, (<span class="py-num">17</span>,<span class="py-num">26</span>,<span class="py-str">&quot;LOC&quot;</span>)),
+    <span class="py-str">&quot;E2&quot;</span>: (<span class="py-str">&quot;Is Open Lawn open today?&quot;</span>, (<span class="py-num">3</span>,<span class="py-num">12</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+    <span class="py-str">&quot;E3&quot;</span>: (<span class="py-str">&quot;Map of Tea Garden&quot;</span>, (<span class="py-num">7</span>,<span class="py-num">17</span>,<span class="py-str">&quot;LOC&quot;</span>)),
+    <span class="py-str">&quot;E4&quot;</span>: (<span class="py-str">&quot;When is Pine Hall open?&quot;</span>, (<span class="py-num">8</span>,<span class="py-num">17</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+    <span class="py-str">&quot;E5&quot;</span>: (<span class="py-str">&quot;Tea Garden Annex hours?&quot;</span>, (<span class="py-num">0</span>,<span class="py-num">16</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+    <span class="py-str">&quot;Z1&quot;</span>: (<span class="py-str">&quot;请问茶园在哪？&quot;</span>, (<span class="py-num">2</span>,<span class="py-num">4</span>,<span class="py-str">&quot;LOC&quot;</span>)),
+    <span class="py-str">&quot;Z2&quot;</span>: (<span class="py-str">&quot;松厅今天几点开门？&quot;</span>, (<span class="py-num">0</span>,<span class="py-num">2</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+    <span class="py-str">&quot;Z3&quot;</span>: (<span class="py-str">&quot;露天草坪在哪？&quot;</span>, (<span class="py-num">0</span>,<span class="py-num">4</span>,<span class="py-str">&quot;LOC&quot;</span>)),
+    <span class="py-str">&quot;Z4&quot;</span>: (<span class="py-str">&quot;请问松厅何时关门？&quot;</span>, (<span class="py-num">2</span>,<span class="py-num">4</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+    <span class="py-str">&quot;Z5&quot;</span>: (<span class="py-str">&quot;露天草坪几点开放？&quot;</span>, (<span class="py-num">0</span>,<span class="py-num">4</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+}
+
+<span class="py-kw">def</span> <span class="py-def">audit</span>(mask):
+    offered = {<span class="py-str">&quot;E&quot;</span>: <span class="py-num">0</span>, <span class="py-str">&quot;Z&quot;</span>: <span class="py-num">0</span>}
+    reviews, errors = [], []
+    <span class="py-kw">for</span> key, (text, gold) <span class="py-kw">in</span> cases.<span class="py-fn">items</span>():
+        result = <span class="py-fn">predict</span>(text, mask)
+        <span class="py-kw">if</span> result <span class="py-kw">is</span> <span class="py-kw">None</span>:
+            reviews.<span class="py-fn">append</span>(key)
+            <span class="py-kw">continue</span>
+        offered[key[<span class="py-num">0</span>]] += <span class="py-num">1</span>
+        <span class="py-kw">if</span> result != gold:
+            errors.<span class="py-fn">append</span>((key, result))
+    passed = <span class="py-bi">min</span>(offered.<span class="py-fn">values</span>()) &gt;= <span class="py-num">4</span> <span class="py-kw">and</span> <span class="py-kw">not</span> errors
+    <span class="py-bi">print</span>(offered, reviews, errors, passed)
+
+<span class="py-fn">audit</span>(<span class="py-kw">False</span>)
+<span class="py-fn">audit</span>(<span class="py-kw">True</span>)
+<span class="py-kw">assert</span> <span class="py-fn">predict</span>(<span class="py-str">&quot;Where is Tea Garden or Pine Hall?&quot;</span>, <span class="py-kw">True</span>) <span class="py-kw">is</span> <span class="py-kw">None</span>
+<span class="py-kw">assert</span> <span class="py-fn">predict</span>(<span class="py-str">&quot;Hours?&quot;</span>, <span class="py-kw">True</span>) <span class="py-kw">is</span> <span class="py-kw">None</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>{'E': 4, 'Z': 4} ['E1', 'Z4'] [('E5', (0, 10, 'HRS'))] False
+{'E': 5, 'Z': 4} ['Z4'] [('E5', (0, 10, 'HRS'))] False</code></pre></div>
+<p>各列依次是按语言统计的建议数、复核编号、错误建议及其预测值和总体决定。第一行用原文。只有 E1 发生变化。在这一行遮盖地名去掉了误导性的开放时间线索，E2 则仍保留地名后的线索词 <code>open</code>。Z4 使用了词表外的 <code>何时</code>，两个系统都按约定在打平时停止猜测。</p>
+</div>
+<span class="section-anchor" id="decision"></span>
+<div class="section-header"><span class="section-num">5</span><h2>写下决定与修正后的测试</h2></div>
+<p>原文方案给出八条建议，七条正确。遮盖方案给出九条，八条正确。两者都满足工作量要求，却都没有通过试用。E5 指的是词典中缺少的另一处地点。两套系统都给出了较短的名字和正确的意图。若只检查已答问题的意图，就会漏掉这次失败。</p>
+<p>请目录维护人员核实全名。把它放在同一起点的短名称之前，重新测试带后缀和不带后缀的情况。保留这批数据做回归测试。下一轮试用前先固定新规则，收集新问题，把同一请求的各种改写归为一组，每组只分配到开发集或测试集的一边。加入新地名、混合文字和涉及两个地方的消息。<a href="https://aclanthology.org/2020.acl-main.442/" target="_blank" rel="noopener">CheckList 论文</a>介绍了针对具体语言行为的测试方法。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">核查两处 open</span></div>
+<p>对 E2，遮盖前后线索模型分别给开放时间类多大的概率？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>该线索出现两次，赔率为四比一，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi mathvariant="normal">/</mi><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">4/5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4/5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>只剩一次时赔率为二比一，概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2/3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>得分改变了，标签却不变。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">报告两个不同的分母</span></div>
+<p>遮盖方案给出的建议有多少正确？全部消息中有多少得到了正确建议？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>正确建议八条，共给出九条，问题共十条。两个比例为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi mathvariant="normal">/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">8/9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8/9</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi mathvariant="normal">/</mi><mn>10</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">8/10\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8/10</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>把复核算成功会高估第二项。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">遇到未知后缀时转人工</span></div>
+<p>假设遮盖方案现在对 E5 不给建议，其他结果都不变。重放时能过关吗？能仅凭这一点批准变更吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两种语言都只给出四条建议，错误为零。重放通过。由于这条规则是根据已知失败设计的，仍需新一轮试用。要纳入合法地名后跟普通名词的情况，检查新增规则造成多少不必要的复核。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>遮盖方案返回哪套偏移量？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">缩短后的分类器输入中的位置</button></li><li><button type="button" class="quiz-opt" data-i="1">原始问题中的位置</button></li><li><button type="button" class="quiz-opt" data-i="2">词典中的字节位置</button></li></ol><div class="quiz-expl" hidden>只有分类器读取遮盖的副本。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪种错误导致两个系统都没通过？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">E5 只识别出部分地名</button></li><li><button type="button" class="quiz-opt" data-i="1">中文建议数过少</button></li><li><button type="button" class="quiz-opt" data-i="2">遮盖后 E1 意图错误</button></li></ol><div class="quiz-expl" hidden>少了后缀会让工作人员查到另一处地点的卡片。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>重新划分数据时，哪些样例应留在同一边？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有中文问题</button></li><li><button type="button" class="quiz-opt" data-i="1">只有预测错误的样例</button></li><li><button type="button" class="quiz-opt" data-i="2">同一个请求的各种改写</button></li></ol><div class="quiz-expl" hidden>两边都有近似副本会让泛化能力难以评估。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">平均分掩盖了哪些错误？</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

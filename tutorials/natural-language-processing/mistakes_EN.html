@@ -1,0 +1,41 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes in language processing · Natural Language Processing</title>
+  <meta name="description" content="Keep the raw failing message. Reproduce the earliest stage where the intended answer became unavailable, then test the next stage with that input corrected.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="natural-language-processing" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Natural Language Processing</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What exactly should the garden desk highlight?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which word boundaries let us mark the name?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Does the visitor want a map or opening times?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Turn place names into a sequence of labels<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Find the best legal name sequence<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which mistakes disappear in an average?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the desk hide a place name?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Natural language processing reference sheet</a><a href="glossary_EN.html">Natural language processing glossary</a><a href="mistakes_EN.html">Common mistakes in language processing</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#offset"><span class="num">1</span><span class="side-t">The name looks right but the highlight starts late</span></a><a href="#cut"><span class="num">2</span><span class="side-t">The place is in the dictionary but still goes missing</span></a><a href="#counts"><span class="num">3</span><span class="side-t">Every extra example adds just one count</span></a><a href="#tags"><span class="num">4</span><span class="side-t">Fix the first illegal tag and stop</span></a><a href="#score"><span class="num">5</span><span class="side-t">The name was right somewhere in the batch</span></a><a href="#oracle"><span class="num">6</span><span class="side-t">The classifier works perfectly when we hide names</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Natural language processing reference sheet</a><a href="glossary_EN.html">Natural language processing glossary</a><a href="mistakes_EN.html">Common mistakes in language processing</a><a href="natural-language-processing-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Natural Language Processing · Reference</div>
+  <h1 class="module-title">Common mistakes in language processing</h1>
+  <p class="module-lead">Keep the raw failing message. Reproduce the earliest stage where the intended answer became unavailable, then test the next stage with that input corrected.</p></div>
+  <div class="content"><span class="section-anchor" id="offset"></span>
+<div class="section-header"><span class="section-num">1</span><h2>The name looks right but the highlight starts late</h2></div>
+<p>Inspect the unit and the source version together. In the <a href="module_01_EN.html#compare">café message</a> the name starts at code point 2 and UTF-8 byte 5. A composed accent moves the later Chinese question by one code point. Compare exact substrings before applying any display transformations. Include both spellings in the test set.</p>
+<span class="section-anchor" id="cut"></span>
+<div class="section-header"><span class="section-num">2</span><h2>The place is in the dictionary but still goes missing</h2></div>
+<p>Print the selected token offsets. The dictionary can offer both <code>茶园</code> and <code>茶园门</code> while <a href="module_02_EN.html#paths">longest match</a> selects only the latter. A whole-token tagger then has no way to stop at 2. Try the same tagger with a split at the reference boundary. Record this diagnostic result separately from the score on the original input.</p>
+<span class="section-anchor" id="counts"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Every extra example adds just one count</h2></div>
+<p>A message containing <code>open</code> twice adds one message to the prior count and two cue occurrences to the class distribution. Increase the occurrence denominator by two when the vocabulary is fixed. Recalculate the class prior too. Recheck the <a href="module_07_EN.html#run">project shortcut</a> after such a change.</p>
+<span class="section-anchor" id="tags"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Fix the first illegal tag and stop</h2></div>
+<p>In the <a href="module_05_EN.html#trace">label experiment</a>, turning the middle continuation into a start gives a legal seven-point path. Changing the previous tag instead earns nine. A second test should check that the highest-scoring legal sequence agrees with the actual name. The best path only settles the optimisation problem.</p>
+<span class="section-anchor" id="score"></span>
+<div class="section-header"><span class="section-num">5</span><h2>The name was right somewhere in the batch</h2></div>
+<p>Store the message ID with each pair of offsets. A correct <code>茶园</code> in one message cannot cover the miss in another. If a predicted name misses only one endpoint, count one missed reference and one extra prediction in the <a href="module_06_EN.html#ledger">mention audit</a>. A separate overlap diagnostic can help explain near misses.</p>
+<span class="section-anchor" id="oracle"></span>
+<div class="section-header"><span class="section-num">6</span><h2>The classifier works perfectly when we hide names</h2></div>
+<p>Record whether the mask came from a reference or a prediction. A reference mask tests the classifier under ideal extraction. To assess the desk’s full workload, run the actual extractor, check both fields of the task and report the number sent to review. Keep renamed versions of a question in the same data split so the evaluation does not reward memorised templates.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Natural Language Processing</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

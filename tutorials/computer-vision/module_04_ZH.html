@@ -1,0 +1,154 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>一张掩膜里有几块拼片？ · 计算机视觉</title>
+  <meta name="description" content="掩膜与所有玻璃像素完全吻合。一套计数程序说有三块拼片，另一套却说只有两块。找出把两块连起来却不改变总面积的那一步。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="computer-vision" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">计算机视觉</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>照片中的拼片在哪里？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>缩略图里消失了什么？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>哪些像素属于玻璃拼片？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>一张掩膜里有几块拼片？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用滑动窗口寻找重复拼片<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>两个框、两块拼片，为什么还有漏检？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——工坊能相信清点结果吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">计算机视觉速查表</a><a href="glossary_ZH.html">计算机视觉术语表</a><a href="mistakes_ZH.html">计算机视觉流程中的常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#neighbours"><span class="num">1</span><span class="side-t">先规定怎样才算相邻</span></a><a href="#experiment"><span class="num">2</span><span class="side-t">试用最小面积门槛</span></a><a href="#fill"><span class="num">3</span><span class="side-t">每次扩展一个区域</span></a><a href="#measure"><span class="num">4</span><span class="side-t">一个区域是否对应一个物体？</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">计算机视觉速查表</a><a href="glossary_ZH.html">计算机视觉术语表</a><a href="mistakes_ZH.html">计算机视觉流程中的常见错误</a><a href="computer-vision-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">计算机视觉 · 从像素到独立物体</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>一张掩膜里有几块拼片？</h1>
+  <p class="module-lead">掩膜与所有玻璃像素完全吻合。一套计数程序说有三块拼片，另一套却说只有两块。找出把两块连起来却不改变总面积的那一步。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 模块 3 的工作垫和参考掩膜</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>从邻接规则得到连通分量</li><li>移除小分量，测量保留的区域</li><li>说明何时可以用一个连通区域代表一个物体</li></ul></section>
+  <div class="content"><span class="section-anchor" id="neighbours"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先规定怎样才算相邻</h2></div>
+<p>回到<a href="module_03_ZH.html#scene">工作垫</a>。阈值为 6 时，掩膜含有三个正方形和一个孤立的亮斑。把每个被选中的像素当作图的顶点，相邻时就在两点间连边。若沿这些边只经过选中的像素就能从一处走到另一处，两处就<strong>连通</strong>。一个<strong>连通分量</strong>是彼此连通且无法再扩大的像素集合。每个被选中的像素恰好属于一个分量。</p>
+<p><strong>4 邻接</strong>允许跨过公共边，<strong>8 邻接</strong>还允许跨过公共角点。设两个不同像素的坐标差为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi mathvariant="normal">Δ</mi><mi>x</mi><mo separator="true">,</mo><mi mathvariant="normal">Δ</mi><mi>y</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(\Delta x,\Delta y)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">Δ</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>第一种规则要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">∣</mo><mi mathvariant="normal">Δ</mi><mi>x</mi><mo stretchy="false">∣</mo><mo>+</mo><mo stretchy="false">∣</mo><mi mathvariant="normal">Δ</mi><mi>y</mi><mo stretchy="false">∣</mo><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">\lvert\Delta x\rvert+\lvert\Delta y\rvert=1\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∣</span><span class="mord">Δ</span><span class="mord mathnormal">x</span><span class="mclose">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∣</span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>第二种要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">∣</mo><mi mathvariant="normal">Δ</mi><mi>x</mi><mo stretchy="false">∣</mo><mo separator="true">,</mo><mo stretchy="false">∣</mo><mi mathvariant="normal">Δ</mi><mi>y</mi><mo stretchy="false">∣</mo><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\max(\lvert\Delta x\rvert,\lvert\Delta y\rvert)=1\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(∣</span><span class="mord">Δ</span><span class="mord mathnormal">x</span><span class="mclose">∣</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">∣</span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">∣)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span><a href="https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.label" target="_blank" rel="noopener">scikit-image 连通标记示例</a>展示了这两种二维邻接方式。</p>
+<p>拼片 B 在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>5</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(5,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span> 有一个像素，拼片 C 在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>6</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(6,3)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span> 有一个像素。按第二种规则，两者相邻。每个正方形内部都已连通，增加这一条边就能将八个像素全部连起来。更换邻接规则可以合并分量。在同一张图里只加边不可能拆开分量，因为原有的路径都还在。</p>
+<span class="section-anchor" id="experiment"></span>
+<div class="section-header"><span class="section-num">2</span><h2>试用最小面积门槛</h2></div>
+<p>先标完所有连通分量，再删掉像素数小于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> 的分量。这个门槛体现了工坊对最小待计拼片的尺寸假设。逐行从上到下、每行从左到右扫描，按首次遇到保留分量的顺序给它们分配字母。设置改变时字母也可能改变，固定的是参考标注的位置。</p>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="mosaic-masks"></div><div class="widget-caption">
+<p>先用阈值 6、最小面积 2 和共边邻接。切换到 8 邻接，同时观察区域数与交并比。再回到 4 邻接，把阈值降到 5。把最小面积调到 1，再升回 2。两处误选的背景像素中，哪一处消失了？</p>
+</div></div>
+<p>初始设置下，面积筛选去掉了亮斑。允许共角邻接后，其余像素全部保留，但 B 和 C 连在了一起。在阈值 5、共边邻接的设置下，反光又会把 A 和 B 连起来。提高面积门槛能删掉整个小区域，却无法只删掉大区域内部的连接像素，同时保留其余部分。</p>
+<span class="section-anchor" id="fill"></span>
+<div class="section-header"><span class="section-num">3</span><h2>每次扩展一个区域</h2></div>
+<p>从第一个未访问的前景像素出发，每遇到一个新的相邻前景像素，就立即标为已访问并压入栈中，等候继续探索。每个像素只入栈一次。栈为空时，若还有路径能从起点通往未发现的像素，就必定经过一条循环已经检查过的边，这与未发现该像素矛盾。因此，这个区域恰好包含从起点能到达的所有像素。再从下一个未访问的像素开始。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">追踪阈值和邻接方式的四种组合</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="image = ['111111117','199588111','199188111',
+         '111111661','111111661','111111111']
+
+def regions(rows, level, neighbours, minimum):
+    steps = [(1,0), (0,1), (-1,0), (0,-1)]
+    if neighbours == 8:
+        steps += [(1,1), (1,-1), (-1,1), (-1,-1)]
+    unseen = {(x,y) for y,row in enumerate(rows)
+              for x,v in enumerate(row) if int(v) &gt;= level}
+    for y,row in enumerate(rows):
+        for x in range(len(row)):
+            start = (x,y)
+            if start not in unseen:
+                continue
+            unseen.remove(start)
+            cells, stack = {start}, [start]
+            while stack:
+                a,b = stack.pop()
+                for dx,dy in steps:
+                    p = a+dx,b+dy
+                    if p in unseen:
+                        unseen.remove(p)
+                        cells.add(p)
+                        stack.append(p)
+            if len(cells) &gt;= minimum:
+                yield cells
+    assert not unseen
+
+def box(cells):
+    xs,ys = zip(*cells)
+    return min(xs),min(ys),max(xs)+1,max(ys)+1
+
+for level in (6,5):
+    for neighbours in (4,8):
+        parts = list(regions(image,level,neighbours,2))
+        print(level, neighbours, [len(c) for c in parts])
+        print([box(c) for c in parts])
+        assert sum(map(len,parts)) == len(set().union(*parts))">复制</button></div><pre class="pycode-body"><code>image = [<span class="py-str">'111111117'</span>,<span class="py-str">'199588111'</span>,<span class="py-str">'199188111'</span>,
+         <span class="py-str">'111111661'</span>,<span class="py-str">'111111661'</span>,<span class="py-str">'111111111'</span>]
+
+<span class="py-kw">def</span> <span class="py-def">regions</span>(rows, level, neighbours, minimum):
+    steps = [(<span class="py-num">1</span>,<span class="py-num">0</span>), (<span class="py-num">0</span>,<span class="py-num">1</span>), (-<span class="py-num">1</span>,<span class="py-num">0</span>), (<span class="py-num">0</span>,-<span class="py-num">1</span>)]
+    <span class="py-kw">if</span> neighbours == <span class="py-num">8</span>:
+        steps += [(<span class="py-num">1</span>,<span class="py-num">1</span>), (<span class="py-num">1</span>,-<span class="py-num">1</span>), (-<span class="py-num">1</span>,<span class="py-num">1</span>), (-<span class="py-num">1</span>,-<span class="py-num">1</span>)]
+    unseen = {(x,y) <span class="py-kw">for</span> y,row <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(rows)
+              <span class="py-kw">for</span> x,v <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(row) <span class="py-kw">if</span> <span class="py-bi">int</span>(v) &gt;= level}
+    <span class="py-kw">for</span> y,row <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(rows):
+        <span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(row)):
+            start = (x,y)
+            <span class="py-kw">if</span> start <span class="py-kw">not</span> <span class="py-kw">in</span> unseen:
+                <span class="py-kw">continue</span>
+            unseen.<span class="py-fn">remove</span>(start)
+            cells, stack = {start}, [start]
+            <span class="py-kw">while</span> stack:
+                a,b = stack.<span class="py-fn">pop</span>()
+                <span class="py-kw">for</span> dx,dy <span class="py-kw">in</span> steps:
+                    p = a+dx,b+dy
+                    <span class="py-kw">if</span> p <span class="py-kw">in</span> unseen:
+                        unseen.<span class="py-fn">remove</span>(p)
+                        cells.<span class="py-fn">add</span>(p)
+                        stack.<span class="py-fn">append</span>(p)
+            <span class="py-kw">if</span> <span class="py-bi">len</span>(cells) &gt;= minimum:
+                <span class="py-kw">yield</span> cells
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> unseen
+
+<span class="py-kw">def</span> <span class="py-def">box</span>(cells):
+    xs,ys = <span class="py-bi">zip</span>(*cells)
+    <span class="py-kw">return</span> <span class="py-bi">min</span>(xs),<span class="py-bi">min</span>(ys),<span class="py-bi">max</span>(xs)+<span class="py-num">1</span>,<span class="py-bi">max</span>(ys)+<span class="py-num">1</span>
+
+<span class="py-kw">for</span> level <span class="py-kw">in</span> (<span class="py-num">6</span>,<span class="py-num">5</span>):
+    <span class="py-kw">for</span> neighbours <span class="py-kw">in</span> (<span class="py-num">4</span>,<span class="py-num">8</span>):
+        parts = <span class="py-bi">list</span>(<span class="py-fn">regions</span>(image,level,neighbours,<span class="py-num">2</span>))
+        <span class="py-bi">print</span>(level, neighbours, [<span class="py-bi">len</span>(c) <span class="py-kw">for</span> c <span class="py-kw">in</span> parts])
+        <span class="py-bi">print</span>([<span class="py-fn">box</span>(c) <span class="py-kw">for</span> c <span class="py-kw">in</span> parts])
+        <span class="py-kw">assert</span> <span class="py-bi">sum</span>(<span class="py-bi">map</span>(len,parts)) == <span class="py-bi">len</span>(<span class="py-bi">set</span>().<span class="py-fn">union</span>(*parts))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>6 4 [4, 4, 4]
+[(1, 1, 3, 3), (4, 1, 6, 3), (6, 3, 8, 5)]
+6 8 [4, 8]
+[(1, 1, 3, 3), (4, 1, 8, 5)]
+5 4 [9, 4]
+[(1, 1, 6, 3), (6, 3, 8, 5)]
+5 8 [13]
+[(1, 1, 8, 5)]</code></pre></div>
+<p>每种设置下，程序先打印面积，再打印紧致外接框。每个像素都贡献完整的一格宽和高，因此两个上界都要加一。断言检查像素没有重复计数。邻居数有固定上限、集合操作平均花费常数时间时，扫描图像和遍历选中像素的总工作量与像素数成正比。</p>
+</div>
+<span class="section-anchor" id="measure"></span>
+<div class="section-header"><span class="section-num">4</span><h2>一个区域是否对应一个物体？</h2></div>
+<p>B 和 C 合并后共有八个像素，紧致外接框却覆盖十六个像素。若把整个框都算作玻璃，面积就会翻倍。反过来，两块共边的长方形拼片可能与一个更大的长方形具有相同轮廓。仅靠掩膜无法区分这两种摆法。<strong>实例分割</strong>要求每个物体有单独的掩膜。若根据摆放方式可以合理假定拼片相互分离，连通分量就能提供候选实例。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">追踪对角线上的一步</span></div>
+<p>对选中的像素 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>5</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(5,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>6</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(6,3)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>分别计算两种邻接判据。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两个方向都相差一，绝对值之和为 2，最大值为 1。只有 8 邻接允许这一步。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">保留亮斑时计数</span></div>
+<p>阈值为 6、最小面积为 1 时，两种邻接规则各得到多少分量？两者的掩膜交并比分别是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>共边邻接得到一个亮斑和三个正方形，共四个区域。允许共角后有亮斑、A 和合并的一对，共三个区域。两者都保留十三个像素，交并比均为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mi mathvariant="normal">/</mi><mn>13</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">12/13\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">12/13</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">加边后计数能增加吗？</span></div>
+<p>一张两行两列的图只有主对角线上两个像素是亮的。最小面积设为 2，比较 4 邻接和 8 邻接下保留的区域数。如何与前面的路径论证协调？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两个独立的单像素分量都达不到面积要求。合并后通过筛选，保留数从零增加到一。筛选前的分量数从二降到一，仍符合路径论证。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪项操作能在不改变选中像素的情况下合并两个分量？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">删除各个小分量</button></li><li><button type="button" class="quiz-opt" data-i="1">允许走对角线</button></li><li><button type="button" class="quiz-opt" data-i="2">更换标记名称</button></li></ol><div class="quiz-expl" hidden>新增的图边能把原有分量连起来。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>本实验中何时应把像素从未访问集合中移除？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">第一次发现时</button></li><li><button type="button" class="quiz-opt" data-i="1">整个分量处理完之后</button></li><li><button type="button" class="quiz-opt" data-i="2">仅在通过面积检验时</button></li></ol><div class="quiz-expl" hidden>及时移除能避免两个相邻像素把同一像素重复加入待处理列表。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>参考前景非空时，语义分割交并比为一能保证什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每个物体都有单独标记。</button></li><li><button type="button" class="quiz-opt" data-i="1">所有框的面积相等。</button></li><li><button type="button" class="quiz-opt" data-i="2">选中像素集合与参考集合相同。</button></li></ol><div class="quiz-expl" hidden>这里的交集与并集大小相同，当且仅当两个集合完全一致。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">哪些像素属于玻璃拼片？</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">用滑动窗口寻找重复拼片</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,197 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>计算机视觉术语表 · 计算机视觉</title>
+  <meta name="description" content="用这些术语说明图像算法读入什么数据、返回什么结果，以及工坊如何评价输出。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-vision" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">计算机视觉</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>照片中的拼片在哪里？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>缩略图里消失了什么？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>哪些像素属于玻璃拼片？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>一张掩膜里有几块拼片？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>用滑动窗口寻找重复拼片<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>两个框、两块拼片，为什么还有漏检？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——工坊能相信清点结果吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">计算机视觉速查表</a><a href="glossary_ZH.html">计算机视觉术语表</a><a href="mistakes_ZH.html">计算机视觉流程中的常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#image"><span class="num">1</span><span class="side-t">图像测量</span></a><a href="#tasks"><span class="num">2</span><span class="side-t">区域与物体</span></a><a href="#evaluation"><span class="num">3</span><span class="side-t">评价输出</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">计算机视觉速查表</a><a href="glossary_ZH.html">计算机视觉术语表</a><a href="mistakes_ZH.html">计算机视觉流程中的常见错误</a><a href="computer-vision-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">计算机视觉 · 参考</div>
+  <h1 class="module-title">计算机视觉术语表</h1>
+  <p class="module-lead">用这些术语说明图像算法读入什么数据、返回什么结果，以及工坊如何评价输出。</p></div>
+  <div class="content"><span class="section-anchor" id="image"></span>
+<div class="section-header"><span class="section-num">1</span><h2>图像测量</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>本课中的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pixel</td>
+<td>像素</td>
+<td>采样图像网格中的一个单元。</td>
+</tr>
+<tr>
+<td>Intensity</td>
+<td>灰度值</td>
+<td>在本课灰度图中表示亮度的数。</td>
+</tr>
+<tr>
+<td>Crop</td>
+<td>裁剪</td>
+<td>选出具有独立坐标原点的矩形子图。</td>
+</tr>
+<tr>
+<td>Half-open interval</td>
+<td>半开区间</td>
+<td>本课采用包含下界、不包含上界的区间。</td>
+</tr>
+<tr>
+<td>Downsampling</td>
+<td>下采样</td>
+<td>用更少的采样点表示同一范围。</td>
+</tr>
+<tr>
+<td>Aliasing</td>
+<td>混叠</td>
+<td>不同图案经采样后无法区分的现象。</td>
+</tr>
+<tr>
+<td>Forward difference</td>
+<td>前向差分</td>
+<td>沿选定方向用下一采样值减去当前采样值。</td>
+</tr>
+<tr>
+<td>Median filter</td>
+<td>中值滤波</td>
+<td>用局部窗口中的中值替换当前采样值。</td>
+</tr>
+<tr>
+<td>Padding</td>
+<td>填充</td>
+<td>为原图边界之外的位置提供数值的规则。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="tasks"></span>
+<div class="section-header"><span class="section-num">2</span><h2>区域与物体</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>本课中的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image classification</td>
+<td>图像分类</td>
+<td>预测整张图像所属的类别。</td>
+</tr>
+<tr>
+<td>Semantic segmentation</td>
+<td>语义分割</td>
+<td>给每个像素分配类别。</td>
+</tr>
+<tr>
+<td>Instance segmentation</td>
+<td>实例分割</td>
+<td>为各个物体分别给出掩膜，包括属于同一类别的不同物体。</td>
+</tr>
+<tr>
+<td>Object detection</td>
+<td>物体检测</td>
+<td>确定各个物体的位置和类别。</td>
+</tr>
+<tr>
+<td>Binary mask</td>
+<td>二值掩膜</td>
+<td>把各位置标为选中或未选中的图像。</td>
+</tr>
+<tr>
+<td>Connectivity</td>
+<td>连通性</td>
+<td>能否沿允许的方向，通过选中像素组成的路径相连。</td>
+</tr>
+<tr>
+<td>Connected component</td>
+<td>连通分量</td>
+<td>彼此连通的前景像素组成的极大集合。</td>
+</tr>
+<tr>
+<td>Bounding box</td>
+<td>外接框</td>
+<td>本课指包围某个区域、各边与坐标轴平行的矩形。</td>
+</tr>
+<tr>
+<td>Template</td>
+<td>模板</td>
+<td>用于和图像窗口进行比较的参考图像块。</td>
+</tr>
+<tr>
+<td>Response map</td>
+<td>响应图</td>
+<td>各窗口位置的匹配代价或分数所组成的数组。</td>
+</tr>
+<tr>
+<td>Non-maximum suppression</td>
+<td>非极大值抑制</td>
+<td>去掉与已保留框重叠过多的低排名候选框。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="evaluation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>评价输出</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>本课中的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference annotation</td>
+<td>参考标注</td>
+<td>独立提供的目标掩膜或目标框。</td>
+</tr>
+<tr>
+<td>Intersection over union</td>
+<td>交并比</td>
+<td>交集面积除以并集面积，要求并集面积大于零。</td>
+</tr>
+<tr>
+<td>One-to-one matching</td>
+<td>一对一匹配</td>
+<td>每个预测和每个参考目标至多参加一次成功配对。</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>精确率</td>
+<td>存在预测正例时，其中正确预测所占的比例。</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td>召回率</td>
+<td>存在参考正例时，其中被找出的比例。</td>
+</tr>
+<tr>
+<td>Development set</td>
+<td>开发集</td>
+<td>用于比较设计方案、选择参数设置的样例。</td>
+</tr>
+<tr>
+<td>Test set</td>
+<td>测试集</td>
+<td>留给已固定流程进行评估的样例。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">计算机视觉</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

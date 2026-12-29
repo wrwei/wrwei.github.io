@@ -1,0 +1,155 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Decode before the transcript is known · Speech Recognition</title>
+  <meta name="description" content="The best path says blue. The best transcript says red blue. Build an exact decoder, then watch what it forgets when you give it less space.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="speech-recognition" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Speech Recognition</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>How many chances to hear a word?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Same energy, different sounds<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Align a slow word with a fast one<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Which hidden path explains the frames?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When does red mean red twice?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Decode before the transcript is known<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — protect the repeated tiles<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#greedy"><span class="num">1</span><span class="side-t">Start with a fast guess</span></a><a href="#state"><span class="num">2</span><span class="side-t">Remember the last raw symbol</span></a><a href="#beam"><span class="num">3</span><span class="side-t">Keep only a few competing prefixes</span></a><a href="#read"><span class="num">4</span><span class="side-t">What can the scores tell us?</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="speech-recognition-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Speech Recognition · Decoding and evaluation</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Decode before the transcript is known</h1>
+  <p class="module-lead">The best path says blue. The best transcript says red blue. Build an exact decoder, then watch what it forgets when you give it less space.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Module 5 and Python dictionaries</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Find sufficient information for extending a prefix</li><li>Compare exhaustive decoding with a bounded beam</li><li>Explain why a surviving score can be too small</li></ul></section>
+  <div class="content"><span class="section-anchor" id="greedy"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Start with a fast guess</h2></div>
+<p>The workshop recogniser now emits both colours and blank. Each row contains probabilities in tenths and refers to one step of the same utterance. A <strong>greedy decoder</strong> takes the most probable symbol in each row and collapses the resulting path. Since path weight is a product of independent choices given the input, this maximises path probability.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>R</th>
+<th>B</th>
+<th>Blank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>4</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>6</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>The greedy path is <code>__B</code> with probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mo>⋅</mo><mn>0.5</mn><mo>⋅</mo><mn>0.6</mn><mo>=</mo><mn>0.15</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.5\cdot0.5\cdot0.6=0.15\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.15</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> To maximise transcript probability we need contributions from other paths too. Even just the paths <code>RRB</code>, <code>R_B</code> and <code>_RB</code> jointly give <code>RB</code> mass <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.096</mn><mo>+</mo><mn>0.120</mn><mo>+</mo><mn>0.120</mn><mo>=</mo><mn>0.336</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.096+0.120+0.120=0.336\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.096</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.120</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.120</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.336</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> We still have to count the alternatives for B before declaring a winner.</p>
+<span class="section-anchor" id="state"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Remember the last raw symbol</h2></div>
+<p>After two steps, paths <code>RR</code> and <code>R_</code> both read as R. Append R to the first and the output stays at one word. Append it to the second and you get two. Merging the two weights permanently would lose a distinction required by the next step.</p>
+<p>Keep a key consisting of the <strong>collapsed prefix</strong> and the <strong>last raw symbol</strong>. When extending, append a word to the prefix only if the new symbol is neither blank nor equal to the previous raw symbol. Every path with the same key has the same update for a given next symbol, so their weights can be added.</p>
+<span class="section-anchor" id="beam"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Keep only a few competing prefixes</h2></div>
+<p>For beam width <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">K\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> combine the weights temporarily by text, keep the top <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span> distinct texts and retain <strong>all</strong> their ending states. Break ties by string order. A finite beam can discard a prefix that would have won later. Compare this example with <a href="https://distill.pub/2017/ctc/" target="_blank" rel="noopener">CTC prefix search</a>.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Check the full decoder against all 27 paths</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import Counter
+from itertools import groupby, product
+from math import prod
+
+rows = [dict(R=4,B=1,_=5), dict(R=4,B=1,_=5), dict(R=1,B=6,_=3)]
+
+def decode(width=None):
+    states = Counter({(&quot;&quot;, &quot;_&quot;):1})
+    for row in rows:
+        out = Counter()
+        for (text,last), mass in states.items():
+            for token, weight in row.items():
+                add = token if token != &quot;_&quot; and token != last else &quot;&quot;
+                out[text+add,token] += mass*weight
+        totals = Counter()
+        for (text,last), mass in out.items():
+            totals[text] += mass
+        keep = sorted(totals, key=lambda s: (-totals[s],s))[:width]
+        states = {k:v for k,v in out.items() if k[0] in keep}
+    return {s:totals[s] for s in keep}
+
+exact = Counter()
+for path in product(*rows):
+    text = &quot;&quot;.join(k for k,_ in groupby(path) if k != &quot;_&quot;)
+    exact[text] += prod(r[s] for r,s in zip(rows,path))
+assert decode() == exact and sum(exact.values()) == 1000
+for width in [1,2,None]:
+    print(width, decode(width))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+<span class="py-kw">from</span> itertools <span class="py-kw">import</span> groupby, product
+<span class="py-kw">from</span> math <span class="py-kw">import</span> prod
+
+rows = [<span class="py-bi">dict</span>(R=<span class="py-num">4</span>,B=<span class="py-num">1</span>,_=<span class="py-num">5</span>), <span class="py-bi">dict</span>(R=<span class="py-num">4</span>,B=<span class="py-num">1</span>,_=<span class="py-num">5</span>), <span class="py-bi">dict</span>(R=<span class="py-num">1</span>,B=<span class="py-num">6</span>,_=<span class="py-num">3</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">decode</span>(width=<span class="py-kw">None</span>):
+    states = <span class="py-fn">Counter</span>({(<span class="py-str">&quot;&quot;</span>, <span class="py-str">&quot;_&quot;</span>):<span class="py-num">1</span>})
+    <span class="py-kw">for</span> row <span class="py-kw">in</span> rows:
+        out = <span class="py-fn">Counter</span>()
+        <span class="py-kw">for</span> (text,last), mass <span class="py-kw">in</span> states.<span class="py-fn">items</span>():
+            <span class="py-kw">for</span> token, weight <span class="py-kw">in</span> row.<span class="py-fn">items</span>():
+                add = token <span class="py-kw">if</span> token != <span class="py-str">&quot;_&quot;</span> <span class="py-kw">and</span> token != last <span class="py-kw">else</span> <span class="py-str">&quot;&quot;</span>
+                out[text+add,token] += mass*weight
+        totals = <span class="py-fn">Counter</span>()
+        <span class="py-kw">for</span> (text,last), mass <span class="py-kw">in</span> out.<span class="py-fn">items</span>():
+            totals[text] += mass
+        keep = <span class="py-bi">sorted</span>(totals, key=<span class="py-kw">lambda</span> s: (-totals[s],s))[:width]
+        states = {k:v <span class="py-kw">for</span> k,v <span class="py-kw">in</span> out.<span class="py-fn">items</span>() <span class="py-kw">if</span> k[<span class="py-num">0</span>] <span class="py-kw">in</span> keep}
+    <span class="py-kw">return</span> {s:totals[s] <span class="py-kw">for</span> s <span class="py-kw">in</span> keep}
+
+exact = <span class="py-fn">Counter</span>()
+<span class="py-kw">for</span> path <span class="py-kw">in</span> <span class="py-fn">product</span>(*rows):
+    text = <span class="py-str">&quot;&quot;</span>.<span class="py-fn">join</span>(k <span class="py-kw">for</span> k,_ <span class="py-kw">in</span> <span class="py-fn">groupby</span>(path) <span class="py-kw">if</span> k != <span class="py-str">&quot;_&quot;</span>)
+    exact[text] += <span class="py-fn">prod</span>(r[s] <span class="py-kw">for</span> r,s <span class="py-kw">in</span> <span class="py-bi">zip</span>(rows,path))
+<span class="py-kw">assert</span> <span class="py-fn">decode</span>() == exact <span class="py-kw">and</span> <span class="py-bi">sum</span>(exact.<span class="py-fn">values</span>()) == <span class="py-num">1000</span>
+<span class="py-kw">for</span> width <span class="py-kw">in</span> [<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-kw">None</span>]:
+    <span class="py-bi">print</span>(width, <span class="py-fn">decode</span>(width))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>1 {'B': 150}
+2 {'RB': 336, 'R': 229}
+None {'RB': 372, 'R': 229, 'B': 219, '': 75, 'BB': 30, 'BR': 27, 'BRB': 24, 'RR': 20, 'RBR': 4}</code></pre></div>
+<p>Read the weights in thousandths. The exact transcript mass for <code>B</code> is 219 and for <code>RB</code> it is 372 in those units. Width one retains only the greedy path here. Width two returns the correct winner but drops the two-step prefix <code>RB</code>. This loses <code>RBB</code> and <code>RB_</code>, worth <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">24+12=36</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">24</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">36</span></span></span></span> units together. Their absence explains the entire gap.</p>
+</div>
+<span class="section-anchor" id="read"></span>
+<div class="section-header"><span class="section-num">4</span><h2>What can the scores tell us?</h2></div>
+<p>All retained weights are sums over subsets of the original paths, so before any renormalisation they are lower bounds on the corresponding model masses. Renormalising the two surviving scores to sum to one changes the question. Even exact model probabilities need checking against real outcomes before being used to decide which rows can skip review. A colour-pattern preference could also change the ranking. Keep any such extra score visible so a reviewer can separate speech evidence from pattern assumptions.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Reconstruct a prefix</span></div>
+<p>What is the mass for a single R after the first two steps?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The paths <code>RR</code>, <code>R_</code> and <code>_R</code> have weights 16, 20 and 20 in hundredths. The total is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>56</mn><mi mathvariant="normal">/</mi><mn>100</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">56/100\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">56/100</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Reconcile the path count</span></div>
+<p>How many full paths collapse to <code>RB</code>?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Five. Use one extra step to repeat either label or to place a blank before, between or after the labels.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Trace a tail probability</span></div>
+<p>Why does <code>RR</code> have mass 20 in thousandths?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Its unique path <code>R_R</code> has product <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>⋅</mo><mn>5</mn><mo>⋅</mo><mn>1</mn><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">4\cdot5\cdot1=20</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span></span></span></span> in the integer calculation. It is absent from the final beam of width two.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>What must survive when two prefixes have the same text?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Their weights by last raw symbol</button></li><li><button type="button" class="quiz-opt" data-i="1">Only the larger path weight</button></li><li><button type="button" class="quiz-opt" data-i="2">Only their length</button></li></ol><div class="quiz-expl" hidden>The next symbol can extend them differently.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>How many paths exist before merging in this example?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">9</button></li><li><button type="button" class="quiz-opt" data-i="1">6</button></li><li><button type="button" class="quiz-opt" data-i="2">27</button></li></ol><div class="quiz-expl" hidden>Choose one of three symbols at each of three steps.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does a correct winner at width two prove here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">All its probabilities are exact.</button></li><li><button type="button" class="quiz-opt" data-i="1">It agrees with the exact decision for this input.</button></li><li><button type="button" class="quiz-opt" data-i="2">Width two always suffices.</button></li></ol><div class="quiz-expl" hidden>The reported mass differs even for the winning transcript.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">When does red mean red twice?</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — protect the repeated tiles</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,252 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — should the desk hide a place name? · Natural Language Processing</title>
+  <meta name="description" content="A place called Open Lawn confuses the map and opening-times classifier. Compare two complete systems on ten new messages. A right intent with the wrong highlight still sends the clerk to the wrong place.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="natural-language-processing" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Natural Language Processing</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What exactly should the garden desk highlight?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which word boundaries let us mark the name?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Does the visitor want a map or opening times?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Turn place names into a sequence of labels<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Find the best legal name sequence<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Which mistakes disappear in an average?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — should the desk hide a place name?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Natural language processing reference sheet</a><a href="glossary_EN.html">Natural language processing glossary</a><a href="mistakes_EN.html">Common mistakes in language processing</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">Agree on a trial before looking at the messages</span></a><a href="#systems"><span class="num">2</span><span class="side-t">Freeze the two alternatives</span></a><a href="#test"><span class="num">3</span><span class="side-t">Open the test sheet</span></a><a href="#run"><span class="num">4</span><span class="side-t">Compare only what changed</span></a><a href="#decision"><span class="num">5</span><span class="side-t">Write the decision and a test for the repair</span></a><a href="#exercises"><span class="num">6</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">7</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Natural language processing reference sheet</a><a href="glossary_EN.html">Natural language processing glossary</a><a href="mistakes_EN.html">Common mistakes in language processing</a><a href="natural-language-processing-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Natural Language Processing · Error analysis and integration</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — should the desk hide a place name?</h1>
+  <p class="module-lead">A place called Open Lawn confuses the map and opening-times classifier. Compare two complete systems on ten new messages. A right intent with the wrong highlight still sends the clerk to the wrong place.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need The cue counts, raw spans and error analysis from Modules 1–6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Connect a place recogniser to an intent classifier without using reference spans at prediction time</li><li>Measure the cost of declining to suggest a card</li><li>Explain a failed trial and design an independent retest</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Agree on a trial before looking at the messages</h2></div>
+<p>The garden desk wants a suggestion of the form <strong>start, end, intent</strong>. A clerk will use the highlighted text to find the right place card. Each trial question has one named place and one intent. If the system has no suggestion, the clerk handles the message from scratch. Call this a review. We charge a full error for a proposed answer with any wrong field.</p>
+<p>Before seeing the results the desk requires suggestions for at least four of the five questions in <strong>each language</strong>, with <strong>no wrong suggestion</strong> across the batch. These fictional trial rules measure workload and correctness separately. Rejecting every message would avoid wrong suggestions but fail the workload test.</p>
+<span class="section-anchor" id="systems"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Freeze the two alternatives</h2></div>
+<p>Both systems use the same <strong>gazetteer</strong>, a list of known place names. It contains <code>Tea Garden</code>, <code>Pine Hall</code>, <code>Open Lawn</code> and their Chinese names <code>茶园</code>, <code>松厅</code>, <code>露天草坪</code>. Recognise literal names in the raw text with the casing shown here. English matches cannot touch another ASCII letter on either side. The Chinese entries may touch other characters. Use nonoverlapping matches and require exactly one match, otherwise request review. This simple extractor lets us isolate the effect of a change to the classifier input.</p>
+<p>The <strong>raw</strong> system sends the whole question to the <a href="module_03_EN.html#fit">cue classifier</a>. The <strong>masked</strong> system replaces the predicted name with one space in a copy sent to the classifier. Both retain the original offsets for display. Both request review on a score tie. Neither may read the reference while predicting.</p>
+<span class="section-anchor" id="test"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Open the test sheet</h2></div>
+<p>The row IDs are local to this trial. When combining logs, store the batch ID too. Write down a predicted span and a class or a review decision for every row before running the lab. Submit both results by language, the IDs that change and a decision with reasons. Treat the following strings as new probes of the known failure modes. They share vocabulary and sentence frames with development and cannot establish performance on arbitrary visitor messages.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Message</th>
+<th>Reference place</th>
+<th>Intent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Where exactly is Open Lawn?</td>
+<td>Open Lawn</td>
+<td>LOC</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Is Open Lawn open today?</td>
+<td>Open Lawn</td>
+<td>HRS</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Map of Tea Garden</td>
+<td>Tea Garden</td>
+<td>LOC</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>When is Pine Hall open?</td>
+<td>Pine Hall</td>
+<td>HRS</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Tea Garden Annex hours?</td>
+<td>Tea Garden Annex</td>
+<td>HRS</td>
+</tr>
+<tr>
+<td>Z1</td>
+<td>请问茶园在哪？</td>
+<td>茶园</td>
+<td>LOC</td>
+</tr>
+<tr>
+<td>Z2</td>
+<td>松厅今天几点开门？</td>
+<td>松厅</td>
+<td>HRS</td>
+</tr>
+<tr>
+<td>Z3</td>
+<td>露天草坪在哪？</td>
+<td>露天草坪</td>
+<td>LOC</td>
+</tr>
+<tr>
+<td>Z4</td>
+<td>请问松厅何时关门？</td>
+<td>松厅</td>
+<td>HRS</td>
+</tr>
+<tr>
+<td>Z5</td>
+<td>露天草坪几点开放？</td>
+<td>露天草坪</td>
+<td>HRS</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="run"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Compare only what changed</h2></div>
+<p>The prior is equal in the two classes and every cue denominator is ten for both. For each message the factors <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mo>−</mo><mi>m</mi></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-m}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7713em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight">m</span></span></span></span></span></span></span></span></span></span></span></span> are common to both scores, where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> is the number of retained cues for that input. Compare just the products of the smoothed numerators. A model refitted on different counts may lose that cancellation.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Keep the references outside the prediction function</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import re
+from math import prod
+
+places = re.compile(
+    r&quot;(?&lt;![A-Za-z])(?:Tea Garden|Pine Hall|Open Lawn)(?![A-Za-z])&quot;
+    r&quot;|茶园|松厅|露天草坪&quot;
+)
+loc = {&quot;where&quot;: 1, &quot;map&quot;: 1, &quot;在哪&quot;: 2}
+hrs = {&quot;hours&quot;: 1, &quot;open&quot;: 1, &quot;几点&quot;: 2}
+
+def predict(text, mask):
+    matches = list(places.finditer(text))
+    if len(matches) != 1:
+        return None
+    i, j = matches[0].span()
+    view = text[:i]+&quot; &quot;+text[j:] if mask else text
+    features = [t for t in re.findall(&quot;[a-z]+|在哪|几点&quot;, view.casefold())
+                if t in loc or t in hrs]
+    a, b = (prod(row.get(t, 0)+1 for t in features) for row in (loc, hrs))
+    if a == b:
+        return None
+    return i, j, &quot;LOC&quot; if a &gt; b else &quot;HRS&quot;
+
+cases = {
+    &quot;E1&quot;: (&quot;Where exactly is Open Lawn?&quot;, (17,26,&quot;LOC&quot;)),
+    &quot;E2&quot;: (&quot;Is Open Lawn open today?&quot;, (3,12,&quot;HRS&quot;)),
+    &quot;E3&quot;: (&quot;Map of Tea Garden&quot;, (7,17,&quot;LOC&quot;)),
+    &quot;E4&quot;: (&quot;When is Pine Hall open?&quot;, (8,17,&quot;HRS&quot;)),
+    &quot;E5&quot;: (&quot;Tea Garden Annex hours?&quot;, (0,16,&quot;HRS&quot;)),
+    &quot;Z1&quot;: (&quot;请问茶园在哪？&quot;, (2,4,&quot;LOC&quot;)),
+    &quot;Z2&quot;: (&quot;松厅今天几点开门？&quot;, (0,2,&quot;HRS&quot;)),
+    &quot;Z3&quot;: (&quot;露天草坪在哪？&quot;, (0,4,&quot;LOC&quot;)),
+    &quot;Z4&quot;: (&quot;请问松厅何时关门？&quot;, (2,4,&quot;HRS&quot;)),
+    &quot;Z5&quot;: (&quot;露天草坪几点开放？&quot;, (0,4,&quot;HRS&quot;)),
+}
+
+def audit(mask):
+    offered = {&quot;E&quot;: 0, &quot;Z&quot;: 0}
+    reviews, errors = [], []
+    for key, (text, gold) in cases.items():
+        result = predict(text, mask)
+        if result is None:
+            reviews.append(key)
+            continue
+        offered[key[0]] += 1
+        if result != gold:
+            errors.append((key, result))
+    passed = min(offered.values()) &gt;= 4 and not errors
+    print(offered, reviews, errors, passed)
+
+audit(False)
+audit(True)
+assert predict(&quot;Where is Tea Garden or Pine Hall?&quot;, True) is None
+assert predict(&quot;Hours?&quot;, True) is None">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> re
+<span class="py-kw">from</span> math <span class="py-kw">import</span> prod
+
+places = re.<span class="py-fn">compile</span>(
+    <span class="py-str">r&quot;(?&lt;![A-Za-z])(?:Tea Garden|Pine Hall|Open Lawn)(?![A-Za-z])&quot;</span>
+    <span class="py-str">r&quot;|茶园|松厅|露天草坪&quot;</span>
+)
+loc = {<span class="py-str">&quot;where&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;map&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;在哪&quot;</span>: <span class="py-num">2</span>}
+hrs = {<span class="py-str">&quot;hours&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;open&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;几点&quot;</span>: <span class="py-num">2</span>}
+
+<span class="py-kw">def</span> <span class="py-def">predict</span>(text, mask):
+    matches = <span class="py-bi">list</span>(places.<span class="py-fn">finditer</span>(text))
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(matches) != <span class="py-num">1</span>:
+        <span class="py-kw">return</span> <span class="py-kw">None</span>
+    i, j = matches[<span class="py-num">0</span>].<span class="py-fn">span</span>()
+    view = text[:i]+<span class="py-str">&quot; &quot;</span>+text[j:] <span class="py-kw">if</span> mask <span class="py-kw">else</span> text
+    features = [t <span class="py-kw">for</span> t <span class="py-kw">in</span> re.<span class="py-fn">findall</span>(<span class="py-str">&quot;[a-z]+|在哪|几点&quot;</span>, view.<span class="py-fn">casefold</span>())
+                <span class="py-kw">if</span> t <span class="py-kw">in</span> loc <span class="py-kw">or</span> t <span class="py-kw">in</span> hrs]
+    a, b = (<span class="py-fn">prod</span>(row.<span class="py-fn">get</span>(t, <span class="py-num">0</span>)+<span class="py-num">1</span> <span class="py-kw">for</span> t <span class="py-kw">in</span> features) <span class="py-kw">for</span> row <span class="py-kw">in</span> (loc, hrs))
+    <span class="py-kw">if</span> a == b:
+        <span class="py-kw">return</span> <span class="py-kw">None</span>
+    <span class="py-kw">return</span> i, j, <span class="py-str">&quot;LOC&quot;</span> <span class="py-kw">if</span> a &gt; b <span class="py-kw">else</span> <span class="py-str">&quot;HRS&quot;</span>
+
+cases = {
+    <span class="py-str">&quot;E1&quot;</span>: (<span class="py-str">&quot;Where exactly is Open Lawn?&quot;</span>, (<span class="py-num">17</span>,<span class="py-num">26</span>,<span class="py-str">&quot;LOC&quot;</span>)),
+    <span class="py-str">&quot;E2&quot;</span>: (<span class="py-str">&quot;Is Open Lawn open today?&quot;</span>, (<span class="py-num">3</span>,<span class="py-num">12</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+    <span class="py-str">&quot;E3&quot;</span>: (<span class="py-str">&quot;Map of Tea Garden&quot;</span>, (<span class="py-num">7</span>,<span class="py-num">17</span>,<span class="py-str">&quot;LOC&quot;</span>)),
+    <span class="py-str">&quot;E4&quot;</span>: (<span class="py-str">&quot;When is Pine Hall open?&quot;</span>, (<span class="py-num">8</span>,<span class="py-num">17</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+    <span class="py-str">&quot;E5&quot;</span>: (<span class="py-str">&quot;Tea Garden Annex hours?&quot;</span>, (<span class="py-num">0</span>,<span class="py-num">16</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+    <span class="py-str">&quot;Z1&quot;</span>: (<span class="py-str">&quot;请问茶园在哪？&quot;</span>, (<span class="py-num">2</span>,<span class="py-num">4</span>,<span class="py-str">&quot;LOC&quot;</span>)),
+    <span class="py-str">&quot;Z2&quot;</span>: (<span class="py-str">&quot;松厅今天几点开门？&quot;</span>, (<span class="py-num">0</span>,<span class="py-num">2</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+    <span class="py-str">&quot;Z3&quot;</span>: (<span class="py-str">&quot;露天草坪在哪？&quot;</span>, (<span class="py-num">0</span>,<span class="py-num">4</span>,<span class="py-str">&quot;LOC&quot;</span>)),
+    <span class="py-str">&quot;Z4&quot;</span>: (<span class="py-str">&quot;请问松厅何时关门？&quot;</span>, (<span class="py-num">2</span>,<span class="py-num">4</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+    <span class="py-str">&quot;Z5&quot;</span>: (<span class="py-str">&quot;露天草坪几点开放？&quot;</span>, (<span class="py-num">0</span>,<span class="py-num">4</span>,<span class="py-str">&quot;HRS&quot;</span>)),
+}
+
+<span class="py-kw">def</span> <span class="py-def">audit</span>(mask):
+    offered = {<span class="py-str">&quot;E&quot;</span>: <span class="py-num">0</span>, <span class="py-str">&quot;Z&quot;</span>: <span class="py-num">0</span>}
+    reviews, errors = [], []
+    <span class="py-kw">for</span> key, (text, gold) <span class="py-kw">in</span> cases.<span class="py-fn">items</span>():
+        result = <span class="py-fn">predict</span>(text, mask)
+        <span class="py-kw">if</span> result <span class="py-kw">is</span> <span class="py-kw">None</span>:
+            reviews.<span class="py-fn">append</span>(key)
+            <span class="py-kw">continue</span>
+        offered[key[<span class="py-num">0</span>]] += <span class="py-num">1</span>
+        <span class="py-kw">if</span> result != gold:
+            errors.<span class="py-fn">append</span>((key, result))
+    passed = <span class="py-bi">min</span>(offered.<span class="py-fn">values</span>()) &gt;= <span class="py-num">4</span> <span class="py-kw">and</span> <span class="py-kw">not</span> errors
+    <span class="py-bi">print</span>(offered, reviews, errors, passed)
+
+<span class="py-fn">audit</span>(<span class="py-kw">False</span>)
+<span class="py-fn">audit</span>(<span class="py-kw">True</span>)
+<span class="py-kw">assert</span> <span class="py-fn">predict</span>(<span class="py-str">&quot;Where is Tea Garden or Pine Hall?&quot;</span>, <span class="py-kw">True</span>) <span class="py-kw">is</span> <span class="py-kw">None</span>
+<span class="py-kw">assert</span> <span class="py-fn">predict</span>(<span class="py-str">&quot;Hours?&quot;</span>, <span class="py-kw">True</span>) <span class="py-kw">is</span> <span class="py-kw">None</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>{'E': 4, 'Z': 4} ['E1', 'Z4'] [('E5', (0, 10, 'HRS'))] False
+{'E': 5, 'Z': 4} ['Z4'] [('E5', (0, 10, 'HRS'))] False</code></pre></div>
+<p>Read the columns as offers by language, reviews, wrong suggestions with their predictions, and the overall decision. The first row uses raw text. Only E1 changes. Masking removes a misleading opening-times cue there, while E2 still has the cue <code>open</code> after the name. Z4 uses <code>何时</code>, outside the cue vocabulary. Both systems correctly decline to guess from equal scores.</p>
+</div>
+<span class="section-anchor" id="decision"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Write the decision and a test for the repair</h2></div>
+<p>The raw system offers eight suggestions with seven correct. The masked system offers nine with eight correct. Each meets the workload requirement. Neither passes the trial. E5 refers to a separate place missing from the gazetteer. Both systems offer the shorter name and the correct intent. An intent-only audit of answered questions would miss the failure.</p>
+<p>Ask the catalogue team to confirm the full name. Add it ahead of the shorter alternative at the same start position and repeat both cases with and without the suffix. Keep this batch for regression tests. Before another trial freeze the new rules and gather fresh questions, placing all paraphrases of the same request together in either development or test. Include new names, mixed scripts and messages about two places. The <a href="https://aclanthology.org/2020.acl-main.442/" target="_blank" rel="noopener">CheckList paper</a> develops tests for specific language behaviours.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Check both uses of open</span></div>
+<p>For E2 what probability does the cue model assign to opening times before and after masking?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Two copies of the cue produce odds of four to one, giving <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi mathvariant="normal">/</mi><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">4/5\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4/5</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> One copy gives odds of two to one, or <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2/3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The label stays the same even though the score changes.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Report the two denominators</span></div>
+<p>For the masked system, what share of suggestions is correct? What share of all messages gets a correct suggestion?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>There are eight correct suggestions, nine offers and ten questions. The two shares are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi mathvariant="normal">/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">8/9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8/9</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi mathvariant="normal">/</mi><mn>10</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">8/10\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8/10</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Counting a review as a success would inflate the second.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Guard an unknown suffix</span></div>
+<p>Suppose the masked system now declines E5 and changes nothing else. Would it pass on replay? Can we approve the change from that alone?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Offers fall to four in each language with zero wrong suggestions. The replay passes. We used the observed failure to design this rule, so we still need a fresh trial. Include valid names followed by ordinary nouns to check how often the new guard causes unnecessary reviews.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">7</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which offsets does the masked system return?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The positions in the shorter classifier input</button></li><li><button type="button" class="quiz-opt" data-i="1">The positions in the original question</button></li><li><button type="button" class="quiz-opt" data-i="2">The byte positions in the gazetteer</button></li></ol><div class="quiz-expl" hidden>Only the classifier reads the masked copy.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which error blocks both systems?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A partial place name in E5</button></li><li><button type="button" class="quiz-opt" data-i="1">Too few suggestions in Chinese</button></li><li><button type="button" class="quiz-opt" data-i="2">A wrong intent in E1 after masking</button></li></ol><div class="quiz-expl" hidden>The missing suffix sends the clerk to a different place card.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What should stay together when creating a fresh split?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every question in Chinese</button></li><li><button type="button" class="quiz-opt" data-i="1">Only the incorrect predictions</button></li><li><button type="button" class="quiz-opt" data-i="2">Paraphrases of the same underlying request</button></li></ol><div class="quiz-expl" hidden>Near copies on both sides would make generalisation hard to assess.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Which mistakes disappear in an average?</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

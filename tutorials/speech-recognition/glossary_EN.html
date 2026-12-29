@@ -1,0 +1,119 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Speech Recognition</title>
+  <meta name="description" content="The same row of tiles has a time axis, a sequence of symbols and an error count. Keep their units distinct.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="speech-recognition" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Speech Recognition</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>How many chances to hear a word?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Same energy, different sounds<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Align a slow word with a fast one<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Which hidden path explains the frames?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When does red mean red twice?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Decode before the transcript is known<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — protect the repeated tiles<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#features"><span class="num">1</span><span class="side-t">Working with time</span></a><a href="#models"><span class="num">2</span><span class="side-t">Matching speech to symbols</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="speech-recognition-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Speech Recognition · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">The same row of tiles has a time axis, a sequence of symbols and an error count. Keep their units distinct.</p></div>
+  <div class="content"><span class="section-anchor" id="features"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Working with time</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sample</td>
+<td>采样点</td>
+<td>A value measured at a particular instant.</td>
+</tr>
+<tr>
+<td>Sampling rate</td>
+<td>采样率</td>
+<td>Number of samples per second.</td>
+</tr>
+<tr>
+<td>Frame</td>
+<td>帧</td>
+<td>A short window of consecutive samples.</td>
+</tr>
+<tr>
+<td>Hop</td>
+<td>帧移</td>
+<td>Distance between consecutive frame starts.</td>
+</tr>
+<tr>
+<td>Frequency bin</td>
+<td>频点</td>
+<td>One position in a discrete frequency grid.</td>
+</tr>
+<tr>
+<td>Feature</td>
+<td>特征</td>
+<td>A measurement derived from the input, such as a band energy.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="models"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Matching speech to symbols</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dynamic time warping</td>
+<td>动态时间规整</td>
+<td>Least-cost alignment under specified moves and endpoints.</td>
+</tr>
+<tr>
+<td>Hidden state</td>
+<td>隐藏状态</td>
+<td>A latent variable such as the current colour.</td>
+</tr>
+<tr>
+<td>Emission</td>
+<td>发射</td>
+<td>An observation generated conditionally on a state in a hidden Markov model.</td>
+</tr>
+<tr>
+<td>Blank</td>
+<td>空白符</td>
+<td>A CTC symbol that can separate repeated labels and is removed during collapse.</td>
+</tr>
+<tr>
+<td>Prefix</td>
+<td>前缀</td>
+<td>A possible transcript so far.</td>
+</tr>
+<tr>
+<td>Beam width</td>
+<td>束宽</td>
+<td>Here the limit on distinct texts retained after a step.</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td>参考转写</td>
+<td>The independently established transcription used for scoring.</td>
+</tr>
+<tr>
+<td>Word error rate</td>
+<td>词错误率</td>
+<td>Minimum edit count per reference word under a stated scoring rule.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Speech Recognition</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

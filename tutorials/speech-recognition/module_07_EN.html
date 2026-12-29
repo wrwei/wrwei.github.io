@@ -1,0 +1,189 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — protect the repeated tiles · Speech Recognition</title>
+  <meta name="description" content="A new recogniser halves the word error rate. Its two mistakes both shorten a run of identical colours. Decide whether an extra review slot makes the change acceptable.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="speech-recognition" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Speech Recognition</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>How many chances to hear a word?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Same energy, different sounds<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Align a slow word with a fast one<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Which hidden path explains the frames?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When does red mean red twice?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Decode before the transcript is known<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — protect the repeated tiles<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#project"><span class="num">1</span><span class="side-t">Agree how the trial will be scored</span></a><a href="#edits"><span class="num">2</span><span class="side-t">Align words to count mistakes</span></a><a href="#diagnosis"><span class="num">3</span><span class="side-t">Explain the failure without guessing its cause</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="speech-recognition-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Speech Recognition · Decoding and evaluation</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — protect the repeated tiles</h1>
+  <p class="module-lead">A new recogniser halves the word error rate. Its two mistakes both shorten a run of identical colours. Decide whether an extra review slot makes the change acceptable.</p><div class="hero-chips"><span class="chip chip-time">65 min</span><span class="chip chip-needs">You need Modules 1, 5 and 6, and minimum-cost paths from Module 3</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Implement word-level edit distance</li><li>Check pooled errors and whole rows separately</li><li>Decide under a review budget without using reference labels to select rows</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Agree how the trial will be scored</h2></div>
+<p>The mosaic workshop compares two frozen recognisers. A transcription panel listens independently of the predictions. The speakers in this fictional trial are separate from the ones used to choose the models and review rule. Each of the six recordings contains one row. Each letter represents a <strong>whole word</strong>. Strip punctuation and case before mapping the two English colour words. Keep repetitions.</p>
+<p>A pilot requires a lower raw word error rate. The new system after review must also have at least as many exact rows as the old system before review. In addition, every row containing an adjacent repetition in the reference must be correct after review. There is one review slot. The agreed rule sends the row with the <strong>smallest</strong> gap between the two highest decoder scores, with earlier IDs first in a tie. Gaps are supplied in thousandths. Assume review can replace the entire selected transcript with a correct one.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Reference</th>
+<th>Old</th>
+<th>New</th>
+<th>New gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>RBRB</code></td>
+<td><code>BBRR</code></td>
+<td><code>RBRB</code></td>
+<td>180</td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>BRB</code></td>
+<td><code>BR</code></td>
+<td><code>BRB</code></td>
+<td>95</td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>RBR</code></td>
+<td><code>RBRB</code></td>
+<td><code>RBR</code></td>
+<td>75</td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>BR</code></td>
+<td><code>BR</code></td>
+<td><code>BR</code></td>
+<td>110</td>
+</tr>
+<tr>
+<td>E</td>
+<td><code>RRB</code></td>
+<td><code>RRB</code></td>
+<td><code>RB</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>F</td>
+<td><code>BB</code></td>
+<td><code>BB</code></td>
+<td><code>B</code></td>
+<td>230</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="edits"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Align words to count mistakes</h2></div>
+<p>For a reference of length <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> and hypothesis of length <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">m\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">m</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">D_{ij}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> be the minimum edits between the first <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> words. Start with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi>i</mi><mn>0</mn></mrow></msub><mo>=</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">D_{i0}=i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mord mtight">0</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><mo>=</mo><mi>j</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">D_{0j}=j\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0</span><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A diagonal step costs zero for a match and one for a substitution. Removing a reference word costs one, as does inserting a hypothesis word. Compare these rules with the moves and local costs in <a href="module_03_EN.html#table">time warping</a>.</p>
+<p>Compute each row independently. Add its minimum number of substitutions, deletions and insertions combined. Divide the pooled count by the total reference word count to get the <strong>word error rate</strong> (WER). The <a href="https://github.com/usnistgov/SCTK" target="_blank" rel="noopener">NIST scoring toolkit</a> supports more complex scoring conventions. For other languages or tasks declare the segmentation policy before counting. A character error rate can use a different denominator.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Select without the answers and score afterwards</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+
+ref = [&quot;RBRB&quot;,&quot;BRB&quot;,&quot;RBR&quot;,&quot;BR&quot;,&quot;RRB&quot;,&quot;BB&quot;]
+old = [&quot;BBRR&quot;,&quot;BR&quot;,&quot;RBRB&quot;,&quot;BR&quot;,&quot;RRB&quot;,&quot;BB&quot;]
+new = [&quot;RBRB&quot;,&quot;BRB&quot;,&quot;RBR&quot;,&quot;BR&quot;,&quot;RB&quot;,&quot;B&quot;]
+gaps = [180,95,75,110,15,230]
+review = min(range(len(gaps)), key=gaps.__getitem__)
+
+def edits(a,b):
+    row = list(range(len(b)+1))
+    for i,x in enumerate(a,1):
+        nxt = [i]
+        for j,y in enumerate(b,1):
+            nxt.append(min(row[j]+1, nxt[-1]+1, row[j-1]+(x!=y)))
+        row = nxt
+    return row[-1]
+
+def score(pred):
+    assert len(pred) == len(ref)
+    errors = [edits(a,b) for a,b in zip(ref,pred)]
+    repeat_misses = [i for i,a in enumerate(ref)
+                     if errors[i] and any(x==y for x,y in zip(a,a[1:]))]
+    wer = Fraction(sum(errors), sum(map(len,ref)))
+    print(errors, wer, errors.count(0), repeat_misses)
+    return wer, errors.count(0), repeat_misses
+
+old_rate, baseline, _ = score(old)
+new_rate, _, _ = score(new)
+fixed = new.copy()
+fixed[review] = ref[review]
+_, exact, failed = score(fixed)
+assert review == 4 and failed == [5]
+print(new_rate &lt; old_rate and exact &gt;= baseline and not failed)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+ref = [<span class="py-str">&quot;RBRB&quot;</span>,<span class="py-str">&quot;BRB&quot;</span>,<span class="py-str">&quot;RBR&quot;</span>,<span class="py-str">&quot;BR&quot;</span>,<span class="py-str">&quot;RRB&quot;</span>,<span class="py-str">&quot;BB&quot;</span>]
+old = [<span class="py-str">&quot;BBRR&quot;</span>,<span class="py-str">&quot;BR&quot;</span>,<span class="py-str">&quot;RBRB&quot;</span>,<span class="py-str">&quot;BR&quot;</span>,<span class="py-str">&quot;RRB&quot;</span>,<span class="py-str">&quot;BB&quot;</span>]
+new = [<span class="py-str">&quot;RBRB&quot;</span>,<span class="py-str">&quot;BRB&quot;</span>,<span class="py-str">&quot;RBR&quot;</span>,<span class="py-str">&quot;BR&quot;</span>,<span class="py-str">&quot;RB&quot;</span>,<span class="py-str">&quot;B&quot;</span>]
+gaps = [<span class="py-num">180</span>,<span class="py-num">95</span>,<span class="py-num">75</span>,<span class="py-num">110</span>,<span class="py-num">15</span>,<span class="py-num">230</span>]
+review = <span class="py-bi">min</span>(<span class="py-bi">range</span>(<span class="py-bi">len</span>(gaps)), key=gaps.__getitem__)
+
+<span class="py-kw">def</span> <span class="py-def">edits</span>(a,b):
+    row = <span class="py-bi">list</span>(<span class="py-bi">range</span>(<span class="py-bi">len</span>(b)+<span class="py-num">1</span>))
+    <span class="py-kw">for</span> i,x <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(a,<span class="py-num">1</span>):
+        nxt = [i]
+        <span class="py-kw">for</span> j,y <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(b,<span class="py-num">1</span>):
+            nxt.<span class="py-fn">append</span>(<span class="py-bi">min</span>(row[j]+<span class="py-num">1</span>, nxt[-<span class="py-num">1</span>]+<span class="py-num">1</span>, row[j-<span class="py-num">1</span>]+(x!=y)))
+        row = nxt
+    <span class="py-kw">return</span> row[-<span class="py-num">1</span>]
+
+<span class="py-kw">def</span> <span class="py-def">score</span>(pred):
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(pred) == <span class="py-bi">len</span>(ref)
+    errors = [<span class="py-fn">edits</span>(a,b) <span class="py-kw">for</span> a,b <span class="py-kw">in</span> <span class="py-bi">zip</span>(ref,pred)]
+    repeat_misses = [i <span class="py-kw">for</span> i,a <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(ref)
+                     <span class="py-kw">if</span> errors[i] <span class="py-kw">and</span> <span class="py-bi">any</span>(x==y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> <span class="py-bi">zip</span>(a,a[<span class="py-num">1</span>:]))]
+    wer = <span class="py-fn">Fraction</span>(<span class="py-bi">sum</span>(errors), <span class="py-bi">sum</span>(<span class="py-bi">map</span>(len,ref)))
+    <span class="py-bi">print</span>(errors, wer, errors.<span class="py-fn">count</span>(<span class="py-num">0</span>), repeat_misses)
+    <span class="py-kw">return</span> wer, errors.<span class="py-fn">count</span>(<span class="py-num">0</span>), repeat_misses
+
+old_rate, baseline, _ = <span class="py-fn">score</span>(old)
+new_rate, _, _ = <span class="py-fn">score</span>(new)
+fixed = new.<span class="py-fn">copy</span>()
+fixed[review] = ref[review]
+_, exact, failed = <span class="py-fn">score</span>(fixed)
+<span class="py-kw">assert</span> review == <span class="py-num">4</span> <span class="py-kw">and</span> failed == [<span class="py-num">5</span>]
+<span class="py-bi">print</span>(new_rate &lt; old_rate <span class="py-kw">and</span> exact &gt;= baseline <span class="py-kw">and</span> <span class="py-kw">not</span> failed)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[2, 1, 1, 0, 0, 0] 4/17 3 []
+[0, 0, 0, 0, 1, 1] 2/17 4 [4, 5]
+[0, 0, 0, 0, 0, 1] 1/17 5 [5]
+False</code></pre></div>
+<p>The raw rates are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi mathvariant="normal">/</mi><mn>17</mn></mrow><annotation encoding="application/x-tex">4/17</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4/17</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>17</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2/17\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/17</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The original system got three rows exactly right. Even if it used its own slot perfectly it could reach at most four. The new one gets four before review and five afterwards. Indices in the printed lists start at zero. Review fixes E at index 4 and leaves F at index 5 wrong. Do not approve the pilot under the stated conditions.</p>
+</div>
+<span class="section-anchor" id="diagnosis"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Explain the failure without guessing its cause</h2></div>
+<p>A large gap did not protect F. Check the number of output steps first. If there were only two, CTC could never produce <code>BB</code>. With at least three, inspect blank probabilities and try a wider search before blaming the encoder. The table alone cannot tell us which failure occurred.</p>
+<p>Submit the three score lines, the failed requirement and the next test you would run. Keep these cases as regression tests. Any revised rule needs fresh speakers, different rates of speech, both repeated and alternating colours, and a check of actual reviewer accuracy. See <a href="../model-evaluation/index.html">Evaluating Machine Learning Models</a> for comparisons on paired data.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Pool the words</span></div>
+<p>What is the unweighted mean of the six new row error rates before review?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Only E and F have errors, giving <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo>+</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>6</mn><mo>=</mo><mn>5</mn><mi mathvariant="normal">/</mi><mn>36</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(1/3+1/2)/6=5/36\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1/3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span><span class="mclose">)</span><span class="mord">/6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5/36</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The pooled rate gives longer rows more weight and equals <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>17</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2/17\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/17</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Allow a second check</span></div>
+<p>Which row is next by the frozen rule? Would this rescue the pilot?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>C has the second smallest gap, 75. It is already correct. F still fails. Choosing F because we know its reference would change the evaluation.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Exceed one hundred per cent</span></div>
+<p>A one-word reference <code>B</code> produces <code>BBB</code>. What is WER?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Two insertions and one reference word give <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>1</mn><mo>=</mo><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">2/1=2\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> or 200%. This ratio counts edits per reference word.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does one letter represent here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">One acoustic frame</button></li><li><button type="button" class="quiz-opt" data-i="1">A whole colour word</button></li><li><button type="button" class="quiz-opt" data-i="2">One English spelling character</button></li></ol><div class="quiz-expl" hidden>The mapping sets the scoring unit.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why is F missed by the reviewer?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It has the largest gap.</button></li><li><button type="button" class="quiz-opt" data-i="1">The panel discarded it.</button></li><li><button type="button" class="quiz-opt" data-i="2">Its reference has no repetition.</button></li></ol><div class="quiz-expl" hidden>The smallest gap gets the slot.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which conclusion follows from the table alone?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The encoder certainly used two steps.</button></li><li><button type="button" class="quiz-opt" data-i="1">Every future recognition will fail.</button></li><li><button type="button" class="quiz-opt" data-i="2">The stated pilot rule fails on these rows.</button></li></ol><div class="quiz-expl" hidden>The outcomes are known, but the internal alignments are missing.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Decode before the transcript is known</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

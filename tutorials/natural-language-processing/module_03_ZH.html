@@ -1,0 +1,164 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>游客想看地图还是开放时间？ · 自然语言处理</title>
+  <meta name="description" content="“Where is Open Lawn?” 看起来很容易回答。分类器却数出一条问路的线索和一条询问开放时间的线索。从八条训练消息还原这次平局。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="natural-language-processing" data-lessons="7" data-lesson="3">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">自然语言处理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 3 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>植物园服务台该标出哪几个字？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>怎样分词才能标出地名？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html" class="active"><span class="dd-n">3</span>游客想看地图还是开放时间？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>把地名写成标签序列<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>寻找最优的合法地名标签序列<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>平均分掩盖了哪些错误？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：服务台要不要遮住地名？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">自然语言处理速查表</a><a href="glossary_ZH.html">自然语言处理术语表</a><a href="mistakes_ZH.html">自然语言处理中的常见错误</a></div></div><a class="lang-switch" href="module_03_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#features"><span class="num">1</span><span class="side-t">分类器能看到什么？</span></a><a href="#fit"><span class="num">2</span><span class="side-t">平滑词次，用消息数估计先验</span></a><a href="#predict"><span class="num">3</span><span class="side-t">比较类别得分</span></a><a href="#context"><span class="num">4</span><span class="side-t">给改进方案设计测试</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">自然语言处理速查表</a><a href="glossary_ZH.html">自然语言处理术语表</a><a href="mistakes_ZH.html">自然语言处理中的常见错误</a><a href="natural-language-processing-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">自然语言处理 · 意图与命名实体</div>
+  <h1 class="module-title"><span class="title-n">模块 3</span>游客想看地图还是开放时间？</h1>
+  <p class="module-lead">“Where is Open Lawn?” 看起来很容易回答。分类器却数出一条问路的线索和一条询问开放时间的线索。从八条训练消息还原这次平局。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 计数、条件概率与 Python 循环</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>为两种语言定义线索词表</li><li>根据计数估计多项式朴素贝叶斯分类器的参数</li><li>从特征丢掉的上下文中找出平局原因</li></ul></section>
+  <div class="content"><span class="section-anchor" id="features"></span>
+<div class="section-header"><span class="section-num">1</span><h2>分类器能看到什么？</h2></div>
+<p>把整条问题分成 <code>LOC</code> 或 <code>HRS</code>。我们有意只给分类器六种线索。英文先折叠大小写，再提取由 ASCII 字母 a 到 z 组成的连续字串，只保留表中的四个词。中文则在任意位置匹配两个固定字串之一。这个小程序适用于本例，但会漏掉许多常见问法。它处理用于比较的副本，输出计数，无须提供高亮所需的<a href="module_01_ZH.html#span">原文偏移量</a>。</p>
+<p>实验中的八条消息由工作人员标注，每条恰好贡献一次线索。若同一线索重复出现，就要重复计数。这样得到的计数丢掉了词序和词表外的全部内容，分类器看不出哪些词属于地名。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>意图</th>
+<th>where</th>
+<th>map</th>
+<th>在哪</th>
+<th>hours</th>
+<th>open</th>
+<th>几点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LOC</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>HRS</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">2</span><h2>平滑词次，用消息数估计先验</h2></div>
+<p><a href="https://scikit-learn.org/stable/modules/naive_bayes.html#multinomial-naive-bayes" target="_blank" rel="noopener">多项式朴素贝叶斯</a>在给定类别和线索总数后，把留下的线索视为从该类别的同一分布中独立抽取的结果。这里不为各类分别建立长度模型。先验 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\pi_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 是类别 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 在训练<strong>消息数</strong>中的占比，这里各为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1/2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>对每个线索 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">t\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">t</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi>c</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">n_{ct}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">c</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 为它在该类中的出现次数，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">N_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 为该类所有线索的<strong>总词次</strong>。</p>
+<p>问路类中 <code>open</code> 的计数为零。如果直接使用相对频率，任何含这个词的问题在问路类下的似然都会变为零。对大小为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 的固定词表做<strong>加一平滑</strong>，估计线索概率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>c</mi><mi>t</mi></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>n</mi><mrow><mi>c</mi><mi>t</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msub><mi>N</mi><mi>c</mi></msub><mo>+</mo><mi>V</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\theta_{ct}=(n_{ct}+1)/(N_c+V)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">c</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">c</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>两类的分母都是十。问路类的六个分子分别是 2、2、3、1、1、1，恰好加起来为十。</p>
+<span class="section-anchor" id="predict"></span>
+<div class="section-header"><span class="section-num">3</span><h2>比较类别得分</h2></div>
+<p>给定观察到的线索序列，从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\pi_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 开始，每出现一次线索就乘一次对应的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>c</mi><mi>t</mi></mrow></msub><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\theta_{ct}\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">c</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>若改用词袋计数，同一个词袋的多项式系数在比较类别时会抵消。只有 <code>在哪</code> 时，两个得分是 0.15 和 0.05。第一个分数除以总和，在模型下得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">3/4\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这个预测所用的数据很少，尚未检验其校准情况。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">训练线索模型并检查三个决定</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import Counter
+from fractions import Fraction as F
+import re
+
+train = {
+    &quot;LOC&quot;: [&quot;Where is Tea Garden?&quot;, &quot;Map to Pine Hall&quot;, &quot;茶园在哪&quot;, &quot;松厅在哪&quot;],
+    &quot;HRS&quot;: [&quot;Tea Garden hours?&quot;, &quot;Is Pine Hall open?&quot;, &quot;茶园几点开门&quot;, &quot;松厅几点关门&quot;],
+}
+vocab = {&quot;where&quot;, &quot;map&quot;, &quot;在哪&quot;, &quot;hours&quot;, &quot;open&quot;, &quot;几点&quot;}
+
+def cues(text):
+    return [t for t in re.findall(&quot;[a-z]+|在哪|几点&quot;, text.casefold())
+            if t in vocab]
+
+counts = {c: Counter(t for s in rows for t in cues(s))
+          for c, rows in train.items()}
+n = sum(len(rows) for rows in train.values())
+
+def score(c, features):
+    value = F(len(train[c]), n)
+    row = counts[c]
+    for t in features:
+        value *= F(row[t]+1, row.total()+len(vocab))
+    return value
+
+for text in [&quot;茶园门口在哪&quot;, &quot;Where is Open Lawn?&quot;, &quot;Tea Garden?&quot;]:
+    features = cues(text)
+    a, b = (score(c, features) for c in (&quot;LOC&quot;, &quot;HRS&quot;))
+    choice = &quot;review&quot; if a == b else (&quot;LOC&quot; if a &gt; b else &quot;HRS&quot;)
+    print(features, a, b, choice)
+assert score(&quot;LOC&quot;, [&quot;where&quot;, &quot;open&quot;]) == F(1, 100)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+<span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction <span class="py-kw">as</span> F
+<span class="py-kw">import</span> re
+
+train = {
+    <span class="py-str">&quot;LOC&quot;</span>: [<span class="py-str">&quot;Where is Tea Garden?&quot;</span>, <span class="py-str">&quot;Map to Pine Hall&quot;</span>, <span class="py-str">&quot;茶园在哪&quot;</span>, <span class="py-str">&quot;松厅在哪&quot;</span>],
+    <span class="py-str">&quot;HRS&quot;</span>: [<span class="py-str">&quot;Tea Garden hours?&quot;</span>, <span class="py-str">&quot;Is Pine Hall open?&quot;</span>, <span class="py-str">&quot;茶园几点开门&quot;</span>, <span class="py-str">&quot;松厅几点关门&quot;</span>],
+}
+vocab = {<span class="py-str">&quot;where&quot;</span>, <span class="py-str">&quot;map&quot;</span>, <span class="py-str">&quot;在哪&quot;</span>, <span class="py-str">&quot;hours&quot;</span>, <span class="py-str">&quot;open&quot;</span>, <span class="py-str">&quot;几点&quot;</span>}
+
+<span class="py-kw">def</span> <span class="py-def">cues</span>(text):
+    <span class="py-kw">return</span> [t <span class="py-kw">for</span> t <span class="py-kw">in</span> re.<span class="py-fn">findall</span>(<span class="py-str">&quot;[a-z]+|在哪|几点&quot;</span>, text.<span class="py-fn">casefold</span>())
+            <span class="py-kw">if</span> t <span class="py-kw">in</span> vocab]
+
+counts = {c: <span class="py-fn">Counter</span>(t <span class="py-kw">for</span> s <span class="py-kw">in</span> rows <span class="py-kw">for</span> t <span class="py-kw">in</span> <span class="py-fn">cues</span>(s))
+          <span class="py-kw">for</span> c, rows <span class="py-kw">in</span> train.<span class="py-fn">items</span>()}
+n = <span class="py-bi">sum</span>(<span class="py-bi">len</span>(rows) <span class="py-kw">for</span> rows <span class="py-kw">in</span> train.<span class="py-fn">values</span>())
+
+<span class="py-kw">def</span> <span class="py-def">score</span>(c, features):
+    value = <span class="py-fn">F</span>(<span class="py-bi">len</span>(train[c]), n)
+    row = counts[c]
+    <span class="py-kw">for</span> t <span class="py-kw">in</span> features:
+        value *= <span class="py-fn">F</span>(row[t]+<span class="py-num">1</span>, row.<span class="py-fn">total</span>()+<span class="py-bi">len</span>(vocab))
+    <span class="py-kw">return</span> value
+
+<span class="py-kw">for</span> text <span class="py-kw">in</span> [<span class="py-str">&quot;茶园门口在哪&quot;</span>, <span class="py-str">&quot;Where is Open Lawn?&quot;</span>, <span class="py-str">&quot;Tea Garden?&quot;</span>]:
+    features = <span class="py-fn">cues</span>(text)
+    a, b = (<span class="py-fn">score</span>(c, features) <span class="py-kw">for</span> c <span class="py-kw">in</span> (<span class="py-str">&quot;LOC&quot;</span>, <span class="py-str">&quot;HRS&quot;</span>))
+    choice = <span class="py-str">&quot;review&quot;</span> <span class="py-kw">if</span> a == b <span class="py-kw">else</span> (<span class="py-str">&quot;LOC&quot;</span> <span class="py-kw">if</span> a &gt; b <span class="py-kw">else</span> <span class="py-str">&quot;HRS&quot;</span>)
+    <span class="py-bi">print</span>(features, a, b, choice)
+<span class="py-kw">assert</span> <span class="py-fn">score</span>(<span class="py-str">&quot;LOC&quot;</span>, [<span class="py-str">&quot;where&quot;</span>, <span class="py-str">&quot;open&quot;</span>]) == <span class="py-fn">F</span>(<span class="py-num">1</span>, <span class="py-num">100</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>['在哪'] 3/20 1/20 LOC
+['where', 'open'] 1/100 1/100 review
+[] 1/2 1/2 review</code></pre></div>
+<p>最后两个决定都要求人工复核，原因却不同。一个找到了方向相反的线索，另一个没有找到已知线索，因而退回两个相等的先验。开发时保留线索列表就能区分这两种情况。长消息可用对数得分，避免连乘许多很小的浮点概率。这个短实验用精确分数计算。</p>
+</div>
+<span class="section-anchor" id="context"></span>
+<div class="section-header"><span class="section-num">4</span><h2>给改进方案设计测试</h2></div>
+<p>登记地名 <code>Open Lawn</code> 中含有一条开放时间线索。对比 <code>Where is Pine Hall?</code> 和 <code>Where is Open Lawn?</code>，只换地名，所需操作不变。向意图分类器隐藏地名可能有用。再试 <code>Is Open Lawn open?</code>，如果删除所有 <code>open</code>，就连真正的提问线索也丢了。我们需要精确的地名跨度。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">练习 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">核对一个平滑后的单元格</span></div>
+<p>在两个类别下，<code>几点</code> 的估计概率分别是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>计数分别为零和二。各加一再除以十，问路类得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>10</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">1/10\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/10</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>开放时间类得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>10</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">3/10\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/10</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-2"><div class="ex-label"><span class="ex-num">练习 3.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">重复线索</span></div>
+<p>程序找到两次 <code>where</code>，没有其他线索。模型给问路类的后验概率是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>每次出现贡献的似然比都是二。先验赔率一比一，更新为四比一，对应概率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi mathvariant="normal">/</mi><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">4/5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4/5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>意外重复可能使模型过于自信。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">删去一条训练记录</span></div>
+<p>删去 <code>松厅在哪</code>，保持词表固定并重新拟合。输入只有一个 <code>在哪</code> 时，哪类胜出？后验概率是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两个得分变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>3</mn><mi mathvariant="normal">/</mi><mn>7</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>2</mn><mi mathvariant="normal">/</mi><mn>9</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(3/7)(2/9)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3/7</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">2/9</span><span class="mclose">)</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>4</mn><mi mathvariant="normal">/</mi><mn>7</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>10</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(4/7)(1/10)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">4/7</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">1/10</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>比值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">5/3\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5/3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>所以问路类以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi mathvariant="normal">/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">5/8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5/8</span></span></span></span> 的后验概率胜出。类别先验和线索分布都变了。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>平滑一个类别时，分母包含什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">该类线索总词次加上词表大小</button></li><li><button type="button" class="quiz-opt" data-i="1">当前问题的字符数</button></li><li><button type="button" class="quiz-opt" data-i="2">只用该类出现过的不同线索数</button></li></ol><div class="quiz-expl" hidden>每种可能的线索都多得到一次计数。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>这种表示丢掉了哪种信息？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">每种已识别线索的次数</button></li><li><button type="button" class="quiz-opt" data-i="1">是否找到过线索</button></li><li><button type="button" class="quiz-opt" data-i="2">线索的顺序</button></li></ol><div class="quiz-expl" hidden>同样的因子无论按什么顺序相乘，得分都一样。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>为什么问草坪位置的英文问题会打平？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">没有识别出任何线索。</button></li><li><button type="button" class="quiz-opt" data-i="1">地名带有另一类的线索。</button></li><li><button type="button" class="quiz-opt" data-i="2">所有文档计数都为零。</button></li></ol><div class="quiz-expl" hidden>两项似然比抵消，而先验又相等。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="3"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_02_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">怎样分词才能标出地名？</span></a>
+  <a class="mnav next" href="module_04_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">把地名写成标签序列</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

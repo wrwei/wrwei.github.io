@@ -1,0 +1,39 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes in recommendation · Recommender Systems</title>
+  <meta name="description" content="Keep the first failing member ID, the catalogue version and the ordered list. These small tests locate the stage that changed the decision.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="recommender-systems" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Recommender Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who gets the two sketch cards?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What do archways and eaves have in common?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Can two numbers describe a sketchbook?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A new member and a card nobody has saved<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Could the club have known that on Friday?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Who had a chance to see the greenhouse?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — choose the Friday sketch feed<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Recommender systems reference sheet</a><a href="glossary_EN.html">Recommender systems glossary</a><a href="mistakes_EN.html">Common mistakes in recommendation</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#log"><span class="num">1</span><span class="side-t">The input tells a different story</span></a><a href="#score"><span class="num">2</span><span class="side-t">The ranking looks implausible</span></a><a href="#evaluation"><span class="num">3</span><span class="side-t">The winning policy changes with the report</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Recommender systems reference sheet</a><a href="glossary_EN.html">Recommender systems glossary</a><a href="mistakes_EN.html">Common mistakes in recommendation</a><a href="recommender-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Recommender Systems · Reference</div>
+  <h1 class="module-title">Common mistakes in recommendation</h1>
+  <p class="module-lead">Keep the first failing member ID, the catalogue version and the ordered list. These small tests locate the stage that changed the decision.</p></div>
+  <div class="content"><span class="section-anchor" id="log"></span>
+<div class="section-header"><span class="section-num">1</span><h2>The input tells a different story</h2></div>
+<p><strong>The archway has six fans.</strong> Replay <a href="module_01_EN.html#baseline">the three A events</a> for member 1. They count once for popularity. Deduplicate by member and card after applying the time cutoff. Keep the raw events separately if repetition will inform confidence.</p>
+<p><strong>The ducks received a negative rating.</strong> Locate an actual rating event. A <a href="module_01_EN.html#matrix">blank in the save grid</a> can arise without a display. Distinguish the value used for fitting, the confidence weight and any expressed opinion.</p>
+<p><strong>A member receives an empty list despite four available alternatives.</strong> Replay member 4’s filter before truncating to two. The two most popular cards are already in that member’s sketchbook.</p>
+<span class="section-anchor" id="score"></span>
+<div class="section-header"><span class="section-num">2</span><h2>The ranking looks implausible</h2></div>
+<p><strong>The eaves look like a well-established neighbour.</strong> Print the shared saver count next to the <a href="module_02_EN.html#columns">cosine score</a>. E shares just one saver with A. A minimum count may remove that link but can also exclude small audiences entirely.</p>
+<p><strong>The factor model stops learning immediately.</strong> Test <a href="module_03_EN.html#update">one update</a>. Two zero vectors stay zero. With the stated nonzero example, q’s first coordinate should become 0.2. A value of 0.198 suggests p was overwritten too soon.</p>
+<p><strong>The new card loses even at full content weight.</strong> Check the <a href="module_04_EN.html#candidates">shortlist</a>. A neighbour-only first stage drops G before tags are consulted. Compare the released catalogue, the shortlist and the final two positions separately.</p>
+<span class="section-anchor" id="evaluation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>The winning policy changes with the report</h2></div>
+<p><strong>Offline results seem unusually good.</strong> Inspect timestamps across all members, including the events used for shared popularity and similarity counts. Rebuild the <a href="module_05_EN.html#clock">global snapshot</a> and check that the greenhouse could actually have appeared on that date.</p>
+<p><strong>A perfect shortlist score hides a miss.</strong> Restore D to <a href="module_05_EN.html#ceiling">member m’s target</a> even though the shortlist omitted it. Report the best achievable number of hits from the shortlist and the actual result against the full target.</p>
+<p><strong>One save proves that the new card is better.</strong> Inspect <a href="module_06_EN.html#trial">the display weights</a>. A greenhouse-only policy uses just two visits with nonzero weight. Check whether the old display could even produce the actions you want to evaluate. One position cannot reproduce a two-card list.</p>
+<p><strong>Two policies tie, so they must help the same members.</strong> Compare <a href="module_07_EN.html#decision">the project groups</a> and both recall definitions. A two-target member contributes twice as much as a one-target member to the pooled denominator. Keep members with no targets in the coverage audit.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Recommender Systems</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

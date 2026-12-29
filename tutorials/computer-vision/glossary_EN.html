@@ -1,0 +1,197 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Computer vision glossary · Computer Vision</title>
+  <meta name="description" content="Use the terms to specify which data an image algorithm reads, what it returns and how the workshop judges its output.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-vision" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Vision</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Where is the tile in this photograph?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What disappears in a thumbnail?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Which pixels are glass?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many pieces does the mask contain?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Find repeated tiles with a sliding window<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Two boxes, two tiles, one missed detection<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — can the workshop trust the count?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Computer vision reference sheet</a><a href="glossary_EN.html">Computer vision glossary</a><a href="mistakes_EN.html">Where a computer vision pipeline can go wrong</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#image"><span class="num">1</span><span class="side-t">Image measurements</span></a><a href="#tasks"><span class="num">2</span><span class="side-t">Regions and objects</span></a><a href="#evaluation"><span class="num">3</span><span class="side-t">Judging the output</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Computer vision reference sheet</a><a href="glossary_EN.html">Computer vision glossary</a><a href="mistakes_EN.html">Where a computer vision pipeline can go wrong</a><a href="computer-vision-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Vision · Reference</div>
+  <h1 class="module-title">Computer vision glossary</h1>
+  <p class="module-lead">Use the terms to specify which data an image algorithm reads, what it returns and how the workshop judges its output.</p></div>
+  <div class="content"><span class="section-anchor" id="image"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Image measurements</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning in this course</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pixel</td>
+<td>像素</td>
+<td>A cell on a sampled image grid.</td>
+</tr>
+<tr>
+<td>Intensity</td>
+<td>灰度值</td>
+<td>A number measuring brightness in our grayscale images.</td>
+</tr>
+<tr>
+<td>Crop</td>
+<td>裁剪</td>
+<td>Selecting a rectangular subimage with its own coordinate origin.</td>
+</tr>
+<tr>
+<td>Half-open interval</td>
+<td>半开区间</td>
+<td>Includes the lower bound and excludes the upper bound here.</td>
+</tr>
+<tr>
+<td>Downsampling</td>
+<td>下采样</td>
+<td>Representing a given extent by fewer samples.</td>
+</tr>
+<tr>
+<td>Aliasing</td>
+<td>混叠</td>
+<td>Different patterns becoming indistinguishable after sampling.</td>
+</tr>
+<tr>
+<td>Forward difference</td>
+<td>前向差分</td>
+<td>The next sample minus the current sample along a chosen axis.</td>
+</tr>
+<tr>
+<td>Median filter</td>
+<td>中值滤波</td>
+<td>Replacing a sample with the median in a local window.</td>
+</tr>
+<tr>
+<td>Padding</td>
+<td>填充</td>
+<td>A rule for supplying values outside the recorded image.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="tasks"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Regions and objects</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning in this course</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image classification</td>
+<td>图像分类</td>
+<td>Predicting a category for the image as a whole.</td>
+</tr>
+<tr>
+<td>Semantic segmentation</td>
+<td>语义分割</td>
+<td>Assigning a category to every pixel.</td>
+</tr>
+<tr>
+<td>Instance segmentation</td>
+<td>实例分割</td>
+<td>Returning separate masks for individual objects, including objects of the same class.</td>
+</tr>
+<tr>
+<td>Object detection</td>
+<td>物体检测</td>
+<td>Locating individual objects and identifying their class.</td>
+</tr>
+<tr>
+<td>Binary mask</td>
+<td>二值掩膜</td>
+<td>An image marking each position as selected or unselected.</td>
+</tr>
+<tr>
+<td>Connectivity</td>
+<td>连通性</td>
+<td>Whether a path of permitted steps links selected pixels.</td>
+</tr>
+<tr>
+<td>Connected component</td>
+<td>连通分量</td>
+<td>A maximal set of connected foreground cells.</td>
+</tr>
+<tr>
+<td>Bounding box</td>
+<td>外接框</td>
+<td>Here, an axis-aligned rectangle enclosing a region.</td>
+</tr>
+<tr>
+<td>Template</td>
+<td>模板</td>
+<td>A reference patch to compare against windows in an image.</td>
+</tr>
+<tr>
+<td>Response map</td>
+<td>响应图</td>
+<td>The array of matching costs or scores over window locations.</td>
+</tr>
+<tr>
+<td>Non-maximum suppression</td>
+<td>非极大值抑制</td>
+<td>Removing lower-ranked proposals that overlap a retained one too much.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="evaluation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Judging the output</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning in this course</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference annotation</td>
+<td>参考标注</td>
+<td>An independently supplied target mask or box.</td>
+</tr>
+<tr>
+<td>Intersection over union</td>
+<td>交并比</td>
+<td>Common area divided by union area when the latter is positive.</td>
+</tr>
+<tr>
+<td>One-to-one matching</td>
+<td>一对一匹配</td>
+<td>Each prediction and each reference can participate in at most one accepted pair.</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>精确率</td>
+<td>Fraction of predicted positives that are correct when predictions include positives.</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td>召回率</td>
+<td>Fraction of reference positives found when reference positives exist.</td>
+</tr>
+<tr>
+<td>Development set</td>
+<td>开发集</td>
+<td>Examples used to compare designs and choose settings.</td>
+</tr>
+<tr>
+<td>Test set</td>
+<td>测试集</td>
+<td>Examples reserved to evaluate the frozen procedure.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Computer Vision</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

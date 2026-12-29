@@ -1,0 +1,180 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>周五当时能知道这件事吗？ · 推荐系统</title>
+  <meta name="description" content="一条后续收藏看似很适合做测试，直到有人核对了发布日期。还原决策当时的目录，判断漏掉的收藏中哪些本来能靠排序改进。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="recommender-systems" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">推荐系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>给每位成员推荐哪两张速写卡？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>拱门和屋檐有什么共同点？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>两个数能描述一本速写本吗？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>新成员与零收藏的新卡片<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>周五当时能知道这件事吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>谁有机会看见温室卡？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目：为周五首页选择推荐方案<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">推荐系统速查表</a><a href="glossary_ZH.html">推荐系统术语表</a><a href="mistakes_ZH.html">推荐系统常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#clock"><span class="num">1</span><span class="side-t">在同一时点冻结整个系统</span></a><a href="#targets"><span class="num">2</span><span class="side-t">哪些后续收藏算目标？</span></a><a href="#ceiling"><span class="num">3</span><span class="side-t">重新排序最多能挽回多少？</span></a><a href="#scope"><span class="num">4</span><span class="side-t">保证比较口径一致</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">推荐系统速查表</a><a href="glossary_ZH.html">推荐系统术语表</a><a href="mistakes_ZH.html">推荐系统常见错误</a><a href="recommender-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">推荐系统 · 离线评估与曝光偏差</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>周五当时能知道这件事吗？</h1>
+  <p class="module-lead">一条后续收藏看似很适合做测试，直到有人核对了发布日期。还原决策当时的目录，判断漏掉的收藏中哪些本来能靠排序改进。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 至 4 的历史、候选集与排序名单</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>在共同时间点切分所有成员的历史</li><li>明确分母，计算成员平均召回率与汇总召回率</li><li>区分候选生成和排序造成的损失</li></ul></section>
+  <div class="content"><span class="section-anchor" id="clock"></span>
+<div class="section-header"><span class="section-num">1</span><h2>在同一时点冻结整个系统</h2></div>
+<p>先用 m、n、o、p 四位成员<strong>单独演练</strong>。按天编号，第 10 天开始时作出周五的决定。A、B、C 在第 0 天发布，D 在第 8 天发布，E 到第 12 天才发布。第 10 天只能推荐 A 至 D。用决策当时可获得的信息冻结历史、热度、相似度、标签版本和已训练向量。取七天区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>10</mn><mo separator="true">,</mo><mn>17</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[10,17)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">10</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">17</span><span class="mclose">)</span></span></span></span> 内的后续收藏作评估。</p>
+<p>若单独留出每位成员的最后一次收藏，其他成员在<strong>未来</strong>的行为仍可能混入训练。所有特征都遵守同一条时间线，才能避免这类泄漏。可参阅<a href="https://arxiv.org/abs/2010.11060" target="_blank" rel="noopener">推荐系统中的时间泄漏研究</a>。要选择模型，先用更早的切分点演练，确保其结果窗口在最终切分点之前或恰好在该时点结束。查看最终窗口前就固定各项选择。</p>
+<span class="section-anchor" id="targets"></span>
+<div class="section-header"><span class="section-num">2</span><h2>哪些后续收藏算目标？</h2></div>
+<p>把窗口内收藏过、且在请求时属于合格目录 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mn>10</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C_u(10)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">10</span><span class="mclose">)</span></span></span></span> 的<strong>不同</strong>卡片记为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>u</mi></msub><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">R_u\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>排除旧收藏的重复事件和发布太晚的卡片，分别统计这些排除项。不能把目标再与模型的初选名单取交集，否则正好会抹掉需要发现的失败。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>成员</th>
+<th>此前收藏</th>
+<th>窗口内收藏</th>
+<th>目标</th>
+<th>初选</th>
+<th>展示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>m</td>
+<td>A</td>
+<td>D, B, E</td>
+<td>B, D</td>
+<td>B, C</td>
+<td>B, C</td>
+</tr>
+<tr>
+<td>n</td>
+<td>B</td>
+<td>D</td>
+<td>D</td>
+<td>A, C, D</td>
+<td>D, A</td>
+</tr>
+<tr>
+<td>o</td>
+<td>C</td>
+<td>A</td>
+<td>A</td>
+<td>A, B, D</td>
+<td>A, B</td>
+</tr>
+<tr>
+<td>p</td>
+<td>A</td>
+<td>A</td>
+<td>–</td>
+<td>B, C, D</td>
+<td>C, D</td>
+</tr>
+</tbody>
+</table></div>
+<p>设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">L_u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 为前两张推荐卡，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>u</mi></msub><mo>=</mo><mo stretchy="false">∣</mo><msub><mi>L</mi><mi>u</mi></msub><mo>∩</mo><msub><mi>R</mi><mi>u</mi></msub><mo stretchy="false">∣</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">h_u=\lvert L_u\cap R_u\rvert\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∣</span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">∣</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>目标非空时，成员的 Recall@2 为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>u</mi></msub><mi mathvariant="normal">/</mi><mo stretchy="false">∣</mo><msub><mi>R</mi><mi>u</mi></msub><mo stretchy="false">∣</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">h_u/\lvert R_u\rvert\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">∣</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span><strong>宏平均召回率</strong>直接平均这些比例，每人权重相同。<strong>汇总召回率</strong>把所有人的命中总数除以目标卡片总数。后一种算法中，目标较多的成员权重更大。分母为零时，召回率无定义。报告省略的人数，仍然检查他们的推荐名单。</p>
+<span class="section-anchor" id="ceiling"></span>
+<div class="section-header"><span class="section-num">3</span><h2>重新排序最多能挽回多少？</h2></div>
+<p>即使把初选名单 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">S_u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 排得完美，两个位置也至多命中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mo stretchy="false">∣</mo><msub><mi>S</mi><mi>u</mi></msub><mo>∩</mo><msub><mi>R</mi><mi>u</mi></msub><mo stretchy="false">∣</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\min(2,\lvert S_u\cap R_u\rvert)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">∣)</span></span></span></span> 张目标卡。把这个上限与实际命中数作比较，再与全部合格卡片都参与时的上限 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mo stretchy="false">∣</mo><msub><mi>R</mi><mi>u</mi></msub><mo stretchy="false">∣</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\min(2,\lvert R_u\rvert)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">∣)</span></span></span></span> 作比较。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">重建目标，逐阶段核查</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+
+release = dict(A=0, B=0, C=0, D=8, E=12)
+events = [(1,'m','A'), (2,'n','B'), (5,'o','C'), (8,'p','A'),
+          (10,'m','D'), (11,'m','B'), (12,'m','E'), (13,'o','A'),
+          (14,'n','D'), (16,'p','A'), (17,'p','B')]
+lists = {'m': ('BC','BC'), 'n': ('ACD','DA'),
+         'o': ('ABD','AB'), 'p': ('BCD','CD')}
+available = {i for i in release if release[i] &lt;= 10}
+rates = []
+hits = total = late = repeated = 0
+for u,(pool,shown) in lists.items():
+    past = {i for day,x,i in events if x == u and day &lt; 10}
+    later = {i for day,x,i in events if x == u and 10 &lt;= day &lt; 17}
+    eligible = available - past
+    late += len(later - available)
+    repeated += len(later &amp; past)
+    target = later &amp; eligible
+    assert len(set(shown)) == len(shown) == 2
+    assert set(shown) &lt;= set(pool) &lt;= eligible
+    h = len(set(shown) &amp; target)
+    ceiling = min(2, len(set(pool) &amp; target))
+    print(u, sorted(target), h, ceiling)
+    if target:
+        rates.append(Fraction(h, len(target)))
+        hits += h
+        total += len(target)
+
+print('macro, pooled', sum(rates)/len(rates), Fraction(hits,total))
+print('omitted, late, old', len(lists)-len(rates), late, repeated)
+assert rates == [Fraction(1,2), 1, 1]">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+release = <span class="py-bi">dict</span>(A=<span class="py-num">0</span>, B=<span class="py-num">0</span>, C=<span class="py-num">0</span>, D=<span class="py-num">8</span>, E=<span class="py-num">12</span>)
+events = [(<span class="py-num">1</span>,<span class="py-str">'m'</span>,<span class="py-str">'A'</span>), (<span class="py-num">2</span>,<span class="py-str">'n'</span>,<span class="py-str">'B'</span>), (<span class="py-num">5</span>,<span class="py-str">'o'</span>,<span class="py-str">'C'</span>), (<span class="py-num">8</span>,<span class="py-str">'p'</span>,<span class="py-str">'A'</span>),
+          (<span class="py-num">10</span>,<span class="py-str">'m'</span>,<span class="py-str">'D'</span>), (<span class="py-num">11</span>,<span class="py-str">'m'</span>,<span class="py-str">'B'</span>), (<span class="py-num">12</span>,<span class="py-str">'m'</span>,<span class="py-str">'E'</span>), (<span class="py-num">13</span>,<span class="py-str">'o'</span>,<span class="py-str">'A'</span>),
+          (<span class="py-num">14</span>,<span class="py-str">'n'</span>,<span class="py-str">'D'</span>), (<span class="py-num">16</span>,<span class="py-str">'p'</span>,<span class="py-str">'A'</span>), (<span class="py-num">17</span>,<span class="py-str">'p'</span>,<span class="py-str">'B'</span>)]
+lists = {<span class="py-str">'m'</span>: (<span class="py-str">'BC'</span>,<span class="py-str">'BC'</span>), <span class="py-str">'n'</span>: (<span class="py-str">'ACD'</span>,<span class="py-str">'DA'</span>),
+         <span class="py-str">'o'</span>: (<span class="py-str">'ABD'</span>,<span class="py-str">'AB'</span>), <span class="py-str">'p'</span>: (<span class="py-str">'BCD'</span>,<span class="py-str">'CD'</span>)}
+available = {i <span class="py-kw">for</span> i <span class="py-kw">in</span> release <span class="py-kw">if</span> release[i] &lt;= <span class="py-num">10</span>}
+rates = []
+hits = total = late = repeated = <span class="py-num">0</span>
+<span class="py-kw">for</span> u,(pool,shown) <span class="py-kw">in</span> lists.<span class="py-fn">items</span>():
+    past = {i <span class="py-kw">for</span> day,x,i <span class="py-kw">in</span> events <span class="py-kw">if</span> x == u <span class="py-kw">and</span> day &lt; <span class="py-num">10</span>}
+    later = {i <span class="py-kw">for</span> day,x,i <span class="py-kw">in</span> events <span class="py-kw">if</span> x == u <span class="py-kw">and</span> <span class="py-num">10</span> &lt;= day &lt; <span class="py-num">17</span>}
+    eligible = available - past
+    late += <span class="py-bi">len</span>(later - available)
+    repeated += <span class="py-bi">len</span>(later &amp; past)
+    target = later &amp; eligible
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(<span class="py-bi">set</span>(shown)) == <span class="py-bi">len</span>(shown) == <span class="py-num">2</span>
+    <span class="py-kw">assert</span> <span class="py-bi">set</span>(shown) &lt;= <span class="py-bi">set</span>(pool) &lt;= eligible
+    h = <span class="py-bi">len</span>(<span class="py-bi">set</span>(shown) &amp; target)
+    ceiling = <span class="py-bi">min</span>(<span class="py-num">2</span>, <span class="py-bi">len</span>(<span class="py-bi">set</span>(pool) &amp; target))
+    <span class="py-bi">print</span>(u, <span class="py-bi">sorted</span>(target), h, ceiling)
+    <span class="py-kw">if</span> target:
+        rates.<span class="py-fn">append</span>(<span class="py-fn">Fraction</span>(h, <span class="py-bi">len</span>(target)))
+        hits += h
+        total += <span class="py-bi">len</span>(target)
+
+<span class="py-bi">print</span>(<span class="py-str">'macro, pooled'</span>, <span class="py-bi">sum</span>(rates)/<span class="py-bi">len</span>(rates), <span class="py-fn">Fraction</span>(hits,total))
+<span class="py-bi">print</span>(<span class="py-str">'omitted, late, old'</span>, <span class="py-bi">len</span>(lists)-<span class="py-bi">len</span>(rates), late, repeated)
+<span class="py-kw">assert</span> rates == [<span class="py-fn">Fraction</span>(<span class="py-num">1</span>,<span class="py-num">2</span>), <span class="py-num">1</span>, <span class="py-num">1</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>m ['B', 'D'] 1 1
+n ['D'] 1 1
+o ['A'] 1 1
+p [] 0 0
+macro, pooled 5/6 3/4
+omitted, late, old 1 1 1</code></pre></div>
+<p>成员 m 的初选名单在排序前就漏掉了 D。另两位参与计分的成员都命中了唯一目标。宏平均结果为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>3</mn><mo>=</mo><mn>5</mn><mi mathvariant="normal">/</mi><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(1/2+1+1)/3=5/6\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1/2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5/6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>汇总结果为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">3/4\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>三人都至少命中一张，若只看有没有命中，就发现不了漏掉的 D。成员 p 新收藏的 B 恰在不计入的右端点。</p>
+</div>
+<span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">4</span><h2>保证比较口径一致</h2></div>
+<p>比较模型时应使用相同的合格目录，包括相同的发布和历史过滤规则。只抽取部分其他卡片与目标竞争，会改变任务。<a href="https://arxiv.org/abs/1912.02263" target="_blank" rel="noopener">Rendle 对抽样指标的分析</a>表明模型间的优劣甚至可能反转。历史回放还受旧系统曝光方式影响。命中一条已有的收藏，无法告诉我们换一张卡展示会怎样改变结果。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">改变分母</span></div>
+<p>若误把 p 的召回率记作零并纳入宏平均，会得到多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>分子仍是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">5/2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5/2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>分母变成四，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi mathvariant="normal">/</mi><mn>8</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">5/8\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5/8</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这样悄悄改了定义，在 p 没有可测目标时也给名单扣了分。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">拆开两种损失</span></div>
+<p>给 m 的初选名单加入 D，展示顺序不变。m 的上限和实际召回率怎样变化？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>命中上限从一升至二。实际召回率仍是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1/2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>现在漏掉 D 属于排序失败，把 D 提到 C 前面就能修复。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">少了一个位置</span></div>
+<p>假设 o 在窗口里还收藏了 B 和 D。让全部合格卡片参与竞争，原来三位计分成员能达到的最高宏平均和汇总召回率分别是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>m、n、o 的最高命中数分别为二、一、二。宏平均召回率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>3</mn><mo>=</mo><mn>8</mn><mi mathvariant="normal">/</mi><mn>9</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(1+1+2/3)/3=8/9\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span><span class="mclose">)</span><span class="mord">/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8/9</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>汇总召回率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi mathvariant="normal">/</mi><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">5/6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5/6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>即使排序完美，两个位置也放不下三个目标。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>为什么从 m 的目标里排除 E？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">E 没人收藏。</button></li><li><button type="button" class="quiz-opt" data-i="1">模型给 E 的分数低。</button></li><li><button type="button" class="quiz-opt" data-i="2">请求时 E 尚未发布。</button></li></ol><div class="quiz-expl" hidden>是否可用取决于发布记录。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪种做法泄漏了未来信息？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">第 10 天的目录包含第 8 天发布的卡</button></li><li><button type="button" class="quiz-opt" data-i="1">把第 14 天的收藏计入第 10 天的热度</button></li><li><button type="button" class="quiz-opt" data-i="2">过滤第 10 天之前的旧收藏</button></li></ol><div class="quiz-expl" hidden>共享模型可能泄漏其他成员未来的行为。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪种算法能让各位计分成员的权重相同？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">对目标非空的成员逐人算召回率，再取平均。</button></li><li><button type="button" class="quiz-opt" data-i="1">所有命中数除以全部目标数。</button></li><li><button type="button" class="quiz-opt" data-i="2">只统计命中过的成员。</button></li></ol><div class="quiz-expl" hidden>有两个目标和只有一个目标的成员都各自贡献一个比例。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">新成员与零收藏的新卡片</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">谁有机会看见温室卡？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

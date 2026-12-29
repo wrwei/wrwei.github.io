@@ -1,0 +1,38 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes · Speech Recognition</title>
+  <meta name="description" content="When a word disappears, locate the earliest point at which the correct transcript became impossible.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="speech-recognition" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Speech Recognition</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>How many chances to hear a word?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Same energy, different sounds<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Align a slow word with a fast one<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Which hidden path explains the frames?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When does red mean red twice?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Decode before the transcript is known<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — protect the repeated tiles<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#clock"><span class="num">1</span><span class="side-t">Count hops as frames</span></a><a href="#energy"><span class="num">2</span><span class="side-t">Divide by a silent band total</span></a><a href="#paths"><span class="num">3</span><span class="side-t">Use one path as the whole answer</span></a><a href="#blank"><span class="num">4</span><span class="side-t">Delete blanks first</span></a><a href="#score"><span class="num">5</span><span class="side-t">Select a review case using the answer</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="speech-recognition-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Speech Recognition · Reference</div>
+  <h1 class="module-title">Common mistakes</h1>
+  <p class="module-lead">When a word disappears, locate the earliest point at which the correct transcript became impossible.</p></div>
+  <div class="content"><span class="section-anchor" id="clock"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Count hops as frames</h2></div>
+<p>A clip exactly one window wide has one complete frame and zero shifts. Subtract the width before dividing by the hop. Check whether the software pads or centres windows before comparing timestamps.</p>
+<span class="section-anchor" id="energy"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Divide by a silent band total</h2></div>
+<p>The two bands omit two bins. A constant sequence or alternating signs of equal magnitude can give zero retained energy. Track a missing feature explicitly. A substituted zero could be mistaken for strong low-band evidence.</p>
+<span class="section-anchor" id="paths"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Use one path as the whole answer</h2></div>
+<p>Compare the best joint weight 144 with the total evidence weight 364 in <a href="module_04_EN.html#recurrence">Module 4</a>. For a posterior divide compatible joint weights by the evidence weight. For CTC add the probabilities of all paths giving the same text.</p>
+<span class="section-anchor" id="blank"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Delete blanks first</h2></div>
+<p>Trace <code>R_R</code> by hand. Deleting its blank too early makes two adjacent copies merge. When pruning the search, distinguish prefixes ending in a blank from those ending in the last label.</p>
+<span class="section-anchor" id="score"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Select a review case using the answer</h2></div>
+<p>The workshop knows the score gaps when it assigns the reviewer. It learns which words were missed only afterwards. Freeze the selection rule first, retain every repeated word when scoring, and retest any revised rule on new speakers.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Speech Recognition</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

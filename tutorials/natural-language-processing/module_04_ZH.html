@@ -1,0 +1,194 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>把地名写成标签序列 · 自然语言处理</title>
+  <meta name="description" content="“Tea Garden” 一个地名要写两个词。两个紧挨着的地名也可能一共只有两个词。给这两种情况设计不同的编码，保证能够还原原文中的高亮片段。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="natural-language-processing" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">自然语言处理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 4 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>植物园服务台该标出哪几个字？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>怎样分词才能标出地名？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>游客想看地图还是开放时间？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html" class="active"><span class="dd-n">4</span>把地名写成标签序列<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>寻找最优的合法地名标签序列<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>平均分掩盖了哪些错误？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：服务台要不要遮住地名？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">自然语言处理速查表</a><a href="glossary_ZH.html">自然语言处理术语表</a><a href="mistakes_ZH.html">自然语言处理中的常见错误</a></div></div><a class="lang-switch" href="module_04_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#scheme"><span class="num">1</span><span class="side-t">每个词元一个标签</span></a><a href="#valid"><span class="num">2</span><span class="side-t">哪些标签串合法？</span></a><a href="#roundtrip"><span class="num">3</span><span class="side-t">训练前先排除标注错误</span></a><a href="#agreement"><span class="num">4</span><span class="side-t">处理标注分歧</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">自然语言处理速查表</a><a href="glossary_ZH.html">自然语言处理术语表</a><a href="mistakes_ZH.html">自然语言处理中的常见错误</a><a href="natural-language-processing-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">自然语言处理 · 意图与命名实体</div>
+  <h1 class="module-title"><span class="title-n">模块 4</span>把地名写成标签序列</h1>
+  <p class="module-lead">“Tea Garden” 一个地名要写两个词。两个紧挨着的地名也可能一共只有两个词。给这两种情况设计不同的编码，保证能够还原原文中的高亮片段。</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 模块 1 至 2 的词元偏移量与 Python 元组</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>按严格的 BIO 约定为互不重叠的地名跨度编码</li><li>检测非法延续或不可用的边界</li><li>验证从标注到标签再回到标注的往返过程</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scheme"></span>
+<div class="section-header"><span class="section-num">1</span><h2>每个词元一个标签</h2></div>
+<p>本练习记录一组互不重复、非空的地名提及，不允许重叠或嵌套。每次提及都对应一段连续原文，起点与首个词元的起点一致，终点与最后一个词元的终点一致。词元列表可以省略空格，但要保留原始偏移量。</p>
+<p>采用严格的 IOB2 形式的 <strong>BIO</strong> 标注。每个地名的首个词元标 <code>B</code>，同一地名的后续词元标 <code>I</code>，地名以外的词元标 <code>O</code>，分别表示开始、内部和外部。这里只有地点一种实体类型。若有多种类型，可以用 <code>B-PLACE</code> 和 <code>I-PLACE</code> 等标签同时标明类型。可对照 <a href="https://aclanthology.org/W02-2024/" target="_blank" rel="noopener">CoNLL 2002 标注约定</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>原文</th>
+<th>依次切出的词元</th>
+<th>标签</th>
+<th>地名跨度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where is Tea Garden?</td>
+<td>Where / is / Tea / Garden / ?</td>
+<td>O O B I O</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>9</mn><mo separator="true">,</mo><mn>19</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[9,19)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">9</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">19</span><span class="mclose">)</span></span></span></span></td>
+</tr>
+<tr>
+<td>茶园门口在哪</td>
+<td>茶园 / 门口 / 在哪</td>
+<td>B O O</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[0,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span></td>
+</tr>
+<tr>
+<td>松厅和茶园在哪</td>
+<td>松厅 / 和 / 茶园 / 在哪</td>
+<td>B O B O</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo><mo separator="true">,</mo><mo stretchy="false">[</mo><mn>3</mn><mo separator="true">,</mo><mn>5</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[0,2),[3,5)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">[</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="valid"></span>
+<div class="section-header"><span class="section-num">2</span><h2>哪些标签串合法？</h2></div>
+<p><code>I</code> 的前一个标签必须是同类型的 <code>B</code> 或 <code>I</code>。它不能出现在句首，也不能接在 <code>O</code> 之后。新的 <code>B</code> 总可以出现，即便前一个也是 <code>B</code>。对两个词元，<code>BI</code> 表示一个跨两个词元的地名，<code>BB</code> 则表示两次独立提及。若只记录是否属于地名，就无法区分这两种情况。</p>
+<p>解码时，每见开始标签就新建一个跨度，遇到延续标签就把它向后延伸。用首个起点和最后一个终点直接切一次原文，即可还原地名。若不加分隔符就拼接词元，会把 <code>Tea Garden</code> 变成 <code>TeaGarden</code>。若处处加空格，又会破坏许多中文地名。</p>
+<span class="section-anchor" id="roundtrip"></span>
+<div class="section-header"><span class="section-num">3</span><h2>训练前先排除标注错误</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">双向检验并捕获两种错误</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def encode(tokens, spans):
+    starts = {a: i for i, (a, b) in enumerate(tokens)}
+    ends = {b: i for i, (a, b) in enumerate(tokens)}
+    tags = [&quot;O&quot;]*len(tokens)
+    for a, b in spans:
+        if a not in starts or b not in ends or a &gt;= b:
+            raise ValueError(&quot;unaligned&quot;)
+        lo, hi = starts[a], ends[b]
+        if any(t != &quot;O&quot; for t in tags[lo:hi+1]):
+            raise ValueError(&quot;overlap&quot;)
+        tags[lo:hi+1] = [&quot;B&quot;] + [&quot;I&quot;]*(hi-lo)
+    return &quot;&quot;.join(tags)
+
+def decode(tokens, tags):
+    if len(tokens) != len(tags):
+        raise ValueError(&quot;length&quot;)
+    spans = []
+    prev = &quot;O&quot;
+    for (a, b), tag in zip(tokens, tags):
+        if tag == &quot;B&quot;:
+            spans.append((a, b))
+        elif tag == &quot;I&quot; and prev in (&quot;B&quot;, &quot;I&quot;):
+            spans[-1] = (spans[-1][0], b)
+        elif tag != &quot;O&quot;:
+            raise ValueError(&quot;invalid tag&quot;)
+        prev = tag
+    return spans
+
+cases = [
+    (&quot;Where is Tea Garden?&quot;, [(0,5),(6,8),(9,12),(13,19),(19,20)], [(9,19)]),
+    (&quot;茶园门口在哪&quot;, [(0,2),(2,4),(4,6)], [(0,2)]),
+    (&quot;松厅和茶园在哪&quot;, [(0,2),(2,3),(3,5),(5,7)], [(0,2),(3,5)]),
+]
+for text, tokens, gold in cases:
+    tags = encode(tokens, gold)
+    found = decode(tokens, tags)
+    assert found == gold
+    print(tags, [text[a:b] for a, b in found])
+
+for operation, args in [(encode, ([(0,3),(3,4),(4,6)], [(0,2)])),
+                        (decode, ([(0,2),(2,4)], &quot;OI&quot;))]:
+    try:
+        operation(*args)
+    except ValueError as error:
+        print(error)
+    else:
+        raise AssertionError(&quot;Bad input accepted&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">encode</span>(tokens, spans):
+    starts = {a: i <span class="py-kw">for</span> i, (a, b) <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(tokens)}
+    ends = {b: i <span class="py-kw">for</span> i, (a, b) <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(tokens)}
+    tags = [<span class="py-str">&quot;O&quot;</span>]*<span class="py-bi">len</span>(tokens)
+    <span class="py-kw">for</span> a, b <span class="py-kw">in</span> spans:
+        <span class="py-kw">if</span> a <span class="py-kw">not</span> <span class="py-kw">in</span> starts <span class="py-kw">or</span> b <span class="py-kw">not</span> <span class="py-kw">in</span> ends <span class="py-kw">or</span> a &gt;= b:
+            <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;unaligned&quot;</span>)
+        lo, hi = starts[a], ends[b]
+        <span class="py-kw">if</span> <span class="py-bi">any</span>(t != <span class="py-str">&quot;O&quot;</span> <span class="py-kw">for</span> t <span class="py-kw">in</span> tags[lo:hi+<span class="py-num">1</span>]):
+            <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;overlap&quot;</span>)
+        tags[lo:hi+<span class="py-num">1</span>] = [<span class="py-str">&quot;B&quot;</span>] + [<span class="py-str">&quot;I&quot;</span>]*(hi-lo)
+    <span class="py-kw">return</span> <span class="py-str">&quot;&quot;</span>.<span class="py-fn">join</span>(tags)
+
+<span class="py-kw">def</span> <span class="py-def">decode</span>(tokens, tags):
+    <span class="py-kw">if</span> <span class="py-bi">len</span>(tokens) != <span class="py-bi">len</span>(tags):
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;length&quot;</span>)
+    spans = []
+    prev = <span class="py-str">&quot;O&quot;</span>
+    <span class="py-kw">for</span> (a, b), tag <span class="py-kw">in</span> <span class="py-bi">zip</span>(tokens, tags):
+        <span class="py-kw">if</span> tag == <span class="py-str">&quot;B&quot;</span>:
+            spans.<span class="py-fn">append</span>((a, b))
+        <span class="py-kw">elif</span> tag == <span class="py-str">&quot;I&quot;</span> <span class="py-kw">and</span> prev <span class="py-kw">in</span> (<span class="py-str">&quot;B&quot;</span>, <span class="py-str">&quot;I&quot;</span>):
+            spans[-<span class="py-num">1</span>] = (spans[-<span class="py-num">1</span>][<span class="py-num">0</span>], b)
+        <span class="py-kw">elif</span> tag != <span class="py-str">&quot;O&quot;</span>:
+            <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;invalid tag&quot;</span>)
+        prev = tag
+    <span class="py-kw">return</span> spans
+
+cases = [
+    (<span class="py-str">&quot;Where is Tea Garden?&quot;</span>, [(<span class="py-num">0</span>,<span class="py-num">5</span>),(<span class="py-num">6</span>,<span class="py-num">8</span>),(<span class="py-num">9</span>,<span class="py-num">12</span>),(<span class="py-num">13</span>,<span class="py-num">19</span>),(<span class="py-num">19</span>,<span class="py-num">20</span>)], [(<span class="py-num">9</span>,<span class="py-num">19</span>)]),
+    (<span class="py-str">&quot;茶园门口在哪&quot;</span>, [(<span class="py-num">0</span>,<span class="py-num">2</span>),(<span class="py-num">2</span>,<span class="py-num">4</span>),(<span class="py-num">4</span>,<span class="py-num">6</span>)], [(<span class="py-num">0</span>,<span class="py-num">2</span>)]),
+    (<span class="py-str">&quot;松厅和茶园在哪&quot;</span>, [(<span class="py-num">0</span>,<span class="py-num">2</span>),(<span class="py-num">2</span>,<span class="py-num">3</span>),(<span class="py-num">3</span>,<span class="py-num">5</span>),(<span class="py-num">5</span>,<span class="py-num">7</span>)], [(<span class="py-num">0</span>,<span class="py-num">2</span>),(<span class="py-num">3</span>,<span class="py-num">5</span>)]),
+]
+<span class="py-kw">for</span> text, tokens, gold <span class="py-kw">in</span> cases:
+    tags = <span class="py-fn">encode</span>(tokens, gold)
+    found = <span class="py-fn">decode</span>(tokens, tags)
+    <span class="py-kw">assert</span> found == gold
+    <span class="py-bi">print</span>(tags, [text[a:b] <span class="py-kw">for</span> a, b <span class="py-kw">in</span> found])
+
+<span class="py-kw">for</span> operation, args <span class="py-kw">in</span> [(encode, ([(<span class="py-num">0</span>,<span class="py-num">3</span>),(<span class="py-num">3</span>,<span class="py-num">4</span>),(<span class="py-num">4</span>,<span class="py-num">6</span>)], [(<span class="py-num">0</span>,<span class="py-num">2</span>)])),
+                        (decode, ([(<span class="py-num">0</span>,<span class="py-num">2</span>),(<span class="py-num">2</span>,<span class="py-num">4</span>)], <span class="py-str">&quot;OI&quot;</span>))]:
+    <span class="py-kw">try</span>:
+        <span class="py-fn">operation</span>(*args)
+    <span class="py-kw">except</span> ValueError <span class="py-kw">as</span> error:
+        <span class="py-bi">print</span>(error)
+    <span class="py-kw">else</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">AssertionError</span>(<span class="py-str">&quot;Bad input accepted&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>OOBIO ['Tea Garden']
+BOO ['茶园']
+BOBO ['松厅', '茶园']
+unaligned
+invalid tag</code></pre></div>
+<p>实验假设词元在原文中按顺序排列、互不重叠且非空，参考跨度也已经排好序。第一次失败用了<a href="module_02_ZH.html#paths">模块 2</a>的最长匹配结果，没有任何标签序列能还原位置 2 这个终点。第二次失败的分词没有问题，但标签序列非法。两种错误要在不同阶段修正。</p>
+</div>
+<span class="section-anchor" id="agreement"></span>
+<div class="section-header"><span class="section-num">4</span><h2>处理标注分歧</h2></div>
+<p>假设一位标注员只选 <code>Tea Garden</code>，另一位还选了后面的 <code>entrance</code>。二人都能给出合法标签。应先按登记名称规则商定边界，再把结果作为参考。如果任务还需要包含地名在内的较长目的地短语，就增加一个独立的标注层。单层 BIO 序列无法同时表达这两个重叠跨度。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">数一数标签</span></div>
+<p>表中的英文问句需要几个开始、延续和外部标签？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>地名从第三个词元开始，延续到第四个。包括问号在内，其余三个词元都在地名外。计数为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(1,1,3)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">解码相邻的开始标签</span></div>
+<p>假设标牌把 <code>茶园松厅</code> 列成两个词元，各占两个字，标签为 <code>BB</code>。能还原哪些原文跨度？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>第二个开始标签结束前一个地名并开启下一个。返回 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[0,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>4</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">[2,4)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>两个跨度相接，互不重叠。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">枚举双词元标签串</span></div>
+<p>一种实体类型下，两个标签有九种组合。其中几种符合严格的 BIO 约定？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>首个标签为 <code>O</code> 时，下一位只能是 <code>O</code> 或 <code>B</code>。首个标签为 <code>B</code> 时，下一位三种都可以。没有其他合法首标签，所以共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">2+3=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> 种。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪一串不能作为合法的单类型标注开头？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">BB</button></li><li><button type="button" class="quiz-opt" data-i="1">OI</button></li><li><button type="button" class="quiz-opt" data-i="2">BI</button></li></ol><div class="quiz-expl" hidden>延续标签不能紧跟在外部标签之后。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>怎样准确还原名字内部的空格？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">用最外侧的两个偏移量切取原文。</button></li><li><button type="button" class="quiz-opt" data-i="1">所有词元之间都插入一个空格。</button></li><li><button type="button" class="quiz-opt" data-i="2">丢掉全部空白。</button></li></ol><div class="quiz-expl" hidden>原文保留了哪些地方有空格、哪些地方没有。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>成功往返一次能说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">标注员选对了名字。</button></li><li><button type="button" class="quiz-opt" data-i="1">训练好的模型会预测相同标签。</button></li><li><button type="button" class="quiz-opt" data-i="2">这些偏移量可以被表示并还原。</button></li></ol><div class="quiz-expl" hidden>即使编码一致，也可能表示一条有误的标注。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">游客想看地图还是开放时间？</span></a>
+  <a class="mnav next" href="module_05_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">寻找最优的合法地名标签序列</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
