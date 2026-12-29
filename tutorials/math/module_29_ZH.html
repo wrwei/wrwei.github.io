@@ -508,9 +508,9 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <textarea id="q10-response" aria-describedby="q10-review" rows="6" placeholder="声明目标、存储输入、奇异值、算法与证据。"></textarea>
 <label class="self-check" id="q10-review"><input type="checkbox"> 我区分了固有敏感性、可避免算术及模型约定错误。</label>
 </div>
-::: answer
-查看 dtype 和奇异值，采用合适 QR/SVD、明确秩阈值及缩放残差。大条件数可使稳定算术后系数仍敏感。原 log 概率用平移 logits/logaddexp，合理 h 下核查均值导数。定尺度容差、记版本生成器，不以残差冒充未知系数前向准确性。
-:::
+<details class="answer"><summary>查看答案</summary><div class="details-body">
+<p>查看 dtype 和奇异值，采用合适 QR/SVD、明确秩阈值及缩放残差。大条件数可使稳定算术后系数仍敏感。原 log 概率用平移 logits/logaddexp，合理 h 下核查均值导数。定尺度容差、记版本生成器，不以残差冒充未知系数前向准确性。</p>
+</div></details>
 <span class="section-anchor" id="reading"></span>
 <div class="section-header" data-sec="reading"><span class="section-num">11</span><h2>带问题阅读</h2></div>
 <p>核查官方固定版 <a href="https://numpy.org/doc/1.26/reference/generated/numpy.finfo.html" target="_blank" rel="noopener">NumPy 1.26 finfo</a>、<a href="https://numpy.org/doc/1.26/reference/generated/numpy.linalg.lstsq.html" target="_blank" rel="noopener">lstsq</a>、<a href="https://numpy.org/doc/1.26/reference/generated/numpy.linalg.cond.html" target="_blank" rel="noopener">cond</a> 的精度、秩阈值与范数。<a href="https://docs.scipy.org/doc/scipy-1.14.0/reference/generated/scipy.special.logsumexp.html" target="_blank" rel="noopener">SciPy 1.14 logsumexp</a> 是选学库比较；实验只需 NumPy。上面的条件性与导数论证在本课推导。</p>
