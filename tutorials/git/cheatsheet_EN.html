@@ -1,17 +1,22 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cheat sheet — Git and GitHub, Step by Step</title>
-<meta name="description" content="Every command from the series on one page, grouped by task, with the daily routine and a glossary. Words in capitals, like FILE, stand for your own names.">
+<meta name="description" content="Look up a command by task, check the daily routine or find a term in the glossary. These examples use the practice repository and settings from the lessons.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="../ai/assets/favicon.svg">
+<noscript><style>
+.module-dropdown,.copy-btn,.done-box,.ip-bar,.ip-text,.quiz-bar{display:none}
+@media(max-width:960px){#layout{display:block}#sidebar{display:block;position:static;width:auto;height:auto}}
+</style></noscript>
 </head>
 <body class="reference" data-lessons="11">
-<div id="progress-bar"></div>
+<a href="#main" class="skip">Skip to content</a><div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index.html" class="crumb">Git & GitHub</a><span class="sep">/</span><span class="crumb crumb-now">Cheat sheet</span>
-  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-haspopup="true" aria-expanded="false">Reference</button><div class="dropdown-menu"><a href="lesson_01_EN.html"><span class="dd-n">1</span>What are Git and GitHub?<span class="dd-done" data-lesson="1"></span></a>
+  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-controls="lesson-menu" aria-expanded="false" aria-label="Lessons · Reference"><span class="full-label">Reference</span><span class="short-label">Lessons</span></button><div class="dropdown-menu" id="lesson-menu"><a href="index.html">All lessons</a><a href="lesson_01_EN.html"><span class="dd-n">1</span>What are Git and GitHub?<span class="dd-done" data-lesson="1"></span></a>
 <a href="lesson_02_EN.html"><span class="dd-n">2</span>Install and set up<span class="dd-done" data-lesson="2"></span></a>
 <a href="lesson_03_EN.html"><span class="dd-n">3</span>Your first repository<span class="dd-done" data-lesson="3"></span></a>
 <a href="lesson_04_EN.html"><span class="dd-n">4</span>Saving changes and looking back<span class="dd-done" data-lesson="4"></span></a>
@@ -21,23 +26,30 @@
 <a href="lesson_08_EN.html"><span class="dd-n">8</span>Publish your page with GitHub Pages<span class="dd-done" data-lesson="8"></span></a>
 <a href="lesson_09_EN.html"><span class="dd-n">9</span>Working from two places: pull, push, clone<span class="dd-done" data-lesson="9"></span></a>
 <a href="lesson_10_EN.html"><span class="dd-n">10</span>Pull requests<span class="dd-done" data-lesson="10"></span></a>
-<a href="lesson_11_EN.html"><span class="dd-n">11</span>Undo and fix mistakes<span class="dd-done" data-lesson="11"></span></a><div class="dd-sep"></div><a href="cheatsheet_EN.html" class="active"><span class="dd-n">&#9670;</span>Cheat sheet</a>
+<a href="lesson_11_EN.html"><span class="dd-n">11</span>Undo and fix mistakes<span class="dd-done" data-lesson="11"></span></a><div class="dd-sep"></div><a href="cheatsheet_EN.html" class="active" aria-current="page"><span class="dd-n">&#9670;</span>Cheat sheet</a>
 <a href="troubleshooting_EN.html"><span class="dd-n">&#9670;</span>Troubleshooting</a></div></div>
+  <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>Contents</button>
   <a href="cheatsheet_ZH.html" class="lang-switch" hreflang="zh-CN">中文</a>
 </header>
 <div id="layout">
-<aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#routine"><span class="num">1</span><span class="side-t">The daily routine</span></a><a href="#setup"><span class="num">2</span><span class="side-t">Set up a computer (once)</span></a><a href="#start"><span class="num">3</span><span class="side-t">Start a project</span></a><a href="#save"><span class="num">4</span><span class="side-t">Save your work</span></a><a href="#history"><span class="num">5</span><span class="side-t">Look at your history</span></a><a href="#branches"><span class="num">6</span><span class="side-t">Branches</span></a><a href="#github"><span class="num">7</span><span class="side-t">Work with GitHub</span></a><a href="#undo"><span class="num">8</span><span class="side-t">Undo</span></a><a href="#terminal"><span class="num">9</span><span class="side-t">Terminal basics</span></a><a href="#glossary"><span class="num">10</span><span class="side-t">Glossary</span></a></nav>
+<aside id="sidebar"><div class="sidebar-label">On this page</div><nav aria-label="On this page"><a href="#routine"><span class="num">1</span><span class="side-t">The daily routine</span></a><a href="#setup"><span class="num">2</span><span class="side-t">Set up a computer (once)</span></a><a href="#start"><span class="num">3</span><span class="side-t">Start a project</span></a><a href="#save"><span class="num">4</span><span class="side-t">Save your work</span></a><a href="#history"><span class="num">5</span><span class="side-t">Look at your history</span></a><a href="#branches"><span class="num">6</span><span class="side-t">Branches</span></a><a href="#github"><span class="num">7</span><span class="side-t">Work with GitHub</span></a><a href="#undo"><span class="num">8</span><span class="side-t">Undo</span></a><a href="#terminal"><span class="num">9</span><span class="side-t">Terminal basics</span></a><a href="#glossary"><span class="num">10</span><span class="side-t">Glossary</span></a></nav>
 <div class="sidebar-label">Stuck?</div><div class="side-links"><a href="troubleshooting_EN.html">Troubleshooting</a><a href="cheatsheet_EN.html">Cheat sheet</a></div></aside>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div class="module-hero">
       <div class="series">Git and GitHub, Step by Step &middot; Reference</div>
       <h1 class="module-title">Cheat sheet</h1>
-      <p class="module-lead">Every command from the series on one page, grouped by task, with the daily routine and a glossary. Words in capitals, like FILE, stand for your own names.</p>
+      <p class="module-lead">Look up a command by task, check the daily routine or find a term in the glossary. These examples use the practice repository and settings from the lessons.</p>
     </div>
+
 <div class="content">
 <p>Got an error message? See the <a href="troubleshooting_EN.html">troubleshooting page</a>.</p>
+<p>Replace <code>FILE</code>, <code>FOLDER</code>, <code>URL</code>, <code>HASH</code>, <code>NAME</code>, <code>BRANCH</code>, <code>EMAIL</code> and <code>MESSAGE</code> with your
+own values. Keep <code>HEAD</code> as written. Use quotes around a path with spaces, as in
+<code>git add &quot;my notes.txt&quot;</code>. Run one command at a time and check its result.</p>
 <span class="section-anchor" id="routine"></span>
 <div class="section-header"><span class="section-num">1</span><h2>The daily routine</h2></div>
+<p>Use this on a branch already paired with a branch on GitHub. Start by checking the folder
+and branch. Save and review any unfinished work before pulling.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -48,24 +60,32 @@
 </thead>
 <tbody>
 <tr>
-<td>You start working</td>
-<td><code>git pull</code></td>
+<td>Before editing</td>
+<td><code>pwd</code>, <code>git status</code>, then <code>git pull</code> on a clean branch</td>
 <td>9</td>
 </tr>
 <tr>
-<td>After each small piece of work</td>
-<td><code>git status</code>, then <code>git add FILE</code> (or <code>git add .</code>), then <code>git commit -m &quot;MESSAGE&quot;</code></td>
-<td>3</td>
+<td>After each small change</td>
+<td><code>git status</code>, <code>git diff</code>, then <code>git add FILE</code></td>
+<td>3, 4</td>
 </tr>
 <tr>
-<td>You finish</td>
-<td><code>git push</code></td>
+<td>Before committing</td>
+<td>Check <code>git diff --staged</code>, then <code>git commit -m &quot;MESSAGE&quot;</code></td>
+<td>3, 4</td>
+</tr>
+<tr>
+<td>When ready to share</td>
+<td><code>git push</code>, then check that it succeeded</td>
 <td>7</td>
 </tr>
 </tbody>
 </table></div>
+<p>If a push is rejected, <a href="troubleshooting_EN.html#sync">check the reason</a> before trying again.</p>
 <span class="section-anchor" id="setup"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Set up a computer (once)</h2></div>
+<p><code>--global</code> sets defaults for your user account. Individual repositories can override them.
+Check your settings before changing them on a computer you already use for other projects.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -77,37 +97,37 @@
 <tbody>
 <tr>
 <td><code>git --version</code></td>
-<td>Shows that Git is installed, and which version</td>
+<td>Shows the installed Git version</td>
 <td>2</td>
 </tr>
 <tr>
 <td><code>git config --global user.name &quot;NAME&quot;</code></td>
-<td>Sets the name recorded in your commits</td>
+<td>Sets the name recorded in future commits</td>
 <td>2</td>
 </tr>
 <tr>
 <td><code>git config --global user.email &quot;EMAIL&quot;</code></td>
-<td>Sets the email recorded in your commits (use your GitHub noreply address)</td>
+<td>Sets the email for future commits. Use your GitHub noreply address</td>
 <td>2</td>
 </tr>
 <tr>
 <td><code>git config --global init.defaultBranch main</code></td>
-<td>Names the first branch of new projects <code>main</code></td>
+<td>Names the initial branch of a new <code>git init</code> repository <code>main</code></td>
 <td>2</td>
 </tr>
 <tr>
 <td><code>git config --global core.editor &quot;code --wait&quot;</code></td>
-<td>Uses VS Code when Git needs a message from you</td>
+<td>Opens VS Code for Git messages and waits for the tab to close</td>
 <td>2</td>
 </tr>
 <tr>
 <td><code>git config --global pull.rebase false</code></td>
-<td>Makes <code>git pull</code> combine work with a merge</td>
+<td>Selects merging for pulls. A fast-forward can still occur</td>
 <td>2</td>
 </tr>
 <tr>
 <td><code>git config --global --list</code></td>
-<td>Lists your settings</td>
+<td>Lists your global settings. Keep personal details private</td>
 <td>2</td>
 </tr>
 </tbody>
@@ -125,17 +145,17 @@
 <tbody>
 <tr>
 <td><code>git init</code></td>
-<td>Turns the current folder into a repository</td>
+<td>Starts a repository in the current project folder. Verify <code>pwd</code> first</td>
 <td>3</td>
 </tr>
 <tr>
 <td><code>git clone URL</code></td>
-<td>Copies a repository from GitHub into a new folder</td>
+<td>Creates a local repository with the published history and configures <code>origin</code></td>
 <td>9</td>
 </tr>
 <tr>
 <td><code>git clone URL FOLDER</code></td>
-<td>The same, into a folder with the name you choose</td>
+<td>Chooses a destination folder. Use a new name or an empty folder</td>
 <td>9</td>
 </tr>
 </tbody>
@@ -153,37 +173,37 @@
 <tbody>
 <tr>
 <td><code>git status</code></td>
-<td>Shows what has changed, and what is staged</td>
+<td>Shows your branch, staged and unstaged changes and usually untracked files</td>
 <td>3</td>
 </tr>
 <tr>
 <td><code>git diff</code></td>
-<td>Shows changes that are not staged yet, line by line</td>
+<td>Compares tracked working files with the staging area</td>
 <td>4</td>
 </tr>
 <tr>
 <td><code>git diff --staged</code></td>
-<td>Shows changes that are staged</td>
+<td>Shows the staged changes relative to the last commit, or all staged content before the first commit</td>
 <td>4</td>
 </tr>
 <tr>
 <td><code>git add FILE</code></td>
-<td>Stages a file’s changes for the next commit</td>
+<td>Stages the file as it is now, including a deletion. Stage again after further edits</td>
 <td>3</td>
 </tr>
 <tr>
 <td><code>git add .</code></td>
-<td>Stages every change in the current folder</td>
+<td>Stages additions, edits and deletions under the current folder. Skips ignored untracked files</td>
 <td>4</td>
 </tr>
 <tr>
 <td><code>git commit -m &quot;MESSAGE&quot;</code></td>
-<td>Saves the staged changes as a commit</td>
+<td>Records the staged snapshot with a message</td>
 <td>3</td>
 </tr>
 <tr>
 <td><code>git commit</code></td>
-<td>Finishes a merge, with Git’s ready-made message</td>
+<td>Opens the message editor. After all merge conflicts are resolved and staged, finishes the merge</td>
 <td>6</td>
 </tr>
 </tbody>
@@ -201,32 +221,42 @@
 <tbody>
 <tr>
 <td><code>git log</code></td>
-<td>Lists commits, newest first (press <kbd>q</kbd> to quit)</td>
+<td>Shows commits reachable from <code>HEAD</code>. Press <kbd>q</kbd> to leave the pager</td>
 <td>3</td>
 </tr>
 <tr>
 <td><code>git log --oneline</code></td>
-<td>One line per commit</td>
+<td>Shows a short hash and subject for each commit</td>
 <td>4</td>
 </tr>
 <tr>
 <td><code>git log --oneline --graph --all</code></td>
-<td>Draws the history of every branch</td>
+<td>Draws the history from all local references, including remote-tracking branches</td>
 <td>5</td>
 </tr>
 <tr>
-<td><code>git log --oneline -5</code></td>
-<td>Only the five newest commits</td>
+<td><code>git log --oneline --graph -4</code></td>
+<td>Limits the graph to four commits</td>
 <td>6</td>
 </tr>
 <tr>
 <td><code>git show HASH</code></td>
-<td>Shows one commit and its changes</td>
+<td>Inspects a commit and its changes. A merge can have a special or empty diff</td>
 <td>4</td>
 </tr>
 <tr>
+<td><code>git show HASH:FILE</code></td>
+<td>Previews the file in a commit. Use the path from the repository root</td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>git show :FILE</code></td>
+<td>Previews the staged file before unstaging it. Use the path from the repository root</td>
+<td>11</td>
+</tr>
+<tr>
 <td><code>git reflog</code></td>
-<td>Lists every commit <code>HEAD</code> has pointed at, to find “lost” ones</td>
+<td>Shows recent local movements of <code>HEAD</code>. Entries can expire</td>
 <td>11</td>
 </tr>
 </tbody>
@@ -244,42 +274,47 @@
 <tbody>
 <tr>
 <td><code>git branch</code></td>
-<td>Lists branches; <code>*</code> marks the current one</td>
+<td>Lists local branches. <code>*</code> marks your current branch</td>
 <td>5</td>
 </tr>
 <tr>
 <td><code>git switch -c NAME</code></td>
-<td>Creates a branch and switches to it</td>
+<td>Creates a branch at the current commit and switches to it</td>
 <td>5</td>
 </tr>
 <tr>
 <td><code>git switch NAME</code></td>
-<td>Switches to a branch</td>
+<td>Switches to a branch. Protect unfinished edits first</td>
 <td>5</td>
 </tr>
 <tr>
 <td><code>git merge NAME</code></td>
-<td>Brings branch <code>NAME</code> into the current branch</td>
+<td>Brings <code>NAME</code> into the branch you are currently on</td>
 <td>5</td>
 </tr>
 <tr>
 <td><code>git merge --abort</code></td>
-<td>Cancels a merge that stopped with a conflict</td>
+<td>Tries to return to the state before an unfinished merge. Start merges with a clean working tree</td>
 <td>6</td>
 </tr>
 <tr>
+<td><code>git branch --merged main</code></td>
+<td>Lists local branches whose tip commits are in <code>main</code>’s history</td>
+<td>10</td>
+</tr>
+<tr>
 <td><code>git branch -d NAME</code></td>
-<td>Deletes a merged branch</td>
-<td>5</td>
+<td>Deletes a local branch if its tip is in its upstream’s history, or in <code>HEAD</code>’s history when no upstream is set</td>
+<td>5, 10</td>
 </tr>
 <tr>
 <td><code>git branch -D NAME</code></td>
-<td>Deletes a branch even if it is not merged, throwing its work away</td>
+<td>Bypasses the merge check. Avoid it if the branch might be the only name for work you need</td>
 <td>5</td>
 </tr>
 <tr>
 <td><code>git branch NAME HASH</code></td>
-<td>Puts a new branch on a commit, for example one found with <code>git reflog</code></td>
+<td>Names a commit without switching branches, for example to protect a recovered commit</td>
 <td>11</td>
 </tr>
 </tbody>
@@ -297,47 +332,52 @@
 <tbody>
 <tr>
 <td><code>git remote add origin URL</code></td>
-<td>Connects your repository to one on GitHub</td>
+<td>Records the address under the name <code>origin</code> without uploading anything</td>
 <td>7</td>
 </tr>
 <tr>
 <td><code>git remote -v</code></td>
-<td>Shows the remotes and their addresses</td>
+<td>Shows remote names and their fetch and push addresses</td>
 <td>7</td>
 </tr>
 <tr>
 <td><code>git remote set-url origin URL</code></td>
-<td>Changes the address of <code>origin</code></td>
+<td>Corrects the address for <code>origin</code>. Check <code>git remote -v</code> afterwards</td>
 <td>7</td>
 </tr>
 <tr>
 <td><code>git push -u origin BRANCH</code></td>
-<td>Sends a branch to GitHub the first time, and pairs the two</td>
-<td>7</td>
+<td>Pushes a branch and sets its upstream</td>
+<td>7, 10</td>
 </tr>
 <tr>
 <td><code>git push</code></td>
-<td>Sends new commits to GitHub</td>
+<td>With the course settings, sends commits on the paired current branch</td>
 <td>7</td>
 </tr>
 <tr>
+<td><code>git fetch</code></td>
+<td>Updates your local view of the remote, leaving your current branch and files alone</td>
+<td>9</td>
+</tr>
+<tr>
 <td><code>git pull</code></td>
-<td>Brings new commits from GitHub and merges them</td>
+<td>Fetches first. With the course settings, integrates changes by fast-forward or merge</td>
 <td>9</td>
 </tr>
 <tr>
 <td><code>git fetch --prune</code></td>
-<td>Gets news from GitHub, and forgets branches deleted there</td>
+<td>Also removes stale remote-tracking branches in this setup</td>
 <td>10</td>
 </tr>
 <tr>
 <td><code>gh auth login</code></td>
-<td>Signs Git in to GitHub from a terminal outside VS Code</td>
+<td>Signs in with GitHub CLI. Choose HTTPS and agree to authenticate Git to use it for Git operations</td>
 <td>7</td>
 </tr>
 </tbody>
 </table></div>
-<p>On GitHub’s website:</p>
+<p>On GitHub’s website, follow the path for your task.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -349,126 +389,137 @@
 <tbody>
 <tr>
 <td>Create a repository</td>
-<td><strong>+</strong> &gt; <strong>New repository</strong></td>
+<td><strong>+</strong> &gt; <strong>New repository</strong>. For an existing project, start with an empty remote</td>
 <td>7</td>
 </tr>
 <tr>
-<td>Copy a repository’s address</td>
-<td>the green <strong>Code</strong> button, with <strong>HTTPS</strong> selected</td>
+<td>Copy the address of a populated repository</td>
+<td><strong>Code</strong> &gt; <strong>HTTPS</strong>, then the copy icon</td>
 <td>9</td>
 </tr>
 <tr>
 <td>Edit a file</td>
-<td>open the file, then the pencil icon</td>
+<td>Open the file on the intended branch, then click the pencil icon</td>
 <td>9</td>
 </tr>
 <tr>
-<td>Publish a repository as a website</td>
-<td><strong>Settings</strong> &gt; <strong>Pages</strong></td>
+<td>Publish the practice page</td>
+<td><strong>Settings</strong> &gt; <strong>Pages</strong> &gt; <strong>Deploy from a branch</strong>. Select <code>main</code> and <code>/ (root)</code>, then <strong>Save</strong></td>
 <td>8</td>
 </tr>
 <tr>
 <td>Open a pull request</td>
-<td><strong>Compare &amp; pull request</strong>, or <strong>Pull requests</strong> &gt; <strong>New pull request</strong></td>
+<td><strong>Compare &amp; pull request</strong>, or <strong>Pull requests</strong> &gt; <strong>New pull request</strong>. Check <strong>base</strong> (destination) and <strong>compare</strong> (source)</td>
 <td>10</td>
 </tr>
 <tr>
-<td>Merge a pull request</td>
-<td><strong>Merge pull request</strong>, then <strong>Confirm merge</strong></td>
+<td>Merge as in Lesson 10</td>
+<td>Choose <strong>Create a merge commit</strong> if necessary, then <strong>Merge pull request</strong> and <strong>Confirm merge</strong></td>
 <td>10</td>
 </tr>
 <tr>
-<td>Invite people to push</td>
+<td>Invite a trusted collaborator to a personal repository</td>
 <td><strong>Settings</strong> &gt; <strong>Collaborators</strong> &gt; <strong>Add people</strong></td>
 <td>10</td>
 </tr>
 <tr>
-<td>Copy someone else’s project to your account</td>
-<td><strong>Fork</strong>, then <strong>Create fork</strong></td>
+<td>Create a fork</td>
+<td><strong>Fork</strong>, choose the owner, then <strong>Create fork</strong></td>
 <td>10</td>
 </tr>
 </tbody>
 </table></div>
 <span class="section-anchor" id="undo"></span>
 <div class="section-header"><span class="section-num">8</span><h2>Undo</h2></div>
+<p>First check <code>git status</code>, <code>git diff</code> and <code>git diff --staged</code>. Back up any edits you need.
+<a href="lesson_11_EN.html">Lesson 11</a> walks through the differences between these commands.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Situation</th>
 <th>Command</th>
-<th>Safe after pushing?</th>
+<th>What to check</th>
 <th>Lesson</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Throw away changes to a file that are not staged</td>
+<td>Discard unstaged edits to a tracked file</td>
 <td><code>git restore FILE</code></td>
-<td>The changes are lost for good</td>
-<td>4</td>
+<td>Overwrites the working file with the staged version</td>
+<td>4, 11</td>
 </tr>
 <tr>
-<td>Get a file as it was in an older commit</td>
+<td>Retrieve an older version</td>
 <td><code>git restore --source HASH FILE</code></td>
-<td>Yes: commit the result as a new change</td>
+<td>Overwrites the working file. A missing path in the source can remove it</td>
 <td>11</td>
 </tr>
 <tr>
-<td>Take a file out of the staging area</td>
-<td><code>git restore --staged FILE</code> (all files: <code>git restore --staged .</code>)</td>
-<td>Yes</td>
+<td>Unstage a file after the first commit</td>
+<td><code>git restore --staged FILE</code></td>
+<td>Keeps the working file. <code>git restore --staged .</code> affects the current folder and its descendants</td>
 <td>11</td>
 </tr>
 <tr>
-<td>Never track some files (not yet committed)</td>
-<td>list them in <code>.gitignore</code></td>
-<td>Yes</td>
+<td>Skip an untracked file</td>
+<td>List it in <code>.gitignore</code></td>
+<td>Check the rule with <code>git check-ignore -v FILE</code></td>
 <td>11</td>
 </tr>
 <tr>
-<td>Fix the last commit’s message</td>
-<td><code>git commit --amend -m &quot;MESSAGE&quot;</code></td>
-<td><strong>No</strong></td>
+<td>Stop tracking a committed file</td>
+<td>Add an ignore rule and use <code>git rm --cached FILE</code></td>
+<td>Stage the rule too. Committing the removal keeps your local copy but may remove others’ copies on pull</td>
 <td>11</td>
 </tr>
 <tr>
-<td>Add forgotten files to the last commit</td>
-<td><code>git add</code> them, then <code>git commit --amend --no-edit</code></td>
-<td><strong>No</strong></td>
+<td>Fix only the last message</td>
+<td><code>git commit --amend --only -m &quot;MESSAGE&quot;</code></td>
+<td>Only before sharing. Leaves unrelated staged edits out</td>
 <td>11</td>
 </tr>
 <tr>
-<td>Undo the last commit, keep its changes</td>
+<td>Include a forgotten file</td>
+<td><code>git add FILE</code>, then <code>git commit --amend --no-edit</code></td>
+<td>Only before sharing. Check all staged changes</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Move back one commit</td>
 <td><code>git reset --soft HEAD~1</code></td>
-<td><strong>No</strong></td>
+<td>Only before sharing. Staging area and working files stay unchanged</td>
 <td>11</td>
 </tr>
 <tr>
-<td>Undo a commit that is on GitHub</td>
-<td><code>git revert HASH</code> (for a merge commit: <code>git revert -m 1 HASH</code>)</td>
-<td><strong>Yes</strong></td>
+<td>Reverse a shared ordinary commit</td>
+<td><code>git revert HASH</code></td>
+<td>Start clean. Inspect the commit first. For a merge, <a href="troubleshooting_EN.html#merge-parent">check the parent</a></td>
 <td>11</td>
 </tr>
 <tr>
-<td>Stop a merge or a revert halfway</td>
-<td><code>git merge --abort</code>, <code>git revert --abort</code></td>
-<td>Yes</td>
+<td>Finish resolving a revert conflict</td>
+<td><code>git add FILE</code> for each resolved file, then <code>git revert --continue</code></td>
+<td>Review the staged resolution first</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Cancel an unfinished merge or revert</td>
+<td><code>git merge --abort</code> or <code>git revert --abort</code></td>
+<td>Match the operation in progress. Save any conflict edits you want to keep</td>
 <td>6, 11</td>
 </tr>
 <tr>
-<td>Find a commit that seems lost</td>
-<td><code>git reflog</code></td>
-<td>Yes</td>
-<td>11</td>
-</tr>
-<tr>
-<td>Bring a lost commit back</td>
-<td><code>git branch NAME HASH</code></td>
-<td>Yes</td>
+<td>Recover a recent local commit</td>
+<td><code>git reflog</code>, then <code>git show HASH</code> and <code>git branch NAME HASH</code></td>
+<td>Use the original copy. Choose an unused branch name</td>
 <td>11</td>
 </tr>
 </tbody>
 </table></div>
+<p>If you have <a href="troubleshooting_EN.html#rewritten">rewritten a shared commit</a>, stop before
+pushing. If you have <a href="troubleshooting_EN.html#sensitive">exposed a secret</a>, revoke or
+rotate it immediately. A revert leaves the history visible.</p>
 <span class="section-anchor" id="terminal"></span>
 <div class="section-header"><span class="section-num">9</span><h2>Terminal basics</h2></div>
 <div class="table-wrap"><table>
@@ -481,15 +532,15 @@
 <tbody>
 <tr>
 <td><code>pwd</code></td>
-<td>Shows which folder the terminal is in</td>
+<td>Prints the current folder</td>
 </tr>
 <tr>
 <td><code>ls</code>, <code>ls -a</code></td>
-<td>Lists the files in the folder (<code>-a</code>: hidden ones too)</td>
+<td>Lists folder contents. <code>-a</code> includes hidden entries</td>
 </tr>
 <tr>
 <td><code>cd FOLDER</code>, <code>cd ..</code></td>
-<td>Moves into a folder, or up one</td>
+<td>Changes the terminal’s folder or moves up one level</td>
 </tr>
 <tr>
 <td><kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> on Linux, <kbd>Cmd</kbd>+<kbd>V</kbd> on a Mac)</td>
@@ -497,23 +548,23 @@
 </tr>
 <tr>
 <td><kbd>Tab</kbd></td>
-<td>Completes a file or folder name you have started typing</td>
+<td>Tries to complete a file or folder name</td>
 </tr>
 <tr>
 <td><kbd>←</kbd>, <kbd>→</kbd></td>
-<td>Move the cursor in the command you are typing (clicking does not)</td>
+<td>Move the cursor within the current command</td>
 </tr>
 <tr>
 <td><kbd>↑</kbd></td>
-<td>Brings back your previous command</td>
+<td>Recalls a previous command</td>
 </tr>
 <tr>
 <td><kbd>q</kbd></td>
-<td>Leaves a long output (<code>:</code> or <code>(END)</code> at the bottom)</td>
+<td>Leaves a pager when you see <code>:</code> or <code>(END)</code> at the bottom</td>
 </tr>
 <tr>
 <td><kbd>Ctrl</kbd>+<kbd>C</kbd> (also on a Mac)</td>
-<td>Cancels the command that is running</td>
+<td>Usually interrupts the current command. Check <code>git status</code> afterwards</td>
 </tr>
 </tbody>
 </table></div>
@@ -529,135 +580,135 @@
 <tbody>
 <tr>
 <td><strong>ahead, behind</strong></td>
-<td>As far as your computer knows, your branch has commits GitHub does not have (ahead), or GitHub has commits you do not have (behind)</td>
+<td>Ahead counts commits only on your branch. Behind counts those only on the recorded upstream. Both counts can be positive</td>
 </tr>
 <tr>
 <td><strong>amend</strong></td>
-<td>Replacing your last commit with a corrected one (<code>git commit --amend</code>)</td>
+<td>Replacing the last commit with a corrected one using <code>git commit --amend</code></td>
 </tr>
 <tr>
 <td><strong>branch</strong></td>
-<td>A separate line of work: a label on a commit that moves forward as you commit</td>
+<td>A movable name for a line of work. It advances as you commit on it</td>
 </tr>
 <tr>
 <td><strong>clone</strong></td>
-<td>A full copy of a repository, made from GitHub; also the command that makes it</td>
+<td>A separate local repository made from another repository, also the command that creates it</td>
 </tr>
 <tr>
 <td><strong>collaborator</strong></td>
-<td>Someone you allow to push to your repository on GitHub</td>
+<td>A person granted access to work on a repository, including write access on a personal repository</td>
 </tr>
 <tr>
 <td><strong>commit</strong></td>
-<td>A snapshot of the project, with a message, an author, a date and a hash</td>
+<td>A recorded snapshot with a message, author, dates and a hash. Its parents link it to earlier history</td>
 </tr>
 <tr>
 <td><strong>conflict</strong></td>
-<td>Two branches changed the same lines differently; Git asks you to choose</td>
+<td>A change Git cannot combine automatically, such as competing edits to the same lines</td>
 </tr>
 <tr>
 <td><strong>fast-forward</strong></td>
-<td>A merge where Git only moves a branch’s label forward, without a new commit</td>
+<td>Moving a branch to a later commit in the same line of history without making a merge commit</td>
 </tr>
 <tr>
 <td><strong>fetch</strong></td>
-<td>Downloading news from GitHub without changing your files or branches; the first half of a pull</td>
+<td>Downloading objects and updating local records of remote branches. The first step of a pull</td>
 </tr>
 <tr>
 <td><strong>fork</strong></td>
-<td>Your own copy, on GitHub, of someone else’s repository</td>
+<td>A related repository on GitHub where you can propose changes to the original</td>
 </tr>
 <tr>
 <td><strong>GitHub Pages</strong></td>
-<td>GitHub’s free service that publishes a repository’s files as a website</td>
+<td>A service that publishes a static site from a repository. The practice site uses a public repository on GitHub Free</td>
 </tr>
 <tr>
 <td><strong><code>.gitignore</code></strong></td>
-<td>A file listing the files Git should not track</td>
+<td>A file of patterns that tell Git which untracked paths to ignore</td>
 </tr>
 <tr>
 <td><strong>hash</strong></td>
-<td>A commit’s unique name, like <code>c50e3a0</code> (the first characters of a long code)</td>
+<td>A commit identifier. A short form such as <code>c50e3a0</code> must identify one object unambiguously in that repository</td>
 </tr>
 <tr>
 <td><strong><code>HEAD</code></strong></td>
-<td>Where you are now: the branch, and so the commit, you are working on</td>
+<td>Normally points to your current branch. In <a href="troubleshooting_EN.html#detached">detached HEAD</a> it points directly to a commit</td>
 </tr>
 <tr>
 <td><strong><code>HEAD~1</code></strong></td>
-<td>The commit before <code>HEAD</code></td>
+<td>The first parent of <code>HEAD</code>, if one exists</td>
 </tr>
 <tr>
 <td><strong><code>main</code></strong></td>
-<td>The usual name of a repository’s main branch</td>
+<td>The name used for the main branch in this course</td>
 </tr>
 <tr>
 <td><strong>Markdown</strong></td>
-<td>Plain text with a few symbols for formatting (<code>#</code> makes a heading), used in <code>.md</code> files</td>
+<td>Plain text with formatting marks. For example, <code># Title</code> makes a heading in a <code>.md</code> file</td>
 </tr>
 <tr>
 <td><strong>merge</strong></td>
-<td>Combining the work of two branches; a <strong>merge commit</strong> joins two lines of history</td>
+<td>Combining lines of work. A <strong>merge commit</strong> has more than one parent</td>
 </tr>
 <tr>
 <td><strong><code>origin</code></strong></td>
-<td>The usual name of the remote on GitHub</td>
+<td>The conventional local name for the remote you cloned from or connected to</td>
 </tr>
 <tr>
 <td><strong><code>origin/main</code></strong></td>
-<td>Your computer’s note of where <code>main</code> is on GitHub, updated when you push, pull or fetch</td>
+<td>A remote-tracking branch recording where Git last saw <code>main</code> on <code>origin</code></td>
 </tr>
 <tr>
 <td><strong><code>origin/HEAD</code></strong></td>
-<td>Your computer’s note of which branch GitHub shows first; you can ignore it</td>
+<td>A local pointer to the remote’s default branch, if known. It can be stale</td>
 </tr>
 <tr>
 <td><strong>pull</strong></td>
-<td>Bringing new commits from GitHub and merging them into your branch</td>
+<td>Fetching and integrating changes into the current branch</td>
 </tr>
 <tr>
 <td><strong>pull request</strong></td>
-<td>A request on GitHub to merge a branch, with a page to review and discuss it</td>
+<td>A proposal on GitHub to merge a source branch into a destination branch, with space for review and discussion</td>
 </tr>
 <tr>
 <td><strong>push</strong></td>
-<td>Sending your new commits to GitHub</td>
+<td>Sending commits and requesting an update to a branch on a remote</td>
 </tr>
 <tr>
 <td><strong>README</strong></td>
-<td>A file that explains a project; GitHub shows it on the repository’s page</td>
+<td>A project introduction that GitHub can show on the repository page</td>
 </tr>
 <tr>
 <td><strong>reflog</strong></td>
-<td>Git’s diary of the commits <code>HEAD</code> has pointed at, to find “lost” commits</td>
+<td>A local record of recent changes to a reference. <code>git reflog</code> shows the log for <code>HEAD</code> by default</td>
 </tr>
 <tr>
 <td><strong>remote</strong></td>
-<td>Another copy of your repository, usually on GitHub</td>
+<td>A named connection to another repository, often on GitHub</td>
 </tr>
 <tr>
 <td><strong>repository</strong></td>
-<td>A folder whose history Git keeps, in its hidden <code>.git</code> folder</td>
+<td>A project’s recorded history and Git data, usually stored in <code>.git</code> inside the project folder</td>
 </tr>
 <tr>
 <td><strong>revert</strong></td>
-<td>A new commit that undoes an earlier one (<code>git revert</code>)</td>
+<td>Recording a new commit that reverses the effect of an earlier one with <code>git revert</code></td>
 </tr>
 <tr>
 <td><strong>staging area</strong></td>
-<td>The changes you have chosen (with <code>git add</code>) for your next commit</td>
+<td>The proposed snapshot for your next commit. <code>git add</code> updates it</td>
 </tr>
 <tr>
 <td><strong>untracked</strong></td>
-<td>A file Git sees but does not look after yet</td>
+<td>A file in the working folder with no entry in the staging area</td>
 </tr>
 <tr>
 <td><strong>upstream</strong></td>
-<td>The branch on GitHub that your branch is paired with (“tracks”), set by <code>git push -u</code></td>
+<td>The branch your local branch tracks for comparisons and pulls. <code>git push -u</code> can set it</td>
 </tr>
 <tr>
 <td><strong>working folder</strong></td>
-<td>Your files, as you see and edit them (Git says <em>working tree</em>)</td>
+<td>The files you see and edit. Git calls this the <em>working tree</em></td>
 </tr>
 </tbody>
 </table></div>

@@ -1,17 +1,22 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>问题排查 — 一步一步学 Git 与 GitHub</title>
-<meta name="description" content="新手最常遇到的报错和提示信息，按你当时在做的事情分组，每一条都说明它是什么意思、怎样解决。在本页搜索你看到的消息中的几个词就能找到它（按 Ctrl+F，Mac 上按 Cmd+F）。">
+<meta name="description" content="查找 Git 的报错或症状。先确认当前状态，再选择保留工作成果的处理办法。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="../ai/assets/favicon.svg">
+<noscript><style>
+.module-dropdown,.copy-btn,.done-box,.ip-bar,.ip-text,.quiz-bar{display:none}
+@media(max-width:960px){#layout{display:block}#sidebar{display:block;position:static;width:auto;height:auto}}
+</style></noscript>
 </head>
 <body class="reference" data-lessons="11">
-<div id="progress-bar"></div>
+<a href="#main" class="skip">跳到正文</a><div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index_ZH.html" class="crumb">Git 与 GitHub</a><span class="sep">/</span><span class="crumb crumb-now">问题排查</span>
-  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-haspopup="true" aria-expanded="false">参考</button><div class="dropdown-menu"><a href="lesson_01_ZH.html"><span class="dd-n">1</span>Git 和 GitHub 是什么？<span class="dd-done" data-lesson="1"></span></a>
+  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-controls="lesson-menu" aria-expanded="false" aria-label="课程 · 参考"><span class="full-label">参考</span><span class="short-label">课程</span></button><div class="dropdown-menu" id="lesson-menu"><a href="index_ZH.html">全部课程</a><a href="lesson_01_ZH.html"><span class="dd-n">1</span>Git 和 GitHub 是什么？<span class="dd-done" data-lesson="1"></span></a>
 <a href="lesson_02_ZH.html"><span class="dd-n">2</span>安装与设置<span class="dd-done" data-lesson="2"></span></a>
 <a href="lesson_03_ZH.html"><span class="dd-n">3</span>你的第一个仓库<span class="dd-done" data-lesson="3"></span></a>
 <a href="lesson_04_ZH.html"><span class="dd-n">4</span>保存改动，回顾历史<span class="dd-done" data-lesson="4"></span></a>
@@ -22,18 +27,25 @@
 <a href="lesson_09_ZH.html"><span class="dd-n">9</span>在两个地方工作：拉取、推送、克隆<span class="dd-done" data-lesson="9"></span></a>
 <a href="lesson_10_ZH.html"><span class="dd-n">10</span>拉取请求<span class="dd-done" data-lesson="10"></span></a>
 <a href="lesson_11_ZH.html"><span class="dd-n">11</span>撤销与修正错误<span class="dd-done" data-lesson="11"></span></a><div class="dd-sep"></div><a href="cheatsheet_ZH.html"><span class="dd-n">&#9670;</span>速查表</a>
-<a href="troubleshooting_ZH.html" class="active"><span class="dd-n">&#9670;</span>问题排查</a></div></div>
+<a href="troubleshooting_ZH.html" class="active" aria-current="page"><span class="dd-n">&#9670;</span>问题排查</a></div></div>
+  <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>目录</button>
   <a href="troubleshooting_EN.html" class="lang-switch" hreflang="en">English</a>
 </header>
 <div id="layout">
-<aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#first"><span class="num">1</span><span class="side-t">先做这几件事</span></a><a href="#terminal"><span class="num">2</span><span class="side-t">在终端中</span></a><a href="#starting"><span class="num">3</span><span class="side-t">开始一个项目</span></a><a href="#branches"><span class="num">4</span><span class="side-t">分支与合并</span></a><a href="#github"><span class="num">5</span><span class="side-t">使用 GitHub</span></a><a href="#pull-requests"><span class="num">6</span><span class="side-t">拉取请求</span></a><a href="#pages"><span class="num">7</span><span class="side-t">GitHub Pages</span></a><a href="#undo"><span class="num">8</span><span class="side-t">撤销</span></a></nav>
+<aside id="sidebar"><div class="sidebar-label">本页内容</div><nav aria-label="本页内容"><a href="#first"><span class="num">1</span><span class="side-t">先做这几件事</span></a><a href="#terminal"><span class="num">2</span><span class="side-t">在终端中</span></a><a href="#starting"><span class="num">3</span><span class="side-t">开始一个项目</span></a><a href="#branches"><span class="num">4</span><span class="side-t">分支与合并</span></a><a href="#github"><span class="num">5</span><span class="side-t">使用 GitHub</span></a><a href="#pull-requests"><span class="num">6</span><span class="side-t">拉取请求</span></a><a href="#pages"><span class="num">7</span><span class="side-t">GitHub Pages</span></a><a href="#undo"><span class="num">8</span><span class="side-t">撤销</span></a></nav>
 <div class="sidebar-label">遇到困难？</div><div class="side-links"><a href="troubleshooting_ZH.html">问题排查</a><a href="cheatsheet_ZH.html">速查表</a></div></aside>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div class="module-hero">
       <div class="series">一步一步学 Git 与 GitHub &middot; 参考</div>
       <h1 class="module-title">问题排查</h1>
-      <p class="module-lead">新手最常遇到的报错和提示信息，按你当时在做的事情分组，每一条都说明它是什么意思、怎样解决。在本页搜索你看到的消息中的几个词就能找到它（按 Ctrl+F，Mac 上按 Cmd+F）。</p>
+      <p class="module-lead">查找 Git 的报错或症状。先确认当前状态，再选择保留工作成果的处理办法。</p>
     </div>
+<div class="problem-finder" role="search" hidden>
+  <label for="find-problem">查找 Git 问题</label>
+  <input type="search" id="find-problem" autocomplete="off" spellcheck="false" aria-describedby="find-hint" aria-controls="find-results">
+  <div id="find-hint">输入提示中的几个词，例如“fetch first”，也可以输入“推送”。搜索只在本页进行。</div><p role="status"></p><ul id="find-results"></ul>
+  <button type="button" aria-controls="find-results" hidden>显示全部结果</button>
+</div>
 <div class="content">
 <!-- replay:
 git config --global user.name "Your Name"
@@ -45,49 +57,50 @@ git config --global pull.rebase false
 <span class="section-anchor" id="first"></span>
 <div class="section-header"><span class="section-num">1</span><h2>先做这几件事</h2></div>
 <ol>
-<li><strong>把整条消息读完。</strong>Git 常常会明确告诉你该怎么做，写在以 <code>hint:</code> 开头的行里，或者写在括号里。</li>
-<li><strong>运行 <code>git status</code>。</strong>它会告诉你现在在哪里、哪些东西有改动、Git 正在等你做什么。</li>
-<li><strong>用 <code>pwd</code> 检查所在的文件夹。</strong>很多问题都是因为在错误的文件夹里运行了命令。</li>
-<li><strong>别慌。</strong>你提交过的工作几乎总能找回来（第 11 课）。在弄清楚出了什么问题之前，不要使用你不理解的命令，尤其是带有 <code>--force</code> 或 <code>--hard</code> 的命令。</li>
+<li><strong>读完整条消息。</strong>以 <code>hint:</code> 开头的行常会提示下一步该做什么。</li>
+<li><strong>运行 <code>git status</code>。</strong>查看当前分支、已暂存的文件和未完成的操作。</li>
+<li><strong>用 <code>pwd</code> 检查所在的文件夹。</strong>修改文件前先确认路径。</li>
+<li><strong>备份需要保留的成果。</strong><a href="lesson_11_ZH.html">第 11 课</a>介绍如何在本机记录还在时找回提交。Git 可能没有保存你尚未存盘的编辑或未跟踪的文件。遇到不熟悉的 <code>--force</code> 或 <code>--hard</code> 选项，先停下来。</li>
 </ol>
-<p>下面的终端框显示的是 Git 2.56 对所示命令的输出；GitHub 的消息则按 GitHub 显示的原样引用。你电脑上的哈希值、路径和名称会有所不同，较旧版本的 Git 对个别行的措辞也可能不一样。如果你的电脑设置为中文，Git 可能会用中文显示部分消息，而本页写的是英文原文。这时，在命令前面加上 <code>LANG=C</code> 再运行一次（例如 <code>LANG=C git status</code>），就能看到英文的消息，再在本页搜索其中的几个词即可。</p>
+<p>终端框展示的是<strong>不同问题的示例</strong>。只看与你情况相符的那一条，按顺序执行所有命令可能会改动你的项目。消息以英文显示，尽量采用 Git 2.56 的措辞。名称、哈希值和细节可能不同。在 Git Bash、macOS 或 Linux 的终端里，<code>LC_ALL=C git status</code> 可以让这一次的状态报告用英文显示。不要为了看英文提示而重复运行会修改文件的命令。</p>
 <span class="section-anchor" id="terminal"></span>
 <div class="section-header"><span class="section-num">2</span><h2>在终端中</h2></div>
-<h3><code>git: command not found</code>，或 “‘git’ is not recognized”</h3>
-<p>终端找不到 Git。把 VS Code 完全关闭，再重新打开：终端只有在启动时，才会发现新安装的程序。在 Windows 上，检查终端是不是 Git Bash（提示符里显示 <code>MINGW64</code>；第 2 课第 4 步）。如果还是不行，就重新安装 Git。在中文版 Windows 上，这条消息会以中文显示，例如 <code>无法将“git”项识别为 cmdlet、函数、脚本文件或可运行程序的名称</code> 或 <code>'git' 不是内部或外部命令，也不是可运行的程序</code>。</p>
+<h3 id="git-not-found"><code>git: command not found</code>，或 “‘git’ is not recognized”</h3>
+<p>完全退出 VS Code 后重新打开，启动新终端。原来的终端可能还在使用安装 Git 之前的搜索路径。在 Windows 上，从终端菜单选择 <strong>Git Bash</strong>（第 2 课第 4 步）。在 VS Code 内外的终端分别运行 <code>git --version</code>。如果只有外面的终端能找到 Git，检查终端配置和 PATH。如果都找不到，回到<a href="lesson_02_ZH.html">第 2 课</a>检查安装。中文版 Windows 的提示可能是“无法将 ‘git’ 项识别为 cmdlet、函数、脚本文件或可运行程序的名称”。</p>
 <h3 id="old-git">你的 Git 版本低于 2.28</h3>
-<p><code>git --version</code> 显示的版本号低于 2.28。旧版本会忽略 <code>init.defaultBranch</code> 设置，所以你的分支会叫 <code>master</code> 而不是 <code>main</code>，有些消息也和课程里的不一样。请更新 Git：</p>
+<p>运行 <code>git --version</code>。本系列用到的 <code>init.defaultBranch</code> 设置需要 Git 2.28 或更高版本。较旧的版本可能会把新仓库的初始分支命名为 <code>master</code>。请按操作系统选择更新方式。</p>
 <ul>
-<li><strong>Windows：</strong>重新下载并安装最新版的 Git for Windows（第 2 课第 3 步）。</li>
-<li><strong>macOS：</strong>Apple 的 Git 是随命令行工具（Command Line Tools）一起提供的。如果它们有更新，就在 <strong>System Settings</strong>（系统设置）&gt; <strong>General</strong>（通用）&gt; <strong>Software Update</strong>（软件更新）中安装。如果你的 Mac 太旧，没法通过这种方式得到较新的 Git，就从 <a href="https://git-scm.com/install/mac" target="_blank" rel="noopener">git-scm.com/install/mac</a> 安装 Git。</li>
-<li><strong>Linux：</strong>在 Ubuntu 上，Git 维护者提供的软件源里有最新版本：先运行 <code>sudo add-apt-repository ppa:git-core/ppa</code>，然后运行 <code>sudo apt update</code> 和 <code>sudo apt install git</code>。</li>
+<li><strong>Windows</strong> 按第 2 课第 3 步的方法更新 Git for Windows。</li>
+<li><strong>macOS</strong> 在 <strong>System Settings</strong>（系统设置）&gt; <strong>General</strong>（通用）&gt; <strong>Software Update</strong>（软件更新）中检查命令行工具（Command Line Tools）的更新。其他安装方法见 <a href="https://git-scm.com/install/mac" target="_blank" rel="noopener">Git 的 macOS 安装指南</a>。</li>
+<li><strong>Linux</strong> 先用发行版自带的软件包管理器。<a href="https://git-scm.com/install/linux" target="_blank" rel="noopener">Git 的 Linux 安装指南</a>按发行版列出了可选方法。</li>
 </ul>
-<p>如果你已经建好了 <code>my-page</code>，而它的分支叫 <code>master</code>，就在 <code>my-page</code> 里用 <code>git branch -M main</code> 给它改名。</p>
-<h3>最下面一行显示 <code>:</code> 或 <code>(END)</code>，终端不理会你输入的命令</h3>
+<p>新开一个终端核对版本。更新 Git 后，已有分支的名字不会改变。在新建且还没分享过的 <code>my-page</code> 项目里，如果 <code>git status</code> 显示你正处于 <code>master</code> 分支，用 <code>git branch -m main</code> 将它改名。如果 <code>main</code> 已存在，先停下来用 <code>git branch -v</code> 查看。强制改名可能会覆盖另一个分支。</p>
+<h3 id="pager">最下面一行显示 <code>:</code> 或 <code>(END)</code>，终端不理会你输入的命令</h3>
 <p>输出比屏幕还长，所以 Git 一屏一屏地显示它。按 <kbd>Space</kbd> 查看更多，或者按 <kbd>q</kbd> 退出。</p>
-<h3>一个奇怪的界面，左边一列都是 <code>~</code></h3>
-<p>Git 打开了文本编辑器 Vim，通常是要你为一次提交或合并写提交信息，因为你没有设置别的编辑器。要接受这条提交信息并继续，先按 <kbd>Esc</kbd>，再输入 <code>:wq</code>，然后按 <kbd>Enter</kbd>。（改为输入 <code>:q!</code> 并不能取消合并、拉取或还原：Git 会照样用准备好的提交信息继续下去。要停止合并，按 <kbd>Esc</kbd>，输入 <code>:cq</code>，按 <kbd>Enter</kbd>，然后运行 <code>git merge --abort</code>。）之后，把 VS Code 设为 Git 的编辑器：<code>git config --global core.editor &quot;code --wait&quot;</code>（第 2 课第 6 步）。</p>
-<h3>顶部显示 <code>GNU nano</code> 的界面</h3>
-<p>Git 打开了文本编辑器 nano：有些 Linux 系统在没有设置其他编辑器时会使用它。按 <kbd>Ctrl</kbd>+<kbd>X</kbd> 接受这条提交信息并继续。然后按上一条的方法，把 VS Code 设为 Git 的编辑器。</p>
-<h3>“hint: Waiting for your editor to close the file...”</h3>
-<p>Git 在 VS Code 中打开了一条提交信息（一个名为 <code>COMMIT_EDITMSG</code> 或 <code>MERGE_MSG</code> 的标签页），正在等你。检查这条提交信息，然后关闭这个标签页。标签页一关闭，Git 就会继续。</p>
-<h3><code>error: there was a problem with the editor 'code --wait'</code>，或 <code>code: command not found</code></h3>
-<p>终端无法启动 VS Code。在 macOS 上，打开 VS Code，按 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>，然后选择 <strong>Shell Command: Install ‘code’ command in PATH</strong>（Shell 命令：在 PATH 中安装“code”命令）。在 Windows 上，把 VS Code 完全关闭，再重新打开；如果还是不行，就重新安装 VS Code，并勾选 <strong>Add to PATH</strong>（添加到 PATH）。在 Linux 上，用 VS Code 的 <code>.deb</code> 或 <code>.rpm</code> 文件重新安装它。如果这是在合并过程中发生的，那么合并还没有完成：等 <code>code</code> 可以用了，运行 <code>git commit</code>，然后关闭随之打开的标签页。</p>
-<h3>终端卡住了，或显示 <code>&gt;</code> 提示符（Mac 上是 <code>dquote&gt;</code>）</h3>
-<p>有命令还在运行，或者你输入了开头的引号 <code>&quot;</code>，却没有输入结尾的引号。按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 取消，然后重新输入命令。</p>
+<h3 id="vim">一个奇怪的界面，左边一列都是 <code>~</code></h3>
+<p>Git 打开了 Vim。若说明正合你意，按 <kbd>Esc</kbd>，输入 <code>:wq</code>，再按 <kbd>Enter</kbd> 保存并继续。新提交要先按 <kbd>i</kbd> 输入说明。空说明通常会让这次提交取消。</p>
+<p>如需让 Vim 以报错状态退出，按 <kbd>Esc</kbd>，输入 <code>:cq</code>，再按 <kbd>Enter</kbd>。检查 <code>git status</code>，<a href="#switch-merge">合并</a>可能仍在进行。<code>:q!</code> 会丢弃你在 Vim 里对说明的修改，但 Git 仍可能采用预填的说明。以后想用 VS Code 编辑说明，请看第 2 课第 6 步。</p>
+<h3 id="nano">顶部显示 <code>GNU nano</code> 的界面</h3>
+<p>Git 打开了 nano。核对预填的说明，或在注释上方的空行输入说明。按 <kbd>Ctrl</kbd>+<kbd>X</kbd>。若 nano 询问是否保存修改，按 <kbd>Y</kbd>，再按 <kbd>Enter</kbd> 保留原文件名。检查 <code>git status</code>。第 2 课第 6 步介绍了如何选用 VS Code。</p>
+<h3 id="waiting">“hint: Waiting for your editor to close the file...”</h3>
+<p>如果按本教程设置了编辑器，请在 VS Code 中找到 <code>COMMIT_EDITMSG</code> 或 <code>MERGE_MSG</code> 标签页。检查说明，需要时补上，保存并关闭这个标签页。Git 会等你关闭它。</p>
+<h3 id="code-path"><code>error: there was a problem with the editor 'code --wait'</code>，或 <code>code: command not found</code></h3>
+<p>在新终端里试一下 <code>code --version</code>。在 macOS 上，打开 VS Code，按 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>，搜索 <strong>Shell Command</strong>（Shell 命令），选择将 <code>code</code> 安装到 PATH 的命令。这里只需要 <code>code</code>。重启终端。在 Windows 上检查安装程序的 <strong>Add to PATH</strong>（添加到 PATH）选项。在 Linux 上检查当前安装方式提供的启动命令。<a href="https://code.visualstudio.com/docs/configure/command-line" target="_blank" rel="noopener">VS Code 命令行指南</a>涵盖各个平台。如果编辑器在合并期间启动失败，修复后运行 <code>git status</code>。只有在合并仍未结束、所有冲突都已解决并暂存时，才提交。</p>
+<h3 id="prompt">终端卡住了，或显示 <code>&gt;</code> 提示符（Mac 上是 <code>dquote&gt;</code>）</h3>
+<p>出现续行提示符通常是因为命令还没写完，例如少了右引号。按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 取消这行未完成的输入，然后重新输入。如果命令已经在运行，先查看输出和 <code>git status</code>，再决定是否重试。</p>
 <span class="section-anchor" id="starting"></span>
 <div class="section-header"><span class="section-num">3</span><h2>开始一个项目</h2></div>
-<h3><code>fatal: not a git repository</code></h3>
+<h3 id="outside"><code>fatal: not a git repository</code></h3>
 <!-- replay:
 @cd ~
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git status">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">fatal: not a git repository (or any of the parent directories): .git</span></code></pre></div>
-<p>终端所在的文件夹不是仓库。用 <code>pwd</code> 查看你在哪里，然后打开你的项目文件夹：在 VS Code 中选择 <strong>File</strong>（文件）&gt; <strong>Open Folder...</strong>（打开文件夹），再新建一个终端；或者用 <code>cd</code> 进入它。只有当你要在这个文件夹里开始一个新项目时，才运行 <code>git init</code>。</p>
-<h3>在错误的文件夹里运行了 <code>git init</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">fatal: not a git repository (or any of the parent directories): .git</span></code></pre></div>
+<p>Git 在此文件夹及其上级目录中没有找到仓库。用 <code>pwd</code> 查看路径，再通过 VS Code 的 <strong>File</strong>（文件）&gt; <strong>Open Folder...</strong>（打开文件夹）打开项目并新建终端，或用 <code>cd</code> 切换目录。只有确实要在目标文件夹里开始新项目时才运行 <code>git init</code>。</p>
+<h3 id="wrong-folder">在错误的文件夹里运行了 <code>git init</code></h3>
 <p><strong>先别动 <code>.git</code>。</strong>如果 <code>Initialized empty Git repository in ...</code>（已在……中初始化空的 Git 仓库）后面的路径不对，先别运行 <code>git add</code> 或 <code>git commit</code>。如果看到 <code>Reinitialized existing Git repository</code>（重新初始化了已有的 Git 仓库），说明 <a href="https://git-scm.com/docs/git-init" target="_blank" rel="noopener">Git 找到了已有的仓库</a>。删除 <code>.git</code> 可能会抹掉以前的工作成果。</p>
 <p>运行 <code>pwd</code> 查看当前文件夹，再运行 <code>git rev-parse --show-toplevel</code> 查看 <a href="https://git-scm.com/docs/git-rev-parse" target="_blank" rel="noopener">Git 正在管理的顶层文件夹</a>。比较两条完整路径。在 Windows 上，<code>/c/Users/you</code> 和 <code>C:/Users/you</code> 可能指同一个文件夹。即使你在项目文件夹里，Git 也可能在使用上级文件夹里的仓库，比如主文件夹里的仓库。</p>
 <p>在 VS Code 中打开原本要用的项目文件夹，新建一个终端，再检查一次。如果 Git 显示的正是项目文件夹，而且你确认这就是要用的仓库，先用 <code>git status</code> 查看状态再继续。如果 Git 提示 <code>not a git repository</code>（不是 Git 仓库），只有在这里新建项目时才初始化。如果 Git 显示的是别的文件夹，或者你拿不准，就保持 <code>.git</code> 原样，请熟悉 Git 的人和你一起核对路径。清理前，先把仓库和自己的文件一起备份。</p>
-<h3><code>Author identity unknown</code></h3>
+<h3 id="identity"><code>Author identity unknown</code></h3>
 <!-- replay:
 mkdir -p ~/identity-demo
 @cd ~/identity-demo
@@ -98,7 +111,7 @@ git add notes.txt
 git config --global --unset user.name
 git config --global --unset user.email
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git commit -m &quot;Add notes&quot;">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit -m &quot;Add notes&quot;</span></span><span class="t-out">Author identity unknown
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit -m &quot;Add notes&quot;</span></span><span class="t-out">Author identity unknown
 
 *** Please tell me who you are.
 
@@ -117,47 +130,46 @@ git config --global user.email "12345678+your-username@users.noreply.github.com"
 -->
 <p>Git 无法确定作者信息。这个例子设置了 <code>user.useConfigOnly</code>，不允许 Git 猜测。使用默认设置时，你也可能看到 <code>unable to auto-detect email address</code>（无法自动检测邮箱地址）。这两种情况都表示提交失败。按第 2 课第 5 步设置姓名和 GitHub 的 noreply 地址。运行 <code>git status</code> 检查暂存内容，再重新提交。</p>
 <p>有些计算机上 Git 能猜出一个地址，<strong>提交会成功</strong>。推送前，在本机用 <code>git log -1</code> 检查一下。如果最新一次提交是你本人刚才做的，作者信息有误，而且从未推送或分享过这次提交，先设置好个人信息。用 <code>git status</code> 确认没有正在进行的合并，然后运行 <code>git commit --amend --only --reset-author --no-edit</code>。这会用一次新提交替换原来的提交，采用更正后的个人信息，并更新作者时间。提交说明和文件内容保持不变。<code>--only</code> 让已经暂存的改动留在暂存区，不带入新提交。最后再用 <code>git log -1</code> 和 <code>git status</code> 核对。</p>
-<h3><code>fatal: pathspec '...' did not match any files</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git add indx.html">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add indx.html</span></span><span class="t-out">fatal: pathspec 'indx.html' did not match any files</span></code></pre></div>
-<p>这个文件夹里没有这个名字的文件。用 <code>ls</code> 检查拼写。如果列表里没有这个文件，那它就在别的文件夹里，或者名字不一样：看看 VS Code 里它的标签页上显示的名字。</p>
-<h3>“nothing added to commit but untracked files present”</h3>
+<h3 id="pathspec"><code>fatal: pathspec '...' did not match any files</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add indx.html</span></span><span class="t-out">fatal: pathspec 'indx.html' did not match any files</span></code></pre></div>
+<p>传给 <code>git add</code> 的路径在这里没有匹配项。用 <code>pwd</code> 和 <code>ls -a</code> 核对所在位置、拼写、大小写、隐藏文件和扩展名。在 VS Code 里保存文件。路径含空格时要加引号，例如 <code>git add &quot;my notes.txt&quot;</code>。</p>
+<h3 id="untracked">“nothing added to commit but untracked files present”</h3>
 <!-- replay:
 git commit -q -m "Add notes"
 printf 'More notes\n' > ideas.txt
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git commit -m &quot;Add ideas&quot;">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit -m &quot;Add ideas&quot;</span></span><span class="t-out">On branch main
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit -m &quot;Add ideas&quot;</span></span><span class="t-out">On branch main
 Untracked files:
   (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
 <span class="t-bad">	ideas.txt</span>
 
 nothing added to commit but untracked files present (use &quot;git add&quot; to track)</span></code></pre></div>
-<p>你没有先添加就提交了，所以暂存区是空的。运行 <code>git add</code> 并带上文件名（或者运行 <code>git add .</code>），然后再提交。</p>
-<h3>“nothing to commit, working tree clean”</h3>
-<p>这不是错误：没有新的内容需要保存。如果你以为有改动，请检查文件是否已经保存（如果开启了 Auto Save，也就是自动保存，VS Code 会替你保存），以及你是否在正确的文件夹里。</p>
-<h3><code>warning: in the working copy of '...', LF will be replaced by CRLF</code></h3>
+<p>暂存区没有改动，所以提交失败了。先用 <code>git status</code> 检查，只添加想提交的文件，例如 <code>git add ideas.txt</code>。提交前用 <code>git diff --staged</code> 核对内容。</p>
+<h3 id="clean">“nothing to commit, working tree clean”</h3>
+<p>Git 没有发现待提交的改动。如果你以为有，请检查文件是否已保存在这个仓库中。对于新文件，<code>git check-ignore -v FILE</code> 可以显示生效的忽略规则。即使工作区干净，也可能还有提交没有推送。</p>
+<h3 id="crlf"><code>warning: in the working copy of '...', LF will be replaced by CRLF</code></h3>
 <!-- replay:
 git config --global core.autocrlf true
 printf 'Line one\nLine two\n' > list.txt
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git add list.txt">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add list.txt</span></span><span class="t-out">warning: in the working copy of 'list.txt', LF will be replaced by CRLF the next time Git touches it</span></code></pre></div>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add list.txt</span></span><span class="t-out">warning: in the working copy of 'list.txt', LF will be replaced by CRLF the next time Git touches it</span></code></pre></div>
 <!-- replay:
 git config --global --unset core.autocrlf
 git reset -q list.txt
 -->
-<p>Windows 和其他系统在文本文件里标记行尾的方式不同，Git for Windows 会在两者之间转换。这条警告只是告诉你这一点。它没有害处：继续就好。</p>
-<h3>“Aborting commit due to empty commit message.”</h3>
+<p>本例将 <code>core.autocrlf</code> 设为 <code>true</code>。Git 预计下次把这个文本文件写入工作文件夹时会使用 CRLF 行尾。对于示例清单，运行 <code>git diff --staged</code> 核对文本，无误即可继续。团队项目要查看 <code>.gitattributes</code> 中的<a href="https://git-scm.com/docs/gitattributes" target="_blank" rel="noopener">行尾规则</a>，尤其是每一行都显示有改动时。</p>
+<h3 id="empty-message">“Aborting commit due to empty commit message.”</h3>
 <!-- replay:
 git add ideas.txt
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git commit">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit</span></span><span class="t-out">Aborting commit due to empty commit message.</span></code></pre></div>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit</span></span><span class="t-out">Aborting commit due to empty commit message.</span></code></pre></div>
 <p>你输入了不带 <code>-m</code> 的 <code>git commit</code>，又没写提交信息就关闭了 <code>COMMIT_EDITMSG</code> 标签页，所以 Git 没有进行这次提交。什么都没有丢：你的改动仍然是已暂存的。带上提交信息再提交一次：<code>git commit -m &quot;MESSAGE&quot;</code>。</p>
-<h3>“You are in ‘detached HEAD’ state”</h3>
+<h3 id="detached">“You are in ‘detached HEAD’ state”</h3>
 <!-- replay:
 git add ideas.txt
 git commit -q -m "Add ideas"
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git log --oneline
-git checkout dc1dabf">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git log --oneline</span></span><span class="t-out"><span class="t-hash">c7d8c31</span> <span class="t-hash">(</span><span class="t-branch">HEAD -&amp;gt; main</span><span class="t-hash">)</span> Add ideas
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git log --oneline</span></span><span class="t-out"><span class="t-hash">c7d8c31</span> <span class="t-hash">(</span><span class="t-branch">HEAD -&amp;gt; main</span><span class="t-hash">)</span> Add ideas
 <span class="t-hash">dc1dabf</span> Add notes</span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git checkout dc1dabf</span></span><span class="t-out">Note: switching to 'dc1dabf'.
 
 You are in 'detached HEAD' state. You can look around, make experimental
@@ -176,14 +188,13 @@ Or undo this operation with:
 Turn off this advice by setting config variable advice.detachedHead to false
 
 HEAD is now at dc1dabf Add notes</span></code></pre></div>
-<p>你回到的是一个旧提交本身，而不是一个分支。用来四处看看没问题，但在这里做的新提交不属于任何分支。要回去，就切换到你的分支：</p>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git switch main">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch main</span></span><span class="t-out">Previous HEAD position was dc1dabf Add notes
+<p>这里 <code>HEAD</code> 直接指向一次提交。如果想保留在这里做的新工作，先用一个没用过的分支名运行 <code>git switch -c rescue</code>。检查 <code>git status</code>，把要保留的修改提交到这个新分支。如果只是查看、没有新工作，就直接切回原分支。本例中的原分支是 <code>main</code>。</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch main</span></span><span class="t-out">Previous HEAD position was dc1dabf Add notes
 Switched to branch 'main'</span></code></pre></div>
-<h3><code>.DS_Store</code> 出现在 <code>git status</code> 中（Mac）</h3>
-<p>macOS 会在你用 Finder（访达）打开过的文件夹里留下名为 <code>.DS_Store</code> 的隐藏文件。让 Git 在所有项目中都忽略它们，只需设置一次：</p>
-<div class="term" data-norun><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="mkdir -p ~/.config/git
-echo .DS_Store &gt;&gt; ~/.config/git/ignore">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">mkdir -p ~/.config/git</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">echo .DS_Store &gt;&gt; ~/.config/git/ignore</span></span></code></pre></div>
-<p>如果你已经提交过一个，还要运行 <code>git rm --cached .DS_Store</code> 并提交：这样 Git 就不再跟踪它，而文件本身仍然留在原处。</p>
+<h3 id="finder"><code>.DS_Store</code> 出现在 <code>git status</code> 中（Mac）</h3>
+<p>Finder（访达）会创建这些隐藏文件。下面的命令在常用的个人<a href="https://git-scm.com/docs/gitignore" target="_blank" rel="noopener">忽略文件</a>中添加一条规则。如果设置过 <code>core.excludesFile</code> 或 <code>XDG_CONFIG_HOME</code>，请把规则加到实际使用的忽略文件中。</p>
+<div class="term" data-norun><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">mkdir -p ~/.config/git</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">echo .DS_Store &gt;&gt; ~/.config/git/ignore</span></span></code></pre></div>
+<p>忽略规则对未跟踪的文件生效。若 <code>git ls-files -- .DS_Store</code> 列出了当前目录中的这个文件，执行 <code>git rm --cached .DS_Store</code> 可暂存从仓库移除该文件的改动，同时保留本地文件。提交前检查暂存的改动。</p>
 <span class="section-anchor" id="branches"></span>
 <div class="section-header"><span class="section-num">4</span><h2>分支与合并</h2></div>
 <!-- replay:
@@ -199,41 +210,41 @@ git commit -q -am "Try version 2"
 git switch -q main
 printf 'Version 1, edited\n' > page.txt
 -->
-<h3><code>Your local changes to the following files would be overwritten by checkout</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git switch idea">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch idea</span></span><span class="t-out">error: Your local changes to the following files would be overwritten by checkout:
+<h3 id="overwrite"><code>Your local changes to the following files would be overwritten by checkout</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch idea</span></span><span class="t-out">error: Your local changes to the following files would be overwritten by checkout:
 	page.txt
 Please commit your changes or stash them before you switch branches.
 Aborting</span></code></pre></div>
-<p>你修改了一个文件但没有提交，而另一个分支里有这个文件的不同版本。先提交你的改动（如果你不想要它，就用 <code>git restore</code> 恢复这个文件），然后再切换。（Git 还提到了 <em>stash</em>，即“贮藏”，一种把改动暂时放到一边的方法。本系列用不到它：要么提交，要么 <code>git restore</code>。）</p>
+<p>切换会覆盖你做的改动。用 <code>git status</code>、<code>git diff</code> 和 <code>git diff --staged</code> 检查。先在当前分支上提交，或新建分支保存这些工作，再切换。只有确定要丢弃 <code>page.txt</code> 中<strong>未暂存</strong>的修改时，才用 <code>git restore page.txt</code> 把文件恢复为暂存区的版本。Git 可能没有保留被丢弃的内容。</p>
 <!-- replay:
 git restore page.txt
 -->
-<h3><code>fatal: a branch named '...' already exists</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git switch -c idea">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch -c idea</span></span><span class="t-out">fatal: a branch named 'idea' already exists</span></code></pre></div>
+<h3 id="exists"><code>fatal: a branch named '...' already exists</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch -c idea</span></span><span class="t-out">fatal: a branch named 'idea' already exists</span></code></pre></div>
 <p>这个分支已经存在了。去掉 <code>-c</code> 切换过去就行：<code>git switch idea</code>。</p>
-<h3><code>error: the branch '...' is not fully merged</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git branch -d idea">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git branch -d idea</span></span><span class="t-out">error: the branch 'idea' is not fully merged
+<h3 id="unmerged"><code>error: the branch '...' is not fully merged</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git branch -d idea</span></span><span class="t-out">error: the branch 'idea' is not fully merged
 <span class="t-hint">hint: If you are sure you want to delete it, run 'git branch -D idea'</span>
 <span class="t-hint">hint: Disable this message with &quot;git config set advice.forceDeleteBranch false&quot;</span></span></code></pre></div>
-<p>这个分支上有当前分支里没有的提交，删除它会丢掉这些提交。如果你想要它的工作，先把它合并进来。如果你确实想丢弃这些工作，就用 <code>git branch -D</code>（大写的 D）。</p>
-<h3><code>git switch</code> 在 “Switched to branch” 前面输出了 <code>M</code> 和一个文件名</h3>
-<p>你改过那个文件但没有提交，所以这个改动跟着你来到了另一个分支。切换回去，然后在它所属的分支上 <code>git add</code> 并 <code>git commit</code> 这个文件。</p>
-<h3><code>CONFLICT (content): Merge conflict in ...</code></h3>
-<p>两个分支修改了相同的行。这很正常；第 6 课会一步一步地教你解决。简单来说：打开文件，在 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 和 <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 标记之间保留你想要的内容，并删掉这些标记，然后 <code>git add</code> 这个文件，再 <code>git commit</code>。</p>
-<h3><code>fatal: cannot switch branch while merging</code></h3>
+<p>先保留分支。<a href="https://git-scm.com/docs/git-branch" target="_blank" rel="noopener">Git 会检查</a>该分支的最新提交是否已包含在它的上游分支中。没有上游分支时，检查的是 <code>HEAD</code>。本例中 <code>idea</code> 没有上游分支，你在 <code>main</code> 上。用 <code>git log --oneline main..idea</code> 查看从 <code>idea</code> 能找到而 <code>main</code> 中没有的提交，读完再决定是否合并。<code>git branch -D</code> 会跳过这项检查。</p>
+<h3 id="modified"><code>git switch</code> 在 “Switched to branch” 前面输出了 <code>M</code> 和一个文件名</h3>
+<p>Git 在切换分支时保留了尚未提交的改动。用 <code>git status</code> 检查当前分支和暂存区。想好改动应该提交到哪个分支，必要时切换过去，提交前再核对暂存内容。</p>
+<h3 id="conflict"><code>CONFLICT (content): Merge conflict in ...</code></h3>
+<p>双方对有重叠的文本做了修改。跟着<a href="lesson_06_ZH.html">第 6 课</a>操作。读完两个版本，写好最终内容，去掉全部标记（<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>、<code>=======</code>、<code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>，以及可能出现的标明共同基础版本的 <code>|||||||</code> 行）。保存并测试结果，逐个暂存已解决的文件。检查 <code>git status</code>，最后用 <code>git commit</code> 完成这次合并。</p>
+<h3 id="switch-merge"><code>fatal: cannot switch branch while merging</code></h3>
 <!-- replay:
 printf 'Version 1, edited on main\n' > page.txt
 git commit -q -am "Edit the page on main"
 git merge -q idea >/dev/null 2>&1 || true
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git switch idea">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch idea</span></span><span class="t-out">fatal: cannot switch branch while merging
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch idea</span></span><span class="t-out">fatal: cannot switch branch while merging
 Consider &quot;git merge --quit&quot; or &quot;git worktree add&quot;.</span></code></pre></div>
-<p>一次有冲突的合并仍在进行中，在它完成之前，Git 不会切换分支。解决冲突，<code>git add</code> 这个文件，然后 <code>git commit</code>（第 6 课）；或者用 <code>git merge --abort</code> 取消这次合并。不要使用 Git 建议的 <code>git merge --quit</code>：它会把合并了一半的内容留在你的文件里。（如果你在 <code>git add</code> 之后又运行了 <code>git merge</code>，Git 会显示 <code>fatal: You have not concluded your merge (MERGE_HEAD exists)</code>，意思是你还没有完成合并：用 <code>git commit</code> 完成它。）</p>
+<p>运行 <code>git status</code>。切换分支前先处理已开始的<a href="#conflict">合并</a>。所有冲突都解决并暂存后，用 <code>git commit</code> 完成合并。如果开始合并前工作区干净，现在想取消，可以用 <code>git merge --abort</code>。先备份还没提交的工作，<a href="https://git-scm.com/docs/git-merge" target="_blank" rel="noopener">取消合并</a>未必能恢复先前的编辑。<code>git merge --quit</code> 会把暂存区和工作文件留在当前状态。</p>
 <!-- replay:
 git merge --abort
 -->
-<h3>浏览器里的页面显示 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code></h3>
-<p>冲突标记还留在文件里。删掉它们，然后 <code>git add</code> 这个文件。如果合并仍在进行中，<code>git commit</code> 会完成它。如果你已经提交了这次合并，就把修正保存为一个新提交：<code>git commit -m &quot;Remove conflict markers&quot;</code>。</p>
+<h3 id="markers">浏览器里的页面显示 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code></h3>
+<p>文件中还有冲突标记。按步骤<a href="#conflict">解决冲突</a>，在浏览器中检查页面后再暂存修正。如果已经提交过合并，就另做一次修正提交，例如 <code>git commit -m &quot;Remove conflict markers&quot;</code>。</p>
 <span class="section-anchor" id="github"></span>
 <div class="section-header"><span class="section-num">5</span><h2>使用 GitHub</h2></div>
 <!-- replay:
@@ -242,39 +253,39 @@ mkdir -p ~/my-page
 @cd ~/my-page
 git init -q
 -->
-<h3><code>error: src refspec main does not match any</code></h3>
+<h3 id="src-refspec"><code>error: src refspec main does not match any</code></h3>
 <!-- replay:
 git remote add origin https://github.com/your-username/my-page.git
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git push -u origin main">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push -u origin main</span></span><span class="t-out">error: src refspec main does not match any
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push -u origin main</span></span><span class="t-out">error: src refspec main does not match any
 error: failed to push some refs to 'https://github.com/your-username/my-page.git'</span></code></pre></div>
-<p>没有叫 <code>main</code> 的分支可以发送。要么仓库还没有任何提交（先提交一次），要么你的分支叫别的名字：<code>git branch</code> 会显示它。如果它叫 <code>master</code>，就用 <code>git branch -M main</code> 改名，然后再推送。</p>
-<h3><code>error: remote origin already exists</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git remote add origin https://github.com/your-username/my-page.git">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git remote add origin https://github.com/your-username/my-page.git</span></span><span class="t-out">error: remote origin already exists.</span></code></pre></div>
-<p>你已经把这个仓库连接到一个叫 <code>origin</code> 的远程仓库了。用 <code>git remote -v</code> 查看它的地址。如果地址不对，就用 <code>git remote set-url origin https://github.com/your-username/my-page.git</code> 修改它，并换成你自己的地址。</p>
-<h3><code>remote: Repository not found</code></h3>
-<div class="term" data-norun><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git push -u origin main">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push -u origin main</span></span><span class="t-out">remote: Repository not found.
+<p>Git 在本地找不到能从 <code>main</code> 推送的提交。用 <code>git status</code> 检查是否还没有首次提交，再用 <code>git branch</code> 查看分支名。如果刚刚在 <code>master</code> 上建好练习仓库，请先按<a href="#old-git">分支改名步骤</a>操作，再推送。</p>
+<h3 id="origin-exists"><code>error: remote origin already exists</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git remote add origin https://github.com/your-username/my-page.git</span></span><span class="t-out">error: remote origin already exists.</span></code></pre></div>
+<p><code>origin</code> 这个名字已被占用。在本机运行 <code>git remote -v</code> 查看获取和推送地址。如果两个地址都对，就跳过添加步骤。如果这个练习仓库的地址填错了，用 <code>git remote set-url origin https://github.com/your-username/my-page.git</code> 修改，记得换成你自己的网址。推送前再核对两行地址。不要分享含有凭据的输出。</p>
+<h3 id="not-found"><code>remote: Repository not found</code></h3>
+<div class="term" data-norun><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push -u origin main</span></span><span class="t-out">remote: Repository not found.
 fatal: repository 'https://github.com/your-username/my-pgae.git/' not found</span></code></pre></div>
 <p>GitHub 上那个地址没有仓库，或者你登录的账号看不到它。把 <code>git remote -v</code> 显示的地址和仓库 GitHub 页面上的地址比较一下（注意拼写错误，比如这里的 <code>my-pgae</code>；或者本该是你自己用户名的地方写成了 <code>your-username</code>），然后用 <code>git remote set-url origin</code> 修正（见上一条）。</p>
-<h3>有个框要你输入 <code>Username for 'https://github.com'</code>，或提示 “Support for password authentication was removed”</h3>
-<p>GitHub 不接受用你的账号密码来使用 Git，而通过浏览器登录这一步又没有发生，可能是因为你点了 <strong>Cancel</strong>（取消）。按 <kbd>Esc</kbd>（如果是在终端里，就按 <kbd>Ctrl</kbd>+<kbd>C</kbd>），再推送一次，然后通过浏览器登录（第 7 课）：在 Windows 上，这一步由 Git Credential Manager 完成；在 VS Code 的终端里，由 VS Code 完成。在其他终端里，请使用 GitHub CLI（<code>gh auth login</code>，第 7 课）。千万不要在那个框里输入你的 GitHub 密码。</p>
-<p>如果保存了错误的登录信息，就把它删掉：在 Windows 上，在开始菜单中搜索并打开 <strong>Credential Manager</strong>（凭据管理器），在 <strong>Windows Credentials</strong>（Windows 凭据）下删除 <code>git:https://github.com</code> 这一项；在 macOS 上，在 <strong>Keychain Access</strong>（钥匙串访问）应用中删除 <code>github.com</code> 这一项。</p>
-<h3><code>fatal: Authentication failed for 'https://github.com/...'</code></h3>
-<p>登录被取消了，或者保存了错误的登录信息。再推送一次，并允许登录。如果这样还不行，就按上一条的方法删除保存的登录信息，然后再推送一次。</p>
-<h3><code>Permission to ... denied to ...</code>，或 <code>The requested URL returned error: 403</code></h3>
-<p>你没有权限写入那个仓库。要么它属于别人，你需要复刻它（第 10 课），或者请它的所有者把你添加为协作者；要么 Git 登录的是你的另一个 GitHub 账号，也就是“denied to”后面的那个。如果是后一种情况，就按上面的方法删除保存的登录信息；在 VS Code 中，还要点击左侧栏底部的 <strong>Accounts</strong>（账户）图标并退出登录。然后再推送一次，用你自己的账号登录。</p>
-<h3>“warning: You appear to have cloned an empty repository”</h3>
+<h3 id="password">有个框要你输入 <code>Username for 'https://github.com'</code>，或提示 “Support for password authentication was removed”</h3>
+<p>通过 HTTPS 使用 Git 时，GitHub 已不接受账号密码。先取消提示，用 <code>git remote -v</code> 核对地址，再按<a href="lesson_07_ZH.html">第 7 课</a>操作。根据配置，Git Credential Manager、VS Code 或 GitHub CLI 都可能打开浏览器让你登录。使用 <code>gh auth login</code> 时，选择 HTTPS，并允许 GitHub CLI 为 Git 完成身份验证。<a href="https://docs.github.com/zh/get-started/git-basics/caching-your-github-credentials-in-git" target="_blank" rel="noopener">GitHub 的登录指南</a>介绍了几种可选方式。</p>
+<p>如果 Git 使用了错误的账号，先弄清登录信息由哪个工具保存。用 GitHub CLI 时，在本机运行 <code>gh auth status</code>，必要时用 <code>gh auth switch</code> 切换账号。如果用的是凭据管理器，只更新相关 GitHub 账号的条目。其他项目可能也在使用同一份登录信息。</p>
+<h3 id="auth-failed"><code>fatal: Authentication failed for 'https://github.com/...'</code></h3>
+<p>检查远程仓库地址、网络连接和<a href="#password">当前登录的账号</a>。完成由你发起的浏览器授权或双重身份验证。如果已成功登录但推送仍被拒绝，请检查<a href="#denied">写入权限</a>。</p>
+<h3 id="denied"><code>Permission to ... denied to ...</code>，或 <code>The requested URL returned error: 403</code></h3>
+<p>核对所有者、项目、分支和账号。“denied to”后面的名字是一条有用的线索。没有写入权限时，请联系所有者，或在允许的情况下使用复刻（第 10 课）。即使有写入权限，组织或分支规则也可能要求额外授权或通过拉取请求提交改动。重试前读清服务器给出的具体提示。</p>
+<h3 id="empty-clone">“warning: You appear to have cloned an empty repository”</h3>
 <!-- replay:
 gh-new-repo your-username/empty-project
 @cd ~
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git clone https://github.com/your-username/empty-project.git">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git clone https://github.com/your-username/empty-project.git</span></span><span class="t-out">Cloning into 'empty-project'...
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git clone https://github.com/your-username/empty-project.git</span></span><span class="t-out">Cloning into 'empty-project'...
 warning: You appear to have cloned an empty repository.</span></code></pre></div>
 <p>这不是问题：GitHub 上的仓库还没有任何提交。你可以在新文件夹里开始工作，你的第一次推送会让它有内容。</p>
-<h3><code>fatal: destination path '...' already exists</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git clone https://github.com/your-username/empty-project.git">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git clone https://github.com/your-username/empty-project.git</span></span><span class="t-out">fatal: destination path 'empty-project' already exists and is not an empty directory.</span></code></pre></div>
-<p>这里已经有一个同名的文件夹了。换个名字克隆（<code>git clone ADDRESS another-name</code>），或者先进入别的文件夹。</p>
-<h3><code>! [rejected] main -&gt; main (fetch first)</code></h3>
+<h3 id="destination"><code>fatal: destination path '...' already exists</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git clone https://github.com/your-username/empty-project.git</span></span><span class="t-out">fatal: destination path 'empty-project' already exists and is not an empty directory.</span></code></pre></div>
+<p>已经存在同名文件或非空文件夹。新建副本前，先检查那里是否已有可用的克隆。如果确实需要另一份副本，在第一个项目以外选一个未被占用的名字（<code>git clone ADDRESS another-name</code>）。</p>
+<h3 id="sync"><code>! [rejected] main -&gt; main (fetch first)</code></h3>
 <!-- replay:
 @cd ~/my-page
 printf '<h1>Hello</h1>\n' > index.html
@@ -285,7 +296,7 @@ printf '# My page\n' | gh-web-edit your-username/my-page main README.md "Create 
 printf '<h1>Hello!</h1>\n' > index.html
 git commit -q -am "Make the greeting friendlier"
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git push">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">To https://github.com/your-username/my-page.git
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">To https://github.com/your-username/my-page.git
 <span class="t-bad"> ! [rejected]        main -&gt; main (fetch first)</span>
 error: failed to push some refs to 'https://github.com/your-username/my-page.git'
 <span class="t-hint">hint: Updates were rejected because the remote contains work that you do not</span>
@@ -293,10 +304,10 @@ error: failed to push some refs to 'https://github.com/your-username/my-page.git
 <span class="t-hint">hint: the same ref. If you want to integrate the remote changes, use</span>
 <span class="t-hint">hint: 'git pull' before pushing again.</span>
 <span class="t-hint">hint: See the 'Note about fast-forwards' in 'git push --help' for details.</span></span></code></pre></div>
-<p>GitHub 上有你没有的提交。运行 <code>git pull</code>（如果有冲突，就解决它），然后 <code>git push</code>。第 9 课解释了其中的原因。</p>
-<h3><code>! [rejected] main -&gt; main (non-fast-forward)</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git fetch
-git push">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git fetch</span></span><span class="t-out">remote: Enumerating objects: 4, done.
+<p>远程仓库中有本地还不知道的工作。先检查 <code>git status</code> 和 <code>git remote -v</code>。确认当前分支是要操作的 <code>main</code>，保存本地改动，运行 <code>git fetch origin</code>。用 <code>git log --oneline --graph --all -10</code> 查看历史。获取会更新本地对远程仓库的记录，不会把远程内容合并到工作文件中。</p>
+<p>如果两边只是在共同的历史上各自增加了普通提交，可按<a href="lesson_09_ZH.html">第 9 课</a>的思路，用 <code>git pull --no-rebase origin main</code> 合并。核对结果，如有<a href="#conflict">冲突</a>先解决，再推送。这个分支第一次成功推送时用 <code>git push -u origin main</code>。如果遇到<a href="#unrelated">无关历史</a>或<a href="#rewritten">改写过已推送的提交</a>，先看相应条目。</p>
+<h3 id="non-fast-forward"><code>! [rejected] main -&gt; main (non-fast-forward)</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git fetch</span></span><span class="t-out">remote: Enumerating objects: 4, done.
 remote: Counting objects: 100% (4/4), done.
 remote: Compressing objects: 100% (2/2), done.
 remote: Total 3 (delta 0), reused 3 (delta 0), pack-reused 0 (from 0)
@@ -309,20 +320,20 @@ error: failed to push some refs to 'https://github.com/your-username/my-page.git
 <span class="t-hint">hint: its remote counterpart. If you want to integrate the remote changes,</span>
 <span class="t-hint">hint: use 'git pull' before pushing again.</span>
 <span class="t-hint">hint: See the 'Note about fast-forwards' in 'git push --help' for details.</span></span></code></pre></div>
-<p>这和“fetch first”（先获取）是同一种情况，只是出现在你的电脑已经下载了 GitHub 上的新提交之后（这里用的是 <code>git fetch</code>，它只下载、不合并）。解决办法一样：先 <code>git pull</code>，再 <code>git push</code>。如果你修改了上一次提交或做了重置，而那个提交已经在 GitHub 上（第 11 课），也会出现这种情况。解决办法还是一样；不要强制推送。</p>
-<h3>“Your branch and ‘origin/main’ have diverged”</h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git status">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">On branch main
+<p>按你提出的推送方式，远程分支当前的最新提交将不再属于新历史。本例中 <code>git fetch</code> 已经下载了那次提交。先检查<a href="#sync">两边的历史</a>。如果修改或重置过已推送的提交，请在合并前先看<a href="#rewritten">恢复步骤</a>。不要强制推送。</p>
+<h3 id="diverged">“Your branch and ‘origin/main’ have diverged”</h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">On branch main
 Your branch and 'origin/main' have diverged,
 and have 1 and 1 different commits each, respectively.
   (use &quot;git pull&quot; if you want to integrate the remote branch with yours)
 
 nothing to commit, working tree clean</span></code></pre></div>
-<p>你和 GitHub 各有一个对方没有的提交。<code>git pull</code> 会把它们合并；然后再 <code>git push</code>。</p>
-<h3><code>fatal: Need to specify how to reconcile divergent branches</code></h3>
+<p>两边各有至少一次对方没有的提交。数量是根据本地最后记录的 <code>origin/main</code> 得出的。先<a href="#sync">获取并检查双方的历史</a>，再决定怎样合并。</p>
+<h3 id="reconcile"><code>fatal: Need to specify how to reconcile divergent branches</code></h3>
 <!-- replay:
 git config --global --unset pull.rebase
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git pull">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out"><span class="t-hint">hint: You have divergent branches and need to specify how to reconcile them.</span>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out"><span class="t-hint">hint: You have divergent branches and need to specify how to reconcile them.</span>
 <span class="t-hint">hint: You can do so by running one of the following commands sometime before</span>
 <span class="t-hint">hint: your next pull:</span>
 <span class="t-hint">hint:</span>
@@ -338,55 +349,55 @@ fatal: Need to specify how to reconcile divergent branches.</span></code></pre><
 <!-- replay:
 git config --global pull.rebase false
 -->
-<p>Git 想知道 <code>git pull</code> 应该怎样把你的工作和 GitHub 上的工作结合起来。选择合并，也就是本系列使用的方式，设置一次，所有项目都适用：</p>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git config --global pull.rebase false
-git pull">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git config --global pull.rebase false</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">Merge made by the 'ort' strategy.
+<p>示例所用的 Git 版本会要求你选择策略。较新的版本在<a href="https://git-scm.com/docs/git-pull" target="_blank" rel="noopener">只允许快进更新</a>时可能提示 <code>Not possible to fast-forward</code>（无法快进）。两条分支各有新提交时，单靠快进无法把它们合起来。</p>
+<p>如果是普通的历史分叉，上游分支正确，工作区也干净，可以用 <code>git pull --no-rebase</code> 只为这一次指定合并。下面演示的是第 2 课的默认设置。<code>--global</code> 还会影响你的其他仓库。如果已经有自己的工作习惯或团队规范，请跳过这项设置。</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git config --global pull.rebase false</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">Merge made by the 'ort' strategy.
  README.md | 1 +
  1 file changed, 1 insertion(+)
  create mode 100644 README.md</span></code></pre></div>
-<h3>“Your branch is behind ‘origin/main’”</h3>
+<h3 id="behind">“Your branch is behind ‘origin/main’”</h3>
 <!-- replay:
 git push -q 2>/dev/null
 printf '# My page\n\nA small web page.\n' | gh-web-edit your-username/my-page main README.md "Update README.md"
 git fetch -q
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git status">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">On branch main
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git status</span></span><span class="t-out">On branch main
 Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
   (use &quot;git pull&quot; to update your local branch)
 
 nothing to commit, working tree clean</span></code></pre></div>
-<p>GitHub 上有一个你没有的提交，而你这边没有新的内容。<code>git pull</code> 会把它取回来。</p>
-<h3><code>error: Your local changes to the following files would be overwritten by merge</code></h3>
+<p>本地最后记录的 <code>origin/main</code> 包含 <code>main</code> 中没有的提交。如果你正处于跟踪 <code>origin/main</code> 的 <code>main</code> 分支，工作区也干净，<code>git pull --ff-only</code> 可以快进更新。如果双方后来已经分叉，这条命令会停下来。</p>
+<h3 id="overwrite-merge"><code>error: Your local changes to the following files would be overwritten by merge</code></h3>
 <!-- replay:
 printf '# My page, edited here\n' > README.md
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git pull">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">Updating fbaafdb..78b093e
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">Updating fbaafdb..78b093e
 error: Your local changes to the following files would be overwritten by merge:
 	README.md
 Please commit your changes or stash them before you merge.
 Aborting</span></code></pre></div>
-<p>你修改了一个文件但没有提交，而你要拉取的提交也修改了它。先提交你的改动，然后再拉取一次（如果 Git 报告有冲突，就解决它）。如果你不想要自己的改动，就用 <code>git restore</code> 恢复这个文件，然后拉取。（本系列不需要用到 Git 的 <em>stash</em>。）</p>
+<p>拉取的改动与本地编辑有重叠。用 <code>git status</code>、<code>git diff</code> 和 <code>git diff --staged</code> 检查。重试前，把要保留的工作提交或另行备份。关于 <code>git restore</code> 的作用，参见<a href="#overwrite">切换分支时遇到的同类问题</a>。</p>
 <!-- replay:
 git restore README.md
 git pull -q
 -->
-<h3><code>Everything up-to-date</code></h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git push">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">Everything up-to-date</span></code></pre></div>
-<p>这不是错误：GitHub 已经有你所有的提交，所以没有东西要发送。如果你以为有东西要发送，那说明你还没有提交它：运行 <code>git status</code> 看看。</p>
-<h3><code>fatal: The current branch ... has no upstream branch</code></h3>
+<h3 id="up-to-date"><code>Everything up-to-date</code></h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">Everything up-to-date</span></code></pre></div>
+<p>这次推送选中的引用无须更新。其他分支仍可能有只在本地的提交。用 <code>git remote -v</code>、<code>git branch -vv</code> 和 <code>git status</code> 检查。推送发送的是提交，只保存或暂存文件并不会发布文件内容。</p>
+<h3 id="upstream"><code>fatal: The current branch ... has no upstream branch</code></h3>
 <!-- replay:
 git switch -q -c new-idea
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git push">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">fatal: The current branch new-idea has no upstream branch.
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git push</span></span><span class="t-out">fatal: The current branch new-idea has no upstream branch.
 To push the current branch and set the remote as upstream, use
 
     git push --set-upstream origin new-idea
 
 To have this happen automatically for branches without a tracking
 upstream, see 'push.autoSetupRemote' in 'git help config'.</span></code></pre></div>
-<p>这个分支还不在 GitHub 上，所以不带参数的 <code>git push</code> 不知道要把它发送到哪里。第一次发送时加上 <code>-u</code>：<code>git push -u origin new-idea</code>，把其中的分支名换成你自己的（第 10 课）。Git 自己建议的 <code>--set-upstream</code> 意思相同。</p>
-<h3>“There is no tracking information for the current branch”</h3>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git pull">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">There is no tracking information for the current branch.
+<p>当前分支没有配置上游分支。GitHub 上可能已经有同名分支。运行 <code>git fetch origin</code>，再用 <code>git branch -avv</code> 检查。要首次发布新分支，用 <code>git push -u origin new-idea</code>，把示例分支名换成自己的（第 10 课）。<code>-u</code> 是 <code>--set-upstream</code> 的缩写。</p>
+<h3 id="tracking">“There is no tracking information for the current branch”</h3>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull</span></span><span class="t-out">There is no tracking information for the current branch.
 Please specify which branch you want to merge with.
 See git-pull(1) for details.
 
@@ -395,16 +406,16 @@ See git-pull(1) for details.
 If you wish to set tracking information for this branch you can do so with:
 
     git branch --set-upstream-to=origin/&lt;branch&gt; new-idea</span></code></pre></div>
-<p>你在一个还不在 GitHub 上的分支上运行了 <code>git pull</code>，所以 Git 不知道该拉取什么。先用 <code>-u</code> 推送这个分支（见上一条），或者切换到 <code>main</code>，在那里拉取。</p>
+<p>直接运行 <code>git pull</code> 时，Git 需要知道该合入哪个分支。如果两边的分支都已存在，先获取并核对它们。例如，当前在 <code>main</code> 上时，<code>git branch --set-upstream-to=origin/main</code> 会建立跟踪关系，不会改动工作文件。拉取前用 <code>git branch -vv</code> 核对。要发布新分支，参见<a href="#upstream">上游分支示例</a>。</p>
 <!-- replay:
 git switch -q main
 git branch -q -d new-idea
 -->
-<h3><code>warning: adding embedded git repository</code></h3>
+<h3 id="embedded"><code>warning: adding embedded git repository</code></h3>
 <!-- replay:
 git clone -q https://github.com/your-username/my-page.git my-page-laptop
 -->
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git add .">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add .</span></span><span class="t-out">warning: adding embedded git repository: my-page-laptop
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add .</span></span><span class="t-out">warning: adding embedded git repository: my-page-laptop
 <span class="t-hint">hint: You've added another git repository inside your current repository.</span>
 <span class="t-hint">hint: Clones of the outer repository will not contain the contents of</span>
 <span class="t-hint">hint: the embedded repository and will not know how to obtain it.</span>
@@ -420,12 +431,12 @@ git clone -q https://github.com/your-username/my-page.git my-page-laptop
 <span class="t-hint">hint: See &quot;git help submodule&quot; for more information.</span>
 <span class="t-hint">hint: Disable this message with &quot;git config set advice.addEmbeddedRepo false&quot;</span></span></code></pre></div>
 <p>你可能不小心把仓库克隆到第一个项目里了（第 9 课）。在外层仓库运行 <code>pwd</code> 和 <code>git status</code> 检查一下。本例中，外层仓库已有提交，内层仓库 <code>my-page-laptop</code> 是刚刚暂存的新条目。要取消暂存这个条目并保留所有文件，请运行下面的命令。</p>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git restore --staged my-page-laptop">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git restore --staged my-page-laptop</span></span></code></pre></div>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git restore --staged my-page-laptop</span></span></code></pre></div>
 <p>将整个 <code>my-page-laptop</code> 文件夹连同隐藏的 <code>.git</code> 目录一起移到项目以外、没有同名文件或文件夹的位置。例如，可以让两个项目文件夹并排放在同一目录下。再分别运行 <code>git status</code> 检查。内层仓库中可能还有从未推送过的成果。</p>
 <!-- replay:
 mv my-page-laptop ../my-page-laptop
 -->
-<h3><code>fatal: refusing to merge unrelated histories</code></h3>
+<h3 id="unrelated"><code>fatal: refusing to merge unrelated histories</code></h3>
 <!-- replay:
 gh-new-repo your-username/new-site readme
 mkdir -p ~/new-site
@@ -436,8 +447,8 @@ git add index.html
 git commit -q -m "Add the first page"
 git remote add origin https://github.com/your-username/new-site.git
 -->
-<p>你在创建 GitHub 仓库时打开了 <strong>Add README</strong>（添加 README），然后把一个已有的项目推送了上去。推送被拒绝（“fetch first”），拉取也失败了：</p>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git pull origin main">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull origin main</span></span><span class="t-out">remote: Enumerating objects: 3, done.
+<p>常见原因之一是在连接本地已有的仓库之前，先在 GitHub 上创建了 README。本例中首次推送被拒绝，接着拉取时发现两边的历史各有独立的起点。</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull origin main</span></span><span class="t-out">remote: Enumerating objects: 3, done.
 remote: Counting objects: 100% (3/3), done.
 remote: Total 3 (delta 0), reused 3 (delta 0), pack-reused 0 (from 0)
 Unpacking objects: 100% (3/3), 235 bytes | 235.00 KiB/s, done.
@@ -445,9 +456,8 @@ From https://github.com/your-username/new-site
  * branch            main       -&gt; FETCH_HEAD
  * [new branch]      main       -&gt; origin/main
 fatal: refusing to merge unrelated histories</span></code></pre></div>
-<p>两段历史没有共同的提交：一段从 GitHub 上的 README 开始，另一段从你的电脑上开始。告诉 Git 你确实要把它们合在一起，然后推送。（如果 Git 报告 <code>README.md</code> 有冲突，那是因为你的项目里也有一个 README：按第 6 课的方法解决冲突，<code>git add</code> 这个文件并 <code>git commit</code>，然后推送。）</p>
-<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span><button type="button" class="copy-btn" data-copy="git pull origin main --allow-unrelated-histories
-git push -u origin main">复制</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull origin main --allow-unrelated-histories</span></span><span class="t-out">From https://github.com/your-username/new-site
+<p>先检查 <code>git remote -v</code>、<code>git status</code> 和 <code>git log --oneline --graph --all</code>。地址不对时，<a href="#origin-exists">改正地址</a>，保留两段独立的历史。下面的例子假定你认识这两段历史，确实需要把它们放到同一个项目里，当前在工作区干净的 <code>main</code> 上，且已按第 2 课配置合并。先在本地备份。逐条运行命令，检查合并结果，解决可能出现的<a href="#conflict">冲突</a>，推送前核对哪些内容将会公开。</p>
+<div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">终端</span></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git pull origin main --allow-unrelated-histories</span></span><span class="t-out">From https://github.com/your-username/new-site
  * branch            main       -&gt; FETCH_HEAD
 Merge made by the 'ort' strategy.
  README.md | 1 +
@@ -462,35 +472,46 @@ remote: Resolving deltas: 100% (1/1), done.
 To https://github.com/your-username/new-site.git
    5d7f481..4531b4c  main -&gt; main
 branch 'main' set up to track 'origin/main'.</span></code></pre></div>
-<p>（拉取时会打开一个 <code>MERGE_MSG</code> 标签页，把它关掉即可。）下次创建仓库时，让它保持为空。</p>
-<h3><code>GH007: Your push would publish a private email address</code></h3>
-<p>你的提交里含有你的真实邮箱地址，而你在 GitHub 上的邮箱设置会保护这个地址不被公开。按第 2 课第 5 步，改用 GitHub 给你的私密地址。然后查看哪些提交带有你的真实地址：<code>git log --format=&quot;%h %ae&quot;</code>。如果只有最新的那个提交带有它，就运行 <code>git commit --amend --reset-author --no-edit</code>，然后再推送一次。如果更早的提交也带有它，只修改最新的那个提交是不够的：GitHub 只检查最新的提交，所以推送会成功，而你的地址会随着那些更早的提交被公开。改写旧的提交属于高级操作。如果你不介意这个地址在那些提交里公开，就在 GitHub 的 <strong>Settings</strong>（设置）&gt; <strong>Emails</strong>（电子邮件）中取消勾选 <strong>Block command line pushes that expose my email</strong>（阻止会暴露我的邮箱地址的命令行推送），推送，然后再把它勾选上。（重新勾选并不会隐藏你已经推送的提交里的地址。）</p>
-<h3>我推送了密码或私密文件</h3>
-<p>马上到这个密码或密钥所属的网站上更改它。在新的提交中删除这个文件，或者还原那个提交，都不能把它从历史中去掉，而任何人都能读到公开仓库的历史。把它从历史中删除属于高级操作；GitHub 的文档在“Removing sensitive data from a repository”（从仓库中删除敏感数据）一文中有说明。</p>
+<p>如果打开了 <code>MERGE_MSG</code> 标签页，检查说明，保存并关闭。下次本地已有提交历史时，请在远程创建空仓库。</p>
+<h3 id="email-private"><code>GH007: Your push would publish a private email address</code></h3>
+<p>请保留<a href="https://docs.github.com/zh/account-and-profile/how-tos/email-preferences/blocking-command-line-pushes-that-expose-your-personal-email-address" target="_blank" rel="noopener">推送保护</a>。GitHub 检查的是最新提交的作者邮箱。即使推送通过，旧提交中的地址或提交者邮箱仍可能公开。</p>
+<ol>
+<li>按<a href="lesson_02_ZH.html#identity">第 2 课</a>设置 GitHub 的 noreply 地址。这只影响以后的提交。</li>
+<li>在本机用 <code>git log --format=&quot;%h %ae %ce&quot;</code> 核对两种地址。每行依次给出提交的短哈希值、作者邮箱和提交者邮箱。检查准备推送的历史，不要公开这份输出。</li>
+<li>如果<strong>只有你本人最新且尚未分享的提交</strong>需要更正，请按<a href="#identity">更正作者信息的步骤</a>操作。推送前再次检查日志。</li>
+<li>如果还有其他提交需要处理，先暂停推送。只改最新提交会让其他记录原样保留。请人帮你核对历史，考虑改写历史前先做好私下备份。</li>
+</ol>
+<h3 id="sensitive">我推送了密码或私密文件</h3>
+<p>立即在对应的服务上撤销或更换泄露的密码、令牌或密钥。如果涉及私密数据，请通知相关负责人。另做一次提交删除文件或还原改动，历史中依然会保留早期副本。复刻和克隆中也可能有副本。请参阅 <a href="https://docs.github.com/zh/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository" target="_blank" rel="noopener">GitHub 的敏感数据处理指南</a>，并与协作者协调后续清理。</p>
 <span class="section-anchor" id="pull-requests"></span>
 <div class="section-header"><span class="section-num">6</span><h2>拉取请求</h2></div>
-<h3>没有出现带 <strong>Compare &amp; pull request</strong>（比较并创建拉取请求）按钮的黄色横幅</h3>
-<p>点击 <strong>Pull requests</strong>（拉取请求）标签页，然后点击 <strong>New pull request</strong>（新建拉取请求），并把你的分支选为 <em>compare</em>（对比分支）。</p>
-<h3>合并按钮是灰色的，并提示有冲突</h3>
-<p>在你创建分支之后，<code>main</code> 的相同几行也有了改动，通常是在 GitHub 上改的。在你的电脑上，先取得 GitHub 上最新的 <code>main</code>：<code>git switch main</code>，然后 <code>git pull</code>。接着切换到你的分支（<code>git switch BRANCH</code>），运行 <code>git merge main</code>，按第 6 课的方法解决冲突（<code>git add</code>、<code>git commit</code>），然后 <code>git push</code>。拉取请求会随之更新，然后你就可以合并了。</p>
+<h3 id="no-banner">没有出现带 <strong>Compare &amp; pull request</strong>（比较并创建拉取请求）按钮的黄色横幅</h3>
+<p>确认已经推送新分支。打开 <strong>Pull requests</strong>（拉取请求）&gt; <strong>New pull request</strong>（新建拉取请求）。将目标分支（这里是 <code>main</code>）选为 <strong>base</strong>（基准分支），将自己的分支选为 <strong>compare</strong>（对比分支）。查看差异并核对目标仓库，使用复刻时尤其要注意。</p>
+<h3 id="pr-conflict">合并按钮是灰色的，并提示有冲突</h3>
+<p>本例假定拉取请求是你在同一个练习仓库里发起的。先确保工作区干净，运行 <code>git fetch origin</code>，切换到<strong>自己的工作分支</strong>，再运行 <code>git merge origin/main</code>。如有冲突，按步骤<a href="#conflict">解决冲突</a>。检查并测试结果。推送工作分支即可更新拉取请求。合并前可能还需通过检查或审查。如果用了复刻，先确认哪个远程仓库包含目标分支，它未必是 <code>origin</code>。</p>
 <span class="section-anchor" id="pages"></span>
 <div class="section-header"><span class="section-num">7</span><h2>GitHub Pages</h2></div>
-<h3>“404: There isn’t a GitHub Pages site here”</h3>
-<p>第一次发布可能最多需要十分钟。如果页面没有出现，请在 <strong>Settings</strong> &gt; <strong>Pages</strong> 中检查来源是不是 <strong>Deploy from a branch</strong>（从分支部署），并且选择了 <code>main</code> 和 <code>/ (root)</code>；还要检查你的仓库最顶层有没有一个名字恰好是 <code>index.html</code> 的文件。如果是免费账号，仓库必须是公开的（见下一条）。</p>
-<h3>Settings 里没有 Pages 选项，或者 Pages 设置要求你升级</h3>
-<p>这个仓库是私有的。在免费账号上，Pages 需要公开仓库。把它设为公开：在 <strong>Settings</strong> 的 <strong>General</strong>（常规）页面上，向下滚动到“Danger Zone”（危险区域），点击 <strong>Change visibility</strong>（更改可见性），然后按照确认提示一步步操作，把仓库设为公开。（这个部分虽然叫“Danger Zone”，但对这个项目来说，这个更改是安全的。）</p>
-<h3>页面出来了，但没有颜色或图片</h3>
-<p>浏览器找不到页面要用的某个文件。网上的文件名区分大小写：在那里，<code>Style.css</code> 和 <code>style.css</code> 是两个不同的文件，即使它们在你的电脑上是同一个。修改 HTML 里的文件名，让它们和 GitHub 列出的文件名完全一致。（在 Windows 和 macOS 上，Git 察觉不到只改变大小写的重命名，所以给文件改名没有用。）</p>
-<h3>我的修改没有出现在网站上</h3>
-<p>运行 <code>git status</code>：如果你的分支领先于 <code>origin/main</code>，就推送。如果你已经推送了，等一两分钟，然后让浏览器强制加载最新的副本：在 Windows 和 Linux 上按 <kbd>Ctrl</kbd>+<kbd>F5</kbd>；在 Mac 上按 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>（在 Safari 中按 <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>R</kbd>）。仓库的 <strong>Actions</strong>（操作）标签页会显示发布是否已经完成。</p>
+<h3 id="site-404">“404: There isn’t a GitHub Pages site here”</h3>
+<p>打开 <strong>Settings</strong>（设置）&gt; <strong>Pages</strong> 中显示的网址。本项目的路径通常包含 <code>/my-page/</code>。确认已选 <strong>Deploy from a branch</strong>（从分支部署）、<code>main</code> 和 <code>/ (root)</code>。该位置应有已提交的 <code>index.html</code>，拼写和大小写都要一致。到 <strong>Actions</strong>（操作）检查部署是否成功。<a href="https://docs.github.com/zh/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener">发布可能需要最多十分钟</a>。</p>
+<h3 id="site-settings">Settings 里没有 Pages 选项，或者 Pages 设置要求你升级</h3>
+<p>先核对<a href="https://docs.github.com/zh/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">权限和套餐</a>。配置发布来源需要管理员或维护者权限，组织策略也可能限制 Pages。GitHub Free 要求仓库公开。把私有仓库改为公开可能暴露全部历史。请保留私密项目的原有权限。练习时另建公开仓库，只放示例文件和你愿意分享的信息。即使套餐支持私有仓库，也应按网页会公开来准备内容。</p>
+<h3 id="assets">页面出来了，但没有颜色或图片</h3>
+<p>对照 GitHub 上的文件核对路径和大小写。在本项目网站中，如果样式文件与 <code>index.html</code> 在同一目录，<code>href=&quot;style.css&quot;</code> 会指向 <code>/my-page/</code> 下的文件。写成 <code>href=&quot;/style.css&quot;</code> 时，开头的斜杠会让路径从域名根目录算起。本地文件系统可能把 <code>Style.css</code> 和 <code>style.css</code> 当作同一个文件，发布后网站会区分它们。</p>
+<h3 id="stale">我的修改没有出现在网站上</h3>
+<p>在发布分支上查看 <code>git status</code> 和 <code>git log -1</code>。确认 GitHub 上也有同一次提交。如果找不到，先检查分支和准备公开的内容，再推送。在 <strong>Actions</strong> 中找到该提交对应的部署记录。部署成功后，从 <strong>Pages</strong> 打开已发布的网站，在新的浏览器标签页中重新加载。</p>
 <span class="section-anchor" id="undo"></span>
 <div class="section-header"><span class="section-num">8</span><h2>撤销</h2></div>
-<h3>我修改或重置了一个已经推送的提交，现在推送被拒绝了</h3>
-<p>不要使用 <code>git push --force</code>，尽管很多网站都这样建议：它会用你的历史替换 GitHub 上的历史，可能会删除那里的提交。先拉取（<code>git pull</code>），按第 6 课的方法解决冲突（如果有的话），然后推送。你的历史里会多一个合并提交，而且什么都不会丢失。</p>
-<h3><code>git revert</code> 因冲突停了下来</h3>
-<p>后来的提交修改了相同的行。按第 6 课的方法解决冲突，然后 <code>git add</code> 这些文件，再运行 <code>git revert --continue</code>。或者用 <code>git revert --abort</code> 放弃。</p>
-<h3><code>error: commit ... is a merge but no -m option was given.</code></h3>
-<p>你试图还原一个合并提交，比如一个已经合并的拉取请求。请使用 <code>git revert -m 1 HASH</code>：它会撤销这次合并给当初所在的分支带来的改动。</p>
+<h3 id="rewritten">我修改或重置了一个已经推送的提交，现在推送被拒绝了</h3>
+<p>重置后，本地分支可能<strong>落后于</strong> GitHub 上的分支。修改上一次提交后，两边则可能有<strong>不同的历史</strong>。直接拉取可能带回你本想撤销的内容，强制推送则可能让其他人的工作从共享分支上消失。</p>
+<ol>
+<li>备份文件，包括未提交的改动。运行 <code>git status</code>，再用 <code>git branch rescue-local</code> 给当前提交留一个本地分支名，要选没用过的名字。这只标记提交。</li>
+<li>检查 <code>git remote -v</code>，运行 <code>git fetch origin</code>，再用 <code>git log --oneline --graph --all</code> 查看历史。本例还可以用 <code>git diff origin/main HEAD</code> 比较两边的内容。重置也可能把改动留在工作区或暂存区，请用 <code>git diff</code> 和 <code>git diff --staged</code> 检查。</li>
+<li>若要修正已发布的文件，先确保工作区干净。用新分支名运行 <code>git switch -c correction origin/main</code>，从共享分支的最新提交开始。只重新应用需要的改动，测试并提交，再发起<a href="lesson_10_ZH.html">拉取请求</a>。若原提交暴露了敏感数据，请<a href="#sensitive">先处理泄露</a>。</li>
+</ol>
+<h3 id="revert-conflict"><code>git revert</code> 因冲突停了下来</h3>
+<p>Git 没能自动应用反向改动。按<a href="lesson_06_ZH.html">第 6 课</a>的方法解决相关文件的冲突，保存后逐个暂存已解决的文件，再运行 <code>git revert --continue</code>。如果要取消这次还原，运行 <code>git revert --abort</code>。</p>
+<h3 id="merge-parent"><code>error: commit ... is a merge but no -m option was given.</code></h3>
+<p>合并提交有多个父提交。把 <code>HASH</code> 换成合并提交的哈希值，用 <code>git show --no-patch --pretty=raw HASH</code> 查看。从 1 开始数 <code>parent</code> 行。如果要保留的是第一个父提交所代表的历史，<code>git revert -m 1 HASH</code> 会创建一次新提交，撤销合并相对于该父提交引入的改动。请在工作区干净的独立分支上测试。原来的合并仍在历史中，以后再次合并同一分支时，被还原的改动可能不会重新引入。操作前请与团队<a href="https://git-scm.com/docs/git-revert" target="_blank" rel="noopener">确认影响</a>。</p>
 
 </div>
 <nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">&larr; 全部课程</span><span class="mnav-title">一步一步学 Git 与 GitHub</span></a><a class="mnav next" href="cheatsheet_ZH.html"><span class="mnav-label">参考 &rarr;</span><span class="mnav-title">速查表</span></a></nav>

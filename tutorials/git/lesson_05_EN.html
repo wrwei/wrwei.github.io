@@ -1,21 +1,26 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lesson 5: Branches: try ideas safely — Git and GitHub, Step by Step</title>
-<meta name="description" content="Try a new look for your page on a branch, switch between versions in a second, then bring the change into your main line.">
+<meta name="description" content="Try a new look for your page on a branch, switch between versions, then bring the change into your main line.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="../ai/assets/favicon.svg">
+<noscript><style>
+.module-dropdown,.copy-btn,.done-box,.ip-bar,.ip-text,.quiz-bar{display:none}
+@media(max-width:960px){#layout{display:block}#sidebar{display:block;position:static;width:auto;height:auto}}
+</style></noscript>
 </head>
 <body data-lesson="5" data-lessons="11">
-<div id="progress-bar"></div>
+<a href="#main" class="skip">Skip to content</a><div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index.html" class="crumb">Git & GitHub</a><span class="sep">/</span><span class="crumb crumb-now">Lesson 5</span>
-  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-haspopup="true" aria-expanded="false">Lesson 5 of 11</button><div class="dropdown-menu"><a href="lesson_01_EN.html"><span class="dd-n">1</span>What are Git and GitHub?<span class="dd-done" data-lesson="1"></span></a>
+  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-controls="lesson-menu" aria-expanded="false" aria-label="Lessons · Lesson 5 of 11"><span class="full-label">Lesson 5 of 11</span><span class="short-label">Lessons</span></button><div class="dropdown-menu" id="lesson-menu"><a href="index.html">All lessons</a><a href="lesson_01_EN.html"><span class="dd-n">1</span>What are Git and GitHub?<span class="dd-done" data-lesson="1"></span></a>
 <a href="lesson_02_EN.html"><span class="dd-n">2</span>Install and set up<span class="dd-done" data-lesson="2"></span></a>
 <a href="lesson_03_EN.html"><span class="dd-n">3</span>Your first repository<span class="dd-done" data-lesson="3"></span></a>
 <a href="lesson_04_EN.html"><span class="dd-n">4</span>Saving changes and looking back<span class="dd-done" data-lesson="4"></span></a>
-<a href="lesson_05_EN.html" class="active"><span class="dd-n">5</span>Branches: try ideas safely<span class="dd-done" data-lesson="5"></span></a>
+<a href="lesson_05_EN.html" class="active" aria-current="page"><span class="dd-n">5</span>Branches: try ideas safely<span class="dd-done" data-lesson="5"></span></a>
 <a href="lesson_06_EN.html"><span class="dd-n">6</span>Merge conflicts, calmly<span class="dd-done" data-lesson="6"></span></a>
 <a href="lesson_07_EN.html"><span class="dd-n">7</span>Put your project on GitHub<span class="dd-done" data-lesson="7"></span></a>
 <a href="lesson_08_EN.html"><span class="dd-n">8</span>Publish your page with GitHub Pages<span class="dd-done" data-lesson="8"></span></a>
@@ -23,19 +28,20 @@
 <a href="lesson_10_EN.html"><span class="dd-n">10</span>Pull requests<span class="dd-done" data-lesson="10"></span></a>
 <a href="lesson_11_EN.html"><span class="dd-n">11</span>Undo and fix mistakes<span class="dd-done" data-lesson="11"></span></a><div class="dd-sep"></div><a href="cheatsheet_EN.html"><span class="dd-n">&#9670;</span>Cheat sheet</a>
 <a href="troubleshooting_EN.html"><span class="dd-n">&#9670;</span>Troubleshooting</a></div></div>
+  <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>Contents</button>
   <a href="lesson_05_ZH.html" class="lang-switch" hreflang="zh-CN">中文</a>
 </header>
 <div id="layout">
-<aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#why"><span class="num">1</span><span class="side-t">Why branches?</span></a><a href="#list"><span class="num">2</span><span class="side-t">See your branches</span></a><a href="#create"><span class="num">3</span><span class="side-t">Create a branch and switch to it</span></a><a href="#dark"><span class="num">4</span><span class="side-t">Try the dark theme</span></a><a href="#switch"><span class="num">5</span><span class="side-t">Switch back and forth</span></a><a href="#merge"><span class="num">6</span><span class="side-t">Bring the change into main: git merge</span></a><a href="#delete"><span class="num">7</span><span class="side-t">Tidy up: delete the branch</span></a><a href="#merge-commit"><span class="num">8</span><span class="side-t">When both lines have moved on: a merge commit</span></a><a href="#try"><span class="num">9</span><span class="side-t">Try it: branches in pictures</span></a><a href="#summary"><span class="num">10</span><span class="side-t">What you learned</span></a><a href="#quiz"><span class="num">11</span><span class="side-t">Check yourself</span></a></nav>
+<aside id="sidebar"><div class="sidebar-label">On this page</div><nav aria-label="On this page"><a href="#why"><span class="num">1</span><span class="side-t">Why branches?</span></a><a href="#list"><span class="num">2</span><span class="side-t">See your branches</span></a><a href="#create"><span class="num">3</span><span class="side-t">Create a branch and switch to it</span></a><a href="#dark"><span class="num">4</span><span class="side-t">Try the dark theme</span></a><a href="#switch"><span class="num">5</span><span class="side-t">Switch back and forth</span></a><a href="#merge"><span class="num">6</span><span class="side-t">Bring the change into main: git merge</span></a><a href="#delete"><span class="num">7</span><span class="side-t">Tidy up: delete the branch</span></a><a href="#merge-commit"><span class="num">8</span><span class="side-t">When both lines have moved on: a merge commit</span></a><a href="#try"><span class="num">9</span><span class="side-t">Try it: branches in pictures</span></a><a href="#summary"><span class="num">10</span><span class="side-t">What you learned</span></a><a href="#quiz"><span class="num">11</span><span class="side-t">Check yourself</span></a></nav>
 <div class="sidebar-label">Stuck?</div><div class="side-links"><a href="troubleshooting_EN.html">Troubleshooting</a><a href="cheatsheet_EN.html">Cheat sheet</a></div></aside>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div class="module-hero">
       <div class="series">Git and GitHub, Step by Step</div>
       <h1 class="module-title"><span class="title-n">Lesson 5</span>Branches: try ideas safely</h1>
-      <p class="module-lead">Try a new look for your page on a branch, switch between versions in a second, then bring the change into your main line.</p>
+      <p class="module-lead">Try a new look for your page on a branch, switch between versions, then bring the change into your main line.</p>
       <div class="hero-chips"><span class="chip chip-time">&#9201; 40 min</span><span class="chip chip-needs">You need: Lesson 4 (the <code>my-page</code> repository with three commits)</span></div>
     </div>
-<section class="goals"><h3 class="goals-h">In this lesson you will</h3><ul><li>Understand what a branch is, and what <code>HEAD</code> means</li><li>Create a branch and switch between branches</li><li>Bring a branch’s work into <code>main</code> with <code>git merge</code></li><li>Recognise a fast-forward merge and a merge commit</li><li>Delete a branch you have finished with</li></ul></section>
+<section class="goals"><h3 class="goals-h">In this lesson you will</h3><ul><li>Understand what a branch is, and what <code>HEAD</code> means</li><li>Create a branch and switch between branches</li><li>Use <code>git merge</code> to bring a branch’s work into <code>main</code></li><li>Recognise a fast-forward merge and a merge commit</li><li>Delete a branch you have finished with</li></ul></section>
 <div class="content">
 <span class="section-anchor" id="why"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Why branches?</h2></div>
@@ -44,15 +50,20 @@ You could edit <code>style.css</code>, and if you do not like the result, try to
 work on a <strong>branch</strong>: a separate line of work where you can try anything, while <code>main</code> stays as it
 was.</p>
 <figure class="fig" id="fig-05-1"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img"><title>A branch is a label on a commit</title><defs><marker id="fig-05-1__ah-15803D" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#15803D"/></marker><marker id="fig-05-1__ah-2563EB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#2563EB"/></marker></defs><rect x="20" y="26" width="720" height="150" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/><text x="40" y="52" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13.5" font-weight="700" fill="#1A2E4A" text-anchor="start">1   git switch -c dark-theme</text><rect x="20" y="196" width="720" height="150" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/><text x="40" y="222" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="13.5" font-weight="700" fill="#1A2E4A" text-anchor="start">2   git commit, on dark-theme</text><line x1="131" y1="136" x2="239" y2="136" stroke="#475569" stroke-width="2.2"/><line x1="261" y1="136" x2="369" y2="136" stroke="#475569" stroke-width="2.2"/><circle cx="120" cy="136" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><circle cx="250" cy="136" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><circle cx="380" cy="136" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><text x="120" y="165" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="middle">first page</text><text x="250" y="165" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="middle">a sentence</text><text x="380" y="165" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="middle">colours</text><rect x="357.0" y="68" width="46" height="22" rx="11.0" fill="#DCFCE7" stroke="#15803D" stroke-width="1.4"/><text x="380.0" y="85" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12" font-weight="600" fill="#15803D" text-anchor="middle">main</text><rect x="425.0" y="68" width="90" height="22" rx="11.0" fill="#DCFCE7" stroke="#15803D" stroke-width="1.4"/><text x="470.0" y="85" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12" font-weight="600" fill="#15803D" text-anchor="middle">dark-theme</text><line x1="380" y1="90" x2="380" y2="120" stroke="#15803D" stroke-width="2" marker-end="url(#fig-05-1__ah-15803D)"/><path d="M470 90 Q470 110 392 126" stroke="#15803D" stroke-width="2" fill="none" marker-end="url(#fig-05-1__ah-15803D)"/><rect x="567.0" y="68" width="46" height="22" rx="11.0" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/><text x="590.0" y="85" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12" font-weight="600" fill="#2563EB" text-anchor="middle">HEAD</text><line x1="568" y1="80" x2="528" y2="80" stroke="#2563EB" stroke-width="2" marker-end="url(#fig-05-1__ah-2563EB)"/><line x1="131" y1="306" x2="239" y2="306" stroke="#475569" stroke-width="2.2"/><line x1="261" y1="306" x2="369" y2="306" stroke="#475569" stroke-width="2.2"/><line x1="391" y1="306" x2="499" y2="306" stroke="#475569" stroke-width="2.2"/><circle cx="120" cy="306" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><circle cx="250" cy="306" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><circle cx="380" cy="306" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><circle cx="510" cy="306" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><text x="120" y="335" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="middle">first page</text><text x="250" y="335" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="middle">a sentence</text><text x="380" y="335" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="middle">colours</text><text x="510" y="335" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="11.5" font-weight="400" fill="#475569" text-anchor="middle">dark theme</text><circle cx="510" cy="306" r="11" fill="#DCFCE7" stroke="#15803D" stroke-width="2.5"/><rect x="357.0" y="238" width="46" height="22" rx="11.0" fill="#DCFCE7" stroke="#15803D" stroke-width="1.4"/><text x="380.0" y="255" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12" font-weight="600" fill="#15803D" text-anchor="middle">main</text><line x1="380" y1="260" x2="380" y2="290" stroke="#15803D" stroke-width="2" marker-end="url(#fig-05-1__ah-15803D)"/><rect x="465.0" y="238" width="90" height="22" rx="11.0" fill="#DCFCE7" stroke="#15803D" stroke-width="1.4"/><text x="510.0" y="255" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12" font-weight="600" fill="#15803D" text-anchor="middle">dark-theme</text><line x1="510" y1="260" x2="510" y2="290" stroke="#15803D" stroke-width="2" marker-end="url(#fig-05-1__ah-15803D)"/><rect x="607.0" y="238" width="46" height="22" rx="11.0" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/><text x="630.0" y="255" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12" font-weight="600" fill="#2563EB" text-anchor="middle">HEAD</text><line x1="608" y1="250" x2="562" y2="250" stroke="#2563EB" stroke-width="2" marker-end="url(#fig-05-1__ah-2563EB)"/><text x="380" y="234" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12" font-weight="400" fill="#94A3B8" text-anchor="middle" font-style="italic">main stays where it was</text></svg>
-</div><figcaption><span class="fig-num">Figure 5.1</span> <p>A branch is a label that points at a commit. <code>main</code> points at your newest commit. A new branch,
-<code>dark-theme</code>, starts at the same commit. New commits move the label of the branch you are on, and
-<code>HEAD</code> shows which branch that is.</p>
+</div><figcaption><span class="fig-num">Figure 5.1</span> <p>A branch is a label pointing to a commit. At first, <code>main</code> and the new branch <code>dark-theme</code>
+point to the same commit. After you commit on the new branch, only its label moves.
+<code>HEAD</code> shows which branch you are on.</p>
 </figcaption></figure>
-<p>A branch is not a copy of your files. It is only a label on a commit, so making one is instant,
-and it costs nothing. You can have as many as you like.</p>
+<p>Creating a branch just adds a name for an existing commit. The branches share the files and
+history up to that point, so creating one is quick even in a large project. You keep using the
+same working folder. <strong>Commit your changes before switching</strong> so they belong to the branch where
+you made them.</p>
 <span class="section-anchor" id="list"></span>
 <div class="section-header"><span class="section-num">2</span><h2>See your branches</h2></div>
-<p>Open <code>my-page</code> in VS Code and open a terminal, as before. Then:</p>
+<p>Open <code>my-page</code> in VS Code and open a terminal, as before. Save any open files before
+you run <code>git status</code>. Git can only see edits saved on disk. You should be on <code>main</code> with
+“nothing to commit, working tree clean”. If it lists changes you meant to keep from Lesson 4,
+finish that commit before continuing. Now list the local branches.</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git branch">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git branch</span></span><span class="t-out">* main</span></code></pre></div>
 <p>You have one branch, <code>main</code>. The <code>*</code> marks the branch you are on.</p>
 <div class="callout tip"><div class="callout-label">Tip</div>
@@ -62,15 +73,15 @@ at it whenever you are not sure which branch you are on.</p>
 <span class="section-anchor" id="create"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Create a branch and switch to it</h2></div>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git switch -c dark-theme">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch -c dark-theme</span></span><span class="t-out">Switched to a new branch 'dark-theme'</span></code></pre></div>
-<p><code>git switch</code> moves you to another branch; <code>-c</code> (“create”) makes it first. Branch names cannot have
-spaces, so use hyphens.</p>
+<p><code>git switch</code> switches branches. The <code>-c</code> option (“create”) creates the branch first.
+Branch names cannot contain spaces. Use a hyphen <code>-</code> between words.</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git branch">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git branch</span></span><span class="t-out">* dark-theme
   main</span></code></pre></div>
 <p>You are now on <code>dark-theme</code>. Nothing else has changed yet: both branches point at the same commit.</p>
 <span class="section-anchor" id="dark"></span>
 <div class="section-header"><span class="section-num">4</span><h2>Try the dark theme</h2></div>
-<p>Change three colours in <code>style.css</code>, the highlighted lines (copy the box and paste it over the
-whole file, as in Lesson 4):</p>
+<p>Change the three highlighted colour values in <code>style.css</code>. As in Lesson 4, you can copy
+the whole box and replace the contents of the file.</p>
 <div class="file"><div class="file-bar"><span class="file-name">style.css</span><span class="file-note">highlighted: the lines to add or change</span><button type="button" class="copy-btn" data-copy="body {
   font-family: sans-serif;
   max-width: 40em;
@@ -83,37 +94,43 @@ whole file, as in Lesson 4):</p>
 h1 {
   color: #8ec5fc;
 }">Copy</button></div><pre class="file-body"><code class="language-css"><span class="ln"><span class="hljs-selector-tag">body</span> {</span><span class="ln">  <span class="hljs-attribute">font-family</span>: sans-serif;</span><span class="ln">  <span class="hljs-attribute">max-width</span>: <span class="hljs-number">40em</span>;</span><span class="ln">  <span class="hljs-attribute">margin</span>: <span class="hljs-number">2em</span> auto;</span><span class="ln">  <span class="hljs-attribute">padding</span>: <span class="hljs-number">0</span> <span class="hljs-number">1em</span>;</span><span class="ln hl">  <span class="hljs-attribute">background</span>: <span class="hljs-number">#1e1e2e</span>;</span><span class="ln hl">  <span class="hljs-attribute">color</span>: <span class="hljs-number">#e6e6e6</span>;</span><span class="ln">}</span><span class="ln"> </span><span class="ln"><span class="hljs-selector-tag">h1</span> {</span><span class="ln hl">  <span class="hljs-attribute">color</span>: <span class="hljs-number">#8ec5fc</span>;</span><span class="ln">}</span></code></pre></div>
-<p>Reload the page in your browser (if it is not open, open it as in Lesson 3): it is dark. Commit
-the change, on this branch:</p>
+<p>Save <code>style.css</code> and reload the page in your browser. If you closed the page, open the local
+<code>index.html</code> as in Lesson 3. You should see the dark background. Commit the change on this branch.</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git add style.css
 git commit -m &quot;Try a dark theme&quot;">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git add style.css</span></span><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git commit -m &quot;Try a dark theme&quot;</span></span><span class="t-out">[dark-theme 85f8f42] Try a dark theme
  1 file changed, 3 insertions(+), 3 deletions(-)</span></code></pre></div>
-<p>The first part of the answer, <code>[dark-theme ...]</code>, confirms which branch the commit went to.</p>
+<p>The prefix <code>[dark-theme ...]</code> confirms which branch moved. Your commit will have a different
+hash from <code>85f8f42</code> here. Follow the branch names and messages in the examples.</p>
 <span class="section-anchor" id="switch"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Switch back and forth</h2></div>
-<p>Now the interesting part. Switch back to <code>main</code>:</p>
+<p>Switch back to <code>main</code>. What colour do you expect the page to be?</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git switch main">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch main</span></span><span class="t-out">Switched to branch 'main'</span></code></pre></div>
-<p>Look at <code>style.css</code> in VS Code, and reload the page in the browser: the light colours are back.
-Git changed your files to match the branch you switched to. Switch again:</p>
+<p>Look at <code>style.css</code> in VS Code, then reload the page. The original light colours are back.
+Now switch again.</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git switch dark-theme">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch dark-theme</span></span><span class="t-out">Switched to branch 'dark-theme'</span></code></pre></div>
-<p>Dark again. Your work on each branch is safe in its commits, and <code>git switch</code> brings back
-whichever version you ask for.</p>
+<p>Reload the page once more. The dark theme is back. With a clean working folder, switching
+updates the tracked files to the versions saved on the branch you chose. Uncommitted changes
+may come along or stop the switch if Git would overwrite them.</p>
 <p>To see both branches in your history, ask <code>git log</code> for all branches:</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git log --oneline --all">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git log --oneline --all</span></span><span class="t-out"><span class="t-hash">85f8f42</span> <span class="t-hash">(</span><span class="t-branch">HEAD -&amp;gt; dark-theme</span><span class="t-hash">)</span> Try a dark theme
 <span class="t-hash">f952430</span> <span class="t-hash">(</span><span class="t-branch">main</span><span class="t-hash">)</span> Add colours with a style sheet
 <span class="t-hash">358630b</span> Add a sentence about me
 <span class="t-hash">c50e3a0</span> Add my first web page</span></code></pre></div>
-<p>The labels in brackets show where each branch points. <code>HEAD -&gt; dark-theme</code> means “you are here,
-on <code>dark-theme</code>”.</p>
+<p>The labels in brackets show where each branch points. <code>HEAD -&gt; dark-theme</code> means you are on
+<code>dark-theme</code>. Look one line below it. <code>main</code> still points at the commit that added the colours.
+If the log fills the terminal and you see <code>(END)</code>, press <kbd>q</kbd> to get back to the prompt.</p>
 <div class="callout keyidea"><div class="callout-label">Key idea</div>
-<p><strong><code>HEAD</code> means “where you are now”.</strong> It points at the branch you are on, and that branch points
-at a commit. When you commit, the branch you are on moves forward to the new commit, and <code>HEAD</code>
-moves with it.</p>
+<p><strong><code>HEAD</code> means “where you are now”.</strong> In these examples it points to the current branch, and
+the branch points to a commit. When you commit, that branch moves forward. <code>HEAD</code> keeps pointing
+to the same branch until you switch. If you see “detached HEAD” instead, follow
+<a href="troubleshooting_EN.html#detached">these steps</a> before continuing.</p>
 </div>
 <details class="trouble"><summary>If something went wrong</summary><div class="details-body">
-<p><strong><code>error: Your local changes to the following files would be overwritten by checkout</code>.</strong> You changed
-a file and did not commit, and switching would overwrite your change. Commit it first (or, if you
-do not want it, throw it away with <code>git restore</code>), then switch.</p>
+<p><strong><code>error: Your local changes to the following files would be overwritten by checkout</code>.</strong> The switch
+stopped. Run <code>git status</code> and check which branch you are on. If you want the edits on this branch,
+save, stage and commit them here before switching. For unwanted edits, remember that
+<code>git restore style.css</code> discards <strong>unstaged</strong> edits to that file, keeping the version in the
+staging area. Check <code>git diff style.css</code> before discarding anything.</p>
 <p><strong><code>fatal: a branch named 'dark-theme' already exists</code>.</strong> You already made it. Switch to it without
 <code>-c</code>: <code>git switch dark-theme</code>.</p>
 <p><strong><code>git switch</code> printed <code>M</code> and a file name before “Switched to branch”, and the page stayed
@@ -129,8 +146,9 @@ Fast-forward
  style.css | 6 +++---
  1 file changed, 3 insertions(+), 3 deletions(-)</span></code></pre></div>
 <p><code>git merge dark-theme</code> means “bring the work of <code>dark-theme</code> into the branch I am on”.</p>
-<p>“Fast-forward” is the simplest kind of merge. Nothing had happened on <code>main</code> since <code>dark-theme</code>
-began, so Git only had to move the <code>main</code> label forward to the branch’s newest commit.</p>
+<p>Look at <code>Updating f952430..85f8f42</code>. The old <code>main</code> commit is already in the history of
+<code>dark-theme</code>, so Git can move <code>main</code> straight to <code>85f8f42</code> and update the files. This is a
+<strong>fast-forward</strong>. There is no extra commit.</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git log --oneline">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git log --oneline</span></span><span class="t-out"><span class="t-hash">85f8f42</span> <span class="t-hash">(</span><span class="t-branch">HEAD -&amp;gt; main</span><span class="t-hash">, </span><span class="t-branch">dark-theme</span><span class="t-hash">)</span> Try a dark theme
 <span class="t-hash">f952430</span> Add colours with a style sheet
 <span class="t-hash">358630b</span> Add a sentence about me
@@ -142,16 +160,21 @@ began, so Git only had to move the <code>main</code> label forward to the branch
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git branch -d dark-theme">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git branch -d dark-theme</span></span><span class="t-out">Deleted branch dark-theme (was 85f8f42).</span></code></pre></div>
 <p>Only the label goes. The commit “Try a dark theme” is part of <code>main</code> now, and stays.</p>
 <details class="trouble"><summary>If something went wrong</summary><div class="details-body">
-<p><strong><code>error: the branch '...' is not fully merged</code>.</strong> Git refuses to delete a branch whose commits are
-not in your current branch, so you do not lose work by accident. Merge it first. If you really
-want to throw that work away, <code>git branch -D</code> (capital D) deletes it anyway.</p>
+<p><strong><code>error: the branch '...' is not fully merged</code>.</strong> Here <code>-d</code> checks that the commits are already
+in your current branch. Check <code>git branch</code> and <code>git log --oneline --graph --all</code>. If you want
+this work in <code>main</code>, switch to <code>main</code> and merge it first. Avoid <code>-D</code> here. It bypasses the check
+and can leave your work without a branch name.</p>
+<p>Later, a branch may have an <strong>upstream</strong>, a branch it is set to track (Lesson 7). If it exists,
+<a href="https://git-scm.com/docs/git-branch" target="_blank" rel="noopener"><code>git branch -d</code></a> checks the upstream instead, so deletion
+alone does not prove that the work reached <code>main</code>.</p>
 </div></details>
 <span class="section-anchor" id="merge-commit"></span>
 <div class="section-header"><span class="section-num">8</span><h2>When both lines have moved on: a merge commit</h2></div>
-<p>A fast-forward is only possible when nothing happened on <code>main</code> in the meantime. Often something
-did. Try it: make a branch for a list of hobbies.</p>
+<p>What if each branch has commits the other one lacks? Moving <code>main</code> straight to the other
+branch would leave out the commits unique to <code>main</code>, so a fast-forward is impossible.
+Try this with a new branch for a list of hobbies.</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git switch -c add-hobbies">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch -c add-hobbies</span></span><span class="t-out">Switched to a new branch 'add-hobbies'</span></code></pre></div>
-<p>Add the highlighted lines to <code>index.html</code>:</p>
+<p>Add the highlighted lines to <code>index.html</code>, save, then commit.</p>
 <div class="file"><div class="file-bar"><span class="file-name">index.html</span><span class="file-note">highlighted: the lines to add or change</span><button type="button" class="copy-btn" data-copy="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
@@ -176,8 +199,8 @@ git commit -m &quot;Add a list of hobbies&quot;">Copy</button></div><pre class="
 <p>Now go back to <code>main</code> and change something else there: the page title, which browsers show on
 the tab.</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git switch main">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git switch main</span></span><span class="t-out">Switched to branch 'main'</span></code></pre></div>
-<p>The hobbies have disappeared from <code>index.html</code>: they only exist on <code>add-hobbies</code>. Change the
-title, the highlighted line:</p>
+<p>The list has disappeared from <code>index.html</code>. It is still in the commit on <code>add-hobbies</code>.
+On <code>main</code>, change the highlighted <code>&lt;title&gt;</code> line, save, then commit.</p>
 <div class="file"><div class="file-bar"><span class="file-name">index.html</span><span class="file-note">highlighted: the lines to add or change</span><button type="button" class="copy-btn" data-copy="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
@@ -202,21 +225,22 @@ git commit -m &quot;Change the page title&quot;">Copy</button></div><pre class="
 * <span class="t-hash">f952430</span> Add colours with a style sheet
 * <span class="t-hash">358630b</span> Add a sentence about me
 * <span class="t-hash">c50e3a0</span> Add my first web page</span></code></pre></div>
-<p>Read it from the bottom up: four shared commits, then the line splits in two.</p>
-<p>Now merge. This merge needs one thing from you, so read this before you type the command. Git
-opens a tab called <code>MERGE_MSG</code> in VS Code with the message for the merge commit,
-<code>Merge branch 'add-hobbies'</code>, and the terminal waits with “hint: Waiting for your editor to close
-the file...”. The message is fine as it is: <strong>close the tab</strong> (click the × on it). Git then
-finishes the merge, the waiting line disappears, and the terminal shows what is below. Click back
-in the terminal before you type the next command.</p>
+<p>Read it from the bottom up. Four shared commits lead to <code>85f8f42</code>, then the line splits.
+One branch changes the title, the other adds hobbies. The <code>*</code> symbols in this graph mark
+commits. Here it is <code>HEAD -&gt; main</code> that tells you which branch you are on.</p>
+<p>Read this before entering the merge command. With the editor from Lesson 2, Git normally opens
+a <code>MERGE_MSG</code> tab in VS Code with the message <code>Merge branch 'add-hobbies'</code>. The terminal may say
+“hint: Waiting for your editor to close the file...”. <strong>Close that tab</strong> with the × to accept
+the message. Click back in the terminal. If the merge already finished and no tab opened, go on
+to the log.</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git merge add-hobbies">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git merge add-hobbies</span></span><span class="t-out">Auto-merging index.html
 Merge made by the 'ort' strategy.
  index.html | 5 +++++
  1 file changed, 5 insertions(+)</span></code></pre></div>
-<p>“Auto-merging index.html” means that Git combined the two versions of the file. This time Git
-could not just move a label forward, so it made a new commit, a <strong>merge commit</strong>,
-that joins the two lines. “ort” is the name of the method Git uses to combine them; you can
-ignore it.</p>
+<p>“Auto-merging index.html” shows Git trying to combine the edits. “Merge made” confirms that
+it worked. Git compared both versions with the shared starting point. Since the changes were
+far apart, it combined them automatically and recorded a <strong>merge commit</strong>. <code>ort</code> is the merge
+strategy shown here. Older versions of Git may say <code>recursive</code>.</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git log --oneline --graph">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git log --oneline --graph</span></span><span class="t-out">*   <span class="t-hash">618e8f4</span> <span class="t-hash">(</span><span class="t-branch">HEAD -&amp;gt; main</span><span class="t-hash">)</span> Merge branch 'add-hobbies'
 |\
 | * <span class="t-hash">b8140ac</span> (add-hobbies) Add a list of hobbies
@@ -226,53 +250,60 @@ ignore it.</p>
 * <span class="t-hash">f952430</span> Add colours with a style sheet
 * <span class="t-hash">358630b</span> Add a sentence about me
 * <span class="t-hash">c50e3a0</span> Add my first web page</span></code></pre></div>
-<p><code>index.html</code> now has the new title <em>and</em> the hobbies. Git combined the two changes because they
-were in different parts of the file.</p>
+<p>Follow the two lines down from <code>618e8f4</code>. They lead to its <strong>parents</strong>, the two commits it
+joins, <code>15e66cc</code> and <code>b8140ac</code>. Open <code>index.html</code> to check that both the new title and the
+hobbies are there.</p>
 <figure class="fig" id="fig-05-2"><div class="fig-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img"><title>Fast-forward merge and merge commit</title><defs><marker id="fig-05-2__ah-15803D" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#15803D"/></marker><marker id="fig-05-2__ah-94A3B8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#94A3B8"/></marker></defs><rect x="20" y="20" width="345" height="260" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/><rect x="395" y="20" width="345" height="260" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/><text x="192" y="48" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="15" font-weight="700" fill="#1A2E4A" text-anchor="middle">Fast-forward</text><text x="192" y="68" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">only the label moves</text><text x="567" y="48" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="15" font-weight="700" fill="#1A2E4A" text-anchor="middle">Merge commit</text><text x="567" y="68" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">a new commit joins the two lines</text><line x1="81" y1="190" x2="149" y2="190" stroke="#475569" stroke-width="2.2"/><line x1="171" y1="190" x2="239" y2="190" stroke="#475569" stroke-width="2.2"/><circle cx="70" cy="190" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><circle cx="160" cy="190" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><circle cx="250" cy="190" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><rect x="137.0" y="116" width="46" height="22" rx="11.0" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/><text x="160.0" y="133" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">main</text><text x="160" y="108" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="11" font-weight="400" fill="#94A3B8" text-anchor="middle" font-style="italic">before</text><line x1="160" y1="138" x2="160" y2="174" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#fig-05-2__ah-94A3B8)"/><rect x="227.0" y="116" width="46" height="22" rx="11.0" fill="#DCFCE7" stroke="#15803D" stroke-width="1.4"/><text x="250.0" y="133" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12" font-weight="600" fill="#15803D" text-anchor="middle">main</text><text x="250" y="108" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif" font-size="11" font-weight="400" fill="#15803D" text-anchor="middle" font-style="italic">after the merge</text><line x1="250" y1="138" x2="250" y2="174" stroke="#15803D" stroke-width="2" marker-end="url(#fig-05-2__ah-15803D)"/><path d="M180 132 Q205 118 222 128" stroke="#15803D" stroke-width="1.8" fill="none" marker-end="url(#fig-05-2__ah-15803D)"/><rect x="206.5" y="222.5" width="87" height="21.5" rx="10.75" fill="#DCFCE7" stroke="#15803D" stroke-width="1.4"/><text x="250.0" y="239" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="11.5" font-weight="600" fill="#15803D" text-anchor="middle">dark-theme</text><line x1="250" y1="224" x2="250" y2="205" stroke="#15803D" stroke-width="1.8" marker-end="url(#fig-05-2__ah-15803D)"/><line x1="456" y1="190" x2="524" y2="150" stroke="#475569" stroke-width="2.2"/><line x1="456" y1="190" x2="524" y2="230" stroke="#475569" stroke-width="2.2"/><line x1="546" y1="150" x2="614" y2="186" stroke="#475569" stroke-width="2.2"/><line x1="546" y1="230" x2="614" y2="194" stroke="#475569" stroke-width="2.2"/><circle cx="445" cy="190" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><circle cx="535" cy="150" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><circle cx="535" cy="230" r="11" fill="#FFFFFF" stroke="#1A2E4A" stroke-width="2.5"/><circle cx="625" cy="190" r="13" fill="#DCFCE7" stroke="#15803D" stroke-width="2.5"/><rect x="602.0" y="116" width="46" height="22" rx="11.0" fill="#DCFCE7" stroke="#15803D" stroke-width="1.4"/><text x="625.0" y="133" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="12" font-weight="600" fill="#15803D" text-anchor="middle">main</text><line x1="625" y1="138" x2="625" y2="172" stroke="#15803D" stroke-width="2" marker-end="url(#fig-05-2__ah-15803D)"/><rect x="488.0" y="252.5" width="94" height="21.5" rx="10.75" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/><text x="535.0" y="269" font-family="'DM Mono', Consolas, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="11.5" font-weight="600" fill="#475569" text-anchor="middle">add-hobbies</text><line x1="535" y1="254" x2="535" y2="245" stroke="#94A3B8" stroke-width="1.8"/></svg>
-</div><figcaption><span class="fig-num">Figure 5.2</span> <p>Two kinds of merge. Left: nothing happened on <code>main</code>, so the merge only moves the <code>main</code> label
-forward (a fast-forward). Right: both branches have new commits, so Git makes a merge commit with
-two parents.</p>
+</div><figcaption><span class="fig-num">Figure 5.2</span> <p>On the left, <code>main</code> is behind the other branch. A fast-forward moves <code>main</code> to the same
+commit. On the right, each branch has a commit the other lacks. A merge commit joins them.</p>
 </figcaption></figure>
 <p>Delete the finished branch:</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="git branch -d add-hobbies">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">git branch -d add-hobbies</span></span><span class="t-out">Deleted branch add-hobbies (was b8140ac).</span></code></pre></div>
 <details class="trouble"><summary>If something went wrong</summary><div class="details-body">
 <p><strong>The terminal says “Waiting for your editor to close the file...” and nothing happens.</strong> Git is
 waiting for you to close the <code>MERGE_MSG</code> tab in VS Code. Find the tab and close it.</p>
-<p><strong><code>error: there was a problem with the editor 'code --wait'</code>.</strong> Git could not start VS Code,
-because the terminal cannot find VS Code’s <code>code</code> command. On a Mac, do Lesson 2, Step 2, item 3;
-on Windows and Linux, close VS Code completely and open it again. The merge is not finished yet:
-once <code>code</code> works, type <code>git commit</code> and close the tab that opens.</p>
+<p><strong><code>error: there was a problem with the editor 'code --wait'</code>.</strong> Git could not use VS Code.
+One possible cause is a missing <code>code</code> command. On a Mac, do Lesson 2, Step 2, item 3.
+On Windows and Linux, close VS Code completely and open it again.
+Once <code>code</code> works, run <code>git status</code>. If Git says you are still merging and all conflicts are
+fixed, type <code>git commit</code> and close the tab that opens.</p>
 <p><strong>The terminal filled with a strange screen with <code>~</code> down the left side.</strong> Git opened the editor
-Vim, because no editor is set (the <code>core.editor</code> setting from Lesson 2 is missing). Press
+Vim, possibly because the <code>core.editor</code> setting from Lesson 2 is missing. Press
 <kbd>Esc</kbd>, type <code>:wq</code> and press <kbd>Enter</kbd> to accept the message and finish the merge.
 Then set the editor: <code>git config --global core.editor &quot;code --wait&quot;</code>.</p>
-<p><strong>The terminal shows <code>GNU nano</code> at the top.</strong> The same on Linux, with the editor nano. Press
-<kbd>Ctrl</kbd>+<kbd>X</kbd> to accept the message and finish the merge. Then set the editor as
-above.</p>
+<p><strong>The terminal shows <code>GNU nano</code> at the top.</strong> Git opened the nano editor. If you have not
+changed the message, press <kbd>Ctrl</kbd>+<kbd>X</kbd> to accept it and finish the merge.
+Then set the editor as above.</p>
 </div></details>
 <span class="section-anchor" id="try"></span>
 <div class="section-header"><span class="section-num">9</span><h2>Try it: branches in pictures</h2></div>
-<p>Branches are easier to understand when you can see them. Use the buttons below as you like; each
-one shows the command it stands for. Some ideas:</p>
-<ul>
-<li>Click <strong>Commit</strong> twice on <code>main</code>. Then make a new branch, commit twice on it, switch back to
-<code>main</code>, and merge the branch: a fast-forward.</li>
-<li>Now commit on <code>main</code> <em>and</em> on a branch, then merge: a merge commit.</li>
-<li>Try to merge a branch that is already merged.</li>
-</ul>
+<p>The demo starts with <code>main</code> at <code>c1</code>. It models the history only, so nothing here changes
+your project. The demo accepts short names such as <code>idea-2</code>. Real Git accepts a
+<a href="https://git-scm.com/docs/git-check-ref-format" target="_blank" rel="noopener">wider range of branch names</a>.
+Try these steps in order.</p>
+<ol>
+<li>Click <strong>Commit</strong> twice on <code>main</code>. Leave the name <code>idea</code> and click <strong>New branch and switch</strong>.
+Commit twice more. Select <code>main</code> and click <strong>Switch</strong>, then <strong>Merge into current branch</strong>
+with <code>idea</code> selected. Both labels reach <code>c5</code> by fast-forward.</li>
+<li>Commit once on <code>main</code>. Switch to the existing <code>idea</code> and commit once there. Switch back to
+<code>main</code> and merge <code>idea</code> again. Look for <code>c8</code>, with two parents.</li>
+<li>Merge <code>idea</code> once more. “Already up to date.” means <code>main</code> already contains all of <code>idea</code>.
+The labels can point at different commits even when there is nothing left to merge.</li>
+</ol>
 <div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="branch-graph"></div><div class="widget-caption">
-<p>A model of a repository’s history. The green circle is the commit you are on; <code>HEAD -&gt;</code> marks your
-current branch.</p>
+<p>This model shows a repository’s history. The green circle marks the current commit.
+<code>HEAD -&gt;</code> marks your current branch.</p>
 </div></div>
 <span class="section-anchor" id="summary"></span>
 <div class="section-header"><span class="section-num">10</span><h2>What you learned</h2></div>
 <ul>
-<li>A <strong>branch</strong> is a label on a commit. <code>main</code> is your main line; others are for trying things.</li>
-<li><code>HEAD</code> means “where you are now”. The branch you are on moves when you commit.</li>
-<li><code>git switch</code> changes your files to match the branch you switch to.</li>
-<li><code>git merge BRANCH</code> brings a branch’s work into the branch you are on: by <strong>fast-forward</strong> if
-nothing else changed, otherwise with a <strong>merge commit</strong>.</li>
-<li><code>git branch -d</code> deletes a label. The commits stay.</li>
+<li>A <strong>branch</strong> is a movable label on a commit. In these examples <code>HEAD</code> points at the current branch.</li>
+<li>Committing moves that branch. Switching changes which branch is current and updates tracked files.</li>
+<li><code>git merge BRANCH</code> brings work into the current branch. With the default settings, Git
+<strong>fast-forwards</strong> when the current commit is in the other branch’s history and the other branch
+is ahead. If each side has its own commits, a <strong>merge commit</strong> joins them.</li>
+<li>If all the work is already included, Git has nothing to merge.</li>
+<li><code>git branch -d</code> removes a branch name. The commits you merged into <code>main</code> stay in its history.</li>
 </ul>
 <div class="table-wrap"><table>
 <thead>
@@ -284,7 +315,7 @@ nothing else changed, otherwise with a <strong>merge commit</strong>.</li>
 <tbody>
 <tr>
 <td><code>git branch</code></td>
-<td>Lists branches; <code>*</code> marks the one you are on</td>
+<td>Lists local branches. <code>*</code> marks the one you are on</td>
 </tr>
 <tr>
 <td><code>git switch -c NAME</code></td>
@@ -304,21 +335,21 @@ nothing else changed, otherwise with a <strong>merge commit</strong>.</li>
 </tr>
 <tr>
 <td><code>git log --oneline --graph --all</code></td>
-<td>Draws the history of all branches</td>
+<td>Draws the history, including all branches</td>
 </tr>
 </tbody>
 </table></div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">11</span><h2>Check yourself</h2></div>
 <div class="quiz" data-n="4">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is a branch in Git?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A full copy of all your files in another folder</button></li><li><button type="button" class="quiz-opt" data-i="1">A label that points at a commit and moves forward when you commit on it</button></li><li><button type="button" class="quiz-opt" data-i="2">A backup on GitHub</button></li></ol><div class="quiz-expl" hidden>That is why branches are instant and free to make.</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>You are on <code>main</code> and run <code>git merge dark-theme</code>. What happens?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>main</code>’s work is copied into <code>dark-theme</code></button></li><li><button type="button" class="quiz-opt" data-i="1">The work of <code>dark-theme</code> is brought into <code>main</code></button></li><li><button type="button" class="quiz-opt" data-i="2">The two branches are swapped</button></li></ol><div class="quiz-expl" hidden>You merge <em>into</em> the branch you are on. Switch to <code>main</code> first, then merge the other branch.</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>When does Git make a merge commit instead of a fast-forward?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Always</button></li><li><button type="button" class="quiz-opt" data-i="1">When the branch has more than one commit</button></li><li><button type="button" class="quiz-opt" data-i="2">When both branches have new commits since they split</button></li></ol><div class="quiz-expl" hidden>If only the other branch moved on, Git just moves your branch’s label forward. If both moved on, it needs a new commit that joins them.</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>After <code>git branch -d dark-theme</code>, what happens to the commit “Try a dark theme”?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It stays, because it is part of <code>main</code></button></li><li><button type="button" class="quiz-opt" data-i="1">It is deleted</button></li><li><button type="button" class="quiz-opt" data-i="2">It moves to a new branch</button></li></ol><div class="quiz-expl" hidden>Deleting a branch removes only the label. Git refuses <code>-d</code> if the branch’s commits are not in the branch you are on, so you cannot lose them by accident.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is a branch in Git?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A full copy of all your files in another folder</button></li><li><button type="button" class="quiz-opt" data-i="1">A label that points at a commit and moves forward when you commit on it</button></li><li><button type="button" class="quiz-opt" data-i="2">A backup on GitHub</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>Two names can point to one commit. Creating the second name does not copy the files or create a new commit.</div><noscript><details><summary>Show answer</summary><strong>B</strong> · Two names can point to one commit. Creating the second name does not copy the files or create a new commit.</details></noscript></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Just before the first merge, you are on <code>main</code>. What does <code>git merge dark-theme</code> do?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>main</code>’s work is copied into <code>dark-theme</code></button></li><li><button type="button" class="quiz-opt" data-i="1">The work of <code>dark-theme</code> is brought into <code>main</code></button></li><li><button type="button" class="quiz-opt" data-i="2">The two branches are swapped</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>You merge <em>into</em> the branch you are on. Switch to <code>main</code> first, then merge the other branch.</div><noscript><details><summary>Show answer</summary><strong>B</strong> · You merge <em>into</em> the branch you are on. Switch to <code>main</code> first, then merge the other branch.</details></noscript></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>With the default settings, when does merging two branches require a merge commit?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Always</button></li><li><button type="button" class="quiz-opt" data-i="1">When the branch has more than one commit</button></li><li><button type="button" class="quiz-opt" data-i="2">When each branch has commits missing from the other</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>If the incoming branch is simply ahead, Git can fast-forward by one commit or by many. When the histories have split, a merge commit records both parents.</div><noscript><details><summary>Show answer</summary><strong>C</strong> · If the incoming branch is simply ahead, Git can fast-forward by one commit or by many. When the histories have split, a merge commit records both parents.</details></noscript></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">4</span><div>After <code>git branch -d dark-theme</code>, what happens to the commit “Try a dark theme”?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It stays, because it is part of <code>main</code></button></li><li><button type="button" class="quiz-opt" data-i="1">It is deleted</button></li><li><button type="button" class="quiz-opt" data-i="2">It moves to a new branch</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>After this fast-forward, both names point to the same commit. Removing <code>dark-theme</code> leaves <code>main</code> pointing to it.</div><noscript><details><summary>Show answer</summary><strong>A</strong> · After this fast-forward, both names point to the same commit. Removing <code>dark-theme</code> leaves <code>main</code> pointing to it.</details></noscript></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
 
 </div>
-<section class="done-box" data-lesson="5"><div class="done-q">Finished this lesson?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label-en="{d} of {n} lessons done" data-label="{d} of {n} lessons done"></div></section>
+<section class="done-box" data-lesson="5"><div class="done-q">Finished this lesson?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" role="status" data-label-en="{d} of {n} lessons done" data-label="{d} of {n} lessons done"></div></section>
 <nav class="module-nav"><a class="mnav prev" href="lesson_04_EN.html"><span class="mnav-label">&larr; Previous</span><span class="mnav-title">Lesson 4: Saving changes and looking back</span></a><a class="mnav next" href="lesson_06_EN.html"><span class="mnav-label">Next &rarr;</span><span class="mnav-title">Lesson 6: Merge conflicts, calmly</span></a></nav>
   </main>
 </div>
