@@ -379,7 +379,7 @@ experiment('mass-or-density', {
 experiment('queue-variance', {
   title:t('Reallocate the eight late requests', '重新分配八个超时请求'),
   controls:[
-    {key:'joint',text:t('Late with queue 2, out of 32','32 个请求中队列长度为 2 且超时的个数'),min:0,max:8,initial:4,format:n=>n+'/32'},
+    {key:'joint',text:t('Late with two jobs waiting (of all 32)','32 个请求中队列长度为 2 且超时的个数'),min:0,max:8,initial:4,format:n=>n+'/32'},
     {key:'prediction',text:t('Prediction rule','预测规则'),initial:'group',options:[
       ['group',t('Each group mean','按各组均值')],
       ['constant',t('Overall mean','按总均值')],
@@ -539,7 +539,7 @@ experiment('sampling-copies', {
     art+=line(w-105,238,w-83,238,teal,2,'5 3')+label(w-78,242,t('True p','真实 p'),'start',teal)
     const se=Math.sqrt(q*(1-q)/m)
     const bound=Math.min(1,(se/(eps/100))**2)
-    const summary=t('The '+n+' rows come from '+m+' independent draws. ','这 '+n+' 行来自 '+m+' 次独立抽取。')+
+    const summary=t('The '+n+' rows come from '+m+' independent draw'+(m===1?'':'s')+'. ','这 '+n+' 行来自 '+m+' 次独立抽取。')+
       (p===0||p===100?t('All observed fractions are equal to p.','所有观测比例都等于 p。'):
         m===1?t('Repeating one observation cannot change its standard error.','重复同一次观测不会改变标准误。'):
         t('The bars are probability masses. The vertical scale adapts to the largest mass.',

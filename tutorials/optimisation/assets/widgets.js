@@ -163,8 +163,8 @@ experiment('transport',{
         '整条线段上的方案都恰好达到价格下界。'):
       gap===0?t('The plan attains the bound. Check the two unused routes for positive slack.',
         '该方案达到下界。请核对两条闲置路线的价格松弛量是否为正。'):
-      q>2?t('Send less from North to C. Swapping one tonne towards B saves ','减少北仓到 C 的运量。每改运一吨到 B，可节省 ')+(q-2)+t('.','。'):
-        t('Send more from North to C. Swapping one tonne towards C saves ','增加北仓到 C 的运量。每改运一吨到 C，可节省 ')+(2-q)+t('.','。')
+      q>2?t('Shift northern shipments from C to B. The saving per tonne is ','减少北仓到 C 的运量。每改运一吨到 B，可节省 ')+(q-2)+t('.','。'):
+        t('Shift northern shipments from B to C. The saving per tonne is ','增加北仓到 C 的运量。每改运一吨到 C，可节省 ')+(2-q)+t('.','。')
     return {height:243,art,summary,alt:t('North row ','北仓一行 ')+north.join(', ')+t('. South row ','。南仓一行 ')+south.join(', ')+
         '. u = (0, '+u+'), v = ('+v.join(', ')+').',
       results:[[t('Cost','成本'),cost,blue],[t('Price bound','价格下界'),bound,teal],

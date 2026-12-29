@@ -16,7 +16,7 @@
       "number": 0,
       "status": "available",
       "title": {
-        "en": "Optional algebra and Python orientation",
+        "en": "Optional algebra refresher",
         "zh-CN": "可选代数复习与 Python 入门"
       },
       "hours": 6,
@@ -274,7 +274,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Mathematical language numbers and functions",
+        "en": "Mathematical language, numbers, and functions",
         "zh-CN": "数学语言、数与函数"
       },
       "hours": 6,
@@ -297,19 +297,19 @@
         "Finite sums and products: indices, empty sums/products, double sums, and avoiding variable capture.",
         "Reading a mathematical specification: inputs, outputs, assumptions, and checking a proposed identity."
       ],
-      "worked_examples": "evaluate a piecewise absolute-value function; compose `f(x) = 2x + 1` with `g(x) = x²`; expand `Σᵢ₌₀³ (2i + 1) = 16`; compare `log₂ n` and `ln n`; find where `log(x − 1)` is defined",
+      "worked_examples": "evaluate a piecewise function at its boundary, compose `f(x) = 2x + 1` and `g(x) = x²` in both orders, expand `Σᵢ₌₀³ (2i + 1) = 16` and find the domain of `ln(x − 1)`",
       "labs": [
         {
           "id": "A",
-          "description": "implements finite sums and compares loops with written expansions"
+          "description": "Expand and trace a finite sum"
         },
         {
           "id": "B",
-          "description": "plots linear, quadratic, exponential, and logarithmic functions over stated domains"
+          "description": "Compare functions and their domains"
         },
         {
           "id": "C",
-          "description": "repairs an off-by-one sum and an incorrect assumption that a general function distributes over addition"
+          "description": "Diagnose invalid translations and identities"
         }
       ],
       "exit_assessment": "specify and implement a piecewise function, explain all symbols in a double sum, and reject `log(a + b) = log a + log b` with a valid counterexample",
@@ -328,7 +328,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Logic quantifiers and specifications",
+        "en": "Logic, quantifiers, and specifications",
         "zh-CN": "逻辑、量词与规格说明"
       },
       "hours": 8,
@@ -353,23 +353,23 @@
         "Preconditions, postconditions, and assertions for simple programs.",
         "Satisfiability, validity, and finite model checking; explain what enumeration can establish."
       ],
-      "worked_examples": "compare `∀x ∃y` with `∃y ∀x` using integer addition; negate “every request has an approved reviewer”; derive the contrapositive of “divisible by four implies even”; evaluate an implication with a false antecedent",
+      "worked_examples": "compare `∀r ∃v R(r,v)` with `∃v ∀r R(r,v)` using requests and reviewers, derive the contrapositive of “divisible by four implies even” and check a search contract on a list with duplicates",
       "labs": [
         {
           "id": "A",
-          "description": "builds truth tables from small expressions"
+          "description": "Build truth tables"
         },
         {
           "id": "B",
-          "description": "checks quantified predicates over a finite catalogue"
+          "description": "Test quantified statements on finite catalogues"
         },
         {
           "id": "C",
-          "description": "generates counterexamples to a wrongly formalised access rule"
+          "description": "Diagnose an access rule"
         }
       ],
       "exit_assessment": "translate three requirements with explicit domains, prove two truth-table equivalences, and explain why a finite search is insufficient for a universal claim over all integers",
-      "visual": "truth-table and quantifier explorer",
+      "visual": "a table of requests and reviewers showing how quantifier order changes the claim",
       "connections": "branching logic, verification, and the assumptions behind universal AI claims",
       "misconception": "confusing “if” with “if and only if”",
       "reading_keys": [
@@ -383,7 +383,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Sets relations and discrete structures",
+        "en": "Sets, relations, and discrete structures",
         "zh-CN": "集合、关系与离散结构"
       },
       "hours": 8,
@@ -407,21 +407,21 @@
         "Binary relations and reflexive, symmetric, antisymmetric, and transitive properties.",
         "Equivalence relations, partitions, and quotient sets through concrete examples.",
         "Partial and total orders, Hasse diagrams, and incomparable elements.",
-        "Functions as relations; injective, surjective, bijective, and inverse mappings; a brief countability preview."
+        "Functions as relations, injective and surjective maps, bijections and inverse functions."
       ],
-      "worked_examples": "form all subsets of `{a, b, c}`; partition integers by parity; order sets by inclusion; explain why “shares a keyword” is generally not transitive; compare an injective identifier mapping with a lossy feature mapping",
+      "worked_examples": "prove a distributive law by membership, partition the integers by parity, order sets by inclusion and show how a change of codomain can affect surjectivity",
       "labs": [
         {
           "id": "A",
-          "description": "checks set identities on small universes"
+          "description": "Test set identities by enumeration"
         },
         {
           "id": "B",
-          "description": "classifies relations represented as pairs or Boolean tables"
+          "description": "Classify finite relations"
         },
         {
           "id": "C",
-          "description": "groups records under an equivalence relation and exposes a broken deduplication rule"
+          "description": "Diagnose a grouping rule"
         }
       ],
       "exit_assessment": "prove one set identity, give a counterexample for each failed relation property, and construct a Hasse diagram",
@@ -439,7 +439,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Proof methods induction and invariants",
+        "en": "Proof methods, induction, and invariants",
         "zh-CN": "证明方法、归纳法与不变式"
       },
       "hours": 10,
@@ -453,8 +453,8 @@
       "outcomes": [
         "choose an appropriate proof method",
         "write complete induction arguments",
-        "distinguish a counterexample from a proof",
-        "prove correctness and termination separately",
+        "disprove a universal claim with a counterexample",
+        "prove partial correctness and termination separately",
         "state a loop invariant at the correct program point"
       ],
       "lesson_sequence": [
@@ -465,25 +465,25 @@
         "Recursive definitions and structural induction over lists and trees.",
         "Loop invariants, initialisation, preservation, postconditions, and decreasing termination measures."
       ],
-      "worked_examples": "prove a sum formula; prove a parity claim by contrapositive; use strong induction on a recursive process; verify linear search returns the first matching position; explain why its invariant alone does not prove termination",
+      "worked_examples": "prove a sum formula; prove a parity claim by contrapositive; prove a length formula for concatenated lists by structural induction; verify linear search returns the first matching position; explain why its invariant alone does not prove termination",
       "labs": [
         {
           "id": "A",
-          "description": "exhaustively checks small instances of a proposed identity while recording that this is experimental evidence"
+          "description": "Compare evidence with proof"
         },
         {
           "id": "B",
-          "description": "instruments a search invariant"
+          "description": "Check a search invariant during execution"
         },
         {
           "id": "C",
-          "description": "finds the missing base case and non-decreasing variant in two faulty arguments"
+          "description": "Expose two faulty arguments"
         }
       ],
       "exit_assessment": "submit one direct proof, one induction proof, and one correctness/termination argument with separate obligations",
       "visual": "execution trace with invariant and variant annotations",
       "connections": "algorithm correctness, recursive definitions, and reading mathematical AI derivations",
-      "misconception": "using the statement to be proved as an intermediate assumption",
+      "misconception": "assuming the conclusion without establishing it",
       "reading_keys": [
         "R1"
       ],
@@ -495,7 +495,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Counting combinatorics and finite probability",
+        "en": "Counting, combinatorics, and finite probability",
         "zh-CN": "计数、组合数学与有限概率"
       },
       "hours": 8,
@@ -510,7 +510,7 @@
         "choose sum/product rules correctly",
         "count ordered and unordered selections",
         "apply inclusion–exclusion and the pigeonhole principle",
-        "identify when equally likely counting gives a probability"
+        "decide when a ratio of counts gives an event probability"
       ],
       "lesson_sequence": [
         "Addition and multiplication rules, decision trees, and disjointness assumptions.",
@@ -520,23 +520,23 @@
         "Inclusion–exclusion, complementary counting, and the pigeonhole principle.",
         "Finite sample spaces, equally likely outcomes, and a preview of probability versus counting."
       ],
-      "worked_examples": "count length-four binary strings; choose three records from ten; distribute five identical tasks across three named workers; count records matching either of two labels; compute the probability of at least one collision in a small uniform hash space",
+      "worked_examples": "count length-four binary strings; choose three records from ten; distribute five identical tasks across three named workers; count records matching either of two labels; compute the probability of at least one collision in a small hash space with independent uniform draws",
       "labs": [
         {
           "id": "A",
-          "description": "enumerates small selections and checks counting formulas"
+          "description": "Enumerate selections"
         },
         {
           "id": "B",
-          "description": "compares exact collision counts with a simulation"
+          "description": "Exact and simulated collisions"
         },
         {
           "id": "C",
-          "description": "repairs a count that treats repeated labels as distinct outcomes"
+          "description": "Repeated labels and unequal observed weights"
         }
       ],
       "exit_assessment": "explain the modelling assumptions before each count; prove Pascal's identity combinatorially; calculate a collision probability without confusing it with a guarantee",
-      "visual": "selection tree switching between order-sensitive and order-insensitive tasks",
+      "visual": "ordered and unordered selections with and without repetition",
       "connections": "search spaces, hash collisions, and dataset splits",
       "misconception": "assuming a finite sample space is automatically uniform",
       "reading_keys": [
@@ -550,7 +550,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Sequences sums asymptotics and recurrences",
+        "en": "Sequences, sums, asymptotics, and recurrences",
         "zh-CN": "数列、求和、渐近分析与递推关系"
       },
       "hours": 10,
@@ -573,25 +573,25 @@
         "Big O, Omega, Theta, little o, quantified definitions, and witnesses.",
         "Operation counts for loops, nested loops, and input-dependent branches.",
         "Recurrences solved by expansion, recursion trees, and induction/substitution.",
-        "Master-theorem cases with stated applicability; simple aggregate amortised analysis."
+        "Conditions for applying the master theorem and an introduction to aggregate amortised analysis."
       ],
-      "worked_examples": "sum `1 + … + n`; count a triangular loop; prove `3n² + 7n + 2` is Theta of `n²`; solve `T(n) = 2T(n/2) + n` for powers of two; analyse doubling capacity using total copies",
+      "worked_examples": "count the iterations of a triangular loop, prove `3n² + 7n + 2 = Θ(n²)`, solve `T(n) = 2T(n/2) + n` for powers of two with `T(1) = 1` and count the copies made when an array doubles its capacity",
       "labs": [
         {
           "id": "A",
-          "description": "records exact counts for three loops"
+          "description": "Count three loop bodies"
         },
         {
           "id": "B",
-          "description": "compares recurrence counts against predicted growth"
+          "description": "Verify recurrence solutions"
         },
         {
           "id": "C",
-          "description": "diagnoses misleading timings and a recurrence outside the standard Master theorem"
+          "description": "Timing errors and the limits of the master theorem"
         }
       ],
       "exit_assessment": "provide explicit constants for a Big O proof, solve and verify a recurrence, and distinguish worst-case from amortised cost",
-      "visual": "growth and recurrence-tree explorer",
+      "visual": "a recursion tree showing level costs and leaf counts",
       "connections": "algorithm analysis and the cost of matrix-based AI computation",
       "misconception": "interpreting Big O as an exact time or a tight bound",
       "reading_keys": [
@@ -605,7 +605,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Graphs trees and state transitions",
+        "en": "Graphs, trees, and state transitions",
         "zh-CN": "图、树与状态转移"
       },
       "hours": 8,
@@ -628,27 +628,27 @@
         "Directed/undirected graphs, vertices, edges, degrees, paths, walks, and representations.",
         "Degree sums, connectivity, cycles, and simple counting arguments.",
         "Trees, rooted trees, leaves, height, and the edge-count theorem.",
-        "BFS/DFS as mathematical traversals; reachability and unweighted shortest paths.",
-        "DAGs, topological ordering, dependency scheduling, and induction over a graph.",
-        "Finite state machines, product states, invariants, and limits of exhaustive exploration."
+        "Breadth-first search (BFS), depth-first search (DFS), reachability and shortest paths in unweighted graphs.",
+        "Directed acyclic graphs (DAGs), topological ordering, dependency scheduling, and induction over a graph.",
+        "Finite-state machines, safety properties, invariants, and limits of exhaustive exploration."
       ],
-      "worked_examples": "prove a finite tree with `n` vertices has `n − 1` edges; explain a BFS distance certificate; find a cycle in prerequisites; model a two-state retry protocol",
+      "worked_examples": "prove a finite tree with `n` vertices has `n − 1` edges; explain a BFS distance certificate; find a cycle in prerequisites; analyse a protocol that mistakes a timeout for an acknowledgement",
       "labs": [
         {
           "id": "A",
-          "description": "builds adjacency lists and matrices"
+          "description": "Lists, matrices and invalid graph inputs"
         },
         {
           "id": "B",
-          "description": "traces traversals and checks distance/order claims"
+          "description": "Traversals and topological certificates"
         },
         {
           "id": "C",
-          "description": "explores a finite protocol and repairs an unreachable or unsafe state"
+          "description": "A bounded protocol repair"
         }
       ],
       "exit_assessment": "prove the tree theorem, construct a topological order or a cycle witness, and explain BFS correctness in an unweighted graph",
-      "visual": "graph traversal and state-space explorer",
+      "visual": "a breadth-first search showing the queue, distances and parent links",
       "connections": "dependency systems, automata, computation graphs, and graph data",
       "misconception": "expecting BFS to solve arbitrary weighted shortest-path problems",
       "reading_keys": [
@@ -675,7 +675,7 @@
       "part": "B",
       "outcomes": [
         "work with divisibility and congruence",
-        "compute gcd and modular inverses",
+        "compute greatest common divisors (gcds) and modular inverses",
         "explain when cancellation is valid",
         "distinguish integers, modular rings, and prime finite fields"
       ],
@@ -685,25 +685,25 @@
         "Congruence, modular addition/multiplication, and representative choices.",
         "Modular inverses, solvability of a linear congruence, and zero divisors.",
         "Fast modular exponentiation; Fermat's little theorem with conditions; a small Chinese remainder example.",
-        "Groups, rings, and fields through examples; binary arithmetic, hashing, and a conceptual cryptography connection."
+        "Groups, rings, and fields through examples; binary arithmetic, checksums and their limitations."
       ],
-      "worked_examples": "compute `gcd(252, 105) = 21`; find the inverse of `3 mod 7`; explain why `2 mod 6` has no inverse; solve two coprime congruences; calculate a small exponent by repeated squaring",
+      "worked_examples": "compute `gcd(252, 105) = 21`; find the inverse of `3 mod 7`; explain why `2 mod 6` has no inverse; solve a pair of congruences with coprime moduli; calculate a small exponent by repeated squaring",
       "labs": [
         {
           "id": "A",
-          "description": "implements Euclid and verifies Bézout identities"
+          "description": "Euclid and extended Euclid"
         },
         {
           "id": "B",
-          "description": "implements modular powers and compares with Python's built-in result"
+          "description": "Repeated squaring and operation counts"
         },
         {
           "id": "C",
-          "description": "detects illegal modular division and constructs a tiny checksum collision"
+          "description": "Illegal division and checksum collisions"
         }
       ],
       "exit_assessment": "prove gcd preservation, justify an inverse using gcd, and explain how a checksum differs from a cryptographic security claim",
-      "visual": "residue clock and Euclidean trace",
+      "visual": "a modular multiplication map, inverse checks and a trace of Euclid’s algorithm",
       "connections": "arithmetic representations, checksums, hashes, and later finite-field study",
       "misconception": "dividing by a non-zero residue that is not invertible",
       "reading_keys": [
@@ -717,7 +717,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Vectors geometry and array notation",
+        "en": "Vectors, geometry, and array notation",
         "zh-CN": "向量、几何与数组记法"
       },
       "hours": 8,
@@ -743,19 +743,19 @@
         "Unit vectors, normalisation, cosine similarity, and the zero-vector exception.",
         "NumPy shape notation, row/column conventions, broadcasting, and higher-order arrays as a preview."
       ],
-      "worked_examples": "calculate the distance between `(1, 2)` and `(4, 6)`; normalise `(3, 4)`; project `(2, 3)` onto a coordinate direction; show how changing a feature's units changes a nearest neighbour",
+      "worked_examples": "calculate the Euclidean distance between `(1, 2)` and `(4, 6)`; normalise `(3, 4)`; project `(2, 3)` onto a coordinate direction; show how changing a feature's units changes a nearest neighbour",
       "labs": [
         {
           "id": "A",
-          "description": "implements dot products and norms with loops, then checks NumPy results"
+          "description": "Loop calculations and NumPy checks"
         },
         {
           "id": "B",
-          "description": "compares neighbour rankings under feature scaling"
+          "description": "Units and neighbour rankings"
         },
         {
           "id": "C",
-          "description": "repairs accidental broadcasting and a division by zero in cosine similarity"
+          "description": "Wrong pairing and undefined cosine"
         }
       ],
       "exit_assessment": "justify a norm calculation, check all array shapes, and explain when two data vectors being close is meaningful",
@@ -774,7 +774,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Matrices linear maps and linear systems",
+        "en": "Matrices, linear maps, and linear systems",
         "zh-CN": "矩阵、线性映射与线性方程组"
       },
       "hours": 10,
@@ -788,7 +788,7 @@
         "multiply compatible matrices",
         "interpret composition of linear maps",
         "solve small systems by elimination",
-        "distinguish unique, inconsistent, and underdetermined systems",
+        "classify a system as having zero, one or infinitely many real solutions",
         "use a solver instead of explicitly forming an inverse"
       ],
       "lesson_sequence": [
@@ -799,19 +799,19 @@
         "Invertibility, determinants as signed volume scaling, and why determinant-based solving is unsuitable as a default numerical method.",
         "Batched linear models, affine maps with bias, and shape-safe implementation."
       ],
-      "worked_examples": "compose a shear and a scale in both orders; solve a two-equation system; construct inconsistent and infinitely soluble systems; explain a `batch × features` matrix multiplied by `features × outputs` weights",
+      "worked_examples": "compose a shear and a scale in both orders; solve a two-equation system; construct a system with no solution and another with infinitely many solutions; explain a `batch × features` matrix multiplied by `features × outputs` weights",
       "labs": [
         {
           "id": "A",
-          "description": "implements small matrix products"
+          "description": "Matrix products and an affine batch"
         },
         {
           "id": "B",
-          "description": "traces elimination with pivoting for a small system"
+          "description": "Exact pivoted elimination"
         },
         {
           "id": "C",
-          "description": "compares a direct solver with inverse-based code and diagnoses a singular matrix"
+          "description": "Solvers, singularity and sensitivity"
         }
       ],
       "exit_assessment": "solve and classify three systems, predict a transformed grid, and annotate every dimension in a batched affine layer",
@@ -830,7 +830,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Vector spaces bases rank and identifiability",
+        "en": "Vector spaces, bases, rank, and identifiability",
         "zh-CN": "向量空间、基、秩与可辨识性"
       },
       "hours": 10,
@@ -856,19 +856,19 @@
         "Rank–nullity with a complete finite-dimensional argument; system solvability revisited.",
         "Identifiability: duplicate features, one-hot columns with an intercept, and equivalent parameter settings."
       ],
-      "worked_examples": "find a basis for three vectors in two dimensions; compute a null space by elimination; show why Celsius and Fahrenheit columns plus an intercept are dependent; exhibit different weights with identical predictions",
+      "worked_examples": "find a basis for the span of three vectors in two dimensions; compute a null space by elimination; show why Celsius and Fahrenheit columns plus an intercept are dependent; exhibit different weights with identical predictions",
       "labs": [
         {
           "id": "A",
-          "description": "finds rank and null-space examples with exact small integers before using numerical tolerances"
+          "description": "Exact bases and consistency checks"
         },
         {
           "id": "B",
-          "description": "checks predictions after adding a null-space vector to weights"
+          "description": "Identical predictions with different weights"
         },
         {
           "id": "C",
-          "description": "diagnoses redundant features and explains tolerance-dependent numerical rank"
+          "description": "Exact versus numerical rank"
         }
       ],
       "exit_assessment": "prove a set is a subspace, compute a basis for a null space, and explain the difference between unique predictions and unique parameters",
@@ -887,7 +887,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Orthogonality projections and least squares",
+        "en": "Orthogonality, projections, and least squares",
         "zh-CN": "正交性、投影与最小二乘"
       },
       "hours": 10,
@@ -906,29 +906,29 @@
       ],
       "lesson_sequence": [
         "Inner products and orthogonality; weighted inner products as an extension.",
-        "Projection onto a vector and onto a subspace.",
+        "Projection onto the line spanned by a nonzero vector and onto a subspace.",
         "Orthonormal bases, Gram–Schmidt, and its numerical limitations.",
         "QR factorisation and a stable least-squares solve.",
-        "Derive `Xᵀ(Xw − y) = 0` from projection; uniqueness conditions and the later calculus derivation.",
+        "Derivation of `Xᵀ(Xw − y) = 0` by projection and conditions for uniqueness.",
         "Minimum-norm solutions and the geometric role of a pseudoinverse, preparing for SVD."
       ],
       "worked_examples": "project `(3, 2)` onto the line spanned by `(1, 1)`; fit a line to three points; verify `Xᵀr = 0`; show why normal equations can magnify conditioning problems",
       "labs": [
         {
           "id": "A",
-          "description": "calculates projections and residuals"
+          "description": "Projections and orthonormalisation"
         },
         {
           "id": "B",
-          "description": "fits a small linear model using QR and a library least-squares solver"
+          "description": "QR fitting and the minimum-norm family"
         },
         {
           "id": "C",
-          "description": "exposes an unstable normal-equation fit using nearly collinear features"
+          "description": "Gram rounding and target sensitivity"
         }
       ],
       "exit_assessment": "derive the normal equations without differentiation, explain every term's shape, and give conditions for a unique minimiser",
-      "visual": "points, fit, and orthogonal residual explorer",
+      "visual": "orthogonal projections and residuals under two inner products",
       "connections": "approximation, regression, and linear model baselines",
       "misconception": "concluding a small residual guarantees reliable coefficients or extrapolation",
       "reading_keys": [
@@ -943,7 +943,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Eigenvalues spectral geometry and quadratic forms",
+        "en": "Eigenvalues, spectral geometry, and quadratic forms",
         "zh-CN": "特征值、谱几何与二次型"
       },
       "hours": 10,
@@ -966,21 +966,21 @@
         "Real symmetric spectral theorem and orthonormal eigenbases.",
         "Quadratic forms, positive semidefinite/definite matrices, and level-set geometry.",
         "Powers, spectral radius, and stability of a discrete linear iteration.",
-        "Rayleigh quotients, principal directions, and condition ratios for positive-definite matrices."
+        "Rayleigh quotients, principal directions, and condition numbers for symmetric positive-definite matrices."
       ],
-      "worked_examples": "diagonalise a symmetric `2 × 2` matrix; contrast a rotation with a defective shear-like matrix; draw an ellipse from a positive-definite quadratic; predict convergence of `eₖ₊₁ = Beₖ`",
+      "worked_examples": "diagonalise a symmetric `2 × 2` matrix; show that a repeated eigenvalue may have just one linearly independent eigenvector; draw an ellipse from a positive-definite quadratic; predict convergence of `eₖ₊₁ = Beₖ`",
       "labs": [
         {
           "id": "A",
-          "description": "compares hand eigenpairs with numerical ones"
+          "description": "Symmetric eigenpairs and reconstruction"
         },
         {
           "id": "B",
-          "description": "iterates a small linear map and predicts stable/unstable behaviour"
+          "description": "Linear iterations and scope of stability"
         },
         {
           "id": "C",
-          "description": "diagnoses arbitrary eigenvector sign changes and the failure of diagonalisation"
+          "description": "Signs, defects and solver assumptions"
         }
       ],
       "exit_assessment": "verify an eigenpair, classify three quadratic forms, and explain stability using the relevant spectral condition and matrix assumptions",
@@ -999,7 +999,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "SVD low rank approximation and PCA",
+        "en": "SVD, low-rank approximation, and PCA",
         "zh-CN": "奇异值分解、低秩近似与主成分分析"
       },
       "hours": 10,
@@ -1017,10 +1017,10 @@
         "distinguish reconstruction error from predictive usefulness"
       ],
       "lesson_sequence": [
-        "Singular values, left/right singular vectors, and full versus reduced SVD.",
-        "Rotation/reflection–scaling–rotation geometry for rectangular matrices.",
+        "Singular values, left/right singular vectors, and full, reduced and compact singular value decompositions (SVDs).",
+        "Orthogonal changes of coordinates and scaling between spaces of different dimensions.",
         "Rank, pseudoinverse, minimum-norm solutions, and small singular values.",
-        "Truncation and the best rank-k approximation theorem, with a worked error calculation.",
+        "Truncation and the best approximation of rank at most k, with a worked error calculation.",
         "PCA by centring a data matrix and taking its SVD; sample scatter/covariance introduced algebraically.",
         "Explained variance, scaling choices, sign ambiguity, and leakage from fitting transformations on test data."
       ],
@@ -1028,15 +1028,15 @@
       "labs": [
         {
           "id": "A",
-          "description": "compresses a generated matrix and measures reconstruction error"
+          "description": "Compressing a generated matrix"
         },
         {
           "id": "B",
-          "description": "implements PCA using training-set centring"
+          "description": "Training-centred PCA"
         },
         {
           "id": "C",
-          "description": "diagnoses an uncentred or test-fitted transform and an unstable pseudoinverse"
+          "description": "Centring, leakage, scaling and small singular values"
         }
       ],
       "exit_assessment": "derive the squared Frobenius reconstruction error from discarded singular values and explain the centring/scaling choices",
@@ -1047,7 +1047,7 @@
         "R2",
         "R6"
       ],
-      "reading_description": "R2 SVD; R6 matrix decompositions and PCA. Probability interpretations return in Module 23",
+      "reading_description": "R2 SVD; R6 matrix decompositions and PCA. Module 23 revisits PCA from a probability perspective",
       "summary_zh": "认识奇异值与左右奇异向量，比较完整与精简的奇异值分解。用旋转或反射、伸缩和再次变换解释矩形矩阵的几何作用。"
     },
     {
@@ -1055,7 +1055,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Limits continuity and convergence",
+        "en": "Limits, continuity, and convergence",
         "zh-CN": "极限、连续性与收敛"
       },
       "hours": 8,
@@ -1081,19 +1081,19 @@
         "Infinite geometric series and a small selection of comparison/ratio tests.",
         "Convergence of an iteration, tolerances, and what a finite numerical trace cannot establish."
       ],
-      "worked_examples": "evaluate a removable singularity; show a geometric series converges only for an appropriate ratio; contrast `1/n` with `(-1)^n`; explain why a discontinuous threshold function has no derivative at its jump",
+      "worked_examples": "evaluate a limit at a removable singularity; establish when a geometric series with a nonzero first term converges; contrast `1/n` with `(-1)^n`; explain why a discontinuous threshold function has no derivative at its jump",
       "labs": [
         {
           "id": "A",
-          "description": "samples sequences and compares conjectures with arguments"
+          "description": "Samples, exact sums and different tails"
         },
         {
           "id": "B",
-          "description": "approaches a limit from both sides"
+          "description": "One-sided limits and stored floating-point inputs"
         },
         {
           "id": "C",
-          "description": "constructs misleading finite plots and a falsely converged iteration"
+          "description": "A missed bump and a false stop"
         }
       ],
       "exit_assessment": "justify one limit with inequalities, state a theorem's hypotheses, and identify three failures of convergence",
@@ -1111,7 +1111,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Derivatives Taylor approximation and sensitivity",
+        "en": "Derivatives, Taylor approximation, and sensitivity",
         "zh-CN": "导数、泰勒近似与敏感性"
       },
       "hours": 10,
@@ -1134,25 +1134,25 @@
         "Product, quotient, chain, and inverse-function rules.",
         "First/second derivatives, stationary points, mean value theorem, and local versus global extrema.",
         "Taylor polynomials, remainder conditions, and approximation error.",
-        "Finite differences and the truncation/rounding tradeoff; non-differentiable absolute value and ReLU."
+        "Finite differences and the trade-off between truncation and rounding errors, including the failure of differentiability at zero for absolute value and ReLU."
       ],
       "worked_examples": "differentiate a nested exponential; approximate `ln(1 + x)` near zero; show a stationary point need not be a minimum; calculate a central difference at several step sizes",
       "labs": [
         {
           "id": "A",
-          "description": "compares analytic derivatives with difference quotients"
+          "description": "Analytic derivatives and forward and central differences"
         },
         {
           "id": "B",
-          "description": "explores Taylor error as the expansion point moves"
+          "description": "Moving a Taylor centre"
         },
         {
           "id": "C",
-          "description": "diagnoses a gradient estimate at a kink and one using an excessively small step"
+          "description": "Kinks and erased increments"
         }
       ],
       "exit_assessment": "derive and explain a chain-rule calculation, bound a small Taylor remainder under stated conditions, and classify a stationary point",
-      "visual": "tangent and Taylor-order explorer",
+      "visual": "a Taylor polynomial for the logarithm, its error and a remainder bound",
       "connections": "sensitivity, root finding, and scalar training objectives",
       "misconception": "assuming every useful function is differentiable everywhere",
       "reading_keys": [
@@ -1167,7 +1167,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Integration accumulation and simple differential equations",
+        "en": "Integration, accumulation, and simple differential equations",
         "zh-CN": "积分、累积与简单微分方程"
       },
       "hours": 10,
@@ -1192,19 +1192,19 @@
         "Trapezoidal/Simpson quadrature and error behaviour on smooth functions.",
         "Separable first-order ODEs, exponential growth/decay, and Euler discretisation with stability warnings."
       ],
-      "worked_examples": "compute an accumulated rate; normalise `p(x) = c x` on `[0, 1]`; find its mean; solve `dx/dt = −ax`; compare continuous decay with discrete Euler updates",
+      "worked_examples": "compute an accumulated rate; normalise `p(x) = c x` on `[0, 1]`; find its mean; solve `dx/dt = −ax` for `a > 0`; compare continuous decay with discrete Euler updates",
       "labs": [
         {
           "id": "A",
-          "description": "implements quadrature and compares with an analytic integral"
+          "description": "Quadrature rates and analytic bounds"
         },
         {
           "id": "B",
-          "description": "checks a candidate density's total mass"
+          "description": "Density heights, normalisation and improper integrals"
         },
         {
           "id": "C",
-          "description": "diagnoses unstable Euler steps and a divergent improper integral"
+          "description": "Decay stability and fixed-time refinement"
         }
       ],
       "exit_assessment": "compute an integral with a justified substitution, explain density normalisation, and state when an Euler simulation disagrees with a stable differential equation",
@@ -1222,7 +1222,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Multivariable derivatives matrix calculus and automatic differentiation",
+        "en": "Multivariable derivatives, matrix calculus, and automatic differentiation",
         "zh-CN": "多元微分、矩阵微积分与自动微分"
       },
       "hours": 12,
@@ -1246,21 +1246,21 @@
         "Jacobians, composition, and the multivariable chain rule.",
         "Hessians, second-order Taylor expansions, and mixed-partial conditions.",
         "Derive gradients of dot products, quadratic forms, and least-squares losses using differentials.",
-        "Forward/reverse automatic differentiation, vector–Jacobian products, shared nodes, and nondifferentiable conventions."
+        "Forward and reverse automatic differentiation, vector–Jacobian products, shared nodes and conventions at points of non-differentiability."
       ],
-      "worked_examples": "derive `∇w ||Xw − y||² = 2Xᵀ(Xw − y)`; calculate a two-input nonlinear Jacobian; backpropagate through a repeated variable; distinguish the gradients of a summed and mean batch loss",
+      "worked_examples": "derive `∇_w ‖Xw − y‖² = 2Xᵀ(Xw − y)`; calculate a two-input nonlinear Jacobian; backpropagate through a repeated variable; compare gradients for the sum and the mean of a batch of losses",
       "labs": [
         {
           "id": "A",
-          "description": "computes and checks vector derivatives with finite differences"
+          "description": "Vector derivatives and a counterexample involving partial derivatives"
         },
         {
           "id": "B",
-          "description": "implements a tiny scalar reverse-mode engine"
+          "description": "A minimal reverse-mode engine"
         },
         {
           "id": "C",
-          "description": "verifies a two-layer network backward pass and repairs a transpose, missing accumulation, or batch-factor fault"
+          "description": "Checking every parameter gradient in a two-layer network"
         }
       ],
       "exit_assessment": "annotate every derivative's shape, derive a quadratic gradient, and trace one vector–Jacobian product by hand",
@@ -1279,7 +1279,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Convexity gradient methods and unconstrained optimisation",
+        "en": "Convexity, gradient methods, and unconstrained optimisation",
         "zh-CN": "凸性、梯度方法与无约束优化"
       },
       "hours": 12,
@@ -1302,22 +1302,22 @@
         "Convex sets/functions, Jensen's inequality, and first/second-order characterisations where applicable.",
         "Stationary conditions and Hessian classification; saddle points and flat directions.",
         "Gradient descent, learning rates, line search, and descent under a Lipschitz-gradient condition.",
-        "Quadratic convergence analysis: eigenmodes, `0 < η < 2/λmax` for positive-definite curvature, and conditioning.",
+        "Gradient descent on a positive-definite quadratic, including eigenmodes, conditioning and the convergence interval `0 < η < 2/λmax` for all starting points.",
         "Newton and coordinate descent; solve the Newton system rather than invert a Hessian; failure cases for nonconvex problems."
       ],
-      "worked_examples": "prove a squared norm is convex; calculate the full step-size interval for a two-dimensional positive-definite quadratic; show a saddle with zero gradient; compare an exact quadratic Newton step with gradient descent",
+      "worked_examples": "prove a squared norm is convex; calculate the full step-size interval for a two-dimensional positive-definite quadratic; exhibit a saddle point with zero gradient; compare an exact quadratic Newton step with gradient descent",
       "labs": [
         {
           "id": "A",
-          "description": "implements gradient descent on an ellipse"
+          "description": "Exact quadratic modes and a Newton solve"
         },
         {
           "id": "B",
-          "description": "compares feature scaling and step-size choices"
+          "description": "Curvature, conditioning and coordinates"
         },
         {
           "id": "C",
-          "description": "repairs divergence, a singular Hessian, and an inappropriate stopping test"
+          "description": "Singular Hessians, non-descent directions and stopping errors"
         }
       ],
       "exit_assessment": "derive the quadratic error recurrence, justify an admissible step size, and distinguish a theorem for convex objectives from a heuristic for neural networks",
@@ -1335,7 +1335,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Constrained optimisation Lagrange multipliers and duality",
+        "en": "Constrained optimisation, Lagrange multipliers, and duality",
         "zh-CN": "约束优化、拉格朗日乘子与对偶性"
       },
       "hours": 12,
@@ -1350,33 +1350,33 @@
         "derive a Lagrangian",
         "interpret multipliers",
         "write KKT conditions",
-        "distinguish necessity, sufficiency, weak duality, and strong duality under their assumptions"
+        "state when the KKT conditions are necessary or sufficient and distinguish weak from strong duality"
       ],
       "lesson_sequence": [
         "Equality/inequality constraints, feasible sets, active constraints, and projection.",
         "Equality-constrained extrema and Lagrange multipliers, including constraint-qualification caveats.",
-        "Inequality constraints and KKT stationarity, primal/dual feasibility, and complementary slackness.",
+        "Inequality constraints and the Karush–Kuhn–Tucker (KKT) conditions of stationarity, primal/dual feasibility, and complementary slackness.",
         "Lagrange dual functions, weak duality, and dual bounds.",
         "Convex problems, Slater's condition in its appropriate form, and strong duality.",
         "Projected gradients, penalties versus exact constraints, and a small quadratic programme."
       ],
-      "worked_examples": "minimise a quadratic subject to a line constraint; allocate a non-negative resource budget; solve a bound-constrained scalar problem; interpret an active multiplier as local sensitivity of the optimal value",
+      "worked_examples": "minimise a quadratic subject to a line constraint; allocate a non-negative resource budget; solve a bound-constrained scalar problem; relate a multiplier to the derivative of the optimal value when that derivative exists",
       "labs": [
         {
           "id": "A",
-          "description": "projects points onto a box and simplex"
+          "description": "Box and simplex projections"
         },
         {
           "id": "B",
-          "description": "implements projected gradient descent on a small convex problem"
+          "description": "Feasible projected-gradient descent"
         },
         {
           "id": "C",
-          "description": "checks KKT residuals and diagnoses an infeasible result or an invalid strong-duality claim"
+          "description": "KKT conditions, duality and penalty errors"
         }
       ],
       "exit_assessment": "solve one equality-constrained and one inequality-constrained example with all KKT conditions, then state the assumptions making the solution globally optimal",
-      "visual": "objective contours with feasible region and active constraints",
+      "visual": "projection onto a simplex with checks on candidate solutions and multipliers",
       "connections": "scheduling, constrained learning, support vector machines, and later reinforcement-learning constraints",
       "misconception": "treating KKT conditions as an unconditional global certificate",
       "reading_keys": [
@@ -1390,7 +1390,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Probability models conditioning and Bayes rule",
+        "en": "Probability models, conditioning, and Bayes' rule",
         "zh-CN": "概率模型、条件概率与贝叶斯法则"
       },
       "hours": 10,
@@ -1420,18 +1420,18 @@
       "labs": [
         {
           "id": "A",
-          "description": "enumerates exact probabilities in a finite weighted sample space"
+          "description": "Exact weighted events and independence"
         },
         {
           "id": "B",
-          "description": "simulates the base-rate example at increasing sample sizes"
+          "description": "Synthetic base-rate simulation"
         },
         {
           "id": "C",
-          "description": "diagnoses a reversed conditional probability and a selection-biased sample"
+          "description": "Reversed conditioning and selected populations"
         }
       ],
-      "exit_assessment": "specify a complete finite probability model, solve a conditional-probability tree, and explain each Bayes factor in words",
+      "exit_assessment": "specify a complete finite probability model, solve a conditional-probability tree, and explain each term in Bayes' rule in words",
       "visual": "base-rate table with population counts",
       "connections": "reliability, false alarms, probabilistic classifiers, and diagnostic reasoning",
       "misconception": "assuming `P(A|B) = P(B|A)`",
@@ -1447,7 +1447,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Random variables distributions and transformations",
+        "en": "Random variables, distributions, and transformations",
         "zh-CN": "随机变量、分布与变换"
       },
       "hours": 10,
@@ -1473,28 +1473,28 @@
         "Discrete PMFs and CDFs; Bernoulli, categorical, binomial, geometric, and Poisson models.",
         "Continuous densities/CDFs; uniform, exponential, Gaussian, and Laplace models, requiring Module 17.",
         "Quantiles, inverse-CDF sampling, and the distinction between mass and density.",
-        "Transformations of discrete variables; continuous monotone change of variables with its Jacobian factor.",
+        "Transformations of discrete variables; a differentiable change of variables with a differentiable inverse and the absolute Jacobian factor.",
         "Model selection from the data-generating story; parameter conventions and support checks."
       ],
-      "worked_examples": "calculate a binomial tail for a small trial count; derive a geometric waiting-time PMF; transform a uniform variable; explain why a continuous point has probability zero even when its density is positive",
+      "worked_examples": "calculate a binomial tail for a small trial count; derive a geometric waiting-time PMF; transform a uniform variable; explain why a single point has probability zero under a continuous distribution even when its density is positive",
       "labs": [
         {
           "id": "A",
-          "description": "computes discrete tables and verifies normalisation"
+          "description": "Discrete masses, distribution functions and infinite tails"
         },
         {
           "id": "B",
-          "description": "samples from selected distributions and compares empirical CDFs"
+          "description": "Samples and empirical CDFs"
         },
         {
           "id": "C",
-          "description": "repairs an omitted Jacobian and a distribution used with the wrong support; the CS branch uses a discrete transformation instead"
+          "description": "Transformation and support faults"
         }
       ],
       "exit_assessment": "derive one PMF from an experiment, calculate an event via a CDF, and justify the assumptions of a chosen distribution",
-      "visual": "PMF/PDF/CDF and sampling explorer",
+      "visual": "probability masses or densities alongside cumulative probabilities",
       "connections": "randomised algorithms, noise models, and classification likelihoods",
-      "misconception": "interpreting a likelihood value for a continuous observation as its event probability",
+      "misconception": "treating the density at a point as the probability of that exact value",
       "reading_keys": [
         "R5",
         "R6"
@@ -1507,7 +1507,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Expectation joint distributions covariance and dependence",
+        "en": "Expectation, joint distributions, covariance, and dependence",
         "zh-CN": "期望、联合分布、协方差与依赖关系"
       },
       "hours": 10,
@@ -1539,25 +1539,25 @@
         "Joint/marginal distributions, dependence, and factorisation under independence.",
         "Covariance/correlation, variance of sums, and examples of dependence with zero covariance.",
         "Conditional expectation and the laws of total expectation and total variance.",
-        "AI branch: covariance matrices, positive semidefiniteness, multivariate Gaussians, and the probability interpretation of PCA."
+        "Optional extension for the AI route covering covariance matrices, positive semidefiniteness, multivariate Gaussians, and the probability interpretation of PCA."
       ],
-      "worked_examples": "compute a joint table's marginals; prove expectation is linear; use `Y = X²` with symmetric `X` to demonstrate dependence with zero covariance; calculate an expected search cost under a specified position distribution",
+      "worked_examples": "compute a joint table's marginals; prove expectation is linear; use `Y = X²` with `X` uniform on `{−1, 0, 1}` to demonstrate dependence with zero covariance; calculate an expected search cost under a specified position distribution",
       "labs": [
         {
           "id": "A",
-          "description": "computes exact moments from a joint discrete table"
+          "description": "Exact joint moments and conditional decomposition"
         },
         {
           "id": "B",
-          "description": "simulates dependent variables and compares covariance with scatter plots"
+          "description": "Zero covariance and nonlinear dependence"
         },
         {
           "id": "C",
-          "description": "demonstrates why an independence-based variance formula fails; the AI extension compares covariance eigenvectors with PCA directions"
+          "description": "Variance errors and covariance geometry"
         }
       ],
       "exit_assessment": "derive a variance formula with covariance terms and solve a conditional-expectation problem",
-      "visual": "joint table linked to marginal plots",
+      "visual": "a joint distribution with fixed marginals, conditional means and changing covariance",
       "connections": "average algorithm cost, uncertainty propagation, feature dependence, and model noise",
       "misconception": "equating zero correlation with independence outside special cases",
       "reading_keys": [
@@ -1572,7 +1572,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Limit theorems concentration and Monte Carlo",
+        "en": "Limit theorems, concentration, and Monte Carlo",
         "zh-CN": "极限定理、集中不等式与蒙特卡洛方法"
       },
       "hours": 10,
@@ -1597,27 +1597,27 @@
       "lesson_sequence": [
         "Sampling assumptions, independence, identical distribution, and what changes under dependence.",
         "Markov/Chebyshev inequalities and a complete elementary proof of Chebyshev.",
-        "Weak law of large numbers through variance of an average under finite-variance assumptions.",
-        "A standard i.i.d. finite-variance central limit theorem, standardisation, and limits of the approximation.",
+        "Weak law of large numbers via the variance of an average of independent, identically distributed (i.i.d.) observations with finite variance.",
+        "The central limit theorem for i.i.d. observations with finite, positive variance, standardisation, and limits of the approximation.",
         "Hoeffding's inequality for bounded independent variables; sample-size calculations and union bounds.",
-        "Monte Carlo estimation, standard error, seed management, and variance reduction by paired/common random numbers."
+        "Monte Carlo estimation, standard error, seed management, and how common random numbers can reduce the variance of a paired difference."
       ],
       "worked_examples": "bound a Bernoulli sample mean's deviation; calculate how quadrupling samples changes standard error; compare CLT behaviour for a fair coin and a highly skewed finite-variance variable; expose a dependent sample that gives misleading error bars",
       "labs": [
         {
           "id": "A",
-          "description": "compares repeated sample means with predicted variation"
+          "description": "Repeated means and finite-sample shapes"
         },
         {
           "id": "B",
-          "description": "estimates a finite-event probability, with an optional continuous integral"
+          "description": "Reporting uncertainty in Monte Carlo estimates"
         },
         {
           "id": "C",
-          "description": "diagnoses a copied seed, dependent draws, or a falsely precise report"
+          "description": "Repeated seeds, copied clusters and common random numbers"
         }
       ],
-      "exit_assessment": "derive the variance of an independent sample mean, compute a valid concentration bound, and report an estimate with its assumptions and uncertainty",
+      "exit_assessment": "derive the variance of the mean of independent observations with finite variances, compute a valid concentration bound, and report an estimate with its assumptions and uncertainty",
       "visual": "sampling-distribution explorer",
       "connections": "randomised algorithms, benchmark uncertainty, and stochastic training experiments",
       "misconception": "believing the CLT says the original observations become Gaussian",
@@ -1633,7 +1633,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Estimation likelihood and Bayesian updating",
+        "en": "Estimation, likelihood, and Bayesian updating",
         "zh-CN": "参数估计、似然与贝叶斯更新"
       },
       "hours": 12,
@@ -1655,31 +1655,31 @@
       ],
       "lesson_sequence": [
         "Statistical models, parameters, samples, estimators, and identifiability.",
-        "Likelihood versus probability as a function of different arguments; log-likelihood and independent sample factorisation.",
+        "The likelihood as a function of the parameter for fixed data, the log-likelihood and factorisation for independent observations.",
         "Maximum likelihood for Bernoulli and Gaussian models; boundaries and finite-sample issues.",
         "Bias, consistency, variance, mean squared error, and the sample-variance denominator.",
         "Bayesian updating with a beta–Bernoulli model; posterior mean, predictive probability, and credible intervals.",
         "MAP estimates, priors, Gaussian/Laplace noise, and the route from a probabilistic model to a loss or penalty."
       ],
-      "worked_examples": "derive the Bernoulli sample-proportion MLE; derive a Gaussian mean estimate; update a `Beta(2, 2)` prior after eight successes and two failures; contrast posterior mode, mean, and a boundary MLE",
+      "worked_examples": "derive the maximum likelihood estimate (MLE) of a Bernoulli success probability; derive a Gaussian mean estimate; update a `Beta(2, 2)` prior after eight successes and two failures; contrast posterior mode, mean, and a boundary MLE",
       "labs": [
         {
           "id": "A",
-          "description": "computes likelihood curves and estimates"
+          "description": "Likelihood and a normalised beta update"
         },
         {
           "id": "B",
-          "description": "simulates estimator bias/variance over repeated datasets"
+          "description": "Bias, variance and mean squared error over repeated samples"
         },
         {
           "id": "C",
-          "description": "repairs underflow, a missing normalising factor where it matters, or a prior mistakenly treated as data"
+          "description": "Numerical and modelling repairs"
         }
       ],
       "exit_assessment": "derive two estimators, explain their model assumptions, and separate frequentist sampling uncertainty from posterior uncertainty",
       "visual": "likelihood and posterior explorer",
       "connections": "parameter fitting, loss construction, and regularisation",
-      "misconception": "treating a likelihood as a normalised distribution over parameters without specifying a prior",
+      "misconception": "mistaking a likelihood for a posterior distribution over parameters",
       "reading_keys": [
         "R5",
         "R6",
@@ -1693,7 +1693,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Statistical inference experiments and regression",
+        "en": "Statistical inference, experiments, and regression",
         "zh-CN": "统计推断、实验设计与回归"
       },
       "hours": 12,
@@ -1716,27 +1716,27 @@
         "Sampling distributions, standard errors, confidence intervals, and coverage by repeated sampling.",
         "Null hypotheses, test statistics, significance, power, effect sizes, and p-value interpretation.",
         "Randomisation, pairing, confounding, sampling units, and limits of observational conclusions.",
-        "Bootstrap and permutation tests with exchangeability and independence assumptions.",
+        "Independence assumptions for a simple bootstrap and exchangeability under the null for a permutation test.",
         "Linear/logistic regression as probabilistic models; residual checks and uncertainty conditions.",
         "Train/validation/test separation, cross-validation, multiple comparisons, and selecting models without using test outcomes."
       ],
-      "worked_examples": "simulate nominal interval coverage; compare paired and unpaired model results; derive logistic negative log-likelihood; show a large-sample tiny effect with a small p-value; identify preprocessing leakage",
+      "worked_examples": "simulate nominal interval coverage; compare paired and unpaired model results; derive logistic negative log-likelihood; show how a small effect can yield a small p-value in a large sample; identify preprocessing leakage",
       "labs": [
         {
           "id": "A",
-          "description": "implements a bootstrap interval and permutation comparison"
+          "description": "Bootstrap and exact permutation"
         },
         {
           "id": "B",
-          "description": "fits a small regression/classification model and inspects residuals or calibration"
+          "description": "Regression residuals and probability calibration"
         },
         {
           "id": "C",
-          "description": "repairs test-set tuning and a benchmark that treats correlated observations as independent"
+          "description": "Coverage, selection and independent units"
         }
       ],
       "exit_assessment": "write an experimental protocol before seeing results, report an effect and uncertainty, and explain why an interval or p-value does not establish a causal mechanism",
-      "visual": "coverage and resampling explorer",
+      "visual": "coverage of Wald and Hoeffding intervals in a binomial model",
       "connections": "model evaluation, A/B comparisons, and reproducible empirical claims",
       "misconception": "interpreting a p-value as the probability the null hypothesis is true",
       "reading_keys": [
@@ -1750,7 +1750,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Information theory entropy and probabilistic objectives",
+        "en": "Information theory, entropy, and probabilistic objectives",
         "zh-CN": "信息论、熵与概率目标函数"
       },
       "hours": 10,
@@ -1774,26 +1774,26 @@
         "Discrete entropy, conditional entropy, and chain rules.",
         "Cross-entropy and its relationship to expected code length and negative log-likelihood.",
         "KL divergence, non-negativity using a stated inequality, asymmetry, and support mismatches.",
-        "Mutual information and dependence; data-processing intuition with a stated theorem rather than an omitted proof.",
+        "Mutual information, dependence and the data-processing inequality for a Markov chain.",
         "Perplexity, sequence factorisation, and a preview of differential entropy and its different properties."
       ],
-      "worked_examples": "compare entropy of a fair and biased coin; calculate cross-entropy for two categorical distributions; obtain infinite KL when a required probability is zero; convert a mean token loss in nats into perplexity",
+      "worked_examples": "compare the entropies of a fair coin and a biased coin; calculate cross-entropy for two categorical distributions; obtain infinite KL divergence when the model assigns zero mass to an event of positive source probability; convert a mean token loss in nats into perplexity",
       "labs": [
         {
           "id": "A",
-          "description": "computes entropy/KL with careful zero handling"
+          "description": "Entropy, the direction of KL divergence and information"
         },
         {
           "id": "B",
-          "description": "compares a small frequency-based language model with a uniform baseline"
+          "description": "A tiny held-out frequency model"
         },
         {
           "id": "C",
-          "description": "diagnoses mixed log bases, invalid probabilities, and meaningless perplexity comparisons across tokenisations"
+          "description": "Correcting errors in units, support and scoring"
         }
       ],
       "exit_assessment": "derive categorical cross-entropy from independent observations, prove a discrete KL non-negativity statement with its conditions, and interpret perplexity without claiming it measures all aspects of quality",
-      "visual": "categorical-distribution and coding explorer",
+      "visual": "entropy, cross-entropy and both directions of KL divergence for categorical distributions",
       "connections": "compression, classification losses, and language-model objectives",
       "misconception": "describing KL divergence as a symmetric metric",
       "reading_keys": [
@@ -1808,7 +1808,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Stochastic optimisation regularisation and training dynamics",
+        "en": "Stochastic optimisation and regularisation",
         "zh-CN": "随机优化、正则化与训练动态"
       },
       "hours": 12,
@@ -1830,35 +1830,35 @@
       "lesson_sequence": [
         "Expected risk versus empirical risk, finite dataset objectives, and stochastic gradient estimates.",
         "Sampling with/without replacement, batch size, gradient variance, and correlation.",
-        "SGD, step schedules, momentum, and explicitly defined adaptive updates as methods to inspect rather than unconditional guarantees.",
+        "Stochastic gradient descent (SGD), learning rate schedules, momentum and Adam.",
         "Ridge/lasso geometry, MAP connections, and non-smooth penalties/subgradient conventions.",
         "Early stopping, explicit penalties, and when weight decay coincides with a penalty gradient.",
         "Conditioning, clipping, validation curves, stochastic stopping, and seed-to-seed variability."
       ],
-      "worked_examples": "derive `E[g_batch] = ∇L` for uniform sampling; calculate gradient variance for a small dataset; compare ridge coefficients with unregularised ones; show why Adam-style decoupled weight decay differs from adding an L2 gradient",
+      "worked_examples": "derive `E[g_batch] = ∇L` at a fixed parameter using a uniform batch and a mean loss; calculate gradient variance for a small dataset; compare ridge coefficients with unregularised ones; show why Adam-style decoupled weight decay differs from adding an L2 gradient",
       "labs": [
         {
           "id": "A",
-          "description": "compares full-batch, single-sample, and mini-batch updates"
+          "description": "Exact batches and equal evaluation counts"
         },
         {
           "id": "B",
-          "description": "studies regularisation and feature scaling on a fixed split"
+          "description": "Training-only scaling and regularisation"
         },
         {
           "id": "C",
-          "description": "diagnoses a bad learning rate, correlated batches, and a test-based stopping rule"
+          "description": "Learning rates, correlation, weight decay and model selection"
         }
       ],
       "exit_assessment": "identify the source of randomness, derive an unbiased gradient estimate under explicit assumptions, and report training/evaluation variation across seeds",
-      "visual": "noisy gradient paths and regularisation slider",
+      "visual": "noisy gradient trajectories with adjustable curvature, learning rate and penalty",
       "connections": "neural-network training and reliable optimiser comparisons",
       "misconception": "interpreting lower training loss as proof of better generalisation",
       "reading_keys": [
         "R6",
         "R10"
       ],
-      "reading_description": "R6 optimisation and regression; R10 stochastic gradient descent. Verify any named optimiser's primary paper when writing its algorithm box",
+      "reading_description": "R6 optimisation and regression; R10 stochastic gradient descent",
       "summary_zh": "区分期望风险、经验风险与有限数据集上的目标函数。比较有放回与无放回抽样，分析批量大小、梯度方差与相关性对随机梯度估计的影响。"
     },
     {
@@ -1866,7 +1866,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Numerical computation conditioning and reliable experiments",
+        "en": "Numerical computation, conditioning, and reliable experiments",
         "zh-CN": "数值计算、条件数与可靠实验"
       },
       "hours": 12,
@@ -1893,31 +1893,31 @@
         "Stable sigmoid, softmax, log-sum-exp, log probabilities, and gradient checking away from kinks.",
         "Precision versus memory/cost, operation counts, random seeds, tolerance-based regression checks, and reproducible reports."
       ],
-      "worked_examples": "explain the representation error in `0.1 + 0.2`; compare two algebraically equivalent expressions near cancellation; stabilise logits `[1000, 1001, 1002]`; perturb an ill-conditioned system and distinguish a small residual from small solution error",
+      "worked_examples": "explain the representation error in `0.1 + 0.2`; compare two algebraically equivalent expressions near cancellation; compute softmax stably for logits `[1000, 1001, 1002]`; perturb an ill-conditioned system and distinguish a small residual from small solution error",
       "labs": [
         {
           "id": "A",
-          "description": "measures rounding/summation errors at several precisions"
+          "description": "Rounding, reduction, and rationalisation"
         },
         {
           "id": "B",
-          "description": "compares solves and condition estimates"
+          "description": "Sensitivity, residuals, and solvers"
         },
         {
           "id": "C",
-          "description": "repairs overflowing cross-entropy and a misleading finite-difference gradient check"
+          "description": "Stable loss and a derivative sweep"
         }
       ],
       "exit_assessment": "provide a numerical error diagnosis with a proposed repair, compute and interpret a condition estimate, and justify tolerances from scale and precision",
       "visual": "precision and conditioning explorer",
       "connections": "robust scientific code, mixed-precision awareness, and AI serving calculations",
-      "misconception": "confusing an accurate computation of an ill-conditioned problem with an insensitive solution",
+      "misconception": "assuming that a small residual guarantees a small solution error in an ill-conditioned system",
       "reading_keys": [
         "R2",
         "R11",
         "R12"
       ],
-      "reading_description": "R11 and R12 numerical linear algebra documentation; R2 decomposition lectures. Check documentation against the pinned lab environment when writing examples",
+      "reading_description": "R11 and R12 numerical linear algebra documentation; R2 decomposition lectures",
       "summary_zh": "学习浮点表示、舍入、机器精度、上溢、下溢与相邻可表示数的间距。区分绝对误差和相对误差，识别灾难性消去，练习稳定求和与可靠的数值比较。"
     },
     {
@@ -1925,7 +1925,7 @@
       "status": "available",
       "kind": "taught",
       "title": {
-        "en": "Generalisation kernels and mathematical learning theory",
+        "en": "Generalisation, kernels, and mathematical learning theory",
         "zh-CN": "泛化、核方法与数学学习理论"
       },
       "hours": 12,
@@ -1952,29 +1952,29 @@
       ],
       "lesson_sequence": [
         "Hypothesis classes, empirical/population risk, and the i.i.d. sampling assumption.",
-        "Fixed-model concentration versus a uniform statement over a finite class; use a union bound and Hoeffding.",
+        "A fixed-model bound and a uniform bound for a finite class, using Hoeffding’s inequality and a union bound.",
         "Bias–variance decomposition for squared loss with the randomness and target specified.",
         "Capacity, VC-dimension intuition, distribution shift, and the limits of introductory bounds for modern networks.",
         "Feature maps, kernels, Gram matrices, positive semidefiniteness, and kernel ridge regression.",
-        "Margins and an introductory SVM formulation; constrained-dual derivation is an optional Module 20 extension."
+        "Margins and an introductory SVM formulation, with an optional dual derivation for learners who have completed Module 20."
       ],
-      "worked_examples": "bound risk error for a finite set of candidate classifiers; derive a kernel from a two-dimensional feature map; show that a symmetric matrix need not be a valid kernel matrix; calculate an overfit polynomial example",
+      "worked_examples": "bound risk error for a finite set of candidate classifiers; derive a kernel from a two-dimensional feature map; show that a symmetric matrix need not be a valid kernel matrix; compare training and prediction errors for two polynomial fits",
       "labs": [
         {
           "id": "A",
-          "description": "measures optimism from selecting among many models"
+          "description": "Selected optimism with known population risk"
         },
         {
           "id": "B",
-          "description": "implements kernel ridge regression with a solve"
+          "description": "A kernel-ridge solve and frozen comparison"
         },
         {
           "id": "C",
-          "description": "diagnoses an indefinite similarity matrix and a failure under distribution shift"
+          "description": "Similarity, shift, and interpolation"
         }
       ],
       "exit_assessment": "derive a finite-class risk bound with explicit sample-size, independence, loss-range, and confidence assumptions; prove a feature-map Gram matrix is PSD; explain what the result does and does not predict about a neural network",
-      "visual": "capacity, split, and kernel explorer",
+      "visual": "a finite-class risk bound and tests for positive semidefiniteness of a Gram matrix",
       "connections": "model selection, kernel methods, and critical reading of learning claims",
       "misconception": "treating a loose sufficient bound as an exact practical sample-size requirement",
       "reading_keys": [
@@ -1990,7 +1990,7 @@
       "status": "available",
       "kind": "capstone",
       "title": {
-        "en": "CS capstone verified dependency planner",
+        "en": "CS capstone: a verified dependency planner",
         "zh-CN": "计算机科学综合项目：可验证的依赖规划器"
       },
       "hours": 14,
@@ -2005,18 +2005,18 @@
       "conditional_prerequisites": [],
       "prerequisite_description": "04, 06, 07, 08, 21, and 24",
       "part": "H",
-      "problem": "build a small planner for tasks with prerequisites and finite random duration models. It must either return a valid dependency order and predicted completion times or provide a cycle witness. Use a DAG model with unlimited parallel workers for critical-path calculations; do not imply this solves a resource-constrained scheduling problem",
+      "problem": "build a planner that validates task records. For a directed acyclic graph, return a topological order, earliest finish times and a critical path. If the graph contains a cycle, exhibit one. Assume unlimited workers and no transfer delays. Investigate how uncertain durations affect the completion time",
       "stages": [
-        "**Specify and model, 2 hours:** use 8–12 tasks, including a diamond dependency, an isolated task, and an invalid cycle case. Define task IDs, positive finite durations, invalid-input behaviour, and whether edges represent immediate prerequisites.",
-        "**Derive and prove, 4 hours:** prove the returned topological order satisfies every edge; derive earliest-finish recurrence `F(v) = duration(v) + max F(u)` over predecessors, with empty maximum zero; prove the recurrence by induction over the order; count operations as `O(V + E)` for the relevant passes.",
-        "**Implement and challenge, 4 hours:** implement cycle detection, topological order, and critical-path times; add a simple modular checksum as an educational consistency check; include duplicate IDs, missing prerequisites, zero-task input, and deliberately corrupted data.",
-        "**Quantify and report, 4 hours:** assign small discrete duration distributions to a 3–4 task subgraph; enumerate exact completion-time outcomes; simulate the same model and report Monte Carlo error; compare independent draws with a dependent shared-delay case."
+        "**Specify and model, 2 hours:** use the eight-task example with a diamond dependency and an isolated task. Specify unique IDs, positive finite durations, immediate prerequisites, invalid records and the result for an empty input. Include a separate cyclic case.",
+        "**Derive and prove, 4 hours:** prove that the order respects every edge. For the immediate predecessors `u` of each task `v`, derive `F(v) = duration(v) + max F(u)`, taking the maximum to be zero when there are no predecessors. Prove the recurrence by induction. Justify the `O(V + E)` graph passes under the stated cost model.",
+        "**Implement and challenge, 4 hours:** implement cycle detection, topological sorting and critical-path calculations. Test duplicate IDs, missing prerequisites, empty input and corrupted data. Show why the example modular checksum can miss a change.",
+        "**Quantify and report, 4 hours:** use the four-task diamond to compare independent branch durations with a shared delay. Enumerate both completion-time distributions exactly, simulate each model and report the Monte Carlo error in the estimated mean."
       ],
-      "exit_assessment": "defend the proof obligations, explain why `E[max(X, Y)]` generally differs from `max(E[X], E[Y])`, and separate deterministic operation counts from random task duration. Demonstrate a cycle witness and a counterexample to a checksum guaranteeing integrity",
+      "exit_assessment": "defend the proofs and explain why `E[max(X, Y)]` can exceed `max(E[X], E[Y])`. Distinguish operation counts from random task durations. Demonstrate a cycle witness and show how two different inputs can have the same checksum",
       "rubric": "modelling/contract 20%; correctness and termination arguments 25%; implementation and fault diagnosis 20%; complexity and uncertainty analysis 20%; communication and reproducibility 15%. Recommend 80% overall, with no missing proof or uncertainty explanation",
       "visual": "dependency graph with the critical path and completion-time distribution",
-      "optional_extension": "add a fixed worker limit and explain why the previous recurrence ceases to define the full scheduling problem; formulate a constrained optimisation approach after Module 20",
-      "deliverables": "a written input/output contract; graph model and assumptions; Python implementation; invariant/induction proofs; operation-count analysis; exact and simulated uncertainty calculations; and a concise report explaining limitations",
+      "optional_extension": "impose a worker limit, give a feasible schedule and explain why the critical-path calculation now gives only a lower bound in general. After Module 20, formulate an optimisation problem with precedence and capacity constraints",
+      "deliverables": "an input and output contract, a labelled graph and task table, runnable Python code, correctness and termination proofs, time and space analysis, exact and simulated completion times, and a report documenting faults and limitations",
       "summary_zh": "为有先后依赖关系、工期具有有限种可能取值的任务编写规划器。给出合法顺序及预计完成时间，或找出依赖环。用有向无环图计算关键路径时假设并行资源充足，不处理资源受限的调度。"
     },
     {
@@ -2024,7 +2024,7 @@
       "status": "available",
       "kind": "capstone",
       "title": {
-        "en": "AI capstone a learning pipeline with mathematical checks",
+        "en": "AI capstone: a learning pipeline with mathematical checks",
         "zh-CN": "人工智能综合项目：用数学方法检验机器学习流程"
       },
       "hours": 16,
@@ -2040,19 +2040,19 @@
       "conditional_prerequisites": [],
       "prerequisite_description": "14, 18, 26, 27, 28, 29, and 30",
       "part": "H",
-      "problem": "implement and explain a small binary classifier from data generation to an honest final evaluation. Include ill-scaled and nearly dependent features so the mathematics predicts failures that the learner must then repair. No GPU, paid API, or external dataset is required",
+      "problem": "implement and explain a binary classifier from data generation to final evaluation. Predict how poorly scaled and nearly dependent features affect the fit, then test your predictions and correct the problems. The project runs on a CPU with synthetic data",
       "stages": [
-        "**Define and inspect, 4 hours:** state the generative model and assumptions; split before fitting transformations; fit scaling only on training data; inspect singular values; derive Bernoulli negative log-likelihood and a stated L2 penalty convention.",
-        "**Derive and implement, 4 hours:** implement stable sigmoid/log-loss and a NumPy logistic model; derive the gradient with dimensions and batch normalisation; verify derivatives numerically on smooth small inputs; compare an unscaled unstable fit with a repaired fit.",
-        "**Select and diagnose, 4 hours:** compare learning rates and penalties using validation data only; include a constant class-probability baseline; test four required faults: preprocessing leakage, overflowing logits, a missing gradient factor, and a misleading metric under changed class prevalence.",
-        "**Evaluate and explain, 4 hours:** fix choices before final test evaluation; report log-loss, a chosen threshold metric, and calibration evidence with stated uncertainty assumptions; explain seed variation; provide one complete mathematical trace of a prediction and update."
+        "**Define and inspect, 4 hours:** state the model assumptions. Split the data before fitting transformations, estimate scaling parameters on the training set alone and inspect singular values. Derive the Bernoulli negative log-likelihood and specify the L2 penalty on the slopes.",
+        "**Derive and implement, 4 hours:** implement logistic regression in NumPy with stable sigmoid and log-loss calculations. Derive the gradient, checking dimensions and dividing the sum of data gradients by the batch size for the mean loss. Verify it numerically and compare fits before and after feature scaling.",
+        "**Select and diagnose, 4 hours:** select from the fixed grid of learning rates, penalties and PCA configurations using validation mean log loss. Include a constant baseline using the training positive fraction. Diagnose preprocessing leakage, overflow in the loss for extreme logits, a missing gradient factor and misleading accuracy when class prevalence changes.",
+        "**Evaluate and explain, 4 hours:** freeze the models and evaluation rules before testing. Report mean log loss, accuracy at threshold 0.5, confusion counts, Brier score and calibration in five bins. Explain the limits of the stratified bootstrap intervals and the effects of changing seeds. Trace one prediction and one update."
       ],
-      "exit_assessment": "a learner must explain a mismatch between mathematical and numerical gradients, why training data define preprocessing parameters, how regularisation changes the objective, and why test performance is an estimate rather than a general guarantee. Results must include actual generated outputs when the capstone is implemented",
+      "exit_assessment": "explain how to diagnose a mismatch between analytic and numerical gradients, why preprocessing uses training data alone and how regularisation changes the objective. State what the test results estimate and which sources of uncertainty they omit. Include your own outputs and three diagnostic plots",
       "rubric": "model/assumptions 15%; derivations and gradient verification 25%; numerical implementation 20%; experimental design and evaluation 25%; reproducibility and explanation 15%. Recommend 80% overall, with all leakage and derivative faults correctly diagnosed",
       "visual": "pipeline diagram, training curves, calibration plot, and singular-value plot",
       "optional_extension": "build a two-layer network or a three-token attention calculation; derive its backward pass and contrast its numerical behaviour with the linear model. Keep this outside the sixteen-hour core",
-      "dataset_specification": "generate 1,000 independent examples with seed 7. Draw independent standard-normal latent variables `z1, z2, z3, e1, e2`; set features to `(z1, 100z2, z1 + 0.02e1, z3, e2)`; draw the label from a Bernoulli distribution with success probability `sigmoid(1.5z1 − 2z2 + 0.5z3)`. Use a separate split seed 11 to allocate disjoint 60%/20%/20% training/validation/test sets, preserving class proportions as closely as integer counts permit. Record the random generator and package versions",
-      "mathematical_appendix": "equations for the generative model, likelihood, objective, and gradient; shapes for every array; a short explanation of Hessian curvature and feature scaling; a rank/PCA interpretation; and an empirical-versus-population-risk statement with limits. Fit a small training-only PCA variant as a comparison, keeping component selection on validation data",
+      "dataset_specification": "generate 1,000 independent examples with NumPy’s `default_rng` and seed 7. Draw a `1000 × 5` matrix of independent standard normal values with columns `z1, z2, z3, e1, e2`. Use features `(z1, 100z2, z1 + 0.02e1, z3, e2)`. Draw one uniform value per row to generate a Bernoulli label with success probability `sigmoid(1.5z1 − 2z2 + 0.5z3)`. With a separate generator seeded at 11, split the rows into training, validation and test sets of 600, 200 and 200, keeping class proportions as close as integer counts allow. Record the generator, draw order and package versions",
+      "mathematical_appendix": "give the generative model, likelihood, objective and gradient, with array shapes. Explain Hessian curvature, feature scaling and rank. Fit the PCA basis on training data alone and select the number of components using validation data. Distinguish empirical and population risk",
       "summary_zh": "从生成数据到独立的最终评估，完整实现并解释一个二分类器。让特征的尺度差异很大，且近似线性相关，先用数学预测问题，再修正模型。无需 GPU、付费接口或外部数据集。"
     }
   ],
@@ -2089,7 +2089,7 @@
     },
     {
       "key": "R6",
-      "title": "Mathematics for Machine Learning by Deisenroth Faisal and Ong",
+      "title": "Mathematics for Machine Learning by Deisenroth, Faisal and Ong",
       "url": "https://mml-book.com/",
       "proposed_use": "Connections among linear algebra, vector calculus, probability, optimisation, regression, PCA, and SVMs"
     },
@@ -2113,7 +2113,7 @@
     },
     {
       "key": "R10",
-      "title": "Understanding Machine Learning by Shalev Shwartz and Ben David",
+      "title": "Understanding Machine Learning by Shalev-Shwartz and Ben-David",
       "url": "https://www.cambridge.org/core/books/understanding-machine-learning/3059695661405D25673058E43C8BE2A6",
       "proposed_use": "Uniform convergence, model selection, SGD, and kernels in 28 and 30; publisher page with chapter catalogue"
     },

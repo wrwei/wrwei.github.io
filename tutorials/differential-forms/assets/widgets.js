@@ -216,7 +216,7 @@ experiment('loop-fault', {
       +label(w-left,bottom,t('− Negative','− 负残量'),'end',teal)
     const summary=shift===0?t('The benchmark passes every face check. Rotation is 2 and vortex strength is 3.',
         '基准数据通过所有面的检验。旋转系数是 2，涡旋强度是 3。')
-      :kind==='vertex'?t('The changed potential alters incident edges by endpoint differences. Every loop still telescopes.',
+      :kind==='vertex'?t('The changed potential alters incident edges by endpoint differences. The changes sum to zero around every loop.',
         '顶点势的改动以端点差的方式改变相邻边，但在每条闭路上仍然相消。')
       :kind==='diagonal'?t('The diagonal contributes opposite signs to its two faces. Both boundary estimates remain intact.',
          '对角线在相邻两面上贡献异号。两个边界估计都保持不变。')

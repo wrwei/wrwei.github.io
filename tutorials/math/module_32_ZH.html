@@ -344,7 +344,7 @@ for _ in range(1000):
     indices = np.concatenate([rng.choice(group,len(group),replace=True) for group in strata])
     bootstrap.append((test_loss[indices].mean(),test_correct[indices].mean(),(test_loss[indices]-base_loss[indices]).mean()))
 intervals = np.quantile(np.array(bootstrap),[.025,.975],axis=0)
-print('approximate conditional stratified percentile 95% intervals; 1000 repeats, PCG64 seed32032:')
+print('approximate conditional stratified percentile 95% intervals; 1000 repeats, PCG64 seed 32032:')
 for j,name in enumerate(('NLL','accuracy','paired NLL difference primary-minus-baseline')):
     print(name,intervals[:,j])
 print('Frozen predictions; fixed observed class counts. Intervals omit refitting and prevalence uncertainty; no universal population guarantee.')
@@ -355,7 +355,7 @@ g0 = gradient(first_A,y[train],np.zeros(first_A.shape[1]),chosen['penalty'])
 w1 = -chosen['rate']*g0
 row = first_A[0]
 print('trace first training ID:',int(train[0]),'; raw row:',X[train[0]],'; standardised row:',Z[train[0]],'; label:',int(y[train[0]]))
-print('trace model row:',row,'; initial z=0,p=.5,loss=log2; row gradient:',(.5-y[train[0]])*row)
+print('trace model row:',row,'; initial z=0,p=.5,loss=ln(2); row gradient:',(.5-y[train[0]])*row)
 print('trace full mean g0:',g0,'; first updated w:',w1,'; first updated probability:',float(sigmoid(np.array([row@w1]))[0]))
 print('trace final w:',chosen['w'],'; final row logit:',float(row@chosen['w']),'; probability:',float(sigmoid(np.array([row@chosen['w']]))[0]))
 
@@ -438,13 +438,13 @@ calibration bin 1: n=30; mean predicted=0.302816; observed fraction=0.300000
 calibration bin 2: n=32; mean predicted=0.488911; observed fraction=0.437500
 calibration bin 3: n=36; mean predicted=0.717846; observed fraction=0.777778
 calibration bin 4: n=45; mean predicted=0.917400; observed fraction=0.977778
-approximate conditional stratified percentile 95% intervals; 1000 repeats, PCG64 seed32032:
+approximate conditional stratified percentile 95% intervals; 1000 repeats, PCG64 seed 32032:
 NLL [0.33920608 0.46799432]
 accuracy [0.77  0.875]
 paired NLL difference primary-minus-baseline [-0.35396333 -0.22517509]
 Frozen predictions; fixed observed class counts. Intervals omit refitting and prevalence uncertainty; no universal population guarantee.
 trace first training ID: 623 ; raw row: [-0.43464826  3.15570979 -0.44138343  0.02479421 -0.69902493] ; standardised row: [-0.36537528  0.04637014 -0.37203117  0.04652208 -0.67181286] ; label: 0
-trace model row: [ 1.         -0.36537528  0.04637014 -0.37203117  0.04652208 -0.67181286] ; initial z=0,p=.5,loss=log2; row gradient: [ 0.5        -0.18268764  0.02318507 -0.18601558  0.02326104 -0.33590643]
+trace model row: [ 1.         -0.36537528  0.04637014 -0.37203117  0.04652208 -0.67181286] ; initial z=0,p=.5,loss=ln(2); row gradient: [ 0.5        -0.18268764  0.02318507 -0.18601558  0.02326104 -0.33590643]
 trace full mean g0: [-0.00333333 -0.17202693  0.23010693 -0.17178737 -0.08341481  0.00668106] ; first updated w: [ 0.00016667  0.00860135 -0.01150535  0.00858937  0.00417074 -0.00033405] ; first updated probability: 0.49842835081599035
 trace final w: [-0.00846219  0.66168633 -1.65527811  0.65585103  0.48320526  0.03208655] ; final row logit: -0.5700549555373021 ; probability: 0.36122414424442933
 </code></pre></div>

@@ -27,5 +27,5 @@ if __name__ == "__main__":
     sigma2, tau2, n, observed_mean = 1., 4., 4, 3.
     lam = sigma2/tau2
     map_mean = n*observed_mean/(n+lam)
-    print(f"Gaussian mean, prior N(0,4), known noise variance1: MAP={map_mean:.6f}; sum-SSE penalty coefficient={lam:.6f}")
+    print(f"Gaussian mean, prior N(0,4), known noise variance 1: MAP={map_mean:.6f}; sum-SSE penalty coefficient={lam:.6f}")
     print(f"For average-SSE convention the matching coefficient is lambda/n={lam/n:.6f}.")

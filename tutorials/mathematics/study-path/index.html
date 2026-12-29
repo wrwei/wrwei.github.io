@@ -3752,7 +3752,7 @@
 <h1 id="a-path-through-mathematics">A path through mathematics<a class="headerlink" href="#a-path-through-mathematics" title="Permanent link">&para;</a></h1>
 <p><a href="../">Mathematics</a> · <a href="../../maths-topics/">Mathematics by topic</a> · <a href="zh/">中文版</a></p>
 <p>Begin with a problem you can solve on paper. Try the question below without looking at the answer, then write down which step took the most thought. If you are already comfortable with proofs, <a href="#directions">choose a direction</a> by trying one of the problems there.</p>
-<p><strong>Where should I begin?</strong> A student divides x² = x by x and gets x = 1. Is that the full set of real solutions? What if the equation is x² ≤ x instead?</p>
+<p><strong>Where should I begin?</strong> A student divides x² = x by x and gets x = 1. Is that the full set of real solutions? How does the solution set change for the inequality x² ≤ x?</p>
 <details class="rw-path-check">
 <summary>Check your reasoning and choose a starting point</summary>
 <p>Division requires x ≠ 0. Factoring gives x(x − 1) = 0, so both 0 and 1 work. For the inequality the product must be nonpositive. It vanishes at the endpoints, is negative between them and is positive outside. The solution is the closed interval [0, 1].</p>
@@ -3877,11 +3877,11 @@ algebra in <a href="../../functional-analysis/">Functional Analysis</a> to study
 <p>Toss a fair coin independently until two heads occur in a row. How many tosses do you expect to make?</p>
 <details class="rw-path-check">
 <summary>Remember whether the last toss was heads</summary>
-<p>Write A for the expected number still needed from a fresh start and B for the number expected after a single head. These are finite. Even if we only inspect disjoint pairs, success has probability 1/4 per pair, with mean wait four pairs. Looking at the next toss gives A = 1 + (A + B)/2 and B = 1 + A/2. Hence A = 2 + B and A = 6. The second head can complete a pair that straddles two blocks.</p>
+<p>Write A for the expected number still needed from a fresh start and B for the number expected after a single head. These are finite. Even if we only inspect disjoint pairs, success has probability 1/4 per pair, with mean wait four pairs. Looking at the next toss gives A = 1 + (A + B)/2 and B = 1 + A/2. Hence A = 2 + B and A = 6. This is less than the eight tosses expected when checking only disjoint pairs, since two consecutive heads can straddle a block boundary.</p>
 </details>
 <h3 id="inference">Inference and prediction<a class="headerlink" href="#inference" title="Permanent link">&para;</a></h3>
 <p>In <a href="../../statistical-inference/">Statistical Inference</a>, reconstruct the observation rule before analysing failure times. In <a href="../../linear-models/">Linear Models and Experimental Design</a>, compare <a href="../../linear-models/module_08_EN.html#brief">different pressing conditions</a> within the same roll of material to separate their effects from variation between rolls. Use <a href="../../bayesian-statistics/">Bayesian Statistics</a> to <a href="../../bayesian-statistics/module_08_EN.html">predict defects in a new batch</a>. For data ordered in time, learn to <a href="../../time-series/module_08_EN.html">compare forecasts</a> in <a href="../../time-series/">Time Series</a> without using future observations.</p>
-<p>Two machines have observed defect rates of 1 in 10 and 9 in 30. What fraction of the combined output is defective? What quantity would averaging the two rates estimate?</p>
+<p>One machine made 10 items, of which 1 was defective. Another made 30 items, of which 9 were defective. What fraction of these 40 items is defective? What quantity would averaging the two rates estimate?</p>
 <details class="rw-path-check">
 <summary>Specify what you sample first</summary>
 <p>A uniformly selected item among the 40 is defective with probability 10/40 = 25%. Choosing a machine with equal probability and then a uniform item from its output gives (10% + 30%)/2 = 20%. The second rule gives every item from the smaller batch three times as much weight. Decide which sampling rule describes the prediction you need.</p>
