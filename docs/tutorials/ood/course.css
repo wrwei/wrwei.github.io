@@ -1,0 +1,36 @@
+/* Keep the series, lesson picker and language switch reachable at small widths. */
+#topbar .module-dropdown .dropdown-menu {
+  max-block-size: calc(100vh - 4rem);
+  max-block-size: calc(100dvh - 4rem);
+  overflow-y: auto;
+}
+#topbar .lang-switch { white-space: nowrap; }
+#layout main, .summary-card, .section-header h2, .next-banner .text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+#layout pre { overflow-wrap: normal; }
+@media (max-width: 45rem) {
+  #topbar { padding-inline: .75rem; gap: .6rem; }
+  #topbar span.crumb, #topbar .sep { display: none; }
+  #topbar a.crumb { line-height: 1.25; }
+  #topbar .module-dropdown .dropdown-menu {
+    position: fixed;
+    top: 56px;
+    right: .75rem;
+    max-width: calc(100vw - 1.5rem);
+  }
+}
+@media (max-width: 32rem) {
+  #topbar .brand { display: none; }
+  #topbar .module-dropdown .badge { padding-inline: .55rem; }
+}
+@media (max-width: 24rem) {
+  #topbar { gap: .3rem; padding-inline: .45rem; }
+  #topbar a.crumb { font-size: .78rem; }
+  #layout .summary-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .section { animation: none; transform: none; opacity: 1; }
+}

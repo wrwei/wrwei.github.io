@@ -427,6 +427,8 @@ pre {
 .section:nth-child(8) { animation-delay: 0.4s; }
 </style>
 <link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="course.css">
+<script src="navigation.js" defer></script>
 </head>
 <body>
 
@@ -439,8 +441,8 @@ pre {
   <span class="sep">/</span>
   <span class="crumb">Module 9</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">Module 9 of 9</button>
-    <div class="dropdown-menu">
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">Module 9 of 9</button>
+    <div class="dropdown-menu" id="moduleLinks">
       <a href="OOD_Module1_Objects_Classes.html">1 &mdash; Objects &amp; Classes</a>
       <a href="OOD_Module2_Encapsulation_EN.html">2 &mdash; Encapsulation</a>
       <a href="OOD_Module3_Inheritance_EN.html">3 &mdash; Inheritance &amp; Hierarchies</a>
@@ -470,7 +472,7 @@ pre {
       <a href="#s8" class="nav-link"><span class="num">8</span> Summary</a>
     </nav>
     <div class="meta">
-      <div>Language <span>Python 3</span></div>
+      <div>Language <span>Python 3.10+</span></div>
       <div>Notation <span>UML 2.5</span></div>
       <div>Prereqs <span>OOD Modules 1–8</span></div>
     </div>
@@ -481,10 +483,10 @@ pre {
     <div class="hero section">
       <div class="series">Object-Oriented Design &mdash; Ran Wei</div>
       <h1>Module 9: <em>SOLID Principles</em></h1>
-      <p class="subtitle">Five design principles that make object-oriented systems flexible, maintainable, and resilient to change.</p>
+      <p class="subtitle">Use five design principles to trace how a change in requirements affects the bookshop.</p>
       <div class="hero-chips">
         <span class="chip blue">Prereq: OOD Modules 1–8</span>
-        <span class="chip">Python 3</span>
+        <span class="chip">Python 3.10+</span>
         <span class="chip">SRP</span>
         <span class="chip">OCP</span>
         <span class="chip">LSP</span>
@@ -499,14 +501,14 @@ pre {
 
       <p>Throughout Modules 1&ndash;8 you learned how to model objects, hide data behind clean interfaces, build inheritance hierarchies, leverage polymorphism, compose objects, define contracts, and apply design patterns. These are the <strong>mechanics</strong> of object-oriented design. But mechanics alone do not guarantee good design.</p>
 
-      <p>In the early 2000s, Robert C. Martin (widely known as <strong>Uncle Bob</strong>) collected five principles that had been discussed in the OO community for years and arranged them into the memorable acronym <strong>SOLID</strong>. These principles are not rules to follow blindly &mdash; they are guidelines that, when applied thoughtfully, lead to code that is easier to understand, extend, test, and maintain.</p>
+      <p>The acronym <strong>SOLID</strong> groups five object-oriented design principles popularised by Robert C. Martin. These principles are not rules to follow blindly &mdash; they are guidelines that, when applied thoughtfully, lead to code that is easier to understand, extend, test, and maintain.</p>
 
       <div class="callout info">
         <div class="callout-title">&#x1F4A1; The SOLID Acronym</div>
         <p>SOLID stands for five principles: <strong>S</strong>ingle Responsibility, <strong>O</strong>pen/Closed, <strong>L</strong>iskov Substitution, <strong>I</strong>nterface Segregation, and <strong>D</strong>ependency Inversion. Each one addresses a specific kind of design fragility that appears in real-world codebases as they grow.</p>
       </div>
 
-      <p>The table below gives a quick overview. We will explore each principle in depth in the sections that follow, using examples from our bookshop domain.</p>
+      <p>The English and Chinese versions use complementary examples. This version illustrates dependency inversion with payment gateways, while the Chinese version uses order storage. Each section introduces its own small model. The table below gives a quick overview. We will explore each principle in depth in the sections that follow, using examples from our bookshop domain.</p>
 
       <div class="table-wrap">
       <table>
@@ -623,11 +625,10 @@ pre {
     <span class="kw">if</span> discount_type <span class="op">==</span> <span class="st">"percentage"</span>:
         <span class="kw">return</span> order.total() <span class="op">*</span> <span class="nb">0.9</span>
     <span class="kw">elif</span> discount_type <span class="op">==</span> <span class="st">"fixed"</span>:
-        <span class="kw">return</span> order.total() <span class="op">-</span> <span class="nb">5.00</span>
-    <span class="kw">elif</span> discount_type <span class="op">==</span> <span class="st">"buy2get1"</span>:
-        <span class="cm"># complex logic...</span>
-        <span class="kw">pass</span>
-    <span class="cm"># Every new discount type requires editing this function!</span></pre>
+        <span class="kw">return</span> max(0, order.total() <span class="op">-</span> <span class="nb">5.00</span>)
+    <span class="kw">elif</span> discount_type <span class="op">==</span> <span class="st">"member"</span>:
+        <span class="kw">return</span> order.total() * 0.85
+    <span class="kw">return</span> order.total()</pre>
       </div>
 
       <p>Every time the business invents a new promotion, a developer must open this function, add another branch, and risk breaking the existing ones. This violates OCP.</p>
@@ -675,7 +676,7 @@ pre {
 
       <div class="callout tip">
         <div class="callout-title">&#x2705; Adding New Discounts</div>
-        <p>To add a &ldquo;buy 2 get 1 free&rdquo; discount, you create a new class <code>BulkDiscount(DiscountStrategy)</code> and pass it into <code>Order</code>. You never touch <code>Order</code>, <code>PercentageDiscount</code>, or <code>FixedDiscount</code>. The system is <strong>open</strong> for extension (new subclasses) and <strong>closed</strong> for modification (existing classes stay untouched).</p>
+        <p>For a loyalty discount, pass <code>PercentageDiscount(0.15)</code> to <code>Order</code>. A new total-based rule can supply another strategy. A buy-two-get-one-free offer needs item quantities and prices, which this interface cannot recover from a total.</p>
       </div>
 
       <p>OCP relies heavily on <strong>abstraction</strong> and <strong>polymorphism</strong> &mdash; the very tools you learned in Modules 4 and 6. The principle simply formalises the motivation behind them.</p>
@@ -715,6 +716,9 @@ pre {
 
 
 <span class="kw">class</span> <span class="fn">Square</span>(<span class="fn">Rectangle</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, side):
+        super().__init__(side, side)
+
     <span class="cm"># Override setters so width == height always</span>
     @<span class="fn">Rectangle</span>.width.setter
     <span class="kw">def</span> <span class="fn">width</span>(<span class="kw">self</span>, v):
@@ -739,7 +743,7 @@ pre {
 
       <h3>A Bookshop Example</h3>
 
-      <p>In our bookshop, suppose we have a <code>Product</code> base class with a <code>discount_price</code> method that promises to return a value &le; the original price. A <code>PremiumEdition</code> subclass that returns a <em>higher</em> price (because it adds packaging costs inside <code>discount_price</code>) violates LSP:</p>
+      <p>In our bookshop, suppose we have a <code>Product</code> base class with a <code>discount_price</code> method that promises to return a value &le; the original price. Assume nonnegative prices and a discount fraction from zero to one. A <code>PremiumEdition</code> subclass that returns a <em>higher</em> price (because it adds packaging costs inside <code>discount_price</code>) violates LSP:</p>
 
       <div class="code-wrap">
         <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div>
@@ -794,7 +798,7 @@ pre {
     <span class="kw">def</span> <span class="fn">send_email</span>(<span class="kw">self</span>, to, subject, body): ...</pre>
       </div>
 
-      <p>A search module only needs <code>search</code>, but it is forced to depend on (and potentially stub out) <code>process_payment</code>, <code>generate_report</code>, and <code>send_email</code>. This coupling is unnecessary and makes the codebase harder to evolve.</p>
+      <p>A search client needs only <code>search</code>. Implementing the full service for that client would also require <code>process_payment</code>, <code>generate_report</code>, and <code>send_email</code>. This coupling is unnecessary and makes the codebase harder to evolve.</p>
 
       <h3>Refactored: Thin, Focused Interfaces</h3>
 
@@ -828,7 +832,9 @@ pre {
       <div class="code-wrap">
         <div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div>
         <pre><span class="kw">class</span> <span class="fn">BookstoreService</span>(<span class="fn">Searchable</span>, <span class="fn">CartManager</span>):
-    <span class="cm">"""Implements only the interfaces it genuinely supports."""</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, books):
+        self._books = list(books)
+
     <span class="kw">def</span> <span class="fn">search</span>(<span class="kw">self</span>, query):
         <span class="cm"># full-text search over book catalogue</span>
         <span class="kw">return</span> [b <span class="kw">for</span> b <span class="kw">in</span> <span class="kw">self</span>._books <span class="kw">if</span> query.lower() <span class="kw">in</span> b.title.lower()]
@@ -858,7 +864,7 @@ pre {
         <pre><span class="cm"># BAD: high-level OrderProcessor depends directly on low-level StripeGateway</span>
 <span class="kw">class</span> <span class="fn">StripeGateway</span>:
     <span class="kw">def</span> <span class="fn">charge</span>(<span class="kw">self</span>, amount, token):
-        <span class="cm"># calls Stripe API</span>
+        <span class="cm"># demonstration stub, no network call</span>
         <span class="fn">print</span>(<span class="st">f"Charging </span>{amount}<span class="st"> via Stripe"</span>)
         <span class="kw">return</span> <span class="kw">True</span>
 
@@ -871,7 +877,7 @@ pre {
             order.status <span class="op">=</span> <span class="st">"paid"</span></pre>
       </div>
 
-      <p>Switching to PayPal means rewriting <code>OrderProcessor</code>. Testing requires a live Stripe connection (or complex mocking).</p>
+      <p>Changing the gateway requires editing <code>OrderProcessor</code> or replacing its dependency in a test. The gateways here only print messages. A real adapter would contact the provider.</p>
 
       <h3>Refactored: Depend on Abstractions</h3>
 
@@ -905,6 +911,8 @@ pre {
 
 <span class="cm"># Usage &mdash; the caller decides which gateway to inject</span>
 processor <span class="op">=</span> <span class="fn">OrderProcessor</span>(<span class="fn">StripeGateway</span>())
+<span class="kw">from</span> types <span class="kw">import</span> SimpleNamespace
+my_order = SimpleNamespace(total=lambda: 29.99, status="pending")
 processor.checkout(my_order, <span class="st">"tok_abc123"</span>)</pre>
       </div>
 
@@ -1002,15 +1010,47 @@ processor.checkout(my_order, <span class="st">"tok_abc123"</span>)</pre>
         <span class="kw">self</span>._notifier <span class="op">=</span> notifier
 
     <span class="kw">def</span> <span class="fn">process</span>(<span class="kw">self</span>, order, token):
-        <span class="kw">if</span> <span class="kw">self</span>._gateway.charge(order.total(), token):
+        total = order.total()
+        <span class="kw">if</span> <span class="kw">self</span>._gateway.charge(total, token):
             order.status <span class="op">=</span> <span class="st">"paid"</span>
             <span class="kw">self</span>._notifier.send(
                 order.customer.email,
-                <span class="st">f"Order confirmed! Total: </span>{order.total()}<span class="st">"</span>
+                <span class="st">f"Order confirmed! Total: </span>{total}<span class="st">"</span>
             )</pre>
       </div>
 
-      <p>In the design above: <code>Order</code> has a single responsibility (SRP); discounts are extensible without modification (OCP); every subclass honours its base-class contract (LSP); interfaces are small and focused (ISP); and high-level <code>CheckoutService</code> depends on abstractions (DIP).</p>
+      <h3>Try the checkout twice</h3>
+      <p>A customer buys a digital book priced at 100 with a 15% discount and no delivery charge. What should the gateway receive? What must stay unchanged if it declines the charge? Run this block after the checkout definitions above. Each trial starts from scratch and uses test doubles.</p>
+      <div class="code-wrap">
+        <div class="code-header"><span class="lang">Python</span></div>
+        <pre>from types import SimpleNamespace
+from unittest.mock import create_autospec
+
+for approved in (False, True):
+    gateway = create_autospec(PaymentGateway, instance=True)
+    gateway.charge.return_value = approved
+    notifier = create_autospec(Notifier, instance=True)
+    buyer = SimpleNamespace(email="reader@example.org")
+    item = SimpleNamespace(price=100.0, qty=1)
+    order = Order(buyer, [item], MemberDiscount())
+    CheckoutService(gateway, notifier).process(order, "demo")
+
+    gateway.charge.assert_called_once_with(85.0, "demo")
+    if approved:
+        assert order.status == "paid"
+        notifier.send.assert_called_once()
+        assert notifier.send.call_args.args[0] == buyer.email
+    else:
+        assert order.status == "pending"
+        notifier.send.assert_not_called()</pre>
+      </div>
+      <p>Both attempts request 85. A decline leaves the order pending and sends no message. The <a href="OOD_Module9_SOLID_ZH.html#s7" hreflang="zh-CN">Chinese case study</a> uses a seasonal discount and records successful orders in a repository. It checks the same rule by verifying that a decline saves nothing. Neither test covers a retry after a successful charge. How would you prevent a second charge if sending the confirmation failed?</p>
+      <details>
+        <summary>One way to handle retries</summary>
+        <p>If the gateway supports idempotency keys, reuse the same key for every retry of one payment so the gateway can recognise duplicates. Record the payment outcome and retry the notification separately. If the outcome is uncertain, check with the gateway first.</p>
+      </details>
+
+      <p>Which code should stay the same when a discount changes? Calculating a total and coordinating checkout have separate responsibilities (SRP). The checkout depends on small, focused interfaces (ISP and DIP). If a new discount strategy honours the existing contract (LSP), we can introduce it without changing the checkout flow (OCP). Try <code>NoDiscount()</code> and change the expected amount to 100. Should the rule for sending a message change?</p>
 
       <div class="callout info">
         <div class="callout-title">&#x1F4A1; Don&rsquo;t Over-Engineer</div>
@@ -1066,10 +1106,13 @@ processor.checkout(my_order, <span class="st">"tok_abc123"</span>)</pre>
         </div>
       </div>
 
-      <div class="next-banner">
+      <a class="next-banner" href="../software-engineering/index.html" style="text-decoration:none;color:inherit;display:flex;">
         <div class="icon">&#x1F4DA;</div>
-        <div class="text"><div class="label">Series Complete &mdash; What next?</div><p>Explore advanced patterns, domain-driven design, clean architecture, and test-driven development to take your OOD skills further.</p></div>
-      </div>
+        <div class="text">
+          <div class="label">Continue with Software Engineering</div>
+          <p>Turn the checkout retry rule into a requirement, an acceptance test and a release decision.</p>
+        </div>
+      </a>
     </section>
 
   </main>
@@ -1094,10 +1137,6 @@ const observer = new IntersectionObserver(entries => {
 }, { rootMargin: '-20% 0px -70% 0px' });
 sections.forEach(s => observer.observe(s));
 
-document.addEventListener('click', e => {
-  const dd = document.getElementById('moduleDropdown');
-  if (dd && !dd.contains(e.target)) dd.classList.remove('open');
-});
 </script>
 <footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">
   <p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">CC BY 4.0</a></p>

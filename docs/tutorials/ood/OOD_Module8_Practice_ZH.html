@@ -77,7 +77,7 @@ body {
 #topbar .crumb { color: var(--slate); font-size: 0.85rem; font-weight: 500; }
 #topbar .module-dropdown { margin-left: auto; position: relative; }
 #topbar .module-dropdown .badge { background: var(--sky-light); color: var(--blue); font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.65rem 0.2rem 0.8rem; border-radius: 999px; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 0.3rem; border: none; font-family: inherit; }
-#topbar .module-dropdown .badge::after { content: '25BE'; font-size: 0.7rem; }
+#topbar .module-dropdown .badge::after { content: '\25BE'; font-size: 0.7rem; }
 #topbar .module-dropdown .dropdown-menu { display: none; position: absolute; top: calc(100% + 6px); right: 0; background: var(--white); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); min-width: 220px; padding: 0.4rem; z-index: 200; }
 #topbar .module-dropdown.open .dropdown-menu { display: block; }
 #topbar .module-dropdown .dropdown-menu a { display: block; padding: 0.5rem 0.75rem; border-radius: 7px; font-size: 0.82rem; font-weight: 500; color: var(--slate); text-decoration: none; transition: var(--transition); }
@@ -447,14 +447,16 @@ pre {
 .section:nth-child(8) { animation-delay: 0.4s; }
 </style>
 <link rel="stylesheet" href="../lesson-layout.css">
+<link rel="stylesheet" href="course.css">
+<script src="navigation.js" defer></script>
 </head><body>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a>
   <span class="sep">/</span><a href="index_ZH.html" class="crumb" style="text-decoration:none;">面向对象设计</a><span class="sep">/</span><span class="crumb">第八模块</span>
   <div class="module-dropdown" id="moduleDropdown">
-    <button class="badge" onclick="this.parentElement.classList.toggle('open')">第 8 / 9 模块</button>
-    <div class="dropdown-menu">
+    <button type="button" class="badge" aria-expanded="false" aria-controls="moduleLinks">第 8 / 9 模块</button>
+    <div class="dropdown-menu" id="moduleLinks">
       <a href="OOD_Module1_Objects_Classes_ZH.html">1 &mdash; 对象与类</a>
       <a href="OOD_Module2_Encapsulation_ZH.html">2 &mdash; 封装</a>
       <a href="OOD_Module3_Inheritance_ZH.html">3 &mdash; 继承与层次结构</a>
@@ -473,7 +475,7 @@ pre {
     <div class="sidebar-label">目录</div>
     <nav><a href="#s1" class="nav-link"><span class="num">1</span> SOLID原则</a><a href="#s2" class="nav-link"><span class="num">2</span> 完整领域模型</a><a href="#s3" class="nav-link"><span class="num">3</span> 重构反模式</a><a href="#s4" class="nav-link"><span class="num">4</span> 测试OOD代码</a><a href="#s5" class="nav-link"><span class="num">5</span> 系列回顾</a><a href="#s6" class="nav-link"><span class="num">6</span> 总结</a></nav>
     <div class="meta">
-      <div>语言 <span>Python 3</span></div>
+      <div>语言 <span>Python 3.10+</span></div>
       <div>记法 <span>UML 2.5</span></div>
       <div>预备知识 <span>OOD 第七模块</span></div>
     </div>
@@ -483,7 +485,7 @@ pre {
       <div class="series">面向对象设计 &mdash; Ran Wei</div>
       <h1>第八模块：<em>OOD实践</em></h1>
       <p class="subtitle">SOLID原则、完整领域模型、重构反模式与测试策略——融会贯通。</p>
-      <div class="hero-chips"><span class="chip blue">预备知识: OOD 第七模块</span><span class="chip">Python 3</span><span class="chip">UML 2.5</span><span class="chip">SysML v2</span></div>
+      <div class="hero-chips"><span class="chip blue">预备知识: OOD 第七模块</span><span class="chip">Python 3.10+</span><span class="chip">UML 2.5</span><span class="chip">SysML v2</span></div>
     </div>
 <section class="section" id="s1"><div class="section-header"><div class="num-badge">1</div><h2>SOLID原则</h2></div><div class="callout warning" style="border-left-color:#ea580c;background:#fff7ed"><div class="callout-title" style="color:#ea580c">&#x1F3E0; 生活类比</div>想象建筑一栋大楼：结构工程师、电气工程师和管道工各司其职（SRP）。新功能通过添加模块实现，不拆改现有结构（OCP）。标准接口确保任何符合标准的设备都能接入（LSP、ISP、DIP）。</div><p>SOLID是五个原则的助记符，综合应用后能产生易于理解、扩展和测试的代码：</p><figure class="figure"><svg style="max-width:900px;width:100%;display:block;margin:0 auto" width="100%"
  viewBox="45.00 30.00 1386.00 1091.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -526,15 +528,20 @@ pre {
 <text xml:space="preserve" text-anchor="start" x="21.6" y="-18.3" font-family="Courier New" font-size="13.00">Order depends on Book (not DigitalBook). PricingStrategy (not StandardPricing).</text>
 </g>
 </g>
-</svg><figcaption><strong>图2</strong> &mdash; 五大SOLID原则及其在书店领域中的应用。</figcaption></figure><h3>S &mdash; 单一职责原则</h3><p>一个类应该只有一个改变的理由。Book处理数据和验证，Order处理生命周期，Payment处理交易。每个类只因自己的原因而改变。</p><div class="callout warning"><div class="callout-title">&#x26a0;&#xfe0f; 注意</div>违反示例：一个GodBook类既保存数据又处理支付又管理库存又发送邮件。修改邮件格式需要触碰图书数据逻辑——不相关的关注点被耦合在一起。</div><h3>O &mdash; 开放/封闭原则</h3><p>对扩展开放，对修改封闭。添加AudioBook只需新建子类——现有代码无需修改：</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>class AudioBook(Book):
+</svg><figcaption><strong>图1</strong> &mdash; 五大SOLID原则及其在书店领域中的应用。</figcaption></figure><h3>S &mdash; 单一职责原则</h3><p>一个类应该只有一个改变的理由。Book处理数据和验证，Order处理生命周期，Payment处理交易。每个类只因自己的原因而改变。</p><div class="callout warning"><div class="callout-title">&#x26a0;&#xfe0f; 注意</div>违反示例：一个GodBook类既保存数据又处理支付又管理库存又发送邮件。修改邮件格式需要触碰图书数据逻辑——不相关的关注点被耦合在一起。</div><h3>O &mdash; 开放/封闭原则</h3><p>对扩展开放，对修改封闭。新增 AudioBook 可以沿用原来的显示循环。若要从记录创建有声书，模块 7 的简单工厂还需增加 audio 分支。</p><p>使用 Python 3.10 或以上版本和模块 3、7 的类。为了实现模块 6 的折扣契约，请在定义子类之前将下面的方法放入模块 3 的 <code>Book</code> 类，替换已有的同名方法。</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>    def apply_discount(self, percentage):
+        if not 0 &lt;= percentage &lt;= 100:
+            raise ValueError("Discount must be 0–100")
+        self.price = round(self.price * (1 - percentage / 100), 2)
+        self._discount = percentage
+
+    def get_discount_rate(self):
+        return getattr(self, "_discount", 0)</pre></div><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>class AudioBook(Book):
     def __init__(self, isbn, title, author, price, narrator, duration_hrs):
         super().__init__(isbn, title, author, price)
         self.narrator=narrator; self.duration_hrs=duration_hrs
 
-    def get_details(self) -> str:
-        return f"{self.title} 作者：{self.author} | 有声书（{self.duration_hrs}小时）£{self.price:.2f}"
-
-# 无需修改：Inventory、ShoppingCart、BookFactory（只需添加"audio"分支）</pre></div><h3>L &mdash; 里氏替换原则</h3><p>子类型必须在父类型期望的任何地方都能正确工作：</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>def apply_sale(books: list[Book], pct: float) -> None:
+    def get_details(self) -&gt; str:
+        return f"{self.title} 作者：{self.author} | 有声书（{self.duration_hrs}小时）£{self.price:.2f}"</pre></div><h3>L &mdash; 里氏替换原则</h3><p>子类型必须在父类型期望的任何地方都能正确工作：</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>def apply_sale(books: list[Book], pct: float) -> None:
     for b in books:
         b.apply_discount(pct)          # 契约：按pct降价
         assert b.price >= 0             # 不变量：价格非负
@@ -542,14 +549,22 @@ pre {
 
 # DigitalBook  通过：履行所有Book契约
 # PhysicalBook 通过：履行所有Book契约
-# 忽略apply_discount()的BadBook 违反LSP</pre></div><h3>I &mdash; 接口隔离原则</h3><p>优先使用多个小接口而非一个大接口。我们有Payable（2个方法）、Discountable（2个方法）、Serialisable（2个方法），而非一个含20个方法的IBook接口。支付处理器只依赖Payable。</p><h3>D &mdash; 依赖倒置原则</h3><p>依赖抽象，而非具体实现。通过构造函数注入依赖：</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>class Order:
+# 忽略apply_discount()的BadBook 违反LSP</pre></div><h3>I &mdash; 接口隔离原则</h3><p>优先使用多个小接口而非一个大接口。我们有Payable（2个方法）、Discountable（2个方法）、Serialisable（2个方法），而非一个含20个方法的IBook接口。支付处理器只依赖Payable。</p><h3>D &mdash; 依赖倒置原则</h3><p>依赖抽象，而非具体实现。通过构造函数注入依赖：</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>from typing import Protocol
+
+class StockLookup(Protocol):
+    def get_book(self, isbn: str) -&gt; Book: ...
+
+class Order:
     def __init__(self, order_id, customer,
-                 pricing: PricingStrategy | None = None,
-                 inventory: Inventory | None = None):
-        self._pricing   = pricing   or StandardPricing()
-        self._inventory = inventory or Inventory.get_instance()
-        # Order依赖PricingStrategy（抽象），而非StandardPricing（具体）
-        # 测试中：注入MockPricing()和InMemoryInventory()</pre></div></section>
+                 pricing: PricingStrategy, inventory: StockLookup):
+        self.order_id, self.customer = order_id, customer
+        self._pricing = pricing
+        self._inventory = inventory
+
+    def quote(self, isbn):
+        return self._pricing.calculate(self._inventory.get_book(isbn).price)
+
+order = Order("O-001", "Sam", StandardPricing(), Inventory.get_instance())</pre></div></section>
 <section class="section" id="s2"><div class="section-header"><div class="num-badge">2</div><h2>完整领域模型</h2></div><p>八个模块集成为一个连贯的模型：</p><figure class="figure"><svg style="max-width:900px;width:100%;display:block;margin:0 auto" width="100%"
  viewBox="45.00 30.00 2637.00 939.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="design-graph0" class="graph" transform="scale(2.08333 2.08333) rotate(0) translate(25.6 446.9)">
@@ -725,47 +740,63 @@ pre {
 <text xml:space="preserve" text-anchor="middle" x="1027.42" y="-124.5" font-family="Courier New" font-size="10.00">extends</text>
 </g>
 </g>
-</svg><figcaption><strong>图1</strong> &mdash; 完整书店领域模型：继承层次（Book、Customer）、组合（Order&#x25c6;OrderItem、Order&#x25c6;Payment）、聚合（Cart&#x25c7;Book、Inventory&#x25c7;Book）、接口（Payable、Discountable、Serialisable）、观察者和策略模式，所有内容在一个模型中可见。</figcaption></figure><p>从上到下阅读模型：<strong>Book</strong>是抽象核心。DigitalBook和PhysicalBook专态化它。Customer和PremiumCustomer构成第二个层次。ShoppingCart聚合Books。Order组合OrderItem和Payment（后者实现Payable）。Inventory聚合Books并通知StockObserver。Order使用PricingStrategy。</p></section>
-<section class="section" id="s3"><div class="section-header"><div class="num-badge">3</div><h2>重构反模式</h2></div><div class="table-wrap"><table><thead><tr><th>反模式</th><th>症状</th><th>重构方法</th></tr></thead><tbody><tr><td><strong style="color:#dc2626">上帝类</strong></td><td>一个类有50+方法，跨越多个关注点。</td><td>按职责提取为独立类（SRP）。</td></tr><tr><td><strong style="color:#dc2626">基本类型偏执</strong></td><td>ISBN作为原始str散布各处；价格作为无验证的float。</td><td>引入值对象：ISBN(str)、Money(float, currency)。</td></tr><tr><td><strong style="color:#dc2626">霰弹枪手术</strong></td><td>添加一个功能需要修改10个不同的类。</td><td>将相关行为移入一个类（OCP、DIP）。</td></tr><tr><td><strong style="color:#dc2626">特性依恋</strong></td><td>Order中的方法不断调用Customer的方法。</td><td>将方法移至Customer（SRP）。</td></tr><tr><td><strong style="color:#dc2626">魔法if/elif链</strong></td><td><code>if book_type=="digital"... elif =="physical"...</code></td><td>用多态或工厂方法替换（OCP）。</td></tr></tbody></table></div></section>
-<section class="section" id="s4"><div class="section-header"><div class="num-badge">4</div><h2>测试OOD代码</h2></div><p>单元测试、契约测试（LSP强制）和带模拟观察者的集成测试：</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>import pytest; from unittest.mock import MagicMock
+</svg><figcaption><strong>图2</strong> &mdash; 完整书店领域模型：继承层次（Book、Customer）、组合（Order&#x25c6;OrderItem、Order&#x25c6;Payment）、聚合（Cart&#x25c7;Book、Inventory&#x25c7;Book）、接口（Payable、Discountable、Serialisable）、观察者和策略模式，所有内容在一个模型中可见。</figcaption></figure><p>从上到下阅读模型：<strong>Book</strong>是抽象核心。DigitalBook 和 PhysicalBook 是它的子类。Customer和PremiumCustomer构成第二个层次。ShoppingCart聚合Books。Order组合OrderItem和Payment（后者实现Payable）。Inventory聚合Books并通知StockObserver。Order使用PricingStrategy。</p></section>
+<section class="section" id="s3"><div class="section-header"><div class="num-badge">3</div><h2>重构反模式</h2></div><div class="table-wrap"><table><thead><tr><th>反模式</th><th>症状</th><th>重构方法</th></tr></thead><tbody><tr><td><strong style="color:#dc2626">上帝类</strong></td><td>一个类有50+方法，跨越多个关注点。</td><td>按职责提取为独立类（SRP）。</td></tr><tr><td><strong style="color:#dc2626">基本类型偏执</strong></td><td>ISBN作为原始str散布各处；价格作为无验证的float。</td><td>引入值对象：ISBN(str)、Money(amount, currency)。</td></tr><tr><td><strong style="color:#dc2626">霰弹枪手术</strong></td><td>添加一个功能需要修改10个不同的类。</td><td>将相关行为移入一个类（OCP、DIP）。</td></tr><tr><td><strong style="color:#dc2626">特性依恋</strong></td><td>Order中的方法不断调用Customer的方法。</td><td>将方法移至Customer（SRP）。</td></tr><tr><td><strong style="color:#dc2626">魔法if/elif链</strong></td><td><code>if book_type=="digital"... elif =="physical"...</code></td><td>用多态或工厂方法替换（OCP）。</td></tr></tbody></table></div></section>
+<section class="section" id="s4"><div class="section-header"><div class="num-badge">4</div><h2>测试OOD代码</h2></div><p>将上述定义和测试保存在同一个 Python 文件中，开启断言运行。标准库测试运行器会检查两种图书。观察者测试会临时替换共享目录和订阅列表，退出时恢复两者。</p><div class="code-wrap"><div class="code-header"><div class="dots"><span></span><span></span><span></span></div><span class="lang">Python</span></div><pre>from unittest import TestCase, main
+from unittest.mock import MagicMock, patch
 
-# 单元测试：隔离测试单个类
-class TestBook:
-    def setup_method(self):
-        self.book=DigitalBook("978","清洁代码","Martin",29.99,"PDF",5.2,"url")
+# 单元测试：单独测试一个类
+class TestBook(TestCase):
+    def setUp(self):
+        self.book = DigitalBook("978","Clean Code","Martin",29.99,"PDF",5.2,"url")
 
     def test_apply_discount(self):
         self.book.apply_discount(10)
-        assert self.book.price == pytest.approx(26.99)
+        self.assertAlmostEqual(self.book.price, 26.99)
+        self.assertEqual(self.book.get_discount_rate(), 10)
 
     def test_discount_out_of_range(self):
-        with pytest.raises(ValueError): self.book.apply_discount(150)
+        with self.assertRaises(ValueError): self.book.apply_discount(150)
 
-# 契约测试：任何Book实现都必须通过
+# 契约测试混入类：所有 Book 实现都应通过以下测试
 class BookContractTests:
-    book: Book  # 子类的setup_method中设置
+    book: Book   # 在子类的 setUp 中设置
 
-    def test_get_details_non_empty(self): assert len(self.book.get_details()) > 0
-    def test_price_non_negative(self): assert self.book.price >= 0
+    def test_get_details_non_empty(self):
+        self.assertTrue(self.book.get_details())
+
+    def test_price_non_negative(self):
+        self.assertGreaterEqual(self.book.price, 0)
+
     def test_apply_discount_contract(self):
         old = self.book.price
         self.book.apply_discount(20)
-        assert self.book.price == pytest.approx(old * 0.8)
+        self.assertAlmostEqual(self.book.price, round(old * 0.8, 2))
 
-class TestDigitalContracts(BookContractTests):
-    def setup_method(self): self.book=DigitalBook("978","T","A",30.0,"EPUB",3.0,"url")
+class TestDigitalBookContracts(BookContractTests, TestCase):
+    def setUp(self):
+        self.book = DigitalBook("978","T","A",30.0,"EPUB",3.0,"url")
 
-# 集成测试（带模拟观察者）
-class TestInventoryObserver:
+class TestPhysicalBookContracts(BookContractTests, TestCase):
+    def setUp(self):
+        self.book = PhysicalBook("978","T","A",30.0,5,500,"A4","WH1")
+
+# 使用模拟观察者的集成测试
+class TestInventoryObserver(TestCase):
     def test_notifies_on_stock_change(self):
-        inv=Inventory(); inv._observers.clear()
-        observer=MagicMock(); inv.subscribe(observer)
-        book=DigitalBook("978","清洁代码","Martin",29.99,"PDF",5.2,"url")
-        book.stock=10; inv.add_book(book)
-        inv.update_stock("978", -3)
-        observer.on_stock_change.assert_called_once_with("978", 7)</pre></div><div class="callout tip"><div class="callout-title">&#x1f4a1; 契约测试 = LSP强制</div>BookContractTests混入是LSP的直接机械化强制：如果每种Book实现都通过同一契约测试套件，它们就是安全可替换的。为每个新Book子类的测试添加此混入。</div></section>
+        inv = Inventory()
+        with patch.object(inv, "_catalogue", {}), patch.object(inv, "_observers", []):
+            observer = MagicMock()
+            inv.subscribe(observer)
+            book = PhysicalBook("978","Patterns","Lee",29.99,10,500,"A4","WH1")
+            inv.add_book(book)
+            inv.update_stock("978", -3)
+            observer.on_stock_change.assert_called_once_with("978", 7)
+
+if __name__ == "__main__":
+    main()</pre></div><div class="callout tip"><div class="callout-title">&#x1f4a1; 检验可替换性</div>BookContractTests 能发现测试用例覆盖范围内的契约违规。通过测试可以为可替换性提供证据。应补充边界用例，并对每个新子类型执行契约测试。</div></section>
 <section class="section" id="s5"><div class="section-header"><div class="num-badge">5</div><h2>系列回顾</h2></div><p>八个模块中你构建了什么：</p><div class="table-wrap"><table><thead><tr><th>模块</th><th>概念</th><th>应用对象</th></tr></thead><tbody><tr><td>1</td><td>对象与类</td><td>Book, Customer, ShoppingCart</td></tr><tr><td>2</td><td>封装</td><td>私有属性、@property、验证</td></tr><tr><td>3</td><td>继承</td><td>DigitalBook, PhysicalBook, PremiumCustomer</td></tr><tr><td>4</td><td>多态</td><td>get_details()、魔法方法、鸭子类型</td></tr><tr><td>5</td><td>组合与聚合</td><td>Order&#x25c6;OrderItem, Cart&#x25c7;Book</td></tr><tr><td>6</td><td>接口与契约</td><td>Payable, Discountable, Protocol</td></tr><tr><td>7</td><td>设计模式</td><td>工厂、单例、观察者、策略</td></tr><tr><td>8</td><td>SOLID与实践</td><td>完整集成、测试、重构</td></tr></tbody></table></div><div class="callout info"><div class="callout-title">&#x2139;&#xfe0f; 后续学习方向</div>自然的后续主题：Inventory的并发与线程安全、通过Repository模式实现持久化、在领域上层设计REST API，以及使用mypy/Pyright进行高级静态分析。</div></section>
-<section class="section" id="s6"><div class="section-header"><div class="num-badge">6</div><h2>总结</h2></div><div class="summary-grid"><div class="summary-card"><div class="sk">SRP</div><p>每个类只有一个改变的理由。将相关行为分组；分离不相关的关注点。</p></div><div class="summary-card"><div class="sk">OCP</div><p>通过添加新类来扩展，而非修改现有类。多态和策略是主要机制。</p></div><div class="summary-card"><div class="sk">LSP</div><p>每个子类型必须履行父类契约。契约测试在机械层面强制执行这一点。</p></div><div class="summary-card"><div class="sk">ISP</div><p>优先使用多个小接口。客户端只依赖它们使用的方法。</p></div><div class="summary-card"><div class="sk">DIP</div><p>依赖抽象。通过构造函数注入。支持用模拟实现进行测试。</p></div><div class="summary-card"><div class="sk">契约测试</div><p>BookContractTests混入是LSP的直接机械化强制执行。</p></div></div></section>
+<section class="section" id="s6"><div class="section-header"><div class="num-badge">6</div><h2>总结</h2></div><div class="summary-grid"><div class="summary-card"><div class="sk">SRP</div><p>每个类只有一个改变的理由。将相关行为分组；分离不相关的关注点。</p></div><div class="summary-card"><div class="sk">OCP</div><p>利用多态扩展行为，同时保持调用方的稳定代码不变。</p></div><div class="summary-card"><div class="sk">LSP</div><p>每个子类型必须履行父类契约。契约测试检查所选用例。</p></div><div class="summary-card"><div class="sk">ISP</div><p>优先使用多个小接口。客户端只依赖它们使用的方法。</p></div><div class="summary-card"><div class="sk">DIP</div><p>依赖抽象。通过构造函数注入。支持用模拟实现进行测试。</p></div><div class="summary-card"><div class="sk">契约测试</div><p>复用 BookContractTests，对各实现检验相同的契约。</p></div></div></section>
 
     <a href="OOD_Module9_SOLID_ZH.html" class="next-banner" style="text-decoration:none;color:inherit;display:flex;">
       <div class="icon">&#x1F3AF;</div>
@@ -799,10 +830,6 @@ secs.forEach(function(s){obs.observe(s);});
 </script>
 
 <script>
-document.addEventListener('click', e => {
-  const dd = document.getElementById('moduleDropdown');
-  if (dd && !dd.contains(e.target)) dd.classList.remove('open');
-});
 </script>
 
 <footer style="margin-top:3rem;padding:1.5rem;text-align:center;font-size:0.85rem;color:#94a3b8;border-top:1px solid #e2e8f0">

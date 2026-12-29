@@ -80,7 +80,7 @@ body { background: var(--bg); color: var(--navy); font-family: var(--font-body);
 /* ── card grid ── */
 .index-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
   gap: 1.25rem; padding: 3rem 2rem;
   max-width: 1100px; margin: 0 auto;
 }
@@ -140,6 +140,7 @@ footer {
 /* ── responsive ── */
 @media (max-width: 600px) {
   .index-hero { padding: 3rem 1.25rem 2rem; }
+  .site-nav { padding-inline: .8rem; gap: .45rem; }
   .index-grid { padding: 2rem 1.25rem; }
   .index-hero h1 { font-size: 2rem; }
 }
@@ -150,22 +151,23 @@ footer {
 <nav class="site-nav">
   <a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a>
   <span class="nav-sep">/</span>
-  <a class="nav-crumb" href="index.html">OOD Series</a>
+  <a class="nav-crumb" href="../computer-science/">Computer Science</a>
   <a class="nav-crumb" style="margin-inline-start:auto" href="index_ZH.html" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav>
 <div class="index-hero">
   <h1><em>Object-Oriented</em> Design</h1>
-  <p class="lead">Nine modules covering classes, encapsulation, inheritance, polymorphism, composition, interfaces, design patterns, and SOLID principles — with Python and UML.</p>
+  <p class="lead">Two branches sell the same book. One changes its price. What should happen to the other branch’s listing? Start with <a href="OOD_Module1_Objects_Classes.html#s5">object identity</a>, then follow the shop through its first order and checkout.</p>
+  <p class="lead">You’ll need basic Python. Work through Modules 1–4 to model the catalogue, 5–7 to design the checkout and 8–9 to test and refactor it. Keep the <a href="OOD_Module3_Inheritance_EN.html">book hierarchy in Module 3</a> handy for the factory example. Then try <a href="../software-engineering/index.html">Software Engineering</a> or return to the <a href="../computer-science/study-path/">Computer Science study path</a>.</p>
   <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem">
     <span class="tag tag-module">OOD</span>
-    <span class="tag tag-theme">Python 3 · UML 2.5</span>
+    <span class="tag tag-theme">Python 3.10+ · UML 2.5</span>
     <span class="tag tag-time">9 modules · EN / 中文</span>
   </div>
 </div>
 <div class="index-grid"><a class="module-card" href="OOD_Module1_Objects_Classes.html">
   <div class="card-num">Module 01</div>
   <div class="card-title">Objects &amp; Classes</div>
-  <div class="card-desc">Classes, objects, attributes, methods, and constructors — building your first domain model.</div>
+  <div class="card-desc">Create book records and distinguish equality, identity and shared references.</div>
   <div class="card-footer">
     <span class="card-theme theme-foundations">Foundations</span>
     <span class="card-lang">EN · 中文</span>
@@ -173,7 +175,7 @@ footer {
 </a><a class="module-card" href="OOD_Module2_Encapsulation_EN.html">
   <div class="card-num">Module 02</div>
   <div class="card-title">Encapsulation</div>
-  <div class="card-desc">Access modifiers, @property, invariants, and designing clean public interfaces.</div>
+  <div class="card-desc">Protect invariants with a public interface, access conventions and @property.</div>
   <div class="card-footer">
     <span class="card-theme theme-core">Core Concepts</span>
     <span class="card-lang">EN · 中文</span>
@@ -213,7 +215,7 @@ footer {
 </a><a class="module-card" href="OOD_Module7_Patterns_EN.html">
   <div class="card-num">Module 07</div>
   <div class="card-title">Design Patterns</div>
-  <div class="card-desc">Strategy, Observer, Factory, and other classic patterns for flexible object-oriented systems.</div>
+  <div class="card-desc">Compare a simple factory with Factory Method, then use Singleton, Observer and Strategy.</div>
   <div class="card-footer">
     <span class="card-theme theme-patterns">Abstractions</span>
     <span class="card-lang">EN · 中文</span>
@@ -221,7 +223,7 @@ footer {
 </a><a class="module-card" href="OOD_Module8_Practice_EN.html">
   <div class="card-num">Module 08</div>
   <div class="card-title">OOD in Practice</div>
-  <div class="card-desc">End-to-end domain modelling, refactoring, and applying OOD principles to real-world systems.</div>
+  <div class="card-desc">Test a bookshop checkout and refactor the design using SOLID.</div>
   <div class="card-footer">
     <span class="card-theme theme-practice">Practice</span>
     <span class="card-lang">EN · 中文</span>
