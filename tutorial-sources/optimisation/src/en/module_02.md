@@ -81,6 +81,10 @@ for last in (1, 2):
 For the doubled last weight, any point between 2 and 10 balances two visits on each side in the open interval. The endpoints satisfy the same weak inequalities. The entire closed interval is optimal, including the noninteger points absent from the printout.
 :::
 
+::: widget name=median
+Keep one visit at position 2. The dashed line uses the supporting slope closest to zero at the proposed point. First keep the default weights and move the point along the flat section. Then add another visit at 10. Which endpoint remains optimal? Can you change the weights to make the whole segment from 0 to 2 optimal?
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise Repeated demand {#ex-2-1} ★

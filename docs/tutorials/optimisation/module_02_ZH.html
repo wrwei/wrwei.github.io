@@ -4,7 +4,7 @@
   <meta name="description" content="一条直街上的服务点应设在哪里？改变距离的计费方式，观察最优位置如何从均值变为中位数，再证明折点处的判据。">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
   <body data-series="optimisation" data-lessons="8" data-lesson="2">
   <div id="progress-bar"></div>
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
@@ -78,6 +78,9 @@ for last in (1, 2):
 2 10 18 (0, 4) True</code></pre></div>
 <p>最后一所房屋权重加倍后，在 2 到 10 的开区间内，任一点左右各有两次访问。两个端点也满足相同的非严格不等式。整个闭区间都是最优的，包括输出中未列出的非整数点。</p>
 </div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="median"></div><div class="widget-caption">
+<p>位置 2 的访问次数固定为一次。虚线取候选点处绝对值最小的次梯度作为斜率。先保持默认权重，在平坦段上移动候选点。再给位置 10 增加一次访问。哪个端点仍然最优？如何改变权重使从 0 到 2 的整段都最优？</p>
+</div></div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
 <div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">重复需求</span></div>
@@ -108,5 +111,5 @@ for last in (1, 2):
 </div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">投影与分离超平面</span></a>
   <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">线性规划与单纯形法</span></a></nav></main></div>
   <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
-  <script src="assets/tutorial.js" defer></script>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
   </body></html>

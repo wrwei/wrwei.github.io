@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 export function checkFoundations(load, lang) {
   discrete(load, lang)
   numbers(load, lang)
+  optimisation(load, lang)
   const seats=load('mathematical-proof','seats',lang)
   const stations=load('mathematical-proof','stations',lang)
   const yn=value=>value?(lang==='en'?'Yes':'是'):(lang==='en'?'No':'否')
@@ -90,5 +91,41 @@ function numbers(load, lang) {
     assert.equal(b%2,0)
     for (let d=2;d<=a;d++) assert.ok(a%d || b%d)
     assert.deepEqual([a*g,b*g].sort(), [k*(m*m-n*n),k*2*m*n].sort())
+  }
+}
+
+function optimisation(load, lang) {
+  const median=load('optimisation','median',lang)
+  const grid=Array.from({length:25},(_,i)=>i/2-1)
+  for (let a=1;a<=4;a++) for (let b=1;b<=4;b++) {
+    const cost=x=>a*Math.abs(x)+Math.abs(x-2)+b*Math.abs(x-10)
+    const least=Math.min(...grid.map(cost)), opt=grid.filter(x=>cost(x)===least)
+    // Linear between consecutive houses, so the half-step samples include every corner.
+    const solution=opt.length===1?String(opt[0]):'['+opt[0]+', '+opt.at(-1)+']'
+    for (const x of grid) {
+      const left=(cost(x)-cost(x-0.25))*4, right=(cost(x+0.25)-cost(x))*4
+      const [v,range,g,answer]=median({a,b,x})
+      assert.equal(+v,cost(x))
+      assert.equal(range,'['+left+', '+right+']')
+      assert.equal(answer,solution)
+      assert.equal(+g===0,least===+v)
+      for (const z of grid) assert.ok(cost(z)>=+v+g*(z-x))
+    }
+  }
+  const transport=load('optimisation','transport',lang)
+  for (let q=0;q<=7;q+=0.25) {
+    // Enumerate the quarter-tonne grid. All corners have integer coordinates.
+    let best=Infinity
+    for (let a=0;a<=3;a+=0.25) for (let b=0;b<=4;b+=0.25) {
+      const c=5-a-b
+      if (c>=0) best=Math.min(best,32-3*a+b+(q-1)*c)
+    }
+    for (let c=0;c<=2;c+=0.25) {
+      const [v,bound,gap,answer]=transport({q,c})
+      assert.equal(+v,25+(q-2)*c)
+      assert.equal(+bound,best)
+      assert.equal(+gap,+v-best)
+      assert.equal(answer==='[0, 2]' || Number(answer)===c, +gap===0)
+    }
   }
 }

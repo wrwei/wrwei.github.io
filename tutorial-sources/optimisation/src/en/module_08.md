@@ -101,6 +101,12 @@ for q in (7, 2, 1):
 At the tie there are infinitely many real solutions, even though only three integer solutions appear. In your report include the balance checks, a price vector for each regime and one fractional plan at the switch. Explain why the optimal value is continuous even though its slope jumps.
 :::
 
+::: widget name=transport
+Keep $a=3$ and vary $c$, so that $b=2-c$. The bars display the two shipments to each shop. Try $q=1.75,2,2.25$ and find a plan with zero gap at each price.
+
+The controls explore one line of feasible plans. Why does the certificate still apply to plans with $a<3$? For $0\le q\le2$ substitute $u=(0,1-q)$ and $v=(2,2+q,q)$ into all six inequalities. Verify that the two possibly positive slacks are $2+q$ on South to A and $2-q$ on North to B. For $q>2$ use the original prices.
+:::
+
 ## Exercises {#exercises}
 
 :::: exercise A fractional plan {#ex-8-1} ★
