@@ -52,7 +52,7 @@
 <p>三项需求都有计划中的测试。只有两项有执行记录，而失败记录也算执行。未关联的 T4 可能揭示一项遗漏需求，也可能是过时的程序。删除前应先问作者。</p>
 <span class="section-anchor" id="impact"></span>
 <div class="section-header"><span class="section-num">2</span><h2>沿受影响的链接追查</h2></div>
-<p>按变更可能传播的方向画箭头。除细化与验证链外，还要纳入设计依赖 D1，即从 R1 导出的超时设置。T3 检查的是 R3，却也依赖该设置。应把依赖链接与覆盖链接分开，避免把 T3 算成对 R1 的第二项直接检查。</p>
+<p>按变更可能传播的方向画箭头。除细化与验证链外，还要纳入设计依赖 D1，即从 R1 导出的超时设置。原设计从 2,000 毫秒预算中为显示预留 200 毫秒，留给决策的时间为 1,800 毫秒。若按提案把总限值改为 1,800 毫秒并保留相同的显示预算，D1 就要改为 1,600 毫秒。T3 检查的是 R3，却也依赖该设置。应把依赖链接与覆盖链接分开，避免把 T3 算成对 R1 的第二项直接检查。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">检查追溯表并遍历依赖</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="checks = {'R1': {'T1'}, 'R2': {'T2'}, 'R3': {'T3'}}
 tests = {'T1', 'T2', 'T3', 'T4'}

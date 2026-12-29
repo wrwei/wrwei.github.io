@@ -25,24 +25,36 @@
 <p>报警时，C 的期望成本为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>35</mn><mo>+</mo><mn>6</mn><mo stretchy="false">(</mo><mn>0.75</mn><mo stretchy="false">)</mo><mo>=</mo><mn>39.5</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">35+6(0.75)=39.5\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">35</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">6</span><span class="mopen">(</span><span class="mord">0.75</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">39.5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>略低于 B。未报警时，A 的期望成本为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>24</mn><mi mathvariant="normal">/</mi><mn>6</mn><mo>=</mo><mn>34</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">30+24/6=34\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">24/6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">34</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>因此胜出。以下计算直接用联合概率乘成本，因为同一分支内各选项的条件期望分母相同且为正。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">计算按信号下单的成本</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="cost = {'A': (30,54), 'B': (40,40), 'C': (35,41)}
+branches = {'+': (10,30), '-': (50,10)}
+ordinary, busy = map(sum, zip(*branches.values()))
+n = ordinary + busy
+fixed = min(ordinary*a + busy*b for a,b in cost.values())
 total = 0
-for signal, (low, high) in {'+': (10,30), '-': (50,10)}.items():
+for signal, (low, high) in branches.items():
+    assert min(low, high) &gt;= 0 and low + high &gt; 0
     weighted = {k: low*a + high*b for k,(a,b) in cost.items()}
     choice = min(weighted, key=weighted.get)
     total += weighted[choice]
     print(signal, choice, weighted[choice]/(low+high))
-print(total/100, (3740-total)/100)">复制</button></div><pre class="pycode-body"><code>cost = {<span class="py-str">'A'</span>: (<span class="py-num">30</span>,<span class="py-num">54</span>), <span class="py-str">'B'</span>: (<span class="py-num">40</span>,<span class="py-num">40</span>), <span class="py-str">'C'</span>: (<span class="py-num">35</span>,<span class="py-num">41</span>)}
+assert total &lt;= fixed
+print(total/n, (fixed-total)/n)">复制</button></div><pre class="pycode-body"><code>cost = {<span class="py-str">'A'</span>: (<span class="py-num">30</span>,<span class="py-num">54</span>), <span class="py-str">'B'</span>: (<span class="py-num">40</span>,<span class="py-num">40</span>), <span class="py-str">'C'</span>: (<span class="py-num">35</span>,<span class="py-num">41</span>)}
+branches = {<span class="py-str">'+'</span>: (<span class="py-num">10</span>,<span class="py-num">30</span>), <span class="py-str">'-'</span>: (<span class="py-num">50</span>,<span class="py-num">10</span>)}
+ordinary, busy = <span class="py-bi">map</span>(sum, <span class="py-bi">zip</span>(*branches.<span class="py-fn">values</span>()))
+n = ordinary + busy
+fixed = <span class="py-bi">min</span>(ordinary*a + busy*b <span class="py-kw">for</span> a,b <span class="py-kw">in</span> cost.<span class="py-fn">values</span>())
 total = <span class="py-num">0</span>
-<span class="py-kw">for</span> signal, (low, high) <span class="py-kw">in</span> {<span class="py-str">'+'</span>: (<span class="py-num">10</span>,<span class="py-num">30</span>), <span class="py-str">'-'</span>: (<span class="py-num">50</span>,<span class="py-num">10</span>)}.<span class="py-fn">items</span>():
+<span class="py-kw">for</span> signal, (low, high) <span class="py-kw">in</span> branches.<span class="py-fn">items</span>():
+    <span class="py-kw">assert</span> <span class="py-bi">min</span>(low, high) &gt;= <span class="py-num">0</span> <span class="py-kw">and</span> low + high &gt; <span class="py-num">0</span>
     weighted = {k: low*a + high*b <span class="py-kw">for</span> k,(a,b) <span class="py-kw">in</span> cost.<span class="py-fn">items</span>()}
     choice = <span class="py-bi">min</span>(weighted, key=weighted.get)
     total += weighted[choice]
     <span class="py-bi">print</span>(signal, choice, weighted[choice]/(low+high))
-<span class="py-bi">print</span>(total/<span class="py-num">100</span>, (<span class="py-num">3740</span>-total)/<span class="py-num">100</span>)</code></pre></div>
+<span class="py-kw">assert</span> total &lt;= fixed
+<span class="py-bi">print</span>(total/n, (fixed-total)/n)</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>+ C 39.5
 - A 34.0
 36.2 1.2</code></pre></div>
-<p>按最优策略下单，未计试排费的期望成本为 36.2。与立即订购 C 相比，样本信息期望价值为 1.2，确实低于 3.4 的上限。</p>
+<p>程序先按情景汇总两条分支，得到 60 个常规案例和 40 个繁忙案例。固定订单必须对所有案例采用同一方案。试排后可按信号分别选择，必要时还可以忽略信号，因此未计费用时不会比固定下单更贵。按最优策略下单，未计试排费的期望成本为 36.2。与立即订购 C 相比，样本信息期望价值为 1.2，确实低于 3.4 的上限。</p>
 </div>
 <span class="section-anchor" id="delay"></span>
 <div class="section-header"><span class="section-num">3</span><h2>算上等待代价</h2></div>

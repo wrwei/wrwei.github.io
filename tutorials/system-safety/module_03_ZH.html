@@ -19,7 +19,7 @@
   <div class="content"><span class="section-anchor" id="top"></span>
 <div class="section-header"><span class="section-num">1</span><h2>从不希望发生的结果开始</h2></div>
 <p><strong>故障树</strong>从顶事件出发，逆向寻找足以导致它的原因组合。固定一次交接请求，假设当前副本不完整。顶事件 T 是该次请求被错误放行，也就是给定情境中的 H1。后续点按及损失是另一个问题。分析这棵静态树时保持棋盘不变。可参阅<a href="https://s3vi.ndc.nasa.gov/ssri-kb/static/resources/Fault%20Tree%20Handbook_NASA.pdf" target="_blank" rel="noopener">故障树手册</a>。</p>
-<p>新版面板同时要求版本检查和方格比较。旧模式可能跳过第一项检查。共享预览也可能同时误导两项检查。建立四个基本事件，每个字母在所有位置都代表同一事件。</p>
+<p>新版面板同时要求版本检查和方格比较。旧模式可能跳过第一项检查。共享预览也可能同时误导两项检查。建立四个基本事件，每个字母在所有位置都代表同一事件。A、B 表示各局部检查<strong>若在不使用共享预览时执行</strong>会给出的结果。例如，提前发出的回执可能带有当前编号，即使还漏存一块，单查编号也会放行。即便旧模式在本次请求中跳过了这项检查，这个条件仍可成立。因此 A 与 D 可以同时发生。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -30,15 +30,15 @@
 <tbody>
 <tr>
 <td>A</td>
-<td>未保存完整，版本检查仍放行</td>
+<td>局部版本检查若执行，会放行不完整的保存结果</td>
 </tr>
 <tr>
 <td>B</td>
-<td>方格比较因局部原因误接受</td>
+<td>局部方格比较若执行，会误报匹配</td>
 </tr>
 <tr>
 <td>C</td>
-<td>共享预览使两项检查都接受</td>
+<td>共享预览会让两项检查都放行</td>
 </tr>
 <tr>
 <td>D</td>
@@ -101,9 +101,9 @@ BD</code></pre></div>
 </div></details>
 </div>
 <div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">练习 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">去掉旧路径</span></div>
-<p>固定 D 为假，再假设独立观察也使 C 不可能发生。逐步推导割集，并给出仍有的局限。</p>
+<p>固定 D 为假，再假设重新设计后完全不使用共享预览，使 C 也不可能发生。逐步推导最小割集，并给出仍有的局限。</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>移除 D 后剩 C 与 AB，再排除 C 后只剩 AB。结论依赖这些路径确实被消除。该树没有覆盖批准后再次编辑的情形。</p>
+<p>移除 D 后最小割集为 C 与 AB，再排除 C 后只剩 AB。结论依赖这些路径确实被消除。该树没有覆盖批准后再次编辑的情形。</p>
 </div></details>
 </div>
 <span class="section-anchor" id="quiz"></span>

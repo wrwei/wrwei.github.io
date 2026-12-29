@@ -19,7 +19,7 @@
   <div class="content"><span class="section-anchor" id="views"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Ask a question of each view</h2></div>
 <p>Students collect recording kits by card. The lecturer wants a prompt, useful direction. The custodian will permit collection only for a valid booking and a ready bay. An <strong>architecture</strong> describes the major elements, how they relate and the decisions that shape their behaviour. A logical view explains what work is needed. A physical view identifies the people, hardware and software that perform it. A timing view explains when the result can appear.</p>
-<p>This lesson models one normal attempt after the card reader has registered a presentation. The request already contains a candidate bay ID from the assignment made at booking. That assumption matters. It allows us to examine the bay while checking the booking. Readiness alone never grants permission.</p>
+<p>The reader registers a card presentation at time zero. Function P then assembles a request from that event and the assignment made at booking. It carries a booking reference, a fresh attempt ID and a candidate bay ID. That assumption matters. It allows us to examine the bay while checking the booking. Readiness alone never grants permission.</p>
 <span class="section-anchor" id="functions"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Name the transformation and its output</h2></div>
 <div class="table-wrap"><table>
@@ -33,8 +33,8 @@
 <tbody>
 <tr>
 <td>P. Register attempt</td>
-<td>Card presentation</td>
-<td>Attempt ID and candidate bay</td>
+<td>Card reading and assignment</td>
+<td>Booking reference, attempt ID and candidate bay</td>
 </tr>
 <tr>
 <td>B. Validate booking</td>
@@ -108,7 +108,7 @@ blocked B,D,M</code></pre></div>
 </div>
 <span class="section-anchor" id="boundary"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Change a single assumption</h2></div>
-<p>If only B can identify the assigned bay, C must wait for B. The resulting dependency changes response time even with exactly the same equipment. Capture that decision alongside the diagram. The label “parallel checks” would otherwise conceal a dependency on the contents of the card request.</p>
+<p>If only B can identify the assigned bay, C must wait for B. This dependency can delay the decision even with exactly the same equipment. Capture that decision alongside the diagram. The label “parallel checks” would otherwise conceal a dependency on the contents of the card request.</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
 <div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Two answers arrive</span></div>
@@ -132,7 +132,7 @@ blocked B,D,M</code></pre></div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which function consumes two independent check results?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">P</button></li><li><button type="button" class="quiz-opt" data-i="1">D</button></li><li><button type="button" class="quiz-opt" data-i="2">M</button></li></ol><div class="quiz-expl" hidden>The decision joins booking and bay results.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which function joins the results of B and C?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">P</button></li><li><button type="button" class="quiz-opt" data-i="1">D</button></li><li><button type="button" class="quiz-opt" data-i="2">M</button></li></ol><div class="quiz-expl" hidden>The decision joins booking and bay results.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why may B and C overlap?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">One always finishes first</button></li><li><button type="button" class="quiz-opt" data-i="1">They use identical hardware</button></li><li><button type="button" class="quiz-opt" data-i="2">P supplies a candidate bay</button></li></ol><div class="quiz-expl" hidden>Neither requires the other’s output in this model.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>What do dependency layers omit?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Actual execution times</button></li><li><button type="button" class="quiz-opt" data-i="1">Which function precedes M</button></li><li><button type="button" class="quiz-opt" data-i="2">The listed producers</button></li></ol><div class="quiz-expl" hidden>Their order alone gives no durations.</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>

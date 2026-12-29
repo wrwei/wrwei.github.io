@@ -18,7 +18,7 @@
   <p class="module-lead">策展人希望展览首日有服务保证。用两份扰动记录检验一项有限承诺，说明哪些变动会使结论失效。</p><div class="hero-chips"><span class="chip chip-time">80 分钟</span><span class="chip chip-needs">开始之前 模块 1 至 6 的服务、备件与退役记录</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把保障方案转化为时间表和库存决策</li><li>在多种扰动记录下寻找可行计划</li><li>说明监测对象与重启决策的条件</li></ul></section>
   <div class="content"><span class="section-anchor" id="brief"></span>
 <div class="section-header"><span class="section-num">1</span><h2>估算成本前先约定服务</h2></div>
-<p>五个团依次需要 3、4、4、2、3 台导览器。四台常用设备可调用至多两台备用播放器。每次借出后下一团即可再次使用。所有内容都通过了<a href="module_06_ZH.html">模块 6</a>的迁移检查。要求每种指定情形下，各团出发时全部满足需求。服务台每团能办四次借用。</p>
+<p>五个团依次需要 3、4、4、2、3 台导览器。四台常用设备可调用至多两台备用播放器。假定六台设备现在都已通过移交检查。借出后若无测试或故障，下一团即可再次使用。所有内容都通过了<a href="module_06_ZH.html">模块 6</a>的迁移检查。要求每种指定情形下，各团出发时全部满足需求。服务台每团能办四次借用。</p>
 <p>须在第 2、3、4 团中选一团的时段，为一台正常的常用设备做充电测试。预约成本依次为 0、1、2 分。另一台设备在第 2、3 团或第 3 至 5 团期间故障。每台备用机当天计四分且始终可用。须在得知扰动前决定。</p>
 <span class="section-anchor" id="search"></span>
 <div class="section-header"><span class="section-num">2</span><h2>在报告里保留失败方案</h2></div>
@@ -64,7 +64,7 @@ feasible = []
 2 3 9 [0, 0]
 2 4 10 [0, 0]
 (0, 1, 1, 0, 0)</code></pre></div>
-<p>一台备用机时，选第 2 团测试会与第一种停机冲突，选第 3 团则与两种都冲突。选第 4 团时，即便同时停机，也有三台供两人使用。两台备用机允许提早测试，但最低成本更高。服务台能力降到三次则所有方案都失败。</p>
+<p>应预订一台备用机，选第 4 团测试，共六分。没有备用机时，仅第一种停机就会使第 2、3 团无法全部满足。有一台备用机时，选第 2 团测试会与第一种停机冲突，选第 3 团则与两种都冲突。选第 4 团时，即便同时停机，也有三台供两人使用。两台备用机允许提早测试，但最低成本更高。服务台能力降到三次则所有方案都失败。</p>
 </div>
 <span class="section-anchor" id="handover"></span>
 <div class="section-header"><span class="section-num">3</span><h2>写出晨会简报</h2></div>
@@ -94,8 +94,8 @@ feasible = []
 <div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>扰动前选定什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">实际停机情况</button></li><li><button type="button" class="quiz-opt" data-i="1">库存和测试时间</button></li><li><button type="button" class="quiz-opt" data-i="2">事后观察到的故障次数</button></li></ol><div class="quiz-expl" hidden>同一方案要应对两条记录。</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么保留缺口向量？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">之后的富余无法弥补错过的出发。</button></li><li><button type="button" class="quiz-opt" data-i="1">它保证预测精确。</button></li><li><button type="button" class="quiz-opt" data-i="2">各项都是概率。</button></li></ol><div class="quiz-expl" hidden>要在需求发生时检验承诺。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪项观察要求重启决策？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">报告加了页码。</button></li><li><button type="button" class="quiz-opt" data-i="1">表格行换了颜色。</button></li><li><button type="button" class="quiz-opt" data-i="2">一台备用机不再合格。</button></li></ol><div class="quiz-expl" hidden>可用容量是计算输入。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么保留缺口向量？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">之后的富余无法弥补错过的出发。</button></li><li><button type="button" class="quiz-opt" data-i="1">它表明每种停机的发生概率。</button></li><li><button type="button" class="quiz-opt" data-i="2">它给出每台设备的维修时间。</button></li></ol><div class="quiz-expl" hidden>要在需求发生时检验承诺。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪项观察要求重启决策？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">实际停机与第一种演练情形完全吻合。</button></li><li><button type="button" class="quiz-opt" data-i="1">服务台确认每团能办四次借用。</button></li><li><button type="button" class="quiz-opt" data-i="2">一台备用机不再合格。</button></li></ol><div class="quiz-expl" hidden>可用容量是计算输入。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 </div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">何时可以让旧播放器退役？</span></a>
   </nav></main></div>

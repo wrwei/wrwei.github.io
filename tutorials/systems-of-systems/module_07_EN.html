@@ -55,7 +55,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>A coach adds fifteen seats to <strong>one</strong> town for four points. A compatible fallback desk adds twenty gate slots for three points. Reserve each at most once. Timely reports allow coach dispatch to either town. All counted seats arrive before processing starts. The depot and desk each confirm staffing.</p>
+<p>A coach adds fifteen seats to <strong>one</strong> town for four points. A compatible fallback desk adds twenty gate slots for three points. Reserve each at most once. Timely reports allow coach dispatch to either town. Each passenger using a counted seat reaches the gate before processing starts. The depot and desk each confirm staffing.</p>
 <span class="section-anchor" id="plans"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Show how the plan works</h2></div>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Find a dispatch and two admission counts for each case</span></div>
@@ -104,7 +104,7 @@ plans = []
 0 1 [('-', 50, 40), None, None, ('-', 50, 40)]
 1 0 [('-', 50, 40), ('E', 50, 40), ('W', 55, 35), None]
 1 1 [('-', 50, 40), ('E', 50, 40), ('W', 55, 35), ('-', 50, 40)]</code></pre></div>
-<p>The search stops at the first sufficient allocation. Extra seats need not go unused in operation. Without the desk the outage caps entry at 70. Without the coach either town can fall below its floor. Even with both resources, a fixed coach destination would fail one disruption.</p>
+<p>Reserve both resources for seven points. In the last row, dispatch East when East loses seats and West when West loses seats. The dash means no dispatch. Each pair of numbers gives East and West admissions, in that order. The search stops at the first sufficient allocation. Extra seats need not go unused in operation. Without the desk the outage caps entry at 70. Without the coach either town can fall below its floor. Even with both resources, a fixed coach destination would fail one disruption.</p>
 </div>
 <span class="section-anchor" id="evidence"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Obtain the signatures</h2></div>
@@ -133,7 +133,7 @@ plans = []
 <div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
 <div class="quiz" data-n="3">
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What is fixed before any report?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Which disruption occurs</button></li><li><button type="button" class="quiz-opt" data-i="1">Resource reservations</button></li><li><button type="button" class="quiz-opt" data-i="2">Which town needs the coach</button></li></ol><div class="quiz-expl" hidden>Dispatch may depend on a timely report.</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why test the desk’s message versions?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only usable slots count towards the plan.</button></li><li><button type="button" class="quiz-opt" data-i="1">Testing creates coach seats.</button></li><li><button type="button" class="quiz-opt" data-i="2">The desk controls the weather.</button></li></ol><div class="quiz-expl" hidden>Interoperability underpins the capacity assumption.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why test the desk’s message versions?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Only usable slots count towards the plan.</button></li><li><button type="button" class="quiz-opt" data-i="1">It establishes how many seats the coach can offer.</button></li><li><button type="button" class="quiz-opt" data-i="2">Version numbers determine the town quotas.</button></li></ol><div class="quiz-expl" hidden>Interoperability underpins the capacity assumption.</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What has the search established?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">A guarantee under every possible disruption</button></li><li><button type="button" class="quiz-opt" data-i="1">A probability of future success</button></li><li><button type="button" class="quiz-opt" data-i="2">Feasibility for every listed case under the assumptions</button></li></ol><div class="quiz-expl" hidden>The scenario list limits the claim.</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
 </div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Which partner upgrades first?</span></a>

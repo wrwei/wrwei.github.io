@@ -36,7 +36,7 @@
 <tr>
 <td>尝试</td>
 <td>正整数，在旧回复仍可能到达期间保持唯一</td>
-<td>忽略其他尝试</td>
+<td>拒绝无效编号，忽略其他有效尝试</td>
 </tr>
 <tr>
 <td>柜位</td>
@@ -50,12 +50,14 @@
 </tr>
 </tbody>
 </table></div>
-<p>在传输边界，双方约定消息帧和字段顺序。这里仅测试按表中顺序解码的元组。K 用自己的时钟从登记时起测量经过的整数毫秒。等待期间只接收严格早于 1,600 毫秒的状态。完全相同的重复消息不产生额外影响。决策前出现冲突的重复消息则强制转入复核。任何状态都不能重新打开已关闭的尝试。这些是本候选架构的设计选择。</p>
+<p>在传输边界，双方约定消息帧和字段顺序。这里仅测试按表中顺序解码的元组。K 用自己的时钟从登记时起测量经过的整数毫秒。等待期间只接收严格早于 1,600 毫秒的状态。完全相同的重复消息不产生额外影响。同一尝试、同一柜位在决策前收到两种不同的有效状态，则强制转入复核。任何状态都不能重新打开已关闭的尝试。这些是本候选架构的设计选择。</p>
 <span class="section-anchor" id="receiver"></span>
 <div class="section-header"><span class="section-num">2</span><h2>保护汇合点</h2></div>
-<p>采用尝试 42 和柜位 7。实验中让预约检查一直处于未完成状态。按经过时间的顺序输入事件。超时与到达同时发生时，超时优先。运行时还必须用独立定时器处理一直没有回复的情况。</p>
+<p>采用尝试 42 和柜位 7。实验中让预约检查一直处于未完成状态。输入为按经过时间非递减排列的解码元组序列。若出现负时间或非整数毫秒，该测试记录无效。超时与到达同时发生时，超时优先。运行时还必须用独立定时器处理一直没有回复的情况。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">逐条查看接收端的状态</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def receive(state, elapsed, reply):
+    if type(elapsed) is not int or elapsed &lt; 0:
+        raise ValueError('invalid elapsed time')
     if state in ('review', 'closed'):
         return state, 'ignore'
     if elapsed &gt;= 1600:
@@ -63,7 +65,9 @@
     if len(reply) != 4 or any(type(x) is not int for x in reply[:3]):
         return state, 'reject'
     version, attempt, bay, status = reply
-    if version != 1 or status not in ('READY', 'BUSY'):
+    if version != 1 or attempt &lt;= 0 or bay &lt;= 0:
+        return state, 'reject'
+    if status not in ('READY', 'BUSY'):
         return state, 'reject'
     if attempt != 42:
         return state, 'ignore'
@@ -83,7 +87,11 @@ for ms, data in [(200, (1,41,7,'READY')), (300, (2,42,7,'READY')),
     state, action = receive(state, ms, data)
     print(ms, state, action)
 print(receive('waiting', 1600, valid))
-assert receive('waiting', 1599, valid)[0] == 'READY'">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">receive</span>(state, elapsed, reply):
+assert receive('waiting', 1599, valid)[0] == 'READY'
+assert receive('waiting', 300, (1,0,7,'READY')) == ('waiting', 'reject')
+assert receive('READY', 1600, valid) == ('review', 'timeout')">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">receive</span>(state, elapsed, reply):
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(elapsed) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> elapsed &lt; <span class="py-num">0</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'invalid elapsed time'</span>)
     <span class="py-kw">if</span> state <span class="py-kw">in</span> (<span class="py-str">'review'</span>, <span class="py-str">'closed'</span>):
         <span class="py-kw">return</span> state, <span class="py-str">'ignore'</span>
     <span class="py-kw">if</span> elapsed &gt;= <span class="py-num">1600</span>:
@@ -91,7 +99,9 @@ assert receive('waiting', 1599, valid)[0] == 'READY'">复制</button></div><pre 
     <span class="py-kw">if</span> <span class="py-bi">len</span>(reply) != <span class="py-num">4</span> <span class="py-kw">or</span> <span class="py-bi">any</span>(<span class="py-bi">type</span>(x) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">for</span> x <span class="py-kw">in</span> reply[:<span class="py-num">3</span>]):
         <span class="py-kw">return</span> state, <span class="py-str">'reject'</span>
     version, attempt, bay, status = reply
-    <span class="py-kw">if</span> version != <span class="py-num">1</span> <span class="py-kw">or</span> status <span class="py-kw">not</span> <span class="py-kw">in</span> (<span class="py-str">'READY'</span>, <span class="py-str">'BUSY'</span>):
+    <span class="py-kw">if</span> version != <span class="py-num">1</span> <span class="py-kw">or</span> attempt &lt;= <span class="py-num">0</span> <span class="py-kw">or</span> bay &lt;= <span class="py-num">0</span>:
+        <span class="py-kw">return</span> state, <span class="py-str">'reject'</span>
+    <span class="py-kw">if</span> status <span class="py-kw">not</span> <span class="py-kw">in</span> (<span class="py-str">'READY'</span>, <span class="py-str">'BUSY'</span>):
         <span class="py-kw">return</span> state, <span class="py-str">'reject'</span>
     <span class="py-kw">if</span> attempt != <span class="py-num">42</span>:
         <span class="py-kw">return</span> state, <span class="py-str">'ignore'</span>
@@ -111,7 +121,9 @@ state = <span class="py-str">'waiting'</span>
     state, action = <span class="py-fn">receive</span>(state, ms, data)
     <span class="py-bi">print</span>(ms, state, action)
 <span class="py-bi">print</span>(<span class="py-fn">receive</span>(<span class="py-str">'waiting'</span>, <span class="py-num">1600</span>, valid))
-<span class="py-kw">assert</span> <span class="py-fn">receive</span>(<span class="py-str">'waiting'</span>, <span class="py-num">1599</span>, valid)[<span class="py-num">0</span>] == <span class="py-str">'READY'</span></code></pre></div>
+<span class="py-kw">assert</span> <span class="py-fn">receive</span>(<span class="py-str">'waiting'</span>, <span class="py-num">1599</span>, valid)[<span class="py-num">0</span>] == <span class="py-str">'READY'</span>
+<span class="py-kw">assert</span> <span class="py-fn">receive</span>(<span class="py-str">'waiting'</span>, <span class="py-num">300</span>, (<span class="py-num">1</span>,<span class="py-num">0</span>,<span class="py-num">7</span>,<span class="py-str">'READY'</span>)) == (<span class="py-str">'waiting'</span>, <span class="py-str">'reject'</span>)
+<span class="py-kw">assert</span> <span class="py-fn">receive</span>(<span class="py-str">'READY'</span>, <span class="py-num">1600</span>, valid) == (<span class="py-str">'review'</span>, <span class="py-str">'timeout'</span>)</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>200 waiting ignore
 300 waiting reject
 400 READY store

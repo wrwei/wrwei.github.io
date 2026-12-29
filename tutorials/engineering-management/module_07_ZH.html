@@ -27,7 +27,7 @@
 <p>更新接口与构建合计需两个工程师人日。随后独立团队用两天重做台架测试，包括容量与恢复检查。假定输入、导入程序和修订指南能按需就绪，且无额外返工。两份报告齐备后路线试验需两天，交接再用一天。</p>
 <span class="section-anchor" id="gate"></span>
 <div class="section-header"><span class="section-num">2</span><h2>检查准入条件</h2></div>
-<p>假定已授权增派工程师。第 13 天评审要求台架与装配报告对应实物、已演示恢复、至少能存 500 条记录，低于 550 的容量预警须有处置记录。提交的台架附件仍标注 B1。测试负责人说有替代报告。请按手头实际证据作出判断。</p>
+<p>假定已授权增派工程师。第 13 天评审要求台架与装配报告对应实物、已演示恢复、至少能存 500 条记录，低于 550 的容量预警须有处置记录。该候选配置应提供 S2、B2、T2、L2 和 I2 的组合台架证据，以及样件 C1 的装配报告。提交的台架附件仍标注旧组合 S1 和 B1。测试负责人说有替代报告。请按手头实际证据作出判断。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">分别计算日期与评审阻塞项</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="fit_end = 11 + 2
 for option, bench_end in [('defer',9), ('shared',11+2+2), ('extra',9+2+2)]:
@@ -36,58 +36,78 @@ for option, bench_end in [('defer',9), ('shared',11+2+2), ('extra',9+2+2)]:
 
 def blockers(unit, report):
     issues = []
-    for key in ['schema','build','shell']:
+    for key in ['schema','build','procedure','inputs','importer','shell']:
         if report.get(key) != unit[key]:
             issues.append(key)
-    if not report.get('recovered'):
-        issues.append('recovery')
-    count = report.get('records', 0)
-    if count &lt; 500:
+    for flag in ['bench_pass', 'fit_pass', 'recovered']:
+        if report.get(flag) is not True:
+            issues.append(flag)
+    count = report.get('records')
+    if type(count) is not int or count &lt; 500:
         issues.append('capacity')
-    elif count &lt; 550 and not report.get('disposition'):
+    elif count &lt; 550 and report.get('disposition') is not True:
         issues.append('warning')
     return issues
 
-unit = dict(schema='S2', build='B2', shell='C1')
+unit = dict(schema='S2', build='B2', shell='C1',
+            procedure='T2', inputs='L2', importer='I2')
 submitted = dict(schema='S1', build='B1', shell='C1',
-                 recovered=True, records=520, disposition=False)
+                 procedure='T1', inputs='L1', importer='I1',
+                 bench_pass=True, fit_pass=True, recovered=True,
+                 records=520, disposition=False)
 print(blockers(unit, submitted))
 verified = dict(schema='S2', build='B2', shell='C1',
-                recovered=True, records=535, disposition=True)
+                procedure='T2', inputs='L2', importer='I2',
+                bench_pass=True, fit_pass=True, recovered=True,
+                records=535, disposition=True)
 print(blockers(unit, verified))
-assert blockers(unit, dict(verified, records=499)) == ['capacity']">复制</button></div><pre class="pycode-body"><code>fit_end = <span class="py-num">11</span> + <span class="py-num">2</span>
+assert blockers(unit, dict(verified, records=499)) == ['capacity']
+assert blockers(unit, dict(verified, disposition='False')) == ['warning']
+assert blockers(unit, dict(verified, importer='I1')) == ['importer']
+assert blockers(unit, dict(verified, fit_pass=False)) == ['fit_pass']
+assert blockers(unit, dict(verified, records=550, disposition=False)) == []">复制</button></div><pre class="pycode-body"><code>fit_end = <span class="py-num">11</span> + <span class="py-num">2</span>
 <span class="py-kw">for</span> option, bench_end <span class="py-kw">in</span> [(<span class="py-str">'defer'</span>,<span class="py-num">9</span>), (<span class="py-str">'shared'</span>,<span class="py-num">11</span>+<span class="py-num">2</span>+<span class="py-num">2</span>), (<span class="py-str">'extra'</span>,<span class="py-num">9</span>+<span class="py-num">2</span>+<span class="py-num">2</span>)]:
     entry = <span class="py-bi">max</span>(fit_end, bench_end)
     <span class="py-bi">print</span>(option, entry, entry+<span class="py-num">3</span>, <span class="py-num">16</span>-entry-<span class="py-num">3</span>)
 
 <span class="py-kw">def</span> <span class="py-def">blockers</span>(unit, report):
     issues = []
-    <span class="py-kw">for</span> key <span class="py-kw">in</span> [<span class="py-str">'schema'</span>,<span class="py-str">'build'</span>,<span class="py-str">'shell'</span>]:
+    <span class="py-kw">for</span> key <span class="py-kw">in</span> [<span class="py-str">'schema'</span>,<span class="py-str">'build'</span>,<span class="py-str">'procedure'</span>,<span class="py-str">'inputs'</span>,<span class="py-str">'importer'</span>,<span class="py-str">'shell'</span>]:
         <span class="py-kw">if</span> report.<span class="py-fn">get</span>(key) != unit[key]:
             issues.<span class="py-fn">append</span>(key)
-    <span class="py-kw">if</span> <span class="py-kw">not</span> report.<span class="py-fn">get</span>(<span class="py-str">'recovered'</span>):
-        issues.<span class="py-fn">append</span>(<span class="py-str">'recovery'</span>)
-    count = report.<span class="py-fn">get</span>(<span class="py-str">'records'</span>, <span class="py-num">0</span>)
-    <span class="py-kw">if</span> count &lt; <span class="py-num">500</span>:
+    <span class="py-kw">for</span> flag <span class="py-kw">in</span> [<span class="py-str">'bench_pass'</span>, <span class="py-str">'fit_pass'</span>, <span class="py-str">'recovered'</span>]:
+        <span class="py-kw">if</span> report.<span class="py-fn">get</span>(flag) <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">True</span>:
+            issues.<span class="py-fn">append</span>(flag)
+    count = report.<span class="py-fn">get</span>(<span class="py-str">'records'</span>)
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(count) <span class="py-kw">is</span> <span class="py-kw">not</span> int <span class="py-kw">or</span> count &lt; <span class="py-num">500</span>:
         issues.<span class="py-fn">append</span>(<span class="py-str">'capacity'</span>)
-    <span class="py-kw">elif</span> count &lt; <span class="py-num">550</span> <span class="py-kw">and</span> <span class="py-kw">not</span> report.<span class="py-fn">get</span>(<span class="py-str">'disposition'</span>):
+    <span class="py-kw">elif</span> count &lt; <span class="py-num">550</span> <span class="py-kw">and</span> report.<span class="py-fn">get</span>(<span class="py-str">'disposition'</span>) <span class="py-kw">is</span> <span class="py-kw">not</span> <span class="py-kw">True</span>:
         issues.<span class="py-fn">append</span>(<span class="py-str">'warning'</span>)
     <span class="py-kw">return</span> issues
 
-unit = <span class="py-bi">dict</span>(schema=<span class="py-str">'S2'</span>, build=<span class="py-str">'B2'</span>, shell=<span class="py-str">'C1'</span>)
+unit = <span class="py-bi">dict</span>(schema=<span class="py-str">'S2'</span>, build=<span class="py-str">'B2'</span>, shell=<span class="py-str">'C1'</span>,
+            procedure=<span class="py-str">'T2'</span>, inputs=<span class="py-str">'L2'</span>, importer=<span class="py-str">'I2'</span>)
 submitted = <span class="py-bi">dict</span>(schema=<span class="py-str">'S1'</span>, build=<span class="py-str">'B1'</span>, shell=<span class="py-str">'C1'</span>,
-                 recovered=<span class="py-kw">True</span>, records=<span class="py-num">520</span>, disposition=<span class="py-kw">False</span>)
+                 procedure=<span class="py-str">'T1'</span>, inputs=<span class="py-str">'L1'</span>, importer=<span class="py-str">'I1'</span>,
+                 bench_pass=<span class="py-kw">True</span>, fit_pass=<span class="py-kw">True</span>, recovered=<span class="py-kw">True</span>,
+                 records=<span class="py-num">520</span>, disposition=<span class="py-kw">False</span>)
 <span class="py-bi">print</span>(<span class="py-fn">blockers</span>(unit, submitted))
 verified = <span class="py-bi">dict</span>(schema=<span class="py-str">'S2'</span>, build=<span class="py-str">'B2'</span>, shell=<span class="py-str">'C1'</span>,
-                recovered=<span class="py-kw">True</span>, records=<span class="py-num">535</span>, disposition=<span class="py-kw">True</span>)
+                procedure=<span class="py-str">'T2'</span>, inputs=<span class="py-str">'L2'</span>, importer=<span class="py-str">'I2'</span>,
+                bench_pass=<span class="py-kw">True</span>, fit_pass=<span class="py-kw">True</span>, recovered=<span class="py-kw">True</span>,
+                records=<span class="py-num">535</span>, disposition=<span class="py-kw">True</span>)
 <span class="py-bi">print</span>(<span class="py-fn">blockers</span>(unit, verified))
-<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, records=<span class="py-num">499</span>)) == [<span class="py-str">'capacity'</span>]</code></pre></div>
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, records=<span class="py-num">499</span>)) == [<span class="py-str">'capacity'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, disposition=<span class="py-str">'False'</span>)) == [<span class="py-str">'warning'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, importer=<span class="py-str">'I1'</span>)) == [<span class="py-str">'importer'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, fit_pass=<span class="py-kw">False</span>)) == [<span class="py-str">'fit_pass'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">blockers</span>(unit, <span class="py-bi">dict</span>(verified, records=<span class="py-num">550</span>, disposition=<span class="py-kw">False</span>)) == []</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>defer 13 16 0
 shared 15 18 -2
 extra 13 16 0
-['schema', 'build', 'warning']
+['schema', 'build', 'procedure', 'inputs', 'importer', 'warning']
 []</code></pre></div>
-<p>字典汇总了多项记录，外壳对应关系来自装配报告。第一组结果阻止准入。第二组假定测试负责人找到了另行保存的 S2/B2 完整试验记录，且评审人认可了书面预警处置。给旧文件改名不能补充证据。评审人还须查阅原始结果。</p>
+<p>字典汇总了多项记录，外壳对应关系来自装配报告。通过标记只适用于实测组合。若缺少结果，或用文本字符串代替确认通过的标记，都不能满足准入条件。旧配置虽已通过测试，第一组结果仍不能准入。第二组假定测试负责人找到了另行保存的 S2/B2 完整试验记录，且评审人认可了书面预警处置。给旧文件改名不能补充证据。评审人还须查阅原始结果。</p>
 </div>
 <span class="section-anchor" id="deliver"></span>
 <div class="section-header"><span class="section-num">3</span><h2>提交评审纪要</h2></div>

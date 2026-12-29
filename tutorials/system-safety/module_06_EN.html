@@ -53,7 +53,7 @@
 <div class="section-header"><span class="section-num">3</span><h2>Inspect evidence records</h2></div>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Check explicit links, version and unresolved challenges</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="needed = {'G1': 'E1', 'G2': 'E2', 'G3': 'E3'}
-records = {'E1': (2, 'pass'), 'E2': (1, 'pass')}
+records = {'E1': {2: 'pass'}, 'E2': {1: 'pass'}}
 open_questions = {'G2'}
 
 def gaps(version):
@@ -61,17 +61,19 @@ def gaps(version):
     for claim, ref in needed.items():
         if ref not in records:
             issues.append((claim, 'missing'))
-        elif records[ref] != (version, 'pass'):
+        elif records[ref].get(version) != 'pass':
             issues.append((claim, 'review'))
         if claim in open_questions:
             issues.append((claim, 'challenge'))
     return issues
 
 print(gaps(2))
-records.update(E2=(2, 'pass'), E3=(2, 'pass'))
+records['E2'][2] = 'pass'
+records['E3'] = {2: 'pass'}
+assert records['E2'][1] == 'pass'
 print(gaps(2))
 assert gaps(2) == [('G2', 'challenge')]">Copy</button></div><pre class="pycode-body"><code>needed = {<span class="py-str">'G1'</span>: <span class="py-str">'E1'</span>, <span class="py-str">'G2'</span>: <span class="py-str">'E2'</span>, <span class="py-str">'G3'</span>: <span class="py-str">'E3'</span>}
-records = {<span class="py-str">'E1'</span>: (<span class="py-num">2</span>, <span class="py-str">'pass'</span>), <span class="py-str">'E2'</span>: (<span class="py-num">1</span>, <span class="py-str">'pass'</span>)}
+records = {<span class="py-str">'E1'</span>: {<span class="py-num">2</span>: <span class="py-str">'pass'</span>}, <span class="py-str">'E2'</span>: {<span class="py-num">1</span>: <span class="py-str">'pass'</span>}}
 open_questions = {<span class="py-str">'G2'</span>}
 
 <span class="py-kw">def</span> <span class="py-def">gaps</span>(version):
@@ -79,19 +81,21 @@ open_questions = {<span class="py-str">'G2'</span>}
     <span class="py-kw">for</span> claim, ref <span class="py-kw">in</span> needed.<span class="py-fn">items</span>():
         <span class="py-kw">if</span> ref <span class="py-kw">not</span> <span class="py-kw">in</span> records:
             issues.<span class="py-fn">append</span>((claim, <span class="py-str">'missing'</span>))
-        <span class="py-kw">elif</span> records[ref] != (version, <span class="py-str">'pass'</span>):
+        <span class="py-kw">elif</span> records[ref].<span class="py-fn">get</span>(version) != <span class="py-str">'pass'</span>:
             issues.<span class="py-fn">append</span>((claim, <span class="py-str">'review'</span>))
         <span class="py-kw">if</span> claim <span class="py-kw">in</span> open_questions:
             issues.<span class="py-fn">append</span>((claim, <span class="py-str">'challenge'</span>))
     <span class="py-kw">return</span> issues
 
 <span class="py-bi">print</span>(<span class="py-fn">gaps</span>(<span class="py-num">2</span>))
-records.<span class="py-fn">update</span>(E2=(<span class="py-num">2</span>, <span class="py-str">'pass'</span>), E3=(<span class="py-num">2</span>, <span class="py-str">'pass'</span>))
+records[<span class="py-str">'E2'</span>][<span class="py-num">2</span>] = <span class="py-str">'pass'</span>
+records[<span class="py-str">'E3'</span>] = {<span class="py-num">2</span>: <span class="py-str">'pass'</span>}
+<span class="py-kw">assert</span> records[<span class="py-str">'E2'</span>][<span class="py-num">1</span>] == <span class="py-str">'pass'</span>
 <span class="py-bi">print</span>(<span class="py-fn">gaps</span>(<span class="py-num">2</span>))
 <span class="py-kw">assert</span> <span class="py-fn">gaps</span>(<span class="py-num">2</span>) == [(<span class="py-str">'G2'</span>, <span class="py-str">'challenge'</span>)]</code></pre></div>
 <div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[('G2', 'review'), ('G2', 'challenge'), ('G3', 'missing')]
 [('G2', 'challenge')]</code></pre></div>
-<p>New passing records remove a version mismatch and a missing record. They do not answer the shared-preview challenge. A comparison against the preview could pass all tests that built their expectations from the same source. Independently construct a board and a conflicting stored record, and inspect the source actually read by the comparison.</p>
+<p>The version 2 records close a version gap and a missing link while preserving the version 1 result. They leave the shared-preview challenge open. A comparison against the preview could pass all tests that built their expectations from the same source. Independently construct a board and a conflicting stored record, and inspect the source actually read by the comparison.</p>
 </div>
 <span class="section-anchor" id="review"></span>
 <div class="section-header"><span class="section-num">4</span><h2>Keep objections visible</h2></div>
@@ -99,7 +103,7 @@ records.<span class="py-fn">update</span>(E2=(<span class="py-num">2</span>, <sp
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
 <div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">A vacuous pass</span></div>
-<p>No player can ever clear. Does G hold?</p>
+<p>Suppose no clearing action can ever complete, even for the facilitator. Does G hold?</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
 <p>Yes, there are no completed clears to contradict G. This illustrates why the club needs a separate claim about successful handovers and L2.</p>
 </div></details>
@@ -120,7 +124,7 @@ records.<span class="py-fn">update</span>(E2=(<span class="py-num">2</span>, <sp
 <div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
 <div class="quiz" data-n="3">
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What connects evidence to a claim?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The file count</button></li><li><button type="button" class="quiz-opt" data-i="1">An argument explaining relevance</button></li><li><button type="button" class="quiz-opt" data-i="2">The newest date alone</button></li></ol><div class="quiz-expl" hidden>A reviewer needs a reason to accept the inference.</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What remains after the register update?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An absent E3</button></li><li><button type="button" class="quiz-opt" data-i="1">An old E2</button></li><li><button type="button" class="quiz-opt" data-i="2">A challenge to G2</button></li></ol><div class="quiz-expl" hidden>A passing flag does not answer a question about independence.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>What remains after the register update?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">An absent E3</button></li><li><button type="button" class="quiz-opt" data-i="1">A missing version 2 result for E2</button></li><li><button type="button" class="quiz-opt" data-i="2">A challenge to G2</button></li></ol><div class="quiz-expl" hidden>A passing flag does not answer a question about independence.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which subclaim addresses an edit during removal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">G3</button></li><li><button type="button" class="quiz-opt" data-i="1">G2 only</button></li><li><button type="button" class="quiz-opt" data-i="2">G1 only</button></li></ol><div class="quiz-expl" hidden>G3 keeps the comparison valid through the action.</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
 </div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">When correct actions come in the wrong order</span></a>

@@ -18,7 +18,7 @@
   <p class="module-lead">The student sees no result and tries again. Walk through a normal collection, a timeout and a supervised recovery before writing requirements.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need Needs N1 to N3 from Module 1</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Describe an operational concept in the users’ terms</li><li>Specify entry conditions, roles and postconditions</li><li>Check forbidden transitions and unresolved cases</li></ul></section>
   <div class="content"><span class="section-anchor" id="scenario"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Walk the bay with the people involved</h2></div>
-<p>A <strong>concept of operations</strong> explains how people expect to use the service in its environment. Start with one valid booking, an assigned kit and a staffed help desk. A student presents a campus card. The service registers the request and either directs the student to collect or refers them to the desk. A clerk can check physical possession independently. The booking ends with a confirmed handover or an explicitly cancelled attempt with the kit accounted for.</p>
+<p>A <strong>concept of operations</strong> explains how people expect to use the service in its environment. Start with one valid booking, an assigned kit and a staffed help desk. A student presents a campus card. The service registers the request and either directs the student to collect or refers them to the desk. A clerk can check physical possession independently. The booking ends with a confirmed handover or an explicitly cancelled attempt with the kit accounted for. The table follows the service record. Physical possession can change before an acknowledgement arrives, so a clerk may discover that a student already holds the kit after a timeout.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -62,7 +62,7 @@
 </table></div>
 <span class="section-anchor" id="replay"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Reject an unexpected event</h2></div>
-<p>An <strong>event trace</strong> is an ordered account for one booking. A late permission after timeout must leave the student in supervised review. A second presentation must not start an independent release. Model these as rejected events that leave the current state unchanged and make them visible in a log.</p>
+<p>An <strong>event trace</strong> is an ordered account for one booking. While review is unresolved, a permission arriving after timeout must leave the booking in review. A second presentation must not start an independent release. Model these as rejected events that leave the current state unchanged and make them visible in a log.</p>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Replay four possible mornings</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="steps = {
     ('idle', 'card'): 'waiting',

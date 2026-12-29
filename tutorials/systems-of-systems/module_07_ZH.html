@@ -55,7 +55,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>一辆大巴花四分，可为<strong>一个</strong>镇增加十五个座位。兼容的备用服务台花三分，可增加二十个入口名额。每项至多预订一次。及时的报告允许调度大巴前往任一镇。所有计入的座位均能在开始办理入场前到达。车场和服务台分别确认人员配置。</p>
+<p>一辆大巴花四分，可为<strong>一个</strong>镇增加十五个座位。兼容的备用服务台花三分，可增加二十个入口名额。每项至多预订一次。及时的报告允许调度大巴前往任一镇。每位占用所计座位的乘客都能在开始办理入场前到达入口。车场和服务台分别确认人员配置。</p>
 <span class="section-anchor" id="plans"></span>
 <div class="section-header"><span class="section-num">2</span><h2>说明方案如何运作</h2></div>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">为每种情形找出调度方案及两镇入场人数</span></div>
@@ -104,7 +104,7 @@ plans = []
 0 1 [('-', 50, 40), None, None, ('-', 50, 40)]
 1 0 [('-', 50, 40), ('E', 50, 40), ('W', 55, 35), None]
 1 1 [('-', 50, 40), ('E', 50, 40), ('W', 55, 35), ('-', 50, 40)]</code></pre></div>
-<p>搜索找到首个充分分配即停止。实际运行可以继续使用富余座位。没有备用服务台时，故障将入场限制在 70 人。没有大巴时，两个镇都有可能低于各自下限。即使两项资源都有，固定大巴目的地也会在一种扰动下失败。</p>
+<p>两项都预订，共花七分。看最后一行，东镇座位不足时派车去东镇，西镇座位不足时派车去西镇。短横线表示不派车。后面两个数依次是东镇和西镇的入场人数。搜索找到首个可行分配即停止。实际运行可以继续使用富余座位。没有备用服务台时，故障将入场限制在 70 人。没有大巴时，两个镇都有可能低于各自下限。即使两项资源都有，固定大巴目的地也会在一种扰动下失败。</p>
 </div>
 <span class="section-anchor" id="evidence"></span>
 <div class="section-header"><span class="section-num">3</span><h2>取得各方确认</h2></div>
@@ -133,7 +133,7 @@ plans = []
 <div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>收到报告之前什么已经固定？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">哪种扰动发生</button></li><li><button type="button" class="quiz-opt" data-i="1">资源预订</button></li><li><button type="button" class="quiz-opt" data-i="2">哪个镇需要大巴</button></li></ol><div class="quiz-expl" hidden>调度可根据及时报告决定。</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么测试服务台的消息版本？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有可用名额才能计入方案。</button></li><li><button type="button" class="quiz-opt" data-i="1">测试能产生大巴座位。</button></li><li><button type="button" class="quiz-opt" data-i="2">服务台控制天气。</button></li></ol><div class="quiz-expl" hidden>互操作性是容量假设的基础。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>为什么测试服务台的消息版本？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有可用名额才能计入方案。</button></li><li><button type="button" class="quiz-opt" data-i="1">它能确定大巴有多少座位。</button></li><li><button type="button" class="quiz-opt" data-i="2">消息版本号决定两镇的配额。</button></li></ol><div class="quiz-expl" hidden>互操作性是容量假设的基础。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>搜索证明了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">保证应付所有可能扰动</button></li><li><button type="button" class="quiz-opt" data-i="1">未来成功概率</button></li><li><button type="button" class="quiz-opt" data-i="2">假设成立时对每个所列情形都可行</button></li></ol><div class="quiz-expl" hidden>结论受情形清单限制。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 </div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">哪一方先升级？</span></a>

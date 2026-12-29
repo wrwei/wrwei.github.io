@@ -18,7 +18,7 @@
   <p class="module-lead">Every normal collection passes, yet a permission arriving just after referral can open the bay. Design a test that would expose the error.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Review states, R2 and R3 from Modules 2 and 3</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Map requirements to appropriate verification methods</li><li>Identify event orderings and boundary cases</li><li>Assess a test suite using deliberately faulty traces</li></ul></section>
   <div class="content"><span class="section-anchor" id="methods"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Separate two questions</h2></div>
-<p><strong>Verification</strong> asks whether the delivered service meets the stated requirements. <strong>Validation</strong> asks whether the service meets the users’ real needs in the intended setting. A filmed REFER message might satisfy R1 while a first-time visitor still cannot find the help desk. Run a timed test for the former and observe visitors following the directions for the latter.</p>
+<p><strong>Verification</strong> asks whether the delivered service meets the stated requirements. <strong>Validation</strong> asks whether the service meets the users’ real needs in the intended setting. A filmed REFER message can count towards R1 while a first-time visitor still cannot find the help desk. Run a timed test for the former and observe visitors following the directions for the latter.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -52,8 +52,8 @@
 </table></div>
 <span class="section-anchor" id="protocol"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Define the expected observation first</h2></div>
-<p>Use a simulated actuator so the test can concentrate on command order. Assume every event is visible, the booking ID is fixed and the log orders simultaneous events according to a specified priority. For this pilot the timeout occurs at 1,800 ms and wins ties with permission. Inject at 1,799, 1,800 and 1,801 ms in separate runs. Expect a normal permit in the first run. In the other two, look for entry to review before processing the permission.</p>
-<p>An <strong>oracle</strong> decides whether observations satisfy a rule. Check R3 from the review event to the resolution event. Check R2 against distinct confirmed handovers across the entire booking. Supply complete, ordered logs with exact duplicate records already removed. Treat other questions such as whether review was entered on time as separate checks.</p>
+<p>Use a simulated actuator so the test can concentrate on command order. Assume every event is visible, the booking ID is fixed and the log orders simultaneous events according to a specified priority. For this pilot the timeout occurs 1,800 ms after card registration and wins ties with permission. Inject at 1,799, 1,800 and 1,801 ms in separate runs. Expect a normal permit in the first run. In the other two, look for entry to review before processing the permission.</p>
+<p>An <strong>oracle</strong> decides whether observations satisfy a rule. Check R3 from the review event to the resolution event. Check R2 against distinct confirmed handovers across the entire booking. Use ordered logs with exact duplicates removed and conflicting records resolved. In the sample logs, <code>late</code> is an incoming permission and <code>auto</code> is an outgoing automatic release command. Only the latter can violate R3. Treat other questions such as whether review was entered on time as separate checks.</p>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Challenge the oracle with faults that look harmless</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def violations(events):
     review = False
@@ -103,7 +103,7 @@ assert violations('review auto resolved') == ['R3']">Copy</button></div><pre cla
 ['R3']
 ['R2']
 ['R2', 'R3']</code></pre></div>
-<p>The third trace ends with one handover but contains a forbidden automatic command. Counting only final handovers misses it. The fourth has a different fault. The fifth should trigger both findings, so avoid returning as soon as the first rule fails.</p>
+<p>The function reports violations in the observed events. A clean prefix alone cannot establish compliance over a booking’s lifetime. The third trace ends with one handover but contains a forbidden automatic command. Counting only final handovers misses it. The fourth has a different fault. The fifth should trigger both findings, so avoid returning as soon as the first rule fails.</p>
 </div>
 <span class="section-anchor" id="scope"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Record what the oracle cannot see</h2></div>

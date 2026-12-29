@@ -18,7 +18,7 @@
   <p class="module-lead">运营方希望每条导出记录增加路线代码。旧台架报告真实有效，但它还能支持拟议中的扫描器吗？</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 第 9 天进展与工作包证据</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>识别配置基线中的各项内容</li><li>追踪直接与间接变更影响</li><li>区分批准、实施与关闭</li></ul></section>
   <div class="content"><span class="section-anchor" id="baseline"></span>
 <div class="section-header"><span class="section-num">1</span><h2>识别起点</h2></div>
-<p><strong>配置项</strong>是作为一个单元受控的产品或记录。第 9 天的台架基线把接口 S1、构建 B1、台架规程 T1、输入标签 L1 和报告 D1 关联起来。记录准确的修订号、存放位置、状态及批准人。外壳尚待完成，将列入后续发布清单。基线明确共同获认可的版本，可涵盖软件、硬件与文档。</p>
+<p><strong>配置项</strong>是作为一个单元受控的产品或记录。第 9 天的台架基线把接口 S1、构建 B1、台架规程 T1、输入标签 L1、站点导入程序 I1 和报告 D1 关联起来。记录准确的修订号、存放位置、状态及批准人。外壳尚待完成，将列入后续发布清单。基线明确共同获认可的版本，可涵盖软件、硬件与文档。</p>
 <p>变更请求 CR7 拟在 S2 中把路线代码设为必填项。旧导入程序可能拒绝新增字段。请运营方提供兼容的测试导入程序及代码缺失、重复、有效的样例。保留 D1 作为原配置的证据。它无法证明新构建 B2 兼容。</p>
 <span class="section-anchor" id="impact"></span>
 <div class="section-header"><span class="section-num">2</span><h2>沿依赖关系追踪</h2></div>
@@ -68,7 +68,7 @@ print(affected('shell'))">复制</button></div><pre class="pycode-body"><code>us
 <span class="section-anchor" id="control"></span>
 <div class="section-header"><span class="section-num">3</span><h2>决策并记录变更</h2></div>
 <p>变更负责人登记原因、紧迫程度、受影响基线和包括暂缓在内的选项。工程师估算工作量、风险与回退步骤。站点主管和技术负责人评估接口兼容性、经费及第 16 天的承诺，再授权具体范围。记录决定与理由，包括否决的情况。</p>
-<p>获批后在单独的候选配置中构建 B2。针对指定导入程序，用 L1 和新增案例执行 T2。检查恢复功能并复测离线容量。只有实际设备、更新指南、报告和发布清单一致且授权评审人认可证据后，才关闭 CR7。尝试回退前要确保仍能读取两个版本写入的记录。</p>
+<p>获批后在单独的候选配置中构建 B2。针对 CR7，将兼容的导入程序标为 I2，把 L1 和新增案例一起登记为输入集 L2。用 L2 对 I2 执行规程 T2。另行保留原 L1 容量测试负载，以便按相同条件比较。检查恢复功能并复测离线容量。只有实际设备、更新指南、报告和发布清单一致且授权评审人认可证据后，才关闭 CR7。尝试回退前要确保仍能读取两个版本写入的记录。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
 <div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">识别证据</span></div>

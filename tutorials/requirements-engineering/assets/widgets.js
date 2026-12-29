@@ -114,7 +114,7 @@ experiment('batch-rule', {
     return {height:140,art,alt,results:[
       [t('Required','所需成功数'),need,blue],[t('Misses allowed','允许失败数'),n-need,ink],
       [t('Surplus','成功数减门槛'),actual-need,ok?teal:orange]],
-      summary:alt+t('Each segment is one attempt. The lower bar marks misses in orange.',
+      summary:alt+t(' Each segment is one attempt. The lower bar marks misses in orange.',
         '每格代表一次尝试，下排橙色格为失败。')}
   }
 })

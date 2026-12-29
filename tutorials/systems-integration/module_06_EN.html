@@ -19,14 +19,14 @@
   <div class="content"><span class="section-anchor" id="record"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Reproduce before changing</h2></div>
 <p>Record incident A17 against build 1, script S4, board layout L2 and the back-row trial. Include the expected name, observed answer, time, prompt and frame. Distinguish observation from explanation. The visitor needed help. The initials are a plausible cause. An independent reader should be able to reconstruct the incident even if that hypothesis turns out to be wrong.</p>
-<p>The club revises R3 to require a unique stage name matching the script. Call this R3b and its inspection I3b. Keep R3 and I3 with the historical baseline. Reproduce the old collision, inspect both revised names and run new visitor tasks. Retesting A17 checks the targeted change. <strong>Regression testing</strong> looks for damage elsewhere, such as a late last line caused by wrapping.</p>
+<p>The club revises R3 to require a unique stage name matching the script. Call this R3b and its inspection I3b. Keep R3 and I3 with the historical baseline. Reproduce the old initials collision, inspect both revised names and repeat the A17 task with new visitors. This checks the targeted change without giving participants the answer through practice. <strong>Regression testing</strong> looks for damage elsewhere, such as a late last line caused by wrapping.</p>
 <span class="section-anchor" id="impact"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Trace indirect effects</h2></div>
-<p>Draw an arrow from a changed item to each item that may need review. A name affects layout, which affects drawing time and the visitor task. Here T2 is a relay-only check of emitted events. Its evidence can remain relevant if the relay and event contract are unchanged. Keep the separate board-level replay for the whole of R2.</p>
+<p>Draw an arrow from a changed item to each item that may need review. A name affects layout, which affects drawing time and the visitor task. Keep T2 as the board replay from Module 1. Give a separate relay-only check of emitted events the ID T2r. Here the board obtains names locally from the script. A change confined to those names can leave T2r relevant if the relay and event contract stay fixed. A relay change, however, could also affect which line and label appear and when they appear.</p>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compute the review list to a fixed point</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="edges = {'name': {'layout', 'I3b'}, 'layout': {'draw', 'V1'},
-         'draw': {'T1', 'replay'}, 'relay': {'T2', 'replay'}}
-checks = {'I3b', 'V1', 'T1', 'T2', 'replay'}
+         'draw': {'T1', 'T2', 'I3b', 'V1'}, 'relay': {'T2r', 'draw'}}
+checks = {'I3b', 'V1', 'T1', 'T2', 'T2r'}
 
 def affected(item):
     seen, todo = set(), [item]
@@ -39,9 +39,10 @@ def affected(item):
 
 for change in ['name', 'relay']:
     print(change, affected(change))
-assert 'T1' in affected('name')">Copy</button></div><pre class="pycode-body"><code>edges = {<span class="py-str">'name'</span>: {<span class="py-str">'layout'</span>, <span class="py-str">'I3b'</span>}, <span class="py-str">'layout'</span>: {<span class="py-str">'draw'</span>, <span class="py-str">'V1'</span>},
-         <span class="py-str">'draw'</span>: {<span class="py-str">'T1'</span>, <span class="py-str">'replay'</span>}, <span class="py-str">'relay'</span>: {<span class="py-str">'T2'</span>, <span class="py-str">'replay'</span>}}
-checks = {<span class="py-str">'I3b'</span>, <span class="py-str">'V1'</span>, <span class="py-str">'T1'</span>, <span class="py-str">'T2'</span>, <span class="py-str">'replay'</span>}
+assert 'T1' in affected('name')
+assert set(affected('relay')) - set(affected('name')) == {'T2r'}">Copy</button></div><pre class="pycode-body"><code>edges = {<span class="py-str">'name'</span>: {<span class="py-str">'layout'</span>, <span class="py-str">'I3b'</span>}, <span class="py-str">'layout'</span>: {<span class="py-str">'draw'</span>, <span class="py-str">'V1'</span>},
+         <span class="py-str">'draw'</span>: {<span class="py-str">'T1'</span>, <span class="py-str">'T2'</span>, <span class="py-str">'I3b'</span>, <span class="py-str">'V1'</span>}, <span class="py-str">'relay'</span>: {<span class="py-str">'T2r'</span>, <span class="py-str">'draw'</span>}}
+checks = {<span class="py-str">'I3b'</span>, <span class="py-str">'V1'</span>, <span class="py-str">'T1'</span>, <span class="py-str">'T2'</span>, <span class="py-str">'T2r'</span>}
 
 <span class="py-kw">def</span> <span class="py-def">affected</span>(item):
     seen, todo = <span class="py-bi">set</span>(), [item]
@@ -54,9 +55,10 @@ checks = {<span class="py-str">'I3b'</span>, <span class="py-str">'V1'</span>, <
 
 <span class="py-kw">for</span> change <span class="py-kw">in</span> [<span class="py-str">'name'</span>, <span class="py-str">'relay'</span>]:
     <span class="py-bi">print</span>(change, <span class="py-fn">affected</span>(change))
-<span class="py-kw">assert</span> <span class="py-str">'T1'</span> <span class="py-kw">in</span> <span class="py-fn">affected</span>(<span class="py-str">'name'</span>)</code></pre></div>
-<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>name ['I3b', 'T1', 'V1', 'replay']
-relay ['T2', 'replay']</code></pre></div>
+<span class="py-kw">assert</span> <span class="py-str">'T1'</span> <span class="py-kw">in</span> <span class="py-fn">affected</span>(<span class="py-str">'name'</span>)
+<span class="py-kw">assert</span> <span class="py-bi">set</span>(<span class="py-fn">affected</span>(<span class="py-str">'relay'</span>)) - <span class="py-bi">set</span>(<span class="py-fn">affected</span>(<span class="py-str">'name'</span>)) == {<span class="py-str">'T2r'</span>}</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>name ['I3b', 'T1', 'T2', 'V1']
+relay ['I3b', 'T1', 'T2', 'T2r', 'V1']</code></pre></div>
 <p>Each item expands once, even if arrows form a cycle. A missing arrow can omit a necessary check. Ask the relay owner whether it now serialises the full name. If so, add that dependency and run the analysis again.</p>
 </div>
 <span class="section-anchor" id="closure"></span>
@@ -73,7 +75,7 @@ relay ['T2', 'replay']</code></pre></div>
 <div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A new payload</span></div>
 <p>Add the edge from name to relay. Which extra check appears?</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
-<p>T2 joins the review list. Board replay was already reachable through drawing. Multiple paths to one check do not multiply the evidence.</p>
+<p>T2r joins the review list. Board replay T2 was already reachable through drawing. Multiple paths to one check do not multiply the evidence.</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Reuse a recording</span></div>

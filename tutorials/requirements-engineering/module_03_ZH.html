@@ -18,8 +18,8 @@
   <p class="module-lead">“要快，也不能丢套件”听来明确，但迅速拒绝也会让学生无所适从。把这句话分成能分别取证的义务。</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 模块 2 的领取状态</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>定义触发事件、适用对象、响应与限值</li><li>区分行为、性能与约束</li><li>为不完整的表述构造反例</li></ul></section>
   <div class="content"><span class="section-anchor" id="vocabulary"></span>
 <div class="section-header"><span class="section-num">1</span><h2>给观察员一份词典</h2></div>
-<p>本课把<strong>需求</strong>定义为约定由领取服务承担且可检查的义务。教学试点仅包含在有人值守的地点刷卡、预约有效且已分配套件的情形。每份预约启动一次尝试。从读卡器首次登记该次刷卡开始计时，到终端首次完整显示消息为止。用同一个毫秒时钟记录两端。无法登记的请求要另记为服务入口失败，批准前必须调查。</p>
-<p>READY 消息指出分配的柜位并允许领取。REFER 指明有人值守的服务台，使尝试进入复核。空白、加载图标和内部响应都不算。练习采用整数毫秒，忽略测量误差。学生与管理员提出把 2,000 毫秒作为试验目标。服务可以在发现问题时立即转人工，也可以在超时后转人工。目标是否合适还有待确认。</p>
+<p>本课把<strong>需求</strong>定义为约定由领取服务承担且可检查的义务。教学试点仅包含在有人值守的地点刷卡、预约有效且已分配套件的情形。每份预约启动一次尝试。从读卡器首次登记该次刷卡开始计时，到终端首次完整显示有效指引为止。用同一个毫秒时钟记录两端。无法登记的请求要另记为服务入口失败，批准前必须调查。</p>
+<p>READY 消息指出分配的柜位并允许领取。REFER 指明有人值守的服务台，使尝试进入复核。空白、加载图标和内部响应都不算。练习采用整数毫秒，忽略测量误差。学生与管理员提出把 2,000 毫秒作为试验目标。除了超时转人工，再增加一条从等待到复核的转移，表示服务发现问题后立即转人工。目标是否满足学生的需要还有待确认。</p>
 <span class="section-anchor" id="obligations"></span>
 <div class="section-header"><span class="section-num">2</span><h2>拆分主张</h2></div>
 <div class="table-wrap"><table>
@@ -60,7 +60,7 @@ cases = [
     ('READY', 2000, ['h1','h1'], []),
     ('REFER', 800, [], ['auto']),
     ('READY', 700, ['h2','h3'], []),
-    ('SPINNER', 2, [], [])
+    ('SPINNER', 5000, [], [])
 ]
 for case in cases:
     print(inspect(*case))
@@ -74,7 +74,7 @@ cases = [
     (<span class="py-str">'READY'</span>, <span class="py-num">2000</span>, [<span class="py-str">'h1'</span>,<span class="py-str">'h1'</span>], []),
     (<span class="py-str">'REFER'</span>, <span class="py-num">800</span>, [], [<span class="py-str">'auto'</span>]),
     (<span class="py-str">'READY'</span>, <span class="py-num">700</span>, [<span class="py-str">'h2'</span>,<span class="py-str">'h3'</span>], []),
-    (<span class="py-str">'SPINNER'</span>, <span class="py-num">2</span>, [], [])
+    (<span class="py-str">'SPINNER'</span>, <span class="py-num">5000</span>, [], [])
 ]
 <span class="py-kw">for</span> <span class="py-kw">case</span> <span class="py-kw">in</span> cases:
     <span class="py-bi">print</span>(<span class="py-fn">inspect</span>(*<span class="py-kw">case</span>))
@@ -83,7 +83,7 @@ cases = [
 (True, True, False)
 (True, False, True)
 (False, True, True)</code></pre></div>
-<p>第一列表示对 R1 的单次贡献，不能决定整批结果。第二例转人工虽快，却违反 R3。这里假设观察员已检查消息内容，并给复核期间发生的事件作了标记。代码无法仅靠时间推断这两项。</p>
+<p>第一列表示对 R1 的单次贡献，不能决定整批结果。最后一例在 5,000 毫秒观察期内始终只显示加载图标。若图标之后及时出现了有效指引，就应计为成功。第二例转人工虽快，却违反 R3。这里假设观察员已检查消息内容，并给复核期间发生的事件作了标记。代码无法仅靠时间推断这两项。</p>
 </div>
 <span class="section-anchor" id="gap"></span>
 <div class="section-header"><span class="section-num">3</span><h2>检查整组需求的缺口</h2></div>

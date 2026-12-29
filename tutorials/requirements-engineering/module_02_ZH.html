@@ -18,7 +18,7 @@
   <p class="module-lead">学生没有看到结果，于是再次尝试。编写需求前，先推演正常领取、超时和有人监督的恢复。</p><div class="hero-chips"><span class="chip chip-time">50 分钟</span><span class="chip chip-needs">开始之前 模块 1 的 N1 至 N3</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>用使用者的语言描述运行概念</li><li>规定进入条件、角色和后置条件</li><li>检查禁止的转移与未解决的情况</li></ul></section>
   <div class="content"><span class="section-anchor" id="scenario"></span>
 <div class="section-header"><span class="section-num">1</span><h2>和当事人一起走一遍流程</h2></div>
-<p><strong>运行概念</strong>描述人们期望在具体环境中如何使用服务。起点是一份有效预约、一套已分配设备和有人值守的求助台。学生出示校园卡，服务登记请求并提示学生领取或去服务台。管理员能独立核实实物去向。预约以确认交付结束，或在核清套件后明确取消本次尝试。</p>
+<p><strong>运行概念</strong>描述人们期望在具体环境中如何使用服务。起点是一份有效预约、一套已分配设备和有人值守的求助台。学生出示校园卡，服务登记请求并提示学生领取或去服务台。管理员能独立核实实物去向。预约以确认交付结束，或在核清套件后明确取消本次尝试。下表跟踪服务记录。实物可能在确认消息到达前就已转手，所以超时后管理员可能发现学生已拿到套件。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -62,7 +62,7 @@
 </table></div>
 <span class="section-anchor" id="replay"></span>
 <div class="section-header"><span class="section-num">2</span><h2>拒绝预期外的事件</h2></div>
-<p><strong>事件轨迹</strong>是针对一份预约按顺序记录的事件。超时后才来的许可必须让学生继续处于人工复核流程。第二次出示卡片不得启动独立放行。把这些事件建模为被拒绝的事件，保持当前状态，并在日志中留下记录。</p>
+<p><strong>事件轨迹</strong>是针对一份预约按顺序记录的事件。超时后若人工复核尚未完成，迟到的许可不得让预约退出复核。第二次出示卡片不得启动独立放行。把这些事件建模为被拒绝的事件，保持当前状态，并在日志中留下记录。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">回放四种早晨的经历</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="steps = {
     ('idle', 'card'): 'waiting',

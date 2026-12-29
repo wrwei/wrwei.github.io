@@ -18,7 +18,7 @@
   <p class="module-lead">A tabletop mosaic survives an incorrect permission to clear it. What should the club record when nothing was lost?</p><div class="hero-chips"><span class="chip chip-time">45 min</span><span class="chip chip-needs">You need Boolean logic and simple event sequences</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Separate a loss, a hazard and a cause</li><li>State a constraint at the system boundary</li><li>Detect exposure even when nobody acts</li></ul></section>
   <div class="content"><span class="section-anchor" id="boundary"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Choose what matters</h2></div>
-<p>In a fictional puzzle club, a player arranges coloured tiles on a virtual board. Each edit creates a new revision. A scrapbook can hold a complete copy of the current pattern. The next player wants a blank board. A facilitator may press Clear only when a panel offers that action. Clearing removes the board contents immediately. The player values the latest pattern, even if an earlier one survives.</p>
+<p>In a fictional puzzle club, a player arranges coloured tiles on a virtual board. Each edit creates a new revision. A scrapbook can hold a complete copy of the current pattern. The next player wants a blank board. A facilitator may press Clear only when a panel offers that action. Clearing removes the board contents immediately. The player values the latest pattern, even if an earlier one survives. An intentional edit replaces the player’s design. The loss of interest here is unintended removal of the latest revision at handover.</p>
 <p>The club treats loss of a pattern and loss of a turn as the only consequences in this classroom model. Its boundary includes players, facilitator, board, scrapbook and panel. No real equipment or physical hazards are modelled.</p>
 <span class="section-anchor" id="chain"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Name the links</h2></div>
@@ -38,12 +38,12 @@
 </tr>
 <tr>
 <td>H1</td>
-<td>Clear is enabled while the current pattern has no complete scrapbook copy</td>
+<td>Panel offers Clear while the current pattern has no complete scrapbook copy</td>
 <td>Hazardous state that can lead to L1</td>
 </tr>
 <tr>
 <td>S1</td>
-<td>Enable Clear only with a complete current copy</td>
+<td>Offer Clear only with a complete current copy</td>
 <td>Constraint excluding H1</td>
 </tr>
 <tr>
@@ -80,11 +80,11 @@ turns = [(<span class="py-num">3</span>, {<span class="py-num">2</span>}, <span 
 True True
 False False
 False False</code></pre></div>
-<p>Each row is a separate turn with no changes between the snapshot and possible press. The first violates S1 although the facilitator abstains. The second ends in L1. The third destroys the board but preserves the pattern. The fourth blocks the action.</p>
+<p>Each row is a separate turn with no changes between the snapshot and possible press. The first violates S1 although the facilitator abstains. The second ends in L1. The third clears the board but preserves the pattern. The fourth blocks the action.</p>
 </div>
 <span class="section-anchor" id="compete"></span>
 <div class="section-header"><span class="section-num">4</span><h2>A competing loss</h2></div>
-<p>Permanently hiding Clear would satisfy S1 in this model. It would also prevent the next player starting. Record L2 as a lost turn and H2 as a panel that stays blocked despite a complete current copy and a pending handover until the turn deadline. Investigate both constraints when judging a change.</p>
+<p>Permanently hiding Clear would satisfy S1 in this model. It would also prevent the next player starting. Record L2 as a lost turn and H2 as a panel that stays blocked despite a complete current copy and a pending handover until the turn deadline. Add a second constraint S2. For a pending handover with a complete, unchanged copy of a stable board, the panel must offer Clear before the deadline. This gives the facilitator an opportunity to act. It cannot guarantee that the facilitator acts in time.</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
 <div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">An old copy</span></div>

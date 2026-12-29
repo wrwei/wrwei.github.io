@@ -53,7 +53,7 @@
 <div class="section-header"><span class="section-num">3</span><h2>审查证据记录</h2></div>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">检查明确关联、版本与未解决的质疑</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="needed = {'G1': 'E1', 'G2': 'E2', 'G3': 'E3'}
-records = {'E1': (2, 'pass'), 'E2': (1, 'pass')}
+records = {'E1': {2: 'pass'}, 'E2': {1: 'pass'}}
 open_questions = {'G2'}
 
 def gaps(version):
@@ -61,17 +61,19 @@ def gaps(version):
     for claim, ref in needed.items():
         if ref not in records:
             issues.append((claim, 'missing'))
-        elif records[ref] != (version, 'pass'):
+        elif records[ref].get(version) != 'pass':
             issues.append((claim, 'review'))
         if claim in open_questions:
             issues.append((claim, 'challenge'))
     return issues
 
 print(gaps(2))
-records.update(E2=(2, 'pass'), E3=(2, 'pass'))
+records['E2'][2] = 'pass'
+records['E3'] = {2: 'pass'}
+assert records['E2'][1] == 'pass'
 print(gaps(2))
 assert gaps(2) == [('G2', 'challenge')]">复制</button></div><pre class="pycode-body"><code>needed = {<span class="py-str">'G1'</span>: <span class="py-str">'E1'</span>, <span class="py-str">'G2'</span>: <span class="py-str">'E2'</span>, <span class="py-str">'G3'</span>: <span class="py-str">'E3'</span>}
-records = {<span class="py-str">'E1'</span>: (<span class="py-num">2</span>, <span class="py-str">'pass'</span>), <span class="py-str">'E2'</span>: (<span class="py-num">1</span>, <span class="py-str">'pass'</span>)}
+records = {<span class="py-str">'E1'</span>: {<span class="py-num">2</span>: <span class="py-str">'pass'</span>}, <span class="py-str">'E2'</span>: {<span class="py-num">1</span>: <span class="py-str">'pass'</span>}}
 open_questions = {<span class="py-str">'G2'</span>}
 
 <span class="py-kw">def</span> <span class="py-def">gaps</span>(version):
@@ -79,19 +81,21 @@ open_questions = {<span class="py-str">'G2'</span>}
     <span class="py-kw">for</span> claim, ref <span class="py-kw">in</span> needed.<span class="py-fn">items</span>():
         <span class="py-kw">if</span> ref <span class="py-kw">not</span> <span class="py-kw">in</span> records:
             issues.<span class="py-fn">append</span>((claim, <span class="py-str">'missing'</span>))
-        <span class="py-kw">elif</span> records[ref] != (version, <span class="py-str">'pass'</span>):
+        <span class="py-kw">elif</span> records[ref].<span class="py-fn">get</span>(version) != <span class="py-str">'pass'</span>:
             issues.<span class="py-fn">append</span>((claim, <span class="py-str">'review'</span>))
         <span class="py-kw">if</span> claim <span class="py-kw">in</span> open_questions:
             issues.<span class="py-fn">append</span>((claim, <span class="py-str">'challenge'</span>))
     <span class="py-kw">return</span> issues
 
 <span class="py-bi">print</span>(<span class="py-fn">gaps</span>(<span class="py-num">2</span>))
-records.<span class="py-fn">update</span>(E2=(<span class="py-num">2</span>, <span class="py-str">'pass'</span>), E3=(<span class="py-num">2</span>, <span class="py-str">'pass'</span>))
+records[<span class="py-str">'E2'</span>][<span class="py-num">2</span>] = <span class="py-str">'pass'</span>
+records[<span class="py-str">'E3'</span>] = {<span class="py-num">2</span>: <span class="py-str">'pass'</span>}
+<span class="py-kw">assert</span> records[<span class="py-str">'E2'</span>][<span class="py-num">1</span>] == <span class="py-str">'pass'</span>
 <span class="py-bi">print</span>(<span class="py-fn">gaps</span>(<span class="py-num">2</span>))
 <span class="py-kw">assert</span> <span class="py-fn">gaps</span>(<span class="py-num">2</span>) == [(<span class="py-str">'G2'</span>, <span class="py-str">'challenge'</span>)]</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[('G2', 'review'), ('G2', 'challenge'), ('G3', 'missing')]
 [('G2', 'challenge')]</code></pre></div>
-<p>新的通过记录消除了版本不符和记录缺失，却没有回答共享预览的问题。若所有测试都从同一预览构造预期，与预览比较就可能全部通过。应独立构造棋盘及冲突的存储记录，并检查比较过程实际读取的来源。</p>
+<p>版本 2 的记录解决了版本不符和关联缺失的问题，同时保留版本 1 的结果。共享预览的质疑仍未解决。若所有测试都从同一预览构造预期，与预览比较就可能全部通过。应独立构造棋盘及冲突的存储记录，并检查比较过程实际读取的来源。</p>
 </div>
 <span class="section-anchor" id="review"></span>
 <div class="section-header"><span class="section-num">4</span><h2>保留质疑</h2></div>
@@ -99,7 +103,7 @@ records.<span class="py-fn">update</span>(E2=(<span class="py-num">2</span>, <sp
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
 <div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">空真</span></div>
-<p>所有玩家都无法清空。G 成立吗？</p>
+<p>假设任何清空动作都无法完成，即使主持人操作也一样。G 成立吗？</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <p>成立，没有已完成的清空能反驳 G。这说明社团还需要针对成功交接与 L2 的独立主张。</p>
 </div></details>
@@ -120,7 +124,7 @@ records.<span class="py-fn">update</span>(E2=(<span class="py-num">2</span>, <sp
 <div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>什么将证据与主张连接起来？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">文件数量</button></li><li><button type="button" class="quiz-opt" data-i="1">解释相关性的论证</button></li><li><button type="button" class="quiz-opt" data-i="2">仅看最新日期</button></li></ol><div class="quiz-expl" hidden>评审人需要接受推理的理由。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>登记表更新后还剩什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">E3 缺失</button></li><li><button type="button" class="quiz-opt" data-i="1">E2 过旧</button></li><li><button type="button" class="quiz-opt" data-i="2">针对 G2 的质疑</button></li></ol><div class="quiz-expl" hidden>通过标记无法回答独立性问题。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>登记表更新后还剩什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">E3 缺失</button></li><li><button type="button" class="quiz-opt" data-i="1">缺少版本 2 的 E2 结果</button></li><li><button type="button" class="quiz-opt" data-i="2">针对 G2 的质疑</button></li></ol><div class="quiz-expl" hidden>通过标记无法回答独立性问题。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪个子主张涉及移除过程中插入编辑？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">G3</button></li><li><button type="button" class="quiz-opt" data-i="1">仅 G2</button></li><li><button type="button" class="quiz-opt" data-i="2">仅 G1</button></li></ol><div class="quiz-expl" hidden>G3 保证比较在动作完成前持续有效。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 </div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">正确的动作以错误的顺序发生</span></a>

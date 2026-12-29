@@ -22,7 +22,7 @@
 <p>Reserve another class for validation. Before opening its outcome log, agree to require the exact refusal count and mean admitted wait within half a minute of observation for this replay. These local tolerances reflect a staffing exercise. Passing one replay would supply only limited evidence.</p>
 <span class="section-anchor" id="holdout"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Predict before looking</h2></div>
-<p>The held-out class arrives at the usual six times. Three places are available. Students 1, 2, 3, 4 and 6 actually start at 0, 4, 8, 10 and 12. Student 5 is refused. Predict using only the arrival times, then compare.</p>
+<p>The held-out class arrives at the usual six times. Three student places are available. The inspector works without breaks and immediately takes the next waiting job. Students 1, 2, 3, 4 and 6 actually start at 0, 4, 8, 10 and 12. Student 5 is refused. Predict using only the arrival times, then compare.</p>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Audit the errors at two levels</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from statistics import mean
 
@@ -86,7 +86,7 @@ True False</code></pre></div>
 </div></details>
 </div>
 <div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Selection bias</span></div>
-<p>A new timing sheet contains only inspections finished by minute 10. Explain a bias and propose a repair.</p>
+<p>A new timing sheet contains only inspections finished at or before minute 10. Explain a bias and propose a repair.</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
 <p>Among jobs starting at 8, a two-minute job can appear but a four-minute job cannot. Follow all starts in the chosen interval until completion. Record refused attempts separately because they never have a measured service time.</p>
 </div></details>

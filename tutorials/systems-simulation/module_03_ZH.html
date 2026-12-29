@@ -18,7 +18,7 @@
   <p class="module-lead">一人正好在另一人离开时赶到。房间只有三个位置。哪一个事件先占用或释放名额？</p><div class="hero-chips"><span class="chip chip-time">60 分钟</span><span class="chip chip-needs">开始之前 到达记录以及工作量与人数的区别</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>安排到达与离开事件</li><li>指定同时事件的优先次序</li><li>计算在场人数与拒收次数</li></ul></section>
   <div class="content"><span class="section-anchor" id="state"></span>
 <div class="section-header"><span class="section-num">1</span><h2>描述状态</h2></div>
-<p>一名检查员按先来先服务的顺序工作。房间限三人，<strong>包括</strong>正在接受检查的一人。遇到满员的学生离开，本次运行不再返回。状态包括正在处理的任务、有序等候队列和未来事件日历。事件之间人数不变。</p>
+<p>一名检查员按先来先服务的顺序工作。房间内有三个学生名额，<strong>包括</strong>正在接受检查的一人。检查员不占学生名额。遇到满员的学生离开，本次运行不再返回。状态包括正在处理的任务、有序等候队列和未来事件日历。事件之间人数不变。</p>
 <p>离开时先释放位置。同一时刻先处理离开，再按学号顺序处理到达。第 5 分钟，2 号与 3 号在场。4 号占用最后一个位置，5 号被拒。第 9 分钟，3 号先离开，6 号才到达。</p>
 <span class="section-anchor" id="calendar"></span>
 <div class="section-header"><span class="section-num">2</span><h2>跳到下一个事件</h2></div>
@@ -111,7 +111,7 @@ missed [5]</code></pre></div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>谁占用位置？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅排队者</button></li><li><button type="button" class="quiz-opt" data-i="1">仅接受检查者</button></li><li><button type="button" class="quiz-opt" data-i="2">两种人都占用</button></li></ol><div class="quiz-expl" hidden>容量按在场总人数计算。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>谁占用位置？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅排队者</button></li><li><button type="button" class="quiz-opt" data-i="1">仅接受检查者</button></li><li><button type="button" class="quiz-opt" data-i="2">两种人都占用</button></li></ol><div class="quiz-expl" hidden>容量按在场学生总人数计算。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>何时安排离开事件？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">开始检查时</button></li><li><button type="button" class="quiz-opt" data-i="1">每次尝试到达时</button></li><li><button type="button" class="quiz-opt" data-i="2">运行结束时</button></li></ol><div class="quiz-expl" hidden>被拒任务不会进入服务。</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>人数对时间积分的单位是什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">人每分钟</button></li><li><button type="button" class="quiz-opt" data-i="1">人分钟</button></li><li><button type="button" class="quiz-opt" data-i="2">台相机</button></li></ol><div class="quiz-expl" hidden>人数与经过的时间相乘。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>

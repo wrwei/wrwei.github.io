@@ -18,7 +18,7 @@
   <p class="module-lead">Three panels compete for the next puzzle session. One loses a pattern, one offers a misleading action and one withdraws permission on every edit. Find the shortest witnesses.</p><div class="hero-chips"><span class="chip chip-time">85 min</span><span class="chip chip-needs">You need Minimal cuts, unsafe interactions and assurance claims</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Explore a bounded set of action sequences</li><li>Separate an incorrect invitation from an actual loss</li><li>Present a scoped assurance argument and unresolved questions</li></ul></section>
   <div class="content"><span class="section-anchor" id="scope"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Agree the model with the club</h2></div>
-<p>Start with an unsaved revision 0 and a blocked panel. An edit creates the next revision. Save creates a complete record of the current revision. Check offers Clear only when the saved revision matches. Press attempts to clear and ends the trace on removal. Actions are indivisible. The model retains the latest save, assumes unique revisions within a single session and excludes damaged copies. The full club still needs evidence for those assumptions.</p>
+<p>Start with an unsaved revision 0 and a blocked panel. An edit creates the next revision. Save creates a complete record of the current revision. Check offers Clear only when the saved revision matches. Press attempts to clear and ends the trace on removal. Actions are indivisible. The model retains the latest save, assumes unique revisions within a single session and excludes damaged copies. The full club still needs evidence for those assumptions. The single saved number represents the most recent completed record. Updating that number does not erase archived copies. Because the trace ends at removal, it cannot test whether a copy survives later cleanup.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -45,7 +45,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>The code abbreviates edit, save, check and press as E, S, C and P. For H1 record the first misleading invitation. For L1 record actual removal without a copy. For L2 use a narrower progress check. Immediately after saving a stable board, a check followed by a press must complete the handover. This does not establish a time deadline if actions can be delayed indefinitely.</p>
+<p>The code abbreviates edit, save, check and press as E, S, C and P. For H1 record the first misleading invitation. For L1 record actual removal without a copy. For L2 test a limited progress claim. Immediately after saving a stable board, a check followed by a press must complete the handover in this model. This tests whether a handover can succeed in that sequence. It cannot establish the deadline in <a href="module_01_EN.html#compete">S2</a> when actions may be delayed indefinitely.</p>
 <span class="section-anchor" id="explore"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Search short traces first</h2></div>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Enumerate all words of up to five actions</span></div>
@@ -83,7 +83,12 @@ def shortest(policy):
 for policy in ('latch', 'recheck', 'revoke'):
     print(policy, shortest(policy))
     assert replay('SCP', policy) == (False, False, True)
+    for prefix in product('ESCP', repeat=2):
+        word = ''.join(prefix)
+        if not replay(word, policy)[2]:
+            assert replay(word + 'SCP', policy)[1:] == (False, True)
 assert shortest('latch') == ['SCE', 'SCEP']
+assert shortest('recheck') == ['SCE', None]
 assert shortest('revoke') == [None, None]">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> product
 
 <span class="py-kw">def</span> <span class="py-def">replay</span>(word, policy):
@@ -118,12 +123,17 @@ assert shortest('revoke') == [None, None]">Copy</button></div><pre class="pycode
 <span class="py-kw">for</span> policy <span class="py-kw">in</span> (<span class="py-str">'latch'</span>, <span class="py-str">'recheck'</span>, <span class="py-str">'revoke'</span>):
     <span class="py-bi">print</span>(policy, <span class="py-fn">shortest</span>(policy))
     <span class="py-kw">assert</span> <span class="py-fn">replay</span>(<span class="py-str">'SCP'</span>, policy) == (<span class="py-kw">False</span>, <span class="py-kw">False</span>, <span class="py-kw">True</span>)
+    <span class="py-kw">for</span> prefix <span class="py-kw">in</span> <span class="py-fn">product</span>(<span class="py-str">'ESCP'</span>, repeat=<span class="py-num">2</span>):
+        word = <span class="py-str">''</span>.<span class="py-fn">join</span>(prefix)
+        <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-fn">replay</span>(word, policy)[<span class="py-num">2</span>]:
+            <span class="py-kw">assert</span> <span class="py-fn">replay</span>(word + <span class="py-str">'SCP'</span>, policy)[<span class="py-num">1</span>:] == (<span class="py-kw">False</span>, <span class="py-kw">True</span>)
 <span class="py-kw">assert</span> <span class="py-fn">shortest</span>(<span class="py-str">'latch'</span>) == [<span class="py-str">'SCE'</span>, <span class="py-str">'SCEP'</span>]
+<span class="py-kw">assert</span> <span class="py-fn">shortest</span>(<span class="py-str">'recheck'</span>) == [<span class="py-str">'SCE'</span>, <span class="py-kw">None</span>]
 <span class="py-kw">assert</span> <span class="py-fn">shortest</span>(<span class="py-str">'revoke'</span>) == [<span class="py-kw">None</span>, <span class="py-kw">None</span>]</code></pre></div>
 <div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>latch ['SCE', 'SCEP']
 recheck ['SCE', None]
 revoke [None, None]</code></pre></div>
-<p>SCE saves, checks and edits. The first two policies still show an invitation. Appending P makes the first lose the pattern, while the second refuses the press. The third avoids both witnesses up to length five. The progress assertion examines one specific stable sequence. Try prefixing it with every two-action history that has not already completed removal.</p>
+<p>SCE saves, checks and edits. The first two policies still show an invitation. Appending P makes the first lose the pattern, while the second refuses the press. The third avoids both witnesses up to length five. The assertions also test a stable SCP handover after every two-action prefix that has not ended the trace. The final pair of flags must say that no loss occurred and removal completed. This tests progress with a prescribed ending. The search includes histories with no press, too, so it cannot establish that every history completes.</p>
 </div>
 <span class="section-anchor" id="argue"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Go beyond the bound carefully</h2></div>
@@ -149,7 +159,7 @@ revoke [None, None]</code></pre></div>
 <div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">A broken premise</span></div>
 <p>Use F for an incomplete save carrying the correct number. Give a losing trace for revoke if comparison still uses revision alone. Repair the argument.</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
-<p>FCP makes the numbers agree but leaves no complete record. Checking and pressing both accept. Strengthen the guard to compare actual stored content as well as identity, then establish that the compared record remains intact through removal.</p>
+<p>FCP makes the numbers agree but leaves no complete record. Checking and pressing both accept. A guard at removal that compares stored content as well as identity can prevent L1. To exclude H1 too, use the full comparison when offering Clear and revoke the invitation if a later partial save invalidates that evidence. Preserve the compared record through removal and for the agreed retention period.</p>
 </div></details>
 </div>
 <span class="section-anchor" id="quiz"></span>

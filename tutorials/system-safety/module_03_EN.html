@@ -19,7 +19,7 @@
   <div class="content"><span class="section-anchor" id="top"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Start with an unwanted result</h2></div>
 <p>A <strong>fault tree</strong> works backwards from a top event through sufficient combinations of causes. Fix one handover request with an incomplete current copy. The top event T is a false permission on that request. This is H1 in the chosen context. A subsequent press and loss belong to a separate question. Keep the board fixed while evaluating this static tree. For background see the <a href="https://s3vi.ndc.nasa.gov/ssri-kb/static/resources/Fault%20Tree%20Handbook_NASA.pdf" target="_blank" rel="noopener">Fault Tree Handbook</a>.</p>
-<p>The revised panel requires both a revision check and a cell comparison. A legacy mode can omit the first check. Both checks can also be misled by a shared preview. Model four basic events. Each letter refers to one event wherever it appears.</p>
+<p>The revised panel requires both a revision check and a cell comparison. A legacy mode can omit the first check. Both checks can also be misled by a shared preview. Model four basic events. Each letter refers to one event wherever it appears. Define A and B by how the local checks <strong>would</strong> respond if run without the shared preview. For example, an early receipt can carry the current number even when a tile is missing. It would pass a revision-only check even if legacy mode skips that check on this request. A and D can therefore occur together.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -30,15 +30,15 @@
 <tbody>
 <tr>
 <td>A</td>
-<td>Revision check accepts despite incomplete saving</td>
+<td>The local revision check would accept an incomplete save</td>
 </tr>
 <tr>
 <td>B</td>
-<td>Local cell comparison wrongly accepts</td>
+<td>The local cell comparison would wrongly report a match</td>
 </tr>
 <tr>
 <td>C</td>
-<td>Shared preview forces both checks to accept</td>
+<td>Shared preview would force approval on both checks</td>
 </tr>
 <tr>
 <td>D</td>
@@ -101,9 +101,9 @@ BD</code></pre></div>
 </div></details>
 </div>
 <div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Remove the legacy path</span></div>
-<p>Fix D false. Now suppose an independent observation makes C impossible too. Derive cuts after each change and state a remaining limitation.</p>
+<p>Fix D false. Now suppose a redesign removes all use of the shared preview, making C impossible too. Derive the minimal cuts after each change and state a remaining limitation.</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
-<p>With D removed the cuts are C and AB. With C also excluded only AB remains. This relies on the assumptions actually eliminating these paths. The tree does not cover an edit after approval.</p>
+<p>With D removed the minimal cuts are C and AB. With C also excluded only AB remains. This relies on the assumptions actually eliminating these paths. The tree does not cover an edit after approval.</p>
 </div></details>
 </div>
 <span class="section-anchor" id="quiz"></span>

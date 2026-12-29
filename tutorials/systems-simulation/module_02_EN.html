@@ -24,10 +24,11 @@
 <p>Both terms inside the minimum have units of work. With five jobs and a three-minute step, one inspector processes 3 and leaves 12. With no work at all the minimum prevents negative stock. For several inspectors the fluid balance permits splitting work across people, which can overstate what the last person can finish on a single camera.</p>
 <span class="section-anchor" id="steps"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Hold the total fixed</h2></div>
-<p>Compare the recorded arrivals with six students who all arrive at minute 9. Use intervals <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>t</mi><mo separator="true">,</mo><mi>t</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[t,t+h)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mclose">)</span></span></span></span> and inspect the stock just before minute 10.</p>
+<p>Compare the recorded arrivals with six students who all arrive at minute 9. Use intervals <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>t</mi><mo separator="true">,</mo><mi>t</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[t,t+h)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mclose">)</span></span></span></span> for arrivals and find the work remaining at the end of the ten-minute window, before any arrival at minute 10. A step must divide ten minutes exactly.</p>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Refine the time grid</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def work(arrivals, step):
-    assert 10 % step == 0
+    assert type(step) is int and step &gt; 0 and 10 % step == 0
+    assert all(0 &lt;= t &lt; 10 for t in arrivals)
     stock = done = 0
     for t in range(0, 10, step):
         n = sum(t &lt;= a &lt; t + step for a in arrivals)
@@ -40,7 +41,8 @@
 
 for h in [10, 5, 2, 1]:
     print(h, work([0,1,2,5,5,9], h), work([9]*6, h))">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">work</span>(arrivals, step):
-    <span class="py-kw">assert</span> <span class="py-num">10</span> % step == <span class="py-num">0</span>
+    <span class="py-kw">assert</span> <span class="py-bi">type</span>(step) <span class="py-kw">is</span> int <span class="py-kw">and</span> step &gt; <span class="py-num">0</span> <span class="py-kw">and</span> <span class="py-num">10</span> % step == <span class="py-num">0</span>
+    <span class="py-kw">assert</span> <span class="py-bi">all</span>(<span class="py-num">0</span> &lt;= t &lt; <span class="py-num">10</span> <span class="py-kw">for</span> t <span class="py-kw">in</span> arrivals)
     stock = done = <span class="py-num">0</span>
     <span class="py-kw">for</span> t <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">0</span>, <span class="py-num">10</span>, step):
         n = <span class="py-bi">sum</span>(t &lt;= a &lt; t + step <span class="py-kw">for</span> a <span class="py-kw">in</span> arrivals)

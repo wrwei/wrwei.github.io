@@ -11,7 +11,7 @@
   <a class="crumb" href="index_ZH.html">系统思维与生命周期</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
   <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>按谁的时钟衡量成效？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>责任边界在哪里？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>为什么两个架子都满了，周转反而停了？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用昨天的队列安排今天的班次<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>试点要回答什么问题？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>最后一套由谁接收？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目实战——服务台要调班吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">系统思维速查表</a><a href="glossary_ZH.html">系统思维术语表</a><a href="mistakes_ZH.html">系统思维中的常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#transfer"><span class="num">1</span><span class="side-t">设备停用后仍有服务责任</span></a><a href="#compare"><span class="num">2</span><span class="side-t">总数相等掩盖了两个差错</span></a><a href="#rollback"><span class="num">3</span><span class="side-t">什么时候还能回退？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#transfer"><span class="num">1</span><span class="side-t">设备停用后仍有服务责任</span></a><a href="#compare"><span class="num">2</span><span class="side-t">总数相等掩盖了漏记、多记与错配</span></a><a href="#rollback"><span class="num">3</span><span class="side-t">什么时候还能回退？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">系统思维速查表</a><a href="glossary_ZH.html">系统思维术语表</a><a href="mistakes_ZH.html">系统思维中的常见错误</a><a href="systems-thinking-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">系统思维与生命周期 · 从试点到退役</div>
   <h1 class="module-title"><span class="title-n">模块 6</span>最后一套由谁接收？</h1>
@@ -51,8 +51,8 @@
 </tbody>
 </table></div>
 <span class="section-anchor" id="compare"></span>
-<div class="section-header"><span class="section-num">2</span><h2>总数相等掩盖了两个差错</h2></div>
-<p>用不变的借用编号作键，套件序列号作值。双向查找遗漏和多出的编号，再比较交集中各编号的分配。转为字典前先排查重复编号，否则后一行会覆盖前一行。</p>
+<div class="section-header"><span class="section-num">2</span><h2>总数相等掩盖了漏记、多记与错配</h2></div>
+<p>用不变的借用编号作键，套件序列号作值。双向查找遗漏和多出的编号，再比较交集中各编号的分配。字典只保留每个键的最后一个值。使用前要核对字典的大小与原始行数是否相同，还要检查同一序列号是否对应多笔未结借用。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">演练切换并处理迟交的单据</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def register(rows):
     data = dict(rows)
@@ -105,7 +105,7 @@ review 22
 </div>
 <span class="section-anchor" id="rollback"></span>
 <div class="section-header"><span class="section-num">3</span><h2>什么时候还能回退？</h2></div>
-<p>切换前，旧快照加全部单据能够重建状态。发生第一笔新借用后，仅恢复周五快照会让已借出的套件显示为可用。要再次冻结，并对照保管情况核实所有新增交易，然后选定权威台账。在数据负责人和实物接收人都确认移交前，保留有人值守的归还点。</p>
+<p>切换前，旧快照加全部单据能够重建状态。发生新借用后，仅恢复周五快照可能把周五空闲、现在已借出的套件显示为可用。若 B 套件归还后又借出，这份快照则仍把它记在原借用人名下。要再次冻结，并对照保管情况核实所有新增交易，然后选定权威台账。在数据负责人和实物接收人都确认移交前，保留有人值守的归还点。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
 <div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">清点未结义务</span></div>
