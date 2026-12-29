@@ -82,7 +82,9 @@ Report 78 out of 100 overall and 66 out of 88, or 75%, after removing the known 
 
 </details>
 
-Use [Foundation Models and Pre-training](../../llm/index.html) to study [contamination](../../llm/module_08_EN.html) and [base-model evaluation](../../llm/module_13_EN.html). In [Pretraining in Practice](../../pretrain/index.html), start with a [single machine](../../pretrain/module_02_EN.html). Check that the same evaluation can be repeated before tackling the [124M model project](../../pretrain/module_12_EN.html).
+Use [Foundation Models and Pre-training](../../llm/index.html) to study [contamination](../../llm/module_08_EN.html) and [base-model evaluation](../../llm/module_13_EN.html). In the [RoPE experiment](../../llm/module_19_EN.html#rope-window), compare the angular spans of pairs 34 and 35. In the [checkpoint experiment](../../llm/module_20_EN.html#checkpoint-lab), change only the restart time and explain why the best interval stays fixed.
+
+In [Pretraining in Practice](../../pretrain/index.html), start with a [single machine](../../pretrain/module_02_EN.html). Check that the same evaluation can be repeated before tackling the [124M model project](../../pretrain/module_12_EN.html).
 
 ## 6. Will a faster kernel help? {#systems}
 

@@ -3,24 +3,24 @@ title: Predicting the next token
 part: 1
 minutes: 80
 needs: Probability and logarithms (Maths for AI and LLMs, Modules 1 to 3)
-lead: Measure a language model by how well it predicts, and find the floor no model can beat.
+lead: Measure a language model by its predictions and find the lowest expected loss possible.
 goals:
   - Compute cross-entropy, perplexity and bits per byte, and convert between them
   - Fit n-gram models by counting, and explain why they need smoothing
-  - Explain why a source's entropy is a floor on any model's loss
+  - Explain why a source's entropy is a lower bound on a model's expected loss
 ---
 
 ## A model is a distribution over the next token {#loss}
 
-A **language model** gives, at every point in a text, a probability to each token that could come next: $p(x_t\mid x_{<t})$, where $x_{<t}$ are the tokens before position $t$. A token is a unit of text, a word for now; Module 3 shows how real models cut text into tokens. By the chain rule of probability, the conditional probabilities multiply to the probability of the whole sequence:
+A **language model** gives, at every point in a text, a probability to each token that could come next: $p(x_t\mid x_{<t})$, where $x_{<t}$ are the tokens before position $t$. A token is a unit of text, a word for now; Module 3 shows how real models cut text into tokens. By the chain rule of probability, the conditional probabilities multiply to the probability of this length-$T$ prefix:
 $$
 p(x_1,\dots,x_T)=\prod_{t=1}^{T}p(x_t\mid x_{<t}).
 $$
-A model is judged by the probability it gives to text it has not seen. Its **cross-entropy** on a held-out text of $T$ tokens is the average surprise,
+To score a complete document including the decision to stop, include its end token as a target. A model is judged by the probability it gives to text it has not seen. Its **cross-entropy** on a held-out text of $T$ tokens is the average surprise,
 $$
 \mathcal L=-\frac1T\sum_{t=1}^{T}\log_2p(x_t\mid x_{<t}),
 $$
-in bits per token. With natural logarithms it is in nats, and one bit is $\ln2\approx0.693$ nats. Training a language model means making this number small. Its **perplexity**, $2^{\mathcal L}$ (or $e^{\mathcal L}$ in nats), is the number of equally likely choices that would be as surprising: a model with perplexity 4 is, on average, as uncertain as one choosing among four tokens.
+in bits per token. With natural logarithms it is in nats, and one bit is $\ln2\approx0.693$ nats. Training minimises loss on training text. We evaluate it on separate held-out text. Its **perplexity**, $2^{\mathcal L}$ (or $e^{\mathcal L}$ in nats), is the number of equally likely choices that would be as surprising: perplexity 4 means the observed tokens have the same average surprise as uniform choices among four alternatives.
 
 ::: example Three tokens
 A model gives the three tokens of a text probabilities 0.5, 0.25 and 0.125. Their surprises are 1, 2 and 3 bits, so the cross-entropy is 2 bits per token and the perplexity is $2^2=4$. In nats the loss is $2\ln2\approx1.386$.
@@ -33,10 +33,10 @@ rounds(2*log(2), "1.386")
 ```
 :::
 
-A per-token loss has a hidden unit, the token. Two models that cut the same text into different numbers of tokens cannot be compared by their losses per token, because a model with longer tokens makes fewer, harder predictions. The total, $-\log_2p(\text{text})$, belongs to the text alone. Dividing it by the number of bytes in the text gives **bits per byte**, which is the bits per token times the tokens per byte and compares fairly across tokenizers.
+A per-token score depends on how we divide the text. To compare different tokenizers, start with the same bytes and use lossless encodings. Each model assigns a total cost of $-\log_2 p(x_1,\dots,x_T)$ bits to its tokenizer's sequence. Divide by the original byte count to get **bits per byte**, or equivalently multiply bits per token by tokens per byte. This puts the costs on a common scale. If several token sequences decode to the same text, the probability of that text [sums over those sequences](https://aclanthology.org/2021.emnlp-main.161/). Here we score only the sequence chosen by each tokenizer.
 
 ::: example Two tokenizers, one text
-Two models read the same text of 1,200 bytes. Model A cuts it into 300 tokens and scores 3.6 bits per token; model B cuts it into 400 tokens and scores 2.8. By perplexity per token B looks far better: $2^{2.8}\approx6.96$ against $2^{3.6}\approx12.1$. But A spends $300\times3.6/1200=0.9$ bits per byte and B $400\times2.8/1200\approx0.933$: A predicts the text better.
+Two models read the same text of 1,200 bytes. Model A cuts it into 300 tokens and scores 3.6 bits per token; model B cuts it into 400 tokens and scores 2.8. By perplexity per token B looks far better: $2^{2.8}\approx6.96$ against $2^{3.6}\approx12.1$. But A spends $300\times3.6/1200=0.9$ bits per byte and B $400\times2.8/1200\approx0.933$: A uses fewer bits per byte.
 ```check
 rounds(2**Rational(28, 10), "6.96")
 rounds(2**Rational(36, 10), "12.1")
@@ -47,17 +47,17 @@ rounds(Rational(400*28, 10)/1200, "0.933")
 
 ## Counting: n-gram models {#ngrams}
 
-The oldest language models count. An **n-gram model** assumes that the next token depends only on the $n-1$ tokens before it, and estimates
+A simple way to estimate probabilities is to count. An **n-gram model** assumes that the next token depends only on the $n-1$ tokens before it, and estimates
 $$
 p(w\mid c)=\frac{\#(c,w)}{\#(c)},
 $$
-where $c$ is the context of $n-1$ tokens, $\#(c,w)$ counts how often $c$ was followed by $w$ in the training text, and $\#(c)$ counts the context itself. This is the maximum-likelihood estimate (Maths for AI and LLMs, Module 2). A **unigram** model ignores the context, a **bigram** model looks back one token and a **trigram** model two.
+where $c$ is the context of $n-1$ tokens, $\#(c,w)$ counts how often $c$ was followed by $w$ in the training text, and $\#(c)$ counts occurrences of that context with a following token. For a context with positive count, this is the maximum-likelihood estimate (Maths for AI and LLMs, Module 2). A **unigram** model ignores the context, a **bigram** model looks back one token and a **trigram** model two.
 
-Counts have a fatal flaw on new text. A pair never seen in training gets probability zero, and one such pair in a held-out text makes the probability of the whole text zero and its cross-entropy infinite. The longer the context, the more contexts are rare or unseen. **Smoothing** moves a little probability to unseen events. The simplest, **add-$k$ smoothing**, pretends that every word followed every context $k$ more times than it did:
+If a context occurred in training but was never followed by a particular token, that token gets probability zero. One such event in held-out text makes its cross-entropy infinite. A wholly unseen context gives $0/0$. Both problems grow more common with long contexts. **Smoothing** reserves probability for unseen events. In **add-$k$ smoothing** we add a positive pseudocount $k$ to each possible next token for every context:
 $$
 p_k(w\mid c)=\frac{\#(c,w)+k}{\#(c)+kV},
 $$
-where $V$ is the number of words in the vocabulary. With $k=1$ it is called add-one or Laplace smoothing. It is crude: it gives impossible continuations the same share as merely unseen ones, and too large a $k$ flattens every distribution. Better methods, such as Kneser–Ney smoothing, held the field until neural models replaced counting.
+where $V$ is the number of words in the vocabulary. With $k=1$ it is called add-one or Laplace smoothing. It is crude: it gives impossible continuations the same share as merely unseen ones, and too large a $k$ flattens every distribution. For a wholly unseen context this formula gives a uniform distribution. More advanced methods such as Kneser–Ney smoothing draw on shorter contexts.
 
 ::: example Counting pairs
 The training text is "the cat sees the dog . the dog sees the cat .", with 5 distinct words. "the" occurs 4 times as a context, followed twice by "cat" and twice by "dog", so the bigram estimate of $p(\text{cat}\mid\text{the})$ is $2/4=0.5$. "the sees" never occurs, so a held-out text containing it would get probability zero. With add-one smoothing, $p(\text{sees}\mid\text{the})=(0+1)/(4+5)=1/9\approx0.111$ and $p(\text{cat}\mid\text{the})=(2+1)/9=1/3$.
@@ -76,11 +76,11 @@ same(Rational(2 + 1, 4 + 5), Rational(1, 3))
 
 ## The entropy floor {#floor}
 
-How good could a model be? Suppose the text comes from a source whose true next-token distribution is $p$, and a model predicts with its own distribution $q$. Its expected loss is
+How good could a model be? Fix a prediction context. Suppose the text comes from a source whose true next-token distribution is $p$, and a model predicts with its own distribution $q$. Its expected loss is
 $$
 \begin{aligned}H(p,q)&=-\sum_xp(x)\log_2q(x)\\&=H(p)+\mathrm{KL}(p\,\|\,q),\end{aligned}
 $$
-the **entropy** of the source plus the **KL divergence** of the model from it (Maths for AI and LLMs, Module 3). The divergence is never negative, and is zero only when $q=p$, so the entropy is a floor that no model can beat on average. Training can only shrink the divergence. For real text the entropy is unknown, so this series uses a synthetic language whose entropy is known exactly.
+the **entropy** of the source plus the **KL divergence** from $p$ to $q$ (Maths for AI and LLMs, Module 3). This divergence is nonnegative, with equality only when $q=p$. Averaging over contexts preserves the bound. At a fixed source and context distribution, only the divergence can change. Training aims to reduce it but a particular update can make it larger. For real text the entropy is unknown, so this series uses a synthetic language whose entropy rate is known exactly.
 
 Each sentence of the language has a subject, a verb and an object, and ends with a full stop:
 
@@ -113,7 +113,7 @@ rounds(sentence_bits/length_*log(2), "1.708")
 :::
 
 ::: compute Counting against the floor
-Generate 20,000 training sentences and 2,000 held-out ones. Score the held-out text with the grammar's own probabilities, then fit n-gram models of orders 1 to 4 with add-$k$ smoothing, and compare their held-out losses with the entropy.
+Generate 20,000 training sentences and 2,000 held-out ones. Score the held-out text with the grammar's own probabilities, then fit n-gram models of orders 1 to 4 with add-$k$ smoothing, and compare their held-out losses with the entropy rate. Each order skips its first few tokens until it has a full context. The minimum over smoothing settings is a validation score. For a final test, choose the setting first and generate fresh sentences.
 ```python
 import math
 import random
@@ -251,7 +251,7 @@ rounds(Rational(21, 1233), "0.017")
 :::: exercise Entropy plus divergence {#ex-1-3} ★★★
 Show that $H(p,q)=H(p)+\mathrm{KL}(p\,\|\,q)$, and conclude that no model has an expected loss below the entropy of the source. Check the identity for $p=(\tfrac12,\tfrac14,\tfrac14)$ and $q=(\tfrac14,\tfrac12,\tfrac14)$.
 ::: solution
-$H(p,q)=-\sum_xp(x)\log q(x)=-\sum_xp(x)\log p(x)+\sum_xp(x)\log\frac{p(x)}{q(x)}=H(p)+\mathrm{KL}(p\,\|\,q)$. By Gibbs' inequality the divergence is never negative: applying $-\ln r\ge1-r$ to $r=q(x)/p(x)$ gives $\mathrm{KL}(p\,\|\,q)\ge\sum_{x:p(x)>0}p(x)\bigl(1-q(x)/p(x)\bigr)=1-\sum_{x:p(x)>0}q(x)\ge0$ in nats, and in bits it differs only by the factor $1/\ln2$ (Maths for AI and LLMs, Module 3). So $H(p,q)\ge H(p)$, with equality only when $q=p$. Here $H(p)=1.5$ bits, $H(p,q)=0.5\times2+0.25\times1+0.25\times2=1.75$ bits, and $\mathrm{KL}=0.5\times1+0.25\times(-1)+0=0.25$ bits.
+If $p(x)>0$ but $q(x)=0$ for any token, the cross-entropy and divergence are both infinite. Otherwise sum over the support of $p$. Then $H(p,q)=-\sum_xp(x)\log q(x)=-\sum_xp(x)\log p(x)+\sum_xp(x)\log\frac{p(x)}{q(x)}=H(p)+\mathrm{KL}(p\,\|\,q)$. By Gibbs' inequality the divergence is never negative: applying $-\ln r\ge1-r$ to $r=q(x)/p(x)$ gives $\mathrm{KL}(p\,\|\,q)\ge\sum_{x:p(x)>0}p(x)\bigl(1-q(x)/p(x)\bigr)=1-\sum_{x:p(x)>0}q(x)\ge0$ in nats, and in bits it differs only by the factor $1/\ln2$ (Maths for AI and LLMs, Module 3). So $H(p,q)\ge H(p)$, with equality only when $q=p$. Here $H(p)=1.5$ bits, $H(p,q)=0.5\times2+0.25\times1+0.25\times2=1.75$ bits, and $\mathrm{KL}=0.5\times1+0.25\times(-1)+0=0.25$ bits.
 ```check
 p_ = [Rational(1, 2), Rational(1, 4), Rational(1, 4)]
 q_ = [Rational(1, 4), Rational(1, 2), Rational(1, 4)]
@@ -279,7 +279,7 @@ same(simplify(Hpq - Hp - KL), 0)
 - [ ] Bytes are smaller than tokens, so the numbers are more precise
 - [x] The number of bytes belongs to the text, while the number of tokens depends on the tokenizer
 - [ ] Perplexity cannot be computed for some tokenizers
-> A model with longer tokens makes fewer, harder predictions; the total bits over the text's bytes compare fairly.
+> Divide the total bits for each model's encoding by the same number of original bytes.
 
 ? Why can no model's expected loss fall below the entropy of the source?
 - [ ] Models have too few parameters

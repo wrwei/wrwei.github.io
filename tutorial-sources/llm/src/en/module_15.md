@@ -12,18 +12,19 @@ goals:
 
 ## Images and speech {#modalities}
 
-A transformer reads any sequence of vectors, not only words. The **vision transformer**, ViT (Dosovitskiy and others, 2021), cuts an image into square patches, flattens each into a vector, maps it linearly to the model's width and adds a position vector: the patches are the tokens. Speech works the same way. Whisper (Radford and others, 2022) turns 30 seconds of audio into a spectrogram, the strength of each frequency over time, and an encoder–decoder transformer writes the transcript. It was trained on 680,000 hours of audio from the web, paired with transcripts or, for some of it, English translations.
+A transformer reads any sequence of vectors. The **vision transformer**, [ViT](https://arxiv.org/abs/2010.11929) (Dosovitskiy and others, 2021), cuts an image into square patches, flattens each into a vector, projects it to the model's width and adds a position vector. Each patch becomes a token. For speech, [Whisper](https://arxiv.org/abs/2212.04356) (Radford and others, 2022) turns 30 seconds of audio into a log-Mel spectrogram, measuring energy in frequency bands over time. Two convolutional layers convert it to a shorter sequence of vectors for an encoder–decoder transformer to transcribe. It was trained on 680,000 hours of web audio paired with transcripts or English translations.
 
 ::: example Patches as tokens
-An image of $224\times224$ pixels cut into $16\times16$ patches gives $14\times14=196$ patches. Each holds $16\times16\times3=768$ numbers, one per colour channel of each pixel, which a linear map turns into one token. The transformer then reads 196 tokens, as it would a short paragraph.
+An image of $224\times224$ pixels cut into $16\times16$ patches gives $14\times14=196$ patches. Each holds $16\times16\times3=768$ numbers, one per colour channel of each pixel, which a linear map turns into one token. The original ViT classifier prepends a learned class token, giving 197 positions in all.
 ```check
 same(224/16, 14)
 same(14*14, 196)
 same(16*16*3, 768)
+same(14*14 + 1, 197)
 ```
 :::
 
-The same pretraining idea also needs no hand-made labels for images. **CLIP** (Radford and others, 2021) trained an image encoder and a text encoder together on 400 million image–caption pairs from the web. In a batch of $n$ pairs, both are embedded as unit vectors, and the $n\times n$ matrix of their cosine similarities, divided by a temperature, is read as logits. Each image must pick out its own caption among the $n$, and each caption its image, with a cross-entropy over each row and each column: the symmetric InfoNCE loss (Maths for AI and LLMs, Module 11). CLIP learned its temperature, starting at 0.07. To classify an image afterwards, embed a caption such as "a photo of a dog" for every class and pick the nearest. Without using any of ImageNet's 1.28 million labelled training images, CLIP's best model matched the accuracy of a standard convolutional network, ResNet-50, trained on them, 76.2%.
+The same pretraining idea also needs no hand-made labels for images. **CLIP** (Radford and others, 2021) trained an image encoder and a text encoder together on 400 million image–caption pairs from the web. In a batch of $n$ pairs, both are embedded as unit vectors, and the $n\times n$ matrix of their cosine similarities, divided by a temperature, is read as logits. Each image must pick out its own caption among the $n$, and each caption its image, with a cross-entropy over each row and each column: the symmetric InfoNCE loss (Maths for AI and LLMs, Module 11). CLIP learned its temperature, starting at 0.07. To classify an image afterwards, embed a caption such as "a photo of a dog" for every class and pick the nearest. The best [CLIP model](https://arxiv.org/abs/2103.00020) reached 76.2% zero-shot accuracy on ImageNet, matching a supervised ResNet-50. Zero-shot here means no supervised fitting on ImageNet. Web data could still contain overlapping images.
 
 ::: example The CLIP loss on three pairs
 Three images and their captions have cosine similarities
@@ -44,14 +45,14 @@ rounds(-(sum(log(q) for q in row_p) + sum(log(q) for q in col_p))/6, "0.116")
 ```
 :::
 
-A **vision–language model** joins a pretrained image encoder to a pretrained language model with a small connector. LLaVA (Liu and others, 2023) maps the vectors of CLIP's image patches with a linear layer into the language model's embedding space, where the language model reads them as tokens alongside the text. It first trains that layer alone, on images and their captions, then the layer and the language model together on instructions about images; the image encoder stays frozen throughout.
+A **vision–language model** joins a pretrained image encoder to a pretrained language model with a small connector. [LLaVA](https://arxiv.org/abs/2304.08485) (Liu and others, 2023) maps the vectors of CLIP's image patches with a linear layer into the language model's embedding space, where the language model reads them as tokens alongside the text. It first trains that layer alone, on images and their captions, then the layer and the language model together on instructions about images; the image encoder stays frozen throughout.
 
 ## Mixture of experts {#moe}
 
-A **mixture of experts** replaces each block's MLP by $N$ MLPs, the experts (in this section $N$ counts experts, not parameters), and a router: a linear layer that scores the experts for each token. Each token goes to its top $k$ experts, whose outputs are added up, weighted by the router's probabilities. The parameters grow with $N$ and the compute per token only with $k$, so the model knows more for the same cost per token, though all its weights must still sit in memory. Mixtral 8x7B (Jiang and others, 2024) has 8 experts per layer and sends each token to 2: about 47 billion parameters in all, 13 billion **active** for each token.
+A **mixture of experts** replaces each block's MLP by $N$ MLPs, the experts (in this section $N$ counts experts, not parameters), and a router: a linear layer that scores the experts for each token. Each token goes to its top $k$ experts, whose outputs are added up, weighted by the router's probabilities. At fixed expert size, expert storage grows with $N$ and expert arithmetic per token grows with $k$. The router still scores all experts. Moving tokens between devices can also be expensive. [Mixtral 8x7B](https://arxiv.org/abs/2401.04088) (Jiang and others, 2024) has 8 experts per layer and sends each token to 2: about 47 billion parameters in all, 13 billion **active** for each token.
 
 ::: example Mixtral's parameters
-Mixtral has 32 layers of width 4,096. Each expert is a gated MLP of three $4{,}096\times14{,}336$ matrices, 176 million parameters. Attention holds 42 million per layer, since 8 key and value heads of width 128 make its key and value matrices $4{,}096\times1{,}024$, and the input and output embeddings 262 million. In all, $32\times(8\times176.2+41.9)$ million plus 262 million is 46.7 billion. A token uses 2 experts per layer, $32\times(2\times176.2+41.9)$ million plus 262 million, 12.9 billion.
+Mixtral has 32 layers of width 4,096. Each expert is a gated MLP of three $4{,}096\times14{,}336$ matrices, 176 million parameters. Attention holds 42 million per layer, since 8 key and value heads of width 128 make its key and value matrices $4{,}096\times1{,}024$, and the input and output embeddings 262 million. In all, $32\times(8\times176.2+41.9)$ million plus 262 million is 46.7 billion. A token uses 2 experts per layer, $32\times(2\times176.2+41.9)$ million plus 262 million, 12.9 billion. These counts omit the small routers and norms and include both embedding matrices in full. An input lookup reads only one row, so this convention for active parameters does not directly count FLOPs.
 ```check
 expert = 3*4096*14336
 same(expert, 176160768)
@@ -64,11 +65,13 @@ rounds(Rational(32*(2*expert + attn) + emb, 10**9), "12.9")
 ```
 :::
 
-A router left alone tends to favour a few experts, which then overflow while the rest learn nothing. The Switch Transformer (Fedus and others, 2022) added a **load-balancing loss**,
+An overloaded expert may run out of capacity while other experts see too few tokens to learn. The [Switch Transformer](https://arxiv.org/abs/2101.03961) (Fedus and others, 2022) routes each token to **one** expert and adds a **load-balancing loss**,
 $$
 \alpha N\sum_{i=1}^Nf_iP_i,
 $$
-where $f_i$ is the fraction of a batch's tokens sent to expert $i$, $P_i$ the router's average probability for it, and $\alpha=0.01$. The fractions $f_i$ are counts, with no gradient, so the loss acts through $P_i$, and pushes down hardest on the experts that receive the most tokens. If $f_i=P_i$ it equals $\alpha N\sum_iP_i^2$, which is at least $\alpha$, with equality only when every expert gets $1/N$ of the tokens. DeepSeek-V3 balances its experts mainly without such a loss, by adjusting a bias that is added to each expert's score when choosing the top $k$, and keeps only a very weak balancing loss within each sequence.
+where $f_i$ is the fraction of tokens in a batch routed to expert $i$, $P_i$ is its mean router probability before selection and $\alpha=0.01$. Each set of fractions sums to one. The counts are treated as constants, so the derivative with respect to $P_i$ is $\alpha N f_i$. If $f_i=P_i$, the loss equals $\alpha N\sum_iP_i^2$, at least $\alpha$, with equality only at $P_i=1/N$ for all experts. This bound assumes matching fractions and probabilities.
+
+[DeepSeek-V3](https://arxiv.org/abs/2412.19437) instead relies mainly on a bias per expert, lowering it for overloaded experts. The bias influences top-$k$ selection but is excluded from the weights used to combine the outputs. A weak auxiliary loss balances load within each sequence.
 
 ::: example Balanced and unbalanced
 With 8 experts and $\alpha=0.01$, an even spread gives $0.01\times8\times8\times\tfrac18\times\tfrac18=0.01$. If every token goes to one expert with probability 1, the loss is $0.01\times8=0.08$. If half the tokens go to one expert, with $P=0.5$, and the rest spread evenly over the other seven, it is $0.01\times8\times\big(0.25+7\times(0.5/7)^2\big)\approx0.023$.
@@ -85,7 +88,9 @@ Attention compares every token with every earlier one, so its cost grows with th
 $$
 h_t=Ah_{t-1}+Bx_t,\qquad y_t=Ch_t,
 $$
-with a state $h$ of fixed size and learned matrices $A$, $B$ and $C$. Because it is linear, it can be unrolled: $y_t=\sum_{k\ge0}CA^kBx_{t-k}$, a convolution of the input with the kernel $CA^kB$. Training can compute the whole sequence at once as a convolution, and generation runs the recurrence, at a constant cost per token. S4 (Gu and others, 2022) made this work on very long sequences. Mamba (Gu and Dao, 2023) lets $A$, $B$ and $C$ depend on the current token, so the model can choose what to keep and what to forget. That breaks the fixed kernel, but the recurrence can still be computed in parallel by a scan (Exercise 15.3). Mamba's 3-billion-parameter model matched transformers twice its size in language modelling, and Mamba generated text about five times as fast as a transformer of its own size.
+with a state $h$ of fixed size and learned matrices $A$, $B$ and $C$. With constant matrices and $h_0=0$, unrolling gives $y_t=\sum_{k=0}^{t-1}CA^kBx_{t-k}$, a convolution with kernel $CA^kB$. Training can use a convolution across the sequence. Generation can use the recurrence at a constant cost per token. [S4](https://arxiv.org/abs/2111.00396) (Gu and others, 2022) made this practical for very long sequences.
+
+[Mamba](https://arxiv.org/abs/2312.00752) (Gu and Dao, 2023) selects a step size and input and output maps from each token. Its underlying continuous-time state matrix stays fixed, but the step size changes the effective discrete transition. The resulting recurrence has no single convolution kernel, yet a parallel scan still works (Exercise 15.3). The authors measured about four to five times the generation throughput of comparable transformers in their benchmarks. The speed ratio depends on implementation, hardware and batch size.
 
 ::: example A scan and a convolution
 Take a state of one number, with $A=0.5$, $B=1$, $C=2$ and $h_0=0$, and inputs $x=(1,0,3)$. The recurrence gives $h=(1,0.5,3.25)$ and $y=(2,1,6.5)$. The kernel is $CA^kB=(2,1,0.5)$, and convolving gives $y_1=2\times1=2$, $y_2=2\times0+1\times1=1$ and $y_3=2\times3+1\times0+0.5\times1=6.5$: the same.
@@ -180,7 +185,7 @@ step  500: image to caption 0.618, caption to image 0.632; batch loss 1.146
 ```
 :::
 
-Before training, an image finds its caption among 500 about as often as guessing would, 1 time in 500. After 30 steps it does so 38% of the time, and after 500 steps 62%, and a caption finds its image 63% of the time, from nothing but the knowledge of which items were paired. Training longer does not raise it: most of what remains is the noise in the two views, which no encoder can remove, and a little is the non-linear map, which a linear encoder cannot undo. The loss on a batch of 256 falls to about 1.1; encoders that could not tell the captions apart would score $\ln256\approx5.5$.
+Before training, retrieval is close to the chance rate of 1 in 500. After 30 steps an image finds its caption 38% of the time. After 500 steps this rises to 62%, and a caption finds its image 63% of the time. The final batch loss is about 1.1, compared with $\ln256\approx5.5$ for uniform predictions. To see how much noise and the nonlinear map each contribute to the remaining errors, rerun with each removed in turn.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -244,12 +249,12 @@ same(simplify(left[0]*h0 + left[1] - step3), 0)
 > The loss is a cross-entropy over each row and column of the batch's similarity matrix.
 
 ? Mixtral 8x7B sends each token to 2 of 8 experts. Why is its cost per token far below its parameter count?
-- [x] Only the chosen experts' weights take part in each token's computation
+- [x] Only two experts per layer run for a given token, alongside the shared computations
 - [ ] Its experts are smaller than an ordinary MLP
 - [ ] It skips attention for most tokens
-> About 13 of its 47 billion parameters are active for each token, though all must be held in memory.
+> About 13 of its 47 billion parameters are active per token, though all the weights still need storage.
 
-? Why can a linear state-space model be trained as a convolution but run as a recurrence?
+? Why can a linear time-invariant state-space model with zero initial state be trained as a convolution but run as a recurrence?
 - [ ] Because it has no parameters
 - [x] Unrolling the linear recurrence gives a convolution with the kernel $CA^kB$, while generation needs only the fixed-size state
 - [ ] Because its attention is causal

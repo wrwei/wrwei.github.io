@@ -12,13 +12,13 @@ goals:
 
 ## Exact and near duplicates {#duplicates}
 
-The web repeats itself. Pages are mirrored, syndicated, templated and copied, and the same licence text or news story can appear thousands of times. Duplicates waste compute, tilt the mixture towards whatever was copied most, and make a model memorise. Lee and others (2022) found that models trained on a deduplicated version of the C4 corpus emitted memorised text about ten times less often, and reached the same or better accuracy in fewer steps. Hernandez and others (2022) found that repeating 0.1% of the data 100 times degraded an 800-million-parameter model to the performance of one half its size.
+Mirrors, syndicated stories and shared templates repeat text across the web. Repeated passages can consume a large share of a training budget and increase verbatim memorisation. In [Lee and others' C4 experiments (2022, Table 12)](https://arxiv.org/pdf/2107.06499#page=21), deduplication reduced the fraction of generated tokens in memorised substrings by roughly a factor of ten. [Hernandez and others (2022)](https://arxiv.org/abs/2205.10487) found a particularly damaging pattern. Repeating a subset the size of 0.1% of the token budget 100 times occupied 10% of that budget. In their experiment, an 800-million-parameter model performed about as well as one half its size.
 
-**Exact duplicates** are easy: normalise each document, hash it, and keep one document per hash. **Near duplicates**, pages that differ in a date, a header or a few edited sentences, need a measure of overlap. Cut each document into **shingles**, its runs of $n$ consecutive words, and compare the sets with the **Jaccard similarity**
+For **exact duplicates**, first specify the normalisation. Use hashes to group likely matches and compare the normalised text within each group before keeping one copy. **Near duplicates**, pages that differ in a date, a header or a few edited sentences, need a measure of overlap. Cut each document into **shingles**, its runs of $n$ consecutive words, and compare the sets with the **Jaccard similarity**
 $$
 J(A,B)=\frac{|A\cap B|}{|A\cup B|},
 $$
-which is 1 for identical sets and 0 for disjoint ones.
+which is 1 for identical nonempty sets and 0 for disjoint sets with a nonempty union. Two empty sets give an undefined ratio. Handle documents shorter than a shingle separately, for example by exact matching.
 
 ::: example Shingles of two sentences
 "the small cat sees a red bird" and "the small cat sees a big bird" each have five 3-word shingles. They share three, "the small cat", "small cat sees" and "cat sees a", and there are seven different shingles in all, so $J=3/7\approx0.429$. Changing one word of seven removed two shingles of five from what they share.
@@ -36,7 +36,7 @@ rounds(Rational(len(A_ & B_), len(A_ | B_)), "0.429")
 
 Comparing every pair of $N$ documents takes $N(N-1)/2$ comparisons, impossible for billions of pages. **MinHash** makes each comparison cheap, and **locality-sensitive hashing** avoids most of them.
 
-Give every shingle a random hash value and keep the smallest over the document's set. For two sets $A$ and $B$, the shingle with the smallest hash in $A\cup B$ is equally likely to be any of its elements, and the two minima agree exactly when that shingle is in both sets. So
+For a MinHash row, order all shingles uniformly at random, assigning each a distinct rank. Use the same order for both nonempty sets $A$ and $B$. Each shingle in $A\cup B$ is equally likely to be first. The two minimum ranks agree exactly when that first shingle belongs to both sets. Hence
 $$
 P\big(\min h(A)=\min h(B)\big)=J(A,B).
 $$
@@ -46,7 +46,7 @@ Signatures are still compared in pairs. **Banding** turns them into buckets. Spl
 $$
 P(s)=1-\big(1-s^r\big)^b,
 $$
-an S-shaped curve when $r\ge2$. Its **threshold** is about $(1/b)^{1/r}$: there $s^r=1/b$, so $P=1-(1-1/b)^b\approx1-1/e\approx0.63$. The curve is steepest a little below the threshold, where $s^r=(r-1)/(rb-1)$. More rows per band push the curve right and make it steeper; more bands push it left. With one row per band there is no S: the curve rises fastest at $s=0$.
+assuming independent rows. The curve is S-shaped when $b\ge2$ and $r\ge2$. The usual **threshold** $(1/b)^{1/r}$ marks one expected matching band, since $s^r=1/b$ there. The candidate probability at that point is $P=1-(1-1/b)^b$, approaching $1-1/e\approx0.63$ for large $b$. The steepest point is slightly lower, at $s^r=(r-1)/(rb-1)$. More rows per band move the curve right, more bands move it left, holding the other setting fixed. A single band gives $P(s)=s^r$. One row per band gives $P(s)=1-(1-s)^b$. Neither is S-shaped, and with both settings at one the curve is a straight line.
 
 ::: example Twenty bands of five rows
 With $b=20$ and $r=5$, 100 hash functions in all, a pair of similarity 0.8 becomes a candidate with probability $1-(1-0.8^5)^{20}\approx0.9996$, a pair at 0.5 with probability 0.470, and a pair at 0.3 with probability 0.0475. Its threshold is $(1/20)^{1/5}\approx0.549$, where a pair becomes a candidate with probability 0.642; the curve is steepest a little lower, at $(4/99)^{1/5}\approx0.526$.
@@ -65,11 +65,11 @@ rounds(Rational(4, 99)**Rational(1, 5), "0.526")
 :::
 
 ::: widget name=minhash
-Nineteen planted pairs of documents, with Jaccard similarities 0.05, 0.10, …, 0.95, are hashed with $b\times r$ hash functions. Change the bands and rows and watch the S-curve move, and see which pairs the banding finds. The starting setting also catches pairs at 0.6 or below. Find settings that catch every pair at 0.85 or above and none at 0.6 or below.
+The 19 planted pairs have Jaccard similarities 0.05, 0.10, …, 0.95. The line shows ideal candidate probabilities. The fills show actual hits with $b\times r$ seeded hash functions. Try keeping 20 bands and increasing the rows from 5 to 10. The latter setting catches all pairs at 0.85 or above and none at 0.6 or below in this run. Why might that change with a new seed?
 :::
 
 ::: compute Deduplicating a small corpus
-Write 300 documents of five to eight sentences of the synthetic language. Plant 40 near-duplicates by copying documents and rewriting each sentence with probability 0, 0.1, 0.25 or 0.5. Then find the pairs with Jaccard similarity of at least 0.5 over 5-word shingles, using MinHash with 20 bands of 5 rows, and compare with the exact answer from all 57,630 pairs.
+Write 300 documents of five to eight sentences of the synthetic language. Make 40 variants by copying documents and rewriting each sentence with probability 0, 0.1, 0.25 or 0.5. Then find the pairs with Jaccard similarity of at least 0.5 over 5-token shingles (including sentence-ending periods, allowing cross-sentence windows), using MinHash with 20 bands of 5 rows, and compare with the exact answer from all 57,630 pairs.
 ```python
 import itertools
 import random
@@ -137,9 +137,10 @@ print(f"{len(docs)} documents, {len(jaccard):,} pairs; MinHash with {BANDS} band
 print(f"pairs with Jaccard >= 0.5: {len(truth)}; candidates from LSH: {len(candidates)}")
 print(f"found {len(truth & candidates)}, missed {len(truth - candidates)}, candidates below 0.5: {len(candidates - truth)}")
 estimate = {pair: np.mean(signatures[pair[0]] == signatures[pair[1]]) for pair in candidates}
-copies = [q for q in candidates if jaccard[q] == 1]       # identical documents have identical signatures
+copies = [q for q in candidates if docs[q[0]] == docs[q[1]]]  # verify the documents themselves
+assert all(docs[i] == docs[j] for (i, j), s in jaccard.items() if s == 1)
 error = np.mean([abs(estimate[q] - jaccard[q]) for q in candidates if jaccard[q] < 1])
-print(f"{len(copies)} candidates are identical copies; on the other {len(candidates) - len(copies)}, MinHash's mean error is {error:.3f}")
+print(f"{len(copies)} candidates are identical copies; on the other {len(candidates) - len(copies)}, MinHash's mean absolute error is {error:.3f}")
 print("similarity     pairs  found  S-curve predicts")
 for low, high in ((1, 2), (0.5, 1), (0.3, 0.5), (0.1, 0.3)):
     group = [q for q, s in jaccard.items() if low <= s < high]
@@ -151,7 +152,7 @@ for low, high in ((1, 2), (0.5, 1), (0.3, 0.5), (0.1, 0.3)):
 340 documents, 57,630 pairs; MinHash with 20 bands of 5 rows
 pairs with Jaccard >= 0.5: 26; candidates from LSH: 27
 found 25, missed 1, candidates below 0.5: 2
-19 candidates are identical copies; on the other 8, MinHash's mean error is 0.044
+19 candidates are identical copies; on the other 8, MinHash's mean absolute error is 0.044
 similarity     pairs  found  S-curve predicts
 identical       19     19         1.00
 0.5 to 1.0       7      6         0.85
@@ -160,7 +161,9 @@ identical       19     19         1.00
 ```
 :::
 
-Banding turned 57,630 possible comparisons into 27 candidates, and found 25 of the 26 pairs with similarity of at least 0.5. Nineteen of those are identical copies: the 10 planted as exact copies, and 9 copies in which no sentence happened to be rewritten. Identical documents have identical signatures, so they always collide, and exact hashing would have caught them too. Of the 7 true near-duplicates at 0.5 or above, banding found 6, and it let in 2 of the 4 pairs between 0.3 and 0.5, which are dropped once their similarity is checked. Both counts are close to the shares the S-curve predicts, 0.85 and 0.40, but with four to eight pairs in a range they show only that the run is consistent with the curve. On the 8 candidates that are not copies, the signatures estimate the Jaccard similarity to within 0.044 on average, about what a standard deviation of $\sqrt{0.6\times0.4/100}\approx0.05$ leads one to expect. Every pair above 0.1 is a planted copy: random pairs of documents share almost no 5-word shingles. Real pipelines hash each shingle's text first, so the numbers they feed MinHash look random. The code here numbers shingles in order, and a linear hash of consecutive numbers is measurably biased, though at 100 hash functions by less than the sampling error.
+The exhaustive pass establishes a reference answer over 57,630 pairs. Banding proposes just 27 candidates and finds 25 of 26 pairs at or above 0.5. Comparing the actual token sequences confirms 19 exact copies, including 9 unchanged by chance. Identical shingle sets by themselves need not imply identical text. Among the remaining 7 true matches the search finds 6. It also finds 2 of the 4 pairs from 0.3 up to, but excluding, 0.5. Exact Jaccard verification rejects those two. The observed fractions are close to the ideal predictions of 0.85 and 0.40, but the groups are tiny.
+
+The mean absolute error of 0.044 describes only the 8 nonidentical candidates. Selection used the same signatures, favouring pairs that happened to agree. The ideal standard deviation $\sqrt{0.6\times0.4/100}\approx0.05$ is for a **fixed pair** at similarity 0.6 before selection. It is a different statistic. Also, the code uses random affine permutations modulo a prime on consecutive shingle IDs. They do not sample all possible orders uniformly. To audit the approximation, select pairs independently of their signatures and repeat with fresh seeds.
 ```check
 same(19 - 10, 9)
 same(26 - 19, 7)
@@ -170,12 +173,12 @@ rounds(sqrt(Rational(6, 10)*Rational(4, 10)/100), "0.05")
 
 ## Contamination {#contamination}
 
-A benchmark measures nothing once its test items are in the training data, because a model can recall answers instead of working them out. Test sets leak onto the web: they are posted, quoted, discussed and copied. **Decontamination** removes training text that shares long n-grams with any evaluation set that will be reported. GPT-3 used 13-gram overlap, long enough that a match is rarely chance. It misses test items that were paraphrased or translated, so even a decontaminated score can be inflated, and a score on a public benchmark that was not decontaminated is best read as an upper bound. Some benchmarks embed a **canary string**, a unique random string, so that pipelines can drop any document containing it; a model that can reproduce the canary has almost certainly trained on the benchmark's files.
+If test questions or solutions enter training, a high score may reflect recall. **Decontamination** looks for such overlap before training. The [GPT-3 study (`4 and Appendix C)](https://arxiv.org/abs/2005.14165) also audited overlap after training, generally checking 13-word spans with adjustments for short examples. Boilerplate or a shared reading passage can trigger a flag without exposing an answer. Paraphrases and translations can escape the check. A distinctive **canary string** helps locate copies of benchmark files, but the string itself may circulate elsewhere.
 
-When contamination is found after training, split the test set. Score the items that overlap the training data and the clean items separately, and report both. The clean score is the better estimate, but the gap only roughly measures the inflation: items that leaked onto the web need not be as hard as the rest, and many flags are false alarms. GPT-3's check flagged over 90% of some reading-comprehension sets because their passages, not their questions, were on the web.
+Report the full score and the scores on flagged and unflagged items, with their counts. Unflagged items can still contain missed overlaps, and the two groups may differ in difficulty. Their score gap does not identify the effect of leakage. Neither score is a guaranteed bound on performance on unseen items.
 
 ::: example A contaminated score
-A test item of 40 tokens has $40-13+1=28$ 13-grams, and it is flagged if any of them occurs in the training data. Of 1,000 items, 300 are flagged. The model scores 82% on those and 70% on the 700 clean ones, so its reported 73.6% is 3.6 points above its score on the clean items.
+A test item of 40 words has $40-13+1=28$ 13-grams, and it is flagged if any of them occurs in the training data. Of 1,000 items, 300 are flagged. The model scores 82% on those and 70% on the 700 unflagged ones, so its reported 73.6% is 3.6 points above its score on the unflagged items.
 ```check
 same(40 - 13 + 1, 28)
 overall = (Rational(82, 100)*300 + Rational(70, 100)*700)/1000
@@ -254,5 +257,5 @@ same(Rational(agree3, factorial(5)), Rational(len(A3 & B3), len(A3 | B3)))
 - [ ] The item is too easy
 - [x] The item's text may have been seen in training, so its score may be inflated
 - [ ] The tokenizer splits the item badly
-> A shared 13-gram is rarely chance; paraphrased or translated copies escape the check.
+> Check whether a shared phrase contains the question or answer. Shared boilerplate can trigger false alarms, while paraphrases can go undetected.
 ```

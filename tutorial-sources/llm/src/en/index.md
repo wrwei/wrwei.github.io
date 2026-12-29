@@ -1,18 +1,28 @@
 ---
 title: Foundation Models and Pre-training
-lead: Follow a foundation model from tokens and objectives through data, scale and training to evaluation, adaptation and what is inside it.
+lead: Train a tiny language model, diagnose what it learns and plan a larger run with a fixed budget.
 ---
 
 ## Start here {#start}
 
-A foundation model is trained once, on a broad body of text, and then adapted to many tasks. This series follows such a model through its life. Part 1 says what a language model is and how it is measured, how the idea of pretraining grew, and how text becomes tokens. Part 2 builds the model and its objective: the transformer as a language model, a tiny one trained by hand, and the objectives other than predicting the next token. Part 3 is the data: where it comes from, how duplicates and test sets are kept out, and how sources are mixed and documented. Part 4 is scale: scaling laws, optimisation that survives growth, stability and the cost of a run. Part 5 uses the model and looks inside it: evaluating it, adapting it, extending it beyond text, and what to measure before releasing it. Part 6 goes deeper into today's recipe: the modern decoder, what pre-training learns along the way, how training sequences are built and contexts extended, and how a real run is staged and kept alive.
+“The small cat near some dogs …” Should the next word be *sees* or *see*? A model can predict most words well and still follow the nearest noun when it chooses a verb. [Train two small decoders](module_05_EN.html#training) and measure how much probability each gives the correct verb forms. Compare that result with their average loss.
 
-A synthetic language runs through the series. It has sentences such as "the small cat near some dogs sees a bird", produced by a small probabilistic grammar whose entropy is known exactly, so every model's loss can be set against the floor no model can beat. Every example runs in seconds on an ordinary computer with Python and NumPy. Each module has worked examples whose numbers are checked, three exercises with solutions and a short self-check.
+A foundation model learns from broad data and can be adapted to many tasks. Here we start with a language whose grammar we know. In [Module 1](module_01_EN.html#floor) you can calculate the source's entropy rate, a lower bound on long-run expected loss. Short samples fluctuate. Later, use the same language to isolate the effects of duplicates, mixtures, architecture and the last steps of training.
 
-You need probability and logarithms, from [Maths for AI and LLMs](../ai-maths/index.html) (Modules 1–3) or [Mathematical Foundations](../math/index.html) (Modules 21–23), vectors and matrices from [Linear Algebra](../linear-algebra/index.html) (Modules 1–4), and gradient descent ([Maths for AI and LLMs, Module 5](../ai-maths/module_05_EN.html)). From Module 4 on, a small neural network helps, as in [Module 2 of the AI series](../ai/module_02_EN.html). The [AI series](../ai/index.html) covers the transformer, pretraining, post-training and serving at real scale; this series links to it rather than repeating it.
+Review [probability and logarithms](../ai-maths/index.html) or [Mathematical Foundations](../math/index.html) (Modules 21–23), then [vectors and matrices](../linear-algebra/index.html) (Modules 1–4). For Modules 4 and 5, review [neural networks](../ai/module_02_EN.html) and [gradient descent](../ai-maths/module_05_EN.html). Each lesson includes worked examples, three exercises with solutions and three self-check questions.
+
+Download the [20 NumPy labs](llm-code.zip). Extract the archive and open a terminal in `llm-code`. With a Python 3 virtual environment active, run `python -m pip install numpy` and `python module_01.py`. Compare the output with the lesson before changing a parameter. Training results can vary slightly across numerical libraries.
+
+| Try in your browser | Predict before changing the controls |
+|---|---|
+| [Merge tokens](module_03_EN.html#bpe) | How many overlapping pairs can one merge replace in `aaaa`? |
+| [Find near duplicates](module_08_EN.html#minhash) | Which settings admit more weak matches? |
+| [Allocate compute](module_10_EN.html#beyond) | At fixed compute, what happens to the token budget if you double the model size? |
+| [Extend a context](module_19_EN.html#rope-window) | Which coordinate pairs change most when the RoPE base grows? |
+| [Schedule checkpoints](module_20_EN.html#checkpoint-lab) | How does a slower save affect the best interval? |
 
 <!-- modules -->
 
 ## Reference {#reference}
 
-Use the [formula sheet](formulas_EN.html), [glossary](glossary_EN.html) and [guide to common mistakes](mistakes_EN.html) while solving the exercises.
+Use the [formula sheet](formulas_EN.html), [bilingual glossary](glossary_EN.html) and [guide to common mistakes](mistakes_EN.html) as you work. The [AI series](../ai/index.html) also covers post-training and serving. For the next project, see the [AI study path](../artificial-intelligence/study-path/#train) and [Pretraining in Practice](../pretrain/index.html).

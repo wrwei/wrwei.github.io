@@ -3,29 +3,33 @@ title: Sequences and long context
 part: 6
 minutes: 90
 needs: Modules 4 and 12; Module 17 for RoPE
-lead: Turn documents into training sequences without waste, and extend a model to contexts far longer than most of its training saw.
+lead: Pack documents into training rows, calculate how far a rotary position pair turns and test how much of a long input a model uses.
 goals:
   - Pack documents into sequences, and count what padding, truncation and attention across documents cost
   - Explain why long contexts come late in a run, and find the RoPE pairs that never complete a turn in training, 18 of 64 for a head of width 128 with base 10,000 at 4,096 tokens
   - Compare position interpolation, a larger RoPE base and YaRN, and test a long-context model with needles, RULER and loss by position
 ---
 
-Module 5's model trained on windows of 16 tokens cut from one stream of sentences. A real corpus is a collection of documents, from a few lines to a book, and a real run must decide what the toy could ignore: how documents become training sequences, how long the sequences are, and how the model learns to use contexts far longer than most of its training saw. Llama 3 405B trained on 15.6 trillion tokens in sequences of 8,192, then on sequences lengthened in six stages to 128K tokens (131,072), over about 800 billion tokens. DeepSeek-V3 trained on 14.8 trillion tokens in sequences of 4K, then extended them to 32K and 128K in two phases of 1,000 steps. This lesson explains why runs are built this way, and what each choice costs.
+Module 5 cut one stream of sentences into windows of 16 tokens. What happens if a document crosses a window boundary, or if the last sentence of a book depends on the first? The [Llama 3 report](https://arxiv.org/html/2407.21783v3) describes a 405B model that started at 4K tokens, spent most of standard pretraining at 8K and reached 128K (131,072) in six further stages. [DeepSeek-V3](https://arxiv.org/html/2412.19437v1) went from 4K to 32K and then 128K after pretraining on 14.8 trillion tokens. Which tokens can see each other? How does the model represent their positions? How can we tell which information it uses?
 
 ## Building sequences {#packing}
 
-A batch is an array of $B$ rows of $T$ tokens, but documents come in every length. **Padding** gives each document rows of its own, spreads a document longer than $T$ over several rows, and fills the rest of its last row with a padding token whose positions are left out of the loss. The model still computes on the padding. Krell and others (2021) found that padding made up 50% of the tokens of BERT's Wikipedia pretraining data at length 512, even after BERT's preprocessing had packed sentences together, so that skipping it doubled the throughput. **Packing** puts several documents in a row instead. Its simplest form, **concatenation**, joins the documents into one stream, each followed by an **end-of-text token**, a sentinel such as `<|endoftext|>`, and cuts the stream into rows of $T$. No compute is wasted, and the end-of-text token marks where one document stops and the next begins.
+A batch has $B$ rows of $T$ tokens. Count the **end-of-text token** (for instance `<|endoftext|>`) in each document's length. **Padding** gives each document as many rows of its own as it needs, then fills its last row with dummy tokens. Exclude these targets from the loss. Dense kernels may still process every slot. [Krell and colleagues](https://arxiv.org/abs/2107.02027) found that half the slots in a BERT pretraining dataset built from Wikipedia were padding at length 512.
 
-Concatenation has two costs. The first is **truncation**: a document that straddles the boundary between two rows is cut in two, and its second piece is trained without the first as context. Documents longer than $T$ must be cut anyway, but concatenation also cuts short documents that happen to straddle a boundary. **Best-fit packing** (Ding and others, 2024) cuts only the documents longer than $T$, into pieces of at most $T$ tokens, then places the pieces in rows, longest first, each into the open row with the least room that still holds it: the best-fit-decreasing heuristic for bin packing. Most documents are short, so the small ones fill the gaps. On a web corpus and a code corpus, best-fit packing needed at most 0.01% more rows than concatenation. Models of 7 and 13 billion parameters trained on rows of 2,048 or 8,192 tokens packed this way did better than with concatenation, by up to 4.7% in relative terms on reading comprehension and up to 16.8% on following a given context, and the code models made up to 58.3% fewer undefined-name errors, a form of hallucination.
+**Packing** fits several documents into one row. Simple **concatenation** joins the documents in order and slices the stream every $T$ tokens. Only the last row can be short. Pad its remaining slots, carry its contents over to the next batch or explicitly discard the tail. The end marker signals a boundary but leaves earlier text visible.
+
+A cut breaks the context even if you keep every token. The second piece starts a new row without the first piece as context. To reduce this **truncation**, use **best-fit decreasing**. Split documents longer than $T$ into full rows and a possible remainder. Take the remaining pieces longest first. Put each in the tightest open row that can hold it, opening a new row only when necessary. [Ding and colleagues](https://arxiv.org/abs/2404.10830) studied this packing strategy. It keeps short documents intact but is a heuristic and can leave gaps.
 
 The second cost is **attention across documents**. Within a packed row the causal mask lets every token attend to everything before it, including unrelated documents earlier in the row. A row of $T$ tokens has $T(T+1)/2$ causal query–key pairs, each query paired with itself and every earlier key. If the row holds pieces of documents of lengths $\ell_1,\dots,\ell_k$, the pairs within a piece number $\sum_j\ell_j(\ell_j+1)/2$, so the share of pairs that join two documents is
 $$
 1-\frac{\sum_j\ell_j(\ell_j+1)}{T(T+1)}.
 $$
-A **document mask**, a block-diagonal causal mask, removes them: each token sees only the earlier tokens of its own document. With RoPE, whose scores depend only on offsets, a masked row then computes exactly what each document would compute alone, which is how Ding and others trained; with learned positions, the positions must also restart at each document, as Krell and others did for BERT. The evidence on the mask is mixed. The Llama 3 team found that it had limited impact in standard pretraining but was important when they continued pretraining on very long sequences. Zhao and others (2024) trained models of 1.3 billion parameters on 150 billion tokens: with the mask, the average held-out perplexity fell from 9.17 to 8.41 with rows of 2,048 tokens and from 9.07 to 8.08 with rows of 8,192, for 4% lower throughput in their implementation. DeepSeek-V3 packs documents as Ding and others do, but does not mask attention across them.
+A **document mask** preserves only the causal triangle of each piece. A token sees itself and the preceding tokens in that piece. With fixed RoPE frequencies a common shift of a piece's positions preserves all relative rotations. For learned absolute positions restart the index in each piece to reproduce separate forward passes.
+
+Check the training targets too. In the row `A EOT B EOT`, the ordinary shifted loss still asks the first `EOT` to predict `B`. Exclude that transition to reproduce independent next-token losses. If each document starts with a beginning marker, retain the prediction from that marker to its first word. The Llama 3 team found the attention mask particularly helpful during long-context training.
 
 ::: example Five documents in rows of eight
-Ding and others illustrate packing with five documents of 14, 7, 5, 2 and 3 tokens and rows of $T=8$. Padding needs six rows, two for the long document and one for each of the others: 48 slots for 31 tokens, of which 17, or 35.4%, are padding. Concatenation needs only $\lceil31/8\rceil=4$ rows but cuts three documents: the one of 14 tokens, which no row can hold, and those of 7 and 5, which straddle row boundaries. Best-fit packing cuts the long document into 8 and 6 and places the pieces 8, 7, 6, 5, 3 and 2 in turn: the first four each open a row, the 3 goes into the row holding 5, the only one with room for it, and the 2 into the row holding 6. The rows are (8), (7), (6, 2) and (5, 3): four rows, one slot of padding, and only the long document cut. Without a document mask, the row (6, 2) has $8\times9/2=36$ causal pairs, of which $6\times7/2+2\times3/2=24$ lie within a document, so a third of its pairs join two documents.
+Take lengths 14, 7, 5, 2 and 3, including end markers, with $T=8$. Padding needs six rows. Of 48 slots, 17 (35.4%) are empty. Concatenation needs $\lceil31/8\rceil=4$ rows with one empty slot and cuts the documents of lengths 14, 7 and 5. Best fit processes 8, 7, 6, 5, 3 and 2 in that order. The first four open rows. The 3 fits beside the 5 and the 2 beside the 6. We get (8), (7), (6, 2) and (5, 3), again with one empty slot. Only the 14 was split. In (6, 2), $6\times7/2+2\times3/2=24$ of the $8\times9/2=36$ causal pairs stay within a document. A document mask removes the other third.
 ```check
 docs_ = [14, 7, 5, 2, 3]
 same(sum(docs_), 31)
@@ -57,11 +61,11 @@ same(Rational(36 - 24, 36), Rational(1, 3))
 
 ## Extending the context {#extend}
 
-Why not train on long sequences from the start? Module 4 counted attention's own work: a position that sees $t$ tokens spends about $4Ldt$ FLOPs on its scores and weighted sums in the forward pass, $2LTd$ per token on average over a causal sequence of $T$ tokens, against $2N\approx24Ld^2$ for the weights. Attention's share of the forward FLOPs is therefore
+Why save long sequences for later? In Module 4's model, a position with $t$ visible keys costs about $4Ldt$ FLOPs for scores and weighted sums in the forward pass. Averaging $t$ from 1 to $T$ gives $2Ld(T+1)$ FLOPs per token. For large $T$ use $2LTd$, and estimate the projections and other weights at $2N\approx24Ld^2$. The share spent on scores and weighted sums is approximately
 $$
 \frac{2LTd}{24Ld^2+2LTd}=\frac{T}{12d+T},
 $$
-which grows with $T$ until attention dominates. The Llama 3 paper gives this growth as the reason it trained on long sequences only at the end. Xiong and others (2023) computed what the order saves. A model of 7 billion parameters trained on sequences of 32,768 tokens throughout took $3.78\times10^{22}$ FLOPs; one trained on 4,096 tokens for the first 80% of the same number of tokens and on 32,768 for the rest took 40% fewer, and reached the same or slightly lower perplexity on three validation sets. Their counts make a token's cost proportional to $6d+T$, charging attention for every entry of the $T\times T$ matrix of scores, twice the causal count above; by that count, $12d+T$ with the model's width of 4,096, the saving would be 28%. The activations grow with $T$ as well (Module 12). Llama 3 split each 128K sequence across 16 GPUs to fit it in memory, by context parallelism: it cut the sequence into 32 chunks and gave GPU $i$ chunks $i$ and $31-i$, one early and one late, which evens out the work, since under the causal mask late tokens attend to more keys.
+which rises with $T$. [Xiong and colleagues](https://arxiv.org/abs/2309.16039) compared a 7B model trained at length 32,768 throughout with one trained at 4,096 for the first 80% of tokens and 32,768 for the rest. They reported a 40% saving at comparable perplexity. Charging for the full attention square gives cost proportional to $6d+T$ and reproduces 40%. Counting just the causal triangle gives $12d+T$ and a 28% saving at $d=4{,}096$. Actual time depends on the kernel. Activation memory also grows. Llama 3 split a 128K sequence into 32 equal chunks. GPU $i$ handled chunks $i$ and $31-i$, pairing an early chunk with a late one to balance causal work across 16 GPUs.
 ```check
 rounds(Rational(2270, 3783), "0.60")
 d7_ = 4096
@@ -88,20 +92,20 @@ Positions add a second problem. Module 17 introduces rotary position embeddings 
 $$
 \theta_i=b^{-2i/d_h},\qquad i=0,\dots,d_h/2-1,
 $$
-for a base $b$, 10,000 in the original. The score between a query at $t$ and a key at $s$ then depends on the positions only through the angles $(t-s)\theta_i$. Pair $i$ completes a turn every $\lambda_i=2\pi/\theta_i$ tokens, its **wavelength**, which runs from $2\pi\approx6.28$ tokens for pair 0 to $2\pi b^{1-2/d_h}$ for the last, 54,410 tokens for a head of width 128 at base 10,000.
+where the original base was $b=10{,}000$. For fixed query and key contents the positional contribution to their score depends on $(t-s)\theta_i$. The **wavelength** $\lambda_i=2\pi/\theta_i$ is the distance for a full rotation if we vary the offset continuously. It ranges from $2\pi$ to $2\pi b^{1-2/d_h}$, about 6.28 to 54,410 token spacings for $d_h=128$. Actual offsets are integers. A wavelength of 6.28 does not make the rotation repeat after six tokens.
 
-A model trained on sequences of $T$ tokens meets offsets from 0 to $T-1$. A pair whose wavelength is shorter than $T$ has turned full circle in training and met every angle. A pair whose wavelength is longer has met only the arc from 0 to $(T-1)\theta_i$, and longer offsets give it angles the model has never seen. Chen and others (2023) showed the result. LLaMA 7B, trained on 2,048 tokens, reached perplexities above 1,000 at 4,096 tokens and beyond, which they call comparable to untrained models. Training directly on longer sequences helped only slowly: after 10,000 steps on 8,192 tokens, the longest distance at which the model could retrieve a passkey hidden in filler text had grown from 2,048 tokens to 2,560.
+A length-$T$ row allows offsets $0,\ldots,T-1$. The unwrapped angle spans a complete turn exactly when $(T-1)\theta_i\ge 2\pi$. Even then, the model samples at most $T$ distinct phases for that pair. To see the difference, take pair 0 and eight tokens. The angle runs from 0 to 7 radians, more than a turn, but the samples are just 0, 1, …, 7. Neither a full turn nor a small angle guarantees reliable extrapolation. [Chen and colleagues](https://arxiv.org/abs/2306.15595) found that even after 10,000 steps of direct fine-tuning on 8,192 tokens, LLaMA 7B's passkey retrieval range had only increased from 2,048 to 2,560.
 
-::: example Which pairs never turn
-A head of width $d_h=128$ has 64 pairs. With base 10,000, pair $i$ has wavelength $2\pi\times10{,}000^{i/64}$, longer than $T=4{,}096$ when $10{,}000^{i/64}>4{,}096/2\pi\approx651.9$, that is, when $i>64\log651.9/\log10{,}000\approx45.03$. Pair 45 turns every 4,080 tokens and pair 46 every 4,712, so pairs 46 to 63, 18 of the 64, never complete a turn in training. The slowest, pair 63, reaches at most $4{,}095\,\theta_{63}\approx0.473$ radians, about 27°. Run at 131,072 tokens, it would turn through 15.1 radians, 2.4 full turns, and most of the angles it passes would be new.
+::: example Which pairs span less than a turn?
+With $d_h=128$ and base 10,000, the 64 wavelengths are $2\pi\times10{,}000^{i/64}$. In 4,096 tokens, a pair falls short of one turn when $10{,}000^{i/64}>4{,}095/(2\pi)\approx651.7$, or $i>64\log(4{,}095/(2\pi))/\log10{,}000\approx45.03$. Wavelengths 45 and 46 are about 4,080 and 4,712. Pairs 46 through 63, 18 in all, fall short. Pair 63 spans $4{,}095\,\theta_{63}\approx0.473$ radians (27°). At length 131,072 it would span 15.1 radians, about 2.4 turns.
 ```check
-rounds(4096/(2*pi), "651.9")
-rounds(64*log(4096/(2*pi))/log(10000), "45.03")
+rounds(4095/(2*pi), "651.7")
+rounds(64*log(4095/(2*pi))/log(10000), "45.03")
 rounds(2*pi*10000**Rational(45, 64), "4080")
 rounds(2*pi*10000**Rational(46, 64), "4712")
 rounds(2*pi*10000**Rational(63, 64), "54410")
-holds(2*pi*10000**Rational(45, 64) < 4096)
-holds(2*pi*10000**Rational(46, 64) > 4096)
+holds(2*pi*10000**Rational(45, 64) < 4095)
+holds(2*pi*10000**Rational(46, 64) > 4095)
 same(63 - 46 + 1, 18)
 th63_ = 10000**Rational(-63, 64)
 rounds(4095*th63_, "0.473")
@@ -113,9 +117,15 @@ rounds(131071*th63_/(2*pi), "2.4")
 
 Three remedies change the angles that a long sequence produces, and each is followed by training at the new length.
 
-- **Position interpolation** (Chen and others, 2023) divides every position by an extension factor $\kappa=T'/T$ to run at length $T'$ (the papers write $s$, which here is a key's position). The largest offset, $T'-1$, becomes $(T'-1)/\kappa$, less than $T$, so the angles stay within the span that training covered. The price is resolution: neighbouring tokens are now $1/\kappa$ apart, so every pair, the fastest included, turns $\kappa$ times less per token. Chen and others extended LLaMA models from 2,048 tokens to as many as 32,768 with 1,000 steps of training. Extended to 8,192, LLaMA 7B's perplexity on books (PG-19) was 16.10 before any training and 7.12 after 200 steps, already below the original's 7.20 at 2,048, and after 200 steps it found the passkey anywhere in the window. Within the original window the extended models lost a little: up to 2% on standard benchmarks for those extended to 8,192. Peng and others (2023) report that earlier fine-tunes with interpolation reached only about $\kappa=8$ before the model's outputs began to degrade.
+- **Position interpolation** divides each position by $\kappa=T'/T$. The new maximum offset is $(T'-1)/\kappa=T-1/\kappa$. At 4,096 → 32,768 this gives 4,095.875, slightly beyond the original 4,095. To align endpoints exactly one could multiply by $(T-1)/(T'-1)$ instead. Both shrink the difference between neighbours. Chen and colleagues extended LLaMA to 32,768 tokens with 1,000 steps. For the 7B model extended to 8,192, perplexity on PG-19 fell from 16.10 before fine-tuning to 7.12 after 200 steps.
 - **A larger base** slows the pairs unequally. Raising $b$ to $b'$ multiplies $\theta_i$ by $(b/b')^{2i/d_h}$: pair 0 keeps $\theta_0=1$, while the slowest pair slows by almost $b'/b$. Xiong and others raised the base from 10,000 to 500,000 and continued pretraining Llama 2 on 400 billion tokens, in sequences of 32,768 tokens for the 7B and 13B models and 16,384 for the 34B and 70B. In their comparisons it did better than position interpolation, and the exact base mattered little. Exercise 19.3 shows what the change does to the angles. Llama 3 used a base of 500,000 from the start of pretraining, citing Xiong and others' finding that it works up to 32,768 tokens.
-- **YaRN** (Peng and others, 2023) sorts the pairs by the number of turns $r_i=T/\lambda_i$ they make within the training length. Pairs with $r_i<1$ are interpolated by $\kappa$, as in position interpolation; pairs with $r_i>32$, which have met every angle many times, are left alone; those between get a blend that moves linearly with $r_i$. Its authors chose these thresholds for Llama models. YaRN also divides the attention logits by a temperature $\tau$, which they fitted on LLaMA models as $\sqrt{1/\tau}=0.1\ln\kappa+1$. Fine-tuned this way for 400 steps on 64K-token pieces of books with $\kappa=16$, then for 200 more with $\kappa=32$, Llama 2 7B kept lowering its perplexity on long mathematical documents up to 131,072 tokens, twice the length it was trained on, reaching 2.37.
+- **[YaRN](https://arxiv.org/abs/2309.00071)** uses a scale statistic $r_i=T/\lambda_i$. This convention differs slightly from the actual span $(T-1)/\lambda_i$. In the paper's Llama recipe, divide frequencies by $\kappa$ for $r_i\le1$, keep them unchanged for $r_i\ge32$, and blend the two frequencies linearly in $r_i$ between those thresholds. The authors also divide the attention logits by a temperature $\tau$ fitted as $\sqrt{1/\tau}=0.1\ln\kappa+1$. After 400 steps at $\kappa=16$ and 200 more at $\kappa=32$ on 64K sequences, their 7B model reached perplexity 2.37 on the 128K mathematical text evaluation.
+
+## Try changing the window {#rope-window}
+
+::: widget name=rope-window
+Set the target to 32K. Compare pairs 0, 34, 35 and 63 when the base changes. Then try both interpolation rules. Which preserves the original endpoint? The diagram counts turns of a single coordinate pair. It cannot tell you a model's retrieval accuracy.
+:::
 
 Real runs extend in stages, and Module 20 follows such runs from start to finish. Llama 3 405B went from 8K to 128K tokens in six stages over about 800 billion tokens, moving on only when its short-context evaluations had fully recovered and it solved needle-in-a-haystack retrieval, described below, perfectly up to the current length; it then finished pretraining at 128K. DeepSeek-V3 applied YaRN with $\kappa=40$ and the thresholds of 1 and 32 turns in two phases of 1,000 steps at its final pretraining learning rate: 1,920 sequences of 32K tokens per step, then 480 of 128K, about 63 billion tokens each, together under 1% of its 14.8 trillion pretraining tokens.
 ```check
@@ -123,6 +133,8 @@ same(1000*1920*32768, 1000*480*131072)
 rounds(Rational(1000*1920*32768, 10**9), "63")
 holds(Rational(2*1000*1920*32768, 148*10**11) < Rational(1, 100))
 same(2*65536, 131072)
+same(Rational(32767, 8), Rational(4095875, 1000))
+same(32767*Rational(4095,32767), 4095)
 ```
 
 ::: compute Packing documents, and RoPE's wavelengths
@@ -218,8 +230,8 @@ i = np.arange(d_head // 2)
 print("base     shortest    longest  turning less than once at 4K, 8K, 128K  more than 32 times")
 for base in (10_000, 500_000):
     wavelength = 2 * np.pi * base ** (2 * i / d_head)
-    fewer = ", ".join(str((wavelength > T).sum()) for T in (4096, 8192, 131072))
-    more = ", ".join(str((T / wavelength > 32).sum()) for T in (4096, 8192, 131072))
+    fewer = ", ".join(str((wavelength > T - 1).sum()) for T in (4096, 8192, 131072))
+    more = ", ".join(str(((T - 1) / wavelength > 32).sum()) for T in (4096, 8192, 131072))
     print(f"{base:7,} {wavelength[0]:10.2f} {wavelength[-1]:10,.0f} {fewer:>31s} {more:>27s}")
 
 theta = 10_000.0 ** (-2 * i / d_head)                 # base 10,000, trained on 4,096 tokens
@@ -254,15 +266,15 @@ interpolation   length  largest offset  slowest pair's largest angle  fastest pa
 ```
 :::
 
-The documents are lopsided: the 2.19% longer than 8,192 tokens hold 30.78% of the tokens. Padding wastes 54.9% of the compute at 2,048 tokens and 85.5% at 8,192, since most rows hold one short document. Concatenation wastes nothing, but at 2,048 it cuts 34,219 of the 100,000 documents, though only 13,693 are longer than a row; at 8,192 it cuts 12,607, of which 2,187 had to be cut. Best-fit packing cuts only those, and needs one row more than concatenation at 2,048 and none at 8,192, wasting 0.002% and 0.003% of the slots, as Ding and others found at scale. Without a document mask, 29.0% of the query–key pairs in a concatenated row of 2,048 tokens join two documents, and 55.3% in a row of 8,192, which holds pieces of 7.6 documents on average. The longer the rows, the more of attention's pairs a document mask removes, consistent with Llama 3's finding that the mask mattered most on very long sequences.
+Just 2.19% of documents contain more than 8,192 tokens, yet they account for 30.78% of tokens. Padding occupies 54.9% of slots at length 2,048 and 85.5% at 8,192. Concatenation cuts 34,219 and 12,607 documents respectively. Best fit cuts only the 13,693 and 2,187 longer than a row, leaving 0.002% and 0.003% of slots empty. Counting only full concatenated rows, 29.0% and 55.3% of causal pairs cross a document boundary. The fraction removed by a mask need not equal the fraction of compute saved. A dense kernel may calculate the masked entries anyway.
 
 In rows of 131,072 tokens, 92.4% of the pairs join two documents. Masked, such rows teach little about long range: of the pairs at least 8,192 tokens apart, only 3.7% lie within one document, since few documents are long: those over 32K tokens hold 8.0% of the tokens. Repeating those documents ten times raises their share to 46.7% and the far pairs within one document to 17.9%. Which documents to repeat is the subject of the next section.
 
-With base 10,000, 18 of the 64 pairs never complete a turn within 4,096 tokens and 14 within 8,192: these are the pairs that meet new angles when the context grows, and the ones YaRN interpolates fully. At 128K every pair turns at least once. With base 500,000 the longest wavelength is 2,559,196 tokens: 29 pairs never turn within 8,192 tokens, Llama 3's length for most of its pretraining, and 15 do not turn even within 128K. A large base from the start thus leaves more pairs that meet new angles when the context grows, not fewer; it does not spare the model training at long lengths, and Llama 3 still spent about 800 billion tokens on it. The pairs that YaRN leaves alone, those turning more than 32 times, number 21 at 4K with base 10,000 and 15 with base 500,000. Position interpolation holds the slowest pair's largest angle at 0.473 radians whatever the length, where running at 131,072 tokens without it would take that pair to 15.136 radians. But the fastest pair's step falls from 57.30° per token to 14.32° at $\kappa=4$ and to 1.79° at $\kappa=32$, so at $\kappa=32$ neighbouring tokens differ by a thirty-second of the angle they differed by in training.
+At base 10,000, 18 pairs span less than one turn at 4K and 14 at 8K. At 128K every pair spans at least a turn. With base 500,000, the longest wavelength is about 2,559,196. Now 29 pairs fall short at 8K and 15 at 128K. With interpolation, pair 63's span stays near 0.473 radians to three decimal places while pair 0's step drops from 57.30° to 1.79° at $\kappa=32$. The apparent equality in the angle column comes from rounding.
 
 ## Long-context data and evaluation {#long-eval}
 
-Long documents are rare, so a long-context stage must seek them out: rows packed from ordinary data hold mostly short documents, which teach nothing about long range when masked, and unmasked teach only attention across unrelated text. Fu and others (2024) studied the data for extending Llama 2 7B and 13B from 4K to 128K tokens. They continued pretraining on 5 billion tokens of SlimPajama, an open reproduction of LLaMA's data, in sequences of 80K tokens for the 7B model and 64K for the 13B, with the RoPE base raised as Xiong and others did. Their recipe, **per-source length upsampling**, keeps each source's share of the tokens, the mixture weights of Module 9, and upsamples the long documents within each source. The alternatives change the mixture. Upsampling long documents whatever their source shifts it towards the sources that hold them, as the example below shows. Upsampling those sources themselves, such as books, changed the losses over the first 4K tokens of each sequence: lower on books by 0.175 but higher on code by 0.029 and on StackExchange by 0.021, while per-source upsampling raised no source's loss by more than 0.008. Quantity mattered less than one might expect. A needle hidden anywhere in up to 128K tokens was retrieved 37.8% of the time after 100 million tokens of training, 81.1% after 500 million and 88.0% after 5 billion, and no better after 10 billion. Xiong and others add a caution: removing most of the long documents from their continued pretraining kept most of its gains, and the data's quality mattered more than its length.
+A long row of masked short documents gives few examples of distant dependencies within one document. [Fu and colleagues](https://arxiv.org/abs/2402.10171) used **per-source length upsampling** to extend Llama 2. Keep each source's share of tokens from Module 9, but give longer documents extra weight within each source. With global upsampling, sources rich in long documents also gain weight. The next example quantifies that shift. In the authors' needle retrieval experiment, average accuracy rose from 37.8% after 100 million training tokens to 81.1% after 500 million and 88.0% after 5 billion. These averages combine many lengths and depths. They give no guarantee at any particular depth.
 
 ::: example Two ways to upsample
 A mixture has 90% web text and 10% books. Documents longer than 32K tokens hold 1% of the web tokens and 50% of the book tokens, so 5.9% of all tokens. Repeating every long document ten times, whatever its source, gives web text $0.9\times(0.99+0.1)=0.981$ of the original mass and books $0.1\times(0.5+5)=0.55$. Books become $0.55/1.531\approx35.9\%$ of the training tokens, and long documents 38.5%. Upsampling within each source instead keeps books at 10%: inside the web text long documents now hold $0.1/1.09\approx9.2\%$ of the tokens, inside the books $5/5.5\approx90.9\%$, and overall $0.9\times0.1/1.09+0.1\times5/5.5\approx17.3\%$. The long documents' share has nearly tripled while the mixture stays as it was.
@@ -285,15 +297,15 @@ rounds(long_/Rational(59, 1000), "2.94")
 
 Three measurements tell whether a model uses its long context.
 
-- **Loss by position.** Average the loss at each position over many long documents. A model that uses its context keeps predicting better as the position grows; one that does not levels off (Module 18 measures loss along the context). Xiong and others found their long models' validation loss falling with the context length $c$ as a power law plus a constant, $L(c)=(\alpha/c)^\beta+\gamma$, all the way to 32,768 tokens. But the loss averages over many tokens that need no distant context, and Fu and others found data mixtures with similar loss and very different ability to retrieve.
+- **Loss by position.** Average the loss at each position across documents. A downward trend may also reflect changes in what is being predicted. Compare the loss on the *same* target tokens with full and shortened histories. A lower loss with the full history is evidence that the extra context helps on average. Rare retrieval failures can still be hidden by easy tokens.
 - **Needle in a haystack** (Kamradt, 2023). Hide a short fact, the needle, at a chosen depth in long filler text, such as essays by Paul Graham, and ask for it at the end; repeat over lengths and depths, and draw the grid of successes. The depth matters: Liu and others (2023) found that models often used information at the beginning or end of a long input better than in its middle. Passkey retrieval, which Chen and others used, is a test of the same kind. Llama 3 used needle retrieval as a criterion for each stage, and reports retrieving every needle at every depth and length.
-- **RULER** (Hsieh and others, 2024) asks for more: 13 synthetic tasks in four groups, at lengths from 4K to 128K. They retrieve with several needles and distractors, trace chains of variable assignments, aggregate, for instance by finding the most frequent words in a long list, and answer questions among distracting documents. A model's **effective context length** is the longest length at which its average score beats Llama 2 7B's at 4K, 85.6%. All 17 models tested claimed at least 32K, yet only 10 held that score at 32K, and almost all fell below it before the length they claimed. Yi-34B retrieved the vanilla needle almost every time at every length up to 128K, yet its effective length was 32K of the 200K it claimed; GPT-4's was 64K of 128K, and Llama 3.1 8B's 32K of 128K.
+- **[RULER](https://arxiv.org/html/2404.06654v3)** tests 13 synthetic tasks spanning retrieval, variable tracking, aggregation and question answering. Its authors compare average scores from 4K to 128K against Llama 2 7B's 85.6 at 4K. Take the longest tested length above that threshold as an **effective context length** for this benchmark. Of 17 models advertising at least 32K, only 10 cleared the threshold at 32K. Yi-34B could retrieve a simple needle nearly perfectly through 128K but scored 87.5 at 32K and 83.2 at 64K across the tasks. Its effective length here was 32K despite an advertised 200K window.
 
 A long-context stage is judged by all three, and by the short-context evaluations it must not spoil, as Llama 3's criteria required.
 ```check
-effective_ = [256, 64, 64, 32, 32, 64, 32, 16, 32, 32, 32, 16, 2, 8, 4, 2, 2]   # RULER's 17 effective lengths, in K
-same(len(effective_), 17)
-same(sum(1 for e_ in effective_ if e_ >= 32), 10)
+at_32k_ = [95.9, 93.2, 94.8, 94.1, 92.0, 89.9, 87.4, 85.4, 90.9, 87.5, 86.8, 75.4, 69.1, 63.1, 63.0, 59.3, 56.6]
+same(len(at_32k_), 17)
+same(sum(score_ > 85.6 for score_ in at_32k_), 10)
 ```
 
 ## Elsewhere on this site {#elsewhere}
@@ -319,7 +331,7 @@ same(Rational(12*d405_ + 131072, 12*d405_ + 8192), Rational(16, 10))
 ::::
 
 :::: exercise Packing seven documents {#ex-19-2} ★★
-Seven documents have 900, 700, 500, 400, 300, 200 and 100 tokens, end-of-text tokens included, and rows hold $T=1{,}024$. What share of the compute does padding waste? Concatenated in this order, how many rows do they fill, and which documents are cut? How many rows does best-fit packing use, and how many documents does it cut? Without a document mask, what share of the causal pairs in the first concatenated row join two documents?
+Seven documents have 900, 700, 500, 400, 300, 200 and 100 tokens, end-of-text tokens included, and rows hold $T=1{,}024$. What fraction of slots go to padding? Concatenated in this order, how many rows do they fill, and which documents are cut? How many rows does best-fit packing use, and how many documents does it cut? Without a document mask, what share of the causal pairs in the first concatenated row join two documents?
 ::: solution
 Padding gives each document a row: 7,168 slots for 3,100 tokens, so 4,068 slots, 56.8%, are padding. Concatenated, the documents start at 0, 900, 1,600, 2,100, 2,500, 2,800 and 3,000 and fill $\lceil3{,}100/1{,}024\rceil=4$ rows, whose boundaries at 1,024, 2,048 and 3,072 fall inside the documents of 700, 500 and 100 tokens: three are cut, though none is longer than a row. Best fit puts 900, 700 and 500 into three new rows, leaving 124, 324 and 524 slots; 400 goes into the third row, leaving 124, and 300 into the second, leaving 24; 200 fits nowhere and opens a fourth row; 100 goes into the first of the two rows with 124 left. That is four rows, as many as concatenation, and no document cut. The first concatenated row holds 900 tokens of the first document and 124 of the second, so a share $(900\times901+124\times125)/(1{,}024\times1{,}025)\approx0.787$ of its pairs lie within a document, and 21.3% join two.
 ```check
@@ -342,18 +354,21 @@ rounds(1 - Rational(900*901 + 124*125, 1024*1025), "0.213")
 ::::
 
 :::: exercise A larger base instead of interpolation {#ex-19-3} ★★★
-A model with heads of width $d_h=128$ was trained on 4,096 tokens with base 10,000. To run it at 32,768 tokens, its base is raised to 500,000 and pretraining continues, as Xiong and others did with Llama 2. Pair $i$ now turns by $\theta'_i=500{,}000^{-i/64}$ radians per token instead of $\theta_i=10{,}000^{-i/64}$. For which pairs does the largest angle at 32,768 tokens exceed the largest angle the pair reached in training? Does any pair meet an angle it never met in training? Compare the steps per token of pairs 0 and 1 with those under position interpolation by $\kappa=8$.
+A model with heads of width $d_h=128$ was trained on 4,096 tokens with base 10,000. To run it at 32,768 tokens, its base is raised to 500,000 and pretraining continues, as Xiong and others did with Llama 2. Pair $i$ now turns by $\theta'_i=500{,}000^{-i/64}$ radians per token instead of $\theta_i=10{,}000^{-i/64}$. For which pairs does the maximum unwrapped angle at 32,768 tokens exceed the largest angle the pair reached in training? Does any pair meet an angle it never met in training? Compare the steps per token of pairs 0 and 1 with those under position interpolation by $\kappa=8$.
 ::: solution
 In training, pair $i$ reached at most $4{,}095\,\theta_i$; now it reaches $32{,}767\,\theta'_i$. The new largest angle is the larger when
 $$
 \frac{32{,}767}{4{,}095}>\Big(\frac{500{,}000}{10{,}000}\Big)^{i/64}=50^{i/64},
 $$
-that is, when $i<64\ln(32{,}767/4{,}095)/\ln50\approx34.02$: pairs 0 to 34. None of them meets a new angle. The example showed that only pairs 46 to 63 have wavelengths longer than 4,096 tokens, so pairs 0 to 34 turned full circle in training and met every angle. Pairs 35 to 63 stay below the largest angle they reached in training: the slowest reaches 0.080 radians at 32,768 tokens, against 0.473 in training. Pair 0 has $\theta_0=1$ at any base and still turns 57.3° per token, and pair 1 slows only from 49.6° to 46.7°. Position interpolation by 8 would slow every pair eightfold, pair 0 to 7.2° and pair 1 to 6.2°. The larger base interpolates the slow pairs strongly and the fast ones hardly at all, what Peng and others call spreading the interpolation pressure across the dimensions. Every angle the model meets is familiar, but most now stand for different offsets than in training, so the model must still train at the new length.
+so $i<64\ln(32{,}767/4{,}095)/\ln50\approx34.02$, or pairs 0 to 34. Pairs 35 to 63 stay within their old unwrapped spans. Pair 63 reaches 0.080 radians compared with 0.473 before. Yet even this pair meets a new phase. At offset 1 its new angle lies strictly between zero and its first old positive angle, and none of its training angles wrapped around. A full turn also leaves gaps. Pair 0 at offset 4,096 cannot match an earlier integer offset modulo $2\pi$, since no positive integer is an integer multiple of $2\pi$.
+
+Pair 0 still advances 57.3° per token. Pair 1 slows from 49.6° to 46.7°. Interpolation by 8 would give 7.2° and 6.2° respectively. The larger base thus preserves much more local angular resolution in the fastest pairs. Retrieval at a new length still needs testing.
 ```check
 holds(Rational(32767, 4095) > 50**Rational(34, 64))
 holds(Rational(32767, 4095) < 50**Rational(35, 64))
 rounds(64*log(Rational(32767, 4095))/log(50), "34.02")
-holds(2*pi*10000**Rational(45, 64) < 4096)
+holds(2*pi*10000**Rational(45, 64) < 4095)
+holds(500000**Rational(-63, 64) < 10000**Rational(-63, 64))
 rounds(32767*500000**Rational(-63, 64), "0.080")
 rounds(4095*10000**Rational(-63, 64), "0.473")
 rounds(180/pi, "57.3")
@@ -370,15 +385,15 @@ rounds(10000**Rational(-1, 64)*180/pi/8, "6.2")
 ```quiz
 ? Rows of 8,192 tokens are filled by concatenating short documents. What does a document mask change?
 - [ ] It removes the end-of-text tokens
-- [x] Each token attends only to earlier tokens of its own document, not to the unrelated documents before it in the row
+- [x] Each token can attend to itself and earlier tokens in its own document in this row
 - [ ] It removes the padding from the rows
 > In the simulated rows of 8,192 tokens, 55.3% of the causal query–key pairs joined two different documents.
 
-? A RoPE model trained on 4,096 tokens runs on 16,384 without any change. Which of its pairs meet angles they never met in training?
+? A RoPE head has width 128 and base 10,000. Which pairs span less than one full turn in a row of 4,096 tokens?
 - [ ] All of them
 - [ ] The fastest pairs, whose wavelengths are shortest
-- [x] Those whose wavelength exceeds 4,096 tokens, which never completed a turn in training
-> Faster pairs turned full circle in training and met every angle; for a head of width 128 at base 10,000, the 18 slowest did not.
+- [x] Pairs 46 to 63, whose wavelengths exceed 4,095 token spacings
+> The maximum offset is 4,095. Even pairs spanning a full turn sample only finitely many phases.
 
 ? A model retrieves a needle perfectly at every depth up to 128K tokens. What does that show?
 - [ ] That it uses its whole context as well as its first 4K tokens

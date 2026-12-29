@@ -12,24 +12,25 @@ goals:
 
 ## Prompting against training {#prompting}
 
-Module 2 named three ways to use a pretrained model: freeze its features and train a probe, fine-tune all of it, or prompt it. Prompting changes no weights. It needs no training data beyond a few examples, and one model serves every task, but every request carries the instructions and examples, and the model does only as well as the prompt can make it. **Full fine-tuning** updates every weight on examples of the task. It can teach what no prompt can, but it needs data, the 16 bytes per parameter of training with AdamW in mixed precision (Module 12), and a full copy of the model for every task.
+Module 2 named three ways to use a pretrained model: freeze its features and train a probe, fine-tune all of it, or prompt it. Prompting changes no weights. It needs no training data beyond a few examples, and one model serves every task, but every request carries the instructions and examples, and the model does only as well as the prompt can make it. **Full fine-tuning** updates every weight on examples of the task. It can improve behaviour that is hard to elicit with prompts. It requires data, about 16 bytes of model and optimiser state per parameter in Module 12's mixed-precision AdamW setup, and storage for a full model per task.
 
 ::: example The cost of a long prompt
-A model of 7 billion parameters serves a million requests, each carrying 1,000 tokens of instructions and examples. Reading them costs about $2N$ FLOPs per token (Module 4), $2\times7\times10^9\times10^9=1.4\times10^{19}$ FLOPs. Fine-tuning on 10 million tokens instead costs $6\times7\times10^9\times10^7=4.2\times10^{17}$, a thirty-third as much. Counted this way, training pays off once a task is used often enough. In practice the gap is smaller: the shared part of a prompt can be read once and its keys and values cached for every request.
+A model of 7 billion parameters serves a million requests, each carrying 1,000 tokens of instructions and examples. Reading them costs about $2N$ FLOPs per token (Module 4), $2\times7\times10^9\times10^9=1.4\times10^{19}$ FLOPs. Fine-tuning on 10 million tokens instead costs $6\times7\times10^9\times10^7=4.2\times10^{17}$, a thirty-third as much. If fine-tuning removes all 1,000 extra tokens and other costs are unchanged, the break-even point is 30,000 uncached requests. In practice the gap is smaller: the shared part of a prompt can be read once and its keys and values cached for every request.
 ```check
 same(2*7*10**9*10**9, 14*10**18)
 same(6*7*10**9*10**7, 42*10**16)
 rounds(Rational(14*10**18, 42*10**16), "33.3")
+same(Rational(42*10**16, 2*7*10**9*1000), 30000)
 ```
 :::
 
 ## Low-rank updates {#lora}
 
-Fine-tuning changes a pretrained matrix $W$ by some $\Delta W$, and the changes useful for one task seem to need far fewer degrees of freedom than $W$ has. **LoRA** (Hu and others, 2021) freezes $W$ and learns the change as a product of two thin matrices,
+Fine-tuning changes a pretrained matrix $W$ by some $\Delta W$, and the changes useful for one task seem to need far fewer degrees of freedom than $W$ has. **LoRA** ([Hu and others, 2021](https://arxiv.org/abs/2106.09685)) freezes $W$ and learns the change as a product of two thin matrices,
 $$
 W'=W+\frac{\alpha}{r}BA,
 $$
-where $A$ is $r\times d_{\text{in}}$, $B$ is $d_{\text{out}}\times r$, the rank $r$ is small, and $\alpha$ is a fixed scale. $B$ starts at zero, so training starts from the pretrained model exactly. Only $A$ and $B$ are trained, $r(d_{\text{in}}+d_{\text{out}})$ numbers per matrix, so the optimiser's memory shrinks with them, and each task stores only its small matrices. After training, $BA$ can be added into $W$, and the model runs exactly as fast as before. On GPT-3 its authors cut the trainable parameters 10,000-fold and the GPU memory threefold against full fine-tuning with Adam, with results as good or better. QLoRA (Dettmers and others, 2023) keeps the frozen weights in 4 bits, enough to fine-tune a 65-billion-parameter model on one 48 GB GPU.
+where $A$ is $r\times d_{\text{in}}$, $B$ is $d_{\text{out}}\times r$, and $\alpha$ is a fixed scale. The update has rank at most $r$. Random $A$ and zero $B$ give the pretrained model exactly and allow a nonzero gradient for $B$ on the first step. Starting both at zero would leave both gradients zero. Only $A$ and $B$ are trained, $r(d_{\text{in}}+d_{\text{out}})$ numbers per matrix, saving optimiser memory and per-task storage. After training, merge $(\alpha/r)BA$ into $W$ to avoid extra matrix products at inference. On GPT-3 the authors reported 10,000 times fewer trainable parameters and a threefold reduction in GPU memory compared with full fine-tuning with Adam. [QLoRA](https://arxiv.org/abs/2305.14314) stores the frozen base weights in 4 bits and enabled Dettmers and others (2023) to fine-tune a 65-billion-parameter model on one 48 GB GPU.
 
 ::: example LoRA on one matrix
 A $4{,}096\times4{,}096$ matrix has 16,777,216 entries. A rank-8 update trains $8\times(4{,}096+4{,}096)=65{,}536$ new numbers, 0.39% as many. Merged, it adds nothing to the model's size.
@@ -42,11 +43,13 @@ rounds(Rational(65536, 16777216)*100, "0.39")
 
 ## Distillation {#distillation}
 
-A large model can also teach a small one. In **distillation** (Hinton and others, 2015) a student is trained to match the teacher's whole distribution, not just the right answer. Both distributions are softened by a temperature $\tau$, as in sampling (Module 5), so that the teacher's small probabilities, which say which wrong answers are nearly right, carry more weight. The loss is
+A large model can also teach a small one. In **distillation** ([Hinton and others, 2015](https://arxiv.org/abs/1503.02531)) the student learns to match the teacher's whole distribution. Raising the temperature $\tau$ above 1 softens both distributions, as in sampling (Module 5), giving more weight to alternatives the teacher considers less likely. These relative probabilities can carry useful information even when the teacher makes a mistake. The soft loss is
 $$
 \tau^2\,\mathrm{CE}\big(\mathrm{softmax}(z_t/\tau),\ \mathrm{softmax}(z_s/\tau)\big),
 $$
-where $z_t$ and $z_s$ are the teacher's and the student's logits, often mixed with the ordinary loss on the data; Hinton and others write the temperature $T$, which this series keeps for the context length. The factor $\tau^2$ keeps the soft loss's gradients about the same size whatever the temperature, once it is high (Exercise 14.3), so the soft and hard losses keep their balance as $\tau$ changes. An optimiser such as Adam, which divides each step by the gradient's recent size, cancels any constant factor, so for the soft loss alone the $\tau^2$ changes nothing; it matters when the two losses are mixed, or with plain gradient descent. DistilBERT (Sanh and others, 2019) was 40% smaller and 60% faster than BERT and kept 97% of its language understanding, and Gemma 2's models of 2 and 9 billion parameters were trained by distillation instead of on the next token alone.
+where $z_t$ and $z_s$ are teacher and student logits. Hinton and others write the temperature $T$, which this series reserves for context length. The soft loss is often mixed with the ordinary loss on the data. At high temperature, $\tau^2$ approximately stabilises the scale of the soft gradient relative to the hard one (Exercise 14.3). For the soft loss alone at fixed temperature, Adam's moment ratio largely cancels this constant multiplier. The cancellation need not be exact with a nonzero denominator offset or gradient clipping.
+
+[DistilBERT](https://arxiv.org/abs/1910.01108) was 40% smaller than BERT, achieved about 97% of its average GLUE score and ran 60% faster in the authors' CPU test. The 2 and 9 billion parameter [Gemma 2 models](https://arxiv.org/abs/2408.00118) also used distillation.
 
 ::: example Soft targets at two temperatures
 A teacher's logits for three tokens are $(4,2,0)$. At $\tau=1$ its distribution is $(0.867,0.117,0.016)$: almost a hard target. At $\tau=2$ the logits become $(2,1,0)$, and the distribution $(0.665,0.245,0.090)$, the one in Module 5's example at $\tau=1$. The student now learns that the second token is far more plausible than the third.
@@ -64,7 +67,7 @@ rounds(pt2[2], "0.090")
 :::
 
 ::: compute Distilling two blocks into one
-Train Module 5's two-block model as the teacher. Then train one-block students for 1,000 steps on the same batches as before: on the data's next tokens, or on the teacher's distribution at $\tau=1$, 2 or 4. Compare their held-out loss and their agreement after a near phrase, the one thing Module 5's one-block model failed to learn, for two orders of batches.
+Train Module 5's two-block model as the teacher. Then train one-block students for 1,000 steps on the same batches as before: on the data's next tokens, or on the teacher's distribution at $\tau=1$, 2 or 4. Compare their held-out loss and their agreement after a near phrase, where Module 5's one-block model struggled, for two orders of batches.
 ```python
 import math
 import random
@@ -177,7 +180,7 @@ def loss_and_grads(p, X, Y):
 
 
 def batch(ids, size, rs):
-    starts = rs.integers(0, len(ids) - T - 1, size)
+    starts = rs.integers(0, len(ids) - T, size)
     return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
 
 
@@ -201,7 +204,7 @@ HX, HY = test_ids[:n_held * T].reshape(n_held, T), test_ids[1:n_held * T + 1].re
 verbs = [[index[pair[number]] for pair in VERBS] for number in (0, 1)]
 
 
-def held_out_bits(p):                                 # positions with at least 8 tokens of context
+def held_out_bits(p):                                 # positions with 9 to 16 tokens of context
     logp, _ = forward(p, HX)
     return -np.take_along_axis(logp, HY[..., None], -1)[:, 8:].mean() / math.log(2)
 
@@ -273,22 +276,24 @@ for label, temperature in (("hard targets", None), ("soft targets, τ = 1", 1), 
 ```output
 teacher, two blocks: 2.479 bits; right verb number after a near phrase 0.996
 one-block student       batches   bits after 100, 300, 1000 steps   right number after a near phrase
-hard targets                 1     2.854  2.573  2.512          0.500
-hard targets                 2     2.862  2.563  2.523          0.500
-soft targets, τ = 1          1     2.767  2.527  2.487          0.914
-soft targets, τ = 1          2     2.779  2.525  2.484          0.942
-soft targets, τ = 2          1     2.792  2.526  2.512          0.503
-soft targets, τ = 2          2     2.881  2.537  2.488          0.913
-soft targets, τ = 4          1     3.128  2.586  2.513          0.502
-soft targets, τ = 4          2     3.026  2.583  2.518          0.495
+hard targets                 1     2.850  2.576  2.500          0.700
+hard targets                 2     2.860  2.565  2.511          0.651
+soft targets, τ = 1          1     2.766  2.521  2.486          0.906
+soft targets, τ = 1          2     2.779  2.523  2.484          0.934
+soft targets, τ = 2          1     2.818  2.535  2.487          0.900
+soft targets, τ = 2          2     2.856  2.536  2.485          0.916
+soft targets, τ = 4          1     3.099  2.575  2.514          0.503
+soft targets, τ = 4          2     3.191  2.582  2.513          0.501
 ```
 :::
 
-Trained on the data, neither student learns agreement across a near phrase in 1,000 steps, as in Module 5. Trained on the teacher's distribution at $\tau=1$, both do, to 0.914 and 0.942, and they end 0.025 and 0.039 bits lower, within 0.01 of the teacher with one block instead of two. At a verb after a near phrase, the teacher puts about a quarter of the probability on each verb of the right number and almost none on the others: it states the number outright. A hard target names one verb, and the number is a weaker signal mixed with which verb it happened to be. At $\tau=2$ the teacher's distribution is flatter, and one of the two students missed the agreement; at $\tau=4$ both missed it, and ended no better than the students on hard targets. The miss at $\tau=2$ is partly the luck of one run: over eight orders of batches, students taught at $\tau=1$ learned the agreement every time and those at $\tau=2$ all but once, while at $\tau=4$ none did, and students on hard targets learned it only partly, if at all. A high temperature makes the student match the teacher's logits for every token, including the many the teacher rules out, whose values its own training never pinned down (Hinton and others make this point). Here the information sits in the large probabilities, so a low temperature serves best; a high one helps most when the small probabilities carry the information.
+The last column measures the mean share of verb probability assigned to verbs of the right number after a near phrase. The hard-target students reach 0.700 and 0.651. With $\tau=1$ the shares reach 0.906 and 0.934. Held-out loss falls by about 0.014 and 0.027 bits relative to the corresponding hard-target runs, within 0.01 bits of the two-block teacher. A hard target names one verb. The teacher spreads mass across the four verbs of the right number, making their shared property easier to see.
+
+At $\tau=2$ both shares still reach at least 0.900. At $\tau=4$ they drop to about half, and both losses are slightly worse than with hard targets. High temperatures put more emphasis on matching even the teacher's very low logits, which its own training may have constrained only weakly. Here the useful signal is already in the large probabilities. Two runs cannot establish a generally optimal temperature.
 
 ## Continued pretraining and forgetting {#forgetting}
 
-A base model can also keep pretraining on new text, such as a new language, a field's literature or more recent data. As it adapts it **forgets**: its loss on the old distribution rises, because nothing in the new data holds the old abilities in place. The simplest remedy is **replay**: keep mixing in a share of the original data. Ibrahim and others (2024) continued pretraining a 405-million-parameter model on new data, warming the learning rate up again and decaying it again, as a fresh run would. With 5% of the original data replayed for a mild shift and 25% for a strong one, from English to German, they matched a model retrained from scratch on all the data.
+A base model can keep pretraining on a new language, a field's literature or more recent text. Its loss on the old distribution can rise as it adapts, a sign of **forgetting**. **Replay** mixes old examples into the new training stream. [Ibrahim and others (2024)](https://arxiv.org/abs/2403.08763) warmed up the learning rate again and decayed it during continued pretraining of a 405-million-parameter model. They allocated 5% of the second stage's token budget to replay for a mild shift, and 25% for a shift from English to German. The approach was competitive with retraining from scratch on their aggregate measures. Individual tasks can still regress.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -303,7 +308,7 @@ Each matrix gets $16\times(4{,}096+4{,}096)=131{,}072$, so each layer 262,144 an
 ```check
 same(16*(4096 + 4096), 131072)
 same(32*2*131072, 8388608)
-rounds(Rational(8388608, 6738415616)*100, "0.12")
+rounds(Rational(8388608, 6740000000)*100, "0.12")
 ```
 :::
 ::::
@@ -311,7 +316,7 @@ rounds(Rational(8388608, 6738415616)*100, "0.12")
 :::: exercise A soft loss {#ex-14-2} ★★
 A teacher's logits are $(4,2,0)$. At $\tau=2$ a student gives the three tokens probabilities $(0.6,0.3,0.1)$. Find the soft cross-entropy, the part of it the student could still remove, and the loss with the factor $\tau^2$.
 ::: solution
-The teacher's soft targets are $(0.665,0.245,0.090)$. The cross-entropy is $-(0.665\ln0.6+0.245\ln0.3+0.090\ln0.1)\approx0.842$ nats. The least it could be is the teacher's own entropy at this temperature, 0.832, so the student could still remove the difference, their KL divergence, about 0.0094. With the factor $\tau^2=4$ the loss is about 3.37, of which 0.0375 can be removed.
+Keep full precision in the calculations. Rounded for display, the teacher's soft targets are $(0.665,0.245,0.090)$. The cross-entropy is $-(0.665\ln0.6+0.245\ln0.3+0.090\ln0.1)\approx0.842$ nats. The least it could be is the teacher's own entropy at this temperature, 0.832, so the student could still remove the difference, their KL divergence, about 0.0094. With the factor $\tau^2=4$ the loss is about 3.37, of which 0.0375 can be removed.
 ```check
 ps2 = [Rational(6, 10), Rational(3, 10), Rational(1, 10)]
 ce2 = -sum(a*log(b) for a, b in zip(pt2, ps2))
@@ -328,7 +333,7 @@ rounds(4*(ce2 - h2), "0.0375")
 :::: exercise Why multiply by τ² {#ex-14-3} ★★★
 Show that the gradient of $\mathrm{CE}(\mathrm{softmax}(z_t/\tau),\mathrm{softmax}(z_s/\tau))$ with respect to the student's logit $z_{s,i}$ is $(p_{s,i}-p_{t,i})/\tau$, where $p$ are the softened distributions. For a large temperature, with logits of mean zero over a vocabulary of $V$ tokens, show that this is about $(z_{s,i}-z_{t,i})/(V\tau^2)$, and explain why the loss is multiplied by $\tau^2$.
 ::: solution
-With $u=z_s/\tau$, the cross-entropy's gradient with respect to $u_i$ is $p_{s,i}-p_{t,i}$, as for any softmax with a target distribution, and $\partial u_i/\partial z_{s,i}=1/\tau$. For large $\tau$, $e^{z/\tau}\approx1+z/\tau$, so with logits of mean zero, $\mathrm{softmax}(z/\tau)_i\approx(1+z_i/\tau)/V$, and $p_{s,i}-p_{t,i}\approx(z_{s,i}-z_{t,i})/(V\tau)$. The gradient is then about $(z_{s,i}-z_{t,i})/(V\tau^2)$: it shrinks as $1/\tau^2$. Multiplying the loss by $\tau^2$ cancels that, so the soft loss keeps the same weight against the hard one whatever the temperature, and with plain gradient descent changing $\tau$ does not change the effective learning rate; Adam rescales every gradient anyway, so for it the factor matters only in the mix.
+With $u=z_s/\tau$, the cross-entropy's gradient with respect to $u_i$ is $p_{s,i}-p_{t,i}$, as for any softmax with a target distribution, and $\partial u_i/\partial z_{s,i}=1/\tau$. For large $\tau$, $e^{z/\tau}\approx1+z/\tau$, so with logits of mean zero, $\mathrm{softmax}(z/\tau)_i\approx(1+z_i/\tau)/V$, and $p_{s,i}-p_{t,i}\approx(z_{s,i}-z_{t,i})/(V\tau)$. The gradient is then about $(z_{s,i}-z_{t,i})/(V\tau^2)$: it shrinks as $1/\tau^2$. Multiplying the loss by $\tau^2$ cancels this leading dependence, making the gradient scale roughly stable at high temperature. This matters in particular when mixing soft and hard losses.
 ```check
 a_, b_, tau_, q_ = symbols("a_ b_ tau_ q_", positive=True)   # two student logits; the teacher's soft target (q_, 1 - q_)
 ps_a = exp(a_/tau_)/(exp(a_/tau_) + exp(b_/tau_))
@@ -348,19 +353,19 @@ rounds(N(diff_[0]/Tbig*N3*Tbig**2), "-1.00")
 ```quiz
 ? What does LoRA train?
 - [ ] Every weight of the model, at a lower learning rate
-- [x] Two thin matrices per adapted matrix, whose product is added to the frozen weights
+- [x] Two thin matrices per adapted matrix, whose scaled product is added to the frozen weights
 - [ ] A new output layer only
 > $W'=W+\tfrac{\alpha}{r}BA$, with only $A$ and $B$ trained.
 
-? Why do soft targets teach more than hard ones?
-- [x] They give the teacher's whole distribution: which other answers are as good as the one that occurred, or nearly
+? What extra information can soft targets provide?
+- [x] The teacher's distribution over possible answers, including alternatives to the observed answer
 - [ ] They are computed on more data
 - [ ] They make the student larger
 > A hard label names one answer. In this lesson's experiment the teacher spread its probability over every verb of the right number, which states the number outright.
 
 ? What does replay do in continued pretraining?
 - [ ] Repeats the new data several times
-- [x] Mixes in a share of the original data, so that old abilities are not forgotten
+- [x] Mixes in some original data to reduce forgetting
 - [ ] Restarts training from the original checkpoint
-> Ibrahim and others replayed 5% to 25% of the original data and matched retraining from scratch.
+> In the experiments above, replay used 5% or 25% of the continued training budget depending on the distribution shift.
 ```

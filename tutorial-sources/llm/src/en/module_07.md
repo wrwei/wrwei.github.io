@@ -12,18 +12,18 @@ goals:
 
 ## From crawl to text {#crawl}
 
-Most of the text a foundation model learns from comes from the public web, through **Common Crawl**: a crawl released as snapshots, roughly monthly, each of billions of pages. A snapshot holds the raw HTML of every page, and turning it into training text takes a pipeline of stages, each of which keeps a fraction of what reaches it.
+Many open pretraining corpora start with web pages collected by [Common Crawl](https://commoncrawl.org/get-started). A crawl can cover billions of pages. Its WARC files store raw responses, including HTML, while WET files contain extracted plain text. Starting with HTML lets a team choose how to extract the main text. Here is one possible pipeline.
 
 1. **Extraction.** A page is mostly not prose: navigation, cookie banners, footers. Purpose-built extractors find the main text in the HTML, and the FineWeb authors found that running one on the raw HTML beat Common Crawl's own text extraction.
-2. **Language identification.** A linear classifier over character n-grams, usually fastText's, scores each page per language, and pages above a threshold are kept.
+2. **Language identification.** A classifier such as fastText scores languages for each page. A pipeline targeting English might require English to rank first and its score to exceed a threshold. Short or multilingual pages deserve separate checks.
 3. **Heuristic rules.** Cheap statistics remove pages that do not look like prose: too short, too many symbols, too few words with letters, too many repeated lines. AI Module 8 lists the Gopher rules and runs three pages through them.
 4. **Deduplication,** the subject of Module 8.
-5. **Model-based filters,** which score what is left with a classifier and keep the best.
+5. **Model-based filters,** which score what is left with a classifier and keep high-scoring pages.
 
-Each stage is a rule with a threshold, and each removes some text it should have kept. Judged as a junk detector, a filter has a **precision**, the share of what it removes that is junk, and a **recall**, the share of the junk that it removes. The end product is far smaller than the crawl. FineWeb, built from 96 Common Crawl snapshots, had about 15 trillion tokens of English when it was released in 2024 (later versions add newer snapshots); filtering it for educational content left FineWeb-Edu, about 1.3 trillion.
+Each selection stage can also remove useful text. Judged as a junk detector, a filter has a **precision**, the share of what it removes that is junk, and a **recall**, the share of the junk that it removes. The end product is far smaller than the crawl. FineWeb, built from 96 Common Crawl snapshots, had about 15 trillion tokens of English when it was released in 2024 (later versions add newer snapshots); filtering it for educational content left FineWeb-Edu, about 1.3 trillion.
 
 ::: example How much is enough
-FineWeb-Edu keeps $1.3/15\approx8.7\%$ of FineWeb's tokens. A model of 7 billion parameters trained compute-optimally, at about 20 tokens per parameter (Module 10), needs 140 billion tokens, so FineWeb-Edu holds about 9.3 times that. But a model that will serve many users is trained far longer: Meta trained the 8-billion-parameter Llama 3 on over 15 trillion tokens, 11.5 times FineWeb-Edu. Strict filtering is affordable for a compute-optimal run, not for an over-trained one.
+FineWeb-Edu keeps $1.3/15\approx8.7\%$ of FineWeb's tokens. A model of 7 billion parameters trained compute-optimally, at about 20 tokens per parameter (Module 10), needs 140 billion tokens, so FineWeb-Edu holds about 9.3 times that. By contrast, the [Llama 3 report](https://arxiv.org/abs/2407.21783) describes training the 8B model on over 15 trillion tokens. Even 15 trillion is about 11.5 times the size of this FineWeb-Edu release. Tokenizers differ, so this is an order-of-magnitude comparison. At that scale, this subset alone would require repeated passes or additional sources.
 ```check
 rounds(Rational(13, 150), "0.087")
 same(20*7*10**9, 140*10**9)
@@ -34,16 +34,16 @@ rounds(15/Rational(13, 10), "11.5")
 
 ## Rules and classifiers {#filters}
 
-Rules judge form. They catch menus, keyword spam and tables of numbers, but they cannot judge content: real words in random order pass every one of them. For content, pipelines train a classifier, either to tell **reference text**, a sample of what the builders want more of, from random web pages, or to reproduce a large model's ratings of random pages, and keep what scores high.
+Rules judge form. They catch menus, keyword spam and tables of numbers, but random sequences of real words can pass such tests. For content, pipelines train a classifier, either to tell **reference text**, a sample of what the builders want more of, from random web pages, or to reproduce a large model's ratings of random pages, and keep what scores high.
 
-- GPT-3 (Brown and others, 2020) used a logistic classifier with WebText, Wikipedia and books as its positives and raw Common Crawl as its negatives. It kept pages at random, with a probability that rose with their score.
-- FineWeb-Edu (Penedo and others, 2024) had Llama-3-70B-Instruct rate 460,000 FineWeb pages for educational value on a scale from 0 to 5. A small classifier trained on those ratings then scored every page, and pages scoring at least 3 were kept.
-- DCLM (Li and others, 2024) trained a fastText classifier with instruction-style answers and answers from the r/ExplainLikeImFive forum as positives, and random web pages as negatives. Keeping the top 10% gave its best data set.
+- [GPT-3 (Brown and others, 2020)](https://arxiv.org/abs/2005.14165) used a logistic classifier with WebText, Wikipedia and books as its positives and raw Common Crawl as its negatives. It kept pages at random, with a probability that rose with their score.
+- [FineWeb-Edu (Penedo and others, 2024, `4)](https://arxiv.org/pdf/2406.17557#page=8) used Llama-3-70B-Instruct to rate 460,000 pages for educational value on a scale from 0 to 5. The team trained a linear regressor on frozen embeddings for 410,000 pages and held out 50,000 for validation. They scored the corpus and kept pages whose **rounded** score was at least 3.
+- [DCLM (Li and others, 2024)](https://arxiv.org/pdf/2406.11794#page=9) trained a fastText classifier using OpenHermes 2.5 and r/ExplainLikeImFive as positive sources and web samples as negatives. DCLM-Baseline kept the top 10% of documents by score.
 
-A classifier selects for whatever its positives look like. Models trained on such data do score better on knowledge and reasoning benchmarks such as MMLU and ARC. Some of that gain may come from resemblance rather than knowledge, since those benchmarks are exam questions and explanations much like the positives; the papers do not measure how much. The threshold is a dial between quality and quantity.
+A classifier can pick up style and topic as well as the intended property. FineWeb-Edu improved scores on MMLU and ARC in the paper's training comparisons. These scores alone cannot separate the benefit of learning relevant facts from that of seeing more exam-like text.
 
-::: example One step on the dial
-FineWeb-Edu keeps pages that its classifier scores at least 3, about 1.3 trillion tokens. Lowering the threshold to 2 keeps about 5.4 trillion, 4.2 times as much: more data, of lower average quality.
+::: example Lowering the threshold
+At a rounded score of 3 or higher, FineWeb-Edu kept about 1.3 trillion tokens. The [score-2 release](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu-score-2) kept about 5.4 trillion, 4.2 times as many. Lowering the threshold lowers the average rating. Its effect on downstream tasks needs a separate test.
 ```check
 rounds(Rational(54, 10)/Rational(13, 10), "4.2")
 ```
@@ -51,7 +51,7 @@ rounds(Rational(54, 10)/Rational(13, 10), "4.2")
 
 ## What filters do to the data {#shift}
 
-Keeping the top fraction of a crawl by a score changes more than its quality. Every property that correlates with the score shifts too: topics, styles, dialects, languages and the communities whose writing survives. A classifier whose positives come from one kind of writing favours text that resembles it. Audits of real corpora have found this. Dodge and others (2021) found that the word blocklist used to build the C4 corpus removed text in African American English and Hispanic-aligned English, and text mentioning LGBTQ+ identities, at higher rates than other text. A foundation model inherits such gaps in its data, and passes them on to everything built on it (Module 2).
+A filter changes the mix whenever groups have different retention rates. Those groups can differ in topic, style, dialect or language. In an audit of C4, [Dodge and others (2021)](https://arxiv.org/abs/2104.08758) found that a word blocklist disproportionately removed documents classified as African American English or Hispanic-aligned English. It also affected text mentioning LGBTQ+ identities. Such gaps can carry over to downstream models (Module 2).
 
 ::: example A third becomes a fifteenth
 Dialect B makes up a third of the good documents in a crawl, all of similar length. A filter keeps 70% of dialect A's good documents but only 10% of dialect B's. Afterwards B is $\tfrac13\times0.1\big/\big(\tfrac23\times0.7+\tfrac13\times0.1\big)\approx6.7\%$ of the good text, about one fifteenth, though its documents were no worse.
@@ -180,7 +180,9 @@ classifier, top 30%    600    583    17     0     0     0     2.8%
 ```
 :::
 
-The rules removed every menu and every spam page, along with 27 short prose pages they took for fragments. But they let 296 of the 300 pages of word salad through: by every statistic they measure, salad looks like prose. The classifier removed all three kinds of junk, because word pairs such as "cat the" never occur among its positives. It also removed much of dialect B. Keeping the top half, it kept every A page but only half of B's, and B's share of the prose fell from a third to a fifth. Keeping the top 30%, only 17 of B's 400 pages survived, 2.8% of the prose. B's pages are as grammatical as A's and differ in three words, but the classifier never saw those words among its positives, so every page that uses them scores lower. The stricter the filter, the larger the shift.
+The rules rejected every menu and spam page and 27 short prose pages, yet 296 of 300 random word sequences passed. These rules check length, letters and repeated lines, never word order within a line. The classifier also uses adjacent words. For instance, "cat the" never occurs in its positives. Here both classifier cutoffs remove all three kinds of junk. The top half keeps all 800 A pages and 200 B pages, so B's share of prose falls from a third to a fifth. The top 30% keeps only 17 B pages, or 2.8% of retained prose. Both dialects follow the same grammar, but B's distinctive vocabulary occurs only in the negative training examples.
+
+The 500 negative examples came from the very crawl we scored. This measures the composition of the selected data. To test generalisation, fit the vocabulary and classifier on separate training pages, ignore unseen features when scoring, and evaluate on a new crawl.
 ```check
 same((800 - 778) + (400 - 395), 27)
 same(Rational(200, 800 + 200), Rational(1, 5))
@@ -209,7 +211,7 @@ same(Rational(90, 4000), Rational(225, 10000))
 :::: exercise A threshold for a keep rate {#ex-7-2} ★★
 A classifier's logit scores on a crawl are normally distributed with mean −1 and standard deviation 2. Which logit threshold keeps the top 10% of pages, and what probability does it correspond to?
 ::: solution
-The top 10% of a standard normal lies above $z=1.2816$, so the threshold is $-1+2\times1.2816\approx1.563$, a probability of $1/(1+e^{-1.563})\approx0.827$. Keeping 10% here means keeping only pages the classifier is more than 80% sure of.
+The top 10% of a standard normal lies above $z=1.2816$, so the threshold is $-1+2\times1.2816\approx1.563$, a probability of $1/(1+e^{-1.563})\approx0.827$. This sigmoid score need not equal the probability of a page being good. Check calibration against labelled pages first.
 ```check
 z10 = sqrt(2)*erfinv(Rational(8, 10))
 rounds(z10, "1.2816")
@@ -220,9 +222,9 @@ rounds(1/(1 + exp(-(-1 + 2*z10))), "0.827")
 ::::
 
 :::: exercise A filter and a dialect {#ex-7-3} ★★★
-Dialect A makes up 80% of a crawl and dialect B 20%, and the pages of both are equally good. A quality classifier was trained on reference text in dialect A, and its scores follow a standard normal distribution for A's pages and a normal distribution with mean −0.5 and standard deviation 1 for B's. Keeping the top 10% of the crawl, what share of each dialect survives, and what share of the kept text is in dialect B?
+Dialect A makes up 80% of a crawl and dialect B 20%, and the pages of both are equally good. A quality classifier was trained on reference text in dialect A, and its scores follow a standard normal distribution for A's pages and a normal distribution with mean −0.5 and standard deviation 1 for B's. Keeping the top 10% of the crawl, what share of each dialect survives, and what share of the kept pages is in dialect B?
 ::: solution
-The threshold $t$ solves $0.8\,Q(t)+0.2\,Q(t+0.5)=0.1$, where $Q$ is the upper tail of the standard normal; $t\approx1.206$. Then 11.4% of A's pages and 4.4% of B's survive, and B is $0.2\times0.044/0.1\approx8.8\%$ of the kept text, down from 20%. A shift of half a standard deviation in the scores, from a classifier that has simply never seen dialect B as an example of quality, cuts the dialect's share by more than half.
+The threshold $t$ solves $0.8\,Q(t)+0.2\,Q(t+0.5)=0.1$, where $Q$ is the upper tail of the standard normal; $t\approx1.206$. Then 11.4% of A's pages and 4.4% of B's survive, and B is $0.2\times0.044/0.1\approx8.8\%$ of the kept pages, down from 20%. A shift of half a standard deviation in the scores, from a classifier that has simply never seen dialect B as an example of quality, cuts the dialect's share by more than half.
 ```check
 t_ = symbols("t_", real=True)
 Q_ = lambda z_: (1 - erf(z_/sqrt(2)))/2
@@ -242,7 +244,7 @@ rounds(Rational(2, 10)*Q_(cut + Rational(1, 2))/Rational(1, 10), "0.088")
 - [ ] Menus
 - [ ] Repeated spam
 - [x] Word salad: real words in random order
-> Rules judge form, and word salad has the form of prose; only a model of the text can tell it apart.
+> Random word sequences can satisfy the three rules. A rule that checks word order could reject some too.
 
 ? Why did the classifier remove so much of dialect B?
 - [ ] B's pages were shorter
@@ -250,9 +252,9 @@ rounds(Rational(2, 10)*Q_(cut + Rational(1, 2))/Rational(1, 10), "0.088")
 - [ ] B contained more symbols
 > A classifier selects for whatever its positives look like.
 
-? A filter keeps the top 10% of pages by a quality score. What else changes?
+? A filter keeps the top 10% by score. What else can change?
 - [ ] Nothing: only quality changes
-- [x] Every property that correlates with the score, such as topic, style or dialect
+- [x] The mix of topics, styles or dialects if retention rates differ
 - [ ] Only the length of the pages
-> Selection on a score is selection on everything the score correlates with.
+> Compare each group's share before and after filtering. Correlation with scores alone does not determine retention at a particular cutoff.
 ```

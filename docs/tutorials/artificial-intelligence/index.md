@@ -115,9 +115,7 @@ Choose two drawing prompts for a sketch club. Compare neighbours and learned vec
 
 **20 modules** · [English](../llm/index.html) · [中文](../llm/index_ZH.html)
 
-Follow a language model from tokenisation and data selection through training, evaluation and
-adaptation. Use a synthetic language with known entropy to measure how much the model learns.
-Later modules explore modern decoders, long contexts and the costs of a training run.
+Train two small decoders and check whether they learn subject–verb agreement. Then [extend the context](../llm/module_19_EN.html#rope-window) and [schedule checkpoints](../llm/module_20_EN.html#checkpoint-lab). Download the [20 NumPy labs](../llm/llm-code.zip) to reproduce the results.
 
 ### Pretraining in Practice
 

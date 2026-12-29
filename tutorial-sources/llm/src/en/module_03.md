@@ -14,15 +14,15 @@ goals:
 
 A model reads tokens from a fixed vocabulary, and a **tokenizer** cuts text into them. Whole words make a poor vocabulary: any word missing from it cannot be read, and the long tail of rare words, names and typos never ends. Single characters make sequences long and leave the model to assemble every word. Subword tokenizers sit between: frequent words become single tokens, and rare words are spelled out in pieces.
 
-**Byte-pair encoding** (BPE), adapted from data compression to word segmentation by Sennrich and others (2016), learns its pieces from a training corpus. Split each word into characters, followed by an end-of-word marker, written "_" here. Then repeat:
+**Byte-pair encoding** (BPE), adapted from data compression to word segmentation by [Sennrich and others (2016)](https://aclanthology.org/P16-1162/), learns its pieces from a training corpus. Split each word into characters, followed by an end-of-word marker, written `_` here. Then repeat:
 
-1. Count every pair of adjacent symbols in the corpus, weighted by how often its word occurs.
-2. **Merge** the most frequent pair into a new symbol, everywhere it occurs. If two pairs are equally frequent, take the one that appears first in the text. Libraries break ties in different ways; AI Module 7 uses code-point order, so on tied counts its merges can differ from these.
+1. Within each distinct word, count every pair of adjacent symbols. Weight its counts by the frequency of the word, then sum across words.
+2. **Merge** the most frequent pair into a new symbol, scanning each word from left to right and skipping overlaps. If two pairs are equally frequent, take the one that appears first in the text. Libraries break ties in different ways; AI Module 7 uses code-point order, so on tied counts its merges can differ from these.
 
-Each merge adds one token to the vocabulary and removes one symbol from the corpus for each occurrence it replaces. That is as many as the pair occurred, unless the pair overlaps itself: in "aaa" the pair a + a occurs twice, but only one of the two can merge. The vocabulary is the base characters plus the merges, and training stops at a chosen size. To tokenize new text, apply the learned merges to it in the order they were learned.
+Each merge adds one token to the vocabulary and removes one symbol from the corpus for each occurrence it replaces. That is as many as the pair occurred, unless the pair overlaps itself: in "aaa" the pair a + a occurs twice, but only one of the two can merge. The vocabulary is the base characters plus the merges, and training stops at a chosen size or when there are no pairs left. To tokenize new text, apply the learned merges to it in the order they were learned.
 
 ::: example Five merges by hand
-The corpus is "low low low low low lower new new new newer": 10 words, 7 base symbols (l, o, w, e, r, n, _) and 44 symbols, or tokens, in all. The most frequent pair is w + _, 8 times, in "low" and "new"; merging it leaves 36 symbols. Then l + o (6 times) gives 30, lo + w_ (5) gives 25, n + e (4) gives 21, and ne + w_ (3) gives 18. Now "low" and "new" are single tokens, while the rarer "lower" and "newer" are five each: lo, w, e, r, _ and ne, w, e, r, _. A word never seen in training is cut with the same merges: "lowest" becomes lo, w, e, s, t, _. But s and t are not among the seven base symbols, so this tokenizer has no tokens for them and must mark them unknown: the problem that byte-level BPE, below, removes.
+The corpus is “low low low low low lower new new new newer”. It has 10 words, 7 base symbols (`l o w e r n _`) and 44 tokens in all. The most frequent pair, `w + _`, occurs 8 times in “low” and “new”. Merging it leaves 36 tokens. Then `l + o` (6 times) gives 30, `lo + w_` (5) gives 25, `n + e` (4) gives 21 and `ne + w_` (3) gives 18. Now “low” and “new” are single tokens, while “lower” and “newer” take five each, `lo w e r _` and `ne w e r _`. Applying the same string operations to “lowest” gives `lo w e s t _`. That is not a valid encoding because the base symbols lack `s` and `t`. The tokenizer would need a fallback or an unknown token.
 ```check
 corpus = "low low low low low lower new new new newer".split()
 seqs = [tuple(word_) + ("_",) for word_ in corpus]
@@ -62,20 +62,20 @@ holds("s" not in base_ and "t" not in base_)
 ```
 :::
 
-A character-level BPE still fails on a character it never saw, such as an accented letter or a script missing from its training data. **Byte-level BPE**, used by GPT-2, starts from the 256 possible byte values instead of characters. Every text is a sequence of UTF-8 bytes, so every text can be encoded, and nothing is ever unknown: a rare character simply costs several tokens. Llama 2's SentencePiece tokenizer takes a middle course called **byte fallback**: its base symbols are characters, and only a character outside its vocabulary is spelled out as UTF-8 bytes. GPT-2's vocabulary is the 256 bytes, 50,000 merges and one end-of-text token, 50,257 in all. Byte-level tokenizers usually mark word boundaries by keeping the space at the front of each word, as in " the", rather than with an end marker, and they first split text into words and punctuation so that merges never cross them.
+Character-level BPE can encounter a character missing from its vocabulary. [GPT-2's **byte-level BPE**](https://github.com/openai/gpt-2/blob/master/src/encoder.py) starts from all 256 byte values, so every valid UTF-8 string can be encoded. A single character may take several tokens. GPT-2 has 256 byte tokens, 50,000 merges and one end-of-text token, or 50,257 entries. It uses a regular expression to split the input first, often grouping a leading space with the following word. Merges stay within these chunks. [Llama 2](https://arxiv.org/html/2307.09288v2) uses SentencePiece BPE with **byte fallback**. It normally uses character-based pieces and can represent unknown characters with their UTF-8 bytes.
 
 ## Unigram tokenization {#unigram}
 
-BPE builds its vocabulary up, one merge at a time. The **Unigram** tokenizer (Kudo, 2018) works the other way. It gives every token in its vocabulary a probability, and scores a segmentation of a word by the product of its tokens' probabilities, as if the tokens were drawn independently. Training starts from a large set of candidate pieces, fits their probabilities, and repeatedly removes the pieces whose loss would hurt the corpus likelihood least, until the vocabulary reaches the chosen size. The SentencePiece library implements both methods on raw text, with the space treated as an ordinary symbol; T5 uses its Unigram tokenizer.
+BPE builds its vocabulary up, one merge at a time. The **Unigram** tokenizer ([Kudo, 2018](https://aclanthology.org/P18-1007/)) works the other way. It gives every token in its vocabulary a probability, and scores a segmentation of a word by the product of its tokens' probabilities, as if the tokens were drawn independently. Training starts from a large set of candidate pieces, fits their probabilities, and repeatedly removes the pieces whose loss would hurt the corpus likelihood least, until the vocabulary reaches the chosen size. The [SentencePiece library](https://aclanthology.org/D18-2012/) implements both methods on raw text, with the space treated as an ordinary symbol; [T5's tokenizer](https://github.com/huggingface/transformers/blob/main/src/transformers/models/t5/tokenization_t5.py) uses a Unigram model.
 
 A word has many segmentations, but the best one can be found without listing them all. Let $\mathrm{best}(i)$ be the probability of the best segmentation of the first $i$ characters, with $\mathrm{best}(0)=1$. Then
 $$
 \mathrm{best}(i)=\max_{j<i}\ \mathrm{best}(j)\,p(x_{j:i}),
 $$
-where $x_{j:i}$ is the piece made of characters $j+1$ to $i$, and the maximum runs over the pieces in the vocabulary. Recording which $j$ won lets you read the segmentation back from the end. This dynamic programme is the **Viterbi algorithm**.
+where $x_{j:i}$ is the piece made of characters $j+1$ to $i$, and we try each vocabulary piece ending at $i$. A prefix with no valid segmentation gets score zero. For long strings use log scores, adding them to avoid numerical underflow. Recording which $j$ won lets you read the segmentation back from the end. This dynamic programme is the **Viterbi algorithm**.
 
 ::: example The best way to cut "lowest"
-The vocabulary gives low 0.04, lo 0.03, est 0.02, west 0.005, es 0.01, st 0.01, e, s and t 0.02 each, and l, o and w 0.01 each. Filling in the table, $\mathrm{best}$ is 0.01 for "l", 0.03 for "lo" (the piece beats l + o) and 0.04 for "low". For the whole word, low + est gives $0.04\times0.02=8\times10^{-4}$, ahead of lo + west at $0.03\times0.005=1.5\times10^{-4}$ and of every split into smaller pieces.
+The only pieces in the vocabulary that can occur in “lowest” have these probabilities: low 0.04, lo 0.03, est 0.02, west 0.005, es 0.01, st 0.01, e, s and t 0.02 each, and l, o and w 0.01 each. Filling in the table, $\mathrm{best}$ is 0.01 for "l", 0.03 for "lo" (the piece beats l + o) and 0.04 for "low". For the whole word, low + est gives $0.04\times0.02=8\times10^{-4}$, ahead of lo + west at $0.03\times0.005=1.5\times10^{-4}$ and of every split into smaller pieces.
 ```check
 P_ = {"low": Rational(4, 100), "lo": Rational(3, 100), "est": Rational(2, 100), "west": Rational(5, 1000),
       "es": Rational(1, 100), "st": Rational(1, 100), "e": Rational(2, 100), "s": Rational(2, 100),
@@ -95,12 +95,12 @@ same(P_["lo"]*P_["west"], Rational(15, 100000))
 
 ## How big a vocabulary {#vocab}
 
-A model turns each token into a vector with an embedding matrix of $V\times d$ numbers, for a vocabulary of $V$ tokens and width $d$. Its output layer scores every token with another $V\times d$ matrix, unless the two are **tied** and share one. A larger vocabulary therefore costs parameters. It also cuts the number of tokens a text needs, and every token costs compute: about $6N$ training FLOPs per token for a model of $N$ parameters (Module 4), and attention, the step in which each token looks back at the ones before it (Module 4), costs in proportion to the square of the sequence length.
+A model turns each token into a vector with an embedding matrix of $V\times d$ numbers, for a vocabulary of $V$ tokens and width $d$. Its output layer scores every token with another $V\times d$ matrix, unless the two are **tied** and share one. A larger vocabulary therefore costs parameters. It can also reduce the number of tokens a text needs, and every token costs compute: about $6N$ training FLOPs per token for a model of $N$ parameters (Module 4), plus the work of comparing and mixing token representations in dense attention, which grows quadratically with sequence length at fixed width.
 
-The cost of a token is not the same in every language. A tokenizer trained mostly on English learns English pieces, so other languages are cut into more tokens per word: their **fertility** is higher. They then pay more for the same text, in compute, in how much fits into a context window, the number of tokens a model reads at once, and in price wherever usage is billed per token.
+A tokenizer trained mostly on English may need more tokens per word in another language. This average is called **fertility**. Comparing it requires a clear definition of a word in each language. For translations it can be simpler to compare total token counts directly. Longer encodings consume more of a fixed context window and cost more under per-token billing.
 
 ::: example From 32,000 to 128,000 tokens
-Llama 2 used a vocabulary of 32,000 tokens, and Llama 3 one of about 128,000, at width 4,096 in their 7 and 8 billion parameter models. The larger table adds $96{,}000\times4{,}096=393{,}216{,}000$ parameters to the embedding, about 393 million, and as many again to the output layer, which these models do not tie. In return, Meta's Llama 3 paper reports 3.94 characters per token on English text against 3.17 for Llama 2: 19.5% fewer tokens. Per character, that cuts the compute of the rest of the model by 19.5%, and the part of attention that grows with the square of the length by $1-(3.17/3.94)^2\approx35\%$.
+Llama 2 used a vocabulary of 32,000 tokens, and Llama 3 one of about 128,000, at width 4,096 in their 7 and 8 billion parameter models. Using those rounded vocabulary sizes, the larger table adds $96{,}000\times4{,}096=393{,}216{,}000$ parameters to the embedding, about 393 million, and as many again to the output layer, which these models do not tie. In return, [Meta's Llama 3 paper](https://arxiv.org/pdf/2407.21783#page=7) reports 3.94 characters per token on an English sample against 3.17 for Llama 2: 19.5% fewer tokens. For the same passage in one sequence, holding the architecture fixed, that reduces work proportional to token count outside the vocabulary layers by 19.5%, and the quadratic attention term by $1-(3.17/3.94)^2\approx35\%$.
 ```check
 same((128000 - 32000)*4096, 393216000)
 same(2*(128000 - 32000)*4096, 786432000)
@@ -111,11 +111,11 @@ rounds(1 - Rational(317, 394)**2, "0.35")
 :::
 
 ::: widget name=bpe
-Step through the merges of the ten-word corpus and check them against the worked example. Then type your own text and watch which pairs merge first and how the token count falls. The demonstration works on characters, not bytes, and splits words at spaces, so type Chinese with spaces between words. An unspaced passage is a single word whose pairs mostly occur once, and they then merge from left to right. The underscore is reserved for the end of a word.
+Step through the ten-word example, then try your own text. The demo counts characters and splits words at whitespace. For Chinese, insert spaces where you want boundaries. Without spaces it treats the whole passage as one word. Try `aaa` to see why two matches allow just one replacement. The end marker defaults to `_` and changes automatically if your input contains it.
 :::
 
 ::: compute Training tokenizers
-Train BPE on the words of the synthetic language and watch the tokens per word fall as the vocabulary grows. Then train a byte-level BPE on a short English text, and use it to cut the same passage in English, German and Chinese.
+Train BPE on the words of the synthetic language and watch the tokens per word fall as the vocabulary grows. Then train a byte-level BPE on a short English text, and use it to cut the same passage in English, German and Chinese. The helper splits on whitespace and prepends one space to every word, including the first. Counts include that extra byte. This teaching example cannot reconstruct arbitrary original whitespace.
 ```python
 import random
 from collections import Counter
@@ -248,7 +248,7 @@ merges   English   German  Chinese
 ```
 :::
 
-On the synthetic language, the first merges are the commonest endings and words: e_, s_ (the plural and the verb ending), then "the" and the full stop. After 81 merges every word is a single token. In between, tokens per word fall from 4.37 to 1.00 as the vocabulary grows from 23 symbols to 104. The byte-level tokenizer learned its 225 merges from English alone. They cut the English passage from 282 tokens to 146, and the German, which shares many letter pairs with English, from 300 to 236. The Chinese passage gains nothing. It has no spaces, so it is one long word; each of its 76 characters is three UTF-8 bytes, which with the leading space makes 229 tokens, and no merge touches them. Real tokenizers are trained on far more languages, but the effect remains: languages that are rare in a tokenizer's training data pay more per word.
+On the synthetic language, the first merges produce `e_`, `s_`, `th`, `the_` and `._`. The `s_` ending occurs in both plural nouns and singular verbs. After 81 merges every word is a single token. In between, tokens per word fall from 4.37 to 1.00 as the vocabulary grows from 23 symbols to 104. The byte-level tokenizer learned its 225 merges from English alone. They cut the English passage from 282 tokens to 146, and the German, which shares many letter pairs with English, from 300 to 236. The Chinese passage gains nothing. Because it has no spaces, the code treats the whole passage as one unit. Each of its 76 characters takes three UTF-8 bytes. With the added space that makes 229 bytes, and no learned merge applies. These counts illustrate a vocabulary mismatch. They do not measure average tokens per Chinese word or predict costs for every multilingual tokenizer.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -259,7 +259,7 @@ On the synthetic language, the first merges are the commonest endings and words:
 :::: exercise Three merges {#ex-3-1} ★
 A tokenizer has learned the merges e + r, then l + o, then lo + w, in that order. Tokenize "lower" and "slower", each followed by the end-of-word marker.
 ::: solution
-"lower_" becomes l o w er _, then lo w er _, then low er _: 3 tokens, low, er and _. "slower_" becomes s l o w er _, then s lo w er _, then s low er _: 4 tokens.
+`lower_` becomes `l o w er _`, then `lo w er _`, then `low er _` (3 tokens). `slower_` becomes `s l o w er _`, then `s lo w er _`, then `s low er _` (4 tokens).
 ```check
 sy = tuple("lower") + ("_",)
 for pair in [("e", "r"), ("l", "o"), ("lo", "w")]:
@@ -286,9 +286,9 @@ same(2*50257*768, 77194752)
 ::::
 
 :::: exercise Greedy against Viterbi {#ex-3-3} ★★★
-A Unigram vocabulary gives newe 0.001, new 0.03, ne 0.02, west 0.01, est 0.02, st 0.01, and 0.01 to each of n, e, w, s and t. A greedy tokenizer takes the longest piece in the vocabulary that starts the word, then repeats on the rest. How does it cut "newest", and how does the Viterbi algorithm cut it? How many times more probable is the Viterbi segmentation?
+A Unigram model assigns these probabilities to all pieces that can occur in “newest”: newe 0.001, new 0.03, ne 0.02, west 0.01, est 0.02, st 0.01, and 0.01 to each of n, e, w, s and t. A greedy tokenizer takes the longest piece in the vocabulary that starts the word, then repeats on the rest. How does it cut "newest", and how does the Viterbi algorithm cut it? How many times more probable is the Viterbi segmentation?
 ::: solution
-Greedy takes newe, the longest piece that starts the word, then st: probability $0.001\times0.01=10^{-5}$. Viterbi compares every segmentation and finds new + est, $0.03\times0.02=6\times10^{-4}$, ahead of ne + west at $2\times10^{-4}$. It is 60 times as probable as the greedy one: taking the longest piece first can force a poor cut later.
+Greedy takes newe, the longest piece that starts the word, then st: probability $0.001\times0.01=10^{-5}$. Viterbi keeps the best path to each prefix and finds new + est, $0.03\times0.02=6\times10^{-4}$, ahead of ne + west at $2\times10^{-4}$. It is 60 times as probable as the greedy one: taking the longest piece first can force a poor cut later.
 ```check
 P2 = {"newe": Rational(1, 1000), "new": Rational(3, 100), "ne": Rational(2, 100), "west": Rational(1, 100),
       "est": Rational(2, 100), "st": Rational(1, 100), "n": Rational(1, 100), "e": Rational(1, 100),
@@ -319,9 +319,9 @@ same(best2[6]/(P2["newe"]*P2["st"]), 60)
 ```quiz
 ? What does a byte-level BPE do with a character it never saw in training?
 - [ ] Replaces it with an unknown-token symbol
-- [x] Encodes it as its UTF-8 bytes, which are always in the vocabulary
+- [x] Starts from its UTF-8 bytes and applies the learned merges
 - [ ] Drops it from the text
-> The base vocabulary is the 256 byte values, so every text can be encoded.
+> All 256 byte values are in the base vocabulary, so every valid UTF-8 string can be encoded.
 
 ? Going from 32,000 to 64,000 tokens at width 4,096 adds how many parameters to a tied embedding?
 - [ ] About 4 million
@@ -329,9 +329,9 @@ same(best2[6]/(P2["newe"]*P2["st"]), 60)
 - [ ] About 262 million
 > $32{,}000\times4{,}096=131{,}072{,}000$; an untied output layer would add as many again.
 
-? Why does the same text cost more in some languages?
+? Why might one translation cost more than another under the same per-token pricing?
 - [ ] Their characters are harder to predict
-- [x] The tokenizer cuts their words into more tokens, so they pay more per word in compute, context and price
+- [x] One translation requires more tokens under the chosen tokenizer
 - [ ] Models are smaller for those languages
 > Fertility, the tokens per word, depends on how well the tokenizer's training data covered the language.
 ```

@@ -12,12 +12,14 @@ goals:
 
 ## Reading the residual stream {#lens}
 
-Every block of a decoder adds its output to the residual stream, and the output layer reads only the last version of it (Module 4). The **logit lens** (nostalgebraist, 2020) applies the final normalisation and the output layer to the stream after every block, to see what the model would predict if it stopped there. The stream in the middle of a model is not written for the output layer, so the lens can mislead, and the tuned lens (Belrose and others, 2023) learns an affine map for each block, applied before the output layer, instead.
+Each decoder block updates a residual stream. The **logit lens** (nostalgebraist, 2020) applies the model's final normalisation, if present, and its output layer to the stream after each block. It asks what the model would predict if it stopped there. The output layer was trained to read the final stream, so earlier predictions can be misleading. The [tuned lens](https://arxiv.org/abs/2303.08112) (Belrose and others, 2023) learns an affine map at each depth to translate an intermediate stream before decoding.
 
-A **probe** asks whether some property can be read from the stream. Collect the stream at many positions, label each with the property, and train a linear classifier on part of them (Alain and Bengio, 2016). High accuracy on the rest shows that the property is there and linearly readable, not that the model uses it. And a probe powerful enough can learn the task itself, which Hewitt and Liang (2019) test with control tasks that only the probe could learn. To show that the model uses something, change it and watch the output. **Activation patching** runs the model on two inputs that differ in one detail and copies an activation from one run into the other: if the output switches, that activation carried the detail. Meng and others (2022) located factual recall in the middle layers' MLPs with a variant that corrupts the subject with noise instead of using a second input, then edited single facts by changing those weights.
+A **probe** asks whether a property can be read from the stream. Collect labelled activations, train a linear classifier on part of them (Alain and Bengio, 2016) and test it on the rest. High held-out accuracy is evidence of linear readability on this distribution. The model itself might never use the property. Powerful probes can even learn a task themselves, which Hewitt and Liang (2019) investigate with control tasks.
+
+**Activation patching** tests a causal question. Run the model on two inputs that differ in one detail, then copy an activation from one run into the other. A change in the output shows that this intervention mattered in this context. The copied activation might carry several properties at once. [Meng and others (2022)](https://arxiv.org/abs/2202.05262) corrupted subject representations with noise and restored selected activations. Their results implicated middle-layer MLPs in factual recall, and they edited individual associations by changing MLP weights.
 
 ::: example Reading an intermediate stream
-A model of width 2 has, after its first block, the stream $(2,1)$ at some position. Its output layer gives "cat", "cats" and "sees" the columns $(1,0)$, $(0,1)$ and $(-1,1)$. The logit lens computes the logits $(2,1,-1)$ and the distribution $(0.705,0.259,0.035)$: halfway through, the model already leans to "cat".
+A model of width 2 has, after its first block, the stream $(2,1)$ at some position. There is no final normalisation or output bias. Its output layer gives "cat", "cats" and "sees" the columns $(1,0)$, $(0,1)$ and $(-1,1)$. The logit lens computes the logits $(2,1,-1)$ and the distribution $(0.705,0.259,0.035)$: halfway through, the model already leans to "cat".
 ```check
 r_ = Matrix([2, 1])
 U_ = Matrix([[1, 0, -1], [0, 1, 1]])
@@ -32,12 +34,12 @@ rounds(pr[2], "0.035")
 
 ## Superposition {#superposition}
 
-One might hope that each neuron stands for one feature of the input. Often it does not: a neuron responds to several unrelated things. Elhage and others (2022) explained this with **superposition**: a model can store more features than it has dimensions, as directions that are not orthogonal, if the features are sparse, rarely present at once. Two features at an angle interfere: reading one picks up part of the other. But when at most one is usually present there is nothing to interfere with, and a bias and a ReLU can cut off the small readings that leak through. Their toy model squeezes features through a few dimensions and reconstructs them, and as the features grow sparser it stores more of them, in regular shapes: two orthogonal directions, antipodal pairs, a pentagon.
+One neuron can respond to several unrelated features. [Elhage and others (2022)](https://transformer-circuits.pub/2022/toy_model/index.html) studied **superposition** in a toy model that compresses features into a few dimensions and reconstructs them. More directions than dimensions can share the space if the directions need not be orthogonal. This creates interference. Reading one direction also picks up projections from the others. Sparse features rarely coincide, and a bias followed by a ReLU can suppress small unwanted readings at the cost of attenuating the signal. As the features grow sparser, the toy model can store more of them in regular arrangements such as antipodal pairs or a pentagon.
 
-If a model's features are directions, possibly more of them than dimensions, then reading the neurons one by one cannot find them. A **sparse autoencoder** learns them instead: it maps an activation to many more numbers than its dimensions, most of them zero, and back again, and each of those numbers is a candidate feature. Cunningham and others (2023) found that features learned this way from a language model's activations were easier to interpret than its neurons.
+If a model's features are directions, possibly more of them than dimensions, then reading the neurons one by one cannot find them. A **sparse autoencoder** learns them instead: it maps an activation to many more numbers than its dimensions, most of them zero, and back again, and each of those numbers is a candidate feature. [Cunningham and others (2023)](https://arxiv.org/abs/2310.14353) found that features learned this way from a language model's activations were easier to interpret than its neurons.
 
 ::: example Five features in two dimensions
-Store five features as unit vectors 72° apart, read back each one as $\max(0,\,w_j\cdot h+b)$ with $b=-\cos72°\approx-0.309$. With only feature 1 present, at value 1, it reads $1-0.309=0.691$, its two neighbours read $\cos72°-0.309=0$, and the other two $\cos144°-0.309<0$, cut to 0. With features 1 and 3 present at once, feature 2, between them, reads $2\cos72°-0.309\approx0.309$, and features 1 and 3 themselves read $1+\cos144°-0.309<0$, cut to 0: errors that only arise when two features coincide.
+Arrange five unit vectors around a circle, 72° apart. Read feature $j$ as $\max(0,\,w_j\cdot h+b)$ with $b=-\cos72°\approx-0.309$. With only feature 1 present at value 1, its readout is $1+b\approx0.691$. Its neighbours read $\cos72°+b=0$ and the other two have $\cos144°+b<0$, clipped to 0. The bias already attenuates the signal. With features 1 and 3 both at value 1, feature 2 falsely reads $2\cos72°+b\approx0.309$, while features 1 and 3 have $1+\cos144°+b<0$ and both vanish.
 ```check
 c72, c144 = cos(2*pi/5), cos(4*pi/5)
 rounds(c72, "0.309")
@@ -164,7 +166,7 @@ def loss_and_grads(p, X, Y):
 
 
 def batch(ids, size, rs):
-    starts = rs.integers(0, len(ids) - T - 1, size)
+    starts = rs.integers(0, len(ids) - T, size)
     return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
 
 
@@ -267,10 +269,10 @@ for p_active in (1.0, 0.1, 0.05):
           + f"   {(lengths > 0.5).sum():6d}   " + " ".join(f"{g:.0f}" for g in gaps))
 ```
 ```output
-logit lens after the embedding: 4.718 bits per token
-logit lens after block 1      : 3.712 bits per token
+logit lens after the embedding: 4.720 bits per token
+logit lens after block 1      : 3.496 bits per token
 logit lens after block 2      : 2.479 bits per token
-probe for the subject's number after the embedding: 0.508 on 1,000 held-out phrases
+probe for the subject's number after the embedding: 0.510 on 1,000 held-out phrases
 probe for the subject's number after block 1      : 0.524 on 1,000 held-out phrases
 probe for the subject's number after block 2      : 1.000 on 1,000 held-out phrases
 features active    lengths of the five columns of W   stored   angles between stored directions
@@ -280,19 +282,19 @@ features active    lengths of the five columns of W   stored   angles between st
 ```
 :::
 
-The logit lens shows the prediction forming. Decoded straight after the embedding, the stream scores 4.72 bits per token, worse than Module 1's unigram model, since the output layer was never trained to read it there. After the first block it scores 3.71, and after the second 2.479, the model's own output. The probe shows where the subject's number travels. At the last word of a near phrase, where the verb is predicted, the number cannot be read after the embedding, 0.508, nor after the first block, 0.524, but after the second it can, perfectly. Only attention moves information between positions, so the second block's attention must bring it there, at least in a form a linear probe can read, consistent with Module 5's account, in which the first block marks the subject and the second fetches it. The 0.508 also serves as a baseline, since that word's own embedding says nothing about the subject.
+The logit lens scores 4.720 bits per token after the embedding, 3.496 after the first block and 2.479 after the second, where it gives the model's actual predictions. The probe tests the subject's number at the last word of the near phrase, where the verb is predicted. Its accuracy is near chance after the embedding (0.510) and the first block (0.524), then perfect on the held-out phrases after the second (1.000). This is consistent with the second block fetching the subject. A different explanation is that the relevant information arrived earlier and only became linearly readable after a nonlinear transformation. To distinguish these accounts, try patching the attention output and the MLP output separately.
 
-The toy model changes shape with sparsity. With every feature present, it stores the two most important at right angles and drops the other three, outputting their average instead. Present 10% of the time, four features fit, in two antipodal pairs, though not the four most important: this run left out the third, an arrangement with a higher loss than leaving out the fifth, which training does not always escape. Present 5% of the time, all five fit, in a pentagon about 72° apart. With other random seeds the 10% setting stores three, four or five features, and the sparsest sometimes stops at four.
+The toy model counts a direction as stored when its column length exceeds 0.5. With all features present it keeps the two most important, at right angles. The gaps 90° and 270° are the two arcs between them. With 10% activity it keeps four in two antipodal pairs, omitting the third feature in this run. With 5% activity it keeps five, spaced roughly 72° apart. These are outcomes for one seed and one threshold.
 
 ## Release {#release}
 
-Before a model is released, its makers measure what it might do wrong and publish what they found. Three things deserve particular care.
+Before releasing a model, developers should measure and document where it can go wrong. Three areas deserve particular care.
 
-**Memorisation.** A language model can reproduce parts of its training data word for word. Carlini and others (2021) extracted hundreds of verbatim sequences from GPT-2, among them names, telephone numbers and email addresses. Carlini and others (2023) found memorisation growing log-linearly with model size, with the number of times a passage is duplicated, and with the length of the prompt. Deduplication (Module 8) reduces it; tests prompt the model with the start of known training passages and count the verbatim continuations.
+**Memorisation.** A language model can reproduce training passages word for word. [Carlini and others (2021)](https://arxiv.org/abs/2012.07805) extracted hundreds of sequences from GPT-2, some containing personal data. [Their later study](https://arxiv.org/abs/2212.09251) found higher extraction rates with larger models, more copies of a passage and longer prefixes. Deduplication (Module 8) can reduce this risk. For an authorised audit, measure exact continuations of known training passages and report aggregate rates without exposing personal details.
 
 **Bias.** A model trained on the web inherits the web's associations. Benchmarks such as BBQ (Parrish and others, 2022) measure how often a model's answers rely on social stereotypes.
 
-**Documentation.** A **model card** (Mitchell and others, 2019) is a short document that comes with a model. It states what the model is for and not for, how it was trained and on what data, how it was evaluated and on which groups, its known limits, and other ethical considerations. For a foundation model it gathers the rest of this series: the datasheet and licences of its data (Module 9), evaluations with their setups and intervals (Module 13), memorisation and safety tests, and the compute, energy and emissions of training (Module 12), which Meta's model cards report. The European Union's AI Act adds legal duties for providers of general-purpose models (Module 9).
+**Documentation.** A [**model card**](https://arxiv.org/abs/1901.03926) (Mitchell and others, 2019) describes intended uses, training data and methods, evaluations including results across groups, known limitations and ethical considerations. For a foundation model, include data sources and licences (Module 9), evaluation setups and intervals (Module 13), memorisation and safety tests, and training compute, energy and emissions (Module 12). For providers of general-purpose AI models, see [Article 53 of the EU AI Act](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-53) for documentation obligations and exceptions (Module 9).
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -303,7 +305,7 @@ Before a model is released, its makers measure what it might do wrong and publis
 :::: exercise A probe's accuracy {#ex-16-1} ★
 A probe labels 200 held-out phrases as singular or plural. Of 100 truly plural ones it calls 88 plural; of 100 truly singular ones it calls 92 singular. What are its accuracy, and its precision and recall for "plural"? Give a 95% interval for the accuracy.
 ::: solution
-It is right on $88+92=180$ of 200, 90%. It calls $88+8=96$ phrases plural, of which 88 are, a precision of 0.917, and finds 88 of the 100 plurals, a recall of 0.88. The standard error is $\sqrt{0.9\times0.1/200}\approx0.0212$, so the interval is about $\pm4.2$ points, 85.8% to 94.2% (Module 13).
+It is right on $88+92=180$ of 200, 90%. It calls $88+8=96$ phrases plural, of which 88 are, a precision of 0.917, and finds 88 of the 100 plurals, a recall of 0.88. Treating the phrases as independent, the estimated standard error is $\sqrt{0.9\times0.1/200}\approx0.0212$, so the interval is about $\pm4.2$ points, 85.8% to 94.2% (Module 13).
 ```check
 same(Rational(88 + 92, 200), Rational(9, 10))
 rounds(Rational(88, 88 + 8), "0.917")
@@ -329,9 +331,9 @@ same(1 - cos(pi/2), 1)
 ::::
 
 :::: exercise Why sparsity makes room {#ex-16-3} ★★★
-Five features, each present independently with probability $p$, are stored in two dimensions. Interference arises only when two or more are present at once. Find the chance of that for $p=1$, 0.1 and 0.05. Then explain why far more than $d$ features can share $d$ dimensions with little interference, given that two random unit vectors in $d$ dimensions have a cosine of mean 0 and standard deviation $1/\sqrt d$.
+Five features, each present independently with probability $p$, are stored in two dimensions. Call it a collision when two or more are present at once. Find the chance of a collision for $p=1$, 0.1 and 0.05. Then explain why far more than $d$ features can share $d$ dimensions with little interference, given that two random unit vectors in $d$ dimensions have a cosine of mean 0 and standard deviation $1/\sqrt d$.
 ::: solution
-The chance of at most one is $(1-p)^5+5p(1-p)^4$, so two or more are present with probability 1 at $p=1$, $1-(0.9^5+5\times0.1\times0.9^4)\approx0.081$ at $p=0.1$, and about 0.023 at $p=0.05$. The sparser the features, the rarer the moments when interference costs anything, so the model can afford to store more of them. In many dimensions there is also room: random directions are nearly orthogonal, with cosines of about $1/\sqrt d$, 0.016 for $d=4{,}096$, and the number of directions whose cosines all stay below a small bound grows exponentially with $d$. A model of width 4,096 can hold far more than 4,096 such features, each leaking only a little into the others.
+The chance of at most one is $(1-p)^5+5p(1-p)^4$, so the collision probability is 1 at $p=1$, $1-(0.9^5+5\times0.1\times0.9^4)\approx0.081$ at $p=0.1$ and about 0.023 at $p=0.05$. Fewer collisions reduce interference between active features, though an inactive one can still give a false reading. In high dimensions, the cosine between independent uniform random directions has standard deviation $1/\sqrt d$, about 0.016 for $d=4{,}096$. Even with many more directions than dimensions, leakage from any one active feature into a typical other direction is small. Leakage from many active features can accumulate.
 ```check
 two_plus = lambda q: 1 - ((1 - q)**5 + 5*q*(1 - q)**4)
 same(two_plus(1), 1)
@@ -351,7 +353,7 @@ rounds(1/sqrt(4096), "0.016")
 - [ ] Removes a block and measures the change in loss
 > It shows what the model would predict if it stopped at that block, a rough but cheap view.
 
-? A probe reads a property with 100% accuracy from some layer. What does that show?
+? A linear probe reads a property with 100% accuracy on held-out examples. What does that show?
 - [ ] That the model uses the property at that layer
 - [x] That the property is linearly readable there, though not that the model uses it
 - [ ] That the layer computes nothing else

@@ -5,9 +5,9 @@ minutes: 90
 needs: Modules 4, 5 and 12
 lead: Rebuild Module 5's decoder the way Llama, Mistral, Gemma and OLMo are built, and know what each change buys.
 goals:
-  - Explain why pre-norm trains deep stacks without warmup where post-norm needs it, and what RMSNorm, the final norm, QK-norm and soft-capping add
-  - Show that with rotary positions (RoPE) an attention score depends on two positions only through their distance
-  - Size a SwiGLU MLP at equal parameters, 11,008 wide at width 4,096, and a key-value cache, 327,680 bytes per token for Llama 3 70B, an eighth of what full multi-head attention would store
+  - Explain why pre-norm can reduce sensitivity to warmup, and what RMSNorm, the final norm, QK-norm and soft-capping add
+  - Show how rotary positions (RoPE) introduce a relative offset into a query–key dot product
+  - Size a SwiGLU MLP at approximately equal parameter count, 11,008 wide at width 4,096, and a key-value cache, 327,680 bytes per token for Llama 3 70B, an eighth of what full multi-head attention would store
 ---
 
 Module 5's decoder has no normalisation, a learned vector for each position, a ReLU MLP and a key and a value for every attention head: the transformer of 2017, trimmed to fit a page. Llama, Mistral, Gemma, OLMo and DeepSeek keep its skeleton of attention and MLP blocks adding to a residual stream, and change it in five places: where and how the stream is normalised, how positions enter, the MLP's nonlinearity, how many keys and values attention keeps, and details such as biases, tied embeddings and initialisation. Each change keeps the decoder's basic computation and buys something that Modules 10 to 12 asked for: depth and learning rates that train without diverging, a little more quality for the same compute, or a cheaper token at inference. This lesson takes the changes one at a time, with the evidence for each, then makes them in Module 5's model and trains it again.
@@ -20,22 +20,24 @@ x\leftarrow x+F(\mathrm{Norm}(x)),
 $$
 with one more normalisation, the **final norm**, between the last block and the output layer.
 
-The placement decides how gradients reach the early blocks. In pre-norm the stream runs from the embedding to the final norm with nothing on it but additions, so the gradient at the top reaches every block undiminished. In post-norm it passes through a normalisation at every sublayer. Xiong and others (2020) worked out the gradients at initialisation: in post-norm the gradient of the last layer's weights is of order $d\sqrt{\ln d}$ at any depth, while in pre-norm it shrinks like $1/\sqrt L$ with $L$ layers. Large gradients near the output, met by a large learning rate from the first step, throw training off course, which a warmup (Module 11) prevents. A post-norm translation model trained with Adam and no warmup reached a BLEU score of 8.45 on a scale of 0 to 100, against about 34 with 4,000 warmup steps, and a pre-norm one matched the second with no warmup. A post-norm BERT diverged at a learning rate of $3\times10^{-4}$, at which the pre-norm BERT trained with no warmup at all.
+In pre-norm the gradient through a residual addition includes a direct copy of the incoming gradient. The sublayer contributes a second term, so their sum can still grow or shrink. In post-norm even the direct path passes through a normalisation at every sublayer. [Xiong and others (2020)](https://arxiv.org/abs/2002.04745) analysed a simplified transformer at initialisation. They bounded the Frobenius norm of the gradient of the last MLP's output matrix by $O(d\sqrt{\ln d})$ for post-norm and $O(d\sqrt{(\ln d)/L})$ for pre-norm with $L$ layers. These are upper bounds under the paper's assumptions.
 
-Pre-norm makes warmup an aid rather than a condition: Llama, Llama 2 and OLMo 2 still warm up over 2,000 steps. Its price is that nothing normalises the stream itself, so the stream grows with depth. In Xiong and others' analysis its expected squared length after $l$ layers lies between $(1+l/2)d$ and $(1+3l/2)d$ at initialisation, while post-norm resets it to $d$ after every sublayer. The final norm brings it back to a fixed size before the output layer; without it the logits would grow with depth.
+Large early updates can disrupt training. In one of their translation experiments, post-norm with Adam reached a BLEU score of 8.45 without warmup and about 34 with 4,000 warmup steps. Pre-norm achieved comparable results to the warmed-up model without warmup.
 
-**RMSNorm** (Zhang and Sennrich, 2019) is what these models normalise with. Layer normalisation subtracts a vector's mean, divides by its standard deviation and applies a learned gain and bias. RMSNorm drops the mean and the bias:
+Pre-norm models can still benefit from warmup (Module 11). They do not normalise the stream itself at each addition, so its scale can grow with depth. In the same analysis the expected squared length after $l$ pre-norm layers lies between $(1+l/2)d$ and $(1+3l/2)d$ at initialisation. Idealised post-norm resets it to $d$ after each normalisation. A final norm in pre-norm limits the effect of this growth on the logits.
+
+One common choice is **RMSNorm** ([Zhang and Sennrich, 2019](https://arxiv.org/abs/1910.07467)). Layer normalisation subtracts a vector's mean, divides by its standard deviation and applies a learned gain and bias. RMSNorm drops the mean and the bias:
 $$
 \mathrm{RMSNorm}(x)=g\odot\frac{x}{\sqrt{\tfrac1d\sum_jx_j^2+\epsilon}},
 $$
 where $g$ is a learned gain of $d$ numbers, $\odot$ multiplies entry by entry, and a small $\epsilon$ guards against dividing by zero. When the mean is zero the two coincide, apart from layer normalisation's bias. In a transformer for translation, RMSNorm matched layer normalisation's BLEU scores and ran about 7% faster, and without any normalisation the same model failed to train. Llama, Gemma and OLMo 2 use it.
 
-Initialisation has to fit. Each block writes twice into the stream, and $2L$ independent writes of variance $v$ add up to a variance of $2Lv$, so some recipes start the matrices that write into the stream smaller in deeper blocks: OLMo's model of April 2024 drew attention's output matrix and the MLP's last with standard deviation $1/\sqrt{2d\ell}$ in block $\ell$. OLMo 2 dropped this for a standard deviation of 0.02 for every parameter, finding that activations and gradients kept their size across depth better, and DeepSeek-V3 uses 0.006 throughout, while PaLM draws its embeddings with a standard deviation of 1, because no normalisation is applied to them. There is no settled recipe.
+Initialisation has to fit. Each block writes twice into the stream, and $2L$ independent writes of variance $v$ add up to a variance of $2Lv$, so some recipes start the matrices that write into the stream smaller in deeper blocks: OLMo's model of April 2024 drew attention's output matrix and the MLP's last with standard deviation $1/\sqrt{2d\ell}$ in block $\ell$. [OLMo 2](https://arxiv.org/abs/2501.00656) dropped this for a standard deviation of 0.02 for every parameter, finding that activations and gradients kept their size across depth better, and DeepSeek-V3 uses 0.006 throughout, while PaLM draws its embeddings with a standard deviation of 1, because no normalisation is applied to them. There is no settled recipe.
 
-The instabilities of Module 12 brought more normalisation. OLMo 2 adopted Module 12's QK-norm, with RMSNorm on queries and keys, so that attention logits can grow only through the norms' gains, and its z-loss. It also moved its norms onto the sublayers' outputs, $x\leftarrow x+\mathrm{Norm}(F(x))$, which still leaves the stream's own path free of normalisation; Gemma 2 normalises both the input and the output of every sublayer. Gemma 2 also **soft-caps** logits, replacing a logit $z$ by $c\tanh(z/c)$, which is close to $z$ when $|z|$ is small and never exceeds $c$: $c=50$ for attention scores and $c=30$ for the output logits. Each device bounds a quantity that Module 12 saw run away.
+OLMo 2 adopted Module 12's z-loss and QK-norm. Applying RMSNorm to queries and keys limits growth in their magnitudes, though the gains and the alignment of the vectors can still change attention logits. It also moved the norms to the sublayers' outputs, $x\leftarrow x+\mathrm{Norm}(F(x))$, retaining the direct path. [Gemma 2](https://arxiv.org/abs/2408.00118) normalises both the input and the output of each sublayer. It also **soft-caps** logits by replacing $z$ with $c\tanh(z/c)$, close to $z$ when $|z|$ is small compared with $c$ and bounded in magnitude by $c$. It uses $c=50$ for attention scores and $c=30$ for output logits.
 
 ::: example RMSNorm and the growing stream
-Take $x=(1,3,-1,5)$. Its mean is 2 and its mean square $(1+9+1+25)/4=9$, so RMSNorm with unit gain divides by 3 and gives $(0.333,1,-0.333,1.667)$. Layer normalisation first subtracts the mean, giving $(-1,1,-3,3)$, whose standard deviation is $\sqrt5\approx2.236$, and returns $(-0.447,0.447,-1.342,1.342)$: RMSNorm of the centred vector. Both ignore scale. $10x$ gives the same output, so a sublayer behind either sees only the stream's direction. Now feed a stream of squared length $d$ to a pre-norm stack of 32 layers, Llama 2 7B's depth. At initialisation, Xiong and others' bounds put its expected squared length after the last layer between $17d$ and $49d$: the stream is 4.1 to 7 times longer, which the final norm divides out.
+For this calculation set $\epsilon=0$, with unit gains and zero biases. Take $x=(1,3,-1,5)$. Its mean is 2 and its mean square $(1+9+1+25)/4=9$, so RMSNorm with unit gain divides by 3 and gives $(0.333,1,-0.333,1.667)$. Layer normalisation first subtracts the mean, giving $(-1,1,-3,3)$, whose standard deviation is $\sqrt5\approx2.236$, and returns $(-0.447,0.447,-1.342,1.342)$: RMSNorm of the centred vector. Both are invariant to positive rescaling under these assumptions. $10x$ gives the same output, so a sublayer behind either sees only the stream's direction. Now feed a stream of squared length $d$ to a pre-norm stack of 32 layers, Llama 2 7B's depth. At initialisation, Xiong and others' bounds put its expected squared length after the last layer between $17d$ and $49d$: the root mean square of the length grows by a factor of about 4.1 to 7 in this idealised model.
 ```check
 x_ = Matrix([1, 3, -1, 5])
 ms_ = sum(v_**2 for v_ in x_)/4
@@ -63,9 +65,9 @@ same(sqrt(49), 7)
 
 ## Positions {#positions}
 
-Attention on its own ignores order: permute the keys and the values together and every query's output stays the same. Module 5 adds a learned vector for each position to each token's embedding, a table of $T\times d$ numbers. The table costs parameters, 786,432 for the 1,024 positions of GPT-2 small (Module 4), and it has nothing for position $T+1$. The original transformer added fixed **sinusoidal** vectors instead: pair $i$ of the $d$ dimensions holds $\sin(t\omega_i)$ and $\cos(t\omega_i)$ at position $t$, with $\omega_i=10{,}000^{-2i/d}$, so the wavelengths run from $2\pi$ to nearly $10{,}000\times2\pi$ positions. Learned vectors did as well, a BLEU score of 25.7 against 25.8, but Vaswani and others hoped the sinusoids would extrapolate to sequences longer than any seen in training. They hardly do: Press and others (2021) found that such a model could not extrapolate more than a few dozen tokens beyond its training length.
+For one query without positional information, permuting the visible key–value pairs together leaves its output unchanged. A causal mask already restricts which pairs are visible. Module 5 adds a learned vector for each position to each token's embedding, a table of $T\times d$ numbers. The table costs parameters, 786,432 for the 1,024 positions of GPT-2 small (Module 4), and it has nothing for position $T+1$. The original transformer added fixed **sinusoidal** vectors instead: pair $i$ of the $d$ dimensions holds $\sin(t\omega_i)$ and $\cos(t\omega_i)$ at position $t$, with $\omega_i=10{,}000^{-2i/d}$, so the wavelengths run from $2\pi$ to nearly $10{,}000\times2\pi$ positions. Learned vectors did as well, a BLEU score of 25.7 against 25.8, but Vaswani and others hoped the sinusoids would extrapolate to sequences longer than any seen in training. They hardly do: Press and others (2021) found that such a model could not extrapolate more than a few dozen tokens beyond its training length.
 
-**Rotary position embedding**, or RoPE (Su and others, 2021), adds nothing to the embeddings. In every attention layer, after the projections, it splits each query and key of $d_h$ numbers, a head's width, into $d_h/2$ pairs, and turns pair $i$ of the vector at position $t$ through the angle $t\theta_i$, with
+**Rotary position embedding**, or [RoPE](https://arxiv.org/abs/2104.09864) (Su and others, 2021), adds nothing to the embeddings. In every attention layer, after the projections, it splits each query and key of $d_h$ numbers, a head's width, into $d_h/2$ pairs, and turns pair $i$ of the vector at position $t$ through the angle $t\theta_i$, with
 $$
 \theta_i=b^{-2i/d_h},\quad i=0,\dots,\tfrac{d_h}{2}-1,
 $$
@@ -76,14 +78,14 @@ q'_t\cdot k'_s={}&(q\cdot k)\cos\Delta\theta\\
 &+(q_1k_2-q_2k_1)\sin\Delta\theta,
 \end{aligned}
 $$
-with $\Delta=t-s$ (Exercise 17.3). The positions enter only through their difference: shift both and the score does not move. The values are not turned, so position decides where a query looks but not what it brings back. Rotations keep lengths, so the scores keep their scale, and RoPE has no parameters to learn.
+with $\Delta=t-s$ (Exercise 17.3). For fixed unrotated queries and keys, shifting both positions equally leaves the score unchanged. The values are not rotated. In later layers the vectors themselves can already carry positional information from previous attention. Rotations preserve lengths, and standard RoPE needs no learned parameters.
 
-The fast pairs, those with small $i$, separate neighbours; the slow ones turn little over thousands of tokens and separate distant positions. Pair $i$ turns once every $2\pi/\theta_i$ positions, its wavelength, and a pair whose wavelength exceeds the training length never completes a turn in training. Those unseen angles are what goes wrong when a model reads more text than it was trained on, the subject of Module 19. Meta raised Llama 3's base to 500,000 "to better support longer contexts", and OLMo 2 raised its base from 10,000 to the same value.
+With small $i$, adjacent positions give relatively large changes in angle. Slower pairs change little over short distances. Pair $i$ takes $2\pi/\theta_i$ token spacings to turn once along a continuous arc. A row of $T$ tokens samples only integer offsets from 0 to $T-1$. The span falls short of a full turn when the wavelength exceeds $T-1$. [Compare the rotations in Module 19](module_19_EN.html#rope-window) to see what happens when the base grows from 10,000 to 500,000, the value used by Llama 3.
 
-**ALiBi** (Press and others, 2021) adds no vectors either. It subtracts from each attention score a penalty proportional to the distance, $m(t-s)$, with a fixed slope $m$ for each head: for eight heads, $1/2,1/4,\dots,1/256$. Trained on 1,024 tokens and run on 2,048, a model of 1.3 billion parameters matched the perplexity of a sinusoidal model trained on 2,048, and it trained 11% faster. PaLM, Llama, Gemma and OLMo use RoPE.
+**ALiBi** ([Press and others, 2021](https://arxiv.org/abs/2108.12409)) adds no vectors either. It subtracts from each attention score a penalty proportional to the distance, $m(t-s)$, with a fixed slope $m$ for each head: for eight heads, $1/2,1/4,\dots,1/256$. Trained on 1,024 tokens and run on 2,048, a model of 1.3 billion parameters matched the perplexity of a sinusoidal model trained on 2,048, and it trained 11% faster. PaLM, Llama, Gemma and OLMo use RoPE.
 
 ::: example RoPE on one pair
-Take the fastest pair, $\theta=1$, a query $q=(1,0)$ and a key $k=(1,1)$, whose unturned score is 1. With the query at position 5 and the key at position 3, the formula gives $\cos2+\sin2\approx0.493$. At positions 9 and 7 it gives the same, and with the key three back, at positions 6 and 3, $\cos3+\sin3\approx-0.849$. Llama's heads are 128 wide, so its slowest pair, $i=63$, has $\theta=10{,}000^{-126/128}\approx1.15\times10^{-4}$ and turns once in about 54,410 positions; at Llama 3's base of 500,000 it turns once in about 2.56 million. In this lesson's toy, $d_h=32$ and the context is 16 tokens: across the whole context the slowest pair turns through $15\times10{,}000^{-30/32}\approx0.0027$ radians, so only the faster pairs carry position.
+Take the fastest pair, $\theta=1$, a query $q=(1,0)$ and a key $k=(1,1)$, whose unturned score is 1. With the query at position 5 and the key at position 3, the formula gives $\cos2+\sin2\approx0.493$. At positions 9 and 7 it gives the same, and with the key three back, at positions 6 and 3, $\cos3+\sin3\approx-0.849$. Llama's heads are 128 wide, so its slowest pair, $i=63$, has $\theta=10{,}000^{-126/128}\approx1.15\times10^{-4}$ and turns once in about 54,410 positions; at Llama 3's base of 500,000 it turns once in about 2.56 million. In this lesson's toy, $d_h=32$ and the context is 16 tokens: across the whole context the slowest pair turns through $15\times10{,}000^{-30/32}\approx0.0027$ radians, so the faster pairs show much larger changes in angle.
 ```check
 def turn_(vec_, ang_):
     return Matrix([[cos(ang_), -sin(ang_)], [sin(ang_), cos(ang_)]])*vec_
@@ -105,7 +107,7 @@ same(1024*768, 786432)
 
 ## Gated MLPs and shared keys {#mlp-attention}
 
-Module 5's MLP computes $\mathrm{ReLU}(xW_1)W_2$, with biases. A **gated MLP** computes two projections of its input and multiplies them entry by entry, one of them after a nonlinearity. **SwiGLU** (Shazeer, 2020) gates with $\mathrm{SiLU}(z)=z\,\sigma(z)$, where $\sigma$ is the logistic function:
+Module 5's MLP computes $\mathrm{ReLU}(xW_1)W_2$, with biases. A **gated MLP** computes two projections of its input and multiplies them entry by entry, one of them after a nonlinearity. **SwiGLU** ([Shazeer, 2020](https://arxiv.org/abs/2002.05202)) gates with $\mathrm{SiLU}(z)=z\,\sigma(z)$, where $\sigma$ is the logistic function:
 $$
 \mathrm{MLP}(x)=\big(\mathrm{SiLU}(xW_1)\odot xW_3\big)W_2.
 $$
@@ -113,13 +115,17 @@ That is three matrices instead of two, so to keep the parameters and the compute
 
 The width is rounded to suit the hardware. Llama keeps two-thirds of $4d$, and Meta's code rounds it up to a multiple of 256: 11,008 at width 4,096, in Llama 2 7B. OLMo rounds to a multiple of 128 and arrives at the same 11,008. Llama 3's MLPs are wider than parity, 3.5 times the width at 8 and 70 billion parameters and 3.25 times at 405 billion.
 
-To generate a token, attention in each layer needs the keys and values of every earlier token. Recomputing them at every step would waste work, so they are kept: the **key-value cache**, or KV cache. Per token it holds
+In a decoder with full causal attention, each layer needs the keys and values of every earlier token. Recomputing them at every step would waste work, so they are kept: the **key-value cache**, or KV cache. Per token it holds
 $$
 2\,L\,h_{kv}\,d_h\ \text{numbers}
 $$
-for $L$ layers with $h_{kv}$ key and value heads of width $d_h$, the 2 counting keys and values; in bf16 each takes 2 bytes (Module 12). Every decoding step reads all of it, so its size limits the batch and the context, and loading it, more than arithmetic, limits the speed of generation (Shazeer, 2019). In multi-head attention $h_{kv}=h$.
+for $L$ layers with $h_{kv}$ key and value heads of width $d_h$, the 2 counting keys and values; in bf16 each takes 2 bytes (Module 12). Every decoding step reads all of it, so its size limits the batch and the context, and loading it can limit the speed of generation (Shazeer, 2019). In multi-head attention $h_{kv}=h$.
 
-**Multi-query attention** (Shazeer, 2019) keeps $h$ query heads but gives them one key head and one value head to share, which shrinks the cache $h$-fold. In his translation model, decoding a batch took 46 microseconds per token with multi-head attention and 3.8 with multi-query attention, while the log-perplexity rose from 1.424 to 1.439. **Grouped-query attention** (Ainslie and others, 2023) splits the query heads into $h_{kv}$ groups, each sharing one key and value head: one group is multi-query attention, $h$ groups are multi-head attention. Converted from a multi-head T5-XXL and trained for another 5% of its pretraining, a model with eight groups averaged 47.1 over seven tasks, against 47.2 for multi-head and 46.6 for multi-query attention, at 0.28 seconds per sample against 1.51 and 0.24. Llama 2's comparison at 30 billion parameters agreed: eight key-value heads matched multi-head attention on most tasks and beat multi-query attention on average, and the multi-head model ran out of memory at batch sizes where the other two still ran. Llama 2's 34B and 70B models use grouped-query attention, Llama 3 has 8 key-value heads at every size, Mistral 7B has 8 for its 32 query heads, and Gemma 2 shares each key-value head between two query heads. It shrinks the cache and the key and value projections, but every query head still scores every key, so the FLOPs of the scores stay the same (AI Module 6). DeepSeek-V2 and V3 go further with multi-head latent attention, which caches one compressed vector per token and layer: in DeepSeek-V3, 512 numbers, plus a key of 64 that carries RoPE.
+**Multi-query attention** ([Shazeer, 2019](https://arxiv.org/abs/1911.02150)) keeps $h$ query heads but shares one key head and one value head. The cache shrinks $h$-fold. In a translation benchmark with sequences of length 128, the amortised decoder cost per output token fell from 46 to 3.8 TPUv2-microseconds.
+
+**Grouped-query attention** ([Ainslie and others, 2023](https://arxiv.org/abs/2305.13245)) divides the query heads into $h_{kv}$ groups, each sharing one key and value head. One group is multi-query attention and $h$ groups give multi-head attention. In the authors' T5-XXL comparison, eight groups averaged 47.1 over seven tasks, against 47.2 for multi-head and 46.6 for multi-query attention. Times per sample were 0.28, 1.51 and 0.24 seconds respectively in that setup.
+
+[Llama 3](https://arxiv.org/abs/2407.21783) has 8 key-value heads at every size in the table. Mistral 7B has 8 for its 32 query heads, and Gemma 2 shares each key-value head between two query heads. The cache and projections shrink, but at fixed head width each query head still scores every visible position in its group, so score FLOPs stay the same (AI Module 6). [DeepSeek-V3](https://arxiv.org/abs/2412.19437) uses multi-head latent attention, which caches a compressed vector of 512 numbers per token per layer plus a 64-dimensional key carrying RoPE.
 
 | Model | Blocks × width | Heads (KV) | MLP |
 |---|---|---|---|
@@ -155,7 +161,7 @@ same(256128*2304, 590118912)
 :::
 
 ::: example Llama 3 70B's cache
-Llama 3 70B has $L=80$ layers and 8 key-value heads, each $8{,}192/64=128$ wide. In bf16 each token adds $2\times80\times8\times128\times2=327{,}680$ bytes to the cache. With a key and value head for each of its 64 query heads it would add 2,621,440, eight times as much. A sequence of 8,192 tokens fills 2.68 GB, against 21.5 GB, and a batch of 32 such sequences 85.9 GB, against 687 GB. Llama 3 405B stores 516,096 bytes per token, less than the 524,288 of Llama 2 7B, which has full multi-head attention. DeepSeek-V3 caches $512+64=576$ numbers per token in each of its 61 layers, 35,136 in all, against 1,998,848 for full multi-head attention with its 128 heads of 128: 57 times fewer.
+Llama 3 70B has $L=80$ layers and 8 key-value heads, each $8{,}192/64=128$ wide. In bf16 each token adds $2\times80\times8\times128\times2=327{,}680$ bytes to the cache. With a key and value head for each of its 64 query heads it would add 2,621,440, eight times as much. A sequence of 8,192 tokens fills 2.68 GB, against 21.5 GB, and a batch of 32 such sequences 85.9 GB, against 687 GB. Llama 3 405B stores 516,096 bytes per token, less than the 524,288 of Llama 2 7B, which has full multi-head attention. DeepSeek-V3 caches $512+64=576$ numbers per token in each of its 61 layers, 35,136 in all, about 1/57 of the 1,998,848 numbers for a hypothetical full multi-head cache with 128 key heads and 128 value heads, each 128 wide. These last counts are elements, not bytes.
 ```check
 same(Rational(8192, 64), 128)
 same(Rational(4096, 32), 128)
@@ -392,7 +398,7 @@ def loss_and_grads(p, X, Y):
 
 
 def batch(ids, size, rs):
-    starts = rs.integers(0, len(ids) - T - 1, size)
+    starts = rs.integers(0, len(ids) - T, size)
     return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
 
 
@@ -401,7 +407,7 @@ HX, HY = test_ids[:n_held * T].reshape(n_held, T), test_ids[1:n_held * T + 1].re
 verbs = [[index[pair[number]] for pair in VERBS] for number in (0, 1)]
 
 
-def held_out_bits(p):                                 # positions with at least 8 tokens of context
+def held_out_bits(p):                                 # positions with 9 to 16 tokens of context
     logp, _ = forward(p, HX)
     return -np.take_along_axis(logp, HY[..., None], -1)[:, 8:].mean() / math.log(2)
 
@@ -462,34 +468,36 @@ for label, arch, warmup in (("Module 5, no norm", {}, 0), ("post-norm", dict(nor
 ```output
 Module 5's settings; held-out bits per token after 0, 100, 300 and 1000 steps (floor 2.4648),
 and the share of the verb probability on the right number after a near phrase
-Module 5             19,233 parameters: 5.070  2.807  2.520  2.479; 0.996
-+ pre-norm           19,393 parameters: 5.689  2.914  2.810  2.500; 0.944
-+ RoPE               18,721 parameters: 5.053  2.616  2.529  2.478; 0.994
-+ SwiGLU             19,105 parameters: 5.044  2.733  2.540  2.480; 0.986
-all three            18,753 parameters: 5.632  2.584  2.510  2.474; 0.985
-one block            10,945 parameters: 5.041  2.854  2.573  2.512; 0.500
-one block + pre-norm 11,041 parameters: 5.637  2.917  2.598  2.491; 0.915
+Module 5             19,233 parameters: 5.070  2.790  2.536  2.479; 0.996
++ pre-norm           19,393 parameters: 5.689  2.909  2.657  2.491; 0.991
++ RoPE               18,721 parameters: 5.053  2.609  2.531  2.481; 0.993
++ SwiGLU             19,105 parameters: 5.044  2.790  2.562  2.484; 0.995
+all three            18,753 parameters: 5.632  2.590  2.500  2.476; 0.987
+one block            10,945 parameters: 5.041  2.850  2.576  2.500; 0.700
+one block + pre-norm 11,041 parameters: 5.637  2.910  2.595  2.493; 0.845
 four blocks, learning rate 0.03, 300 steps; held-out bits after 0, 100 and 300 steps,
 and the highest training loss of the run
-Module 5, no norm  5.372  2.687  2.575; highest 12.67 at step 3
-post-norm          5.972  4.595  4.589; highest 6.35 at step 168
-post-norm, warmup  5.972  2.654  2.819; highest 6.05 at step 1
-pre-norm           6.041  2.980  2.607; highest 5.99 at step 1
+Module 5, no norm  5.372  2.720  2.559; highest 19.32 at step 3
+post-norm          5.972  4.592  4.181; highest 6.06 at step 1
+post-norm, warmup  5.972  2.644  2.841; highest 6.06 at step 1
+pre-norm           6.041  2.956  2.707; highest 5.92 at step 1
 ```
 :::
 
-At Module 5's settings the changes barely matter, and they could not matter much: Module 5's two blocks end 0.014 bits above the floor. The five two-block variants end within 0.026 bits of one another, from 2.474 with all three changes to 2.500 with pre-norm alone, and all but pre-norm alone put 0.985 or more of the verb probability on the right number after a near phrase. Another random seed moves such a loss by around a hundredth of a bit (Module 5), and runs with other seeds reordered the variants, so the table does not rank them. Two patterns held in those runs. RoPE learns faster at first, 0.191 bits ahead of the position table after 100 steps, presumably because relative position is built into its scores instead of learned from a random table. And pre-norm starts behind, at 5.689 bits against 5.070 before training and 2.914 against 2.807 after 100 steps.
+The original two-block model finishes about 0.014 bits above the floor. The five two-block variants finish within 0.015 bits of one another, from 2.476 with all three changes to 2.491 with pre-norm alone. All put at least 0.987 of the verb probability on the right number after a near phrase. The curves differ more at the start. After 100 steps RoPE alone is 0.181 bits ahead of the original position table, while pre-norm alone starts at 5.689 against 5.070 and is still behind at 2.909 against 2.790. A single run is not enough to rank the architectures.
 
-That slow start comes from Module 5's initial weights, chosen for a model without norms. Its embeddings are small, with a standard deviation of 0.1, while a pre-norm sublayer reads a normalised input and writes an output several times larger, so at first a token's own embedding is a small part of the stream; and the final norm hands the untrained output layer a stream several times larger than Module 5's, which raises the loss before training. In further runs, starting the matrices that write into the stream, attention's output matrix and the MLP's last, several times smaller removed most of the lag, as did smaller gains in the norms before each sublayer; drawing the embeddings larger did not. A change of architecture can call for a change of initialisation.
+One possible reason for the slow start is that Module 5's initialisation was chosen for a model without norms. Its embeddings have a standard deviation of 0.1. A pre-norm sublayer reads a normalised input, so what it writes can be large compared with the embedding. The final norm also changes the scale seen by the untrained output layer. To test this explanation, try reducing the initial scale of attention's output matrix and the MLP's last matrix while holding the batches fixed.
 
-One block shows the largest effect. As Module 5 left it, a single block splits the verb probability evenly between the two numbers after a near phrase, 0.500; with pre-norm it puts 0.915 on the right one and ends 0.021 bits lower, at 2.491. Module 5 noted that one block is only slow to learn this, not unable, and the norm speeds it up. In further runs this held with other seeds, RoPE or SwiGLU alone left one block at chance, and normalising only the attention's input did most of the work. A likely reason is the size of what attention adds to the stream, worked out in the example below. Multiplying the attention output of Module 5's single block by seven, its size behind a norm, let the block learn the agreement with every seed tried, while multiplying its scores by fifty rarely did, and dividing a pre-norm block's scores by fifty did not stop it. The experiment does not prove the mechanism.
+The one-block comparison makes the agreement effect easier to see. With pre-norm the mean share of verb probability on the correct number after a near phrase rises from 0.700 to 0.845. Loss falls from 2.500 to 2.493 bits. This metric measures probability mass, so the increase need not translate into the same increase in classification accuracy. The example below estimates how the norm changes the initial scales of attention scores and values.
 
-The stress test shows what the norms are for. At ten times Module 5's learning rate, the unnormalised model's training loss jumped to 12.67 bits at step 3, far above the 5.372 it scored before training, and then recovered. Post-norm without warmup never got beyond word frequencies: it sat at 4.595 bits after 100 steps and 4.589 after 300, within 0.003 of the unigram model's 4.586 (Module 1). With a warmup over all 300 steps it learned, reaching 2.654 bits at step 100; in this run it slipped back to 2.819 as the rate climbed, though with most other seeds it kept improving. Pre-norm never rose above the loss of its first step, with no warmup at all: Xiong and others' findings, in miniature. It was not faster: it ended at 2.607 bits, behind the unnormalised model's 2.575, and with other seeds it ended further behind, by up to half a bit. Four blocks of width 32 survive without norms, while Zhang and Sennrich's translation transformer did not train without them at all.
+At ten times Module 5's learning rate, the four-block model without norms reached a training loss of 19.32 bits at step 3 but recovered to 2.559 held-out bits at step 300. Post-norm without warmup scored 4.592 held-out bits at step 100, close to the unigram baseline of 4.586 (Module 1), and 4.181 at step 300. With warmup over all 300 steps it reached 2.644 at step 100, then slipped to 2.841 as the learning rate climbed. Pre-norm without warmup never exceeded its initial training loss of 5.92 and finished at 2.707 held-out bits. Avoiding a spike and achieving the lowest final loss are different goals. These are results from one seed. Small numerical differences across machines can compound over training.
 
 That is as far as the toy goes. At 19,233 parameters and 0.014 bits from the floor, it shows what norms do to stability, but not what norms, RoPE or SwiGLU are worth to a model of billions of parameters. That evidence is the large-scale work cited above.
 
 ::: example How large attention's output starts
-In Module 5's model a token's embedding and its position's each have entries of standard deviation 0.1, so the stream starts with entries of variance $0.1^2+0.1^2=0.02$, a standard deviation of about 0.14. A value entry sums $d$ products of a stream entry and a weight of variance $1/d$, so it has about the same variance. Attention averages values, and its output matrix keeps their scale, so what the first block's attention adds to the stream has entries no larger than the embedding's, and smaller where it averages many positions. Behind RMSNorm the stream's entries have a root mean square of 1, so the values have a standard deviation of 1, about seven times more, beside an embedding that is still 0.14. The scores grow more: a score sums $d$ products of query and key entries and divides by $\sqrt d$, so its standard deviation is about the stream's variance, 0.02 in Module 5 against about 1 behind a norm, fifty times more. The further runs above point to the factor of seven, not the fifty.
+In Module 5's model, independent token and position embeddings with standard deviation 0.1 give the stream initial variance $0.1^2+0.1^2=0.02$ per entry, a standard deviation of about 0.14. A value entry sums $d$ products of stream entries and independent weights of variance $1/d$, retaining that variance on average. RMSNorm with unit gain raises the input root mean square to about 1, so value entries have standard deviation about 1, roughly seven times as large. Attention then averages the values with weights that also change.
+
+For a rough score estimate, treat query and key coordinates as independent and centred with equal variance. A score sums $d$ products and divides by $\sqrt d$, so its standard deviation is about that variance, 0.02 without the norm and 1 with it, a factor of fifty. These estimates describe initial scale. Identifying which change helps agreement would require varying them separately.
 ```check
 sig2_ = Rational(1, 10)**2 + Rational(1, 10)**2
 same(sig2_, Rational(2, 100))
@@ -585,7 +593,7 @@ same(simplify(expand_trig(only_ - ((q1_*k1_ + q2s_*k2s_)*cos(t_*th_) + (q1_*k2s_
 - [ ] After each residual addition, and nothing after the last block
 - [x] The input of each sublayer, and a final norm before the output layer
 - [ ] Only the embeddings, before the first block
-> The stream's own path carries no normalisation and grows with depth; the final norm brings it back to a fixed size before the logits.
+> The direct path through residual additions is unnormalised. A final norm controls the stream's scale before the logits.
 
 ? With RoPE, what does the score between a query at position $t$ and a key at position $s$ depend on?
 - [ ] $t$ and $s$ separately
@@ -597,5 +605,5 @@ same(simplify(expand_trig(only_ - ((q1_*k1_ + q2s_*k2s_)*cos(t_*th_) + (q1_*k2s_
 - [ ] The FLOPs of the attention scores
 - [ ] The number of query heads
 - [x] The key-value cache and the key and value projections
-> Every query head still scores every key; only the stored keys and values, and the matrices that make them, are shared.
+> Each query head still scores every visible position, using the keys shared within its group.
 ```

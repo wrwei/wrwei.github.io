@@ -12,9 +12,9 @@ goals:
 
 ## 以下一个词元为目标 {#targets}
 
-语言模型的训练数据就是普通文本。把词元（token）流切成固定长度 $T$ 的序列，即**上下文**（context）。对每个序列，输入是第 1 到第 $T$ 个词元，**目标**（targets）是第 2 到第 $T+1$ 个词元：同一段文本错开一位。一次前向传播就给出全部 $T$ 个位置上的 logits（模块 4），损失则是在所有位置以及一个 batch 的 $B$ 个序列上取平均的交叉熵（cross-entropy）。每个位置都是一个训练样本，所以一个 batch 给出 $B\times T$ 个预测。
+用纯文本做下一词元预训练时，从词元（token）流中抽取连续 $T+1$ 个词元作为一个窗口。其中的**上下文**（context）长度是 $T$。输入是第 1 到第 $T$ 个词元，**目标**（targets）是第 2 到第 $T+1$ 个词元：同一段文本错开一位。一次前向传播就给出全部 $T$ 个位置上的 logits（模块 4），损失则是在所有位置以及一个 batch 的 $B$ 个序列上取平均的交叉熵（cross-entropy）。每个位置都是一个训练样本，所以一个 batch 给出 $B\times T$ 个预测。
 
-损失对某个位置上 logits 的梯度很简单：预测概率向量在目标词元处减去 1，再除以 batch 中的预测总数（[AI 系列模块 2](../ai/module_02_ZH.html#s3) 给出了推导）。反向传播把它依次传回输出层、MLP、注意力和嵌入。下面的动手计算把其中每一步都手写出来，并用有限差分（finite differences）检验结果。
+使用自然对数时，损失对某个位置的 logits 的梯度等于该位置的预测概率向量在目标词元处减去 1，再整体除以批次中的预测总数（推导见 [AI 系列模块 2](../ai/module_02_ZH.html#s3)）。若损失以比特计，梯度还需乘以 $1/\ln 2$。这里用奈特训练，报告结果时再换算成比特。反向传播把梯度依次传回输出层、MLP、注意力和嵌入。下面的代码用有限差分（finite differences）抽查部分梯度分量。
 
 ::: example 五个目标
 取 $T=5$，文本“the cat sees a dog .”给出的输入是“the cat sees a dog”，目标是“cat sees a dog .”。如果模型给这五个目标的概率分别是 0.1、0.3、0.5、0.5 和 0.9，它们的损失就是 3.32、1.74、1、1 和 0.15 比特，序列的损失是它们的平均值，即每词元 1.44 比特。
@@ -30,7 +30,7 @@ rounds(sum(losses_)/5, "1.44")
 
 ## AdamW {#adamw}
 
-大多数语言模型都用 **AdamW** 训练。对每个梯度为 $g$ 的参数 $\theta$，它维护梯度及其平方的移动平均，修正它们因从零开始而产生的偏差，再按两者之比缩放步长，权重衰减（weight decay）则单独施加（AI 与大语言模型的数学基础，模块 6）：
+[**AdamW**](https://arxiv.org/abs/1711.05101) 把权重衰减（weight decay）与 [Adam](https://arxiv.org/abs/1412.6980) 的自适应梯度更新分开处理。对梯度为 $g$ 的参数 $\theta$，它维护梯度及其平方的移动平均，并修正初值为零带来的偏差（AI 与大语言模型的数学基础，模块 6）：
 $$
 \begin{aligned}
 m&\leftarrow\beta_1m+(1-\beta_1)g,\\
@@ -39,10 +39,10 @@ v&\leftarrow\beta_2v+(1-\beta_2)g^2,\\
 \theta&\leftarrow\theta-\eta\Big(\frac{\hat m}{\sqrt{\hat v}+\epsilon}+\lambda\theta\Big),
 \end{aligned}
 $$
-其中 $t$ 为步数，$\eta$ 为学习率（learning rate），$\lambda$ 为衰减系数。预训练通常取 $\beta_1=0.9$、$\beta_2=0.95$ 和 $\lambda=0.1$，并且只对权重矩阵施加衰减（AI 系列模块 8）。由于步长要除以梯度的典型大小，无论梯度是大是小，每个参数移动的速度都差不多。
+其中 $t$ 为步数，$\eta$ 为学习率（learning rate），$\lambda$ 为衰减系数。预训练通常取 $\beta_1=0.9$、$\beta_2=0.95$ 和 $\lambda=0.1$，并且只对权重矩阵施加衰减（AI 系列模块 8）。除以梯度的移动均方根可以降低更新对梯度尺度的敏感性。若梯度频繁变号，不同训练步的梯度可能在分子里相互抵消。梯度很小时，$\epsilon$ 也会限制更新幅度。
 
 ::: example AdamW 的一步
-权重 $\theta=1$ 在第一步的梯度为 0.5，取 $\eta=0.01$、$\beta_1=0.9$、$\beta_2=0.95$ 和 $\lambda=0.1$。于是 $m=0.05$，$v=0.0125$，所以 $\hat m=0.05/0.1=0.5$，$\hat v=0.0125/0.05=0.25$，$\hat m/\sqrt{\hat v}=1$。权重变为 $1-0.01\times(1+0.1\times1)=0.989$。在第一步，无论梯度大小如何，这个比值都是 $\pm1$，所以步长中来自梯度的部分就是学习率 0.01，衰减再添上 0.001。
+手算时忽略 $\epsilon$。权重 $\theta=1$ 在第一步的梯度为 0.5，取 $\eta=0.01$、$\beta_1=0.9$、$\beta_2=0.95$ 和 $\lambda=0.1$。于是 $m=0.05$，$v=0.0125$，所以 $\hat m=0.05/0.1=0.5$，$\hat v=0.0125/0.05=0.25$，$\hat m/\sqrt{\hat v}=1$。权重变为 $1-0.01\times(1+0.1\times1)=0.989$。在这一近似下，梯度非零时第一步的比值为 $\pm1$。本例中，梯度项使权重减小 0.01，衰减项又使它减小 0.001。
 ```check
 eta_, b1_, b2_, lam_ = Rational(1, 100), Rational(9, 10), Rational(95, 100), Rational(1, 10)
 g1 = Rational(1, 2)
@@ -59,10 +59,10 @@ same(1 - eta_*(mh/sqrt(vh) + lam_*1), Rational(989, 1000))
 
 ## 采样 {#sampling}
 
-要生成文本，就给模型一段上下文，取它在最后一个位置上的分布，从中抽取一个词元，接到末尾，然后重复。**温度**（temperature）$\tau$ 是 softmax 之前 logits 的除数：$p_i\propto e^{z_i/\tau}$。温度低于 1 时，分布变得更尖锐，向最可能的词元集中；高于 1 时，分布变得更平坦，不太可能的词元有了更多机会。
+要生成文本，就给模型一段上下文，取它在最后一个位置上的分布，从中抽取一个词元，接到末尾，然后重复。**温度**（temperature）$\tau$ 取正值。计算 softmax 之前，先将 logits 除以温度：$p_i\propto e^{z_i/\tau}$。温度低于 1 时，分布变得更尖锐，向最可能的词元集中；高于 1 时，分布变得更平坦，不太可能的词元有了更多机会。
 
 ::: example 两个温度
-当 $\tau=1$ 时，logits $(2,1,0)$ 给出的概率为 $(0.665,0.245,0.090)$。当 $\tau=2$ 时，logits 变为 $(1,0.5,0)$，概率变为 $(0.506,0.307,0.186)$：最不可能的词元现在被选中的频率是原来的两倍。
+当 $\tau=1$ 时，logits $(2,1,0)$ 给出的概率为 $(0.665,0.245,0.090)$。当 $\tau=2$ 时，logits 变为 $(1,0.5,0)$，概率变为 $(0.506,0.307,0.186)$：最不可能的词元现在被选中的概率约为原来的两倍。
 ```check
 def soft(zs):
     ex = [exp(z_) for z_ in zs]
@@ -83,7 +83,7 @@ rounds(two[2]/one[2], "2.07")
 模型是模块 4 的解码器的精简版，精简到梯度一页纸就能写完：没有归一化，MLP 的宽度是残差流的两倍而不是四倍，输出层有自己的矩阵和偏置。
 
 ::: compute 对照熵下限训练
-在合成语言（synthetic language）上训练两个小型解码器：一个有一个块，另一个有两个块。每个块有一个注意力头和一个 MLP，宽度为 32，上下文为 16 个词元。先检验手写的梯度。用留出（held-out）文本中上下文至少有 8 个词元的位置来评估，并考察当主语和动词之间隔着一个“near”短语时，每个模型能否把动词的单复数选对。然后用两个温度从较大的模型中采样。
+在合成语言（synthetic language）上训练两个解码器，分别含一个块和两个块。模型宽度都是 32，上下文长度都是 16。每个块含一个注意力头和一个 MLP。先抽查手写梯度。在每个留出（held-out）窗口中，只评估最后 8 个预测，目标词元左边可见的上下文长度为 9 到 16。预测动词时，若能看到上一个句号，就计算所有动词的总概率中有多少分给了单复数正确的动词。比较紧跟主语名词和隔着“near”短语的两种情况。最后，用两个温度从较大的模型中采样。
 ```python
 import math
 import random
@@ -191,13 +191,14 @@ def loss_and_grads(p, X, Y):
     dx = dl @ p["U"].T
     for l in reversed(range(len(caches))):
         dx = block_backward(p, l, caches[l], dx, g)
-    g["P"], g["E"] = dx.sum(0), np.zeros_like(p["E"])
+    g["P"], g["E"] = np.zeros_like(p["P"]), np.zeros_like(p["E"])
+    g["P"][:X.shape[1]] = dx.sum(0)
     np.add.at(g["E"], X, dx)
     return loss, g
 
 
 def batch(ids, size, rs):
-    starts = rs.integers(0, len(ids) - T - 1, size)
+    starts = rs.integers(0, len(ids) - T, size)         # last valid start is len(ids) - T - 1
     return np.stack([ids[s:s + T] for s in starts]), np.stack([ids[s + 1:s + T + 1] for s in starts])
 
 
@@ -224,13 +225,13 @@ HX, HY = test_ids[:n_held * T].reshape(n_held, T), test_ids[1:n_held * T + 1].re
 verbs = [[index[pair[number]] for pair in VERBS] for number in (0, 1)]
 
 
-def held_out_bits(p):                                 # positions with at least 8 tokens of context
+def held_out_bits(p):                                 # 9 to 16 tokens before the target
     logp, _ = forward(p, HX)
     return -np.take_along_axis(logp, HY[..., None], -1)[:, 8:].mean() / math.log(2)
 
 
 def agreement(p):
-    """Average share of the verb probability on the right number, without and with a near phrase."""
+    """Correct-number shares and per-verb costs, conditioning on the next token being a verb."""
     logp, _ = forward(p, HX)
     share = {False: [], True: []}
     for b in range(n_held):
@@ -241,7 +242,8 @@ def agreement(p):
             probs = np.exp(logp[b, t])
             right = probs[verbs[int(HY[b, t] in verbs[1])]].sum() / probs[verbs[0] + verbs[1]].sum()
             share[index["near"] in HX[b, stops[-1]:t + 1]].append(right)
-    return np.mean(share[False]), np.mean(share[True])
+    near = np.asarray(share[True])
+    return np.mean(share[False]), near
 
 
 def train_model(layers, steps=1000, lr=3e-3, beta1=0.9, beta2=0.95, decay=0.1):
@@ -266,7 +268,10 @@ for layers, label in ((1, "one block "), (2, "two blocks")):
     p, curve = train_model(layers)
     near_free, near = agreement(p)
     print(f"{label}: " + "  ".join(f"{c:.3f}" for c in curve)
-          + f"; share on the right verb number {near_free:.3f} after the subject, {near:.3f} after a near phrase")
+          + f"; share on the right verb number {near_free:.3f} after the subject, {near.mean():.3f} after a near phrase")
+    costs = -np.log2(near)
+    print(f"  after near: {len(near)} verbs; correct majority {np.mean(near > 0.5):.3f}; "
+          f"{costs.mean():.4f} bits per verb, {costs.sum() / HY[:, 8:].size:.5f} per scored token")
 
 rs = np.random.default_rng(2)
 
@@ -287,24 +292,33 @@ for temperature in (1.0, 3.0):
 ```output
 gradients agree with finite differences: True
 held-out bits per token after 0, 100, 300 and 1000 steps (floor 2.4648):
-one block : 5.041  2.854  2.573  2.512; share on the right verb number 0.994 after the subject, 0.500 after a near phrase
-two blocks: 5.070  2.807  2.520  2.479; share on the right verb number 0.996 after the subject, 0.996 after a near phrase
-two blocks, temperature 1.0: a cat near a hen likes a bee . the frogs chase some mice . the small mice like a cat . the quiet
-two blocks, temperature 3.0: dog sees mouse like a big bird . some red hens fox like some red fox . some quiet foxes near dogs like bee
+one block : 5.041  2.850  2.576  2.500; share on the right verb number 0.989 after the subject, 0.700 after a near phrase
+  after near: 253 verbs; correct majority 0.814; 0.5804 bits per verb, 0.01871 per scored token
+two blocks: 5.070  2.790  2.536  2.479; share on the right verb number 0.996 after the subject, 0.996 after a near phrase
+  after near: 253 verbs; correct majority 1.000; 0.0051 bits per verb, 0.00017 per scored token
+two blocks, temperature 1.0: some cat near a hen likes a bee . the frogs chase some hens . the small mice like a cat . the quiet
+two blocks, temperature 3.0: dogs sees red like a big bird . some red hens fox like some red fox . some quiet foxes near dogs like bee
 ```
 :::
 
-两个模型都从约 5 比特起步，这是在 33 个词中随机猜测的代价（$\log_233\approx5.04$），随后迅速下降。100 步后，单块模型与二元模型（bigram model）持平，双块模型已经更好；300 步后，两者都胜过模块 1 中的所有 n 元模型（n-gram model）。1,000 步后，单块模型比熵下限（entropy floor）高 0.047 比特，双块模型高 0.014 比特。这些都是估计值：每个损失是 7,848 个留出位置的平均，换一份留出样本或换一个随机种子，它会变动大约百分之一比特，但两个模型之间的差距依然存在。主谓一致（agreement）测试揭示了差距所在。紧跟在主语之后时，两个模型都把超过 99% 的动词概率放在正确的单复数上。在 near 短语之后，单块模型处于随机猜测水平，即 0.500，而双块模型仍保持在 0.996。
+两个模型的初始损失都接近从 33 个词中均匀猜测的代价（$\log_2 33\approx5.04$ 比特）。300 步后，两者的损失均低于模块 1 中的 n 元模型得分，不过两课计分的位置有所不同。1,000 步后，单块和双块模型分别为每词元 2.500 和 2.479 比特，比熵率高 0.035 和 0.014 比特。每个得分是 7,848 个留出位置上的平均值。熵率是在完整上下文下的长期参照值。有限样本、上下文截断和训练中的随机性都会影响这里的得分。
 
-紧跟在主语之后时，动词的单复数就是刚读到的那个词的单复数，所以不需要注意力。在 near 短语之后，模型必须从短语的最后一个词（也就是预测动词的位置）出发，找到主语名词，即紧挨在“near”之前的那个名词。在第一层中，每个键只包含它自己的词元和位置。查询可以寻找某一类词元，比如“near”或任意名词，但要把主语与短语自身的名词以及更早的名词区分开，只能依据它所处的位置，而这个位置会随短语的长度而变化。单块模型在 1,000 步内没有学会这一点，所以在 near 短语之后，它只能猜动词的单复数。两层则让这种查找变得容易，因为层与层可以组合。第一层可以给每个名词标上它的角色，例如它前面是句号还是动词，第二层就可以去找被标为主语的那个名词；训练好的双块模型大致就是这样工作的。单个块并非绝对做不到：换用其他一些随机种子，它也能学会主谓一致，只是很慢。深度使这类组合容易学到，这是模型做得很深的原因之一。在温度 1 下，双块模型写出的句子合乎文法。在温度 3 下，被拉平的分布引入了错误：缺少限定词（determiner），名词出现在该用动词的位置，词的单复数不对。
+在符合条件、位于“near”短语之后的 253 个动词处，单块模型平均把动词概率的 0.700 分给单复数正确的一组。若改看这组概率占比超过一半的次数，比例是 81.4%。这两个指标衡量的内容不同。双块模型的平均占比是 0.996，而且每次都超过一半。
 
-::: example 单个块漏掉了什么
-四分之一的句子含有 near 短语。在这些句子的每个动词上，单块模型把概率平均分给单数和复数，而文法把全部概率放在其中一个上，这要多花 $\log_2(1/0.5)=1$ 比特。一个句子平均有 7.875 个词元，所以代价约为每词元 $\tfrac14\times1/7.875\approx0.032$ 比特：单块模型高出熵下限的 0.047 比特，大部分来自这里。
+动词紧跟主语名词时，当前输入就包含主语的单复数信息。若中间隔着一个“near”短语，相关的名词位于“near”之前。第一层的键只取决于词元本身和位置，第二层则可以关注已经包含前文信息的表示。这可能解释两个模型的表现差异。实验测量的是行为，无法据此确定具体的计算机制，也不能证明单个块学不会主谓一致。
+
+两次采样中都有错误。温度为 1 时，“some cat”违反了限定词的使用规则。温度为 3 时，“dogs sees”既缺少限定词，又违反主谓一致规则。两段短样本能展示可能的错误，却不足以估计错误频率。
+
+::: example 计算主谓一致错误的代价
+假设每逢“near”短语之后，模型都把动词概率平均分给单数和复数，那么每个这样的动词仅在单复数上就要多花 $\log_2(1/0.5)=1$ 比特。平均每四句有一句含这种短语，每句平均 7.875 个词元，折合每词元 $\tfrac14\times1/7.875\approx0.032$ 比特。
+
+对实际模型，设 $s$ 是某处动词概率中单复数正确的部分所占的比例。对每个这样的动词分别算出 $-\log_2 s$，再求平均。单块模型在这一项上平均每个此类动词花费 0.5804 比特，即每个计分词元 $253\times0.5804/7848\approx0.01871$ 比特。若先取平均占比再取对数，就会低估极小占比带来的额外损失。双块模型在这一项上每个计分词元只花费 0.00017 比特。
 ```check
 same(((15707 - 1)//16)*(16 - 8), 7848)
 same(log(1/Rational(1, 2), 2), 1)
 rounds(Rational(1, 4)/Rational(63, 8), "0.032")
-rounds(Rational(2512, 1000) - Rational(24648, 10000), "0.047")
+rounds(Rational(2500, 1000) - Rational(24648, 10000), "0.035")
+rounds(253 * Rational(5804, 10000) / 7848, "0.01871")
 rounds(Rational(2479, 1000) - Rational(24648, 10000), "0.014")
 rounds(log(33, 2), "5.04")
 ```
@@ -312,7 +326,7 @@ rounds(log(33, 2), "5.04")
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 6](../ai/module_06_ZH.html#s12) 用 PyTorch 训练了一个微型 GPT，[AI 系列模块 8](../ai/module_08_ZH.html#s6) 为真实的预训练设定 AdamW、学习率调度和 batch。[AI 与大语言模型的数学基础，模块 6](../ai-maths/module_06_ZH.html#adam) 推导了 Adam 的矩估计与偏差修正，[模块 4](../ai-maths/module_04_ZH.html#sampling) 讲解带温度的采样。[AI 系列模块 7](../ai/module_07_ZH.html#s7) 比较了各种解码方法。[预训练实战，模块 1](../pretrain/module_01_ZH.html#tensors) 把本课的解码器移植到 PyTorch，并与 NumPy 代码对照检查：初始化时的损失和梯度在 float64 的舍入误差以内一致，训练后同样达到 2.479 比特。它还设置了[带参数组的 AdamW 和写成步数函数的学习率调度](../pretrain/module_01_ZH.html#optimiser)。
+[AI 系列模块 6](../ai/module_06_ZH.html#s12) 用 PyTorch 训练了一个微型 GPT，[AI 系列模块 8](../ai/module_08_ZH.html#s6) 为真实的预训练设定 AdamW、学习率调度和 batch。[AI 与大语言模型的数学基础，模块 6](../ai-maths/module_06_ZH.html#adam) 推导了 Adam 的矩估计与偏差修正，[模块 4](../ai-maths/module_04_ZH.html#sampling) 讲解带温度的采样。[AI 系列模块 7](../ai/module_07_ZH.html#s7) 比较了各种解码方法。[预训练实战，模块 1](../pretrain/module_01_ZH.html#tensors) 把本课的解码器移植到 PyTorch，并与 NumPy 参考实现对照检查。要精确复现结果，还需要保证采样窗口一致。这里 [`integers`](https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.integers.html) 不包含上界，因此把上界设为 `len(ids) - T` 才能取到最后一个有效起点。预训练实战一课还介绍了[带参数组的 AdamW 和写成步数函数的学习率调度](../pretrain/module_01_ZH.html#optimiser)。
 
 ## 练习 {#exercises}
 
@@ -349,7 +363,7 @@ rounds(eta_*mh2/sqrt(vh2), "0.00963")
 ::::
 
 :::: exercise 最低的温度 {#ex-5-3} ★★★
-证明：当温度 $\tau$ 降到 0 时，带温度的采样就变成贪心解码（greedy decoding），即总是选 logit 最大的词元。如果两个词元的 logit 并列最大，会怎样？
+假设只有一个词元的 logit 最大。证明当温度 $\tau$ 趋近于 0 时，采样结果以趋近于 1 的概率与贪心解码（greedy decoding）相同，即选中这个词元。若有两个词元的 logit 并列最大，结果会怎样？
 ::: solution
 设 $z^*$ 为最大的 logit，则 $p_i=e^{(z_i-z^*)/\tau}\big/\sum_je^{(z_j-z^*)/\tau}$。对 $z_i<z^*$ 的词元，当 $\tau\to0$ 时，分子 $e^{(z_i-z^*)/\tau}$ 趋于 0，而每个 $z_j=z^*$ 的词元都为分母贡献 1。所以全部概率都归于 logit 最大的词元：如果这样的词元只有一个，采样总是选中它，这就是贪心解码。如果有两个并列的词元，每个的概率都趋于 $\tfrac12$，所以极限是在两者之间公平地二选一。
 ```check
@@ -370,7 +384,7 @@ same(limit(1/(2 + exp(-1/tau)), tau, 0, "+"), Rational(1, 2))
 - [ ] 只有“sees”之后的那个词元
 > 目标是把输入错开一位，所以每个位置都预测它的下一个词元。
 
-? 为什么无论梯度多大，Adam 的第一步都会让权重移动大约一个学习率？
+? 忽略权重衰减时，若 $|g|\gg\epsilon$，为什么 Adam 第一次更新的幅度接近学习率？
 - [ ] 训练前梯度已被归一化
 - [x] 经过偏差修正，第一步时 $\hat m/\sqrt{\hat v}=g/|g|=\pm1$
 - [ ] 权重衰减抵消了梯度

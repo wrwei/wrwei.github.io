@@ -113,7 +113,7 @@ template: formal-methods-zh.html
 
 **20 个模块** · [English](../../llm/index.html) · [中文](../../llm/index_ZH.html)
 
-从词元化和数据筛选，到训练、评估与适配，跟踪语言模型的全过程。使用熵已知的合成语言衡量模型学到了多少。后续模块探讨现代解码器、长上下文与训练成本。
+训练两个小型解码器，检验它们是否学会了主谓一致。再[扩展上下文](../../llm/module_19_ZH.html#rope-window)，[选择检查点保存间隔](../../llm/module_20_ZH.html#checkpoint-lab)。下载 [20 个 NumPy 实验](../../llm/llm-code.zip)，用相同的语法复现实验。
 
 ### 预训练实战
 

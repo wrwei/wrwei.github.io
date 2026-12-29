@@ -1,15 +1,28 @@
 # Foundation Models and Pre-training
 
-Sixteen lessons in English and simplified Chinese on the life of a foundation model: how a language model is measured, how pretraining grew into foundation models, tokenizers, the transformer as a language model, pretraining objectives, data collection, deduplication and mixtures, scaling laws, optimisation and stability at scale, evaluation, adaptation, multimodal and non-transformer models, and interpretability and release. A synthetic language with an exactly known entropy runs through the series. Each lesson has worked examples whose numbers are checked, three exercises with solutions, three self-check questions and a runnable Python example that needs only NumPy. The plan behind the series is in PLAN.md.
+Edit the [English](src/en) and [simplified Chinese](src/zh) sources together. Each of the 20 lessons includes a NumPy lab, three solved exercises and three self-check questions. The course also includes a bilingual glossary, a formula sheet and a guide to common mistakes. [PLAN.md](PLAN.md) records the original design.
 
-With the Calculus Python and Node dependencies installed, run these commands from this directory.
+## Build
+
+Use Python 3.12 with NumPy and SymPy, Node with the Calculus tools installed and the site's MkDocs environment. Run these commands from the repository root.
 
 ```sh
-python3 -I ../linear-algebra/tools/check.py --course .
-python3 -I ../linear-algebra/tools/check.py --course . --lang zh
-node ../linear-algebra/tools/build.mjs out/site .
+python3 -I tutorial-sources/linear-algebra/tools/check.py --course tutorial-sources/llm --lang en
+python3 -I tutorial-sources/linear-algebra/tools/check.py --course tutorial-sources/llm --lang zh
+node tutorial-sources/linear-algebra/tools/build.mjs docs/tutorials/llm tutorial-sources/llm
+python3 -B tutorial-sources/artificial-intelligence/courses.py --update
+mkdocs build --strict
 ```
 
-Open out/site/index.html or out/site/index_ZH.html. The English check writes the Python download, out/llm-code.zip. If you change an example, run the check with `--update` to record its new output, and make the same change to the code and output blocks in both languages. The demonstrations live in ../math/assets/widgets.js, which other series share.
+The English check creates `out/llm-code.zip`. Check changes to numerical outputs against the examples, exercises and references in both languages. In particular, Module 5's window sampler and examples recur in the later chapters. Different numerical libraries can give different training trajectories even with the same seed. The published checks compare the printed values exactly.
 
-To publish, build into the site with `node ../linear-algebra/tools/build.mjs ../../docs/tutorials/llm .` after both checks pass.
+## Test the built site
+
+```sh
+python3 -B tutorial-sources/llm/check_course.py site
+python3 -B tutorial-sources/artificial-intelligence/courses.py site
+node tutorial-sources/maths/check_courses.mjs site/tutorials llm
+node tutorial-sources/llm/check_widgets.mjs site/tutorials
+```
+
+Use `check_course.py` only on a trusted local build. It runs the 20 programs inside the archive and checks both editions' outputs, links, bilingual notation, quiz keys, tables and glossary terms. The browser checks use a local Chrome installation and the [maths runtime](../maths/interactive/runtime.js). Set `CHROME_PATH` if necessary. The [five experiments](src/experiments) cover BPE, MinHash, compute budgets, RoPE and checkpoint intervals. The last two illustrate mathematical models and make no measurements of a deployed training cluster.

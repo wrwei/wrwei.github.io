@@ -86,7 +86,9 @@ template: formal-methods-zh.html
 
 </details>
 
-借助[基础模型与预训练](../../../llm/index_ZH.html)学习[数据污染](../../../llm/module_08_ZH.html)和[基础模型评估](../../../llm/module_13_ZH.html)。学习[预训练实战](../../../pretrain/index_ZH.html)时先从[单机数据处理](../../../pretrain/module_02_ZH.html)开始。确认能够复现评估结果后再挑战 [1.24 亿参数模型项目](../../../pretrain/module_12_ZH.html)。
+借助[基础模型与预训练](../../../llm/index_ZH.html)学习[数据污染](../../../llm/module_08_ZH.html)和[基础模型评估](../../../llm/module_13_ZH.html)。在[旋转位置编码实验](../../../llm/module_19_ZH.html#rope-window)中，比较第 34、35 对坐标的角度跨度。然后在[检查点实验](../../../llm/module_20_ZH.html#checkpoint-lab)中，试着只改变重启时间，解释为什么最优保存间隔保持不变。
+
+学习[预训练实战](../../../pretrain/index_ZH.html)时先从[单机数据处理](../../../pretrain/module_02_ZH.html)开始。确认能够复现评估结果后再挑战 [1.24 亿参数模型项目](../../../pretrain/module_12_ZH.html)。
 
 ## 6. 加速核函数有什么用？ {#systems}
 
@@ -331,7 +333,7 @@ template: formal-methods-zh.html
 8. [重复与数据污染](../../../llm/module_08_ZH.html)
 9. [数据混合、重复与文档记录](../../../llm/module_09_ZH.html)
 10. [缩放定律](../../../llm/module_10_ZH.html)
-11. [大规模下的优化](../../../llm/module_11_ZH.html)
+11. [大规模训练中的优化](../../../llm/module_11_ZH.html)
 12. [稳定性、精度与一次训练的成本](../../../llm/module_12_ZH.html)
 13. [评估基座模型](../../../llm/module_13_ZH.html)
 14. [适配基础模型](../../../llm/module_14_ZH.html)
