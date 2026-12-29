@@ -29,6 +29,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Algebraic Topology](../algebraic-topology/index.html) | Algebraic Topology |
 | [Smooth Manifolds](../smooth-manifolds/index.html) | Manifolds |
 | [Probability and Mathematical Statistics](../probability-statistics/index.html) | Probability and Statistics |
+| [Measure-Theoretic Probability](../measure-probability/index.html) | Probability Theory |
 | [Stochastic Processes](../stochastic-processes/index.html) | Stochastic Processes |
 | [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
 | [Mathematical Modelling](../mathematical-modelling/index.html) | Modelling |
@@ -37,6 +38,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Numerical Analysis](../numerical-analysis/index.html) | Numerical Analysis |
 | [Optimisation](../optimisation/index.html) | Optimisation |
 | [Dynamical Systems](../dynamical-systems/index.html) | Dynamical Systems |
+| [Classical Mechanics](../classical-mechanics/index.html) | Mechanics |
 | [Control Theory](../control/index.html) | Control Theory |
 
 | Related series | Short name |
@@ -296,8 +298,8 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Markov chains, stationary distributions and hitting times | Stochastic Processes [1](../stochastic-processes/module_01_EN.html), [2](../stochastic-processes/module_02_EN.html), [3](../stochastic-processes/module_03_EN.html) · Probability and Statistics [4](../probability-statistics/module_04_EN.html) |
 | Probability and Bayes' rule | Mathematical Foundations [21](../math/module_21_EN.html) · Maths for AI [1](../ai-maths/module_01_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
 | Random variables, distributions and expectation | Mathematical Foundations [22](../math/module_22_EN.html), [23](../math/module_23_EN.html) |
-| Joint distributions, covariance and conditional expectation | Probability and Statistics [3](../probability-statistics/module_03_EN.html) · Mathematical Foundations [23](../math/module_23_EN.html#s3) |
-| Limit theorems, concentration and Monte Carlo | Probability and Statistics [5](../probability-statistics/module_05_EN.html) · Mathematical Foundations [24](../math/module_24_EN.html) |
+| Joint distributions, covariance and conditional expectation | Probability Theory [4](../measure-probability/module_04_EN.html) · Probability and Statistics [3](../probability-statistics/module_03_EN.html) · Mathematical Foundations [23](../math/module_23_EN.html#s3) |
+| Limit theorems, concentration and Monte Carlo | Probability Theory [6](../measure-probability/module_06_EN.html), [7](../measure-probability/module_07_EN.html) · Probability and Statistics [5](../probability-statistics/module_05_EN.html) · Mathematical Foundations [24](../math/module_24_EN.html) |
 | Importance sampling and policy updates | Maths for AI [13](../ai-maths/module_13_EN.html#ratio) |
 | Estimation and likelihood | Probability and Statistics [6](../probability-statistics/module_06_EN.html) · Mathematical Foundations [25](../math/module_25_EN.html) · Maths for AI [2](../ai-maths/module_02_EN.html) |
 | Bayesian updating and prediction | Mathematical Foundations [25](../math/module_25_EN.html#s5) · Reinforcement Learning [1](../rl/module_01_EN.html#thompson) |
@@ -312,6 +314,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Perplexity and sampling | Maths for AI [4](../ai-maths/module_04_EN.html) |
 | Contrastive learning and InfoNCE | Maths for AI [11](../ai-maths/module_11_EN.html) |
 
+## Measure-theoretic probability
+
+| Topic | Where it is taught |
+|---|---|
+| Probability spaces and distributions | Probability Theory [1](../measure-probability/module_01_EN.html) |
+| Independence and tail events | Probability Theory [2](../measure-probability/module_02_EN.html) |
+| Modes of convergence and uniform integrability | Probability Theory [3](../measure-probability/module_03_EN.html) |
+| Conditional expectation | Probability Theory [4](../measure-probability/module_04_EN.html) |
+| Martingale convergence | Probability Theory [5](../measure-probability/module_05_EN.html) |
+| Independent sums and strong laws | Probability Theory [6](../measure-probability/module_06_EN.html) |
+| Characteristic functions and the central limit theorem | Probability Theory [7](../measure-probability/module_07_EN.html) |
+| Changing probability measures | Probability Theory [8](../measure-probability/module_08_EN.html) |
+
 ## Stochastic processes
 
 | Topic | Where it is taught |
@@ -321,7 +336,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Invariant laws and convergence | Stochastic Processes [3](../stochastic-processes/module_03_EN.html) |
 | Poisson processes and waiting times | Stochastic Processes [4](../stochastic-processes/module_04_EN.html) |
 | Continuous-time chains and generators | Stochastic Processes [5](../stochastic-processes/module_05_EN.html) |
-| Martingales and stopping times | Stochastic Processes [6](../stochastic-processes/module_06_EN.html) |
+| Martingales and stopping times | Probability Theory [5](../measure-probability/module_05_EN.html) · Stochastic Processes [6](../stochastic-processes/module_06_EN.html) |
 | Brownian motion and first passage | Stochastic Processes [7](../stochastic-processes/module_07_EN.html) |
 | Capacity planning for a queue | Stochastic Processes [8](../stochastic-processes/module_08_EN.html) |
 
@@ -415,6 +430,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Bifurcations | Dynamical Systems [6](../dynamical-systems/module_06_EN.html) |
 | Periodic motion and return maps | Dynamical Systems [7](../dynamical-systems/module_07_EN.html) |
 | Symbolic dynamics and chaos | Dynamical Systems [8](../dynamical-systems/module_08_EN.html) |
+
+## Classical mechanics
+
+| Topic | Where it is taught |
+|---|---|
+| Motion and Newton’s laws | Mechanics [1](../classical-mechanics/module_01_EN.html) |
+| Work and potential energy | Mechanics [2](../classical-mechanics/module_02_EN.html) |
+| Momentum and collisions | Mechanics [3](../classical-mechanics/module_03_EN.html) |
+| Central forces and Kepler orbits | Mechanics [4](../classical-mechanics/module_04_EN.html) |
+| Constraints and Lagrange’s equations | Mechanics [5](../classical-mechanics/module_05_EN.html) |
+| Rigid rotation and inertia | Mechanics [6](../classical-mechanics/module_06_EN.html) |
+| Hamiltonian dynamics | Mechanics [7](../classical-mechanics/module_07_EN.html) |
+| Conservation and errors in a computed orbit | Mechanics [8](../classical-mechanics/module_08_EN.html) |
 
 ## Dynamics and control
 

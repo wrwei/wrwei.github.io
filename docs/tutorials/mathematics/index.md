@@ -186,6 +186,12 @@ Start with conditional probability and follow random processes over time. Calcul
 Markov chain takes to reach a target. Study estimation, confidence intervals and testing, then
 use regression to evaluate predictions. Review counting, derivatives and integrals as needed.
 
+### Measure-Theoretic Probability
+
+**8 modules** · [English](../measure-probability/index.html) · [中文](../measure-probability/index_ZH.html)
+
+Study conditional expectation, prove convergence results for martingales and sums, and test a change of measure. Start with [Probability and Mathematical Statistics](../probability-statistics/index.html) and [Measure Theory](../measure-theory/index.html).
+
 ### Stochastic Processes
 
 **8 modules** · [English](../stochastic-processes/index.html) · [中文](../stochastic-processes/index_ZH.html)
@@ -221,6 +227,12 @@ Compare how transport, waves and diffusion move the same initial shape. Study bo
 **8 modules** · [English](../dynamical-systems/index.html) · [中文](../dynamical-systems/index_ZH.html)
 
 Track orbits, decide whether equilibria attract nearby points and study how periodic behaviour changes as a parameter moves. Review [Differential Equations](../differential-equations/index.html) and eigenvalues first.
+
+### Classical Mechanics
+
+**8 modules** · [English](../classical-mechanics/index.html) · [中文](../classical-mechanics/index_ZH.html)
+
+Work from forces and conservation laws to rotating bodies, constrained motion and the [orbit project](../classical-mechanics/module_08_EN.html#benchmark). Review [Calculus](../calculus/index.html) and [Differential Equations](../differential-equations/index.html).
 
 ### Control Theory
 

@@ -29,6 +29,7 @@
 | [代数拓扑](../../algebraic-topology/index_ZH.html) | 代数拓扑 |
 | [光滑流形](../../smooth-manifolds/index_ZH.html) | 光滑流形 |
 | [概率论与数理统计](../../probability-statistics/index_ZH.html) | 概率与统计 |
+| [测度概率论](../../measure-probability/index_ZH.html) | 测度概率 |
 | [随机过程](../../stochastic-processes/index_ZH.html) | 随机过程 |
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | AI 数学 |
 | [数学建模](../../mathematical-modelling/index_ZH.html) | 数学建模 |
@@ -37,6 +38,7 @@
 | [数值分析](../../numerical-analysis/index_ZH.html) | 数值分析 |
 | [最优化](../../optimisation/index_ZH.html) | 最优化 |
 | [动力系统](../../dynamical-systems/index_ZH.html) | 动力系统 |
+| [经典力学](../../classical-mechanics/index_ZH.html) | 经典力学 |
 | [控制理论](../../control/index_ZH.html) | 控制理论 |
 
 | 相关系列 | 简称 |
@@ -296,8 +298,8 @@
 | 马尔可夫链、平稳分布与首达时间 | 随机过程 [1](../../stochastic-processes/module_01_ZH.html), [2](../../stochastic-processes/module_02_ZH.html), [3](../../stochastic-processes/module_03_ZH.html) · 概率与统计 [4](../../probability-statistics/module_04_ZH.html) |
 | 概率与贝叶斯法则 | 数学基础 [21](../../math/module_21_ZH.html) · AI 数学 [1](../../ai-maths/module_01_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
 | 随机变量、分布与期望 | 数学基础 [22](../../math/module_22_ZH.html), [23](../../math/module_23_ZH.html) |
-| 联合分布、协方差与条件期望 | 概率与统计 [3](../../probability-statistics/module_03_ZH.html) · 数学基础 [23](../../math/module_23_ZH.html#s3) |
-| 极限定理、集中不等式与蒙特卡洛方法 | 概率与统计 [5](../../probability-statistics/module_05_ZH.html) · 数学基础 [24](../../math/module_24_ZH.html) |
+| 联合分布、协方差与条件期望 | 测度概率 [4](../../measure-probability/module_04_ZH.html) · 概率与统计 [3](../../probability-statistics/module_03_ZH.html) · 数学基础 [23](../../math/module_23_ZH.html#s3) |
+| 极限定理、集中不等式与蒙特卡洛方法 | 测度概率 [6](../../measure-probability/module_06_ZH.html), [7](../../measure-probability/module_07_ZH.html) · 概率与统计 [5](../../probability-statistics/module_05_ZH.html) · 数学基础 [24](../../math/module_24_ZH.html) |
 | 重要性采样与策略更新 | AI 数学 [13](../../ai-maths/module_13_ZH.html#ratio) |
 | 估计与似然 | 概率与统计 [6](../../probability-statistics/module_06_ZH.html) · 数学基础 [25](../../math/module_25_ZH.html) · AI 数学 [2](../../ai-maths/module_02_ZH.html) |
 | 贝叶斯更新与预测 | 数学基础 [25](../../math/module_25_ZH.html#s5) · 强化学习 [1](../../rl/module_01_ZH.html#thompson) |
@@ -312,6 +314,19 @@
 | 困惑度与采样 | AI 数学 [4](../../ai-maths/module_04_ZH.html) |
 | 对比学习与 InfoNCE | AI 数学 [11](../../ai-maths/module_11_ZH.html) |
 
+## 测度概率论
+
+| 主题 | 讲授位置 |
+|---|---|
+| 概率空间与分布 | 测度概率 [1](../../measure-probability/module_01_ZH.html) |
+| 独立性与尾事件 | 测度概率 [2](../../measure-probability/module_02_ZH.html) |
+| 收敛方式与一致可积性 | 测度概率 [3](../../measure-probability/module_03_ZH.html) |
+| 条件期望 | 测度概率 [4](../../measure-probability/module_04_ZH.html) |
+| 鞅收敛 | 测度概率 [5](../../measure-probability/module_05_ZH.html) |
+| 独立和与强大数定律 | 测度概率 [6](../../measure-probability/module_06_ZH.html) |
+| 特征函数与中心极限定理 | 测度概率 [7](../../measure-probability/module_07_ZH.html) |
+| 概率测度变换 | 测度概率 [8](../../measure-probability/module_08_ZH.html) |
+
 ## 随机过程
 
 | 主题 | 讲授位置 |
@@ -321,7 +336,7 @@
 | 不变分布与收敛 | 随机过程 [3](../../stochastic-processes/module_03_ZH.html) |
 | 泊松过程与等待时间 | 随机过程 [4](../../stochastic-processes/module_04_ZH.html) |
 | 连续时间马尔可夫链与生成元 | 随机过程 [5](../../stochastic-processes/module_05_ZH.html) |
-| 鞅与停时 | 随机过程 [6](../../stochastic-processes/module_06_ZH.html) |
+| 鞅与停时 | 测度概率 [5](../../measure-probability/module_05_ZH.html) · 随机过程 [6](../../stochastic-processes/module_06_ZH.html) |
 | 布朗运动与首次穿越 | 随机过程 [7](../../stochastic-processes/module_07_ZH.html) |
 | 排队系统的容量规划 | 随机过程 [8](../../stochastic-processes/module_08_ZH.html) |
 
@@ -415,6 +430,19 @@
 | 分岔 | 动力系统 [6](../../dynamical-systems/module_06_ZH.html) |
 | 周期运动与回归映射 | 动力系统 [7](../../dynamical-systems/module_07_ZH.html) |
 | 符号动力系统与混沌 | 动力系统 [8](../../dynamical-systems/module_08_ZH.html) |
+
+## 经典力学
+
+| 主题 | 讲授位置 |
+|---|---|
+| 运动与牛顿定律 | 经典力学 [1](../../classical-mechanics/module_01_ZH.html) |
+| 功与势能 | 经典力学 [2](../../classical-mechanics/module_02_ZH.html) |
+| 动量与碰撞 | 经典力学 [3](../../classical-mechanics/module_03_ZH.html) |
+| 中心力与开普勒轨道 | 经典力学 [4](../../classical-mechanics/module_04_ZH.html) |
+| 约束与拉格朗日方程 | 经典力学 [5](../../classical-mechanics/module_05_ZH.html) |
+| 刚体转动与转动惯量 | 经典力学 [6](../../classical-mechanics/module_06_ZH.html) |
+| 哈密顿动力学 | 经典力学 [7](../../classical-mechanics/module_07_ZH.html) |
+| 轨道计算中的守恒量与误差 | 经典力学 [8](../../classical-mechanics/module_08_ZH.html) |
 
 ## 动态系统与控制
 
