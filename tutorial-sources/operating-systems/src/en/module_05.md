@@ -12,7 +12,7 @@ goals:
 
 ## Decide who leaves {#policy}
 
-A demand-paged process starts with $k>0$ empty frames. A reference to a resident page hits. An absent valid page faults, fills a free frame or replaces one page when full. Count every fault once and assume read-only pages, no prefetch and a fixed reference sequence. This model omits fault handling time and the cost of writing modified pages back.
+A demand-paged process starts with $k>0$ empty frames. A reference to a resident page hits. A reference to a valid but absent page causes a fault. The system loads it into a free frame, first evicting a resident page if all frames are occupied. Count every fault once and assume read-only pages, no prefetch and a fixed reference sequence. This model omits fault handling time and the cost of writing modified pages back.
 
 **First in, first out** (FIFO) evicts the longest-resident page. A hit leaves the arrival order unchanged. **Least recently used** (LRU) evicts the least recently referenced resident page. A hit moves that page to the newest position. Maintaining exact recency for every memory access is expensive. A system may approximate it by periodically sampling reference bits.
 
@@ -27,6 +27,8 @@ Read 1, 2, 3, 4, 1, 2 under FIFO. With three frames, each faults and the final o
 pages = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 
 def faults(k, policy):
+    if not isinstance(k, int) or k < 1 or policy not in ("FIFO", "LRU"):
+        raise ValueError("Use a positive frame count and FIFO or LRU")
     queue = []
     trace = ''
     for page in pages:
@@ -47,6 +49,7 @@ for policy in ['FIFO', 'LRU']:
     for k in [3, 4]:
         print(policy, k, faults(k, policy))
 assert faults(3, 'FIFO')[1] < faults(4, 'FIFO')[1]
+assert all(faults(k, 'LRU')[1] >= faults(k+1, 'LRU')[1] for k in range(1, 5))
 ```
 ```output
 FIFO 3 ('FFFFFFFHHFFH', 9)
@@ -63,9 +66,9 @@ Stop at reference 7. What changes when you move from three frames to four under 
 
 ## A proof for every trace {#inclusion}
 
-Write all distinct pages seen so far in decreasing order of their last reference times. After any prefix LRU with $k$ frames contains the first $k$ entries, or all if fewer exist. Initially both are empty. A reference moves its page to the front, pushing the old last resident out only on a full miss. That is exactly how updating the list and truncating it works.
+For the proof, reverse the display order. List all distinct pages seen so far from most to least recently used. After any prefix LRU with $k$ frames contains the first $k$ entries, or all if fewer exist. Initially both are empty. A reference moves its page to the front, pushing the old last resident out only on a full miss. That is exactly how updating the list and truncating it works.
 
-Hence every smaller LRU resident set is included in the larger one. A hit with fewer frames is a hit with more. This **inclusion** result concerns a fixed trace. The working set over a recent window counts the distinct pages referenced there. If it repeatedly exceeds capacity and pages cycle before reuse, repeated faults can dominate execution, a condition called thrashing.
+Hence every smaller LRU resident set is included in the larger one. A hit with fewer frames is a hit with more. This **inclusion** result concerns a fixed trace. The **working set** is the set of distinct pages referenced in a recent window. If its size often exceeds capacity and pages are evicted before reuse, servicing faults can consume most of the time. This is called thrashing.
 
 ## Exercises {#exercises}
 
@@ -96,7 +99,7 @@ At capacity $k$ every reuse follows $k$ distinct other pages, pushing the desire
 ## Check yourself {#quiz}
 
 ```quiz
-? Which policy changes order on a hit to the oldest of several residents?
+? With several resident pages, which policy changes its order on a hit to the first page in its queue?
 - [ ] FIFO
 - [ ] Neither
 - [x] LRU

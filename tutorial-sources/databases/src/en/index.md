@@ -5,7 +5,7 @@ lead: Two clerks promise the same camera to different borrowers. Design a lendin
 
 ## A day at the desk {#start}
 
-Start with [Computer Science Fundamentals 12](../cs/module_12_EN.html). You should be able to read a simple SQL query and run Python. First decide what counts as one fact. Then follow a report from the rows it ought to contain to the pages the machine must read. Finally ask whether two clerks and a failed operation can leave a believable history.
+Start with [Computer Science Fundamentals 12](../cs/module_12_EN.html). You should be able to read a simple SQL query and run Python. First decide what counts as one fact. Then follow a report from the rows it ought to contain to the pages the machine must read. Finally, check whether the records remain consistent when two clerks work at once or a checkout fails halfway through.
 
 <!-- modules -->
 

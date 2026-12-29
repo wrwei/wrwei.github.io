@@ -99,7 +99,7 @@ Negation changes neither $L$ nor $B$, so the induction adds a case that uses the
 
 ? What decreases on each recursive call?
 - [x] The subtree size
-- [ ] The absolute answer
+- [ ] The absolute value of the result
 - [ ] The largest integer
 > Every child is strictly smaller in nodes.
 

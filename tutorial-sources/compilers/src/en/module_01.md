@@ -12,13 +12,13 @@ goals:
 
 ## Decide what a program can say {#language}
 
-Our small source language has decimal integers, names, `+`, `-`, `*` and parentheses. `let x = a in b` evaluates $a$ and binds its value to $x$ in $b$. `if c then a else b` takes the first branch for a nonzero integer and the second for zero. Arithmetic uses mathematical integers. Start with `let x = 2 + 3 in x * (x - 1)`. The intended answer is 20.
+Our small source language has unsigned decimal literals, names, `+`, `-`, `*` and parentheses. `let x = a in b` evaluates $a$ and binds its value to $x$ in $b$. `if c then a else b` takes the first branch for a nonzero integer and the second for zero. Arithmetic uses mathematical integers. Start with `let x = 2 + 3 in x * (x - 1)`. The intended answer is 20.
 
 A **compiler** translates a source program into a target program. A **scanner** turns characters into tokens. A **parser** groups tokens into a tree. Analysis attaches meaning to names. Later passes can turn the tree into explicit instructions, improve them under stated assumptions and assign them to machine resources. At each boundary we need a way to recognise bad input or a bad translation.
 
 ## Who owns the next character? {#longest}
 
-An identifier starts with an ASCII letter or underscore and continues with any of those or a decimal digit. A numeral is a nonempty string of ASCII digits. A minus sign always forms its own token. Reserve `let`, `in`, `if`, `then` and `else`. Ignore spaces, tabs, carriage returns and newlines between tokens.
+An identifier starts with an ASCII letter or underscore and continues with any of those or an ASCII digit. A numeral is a nonempty string of ASCII digits. A minus sign always forms its own token. Reserve `let`, `in`, `if`, `then` and `else`. Ignore spaces, tabs, carriage returns and newlines between tokens.
 
 ::: example A prefix is not a complete name nocheck
 At offset zero in `letter-12`, both `let` and `letter` look plausible. Consume the longest name first. Only then check the keyword set. The three half-open spans are $[0,6)$, $[6,7)$ and $[7,9)$. Their lengths sum to nine. A scanner taking `let` first would split one variable into two tokens.
@@ -68,10 +68,10 @@ for text in ["letter-12", "let k2 = 03 in k2", "2 @ 4"]:
 ('int', '2', 0, 1)
 unexpected '@' at 2
 ```
-A token stores its kind, original spelling and start and end offsets. The spelling `03` survives even though its numeric value is 3. The generator yields the token for 2 before reporting the error at offset 2. A search for the next match anywhere could skip the offending character.
+A token stores its kind, original spelling and start and end offsets. The spelling `03` survives even though its numeric value is 3. In `2 @ 4`, the generator yields the token for 2 before reporting the error at offset 2. A search for the next match anywhere could skip the offending character.
 :::
 
-Python's regular expression alternatives try the first successful branch. Here the four branches have disjoint starting characters and each repeated class consumes greedily. Thus the program implements the longest-prefix policy for **this** vocabulary. Adding `==` would require revisiting the order. Every successful match advances the offset, so scanning terminates.
+Python tries the regular expression alternatives in order and takes the first that succeeds. Here the four branches have disjoint starting characters and each repeated class consumes greedily. Thus the program implements the longest-prefix policy for **this** vocabulary. Adding `==` would require revisiting the order. Every successful match advances the offset, so scanning terminates.
 
 ## Exercises {#exercises}
 

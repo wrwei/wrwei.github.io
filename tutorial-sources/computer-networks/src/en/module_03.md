@@ -12,13 +12,13 @@ goals:
 
 ## Who receives the next frame? {#neighbour}
 
-Use two separate local networks. H and the left interface of router R are on one. The right interface of R and server S are on the other. Label their link addresses H, L, R and S respectively. Assume fixed neighbour information, connected routes at the router, no address translation, no fragmentation and one path. Each link address is meaningful on its own local network.
+Use two separate local networks. Host H and the router’s left interface are on one. The router’s right interface and server S are on the other. Label their link addresses H, L, R and S respectively. In the network header, H and S stand for the hosts’ IP addresses. Assume fixed neighbour information, connected routes at the router, no address translation, no fragmentation and one path. Each link address is meaningful on its own local network.
 
 H’s route to the remote network selects the router’s left interface as next hop. A neighbour table supplies the link address L for that next hop’s network address. A directly connected destination would instead be its own next hop. In an IPv4 local network, address resolution can populate such a table. For this trace the entries are already supplied.
 
 ## Learn from the source {#switch}
 
-A learning switch connects H to port 1, L to port 2 and another station X to port 3. On receiving a frame, record the source link address against its incoming port. A known unicast destination selects one output, unless it points back to the incoming port. An unknown unicast destination is flooded to all other ports in this loop-free local segment. Ignore entry ageing and assume one forwarding domain.
+A learning switch connects H to port 1, L to port 2 and another station X to port 3. On receiving a frame, the switch records the source link address against its incoming port. For a known unicast destination, forward only to the learned port. If that is the incoming port, send no copy. An unknown unicast destination is flooded to all other ports in this loop-free local segment. Ignore entry ageing and assume one forwarding domain.
 
 ::: compute Learn only from observed sources
 ```python
@@ -41,12 +41,12 @@ assert learned == {'H': 1, 'L': 2}
 [1] {'H': 1, 'L': 2}
 [2] {'H': 1, 'L': 2}
 ```
-The first frame is copied to ports 2 and 3 because L is unknown. X need not accept it. The reply identifies L’s port and already has a known destination H. Sending the original frame again now uses one port.
+The first frame is copied to ports 2 and 3 because L is unknown. X receives a copy but can discard it because the destination is L. The reply identifies L’s port and already has a known destination H. Sending the original frame again now uses one port.
 :::
 
 ## Replace the envelope {#router}
 
-::: example Two transmissions for one delivery nocheck
+::: example One packet in two link-layer frames nocheck
 Use a teaching hop budget initially 5, decreased by one per router, like a simplified IPv4 time-to-live field. The router removes the incoming link header, decrements the budget, selects the network containing S, and builds the outgoing frame. The switch inside the first network does not consume a network-layer hop.
 :::
 
@@ -54,6 +54,7 @@ Use a teaching hop budget initially 5, decreased by one per router, like a simpl
 | --- | --- | --- | --- |
 | Left | H → L | H → S | 5 |
 | Right | R → S | H → S | 4 |
+
 A router discards a packet whose budget reaches zero. This limits the lifetime of routed loops. A loop among plain switches would leave that budget untouched, so a loop-free link topology matters independently.
 
 ## Exercises {#exercises}
@@ -100,7 +101,7 @@ same(10*(3-1),20)
 - [ ] Station X
 > The destination is off H’s local network.
 
-? Which value stays the same across R here?
+? Which value stays the same as the router forwards the packet?
 - [ ] Hop budget
 - [x] Network destination
 - [ ] Link destination

@@ -12,7 +12,7 @@ goals:
 
 ## Define the experiment {#rules}
 
-Two single-threaded processes arrive at zero, with A ahead of B. A executes two CPU units, touches a missing page, blocks for $d\ge1$ units of device service, then executes two more CPU units. B requires five CPU units and has no faults. Use one core and round robin with positive integer quantum $q$. Charge no switching or fault-entry cost. Device service overlaps CPU work.
+Two single-threaded processes arrive at zero, with A ahead of B. A executes two CPU units, touches a missing page, blocks for $d$ units of device service, then executes two more CPU units. The delay $d$ is a positive integer. B requires five CPU units and has no faults. Use one core and round robin with positive integer quantum $q$. Charge no switching or fault-entry cost. Device service overlaps CPU work.
 
 Use half-open intervals $[t,t+1)$. A wake appends A to the ready queue without preempting a running slice. At a boundary, append a waking process before requeuing an expired slice. Blocking or finishing takes priority over requeuing. If no work is ready, mark the idle interval with a dot.
 
@@ -29,7 +29,8 @@ With $q=2,d=3$, A runs from 0 to 2 and wakes at 5. B runs from 2 to 4, then star
 from collections import deque
 
 def run(q, delay):
-    assert q > 0 and delay > 0
+    if any(not isinstance(n, int) or n < 1 for n in (q, delay)):
+        raise ValueError("Quantum and delay must be positive integers")
     left = {'A': 4, 'B': 5}
     ready = deque('AB')
     wake = None
@@ -73,12 +74,12 @@ assert run(2, 2)[0] == 'AABBAABBB'
 5 3 AABBBBBAA (2, 2)
 5 8 AABBBBB...AA (0, 2)
 ```
-The Python `for … else` requeues only when a whole slice ends without a `break`. The second assertion checks an exact tie at time 4. Enqueuing B before waking A would give another trace even with the same total CPU demand.
+Each output row gives the quantum, fault delay, CPU trace and ready waiting times for A and B. The Python `for … else` requeues only when a whole slice ends without a `break`. The last assertion checks an exact tie at time 4. Enqueuing B before waking A would give another trace even with the same total CPU demand.
 :::
 
 ## Explain a change in policy {#report}
 
-Submit a table for $q=1,2,5$ and $d=1,\ldots,8$. Record both completion times, mean waiting time and the idle count. From the trace, verify A’s turnaround equals four plus blocked time plus ready waiting. Identify two schedules with equal makespan but different winners by that mean. Then change the tie rule and supply the first time at which your traces diverge. Preserve the service assertions for both versions.
+Submit a table for $q=1,2,5$ and $d=1,\ldots,8$. Record both completion times, mean waiting time and the idle count. From the trace, verify A’s turnaround equals four plus blocked time plus ready waiting. For a fixed delay, find two schedules with the same makespan but different mean waits. Which has the lower mean? Then reverse the tie rule for $q=2,d=2$ and identify when the two traces first diverge. Preserve the service assertions for both versions.
 
 ## Exercises {#exercises}
 
@@ -121,7 +122,7 @@ same(((1+4)/2,(2+2)/2),(2.5,2))
 - [ ] The CPU must idle
 > The device and CPU can work concurrently.
 
-? At an exact tie who joins the tail first?
+? If A wakes just as B’s quantum expires with B still runnable, who joins the tail first?
 - [ ] Neither job
 - [x] Waking job
 - [ ] Expired job

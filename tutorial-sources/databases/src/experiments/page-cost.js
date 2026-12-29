@@ -16,9 +16,9 @@ experiment('page-cost', {
       else art+=rect(4,y+7,unit*100,20,orange)
     }
     art+=line(4+unit*100,25,4+unit*100,179,ink,1.2,'3 3')
-    const alt=t('Pages for the first '+count+' records: ', '取前 '+count+' 条记录的读页数为 ')+names.map((name,i)=>name+' '+costs[i]).join(' · ')
+    const alt=t('Page reads for '+count+(count===1?' record. ':' records. '), '取前 '+count+' 条记录的读页数为 ')+names.map((name,i)=>name+' '+costs[i]).join(' · ')
     return {height:186,art,alt,results:[[t('Index pages','索引页'),fixed,blue],[t('Clustered data','聚集数据页'),costs[0]-fixed,teal],[t('Striped data','条带数据页'),costs[1]-fixed,teal]],
-      summary:alt+t('. The first segment includes the root and leaves. The dashed line marks the cost of scanning the table.',
-        '。前两条的首段表示根页和叶页，虚线标出全表扫描的代价。')}
+      summary:alt+t('. The blue segment in each index plan counts the root and leaf pages. The dashed line marks the cost of scanning the table.',
+        '。前两条的蓝色部分表示根页和叶页，虚线标出全表扫描的代价。')}
   }
 })

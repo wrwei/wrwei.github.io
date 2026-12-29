@@ -21,7 +21,7 @@ Wire values in our model are 0 or 1. AND returns 1 when both inputs are 1, OR wh
 | 2 | 0 | 1 |
 | 3 | 1 | 1 |
 
-This makes $s$ the XOR of all three inputs. A carry is generated if $a$ and $b$ are both set, or propagated if exactly one is set and $c=1$. Wire each carry to the next higher column. In a ripple adder the signal can have to travel the whole chain, for instance when incrementing a word of ones. A **register** holds a fixed-width value between clock edges. It captures the result after the combinational logic has had time to settle.
+This makes $s$ the XOR of all three inputs. A carry is generated if $a$ and $b$ are both set, or propagated if exactly one is set and $c=1$. Wire each carry to the next higher column. In a ripple-carry adder the signal may travel the whole chain, for instance when incrementing a word of ones. A **register** holds a fixed-width value between clock edges. It captures the result after the combinational logic has had time to settle.
 
 ## What fits in eight bits? {#width}
 
@@ -72,7 +72,7 @@ The chained comparison tests equal input signs and a different output sign. Pyth
 :::: exercise Recover the value {#ex-1-1} ★
 Decode `11010110` both ways.
 ::: solution
-Its positive weights sum to $128+64+16+4+2=214$. Replacing the leading weight gives $214-256=-42$.
+Read as unsigned, the set bits contribute $128+64+16+4+2=214$. Replacing the leading weight gives $214-256=-42$.
 ```check
 same(0b11010110-256,-42)
 ```
@@ -92,7 +92,7 @@ same(divmod(128+128,256),(1,0))
 :::: exercise Negation at the boundary {#ex-1-3} ★★★
 Invert all eight bits of $u$ and add one, keeping only eight bits. Why is this negation and which nonzero pattern is its own negative?
 ::: solution
-The inverse is $255-u$, giving $256-u$ after adding one. Equality modulo 256 requires $2u$ divisible by 256. In range only 0 and 128 work. Positive 128 cannot be stored as a signed byte.
+Inverting the bits gives $255-u$. Adding one gives $256-u\equiv -u\pmod{256}$. For this to equal $u$ modulo 256 requires $2u$ divisible by 256. In range only 0 and 128 work. Positive 128 cannot be stored as a signed byte.
 ```check
 same(sum((2*j)%256==0 for j in range(256)),2)
 ```

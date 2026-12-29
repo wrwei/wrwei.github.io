@@ -12,11 +12,11 @@ goals:
 
 ## One decision, many attempts {#slot}
 
-For one booking slot agree on one proposed seat. **Agreement** excludes different decisions. **Validity** here requires a proposed value. **Termination** asks that correct participants eventually learn a decision under stated progress assumptions. We study single-decree Paxos with fixed acceptors A, B, C. A majority is two. Every ballot number is globally unique to one proposing attempt. Its proposer may send only one value in that ballot. Messages can be delayed and repeated. Acceptors persist their state before replying.
+For one booking slot agree on one proposed seat. **Agreement** excludes different decisions. **Validity** here requires a proposed value. **Termination** asks that correct participants eventually learn a decision under stated progress assumptions. We study single-decree Paxos with fixed acceptors A, B, C. A majority is two. Ballots have globally unique positive integer numbers. A proposer chooses its value once per ballot, even if it later retransmits messages. After losing its local state it must start a fresh ballot. Messages can be delayed and repeated. Acceptors persist their state before replying.
 
 ## Remember what a promise excludes {#rules}
 
-An acceptor keeps the highest ballot it has promised and the last pair (ballot, value) it accepted. **Prepare.** For a ballot at least as high as its promise, raise the promise to that ballot and return the last accepted pair if any. After a majority of promises for this ballot, the proposer takes the value with the highest accepted ballot in those replies. If all were empty, it may use its own proposal.
+An acceptor keeps the highest ballot it has promised and the last pair (ballot, value) it accepted. **Prepare.** For a ballot at least as high as its promise, raise the promise to that ballot and return the last accepted pair if any. Once a majority of distinct acceptors have promised this ballot, the proposer takes the value with the highest accepted ballot in those replies. If all were empty, it may use its own proposal.
 
 **Accept.** An acceptor accepts a pair if its ballot is at least the promised number, updating both records. Lower ballots are refused. A value is **chosen** once a majority has accepted it in one ballot. The leader need not have heard the acknowledgements. Accepting a value on only one node is insufficient.
 
@@ -62,7 +62,7 @@ Ballot 1 chose 17 at A and B. The second leader prefers 23, but B reports (1,17)
 
 ## Why every later proposal agrees {#proof}
 
-Suppose ballot $b$ chose $v$. Consider the first higher ballot proposing a different value in the accept phase. Its prepare majority intersects the accepting majority for $b$. The shared acceptor must have accepted $b$ before making the higher promise, since afterwards it could not do so. Thus the maximum reported accepted ballot is at least $b$ and below the new ballot. At $b$ the value was $v$, and every intervening accept proposal used $v$ by minimality. The rule therefore forces $v$ again, a contradiction.
+Suppose ballot $b$ chose $v$. Suppose some higher ballot proposes a different value in the accept phase. Choose the smallest such ballot number $c$, regardless of message arrival order. Its prepare majority intersects the accepting majority for $b$. The shared acceptor must have accepted $b$ before making the higher promise, since afterwards it could not do so. The shared acceptor must report an accepted ballot at least as high as $b$. All promises used to select the value for $c$ precede its first accept request, and an acceptor that had already accepted a ballot above $c$ would refuse to promise $c$. The highest reported ballot therefore lies in $[b,c)$. At $b$ the value was $v$, and every intervening accept proposal used $v$ by minimality. The rule therefore forces $v$ again, a contradiction.
 
 Competing proposers may repeatedly raise promises before the other can finish. Progress needs conditions such as an eventually stable proposer using high enough ballots, a reachable majority and eventual delivery of retried messages and decision notices. The proof above establishes agreement even while progress stalls.
 
@@ -98,7 +98,7 @@ B could accept the delayed (1,17), choosing 17 with A. Then B and C could accept
 - [ ] One promise arrives.
 > The decision does not wait for an announcement.
 
-? Which pair guides a new proposal?
+? If the prepare replies include earlier acceptances, which one guides the new proposal?
 - [x] Highest accepted ballot in the prepare replies
 - [ ] Lowest seat number
 - [ ] Most recent arrival at the leader

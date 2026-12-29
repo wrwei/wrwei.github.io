@@ -22,7 +22,7 @@ experiment('gate-trace', {
       const row=[regs.A,regs.B,x]
       row.forEach((n,i)=>{art+=label(cx(i),y,n??'–','middle',col[i],14)})
     }
-    const summary=t('After '+step+' steps, '+writes+' writes have left x = '+x+'. R reads x. W adds one to the saved value and writes the result.',
+    const summary=t('Steps completed = '+step+'. Writes = '+writes+'. The counter is now '+x+'. R reads x. W adds one to the saved value and writes the result.',
       step+' 步后，已写入 '+writes+' 次，x = '+x+'。R 读取 x，W 给保存的值加一并写回。')
     return {height:195,art,alt:order+' · '+summary,results:[[t('Writes','写次数'),writes,ink],[t('Counter','计数'),x,orange],[t('Lost so far','已丢失'),writes-x,blue]],summary}
   }

@@ -12,7 +12,7 @@ goals:
 
 ## Let several packets fly {#window}
 
-For this model number packets 0, 1, 2, … without wraparound. A cumulative ACK $a$ means every packet with number less than $a$ has been received in sequence. If the next unsent number is $n$, then $n-a$ packets are outstanding, using the greatest valid ACK so far. A window of $W$ packets allows another transmission when $n-a<W$.
+For this model number packets 0, 1, 2, … without wraparound. A cumulative ACK $a$ means the receiver has every packet numbered below $a$, even if they arrived out of order. The sender keeps the largest valid ACK so far, initially zero. If that value is $a$ and the next unsent number is $n$, then $n-a$ packets are outstanding. A window of $W$ packets allows another transmission when $n-a<W$.
 
 ::: example A gap in the stream nocheck
 If 0, 1, 3 and 4 have arrived, next expected is 2. Even if the receiver buffers 3 and 4, the cumulative ACK remains 2. Arrival of 2 can then advance the ACK directly to 5. Duplicate or stale ACKs do not move the window backwards.
@@ -20,7 +20,7 @@ If 0, 1, 3 and 4 have arrived, next expected is 2. Even if the receiver buffers 
 
 ## Match the feedback interval {#clock}
 
-Assume an unlimited supply of equal packets, no losses, a single bottleneck of $R$ bits/s and an ACK for each packet exactly $D$ seconds after its transmission **starts**. This feedback interval includes sending time $\tau=L/R$ for $L$ bits, so $D\ge\tau$. At most $W$ packet starts fit in each half-open interval of length $D$. Long-run bit rate is bounded by $\min(R,WL/D)$.
+Assume an unlimited supply of equal packets, no loss or reordering, a single bottleneck of $R$ bits/s and an ACK for each packet exactly $D$ seconds after its transmission **starts**. This feedback interval includes sending time $\tau=L/R$ for $L$ bits, so $D\ge\tau$. At most $W$ packet starts fit in each half-open interval of length $D$. Long-run bit rate is bounded by $\min(R,WL/D)$.
 
 A busy sender finishes the first $W$ transmissions at time $W\tau$. It can continue without a gap exactly when the first ACK has arrived by then. This condition repeats for each subsequent packet. Hence the smallest full-rate window is $\lceil RD/L\rceil$.
 
@@ -29,6 +29,8 @@ A busy sender finishes the first $W$ transmissions at time $W\tau$. It can conti
 ::: compute Use 1000-byte packets, 8 Mb/s and 10 ms feedback
 ```python
 def starts(window, count):
+    if not isinstance(window, int) or window < 1:
+        raise ValueError("The window must be a positive integer")
     times = []
     for i in range(count):
         link_free = times[-1]+1 if i else 0
@@ -46,18 +48,18 @@ assert starts(10, 100) == list(range(100))
 10 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 12 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 ```
-A four-packet window gives four consecutive starts followed by a gap, reaching 3.2 Mb/s on average. If only 900 bytes per packet are application data, useful throughput is 90% of that rate. Counting a retransmission as new data would overstate it.
+Each row gives the window and the first 13 start times in milliseconds. With a window of four, the sender transmits for 4 ms, waits for 6 ms and repeats. That averages 3.2 Mb/s. If only 900 bytes per packet are application data, the **goodput** is 90% of that rate, or 2.88 Mb/s. Counting a retransmission as new data would overstate it.
 :::
 
 ::: widget name=flight-limit
-Keep the one-millisecond transmission time. Increase the feedback delay and find the first window size that removes idle gaps. Each coloured slot shows when one packet occupies the transmitter.
+Keep the one-millisecond transmission time. Increase the feedback delay and find the first window size that removes idle gaps. Each blue slot shows when one packet occupies the transmitter.
 :::
 
 ## Two reasons to slow down {#feedback}
 
 **Flow control** protects the receiver’s buffer. **Congestion control** adapts to a shared path, where many senders can compete even when receivers have space. If both limits are expressed in packets, obey the smaller. A simple teaching controller adds one packet after a successful round and halves its window after a congestion signal, rounding down with a floor of one. It explores spare capacity and backs off on feedback. This rule is only an illustration.
 
-On a real queued path, increasing outstanding data past the bandwidth–delay product can fill buffers. Waiting raises the observed feedback interval, breaking the constant-$D$ assumption. The experiment above cannot predict how a queue will grow.
+In this model, $RD$ is the **bandwidth–delay product** in bits. On a real path, increasing outstanding data beyond the product of bottleneck rate and feedback delay without queueing can fill buffers. Waiting raises the observed feedback interval, breaking the constant-$D$ assumption. The experiment above cannot predict how a queue will grow.
 
 ## Exercises {#exercises}
 

@@ -20,7 +20,7 @@
 <div class="section-header"><span class="section-num">1</span><h2>Before code generation</h2></div>
 <p><strong>Skipping a bad character.</strong> A search may find 2 and 4 in <code>2 @ 4</code> while silently losing <code>@</code>. In <a href="module_01_EN.html#spans">the scanner</a>, require a match precisely at the current offset.</p>
 <p><strong>Accepting a prefix.</strong> Parsing the first integer in <code>2 4</code> succeeds. The outer driver must still demand the end of input. Try both a trailing numeral and an unmatched closing parenthesis.</p>
-<p><strong>Extending the table too early.</strong> In <code>let x=2 in let x=x+1 in x</code> the initializer reads the earlier 2. Visit the body with the extended table as in <a href="module_03_EN.html#shadow">name resolution</a>.</p>
+<p><strong>Extending the table too early.</strong> In <code>let x=2 in let x=x+1 in x</code> the inner initializer reads the outer value 2. Visit the body with the extended table as in <a href="module_03_EN.html#shadow">name resolution</a>.</p>
 <span class="section-anchor" id="target"></span>
 <div class="section-header"><span class="section-num">2</span><h2>After translation</h2></div>
 <p><strong>Reading both phi operands.</strong> One path might never define the value from the other path. Check the predecessor at <a href="module_04_EN.html#path">the join</a> first.</p>

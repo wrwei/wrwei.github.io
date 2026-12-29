@@ -3,7 +3,7 @@ title: What a process owns
 part: 1
 minutes: 45
 needs: Computer Science Fundamentals, Module 10 and basic Python
-lead: Two programs both read descriptor 3. Sometimes their reads advance a shared offset, sometimes they start at the same byte. Follow the references to find out why.
+lead: Two processes both read from file descriptor 3. Sometimes their reads advance a shared offset, sometimes they start at the same byte. Follow the references to find out why.
 goals:
   - Separate program text, a process and a thread
   - Trace a blocking system call and its return
@@ -12,9 +12,9 @@ goals:
 
 ## A saved place in a program {#execution}
 
-A program on disk contains instructions and initial data. A **process** supplies a running instance with an address space, resource references and at least one thread while executing. Each thread has its own program counter, registers and stack. Threads in the same process normally share the address space, including the memory containing those stacks.
+A program on disk contains instructions and initial data. A **process** is an instance of a program with its own address space and references to resources. It executes through one or more threads. Each thread has its own program counter, registers and stack. Threads in the same process normally share the address space, including the memory containing those stacks.
 
-An ordinary instruction executes in user mode. A **system call** requests a kernel service through a controlled entry. The processor transfers control to a kernel handler, which checks arguments and access rights. If a read can finish immediately, the kernel can return to the same thread. Entering kernel mode alone does not require a switch of threads.
+Application code normally executes in user mode. A **system call** requests a kernel service through a controlled entry. The processor transfers control to a kernel handler, which checks arguments and access rights. If a read can finish immediately, the kernel can return to the same thread. Entering kernel mode alone does not require a switch of threads.
 
 ## Draw the missing interval {#states}
 
@@ -26,9 +26,9 @@ To switch threads the kernel saves the old execution context and restores anothe
 
 ## Follow a descriptor through a fork {#files}
 
-Consider a Unix-style model with a single-threaded parent. A file descriptor is a small integer indexing a process-local table. Its entry refers to an **open file description** with an offset. A fork copies the table and preserves its references. Separately opening the same regular file creates a fresh description. Assume serial, successful reads from a fixed file.
+Consider a Unix-style model with a single-threaded parent. A file descriptor is a small integer indexing a process-local table. Its entry refers to an **open file description** with an offset. A `fork` copies the table and preserves its references. Separately opening the same regular file creates a fresh description. Assume serial, successful reads from a fixed file.
 
-::: compute Copy a table but share its entries
+::: compute Copy a descriptor table and share its open file description
 ```python
 data = b'ABCD'
 
@@ -45,13 +45,13 @@ print(read(parent, 3), read(child, 3))
 del parent[3]
 parent[3] = {'offset': 0}
 print(read(parent, 3), read(child, 3))
-assert child[3]['offset'] == 3
+assert child[3]['offset'] == 3 and parent[3]['offset'] == 1
 ```
 ```output
 b'A' b'B'
 b'A' b'C'
 ```
-The child reads B because the first read moved the shared offset. Reusing the number 3 in the parent then leaves the child’s old reference intact. An application needing independent cursors must arrange independent descriptions or use explicit-position reads.
+The child reads B because the first read moved the shared offset. The parent then closes descriptor 3 and reopens the file, reusing the number 3 for a new description. The child still refers to the old description. An application needing independent cursors must arrange independent descriptions or use explicit-position reads.
 :::
 
 ## Exercises {#exercises}
@@ -74,7 +74,7 @@ The parent’s fresh description has advanced once, so it reads B. The child kep
 ::::
 
 :::: exercise Identify an unknown copy {#ex-1-3} ★★★
-Two descriptions start at zero or two entries share one such description. Can two one-byte reads distinguish these cases on a file containing only `XX`?
+Two descriptors refer either to separate open file descriptions or to a shared one. All offsets start at zero. The file contains only `XX`. Can one single-byte read through each descriptor distinguish the two cases? If not, how many more reads suffice?
 ::: solution nocheck
 Read once through each entry. Both models give X twice. Read again through the first. The shared cursor has reached the end and returns an empty result. An independent cursor returns the second X. Keep the file unchanged throughout.
 :::

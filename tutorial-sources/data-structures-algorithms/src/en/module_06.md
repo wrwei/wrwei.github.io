@@ -14,7 +14,7 @@ goals:
 
 Each talk $i$ uses the half-open interval $[s_i,f_i)$ with $s_i<f_i$ and has value $w_i$. You may attend disjoint intervals and leaving exactly at the next start is allowed. If the goal is to attend as many talks as possible, replacing the first talk in an optimal schedule with an earliest finisher leaves the rest feasible. Applying this exchange repeatedly justifies a greedy algorithm.
 
-Let A run from 0 to 2 for value 3, B from 1 to 4 for 9 and C from 2 to 4 for 4. Taking A forces us to give up B. Even adding C gives only 7. The replacement kept the number of later slots but lost value.
+Let A run from 0 to 2 for value 3, B from 1 to 4 for 9 and C from 2 to 4 for 4. Taking A forces us to give up B. Even adding C gives only 7. The exchange leaves room for C, but its value does not make up for losing B.
 
 ## Partition feasible schedules {#split}
 
@@ -54,7 +54,7 @@ assert best[-1] == 14
 
 ## Reading the table backwards {#recover}
 
-The right-hand insertion point counts finishes equal to the start. The predecessor counts are 0, 0, 1 and 3. At D, 14 beats 9, so select D and jump to 3. The prefix ending in C has the same value as the one ending in B, so skip C. We reach B and take it. On a tie the code prefers omission. It promises one optimal answer.
+The upper index in `bisect_right(ends, s, 0, i-1)` is exclusive. This limits the search to the $i-1$ earlier talks and counts every finish at or before the start, including ties. The predecessor counts are 0, 0, 1 and 3. At D, 14 beats 9, so select D and jump to 3. The prefix ending in C has the same value as the one ending in B, so skip C. We reach B and take it. On a tie the code prefers omission. It promises one optimal answer.
 
 Sorting and all the binary searches take $O(n\log(n+1))$ time for $n$ talks. Reconstruction takes $O(n)$ time. The stored tables require linear space.
 
@@ -73,7 +73,7 @@ same(max(3+7,9)+5,15)
 :::: exercise Closed endpoints {#ex-6-2} ★★
 How should the search change if touching intervals conflict?
 ::: solution nocheck
-Count only finishes strictly before the start. Use `bisect_left` with the same search bounds. Now A and C conflict and D conflicts with B.
+Count only finishes strictly before the start. Use `bisect_left` with the same search bounds. Now A and C conflict and D conflicts with both B and C.
 :::
 ::::
 
@@ -87,7 +87,7 @@ Follow both branches whenever both equal the current best. Here B and A with C t
 ## Check yourself {#quiz}
 
 ```quiz
-? Which prefix can precede C?
+? What is the length of the longest compatible prefix for C?
 - [ ] 0
 - [ ] 2
 - [x] 1

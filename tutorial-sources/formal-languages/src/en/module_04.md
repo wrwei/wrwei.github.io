@@ -1,6 +1,6 @@
 ---
 title: Context-free grammars and ambiguity
-lead: A printer can emit balanced brackets by expanding a single placeholder. Can its output reveal exactly which decisions it made?
+lead: A printer can emit balanced brackets by expanding a single placeholder. Can its output reveal the structure of its derivation?
 part: 2
 minutes: 55
 needs: Recursive definitions, induction and finite words
@@ -12,9 +12,9 @@ goals:
 
 ## Replacing one placeholder {#grammar}
 
-A **context-free grammar** has terminals, nonterminals, a start nonterminal and finitely many productions $A\to\alpha$. The single nonterminal $A$ may be replaced anywhere by the string $\alpha$ of terminals and nonterminals, possibly empty. The language consists of terminal words derivable in finitely many steps from the start.
+A **context-free grammar** has disjoint finite sets of terminals and nonterminals, a start nonterminal and finitely many productions $A\to\alpha$. The single nonterminal $A$ may be replaced anywhere by the string $\alpha$ of terminals and nonterminals, possibly empty. The language consists of terminal words derivable in finitely many steps from the start.
 
-Use the start symbol $S$ and rules $S\to (S)S$ or $S\to\varepsilon$. One leftmost derivation is $S\Rightarrow(S)S\Rightarrow()S\Rightarrow()(S)S\Rightarrow()()S\Rightarrow()()$. A **parse tree** records which rule expanded each node. Expanding the right child first changes the order of steps but may produce the same tree.
+Use the start symbol $S$ and rules $S\to (S)S$ or $S\to\varepsilon$. One leftmost derivation is $S\Rightarrow(S)S\Rightarrow()S\Rightarrow()(S)S\Rightarrow()()S\Rightarrow()()$. A **parse tree** records which rule expanded each nonterminal node. Expanding the rightmost $S$ before the inner $S$ changes the order of steps but may produce the same tree.
 
 ## The first return determines the root {#first}
 
@@ -23,7 +23,7 @@ Let depth be opening count minus closing count. A word is balanced when no prefi
 Conversely, a nonempty balanced word must begin with an opening bracket. At the first subsequent return to zero its matching closing bracket splits the word uniquely into $(u)v$. Both $u$ and $v$ are shorter balanced words, so induction on length gives derivations for both and hence for the whole word. Since the split is forced at every recursive call, the tree is unique.
 
 ::: widget name=bracket-depth
-Compare `()()`, `(())` and `())(` at the first three symbols. Which apparent return to zero fails to certify a balanced word?
+Compare `()()`, `(())` and `())(`. Which two return to zero at step 2? Advance to step 3. Which of them can no longer be balanced?
 :::
 
 ## Counting possible shapes {#ambiguity}
@@ -52,7 +52,7 @@ assert sorted(values(3)) == [-5,5]
 ```
 :::
 
-For $n$ operands, the root separates $k$ operands from $n-k$. Pairing every left tree with every right tree counts all trees exactly once. Several shapes may give the same value. Converting to a set before counting would hide ambiguity.
+For $n\ge2$ operands, the root separates $k$ operands from $n-k$. Pairing every left tree with every right tree counts all trees exactly once. Several shapes may give the same value. Converting to a set before counting would count distinct values and lose the multiplicity of the trees.
 
 ## Exercises {#exercises}
 
@@ -98,6 +98,6 @@ Use $E\to E-d$ or $E\to d$. A nontrivial derivation has its root subtraction at 
 ? What does final depth zero alone guarantee?
 - [ ] A unique parse
 - [x] Equal bracket counts
-- [ ] Balanced prefixes
+- [ ] Every prefix has nonnegative depth
 > `)(` has equal counts and a negative first prefix.
 ```

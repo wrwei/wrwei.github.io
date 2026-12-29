@@ -123,7 +123,7 @@ template: formal-methods-zh.html
 <details class="rw-path-check" markdown="1">
 <summary>形式语言与自动机</summary>
 
-1. [多条可能的运行，一个确定的答案](../../../formal-languages/module_01_ZH.html) · 55 分钟
+1. [多条运行路径，一个确定的答案](../../../formal-languages/module_01_ZH.html) · 55 分钟
 2. [正则表达式与自动机的双向转换](../../../formal-languages/module_02_ZH.html) · 55 分钟
 3. [封闭性、最小化与泵引理](../../../formal-languages/module_03_ZH.html) · 60 分钟
 4. [上下文无关文法与二义性](../../../formal-languages/module_04_ZH.html) · 55 分钟
@@ -164,7 +164,7 @@ template: formal-methods-zh.html
 
 1. [从字符到词法单元](../../../compilers/module_01_ZH.html) · 45 分钟
 2. [知道何时停下的语法分析器](../../../compilers/module_02_ZH.html) · 65 分钟
-3. [把每次名字使用关联到声明](../../../compilers/module_03_ZH.html) · 50 分钟
+3. [为每处变量引用找到对应的声明](../../../compilers/module_03_ZH.html) · 50 分钟
 4. [中间代码与控制流](../../../compilers/module_04_ZH.html) · 60 分钟
 5. [在明确的约定下优化](../../../compilers/module_05_ZH.html) · 60 分钟
 6. [选择适合寄存器数量的计算顺序](../../../compilers/module_06_ZH.html) · 65 分钟
@@ -216,7 +216,7 @@ template: formal-methods-zh.html
 
 1. [借的是哪台相机？](../../../databases/module_01_ZH.html) · 45 分钟
 2. [哪些事实应该放在同一张表里？](../../../databases/module_02_ZH.html) · 55 分钟
-3. [统计从未借出的相机](../../../databases/module_03_ZH.html) · 55 分钟
+3. [逐台统计相机的借用次数](../../../databases/module_03_ZH.html) · 55 分钟
 4. [何时扫描更便宜？](../../../databases/module_04_ZH.html) · 55 分钟
 5. [同一条查询的多种连接方法](../../../databases/module_05_ZH.html) · 55 分钟
 6. [两名工作人员与最后一台相机](../../../databases/module_06_ZH.html) · 60 分钟
@@ -230,7 +230,7 @@ template: formal-methods-zh.html
 1. [分组、队列与最后一位](../../../computer-networks/module_01_ZH.html) · 45 分钟
 2. [前缀与转发决策](../../../computer-networks/module_02_ZH.html) · 45 分钟
 3. [穿过交换机与路由器](../../../computer-networks/module_03_ZH.html) · 55 分钟
-4. [最短路由与不一致的地图](../../../computer-networks/module_04_ZH.html) · 55 分钟
+4. [最短路由与不一致的拓扑信息](../../../computer-networks/module_04_ZH.html) · 55 分钟
 5. [在会丢包的链路上实现可靠交付](../../../computer-networks/module_05_ZH.html) · 55 分钟
 6. [窗口、反馈与有效吞吐量](../../../computer-networks/module_06_ZH.html) · 55 分钟
 7. [项目：解释网页加载时间](../../../computer-networks/module_07_ZH.html) · 75 分钟

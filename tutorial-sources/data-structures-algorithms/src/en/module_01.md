@@ -14,15 +14,15 @@ goals:
 
 Record departures as minutes after 09:00. In $[2,5,5,5,9]$ a search for 5 could return any of three indices. A passenger ready at minute 4 also wants the first 5. We want the **lower bound**, the first index $i$ with $a[i]\ge x$, returning the length $n$ if no such index exists.
 
-There are $n+1$ gaps, including the two ends. Every element before the answer is smaller than $x$ and every element from the answer onwards is at least $x$. A nondecreasing list under a total order makes both claims true at one unique gap. The empty list has one gap.
+A list of length $n$ has $n+1$ possible insertion points, or gaps, including the two ends. Every element before the answer is smaller than $x$ and every element from the answer onwards is at least $x$. A nondecreasing list under a total order makes both claims true at one unique gap. The empty list has one gap.
 
 ## Keep only the uncertain slice {#invariant}
 
 Initially `lo = 0` and `hi = n`. All indices below `lo` have already passed the test `a[i] < x`. All indices at or above `hi` have failed it. These statements start out true because both classified regions are empty.
 
-Compare the middle element of the half-open slice $[lo,hi)$. If it is smaller than $x$, sortedness certifies the entire left half through that element. Otherwise it certifies the right half including the middle. At equality keep the middle gap as a possible answer by setting `hi = mid`. Each branch strictly shortens the slice. When the endpoints meet, the invariant gives the contract directly.
+Compare the middle element of the half-open slice $[lo,hi)$. If it is smaller than $x$, sortedness certifies the entire left half through that element. Otherwise it certifies the right half including the middle. At equality keep the gap just before the middle element as a possible answer by setting `hi = mid`. Each branch strictly shortens the slice. When the endpoints meet, the invariant gives the contract directly.
 
-::: compute Check every gap against a linear count
+::: compute Check each result against a linear count
 ```python
 def lower(a, x):
     lo, hi = 0, len(a)
@@ -71,17 +71,19 @@ It returns `(0, [])`. The endpoints already coincide and the sole gap is at zero
 :::: exercise Count exact matches {#ex-1-2} ★★
 Use two calls to count the departures at integer minute 5.
 ::: solution
-Subtract the lower bound of 5 from that of 6. The gaps are 1 and 4. No integer time lies strictly between 5 and 6, so the difference counts exactly three services.
+The first indices for 5 and 6 are 1 and 4 respectively. Subtract the two results to get $4-1=3$ departures. No integer time lies strictly between 5 and 6.
 ```check
-same(sum(x == 5 for x in [2,5,5,5,9]),3)
+from bisect import bisect_left
+times = [2, 5, 5, 5, 9]
+same(bisect_left(times, 6) - bisect_left(times, 5), 3)
 ```
 :::
 ::::
 
 :::: exercise A linked timetable {#ex-1-3} ★★★
-Suppose a singly linked list has known length. Can you retain logarithmically many comparisons and visit only linearly many links?
+Suppose a sorted singly linked list has known length $n$. Can we use $O(\log(n+1))$ comparisons and follow only $O(n)$ links?
 ::: solution nocheck
-Keep a pointer to the first uncertain node and the remaining length. Walk halfway along that suffix to compare. On a left choice keep the pointer, otherwise advance past the middle. The walk lengths plus advances sum to at most $n+n/2+n/4+\cdots=2n$ even though the number of comparisons remains logarithmic.
+Keep a pointer to the first uncertain node and the remaining length. Walk to the middle of that segment to compare. Keep the pointer for the left branch. For the right branch, make the node after the middle the new start and add the number of skipped nodes to a running index. The walk lengths plus advances sum to at most $n+n/2+n/4+\cdots=2n$ even though the number of comparisons remains logarithmic.
 :::
 ::::
 

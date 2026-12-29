@@ -20,9 +20,11 @@ lead: Use the distinction between a resource and a reference to it.
 
 | English | 中文 | Meaning |
 | --- | --- | --- |
+| Page fault | 缺页异常 | Here, an exception raised when a valid page is absent from memory |
 | Page frame | 页框 | Physical storage for one page |
 | TLB | 快表 | Cache of address translations and access information |
 | Working set | 工作集 | Distinct pages referenced in a chosen recent window |
 | File descriptor | 文件描述符 | Integer selecting an entry in a process-local table |
+| Open file description | 打开文件描述 | Object holding a file offset that multiple descriptors may share |
 | Inode | 索引结点 | Record of a file’s metadata and block locations |
 | Redo log | 重做日志 | Durable description of changes sufficient to finish a committed update |

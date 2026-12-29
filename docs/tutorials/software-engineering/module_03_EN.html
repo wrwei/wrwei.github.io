@@ -66,7 +66,7 @@ checks = {
 <div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>original 0 []
 touch 70 [((0, 1), (1, 2))]
 start 105 [((0, 2), (1, 2))]</code></pre></div>
-<p>The second <strong>mutant</strong> treats touching as overlap. The third ignores a request that begins earlier and overlaps later. A test <strong>kills</strong> a mutant when it fails on that variant and passes on the original. Record a concrete witness for every killed mutant, then add small cases to your fast suite.</p>
+<p>The two <strong>mutants</strong> fail in different ways. <code>touch</code> treats adjacent intervals as overlapping. <code>start</code> misses a request that starts before the existing booking and extends into it. A test <strong>kills</strong> a mutant when it fails on that variant and passes on the original. Record a concrete witness for every killed mutant, then add small cases to your fast suite.</p>
 </div>
 <div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="overlap-oracle"></div><div class="widget-caption">
 <p>Move one interval past the fixed booking. Can you produce a false positive for the touching mutant and a false negative for the start-only mutant?</p>

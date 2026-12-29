@@ -11,13 +11,13 @@
   <a class="crumb" href="index_ZH.html">分布式系统</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
   <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>服务执行了两次吗？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪个事件可能影响了这件事？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>要等几个副本响应？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>新领导者能另选座位吗？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>两项预订必须一起生效<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>副本能否不靠领导者合并？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：断网时卖出最后一张票<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">分布式系统速查表</a><a href="glossary_ZH.html">分布式系统术语表</a><a href="mistakes_ZH.html">分布式系统常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
-  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#silence"><span class="num">1</span><span class="side-t">超时观察到了什么？</span></a><a href="#identity"><span class="num">2</span><span class="side-t">区分尝试与意图</span></a><a href="#retry"><span class="num">3</span><span class="side-t">重启后必须保留什么？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#silence"><span class="num">1</span><span class="side-t">超时能说明什么？</span></a><a href="#identity"><span class="num">2</span><span class="side-t">区分尝试与意图</span></a><a href="#retry"><span class="num">3</span><span class="side-t">重启后必须保留什么？</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">分布式系统速查表</a><a href="glossary_ZH.html">分布式系统术语表</a><a href="mistakes_ZH.html">分布式系统常见错误</a><a href="distributed-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">分布式系统 · 事件与观测</div>
   <h1 class="module-title"><span class="title-n">模块 1</span>服务执行了两次吗？</h1>
   <p class="module-lead">预约已成功，响应却丢了。判断客户端能知道什么，以及怎样让重试返回原来的回执。</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 计算机科学基础模块 11–12 中的请求、响应与事务</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分调用失败与响应缺失</li><li>构造客户端无法区分的历史</li><li>说明持久去重需要哪些条件</li></ul></section>
   <div class="content"><span class="section-anchor" id="silence"></span>
-<div class="section-header"><span class="section-num">1</span><h2>超时观察到了什么？</h2></div>
+<div class="section-header"><span class="section-num">1</span><h2>超时能说明什么？</h2></div>
 <p>客户端请求两个座位，等待五秒后停止等待。客户端、服务与网络可以独立出故障。消息可能延迟、丢失、乱序或重复。进程崩溃后停机，重启时失去易失内存中的内容，稳定存储则保留。各组件运行时遵守程序。模型不考虑任意恶意行为。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -43,12 +43,14 @@
 <p>两种情况下客户端的局部历史相同。仅据此作出的确定性决定必然相同，因而不可能在两种情况下都正确判定成败。这是<strong>不可区分性论证</strong>。超时说明没有及时收到证据。原请求若只是慢，甚至可能在重试后才执行。</p>
 <span class="section-anchor" id="identity"></span>
 <div class="section-header"><span class="section-num">2</span><h2>区分尝试与意图</h2></div>
-<p>每次逻辑预约都有唯一标识。重试沿用同一标识和相同内容。即使仍是两个座位，新预约也要用新标识。<strong>幂等</strong>状态变换 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span> 满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">f(f(s))=f(s)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>减二不幂等。若查标识、更新和写回执构成一次持久的原子变换，仅首次出现时执行效果就能使组合操作幂等。</p>
+<p>每次逻辑预约都有唯一标识。重试沿用同一标识和相同内容。即使仍是两个座位，新预约也要用新标识。<strong>幂等</strong>状态变换 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span> 满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">f(f(s))=f(s)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>减二不幂等。服务可以在同一个持久事务内核对标识、更新余票数并保存回执，使预约操作具有幂等性。并发使用同一标识的请求必须串行处理。这样，重试时若内容相同，就可以返回已保存的回执。</p>
 <span class="section-anchor" id="retry"></span>
 <div class="section-header"><span class="section-num">3</span><h2>重启后必须保留什么？</h2></div>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">重放重复与冲突请求</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def book(state, key, seats):
     free, replies = state
+    if type(seats) is not int:
+        return state, 'refused'
     if key in replies:
         original, answer = replies[key]
         return state, answer if seats == original else 'conflict'
@@ -63,6 +65,8 @@ for k,n in [('A',2), ('A',2), ('A',3), ('B',2)]:
     print(k, receipt, state[0])
 assert state[0] == 2">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">book</span>(state, key, seats):
     free, replies = state
+    <span class="py-kw">if</span> <span class="py-bi">type</span>(seats) <span class="py-kw">is</span> <span class="py-kw">not</span> int:
+        <span class="py-kw">return</span> state, <span class="py-str">'refused'</span>
     <span class="py-kw">if</span> key <span class="py-kw">in</span> replies:
         original, answer = replies[key]
         <span class="py-kw">return</span> state, answer <span class="py-kw">if</span> seats == original <span class="py-kw">else</span> <span class="py-str">'conflict'</span>
@@ -80,7 +84,7 @@ state = (<span class="py-num">6</span>, {})
 A ticket-1 4
 A conflict 4
 B ticket-2 2</code></pre></div>
-<p>这里 <code>book</code> 返回的新状态表示一次提交的快照。只记录成功的预约，拒绝的请求日后可能重新考虑。若约定连拒绝都要重放，也应保存拒绝结果。在数据库中要强制标识唯一，并把所有持久更新放在同一事务内。若消息可能永久丢失，这并不保证最终送达。</p>
+<p><code>book</code> 的第一个返回值是由余票数和回执表组成的新状态。模型把保存这个二元组视为一次持久的原子操作。第二个返回值是给客户端的响应。这里只记录成功的预约。被拒绝的请求会在重试时重新判断。本例的余票数只减不增，所以被拒绝后原样重试仍会被拒绝。若约定连拒绝都要重放，也应保存拒绝结果。在数据库中要强制标识唯一，并把所有持久更新放在同一事务内。若消息可能永久丢失，这并不保证最终送达。</p>
 </div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
@@ -91,9 +95,9 @@ B ticket-2 2</code></pre></div>
 </div></details>
 </div>
 <div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">遗忘过早</span></div>
-<p>服务一天后遗忘标识。延迟无上限的信道会导致重复扣减吗？</p>
+<p>服务只保留一天的请求标识。迟到的重复消息可能导致同一请求被扣两次余票吗？</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>会。让副本在过期后送达即可。安全清理需要额外信息，例如持久保存序号下界，拒绝更旧的序号。</p>
+<p>会。只要余票充足，让重复消息在标识过期后送达即可。安全清理需要额外信息，例如持久保存序号下界，拒绝更旧的序号。</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">拆开写入</span></div>
@@ -106,8 +110,8 @@ B ticket-2 2</code></pre></div>
 <div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>沉默说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">服务崩溃了。</button></li><li><button type="button" class="quiz-opt" data-i="1">没有及时收到响应。</button></li><li><button type="button" class="quiz-opt" data-i="2">请求从未执行。</button></li></ol><div class="quiz-expl" hidden>两种历史都没有及时响应。</div></div>
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>第二次有意发起的预约应该用什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">新标识</button></li><li><button type="button" class="quiz-opt" data-i="1">原预约的标识</button></li><li><button type="button" class="quiz-opt" data-i="2">不用标识</button></li></ol><div class="quiz-expl" hidden>相同内容可能代表不同意图。</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>标识 A 改为三个座位会怎样？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">多分配一个</button></li><li><button type="button" class="quiz-opt" data-i="1">多分配三个</button></li><li><button type="button" class="quiz-opt" data-i="2">冲突</button></li></ol><div class="quiz-expl" hidden>保存的请求指定了两个。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>顾客想另办一笔新预约，应该使用什么标识？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">新标识</button></li><li><button type="button" class="quiz-opt" data-i="1">原预约的标识</button></li><li><button type="button" class="quiz-opt" data-i="2">不用标识</button></li></ol><div class="quiz-expl" hidden>相同内容可能代表不同意图。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>已用标识 A 预订两个座位，再用同一标识请求三个座位会怎样？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">多分配一个</button></li><li><button type="button" class="quiz-opt" data-i="1">多分配三个</button></li><li><button type="button" class="quiz-opt" data-i="2">冲突</button></li></ol><div class="quiz-expl" hidden>保存的请求指定了两个。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 </div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">分布式系统</span></a>
   <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">哪个事件可能影响了这件事？</span></a></nav></main></div>

@@ -9,10 +9,10 @@ An unsigned $w$-bit word $u$ ranges from 0 through $2^w-1$. Two’s complement s
 
 ## Time and rate {#cost}
 
-For $I$ instructions at $f$ cycles/s, $T=I\,\mathrm{CPI}/f$. With $k$ one-cycle stages and single issue, an ideal run of $I>0$ instructions takes $I+k-1$ cycles. Add only nonoverlapping lost slots. A fraction $p$ of old time sped up by $s$ gives overall speedup $1/(1-p+p/s)$ if all else is fixed.
+For $I>0$ retired instructions at $f$ cycles/s, $T=I\,\mathrm{CPI}/f$. With $k$ one-cycle stages and single issue, an ideal run of $I>0$ instructions takes $I+k-1$ cycles. Add only nonoverlapping lost slots. A fraction $p$ of old time sped up by $s$ gives overall speedup $1/(1-p+p/s)$ if all else is fixed.
 
-With $W$ operations and $Q>0$ bytes, an arithmetic peak $P$ and bandwidth $B$ impose $W/T\le\min(P,BW/Q)$. Width $v$ needs $\lceil n/v\rceil$ masked groups for $n$ independent elements.
+With $W$ operations and $Q>0$ bytes, an arithmetic peak $P$ and bandwidth $B$ impose $W/T\le\min(P,B\,W/Q)$. At vector width $v$, process $n$ independent elements in $\lceil n/v\rceil$ groups, masking unused lanes in the last group.
 
 ## Data traffic {#cache}
 
-With $S$ sets, $A$ ways and $L$ bytes per line, data capacity is $SAL$. Reconstruct a byte address as $(\mathrm{tag}\cdot S+\mathrm{set})L+\mathrm{offset}$. Average serial probe time is $h+mp$ for hit cost $h$, miss fraction $m$ and additional penalty $p$.
+With $S$ sets, $A$ ways and $L$ bytes per line, data capacity is $SAL$. Reconstruct a byte address as $(\mathrm{tag}\cdot S+\mathrm{set})L+\mathrm{offset}$. Mean access time for serial reads is $h+mp$ for hit cost $h$, miss fraction $m$ and additional penalty $p$.

@@ -7,7 +7,7 @@ lead: Follow a small integer language from source text to executable instruction
 
 Start with `let x = 2 + 3 in x * (x - 1)`. A source interpreter should return 20. So should a machine running the compiled instructions. In between, the name `x` will become a slot, a temporary result or even a known constant. Each form is useful for a different decision.
 
-Bring [Python and tree traversal](../cs/module_07_EN.html). [Programming Language Theory](../programming-languages/index.html) explains scope and evaluation. [Formal Methods Module 14](../formal-methods/module_14_EN.html) proves a stack compiler correct. Here you will also implement a front end, reason about branches, schedule instructions and test the translation across the entire pipeline.
+You will need [Python and tree traversal](../cs/module_07_EN.html). [Programming Language Theory](../programming-languages/index.html) explains scope and evaluation. [Formal Methods Module 14](../formal-methods/module_14_EN.html) proves a stack compiler correct. Here you will also implement a front end, reason about branches, schedule instructions and test the translation across the entire pipeline.
 
 <!-- modules -->
 

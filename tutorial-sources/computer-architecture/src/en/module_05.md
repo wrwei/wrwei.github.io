@@ -25,6 +25,8 @@ With four bytes per block and four one-way sets, addresses 1 and 17 mean blocks 
 ::: compute Keep the most recently used tag at the right
 ```python
 def trace(addresses, ways):
+    if not isinstance(ways, int) or ways not in (1, 2, 4):
+        raise ValueError("The number of ways must divide four")
     sets = [[] for _ in range(4 // ways)]
     result = ''
     for address in addresses:
@@ -49,7 +51,7 @@ assert trace([1, 17]*3, 2) == 'MMHHHH'
 2 MMHHHH MHHHMHHH
 4 MMHHHH MHHHMHHH
 ```
-Removal from the left implements least recently used replacement (LRU) within the selected set. A hit also changes recency. Check the sequential scan by grouping addresses into blocks of four.
+Each H marks a hit and each M a miss. Removing the leftmost tag evicts the least recently used (LRU) block in that set. A hit moves the matching tag to the right end. Check the sequential scan by grouping addresses into blocks of four.
 :::
 
 ::: widget name=cache-pairs
@@ -58,7 +60,7 @@ Change the second byte address while alternating eight reads. When can a direct-
 
 ## Turn misses into cycles {#cost}
 
-If every probe costs $h$ cycles and each miss adds $p$ cycles, $N$ reads with $M$ misses cost $Nh+Mp$. At $h=1,p=12$, six alternating reads of 1 and 17 take 78 cycles in one way and 30 in two. More ways might also increase probe time. Recompute both terms before choosing a design.
+If every probe costs $h$ cycles and each miss adds $p$ cycles, $N$ reads with $M$ misses cost $Nh+Mp$. At $h=1,p=12$, six alternating reads of 1 and 17 take 78 cycles with direct mapping and 30 with two ways. Dividing by six gives mean access times of 13 and 5 cycles. More ways might also increase probe time. Recompute both terms before choosing a design.
 
 ## Exercises {#exercises}
 
@@ -92,7 +94,7 @@ same((78-24)/6,9)
 ## Check yourself {#quiz}
 
 ```quiz
-? What changes when going from byte 0 to byte 1 here?
+? Which address field changes between byte addresses 0 and 1?
 - [ ] Tag
 - [ ] Set
 - [x] Offset

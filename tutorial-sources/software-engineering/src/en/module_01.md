@@ -3,7 +3,7 @@ title: Turn a request into acceptance criteria
 part: 1
 minutes: 50
 needs: Basic Python functions, lists and comparisons
-lead: Two clubs want the same rehearsal room. One finishes at 14 and another starts at 14. Make the booking rule precise enough for both clubs to predict the answer.
+lead: Two clubs want the same rehearsal room. One booking ends at boundary 14 and the next would start there. Make the rule precise enough for both clubs to predict the answer.
 goals:
   - Elicit boundary decisions from a stakeholder request
   - Derive an overlap predicate and a decision table
@@ -14,11 +14,11 @@ goals:
 
 A club organiser asks, “Please stop double bookings.” A caretaker needs time to reset chairs. An organiser wants the next group to start immediately. A user who sees a rejection wants to know whether the request was malformed or another group has priority. Each answer changes what code and tests must do. Ask for examples on which the proposed policies disagree.
 
-Adopt these decisions for our project. We have one room and one planning day divided into 48 numbered half-hour slots. Use integers for boundaries from 0 through 48. A request $(s,e)$ reserves $[s,e)$, covering slots $s$ through $e-1$. The end is exclusive. No reset time is required and accepted requests keep priority. The model works in slot numbers, leaving calendar conversion outside this service.
+Adopt these decisions for our project. We have one room and one planning day divided into 48 half-hour slots numbered 0 through 47. Use integers for boundaries from 0 through 48. A request $(s,e)$ reserves $[s,e)$, covering slots $s$ through $e-1$. The end is exclusive. No reset time is required and accepted requests keep priority. The model works in slot numbers, leaving calendar conversion outside this service.
 
 ## Which response wins? {#decision}
 
-**R1** requires $0\le s<e\le48$ and exact integer inputs. **R2** forbids overlap with any accepted booking. **R3** requires that an acceptance adds one booking and that a refusal changes none. For two valid intervals the intersection begins at the larger start and ends at the smaller end. It contains a slot precisely when
+**R1** requires $0\le s<e\le48$ and exact integer inputs. **R2** forbids overlap with any accepted booking. **R3** requires that an acceptance adds one booking and that a refusal changes none. For a new interval $[s,e)$ and an existing interval $[a,b)$, the earliest possible shared slot is $\max(s,a)$. It must precede both ends. For valid intervals, overlap therefore occurs precisely when
 
 $$
 
@@ -84,7 +84,7 @@ same(min(16,14)-max(8,10),4)
 ::::
 
 :::: exercise Negotiate a reset gap {#ex-1-3} ★★★
-The caretaker now requests one empty slot between bookings. State the revised compatibility rule and two tests that distinguish one slot from two.
+The caretaker now requests one empty slot between bookings. State the revised compatibility rule and two tests that distinguish a one-slot gap from both zero and two.
 ::: solution nocheck
 Require $e+1\le a$ or $b+1\le s$ for each existing interval $[a,b)$. After $[10,14)$ reject $[14,15)$ but accept $[15,16)$. The first rejects a zero-gap policy and the second rejects a two-gap policy. The remaining course uses the original policy.
 :::

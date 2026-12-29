@@ -10,7 +10,7 @@
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">形式语言与自动机</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>多条可能的运行，一个确定的答案<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>正则表达式与自动机的双向转换<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>封闭性、最小化与泵引理<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>上下文无关文法与二义性<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>下推自动机与尚未完成的匹配<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>上下文无关文法的能力边界<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：能解释判定结果的语法分析器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>多条运行路径，一个确定的答案<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>正则表达式与自动机的双向转换<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>封闭性、最小化与泵引理<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>上下文无关文法与二义性<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>下推自动机与尚未完成的匹配<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>上下文无关文法的能力边界<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：能解释判定结果的语法分析器<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
   <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#finite"><span class="num">1</span><span class="side-t">字与机器</span></a><a href="#syntax"><span class="num">2</span><span class="side-t">文法与分析</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="formal-languages-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">形式语言与自动机 · 参考</div>
@@ -30,7 +30,7 @@
 <tr>
 <td>Alphabet</td>
 <td>字母表</td>
-<td>有限的符号集合</td>
+<td>有限非空的符号集合</td>
 </tr>
 <tr>
 <td>Empty word</td>
@@ -55,7 +55,7 @@
 <tr>
 <td>Distinguishing suffix</td>
 <td>区分后缀</td>
-<td>使两状态的最终判定不同的续串</td>
+<td>从两个状态出发读完后，使两者接受判定不同的后缀</td>
 </tr>
 </tbody>
 </table></div>
@@ -98,7 +98,7 @@
 <tr>
 <td>Span</td>
 <td>区间</td>
-<td>两个边界之间的字片段</td>
+<td>两个边界之间的子串</td>
 </tr>
 </tbody>
 </table></div>

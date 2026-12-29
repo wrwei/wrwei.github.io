@@ -36,9 +36,10 @@
             full, asleep = True, False
     return full and asleep
 
-for schedule in ['PCW', 'CPW', 'CWP']:
+orders = ['PCW', 'CPW', 'CWP']
+for schedule in orders:
     print(schedule, trial(schedule))
-assert [s for s in ['PCW', 'CWP'] if trial(s)] == []">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">trial</span>(order):
+assert [s for s in orders if trial(s)] == ['CPW']">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">trial</span>(order):
     full = stale_empty = asleep = <span class="py-kw">False</span>
     <span class="py-kw">for</span> event <span class="py-kw">in</span> order:
         <span class="py-kw">if</span> event == <span class="py-str">'C'</span>:
@@ -49,13 +50,14 @@ assert [s for s in ['PCW', 'CWP'] if trial(s)] == []">Copy</button></div><pre cl
             full, asleep = <span class="py-kw">True</span>, <span class="py-kw">False</span>
     <span class="py-kw">return</span> full <span class="py-kw">and</span> asleep
 
-<span class="py-kw">for</span> schedule <span class="py-kw">in</span> [<span class="py-str">'PCW'</span>, <span class="py-str">'CPW'</span>, <span class="py-str">'CWP'</span>]:
+orders = [<span class="py-str">'PCW'</span>, <span class="py-str">'CPW'</span>, <span class="py-str">'CWP'</span>]
+<span class="py-kw">for</span> schedule <span class="py-kw">in</span> orders:
     <span class="py-bi">print</span>(schedule, <span class="py-fn">trial</span>(schedule))
-<span class="py-kw">assert</span> [s <span class="py-kw">for</span> s <span class="py-kw">in</span> [<span class="py-str">'PCW'</span>, <span class="py-str">'CWP'</span>] <span class="py-kw">if</span> <span class="py-fn">trial</span>(s)] == []</code></pre></div>
+<span class="py-kw">assert</span> [s <span class="py-kw">for</span> s <span class="py-kw">in</span> orders <span class="py-kw">if</span> <span class="py-fn">trial</span>(s)] == [<span class="py-str">'CPW'</span>]</code></pre></div>
 <div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>PCW False
 CPW True
 CWP False</code></pre></div>
-<p>C tests, W acts on the saved test and P produces and wakes. The predicate returned is “work exists and the consumer sleeps”. If P cannot occur between C and W, neither remaining order ends in this state. This enumeration is exhaustive only for these three events.</p>
+<p>C checks the queue, W decides whether to sleep using that saved result, and P adds an item and notifies any waiter. The model stops before any item is removed. The predicate returned is “work exists and the consumer sleeps”. If P cannot occur between C and W, neither remaining order ends in this state. This enumeration is exhaustive only for these three events.</p>
 </div>
 <span class="section-anchor" id="condition"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Preserve the queue invariant</h2></div>
@@ -78,7 +80,7 @@ CWP False</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p>Unlock after the column’s final step and process the item outside the critical section. Another consumer might remove the only item before a woken thread reacquires the mutex. The loop rechecks the real predicate, also covering spontaneous wake-ups. Mutual exclusion and the loop ensure safe removal. Progress still depends on future production, notification and scheduling.</p>
+<p>Unlock after the column’s final step and process the item outside the critical section. Another consumer might remove the only item before a woken thread reacquires the mutex. The loop rechecks the real predicate, also covering spurious wake-ups. Mutual exclusion and the loop ensure safe removal. Progress still depends on future production, notification and scheduling.</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
 <div class="exercise" id="ex-3-1"><div class="ex-label"><span class="ex-num">Exercise 3.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the schedules</span></div>
@@ -96,13 +98,13 @@ CWP False</code></pre></div>
 <div class="exercise" id="ex-3-3"><div class="ex-label"><span class="ex-num">Exercise 3.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Make a bounded buffer</span></div>
 <p>Capacity is three. Add a condition for producers and state a safety invariant and the notifications needed.</p>
 <details class="solution"><summary>Show solution</summary><div class="details-body">
-<p>Maintain <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">z</mi><mi mathvariant="normal">e</mi></mrow><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">0\le \mathrm{size}\le3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8038em;vertical-align:-0.136em;"></span><span class="mord"><span class="mord mathrm">size</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> under one mutex. Producers wait in a loop while full. Consumers wait while empty. Each removal notifies a producer waiting for space and each insertion notifies a consumer waiting for data. The guarded single-step changes preserve both bounds.</p>
+<p>Maintain <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">z</mi><mi mathvariant="normal">e</mi></mrow><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">0\le \mathrm{size}\le3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8038em;vertical-align:-0.136em;"></span><span class="mord"><span class="mord mathrm">size</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> under one mutex. Use separate condition variables for space and data. Producers wait in a loop while full. Consumers wait in a loop while empty. Each removal notifies a producer waiting for space and each insertion notifies a consumer waiting for data. The guarded single-step changes preserve both bounds.</p>
 </div></details>
 </div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What remains true after a notification with no waiter, assuming no removal?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The queue is empty</button></li><li><button type="button" class="quiz-opt" data-i="1">The item is in the queue</button></li><li><button type="button" class="quiz-opt" data-i="2">A wake-up is stored</button></li></ol><div class="quiz-expl" hidden>The data persists even if the event is lost.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>A producer appends an item and notifies with no waiter. If nothing is removed, what remains true?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The queue is empty</button></li><li><button type="button" class="quiz-opt" data-i="1">The item is in the queue</button></li><li><button type="button" class="quiz-opt" data-i="2">A wake-up is stored</button></li></ol><div class="quiz-expl" hidden>The data persists even if the event is lost.</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What must be checked after reacquiring the mutex?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The queue predicate</button></li><li><button type="button" class="quiz-opt" data-i="1">Core count</button></li><li><button type="button" class="quiz-opt" data-i="2">How long the producer ran</button></li></ol><div class="quiz-expl" hidden>Another thread can change the state before lock acquisition.</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What follows from guarding every removal by nonemptiness under one lock?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">No consumer ever waits</button></li><li><button type="button" class="quiz-opt" data-i="1">No removal from an empty queue</button></li><li><button type="button" class="quiz-opt" data-i="2">Every thread runs soon</button></li></ol><div class="quiz-expl" hidden>Safety leaves scheduling open.</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>

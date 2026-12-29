@@ -12,7 +12,7 @@ goals:
 
 ## Specify a sequential object first {#contract}
 
-Use an initially empty FIFO queue. `put(v)` appends an integer and returns success. `poll()` removes and returns the first value, or returns `None` without changing an empty queue. Unlike [the blocking take](module_03_EN.html#shutdown), poll can report an empty open queue. Record every invocation, response and result. Here all calls complete, and event numbers give their exact order.
+Use an initially empty FIFO queue. `put(v)` appends an integer and returns success. `poll()` removes and returns the first value, or returns `None` without changing an empty queue. Unlike [the blocking take](module_03_EN.html#shutdown), poll can report an empty open queue. Record every invocation, response and result. Here all calls complete, each thread makes at most one call at a time, and event numbers give the exact order of invocations and responses.
 
 A history is **linearizable** if its operations can be arranged into a legal sequential history preserving each result, with A before B whenever A returned before B began. Intuitively each call takes effect at one instant between invocation and response. Overlapping calls have no such real-time edge between them, although their results can still constrain their order.
 
@@ -61,7 +61,7 @@ In a single-mutex implementation, choose the append, the removal or the empty ob
 :::: exercise Real-time edges {#ex-4-1} ★
 Which edge would disappear if C began before B returned and still ended after B began?
 ::: solution nocheck
-B before C. The calls would overlap. Other return values might still require B to take effect first.
+B before C. The calls would overlap. If C returns 9, B must still take effect before C because only B inserts 9.
 :::
 ::::
 
@@ -78,7 +78,7 @@ same(len([p for p in ['ABC','BAC','BCA'] if p[0]=='B']),2)
 :::: exercise One check, two removals {#ex-4-3} ★★★
 Two polls overlap on a queue containing only 4. Both return 4 and no other operation runs. Could either order work?
 ::: solution nocheck
-No. Whichever poll is first consumes the sole 4. The second must return empty. A shared observation made outside a protected removal can conceal this fault.
+No. Whichever poll is first consumes the sole 4. The second must return empty. A faulty implementation might read the front value outside the lock and return that stale value even after another caller removes it.
 :::
 ::::
 

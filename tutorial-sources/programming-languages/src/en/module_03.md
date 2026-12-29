@@ -16,7 +16,7 @@ Write $e\to e'$ for **one** evaluation step. Values are integer literals and lam
 
 In left-to-right **call by value**, step the function position until it is a value, then the argument until it too is a value. Only then may a lambda take its argument. In **call by name**, step the function position and pass the argument expression directly to the lambda. Both strategies evaluate addition from left to right, demanding integers on both sides.
 
-## Count the substitutions {#duplicate}
+## Count the steps {#duplicate}
 
 ::: example Double a computation nocheck
 For $(\lambda x.x+x)\,(1+2)$, call by value gives $(\lambda x.x+x)\,3\to3+3\to6$ after the first step. Call by name gives $(1+2)+(1+2)\to3+(1+2)\to3+3\to6$ after its first step. Count the initial step as well. The totals are three and four.
@@ -70,7 +70,7 @@ A **stuck** expression has no step and is not a value. For example $2\,3$ is stu
 ## Exercises {#exercises}
 
 :::: exercise One step {#ex-3-1} ★
-Reduce $(\lambda t.1)\,(2+4)$ once under each strategy.
+Reduce $(\lambda t.1)\,(2+4)$ once under call by value and call by name.
 ::: solution nocheck
 By value the next term is $(\lambda t.1)\,6$. By name it is 1 since the body has no use of $t$.
 :::
@@ -84,7 +84,7 @@ The first is a value because evaluation stops at a lambda. The second is stuck. 
 ::::
 
 :::: exercise A family of costs {#ex-3-3} ★★★
-An argument takes five additions. A body adds three copies of its parameter together with two further additions. Count additions and beta steps under each of the first two strategies.
+An argument evaluates to an integer in exactly five addition steps. A body adds three copies of its parameter together with two further additions. Count additions and beta steps under each of the first two strategies.
 ::: solution
 By value the cost is $5+1+2=8$. By name each copy needs five additions, so the cost is $1+3\cdot5+2=18$. Both counts assume the argument goes straight to an integer using only those additions.
 ```check

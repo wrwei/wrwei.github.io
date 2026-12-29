@@ -10,7 +10,7 @@
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">计算机网络</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>分组、队列与最后一位<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>前缀与转发决策<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>穿过交换机与路由器<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>最短路由与不一致的地图<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在会丢包的链路上实现可靠交付<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>窗口、反馈与有效吞吐量<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：解释网页加载时间<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>分组、队列与最后一位<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>前缀与转发决策<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>穿过交换机与路由器<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>最短路由与不一致的拓扑信息<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在会丢包的链路上实现可靠交付<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>窗口、反馈与有效吞吐量<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：解释网页加载时间<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
   <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#forward"><span class="num">1</span><span class="side-t">帧与路由</span></a><a href="#delivery"><span class="num">2</span><span class="side-t">传输与应用</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computer-networks-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">计算机网络 · 参考</div>
@@ -86,6 +86,16 @@
 <td>再次发送同一批待确认数据</td>
 </tr>
 <tr>
+<td>Flow control</td>
+<td>流量控制</td>
+<td>限制在途数据量以保护接收方缓冲区</td>
+</tr>
+<tr>
+<td>Congestion control</td>
+<td>拥塞控制</td>
+<td>调节发送速率或窗口，缓解路径上的拥塞</td>
+</tr>
+<tr>
 <td>Window</td>
 <td>窗口</td>
 <td>允许尚未确认的数据量上限</td>
@@ -102,8 +112,8 @@
 </tr>
 <tr>
 <td>Validator</td>
-<td>验证标识</td>
-<td>用于判断能否重用已存表示的信息</td>
+<td>缓存验证器</td>
+<td>用于判断能否重用已缓存的资源表示的信息，如实体标签</td>
 </tr>
 </tbody>
 </table></div>

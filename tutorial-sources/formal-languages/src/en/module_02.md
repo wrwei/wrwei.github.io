@@ -12,15 +12,15 @@ goals:
 
 ## Build languages from words {#operations}
 
-In the mathematical syntax, $\varnothing$ denotes no words, $\varepsilon$ denotes just the empty word and $a$ denotes the one-letter word $a$. For expressions $R,S$, the alternative $R+S$ takes the union, $RS$ joins one word of each in order, and $R^*$ permits any finite number of repetitions including zero. Star binds most tightly, then concatenation, then union. We require a match of the entire word.
+In the mathematical syntax, $\varnothing$ denotes no words, $\varepsilon$ denotes the language $\{\varepsilon\}$ and $a$ denotes the language $\{a\}$ containing just the one-letter word $a$. For expressions $R,S$, the alternative $R+S$ takes the union, $RS$ joins one word of each in order, and $R^*$ concatenates any finite sequence of words from $R$, allowing different words at each repetition and zero repetitions. Star binds most tightly, then concatenation, then union. We require a match of the entire word.
 
-Start with $0^*(10^*10^*)^*$. Each repetition contributes exactly two ones. Conversely, pair consecutive ones from the left in a word with even parity. Read all initial zeros first, then read each pair with its intervening and following zeros. This decomposition proves both directions.
+Start with $0^*(1\,0^*1\,0^*)^*$. Each repetition of the parenthesised block contributes exactly two ones. Conversely, pair consecutive ones from the left in a word with even parity. Read all initial zeros first, then read each pair with its intervening and following zeros. This decomposition proves both directions.
 
 ## Compile an expression {#fragments}
 
 Build a fragment with a fresh entry and exit. For an atom use one labelled edge, or no edge for $\varnothing$. For union, fork silently from a new entry to either fragment and join their exits silently to a new exit. For concatenation, join the first exit to the second entry silently. For star, add a bypass for zero copies and a silent return from the old exit to its entry, with silent links in and out of the fragment.
 
-Use disjoint copies of the fragments. Every finite path through the star then splits into a finite sequence of complete traversals. This is the induction step showing that every such expression denotes a regular language.
+Use disjoint copies of the fragments. Each path from entry to exit in a star fragment splits into a finite sequence of complete traversals of the inner fragment. Conversely, any such sequence can be joined by the silent links. This is the induction step showing that every such expression denotes a regular language.
 
 ::: compute Compare a whole-word match with a parity test
 ```python
@@ -54,7 +54,7 @@ $$
 
 A segment either avoids $k$ or enters it, loops there zero or more times and leaves. Splitting at remaining states proves that the new labels capture exactly the permitted segments. After all internal states disappear, read the start-to-exit label. This proves the converse.
 
-For parity, E and O track even and odd counts. Both loop on 0 and switch on 1. E starts and accepts. Eliminating O changes E’s loop to $0+10^*1$. Eliminating E gives $(0+10^*1)^*$, another spelling of the opening language.
+For parity, E and O track even and odd counts. Both loop on 0 and switch on 1. E starts and accepts. Eliminating O changes E’s loop to $0+1\,0^*1$. Eliminating E gives $(0+1\,0^*1)^*$, another spelling of the opening language.
 
 ## Exercises {#exercises}
 
@@ -66,9 +66,9 @@ Only $\varepsilon$. Zero factors always work, and a first factor cannot be chose
 ::::
 
 :::: exercise Testing budget {#ex-2-2} ★★
-How many comparisons did the assertion make?
+How many words does the assertion check?
 ::: solution
-There are $2^j$ choices at length $j$. Summing from 0 to 9 gives 1023 words. A longer counterexample would still escape this test alone.
+There are $2^j$ choices at length $j$. Summing from $j=0$ to $9$ gives 1023 words. A longer counterexample would still escape this test alone.
 ```check
 same(sum(2**j for j in range(10)),1023)
 ```

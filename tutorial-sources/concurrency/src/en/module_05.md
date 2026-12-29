@@ -14,7 +14,7 @@ goals:
 
 A strong **compare-and-swap** operation `CAS(x, expected, desired)` atomically compares the current value of location $x$ with the expected value. On equality it stores the desired value and succeeds. Otherwise it leaves $x$ alone and fails. Assume sequential consistency, atomic reads, an unbounded counter and no operations except increments. The atomic primitive is part of the model. Writing an ordinary comparison and assignment as two statements would split it.
 
-A worker reads $v$, prepares $v+1$ and tries `CAS(x,v,v+1)`. Failure discards the proposal and starts a new read. At success the counter held exactly $v$ immediately before the update. Choose this instant as the linearisation point. No failed attempt changes the counter, so induction on successful attempts recovers the exact number of increments from an initial zero.
+A worker reads $v$, prepares $v+1$ and tries `CAS(x,v,v+1)`. Failure discards the proposal and starts a new read. A successful CAS changes the counter from exactly $v$ to $v+1$. The atomic update is the linearisation point. No failed attempt changes the counter, so induction on successful attempts recovers the exact number of increments from an initial zero.
 
 ## Make the delays explicit {#schedule}
 
@@ -50,7 +50,7 @@ The simulation has no real threads. Each letter is either a read or one indivisi
 
 ## Who actually finishes? {#progress}
 
-With finitely many workers, finite local steps and a nonblocking atomic primitive, an infinite sequence of failed attempts requires infinitely many successes by others. Each fresh observation invalidated before its CAS witnesses an intervening update. Thus the loop gives **lock-free** system-wide progress. It need not be **wait-free**, which would require every participating call to finish in finitely many of its own steps regardless of interference. Another gate can always slip in between A’s read and attempt.
+Assume finitely many workers and a bounded number of local steps per attempt, including the read and the strong CAS. If retries continue forever, some worker fails infinitely often. Each of its failed attempts requires a successful update by another worker between that read and that CAS. Those intervals are disjoint for this worker, so the other workers must collectively succeed infinitely often. Thus the loop gives **lock-free** system-wide progress. It need not be **wait-free**, which would require every participating call to finish in finitely many of its own steps regardless of interference. Another gate can always slip in between A’s read and attempt.
 
 ::: pitfall
 Equality says little about history. If resetting is allowed, A can see 0, miss a change to 1 and back to 0, then succeed. This **ABA problem** matters when a proposal depends on the identity or history behind a repeated value. A counter increment alone may still be correct at that instant. Publishing other shared data also needs the ordering guarantees of the chosen language. The single-location argument gives no such guarantee.
@@ -61,7 +61,7 @@ Equality says little about history. If resetting is allowed, A can see 0, miss a
 :::: exercise Count the cost {#ex-5-1} ★
 How many reads and CAS attempts occur in the schedule?
 ::: solution
-A reads twice and attempts twice, B once each. Six steps buy two completed increments.
+A reads twice and attempts twice, B once each. Six steps complete two increments.
 ```check
 same(2*(2+1),6)
 ```
@@ -92,13 +92,13 @@ If the version never repeats during any outstanding attempt, equal pairs exclude
 > Only a matching comparison writes.
 
 ? Who can starve in this loop?
-- [ ] Every gate despite endless successful commits by them all
+- [ ] All gates while they collectively keep taking steps forever
 - [x] A repeatedly overtaken gate
 - [ ] A lone gate with no interference
-> Global progress allows individual delays.
+> Infinitely many attempts imply infinitely many successes overall. A particular gate can still lose every race.
 
 ? Which assumption prevents a return to zero here?
-- [x] Unbounded increments only
+- [x] An unbounded counter that only increases
 - [ ] Two workers
 - [ ] Atomic reads alone
 > The sequence strictly increases on each success.

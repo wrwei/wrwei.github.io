@@ -1,6 +1,6 @@
 ---
 title: AVL trees and rank queries
-lead: Maintain a live leaderboard. After each insertion find the median without sorting again.
+lead: Maintain a live leaderboard of distinct scores. Find the middle score after each update, choosing the lower of the two middle scores when necessary.
 part: 1
 minutes: 65
 needs: Recursive functions and binary search trees
@@ -14,15 +14,15 @@ goals:
 
 In a binary search tree with distinct keys, every key on the left is smaller than the root and every key on the right is larger. Recursively require the same of both subtrees. Inserting ascending keys into an ordinary empty search tree produces a chain. A later search can visit every node.
 
-Give an empty tree height 0 and a node height one plus the larger child height. An **AVL tree** keeps the child heights within one at every node. The fewest nodes at height $h\ge2$ satisfy $N(h)=1+N(h-1)+N(h-2)$, because one child must reach height $h-1$ and the other must reach at least $h-2$. Minimum examples for the two heights can be joined with suitably ordered keys. With $N(0)=0,N(1)=1$, we have $N(h)+1\ge2(N(h-2)+1)$. Thus height grows at most logarithmically in the number of nodes.
+Give an empty tree height 0 and a node height one plus the larger child height. An **AVL tree** keeps the child heights within one at every node. The fewest nodes at height $h\ge2$ satisfy $N(h)=1+N(h-1)+N(h-2)$, because one child must reach height $h-1$ and the other must reach at least $h-2$. Minimum examples for the two heights can be joined with suitably ordered keys. With $N(0)=0,N(1)=1$, we have $N(h)+1\ge2(N(h-2)+1)$. Applying this inequality every two levels gives $n+1\ge 2^{\lfloor h/2\rfloor}$ for a tree with $n$ nodes. Thus height grows at most logarithmically in $n$.
 
 ## Repair the first imbalance {#rotate}
 
 After inserting 30, 10, 20, the root leans left while its left child leans right. Rotate the child left, then the root right. The new root 20 has children 10 and 30. A single right rotation promotes a left child $x$ over its parent $y$, transferring the right subtree of $x$ to the left of $y$. Those transferred keys lie strictly between $x$ and $y$, so the inorder sequence survives.
 
-Here is the height check for insertion. Suppose $y$ is the first unbalanced ancestor on our way back up. Its right subtree still has height $h$ while its left child $x$ has grown from $h+1$ to $h+2$. If the growth was on the outside, the two children of $x$ now have heights $h+1$ and $h$. Rotating $y$ right leaves $y$ with two children of height $h$ and $x$ with two children of height $h+1$.
+Here is the height check for insertion. Suppose $y$ is the first unbalanced ancestor on our way back up. Its right subtree still has height $h$ while its left child $x$ has grown from $h+1$ to $h+2$. If the growth was on the outside (left of $x$), the two children of $x$ now have heights $h+1$ and $h$. Rotating $y$ right leaves $y$ with two children of height $h$ and $x$ with two children of height $h+1$.
 
-If growth was on the inside, the right child of $x$ now has height $h+1$ and its own two subtrees differ in height by at most one. Rotating left then right promotes that inner child. Both demoted nodes have one subtree of height $h$ and one taken from the inner child, of height $h$ or $h-1$. Thus both have height $h+1$. Either repair restores the original subtree height $h+2$, so no higher ancestor becomes unbalanced. Mirror the argument for growth on the right.
+If growth was on the inside (right of $x$), the right child of $x$ now has height $h+1$ and its own two subtrees differ in height by at most one. Rotating left then right promotes that inner child. Both demoted nodes have one subtree of height $h$ and one taken from the inner child, of height $h$ or $h-1$. Thus both have height $h+1$. Either repair restores the original subtree height $h+2$, so no higher ancestor becomes unbalanced. Mirror the argument for growth on the right.
 
 The tuples below store key, children, height and size. Rebuild bottom up so that both cached numbers use the new children. Creating new tuples instead of modifying old ones makes this a persistent implementation. Old roots can still be queried. The full traversal in `validate` checks the stored heights, balance and counts after insertion. Its linear cost belongs to the test, separate from the update.
 
@@ -98,7 +98,7 @@ Each line gives the inserted key, root, height and lower median. Duplicate keys 
 
 ## Exercises {#exercises}
 
-:::: exercise Count the sparse trees {#ex-3-1} ★
+:::: exercise Minimum node counts {#ex-3-1} ★
 Find $N(2),N(3),N(4)$.
 ::: solution
 Successive applications of the recurrence give 2, 4 and 7. A tree with six nodes cannot have AVL height four.
@@ -118,7 +118,7 @@ The right child 30 has a left child 20. Rotate 30 right, then 10 left to place 2
 :::: exercise Tied scores {#ex-3-3} ★★★
 Retain every player when scores tie. How can the rank algorithm stay unchanged?
 ::: solution nocheck
-Use lexicographic pairs of score and unique player identifier. A tied group occupies contiguous ranks ordered by identifier. This answers individual rank queries. Counting distinct score values would require different metadata.
+Use lexicographic pairs of score and unique player identifier. A tied group occupies contiguous ranks ordered by identifier. Selection now returns an individual player. To count distinct scores efficiently, we could maintain a second tree of scores alone.
 :::
 ::::
 

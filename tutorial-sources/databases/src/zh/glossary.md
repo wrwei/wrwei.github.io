@@ -7,7 +7,7 @@ lead: 用借用实例理解各个术语。
 
 | English | 中文 | 含义 |
 | --- | --- | --- |
-| Candidate key | 候选键 | 能唯一标识一行的最小列集 |
+| Candidate key | 候选键 | 能唯一标识一行的极小列集 |
 | Foreign key | 外键 | 对其他表或同一张表中的键的引用 |
 | Functional dependency | 函数依赖 | 决定属性相同则依赖属性也相同 |
 | Projection | 投影 | 选择需要的列 |

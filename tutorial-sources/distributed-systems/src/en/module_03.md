@@ -12,7 +12,7 @@ goals:
 
 ## A register with numbered versions {#rules}
 
-Let $N$ fixed replicas store a pair (version, value) initially (0, old). A single writer issues strictly increasing versions and does not overlap its own writes. Replicas persist the highest version received before acknowledging it. A write completes after $W$ distinct acknowledgements. A reader waits for $R$ distinct responses to its current request and selects the greatest version. Each responding replica reports its local state at response time. A **quorum** here means any set reaching the required size.
+Let $N$ fixed replicas store a pair (version, value) initially (0, old). A single writer issues strictly increasing versions and does not overlap its own writes. Replicas persist the highest version received before acknowledging it. A write completes when $W$ different replicas have acknowledged that write. A reader waits for replies to its current request from $R$ different replicas and selects the pair with the greatest version. Here $1\le R,W\le N$. Each responding replica reports its local state at response time. A **quorum** here means any set reaching the required size.
 
 ## Put the reader as far away as possible {#overlap}
 
@@ -48,19 +48,19 @@ Use five replicas and require three acknowledgements per write. Raise the read t
 
 ## A new value followed by an old one {#partial}
 
-Intersection gives a lower bound relative to completed writes. It alone cannot prove [linearizability](../concurrency/module_04_EN.html#contract). Take three replicas A, B, C with $W=R=2$. A new write reaches A alone and stalls. A read from A and B returns new. After that read finishes, a read from B and C returns old. No single instant for the pending write explains both responses. To publish what it saw, a reader in a stronger single-writer register protocol can propagate its maximum back to a write quorum before returning. That extra round also needs a quorum to respond.
+Intersection gives a lower bound relative to completed writes. It alone cannot prove [linearizability](../concurrency/module_04_EN.html#contract). Take three replicas A, B, C with $W=R=2$. A new write reaches A alone and stalls. A read from A and B returns new. After that read finishes, a read from B and C returns old. Ignoring the pending write cannot explain the first result. Placing it before that read cannot explain the second. A stronger single-writer protocol sends the highest (version, value) pair back to the replicas and waits for $W$ distinct acknowledgements before returning. If $W+R>N$, every later read then sees at least that version, at the cost of another round of communication.
 
 ## Exercises {#exercises}
 
 :::: exercise Find a disjoint set {#ex-3-1} ★
-A, B and C hold the new value among A through E. Which pair can miss it?
+Of replicas A through E, only A, B and C hold the new value. Which pair can miss it?
 ::: solution nocheck
 D and E. Their two replies can both be old.
 :::
 ::::
 
 :::: exercise Plan for outages {#ex-3-2} ★★
-For seven replicas tolerate any two missing writers’ acknowledgements and any four missing read replies. Can you force overlap?
+Among seven replicas, a write must tolerate two missing acknowledgements and a read must tolerate four missing replies. Can you guarantee intersection?
 ::: solution
 Yes. Choose $W=5,R=3$. They fit both budgets and sum to eight, forcing at least one common replica.
 ```check

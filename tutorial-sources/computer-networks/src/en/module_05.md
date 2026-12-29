@@ -12,10 +12,10 @@ goals:
 
 ## One outstanding message {#model}
 
-Our sender has a sequence of application messages. It transmits one and waits for an acknowledgement (ACK). On timeout it repeats the pending message. The receiver should deliver the original sequence in order with each occurrence delivered once. Assume endpoints keep their state, and packets can be lost but never corrupted. Each attempt finishes within a fixed interval. At its end each data packet and reply has either arrived or disappeared. No delayed copy survives into a later attempt.
+Our sender has a sequence of application messages. It transmits one and waits for an acknowledgement (ACK). On timeout it repeats the pending message. The receiver should deliver the original sequence in order with each occurrence delivered once. Assume endpoints keep their state. Each packet either arrives intact exactly once or is lost. Each attempt finishes within a fixed interval. At its end each data packet and reply has either arrived or disappeared. No delayed copy survives into a later attempt.
 
 ::: example Equal bytes, different meanings nocheck
-Send X and lose the ACK. A repeated X must be ignored. Now deliver the ACK and suppose the application asks for X again. A byte comparison cannot tell which X to suppress because in either case the receiver observes X followed by X.
+In one run, send X and lose the ACK. A repeated X must be ignored. In another run, the ACK arrives and the application asks for X again. A byte comparison cannot tell which X to suppress because in either case the receiver observes X followed by X.
 :::
 
 ## Alternate only after success {#bit}
@@ -38,6 +38,7 @@ for outcome in ['ack lost', 'ok', 'data lost', 'ok', 'ok']:
             if ack == sent % 2:
                 sent += 1
     assert sent <= len(delivered) <= sent+1
+    assert expected == len(delivered) % 2
     assert delivered == messages[:len(delivered)]
     print(outcome, bit, sent, ''.join(delivered))
 assert delivered == messages and sent == len(messages)
@@ -54,16 +55,16 @@ The variable `sent` counts acknowledged application messages. The second attempt
 
 ## Separate safety from progress {#proof}
 
-Let $s$ count acknowledgements that advance the sender and $r$ count deliveries. Initially $r=s=0$. At every attempt boundary $r$ equals $s$ or $s+1$, and the receiver expects $r\bmod2$. If equal, a surviving transmission delivers exactly the next item. If one ahead, it must be a retry and the bits differ. A surviving ACK then restores equality. A lost data packet changes neither count. These cases prove the invariant and preserve the delivered prefix.
+Let $s$ count acknowledgements that advance the sender and $r$ count deliveries. Initially $r=s=0$. At every attempt boundary $r$ equals $s$ or $s+1$, and the receiver expects $r\bmod2$. When $r=s$, an arriving data packet delivers exactly the next item. When $r=s+1$, the retry carries the opposite bit and adds no delivery. In either case, the receiver is now one item ahead. A returning ACK restores equality, while a lost ACK leaves the receiver ahead by one. A lost data packet changes neither count. These cases prove the invariant and preserve the delivered prefix.
 
 For progress assume retries continue and each pending item eventually has an attempt in which both directions succeed. Without this assumption one lost ACK after another can stall the sender forever. The argument also depends on the lifetime bound. An old bit 0 reappearing after a full alternation could appear fresh.
 
 ## Exercises {#exercises}
 
 :::: exercise Three missing replies {#ex-5-1} ★
-For one message, data arrives on every attempt and only the fourth ACK arrives. Count transmissions and deliveries.
+For one message, data arrives on every attempt and only the fourth ACK arrives. Count data transmissions and application deliveries.
 ::: solution
-There are four transmissions. The first changes the expected bit. The other three are acknowledged duplicates, so there is one delivery.
+There are four data transmissions. Only the first changes the expected bit and delivers the message. The receiver sends an ACK for each duplicate, but only its final ACK reaches the sender.
 ```check
 same(4-3,1)
 ```

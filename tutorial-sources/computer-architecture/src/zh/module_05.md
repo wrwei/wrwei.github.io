@@ -25,6 +25,8 @@ goals:
 ::: compute 把最近使用的标记放在右端
 ```python
 def trace(addresses, ways):
+    if not isinstance(ways, int) or ways not in (1, 2, 4):
+        raise ValueError("The number of ways must divide four")
     sets = [[] for _ in range(4 // ways)]
     result = ''
     for address in addresses:
@@ -49,7 +51,7 @@ assert trace([1, 17]*3, 2) == 'MMHHHH'
 2 MMHHHH MHHHMHHH
 4 MMHHHH MHHHMHHH
 ```
-从左端删除实现组内最近最少使用替换（LRU）。命中也改变使用顺序。把地址按每块四个分组，核对顺序扫描结果。
+H 表示命中，M 表示未命中。删除最左端的标记，就能逐出本组中最久未使用的块，这就是最近最少使用（LRU）替换策略。命中时也要把对应的标记移到最右端。把地址按每块四个分组，核对顺序扫描结果。
 :::
 
 ::: widget name=cache-pairs
@@ -58,7 +60,7 @@ assert trace([1, 17]*3, 2) == 'MMHHHH'
 
 ## 从未命中次数算出周期 {#cost}
 
-若每次查询花 $h$ 个周期，每次未命中再加 $p$ 个周期，则 $N$ 次读取、$M$ 次未命中的总成本为 $Nh+Mp$。取 $h=1,p=12$，交替读取地址 1 和 17 共六次，一路需 78 周期，两路需 30 周期。增加路数也可能延长查询时间。选择设计前应重算两项。
+若每次查询花 $h$ 个周期，每次未命中再加 $p$ 个周期，则 $N$ 次读取、$M$ 次未命中的总成本为 $Nh+Mp$。取 $h=1,p=12$，交替读取地址 1 和 17 共六次，直接映射需 78 个周期，两路组相联需 30 个周期。各除以六，平均访问时间分别为 13 和 5 个周期。增加路数也可能延长查询时间。选择设计前应重算两项。
 
 ## 练习 {#exercises}
 
@@ -92,7 +94,7 @@ same((78-24)/6,9)
 ## 自测 {#quiz}
 
 ```quiz
-? 这里从字节 0 到字节 1 改变了什么？
+? 从字节地址 0 到地址 1，哪个地址字段发生了变化？
 - [ ] 标记
 - [ ] 组号
 - [x] 偏移量

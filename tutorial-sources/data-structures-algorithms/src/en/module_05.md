@@ -14,11 +14,11 @@ goals:
 
 For a connected undirected graph a **spanning tree** joins every vertex and has no cycle. With $n$ vertices it uses $n-1$ edges. Indeed, starting from $n$ isolated components, every added tree edge merges two components and the final count is one. If installation costs are nonnegative, removing a cycle edge cannot raise the total and preserves connectivity. Some cheapest connected network is therefore a tree.
 
-Take a triangle with $AB=2, BC=2, AC=3$. A cheapest tree costs 4, using AB and BC. The fastest paths from A use AB and AC, costing 5 to install. A shorter A–C trip may require a larger installation budget.
+Take a triangle with $AB=2, BC=2, AC=3$. Use these numbers for both installation cost and travel time. A cheapest tree costs 4, using AB and BC. The fastest paths from A use AB and AC, costing 5 to install. A shorter A–C trip may require a larger installation budget.
 
 ## Why the cheapest crossing works {#exchange}
 
-Kruskal’s algorithm scans edges in nondecreasing order, keeping an edge exactly when it joins different components. Suppose some minimum tree contains the edges already kept. Let $e$ be the next accepted edge and $S$ the current component of one endpoint. No cheaper edge crosses from $S$ to its complement. Such an edge would already have merged its endpoints.
+Kruskal’s algorithm scans edges in nondecreasing order, keeping an edge exactly when it joins different components. Suppose some minimum tree contains the edges already kept. Let $e$ be the next accepted edge and $S$ the current component of one endpoint. No cheaper edge crosses from $S$ to its complement. By the time a cheaper edge was processed, its endpoints either already shared a component or were merged by that edge. Components never split.
 
 If the tree omits $e$, adding it creates a cycle. On the old path between its endpoints some edge $f$ crosses this same cut. No previously kept edge does. Remove $f$ to recover a tree containing all choices, with no cost increase. This preserves the induction hypothesis even under ties.
 
@@ -57,7 +57,7 @@ skip AD
 ```
 :::
 
-The scan refuses AC because A and C already share a root. On a disconnected graph the scan returns a minimum spanning forest, and the final assertion for a single tree fails. Sorting $m$ edges and doing two finds per edge costs $O(n+m\log(m+1)+m\log(n+1))$ including initialisation.
+The scan refuses AC because A and C already share a root. On a disconnected graph the scan returns a minimum spanning forest, and the final assertion for a single tree fails. Sorting $m$ edges and doing two finds per edge costs $O(n+m\log(m+1)+m\log(n+1))$ including initialisation, assuming constant-time dictionary operations and comparisons.
 
 ## Exercises {#exercises}
 
@@ -66,20 +66,21 @@ Reduce AD to 1. Find the new tree.
 ::: solution
 AD, AB and BC join all stations without a cycle at cost $1+2+2=5$.
 ```check
-same(sum(sorted([3,2,2,1,4])[:3]),5)
+cost = {'AC':3, 'AB':2, 'BC':2, 'AD':1, 'CD':4}
+same(sum(cost[e] for e in ('AD', 'AB', 'BC')), 5)
 ```
 :::
 ::::
 
 :::: exercise Equal weights {#ex-5-2} ★★
-What if all three triangle edges cost 2?
+Consider just A, B and C. Which trees minimise cost if all three links cost 2?
 ::: solution nocheck
 Any two form a tree of cost 4. A different tie order may change the chosen links without changing the optimum.
 :::
 ::::
 
-:::: exercise A certificate of optimality {#ex-5-3} ★★★
-A proposed tree has a missing edge lighter than the heaviest edge on the tree path between its endpoints. What follows?
+:::: exercise A certificate of non-optimality {#ex-5-3} ★★★
+An edge outside a proposed spanning tree is lighter than the heaviest edge on the tree path between its endpoints. What follows?
 ::: solution nocheck
 Adding the missing edge creates a cycle containing that heavier edge. Deleting the latter yields a strictly cheaper spanning tree. The two edges and the path certify failure.
 :::

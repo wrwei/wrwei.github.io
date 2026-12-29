@@ -10,8 +10,8 @@ lead: Match each guarantee with the question it answers.
 | Atomic step | 原子步骤 | An indivisible transition in the model |
 | Interleaving | 交错执行 | A merge of steps respecting the required order |
 | Mutex | 互斥锁 | A lock with at most one owner at a time |
-| Condition variable | 条件变量 | A way to wait under a mutex for a shared predicate to change |
-| Deadlock | 死锁 | Workers cannot proceed because each needs another blocked worker |
+| Condition variable | 条件变量 | A mechanism for releasing the mutex while waiting and reacquiring it before rechecking the shared state |
+| Deadlock | 死锁 | A set of workers each waiting for an action that only a blocked member of that set can perform |
 | Starvation | 饥饿 | A participant is indefinitely denied progress |
 
 ## Correctness and cost {#reasoning}

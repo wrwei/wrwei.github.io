@@ -1,7 +1,7 @@
 experiment('slice-order', {
   title:t('One core, three jobs','单核与三个作业'),
   controls:[
-    {key:'a',text:t('A service','A 的服务量'),min:1,max:10,initial:6},
+    {key:'a',text:t('CPU time required by A','A 所需的 CPU 时间'),min:1,max:10,initial:6},
     {key:'q',text:t('Quantum','时间片'),min:1,max:8,initial:2}
   ],
   draw({a,q},w){
@@ -32,6 +32,6 @@ experiment('slice-order', {
     return {art,height:158,alt,summary:alt,results:[
       [t('Mean response','平均响应时间'),mean(first),blue],
       [t('Mean turnaround','平均周转时间'),mean(finish),teal],
-      [t('Finish','总工期'),time,ink]]}
+      [t('Makespan','总完成时间'),time,ink]]}
   }
 })

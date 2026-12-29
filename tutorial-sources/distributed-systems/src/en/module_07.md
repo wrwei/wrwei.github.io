@@ -16,12 +16,12 @@ Capacity is one. A and B last exchanged counts at zero. They lose contact. Each 
 
 ## Turn capacity into local rights {#rights}
 
-For $K$ general-admission places, issue disjoint rights. Give A the first $q$ serial numbers and B the remaining $K-q$. Each desk consumes its own serial numbers in order. A logical order belongs to one fixed desk, even on retry. Persist its ID and allocated serial in the same local transaction. Within each desk serialise the check and allocation. No cancellation, reassignment or rollback of acknowledged sales is allowed in this version.
+For $K$ general-admission places, each order requests one ticket. Choose an integer $q$ with $0\le q\le K$ and issue disjoint rights. Give A the first $q$ serial numbers and B the remaining $K-q$. Each desk consumes its own serial numbers in order. A logical order belongs to one fixed desk, even on retry. Persist its ID and allocated serial in the same local transaction. Within each desk serialise the check and allocation. No cancellation, reassignment or rollback of acknowledged sales is allowed in this version.
 
-Let $a,b$ count distinct successful orders. Initially both are zero. A fresh sale at A requires $a<q$ and raises $a$ by one. A retry leaves it unchanged. B obeys the analogous rule. Thus $a+b\le q+(K-q)=K$ throughout any partition. No assumption about delivery speed appears in the proof. The price is local refusal while the other desk has unused tickets.
+Let $a,b$ count distinct successful orders. Initially both are zero. A fresh sale at A requires $a<q$ and raises $a$ by one. Replaying a recorded sale leaves it unchanged. If the first attempt never arrived, a retry can still make the first sale for that order. B obeys the analogous rule. Thus $a+b\le q+(K-q)=K$ throughout any partition. No assumption about delivery speed appears in the proof. The price is local refusal while the other desk has unused tickets.
 
 ::: widget name=ticket-rights
-Keep demand at A above its quota. Can a change in the initial split serve every customer? Find a demand pattern for which no split suffices.
+The experiment has ten places. Start with demand at A above its quota. Can a change in the initial split serve every customer? Find a demand pattern for which no split suffices.
 :::
 
 ## Replay a busy afternoon {#replay}
@@ -39,6 +39,8 @@ def sell(records, key, numbers):
     return {**records, key:ticket}, ticket
 
 def replay(split, requests):
+    if type(split) is not int or not 0 <= split <= 5:
+        raise ValueError('invalid split')
     pools = [range(1,split+1), range(split+1,6)]
     desks, answers = [{}, {}], []
     for i,key in requests:
@@ -53,7 +55,10 @@ events = [(0,'p'), (1,'q'), (0,'r'), (0,'p'), (0,'s')]
 print(replay(2,events))
 for q in range(6):
     for seq in permutations(events):
-        _, count = replay(q,seq)
+        answers, count = replay(q,seq)
+        copies = [reply for event,reply in zip(seq,answers)
+                  if event == (0,'p')]
+        assert copies[0] == copies[1]
         assert count == min(3,q) + min(1,5-q)
 print('all schedules passed')
 ```
@@ -61,7 +66,7 @@ print('all schedules passed')
 ([1, 3, 2, 1, None], 3)
 all schedules passed
 ```
-Desk A issues tickets 1 and 2. Retrying p returns 1 even when the pool is empty because lookup precedes the capacity test. B issues 3. The final request s fails despite two tickets left at B. Reloading a copy models preservation of committed records. It cannot test a storage engine’s crash behaviour.
+The Python example uses five places. Desk A issues tickets 1 and 2. Retrying p returns 1 even when the pool is empty because lookup precedes the capacity test. B issues 3. The final request s fails despite two tickets left at B. The two occurrences of p represent the same order. There are $5!/2!=60$ distinct request sequences. `permutations` tries each twice for each split. Reloading a copy models preservation of committed records. It cannot test a storage engine’s crash behaviour.
 :::
 
 ## Deliver an argument and a test {#submit}
@@ -81,7 +86,7 @@ same(min(3,3)+min(1,2),4)
 ::::
 
 :::: exercise Cross the partition {#ex-7-2} ★★
-Send p to B after losing A’s reply. Which invariant remains true?
+Send p to B after losing A’s reply. Suppose B also accepts it. Which invariant remains true?
 ::: solution nocheck
 The ticket pools remain disjoint and total sales stay bounded. Both desks can issue a ticket for p because B cannot see A’s record. Route each logical order to its original owner or coordinate the decision.
 :::

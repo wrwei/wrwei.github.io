@@ -3,7 +3,7 @@ title: Resolve each use to its declaration
 part: 1
 minutes: 50
 needs: The syntax trees of Module 2 and lexical scope
-lead: A variable can have three different meanings on the same line. Give each declaration its own number before generating code.
+lead: The same name can refer to different declarations on one line. Give each declaration its own number before generating code.
 goals:
   - Implement lexical scope with a symbol table
   - Explain the visibility of a name in its own initializer
@@ -12,9 +12,9 @@ goals:
 
 ## A name table at each point {#scope}
 
-Parsing verifies the shape of `let x = x + 1 in x`. Is the first use of `x` meaningful? Our bindings are **nonrecursive**. A declaration takes effect only in its body. The initializer must use an earlier declaration, if there is one. We reject any unresolved name in a program, even in an unchosen branch.
+Parsing verifies the shape of `let x = x + 1 in x`. Is the first use of `x` meaningful? Our bindings are **nonrecursive**. A declaration takes effect only in the body after `in`. The `x` in the initializer must refer to a visible outer declaration of that name. We reject any unresolved name in a program, even in an unchosen branch.
 
-Use a **symbol table** mapping each visible name to the identity of its nearest declaration. Give a fresh slot to every declaration. During this pass a slot is a logical identifier. A later allocator can assign several slots to the same physical location if their lifetimes permit it.
+Use a **symbol table** mapping each visible name to the slot of its innermost enclosing declaration. Give a fresh slot to every declaration. During this pass a slot is a logical identifier. A later allocator can assign several slots to the same physical location if their lifetimes permit it.
 
 ## A binding inside an operand {#shadow}
 
@@ -63,7 +63,7 @@ else:
 ('let', 0, 7, ('+', ('let', 1, ('+', ('get', 0), 1), ('*', ('get', 1), 2)), ('get', 0)))
 unbound missing
 ```
-The initializer is visited with the old map, even though a fresh slot has already been reserved. The generic last line visits all children, including the two branches of `if`. We are checking the source here. Execution will choose only one branch.
+The initializer is visited with the old map, even though a fresh slot has already been reserved. The final case of `visit` visits all children, including the two branches of `if`. We are checking the source here. Execution will choose only one branch.
 :::
 
 ## Explain why lookup works {#invariant}
@@ -77,7 +77,7 @@ Copying a dictionary of $d$ entries costs work proportional to $d$. With deeply 
 :::: exercise Locate the error {#ex-3-1} ★
 Is `let n = n in 0` valid at the root?
 ::: solution nocheck
-No. The initializer uses `n` before the new binding takes effect. An unused variable in the body cannot rescue the initializer.
+No. The initializer uses `n` before the new binding takes effect. The initializer must be valid even if the body ignores `n`.
 :::
 ::::
 
@@ -92,7 +92,7 @@ same(3*4,12)
 ::::
 
 :::: exercise Account for copies {#ex-3-3} ★★★
-Nest $n$ distinct declarations with literal initializers. How many existing entries are copied in total?
+Nest $n$ declarations with distinct names and literal initializers, starting from an empty table. How many existing entries are copied in total?
 ::: solution nocheck
 The incoming sizes are $0,1,\ldots,n-1$. Each pair of terms equidistant from the ends sums to $n-1$, so the total is $n(n-1)/2$. The $n$ new entries are additional.
 :::

@@ -10,19 +10,19 @@
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">计算机网络</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>分组、队列与最后一位<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>前缀与转发决策<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>穿过交换机与路由器<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>最短路由与不一致的地图<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在会丢包的链路上实现可靠交付<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>窗口、反馈与有效吞吐量<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：解释网页加载时间<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>分组、队列与最后一位<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>前缀与转发决策<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>穿过交换机与路由器<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>最短路由与不一致的拓扑信息<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在会丢包的链路上实现可靠交付<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>窗口、反馈与有效吞吐量<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目：解释网页加载时间<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
   <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#layers"><span class="num">1</span><span class="side-t">三类可重用资源</span></a><a href="#rules"><span class="num">2</span><span class="side-t">规定计时约定</span></a><a href="#simulation"><span class="num">3</span><span class="side-t">分别记录截止时间</span></a><a href="#report"><span class="num">4</span><span class="side-t">检验新鲜度策略</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computer-networks-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">计算机网络 · 速率与应用</div>
   <h1 class="module-title"><span class="title-n">模块 7</span>项目：解释网页加载时间</h1>
-  <p class="module-lead">浏览器五次读取同一网页。有时不发请求，有时只收到简短回复，有时必须传输整页。构造时间线解释原因。</p><div class="hero-chips"><span class="chip chip-time">75 分钟</span><span class="chip chip-needs">开始之前 模块 1 和 6、字典与条件判断</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分名称解析、建立连接与内容传输</li><li>判断副本何时新鲜、何时可通过验证继续使用</li><li>用独立的版本历史检验计时模型</li></ul></section>
+  <p class="module-lead">浏览器五次读取同一网页。有时不发请求，有时只收到简短回复，有时必须传输整页。构造时间线解释原因。</p><div class="hero-chips"><span class="chip chip-time">75 分钟</span><span class="chip chip-needs">开始之前 模块 1 和 6、列表与条件判断</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分名称解析、建立连接与内容传输</li><li>判断副本何时新鲜、何时可通过验证继续使用</li><li>用独立的版本历史检验计时模型</li></ul></section>
   <div class="content"><span class="section-anchor" id="layers"></span>
 <div class="section-header"><span class="section-num">1</span><h2>三类可重用资源</h2></div>
-<p>模拟浏览器向同一源站请求一个对象。<strong>域名系统（DNS）缓存</strong>可在有限时间内记住主机名到地址的映射。持久连接无需重新建立就能服务多次请求。<strong>超文本传输协议（HTTP）缓存</strong>能保存资源表示、过期时刻和源站提供的版本标签。三者的寿命各不相同。即使前两种资源都过期，新鲜的表示仍可从本地提供。</p>
+<p>模拟浏览器反复用 GET 方法向同一源站请求同一个对象。<strong>域名系统（DNS）缓存</strong>可在有限时间内记住主机名到地址的映射。持久连接无需重新建立就能服务多次请求。<strong>超文本传输协议（HTTP）缓存</strong>能保存资源表示、过期时刻和源站提供的版本标签。三者的寿命各不相同。即使前两种资源都过期，新鲜的表示仍可从本地提供。</p>
 <p>若副本已过期，带上其标签发送条件请求，类似于用保存的实体标签发送 <code>If-None-Match</code>。版本匹配时返回 304，允许重用已存的正文。版本不同或缓存为空时返回 200 和完整正文。假设每次版本改变都有新标签，每个对象只有一种表示，且明确允许缓存。</p>
 <span class="section-anchor" id="rules"></span>
 <div class="section-header"><span class="section-num">2</span><h2>规定计时约定</h2></div>
-<p>请求发生在第 0、2、5、12、25 <strong>秒</strong>。时刻 10 前源站提供版本 A，之后提供 B。本次模拟在请求开始时检查所有状态，忽略服务期间的过期，并以相同的开始时刻计算新截止时间。到达截止时刻即过期。网络回复刷新对象五秒、连接六秒。一次 DNS 查询建立有效二十秒的记录。本地命中不延长任何期限。请求之间没有重叠。</p>
+<p>访问发生在第 0、2、5、12、25 <strong>秒</strong>。源站在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&lt;</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">t&lt;10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6542em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span> 时提供版本 A，在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">t\ge10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span> 时提供 B。模拟在每次访问开始时检查所有状态，忽略服务期间的过期，并从此次访问开始时计算新的截止时间。到达截止时刻即过期。网络回复刷新对象五秒、连接六秒。只有新建连接才检查 DNS 缓存。若未命中，查询后建立有效二十秒的记录。本地命中不延长任何期限。请求之间没有重叠。</p>
 <p>DNS 未命中耗时 30 <strong>毫秒</strong>，新建连接 40 毫秒，发送请求并收到响应首部 40 毫秒。以持续 8 Mb/s 传输 12,000 字节正文，再加 12 毫秒。假设各阶段串行、本地工作可忽略、传输窗口足够大。这些成本是本次受控实验的设定，实际浏览器的时序可能不同。</p>
 <div class="box box-example"><div class="box-label">例 7.1<span class="box-title">恰好在五秒时过期</span></div>
 <p>冷启动耗时 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>40</mn><mo>+</mo><mn>40</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>122</mn></mrow><annotation encoding="application/x-tex">30+40+40+12=122</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">122</span></span></span></span> 毫秒。时刻 2 命中的模型成本为零。到 5 时对象需要验证，但连接有效至 6。版本仍相同，因此 304 耗时 40 毫秒，并把连接有效期延至 11。</p>
@@ -30,7 +30,7 @@
 <span class="section-anchor" id="simulation"></span>
 <div class="section-header"><span class="section-num">3</span><h2>分别记录截止时间</h2></div>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">跟踪每次访问的回复与耗时</span></div>
-<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def visits(times, freshness=5):
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def visits(times, freshness=5, body_bytes=12000):
     dns = conn = content = 0
     cached = None
     result = []
@@ -49,7 +49,7 @@
             status = '304'
         else:
             status = '200'
-            ms += 12000*8//8000
+            ms += body_bytes*8/8000
             cached = current
         conn, content = t+6, t+freshness
         result.append((status, cached, ms))
@@ -57,10 +57,14 @@
 
 times = [0, 2, 5, 12, 25]
 rows = visits(times)
-for t, row in zip(times, rows):
-    print(t, *row)
+for t, (status, version, ms) in zip(times, rows):
+    print(t, status, version, f&quot;{ms:g}&quot;)
 assert [v for _, v, _ in rows] == list('AAABB')
-assert sum(ms for _, _, ms in rows) == 364">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">visits</span>(times, freshness=<span class="py-num">5</span>):
+assert sum(ms for _, _, ms in rows) == 364
+assert sum(ms for _, _, ms in visits(times, body_bytes=24000)) == 388
+assert visits([0, 5, 10])[-1] == ('200', 'B', 52)
+assert visits([0, 6])[-1] == ('304', 'A', 80)
+assert visits([0, 20])[-1] == ('200', 'B', 122)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">visits</span>(times, freshness=<span class="py-num">5</span>, body_bytes=<span class="py-num">12000</span>):
     dns = conn = content = <span class="py-num">0</span>
     cached = <span class="py-kw">None</span>
     result = []
@@ -79,7 +83,7 @@ assert sum(ms for _, _, ms in rows) == 364">复制</button></div><pre class="pyc
             status = <span class="py-str">'304'</span>
         <span class="py-kw">else</span>:
             status = <span class="py-str">'200'</span>
-            ms += <span class="py-num">12000</span>*<span class="py-num">8</span>//<span class="py-num">8000</span>
+            ms += body_bytes*<span class="py-num">8</span>/<span class="py-num">8000</span>
             cached = current
         conn, content = t+<span class="py-num">6</span>, t+freshness
         result.<span class="py-fn">append</span>((status, cached, ms))
@@ -87,16 +91,20 @@ assert sum(ms for _, _, ms in rows) == 364">复制</button></div><pre class="pyc
 
 times = [<span class="py-num">0</span>, <span class="py-num">2</span>, <span class="py-num">5</span>, <span class="py-num">12</span>, <span class="py-num">25</span>]
 rows = <span class="py-fn">visits</span>(times)
-<span class="py-kw">for</span> t, row <span class="py-kw">in</span> <span class="py-bi">zip</span>(times, rows):
-    <span class="py-bi">print</span>(t, *row)
+<span class="py-kw">for</span> t, (status, version, ms) <span class="py-kw">in</span> <span class="py-bi">zip</span>(times, rows):
+    <span class="py-bi">print</span>(t, status, version, <span class="py-str">f&quot;{ms:g}&quot;</span>)
 <span class="py-kw">assert</span> [v <span class="py-kw">for</span> _, v, _ <span class="py-kw">in</span> rows] == <span class="py-bi">list</span>(<span class="py-str">'AAABB'</span>)
-<span class="py-kw">assert</span> <span class="py-bi">sum</span>(ms <span class="py-kw">for</span> _, _, ms <span class="py-kw">in</span> rows) == <span class="py-num">364</span></code></pre></div>
+<span class="py-kw">assert</span> <span class="py-bi">sum</span>(ms <span class="py-kw">for</span> _, _, ms <span class="py-kw">in</span> rows) == <span class="py-num">364</span>
+<span class="py-kw">assert</span> <span class="py-bi">sum</span>(ms <span class="py-kw">for</span> _, _, ms <span class="py-kw">in</span> <span class="py-fn">visits</span>(times, body_bytes=<span class="py-num">24000</span>)) == <span class="py-num">388</span>
+<span class="py-kw">assert</span> <span class="py-fn">visits</span>([<span class="py-num">0</span>, <span class="py-num">5</span>, <span class="py-num">10</span>])[-<span class="py-num">1</span>] == (<span class="py-str">'200'</span>, <span class="py-str">'B'</span>, <span class="py-num">52</span>)
+<span class="py-kw">assert</span> <span class="py-fn">visits</span>([<span class="py-num">0</span>, <span class="py-num">6</span>])[-<span class="py-num">1</span>] == (<span class="py-str">'304'</span>, <span class="py-str">'A'</span>, <span class="py-num">80</span>)
+<span class="py-kw">assert</span> <span class="py-fn">visits</span>([<span class="py-num">0</span>, <span class="py-num">20</span>])[-<span class="py-num">1</span>] == (<span class="py-str">'200'</span>, <span class="py-str">'B'</span>, <span class="py-num">122</span>)</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0 200 A 122
 2 local A 0
 5 304 A 40
 12 200 B 92
 25 304 B 110</code></pre></div>
-<p>到 12 时名称仍缓存，但连接已在 11 过期。新版本需要 92 毫秒。到 25 时两者都已过期，因此即使 304 也耗时 110 毫秒。所以简短回复也可能比之前的完整传输更慢。</p>
+<p>传输速率为每毫秒 8,000 位。将正文位数除以 8,000，改变正文大小时也能保留不足一毫秒的部分。第 12 秒访问时，DNS 记录仍有效，但连接已在第 11 秒失效。新版本需要 92 毫秒。第 25 秒访问时，连接已在第 18 秒失效，DNS 记录也在第 20 秒过期，因此即便收到 304 响应也要耗时 110 毫秒。所以简短回复也可能比之前的完整传输更慢。</p>
 </div>
 <span class="section-anchor" id="report"></span>
 <div class="section-header"><span class="section-num">4</span><h2>检验新鲜度策略</h2></div>

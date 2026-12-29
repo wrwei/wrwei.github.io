@@ -9,7 +9,7 @@ lead: Try a small input that distinguishes a correct pass from a plausible incor
 
 **Accepting a prefix.** Parsing the first integer in `2 4` succeeds. The outer driver must still demand the end of input. Try both a trailing numeral and an unmatched closing parenthesis.
 
-**Extending the table too early.** In `let x=2 in let x=x+1 in x` the initializer reads the earlier 2. Visit the body with the extended table as in [name resolution](module_03_EN.html#shadow).
+**Extending the table too early.** In `let x=2 in let x=x+1 in x` the inner initializer reads the outer value 2. Visit the body with the extended table as in [name resolution](module_03_EN.html#shadow).
 
 ## After translation {#target}
 

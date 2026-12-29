@@ -12,7 +12,7 @@ goals:
 
 ## Count free bits {#ranges}
 
-An IPv4 address has 32 bits. Dotted decimal writes four successive eight-bit groups. A prefix of length $p$ fixes the first $p$ bits, leaving $32-p$ free. A canonical prefix starts with all free bits zero. Its numerical interval has size $2^{32-p}$ and the starting number must be a multiple of that size. Here we count addresses covered by routes, without assigning addresses to hosts.
+An IPv4 address has 32 bits. Dotted decimal writes four successive eight-bit groups. A prefix of length $p$ fixes the first $p$ bits, leaving $32-p$ free. The first address in a prefix has all free bits set to zero. Its numerical interval has size $2^{32-p}$ and the starting number must be a multiple of that size. Here we count addresses covered by routes, without assigning addresses to hosts.
 
 ::: example Read the last byte nocheck
 Within `192.0.2.0/24` the final byte ranges from 0 to 255. The narrower `192.0.2.128/26` fixes its first two bits to 10 in binary. Six free bits cover 128 through 191. The last byte 190 begins with 10, while 192 begins with 11.
@@ -42,6 +42,9 @@ for i in (127, 128, 191, 192):
     print(addr, choose(addr, table))
 assert choose('198.51.100.1', table) == 'D'
 assert choose('198.51.100.1', table[:1]) is None
+split = [('192.0.2.128/27', 'B'), ('192.0.2.160/27', 'B')] + table[1:]
+for addr in IPv4Network('192.0.2.0/24'):
+    assert choose(addr, split) == choose(addr, table)
 ```
 ```output
 192.0.2.127 A
@@ -54,7 +57,7 @@ After any number of rows, `best` is the largest matching length already encounte
 
 ## Save a row without widening a route {#aggregation}
 
-Two equal-length sibling prefixes with the same port cover exactly their parent. For instance, suffixes 128–159 and 160–191 each span 32 addresses. Together they give the /26 above. Replacing them by their parent preserves the selected port if no incompatible parent entry exists and all more specific exceptions remain. A bitwise trie can implement lookup by following destination bits and remembering the last labelled node.
+Two prefixes are siblings if they have the same length and differ only in their last fixed bit. They cover exactly their parent prefix, obtained by dropping that bit. For instance, suffixes 128–159 and 160–191 each span 32 addresses. Together they give the /26 above. Replacing them by their parent preserves the selected port if both use the same port, no incompatible parent entry exists and all more specific exceptions remain. Outside the parent nothing changes. Inside it, any exception still wins, and every other destination keeps its original port. A bitwise trie can implement lookup by following destination bits and remembering the last labelled node.
 
 ## Exercises {#exercises}
 

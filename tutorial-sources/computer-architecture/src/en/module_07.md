@@ -14,7 +14,7 @@ goals:
 
 Store an $n\times n$ image in row-major order, one unsigned byte per pixel, starting at address zero. Pixel $(r,c)$ lives at $rn+c$. Visit every pixel exactly once and compute the sum modulo 256. Compare row-first (columns vary fastest) with column-first (rows vary fastest). Each traversal enumerates the same coordinate pairs, so associativity and commutativity modulo 256 give the same result.
 
-A matching checksum alone is weak evidence. Dropping a zero or swapping two equal bytes could be invisible. Also compare the sorted trace with the list of required addresses. Test empty and single-pixel images as well as sizes that cross a block boundary.
+A matching checksum alone is weak evidence. Omitting a zero pixel or reading one address twice in place of another with the same value leaves the sum unchanged. Also compare the sorted trace with the list of required addresses. Test empty and single-pixel images as well as sizes that cross a block boundary.
 
 ## Predict before simulating {#predict}
 
@@ -29,6 +29,8 @@ Rows consume each block in four consecutive accesses, hence 16 misses. In column
 ::: compute Report addresses checked, sum, misses and total cycles
 ```python
 def scan(n, by_column):
+    if n < 0:
+        raise ValueError("Image size must be nonnegative")
     image = [(3*j+1) % 256 for j in range(n*n)]
     trace = []
     cache = [None] * 4
@@ -59,7 +61,7 @@ assert scan(8, True)[2] == 64
 5 (25, 157, 7, 109) (25, 157, 16, 217)
 8 (64, 224, 16, 256) (64, 224, 64, 832)
 ```
-Each cache entry stores the whole block number for clarity. With a known slot the tag alone would suffice. For $n=4$ the whole image fits and both traversals have four cold misses. For $n=5$ the row stride no longer aligns with block size. Trace the first six addresses before explaining that result.
+Each cache entry stores the whole block number for clarity. Once the slot is known, a valid bit and the tag suffice to identify a cached block. For $n=4$ the whole image fits and both traversals have four cold misses. For $n=5$ the row stride no longer aligns with block size. The first six column-scan addresses are 0, 5, 10, 15, 20 and 1. Block 5 replaces block 1 in set 1, but block 0 survives in set 0. The read at address 1 hits.
 :::
 
 ## Defend and challenge your design {#report}
@@ -79,7 +81,7 @@ same((64+64*12)/(64+16*12),3.25)
 ::::
 
 :::: exercise Challenge the recommendation {#ex-7-2} ★★
-Can the speedup reach four for finite nonnegative penalty $p$?
+At $n=8$, can the speedup reach four for finite nonnegative penalty $p$?
 ::: solution
 Four times the row cost exceeds the column cost by $4(64+16p)-(64+64p)=192$ cycles for every such $p$. The ratio approaches four only as penalties grow without bound.
 ```check
@@ -110,7 +112,7 @@ Seven other blocks intervene between consecutive uses of a given block in adjace
 - [ ] Final sum alone
 > It checks multiplicities independent of data.
 
-? What if the miss penalty is zero?
+? At $n=8$, what if the miss penalty is zero?
 - [ ] The column scan doubles in cost
 - [ ] The traces become equal
 - [x] The modelled times tie

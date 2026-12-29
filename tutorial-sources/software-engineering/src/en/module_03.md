@@ -49,7 +49,7 @@ original 0 []
 touch 70 [((0, 1), (1, 2))]
 start 105 [((0, 2), (1, 2))]
 ```
-The second **mutant** treats touching as overlap. The third ignores a request that begins earlier and overlaps later. A test **kills** a mutant when it fails on that variant and passes on the original. Record a concrete witness for every killed mutant, then add small cases to your fast suite.
+The two **mutants** fail in different ways. `touch` treats adjacent intervals as overlapping. `start` misses a request that starts before the existing booking and extends into it. A test **kills** a mutant when it fails on that variant and passes on the original. Record a concrete witness for every killed mutant, then add small cases to your fast suite.
 :::
 
 ::: widget name=overlap-oracle

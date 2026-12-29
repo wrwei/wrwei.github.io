@@ -40,17 +40,17 @@
 <tr>
 <td>Mutex</td>
 <td>互斥锁</td>
-<td>同一时刻至多由一人持有的锁</td>
+<td>同一时刻至多由一个线程持有的锁</td>
 </tr>
 <tr>
 <td>Condition variable</td>
 <td>条件变量</td>
-<td>配合互斥锁等待共享条件变化的机制</td>
+<td>等待时释放互斥锁，在重新检查共享状态前再次获取锁的机制</td>
 </tr>
 <tr>
 <td>Deadlock</td>
 <td>死锁</td>
-<td>各线程都需要其他被阻塞线程而无法继续</td>
+<td>一组线程各自在等待某个动作，而能执行该动作的线程也被阻塞在这一组中</td>
 </tr>
 <tr>
 <td>Starvation</td>

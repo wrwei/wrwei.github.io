@@ -1,7 +1,7 @@
 <!doctype html>
   <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>借的是哪台相机？ · 数据库</title>
-  <meta name="description" content="两台相机型号相同，事后工作人员又更正了一位借用人的姓名。服务台能否在不改写历史的前提下查出每次借走的是哪台相机？">
+  <meta name="description" content="两台相机型号相同，事后工作人员又更正了一位借用人的姓名。服务台能否在不改写历史的前提下查出每次是谁借走了哪台相机？">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
   <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
@@ -10,12 +10,12 @@
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">数据库</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>借的是哪台相机？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪些事实应该放在同一张表里？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>统计从未借出的相机<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>何时扫描更便宜？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>同一条查询的多种连接方法<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>两名工作人员与最后一台相机<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：重开借用服务台<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">数据库速查表</a><a href="glossary_ZH.html">数据库术语表</a><a href="mistakes_ZH.html">数据库常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>借的是哪台相机？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪些事实应该放在同一张表里？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>逐台统计相机的借用次数<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>何时扫描更便宜？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>同一条查询的多种连接方法<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>两名工作人员与最后一台相机<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：重开借用服务台<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">数据库速查表</a><a href="glossary_ZH.html">数据库术语表</a><a href="mistakes_ZH.html">数据库常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
   <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#facts"><span class="num">1</span><span class="side-t">先确定每行代表什么</span></a><a href="#identity"><span class="num">2</span><span class="side-t">更正数据后，怎样认出原记录？</span></a><a href="#constraints"><span class="num">3</span><span class="side-t">让数据库拒绝一行记录</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">数据库速查表</a><a href="glossary_ZH.html">数据库术语表</a><a href="mistakes_ZH.html">数据库常见错误</a><a href="databases-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">数据库 · 事实、键与查询</div>
   <h1 class="module-title"><span class="title-n">模块 1</span>借的是哪台相机？</h1>
-  <p class="module-lead">两台相机型号相同，事后工作人员又更正了一位借用人的姓名。服务台能否在不改写历史的前提下查出每次借走的是哪台相机？</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 计算机科学基础模块 12 中的表与简单查询</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>准确描述一行记录代表的事实</li><li>区分候选键、引用关系与业务规则</li><li>检验数据库模式能拒绝哪些无效借用记录</li></ul></section>
+  <p class="module-lead">两台相机型号相同，事后工作人员又更正了一位借用人的姓名。服务台能否在不改写历史的前提下查出每次是谁借走了哪台相机？</p><div class="hero-chips"><span class="chip chip-time">45 分钟</span><span class="chip chip-needs">开始之前 计算机科学基础模块 12 中的表与简单查询</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>准确描述一行记录代表的事实</li><li>区分候选键、引用关系与业务规则</li><li>检验数据库模式能拒绝哪些无效借用记录</li></ul></section>
   <div class="content"><span class="section-anchor" id="facts"></span>
 <div class="section-header"><span class="section-num">1</span><h2>先确定每行代表什么</h2></div>
 <p>器材服务台有两台型号为 M5 的相机。Ada 周一借走 17 号机，周二归还。Ben 周五又借了同一台。只记 M5 和 Ada，既无法确定该归还哪一台，也不知道是哪天借出的。选择列之前，先把“一行记录的是……”这句话补全。</p>
@@ -45,11 +45,11 @@
 </tr>
 </tbody>
 </table></div>
-<p>日期用同一日历上的整数天数表示。<strong>模式</strong>规定行的结构及其约束，<strong>实例</strong>是某个时刻的数据。数学模型中的关系是元组的集合。若没有相应约束，SQL 表允许出现重复行。这里行的顺序没有意义。</p>
+<p>从周一算起，将当天记为第 1 天，之后逐日编号。<strong>模式</strong>规定行的结构及其约束，<strong>实例</strong>是某个时刻的数据。数学模型中的关系是元组的集合。若没有相应约束，SQL 表允许出现重复行。这里行的顺序没有意义。</p>
 <span class="section-anchor" id="identity"></span>
 <div class="section-header"><span class="section-num">2</span><h2>更正数据后，怎样认出原记录？</h2></div>
-<p><strong>候选键</strong>是在每个合法实例中都能唯一标识一行的最小列集。这里的最小是指去掉其中任何一列就失去保证。选一个候选键作为<strong>主键</strong>。即使工作人员更正了 Ada 的姓名，借用编号仍是 81。如果同一台相机一天内借出两次，连（设备编号，日期）也会重复。要把今天恰好没有重复的列作为键，还得有长期有效的规则。</p>
-<p><strong>外键</strong>要求指定的引用在被引用表中有对应的键。再规定设备编号非空，就能保证每次借用都指向一件已有的设备。同一设备可以有任意多条历史借用记录。归还表以借用编号同时作为主键和外键，因此已有的一次借用可以对应零条或一条归还记录。</p>
+<p><strong>候选键</strong>是在每个合法实例中都能唯一标识一行的极小列集。去掉其中任何一列就会失去这种保证。不同候选键包含的列数可以不同。选一个候选键作为<strong>主键</strong>。即使工作人员更正了 Ada 的姓名，借用编号仍是 81。如果同一台相机一天内借出两次，连（设备编号，日期）也会重复。要把今天恰好没有重复的列作为键，还得有长期有效的规则。</p>
+<p>单列<strong>外键</strong>要求每个非空值都能匹配被引用表中的某个键值。再规定设备编号非空，就能保证每次借用都指向一件已有的设备。同一设备可以有任意多条历史借用记录。归还表以借用编号同时作为主键和外键，因此已有的一次借用可以对应零条或一条归还记录。</p>
 <span class="section-anchor" id="constraints"></span>
 <div class="section-header"><span class="section-num">3</span><h2>让数据库拒绝一行记录</h2></div>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">尝试一次合法插入和五次非法插入</span></div>
@@ -103,7 +103,7 @@ INSERT INTO unit VALUES(17, 'M5');
 <p>第二次插入的主键重复，第三次引用了不存在的相机，最后三次的日期都不合法。在普通的 SQLite 表中，即使把列声明为 <code>INTEGER</code>，某些值仍会以实数或文本的形式存储。<code>typeof(day)</code> 检查实际存储的类型，<code>day &gt;= 1</code> 则排除零和负数。实验通过占位符绑定数据，并在这个连接上显式启用了外键检查。</p>
 </div>
 <div class="callout pitfall"><div class="callout-label">注意</div>
-<p>不录入 Ada 的归还记录，试着插入 (82,17,‘Ben’,5)。上面的检查全部通过。“每件设备至多有一笔未归还的借用”涉及多行，还要检查是否缺少归还记录。<a href="module_07_ZH.html">项目</a>会实现这条规则。</p>
+<p>执行完上面的循环和行数断言后，不录入 Ada 的归还记录，试着插入 (82,17,‘Ben’,5)。数据库仍会接受这条记录。“每件设备至多有一笔未归还的借用”涉及多行，还要检查是否缺少归还记录。<a href="module_07_ZH.html">项目</a>会实现这条规则。</p>
 </div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
@@ -116,11 +116,11 @@ INSERT INTO unit VALUES(17, 'M5');
 <div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">过大的键</span></div>
 <p>若借用编号唯一，（借用编号，设备编号）是候选键吗？</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>它能标识一行，却不满足最小性。去掉设备编号还有唯一的借用编号。能标识一行的列集称为超键。</p>
+<p>它能标识一行，却不满足极小性。去掉设备编号还有唯一的借用编号。能标识一行的列集称为超键。</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">不可能的历史</span></div>
-<p>为借用 81 增加一条第 0 天的归还记录。仅靠借用编号上的主键和外键能阻止它吗？还要检查哪里？</p>
+<p>假设借用 81 尚无归还记录。试着添加一条第 0 天的归还记录。仅靠借用编号上的主键和外键能阻止它吗？还要检查哪里？</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
 <p>被引用的借用存在，编号在归还表中尚未用过。应在同一事务中比较归还日与对应借出日。还要约束日后修改借出日的操作，否则原本合法的历史也可能失效。</p>
 </div></details>

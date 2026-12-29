@@ -8,11 +8,11 @@ lead: Use each term to ask a concrete question about an implementation.
 | English | 中文 | Meaning |
 | --- | --- | --- |
 | Invariant | 不变式 | Property true initially and preserved after each step |
-| Amortised cost | 摊还代价 | Total over an operation sequence divided by its length |
+| Amortised cost | 摊还代价 | Cost assigned per operation so the sum bounds total work for every sequence |
 | Load factor | 负载因子 | Number of stored keys per bucket on average |
 | Rank | 秩 | Number of keys strictly smaller in a set |
-| Rotation | 旋转 | Local change of root that preserves inorder |
-| Heap | 堆 | Complete tree ordered along each parent–child edge |
+| Rotation | 旋转 | Local change of root that preserves the inorder sequence |
+| Binary heap | 二叉堆 | Complete binary tree ordered along each parent–child edge |
 
 ## Graphs and decisions {#choice}
 

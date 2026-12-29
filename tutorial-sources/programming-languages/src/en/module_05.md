@@ -69,7 +69,7 @@ assert infer(("call", ("call", twice, inc), 7), {}) == I
 ('Int', 'Int')
 invalid call
 ```
-The checker assumes the input tree already obeys the grammar, including the grammar of annotations. In the last printed case the argument 2 has type `Int`. The parameter requires the pair `("Int","Int")`. The body need never run to expose this mismatch.
+The checker assumes the input tree already obeys the grammar, including the grammar of annotations. In the last printed case the argument 2 has type `Int`. The parameter expects a function of type $\mathrm{Int}\to\mathrm{Int}$, encoded by the pair `("Int","Int")`. The body need never run to expose this mismatch.
 :::
 
 ## A precise boundary {#limits}

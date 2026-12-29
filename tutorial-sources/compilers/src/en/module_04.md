@@ -3,7 +3,7 @@ title: Intermediate code and control flow
 part: 2
 minutes: 60
 needs: Resolved names from Module 3 and directed graphs
-lead: The same result can arrive from different branches. Make the path explicit so that a later pass can tell which definition reached a use.
+lead: Either branch can supply the value of a conditional expression. Make the path explicit so that a later pass can tell which definition reached a use.
 goals:
   - Lower expression trees into three-address instructions
   - Divide a program into basic blocks and connect their exits
@@ -61,7 +61,7 @@ for n in (0, 6, -1):
 Inputs 0 and 6 both return 14, but different edges supply 7. Input $-1$ takes T because the condition tests `n`, even though its branch result is zero. The edge tells us which definition was executed.
 :::
 
-A block **dominates** another if every path from the entry to the latter visits the former. For ordinary uses in reachable SSA blocks a definition must dominate its use and come first within the same block. Phi operands count as uses on their respective incoming edges. Thus T can supply `a` on T to J even though T does not dominate J.
+A block A **dominates** B if every path from the entry to B passes through A. Each block dominates itself. For an ordinary use in a reachable SSA block, the defining block must dominate the block of the use. Within a single block, the definition must precede the use. Phi operands count as uses on their respective incoming edges. Thus T can supply `a` on the edge from T to J even though T does not dominate J.
 
 ## Exercises {#exercises}
 
@@ -78,7 +78,7 @@ same((-4+1)*2,-6)
 :::: exercise Bypass the join? {#ex-4-2} ★★
 Can we always return `a * 2` at J? Give a failing input and explain the error.
 ::: solution nocheck
-With $n=0$ the path is E, F, J. No definition of `a` ran. This is a use without a reaching definition, even if a leftover register happens to contain 7.
+With $n=0$ the path is E, F, J. No definition of `a` ran. No definition reaches this use of `a`, even if a register happens to contain 7 from an earlier operation.
 :::
 ::::
 
@@ -102,7 +102,7 @@ Choose a fresh location R. Copy `a` into R at the end of T and `b` into R at the
 - [ ] T
 - [ ] F
 - [x] E
-> Every path begins at E and either branch can be skipped.
+> Every path starts at E. The path through T skips F, and the path through F skips T.
 
 ? What does static single assignment restrict?
 - [ ] The number of executions of a block

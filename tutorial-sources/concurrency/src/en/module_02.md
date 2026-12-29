@@ -14,7 +14,7 @@ goals:
 
 Two accounts start at 7 and 5. Transfer 3 from A to B by checking the available amount, subtracting 3, then adding 3. The sum goes from 12 through 9 back to 12. The invariant “balances are nonnegative and sum to 12” is a promise at operation boundaries. It need not hold inside a protected operation.
 
-A **mutex** grants ownership to at most one worker at a time. Protect the whole check and transfer with one mutex. A reader computing the sum must take the same mutex across both reads. If it reads A before the transfer and B afterwards, it can report $7+8=15$ even though both individual reads occurred at safe boundaries. Require release on every exit. If a write can fail, restore the invariant before releasing or use a transactional store.
+A **mutex** grants ownership to at most one worker at a time. Protect the whole check and transfer with one mutex. A reader computing the sum must take the same mutex across both reads. If it drops the lock between reads and reads A before the transfer and B afterwards, it can report $7+8=15$ even though both individual reads occurred at safe boundaries. Require release on every exit. If a write can fail, restore the invariant before releasing or use a transactional store.
 
 ## More locks can reduce progress {#wait}
 
@@ -46,17 +46,17 @@ print(stuck(('AB','AB')))
 [(1, 1)]
 []
 ```
-Counters 0, 1 and 2 mean that many locks held. Step 3 completes the transfer and releases both. Each move increases one counter, so exploration terminates. In the first run both can reach 1 together. With a common order only one can acquire A.
+Counters 0, 1 and 2 mean that many locks held. Step 3 completes the transfer and releases both. Each move increases one counter, so exploration terminates. In the first run both can reach 1 together. With a common order, the worker that acquires A can acquire B as well. Its peer must wait for A.
 :::
 
 ## Rule out an entire class of waits {#order}
 
-Give each lock a distinct permanent rank. Acquire all required locks once each in increasing order, even when money flows the other way. In a cycle of workers each owns a lock needed by the preceding worker and waits for a strictly higher lock. Following the cycle would give $r_1<r_2<\cdots<r_1$, impossible. This covers waits for these locks under the rule. A worker can still starve if it is repeatedly overtaken. Waiting for a message while holding a lock introduces a different dependency.
+Give each lock a distinct permanent rank. Acquire all required locks once each in increasing order, even when credits flow the other way. In a cycle of workers each owns a lock needed by the preceding worker and waits for a strictly higher lock. Following the cycle would give $r_1<r_2<\cdots<r_1$, impossible. This covers waits for these locks under the rule. A worker can still starve if it is repeatedly overtaken. Waiting for a message while holding a lock introduces a different dependency.
 
 ## Exercises {#exercises}
 
 :::: exercise An impossible total {#ex-2-1} ★
-Read B before the transfer and A afterwards. What total appears?
+Release the lock between reads. Read B before the transfer and A afterwards. What total appears?
 ::: solution
 The old 5 plus the new 4 gives 9. No completed state has this total.
 ```check

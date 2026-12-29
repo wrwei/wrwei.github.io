@@ -12,9 +12,9 @@ goals:
 
 ## One road, two branches {#branch}
 
-A **vertex cover** is a set of vertices touching every edge of a finite undirected graph. Take a simple graph and a nonnegative integer budget $k$. Can we find a cover of size at most $k$? Module 3 showed how to translate Independent Set to this problem. Checking that each edge is covered and counting vertices takes polynomial time. Together with Module 4 this gives NP-completeness.
+A **vertex cover** is a set of vertices touching every edge of a finite undirected graph. Take a simple graph and a nonnegative integer budget $k$. Does a cover of size at most $k$ exist? Module 3 showed how to translate Independent Set to this problem. Checking that each edge is covered and counting vertices takes polynomial time. Together with Module 4 this gives NP-completeness.
 
-Choose an uncovered edge $uv$. Every cover includes $u$ or $v$, possibly both. In one branch choose $u$, remove every edge touching it and decrease the budget by one. In the other choose $v$ symmetrically. Every valid cover leaves a smaller cover in at least one branch. Conversely, adding the chosen endpoint to any successful remainder gives a valid cover. An empty edge set succeeds even at zero budget.
+Choose an uncovered edge $uv$. Every cover includes $u$ or $v$, possibly both. In one branch choose $u$, remove every edge touching it and decrease the budget by one. In the other choose $v$ symmetrically. Every valid cover leaves a smaller cover in at least one branch. Conversely, adding the chosen endpoint to any successful remainder gives a valid cover. An empty edge set succeeds even at zero budget. With edges remaining and no budget, the branch fails.
 
 ::: compute Cover a path with four edges
 ```python
@@ -46,15 +46,15 @@ Starting with 0 leaves three edges and one available choice when the budget is t
 
 ## Where is the exponent? {#parameter}
 
-With depth at most $k$ and two children per internal node, the call tree has at most $2^{k+1}-1$ nodes. Each does polynomial work in the encoded input length $N$. A bound $f(k)N^c$ for a computable function $f$ and fixed $c$ defines **fixed-parameter tractability**. Here all exponential dependence in the bound is on the budget. The bound may still be impractical when $k$ grows.
+With depth at most $k$ and at most two children per internal node, the call tree has at most $2^{k+1}-1$ nodes. A call may stop after its first successful child. Excluding recursive calls, the work at each node is polynomial in the encoded input length $N$. A bound $f(k)N^c$ for a computable function $f$ and fixed $c$ defines **fixed-parameter tractability**. Here all exponential dependence in the bound is on the budget. The bound may still be impractical when $k$ grows.
 
 ::: widget name=budget-branches
-Hold the number of vertices fixed while raising the budget. Compare the number of candidate subsets of exactly that size with the maximum number of branch leaves. Why may the subset count fall as the budget increases?
+For $0\le k\le n$, a smaller cover can be extended to exactly $k$ vertices without losing coverage. Hold $n$ fixed and increase $k$. Compare $\binom{n}{k}$ with the upper bound of $2^k$ branch leaves. Why can the subset count fall after the midpoint?
 :::
 
 ## A fast answer with a bound {#approximation}
 
-If any reasonably small cover is useful, repeatedly choose an uncovered edge and add **both** endpoints until every edge is covered. The edges picked form a matching, since no later edge touches any earlier endpoint. If $r$ edges were picked, every possible cover needs at least $r$ vertices. Returning $2r$ vertices therefore costs at most twice optimum. This polynomial procedure is a **2-approximation** for minimisation.
+If any reasonably small cover is useful, repeatedly choose an uncovered edge and add **both** endpoints until every edge is covered. The edges picked form a matching, since no later edge touches any earlier endpoint. It is maximal because every remaining edge touches a chosen endpoint. If $r$ edges were picked, every possible cover needs at least $r$ vertices. Returning $2r$ vertices therefore costs at most twice optimum. This polynomial procedure is a **2-approximation** for minimisation.
 
 For a star with at least one edge, the centre alone suffices. The approximation takes the centre and one leaf, meeting the factor exactly. Exceeding a proposed budget with this method alone need not prove infeasibility.
 
@@ -87,8 +87,8 @@ Omitting it would force every one of its distinct neighbours into the cover. The
 ## Check yourself {#quiz}
 
 ```quiz
-? What can a failed first branch imply?
-- [ ] No cover exists.
+? What does a failed first branch establish?
+- [ ] No cover fits the original budget.
 - [x] That choice cannot fit the remaining budget.
 - [ ] The edge is irrelevant.
 > The other endpoint may lead to a solution.

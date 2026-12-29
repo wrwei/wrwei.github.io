@@ -12,13 +12,13 @@ goals:
 
 ## What makes a guess count? {#paths}
 
-A **word** is a finite sequence over a finite alphabet $\Sigma$. Its length counts symbols, so the empty word $\varepsilon$ has length zero. A **language** is a subset of $\Sigma^*$, the set of all words. A deterministic finite automaton (DFA) takes exactly one step per symbol and accepts when its final state is accepting.
+A **word** is a finite sequence over a finite nonempty alphabet $\Sigma$. Its length counts symbols, so the empty word $\varepsilon$ has length zero. A **language** is a subset of $\Sigma^*$, the set of all words. A deterministic finite automaton (DFA) starts in a designated state. Each state and input symbol determine exactly one next state. The machine accepts if it finishes the word in an accepting state.
 
 A **nondeterministic finite automaton** (NFA) allows zero, one or many possible destinations. We also permit $\varepsilon$-edges consuming nothing. Acceptance requires at least one finite path from the start to an accepting state whose nonempty edge labels spell the entire input. A dead end or infinite silent loop on a different path cannot cancel that witness.
 
 ## Leave exactly one symbol {#guess}
 
-Use a silent edge from S to A. At A loop on 0 and 1. On 1 we may instead move to B. From B either symbol leads to C, the sole accepting state. C has no outgoing edge. Every successful run must leave A on the penultimate symbol, and any 1 there permits such a run. On 110 we can guess the first 1 and fail or the second and succeed.
+Use a silent edge from S to A. At A loop on 0 and 1. On 1 we may instead move to B. From B either symbol leads to C, the sole accepting state. C has no outgoing edge. Every successful run must leave A on the penultimate symbol, and any 1 there permits such a run. On 110 we can guess the first 1 and fail or the second and succeed. In the code, each state has a one-letter name, so `'AB'` encodes the two alternatives A and B.
 
 ::: compute Carry all guesses together
 ```python
@@ -89,7 +89,7 @@ Take distinct length-$k$ prefixes and choose a differing position $i$ from the l
 ? What does an empty state set mean?
 - [x] No run reads that prefix.
 - [ ] The input is empty.
-- [ ] Every run accepts.
+- [ ] The prefix already has an accepting run.
 > There is no state from which to continue.
 
 ? When is a set accepting?

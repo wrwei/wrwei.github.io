@@ -110,7 +110,7 @@ experiment('gate-trace', {
       const row=[regs.A,regs.B,x]
       row.forEach((n,i)=>{art+=label(cx(i),y,n??'–','middle',col[i],14)})
     }
-    const summary=t('After '+step+' steps, '+writes+' writes have left x = '+x+'. R reads x. W adds one to the saved value and writes the result.',
+    const summary=t('Steps completed = '+step+'. Writes = '+writes+'. The counter is now '+x+'. R reads x. W adds one to the saved value and writes the result.',
       step+' 步后，已写入 '+writes+' 次，x = '+x+'。R 读取 x，W 给保存的值加一并写回。')
     return {height:195,art,alt:order+' · '+summary,results:[[t('Writes','写次数'),writes,ink],[t('Counter','计数'),x,orange],[t('Lost so far','已丢失'),writes-x,blue]],summary}
   }
@@ -118,7 +118,7 @@ experiment('gate-trace', {
 
 ;
 experiment('reduction-levels', {
-  title:t('Time lost at barriers','屏障处损失的时间'),
+  title:t('Worker use by level','各层的线程利用情况'),
   controls:[
     {key:'k',text:t('Inputs','输入数'),min:2,max:6,initial:4,format:k=>String(2**k)},
     {key:'p',text:t('Workers','线程数'),min:1,max:16,initial:3}
@@ -138,11 +138,11 @@ experiment('reduction-levels', {
         art+=rect(x,y-3,width,17,grid,2)+rect(x,y-3,width*busy/p,17,blue,2)
       }
     }
-    const alt=t('With '+p+' workers the '+work+' additions take '+elapsed+' ticks.',
+    const alt=t('With '+p+(p===1?' worker the ':' workers the ')+work+' additions take '+elapsed+' ticks.',
       p+' 个线程完成 '+work+' 次加法需要 '+elapsed+' 拍。')
     return {art,height:32*k+23,alt,results:[[t('Lower bound','下界'),bound,teal],[t('Ticks','拍数'),elapsed,blue],
       [t('Unused slots','闲置槽位'),elapsed*p-work,muted]],
-      summary:alt+t(' Each block is one tick. The blue fraction shows how many workers are busy.',' 每块表示一拍。蓝色占比表示忙碌线程的比例。')}
+      summary:alt+t(' Each block is one tick. Blue shows the fraction of busy workers. Some idle slots are unavoidable because later additions need earlier results.',' 每块表示一拍。蓝色占比表示忙碌线程的比例。后续加法依赖前面的结果，因此有些槽位必然闲置。')}
   }
 })
 

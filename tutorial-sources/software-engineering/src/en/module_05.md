@@ -12,9 +12,9 @@ goals:
 
 ## What did the timeout reveal? {#histories}
 
-Consider a client asking for $[6,8)$. In history A the request is lost before processing. In history B the server commits the booking and the response is lost. In both cases the client stops waiting with no response. Retrying as a new request may produce `accepted` in A and `busy` in B, even though the client owns the room in either successful booking scenario. A timeout leaves the outcome uncertain.
+Suppose a client requests a free interval $[6,8)$ and no one else intervenes. In history A the request is lost before processing. In history B the server commits the booking but the response is lost. Both look like a timeout to the client. Retrying under a new ID returns `accepted` in A and `busy` in B, even though the same client ends up holding the booking in both histories.
 
-Introduce **R4**. Give each logical attempt a request ID before sending. The client reuses the ID and the same parameters on a retry. A new attempt gets a new ID. Within one client's one-day record, keep a receipt that pairs the original parameters with the original outcome. Here we consider valid intervals only. The project also handles invalid integer bounds.
+Introduce **R4**. Give each logical attempt a request ID before sending. The client reuses the ID and the same parameters on a retry. A new attempt gets a new ID. For one client and one booking day, keep a receipt for each ID with the original parameters and outcome. Only the first decision applies R1–R3. Replaying `accepted` confirms the existing booking without adding another. Here we consider valid intervals only. The project also handles invalid integer bounds.
 
 ## Specify repeated calls precisely {#receipt}
 
@@ -51,12 +51,12 @@ A (8, 9) conflict 1 1
 B (6, 8) busy 1 2
 A (6, 8) accepted 1 2
 ```
-The first repeated A returns the original success. Reusing A for another interval is a conflict, even when that interval would be free. B is a new attempt and legitimately receives `busy`. The program models a single transition by returning a new pair of collections. It assumes the caller installs that pair atomically.
+The first repeated A returns the original success. Reusing A for another interval is a conflict, even when that interval would be free. B is a new attempt and legitimately receives `busy`. The function models a single state transition. Concurrent callers must protect the whole read, decision and update. If two callers read the same old state, an atomic assignment of the result alone can still lose the first update.
 :::
 
 ## Review the failure points {#failures}
 
-If bookings and receipts are written separately, a crash between them recreates history B without a record of A's decision. Reversing the writes could leave a success receipt for a room never reserved. The storage contract must cover lookup, conflict detection, reservation and receipt in one transaction. A retry reads the committed result or tries afresh if the transaction rolled back.
+Writing the booking first and then crashing before the receipt leaves a reservation with no record of its outcome. Reversing the writes could leave a success receipt for a room never reserved. Use one transaction covering lookup, conflict detection, reservation and receipt, with enough isolation to prevent two overlapping requests from both succeeding. A retry reads the committed result or tries afresh if the transaction rolled back.
 
 Bound retries and retain receipts through the promised retry window. If a client loses its saved ID it cannot rely on replay. In a multi-client service include the client and day in the receipt key. An email sent outside the transaction needs its own delivery policy. R4 concerns the booking and response only.
 

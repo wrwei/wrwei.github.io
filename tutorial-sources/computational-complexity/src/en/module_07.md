@@ -12,15 +12,15 @@ goals:
 
 ## Distinguish coverage from correctness {#contract}
 
-A team has a finite set $U$ of requirements and measured coverage sets $S_1,\ldots,S_m\subseteq U$ for candidate tests. Assume the sets are fixed and each test costs one unit. The **Set Cover** decision asks if some set of at most $k$ indices has union $U$. Covering a requirement means the listed test exercised it. The model makes no claim that the requirement is correct or the software free of errors.
+A team has a finite set $U$ of requirements and measured coverage sets $S_1,\ldots,S_m\subseteq U$ for candidate tests. Assume the sets are listed explicitly, the budget $k$ is a nonnegative integer and each test costs one unit. Coverage is fixed. The **Set Cover** decision asks if some set of at most $k$ indices has union $U$. Covering a requirement means the listed test exercised it. The model makes no claim that the requirement is correct or the software free of errors.
 
 A certificate lists distinct valid indices, at most $\min(k,m)$ of them. Compute their union and compare it with the explicit universe. Both the certificate length and verification time are polynomial even when the binary budget is huge.
 
 ## Turn edges into requirements {#reduction}
 
-Given a Vertex Cover instance, make one requirement per edge and one test per vertex. The test covers all incident edges. Keep the budget unchanged. Every vertex cover gives tests covering all edges, and every selected family covering all requirements names vertices touching every edge. In a simple graph the lists contain exactly two memberships per edge. The transformation is polynomial, proving NP-hardness even in this restricted case. With the verifier we have NP-completeness of the general decision problem.
+Given a Vertex Cover instance, make one requirement per edge and one test per vertex. The test covers exactly the edges incident to that vertex. Keep the budget unchanged. Every vertex cover gives tests covering all edges, and every selected family covering all requirements names vertices touching every edge. In a simple graph the lists contain exactly two memberships per edge. Map malformed inputs to a fixed no instance, such as one requirement covered by two tests with budget zero. The transformation is polynomial, proving NP-hardness even in this restricted case. With the verifier we have NP-completeness of the general decision problem.
 
-## The largest first gain can mislead {#audit}
+## When the largest first gain is misleading {#audit}
 
 Label six requirements 1 through 6. Test A covers 1, 2, 3 and 4. B covers 1, 2 and 5. C covers 3, 4 and 6. Greedily taking the most uncovered requirements picks A first. Requirements 5 and 6 then force B and C separately. Choosing B and C from the start already covers all six.
 
@@ -28,6 +28,8 @@ Label six requirements 1 through 6. Test A covers 1, 2, 3 and 4. B covers 1, 2 a
 ```python
 from itertools import combinations
 def verify(u,sets,k,ids):
+    if not isinstance(ids, (list, tuple)):
+        return False
     if len(ids)>k or any(type(i) is not int for i in ids):
         return False
     if len(set(ids))!=len(ids):
@@ -58,8 +60,11 @@ print(plan,exact)
 print(verify(u,tests,2,plan),verify(u,tests,2,exact))
 assert not verify(u,tests,3,[1,2,2])
 assert not verify(u,tests,2,[1.0,2])
+assert not verify(u,tests,2,[-2,-1])
+assert verify(set(),[],0,[])
 assert optimum(set(),[]) == ()
 assert optimum(u,tests[:2]) is None
+assert not verify(u,tests[:2],2,greedy(u,tests[:2]))
 ```
 ```output
 [0, 2, 1] (1, 2)
@@ -67,18 +72,18 @@ False True
 ```
 :::
 
-Indices start at zero. Equal gains favour larger indices because Python compares tuples lexicographically. The exhaustive search stops at the first feasible size. At most $2^m$ subsets are considered, so reserve this comparison for small cases.
+Indices start at zero. The verifier expects a list or tuple of indices. If a search returns `None`, verification fails. For an empty universe, an empty list or tuple is a valid certificate. Equal gains favour larger indices because Python compares tuples lexicographically. The exhaustive search stops at the first feasible size. At most $2^m$ subsets are considered, so reserve this comparison for small cases.
 
 ## Certify the gap {#report}
 
 A feasible suite gives an upper bound on minimum size. For a lower bound find requirements that no single test can cover in pairs. Each of them requires its own selected test. Here 5 and 6 give a lower bound of two. Since B and C achieve two, they are provably optimal. A greedy failure at budget two alone would give the wrong verdict.
 
-Submit three instances, including one with an uncovered requirement, one where greedy is optimal and one where it is suboptimal. For each report the chosen indices, a verification result and a lower-bound witness or an explicit missing requirement. Test empty inputs, duplicate test sets, duplicate indices and a budget larger than the candidate count. Explain why measuring an exponential search on ten candidates gives no general polynomial guarantee.
+Submit three instances, including one with a requirement that no candidate covers, one where greedy is optimal and one where it is suboptimal. For each feasible instance, report the chosen indices, a verification result and a lower-bound witness. For the infeasible one, identify a requirement absent from the union of all candidates. Test empty inputs, duplicate test sets, duplicate indices and a budget larger than the candidate count. Explain why measuring an exponential search on ten candidates gives no general polynomial guarantee.
 
 ## Exercises {#exercises}
 
 :::: exercise Enumeration {#ex-7-1} ★
-How many subsets are examined up to and including size two with three candidates if none succeeds?
+With three candidates, how many subsets has the search examined by the end of size two if none succeeds?
 ::: solution
 There is one empty subset, three singletons and three pairs. The sum is seven.
 ```check

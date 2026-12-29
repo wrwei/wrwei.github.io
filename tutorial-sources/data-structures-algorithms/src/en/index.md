@@ -13,6 +13,6 @@ For each structure, write down what remains true after an update. For each optim
 
 ## Practise with traces {#resources}
 
-Run the [seven Python experiments](data-structures-algorithms-code.zip) with Python 3.10 or later and the standard library. Change one boundary case before measuring larger inputs. All indices start at zero unless a lesson explicitly numbers jobs from one.
+Run the [seven Python experiments](data-structures-algorithms-code.zip) with Python 3.10 or later and the standard library. Change one boundary case before measuring larger inputs. Array indices start at zero. The scheduling lessons number real talks from one.
 
 Use the [formula sheet](formulas_EN.html), [glossary](glossary_EN.html) and [common mistakes](mistakes_EN.html) when reviewing a design. Continue to [Computational Complexity](../computational-complexity/index.html) to study bounds across all algorithms for a problem.

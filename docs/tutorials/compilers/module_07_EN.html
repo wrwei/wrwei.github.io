@@ -19,13 +19,13 @@
   <div class="content"><span class="section-anchor" id="target"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Choose a target and a contract</h2></div>
 <p>Use the language of Modules 1–3. Here we lower the resolved tree directly to a stack machine as a baseline for testing later optimisation passes. Unlike the register target in Module 6, a stack machine chooses operands by position. <code>push</code> and <code>load</code> append a number. <code>store</code> pops one into a fresh slot. Arithmetic pops the right operand first and then the left, and pushes one result.</p>
-<p>Write <code>jz k</code> for an instruction that pops a condition and jumps to absolute instruction index <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> on zero. Otherwise continue at the next instruction. <code>jmp k</code> always jumps. Indexing starts at zero. Reaching the length of the code means completion. The contract for one compiled expression is to reach the next instruction after its code with exactly one additional stack value and all previously active slots unchanged.</p>
+<p>Write <code>jz k</code> for an instruction that pops a condition and jumps to absolute instruction index <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> on zero. Otherwise continue at the next instruction. <code>jmp k</code> always jumps. Indexing starts at zero. Reaching the length of the code means completion. The contract for one compiled expression is to reach the next instruction after its code with the source value on top of the original stack. The original stack contents and all previously active slots must remain unchanged.</p>
 <span class="section-anchor" id="patch"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Discover an address later</h2></div>
 <div class="box box-example"><div class="box-label">Example 7.1<span class="box-title">Work out the branch targets</span></div>
 <p>For <code>if 0 then 5 else 8</code> emit <code>push 0</code> at 0 and <code>jz ?</code> at 1. The true branch starts at 2 with <code>push 5</code>. Reserve <code>jmp ?</code> at 3. We now know the false branch starts at 4, so patch instruction 1 to <code>jz 4</code>. Emit <code>push 8</code> there and patch instruction 3 to <code>jmp 5</code>. When execution reaches instruction index 5, either path has left one value on the stack.</p>
 </div>
-<p>Each recursive call keeps its own two patch positions. This matters when an inner conditional also needs two unknown targets. The download includes the front end so you can run it on its own. If you already have the first three modules open, skip to <code>source_value</code>.</p>
+<p>Each recursive call that emits a conditional keeps its own two patch positions. This matters when an inner conditional also needs two unknown targets. The download includes the front end so you can run it on its own. If you already have the first three modules open, skip to <code>source_value</code>.</p>
 <div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare interpretation with compiled execution</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import re
 
@@ -233,7 +233,12 @@ def resolve(tree):
     if tag == &quot;if&quot;:
         return source_value(p[1] if source_value(p[0], env) else p[2], env)
     a, b = (source_value(child, env) for child in p)
-    return {&quot;+&quot;: a+b, &quot;-&quot;: a-b, &quot;*&quot;: a*b}[tag]">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">source_value</span>(e, env):
+    if tag == &quot;+&quot;:
+        return a + b
+    if tag == &quot;-&quot;:
+        return a - b
+    assert tag == &quot;*&quot;
+    return a * b">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">def</span> <span class="py-def">source_value</span>(e, env):
     <span class="py-kw">if</span> <span class="py-bi">type</span>(e) <span class="py-kw">is</span> int:
         <span class="py-kw">return</span> e
     <span class="py-kw">if</span> <span class="py-bi">isinstance</span>(e, str):
@@ -245,7 +250,12 @@ def resolve(tree):
     <span class="py-kw">if</span> tag == <span class="py-str">&quot;if&quot;</span>:
         <span class="py-kw">return</span> <span class="py-fn">source_value</span>(p[<span class="py-num">1</span>] <span class="py-kw">if</span> <span class="py-fn">source_value</span>(p[<span class="py-num">0</span>], env) <span class="py-kw">else</span> p[<span class="py-num">2</span>], env)
     a, b = (<span class="py-fn">source_value</span>(child, env) <span class="py-kw">for</span> child <span class="py-kw">in</span> p)
-    <span class="py-kw">return</span> {<span class="py-str">&quot;+&quot;</span>: a+b, <span class="py-str">&quot;-&quot;</span>: a-b, <span class="py-str">&quot;*&quot;</span>: a*b}[tag]</code></pre></div>
+    <span class="py-kw">if</span> tag == <span class="py-str">&quot;+&quot;</span>:
+        <span class="py-kw">return</span> a + b
+    <span class="py-kw">if</span> tag == <span class="py-str">&quot;-&quot;</span>:
+        <span class="py-kw">return</span> a - b
+    <span class="py-kw">assert</span> tag == <span class="py-str">&quot;*&quot;</span>
+    <span class="py-kw">return</span> a * b</code></pre></div>
 <p>The generator receives only resolved trees. Each reserved jump is replaced before the instruction list is returned.</p>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def generate(tree):
     code = []
@@ -304,7 +314,7 @@ def resolve(tree):
             code.<span class="py-fn">append</span>((tag, <span class="py-kw">None</span>))
     <span class="py-fn">emit</span>(tree)
     <span class="py-kw">return</span> code</code></pre></div>
-<p>Execute each instruction after advancing the program counter. The short-circuit test for an unconditional jump keeps the stack intact.</p>
+<p>Fetch an instruction, advance the program counter, then execute it. Check the target of every jump encountered, even if the branch is not taken. Short-circuit evaluation keeps <code>jmp</code> from popping the stack.</p>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="def machine(code):
     stack, slots, pc = [], {}, 0
     while pc &lt; len(code):
@@ -317,8 +327,8 @@ def resolve(tree):
         elif op == &quot;load&quot;:
             stack.append(slots[arg])
         elif op in (&quot;jz&quot;, &quot;jmp&quot;):
+            assert pc &lt;= arg &lt;= len(code)
             if op == &quot;jmp&quot; or stack.pop() == 0:
-                assert pc &lt;= arg &lt;= len(code)
                 pc = arg
         else:
             b, a = stack.pop(), stack.pop()
@@ -342,8 +352,8 @@ def resolve(tree):
         <span class="py-kw">elif</span> op == <span class="py-str">&quot;load&quot;</span>:
             stack.<span class="py-fn">append</span>(slots[arg])
         <span class="py-kw">elif</span> op <span class="py-kw">in</span> (<span class="py-str">&quot;jz&quot;</span>, <span class="py-str">&quot;jmp&quot;</span>):
+            <span class="py-kw">assert</span> pc &lt;= arg &lt;= <span class="py-bi">len</span>(code)
             <span class="py-kw">if</span> op == <span class="py-str">&quot;jmp&quot;</span> <span class="py-kw">or</span> stack.<span class="py-fn">pop</span>() == <span class="py-num">0</span>:
-                <span class="py-kw">assert</span> pc &lt;= arg &lt;= <span class="py-bi">len</span>(code)
                 pc = arg
         <span class="py-kw">else</span>:
             b, a = stack.<span class="py-fn">pop</span>(), stack.<span class="py-fn">pop</span>()
@@ -390,8 +400,8 @@ for n in range(4):
 </div>
 <span class="section-anchor" id="argument"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Submit a simulation argument</h2></div>
-<p>Strengthen the contract to an arbitrary incoming stack and a slot map agreeing with the source environment on active declarations. Induct on the expression. A literal or load pushes the specified value. For an arithmetic node apply the first hypothesis to the incoming stack, then the second to the stack containing the first value. The final operation consumes exactly those values in source order.</p>
-<p>For <code>let</code> the fresh slot extends agreement for the body. No outer slot changes. For <code>if</code>, the condition leaves one value, <code>jz</code> consumes it and the selected branch starts with the original stack. The patched targets rejoin at the next instruction. Submit these cases with one rejected source, the instruction listing of a nested branch and the shortest input you found exposing a deliberately shifted jump.</p>
+<p>Strengthen the contract to an arbitrary incoming stack and a slot map agreeing with the source environment on active declarations. Induct on the expression. A literal or load pushes the specified value. For an arithmetic node apply the first hypothesis to the incoming stack, then the second to the stack containing the first value. The final instruction pops the second value and then the first, applies the operator in source order and pushes the result.</p>
+<p>For <code>let</code>, the initializer pushes its value. <code>store</code> pops that value, restores the incoming stack and makes the fresh slot agree with the new binding in the body. No outer slot changes. For <code>if</code>, the condition leaves one value, <code>jz</code> consumes it and the selected branch starts with the original stack. The patched targets rejoin at the next instruction. Submit these cases with one rejected source, the instruction listing of a nested branch and the shortest input you found exposing a deliberately shifted jump.</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
 <div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Shift an address</span></div>

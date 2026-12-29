@@ -3,7 +3,7 @@ title: Can replicas merge without a leader?
 part: 3
 minutes: 55
 needs: Componentwise maximum and induction
-lead: Two doors count arrivals while disconnected. Each sends a snapshot twice. Recover the total without losing a visit or counting one twice.
+lead: Two doors count arrivals while disconnected. One sends an early and a later snapshot. The other repeats the same snapshot. Recover the total without losing a visit or counting one twice.
 goals:
   - Show why adding or maximising scalar totals fails
   - Implement a state-based grow-only counter
@@ -16,7 +16,7 @@ The doors start from zero. A admits two people and B admits one independently. T
 
 ## One writer per component {#components}
 
-Fix the doors and give each a durable component initially zero. Only A increments component A. Only B increments component B. Each replica holds its latest knowledge of all components and merges by coordinatewise maximum. Query by summing the entries. A count $k$ from one door represents a prefix of its first $k$ admissions. Two prefixes from the same door overlap in the shorter prefix. Their union is the longer one. Different doors own disjoint event sets. As in [vector clocks](module_02_EN.html#vectors), identity matters. Here only actual admissions increment a component.
+Fix the doors and give each a durable component initially zero. Only A increments component A. Only B increments component B. Each replica holds its latest knowledge of all components and merges by coordinatewise maximum. Query by summing the entries. A count $k$ from one door represents exactly its first $k$ admissions. Two prefixes from the same door overlap in the shorter prefix. Their union is the longer one. Different doors own disjoint event sets. As in [vector clocks](module_02_EN.html#vectors), identity matters. Here only actual admissions increment a component.
 
 ::: compute Deliver an old snapshot after a newer one
 ```python
@@ -41,12 +41,12 @@ print(receive(messages[:1] + messages[2:]))
 1 3
 (1, 1)
 ```
-The second result omits the only report covering A’s second admission. Reordering and duplicate tolerance give no information about a permanently missing increment. A later snapshot containing that component would be enough.
+The second result omits the only report covering A’s second admission. Reordering and duplicate tolerance give no information about a permanently missing increment. A later snapshot with A’s count at least 2 would suffice.
 :::
 
 ## What exactly converges? {#limits}
 
-For numbers, maximum is associative, commutative and idempotent. Applying it independently in every coordinate preserves all three properties. Consequently the final state depends only on the set of received states, irrespective of order, batching and repeats. This is a state-based **conflict-free replicated data type**. After updates cease, if every final component eventually reaches each remaining replica directly or indirectly, all converge to the vector of final counts. During a partition the totals can differ.
+For numbers, maximum is associative, commutative and idempotent. Applying it independently in every coordinate preserves all three properties. For a replica with a fixed local count, the result of merging a collection of snapshots depends only on its starting state and the set of snapshots, irrespective of order, batching and repeats. This is a state-based **conflict-free replicated data type**. After updates cease, if every final component eventually reaches each remaining replica directly or indirectly, all converge to the vector of final counts. During a partition the totals can differ.
 
 If two devices independently increment the same component from 4 to 5, merging yields 5 instead of 6. Never clone a writer identity across active devices. Restoring a stale component after losing durable state has a similar danger.
 

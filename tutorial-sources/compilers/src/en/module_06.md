@@ -12,7 +12,7 @@ goals:
 
 ## Instruction selection sets the rules {#model}
 
-**Instruction selection** matches source operations to target instructions. Fix one simple machine. Each leaf must load into one register. A binary operation reads two distinct registers and may overwrite either input with the result. No immediate operands, fused operations, memory spills or recomputation are allowed. Values are pure mathematical integers and the two subtrees are independent. We consider schedules that finish one child before starting the other.
+**Instruction selection** matches source operations to target instructions. Fix one simple machine. Each leaf must load into one register. A binary operation reads two distinct registers and may overwrite either input with the result. A load can supply a literal, but arithmetic instructions cannot use immediate operands. We also exclude fused operations, memory spills and recomputation. Values are pure mathematical integers and the two subtrees are independent. We consider schedules that finish one child before starting the other.
 
 ::: example Evaluate right first nocheck
 For $9-(2+3)$, loading 9 first ties up a register while the addition needs two more. Load 2 and 3 first, add into the register holding 2 and reuse the other register for 9. Subtract the saved sum **from** 9 and obtain 4. Reversing operand order at the last step would give $-4$.
@@ -31,7 +31,7 @@ $$
 When $L>R$, integer counts imply $L\ge R+1$ so the first order needs exactly $L$. Symmetrically start with the right when $R>L$. Equal counts require one extra register either way. This argument proves optimality within our scheduling model by structural induction.
 
 ::: widget name=register-order
-Choose the two child requirements. Which combinations fit three registers in one order only? Each bar compares the peak for a complete child-first schedule.
+Choose the two child requirements. Which combinations fit three registers in only one order? Each row shows register use during one subtree. The larger of the two row counts gives the peak for that order.
 :::
 
 ## Generate a schedule {#emit}
@@ -69,6 +69,7 @@ for item in program:
         reg[dst] = args[0]
     else:
         x, y = (reg[r] for r in args)
+        assert op in ("+", "-")
         reg[dst] = x + y if op == "+" else x - y
 print(need(tree), reg[result])
 assert reg[result] == 4 and len(reg) == 2

@@ -10,7 +10,7 @@
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">数据库</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>借的是哪台相机？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪些事实应该放在同一张表里？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>统计从未借出的相机<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>何时扫描更便宜？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>同一条查询的多种连接方法<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>两名工作人员与最后一台相机<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：重开借用服务台<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">数据库速查表</a><a href="glossary_ZH.html">数据库术语表</a><a href="mistakes_ZH.html">数据库常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>借的是哪台相机？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪些事实应该放在同一张表里？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>逐台统计相机的借用次数<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>何时扫描更便宜？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>同一条查询的多种连接方法<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>两名工作人员与最后一台相机<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：重开借用服务台<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">数据库速查表</a><a href="glossary_ZH.html">数据库术语表</a><a href="mistakes_ZH.html">数据库常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
   <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#schema"><span class="num">1</span><span class="side-t">测试规则</span></a><a href="#results"><span class="num">2</span><span class="side-t">解释意外数字</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">数据库速查表</a><a href="glossary_ZH.html">数据库术语表</a><a href="mistakes_ZH.html">数据库常见错误</a><a href="databases-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">数据库 · 参考</div>
@@ -18,13 +18,13 @@
   <p class="module-lead">分清数据不一致与报表误导。</p></div>
   <div class="content"><span class="section-anchor" id="schema"></span>
 <div class="section-header"><span class="section-num">1</span><h2>测试规则</h2></div>
-<p><strong>样例中型号名唯一。</strong> 再添一台同型号设备。只看一个实例选出的键第二天就可能失效。检查<a href="module_01_ZH.html#identity">哪些事实会重复</a>。</p>
-<p><strong>两个投影都很整齐。</strong> 在共有的非键列上连接，同一型号若有两个可能的房间，就会出现从未登记过的行。检查<a href="module_02_ZH.html#join">无损性</a>。</p>
+<p><strong>我手头的样本里型号恰好没有重复。</strong> 再添一台同型号设备。只看一个实例选出的键第二天就可能失效。检查<a href="module_01_ZH.html#identity">哪些事实会重复</a>。</p>
+<p><strong>两个投影都很整齐。</strong> 仅按型号连接两个投影。若同型号的两台设备存放在不同房间，连接结果会把每台设备都与两个房间配对。检查<a href="module_02_ZH.html#join">无损性</a>。</p>
 <span class="section-anchor" id="results"></span>
 <div class="section-header"><span class="section-num">2</span><h2>解释意外数字</h2></div>
 <p><strong>没有活动却显示一。</strong> 在分组前查看左连接，占位行也会计入 <code>COUNT(*)</code>。改为统计右侧必填编号才能得到事件数。</p>
 <p><strong>索引返回的行少就一定更快。</strong> 画出页分布。每页命中一次，在未计索引本身前就可能耗尽扫描预算。</p>
-<p><strong>最后的库存非负。</strong> 还要数一数承诺。两个人可能把最后一台借出两次却都写回零。检查<a href="module_06_ZH.html#history">完整历史</a>。</p>
+<p><strong>最后的库存非负。</strong> 还要核对已批准的借用数。两个人可能把最后一台借出两次却都写回零。检查<a href="module_06_ZH.html#history">完整历史</a>。</p>
 </div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">数据库</span></a>
   </nav></main></div>
   <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>

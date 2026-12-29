@@ -15,11 +15,11 @@
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">决策规则与发布指标</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="software-engineering-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">软件工程 · 测试与变更</div>
   <h1 class="module-title"><span class="title-n">模块 5</span>把重试纳入接口约定</h1>
-  <p class="module-lead">预约已经保存，响应却没有送达。用户再次按下按钮。为了给出一致的答复，服务必须记住什么？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 2 和 4，以及请求与响应消息</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>解释都可能造成超时的两种历史</li><li>区分重试和新的预约尝试</li><li>规定如何原子地持久化决策与回执</li></ul></section>
+  <p class="module-lead">预约已经保存，响应却没有送达。用户再次按下按钮。为了给出一致的答复，服务必须记住什么？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 2 和 4，以及请求与响应消息</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>解释为什么两种不同的处理过程在客户端看来都是超时</li><li>区分重试和新的预约尝试</li><li>规定如何原子地持久化决策与回执</li></ul></section>
   <div class="content"><span class="section-anchor" id="histories"></span>
 <div class="section-header"><span class="section-num">1</span><h2>超时究竟说明什么？</h2></div>
-<p>客户端请求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>6</mn><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">[6,8)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>在历史 A 中，请求在处理前丢失。在历史 B 中，服务器提交了预约，响应却丢失。两种情况下客户端都因为没有响应而停止等待。如果把重试当作新请求，A 可能得到 <code>accepted</code>，B 可能得到 <code>busy</code>，虽然在这两种预约成功的情形中使用权都归该客户端。超时意味着结果尚未确定。</p>
-<p>增加 <strong>R4</strong>。客户端在发送前为一次逻辑尝试分配请求标识。重试时沿用该标识与相同参数。新的尝试使用新标识。在单个客户端的一天记录范围内保留一张回执，将原参数与原结果关联起来。这里仅考虑合法区间。项目中还会处理不合法的整数边界。</p>
+<p>假设客户端请求空闲时段 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>6</mn><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">[6,8)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>期间没有其他人操作。在情形 A 中，请求在处理前丢失。在情形 B 中，服务器已提交预约，响应却丢失了。客户端在两种情况下都只看到超时。若换用新标识重试，A 会返回 <code>accepted</code>，B 则返回 <code>busy</code>，尽管两种情况下最终持有这条预约的都是同一客户端。</p>
+<p>增加 <strong>R4</strong>。客户端在发送前为一次逻辑尝试分配请求标识。重试时沿用该标识与相同参数。新的尝试使用新标识。对同一客户端、同一预约日期下的每个请求标识，保存一张包含原始参数和结果的回执。只有首次决策才应用 R1 至 R3。重放 <code>accepted</code> 只确认已有预约，不会再增加一条。这里仅考虑合法区间。项目中还会处理不合法的整数边界。</p>
 <span class="section-anchor" id="receipt"></span>
 <div class="section-header"><span class="section-num">2</span><h2>精确定义重复调用</h2></div>
 <div class="table-wrap"><table>
@@ -88,11 +88,11 @@ saved = state
 A (8, 9) conflict 1 1
 B (6, 8) busy 1 2
 A (6, 8) accepted 1 2</code></pre></div>
-<p>第一次重复 A 得到原来的成功结果。把 A 用于另一个区间会造成冲突，即使那个区间空闲也一样。B 是新的尝试，因此得到 <code>busy</code> 是合理的。程序返回一对新集合来模拟一次状态迁移，假设调用者原子地安装这对集合。</p>
+<p>第一次重复 A 得到原来的成功结果。把 A 用于另一个区间会造成冲突，即使那个区间空闲也一样。B 是新的尝试，因此得到 <code>busy</code> 是合理的。函数模拟一次状态迁移。并发调用时必须一起保护读取、判断和更新。若两个调用者读到了相同的旧状态，单靠原子地替换最终结果，仍可能丢失第一次更新。</p>
 </div>
 <span class="section-anchor" id="failures"></span>
 <div class="section-header"><span class="section-num">3</span><h2>评审故障发生的位置</h2></div>
-<p>若分开写预约与回执，在两次写入之间崩溃，就会出现类似历史 B 的情况，却没有 A 的决策记录。若颠倒写入顺序，又可能出现成功回执对应的房间从未被预约。存储约定必须让同一个事务覆盖查找、冲突检测、预约与回执。重试时读取已提交的结果，若事务已回滚，则重新尝试。</p>
+<p>若先写预约，在写回执前崩溃，就会留下预约却没有相应的结果记录。若颠倒写入顺序，又可能留下成功回执，房间却从未被预约。应在同一个事务中完成查找、冲突检测、预约和回执记录，并提供足够的隔离，防止重叠请求同时成功。重试时读取已提交的结果，若事务已回滚，则重新尝试。</p>
 <p>应限制重试次数，并在承诺的重试窗口内保留回执。若客户端丢失已存标识，就无法依靠原结果重放。多客户端服务还应把客户端和日期纳入回执键。事务外发送的电子邮件需要独立的投递策略。R4 只涉及预约和响应。</p>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
@@ -117,9 +117,9 @@ A (6, 8) accepted 1 2</code></pre></div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">5</span><h2>自测题</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>超时能确定什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">截止时未收到响应。</button></li><li><button type="button" class="quiz-opt" data-i="1">事务失败。</button></li><li><button type="button" class="quiz-opt" data-i="2">事务已提交。</button></li></ol><div class="quiz-expl" hidden>两种历史都符合观察。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>超时能确定什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">截止时未收到响应。</button></li><li><button type="button" class="quiz-opt" data-i="1">事务失败。</button></li><li><button type="button" class="quiz-opt" data-i="2">事务已提交。</button></li></ol><div class="quiz-expl" hidden>两种情形都可能导致超时。</div></div>
 <div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>相同标识却带有不同参数时应怎样处理？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">悄悄覆盖</button></li><li><button type="button" class="quiz-opt" data-i="1">空闲就接受</button></li><li><button type="button" class="quiz-opt" data-i="2">返回冲突</button></li></ol><div class="quiz-expl" hidden>标识已经属于原请求。</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>成功时什么必须一起提交？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">页面及其颜色</button></li><li><button type="button" class="quiz-opt" data-i="1">预约与回执</button></li><li><button type="button" class="quiz-opt" data-i="2">两封独立邮件</button></li></ol><div class="quiz-expl" hidden>否则崩溃可能拆开同一次逻辑决定。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>成功时什么必须一起提交？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">页面及其颜色</button></li><li><button type="button" class="quiz-opt" data-i="1">预约与回执</button></li><li><button type="button" class="quiz-opt" data-i="2">两封独立邮件</button></li></ol><div class="quiz-expl" hidden>否则系统崩溃后可能只留下其中一条记录。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
 </div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">旧客户端仍在运行时更改数据格式</span></a>
   <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">发布证据与可靠性预算</span></a></nav></main></div>

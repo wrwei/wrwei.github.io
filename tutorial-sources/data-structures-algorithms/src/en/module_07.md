@@ -12,15 +12,15 @@ goals:
 
 ## A close finish across town {#inputs}
 
-You start at X at minute zero. The two-way walk X–Y takes 3 minutes, Y–Z takes 2 and X–Z takes 8. Walking through Y improves the X–Z time to 5. You can wait and may enter a talk exactly at its start. Each talk has positive duration. Maximise total value with no requirement to return home.
+You start at X at minute zero. The two-way walk X–Y takes 3 minutes, Y–Z takes 2 and X–Z takes 8. Walking through Y improves the X–Z time to 5. You can wait, but you must attend each selected talk from start to finish. Arriving exactly at its start is allowed. Each talk has positive duration. Maximise total value with no requirement to return home.
 
-Talk A at X ends at 6. B at Z ends at 7. To attend C at Z starting at 8, B works but A fails. Sorting by finish now leaves holes in the compatible set. A single prefix optimum may end in the wrong place.
+Talk A at X ends at minute 6. B at Z ends at minute 7. You can reach C at Z by its start at minute 8 after B, but not after A. Sorting by finish now leaves holes in the compatible set. A single prefix optimum may end in the wrong place.
 
 ## Remember where the day ends {#state}
 
-Let $F[j]$ be the best value of a feasible plan **ending with** talk $j$. Connect $i$ to $j$ exactly when $f_i+d(v_i,v_j)\le s_j$, where $d$ is shortest walking time. Include a dummy start at X with finish 0 and value 0. Every edge increases finish time, so process talks in finish order.
+Let $F[j]$ be the best value of a feasible plan **ending with** talk $j$. For each real talk $j$, connect $i$ to $j$ exactly when $f_i+d(v_i,v_j)\le s_j$, where $v_i$ and $v_j$ are the venues and $d$ is the shortest walking time (infinite if disconnected). Include a dummy start at X with finish 0 and value 0. Every edge increases finish time, so process talks in finish order.
 
-Take the largest reachable predecessor value and add $w_j$. Leave $j$ unreachable if no predecessor qualifies. Any nonempty plan has a last move of this form. Conversely, the recorded edge supplies enough time to realise that move. Compare all reachable final values with 0 for the empty plan.
+Take the largest reachable predecessor value and add $w_j$. Leave $j$ unreachable if no predecessor qualifies. Any nonempty plan has a last move of this form. Conversely, the recorded edge supplies enough time to realise that move. Compare all reachable final values with 0 for the empty plan. In `jobs` each tuple gives the start, finish, venue and value. Index 0 is the dummy start. Entries 1 to 4 are A to D, already sorted by finish time.
 
 ::: compute Compare the best score with exhaustive subset search
 ```python
@@ -71,11 +71,11 @@ assert max(oracle()) == max(best.values())
 
 ## Check the itinerary {#witness}
 
-Number the four actual talks A to D. Walk X–Y–Z to arrive at 5, hear B and C, then walk Z–Y from minute 9 to 11 to hear D. The value is $5+9+6=20$. Choosing A then D scores only 14. The oracle independently checks selection but shares the distance table and transfer test. Verify those separately against the original map.
+Walk X–Y–Z to arrive at 5, hear B and C, then walk Z–Y from minute 9 to 11 to hear D. The value is $5+9+6=20$. Choosing A then D scores only 14. The oracle independently checks selection but shares the distance table and transfer test. Verify those separately against the original map.
 
 ## Build your own case file {#deliver}
 
-Add at least one isolated venue, a tie and a talk reachable only by taking a shorter indirect walk. For every chosen move return the actual walking path using saved Dijkstra predecessors. Check the summed edge costs, times and value independently. Compare at least ten small cases with exhaustive search. Report shortest-path preprocessing separately from the $O(n^2)$ scheduling pass over $n$ talks. Explain when the earlier prefix method would be preferable.
+Add at least one isolated venue, two distinct optimal plans of equal value and a talk reachable only by taking a shorter indirect walk. For every chosen move return the actual walking path using saved Dijkstra predecessors. Check the summed edge costs, times and value independently. Compare at least ten small cases with exhaustive search. Report shortest-path preprocessing separately from the $O(n^2)$ scheduling pass over $n$ talks. Explain when the earlier prefix method would be preferable.
 
 ## Exercises {#exercises}
 
@@ -119,7 +119,7 @@ Keep endings satisfying $f_i+d(v_i,X)\le15$. D would return at 16. B then C scor
 > It provides the predecessor for the first attended talk.
 
 ? Which error can escape the oracle?
-- [ ] Missing the sole optimal subset only in the recurrence
+- [ ] The recurrence misses the unique optimal subset, lowering its final score
 - [x] An incorrect shared distance
 - [ ] A final score larger than every enumerated score
 > Both procedures trust the same distances.

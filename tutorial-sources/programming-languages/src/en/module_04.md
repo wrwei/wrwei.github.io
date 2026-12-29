@@ -3,7 +3,7 @@ title: Closures and lexical scope
 part: 2
 minutes: 55
 needs: Modules 2–3 and Python dictionaries
-lead: A function leaves the call that built it. Which values must travel with it to preserve the meaning of every variable?
+lead: A call returns a function. Which bindings must that function keep so its variables still refer to the right values after the call ends?
 goals:
   - Represent a binding environment as a finite map
   - Evaluate a nested function with a closure
@@ -14,7 +14,7 @@ goals:
 
 Substitution gives an executable idea but copies syntax. An **environment** $\rho$ records how to interpret free names. Write $\rho[x\mapsto v]$ for a fresh map with the same bindings except that $x$ now denotes $v$. We keep the old environment too. A **closure** packages a parameter, a body and the environment at the point of definition.
 
-Write $\rho\vdash e\Downarrow v$ when evaluation in $\rho$ returns $v$. Such a **big-step** judgement relates the start to the finish. A variable returns its binding and a lambda returns a closure. For $f\,a$ evaluate $f$ in $\rho$ to a closure $(x,b,\sigma)$, then $a$ in $\rho$ to a value $u$. Evaluate $b$ in $\sigma[x\mapsto u]$. Notice exactly where $\sigma$ replaces $\rho$.
+Write $\rho\vdash e\Downarrow v$ when evaluation of $e$ in $\rho$ returns $v$. Such a **big-step** judgement relates the start to the finish. A variable returns its binding and a lambda returns a closure. For $f\,a$ evaluate $f$ in $\rho$ to a closure $(x,b,\sigma)$, then $a$ in $\rho$ to a value $u$. Evaluate $b$ in $\sigma[x\mapsto u]$. Notice exactly where $\sigma$ replaces $\rho$.
 
 ## The two different x bindings {#trace}
 
@@ -54,7 +54,7 @@ The script assumes well-formed calls on functions and additions of integers. Dic
 
 ## How much must escape? {#keep}
 
-For $\lambda y.x+y$, storing the entire environment works but may keep irrelevant data alive. Save just the names in $FV(\lambda y.x+y)=\{x\}$. Any lookup during this body's evaluation is either for its parameter or for the captured $x$. For nested lambdas, count names their bodies will eventually need even when the outer call only returns another closure.
+For $\lambda y.x+y$, storing the entire environment works but may keep irrelevant data alive. It suffices to save the bindings of the names in $FV(\lambda y.x+y)=\{x\}$. Any lookup during this body's evaluation is either for its parameter or for the captured $x$. For nested lambdas, count names their bodies will eventually need even when the outer call only returns another closure.
 
 With mutable variables the language may require capturing a shared storage location. Our argument assumes immutable bindings and pure operations. A missing big-step result by itself does not distinguish a bad lookup from nontermination. Small steps from Module 3 help diagnose that difference.
 

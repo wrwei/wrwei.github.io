@@ -20,9 +20,9 @@ goals:
 
 文字是布尔变量或其否定。子句是若干文字的析取。这里的 **3-SAT** 问题要求判定由若干子句合取而成的公式能否被满足，每个子句含一至三个文字。无向图的**独立集**不含任何相邻顶点对。图上的判定问题问是否存在大小至少为 $k$ 的独立集。
 
-对 $m$ 个子句，为每次文字出现各建一个顶点，同一子句内两两连边，不同子句之间为互补文字连边。令 $k=m$。有满足赋值就能从每个子句选一个真文字，它们不可能互补，所以得到独立集。反过来，大小为 $m$ 的独立集必从每个子句恰选一个顶点。让选中的文字全为真，互补选项之间有边，故赋值一致。其余变量任意赋值。
+对 $m$ 个子句，为每次文字出现各建一个顶点，同一子句内两两连边，不同子句之间为互补文字连边。令 $k=m$。有满足赋值就能从每个子句选一个真文字，它们不可能互补，所以得到独立集。反过来，同一子句内的顶点两两相邻，所以独立集从每个子句至多选一个顶点。大小至少为 $m$ 的独立集便必然从每个子句恰选一个顶点。令选中的文字都为真。由于互补文字的顶点相邻，二者不会同时入选，因此赋值不会冲突。其余变量任意赋值。
 
-::: compute 在小公式上验证两个方向
+::: compute 分别穷举赋值与独立集，比较两个判定结果
 ```python
 from itertools import combinations, product
 def translate(clauses):
@@ -30,15 +30,19 @@ def translate(clauses):
     e = {(a,b) for a,b in combinations(range(len(v)),2)
          if v[a][0] == v[b][0] or v[a][1] == -v[b][1]}
     return v,e
+def satisfiable(clauses):
+    variables = sorted({abs(x) for c in clauses for x in c})
+    for values in product([False, True], repeat=len(variables)):
+        bits = dict(zip(variables, values))
+        if all(any(bits[abs(x)] == (x > 0) for x in c) for c in clauses):
+            return True
+    return False
 for clauses in [[[1,2],[-1,2],[-2,1]], [[1],[-1]]]:
     v,e = translate(clauses)
     choice = next((s for s in combinations(range(len(v)),len(clauses))
                    if not e.intersection(combinations(s,2))), None)
     print(v, len(e), choice)
-    sat = any(all(any(bits[abs(x)-1] == (x>0) for x in c)
-                  for c in clauses)
-              for bits in product([False,True],repeat=2))
-    assert sat == (choice is not None)
+    assert satisfiable(clauses) == (choice is not None)
 ```
 ```output
 [(0, 1), (0, 2), (1, -1), (1, 2), (2, -2), (2, 1)] 7 (0, 3, 5)
@@ -46,7 +50,7 @@ for clauses in [[[1,2],[-1,2],[-2,1]], [[1],[-1]]]:
 ```
 :::
 
-正整数编码变量，负整数编码对应的否定。第一个公式中依次选第一、第二、第二个文字，得到 $x_1,x_2,x_1$。同一变量在不同子句中的出现仍是不同顶点。第二个公式的两个单文字子句都只能选唯一的顶点，而这两个顶点冲突。
+正整数编码变量，负整数编码对应的否定。第一个公式中依次选第一、第二、第二个文字，得到 $x_1,x_2,x_1$。令这两个变量都为真即可满足三个子句。顶点用列表下标标识，即使同一文字在同一子句中出现多次，各次出现也对应不同的顶点。第二个公式的两个单文字子句都只能选唯一的顶点，而这两个顶点冲突。
 
 ## 计算输出规模 {#finish}
 
@@ -72,9 +76,9 @@ same(12*11//2,66)
 ::::
 
 :::: exercise 顶点覆盖 {#ex-3-3} ★★★
-顶点覆盖与每条边相交。对 $0\le k\le n$，把独立集问题归约为是否存在不超过给定大小的顶点覆盖。
+顶点覆盖是一个顶点集合，每条边至少有一个端点属于该集合。对 $0\le k\le n$，把独立集问题归约为是否存在不超过给定大小的顶点覆盖。
 ::: solution nocheck
-图保持不变，大小上限为 $n-k$。一个集合不完整包含任何边，恰好等价于每条边至少有一个端点在集合外。取补集就得到两个方向，同时不等号反向。若下限超过 $n$ 或源串格式有误，就输出固定的否定实例，例如一张只有一条边的图，覆盖预算为零。
+图保持不变，大小上限为 $n-k$。一个顶点集不含任何边的两个端点，当且仅当每条边至少有一个端点在集合外。取补集就得到两个方向，同时不等号反向。若下限超过 $n$ 或源串格式有误，就输出固定的否定实例，例如一张只有一条边的图，覆盖预算为零。
 :::
 ::::
 

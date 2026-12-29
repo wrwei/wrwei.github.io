@@ -1,6 +1,7 @@
 """Check the Computer Science study paths, course pairs and trusted local lab downloads."""
 from collections import Counter
 from pathlib import Path
+import re
 import sys
 from urllib.parse import urlsplit
 
@@ -9,8 +10,30 @@ from lessons import COURSES, SOURCES, updated
 sys.path.insert(0, str(SOURCES / "maths"))
 import check_examples
 import check_tables
-from check_pairs import signature
+from check_pairs import FENCE, signature
 from check_site import Outline, page_checks
+
+
+def lesson_signature(text, lang, name):
+    """Compare technical notation within each section, exercise and quiz option."""
+    details = signature(text, lang)
+    # The common checker handles executable blocks and quiz keys. Keep quiz
+    # content here so a formula moved to the wrong answer also fails the check.
+    prose = FENCE.sub(lambda m: m[2] if m[1] == "quiz" else "", text)
+    parts = re.split(r"(?m)^(?=## |:::: exercise |::: solution|\? |- \[[ x]\] |> )", prose)
+    for label, pattern in (
+        ("formulae", r"\$\$[\s\S]*?\$\$|\$[^$\n]+\$"),
+        ("inline code", r"`[^`\n]+`"),
+    ):
+        # Allow terms to move within a translation while retaining multiplicity.
+        details[label] = [Counter(re.findall(pattern, part)) for part in parts]
+    details["grammar examples"] = [body for kind, body in FENCE.findall(text) if kind == "text"]
+    if name == "glossary":
+        details["bilingual terms"] = [
+            tuple(cell.strip() for cell in line.split("|")[1:3])
+            for line in prose.splitlines() if line.startswith("|")
+        ]
+    return details
 
 
 def check(site):
@@ -65,7 +88,7 @@ def check(site):
             pages, signatures = {}, {}
             for lang in ("en", "zh"):
                 text = pair[lang][name].read_text(encoding="utf-8")
-                signatures[lang] = signature(text, lang)
+                signatures[lang] = lesson_signature(text, lang, name)
                 suffix = "" if name == "index" and lang == "en" else "_" + lang.upper()
                 file = folder / f"{name}{suffix}.html"
                 page = pages[lang] = verify(file)

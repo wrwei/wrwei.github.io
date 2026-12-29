@@ -13,4 +13,4 @@ lead: 套用界限前，检查原子性和代价假设。
 
 工作量为 $W$、跨度为 $S$、有 $p$ 个相同处理器时，$T_p\ge\max(S,\lceil W/p\rceil)$。若单处理器做相同的工作且无额外开销，当 $S>0$ 时加速比至多为 $\min(p,W/S)$。
 
-**层间屏障。** 若第 $j$ 层有 $b_j$ 个独立任务，[树模型](module_06_ZH.html#schedule)按层等待需 $\sum_j\lceil b_j/p\rceil$ 拍。对计数 $c_i$ 做排他扫描得到起点 $s_i=\sum_{j<i}c_j$。线程 $i$ 负责位置 $[s_i,s_i+c_i)$。
+**层间屏障。** 若第 $j$ 层有 $b_j$ 个独立任务，[树模型](module_06_ZH.html#schedule)中采用层间屏障时，整个调度需要 $\sum_j\lceil b_j/p\rceil$ 拍。对计数 $c_i$ 做排他扫描得到起点 $s_i=\sum_{j<i}c_j$。第 $i$ 块分配到的位置是 $[s_i,s_i+c_i)$。

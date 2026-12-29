@@ -107,10 +107,10 @@ assert parse(["9", "-", "2", "-", "1"]) == ("-", ("-", 9, 2), 1)
 trailing input at token 1
 expected ) at token 4
 ```
-These fixtures put spaces around every token, so `split` suffices here. For general input use the scanner from Module 1. Positions start at zero. An error at position four in a four-token input means that the missing token belongs at the end.
+These fixtures put spaces around every token, so `split` suffices here. For general input use `parse([s for _, s, _, _ in scan(text)])` with the scanner from Module 1. Positions start at zero. An error at position four in a four-token input means that the missing token belongs at the end.
 :::
 
-For valid flat input each loop consumes at least one token per repetition. Recursion through `expr` follows an opening token already consumed. This gives linear token-processing work when token operations are constant time. Deep nesting can still exhaust the host call stack.
+Each iteration consumes an operator and a term or atom. Each recursive descent into `expr` follows a token already consumed, such as `(`, `let` or `then`. This gives linear work in the number of tokens if token operations take constant time. In practice, long spellings cost more to process. The scripts assume numerals fit Python's decimal conversion limit and nesting fits its call stack.
 
 ## Exercises {#exercises}
 
@@ -134,14 +134,14 @@ The expression for the initializer stops after 2. Its caller requests `in` at to
 :::: exercise Handle a prefix minus {#ex-2-3} ★★★
 Extend the grammar to accept `-2 * -3` with unary minus binding more tightly than multiplication. How can repeated signs terminate?
 ::: solution nocheck
-Insert `unary = "-" unary | atom` and have the multiplication loop call `unary`. Consume the sign before recursing. Use a separate unary node, or lower it to subtraction from zero. Each recursive call has one fewer leading sign.
+Insert `unary = "-" unary | atom` and change the product rule to `term = unary ("*" unary)*`. Consume the sign before recursing. Use a separate unary node, or lower it to subtraction from zero. Each recursive call has one fewer leading sign.
 :::
 ::::
 
 ## Check yourself {#quiz}
 
 ```quiz
-? Which procedure consumes the closing parenthesis?
+? When parsing a parenthesised expression, which procedure consumes the closing token?
 - [ ] The scanner
 - [x] The atom parser that consumed the opening parenthesis
 - [ ] The top-level trailing-input check
@@ -153,9 +153,9 @@ Insert `unary = "-" unary | atom` and have the multiplication loop call `unary`.
 - [ ] Numbers are converted to integers first.
 > The grammar nests products inside sums.
 
-? Which input needs a trailing-input check?
+? Which input would this parser wrongly accept without its trailing-input check?
 - [ ] A single integer
 - [ ] An empty file
 - [x] Two adjacent integers
-> The prefix consisting of one integer can succeed.
+> The parser can finish an expression after the first integer, leaving the second unread.
 ```

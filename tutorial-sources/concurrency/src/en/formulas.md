@@ -13,4 +13,4 @@ For two independent lists of $a$ and $b$ distinct steps, preserving each list’
 
 For work $W$, span $S$ and $p$ identical processors, $T_p\ge\max(S,\lceil W/p\rceil)$. With the same work on one processor and no overhead, speedup is bounded by $\min(p,W/S)$ for $S>0$.
 
-**Level barriers.** With $b_j$ independent tasks at level $j$, waiting between levels costs $\sum_j\lceil b_j/p\rceil$ ticks in the [tree model](module_06_EN.html#schedule). An exclusive scan of counts $c_i$ gives starts $s_i=\sum_{j<i}c_j$. Worker $i$ owns slots $[s_i,s_i+c_i)$.
+**Level barriers.** With $b_j$ independent tasks at level $j$, the whole schedule with barriers between levels takes $\sum_j\lceil b_j/p\rceil$ ticks in the [tree model](module_06_EN.html#schedule). An exclusive scan of counts $c_i$ gives starts $s_i=\sum_{j<i}c_j$. Chunk $i$ is assigned slots $[s_i,s_i+c_i)$.

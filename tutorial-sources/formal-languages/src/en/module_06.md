@@ -16,17 +16,17 @@ For nonempty words use **Chomsky normal form**. Rules have shape $A\to BC$ or $A
 
 First add a fresh start pointing to the old one. Mark as nullable every variable producing the empty word directly, then repeatedly mark any variable whose right side in some rule consists entirely of marked variables. The finite process finds every nullable variable by induction on the height of an empty derivation. Add all nonempty right sides obtained by independently dropping nullable occurrences. Remove all empty productions. Add an empty production for the fresh start exactly when it was marked nullable. Each omission compresses an empty subtree which can be restored.
 
-Treat each unit rule $A\to B$ as a directed edge. For each A, find all variables C reachable by unit chains $A\Rightarrow B\Rightarrow\cdots\Rightarrow C$, marking each reached variable once to handle cycles. Copy their non-unit productions to A before discarding unit rules. In right sides of length at least two replace each terminal by a helper emitting it. Split $A\to BCD$ into $A\to BX$ and $X\to CD$ with fresh X, repeating for longer strings. Contracting the helper nodes recovers the original structure.
+Treat each unit rule $A\to B$ as a directed edge. For each A, find all variables C reachable by unit chains $A\Rightarrow B\Rightarrow\cdots\Rightarrow C$, marking each reached variable once to handle cycles. Copy their non-unit productions to A before discarding unit rules. In right sides of length at least two replace each terminal by a helper emitting it. Split $A\to BCD$ into $A\to BX$ and $X\to CD$ with fresh X, repeating for longer strings. Contracting the new helper nodes recovers the structure from before binarisation. These conversions preserve the language, but can change the number of parse trees.
 
 ## Two pieces repeat together {#repeat}
 
-Take $r\ge1$ nonterminals and set $p=2^r$. A tree with at most $r$ nonterminal levels has at most $2^{r-1}$ terminal leaves. An accepted word of length at least $p$ therefore has a longest root-to-leaf path containing at least $r+1$ nonterminals. Among the last $r+1$ on that path some variable repeats. Its upper occurrence spans at most $p$ letters because that path is longest.
+To prove the **pumping lemma for context-free languages**, take a grammar in the above form with $r\ge1$ nonterminals. Set $p=2^r$. A tree with at most $r$ nonterminal levels has at most $2^{r-1}$ terminal leaves. An accepted word of length at least $p$ therefore has a longest root-to-leaf path containing at least $r+1$ nonterminals. Among the last $r+1$ on that path some variable repeats. Its upper occurrence spans at most $p$ letters because that path is longest.
 
-Write the yield $uvxyz$. The upper occurrence produces $vxy$ and the lower produces $x$. Repeating or deleting the derivation between them gives $uv^ixy^iz$ for every $i\ge0$. We have $|vxy|\le p$ and $|vy|>0$, since at least one binary branch contributes a nonempty sibling. Either $v$ or $y$ alone may be empty.
+Write the yield $uvxyz$. The upper occurrence produces $vxy$ and the lower produces $x$. Repeating or deleting the derivation between them gives $uv^ixy^iz$ for every $i\ge0$. We have $|vxy|\le p$ and $|vy|>0$, since at least one binary branch contributes a nonempty sibling. Either $v$ or $y$ alone may be empty. The lemma guarantees some such split for every word in the language of length at least $p$.
 
 ## Three equal blocks {#blocks}
 
-For $L=\{a^nb^nc^n:n\ge0\}$ choose $a^pb^pc^p$. No window of length at most $p$ reaches both an a and a c. Hence deleting $v$ and $y$ reduces at least one count while leaving at least one other count intact. Every legal split fails at $i=0$. Thus $L$ is not context-free.
+Suppose $L=\{a^nb^nc^n:n\ge0\}$ were context-free. Given its pumping length $p$, choose $a^pb^pc^p$. No window of length at most $p$ reaches both an a and a c. Hence deleting $v$ and $y$ reduces at least one count while leaving at least one other count intact. Every legal split fails at $i=0$. Thus $L$ is not context-free.
 
 ::: compute Check the window claim on a small instance
 ```python
@@ -69,9 +69,9 @@ Use $S\to TC$, $T\to aTb$ or $\varepsilon$, and $C\to cC$ or $\varepsilon$. Each
 ::::
 
 :::: exercise A false objection {#ex-6-3} ★★★
-Why cannot the same deletion argument exclude $a^nb^n$?
+Why does the same deletion argument fail for $\{a^nb^n:n\ge0\}$?
 ::: solution nocheck
-For $p\ge2$, a split of $a^pb^p$ may put the last a into $v$ and the first b into $y$, with $x$ empty. The two counts then change together for every exponent and the order survives.
+For $p\ge2$, choose $u=a^{p-1}$, $v=a$, $x=\varepsilon$, $y=b$ and $z=b^{p-1}$. This split of $a^pb^p$ meets both length conditions. Pumping gives $a^{p-1+i}b^{p-1+i}$, which stays in the language even when $i=0$.
 :::
 ::::
 
@@ -84,15 +84,15 @@ For $p\ge2$, a split of $a^pb^p$ may put the last a into $v$ and the first b int
 - [ ] $A\to B$
 > The binary rule has two nonterminal children.
 
-? What must be nonempty?
+? In the context-free pumping lemma, which string must be nonempty?
 - [ ] $v$
 - [ ] $y$
 - [x] $vy$
 > A sibling contributes at least one letter.
 
 ? What does the intersection example prove?
-- [ ] Every intersection fails.
-- [x] Some intersection leaves the class.
-- [ ] Union fails too.
+- [ ] No intersection of two context-free languages is context-free.
+- [x] The intersection of two context-free languages need not be context-free.
+- [ ] Context-free languages are also not closed under union.
 > One pair suffices to disprove closure.
 ```

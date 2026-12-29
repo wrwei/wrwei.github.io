@@ -12,21 +12,21 @@ goals:
 
 ## Follow the name to a block {#name}
 
-In a Unix-style file system, a directory maps each name to a file identifier. For `/lab/run`, look up `lab` in the root directory and `run` in that directory. A file record, often called an **inode**, stores length and a way to find the file’s blocks. One simple representation uses an array of direct block numbers. For block size 512, offset 600 uses array entry 1 and byte 88 there, provided the file extends that far.
+In a Unix-style file system, a directory maps each name to a file identifier. For `/lab/run`, look up `lab` in the root directory and `run` in that directory. A file record, often called an **inode**, stores length and a way to find the file’s blocks. One simple representation uses an array of direct block numbers. Number blocks and bytes from zero. For 512-byte blocks, file offset 600 uses array index 1 and byte offset 88 in that block, provided the file extends that far.
 
 Two hard links may name the same inode. Removing one name leaves the other usable. Even after removing the last name, an already open description may keep the file accessible. Follow references separately from strings.
 
 ## Three writes, one change {#update}
 
-Take a tiny disk with one empty file and free block 7. To append one full block of known data, initialise block 7, mark 7 allocated in a bitmap (one occupancy bit per block) and publish a new inode containing length 512 and pointer 7. Each visible file block should be allocated and initialised. Under an additional no-leak condition, every allocated data block must belong to the file.
+Take a tiny disk with one empty file and free block 7. To append one full block of known data, initialise block 7, mark 7 allocated in a bitmap (one occupancy bit per block) and update the file’s inode to length 512 with a pointer to block 7. Each visible file block should be allocated and initialised. Under an additional no-leak condition, every allocated data block must belong to the file.
 
 ::: example Ordering alone can leave a leak nocheck
-Write data then bitmap then inode. A crash before the last write leaves an allocated block with no owner. Reversing the last two writes risks exposing a block that the allocator can hand out again. We want recovery to select either the old state or the complete new one.
+Write data then bitmap then inode. A crash after the bitmap is durable but before the inode update leaves an allocated block with no owner. Reversing the last two writes risks exposing a block that the allocator can hand out again. We want recovery to select either the old state or the complete new one.
 :::
 
 ## Keep enough information to finish {#log}
 
-Use a fresh **redo log** slot for one transaction. Write the three replacement values there. Force them to durable storage before a commit marker can become durable. Wait for the marker to persist before copying values home. Clear it only after all home writes are durable. Assume each record and marker write is atomic, barriers enforce this order, and there is no concurrent transaction or slot reuse.
+Use a fresh **redo log** slot for one transaction. Write the three replacement values there. Force them to durable storage before a commit marker can become durable. Wait for the marker to persist before copying values home. Clear it only after all home writes are durable. Assume atomic writes of records, markers and home values. Barriers enforce this order. No concurrent transaction or slot reuse is allowed in this model.
 
 ::: compute Crash after every prefix of the durable writes
 ```python
@@ -42,9 +42,14 @@ for stop in range(len(writes)+1):
     for area, key, value in writes[:stop]:
         disk[area][key] = value
     if disk['marker'].get('commit'):
-        for _ in range(2):
-            disk['home'].update(disk['log'])
-    assert disk['home'] == (old if stop < 4 else new)
+        redo = list(disk['log'].items())
+        for cut in range(len(redo)+1):
+            partial = disk['home'].copy()
+            partial.update(redo[:cut])
+            partial.update(redo)
+            assert partial == new
+        disk['home'].update(redo)
+    assert disk['home'] == (old if stop <= len(new) else new)
     print(stop, disk['home']['inode'])
 ```
 ```output
@@ -58,7 +63,7 @@ for stop in range(len(writes)+1):
 7 (512, 7)
 8 (512, 7)
 ```
-Before commit, home is untouched. With the marker present, all three log values exist. Replaying assignments twice has the same effect as once, so even a crash during replay permits a fresh retry. After clearing, home is complete. A real implementation must also handle log reuse, partial media writes and errors outside these assumptions.
+Before commit, home is untouched. With the marker present, all three log values exist. Each `cut` models a second crash after some number of replay writes. The marker remains durable, so recovery can restart from the beginning. Repeating any of these assignments has the same effect as applying it once. After clearing, home is complete. A real implementation must also handle log reuse, partial media writes and errors outside these assumptions.
 :::
 
 ## Exercises {#exercises}

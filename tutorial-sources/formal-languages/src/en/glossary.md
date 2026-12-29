@@ -7,7 +7,7 @@ lead: Distinguish a description, a run and the language they define.
 
 | English | 中文 | Meaning |
 | --- | --- | --- |
-| Alphabet | 字母表 | Finite set of symbols |
+| Alphabet | 字母表 | Finite nonempty set of symbols |
 | Empty word | 空字 | Unique word of length zero |
 | Language | 语言 | Set of words |
 | Silent closure | 空迁移闭包 | All states reached using only silent steps, including zero steps |

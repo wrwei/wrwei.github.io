@@ -15,4 +15,4 @@ lead: Challenge a protocol by delaying one message at a time.
 
 **A yes vote means commit.** A different resource may still refuse. A prepared participant must preserve its ability to follow either decision.
 
-**Convergence prevents overselling.** Replay [two sales of one place](module_07_EN.html#failure). Both replicas can agree on a broken invariant. Allocate rights before disconnection or coordinate before promising the place.
+**Convergence prevents overselling.** Replay [two sales of one place](module_07_EN.html#failure). Both replicas can agree that two tickets were sold even though capacity was one. Allocate rights before disconnection or coordinate before promising the place.

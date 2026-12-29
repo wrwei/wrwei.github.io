@@ -3,7 +3,7 @@ title: Change a data format while old clients still run
 part: 2
 minutes: 55
 needs: Modules 1–3 and dictionary records
-lead: An older calendar stores the last occupied slot. The new service stores the first free one. Plan a migration that can pause, restart and roll back without shifting any booking.
+lead: An older calendar stores the last occupied slot. The new service stores the boundary immediately after it. Plan a migration that can pause, restart and roll back without shifting any booking.
 goals:
   - Distinguish a refactoring from a visible behaviour change
   - Design a compatibility window for two formats
@@ -15,14 +15,14 @@ goals:
 A **refactoring** changes internal structure while preserving specified observable behaviour. A public format change is visible to clients, so an internal refactoring alone cannot make it compatible. Here a legacy record stores `start` and inclusive `last`. Our current domain model uses `start` and exclusive `end`. Keep the booking identity and the set of occupied slots fixed across conversion.
 
 ::: example Test the edge before the middle nocheck
-A legacy record with `start=47` and `last=47` occupies one slot. The new end is 48. Copying the old value into `end` would create an empty booking. For every valid legacy record $(s,l)$ the equality $\{s,\ldots,l\}=[s,l+1)\cap\mathbb Z$ explains the conversion.
+A legacy record with `start=47` and `last=47` occupies one slot. The new end is 48, a boundary beyond the last slot. An earlier booking can end exactly where the next one starts, so `end` need not denote a free slot. Copying the old value into `end` would create an empty booking. For every valid legacy record $(s,l)$ the equality $\{s,\ldots,l\}=[s,l+1)\cap\mathbb Z$ explains the conversion.
 :::
 
 ## Expand, migrate, contract {#rollout}
 
-First allow both fields in storage. Deploy readers that understand old records. For new writes, use one adapter that saves both fields atomically. Drain or adapt old writers before filling existing records. Otherwise an older writer could change `last` while leaving a stale `end`. If clients reject unknown fields, translate at the boundary and send each client only the version it understands.
+Allow both fields in storage. Deploy readers that understand legacy records and flag inconsistent fields. Before any row gains an `end`, pause writes, let in-flight writes finish, then resume writes through an adapter that updates both fields atomically. Otherwise a legacy writer could update `last` on a newly written row, leaving a stale `end` even before backfill starts. If clients reject unknown fields, send each client only the format it understands.
 
-Backfill small batches and verify the invariant. Use a version check or a transaction so a concurrent edit cannot be overwritten by stale backfill data. After all readers use the new field, keep the old representation through the agreed rollback window. Remove it only after confirming that no running or rollback version still requires it.
+Backfill small batches and verify the invariant. Check the version at write time or lock each row from read to update so stale backfill data cannot overwrite a concurrent edit. After all readers use the new field, continue writing both fields through the agreed rollback window. Remove it only after confirming that no running or rollback version still requires it.
 
 ## Make repeated runs safe {#restart}
 
@@ -64,7 +64,7 @@ A reviewable change set separates the new reader, the writer switch, backfill an
 
 ## Exercises {#exercises}
 
-:::: exercise Convert the two ends {#ex-4-1} ★
+:::: exercise Convert an inclusive end {#ex-4-1} ★
 A legacy booking starts at 0 and has `last=2`. Give its new end and length.
 ::: solution
 The occupied slots are 0, 1 and 2. The exclusive end and length are both 3.
@@ -75,7 +75,7 @@ same(len(range(0,2+1)),3)
 ::::
 
 :::: exercise Detect repeated increment {#ex-4-2} ★★
-An alternative implementation adds one to `end` if present, otherwise one to `last`. Explain its failure starting with `last=10` alone.
+An alternative implementation sets `end` to one plus the existing `end` if present, or one plus `last` otherwise. Explain its failure starting with `last=10` and no `end`.
 ::: solution nocheck
 The first run produces 11 and the second 12. A retry silently adds a slot. The stable source field must determine the result on every run.
 :::

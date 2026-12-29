@@ -12,13 +12,13 @@ goals:
 
 ## Two projections and their contracts {#design}
 
-Add the product type $A\times B$, an expression $(a,b)$ and projections $\mathrm{fst}\ p$ and $\mathrm{snd}\ p$. The constructor accepts any well-typed components and returns a product in that order. Projection requires a product. Its result type is $A$ for the first projection and $B$ for the second. Nesting makes it possible to tell the two fields apart even with only one base type.
+Add the product type $A\times B$, an expression $(a,b)$ and projections $\mathrm{fst}\ p$ and $\mathrm{snd}\ p$. If $a$ has type $A$ and $b$ has type $B$, the pair $(a,b)$ has type $A\times B$. Projection requires a product. Its result type is $A$ for the first projection and $B$ for the second. Nesting makes it possible to tell the two fields apart even with only one base type.
 
 Use eager pairs. Step the first component until it is a value, then the second. A pair of values is itself a value. A projection steps its operand until that operand is a value, then selects its indicated field. Thus $\mathrm{fst}\,(7,1+2)$ takes a step to $\mathrm{fst}\,(7,3)$ before it can produce 7.
 
 ## Keep the two traversals separate {#model}
 
-The reference model isolates literals, addition, pairing and projections so every intermediate term can be printed. Leave the lambda cases from Module 5 unchanged when integrating it into the full checker. Tag products and arrows separately. A bare two-tuple could now mean either type.
+The reference model isolates literals, addition, pairing and projections. To integrate it with Module 5, encode arrow types as `("arrow", A, B)` in annotations and in the result of the lambda rule. At a call, check the `"arrow"` tag, match the argument type against field 1 and return field 2. At a projection, require the `"product"` tag. A tuple alone can now represent either type.
 
 ::: compute Recheck the type after each transition
 ```python
@@ -27,12 +27,13 @@ def infer(e):
         return "Int"
     tag, *args = e
     types = [infer(x) for x in args]
-    if tag == "pair":
+    if tag == "pair" and len(types) == 2:
         return ("product", *types)
     if tag == "add" and types == ["Int", "Int"]:
         return "Int"
-    if tag in ("fst", "snd") and isinstance(types[0], tuple):
-        return types[0][1 if tag == "fst" else 2]
+    if tag in ("fst", "snd") and len(types) == 1:
+        if isinstance(types[0], tuple) and types[0][0] == "product":
+            return types[0][1 if tag == "fst" else 2]
     raise TypeError(tag)
 
 def value(e):
@@ -79,7 +80,7 @@ else:
 ('pair', 3, 9)
 rejected fst
 ```
-The projection check in this fragment can use `isinstance(..., tuple)` because products are its only compound type. In the integrated language inspect the type tag too. For a meaningful negative test, pass a lambda to `fst`.
+The `trace` function checks the initial expression before calling `step` on a well-typed non-value. Try `("pair", 7)` or `("fst", 4, 5)` to test the arity checks. In the integrated language, pass a lambda to `fst` to test the product tag.
 :::
 
 ## Submit a proof with a failing variant {#proof}
@@ -114,7 +115,7 @@ Take $a=7$ and $b=d$. The original demands $d$ before selecting a field. The rep
 ## Check yourself {#quiz}
 
 ```quiz
-? Which pair counts as a value?
+? Which condition exactly characterises a pair that is already a value?
 - [ ] Any pair
 - [x] A pair of values
 - [ ] A pair whose first field is a value
@@ -126,7 +127,7 @@ Take $a=7$ and $b=d$. The original demands $d$ before selecting a field. The rep
 - [x] The canonical forms argument
 > A value of product type has the required shape.
 
-? What can equal-type projections still get wrong?
+? If two fields have the same type, which projection error can a type check miss?
 - [x] The selected field
 - [ ] The number of component types in a pair
 - [ ] Whether a numeral is a lambda

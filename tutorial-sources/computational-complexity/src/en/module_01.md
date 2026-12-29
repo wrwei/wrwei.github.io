@@ -14,19 +14,19 @@ goals:
 
 A **decision problem** asks a yes or no question about a finite input. With a fixed alphabet and encoding we can treat it as a language of yes instances. Include a rule for malformed strings, such as always rejecting them. An algorithm deciding the language must halt on every input and answer correctly.
 
-Write $N$ for input length. Time is the maximum number of elementary steps over inputs of length $N$ in a stated machine model. A positive integer $T$ needs $\lfloor\log_2 T\rfloor+1$ bits in binary without leading zeros, or $T$ marks in unary. Thus $T=1024$ costs 11 bits or 1024 marks. A bound in $T$ can mean very different things.
+Write $N$ for input length. Worst-case time is the maximum number of elementary steps over inputs of length $N$ in a stated machine model. A positive integer $T$ needs $\lfloor\log_2 T\rfloor+1$ bits in binary without leading zeros, or $T$ marks in unary. Thus $T=1024$ costs 11 bits or 1024 marks. A bound in $T$ can mean very different things.
 
 ## What is in P? {#polynomial}
 
-**P** contains languages decided by a deterministic machine in time $O(N^k)$ for some fixed constant $k$. We may use a deterministic multitape Turing machine with a fixed finite alphabet as reference. When reasoning from Python, count the size of integers and other objects too. An operation on an arbitrarily long integer cannot automatically count as one step.
+**P** consists of the languages decided by a deterministic machine in time $O(N^k)$ for some fixed constant $k$. We may use a deterministic multitape Turing machine with a fixed finite alphabet as reference. When reasoning from Python, count the size of integers and other objects too. An operation on an arbitrarily long integer cannot automatically count as one step.
 
-For example, to decide reachability in an explicitly listed directed graph, mark the source, then repeatedly scan the edge list marking destinations whose sources are marked. After $j$ scans every path of at most $j$ edges is covered. A reachable vertex has a simple path of fewer than $V$ edges, where $V$ counts listed vertices. Scanning and even doing linear searches for marks still takes polynomial time.
+For example, to decide reachability in an explicitly listed directed graph, mark the source, then repeatedly scan the edge list marking destinations whose sources are marked. Each mark certifies an actual path from the source. After $j$ scans every vertex reachable from the source in at most $j$ edges has a mark. A reachable vertex has a simple path of fewer than $V$ edges, where $V$ counts listed vertices. Stop after $V-1$ scans. Even linear searches for marks keep the total time polynomial.
 
 ## A budget table with an expensive last column {#budget}
 
-Can a subset of positive integer prices sum to target $T$? Each entry may be used once. Keep a Boolean array with position $s$ true just when the processed prefix can make $s$. Initially only 0 is possible. For a price $a$, a newly possible sum is an old sum plus $a$. Scan downwards so that the source of an update still describes the previous prefix.
+Can a subset of positive integer prices sum to a nonnegative integer target $T$? Each entry may be used once. Keep a Boolean array with position $s$ true just when the processed prefix can make $s$. Initially only 0 is possible. For a price $a$, a newly possible sum is an old sum plus $a$. Scan downwards so that the source of an update still describes the previous prefix.
 
-::: compute Count the entries visited
+::: compute Count inner loop iterations
 ```python
 def possible(prices, target):
     can = [True] + [False] * target
@@ -48,7 +48,7 @@ assert possible([3],6)[0] is False
 ```
 :::
 
-The table uses $T+1$ cells and at most $mT$ inner iterations for $m$ prices. This **pseudo-polynomial** method is polynomial with unary prices and target but need not be polynomial with binary numbers. For prices fixed at 3, 4 and 8 and $T=2^b$, even initialising the table is exponential in $b$. A faster rejection for targets above the total would repair this particular example. The running time of one algorithm alone cannot rule out every polynomial algorithm for the problem.
+The table uses $T+1$ cells. For $m$ prices, the counter records at most $mT$ inner iterations, excluding initialisation and the cost of arithmetic on long integers. This **pseudo-polynomial** method is polynomial with unary prices and target but need not be polynomial with binary numbers. For prices fixed at 3, 4 and 8 and $T=2^b$, even initialising the table is exponential in $b$. A faster rejection for targets above the total would repair this particular example. The running time of one algorithm alone cannot rule out every polynomial algorithm for the problem.
 
 ## Exercises {#exercises}
 
@@ -94,7 +94,7 @@ Take prices $2^{b-1},2^{b-1}$ for $b\ge1$ and target $2^b$. Their sum equals the
 
 ? What establishes membership in P?
 - [ ] A fast example
-- [x] A polynomial-time decider
-- [ ] A finite but unbounded search
+- [x] A deterministic polynomial-time decider
+- [ ] An exhaustive search with no polynomial time bound
 > A single correct algorithm with the required worst-case bound suffices.
 ```

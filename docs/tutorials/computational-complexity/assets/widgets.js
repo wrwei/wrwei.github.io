@@ -87,7 +87,7 @@ function experiment(name, {title, controls, draw}) {
 
 ;
 experiment('budget-branches', {
-  title:t('Subsets and branch leaves','子集与分支叶子'),
+  title:t('Subsets and leaves of the search tree','子集数与搜索树的叶结点数'),
   controls:[
     {key:'n',text:t('Vertices','顶点数'),min:12,max:24,initial:16},
     {key:'k',text:t('Budget','预算'),min:0,max:12,initial:4}
@@ -111,13 +111,15 @@ experiment('budget-branches', {
       art+=dot(x(k),y(f(k)),4.5,'white',colour)
     }
     art+=line(4,252,22,252,blue,3)+label(27,256,t('Subsets','子集数'),'start',blue)
-    art+=line(w*.47,252,w*.47+18,252,teal,3)+label(w*.47+24,256,t('Leaf bound','叶子上界'),'start',teal)
-    const note=t('Choosing '+k+' of '+n+' gives '+choose(k)+' subsets. Branching to depth '+k+' has at most '+(2**k)+' leaves.',
-      '从 '+n+' 个顶点选出 '+k+' 个有 '+choose(k)+' 种方式。分支到深度 '+k+' 最多有 '+(2**k)+' 个叶子。')
+    art+=line(w*.47,252,w*.47+18,252,teal,3)+label(w*.47+24,256,t('Leaf bound','叶结点数上界'),'start',teal)
+    const subsets=choose(k), leaves=2**k
+    const note=t('Choosing '+k+' of '+n+' gives '+subsets+(subsets===1?' subset. ':' subsets. ')+
+      'Binary branching to depth '+k+' has at most '+leaves+(leaves===1?' leaf.':' leaves.'),
+      '从 '+n+' 个顶点选出 '+k+' 个有 '+subsets+' 种方式。深度为 '+k+' 的二叉树最多有 '+leaves+' 个叶结点。')
     return {height:270,art,alt:note,results:[
-      [t('Subsets','子集数'),choose(k),blue],[t('Leaf bound','叶子上界'),2**k,teal]
+      [t('Subsets','子集数'),subsets,blue],[t('Leaf bound','叶结点数上界'),leaves,teal]
     ],summary:note+' '+t('The lines join integer budgets. These counts exclude the work at each node.',
-      '折线连接整数预算对应的点。这些数值不包括每个结点中的计算工作。')}
+      '折线连接整数预算对应的点。这些数字没有计入各结点的计算量。')}
   }
 })
 

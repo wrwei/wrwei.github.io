@@ -1,5 +1,5 @@
 ---
-title: Counting cameras with no loans
+title: Counting loans for every camera
 part: 2
 minutes: 55
 needs: Keys and joins from Modules 1 and 2
@@ -12,13 +12,13 @@ goals:
 
 ## Follow the copies {#bags}
 
-A selection keeps rows that pass a condition. A projection keeps chosen columns. In relational algebra projection removes duplicates. SQL generally keeps duplicates unless requested otherwise with `DISTINCT`. That difference matters when we count events. Camera 17 borrowed twice by Ada contributes two copies of Ada’s name to a projection, even though we have one borrower.
+A selection keeps rows that pass a condition. A projection keeps chosen columns. In relational algebra projection removes duplicates. SQL generally keeps duplicates unless requested otherwise with `DISTINCT`. That difference matters when we count events. For example, if Ada borrows camera 17 twice, `SELECT who FROM loan WHERE item = 17` returns her name twice.
 
-An inner join on equal IDs emits one row per matching pair. For a shared key with $a$ rows on the left and $b$ on the right, each left row has $b$ partners, giving $ab$ rows. A left outer join also emits a placeholder with missing right fields for each left row without a partner, giving $a\max(1,b)$ rows for that key. Assume non-null keys here.
+An inner join on equal IDs emits one row per matching pair. For a join value with $a$ rows on the left and $b$ on the right, each left row has $b$ partners, giving $ab$ rows. A left outer join also emits a placeholder with missing right fields for each left row without a partner, giving $a\max(1,b)$ rows for that key. Assume non-null keys here.
 
 ## Who disappeared between ON and WHERE? {#filter}
 
-Take units 17, 18 and 19. Unit 17 went out on days 5 and 6, unit 18 on day 1, and unit 19 never. Count loans on or after day 5. Put the day condition in `ON` to decide whether a loan qualifies as a partner. Only then will 18 and 19 both get placeholders.
+Use a fresh set of loans for units 17, 18 and 19. Unit 17 went out on days 5 and 6, unit 18 on day 1, and unit 19 never. Count loans on or after day 5. Put the day condition in `ON` to decide whether a loan qualifies as a partner. Only then will 18 and 19 both get placeholders.
 
 ::: compute Compare row count and event count
 ```python
@@ -46,7 +46,7 @@ for clause in ['AND l.day >= ?', 'WHERE l.day >= ?']:
 
 ## Ask whether any witness exists {#absence}
 
-If only unused units matter, use a correlated test such as `WHERE NOT EXISTS (SELECT 1 FROM loan l WHERE l.item=u.id AND l.day>=5)`. For each unit the subquery must find no matching row. The selected constant has no influence. If a nullable import column includes NULL, `19 NOT IN (17,NULL)` is unknown because the comparison with NULL is unknown. A matching-row test avoids this trap for the non-null unit IDs.
+If we want only units with no checkout starting on or after day 5, use a correlated test such as `WHERE NOT EXISTS (SELECT 1 FROM loan l WHERE l.item=u.id AND l.day>=5)`. For each unit the subquery must find no matching row. The selected constant has no influence. If a nullable import column includes NULL, `19 NOT IN (17,NULL)` is unknown because the comparison with NULL is unknown. A matching-row test avoids this trap for the non-null unit IDs.
 
 ## Exercises {#exercises}
 
@@ -68,7 +68,7 @@ Keep the day test in WHERE and add `OR l.id IS NULL`. Which unit is still missin
 ::::
 
 :::: exercise Two independent histories {#ex-3-3} ★★★
-Two qualifying loans and three repair visits belong to 17. Joining both histories on unit gives what loan count? Repair the report.
+Unit 17 has two qualifying loans and three repair visits. If we join both histories by unit, what does `COUNT(l.id)` return for 17? How can we count each history correctly?
 ::: solution nocheck
 Each loan pairs with all three visits, so counting its IDs gives six. Group each history by unit before the joins. Each subtotal then appears once. Replace missing subtotals by zero only where absence means zero.
 :::
@@ -93,5 +93,5 @@ Each loan pairs with all three visits, so counting its IDs gives six. Group each
 - [ ] `COUNT(*)`
 - [x] `COUNT(l.id)`
 - [ ] `COUNT(u.id)`
-> Only the loan ID is absent on placeholders among the two ID columns.
+> A placeholder retains the unit ID but has a NULL loan ID.
 ```

@@ -3,7 +3,7 @@ title: Project — a parser that explains its answer
 lead: Build a parser that returns one tree for a valid word and exposes its intermediate results for a rejected one.
 part: 3
 minutes: 80
-needs: Binary normal form, dictionaries and induction on length
+needs: Chomsky normal form, dictionaries and induction on length
 goals:
   - Define a table of nonterminals for every span
   - Prove the recurrence in both directions
@@ -12,13 +12,13 @@ goals:
 
 ## What fits between two positions? {#chart}
 
-Use $S\to AB$ or $AX$, $X\to SB$, $A\to a$ and $B\to b$. Here the start S may occur on the right because the grammar has no empty production and we need only the two nonempty rule shapes. S generates the base pair ab or wraps a smaller S in one more pair. Thus the language is $a^nb^n$ for $n\ge1$.
+Use $S\to AB$ or $AX$, $X\to SB$, $A\to a$ and $B\to b$. Here the start S may occur on the right because the grammar has no empty production and we need only the two nonempty rule shapes. S generates the base pair ab or wraps a smaller S in one more pair. Thus the language is $\{a^nb^n:n\ge1\}$.
 
 For a word $w$ of length $n$, record in $T[i,j]$ all nonterminals deriving the slice $w[i:j]$ with $0\le i<j\le n$. Use terminal rules for length one. In every longer span, try each split $i<k<j$ and each production $P\to QR$. Add P whenever $Q\in T[i,k]$ and $R\in T[k,j]$. This is the Cocke–Younger–Kasami (CYK) method.
 
 ## Fill the short spans first {#example}
 
-On `aabb` the middle `ab` gives $S\in T[1,3]$. With B from the last letter this gives $X\in T[1,4]$. Pair X with A at the front to get $S\in T[0,4]$. Store the first successful split and rule for each entry.
+On `aabb` the middle `ab` gives $S\in T[1,3]$. With B deriving the last letter this gives $X\in T[1,4]$. Pair X with A at the front to get $S\in T[0,4]$. Store the first successful split and rule for each entry.
 
 ::: compute Rebuild a parenthesised tree
 ```python
@@ -58,17 +58,17 @@ for w in ['aabb','abab','']:
 ```
 :::
 
-For `abab` there are two successful S entries at length two, but no rule combines S with S. Empty input gives no positive span. A grammar with an allowed empty start rule needs a separate test for that case.
+For `abab` there are two successful S entries at length two, but no rule combines S with S. The splits after positions 1 and 3 also fail because neither `bab` nor `aba` is derivable. Empty input gives no positive span. A grammar with an allowed empty start rule needs a separate test for that case.
 
 ## Why a missing entry matters {#proof}
 
-Induct on length. Each inserted parent combines two real shorter derivations, so all recorded entries are sound. Conversely any tree for a longer span has a binary root and two children of strictly positive smaller lengths. Its split is tested and both child entries exist by induction. Thus all possible parents appear. A missing root then certifies rejection provided all splits and rules were considered.
+Induct on span length. For one letter we insert exactly the nonterminals with a matching terminal rule. For longer spans each inserted parent combines two real shorter derivations, so all recorded entries are sound. Conversely any tree for a longer span has a binary root and two children of strictly positive smaller lengths. Its split is tested and both child entries exist by induction. Thus all possible parents appear. A missing root then certifies rejection provided all splits and rules were considered.
 
-For a fixed grammar and constant-time membership tests the table has quadratic space and the scan takes cubic time. Each split corresponds to one ordered triple of distinct boundaries. Saving only one witness per parent avoids expanding exponentially many trees. Recursive printing is intended for small examples.
+For a fixed grammar and constant-time membership tests the table has quadratic space and the scan takes cubic time. Each split corresponds to one strictly increasing triple of boundaries. Saving only one witness per parent avoids expanding exponentially many trees. Recursive printing is intended for small examples.
 
 ## Verify the parser independently {#report}
 
-Extend the experiment to count parse trees for $S\to SS$ or $a$. Give each matching terminal count one. At each binary choice multiply child counts and sum over rules and splits. Check your counts by enumerating all binary tree shapes through six letters. Submit a positive tree, a rejected chart containing a letter b, and a separate tree checker verifying productions and the terminal yield. Explain how the cost of large integer arithmetic affects the cubic operation count.
+Extend the experiment to count parse trees for $S\to SS$ or $a$. Give each matching terminal count one. At each binary choice multiply child counts and sum over rules and splits. Check your counts by enumerating all binary tree shapes through six letters. Submit a parse tree for an accepted word, a chart for a rejected word containing the letter b, and a separate tree checker verifying productions and the terminal yield. Explain why a cubic number of additions and multiplications need not mean cubic running time when the counts are large integers.
 
 ## Exercises {#exercises}
 
@@ -107,7 +107,7 @@ One a is a leaf and two give only one split. Three letters `aaa` admit both $a(a
 
 ? What witnesses membership for nonempty input?
 - [x] Start symbol in the full span
-- [ ] An S in any span
+- [ ] An S in any one shorter span
 - [ ] A terminal in each span
 > The start must generate the entire word.
 

@@ -18,13 +18,15 @@ Three jobs arrive at time 0 in order A, B, C with demands 6, 2, 1. Assume one co
 
 ## Share the front of the queue {#slices}
 
-**Round robin** takes the first ready job, gives it up to a quantum $q>0$ and appends unfinished work at the tail. A short job releases the CPU as soon as it finishes. With $q=2$, the running jobs and durations are A2, B2, C1, A2, A2. Total service stays nine. The final two slices can run without changing threads.
+**Round robin** takes the first ready job and runs it for up to $q$ time units. This time quantum is a positive integer here. If the job still has work left, it rejoins the tail of the queue. A short job releases the CPU as soon as it finishes. With $q=2$, the running jobs and durations are A2, B2, C1, A2, A2. Total service stays nine. The final two slices can run without changing threads.
 
 ::: compute Record first dispatch and completion
 ```python
 from collections import deque
 
 def schedule(q):
+    if not isinstance(q, int) or q <= 0:
+        raise ValueError("The time quantum must be a positive integer")
     ready = deque(zip('ABC', [6, 2, 1]))
     start, end = {}, {}
     now = 0
@@ -48,7 +50,7 @@ for q in (1, 2, 6):
 2 [('A', 0, 9), ('B', 2, 4), ('C', 4, 5)]
 6 [('A', 0, 6), ('B', 6, 8), ('C', 8, 9)]
 ```
-Compare C’s finish at quantum 1 with B’s finish at quantum 2. The smallest quantum need not finish every short job earliest. In practice even the bookkeeping for each expired slice costs time.
+Raising the quantum from 1 to 2 lets B finish at 4 instead of 5, but delays C’s finish from 3 to 5. The smallest quantum need not finish every short job earliest. In practice even the bookkeeping for each expired slice costs time.
 :::
 
 ::: widget name=slice-order
@@ -57,7 +59,7 @@ Change A’s demand and the quantum. Which choices minimise mean response for th
 
 ## Why shorter jobs first? {#exchange}
 
-For a different objective, minimise mean turnaround among nonpreemptive orders when all jobs are available at zero and lengths are known. Compare adjacent lengths $x>y$ starting at $t$. Their completion sum is $2t+2x+y$. Swapping reduces it by $x-y$, leaving later completions unchanged. Repeated swaps lead to shortest job first. Unknown future service and unequal arrivals invalidate this particular argument.
+For a different objective, minimise mean turnaround among nonpreemptive orders when all jobs are available at zero and lengths are known. Compare adjacent lengths $x>y$ starting at $t$. Their completion sum is $2t+2x+y$. Swapping reduces it by $x-y$, leaving later completions unchanged. Repeated swaps lead to shortest job first. Different arrival times may make a swap infeasible. If service times are unknown, the result still gives a benchmark, but the scheduler cannot always tell which job is shortest.
 
 ## Exercises {#exercises}
 
@@ -100,7 +102,7 @@ same((9+5,9+3),(14,12))
 - [x] Response
 > Later interruptions do not change that first instant.
 
-? Where does an unfinished slice go in round robin?
+? Where does a runnable job go when its quantum expires?
 - [ ] Blocked list
 - [x] Tail of the ready queue
 - [ ] Head of the queue

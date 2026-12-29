@@ -9,7 +9,7 @@ lead: Read a term alongside the object it describes. A binding can belong to syn
 | --- | --- | --- |
 | Abstract syntax | 抽象语法 | Tree structure after grouping has been resolved |
 | Abstraction | 抽象 | Function syntax with a parameter and a body |
-| Application | 应用 | Expression calling one expression with another |
+| Application | 应用 | A function call with an argument |
 | Free occurrence | 自由出现 | Use of a name without an enclosing binder for it |
 | Capture | 捕获 | A free occurrence becomes bound during insertion |
 | Closure | 闭包 | Function body and parameter paired with the saved environment |

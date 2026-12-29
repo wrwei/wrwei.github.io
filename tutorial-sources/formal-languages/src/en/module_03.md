@@ -1,6 +1,6 @@
 ---
 title: Closure, minimisation and the pumping test
-lead: Two controllers agree today. Is it safe to merge their states for every future input?
+lead: Two states of a controller agree on whether to accept now. Will they still agree after every possible continuation?
 part: 1
 minutes: 60
 needs: Complete deterministic automata and proofs by contradiction
@@ -14,15 +14,15 @@ goals:
 
 For two complete DFAs over the same alphabet, store the pair of current states and update each component on every symbol. Induction on the input gives exactly the states the machines would reach separately. Accept a pair when both accept for intersection, when either accepts for union or when exactly one accepts for symmetric difference. Thus regular languages are **closed** under these operations.
 
-Complement a complete DFA by swapping the accepting and rejecting sets. A partial transition table must first send missing edges to a rejecting sink. An NFA must first be determinised for this recipe, since a word may originally have both accepting and rejecting runs.
+Complement a complete DFA by swapping the accepting and rejecting sets. A partial transition table must first send missing edges to a rejecting sink with a self-loop on every symbol. An NFA must first be determinised for this recipe, since a word may originally have both accepting and rejecting runs.
 
 ## Separate by the shortest possible test {#minimise}
 
 Remove unreachable states. Two remaining states are **equivalent** if every common continuation gives identical acceptance decisions. First group by current acceptance. Then split each group by the vector of successor groups. After $r$ splitting rounds, two states share a group exactly when no suffix of length at most $r$ separates them. The base uses the empty suffix. For a longer suffix, take its first symbol and apply the preceding round to the two successors.
 
-When no block splits, further rounds cannot change it. Each group becomes one state with well-defined transitions. Reachable states from distinct groups have distinguishing suffixes, so any equivalent DFA needs at least that many states.
+Each strict refinement increases the number of groups, which cannot exceed the number of states. Once no group splits, all further rounds give the same result. Each group becomes one state with well-defined transitions. Reachable states from distinct groups have distinguishing suffixes, so any equivalent DFA needs at least that many states.
 
-::: compute Merge redundant start histories from Module 1
+::: compute Merge equivalent states from Module 1
 ```python
 edges = {'AS':('A','AB'), 'A':('A','AB'), 'AB':('AC','ABC'),
          'AC':('A','AB'), 'ABC':('AC','ABC')}
@@ -48,7 +48,7 @@ States AC and ABC both accept now. A following 0 leaves the first in A and the s
 
 ## A loop forced by finite memory {#pump}
 
-A DFA with $p$ states visits $p+1$ states counting repetitions while reading the first $p$ symbols of an accepted word of length at least $p$. Two visits coincide. Write the word $xyz$, taking $y$ between those visits. Then $|xy|\le p$, $|y|>0$ and $xy^iz$ is accepted for all integers $i\ge0$. The loop may be skipped or repeated. This is a necessary condition for regularity.
+Suppose a DFA with $p$ states accepts a word of length at least $p$. Counting the initial state and repeated visits, we record $p+1$ states while reading the first $p$ symbols. Two visits coincide. Write the word $xyz$, taking $y$ between those visits. Then $|xy|\le p$, $|y|>0$ and $xy^iz$ is accepted for all integers $i\ge0$. The loop may be skipped or repeated. This **pumping lemma** gives a necessary condition for regularity.
 
 Suppose $\{0^n1^n:n\ge0\}$ were regular. Given $p$, choose $0^p1^p$. For **every** allowed split, $y$ consists only of zeros. Taking $i=0$ removes some zeros without removing ones, a contradiction. Choosing only a convenient split would leave open the possibility of a different loop.
 

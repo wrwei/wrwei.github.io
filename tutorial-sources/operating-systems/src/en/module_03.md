@@ -33,16 +33,17 @@ def trial(order):
             full, asleep = True, False
     return full and asleep
 
-for schedule in ['PCW', 'CPW', 'CWP']:
+orders = ['PCW', 'CPW', 'CWP']
+for schedule in orders:
     print(schedule, trial(schedule))
-assert [s for s in ['PCW', 'CWP'] if trial(s)] == []
+assert [s for s in orders if trial(s)] == ['CPW']
 ```
 ```output
 PCW False
 CPW True
 CWP False
 ```
-C tests, W acts on the saved test and P produces and wakes. The predicate returned is “work exists and the consumer sleeps”. If P cannot occur between C and W, neither remaining order ends in this state. This enumeration is exhaustive only for these three events.
+C checks the queue, W decides whether to sleep using that saved result, and P adds an item and notifies any waiter. The model stops before any item is removed. The predicate returned is “work exists and the consumer sleeps”. If P cannot occur between C and W, neither remaining order ends in this state. This enumeration is exhaustive only for these three events.
 :::
 
 ## Preserve the queue invariant {#condition}
@@ -54,7 +55,7 @@ Use a mutex, a lock with at most one holder, for every test and change to the qu
 | `queue.append(item)` | `while empty(queue): wait(cv, mutex)` |
 | `notify_one(cv)` | `item = queue.pop_front()` |
 
-Unlock after the column’s final step and process the item outside the critical section. Another consumer might remove the only item before a woken thread reacquires the mutex. The loop rechecks the real predicate, also covering spontaneous wake-ups. Mutual exclusion and the loop ensure safe removal. Progress still depends on future production, notification and scheduling.
+Unlock after the column’s final step and process the item outside the critical section. Another consumer might remove the only item before a woken thread reacquires the mutex. The loop rechecks the real predicate, also covering spurious wake-ups. Mutual exclusion and the loop ensure safe removal. Progress still depends on future production, notification and scheduling.
 
 ## Exercises {#exercises}
 
@@ -78,14 +79,14 @@ The producer still needs the held lock to change the predicate. A spare core may
 :::: exercise Make a bounded buffer {#ex-3-3} ★★★
 Capacity is three. Add a condition for producers and state a safety invariant and the notifications needed.
 ::: solution nocheck
-Maintain $0\le \mathrm{size}\le3$ under one mutex. Producers wait in a loop while full. Consumers wait while empty. Each removal notifies a producer waiting for space and each insertion notifies a consumer waiting for data. The guarded single-step changes preserve both bounds.
+Maintain $0\le \mathrm{size}\le3$ under one mutex. Use separate condition variables for space and data. Producers wait in a loop while full. Consumers wait in a loop while empty. Each removal notifies a producer waiting for space and each insertion notifies a consumer waiting for data. The guarded single-step changes preserve both bounds.
 :::
 ::::
 
 ## Check yourself {#quiz}
 
 ```quiz
-? What remains true after a notification with no waiter, assuming no removal?
+? A producer appends an item and notifies with no waiter. If nothing is removed, what remains true?
 - [ ] The queue is empty
 - [x] The item is in the queue
 - [ ] A wake-up is stored

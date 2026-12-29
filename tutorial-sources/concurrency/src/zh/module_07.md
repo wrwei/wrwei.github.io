@@ -12,7 +12,7 @@ goals:
 
 ## 保持用户能观察到的顺序 {#spec}
 
-输入是有限的（帧编号，保留标志）序列。按输入次序输出标志为真的编号，重复编号也要保留。这称为**稳定压紧**。在追加每个线程的局部结果时使用互斥锁，可以避免写入重叠，却可能让第二块排在第一块之前。规约要求的比互斥更多。
+输入是由（帧编号，保留标志）组成的有限列表，标志取 0 或 1，块宽为正整数。块和输出位置都从零开始编号。按输入次序输出标志为真的编号，重复编号也要保留。这称为**稳定压紧**。在追加每个线程的局部结果时使用互斥锁，可以避免写入重叠，却可能让第二块排在第一块之前。规约要求的比互斥更多。
 
 ## 给每个保留项分配位置 {#scan}
 
@@ -26,10 +26,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from itertools import product
 
 def compact(frames, width):
-    if width < 1:
+    if type(width) is not int or width < 1:
         raise ValueError('width')
     blocks = [frames[i:i+width] for i in range(0, len(frames), width)]
-    counts = [sum(flag for _,flag in block) for block in blocks]
+    counts = [sum(1 for _, flag in block if flag) for block in blocks]
     offsets, total = [], 0
     for n in counts:
         offsets.append(total)
@@ -66,7 +66,7 @@ small inputs passed
 
 ## 哪个阶段限制了速度？ {#analysis}
 
-代码按顺序计数和复制，因此协调者仍做线性工作。理想并行版本把输入等分成 $b$ 块，每块一个线程，假定 $b$ 是二的幂。先局部计数，再按[模块 6](module_06_ZH.html#schedule)构建求和树。从根向下传递起点零。左孩子继承起点，右孩子在此基础上加左子树计数。归纳可知每个叶结点恰好得到自己的排他前缀和。若直接写入互不相交的区间且访问为常数时间，跨度为 $O(n/b+\log b)$，工作量为 $O(n+b)$。这里忽略分配和通信代价。
+代码按顺序计数和复制，因此协调者仍做线性工作。设输入有 $n$ 帧。理想并行版本假定 $b$ 是二的幂，能整除 $n$，且 $1\le b\le n$。把输入等分成 $b$ 块，每块分给一个线程。先局部计数，再按[模块 6](module_06_ZH.html#schedule)构建求和树。从根向下传递起点零。左孩子继承起点，右孩子在此基础上加左子树计数。归纳可知每个叶结点恰好得到自己的排他前缀和。若直接写入互不相交的区间且访问为常数时间，跨度为 $O(n/b+\log b)$，工作量为 $O(n+b)$。这里忽略分配和通信代价。
 
 假设协调者按 3、0、2、1 的顺序收集示例中各块的结果。列表展示每次写入后输出数组的内容。增加一个所有编号都相同且尾块较短的测试。让一个任务抛出异常，说明调用者怎样区分执行失败和执行成功但结果为空。
 
@@ -105,7 +105,7 @@ same(sum([2,0,1]),3)
 - [ ] 仅本块舍弃数
 > 只有前面的输出要占用本块之前的空间。
 
-? 示例中谁放置最终区间？
+? Python 示例中由谁把结果写入最终的输出区间？
 - [x] 协调者
 - [ ] 所有线程同时写入
 - [ ] 仅第一个线程

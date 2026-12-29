@@ -3,7 +3,7 @@ title: When is a scan cheaper?
 part: 2
 minutes: 55
 needs: Ordered keys and basic logarithms
-lead: A directory can point straight at a set of loans yet take longer to read than the entire ledger. Count distinct pages for two layouts of the same data.
+lead: Using an index to find a few loans can cost more page reads than scanning the entire ledger. Count distinct pages for two layouts of the same data.
 goals:
   - Trace a range search through a B+ tree
   - Estimate leaf and data page reads separately
@@ -18,7 +18,7 @@ In a **B+ tree** an internal page routes searches using separators and child poi
 
 ## Same selectivity, different cost {#page-layout}
 
-Suppose an index has one root and fifty full leaves with forty entries each. Take the first $k>0$ entries, stopping by count. Read the root and $\lceil k/40\rceil$ leaves. In a clustered layout their records occupy $\lceil k/20\rceil$ data pages. In a striped layout record number $j$ starting at zero is on page $j\bmod100$. The first hundred matches require a hundred different pages.
+Suppose an index has one root and fifty full leaves with forty entries each. Retrieve the full records for the first $k$ entries in index order, with $1\le k\le 2000$. Stop as soon as the count reaches $k$. Read the root and $\lceil k/40\rceil$ leaves. In a clustered layout their records occupy $\lceil k/20\rceil$ data pages. In a striped layout record number $j$ starting at zero is on page $j\bmod100$. The first hundred matches require a hundred different pages.
 
 ::: compute Count page identifiers rather than row pointers
 ```python
@@ -38,7 +38,7 @@ for k in [1, 40, 41, 100, 2000]:
 100 9 104
 2000 151 151
 ```
-At 100 records, both plans return 5% of the rows. One reads nine pages, the other 104. For a full scan with a count limit assume a comparison query that must find the lowest keys in an unordered heap. That scan must inspect every page.
+The **selectivity** is the fraction of rows returned. At 100 records it is 5% for both plans. One reads nine pages, the other 104. The comparison plan has no index or ordering guarantee. To find the same lowest keys in an unordered heap table it must inspect every page. Assume the selection fits in memory and charge only for reads.
 :::
 
 ::: widget name=page-cost
@@ -47,7 +47,7 @@ Move from 40 to 41 entries. Which two page boundaries do you cross in the cluste
 
 ## Which ranges are contiguous? {#order}
 
-An index ordered by (item, day, id) places item 17’s loans together and orders those by day. For item 17 on days 5 through 8, seek the first key with that item and day at least 5, then stop on another item or a later day. Without an item restriction, day 5 can occur in many disjoint ranges. A different column order helps that workload. Every additional index also needs maintenance on writes.
+An index ordered by (item, day, id) places item 17’s loans together and orders those by day. For item 17 on days 5 through 8, seek the first key with that item and day at least 5, then stop on another item or a later day. Without an item restriction, day 5 can occur in many disjoint ranges. Leading with day makes all entries for a given day contiguous. Every additional index also needs maintenance on writes.
 
 ## Exercises {#exercises}
 

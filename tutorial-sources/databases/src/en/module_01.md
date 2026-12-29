@@ -20,13 +20,13 @@ The media desk owns two cameras with model code M5. Ada checks out unit 17 on Mo
 | Loan | One checkout event with a borrower and day | (81, 17, Ada, 1) |
 | Return | At most one recorded return of a loan | (81, 2) |
 
-Use integer day numbers on a single calendar. A **schema** declares what rows may look like and the constraints on them. An **instance** is the data at a particular time. A relation in the mathematical model is a set of tuples. SQL tables can contain duplicate rows unless constraints rule them out. Row order has no meaning here.
+Number the days consecutively, starting with Monday as day 1. A **schema** declares what rows may look like and the constraints on them. An **instance** is the data at a particular time. A relation in the mathematical model is a set of tuples. SQL tables can contain duplicate rows unless constraints rule them out. Row order has no meaning here.
 
 ## What should survive a correction? {#identity}
 
-A **candidate key** is a minimal collection of columns whose values identify a row in every legal instance. Minimal means that dropping any column destroys the guarantee. Choose one candidate as the **primary key**. Loan 81 retains that number if the clerk corrects Ada’s name. Even (unit, day) can repeat if a camera goes out twice in one day. A column that happens to be unique in today’s data needs an enduring rule behind it.
+A **candidate key** is a minimal collection of columns whose values identify a row in every legal instance. Removing any one of its columns destroys that guarantee. Different candidate keys can have different numbers of columns. Choose one candidate as the **primary key**. Loan 81 retains that number if the clerk corrects Ada’s name. Even (unit, day) can repeat if a camera goes out twice in one day. A column that happens to be unique in today’s data needs an enduring rule behind it.
 
-A **foreign key** requires a matching key in the referenced table for a specified reference. Require a non-null unit number as well so that every loan identifies an existing unit. These conditions allow any number of historical loans per unit. A return uses the loan number as both primary key and foreign key. This permits zero or one return for an existing loan.
+A single-column **foreign key** requires each non-null value to match a key in the referenced table. Require a non-null unit number as well so that every loan identifies an existing unit. These conditions allow any number of historical loans per unit. A return uses the loan number as both primary key and foreign key. This permits zero or one return for an existing loan.
 
 ## Ask the database to refuse a row {#constraints}
 
@@ -66,7 +66,7 @@ The second attempt repeats a primary key. The third refers to a missing camera. 
 :::
 
 ::: pitfall
-Try (82,17,'Ben',5) without recording Ada’s return. All the shown checks pass. The rule “one active loan per item” concerns several rows and a missing return. We will enforce that rule in the [project](module_07_EN.html).
+After the loop, try inserting (82,17,'Ben',5) without recording Ada’s return. The database accepts it. The assertion in the example checks the count before this extra insertion. The rule “one active loan per item” concerns several rows and a missing return. We will enforce that rule in the [project](module_07_EN.html).
 :::
 
 ## Exercises {#exercises}
@@ -86,7 +86,7 @@ It identifies a row but is not minimal. Removing the unit leaves the unique loan
 ::::
 
 :::: exercise An impossible history {#ex-1-3} ★★★
-Add a return for loan 81 on day 0. Would a primary and foreign key on the loan number alone prevent it? Where should a check look?
+Suppose loan 81 has no return recorded yet. Try to record a return on day 0. Would a primary and foreign key on the loan number alone prevent it? Where should a check look?
 ::: solution nocheck
 The reference exists and the number is unused in Return. Compare the proposed day against the referenced loan’s day in the same transaction. Protect later edits of the checkout day too, or an initially valid history could become invalid.
 :::

@@ -10,7 +10,7 @@ goals:
   - State what durable duplicate suppression requires
 ---
 
-## What did the timeout observe? {#silence}
+## What can a timeout tell us? {#silence}
 
 A client requests two seats, waits five seconds, then gives up waiting. The client, service and network can fail independently. Assume messages may be delayed, dropped, reordered or duplicated. A crashed process stops until restarted and loses volatile memory. Stable storage survives a restart. Components follow their programs when running. The model excludes arbitrary malicious behaviour.
 
@@ -23,7 +23,7 @@ The client has the same local history in both worlds. Any deterministic decision
 
 ## Distinguish an attempt from an intention {#identity}
 
-Give a logical booking an identifier unique to that intention. Retry the same ID with the same payload. A fresh booking, even for two more seats, needs another ID. An **idempotent** state transition $f$ obeys $f(f(s))=f(s)$. Subtracting two is not idempotent. Looking up an ID and applying its effect only on first use can make the combined operation idempotent, provided the check, update and receipt are one atomic durable transition.
+Give a logical booking an identifier unique to that intention. Retry the same ID with the same payload. A fresh booking, even for two more seats, needs another ID. An **idempotent** state transition $f$ obeys $f(f(s))=f(s)$. Subtracting two is not idempotent. The service can make a reservation idempotent by checking the ID, updating the seat count and saving a receipt in one durable transaction. Concurrent requests for that ID must be serialised. A retry with the same payload then returns the stored receipt.
 
 ## What must survive restart? {#retry}
 
@@ -31,6 +31,8 @@ Give a logical booking an identifier unique to that intention. Retry the same ID
 ```python
 def book(state, key, seats):
     free, replies = state
+    if type(seats) is not int:
+        return state, 'refused'
     if key in replies:
         original, answer = replies[key]
         return state, answer if seats == original else 'conflict'
@@ -51,7 +53,7 @@ A ticket-1 4
 A conflict 4
 B ticket-2 2
 ```
-Here the pair returned by `book` represents one committed snapshot. Only successful reservations are remembered. A refusal could be reconsidered on a later attempt. If the contract promises to repeat refusals too, record them. In a database enforce key uniqueness and put all durable updates in the same transaction. This does not ensure eventual delivery when messages can be lost forever.
+The first result of `book` is the new state, a pair of the free seat count and the receipt map. Treat installing that pair as one atomic, durable step in this model. The second result is the reply. Only successful reservations are remembered. A refused request is evaluated again on retry. It cannot succeed with the same payload in this example because capacity never increases. If the contract promises to repeat refusals too, record them. In a database enforce key uniqueness and put all durable updates in the same transaction. This does not ensure eventual delivery when messages can be lost forever.
 :::
 
 ## Exercises {#exercises}
@@ -67,9 +69,9 @@ same(6-2*2,2)
 ::::
 
 :::: exercise Forget too soon {#ex-1-2} ★★
-The service forgets IDs after a day. Can an unbounded-delay channel repeat a charge?
+The service forgets IDs after a day. Can a delayed duplicate reserve seats twice for one request?
 ::: solution nocheck
-Yes. Deliver a duplicate after expiry. A safe retirement policy needs more information, such as a durable boundary below which old sequence numbers are rejected.
+Yes. With enough seats left, deliver a duplicate after the ID expires. A safe retirement policy needs more information, such as a durable boundary below which old sequence numbers are rejected.
 :::
 ::::
 
@@ -95,7 +97,7 @@ Crash after the decrement and before saving the reply. Reversing the order permi
 - [ ] No ID
 > Identical payloads may represent separate intentions.
 
-? What happens on A with three seats?
+? After A reserves two seats, what happens if a request uses ID A for three seats?
 - [ ] One more seat
 - [ ] Three more seats
 - [x] Conflict

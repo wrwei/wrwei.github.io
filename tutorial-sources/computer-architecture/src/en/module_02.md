@@ -3,7 +3,7 @@ title: From an instruction byte to a running loop
 part: 1
 minutes: 45
 needs: Module 1 and hexadecimal notation
-lead: Four bytes of program count down, yet the processor executes eight instructions. Build a machine that can explain every step.
+lead: A four-byte program counts down from three in eight instructions. Build a machine that can explain every step.
 goals:
   - Specify the visible state of a processor
   - Decode fields and follow conditional branches
@@ -18,7 +18,7 @@ An **instruction set architecture** (ISA) tells software which state it can obse
 
 Fetch program[PC] and advance PC by one. Split the byte into two four-bit fields, also called nibbles. The upper four bits select an operation, the lower four supply an operand $k$. A multiplexer can select which result enters A. A second choice sends either the incremented counter or the branch target to PC.
 
-| High digit | Effect after advance |
+| Upper nibble | Effect after advancing PC |
 | --- | --- |
 | 0 | Halt |
 | 1 | Set A to the literal $k$ |
@@ -26,6 +26,9 @@ Fetch program[PC] and advance PC by one. Split the byte into two four-bit fields
 | 3 | Subtract one from A |
 | 4 | If A is nonzero set PC to $k$ |
 | 5 | Store A at data[$k$] |
+
+The halt and decrement instructions ignore the lower nibble. Opcodes 6 through 15 are invalid. The interpreter starts with PC, A and data memory zeroed and fills unused program bytes with zeros.
+
 ::: example Where does the branch go? nocheck
 At address 2, hexadecimal `41` first advances PC to 3. If A contains 2 it then writes 1 to PC, returning to the decrement at address 1. With A equal to 0 the advanced value survives and the next fetch reads address 3.
 :::
@@ -35,7 +38,9 @@ At address 2, hexadecimal `41` first advances PC to 3. If A contains 2 it then w
 ::: compute Trace the countdown
 ```python
 def run(code, limit):
-    program = code + [0] * (16 - len(code))
+    if len(code) > 16 or any(not isinstance(b, int) or not 0 <= b < 256 for b in code):
+        raise ValueError("Expected at most 16 unsigned bytes")
+    program = list(code) + [0] * (16 - len(code))
     data = [0] * 16
     pc = acc = 0
     visits = []
@@ -62,14 +67,16 @@ def run(code, limit):
 
 for count in [1, 3]:
     trace, _ = run([16+count, 0x30, 0x41, 0], 10)
-    assert len(trace) == 2*count + 2
+    assert trace == [0] + [1, 2]*count + [3]
     print(trace)
+assert run([0x1E, 0x52, 0], 3)[1][2] == 14
+assert len(run([0x10, 0x30, 0x41, 0], 514)[0]) == 514
 ```
 ```output
 [0, 1, 2, 3]
 [0, 1, 2, 1, 2, 1, 2, 3]
 ```
-For starting count $1\le n\le15$, A equals $n-j$ after decrement $j$ until it reaches zero. Every decrement has one branch, including the last. Initialisation and halt add two instructions. The limit prevents a stuck interpreter from running forever. Reaching it says only that this budget was insufficient.
+For starting count $1\le n\le15$, A equals $n-j$ after decrement $j$ until it reaches zero. Every decrement has one branch, including the last. Initialisation and halt bring the count to $2n+2$. A halt on the last allowed instruction succeeds. A timeout means the budget ran out before a halt and does not prove an infinite loop.
 :::
 
 ## Exercises {#exercises}
@@ -87,7 +94,7 @@ same((250+9)%256,3)
 :::: exercise Leave a result behind {#ex-2-2} ★★
 Write bytes that store 14 in slot 2, then halt.
 ::: solution nocheck
-`1E 52 00` in hexadecimal loads the literal 14, stores the accumulator, then halts. Check the second return value from `run`.
+`1E 52 00` in hexadecimal loads 14 into A, stores A in slot 2, then halts. Check the second return value from `run`.
 :::
 ::::
 

@@ -45,12 +45,12 @@
 <tr>
 <td>Condition variable</td>
 <td>条件变量</td>
-<td>A way to wait under a mutex for a shared predicate to change</td>
+<td>A mechanism for releasing the mutex while waiting and reacquiring it before rechecking the shared state</td>
 </tr>
 <tr>
 <td>Deadlock</td>
 <td>死锁</td>
-<td>Workers cannot proceed because each needs another blocked worker</td>
+<td>A set of workers each waiting for an action that only a blocked member of that set can perform</td>
 </tr>
 <tr>
 <td>Starvation</td>

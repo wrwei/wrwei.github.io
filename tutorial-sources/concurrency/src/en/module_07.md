@@ -12,7 +12,7 @@ goals:
 
 ## Keep the order clients can see {#spec}
 
-An input is a finite sequence of pairs (frame ID, keep). Produce the IDs whose flags are true, including repeated IDs, in input order. This operation is **stable compaction**. A mutex around appending each worker’s local results prevents overlapping writes but allows the second chunk to appear first. The lock solves a smaller problem than the specification demands.
+Use a finite list of pairs (frame ID, keep), with each flag equal to 0 or 1 and a positive integer chunk width. Number chunks and output slots from zero. Produce the IDs whose flags are true, including repeated IDs, in input order. This operation is **stable compaction**. A mutex around appending each worker’s local results prevents overlapping writes but allows the second chunk to appear first. The lock solves a smaller problem than the specification demands.
 
 ## Assign a destination to every survivor {#scan}
 
@@ -26,10 +26,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from itertools import product
 
 def compact(frames, width):
-    if width < 1:
+    if type(width) is not int or width < 1:
         raise ValueError('width')
     blocks = [frames[i:i+width] for i in range(0, len(frames), width)]
-    counts = [sum(flag for _,flag in block) for block in blocks]
+    counts = [sum(1 for _, flag in block if flag) for block in blocks]
     offsets, total = [], 0
     for n in counts:
         offsets.append(total)
@@ -66,7 +66,7 @@ The coordinator writes each result to its assigned slice. Workers read inputs th
 
 ## Which phase sets the limit? {#analysis}
 
-The code counts and copies sequentially, so the coordinator still does linear work. For an ideal parallel version, let $b$ be a power of two and give each of $b$ equal chunks a worker. Count locally. Use a tree of sums as in [Module 6](module_06_EN.html#schedule). Propagate a start of zero down the tree. A left child inherits its start and a right child adds the left subtree count. By induction every leaf receives exactly its exclusive prefix. With disjoint direct writes and constant-time access, the span becomes $O(n/b+\log b)$ and work $O(n+b)$. Allocation and communication costs are excluded.
+The code counts and copies sequentially, so the coordinator still does linear work. For an ideal parallel version, let $n$ be the number of frames. Assume $b$ is a power of two dividing $n$, with $1\le b\le n$. Give each of the $b$ equal chunks a worker. Count locally. Use a tree of sums as in [Module 6](module_06_EN.html#schedule). Propagate a start of zero down the tree. A left child inherits its start and a right child adds the left subtree count. By induction every leaf receives exactly its exclusive prefix. With disjoint direct writes and constant-time access, the span becomes $O(n/b+\log b)$ and work $O(n+b)$. Allocation and communication costs are excluded.
 
 Suppose the coordinator collects the sample chunks in the order 3, 0, 2, 1. Submit a table showing the output after each write. Add a test with identical IDs throughout and a short final chunk. Make one task raise an exception and explain how a caller can distinguish failure from a successful empty result.
 
@@ -105,7 +105,7 @@ Here `job.result()` raises, so no local result is returned. With a caller-owned 
 - [ ] Its own rejects only
 > Only earlier output needs space before this block.
 
-? Which phase places the final slices here?
+? Who writes the final slices in the Python example?
 - [x] The coordinator
 - [ ] All workers simultaneously
 - [ ] The first worker only

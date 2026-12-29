@@ -1,11 +1,11 @@
 ---
 title: Distributed Systems
-lead: A booking reply disappears. Can the client retry safely? Follow the consequences through logical clocks, quorums, agreement and a ticket desk that works offline.
+lead: A booking reply disappears. Can the client retry safely? Start with this question, then study logical clocks, quorums and consensus before designing a ticket desk that works offline.
 ---
 
 ## What can each participant see? {#prepare}
 
-Start with the treatment of requests in [Computer Networks](../computer-networks/index.html), [database transactions](../databases/module_06_EN.html) and [concurrent histories](../concurrency/module_04_EN.html). For each example draw separate columns for the client, server and persistent storage. Cover the server’s column and ask which conclusions the client can still justify.
+Start with the treatment of requests in [Computer Networks](../computer-networks/index.html), [database transactions](../databases/module_06_EN.html) and [concurrent histories](../concurrency/module_04_EN.html). For each example draw separate columns for the client, server and persistent storage. Hide everything except the client’s column. Which conclusions can the client still justify?
 
 <!-- modules -->
 

@@ -3,7 +3,7 @@ title: Names, scope and capture-free substitution
 part: 1
 minutes: 50
 needs: Module 1 and finite sets
-lead: Replacing x by y sounds mechanical until a nearby function takes y as its own argument. Track the origin of each name through the rewrite.
+lead: Substituting y for x can change which variable a function uses. Trace each occurrence before and after the rewrite.
 goals:
   - Read abstraction and application in the lambda calculus
   - Compute free variables under nested binders
@@ -14,7 +14,7 @@ goals:
 
 The **lambda calculus** starts with three forms. A variable $x$ refers to a name. An abstraction $\lambda x.e$ is a function with parameter $x$ and body $e$. An application $f\,a$ calls $f$ with argument $a$. Application groups to the left and a lambda body extends as far right as possible. Thus $\lambda x.f\,x\,y$ means $\lambda x.((f\,x)\,y)$. We will also use integers and addition when doing arithmetic examples.
 
-The parameter **binds** occurrences of its name in its body until another parameter of the same name intervenes. In $(\lambda x.x)\,x$ the first occurrence in the body is bound. The argument lies outside that scope, so it is **free**. An expression is **closed** when no occurrence is free.
+The parameter **binds** occurrences of its name in its body until another parameter of the same name intervenes. In $(\lambda x.x)\,x$ the $x$ in the body is bound. The argument lies outside that scope, so it is **free**. An expression is **closed** when no occurrence is free.
 
 ## Subtract a name at the boundary {#free}
 
@@ -43,7 +43,7 @@ assert free(("app", ("lam", "x", "x"), "x")) == {"x"}
 []
 ['y']
 ```
-The three forms in the script represent pure lambda terms. The middle candidate unexpectedly needs nothing from its environment. Why should replacing one free name by another close the function?
+The script handles just variables, abstractions and applications. The three examples show the original term and two attempts to substitute `y` for `x`. The middle candidate unexpectedly needs nothing from its environment. Why should replacing one free name by another close the function?
 :::
 
 ## Protect the incoming argument {#substitute}
@@ -52,7 +52,7 @@ Write $e[x:=a]$ for replacing free occurrences of $x$ in $e$ by $a$. Descend int
 
 If so, choose a fresh name $z$ absent from both terms and distinct from $x$. Rename the parameter and exactly the occurrences it binds. This **alpha-renaming** preserves binding. Continue under the renamed lambda. If there is no risk, descend without renaming. There are always fresh names because terms are finite and our supply of names is infinite.
 
-::: example An argument that is itself a function nocheck
+::: example Keep the external function free nocheck
 In $(\lambda y.x\,y)[x:=y]$, first rename the binder to $z$. The result $\lambda z.y\,z$ applies an external function $y$ to its argument. Blind replacement gives $\lambda y.y\,y$, which applies the argument to itself. The inserted occurrence has been **captured**.
 :::
 

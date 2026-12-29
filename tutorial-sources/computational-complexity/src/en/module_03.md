@@ -20,9 +20,9 @@ A language B is **NP-hard** if every language in NP reduces to it this way. It i
 
 A literal is a Boolean variable or its negation. A clause is a disjunction of literals. Here **3-SAT** asks whether a conjunction of clauses, each with one to three literals, has an assignment making every clause true. An **independent set** in an undirected graph contains no adjacent pair. The graph decision problem asks whether one of size at least $k$ exists.
 
-For $m$ clauses make one vertex per literal occurrence, join every pair within a clause and join complementary literals across clauses. Set $k=m$. A satisfying assignment lets us select a true literal per clause. No two can be complementary, so this gives an independent set. Conversely a size-$m$ set picks exactly one vertex per clause. Assign its literals true, consistently because complementary choices are adjacent. Give all remaining variables arbitrary values.
+For $m$ clauses make one vertex per literal occurrence, join every pair within a clause and join complementary literals across clauses. Set $k=m$. A satisfying assignment lets us select a true literal per clause. No two can be complementary, so this gives an independent set. Conversely, the edges within clauses limit any independent set to at most one vertex per clause. An independent set of size at least $m$ therefore picks exactly one per clause. Set the selected literals to true. This is consistent because complementary choices are adjacent and cannot both be selected. Give all remaining variables arbitrary values.
 
-::: compute Replay both directions on a small formula
+::: compute Compare satisfiability and independent set by exhaustive search
 ```python
 from itertools import combinations, product
 def translate(clauses):
@@ -30,15 +30,19 @@ def translate(clauses):
     e = {(a,b) for a,b in combinations(range(len(v)),2)
          if v[a][0] == v[b][0] or v[a][1] == -v[b][1]}
     return v,e
+def satisfiable(clauses):
+    variables = sorted({abs(x) for c in clauses for x in c})
+    for values in product([False, True], repeat=len(variables)):
+        bits = dict(zip(variables, values))
+        if all(any(bits[abs(x)] == (x > 0) for x in c) for c in clauses):
+            return True
+    return False
 for clauses in [[[1,2],[-1,2],[-2,1]], [[1],[-1]]]:
     v,e = translate(clauses)
     choice = next((s for s in combinations(range(len(v)),len(clauses))
                    if not e.intersection(combinations(s,2))), None)
     print(v, len(e), choice)
-    sat = any(all(any(bits[abs(x)-1] == (x>0) for x in c)
-                  for c in clauses)
-              for bits in product([False,True],repeat=2))
-    assert sat == (choice is not None)
+    assert satisfiable(clauses) == (choice is not None)
 ```
 ```output
 [(0, 1), (0, 2), (1, -1), (1, 2), (2, -2), (2, 1)] 7 (0, 3, 5)
@@ -46,7 +50,7 @@ for clauses in [[[1,2],[-1,2],[-2,1]], [[1],[-1]]]:
 ```
 :::
 
-Positive integers encode variables and negative integers their negations. In the first formula selecting the first literal, then the second and then the second gives $x_1,x_2,x_1$. Repeated occurrences of a variable in different clauses remain distinct vertices. In the second formula both singleton clauses are forced and their vertices conflict.
+Positive integers encode variables and negative integers their negations. In the first formula selecting the first literal, then the second and then the second gives $x_1,x_2,x_1$. Setting both variables true satisfies all three clauses. Vertices are identified by list position, so even identical literals in the same clause remain distinct. In the second formula both singleton clauses are forced and their vertices conflict.
 
 ## Count the output {#finish}
 
@@ -72,7 +76,7 @@ The unsatisfiable formula $(x)\land(\neg x)$ maps to two isolated vertices with 
 ::::
 
 :::: exercise Vertex covers {#ex-3-3} ★★★
-A vertex cover meets every edge. Reduce independent set to existence of a cover of size at most a given bound for $0\le k\le n$.
+A vertex cover is a set of vertices containing at least one endpoint of each edge. Reduce independent set to existence of a cover of size at most a given bound for $0\le k\le n$.
 ::: solution nocheck
 Use the same graph with bound $n-k$. A set contains no complete edge exactly when every edge has at least one endpoint outside it. Taking complements gives both directions and swaps the inequalities. To handle a threshold above $n$ or a malformed source string, output a fixed no instance, such as a single edge with cover budget zero.
 :::

@@ -6,13 +6,13 @@ minutes: 55
 needs: Stacks, nondeterminism and context-free grammars
 goals:
   - Trace a computation by state, unread input and stack
-  - Recognise a word followed by its reversal
+  - Recognise a word and its reversal separated by a marker
   - Simulate a leftmost derivation with a stack
 ---
 
 ## A marker separates two jobs {#memory}
 
-A **pushdown automaton** (PDA) has finite control and one unbounded stack. A transition inspects the state and top symbol, optionally reads one input symbol, changes state and replaces the top by a finite string. We use acceptance by empty stack after consuming all input. A computation may be nondeterministic. One successful finite run suffices.
+A **pushdown automaton** (PDA) has finite control, a finite stack alphabet and one stack of unbounded height. A transition inspects the state and top symbol, optionally reads one input symbol, changes state and replaces the top by a finite string. We use acceptance by empty stack after consuming all input. A computation may be nondeterministic. One successful finite run suffices.
 
 For $\{w\#w^R:w\in\{a,b\}^*\}$, start with bottom marker Z. Push each letter before `#`. At the marker switch from storing to matching. Pop one identical letter per remaining input symbol. In the matching phase the machine may remove Z silently when exposed. An early removal leaves no move for extra input.
 
@@ -58,7 +58,7 @@ The code uses an empty Python list for the exposed bottom and tests acceptance a
 
 To simulate a grammar, begin with the start nonterminal on the stack. Write the top on the left. Replace a nonterminal silently by the right side of any of its productions. A terminal must match and consume the next input symbol, popping that terminal. For an implementation pushing symbols individually, push the rightmost one first.
 
-At each step, the consumed prefix followed by the stack spells a sentential form reachable by a leftmost derivation. Expanding the top uses the next production, while matching a terminal moves only the boundary. A successful computation therefore gives a derivation. Conversely, follow any leftmost derivation, matching exposed terminals as they appear. This gives a successful run for its word. Unrestricted depth-first simulation can nevertheless loop on left-recursive rules.
+At each step, the consumed prefix followed by the stack spells a sentential form reachable by a leftmost derivation. Expanding the top uses the next production, while matching a terminal moves only the boundary. A successful computation therefore gives a derivation. Conversely, any parse tree for a word gives a leftmost derivation. Follow it, matching exposed terminals as they appear. This gives a successful run for its word. Unrestricted depth-first simulation can nevertheless loop on left-recursive rules.
 
 ## Exercises {#exercises}
 
@@ -82,7 +82,7 @@ Replace S by `aSb` with a on top. Match a, leaving `Sb` and unread `abb`. The ne
 :::: exercise A loop with a solution {#ex-5-3} ★★★
 Give a grammar generating `a` in which always trying the first rule can diverge before reading any input.
 ::: solution nocheck
-Use $S\to Sa$ first and $S\to a$ second. Repeatedly expanding S grows the pending suffix forever. Choosing the second rule immediately accepts `a`.
+Use $S\to Sa$ first and $S\to a$ second. Repeatedly expanding S grows the pending suffix forever. Choosing the second rule first lets the machine match `a` and empty the stack.
 :::
 ::::
 
@@ -98,7 +98,7 @@ Use $S\to Sa$ first and $S\to a$ second. Repeatedly expanding S grows the pendin
 ? What must an accepting run consume?
 - [x] All input
 - [ ] Only the marker
-- [ ] Only a prefix
+- [ ] Only a proper prefix
 > An empty stack with leftover input fails.
 
 ? Which move can expand a nonterminal?

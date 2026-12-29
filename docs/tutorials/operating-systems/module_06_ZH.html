@@ -18,17 +18,17 @@
   <p class="module-lead">追加一块数据要改变块内容、分配表和文件长度。如果只写完其中一项就断电会怎样？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1、数组和 Python 字典</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>沿目录项与文件元数据解析路径</li><li>陈述块分配的一致性条件</li><li>在每个持久写入边界上证明恢复的正确性</li></ul></section>
   <div class="content"><span class="section-anchor" id="name"></span>
 <div class="section-header"><span class="section-num">1</span><h2>从名称追到块</h2></div>
-<p>在类 Unix 文件系统中，目录将名称映射到文件标识符。解析 <code>/lab/run</code> 时，先在根目录找 <code>lab</code>，再在该目录找 <code>run</code>。文件记录通常称为<strong>索引结点</strong>，保存长度和定位文件块所需的信息。一种简单表示是用数组直接记录块号。若块大小为 512，且文件足够长，偏移量 600 对应数组第 1 项指向的块内字节 88。</p>
+<p>在类 Unix 文件系统中，目录将名称映射到文件标识符。解析 <code>/lab/run</code> 时，先在根目录找 <code>lab</code>，再在该目录找 <code>run</code>。文件记录通常称为<strong>索引结点</strong>，保存长度和定位文件块所需的信息。一种简单表示是用数组直接记录块号。块下标和字节偏移量都从零算起。若每块 512 字节且文件足够长，文件偏移量 600 对应数组下标 1，块内偏移量为 88。</p>
 <p>两个硬链接可以指向同一个索引结点。删除一个名称后另一个仍可用。即使最后一个名称也被删除，已经打开的文件描述仍可能使文件可访问。分析时要将引用和路径字符串分开。</p>
 <span class="section-anchor" id="update"></span>
 <div class="section-header"><span class="section-num">2</span><h2>三次写入，一次修改</h2></div>
-<p>假设小磁盘上有一个空文件和空闲块 7。追加一整块已知数据时，需要初始化块 7、在位图（每块用一位表示是否被占用）中标记 7 已分配，并发布含长度 512 与指针 7 的新索引结点。文件可见的每块都应已分配并完成初始化。若还要求无泄漏，则每个已分配的数据块都必须属于该文件。</p>
+<p>假设小磁盘上有一个空文件和空闲块 7。追加一整块已知数据时，需要初始化块 7、在位图（每块用一位表示是否被占用）中标记 7 已分配，并把该文件的索引结点更新为长度 512、指向块 7。文件可见的每块都应已分配并完成初始化。若还要求无泄漏，则每个已分配的数据块都必须属于该文件。</p>
 <div class="box box-example"><div class="box-label">例 6.1<span class="box-title">只靠排序仍可能泄漏</span></div>
-<p>先写数据，再写位图，最后写索引结点。最后一次写入前崩溃会留下无主的已分配块。交换最后两次写入，则可能暴露一个分配器仍会再次分配的块。我们希望恢复后要么是旧状态，要么是完整的新状态。</p>
+<p>先写数据，再写位图，最后写索引结点。若位图已持久化、索引结点还没更新就崩溃，会留下已分配却没有归属的块。交换最后两次写入，则可能暴露一个分配器仍会再次分配的块。我们希望恢复后要么是旧状态，要么是完整的新状态。</p>
 </div>
 <span class="section-anchor" id="log"></span>
 <div class="section-header"><span class="section-num">3</span><h2>保留足以完成修改的信息</h2></div>
-<p>一次事务使用一块全新的<strong>重做日志</strong>区域。将三个替换值写入日志，在提交标记可以持久化之前，先强制这些值落盘。等标记持久化再将值写回原位，等所有原位写都持久化后才清除标记。假设每条记录和标记的写入具有原子性，屏障保证该顺序，且没有并发事务或日志区域重用。</p>
+<p>一次事务使用一块全新的<strong>重做日志</strong>区域。将三个替换值写入日志，在提交标记可以持久化之前，先强制这些值落盘。等标记持久化再将值写回原位，等所有原位写都持久化后才清除标记。假设每条日志记录、标记和每项原位数据的写入都具有原子性，屏障保证上述顺序，且没有并发事务或日志区域重用。</p>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">在持久写序列的每个前缀后模拟崩溃</span></div>
 <div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="old = dict(block=None, used=False, inode=(0, None))
 new = dict(block='data', used=True, inode=(512, 7))
@@ -42,9 +42,14 @@ for stop in range(len(writes)+1):
     for area, key, value in writes[:stop]:
         disk[area][key] = value
     if disk['marker'].get('commit'):
-        for _ in range(2):
-            disk['home'].update(disk['log'])
-    assert disk['home'] == (old if stop &lt; 4 else new)
+        redo = list(disk['log'].items())
+        for cut in range(len(redo)+1):
+            partial = disk['home'].copy()
+            partial.update(redo[:cut])
+            partial.update(redo)
+            assert partial == new
+        disk['home'].update(redo)
+    assert disk['home'] == (old if stop &lt;= len(new) else new)
     print(stop, disk['home']['inode'])">复制</button></div><pre class="pycode-body"><code>old = <span class="py-bi">dict</span>(block=<span class="py-kw">None</span>, used=<span class="py-kw">False</span>, inode=(<span class="py-num">0</span>, <span class="py-kw">None</span>))
 new = <span class="py-bi">dict</span>(block=<span class="py-str">'data'</span>, used=<span class="py-kw">True</span>, inode=(<span class="py-num">512</span>, <span class="py-num">7</span>))
 writes = [(<span class="py-str">'log'</span>, k, v) <span class="py-kw">for</span> k, v <span class="py-kw">in</span> new.<span class="py-fn">items</span>()]
@@ -57,9 +62,14 @@ writes += [(<span class="py-str">'marker'</span>, <span class="py-str">'commit'<
     <span class="py-kw">for</span> area, key, value <span class="py-kw">in</span> writes[:stop]:
         disk[area][key] = value
     <span class="py-kw">if</span> disk[<span class="py-str">'marker'</span>].<span class="py-fn">get</span>(<span class="py-str">'commit'</span>):
-        <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">2</span>):
-            disk[<span class="py-str">'home'</span>].<span class="py-fn">update</span>(disk[<span class="py-str">'log'</span>])
-    <span class="py-kw">assert</span> disk[<span class="py-str">'home'</span>] == (old <span class="py-kw">if</span> stop &lt; <span class="py-num">4</span> <span class="py-kw">else</span> new)
+        redo = <span class="py-bi">list</span>(disk[<span class="py-str">'log'</span>].<span class="py-fn">items</span>())
+        <span class="py-kw">for</span> cut <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(redo)+<span class="py-num">1</span>):
+            partial = disk[<span class="py-str">'home'</span>].<span class="py-fn">copy</span>()
+            partial.<span class="py-fn">update</span>(redo[:cut])
+            partial.<span class="py-fn">update</span>(redo)
+            <span class="py-kw">assert</span> partial == new
+        disk[<span class="py-str">'home'</span>].<span class="py-fn">update</span>(redo)
+    <span class="py-kw">assert</span> disk[<span class="py-str">'home'</span>] == (old <span class="py-kw">if</span> stop &lt;= <span class="py-bi">len</span>(new) <span class="py-kw">else</span> new)
     <span class="py-bi">print</span>(stop, disk[<span class="py-str">'home'</span>][<span class="py-str">'inode'</span>])</code></pre></div>
 <div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0 (0, None)
 1 (0, None)
@@ -70,7 +80,7 @@ writes += [(<span class="py-str">'marker'</span>, <span class="py-str">'commit'<
 6 (512, 7)
 7 (512, 7)
 8 (512, 7)</code></pre></div>
-<p>提交前原位内容未改。标记存在时，三项日志值都已具备。重放赋值两次与一次效果相同，因此重放中再次崩溃也能重新尝试。清除标记后原位数据完整。实际实现还需处理日志重用、介质写入不完整等假设外的错误。</p>
+<p>提交前原位内容未改。标记存在时，三项日志值都已具备。每个 <code>cut</code> 都模拟在重放若干次写入后再次崩溃。此时提交标记仍在，恢复程序可以从头重放。每项赋值重复执行与执行一次效果相同。清除标记后原位数据完整。实际实现还需处理日志重用、介质写入不完整等假设外的错误。</p>
 </div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
@@ -83,7 +93,7 @@ writes += [(<span class="py-str">'marker'</span>, <span class="py-str">'commit'<
 <div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">过早提交</span></div>
 <p>若索引结点日志记录缺失而提交标记已经持久化，重放后可能违反哪个条件？</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>位图可能占用块 7，而旧索引结点仍为空。该块没有所有者，违反无泄漏条件。这说明第一道屏障的重要性。</p>
+<p>位图可能已将块 7 标为占用，而旧索引结点仍为空。该块没有所有者，违反无泄漏条件。这说明第一道屏障的重要性。</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">恢复两次</span></div>

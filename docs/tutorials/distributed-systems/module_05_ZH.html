@@ -18,11 +18,11 @@
   <p class="module-lead">会议预订同时需要房间与投影仪，分别由不同服务管理。一方已就绪，另一方沉默。谁能安全地决定中止？</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 本地事务与持久承诺</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分原子提交与共识</li><li>追踪两阶段提交的持久状态</li><li>构造参与者不得不等待的故障</li></ul></section>
   <div class="content"><span class="section-anchor" id="contract"></span>
 <div class="section-header"><span class="section-num">1</span><h2>谁的同意不可缺少？</h2></div>
-<p>两个独立的资源管理器分别管理房间与投影仪。客户端要求同一事务编号得到一个持久结果，两项预订要么都提交，要么都中止。提交必须获得每位参与者同意。若无故障且全体同意，就希望提交。这种<strong>原子提交</strong>问题对成功的要求比<a href="module_04_ZH.html#slot">模块 4</a>选择任意提议值更严格。</p>
+<p>两个独立的资源管理器分别管理房间与投影仪。客户端要求同一事务编号得到一个持久结果，两项预订要么都提交，要么都中止。提交必须获得每位参与者同意。若执行中没有故障，且全体赞成票在截止时间前送达，事务就应提交。这种<strong>原子提交</strong>问题对成功的要求比<a href="module_04_ZH.html#slot">模块 4</a>选择任意提议值更严格。</p>
 <span class="section-anchor" id="phases"></span>
 <div class="section-header"><span class="section-num">2</span><h2>投票带来持久义务</h2></div>
-<p>在<strong>两阶段提交</strong>中，协调者确定参与者集合并要求各方准备。无法预留资源的一方投反对票，可以在本地中止。投赞成票前，必须先持久记录足够的信息，保证崩溃后仍能执行任一结果，并阻止资源被冲突使用。赞成票使参与者进入已准备状态，失去单独中止的自由。</p>
-<p>只有全体参与者都投了赞成票，协调者才能决定提交。若在作出决定前收到反对票或等待超时，协调者可以决定中止。协调者在公布决定前必须将唯一的决定写入稳定存储。各参与者将执行结果持久化，释放不再需要的资源，然后发回确认。同一事务的重复消息不能产生额外效果。这里假设只有一个协调者，且它能从稳定存储中恢复。若还要求读者同时看见各处的更新，就需要额外的隔离规则。</p>
+<p>在<strong>两阶段提交</strong>中，协调者确定参与者集合并要求各方准备。无法预留资源的一方投反对票，可以在本地中止。它必须记住自己已经拒绝，以免收到同一事务的重复准备请求后又改投赞成票。投赞成票前，必须先持久记录足够的信息，保证崩溃后仍能执行任一结果，并阻止资源被冲突使用。参与者须先将已准备状态写入持久存储，再发出赞成票。从此即使重启，也不能自行中止。</p>
+<p>只有收齐所有参与者针对本事务的赞成票，协调者才能决定提交。收到反对票就不能提交。若在作出决定前超时，即使还有赞成票正在传送，协调者也可以决定中止。协调者在公布决定前必须将唯一的决定写入稳定存储。各参与者将执行结果持久化，释放不再需要的资源，然后发回确认。同一事务的重复消息不能产生额外效果。这里假设只有一个协调者，且它能从稳定存储中恢复。若还要求读者同时看见各处的更新，就需要额外的隔离规则。</p>
 <span class="section-anchor" id="block"></span>
 <div class="section-header"><span class="section-num">3</span><h2>并排比较两次执行</h2></div>
 <div class="box box-compute"><div class="box-label">动手计算<span class="box-title">让房间服务暂时收不到协调者的决定</span></div>
@@ -61,7 +61,7 @@ possible = {}
 abort abort abort
 prepared commit commit
 commit commit commit</code></pre></div>
-<p>两种情形中房间服务都投了赞成票，之后再没收到消息。一种情形中投影仪已提交，另一种中它拒绝了。若房间服务联系不上知道更多信息的节点，单独作出任何一种决定都会在某种情形下破坏一致性。此时必须等待。这种<strong>阻塞</strong>是协议为此付出的进展代价。通信恢复后可查询已记录的结果。</p>
+<p>三列分别表示房间服务的状态、投影仪服务的状态和协调者的日志。比较第一行和第三行。两种情形中，房间服务都投了赞成票，之后再没收到消息。第一行中投影仪服务拒绝了预订，第三行中它已提交。若房间服务联系不上知道更多信息的节点，单独作出任何一种决定都会在某种情形下破坏一致性。此时必须等待。这种<strong>阻塞</strong>是协议为此付出的进展代价。通信恢复后可查询已记录的结果。</p>
 </div>
 <span class="section-anchor" id="exercises"></span>
 <div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
@@ -86,7 +86,7 @@ commit commit commit</code></pre></div>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
 <div class="quiz" data-n="3">
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>参与者何时不再能自行中止？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅在收到提交后</button></li><li><button type="button" class="quiz-opt" data-i="1">每次超时时</button></li><li><button type="button" class="quiz-opt" data-i="2">持久作出赞成承诺后</button></li></ol><div class="quiz-expl" hidden>协调者可能已依据该票作出决定。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>参与者何时不再能自行中止？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">仅在收到提交后</button></li><li><button type="button" class="quiz-opt" data-i="1">每次超时时</button></li><li><button type="button" class="quiz-opt" data-i="2">把已准备状态写入持久存储后</button></li></ol><div class="quiz-expl" hidden>协调者可能已依据该票作出决定。</div></div>
 <div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>宣布提交前必须做什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">未决定就释放全部预留。</button></li><li><button type="button" class="quiz-opt" data-i="1">持久记录决定。</button></li><li><button type="button" class="quiz-opt" data-i="2">遗忘事务编号。</button></li></ol><div class="quiz-expl" hidden>恢复后必须重现相同结果。</div></div>
 <div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>已准备状态下等待有什么代价？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">其他用户可能无法取得资源。</button></li><li><button type="button" class="quiz-opt" data-i="1">需要第二个决定。</button></li><li><button type="button" class="quiz-opt" data-i="2">投票自动撤销。</button></li></ol><div class="quiz-expl" hidden>参与者必须保留提交的能力。</div></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>

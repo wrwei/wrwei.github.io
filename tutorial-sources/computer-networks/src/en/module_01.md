@@ -18,7 +18,7 @@ A link emitting $R$ bits per second needs $L/R$ seconds to put $L$ bits on the l
 
 ## The later of two times {#queue}
 
-Let a complete frame be ready at $a_i$ and let $f_{i-1}$ be the time the transmitter finished its previous frame. In a first-in first-out queue with no losses, transmission begins at $\max(a_i,f_{i-1})$. Subtract $a_i$ to find waiting time. Add the transmission delay to find $f_i$, then add propagation to find the next router’s arrival time. The transmitter may start another frame while earlier bits travel.
+Let frame $i$ be ready at $a_i$ and let $f_{i-1}$ be the time the transmitter finished its previous frame. In a first-in first-out queue with no losses, transmission starts at $s_i=\max(a_i,f_{i-1})$. Waiting takes $s_i-a_i$. Transmission finishes at $f_i=s_i+L_i/R$ for a frame of $L_i$ bits. Add propagation delay to $f_i$ to find when the whole frame reaches the next node. The transmitter may start another frame while earlier bits travel.
 
 ::: example Two hops nocheck
 Take 1000-byte frames over 8 and 4 Mb/s links, with propagation of 2 and 1 ms. Ignore processing, framing differences and other traffic. The first link takes 1 ms to send each frame. The second takes 2 ms. With store-and-forward, the first frame arrives after $1+2+2+1=6$ ms. The second reaches the router at 4 ms but waits until 5 ms for the second link.
@@ -46,11 +46,11 @@ assert end == [6, 8, 10, 12]
 ```output
 [3, 4, 5, 6] [6, 8, 10, 12] [0, 1, 2, 3]
 ```
-With equal-length frames and fixed delays the slower transmitter determines steady spacing. Doubling the first link’s speed reduces the time to fill the path but leaves the spacing at the receiver unchanged. For an unbounded burst, the middle queue would grow without limit. Finite buffers can instead drop frames.
+In this back-to-back burst of equal-length frames with fixed delays, the slower transmitter determines the spacing between arrivals. The first frame must traverse both links. Each subsequent arrival adds just the larger of the two transmission times. Doubling the first link’s speed reduces the time to fill the path but leaves the spacing at the receiver unchanged. For an unbounded burst, the middle queue would grow without limit. Finite buffers can instead drop frames.
 :::
 
 ::: widget name=two-links
-Set the second rate equal to the first and then halve it. Which intervals show the router waiting for a complete frame, and which show a frame waiting for the router?
+Keep the first rate at 8 Mb/s. Set the second rate to 16, 8 and then 4 Mb/s. Which intervals show the router waiting for a complete frame, and which show a frame waiting for the router?
 :::
 
 ## Exercises {#exercises}
@@ -78,7 +78,7 @@ same(6+5*2,16)
 :::: exercise Exchange the rates {#ex-1-3} ★★★
 Swap the two rates, leaving propagation fixed. Do the last arrival and router waiting times change for four frames?
 ::: solution
-First arrival stays at 6 and spacing at 2, so the last still arrives at 12 ms. The router receives one frame every 2 ms but needs only 1 ms to send each. Its waiting times all fall to zero or remain zero.
+First arrival stays at 6 and spacing at 2, so the last still arrives at 12 ms. The router receives one frame every 2 ms but needs only 1 ms to send each. No frame waits in the router queue.
 ```check
 same(2+2+1+1+3*2,12)
 ```
@@ -96,9 +96,9 @@ same(2+2+1+1+3*2,12)
 
 ? When can a free store-and-forward router start transmitting?
 - [ ] Before any bits arrive
-- [x] After receiving the whole packet
+- [x] After receiving the whole frame
 - [ ] After the first bit
-> The model requires a complete packet.
+> This model waits for the last bit of the incoming frame.
 
 ? What sets the steady spacing in this example?
 - [ ] The longer cable

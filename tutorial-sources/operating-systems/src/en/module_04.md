@@ -3,7 +3,7 @@ title: From virtual addresses to physical frames
 part: 2
 minutes: 55
 needs: Integer division and process contexts from Module 1
-lead: Two processes both read byte 37, yet the memory controller sees two different addresses. Follow the translation and account for a missing entry.
+lead: Two processes both read virtual address 37. The same address translates to two different physical locations. Follow the translation and account for a missing entry.
 goals:
   - Split a virtual address into page and offset
   - Distinguish a translation miss, an absent page and a denied access
@@ -20,7 +20,7 @@ For $P=16$, virtual 37 means page 2, offset 5. Process A maps page 2 to frame 6,
 
 ## Cache the mapping {#translation}
 
-A **translation lookaside buffer** (TLB) caches translations and permission information. On a miss the system can walk a page table to find a resident mapping. If a valid region lacks a resident page, the processor raises a **page fault**. A kernel handler may allocate a frame and initialise it or read from storage before retrying. An access outside the permitted region may instead fail. The example fixes the mappings, uses an unlimited TLB and reports faults without handling them.
+A **translation lookaside buffer** (TLB) caches translations and permission information. On a miss the system can walk a page table to find a resident mapping. In our model, accessing a valid page that is absent from memory raises a **page fault**. A kernel handler may allocate a frame and initialise it or read from storage before retrying. The example distinguishes three outcomes. `absent` denotes a valid but nonresident page, `unmapped` a page outside the process’s mappings and `denied` an operation forbidden by a resident page’s permissions. Hardware may report several such cases through the same exception. We fix the mappings, use an unlimited TLB and report faults without handling them.
 
 ::: compute Check a permission even on a hit
 ```python
@@ -28,6 +28,8 @@ tables = {'A': {2: (6, 'r'), 3: None}, 'B': {2: (1, 'rw')}}
 tlb = {}
 
 def access(proc, addr, mode):
+    if mode not in ('r', 'w'):
+        raise ValueError('Specify r for read or w for write')
     q, offset = divmod(addr, 16)
     key = (proc, q)
     status = 'hit' if key in tlb else 'walk'
@@ -92,7 +94,7 @@ Updating the table alone leaves `rw` cached, so the model incorrectly permits th
 ## Check yourself {#quiz}
 
 ```quiz
-? Which part survives translation unchanged?
+? Which field must stay unchanged in every translation?
 - [x] Offset
 - [ ] Virtual page number
 - [ ] Whole address

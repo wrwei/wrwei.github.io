@@ -12,7 +12,7 @@ goals:
 
 ## Share the work across stages {#flow}
 
-Use an in-order processor with a register file. Each instruction visits fetch F, decode and register read D, execute E, memory M and writeback W, one cycle each. Separate instruction and data memories remove conflicts between F and M. Each stage can accept one instruction per cycle. Although a single instruction takes five cycles, once full the pipeline can finish one each cycle. For $N>0$ instructions it takes $N+4$ cycles with no interruptions.
+Switch from the accumulator machine to an in-order processor with a register file. Each instruction visits fetch F, decode and register read D, execute E, memory M and writeback W, one cycle each. Separate instruction and data memories remove conflicts between F and M. Each stage can accept one instruction per cycle. Although a single instruction takes five cycles, once full the pipeline can finish one each cycle. For $N>0$ instructions it takes $N+4$ cycles with no interruptions.
 
 The slowest stage limits the clock, with extra time for the registers between stages. Equal work split across five stages rarely gives a fivefold gain in elapsed time. Short traces also pay the fill and drain cost.
 
@@ -45,7 +45,8 @@ use = ('add', 'r2', ['r1', 'x'])
 other = ('add', 'r3', ['a', 'b'])
 for seq in [[load, use, other], [load, other, use]]:
     print(schedule(seq))
-assert schedule([other, use])[1] == 6
+assert schedule([load, use]) == ([3, 5], 7)
+assert schedule([use, ('add', 'r4', ['r2', 'x'])]) == ([3, 4], 6)
 ```
 ```output
 ([3, 5, 6], 8)
@@ -56,7 +57,7 @@ The code assumes nonempty straight-line sequences, one destination per operation
 
 ## What if the next address is wrong? {#control}
 
-Suppose a branch resolves at the end of E and fetch predicts the next sequential address. A taken branch with a different target discards the two younger instructions in D and F. The target enters F next cycle. That costs two slots if neither overlaps another delay. Count these separately from stalls and compare only committed instructions when checking the result.
+Suppose a branch resolves at the end of E and fetch predicts the next sequential address. Consider a taken branch that enters E in cycle 6 with a target different from that prediction. The processor discards the two younger instructions in D and F. Fetch restarts at the target in cycle 7. The target instruction enters E in cycle 9, leaving cycles 7 and 8 empty in E if there are no other delays. Count these two lost slots separately from stalls and compare only committed instructions when checking the result.
 
 ## Exercises {#exercises}
 

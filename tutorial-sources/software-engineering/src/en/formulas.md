@@ -1,6 +1,6 @@
 ---
 title: Decision rules and release measures
-lead: Read the requirement, its assumptions and an observation that could reveal a violation.
+lead: Identify each requirement, its assumptions and a test that could expose a violation.
 ---
 
 ## Booking requirements {#room}
@@ -8,9 +8,9 @@ lead: Read the requirement, its assumptions and an observation that could reveal
 | Rule | Condition | Witness |
 | --- | --- | --- |
 | R1 | Integer slots $0\le s<e\le48$ | Reject $[4,4)$ |
-| R2 | Reject if $\max(s,a)<\min(e,b)$ for any existing $[a,b)$ | Accept $[4,5)$ beside $[1,4)$ |
-| R3 | Add one booking on a fresh acceptance, none on refusal | Check a snapshot after the call |
-| R4 | For a known ID replay equal parameters and reject changed parameters | Retry after losing a committed reply |
+| R2 | For a new valid request, return `busy` if any existing $[a,b)$ satisfies $\max(s,a)<\min(e,b)$ | Accept $[4,5)$ beside $[1,4)$ |
+| R3 | Add one booking on a fresh acceptance. Leave bookings unchanged on refusal. | Check a snapshot after the call |
+| R4 | Within the retry window, look up the ID before deciding again. Replay the original outcome for matching parameters and return `conflict` for different ones. | Retry after a response is lost following commit |
 
 The interval length is $e-s$. With $m$ slots there are $m(m+1)/2$ valid intervals. If a legacy record stores the last included slot $l$, use $e=l+1$. Check [the migration](module_04_EN.html#restart) twice to test $f(f(r))=f(r)$.
 

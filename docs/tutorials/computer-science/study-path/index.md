@@ -212,7 +212,7 @@ Open a course to see its seven modules and estimated study times. Try running th
 
 1. [Which camera did you borrow?](../../databases/module_01_EN.html) · 45 min
 2. [What belongs in the same table?](../../databases/module_02_EN.html) · 55 min
-3. [Counting cameras with no loans](../../databases/module_03_EN.html) · 55 min
+3. [Counting loans for every camera](../../databases/module_03_EN.html) · 55 min
 4. [When is a scan cheaper?](../../databases/module_04_EN.html) · 55 min
 5. [One query, several ways to join](../../databases/module_05_EN.html) · 55 min
 6. [Two clerks, one remaining camera](../../databases/module_06_EN.html) · 60 min
@@ -226,7 +226,7 @@ Open a course to see its seven modules and estimated study times. Try running th
 1. [Packets, queues and the last bit](../../computer-networks/module_01_EN.html) · 45 min
 2. [Prefixes and the forwarding decision](../../computer-networks/module_02_EN.html) · 45 min
 3. [Across a switch and a router](../../computer-networks/module_03_EN.html) · 55 min
-4. [Shortest routes and inconsistent maps](../../computer-networks/module_04_EN.html) · 55 min
+4. [Shortest routes and inconsistent network views](../../computer-networks/module_04_EN.html) · 55 min
 5. [Reliable delivery over a lossy link](../../computer-networks/module_05_EN.html) · 55 min
 6. [Windows, feedback and useful throughput](../../computer-networks/module_06_EN.html) · 55 min
 7. [Project — explain a page load](../../computer-networks/module_07_EN.html) · 75 min

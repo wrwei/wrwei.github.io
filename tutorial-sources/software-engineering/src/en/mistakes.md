@@ -13,7 +13,7 @@ lead: Use the smallest example that exposes the difference between an intended p
 
 ## Migration and release {#delivery}
 
-**Recomputing an exclusive end from itself.** Repeated migrations add time to a booking. Use the original inclusive end and detect disagreements.
+**Adding one to an already exclusive end.** Each repeat migration would extend the booking by a slot. Always derive `end` from `last` and flag any disagreement.
 
 **Issuing a new ID after a timeout.** A new ID describes a fresh attempt. To recover an uncertain decision, retry with the [saved ID and parameters](module_05_EN.html#receipt).
 

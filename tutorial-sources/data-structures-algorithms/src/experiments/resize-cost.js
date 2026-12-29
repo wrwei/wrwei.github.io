@@ -23,11 +23,12 @@ experiment('resize-cost', {
     art+=rect(5,225,9,9,blue)+label(20,234,t('Double','容量翻倍'),'start',blue)
       +rect(w*.51,225,9,9,orange)+label(w*.51+15,234,t('Add one','每次加一'),'start',orange)
     const linear=n*(n-1)/2
-    const alt=t('After '+n+' appends, doubling has copied '+copied+' entries. Adding one slot at a time has copied '+linear+'.',
+    const alt=t('After '+n+(n===1?' append, ':' appends, ')+'doubling has copied '+copied+
+      (copied===1?' entry. ':' entries. ')+'Adding one slot at a time has copied '+linear+'.',
       '追加 '+n+' 次后，容量翻倍累计复制 '+copied+' 项，每次加一累计复制 '+linear+' 项。')
     return {art,height:248,alt,results:[
-      [t('Last · double','本次翻倍策略'),last,blue],[t('Last · add one','本次加一策略'),n-1,orange],
-      [t('Total · double','翻倍策略总量'),copied,blue],[t('Total · add one','加一策略总量'),linear,orange]
-    ],summary:alt+' '+t('Add one write per append to obtain total work.','加上每次追加的一次新写入，便得到总工作量。')}
+      [t('Last · double','翻倍·本次复制'),last,blue],[t('Last · add one','加一·本次复制'),n-1,orange],
+      [t('Total · double','翻倍·累计复制'),copied,blue],[t('Total · add one','加一·累计复制'),linear,orange]
+    ],summary:alt+' '+t('Add one write per append to each copy total to obtain the total work.','把各自的累计复制次数加上追加次数，就得到两种策略的总工作量。')}
   }
 })

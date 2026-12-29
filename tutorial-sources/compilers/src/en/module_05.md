@@ -20,7 +20,7 @@ In Module 4 the incoming values were $n+1$ and 7. Knowing only that $n$ is an in
 
 ## Start from an observation {#live}
 
-A name is **live** at a point if some path from there uses its current value before replacing it. In one straight-line block with a return, start with the returned name. Scan instructions backwards. If the destination is needed, keep its definition, remove the destination from the needed set and add the operands that are names. If the destination is unused and the operation is pure and total, delete it without adding its operands.
+A name is **live** at a point if some path from there uses its current value before replacing it. In a straight-line block ending in a return, we can compute liveness while deleting dead code. Track the names needed by the instructions we keep, starting with the returned name. Scan instructions backwards. If the destination is needed, keep its definition, remove the destination from the needed set and add the operands that are names. If the destination is unused and the operation is pure and total, delete it without adding its operands.
 
 ::: compute Compare original and shortened blocks
 ```python
@@ -59,7 +59,7 @@ print(run(short, 8))
 [('a', '+', 'n', 1), ('c', '-', 'a', 3), ('result', '*', 'c', 2)]
 12
 ```
-The scan deletes `d` first. That removes the only use of `b`, so `b` can go too. The retained chain computes $2((n+1)-3)$ for every integer $n$. The algebra supplies a general argument beyond the 41 tested inputs.
+In the original code `b` is live immediately before the definition of `d`. The scan deletes that instruction, removing the only use of `b`, so its definition can go too. The retained chain computes $2((n+1)-3)$ for every integer $n$. The algebra supplies a general argument beyond the 41 tested inputs.
 :::
 
 ## What else could be observed? {#boundaries}
@@ -86,7 +86,7 @@ same(14-(1+1)*2,10)
 ::::
 
 :::: exercise Transfer across a branch {#ex-5-3} ★★★
-A value is needed on one possible successor and unused on the other. Should a conservative liveness analysis take the union or intersection of the successor sets?
+A value is needed on one outgoing edge and unused on another. Should a conservative liveness analysis take the union or intersection of the sets of live names on these edges?
 ::: solution nocheck
 Take the union. One possible future use is enough to keep the value. Intersection could erase the only definition available to the first successor. Account for phi uses on the corresponding incoming edges.
 :::
@@ -96,10 +96,10 @@ Take the union. One possible future use is enough to keep the value. Intersectio
 
 ```quiz
 ? What is folding?
-- [x] Computing a known operation early
+- [x] Evaluating an operation at compile time when its operands are known
 - [ ] Renaming a variable
 - [ ] Choosing a path randomly
-> Both operands must have the required known values here.
+> Here the compiler can evaluate a binary operation once both operands are known.
 
 ? Which direction finds unused results here?
 - [ ] Alphabetical order

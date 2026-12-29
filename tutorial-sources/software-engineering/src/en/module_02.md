@@ -14,7 +14,7 @@ goals:
 
 A **module boundary** groups decisions that change together and hides decisions its callers need not make. A calendar adapter turns a local date and time into slot numbers. The booking policy decides `invalid`, `busy` or `accepted`. A repository owns the stored intervals. The adapter can change its display format without changing the policy. A new storage engine should preserve the same visible results.
 
-State the **invariant** for one room. Every stored interval satisfies R1 and no two stored intervals overlap. An empty room satisfies both clauses. Given a valid state, refusing a request leaves the invariant true. Accepting preserves it if the new interval is valid and disjoint from every interval still present at insertion. The last phrase tells us where the design can fail.
+State the **invariant** for one room. Every stored interval satisfies R1 and no two stored intervals overlap. An empty booking list satisfies both clauses. Given a valid state, refusing a request leaves the invariant true. Accepting preserves it if the new interval is valid and disjoint from every interval still present at insertion. The last phrase tells us where the design can fail.
 
 ## Trace an interleaving before writing code {#race}
 
@@ -96,7 +96,7 @@ Yes. Each check can acquire and release the lock before either append runs. Prot
 :::: exercise Check both serial orders {#ex-2-3} ★★★
 Run the overlapping requests A and B from the example against one empty room. What pairs of responses are allowed in client order $(A,B)$? What extra observation constrains the order?
 ::: solution nocheck
-Either $(accepted,busy)$ or $(busy,accepted)$ is possible for overlapping calls. If A completed before B was even invoked, only the first order respects real time. Verify that the snapshot contains only the winning interval.
+Either `(accepted, busy)` or `(busy, accepted)` is possible for overlapping calls. If A returned before B started, only the first order respects real time. Verify that the snapshot contains only the winning interval.
 :::
 ::::
 
@@ -109,15 +109,15 @@ Either $(accepted,busy)$ or $(busy,accepted)$ is possible for overlapping calls.
 - [ ] The next write must succeed.
 > There is no invalid or overlapping stored pair.
 
-? Which operation needs the shared lock?
+? Which steps must run together while holding the same lock?
 - [ ] Formatting the page
 - [x] The final check and insertion together
 - [ ] Converting a label to Chinese
 > A stale check cannot justify a write.
 
-? What does the sequential test miss?
+? Which failure cannot be exposed by running the calls in this test one at a time?
 - [ ] An invalid response code
 - [ ] A changed list after a refusal
-- [x] A race between two checks
+- [x] Two clients both passing the check before either inserts
 > Its calls never overlap in time.
 ```

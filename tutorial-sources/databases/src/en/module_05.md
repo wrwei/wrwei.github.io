@@ -18,7 +18,7 @@ A **logical plan** specifies operations such as selection and equality join. A *
 
 ## Prove the bucket invariant {#build}
 
-After inserting the first $j$ visits, the bucket for item $i$ contains exactly the visits of $i$ among that prefix, including duplicates. Initially all buckets are empty. Appending the next visit changes only its own bucket and preserves the claim. Each probe therefore emits precisely the rows of one iteration of the outer loop. The physical order may differ. Compare multisets.
+After inserting the first $j$ visits, the bucket for item $i$ contains exactly the visits of $i$ among that prefix, including duplicates. Initially all buckets are empty. Appending the next visit changes only its own bucket and preserves the claim. Probing with a given loan therefore emits exactly the rows the nested loop would produce for that loan. The physical order may differ. Compare multisets.
 
 ::: compute Keep every visit in its bucket
 ```python
@@ -44,7 +44,7 @@ The loop compares 16 pairs. The second plan performs four insertions and four pr
 
 ## When a small input becomes expensive {#scale}
 
-For $n$ loans, $m$ visits and $z$ result pairs, an in-memory hash join takes expected $O(m+n+z)$ work under expected constant-time dictionary operations and fixed-width keys. Bucket storage is $O(m)$ excluding output. If all keys coincide, $z=mn$. No method can print the requested rows in linear time in $m+n$ for that family.
+For $n$ loans, $m$ visits and $z$ result pairs, an in-memory hash join takes expected $O(m+n+z)$ work under expected constant-time dictionary operations and fixed-width keys. Bucket storage is $O(m)$ excluding output. If all keys coincide, $z=mn$. For example, doubling two equally large inputs quadruples the output. Just printing these pairs can take quadratic time in the combined input size.
 
 When memory runs short, a block nested loop holds several pages of one input and scans the other once per block. With 40 outer pages, 100 inner pages, room for ten outer pages plus input and output buffers, and no cache reuse across scans, the read count is $40+4\cdot100=440$. A date restriction on visits alone can be applied before this inner join to shrink its input. Check [outer joins](module_03_EN.html#filter) separately.
 
@@ -77,7 +77,7 @@ Skip missing keys in build and probe. Two Python `None` keys would share a bucke
 ## Check yourself {#quiz}
 
 ```quiz
-? How many partners has Cy in the example?
+? How many repair visits match Cy’s loan?
 - [ ] 0
 - [ ] 2
 - [x] 1

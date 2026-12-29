@@ -5,9 +5,9 @@ lead: Which decisions can a computer make with limited time or space? Use encodi
 
 ## How to approach the course {#start}
 
-Review [decision problems and machines](../computability/index.html), [Boolean logic](../formal-methods/module_02_EN.html) and [graph algorithms](../data-structures-algorithms/index.html). Be ready to justify both directions of an equivalence and to count the symbols in an output. The examples use explicit graphs and finite strings.
+Review [algorithm analysis](../cs/module_05_EN.html) and [the limits of computation](../cs/module_13_EN.html) in Computer Science Fundamentals. You will also need [decision problems and machines](../computability/index.html), [Boolean logic](../formal-methods/module_02_EN.html) and [graph algorithms](../data-structures-algorithms/index.html). Be ready to justify both directions of an equivalence and to count the symbols in an output. The examples use explicit graphs and finite strings.
 
-We begin with a table indexed by prices, construct a Boolean formula describing an entire bounded computation, then examine how reusing memory or changing a budget affects a search. In the project, give a verifiable account of why a test suite meets its coverage target and how much smaller it might be.
+We begin with a table indexed by sums of prices, construct a Boolean formula describing an entire bounded computation, then examine how reusing memory or changing a budget affects a search. In the project, give a verifiable account of why a test suite meets its coverage target and how much smaller it might be.
 
 <!-- modules -->
 

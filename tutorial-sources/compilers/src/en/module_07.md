@@ -14,7 +14,7 @@ goals:
 
 Use the language of Modules 1–3. Here we lower the resolved tree directly to a stack machine as a baseline for testing later optimisation passes. Unlike the register target in Module 6, a stack machine chooses operands by position. `push` and `load` append a number. `store` pops one into a fresh slot. Arithmetic pops the right operand first and then the left, and pushes one result.
 
-Write `jz k` for an instruction that pops a condition and jumps to absolute instruction index $k$ on zero. Otherwise continue at the next instruction. `jmp k` always jumps. Indexing starts at zero. Reaching the length of the code means completion. The contract for one compiled expression is to reach the next instruction after its code with exactly one additional stack value and all previously active slots unchanged.
+Write `jz k` for an instruction that pops a condition and jumps to absolute instruction index $k$ on zero. Otherwise continue at the next instruction. `jmp k` always jumps. Indexing starts at zero. Reaching the length of the code means completion. The contract for one compiled expression is to reach the next instruction after its code with the source value on top of the original stack. The original stack contents and all previously active slots must remain unchanged.
 
 ## Discover an address later {#patch}
 
@@ -22,7 +22,7 @@ Write `jz k` for an instruction that pops a condition and jumps to absolute inst
 For `if 0 then 5 else 8` emit `push 0` at 0 and `jz ?` at 1. The true branch starts at 2 with `push 5`. Reserve `jmp ?` at 3. We now know the false branch starts at 4, so patch instruction 1 to `jz 4`. Emit `push 8` there and patch instruction 3 to `jmp 5`. When execution reaches instruction index 5, either path has left one value on the stack.
 :::
 
-Each recursive call keeps its own two patch positions. This matters when an inner conditional also needs two unknown targets. The download includes the front end so you can run it on its own. If you already have the first three modules open, skip to `source_value`.
+Each recursive call that emits a conditional keeps its own two patch positions. This matters when an inner conditional also needs two unknown targets. The download includes the front end so you can run it on its own. If you already have the first three modules open, skip to `source_value`.
 
 ::: compute Compare interpretation with compiled execution
 ```python
@@ -150,7 +150,12 @@ def source_value(e, env):
     if tag == "if":
         return source_value(p[1] if source_value(p[0], env) else p[2], env)
     a, b = (source_value(child, env) for child in p)
-    return {"+": a+b, "-": a-b, "*": a*b}[tag]
+    if tag == "+":
+        return a + b
+    if tag == "-":
+        return a - b
+    assert tag == "*"
+    return a * b
 ```
 
 The generator receives only resolved trees. Each reserved jump is replaced before the instruction list is returned.
@@ -187,7 +192,7 @@ def generate(tree):
     return code
 ```
 
-Execute each instruction after advancing the program counter. The short-circuit test for an unconditional jump keeps the stack intact.
+Fetch an instruction, advance the program counter, then execute it. Check the target of every jump encountered, even if the branch is not taken. Short-circuit evaluation keeps `jmp` from popping the stack.
 
 ```python
 def machine(code):
@@ -202,8 +207,8 @@ def machine(code):
         elif op == "load":
             stack.append(slots[arg])
         elif op in ("jz", "jmp"):
+            assert pc <= arg <= len(code)
             if op == "jmp" or stack.pop() == 0:
-                assert pc <= arg <= len(code)
                 pc = arg
         else:
             b, a = stack.pop(), stack.pop()
@@ -247,9 +252,9 @@ The final four cases should give 16, 18, 12 and 14. In the case $n=1$ the outer 
 
 ## Submit a simulation argument {#argument}
 
-Strengthen the contract to an arbitrary incoming stack and a slot map agreeing with the source environment on active declarations. Induct on the expression. A literal or load pushes the specified value. For an arithmetic node apply the first hypothesis to the incoming stack, then the second to the stack containing the first value. The final operation consumes exactly those values in source order.
+Strengthen the contract to an arbitrary incoming stack and a slot map agreeing with the source environment on active declarations. Induct on the expression. A literal or load pushes the specified value. For an arithmetic node apply the first hypothesis to the incoming stack, then the second to the stack containing the first value. The final instruction pops the second value and then the first, applies the operator in source order and pushes the result.
 
-For `let` the fresh slot extends agreement for the body. No outer slot changes. For `if`, the condition leaves one value, `jz` consumes it and the selected branch starts with the original stack. The patched targets rejoin at the next instruction. Submit these cases with one rejected source, the instruction listing of a nested branch and the shortest input you found exposing a deliberately shifted jump.
+For `let`, the initializer pushes its value. `store` pops that value, restores the incoming stack and makes the fresh slot agree with the new binding in the body. No outer slot changes. For `if`, the condition leaves one value, `jz` consumes it and the selected branch starts with the original stack. The patched targets rejoin at the next instruction. Submit these cases with one rejected source, the instruction listing of a nested branch and the shortest input you found exposing a deliberately shifted jump.
 
 ## Exercises {#exercises}
 

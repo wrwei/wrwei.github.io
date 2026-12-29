@@ -12,7 +12,7 @@ goals:
 
 ## Which changes must travel together? {#rules}
 
-Consider a current directory $D(I,M,R,E)$ with unit number, model, home room and extension. There are no missing values. A **functional dependency** $X\to Y$ says that whenever two rows agree on all columns of $X$, they agree on all of $Y$. The desk has one home room per unit and one shared phone per room. Different rooms may forward to the same extension.
+Consider a current directory $D(I,M,R,E)$ with unit number, model, home room and extension. There are no missing values. A **functional dependency** $X\to Y$ says that whenever two rows agree on all columns of $X$, they agree on all of $Y$. Each unit has one model and one home room at a time. Each room has one shared extension. Different rooms may forward to the same extension.
 
 | I | M | R | E |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Our rules are $I\to MR$ and $R\to E$, where juxtaposition denotes a set of colum
 
 Start the **closure** $X^+$ with $X$. Whenever it contains the left side of a rule, add its right side. Repeat until a full pass adds nothing. Every addition follows from agreement on the columns already collected, and only finitely many columns can be added.
 
-Starting at $I$ gives $I, IMR, IMRE$. No rule produces $I$, so every key needs $I$ and this singleton suffices. Starting at $R$ gives only $RE$. A relation is in **Boyce–Codd normal form** (BCNF) if every nontrivial dependency has a superkey on its left. Nontrivial means the right side contains a column outside the left side. Here $R\to E$ fails the test.
+Starting at $I$ gives $I, IMR, IMRE$. No rule produces $I$, so every key needs $I$ and the singleton $I$ suffices. Starting at $R$ gives only $RE$. A relation is in **Boyce–Codd normal form** (BCNF) if every nontrivial dependency has a superkey on its left. Nontrivial means the right side contains a column outside the left side. Here $R\to E$ fails the test.
 
 ## A test for a safe split {#join}
 
@@ -60,9 +60,9 @@ Change B’s extension to 31. A and B then share an extension while each room st
 ::::
 
 :::: exercise Find a key for a history {#ex-2-2} ★★
-Add day $T$ and replace the first rule by $IT\to MR$. Keep $R\to E$. What is the minimal key?
+Add day $T$ and replace the first rule by $IT\to MR$. Keep $R\to E$. Which columns form the candidate key?
 ::: solution nocheck
-$IT$ determines $MR$ and then $E$. Neither $I$ nor $T$ occurs on any right side, so neither can be dropped. This assumes at most one recorded location per unit per day.
+$IT$ determines $MR$ and then $E$. Neither $I$ nor $T$ occurs on any right side, so neither can be dropped. This assumes at most one recorded location per unit per day. Keeping $R\to E$ also assumes a room’s extension never changes over the recorded history. If it can change from day to day, use $RT\to E$ instead.
 :::
 ::::
 

@@ -3,7 +3,7 @@ title: Where did the second increment go?
 part: 1
 minutes: 45
 needs: Variables, functions and threads in Computer Science Fundamentals 10
-lead: A turnstile records one visitor despite two entries. Enumerate every legal order of two short programs and find the first observation that makes the final count inevitable.
+lead: Two gates share a counter that records one visitor despite two arrivals. Enumerate every legal order of two short programs and find the first observation that makes the final count inevitable.
 goals:
   - Distinguish concurrency from parallel execution
   - Write down the atomic steps assumed by a model
@@ -12,7 +12,7 @@ goals:
 
 ## One core is enough {#model}
 
-Two gates A and B each report one arrival. The desk wants the final count to equal the number of completed reports. **Concurrent** activities can be in progress together. **Parallel** activities execute simultaneously. One core can suspend A while B runs. That already suffices for interference if both touch the same state.
+Two gates A and B each report one arrival. Each completed report should increase the count by one. **Concurrent** activities can be in progress together. **Parallel** activities execute simultaneously. One core can suspend A while B runs. That already allows interference when one writes a value the other reads or writes.
 
 Model a report by two **atomic** steps. First read shared $x$ into a private register. Later write the register plus one into $x$. Nobody can observe the inside of either step. Assume **sequential consistency** for this model. All steps form one total order preserving each thread’s program order. Each read sees the last preceding write, or the initial value zero. This is an explicit teaching model. A real language may allow weaker ordering or leave data races undefined.
 
@@ -25,7 +25,7 @@ Model a report by two **atomic** steps. First read shared $x$ into a private reg
 | A writes | 0 | 0 | 1 |
 | B writes | 0 | 0 | 1 |
 
-After the second read both registers hold zero. From that point each remaining write will store one, whichever is last. A **race condition** means correctness depends on relative timing. In the usual terminology a data race concerns conflicting, unsynchronised memory accesses. A higher-level race can persist even when individual reads and writes are atomic.
+After the second read both registers hold zero. From that point each remaining write will store one, whichever is last. A **race condition** means correctness depends on relative timing. A **data race** concerns conflicting accesses by different threads to the same memory location, with at least one write and no required synchronisation between them. The exact definition depends on the language. A higher-level race can persist even when individual reads and writes are atomic.
 
 ## Six possible histories {#enumerate}
 
@@ -72,7 +72,7 @@ Both read 8. B writes 9 first, then A overwrites it with 9. Two arrivals should 
 ::::
 
 :::: exercise Three reports {#ex-1-2} ★★
-How many orders preserve two steps per thread for three distinct gates? Give one that ends at one from zero.
+Three gates each read once and then write once. How many interleavings preserve each gate’s order? Give one that ends at one from zero.
 ::: solution
 Choose two slots for A, then two of the remaining four for B. That gives $15\cdot6=90$. In ABCABC all three reads precede the first write.
 ```check
@@ -104,8 +104,8 @@ Once the first gate reads, both gates remain eligible. A different second gate m
 > Both AABB and ABAB are legal.
 
 ? What would make every order count two?
-- [ ] One atomic read followed by a separate write
+- [ ] An atomic read and a separate atomic write
 - [ ] A longer pause between steps
 - [x] One atomic increment per report
-> An indivisible read-modify-write consumes the previous result.
+> Each atomic increment reads the result of the previous one or the initial value.
 ```

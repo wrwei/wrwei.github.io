@@ -5,11 +5,11 @@ lead: Test a claim by tracing one event at a time.
 
 ## Waiting and running {#runnable}
 
-**A wake-up runs the waiter immediately.** In the fault project the thread wakes at 5 and runs at 6. Eligibility can precede execution.
+**A wake-up runs the waiter immediately.** In the project with quantum 2 and fault delay 3, A wakes at time 5 and runs at 6. Eligibility can precede execution.
 
-**A lock around the test prevents lost wake-ups.** A producer can act after unlocking and before registering to sleep. Use an atomic release-and-wait operation.
+**A lock around the test prevents lost wake-ups.** A producer can act after the consumer unlocks but before the consumer registers to sleep. Use an atomic release-and-wait operation.
 
-**Equal utilisation means equal delays.** In the project, alter the quantum at delay three. Both schedules can fill every cycle while giving different mean waits.
+**Equal utilisation means equal delays.** In the project, compare quanta 2 and 5 at fault delay 3. Both schedules can fill every cycle while giving different mean waits.
 
 ## Identity and lifetime {#identity}
 

@@ -16,12 +16,12 @@ goals:
 
 ## 把容量分成本地额度 {#rights}
 
-对 $K$ 个不对号入座的名额，分配互不重叠的额度。A 使用前 $q$ 个票号，B 使用剩下的 $K-q$ 个。各处按序使用自己的票号。每个逻辑订单固定归属一个售票处，重试也不换地方。在同一个本地事务内持久记录订单标识与票号。每处将检查与分配串行化。本版不允许取消、转让额度或回退已确认的销售。
+场馆有 $K$ 个不对号入座的名额，每个订单只买一张票。取满足 $0\le q\le K$ 的整数 $q$，分配互不重叠的额度。A 使用前 $q$ 个票号，B 使用剩下的 $K-q$ 个。各处按序使用自己的票号。每个逻辑订单固定归属一个售票处，重试也不换地方。在同一个本地事务内持久记录订单标识与票号。每处将检查与分配串行化。本版不允许取消、转让额度或回退已确认的销售。
 
-令 $a,b$ 表示各处成功的不同订单数，初始都为零。A 的新销售要求 $a<q$，随后 $a$ 加一。重试不改变计数。B 遵守类似规则。所以任何分区期间都有 $a+b\le q+(K-q)=K$。证明不依赖消息传递速度。代价是另一处尚有余票时本地也可能拒售。
+令 $a,b$ 表示各处成功的不同订单数，初始都为零。A 的新销售要求 $a<q$，随后 $a$ 加一。重放已有销售记录的订单不会改变计数。若第一次请求从未送达，重试仍可能使该订单首次成交。B 遵守类似规则。所以任何分区期间都有 $a+b\le q+(K-q)=K$。证明不依赖消息传递速度。代价是另一处尚有余票时本地也可能拒售。
 
 ::: widget name=ticket-rights
-让 A 处需求高于其额度。调整初始分配能否满足所有人？再找出任何分配方式都无法满足的需求。
+交互实验有十个名额。先让 A 处需求高于其额度。调整初始分配能否满足所有人？再找出任何分配方式都无法满足的需求。
 :::
 
 ## 重放一个繁忙的下午 {#replay}
@@ -39,6 +39,8 @@ def sell(records, key, numbers):
     return {**records, key:ticket}, ticket
 
 def replay(split, requests):
+    if type(split) is not int or not 0 <= split <= 5:
+        raise ValueError('invalid split')
     pools = [range(1,split+1), range(split+1,6)]
     desks, answers = [{}, {}], []
     for i,key in requests:
@@ -53,7 +55,10 @@ events = [(0,'p'), (1,'q'), (0,'r'), (0,'p'), (0,'s')]
 print(replay(2,events))
 for q in range(6):
     for seq in permutations(events):
-        _, count = replay(q,seq)
+        answers, count = replay(q,seq)
+        copies = [reply for event,reply in zip(seq,answers)
+                  if event == (0,'p')]
+        assert copies[0] == copies[1]
         assert count == min(3,q) + min(1,5-q)
 print('all schedules passed')
 ```
@@ -61,7 +66,7 @@ print('all schedules passed')
 ([1, 3, 2, 1, None], 3)
 all schedules passed
 ```
-A 发出 1、2 号票。即使已经售罄，重试 p 仍返回 1，因为先查回执再检查容量。B 发出 3 号票。最后的请求 s 失败，尽管 B 还有两张。重新载入副本模拟已提交记录得到保留，无法检验存储引擎在崩溃时的行为。
+Python 示例有五个名额。A 发出 1、2 号票。即使已经售罄，重试 p 仍返回 1，因为先查回执再检查容量。B 发出 3 号票。最后的请求 s 失败，尽管 B 还有两张。两次出现的 p 表示同一笔订单，因此不同的请求次序有 $5!/2!=60$ 种。对每种额度分配，`permutations` 都会把每种次序测两遍。重新载入记录的副本模拟了重启后保留已提交记录的情形，但无法检验存储引擎在崩溃时的行为。
 :::
 
 ## 提交论证与测试 {#submit}
@@ -81,7 +86,7 @@ same(min(3,3)+min(1,2),4)
 ::::
 
 :::: exercise 跨分区重试 {#ex-7-2} ★★
-A 的响应丢失后把 p 发到 B。哪条不变式仍成立？
+A 的响应丢失后把 p 发到 B。假设 B 也接受该请求，哪条不变式仍成立？
 ::: solution nocheck
 票池仍不相交，总数仍有上界。B 看不到 A 的记录，两处都可能向 p 发票。应把订单路由到原归属处，或协调这个决定。
 :::

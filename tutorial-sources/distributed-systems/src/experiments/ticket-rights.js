@@ -1,5 +1,5 @@
 experiment('ticket-rights',{
-  title:t('How many people get in?', '多少人能入场？'),
+  title:t('How many tickets can the desks sell?', '两个售票处一共能卖出多少张票？'),
   controls:[
     {key:'q',text:t('A’s share of ten','十张票中 A 的份额'),min:0,max:10,initial:5},
     {key:'a',text:t('Orders at A','A 的订单数'),min:0,max:12,initial:7},
@@ -20,11 +20,11 @@ experiment('ticket-rights',{
       }
     }
     const sold=soldA+soldB, refused=a+b-sold, lost=Math.min(10,a+b)-sold
-    const alt=t('Sold '+sold+' of 10 tickets. '+refused+' orders refused.',
+    const alt=t('Sold '+sold+' of 10 tickets. Orders refused = '+refused+'.',
       '十张票售出 '+sold+' 张，拒绝 '+refused+' 个订单。')
     return {height:128,art,alt,results:[[t('Sold','已售'),sold,teal],[t('Unsold','余票'),10-sold,muted],
       [t('Avoidable refusals','可避免的拒售'),lost,orange]],
-      summary:alt+t(' Grey tickets remain unused. Changing the split before opening could serve '+lost+' more orders.',
+      summary:alt+t(' Grey tickets remain unused. With the best initial split, additional sales would be '+lost+'.',
         ' 灰色表示未用票。开售前调整分配最多还能满足 '+lost+' 个订单。')}
   }
 })

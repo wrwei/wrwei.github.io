@@ -16,9 +16,9 @@ A **min-priority queue** accepts entries with priorities and removes a smallest 
 
 Append 1 to $[2,5,3]$. Swap it with its parent 5 and then with 2 to get $[1,2,3,5]$. Removing 1 moves the last entry 5 to the root. Swap it with the smaller child to obtain $[2,5,3]$. Each repair follows just one path of logarithmic height.
 
-## A cheaper ticket arrives {#routes}
+## A faster route appears {#routes}
 
-In a directed graph with nonnegative travel times, label each reached station with the shortest time found so far. **Relax** an edge by adding its time to the tail label and improving the head label if the result is smaller. Dijkstra’s algorithm processes the smallest current label first. Every finite label comes from a real route.
+In a directed graph with nonnegative travel times, label each reached station with the shortest time found so far. **Relax** an edge by adding its time to the tail label and improving the head label if the result is smaller. Dijkstra’s algorithm processes the smallest current label first. When we remove a current minimum from the queue, we say that station is **settled**. Every finite label comes from a real route. The code uses comparable station names to break ties in the heap and includes an adjacency list even for a station with no outgoing edges.
 
 ::: compute Leave old entries in the heap
 ```python
@@ -53,13 +53,13 @@ skip D 9
 ```
 :::
 
-The entry for B at time 8 stays in the heap when the path through C gives 4. Its later removal cannot improve the answer. Following the saved predecessors from D yields B, C, A. Reverse that order to travel from A.
+The entry for B at time 8 stays in the heap when the path through C gives 4. Its later removal cannot improve the answer. Following the saved predecessors gives D, B, C, A. Reversing the sequence yields the route A–C–B–D.
 
 ## The first unsettled station {#proof}
 
 Suppose the next current minimum $d(u)$ exceeds the length of some route to $u$. On that route find the first unsettled vertex $v$. Its predecessor was settled with the correct distance by induction, so relaxation gave $v$ a label at most the route prefix length. The prefix is no longer than the whole route because the remaining edges are nonnegative. Thus $v$ has a smaller current label, contradicting the choice of $u$. The source starts the induction at zero.
 
-With $V$ vertices and $E$ edges, each reachable tail is processed once. At most $E+1$ entries are pushed. Assuming constant-time key access and arithmetic, the lazy heap costs $O(V+(E+1)\log(E+2))$ time and $O(V+E)$ extra space.
+With $V$ vertices and $E$ edges, each reachable tail is processed once. At most $E+1$ entries are pushed. Assuming constant-time dictionary operations, comparisons and arithmetic, the lazy heap costs $O(V+(E+1)\log(E+2))$ time and $O(V+E)$ extra space.
 
 ## Exercises {#exercises}
 

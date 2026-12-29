@@ -5,7 +5,7 @@ lead: 预约响应丢失，客户端能否安全重试？沿着这个问题学�
 
 ## 每个参与者能看见什么？ {#prepare}
 
-先学习[计算机网络](../computer-networks/index_ZH.html)中的请求、[数据库事务](../databases/module_06_ZH.html)和[并发历史](../concurrency/module_04_ZH.html)。为每个示例分栏记录客户端、服务器与持久存储的状态。遮住服务器一栏，想想客户端还能得出哪些有依据的结论。
+先学习[计算机网络](../computer-networks/index_ZH.html)中的请求、[数据库事务](../databases/module_06_ZH.html)和[并发历史](../concurrency/module_04_ZH.html)。为每个示例分栏记录客户端、服务器与持久存储的状态。只留下客户端一栏，遮住其余各栏。想想客户端还能得出哪些有依据的结论。
 
 <!-- modules -->
 

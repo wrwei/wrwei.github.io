@@ -11,9 +11,9 @@ experiment('quorum-overlap', {
       if(inW&&inR)art+=rect(x-20,24,40,100,'#fff1dc',10)
       art+=dot(x,44,11,inW?blue:grid)+label(x,78,'ABCDE'[j],'middle',ink,15)+dot(x,103,11,inR?teal:grid)
     }
-    const alt=t('Writes start at A and reads start at E. '+common+' replicas belong to both sets.',
-       '写从 A 开始，读从 E 开始，交集包含 '+common+' 个副本。')
-    return {art,height:151,alt,results:[[t('Shared','共有'),common,orange],[t('Write failures tolerated','写可容忍失联数'),5-write,blue],
-      [t('Read failures tolerated','读可容忍失联数'),5-read,teal]],summary:alt+t(' The two groups have been placed as far apart as possible.',' 两个集合已尽可能错开。')}
+    const alt=t('The write set starts at A and the read set starts at E. Replicas in both sets = '+common+'.',
+       '写集合从 A 开始选，读集合从 E 开始选，交集包含 '+common+' 个副本。')
+    return {art,height:151,alt,results:[[t('Shared','共有'),common,orange],[t('Unreachable during write','写可容忍失联数'),5-write,blue],
+      [t('Unreachable during read','读可容忍失联数'),5-read,teal]],summary:alt+t(' The two groups have been placed as far apart as possible.',' 两个集合已尽可能错开。')}
   }
 })

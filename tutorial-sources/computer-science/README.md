@@ -54,4 +54,4 @@ python -B -c "import sys; sys.path.insert(0, 'tutorial-sources/computer-science'
 python -B tutorial-sources/check_code_archives.py
 ```
 
-The Python checker compares the catalogue with navigation, follows links and anchors, checks lesson pairs and runs the examples against both sets of published outputs. The JavaScript checks compare the interactive calculations with independent models, exercise both guides, and test controls, quizzes and language switching at two widths. Also review explanations, assumptions and translations side by side.
+The Python checker compares the catalogue with navigation, follows links and anchors, checks lesson pairs and runs the examples against both sets of published outputs. It compares formulae and inline code within corresponding sections, exercises, solutions and quiz options. It also checks the grammar examples and the English and Chinese terms in each glossary. The JavaScript checks compare the interactive calculations with independent models, exercise both guides, and test controls, quizzes and language switching at two widths. Also review explanations, assumptions and translations side by side.

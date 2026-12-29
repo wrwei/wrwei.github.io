@@ -5,7 +5,7 @@ lead: Read each construction with its assumptions and the order of its choices.
 
 ## Finite memory {#finite}
 
-Let $C$ denote silent closure and $\delta(q,a)$ all destinations on one symbol. The determinised start is $C(\{s\})$ and a set $U$ steps on $a$ to
+Let $C$ denote silent closure and $\delta(q,a)$ the set of destinations from $q$ on symbol $a$. The determinised start is $C(\{s\})$ and a set $U$ steps on $a$ to
 
 $$
 C\left(\bigcup_{q\in U}\delta(q,a)\right).
@@ -23,4 +23,4 @@ In either lemma, some positive integer $p$ works for every word of the language 
 
 ## Binary parsing {#parsing}
 
-For spans longer than one, insert $P$ in $T[i,j]$ if some rule $P\to QR$ has $Q\in T[i,k]$ and $R\in T[k,j]$ for a split $i<k<j$. There are $\binom{n+1}{2}$ positive spans and $\binom{n+1}{3}$ split triples. The empty input needs a separate check.
+For a grammar with only terminal and binary nonempty rules, use terminal rules for spans of length one. For longer spans, insert $P$ in $T[i,j]$ if some rule $P\to QR$ has $Q\in T[i,k]$ and $R\in T[k,j]$ for a split $i<k<j$. There are $\binom{n+1}{2}$ positive spans and $\binom{n+1}{3}$ split triples. The empty input needs a separate check.

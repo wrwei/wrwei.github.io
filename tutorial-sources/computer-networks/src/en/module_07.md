@@ -2,7 +2,7 @@
 title: Project — explain a page load
 part: 3
 minutes: 75
-needs: Modules 1 and 6, dictionaries and conditionals
+needs: Modules 1 and 6, lists and conditionals
 lead: A browser fetches the same page five times. Sometimes it sends no request, sometimes only a small reply comes back, and sometimes it must transfer the entire page. Build the timeline.
 goals:
   - Separate name resolution, connection setup and content transfer
@@ -12,13 +12,13 @@ goals:
 
 ## Three reusable resources {#layers}
 
-Model a browser requesting one object from a single origin. A **Domain Name System (DNS) cache** can remember the mapping from a host name to an address for a limited time. A persistent connection can serve multiple requests without new setup. A **Hypertext Transfer Protocol (HTTP) cache** can store a representation, its expiry and a version label supplied by the origin. Each resource has a different lifetime. A fresh representation can be served locally even after both other resources expire.
+Model a browser making repeated GET requests for one object from a single origin. A **Domain Name System (DNS) cache** can remember the mapping from a host name to an address for a limited time. A persistent connection can serve multiple requests without new setup. A **Hypertext Transfer Protocol (HTTP) cache** can store a representation, its expiry and a version label supplied by the origin. Each resource has a different lifetime. A fresh representation can be served locally even after both other resources expire.
 
 If the copy is stale, send a conditional request with its label, analogous to `If-None-Match` with a stored entity tag. A matching version gives a 304 response allowing reuse of the stored body. A different version or an empty cache gives 200 and a full body. Assume every version change receives a new label, one representation per object and caching explicitly enabled.
 
 ## State the timing contract {#rules}
 
-Use request times 0, 2, 5, 12 and 25 **seconds**. The origin serves version A until time 10 and B thereafter. For this simulation, test all state at request start, ignore expiry during service and anchor new deadlines at that same start. Expiry is exclusive. A network response refreshes the object for five seconds and the connection for six. A DNS lookup creates an entry lasting twenty seconds. Local hits refresh nothing. Requests never overlap.
+Use visit times 0, 2, 5, 12 and 25 **seconds**. The origin serves version A for $t<10$ and B for $t\ge10$. For this simulation, test all state at the start of a visit, ignore expiry during service and anchor new deadlines at that same start. Expiry is exclusive. A network response refreshes the object for five seconds and the connection for six. Check DNS only when opening a connection. A lookup on a DNS cache miss creates an entry lasting twenty seconds. Local hits refresh nothing. Requests never overlap.
 
 Charge 30 **milliseconds** for a DNS miss, 40 for new connection setup and 40 for a request and reply headers. Transfer a 12,000-byte body at a sustained 8 Mb/s, adding 12 ms. Assume serial phases, negligible local work and a large enough transport window. These costs form a controlled experiment. Real browser timings may differ.
 
@@ -30,7 +30,7 @@ The cold load costs $30+40+40+12=122$ ms. The hit at 2 costs zero in the model. 
 
 ::: compute Trace the response and cost of every visit
 ```python
-def visits(times, freshness=5):
+def visits(times, freshness=5, body_bytes=12000):
     dns = conn = content = 0
     cached = None
     result = []
@@ -49,7 +49,7 @@ def visits(times, freshness=5):
             status = '304'
         else:
             status = '200'
-            ms += 12000*8//8000
+            ms += body_bytes*8/8000
             cached = current
         conn, content = t+6, t+freshness
         result.append((status, cached, ms))
@@ -57,10 +57,14 @@ def visits(times, freshness=5):
 
 times = [0, 2, 5, 12, 25]
 rows = visits(times)
-for t, row in zip(times, rows):
-    print(t, *row)
+for t, (status, version, ms) in zip(times, rows):
+    print(t, status, version, f"{ms:g}")
 assert [v for _, v, _ in rows] == list('AAABB')
 assert sum(ms for _, _, ms in rows) == 364
+assert sum(ms for _, _, ms in visits(times, body_bytes=24000)) == 388
+assert visits([0, 5, 10])[-1] == ('200', 'B', 52)
+assert visits([0, 6])[-1] == ('304', 'A', 80)
+assert visits([0, 20])[-1] == ('200', 'B', 122)
 ```
 ```output
 0 200 A 122
@@ -69,7 +73,7 @@ assert sum(ms for _, _, ms in rows) == 364
 12 200 B 92
 25 304 B 110
 ```
-At 12 the name is cached but the connection expired at 11. The new version needs 92 ms. At 25 both expire before the request, so even a 304 costs 110 ms. A small reply can therefore be slower than a previous full transfer.
+The rate is 8,000 bits per millisecond. Dividing the body size in bits by 8,000 preserves fractional milliseconds for other object sizes. At 12 the name is cached but the connection expired at 11. The new version needs 92 ms. At 25 the connection has been closed since 18 and the DNS entry expired at 20, so even a 304 costs 110 ms. A small reply can therefore be slower than a previous full transfer.
 :::
 
 ## Challenge the freshness policy {#report}

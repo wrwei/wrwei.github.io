@@ -12,13 +12,13 @@ goals:
 
 ## Whose approval is essential? {#contract}
 
-Two independent resource managers own the room and projector. The client requires one durable outcome for the same transaction ID. Either both reservations commit or both abort. A commit needs every participant’s approval. Under failure-free execution with unanimous approval we want to commit. This **atomic commit** problem has a stricter condition for success than choosing any proposed value in [Module 4](module_04_EN.html#slot).
+Two independent resource managers own the room and projector. The client requires one durable outcome for the same transaction ID. Either both reservations commit or both abort. A commit needs every participant’s approval. If all approve and their votes arrive before the deadline in a failure-free run, the transaction should commit. This **atomic commit** problem has a stricter condition for success than choosing any proposed value in [Module 4](module_04_EN.html#slot).
 
 ## Make a vote a durable obligation {#phases}
 
-In **two-phase commit** a coordinator fixes the participants and asks each to prepare. A participant unable to reserve its resource votes no and may abort locally. Before voting yes it must durably record enough information to finish either way after a crash, and prevent conflicting use of the resource. A yes vote enters the prepared state. It gives up the freedom to abort alone.
+In **two-phase commit** a coordinator fixes the participants and asks each to prepare. A participant unable to reserve its resource votes no and may abort locally. It must remember its refusal so a duplicate prepare for the same transaction cannot turn it into a yes. Before voting yes it must durably record enough information to finish either way after a crash, and prevent conflicting use of the resource. The participant enters the prepared state durably before sending its yes vote. From then on, even after a restart, it may no longer abort on its own.
 
-Once all participants have voted yes, the coordinator can decide to commit. If it receives a no or times out before deciding, it may abort. The coordinator durably records one decision before announcing it. Each participant makes the outcome durable, releases any resources it no longer needs and acknowledges the decision. Repeated messages for the same transaction must have no additional effect. We assume a single coordinator that can recover from stable storage. Making the updates visible to readers at the same time would require additional isolation rules.
+The coordinator may commit only after receiving a yes from every participant for this transaction. A no rules out commit. A timeout before the decision permits an abort, even if a delayed yes is still in transit. The coordinator durably records one decision before announcing it. Each participant makes the outcome durable, releases any resources it no longer needs and acknowledges the decision. Repeated messages for the same transaction must have no additional effect. We assume a single coordinator that can recover from stable storage. Making the updates visible to readers at the same time would require additional isolation rules.
 
 ## Compare two executions side by side {#block}
 
@@ -47,7 +47,7 @@ abort abort abort
 prepared commit commit
 commit commit commit
 ```
-Both worlds contain a room service that voted yes but received nothing further. In one the projector committed. In the other it refused. If the room service cannot reach anyone who knows more, either unilateral decision violates agreement in one world. Waiting is necessary here. This **blocking** behaviour is a progress cost of the protocol. With communication restored it can ask for the recorded outcome.
+The three columns show the room service, the projector service and the coordinator’s log. Compare the first and third rows. In both, the room service voted yes but received nothing further. The projector service refused in the first and committed in the third. If the room service cannot reach anyone who knows more, either unilateral decision violates agreement in one world. Waiting is necessary here. This **blocking** behaviour is a progress cost of the protocol. With communication restored it can ask for the recorded outcome.
 :::
 
 ## Exercises {#exercises}

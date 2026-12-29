@@ -10,7 +10,7 @@
   <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
   <a class="crumb" href="index_ZH.html">计算机网络</a>
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
-  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>分组、队列与最后一位<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>前缀与转发决策<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>穿过交换机与路由器<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>最短路由与不一致的地图<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在会丢包的链路上实现可靠交付<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>窗口、反馈与有效吞吐量<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：解释网页加载时间<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>分组、队列与最后一位<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>前缀与转发决策<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>穿过交换机与路由器<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>最短路由与不一致的拓扑信息<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>在会丢包的链路上实现可靠交付<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>窗口、反馈与有效吞吐量<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：解释网页加载时间<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
   <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#path"><span class="num">1</span><span class="side-t">推理一条路径</span></a><a href="#response"><span class="num">2</span><span class="side-t">解读沉默与回复</span></a></nav>
   <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="computer-networks-code.zip">全部 Python 代码（ZIP）</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">计算机网络 · 参考</div>
@@ -20,12 +20,12 @@
 <div class="section-header"><span class="section-num">1</span><h2>推理一条路径</h2></div>
 <p><strong>第一位要等到最后一位发出才开始传播。</strong> 在单条链路上，后续位仍在发送时第一位已经传播。存储转发路由器在开始下一跳发送前才需要等待。</p>
 <p><strong>相邻前缀一定能合并。</strong> 检查对齐条件与动作是否一致。末字节区间 64 至 127 和 128 至 191 不能组成一个 /25。</p>
-<p><strong>最短路由排除所有暂时的环路。</strong> 画出模块 4 中菱形图的两个版本。不同版本的已安装地图可能让相邻结点互相转发。</p>
+<p><strong>最短路由排除所有暂时的环路。</strong> 画出模块 4 中菱形图的两个版本。若根据不同版本的拓扑图计算下一跳，相邻结点就可能把分组来回转发给对方。</p>
 <span class="section-anchor" id="response"></span>
 <div class="section-header"><span class="section-num">2</span><h2>解读沉默与回复</h2></div>
 <p><strong>没有确认就是未交付。</strong> 在成功接收后丢失回复，重试必须能处理重复数据。</p>
 <p><strong>更大的窗口总能提高吞吐率。</strong> 瓶颈持续繁忙后，更多流量可能进入队列并增加观测时延。</p>
-<p><strong>304 表示本地命中。</strong> 验证需要请求。新鲜副本在本地命中时可以完全跳过网络。</p>
+<p><strong>304 表示浏览器直接使用了缓存，没有发请求。</strong> 304 是对条件请求的响应。新鲜副本在本地命中时可以完全跳过网络。</p>
 </div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">计算机网络</span></a>
   </nav></main></div>
   <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>

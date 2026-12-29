@@ -12,14 +12,14 @@ goals:
 
 ## What does the clock measure? {#units}
 
-Fix an input and require identical output. For one core at a constant $f$ cycles per second, count completed instructions $I$ and cycles $C$ over the same run. The average cycles per instruction, $\mathrm{CPI}=C/I$, includes stalls within that interval. Multiplying by $I$ and dividing by $f$ gives **CPU time** $T=I\,\mathrm{CPI}/f$. A stopwatch can include additional time waiting for a disk or another process.
+Fix an input and require identical output. For one core at a constant $f$ cycles per second, count retired (committed) instructions $I>0$ and cycles $C$ while the core runs the program. The average cycles per instruction, $\mathrm{CPI}=C/I$, includes stalls within that interval. Multiplying by $I$ and dividing by $f$ gives **CPU time** $T=I\,\mathrm{CPI}/f$. A stopwatch can include additional time waiting for a disk or another process.
 
 If each class $j$ has $I_j$ executions at an additive cost $c_j$, sum $I_jc_j$ before dividing by $I$. Taking an ordinary mean gives rare instructions too much influence. In an overlapping pipeline, isolated instruction latencies need not add. Use observed cycles or a model of the overlap.
 
 ## Compare two instruction mixes {#measure}
 
 ::: example A shorter program nocheck
-Suppose simple operations take one cycle and complex ones four. Run A uses 80 million simple and 20 million complex operations, totalling 160 million cycles. Run B replaces 40 million simple operations with 15 million complex ones. It saves 25 million instructions but adds 20 million cycles.
+Suppose simple operations take one cycle and complex ones four, with no overlap. Run A uses 80 million simple and 20 million complex operations, totalling 160 million cycles. Run B replaces 40 million simple operations with 15 million complex ones. It saves 25 million instructions but adds 20 million cycles.
 :::
 
 ::: compute Normalise by useful work
@@ -43,7 +43,7 @@ print(round(a/fast_b, 3))
 75 2.4 72.0
 1.111
 ```
-One million cycles at 1 GHz take one millisecond. B loses at the same frequency but wins at 2.5 GHz, assuming the cycle costs stay fixed. A fixed memory delay measured in nanoseconds may take more cycles after a clock change.
+The first three rows show the instruction count in millions, CPI and time in milliseconds. One million cycles at 1 GHz take one millisecond. Against A at 2 GHz, B loses at 2 GHz but wins at 2.5 GHz, assuming the cycle costs stay fixed. The last line gives the speedup of that faster run over A. A fixed memory delay measured in nanoseconds may take more cycles after a clock change.
 :::
 
 ## Spend effort where the time goes {#bound}

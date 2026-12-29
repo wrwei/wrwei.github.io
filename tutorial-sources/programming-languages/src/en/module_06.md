@@ -14,7 +14,7 @@ goals:
 
 Use left-to-right call by value, explicit parameter types and mathematical integers. A **canonical forms** argument starts with a value. Our only values are literals and lambdas. Only the literal rule types a value as $\mathrm{Int}$, and only the abstraction rule types a value as an arrow. So knowing a value's type tells us whether we can add it or call it.
 
-**Progress** says that if $\varnothing\vdash e:T$, either $e$ is a value or some $e'$ satisfies $e\to e'$. Induct on the typing derivation. A variable cannot be typed in the empty context. A literal or lambda is already a value. For addition apply the hypothesis to the left operand. If it steps, step there. Otherwise apply the hypothesis to the right. Two values here must both be literals, so take the arithmetic step.
+**Progress** says that if $\varnothing\vdash e:T$, either $e$ is a value or some $e'$ satisfies $e\to e'$. Induct on the typing derivation. A variable cannot be typed in the empty context. A literal or lambda is already a value. For addition apply the hypothesis to the left operand. If it steps, step there. If the left is a value, apply the hypothesis to the right and step there if possible. Two values here must both be literals, so take the arithmetic step.
 
 For application use the same left-to-right argument. When both children are values the function position has arrow type and must be a lambda. Beta reduction applies. We never needed a progress hypothesis for a lambda's open body.
 
@@ -32,7 +32,9 @@ $$
 
 $$
 
-Induct on the typing of $b$. At $x$ use the type of $v$ under $\Gamma$. A closed derivation can be reused after adding assumptions, since none of its free names need looking up. Other names still use $\Gamma$. Literals remain unchanged. For addition and application apply both child hypotheses and rebuild the rule. At a lambda rename its binder fresh, extend $\Gamma$ with its type and use the hypothesis on the body. Discharge that binder again.
+First justify **weakening** for a closed term. If a term has a type in one context, it has that same type in any context that agrees on its free variables. Induct on the term. At a variable use agreement, at a lambda extend both contexts with the same parameter type, and at each other constructor reuse the premises. For a closed term agreement is automatic.
+
+Now induct on the typing of $b$. At $x$ use weakening to derive $\Gamma\vdash v:A$. Other names still use $\Gamma$. Literals remain unchanged. For addition and application apply both child hypotheses and rebuild the rule. At a lambda rename its binder fresh, extend $\Gamma$ with its type and use the hypothesis on the body. Discharge that binder again.
 
 ## Catch a missing rule {#experiment}
 

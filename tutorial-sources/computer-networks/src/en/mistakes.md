@@ -9,7 +9,7 @@ lead: Try a counterexample with two packets, two clocks or two versions of the s
 
 **Two adjacent prefixes can always merge.** Check alignment and identical actions. Last-byte ranges 64–127 and 128–191 cannot form one /25.
 
-**Shortest routes exclude all transient loops.** Draw the two versions of the diamond graph from Module 4. Different installed maps can direct neighbours towards each other.
+**Shortest routes exclude all transient loops.** Draw the two versions of the diamond graph from Module 4. Next hops computed from different versions of the graph can direct neighbours towards each other.
 
 ## Interpreting silence and replies {#response}
 
@@ -17,4 +17,4 @@ lead: Try a counterexample with two packets, two clocks or two versions of the s
 
 **A bigger window always increases throughput.** Once the bottleneck stays busy, additional traffic can queue and increase observed delay.
 
-**A 304 means a local hit.** Validation needs a request. A local fresh hit can skip the network entirely.
+**A 304 means the browser used its cache without a request.** A 304 is a response to a conditional request. A local fresh hit can skip the network entirely.

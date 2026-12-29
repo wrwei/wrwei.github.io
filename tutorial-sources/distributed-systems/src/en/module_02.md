@@ -18,7 +18,7 @@ A **Lamport clock** starts at zero. Increment before every local event or send a
 
 ## Track one prefix per process {#vectors}
 
-Give each process a zero vector with one slot per process. At every event increment the owner’s component, first merging any received vector by componentwise maximum. The entry for process $j$ records how many of $j$’s events are known through the causal past including the current event. Local history contributes one prefix and incoming history another. Their union has the larger prefix length. Incrementing records the new local event. This inductive argument explains the update rule.
+Give each process a zero vector with one slot per process. Before recording a receive, merge the incoming vector by taking a maximum in each component. For every event, including a receive, increment the local component. A send attaches a copy of the resulting vector to the message. The entry for process $j$ records how many of $j$’s events are known through the causal past including the current event. Local history contributes one prefix and incoming history another. Their union has the larger prefix length. Incrementing records the new local event. This inductive argument explains the update rule.
 
 ::: compute Send A’s request to B while C edits independently
 ```python
@@ -48,7 +48,7 @@ Treat C’s edit as a send to B. B’s first event includes A’s first event. I
 
 ## Decide whether to reconcile {#compare}
 
-For distinct events, $e\to f$ exactly when $V(e)\le V(f)$ componentwise with at least one strict inequality. In the forward direction every step preserves earlier entries and increases one. Conversely, consider the component for the process that issued $e$. If $f$ has reached at least that event number, its known prefix already includes $e$. Thus $(1,1,0)$ and $(0,0,1)$ are concurrent. Choosing one merely because its component sum is larger can erase a valid edit.
+For distinct events, $e\to f$ exactly when $V(e)\le V(f)$ componentwise with at least one strict inequality. In the forward direction, along each arrow no component decreases and at least one strictly increases. Conversely, consider the component for the process that issued $e$. If $f$ has reached at least that event number, its known prefix already includes $e$. Thus $(1,1,0)$ and $(0,0,1)$ are concurrent. Choosing one merely because its component sum is larger can erase a valid edit.
 
 ## Exercises {#exercises}
 
@@ -72,14 +72,14 @@ $(2,0,0)$ exceeds $(1,2,1)$ on A and falls below it on B and C. The events are c
 :::: exercise Losing the clock {#ex-2-3} ★★★
 Why can a restart with a reused process identity and an all-zero clock invalidate the converse?
 ::: solution nocheck
-Two events can receive the same local number. A peer that knows the first incarnation can seem to know a later event it never received. Recover state durably or give the new incarnation a distinct identity and account for membership changes.
+Two events can receive the same local number. Suppose B receives A’s first message and records $(1,1)$. A then restarts at zero and produces a new event stamped $(1,0)$. Comparing the stamps would place that new event before the earlier receive. Restore the clock from durable storage or give the new incarnation a distinct identity and account for membership changes.
 :::
 ::::
 
 ## Check yourself {#quiz}
 
 ```quiz
-? What does scalar time 2 before 3 establish alone?
+? What follows just from two Lamport timestamps being 2 and 3?
 - [ ] A message definitely passed.
 - [ ] The events are concurrent.
 - [x] The event at 3 cannot causally precede the event at 2.

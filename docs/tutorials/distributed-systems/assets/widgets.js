@@ -99,16 +99,16 @@ experiment('quorum-overlap', {
       if(inW&&inR)art+=rect(x-20,24,40,100,'#fff1dc',10)
       art+=dot(x,44,11,inW?blue:grid)+label(x,78,'ABCDE'[j],'middle',ink,15)+dot(x,103,11,inR?teal:grid)
     }
-    const alt=t('Writes start at A and reads start at E. '+common+' replicas belong to both sets.',
-       '写从 A 开始，读从 E 开始，交集包含 '+common+' 个副本。')
-    return {art,height:151,alt,results:[[t('Shared','共有'),common,orange],[t('Write failures tolerated','写可容忍失联数'),5-write,blue],
-      [t('Read failures tolerated','读可容忍失联数'),5-read,teal]],summary:alt+t(' The two groups have been placed as far apart as possible.',' 两个集合已尽可能错开。')}
+    const alt=t('The write set starts at A and the read set starts at E. Replicas in both sets = '+common+'.',
+       '写集合从 A 开始选，读集合从 E 开始选，交集包含 '+common+' 个副本。')
+    return {art,height:151,alt,results:[[t('Shared','共有'),common,orange],[t('Unreachable during write','写可容忍失联数'),5-write,blue],
+      [t('Unreachable during read','读可容忍失联数'),5-read,teal]],summary:alt+t(' The two groups have been placed as far apart as possible.',' 两个集合已尽可能错开。')}
   }
 })
 
 ;
 experiment('ticket-rights',{
-  title:t('How many people get in?', '多少人能入场？'),
+  title:t('How many tickets can the desks sell?', '两个售票处一共能卖出多少张票？'),
   controls:[
     {key:'q',text:t('A’s share of ten','十张票中 A 的份额'),min:0,max:10,initial:5},
     {key:'a',text:t('Orders at A','A 的订单数'),min:0,max:12,initial:7},
@@ -129,11 +129,11 @@ experiment('ticket-rights',{
       }
     }
     const sold=soldA+soldB, refused=a+b-sold, lost=Math.min(10,a+b)-sold
-    const alt=t('Sold '+sold+' of 10 tickets. '+refused+' orders refused.',
+    const alt=t('Sold '+sold+' of 10 tickets. Orders refused = '+refused+'.',
       '十张票售出 '+sold+' 张，拒绝 '+refused+' 个订单。')
     return {height:128,art,alt,results:[[t('Sold','已售'),sold,teal],[t('Unsold','余票'),10-sold,muted],
       [t('Avoidable refusals','可避免的拒售'),lost,orange]],
-      summary:alt+t(' Grey tickets remain unused. Changing the split before opening could serve '+lost+' more orders.',
+      summary:alt+t(' Grey tickets remain unused. With the best initial split, additional sales would be '+lost+'.',
         ' 灰色表示未用票。开售前调整分配最多还能满足 '+lost+' 个订单。')}
   }
 })

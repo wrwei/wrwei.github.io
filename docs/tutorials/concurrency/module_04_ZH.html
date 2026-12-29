@@ -18,7 +18,7 @@
   <p class="module-lead">后调用的操作先返回。寻找一种既合法又尊重实时先后关系的顺序解释，判断这段历史是否正确。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 先进先出队列、递归与排列</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分时间重叠与有先后约束的调用</li><li>找出受锁保护的队列的线性化点</li><li>用枚举检验短的完整历史</li></ul></section>
   <div class="content"><span class="section-anchor" id="contract"></span>
 <div class="section-header"><span class="section-num">1</span><h2>先规定顺序对象</h2></div>
-<p>使用初始为空的先进先出队列。<code>put(v)</code> 追加一个整数并返回成功。<code>poll()</code> 取出并返回首值，若队列为空则保持原状并返回 <code>None</code>。与<a href="module_03_ZH.html#shutdown">阻塞取出</a>不同，轮询可以报告仍开放的队列为空。记录每次调用、响应及结果。这里所有调用均已完成，事件编号给出精确次序。</p>
+<p>使用初始为空的先进先出队列。<code>put(v)</code> 追加一个整数并返回成功。<code>poll()</code> 取出并返回首值，若队列为空则保持原状并返回 <code>None</code>。与<a href="module_03_ZH.html#shutdown">阻塞取出</a>不同，轮询可以报告仍开放的队列为空。记录每次调用、响应及结果。这里所有调用均已完成，同一线程的调用互不重叠。事件编号给出发起调用和收到响应的确切次序。</p>
 <p>若能把操作排列成合法的顺序历史，保持每个返回值，并且只要 A 返回早于 B 开始就把 A 排在 B 前面，这段历史就<strong>可线性化</strong>。直观上，每次调用都在发起与响应之间的某一时刻生效。时间上重叠的调用之间没有这种实时先后约束，但返回值仍可能限制顺序。</p>
 <span class="section-anchor" id="orders"></span>
 <div class="section-header"><span class="section-num">2</span><h2>后来的调用赶到前面</h2></div>
@@ -78,7 +78,7 @@ None []</code></pre></div>
 <div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">练习 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">实时先后边</span></div>
 <p>若 C 在 B 返回前开始，并在 B 开始后结束，哪条边会消失？</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>B 先于 C 这条边。两次调用会重叠，但具体返回值仍可能要求 B 先生效。</p>
+<p>B 先于 C 这条边。两次调用会重叠。但若 C 返回 9，B 仍须在 C 之前生效，因为只有 B 放入了 9。</p>
 </div></details>
 </div>
 <div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">练习 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">数出见证</span></div>
@@ -90,7 +90,7 @@ None []</code></pre></div>
 <div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">练习 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">一次检查，两次取出</span></div>
 <p>队列中只有 4，两次轮询重叠且都返回 4，没有其他操作。两种次序有可能成立吗？</p>
 <details class="solution"><summary>查看解答</summary><div class="details-body">
-<p>不可能。无论谁先执行都取走唯一的 4，第二次必须返回空。若观察和取出没有一起受保护，就可能出现这种错误。</p>
+<p>不可能。无论谁先执行都取走唯一的 4，第二次必须返回空。有缺陷的实现可能在锁外读取队首值，即使另一个调用已将它取走，仍返回之前读到的旧值。</p>
 </div></details>
 </div>
 <span class="section-anchor" id="quiz"></span>

@@ -18,7 +18,7 @@ To add eight integers, a running sum starting at the first value needs seven add
 
 ## A schedule you can run on paper {#schedule}
 
-For $n=2^k$ inputs, after level $j$ each partial result sums a block of $2^j$ consecutive inputs. The base case is a single input. Each pair combines adjacent blocks of equal length, proving this by induction. The final result covers the whole array. Every addition reduces the number of values by one, so $W=n-1$ and $S=k$.
+For $n=2^k$ inputs, after level $j$ each partial result sums a block of $2^j$ consecutive inputs. The base case is a single input. Each pair combines adjacent blocks of equal length, proving this by induction. The final result covers the whole array. Each addition reduces the number of values by one, so $W=n-1$. Every leaf-to-root path has one addition per level, so $S=k$.
 
 ::: compute Wait for a whole level before starting its parent level
 ```python
@@ -43,7 +43,7 @@ for workers in [1, 2, 3, 4, 8, 16]:
 8 [1, 1, 1, 1] 4
 16 [1, 1, 1, 1] 4
 ```
-For three workers the four levels take $3+2+1+1=7$ ticks. The lower bound is only five. The model charges no time for the barrier between levels, yet waiting for everyone can still waste slots. Python computes the schedule sequentially. The ticks are model units.
+For three workers the four levels take $3+2+1+1=7$ ticks. The work and span bound gives five ticks. It need not be attainable. The model charges no time for the barrier between levels, yet waiting for everyone can still waste slots. Python computes the schedule sequentially. The ticks are model units.
 :::
 
 ::: widget name=reduction-levels
@@ -80,6 +80,8 @@ same((8-4)-(2-1),3)
 Could three workers add sixteen numbers in five ticks with this binary tree if barriers were removed?
 ::: solution nocheck
 Five ticks provide exactly fifteen slots. Only the root can run in the final tick of a five-tick solution because every other operation precedes it. Two slots must be idle, so five is impossible.
+
+Six ticks suffice. Number the eight first-level additions from left to right. In ticks 1 and 2 run additions 1–3 and 4–6. In tick 3 run additions 7 and 8 alongside the parent of 1 and 2. Finish the three remaining second-level additions in tick 4, the two third-level additions in tick 5 and the root in tick 6. The barrier schedule takes seven ticks, so removing the barriers saves one tick here.
 :::
 ::::
 
