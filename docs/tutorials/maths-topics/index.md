@@ -10,6 +10,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 |---|---|
 | [Mathematical Foundations for Computer Science and AI](../math/index.html) | Mathematical Foundations |
 | [Mathematical Reasoning and Proof](../mathematical-proof/index.html) | Proof |
+| [Set Theory and Mathematical Logic](../set-theory-logic/index.html) | Set Theory and Logic |
 | [Discrete Mathematics and Combinatorics](../discrete-mathematics/index.html) | Discrete Maths |
 | [Number Theory](../number-theory/index.html) | Number Theory |
 | [Calculus](../calculus/index.html) | Calculus |
@@ -24,6 +25,7 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | [Maths for AI and LLMs](../ai-maths/index.html) | Maths for AI |
 | [Differential Equations](../differential-equations/index.html) | Differential Equations |
 | [Numerical Analysis](../numerical-analysis/index.html) | Numerical Analysis |
+| [Optimisation](../optimisation/index.html) | Optimisation |
 | [Control Theory](../control/index.html) | Control Theory |
 
 | Related series | Short name |
@@ -47,6 +49,19 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 | Contradiction and least counterexamples | Proof [5](../mathematical-proof/module_05_EN.html) |
 | Existence and uniqueness | Proof [6](../mathematical-proof/module_06_EN.html) |
 | Proof and induction | Proof [7](../mathematical-proof/module_07_EN.html) · Formal Methods [5](../formal-methods/module_05_EN.html), [6](../formal-methods/module_06_EN.html), [11](../formal-methods/module_11_EN.html) · Mathematical Foundations [4](../math/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+
+## Set theory and mathematical logic
+
+| Topic | Where it is taught |
+|---|---|
+| Families of sets, products and power sets | Set Theory and Logic [1](../set-theory-logic/module_01_EN.html) |
+| Equivalence relations and cardinality | Set Theory and Logic [2](../set-theory-logic/module_02_EN.html) |
+| Countability and diagonal arguments | Set Theory and Logic [3](../set-theory-logic/module_03_EN.html) |
+| Cantor–Bernstein and the continuum | Set Theory and Logic [4](../set-theory-logic/module_04_EN.html) |
+| Partial orders, maximality and the axiom of choice | Set Theory and Logic [5](../set-theory-logic/module_05_EN.html) |
+| First-order structures, terms and truth | Set Theory and Logic [6](../set-theory-logic/module_06_EN.html) |
+| Deduction rules and soundness | Set Theory and Logic [7](../set-theory-logic/module_07_EN.html) |
+| Compactness and infinite graph colouring | Set Theory and Logic [8](../set-theory-logic/module_08_EN.html) |
 
 ## Discrete mathematics and combinatorics
 
@@ -199,10 +214,18 @@ If you are new to university mathematics, try the [entry diagnostic](../math/dia
 
 | Topic | Where it is taught |
 |---|---|
+| Projections and separating hyperplanes | Optimisation [1](../optimisation/module_01_EN.html) |
+| Subgradients and weighted medians | Optimisation [2](../optimisation/module_02_EN.html) |
+| Linear programming and the simplex method | Optimisation [3](../optimisation/module_03_EN.html) |
+| Equality constraints and reduced curvature | Optimisation [4](../optimisation/module_04_EN.html) |
+| Inequality constraints and marginal values | Optimisation [5](../optimisation/module_05_EN.html) |
+| Convex conjugates and the smooth maximum | Optimisation [6](../optimisation/module_06_EN.html) |
+| Proximal gradient and sparse fitting | Optimisation [7](../optimisation/module_07_EN.html) |
+| Transport costs and dual potentials | Optimisation [8](../optimisation/module_08_EN.html) |
 | Convexity and gradient methods | Mathematical Foundations [19](../math/module_19_EN.html) · Maths for AI [5](../ai-maths/module_05_EN.html) |
 | Optimisation in several variables | Calculus [18](../calculus/module_18_EN.html) |
 | Constraints, Lagrange multipliers and duality | Mathematical Foundations [20](../math/module_20_EN.html) · Calculus [18](../calculus/module_18_EN.html#lagrange) |
-| KKT conditions and quadratic programming | Mathematical Foundations [20](../math/module_20_EN.html#s3) · Control Theory [11](../control/module_11_EN.html#qp) |
+| KKT conditions and quadratic programming | Optimisation [5](../optimisation/module_05_EN.html) · Mathematical Foundations [20](../math/module_20_EN.html#s3) · Control Theory [11](../control/module_11_EN.html#qp) |
 | Stochastic optimisation, Adam and regularisation | Mathematical Foundations [28](../math/module_28_EN.html) · Maths for AI [6](../ai-maths/module_06_EN.html) |
 | Newton's method for finding roots | Numerical Analysis [3](../numerical-analysis/module_03_EN.html) · Calculus [7](../calculus/module_07_EN.html#newton) |
 | Numerical differentiation and integration | Numerical Analysis [6](../numerical-analysis/module_06_EN.html) · Calculus [4](../calculus/module_04_EN.html#numerical), [11](../calculus/module_11_EN.html#numerical) · Mathematical Foundations [16](../math/module_16_EN.html#s6), [17](../math/module_17_EN.html#s5) |

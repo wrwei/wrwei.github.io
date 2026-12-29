@@ -1,0 +1,37 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>最优化中的常见错误 · 最优化</title>
+  <meta name="description" content="undefined">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="optimisation" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">最优化</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>投影与分离超平面<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>次梯度与加权中位数<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>线性规划与单纯形法<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>等式约束与约化曲率<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>不等式约束与灵敏度<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>凸共轭与熵<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>近端梯度法与稀疏拟合<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>附带最优性证明的运输方案<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">最优性检验与界</a><a href="glossary_ZH.html">最优化术语表</a><a href="mistakes_ZH.html">最优化中的常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#existence"><span class="num">1</span><span class="side-t">解一定存在吗？</span></a><a href="#direction"><span class="num">2</span><span class="side-t">界的方向对吗？</span></a><a href="#numerics"><span class="num">3</span><span class="side-t">数值答案可信吗？</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">最优性检验与界</a><a href="glossary_ZH.html">最优化术语表</a><a href="mistakes_ZH.html">最优化中的常见错误</a><a href="optimisation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">最优化 · 参考</div>
+  <h1 class="module-title">最优化中的常见错误</h1>
+  <p class="module-lead"></p></div>
+  <div class="content"><span class="section-anchor" id="existence"></span>
+<div class="section-header"><span class="section-num">1</span><h2>解一定存在吗？</h2></div>
+<p><strong>成本有下界，所以必有一点取到它。</strong> 考虑 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">(0,1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span> 上的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>x</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">f(x)=x\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">x</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>每个可行点附近都有更优点。检查<a href="module_01_ZH.html#projection">闭性和有界的下水平集</a>，或直接给出能取到下界的点。</p>
+<p><strong>折点没有导数，所以不可能最优。</strong> 在零点处，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>x</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|x|</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal">x</span><span class="mord">∣</span></span></span></span> 有一整个<a href="module_02_ZH.html#support">支撑斜率区间</a>，其中包括零。</p>
+<span class="section-anchor" id="direction"></span>
+<div class="section-header"><span class="section-num">2</span><h2>界的方向对吗？</h2></div>
+<p><strong>一个可行生产计划就能证明没有更好的方案。</strong> 可行计划为最大值给出下界。还需找到<a href="module_03_ZH.html#dual">资源价格</a>给出相同的上界。在<a href="module_08_ZH.html#potentials">运输成本最小化</a>中，界的方向相反。</p>
+<p><strong>梯度非零就排除了最优性。</strong> 在<a href="module_04_ZH.html#readings">总量固定</a>时，所有可行移动都可能与梯度垂直。在边界点应检查可行的单侧变化。</p>
+<p><strong>起作用的限制一定有正价格。</strong> <a href="module_05_ZH.html#quota">配额</a>可能恰好等于无约束最优产量。互补松弛性允许此时乘子为零。</p>
+<span class="section-anchor" id="numerics"></span>
+<div class="section-header"><span class="section-num">3</span><h2>数值答案可信吗？</h2></div>
+<p><strong>直接求指数没有风险。</strong> 对数指数和可能有限，而逐项求指数却会上溢。先<a href="module_06_ZH.html#entropy">减去最大值</a>，再在对数外将它加回。</p>
+<p><strong>更新量很小就证明已经收敛。</strong> 步长过小会使远离最优解的迭代也只产生微小变化。对于<a href="module_07_ZH.html#dual">稀疏拟合</a>，请检验对偶可行下界，并按目标值的单位说明容差。</p>
+<p><strong>整数搜索证明了所有实数运量上的最优性。</strong> 在<a href="module_08_ZH.html#quote">运输价格切换点</a>，程序只列出三个整数解，但一整段实数方案都是最优的。请用下界论证覆盖整条线段。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">最优化</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

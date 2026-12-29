@@ -16,6 +16,8 @@ include subjects beyond this collection.
   [sets, relations and functions](../../math/module_03_EN.html). Practise negating a statement precisely.
 - **Proof.** Work through [Mathematical Reasoning and Proof](../../mathematical-proof/index.html).
   Write direct proofs, practise induction and find counterexamples when a claim is false.
+- **Foundations.** In [Set Theory and Mathematical Logic](../../set-theory-logic/index.html),
+  compare infinite sets and explain why valid deductions preserve truth.
 
 ## 2. Build a broad foundation
 
@@ -30,8 +32,8 @@ include subjects beyond this collection.
 - **Probability and statistics.** Work from [conditional probability](../../probability-statistics/module_01_EN.html)
   through random variables, expectation and limit theorems to [statistical inference](../../probability-statistics/module_06_EN.html).
 - **Applied mathematics.** Model change with [Differential Equations](../../differential-equations/index.html).
-  Study [optimisation](../../math/module_19_EN.html) and learn how to estimate
-  [numerical error](../../numerical-analysis/index.html).
+  Study [gradient descent](../../math/module_19_EN.html), prove optimality in
+  [Optimisation](../../optimisation/index.html) and learn how to estimate [numerical error](../../numerical-analysis/index.html).
 
 ## 3. Move into proof-based courses
 
@@ -57,8 +59,8 @@ Pick a question you want to answer. You can follow one of these routes or combin
 - **Geometry and topology.** Manifolds, differential geometry, algebraic topology and Lie groups.
 - **Analysis.** Measure theory, Lebesgue integration, functional analysis, Fourier analysis and partial differential equations.
 - **Probability and statistics.** Measure-theoretic probability, stochastic processes, martingales, mathematical statistics and time series.
-- **Discrete mathematics and foundations.** Combinatorics, graph theory, mathematical logic, set theory, computability and proof theory.
-- **Applied and computational mathematics.** Mechanics, modelling, dynamical systems, [numerical analysis](../../numerical-analysis/index.html), optimisation and scientific computing. Explore applications in [Control Theory](../../control/index.html) and [Maths for AI and LLMs](../../ai-maths/index.html).
+- **Discrete mathematics and foundations.** Combinatorics, graph theory, [mathematical logic and set theory](../../set-theory-logic/index.html), computability and proof theory.
+- **Applied and computational mathematics.** Mechanics, modelling, dynamical systems, [numerical analysis](../../numerical-analysis/index.html), [optimisation](../../optimisation/index.html) and scientific computing. Explore applications in [Control Theory](../../control/index.html) and [Maths for AI and LLMs](../../ai-maths/index.html).
 
 ## 5. Practise research
 

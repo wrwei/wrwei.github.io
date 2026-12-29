@@ -10,6 +10,7 @@
 |---|---|
 | [计算机科学与人工智能的数学基础](../../math/index_ZH.html) | 数学基础 |
 | [数学推理与证明](../../mathematical-proof/index_ZH.html) | 数学证明 |
+| [集合论与数理逻辑](../../set-theory-logic/index_ZH.html) | 集合与逻辑 |
 | [离散数学与组合数学](../../discrete-mathematics/index_ZH.html) | 离散数学 |
 | [初等数论](../../number-theory/index_ZH.html) | 初等数论 |
 | [微积分](../../calculus/index_ZH.html) | 微积分 |
@@ -24,6 +25,7 @@
 | [AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html) | AI 数学 |
 | [微分方程](../../differential-equations/index_ZH.html) | 微分方程 |
 | [数值分析](../../numerical-analysis/index_ZH.html) | 数值分析 |
+| [最优化](../../optimisation/index_ZH.html) | 最优化 |
 | [控制理论](../../control/index_ZH.html) | 控制理论 |
 
 | 相关系列 | 简称 |
@@ -47,6 +49,19 @@
 | 反证法与最小反例 | 数学证明 [5](../../mathematical-proof/module_05_ZH.html) |
 | 存在性与唯一性 | 数学证明 [6](../../mathematical-proof/module_06_ZH.html) |
 | 证明与归纳 | 数学证明 [7](../../mathematical-proof/module_07_ZH.html) · 形式化方法 [5](../../formal-methods/module_05_ZH.html), [6](../../formal-methods/module_06_ZH.html), [11](../../formal-methods/module_11_ZH.html) · 数学基础 [4](../../math/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
+
+## 集合论与数理逻辑
+
+| 主题 | 讲授位置 |
+|---|---|
+| 集合族、笛卡尔积与幂集 | 集合与逻辑 [1](../../set-theory-logic/module_01_ZH.html) |
+| 等价关系与基数 | 集合与逻辑 [2](../../set-theory-logic/module_02_ZH.html) |
+| 可数性与对角论证 | 集合与逻辑 [3](../../set-theory-logic/module_03_ZH.html) |
+| 康托尔–伯恩斯坦定理与连续统 | 集合与逻辑 [4](../../set-theory-logic/module_04_ZH.html) |
+| 偏序、极大性与选择公理 | 集合与逻辑 [5](../../set-theory-logic/module_05_ZH.html) |
+| 一阶结构、项与真值 | 集合与逻辑 [6](../../set-theory-logic/module_06_ZH.html) |
+| 演绎规则与可靠性 | 集合与逻辑 [7](../../set-theory-logic/module_07_ZH.html) |
+| 紧致性与无限图着色 | 集合与逻辑 [8](../../set-theory-logic/module_08_ZH.html) |
 
 ## 离散数学与组合数学
 
@@ -199,10 +214,18 @@
 
 | 主题 | 讲授位置 |
 |---|---|
+| 投影与分离超平面 | 最优化 [1](../../optimisation/module_01_ZH.html) |
+| 次梯度与加权中位数 | 最优化 [2](../../optimisation/module_02_ZH.html) |
+| 线性规划与单纯形法 | 最优化 [3](../../optimisation/module_03_ZH.html) |
+| 等式约束与约化曲率 | 最优化 [4](../../optimisation/module_04_ZH.html) |
+| 不等式约束与边际价值 | 最优化 [5](../../optimisation/module_05_ZH.html) |
+| 凸共轭与光滑最大值 | 最优化 [6](../../optimisation/module_06_ZH.html) |
+| 近端梯度法与稀疏拟合 | 最优化 [7](../../optimisation/module_07_ZH.html) |
+| 运输成本与对偶势 | 最优化 [8](../../optimisation/module_08_ZH.html) |
 | 凸性与梯度方法 | 数学基础 [19](../../math/module_19_ZH.html) · AI 数学 [5](../../ai-maths/module_05_ZH.html) |
 | 多元优化 | 微积分 [18](../../calculus/module_18_ZH.html) |
 | 约束、拉格朗日乘子与对偶 | 数学基础 [20](../../math/module_20_ZH.html) · 微积分 [18](../../calculus/module_18_ZH.html#lagrange) |
-| KKT 条件与二次规划 | 数学基础 [20](../../math/module_20_ZH.html#s3) · 控制理论 [11](../../control/module_11_ZH.html#qp) |
+| KKT 条件与二次规划 | 最优化 [5](../../optimisation/module_05_ZH.html) · 数学基础 [20](../../math/module_20_ZH.html#s3) · 控制理论 [11](../../control/module_11_ZH.html#qp) |
 | 随机优化、Adam 与正则化 | 数学基础 [28](../../math/module_28_ZH.html) · AI 数学 [6](../../ai-maths/module_06_ZH.html) |
 | 用牛顿法求根 | 数值分析 [3](../../numerical-analysis/module_03_ZH.html) · 微积分 [7](../../calculus/module_07_ZH.html#newton) |
 | 数值微分与数值积分 | 数值分析 [6](../../numerical-analysis/module_06_ZH.html) · 微积分 [4](../../calculus/module_04_ZH.html#numerical), [11](../../calculus/module_11_ZH.html#numerical) · 数学基础 [16](../../math/module_16_ZH.html#s6), [17](../../math/module_17_ZH.html#s5) |

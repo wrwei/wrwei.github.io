@@ -32,6 +32,13 @@ Learn to choose a witness, disprove a universal claim and write direct, indirect
 proofs. The final project asks when counting tracks tells you whether a rail network is a tree.
 Start here if you want more practice writing arguments before Real Analysis or Abstract Algebra.
 
+### Set Theory and Mathematical Logic
+
+**8 modules** · [English](../set-theory-logic/index.html) · [中文](../set-theory-logic/index_ZH.html)
+
+When can two infinite sets be paired? Construct bijections, study orders and choice, and learn
+how a proof relates to a model. Use compactness to colour a countably infinite graph.
+
 ### Discrete Mathematics and Combinatorics
 
 **8 modules** · [English](../discrete-mathematics/index.html) · [中文](../discrete-mathematics/index_ZH.html)
@@ -151,6 +158,13 @@ before starting, and eigenvectors before studying systems.
 Estimate error in root finding, linear systems, interpolation and quadrature. Then compare time
 steps and study the stability of a heat simulation. Review Calculus and Linear Algebra, followed by
 Differential Equations for the last two modules.
+
+### Optimisation
+
+**8 modules** · [English](../optimisation/index.html) · [中文](../optimisation/index_ZH.html)
+
+Find a nearest feasible point, solve a linear programme by hand and use dual bounds to check a
+numerical answer. Finish by proving when a freight quote changes the best transport plan.
 
 ### Control Theory
 
