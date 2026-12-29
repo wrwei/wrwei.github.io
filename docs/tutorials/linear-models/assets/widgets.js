@@ -160,13 +160,13 @@ experiment('partial-slope',{
   draw({k},w){
     const {blue,orange,teal,ink,muted}=palette
     const d=k/8,X=x=>w/2+(w-44)*x/6,Y=y=>125-22*y
-    let art=label(9,16,t('Residual force','剩余剥离力'),'start',ink)+label(w-9,16,'δ = '+d,'end',muted)
+    let art=label(9,16,t('Residual force','剥离力残差'),'start',ink)+label(w-9,16,'δ = '+d,'end',muted)
     for(const y of [-3,0,3])art+=line(X(-3),Y(y),X(3),Y(y))+label(16,Y(y)+4,String(y),'end',muted)
     art+=line(X(0),36,X(0),209,muted)
     if(d)art+=line(X(-1.45*d),Y(-2.9),X(1.45*d),Y(2.9),teal,2.5)
     for(const y of [-3,-1,1,3])art+=dot(X(Math.sign(y)*d),Y(y),4.5,Math.abs(y)===1?blue:orange,'white')
     for(const x of [-3,-2,-1,0,1,2,3])art+=label(X(x),228,String(x),'middle',muted)
-    art+=label(w/2,249,t('Residual dwell time','剩余停留时间'),'middle',ink)
+    art+=label(w/2,249,t('Residual dwell time','停留时间残差'),'middle',ink)
     const summary=d?t('The adjusted slope uses the four within-temperature deviations. The blue pair is at low temperature.',
       '调整后的斜率使用四个温度组内的偏差。蓝色一对为低温组。'):
       t('The dwell column equals temperature. No separate slope can be estimated.',
@@ -274,7 +274,7 @@ experiment('strip-intervals',{
     const summary=(Math.abs(u)>2?t('Outside the observed range. ','超出已观测范围。'):
       t('Inside the observed range. ','在已观测范围内。'))+
       t('The wider interval includes variability of one independent future strip.',
-        '较宽的区间包括一条独立新胶带的变异。')
+        '预测区间较宽，因为它还考虑了独立新胶带自身的变异。')
     const interval=a=>(mean-a).toFixed(3)+' … '+(mean+a).toFixed(3)
     return {height:269,art,summary,
       alt:t('At u = ','在 u = ')+u+t(', intervals for mean and future force. ',' 处的均值与新剥离力区间。')+summary,

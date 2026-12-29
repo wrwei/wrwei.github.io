@@ -57,7 +57,7 @@ CalcWidgets.register('series-explorer', function (root, api) {
   function rInt() { return Math.round(state.r * 100) }        // r = k/100 exactly
   function pInt() { var k = Math.round(state.p * 100); return k % 100 === 0 ? k / 100 : null }
   var SERIES = [
-    { value: 'geom', first: 0, label: t('Geometric', '几何级数'), formula: t('Σ rⁿ = 1 + r + r² + r³ + ⋯, from n = 0', 'Σ rⁿ = 1 + r + r² + r³ + ⋯，n 从 0 起'),
+    { value: 'geom', first: 0, label: t('Geometric', '等比级数'), formula: t('Σ rⁿ = 1 + r + r² + r³ + ⋯, from n = 0', 'Σ rⁿ = 1 + r + r² + r³ + ⋯，n 从 0 起'),
       term: function (n) { return Math.pow(rInt() / 100, n) },
       exact: function (n) { var k = BigInt(rInt()), c = BigInt(100); return [k ** BigInt(n), c ** BigInt(n)] } },
     { value: 'harm', first: 1, label: t('Harmonic', '调和级数'), formula: t('Σ 1/n = 1 + 1/2 + 1/3 + 1/4 + ⋯, from n = 1', 'Σ 1/n = 1 + 1/2 + 1/3 + 1/4 + ⋯，n 从 1 起'),
@@ -86,7 +86,7 @@ CalcWidgets.register('series-explorer', function (root, api) {
         o.sum = 100 / den
         o.name = '1/(1 − r)'
         o.sumText = t('Sum: ', '和：') + '1/(1 − r) = ' + (Q === 1 ? String(P) : P + '/' + Q + ' ≈ ' + approx(o.sum))
-        o.verdict = t('Converges: a geometric series with |r| < 1.', '收敛：公比满足 |r| < 1 的几何级数。')
+        o.verdict = t('Converges: a geometric series with |r| < 1.', '收敛：公比满足 |r| < 1 的等比级数。')
       } else {
         o.sumText = NO
         if (k === 100) o.verdict = t('Diverges: r = 1, so the partial sums 1, 2, 3, … grow without bound (the terms do not tend to 0).', '发散：r = 1，部分和 1, 2, 3, … 无限增大（各项不趋于 0）。')
@@ -110,11 +110,11 @@ CalcWidgets.register('series-explorer', function (root, api) {
       }
     } else if (key === 'alt') {
       o.sum = Math.LN2; o.name = 'ln 2'
-      o.sumText = t('Sum: ', '和：') + 'ln 2 ≈ ' + approx(o.sum) + t(' (proved in Module 15)', '（第 15 模块证明）')
+      o.sumText = t('Sum: ', '和：') + 'ln 2 ≈ ' + approx(o.sum) + t(' (proved in Module 15)', '（模块 15 给出证明）')
       o.verdict = t('Converges, but only conditionally: alternating series test; Σ 1/n diverges.', '收敛，但只是条件收敛：交错级数判别法；Σ 1/n 发散。')
     } else if (key === 'fact') {
       o.sum = Math.E; o.name = 'e'
-      o.sumText = t('Sum: ', '和：') + 'e ≈ ' + approx(o.sum) + t(' (proved in Module 15)', '（第 15 模块证明）')
+      o.sumText = t('Sum: ', '和：') + 'e ≈ ' + approx(o.sum) + t(' (proved in Module 15)', '（模块 15 给出证明）')
       o.verdict = t('Converges: ratio test, aₙ₊₁/aₙ = 1/(n + 1) → 0.', '收敛：比值判别法，aₙ₊₁/aₙ = 1/(n + 1) → 0。')
     } else {
       o.sumText = NO

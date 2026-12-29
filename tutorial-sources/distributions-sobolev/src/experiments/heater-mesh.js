@@ -46,7 +46,7 @@ experiment('heater-mesh', {
         [t('True peak','真实峰值'),fmt(peak),blue],
         [t('Mesh value at c','网格在 c 处的值'),fmt(sample),teal],
         [t('Mesh maximum','网格最大值'),fmt(Math.max(...nodes.map(p=>p[1]))),teal],
-        [t('Squared error','能量误差平方'),fmt(error),orange]
+        [t('Squared error','误差的能量范数平方'),fmt(error),orange]
       ]}
   }
 })

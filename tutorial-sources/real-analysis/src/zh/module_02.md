@@ -122,7 +122,7 @@ assert Rational(5,251) < Rational(1,50)
 :::
 ::::
 
-:::: exercise 没有通项公式的递推 {#ex-2-2} ★★
+:::: exercise 不借助通项公式研究递推数列 {#ex-2-2} ★★
 设 $a_1=1$，$a_{n+1}=(a_n+4)/2$。先证收敛，再求极限。
 ::: solution nocheck
 两个不超过 $4$ 的数的平均值仍不超过 $4$，故由归纳法得 $a_n\le4$。于是 $a_{n+1}-a_n=(4-a_n)/2\ge0$。由单调收敛定理，数列收敛。取极限得 $L=(L+4)/2$，所以 $L=4$。
@@ -130,7 +130,7 @@ assert Rational(5,251) < Rational(1,50)
 ::::
 
 :::: exercise 步子小，距离大 {#ex-2-3} ★★★
-假设每个正整数都有正平方根。证明 $a_n=\sqrt n$ 的相邻两项之差趋于零，却不满足柯西条件。
+假设每个正整数都有正平方根。证明 $a_n=\sqrt n$ 的相邻两项之差趋于零，但这个数列不满足柯西条件。
 ::: solution nocheck
 有理化得 $a_{n+1}-a_n=1/(\sqrt{n+1}+\sqrt n)\le1/\sqrt n$，当 $n>1/\varepsilon^2$ 时小于 $\varepsilon$。然而无论 $n$ 多大，都有 $\abs{a_{4n}-a_n}=\sqrt n\ge1$，因此容许误差取 $1$ 时就无法达标。
 :::

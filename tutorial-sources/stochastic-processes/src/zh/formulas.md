@@ -11,7 +11,7 @@ $$
 P_i(X_r=k\mid X_n=j)=\frac{(P^r)_{ik}(P^{n-r})_{kj}}{(P^n)_{ij}}\quad(0<r<n).
 $$
 
-**[初达](module_02_ZH.html#equations)。** 记 $T_A=\inf\{n\ge0:X_n\in A\}$。首返改用 $n\ge1$。对有限链，若从 $A$ 外每个状态都能到达目标，以 $D$ 表示 $A$ 外的转移子矩阵。从目标外出发时，
+**[首达](module_02_ZH.html#equations)。** 记 $T_A=\inf\{n\ge0:X_n\in A\}$。首返改用 $n\ge1$。对有限链，若从 $A$ 外每个状态都能到达目标，以 $D$ 表示 $A$ 外的转移子矩阵。从目标外出发时，
 
 $$
 P_i(T_A>n)=(D^n\mathbf1)_i,\qquad E_i[T_A]=((I-D)^{-1}\mathbf1)_i.
@@ -53,4 +53,4 @@ $$
 \pi_i=\frac{\rho^i}{\sum_{j=0}^K\rho^j},\quad B=\pi_K,\quad \lambda_{\rm eff}=\lambda(1-B),\quad E[W]=\frac{\sum_i i\pi_i}{\lambda_{\rm eff}}.
 $$
 
-这里 $W$ 是获准进入的包含服务在内的停留时间。给定获准进入且已有 $i$ 个包，$W$ 是 $i+1$ 个独立指数服务时间之和。对 $i<K$，混合权重为 $\pi_i/(1-\pi_K)$。
+这里 $W$ 是获准进入的数据包在系统中的停留时间，包括服务时间。给定获准进入且已有 $i$ 个包，$W$ 是 $i+1$ 个独立指数服务时间之和。对 $i<K$，混合权重为 $\pi_i/(1-\pi_K)$。

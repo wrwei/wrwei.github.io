@@ -15,11 +15,11 @@ lead: 从各个术语回到定义或具体应用。
 
 **[张成空间稠密](module_05_ZH.html#bessel)**指每个向量都能用指定向量的有限线性组合任意逼近。
 
-**[弱收敛](module_06_ZH.html#weak)**指空间上的每个有界线性泛函作用在该序列上所得的数列都收敛到泛函在极限向量 $x$ 处的值。
+**[弱收敛](module_06_ZH.html#weak)**到 $x$ 是指，对于空间上的每个有界线性泛函，将它作用于序列各项所得的数列都收敛到它在 $x$ 处的值。
 
 ## 映射 {#maps}
 
-**[压缩映射](module_02_ZH.html#contraction)**满足对固定的 $0<q<1$，所有点对都有 $\norm{Tx-Ty}\le q\norm{x-y}$。
+**[压缩映射](module_02_ZH.html#contraction)**是指存在固定常数 $0<q<1$，使所有点对都满足 $\norm{Tx-Ty}\le q\norm{x-y}$。
 
 **[有界线性算子](module_03_ZH.html#bounded)**是单位球上输出范数的上确界有限的线性映射。
 
@@ -29,4 +29,4 @@ lead: 从各个术语回到定义或具体应用。
 
 **[伴随算子](module_06_ZH.html#adjoint)** $A^*$ 由等式 $\langle Ax,y\rangle=\langle x,A^*y\rangle$ 刻画，其中 $A$ 是实希尔伯特空间之间的有界线性映射。
 
-**[紧算子](module_08_ZH.html#compact)**是使每个有界输入序列都有像收敛子列的有界线性算子。
+**[紧算子](module_08_ZH.html#compact)**是一类有界线性算子，在它的作用下，每个有界序列的像序列都有收敛子列。

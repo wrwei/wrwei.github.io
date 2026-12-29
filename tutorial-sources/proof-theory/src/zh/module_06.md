@@ -12,7 +12,7 @@ goals:
 
 ## 不使用经典假设的分类证明 {#rules}
 
-回到[第 1 课](module_01_ZH.html#rules)的单结论自然演绎。现在有证明时写 $\Gamma\vdash A$，略去证明表达式。加入下列规则。与第 3 课一样，$\neg A$ 简写 $A\to\bot$。
+回到[第 1 课](module_01_ZH.html#rules)的单结论自然演绎。现在有证明时写 $\Gamma\vdash A$，略去证明表达式。加入下列规则。与第 3 课一样，$\neg A$ 是 $A\to\bot$ 的简写。
 
 - 若有 $A$ 或 $B$ 任一个的证明，就在相同假设下推出 $A\lor B$。
 - 给定 $\Gamma\vdash A\lor B$、$\Gamma,A\vdash C$ 与 $\Gamma,B\vdash C$，推出 $\Gamma\vdash C$，分别解除两个分支中临时引入的假设。
@@ -127,5 +127,5 @@ same(sum((not p or q) or (not q or p) for p in [False,True] for q in [False,True
 - [x] 有序模型下的可靠性。
 - [ ] 仅仅经典完备性。
 - [ ] 统计证明尝试失败的次数。
-> 一个反模型就与假设有证明时可靠性给出的结论矛盾。
+> 若有封闭证明，可靠性便保证该公式在每个世界都成立，而反模型与此矛盾。
 ```

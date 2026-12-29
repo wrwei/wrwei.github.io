@@ -205,7 +205,7 @@ experiment('pair-rule',{
         +label(x+w/8,221,m+(ok?' ✓':' ×'),'middle','white',14)
     }
     const summary=valid.length===4?(table[1]==='0'?t('This is the first projection.','这是第一投影。'):t('This is the second projection.','这是第二投影。')):
-      t('A failing map gives a counterexample. Each two-digit map lists f(0) and f(1).','未通过的映射给出反例。每个两位数的映射标记依次列出 f(0) 和 f(1)。')
+      t('A failing map gives a counterexample. Each two-digit map lists f(0) and f(1).','未通过的映射给出反例。每个映射的两位标签依次表示 f(0) 和 f(1)。')
     return {art,height:240,summary,alt:map+'; '+rows.map(([a,b],i)=>pairs[i]+': '+a+(a===b?' = ':' ≠ ')+b).join(', '),
       results:[[t('Rows passing','通过的行数'),rows.filter(([a,b])=>a===b).length+' / 4',blue],
         [t('Maps passing','通过的映射数'),valid.length+' / 4',valid.length===4?teal:orange],['t(0, 1)',table[1],ink]]}

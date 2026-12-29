@@ -35,7 +35,7 @@ $$
 \widehat X_{t+h\mid t}=\mu+\phi^h(X_t-\mu),\qquad V(h)=\sigma^2\frac{1-\phi^{2h}}{1-\phi^2}.
 $$
 
-对因果可逆 ARMA 模型，若有完整观测过去，则 $V(h)=\sigma^2\sum_{j=0}^{h-1}\psi_j^2$。参数已知且冲击为独立高斯变量时，可以得到精确逐点正态区间。涉及估计参数和有限历史时需要谨慎。
+对因果可逆 ARMA 模型，若过去的观测记录完整，则 $V(h)=\sigma^2\sum_{j=0}^{h-1}\psi_j^2$。参数已知且冲击为独立高斯变量时，可以得到精确逐点正态区间。涉及估计参数和有限历史时需要谨慎。
 
 [条件 AR(1) 拟合](module_05_ZH.html#fit)使用配对 $(u_i,v_i)=(x_i,x_{i+1})$。预测变量不全相同时，$\widehat\phi=\sum_i(u_i-\bar u)(v_i-\bar v)/\sum_i(u_i-\bar u)^2$ 且 $\widehat c=\bar v-\widehat\phi\bar u$。
 
@@ -51,7 +51,7 @@ $$
 
 ## 按时间顺序评估 {#scores}
 
-若从零开始编号，在[预测起点](module_08_ZH.html#origins)拥有 $n$ 个历史观测时，可用下标为 $0,\ldots,n-1$，步长 $h$ 的目标下标为 $n+h-1$。若有 $m$ 个实际值减预测值得到的误差 $e_i$，
+若从零开始编号，在[预测起点](module_08_ZH.html#origins)拥有 $n$ 个历史观测时，可用下标为 $0,\ldots,n-1$，步长 $h$ 的目标下标为 $n+h-1$。若用实际值减去预测值，得到 $m$ 个误差 $e_i$，
 
 $$
 \mathrm{RMSE}=\sqrt{\frac1m\sum_i e_i^2},\qquad \mathrm{MAE}=\frac1m\sum_i\lvert e_i\rvert,\qquad \mathrm{ME}=\frac1m\sum_i e_i.

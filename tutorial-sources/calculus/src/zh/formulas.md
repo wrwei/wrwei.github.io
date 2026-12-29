@@ -17,10 +17,10 @@ lead: 从极限到向量微积分，集中查阅本系列的公式、适用条�
 
 | 名称 | 公式 | 适用条件 |
 |---|---|---|
-| 二次方程公式 | ${ax^2 + bx + c = 0 \iff x = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}}$ | 实系数，${a \ne 0}$ 和 ${b^2 - 4ac \ge 0}$。负判别式给出无实根 |
+| 一元二次方程求根公式 | ${ax^2 + bx + c = 0 \iff x = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}}$ | 实系数，${a \ne 0}$ 和 ${b^2 - 4ac \ge 0}$。判别式为负时无实根 |
 | 配方法 | ${ax^2 + bx + c = a\Big(x + \dfrac{b}{2a}\Big)^2 + c - \dfrac{b^2}{4a}}$ | ${a \ne 0}$ |
 | 幂差公式 | ${x^n - a^n = (x - a)(x^{n-1} + x^{n-2}a + \cdots + a^{n-1})}$ | ${n = 1, 2, 3, \ldots}$ |
-| 直线上距离 | ${\abs{x - a} < \delta \iff a - \delta < x < a + \delta}$ | ${\delta > 0}$ |
+| 数轴上两点的距离 | ${\abs{x - a} < \delta \iff a - \delta < x < a + \delta}$ | ${\delta > 0}$ |
 | 三角不等式 | ${\abs{a + b} \le \abs{a} + \abs{b}}$ | 所有实数 ${a,}$ ${b}$ |
 
 最后两行是[模块 2](module_02_ZH.html) 中严格定义极限的工具。
@@ -50,9 +50,9 @@ for p_, q_ in ((3, -5), (-2, -7), (4, 6), (0, -1), (Rational(1, 2), Rational(-3,
 | 幂的幂 | ${(a^x)^y = a^{xy}}$ | ${a > 0}$ |
 | 积的幂 | ${(ab)^x = a^x b^x}$ | ${a > 0,}$ ${b > 0}$ |
 | 零与负指数 | ${a^0 = 1,}$ ${\ a^{-x} = \dfrac{1}{a^x}}$ | ${a > 0}$ |
-| 根 | ${a^{m/n} = \sqrt[n]{a^m}}$ | ${a > 0;}$ ${m,}$ ${n}$ 整数, ${n \ge 1}$ |
+| 根 | ${a^{m/n} = \sqrt[n]{a^m}}$ | ${a > 0;}$ ${m,}$ ${n}$ 整数，${n \ge 1}$ |
 
-非零负数底的整数次幂的乘积、商和幂的法则同样适用。
+当底数是负数、指数是整数时，积、商和幂的幂这三条法则仍然成立。
 对于分数指数，底数为正的条件不可省略。例如 $\big((-1)^2\big)^{1/2} = 1$，但 $(-1)^{2 \cdot 1/2} = -1$。
 
 | 法则 | 公式 | 适用条件 | 模块 |
@@ -98,7 +98,7 @@ same(exp(X_*log(A_)), A_**X_); same(exp(3*log(2)), 8)
 
 | 名称 | 恒等式 | 适用条件 |
 |---|---|---|
-| 勾股定理 | ${\sin^2\theta + \cos^2\theta = 1}$ |  |
+| 勾股恒等式 | ${\sin^2\theta + \cos^2\theta = 1}$ |  |
 |  | ${1 + \tan^2\theta = \sec^2\theta}$ | ${\cos\theta \ne 0}$ |
 |  | ${1 + \cot^2\theta = \csc^2\theta}$ | ${\sin\theta \ne 0}$ |
 | 定义 | ${\tan\theta = \dfrac{\sin\theta}{\cos\theta},}$ ${\ \sec\theta = \dfrac{1}{\cos\theta}}$ | ${\cos\theta \ne 0}$ |
@@ -111,7 +111,7 @@ same(exp(X_*log(A_)), A_**X_); same(exp(3*log(2)), 8)
 | 加法 | ${\sin(\alpha \pm \beta) = \sin\alpha\cos\beta \pm \cos\alpha\sin\beta}$ |  |
 |  | ${\cos(\alpha \pm \beta) = \cos\alpha\cos\beta \mp \sin\alpha\sin\beta}$ |  |
 |  | ${\tan(\alpha + \beta) = \dfrac{\tan\alpha + \tan\beta}{1 - \tan\alpha\tan\beta}}$ | 两边均有定义 |
-| 双角公式 | ${\sin 2\theta = 2\sin\theta\cos\theta}$ |  |
+| 倍角公式 | ${\sin 2\theta = 2\sin\theta\cos\theta}$ |  |
 |  | ${\cos 2\theta = \cos^2\theta - \sin^2\theta = 2\cos^2\theta - 1 = 1 - 2\sin^2\theta}$ |  |
 | 平方 | ${\sin^2\theta = \tfrac12(1 - \cos 2\theta),}$ ${\ \cos^2\theta = \tfrac12(1 + \cos 2\theta)}$ |  |
 | 积 | ${\sin\alpha\cos\beta = \tfrac12\big[\sin(\alpha - \beta) + \sin(\alpha + \beta)\big]}$ |  |
@@ -181,13 +181,13 @@ steps(sin(5*pi/6), sin(pi/6), Rational(1, 2)); steps(cos(2*pi/3), -cos(pi/3), Ra
 | ${\lim\limits_{h\to0}\dfrac{e^h - 1}{h}}$ | ${1}$ |  | [6](module_06_ZH.html) |
 | ${\lim\limits_{x\to\infty}\dfrac{1}{x^p}}$ | ${0}$ | ${p > 0}$ | [3](module_03_ZH.html) |
 | ${\lim\limits_{x\to\infty}\dfrac{\ln x}{x^p}}$ | ${0}$ | ${p > 0}$ | [3](module_03_ZH.html), [7](module_07_ZH.html) |
-| ${\lim\limits_{x\to\infty}\dfrac{x^p}{a^x}}$ | ${0}$ | ${p}$ 实数，${a > 1}$ | [3](module_03_ZH.html), [7](module_07_ZH.html) |
+| ${\lim\limits_{x\to\infty}\dfrac{x^p}{a^x}}$ | ${0}$ | ${p}$ 实数，${a > 1}$ | [3](module_03_ZH.html)，[7](module_07_ZH.html) |
 | ${\lim\limits_{n\to\infty}\dfrac{a^n}{n!}}$ | ${0}$ | ${a}$ 实数 | [3](module_03_ZH.html) |
 | ${\lim\limits_{n\to\infty}\dfrac{n!}{n^n}}$ | ${0}$ |  | [3](module_03_ZH.html) |
 | ${\lim\limits_{x\to0^+} x\ln x}$ | ${0}$ |  | [7](module_07_ZH.html) |
 
 **增长速度。** 当 $f/g \to 0$ 时记作 $f \ll g$。当 $x \to \infty$，且 $p > 0$、$a > 1$ 时，
-$$\ln x \ll x^p \ll a^x, \qquad\text{and for whole numbers } n\text{:}\quad a^n \ll n! \ll n^n.$$
+$$\ln x \ll x^p \ll a^x, \qquad\text{对非负整数} n\text{:}\quad a^n \ll n! \ll n^n.$$
 
 **洛必达法则**（[模块 7](module_07_ZH.html)，[模块 8](module_08_ZH.html) 给出证明）。设 $f$ 和
 $g$ 在含 $a$ 的开区间内可微，唯独在 $a$ 处可例外，且在去心区间内 $g'(x) \ne 0$。
@@ -226,15 +226,15 @@ limit_is(x**pp/(1 + qq)**x, x, oo, 0); limit_is((1 + qq)**n/factorial(n), n, oo,
 | 线性近似 | ${f(x) \approx f(a) + f'(a)(x - a)}$，其中 ${x}$ 接近 ${a}$ | [7](module_07_ZH.html) |
 | 微分 | ${dy = f'(x)\,dx;}$；${dx}$ 充分小时，${\Delta y \approx dy}$ | [7](module_07_ZH.html) |
 | 牛顿法 | ${x_{n+1} = x_n - \dfrac{f(x_n)}{f'(x_n)},}$ 当 ${f'(x_n) \ne 0}$ | [7](module_07_ZH.html) |
-| 前向差分 | ${f'(a) \approx \dfrac{f(a + h) - f(a)}{h},}$；误差约为 ${-\tfrac{h}{2}f''(a)}$ | [4](module_04_ZH.html), [15](module_15_ZH.html) |
-| 中心差分 | ${f'(a) \approx \dfrac{f(a + h) - f(a - h)}{2h},}$；误差约为 ${-\tfrac{h^2}{6}f'''(a)}$ | [4](module_04_ZH.html), [15](module_15_ZH.html) |
+| 前向差分 | ${f'(a) \approx \dfrac{f(a + h) - f(a)}{h},}$；误差约为 ${-\tfrac{h}{2}f''(a)}$ | [4](module_04_ZH.html)，[15](module_15_ZH.html) |
+| 中心差分 | ${f'(a) \approx \dfrac{f(a + h) - f(a - h)}{2h},}$；误差约为 ${-\tfrac{h^2}{6}f'''(a)}$ | [4](module_04_ZH.html)，[15](module_15_ZH.html) |
 
 对于有限差分，约定误差为精确值减去估计值，此处具体为
 $f'(a)$ 减去差分。当 $h > 0$ 很小时，两个误差估计在 $f''$ （前向）或
 $f'''$ （中心）在 $a$ 附近连续时成立。在浮点运算中，舍入误差的大小约为
-$\varepsilon/h$ ，对于数量级为 1 的函数值，其中 $\varepsilon$ 是浮点舍入的量级。
-在双精度下，步长约为 $10^{-8}$ （前向）和 $10^{-5}$ （中心）可以在该
-量级上很好地工作。选择取决于函数值和导数。
+$\varepsilon/h$，对于数量级为 1 的函数值，其中 $\varepsilon$ 是浮点舍入的量级。
+在双精度下，步长约为 $10^{-8}$ （前向）和 $10^{-5}$ （中心）在该
+量级下通常效果不错。选择取决于函数值和导数。
 
 ```check
 same(limit((x**3 - a**3)/(x - a), x, a, '+-'), 3*a**2)
@@ -266,7 +266,7 @@ for F_ in (sin(x), exp(2*x), log(1 + x**2)):                   # the leading ter
 | 商 | ${\Big(\dfrac{f}{g}\Big)' = \dfrac{f'g - fg'}{g^2},}$，其中 ${g(x) \ne 0}$ | [5](module_05_ZH.html) |
 | 链式法则 | ${\dfrac{d}{dx}f\big(g(x)\big) = f'\big(g(x)\big)\,g'(x),}$ 或 ${\dfrac{dy}{dx} = \dfrac{dy}{du}\,\dfrac{du}{dx}}$ | [5](module_05_ZH.html) |
 | 反函数 | ${(f^{-1})'(x) = \dfrac{1}{f'\big(f^{-1}(x)\big)},}$，其中 ${f'\big(f^{-1}(x)\big) \ne 0}$ | [6](module_06_ZH.html) |
-| 隐函数求导 | 对于曲线 ${F(x, y) = 0}$： ${\dfrac{dy}{dx} = -\dfrac{F_x}{F_y},}$ 其中 ${F_y \ne 0}$ | [6](module_06_ZH.html), [17](module_17_ZH.html) |
+| 隐函数求导 | 对于曲线 ${F(x, y) = 0}$：${\dfrac{dy}{dx} = -\dfrac{F_x}{F_y},}$ 其中 ${F_y \ne 0}$ | [6](module_06_ZH.html)，[17](module_17_ZH.html) |
 | 对数求导 | ${f'(x) = f(x)\,\dfrac{d}{dx}\ln\abs{f(x)},}$，其中 ${f(x) \ne 0}$ | [6](module_06_ZH.html) |
 
 反函数求导法则适用于 $f$ 的值域中的 $x$。要求 $f$
@@ -299,7 +299,7 @@ same(x**x*diff(x*log(x), x), diff(x**x, x))                   # an instance: x^x
 
 | ${f(x)}$ | ${f'(x)}$ | 适用条件 | 模块 |
 |---|---|---|---|
-| ${x^n}$ | ${nx^{n-1}}$ | ${n}$ 为实数，且 ${x > 0;}$；若 ${n}$ 为整数，可取任意 ${x \ne 0}$；若 ${n = 1, 2, 3, \ldots}$，可取任意 ${x}$ | [4](module_04_ZH.html), [5](module_05_ZH.html), [6](module_06_ZH.html) |
+| ${x^n}$ | ${nx^{n-1}}$ | ${n}$ 为实数，且 ${x > 0}$；若 ${n}$ 为整数，可取任意 ${x \ne 0}$；若 ${n = 1, 2, 3, \ldots}$，可取任意 ${x}$ | [4](module_04_ZH.html)，[5](module_05_ZH.html)，[6](module_06_ZH.html) |
 | ${e^x}$ | ${e^x}$ | 任意 ${x}$ | [6](module_06_ZH.html) |
 | ${e^{kx}}$ | ${ke^{kx}}$ | ${k}$ 为常数 | [6](module_06_ZH.html) |
 | ${a^x}$ | ${a^x\ln a}$ | ${a > 0}$ | [6](module_06_ZH.html) |
@@ -339,7 +339,7 @@ same(diff(log(xp, ap), xp), 1/(xp*log(ap)))
 | ${\sec x}$ | ${\sec x\tan x}$ | ${\cos x \ne 0}$ |
 | ${\csc x}$ | ${-\csc x\cot x}$ | ${\sin x \ne 0}$ |
 
-这些需要 $x$ 以弧度为单位：以度数为单位时， $\dfrac{d}{dx}\sin x^\circ = \dfrac{\pi}{180}\cos x^\circ$
+这些需要 $x$ 以弧度为单位：以度数为单位时，$\dfrac{d}{dx}\sin x^\circ = \dfrac{\pi}{180}\cos x^\circ$
 
 ```check
 same(diff(sin(x), x), cos(x)); same(diff(cos(x), x), -sin(x))
@@ -350,14 +350,14 @@ same(diff(sin(pi*x/180), x), pi/180*cos(pi*x/180))           # sin of x degrees
 
 **反三角函数** （[模块 6](module_06_ZH.html)）：
 
-| ${f(x)}$ | ${f'(x)}$ | 适用条件 | 值域在 |
+| ${f(x)}$ | ${f'(x)}$ | 适用条件 | 反函数的值域 |
 |---|---|---|---|
 | ${\arcsin x}$ | ${\dfrac{1}{\sqrt{1 - x^2}}}$ | ${-1 < x < 1}$ | ${[-\pi/2, \pi/2]}$ |
 | ${\arccos x}$ | ${-\dfrac{1}{\sqrt{1 - x^2}}}$ | ${-1 < x < 1}$ | ${[0, \pi]}$ |
 | ${\arctan x}$ | ${\dfrac{1}{1 + x^2}}$ | 任意 ${x}$ | ${(-\pi/2, \pi/2)}$ |
 | ${\arcsec x}$ | ${\dfrac{1}{\abs{x}\sqrt{x^2 - 1}}}$ | ${\abs{x} > 1}$ | ${[0, \pi/2) \cup (\pi/2, \pi]}$ |
 
-本系列对 $\abs{x}\ge 1$ 取值域 $\arcsec x = \arccos(1/x)$。下面的求导公式不适用于
+本系列对 $\abs{x}\ge 1$ 取值域 $\arcsec x = \arccos(1/x)$。上表的求导公式不适用于
 端点。有些其他分支会使 $x < -1$ 的求导公式变号。
 
 ```check
@@ -376,7 +376,7 @@ same(diff(acos(1/x), x).subs(x, -1 - xa), 1/((1 + xa)*sqrt((1 + xa)**2 - 1)))
 
 **双曲函数** （[模块 6](module_06_ZH.html)）：
 $$\sinh x = \frac{e^x - e^{-x}}{2}, \qquad \cosh x = \frac{e^x + e^{-x}}{2}, \qquad \cosh^2 x - \sinh^2 x = 1,$$
-用 $\tanh x = \dfrac{\sinh x}{\cosh x}$ 和 $\sech x = \dfrac{1}{\cosh x}$ 表示；对于 $x \ne 0$，也
+这里使用 $\tanh x = \dfrac{\sinh x}{\cosh x}$ 和 $\sech x = \dfrac{1}{\cosh x}$ 表示；对于 $x \ne 0$，还有
 $\coth x = \dfrac{\cosh x}{\sinh x}$ 与 $\csch x = \dfrac{1}{\sinh x}$。
 
 | ${f(x)}$ | ${f'(x)}$ | 适用条件 |
@@ -409,14 +409,14 @@ $[a,b]$ 上的积分，其中 $a<b$。分割 $P$ 的分点为 $a=x_0<\dots<x_n=b
 
 | 性质 | 公式 | 适用条件 |
 |---|---|---|
-| 定义 | ${\displaystyle\int_a^b f(x)\,dx = \lim_{\norm{P}\to 0}\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i}$ | 所有分划和 ${x_i^*\in[x_{i-1},x_i]}$ 的选择都有相同的极限 |
+| 定义 | ${\displaystyle\int_a^b f(x)\,dx = \lim_{\norm{P}\to 0}\sum_{i=1}^{n} f(x_i^*)\,\Delta x_i}$ | 所有分割和 ${x_i^*\in[x_{i-1},x_i]}$ 的选择都有相同的极限 |
 | 相同的宽度 | ${\displaystyle\int_a^b f(x)\,dx = \lim_{n\to\infty}\sum_{i=1}^{n} f(x_i^*)\,\Delta x}$ | ${f}$ 可积，${\Delta x=(b-a)/n}$，采样点任取 |
 | 和 | ${\displaystyle\int_a^b \big(f(x) + g(x)\big)\,dx = \int_a^b f(x)\,dx + \int_a^b g(x)\,dx}$ |  |
 | 常数倍 | ${\displaystyle\int_a^b k\,f(x)\,dx = k\int_a^b f(x)\,dx}$ |  |
 | 交换积分上下限 | ${\displaystyle\int_b^a f(x)\,dx = -\int_a^b f(x)\,dx,}$ ${\ \displaystyle\int_a^a f(x)\,dx = 0}$ |  |
 | 相邻区间 | ${\displaystyle\int_a^b f(x)\,dx + \int_b^c f(x)\,dx = \int_a^c f(x)\,dx}$ | ${a,}$ ${b,}$ ${c}$ 以任何顺序排列 |
-| 比较 | ${\displaystyle\int_a^b f(x)\,dx \le \int_a^b g(x)\,dx}$ | ${f(x) \le g(x)}$ 在 ${[a, b],}$ 和 ${a \le b}$ 上 |
-| 上下界 | ${m(b - a) \le \displaystyle\int_a^b f(x)\,dx \le M(b - a)}$ | ${m \le f(x) \le M}$ 在 ${[a, b],}$ 和 ${a \le b}$ 上 |
+| 比较 | ${\displaystyle\int_a^b f(x)\,dx \le \int_a^b g(x)\,dx}$ | 若 ${a \le b}$，且在 $[a,b]$ 上有 ${f(x) \le g(x)}$ |
+| 上下界 | ${m(b - a) \le \displaystyle\int_a^b f(x)\,dx \le M(b - a)}$ | 若 ${a \le b}$，且在 $[a,b]$ 上有 ${m \le f(x) \le M}$ |
 | 绝对值 | ${\abs{\displaystyle\int_a^b f(x)\,dx} \le \displaystyle\int_a^b \abs{f(x)}\,dx}$ | ${a \le b}$ |
 | 偶函数 | ${\displaystyle\int_{-a}^{a} f(x)\,dx = 2\int_0^a f(x)\,dx}$ | ${f(-x) = f(x)}$ |
 | 奇函数 | ${\displaystyle\int_{-a}^{a} f(x)\,dx = 0}$ | ${f(-x) = -f(x)}$ |
@@ -461,13 +461,13 @@ same(summation(ii**3, (ii, 1, nn)), (nn*(nn + 1)/2)**2)
 
 [模块 10](module_10_ZH.html) 证明了两部分。
 
-| 公式 | 公式 | 适用条件 |
+| 内容 | 公式 | 适用条件 |
 |---|---|---|
 | 第一部分 | ${\dfrac{d}{dx}\displaystyle\int_a^x f(t)\,dt = f(x)}$ | ${f}$ 在 ${[a, b],}$ 上连续，且 ${x}$ 在 ${(a, b)}$ 中取值 |
-| 使用链式法则的第一部分 | ${\dfrac{d}{dx}\displaystyle\int_a^{u(x)} f(t)\,dt = f\big(u(x)\big)\,u'(x)}$ | ${f}$ 在某个区间上连续，该区间含 ${a}$ 及可微函数 ${u}$ 的取值，且 ${u(x)}$ 在该区间的内部 |
-| 变下限 | ${\dfrac{d}{dx}\displaystyle\int_x^b f(t)\,dt = -f(x)}$ | ${f}$ 在 ${[a,b]}$ 上连续， ${x}$ 在 ${(a,b)}$ |
-| 第2部分 | ${\displaystyle\int_a^b f(x)\,dx = F(b) - F(a) = \big[F(x)\big]_a^b}$ | ${f}$ 在 ${[a, b]}$ 上连续，且在该区间上有 ${F' = f}$ |
-| 总变化量 | ${\displaystyle\int_a^b F'(x)\,dx = F(b) - F(a)}$ | ${F'}$ 在 ${[a, b]}$ 上连续 |
+| 第一部分与链式法则 | ${\dfrac{d}{dx}\displaystyle\int_a^{u(x)} f(t)\,dt = f\big(u(x)\big)\,u'(x)}$ | ${f}$ 在某个区间上连续，该区间含 ${a}$ 及可微函数 ${u}$ 的取值，且 ${u(x)}$ 在该区间的内部 |
+| 变下限 | ${\dfrac{d}{dx}\displaystyle\int_x^b f(t)\,dt = -f(x)}$ | ${f}$ 在 ${[a,b]}$ 上连续，${x}$ 在 ${(a,b)}$ |
+| 第二部分 | ${\displaystyle\int_a^b f(x)\,dx = F(b) - F(a) = \big[F(x)\big]_a^b}$ | ${f}$ 在 ${[a, b]}$ 上连续，且在该区间上有 ${F' = f}$ |
+| 净变化量 | ${\displaystyle\int_a^b F'(x)\,dx = F(b) - F(a)}$ | ${F'}$ 在 ${[a, b]}$ 上连续 |
 | 不定积分 | ${\displaystyle\int f(x)\,dx = F(x) + C}$ | 意味着 ${F'(x) = f(x)}$ 在一个区间上 |
 
 ```check
@@ -489,13 +489,13 @@ same(integrate(cos(x), (x, a, b)), sin(b) - sin(a))                   # Part 2 o
 | 定积分换元法 | ${\displaystyle\int_a^b f\big(g(x)\big)\,g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du}$ | [10](module_10_ZH.html) |
 | 分部积分法 | ${\displaystyle\int u\,dv = uv - \int v\,du}$ | [11](module_11_ZH.html) |
 | 分部积分法，定积分 | ${\displaystyle\int_a^b f(x)\,g'(x)\,dx = \big[f(x)\,g(x)\big]_a^b - \int_a^b f'(x)\,g(x)\,dx}$ | [11](module_11_ZH.html) |
-| 降阶公式 | ${\displaystyle\int \sin^n x\,dx = -\frac{\sin^{n-1}x\cos x}{n} + \frac{n-1}{n}\int \sin^{n-2}x\,dx,}$；${\ n}$ 为整数且满足 ${n \ge 2}$ | [11](module_11_ZH.html) |
-| 部分分式分解 | ${\dfrac{1}{(x - p)(x - q)} = \dfrac{1}{p - q}\Big(\dfrac{1}{x - p} - \dfrac{1}{x - q}\Big),}$ ${\ p \ne q}$, ${x\ne p,q}$ | [11](module_11_ZH.html) |
+| 降阶公式 | ${\displaystyle\int \sin^n x\,dx = -\frac{\sin^{n-1}x\cos x}{n} + \frac{n-1}{n}\int \sin^{n-2}x\,dx}$；${\ n}$ 为整数且满足 ${n \ge 2}$ | [11](module_11_ZH.html) |
+| 部分分式分解 | ${\dfrac{1}{(x - p)(x - q)} = \dfrac{1}{p - q}\Big(\dfrac{1}{x - p} - \dfrac{1}{x - q}\Big),}$ ${\ p \ne q}$，${x\ne p,q}$ | [11](module_11_ZH.html) |
 
 对于定积分的换元法，要求 $g'$ 在 $[a,b]$ 上连续，并且 $f$ 在一个区间上连续，
 该区间包含 $g$ 的值域。定积分的分部积分法要求 $f'$ 和 $g'$ 在 $[a,b]$ 上连续。
-对于不定积分的换元法，只要 $f$ 的原函数可微，且
-其可微点为 $g(x)$，同时 $g$ 在 $x$ 可微，就可以应用链式法则。
+对于不定积分的换元法，只要 $f$ 的原函数在
+$g(x)$ 处可微，且 $g$ 在 $x$ 处可微，就可以应用链式法则。
 
 ```check
 # substitution: if F' = f, then F(g(x)) is an antiderivative of f(g(x)) g'(x) (the chain rule)
@@ -583,8 +583,8 @@ antideriv(cosh(x), sinh(x), x); antideriv(sinh(x), cosh(x), x)
 |---|---|---|
 | ${\sqrt{a^2 - x^2}}$ | ${x = a\sin\theta,}$ ${\ -\tfrac{\pi}{2} \le \theta \le \tfrac{\pi}{2}}$ | ${\sqrt{a^2 - x^2} = a\cos\theta,}$ ${\ dx = a\cos\theta\,d\theta}$ |
 | ${\sqrt{a^2 + x^2}}$ | ${x = a\tan\theta,}$ ${\ -\tfrac{\pi}{2} < \theta < \tfrac{\pi}{2}}$ | ${\sqrt{a^2 + x^2} = a\sec\theta,}$ ${\ dx = a\sec^2\theta\,d\theta}$ |
-| ${\sqrt{x^2 - a^2}}$ | ${x = a\sec\theta,}$ ${\ 0 \le \theta < \tfrac{\pi}{2}}$ (对于 ${x \ge a}$) | ${\sqrt{x^2 - a^2} = a\tan\theta,}$ ${\ dx = a\sec\theta\tan\theta\,d\theta}$ |
-| ${\sqrt{x^2 - a^2}}$ | ${x = a\sec\theta,}$ ${\ \tfrac{\pi}{2} < \theta \le \pi}$ (对于 ${x \le -a}$) | ${\sqrt{x^2 - a^2} = -a\tan\theta,}$ ${\ dx = a\sec\theta\tan\theta\,d\theta}$ |
+| ${\sqrt{x^2 - a^2}}$ | ${x = a\sec\theta,}$ ${\ 0 \le \theta < \tfrac{\pi}{2}}$ （对于 ${x \ge a}$） | ${\sqrt{x^2 - a^2} = a\tan\theta,}$ ${\ dx = a\sec\theta\tan\theta\,d\theta}$ |
+| ${\sqrt{x^2 - a^2}}$ | ${x = a\sec\theta,}$ ${\ \tfrac{\pi}{2} < \theta \le \pi}$ （对于 ${x \le -a}$） | ${\sqrt{x^2 - a^2} = -a\tan\theta,}$ ${\ dx = a\sec\theta\tan\theta\,d\theta}$ |
 
 ```check
 same(ap**2 - (ap*sin(theta))**2, (ap*cos(theta))**2); same(diff(ap*sin(theta), theta), ap*cos(theta))
@@ -616,7 +616,7 @@ $\Delta x = (b - a)/n$，端点为 $x_i = a + i\,\Delta x$，中点为
 $\bar{x}_i = \tfrac12(x_{i-1} + x_i)$.
 $$M_n = \Delta x\,\big[f(\bar{x}_1) + f(\bar{x}_2) + \cdots + f(\bar{x}_n)\big]$$
 $$T_n = \frac{\Delta x}{2}\big[f(x_0) + 2f(x_1) + 2f(x_2) + \cdots + 2f(x_{n-1}) + f(x_n)\big]$$
-$$S_n = \frac{\Delta x}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 2f(x_{n-2}) + 4f(x_{n-1}) + f(x_n)\big], \quad n \text{ even}$$
+$$S_n = \frac{\Delta x}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 2f(x_{n-2}) + 4f(x_{n-1}) + f(x_n)\big], \quad n \text{为偶数}$$
 
 误差 $E$ 是积分值减去近似值。对于误差界，假设所指的
 导数在 $[a,b]$ 上连续。
@@ -667,11 +667,11 @@ for n_ in (2, 4, 10):
 
 这些内容见[模块 12](module_12_ZH.html)。反常积分**收敛**，是指
 定义它的极限存在且有限，例如：
-$$\int_a^\infty f(x)\,dx = \lim_{t\to\infty}\int_a^t f(x)\,dx, \qquad \int_a^b f(x)\,dx = \lim_{t\to b^-}\int_a^t f(x)\,dx \ \text{ if } f \text{ is unbounded near } b,$$
+$$\int_a^\infty f(x)\,dx = \lim_{t\to\infty}\int_a^t f(x)\,dx, \qquad \int_a^b f(x)\,dx = \lim_{t\to b^-}\int_a^t f(x)\,dx \ \text{若 } f \text{ 在 } b \text{ 附近无界},$$
 其中每个截断积分都必须是正常定积分。奇点位于左端点时，取相应的单侧极限。
 若奇点位于区间内部，则在该点拆分，并要求两侧的反常积分都收敛。
-同时， $\int_{-\infty}^{\infty} f(x)\,dx = \int_{-\infty}^{c} f(x)\,dx + \int_{c}^{\infty} f(x)\,dx$ 当右侧两个
-积分均收敛时。（两者都需要： $\int_{-t}^{t} x\,dx = 0$ 对于每一个 $t$，然而
+同时，$\int_{-\infty}^{\infty} f(x)\,dx = \int_{-\infty}^{c} f(x)\,dx + \int_{c}^{\infty} f(x)\,dx$ 当右侧两个
+积分均收敛时。（两者都需要：$\int_{-t}^{t} x\,dx = 0$ 对于每一个 $t$，然而
 $\int_{-\infty}^{\infty} x\,dx$ 发散。）
 
 | 积分 | 值 | 适用条件 |
@@ -708,7 +708,7 @@ same(integrate(1/sqrt(x), (x, 1, oo)), oo)
 ## 积分的应用 {#applications}
 
 [模块 12](module_12_ZH.html) 教授这些内容，除了平均值
-([模块 9](module_09_ZH.html)) 和参数曲线的弧长 ([模块 16](module_16_ZH.html)).
+（[模块 9](module_09_ZH.html)）和参数曲线的弧长（[模块 16](module_16_ZH.html)）。
 计算面积和体积时，要求边界函数或截面面积在所述区间内连续。
 
 | 量 | 公式 | 适用情形 |
@@ -718,7 +718,7 @@ same(integrate(1/sqrt(x), (x, 1, oo)), oo)
 | 切片法求体积 | ${V = \displaystyle\int_a^b A(x)\,dx}$ | 垂直于 ${x}$ 轴在 ${x}$ 处的切片具有已知面积 ${A(x)}$ |
 | 圆盘法 | ${V = \pi\displaystyle\int_a^b f(x)^2\,dx}$ | ${y = f(x) \ge 0}$ 下方的区域绕 ${x}$ 轴旋转，每个截面为半径 ${f(x)}$ 的圆盘 |
 | 圆环法 | ${V = \pi\displaystyle\int_a^b \big(R(x)^2 - r(x)^2\big)\,dx}$ | 每个切片是一个环形，外半径为 ${R(x)}$，内半径为 ${r(x),}$ ${0 \le r(x) \le R(x)}$ |
-| 圆柱壳法 | ${V = 2\pi\displaystyle\int_a^b x\,f(x)\,dx}$ | ${y = f(x) \ge 0,}$ 下方的区域 ${0 \le a \le x \le b,}$ 绕 ${y}$ 轴旋转；一般情形下有 ${2\pi\int(\text{radius})(\text{height})\,dx}$，其中竖直条带均位于旋转轴同一侧 |
+| 圆柱壳法 | ${V = 2\pi\displaystyle\int_a^b x\,f(x)\,dx}$ | ${y = f(x) \ge 0,}$ 下方的区域 ${0 \le a \le x \le b,}$ 绕 ${y}$ 轴旋转；一般情形下有 ${2\pi\int(\text{半径})(\text{高})\,dx}$，其中竖直条带均位于旋转轴同一侧 |
 | 弧长 | ${L = \displaystyle\int_a^b \sqrt{1 + f'(x)^2}\,dx}$ | 一条曲线 ${y = f(x)}$，其上 ${f'}$ 在 ${[a, b]}$ 上连续 |
 | 参数形式的弧长 | ${L = \displaystyle\int_\alpha^\beta \sqrt{x'(t)^2 + y'(t)^2}\,dt}$ | ${\alpha \le t \le \beta,}$ 取遍指定区间时曲线 ${\big(x(t), y(t)\big)}$ 恰好描绘一次，且 ${x',}$、${y'}$ 连续 |
 | 平均值 | ${f_{\text{avg}} = \dfrac{1}{b - a}\displaystyle\int_a^b f(x)\,dx}$ | ${f}$ 在 ${[a,b]}$ 上可积，且满足 ${a<b}$ |
@@ -788,13 +788,13 @@ $y' = ky$ 的解。
 | 牛顿冷却定律 | ${\dfrac{dT}{dt} = -k(T - T_s)}$ | ${T = T_s + (T_0 - T_s)e^{-kt}}$ | ${k > 0,}$ ${T(0) = T_0,}$ 周围环境温度为 ${T_s}$ |
 | 逻辑斯蒂模型 | ${\dfrac{dy}{dt} = ry\Big(1 - \dfrac{y}{K}\Big)}$ | ${y(t) = \dfrac{K}{1 + \dfrac{K-y_0}{y_0}e^{-rt}}}$ | 设 ${r,K>0}$、${y(0)=y_0>0}$、${t\ge 0}$。当 ${t\to\infty}$ 时有 ${y\to K}$。若 ${y_0=0}$，解为 ${y=0}$ |
 | 可分离变量 | ${\dfrac{dy}{dx} = g(x)\,h(y)}$ | ${\displaystyle\int \frac{dy}{h(y)} = \int g(x)\,dx}$ | 其中 $g,h$ 在各自的区间上连续，且 ${h(y) \ne 0}$。${h}$ 的每个零点 ${y_1}$ 都给出常数解 ${y = y_1}$ |
-| 一阶线性 | ${y' + p(t)y = q(t)}$ | ${y(t) = \dfrac{R(t)+C}{\mu(t)}}$, ${\mu(t) = e^{P(t)}}$ | 连续 ${p,q}$ 在一个区间上。取 ${P'=p}$ 和 ${R'=\mu q}$ |
+| 一阶线性 | ${y' + p(t)y = q(t)}$ | ${y(t) = \dfrac{R(t)+C}{\mu(t)}}$，${\mu(t) = e^{P(t)}}$ |  ${p,q}$ 在同一个区间上连续。取 ${P'=p}$ 和 ${R'=\mu q}$ |
 
-**二阶线性方程具有常系数。** 对 $ay''+by'+cy=0$ 具有实
-系数和 $a\ne0$，尝试 $y=e^{rt}$。这给出特征方程 $ar^2+br+c=0$。
+**二阶常系数齐次线性方程。** 设 $ay''+by'+cy=0$ 的各项系数均为
+实数且 $a\ne0$，尝试 $y=e^{rt}$。这给出特征方程 $ar^2+br+c=0$。
 你可以通过将整个方程乘以 $-1$ 来取 $a>0$。
 
-| ${ar^2 + br + c = 0}$ 的根 | 通解 | 当 |
+| ${ar^2 + br + c = 0}$ 的根 | 通解 | 判别式条件 |
 |---|---|---|
 | 两个实根 ${r_1 \ne r_2}$ | ${y = C_1e^{r_1t} + C_2e^{r_2t}}$ | ${b^2 - 4ac > 0}$ |
 | 一个重根 ${r = -\dfrac{b}{2a}}$ | ${y = (C_1 + C_2t)\,e^{rt}}$ | ${b^2 - 4ac = 0}$ |
@@ -803,7 +803,7 @@ $y' = ky$ 的解。
 **欧拉法**，适用于初值问题 $y'=F(t,y)$、$y(t_0)=y_0$，步长为 $h>0$：
 $$t_{n+1}=t_n+h,\qquad y_{n+1}=y_n+h\,F(t_n,y_n).$$
 如果精确解的二阶导数有界且 $F$ 在 $y$ 上利普希茨连续（例如，
-$F_y$ 有界），则在固定网格时间点的误差为 $O(h)$。对于 $y'=y$ 具有 $y(0)=1$ 的方法给出
+$F_y$ 有界），则在固定网格时间点的误差为 $O(h)$。对初值问题 $y'=y$，$y(0)=1$，该方法给出
 $(1+h)^{1/h}$ 在 $t=1$ 处（当 $1/h$ 是整数时），
 并且误差 $e - (1 + h)^{1/h}$ 约为 $\tfrac{e}{2}\,h$，当 $h$ 较小时。
 
@@ -871,7 +871,7 @@ holds(e10/e20 > Rational(19, 10)); holds(e10/e20 < Rational(21, 10))
 
 | 级数 | 和 | 适用条件 |
 |---|---|---|
-| 等比级数：${\displaystyle\sum_{n=0}^{\infty} ar^n = a + ar + ar^2 + \cdots}$ | ${\dfrac{a}{1 - r}}$ | 当 ${\abs{r} \ge 1}$ 时 ${\abs{r} < 1;}$ 发散（假设 ${a \ne 0}$） |
+| 等比级数：${\displaystyle\sum_{n=0}^{\infty} ar^n = a + ar + ar^2 + \cdots}$ | ${\dfrac{a}{1 - r}}$ | ${\abs{r} < 1;}$ 当 ${\abs{r} \ge 1}$ 时发散（假设 ${a \ne 0}$） |
 | 等比级数的部分和：${\displaystyle\sum_{n=0}^{N-1} ar^n}$ | ${a\,\dfrac{1 - r^N}{1 - r}}$ | ${r \ne 1}$ |
 | ${p}$ 级数：${\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^p}}$ | 收敛 | ${p > 1;}$ 在 ${p \le 1}$ 处发散 |
 | 调和级数：${\displaystyle\sum_{n=1}^{\infty} \frac{1}{n}}$ | 发散 | 第 ${N}$ 个部分和增长类似于 ${\ln N}$ |
@@ -897,10 +897,10 @@ same(summation(1/(n*(n + 1)), (n, 1, oo)), 1)
 
 ### 收敛性检验 {#convergence-tests}
 
-[模块 14](module_14_ZH.html) 教授这些用于级数 $\sum a_n$ 的测试方法。它们的假设条件
+[模块 14](module_14_ZH.html) 介绍了用于级数 $\sum a_n$ 的判别法。它们的假设条件
 仅需从某个 $n$ 开始成立：级数的前几项不影响其是否收敛。估计余项时要让 $N$ 落在满足条件的尾部。若积分判别法只适用于尾部，积分也应从那里开始。
 
-| 判别法 | 条件 | 然后 |
+| 判别法 | 条件 | 结论 |
 |---|---|---|
 | 发散 | ${\lim\limits_{n\to\infty} a_n \ne 0,}$ 或极限不存在 | ${\sum a_n}$ 发散。如果 ${a_n \to 0,}$ 该测试无结论 |
 | 积分 | ${a_n = f(n),}$，其中 ${f}$ 在 ${[1, \infty)}$ 上连续、为正且递减 | ${\sum a_n}$ 与 ${\int_1^\infty f(x)\,dx}$ 均收敛或均发散；余项 ${R_N = \sum_{n=N+1}^{\infty} a_n}$ 对于收敛级数和 ${N}$ 在递减尾部满足 ${\int_{N+1}^{\infty} f(x)\,dx \le R_N \le \int_N^\infty f(x)\,dx}$ |
@@ -945,13 +945,13 @@ limit_is(n/(2*n + 1), n, oo, Rational(1, 2)); same(Rational(1, 2) - nn/(2*nn + 1
 若 $f$ 在含 $a$ 和 $x$ 的开区间内具有 $n + 1$ 阶导数
 （见[模块 15](module_15_ZH.html)），则
 $$f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x - a)^k + R_n(x), \qquad R_n(x) = \frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}$$
-对某个 $c$ 在 $a$ 与 $x$ 之间（拉格朗日余项形式）。和为泰勒
+其中 $c$ 介于 $a$ 与 $x$ 之间（拉格朗日型余项）。求和部分为泰勒
 多项式 $T_n(x)$，其次数不超过 $n$，展开中心为 $a$。当 $a=0$ 时称为麦克劳林多项式。
 
-**泰勒不等式。** 如果 $\abs{f^{(n+1)}(t)} \le M$ 对于每个 $t$ 在 $a$ 与 $x$ 之间，那么
+**泰勒不等式。** 若对 $a$ 与 $x$ 之间每个 $t$ 都有 $\abs{f^{(n+1)}(t)} \le M$，则
 $$\abs{R_n(x)} \le \frac{M}{(n + 1)!}\,\abs{x - a}^{n+1}.$$
 **泰勒级数。** 若 $f$ 在 $a$ 附近各阶可导，系数满足 $c_k = f^{(k)}(a)/k!$ 的级数 $\sum_{k=0}^{\infty} c_k(x - a)^k$
-恰在 $n \to \infty$ 时有 $R_n(x) \to 0$ 的情况下等于 $f(x)$。
+等于 $f(x)$ 的充要条件是当 $n \to \infty$ 时有 $R_n(x) \to 0$。
 
 ```check
 # T_n from the derivatives agrees with SymPy's series, about a = 0, 1 and 4
@@ -988,10 +988,10 @@ limit_is(exp(Abs(x))*Abs(x)**(n + 1)/factorial(n + 1), n, oo, 0)
 对于二项式级数，有 $\dbinom{k}{n} = \dfrac{k(k-1)\cdots(k-n+1)}{n!}$ 和 $\dbinom{k}{0} = 1$。若
 $k$ 为非负整数，则级数在 $n = k$ 处终止，对任意 $x$ 均成立（二项式定理）。
 在端点 $x = \pm 1$ 处是否收敛取决于 $k$。当 $k > 0$ 时，级数在 $[-1, 1]$ 上收敛；当
-$-1 < k < 0$ 在 $(-1, 1]$ 上，而对于 $k \le -1$ 仅在 $(-1, 1)$ 上。
+$-1 < k < 0$ 时，级数在 $(-1, 1]$ 上收敛；当 $k \le -1$ 时，级数仅在 $(-1, 1)$ 上收敛。
 
-在 $x = 1$ 处，级数给出 $\ln 2 = 1 - \tfrac12 + \tfrac13 - \cdots$ 并
-$\tfrac{\pi}{4} = 1 - \tfrac13 + \tfrac15 - \cdots$. **欧拉公式**（模块 15）：
+在 $x = 1$ 处，级数给出 $\ln 2 = 1 - \tfrac12 + \tfrac13 - \cdots$ 和
+$\tfrac{\pi}{4} = 1 - \tfrac13 + \tfrac15 - \cdots$。**欧拉公式**（模块 15）：
 $e^{i\theta} = \cos\theta + i\sin\theta$ 对于每个实数 $\theta$；特别是 $e^{i\pi} = -1$。
 
 ```check
@@ -1045,12 +1045,12 @@ $\vb{b} = \langle b_1, b_2, b_3\rangle$，$\vb{c} = \langle c_1, c_2, c_3\rangle
 | 量 | 公式 | 注释 |
 |---|---|---|
 | 长度 | ${\norm{\vb{a}} = \sqrt{a_1^2 + a_2^2 + a_3^2} = \sqrt{\vb{a}\cdot\vb{a}}}$ |  |
-| 数量积 | ${\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2 + a_3b_3 = \norm{\vb{a}}\norm{\vb{b}}\cos\theta}$ | 组件公式也适用于零向量。非零向量垂直当且仅当 ${\vb{a}\cdot\vb{b}=0}$ |
+| 数量积 | ${\vb{a}\cdot\vb{b} = a_1b_1 + a_2b_2 + a_3b_3 = \norm{\vb{a}}\norm{\vb{b}}\cos\theta}$ | 分量公式也适用于零向量。非零向量垂直当且仅当 ${\vb{a}\cdot\vb{b}=0}$ |
 | 投影 | ${\operatorname{proj}_{\vb{a}}\vb{b} = \dfrac{\vb{a}\cdot\vb{b}}{\norm{\vb{a}}^2}\,\vb{a}}$ | ${\vb{a} \ne \vb{0};}$ ${\vb{b} - \operatorname{proj}_{\vb{a}}\vb{b}}$ 垂直于 ${\vb{a}}$ |
-| 叉乘 | ${\vb{a}\times\vb{b} = \langle a_2b_3 - a_3b_2,\ a_3b_1 - a_1b_3,\ a_1b_2 - a_2b_1\rangle}$ | 垂直于 ${\vb{a}}$ 和 ${\vb{b}}$ （右手法则: ${\vb{i}\times\vb{j} = \vb{k}}$); ${\vb{b}\times\vb{a} = -\vb{a}\times\vb{b}}$ |
+| 叉乘 | ${\vb{a}\times\vb{b} = \langle a_2b_3 - a_3b_2,\ a_3b_1 - a_1b_3,\ a_1b_2 - a_2b_1\rangle}$ | 垂直于 ${\vb{a}}$ 和 ${\vb{b}}$ （右手法则：${\vb{i}\times\vb{j} = \vb{k}}$）；${\vb{b}\times\vb{a} = -\vb{a}\times\vb{b}}$ |
 | ${\vb{a}\times\vb{b}}$ 的长度 | ${\norm{\vb{a}\times\vb{b}} = \norm{\vb{a}}\norm{\vb{b}}\sin\theta}$ | 以 ${\vb{a}}$ 和 ${\vb{b}}$ 为边的平行四边形的面积 |
-| 混合积 | ${\vb{a}\cdot(\vb{b}\times\vb{c}) = \det\begin{pmatrix} a_1 & a_2 & a_3\\ b_1 & b_2 & b_3\\ c_1 & c_2 & c_3\end{pmatrix}}$ | 其绝对值是 ${\vb{a},}$ ${\vb{b},}$ ${\vb{c}}$ 上的盒子（平行六面体）的体积 |
-| 直线 | ${\vb{r}(t) = \vb{r}_0 + t\,\vb{v},}$ 是 ${x = x_0 + v_1t,}$ ${y = y_0 + v_2t,}$ ${z = z_0 + v_3t}$ | 经过 ${(x_0, y_0, z_0)}$ 且方向为 ${\vb{v} = \langle v_1, v_2, v_3\rangle \ne \vb{0}}$ |
+| 混合积 | ${\vb{a}\cdot(\vb{b}\times\vb{c}) = \det\begin{pmatrix} a_1 & a_2 & a_3\\ b_1 & b_2 & b_3\\ c_1 & c_2 & c_3\end{pmatrix}}$ | 其绝对值是 ${\vb{a},}$ ${\vb{b},}$ ${\vb{c}}$ 所张成的平行六面体的体积 |
+| 直线 | ${\vb{r}(t) = \vb{r}_0 + t\,\vb{v},}$ 即 ${x = x_0 + v_1t,}$ ${y = y_0 + v_2t,}$ ${z = z_0 + v_3t}$ | 经过 ${(x_0, y_0, z_0)}$ 且方向为 ${\vb{v} = \langle v_1, v_2, v_3\rangle \ne \vb{0}}$ |
 | 平面 | ${a(x - x_0) + b(y - y_0) + c(z - z_0) = 0}$ | 经过 ${(x_0, y_0, z_0)}$ 且法向量为 ${\vb{n} = \langle a, b, c\rangle \ne \vb{0}}$ |
 | 点到平面的距离 | ${D = \dfrac{\abs{ax_1 + by_1 + cz_1 + d}}{\sqrt{a^2 + b^2 + c^2}}}$ | 点 ${(x_1, y_1, z_1),}$ 平面 ${ax+by+cz+d=0}$ 且法向量 ${\langle a,b,c\rangle}$ 非零 |
 
@@ -1102,13 +1102,13 @@ same(Abs(1*1 + 2*2 + 2*3 - 2)/sqrt(1 + 4 + 4), 3)              # the point (1, 2
 | 方向导数 | ${D_{\vb{u}}f = \nabla f\cdot\vb{u}}$ | ${\vb{u}}$ 是单位向量 |
 | 最陡上升方向 | 当取 ${\nabla f}$ 的方向时，${D_{\vb{u}}f}$ 的最大值为 ${\norm{\nabla f}}$。${\nabla f}$ 垂直于等值线（或等值面） | ${\nabla f \ne \vb{0}}$，且附近一阶偏导数连续 |
 | 链式法则 | ${\dfrac{dz}{dt} = \dfrac{\partial z}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial z}{\partial y}\dfrac{dy}{dt}}$ | ${z = f(x, y),}$ ${x = x(t),}$ ${y = y(t)}$ |
-| 链式法则，两个参数 | ${\dfrac{\partial z}{\partial s} = \dfrac{\partial z}{\partial x}\dfrac{\partial x}{\partial s} + \dfrac{\partial z}{\partial y}\dfrac{\partial y}{\partial s},}$ 和 ${t}$ 的相同情况 | ${x = x(s, t),}$ ${y = y(s, t)}$ |
+| 链式法则，两个参数 | ${\dfrac{\partial z}{\partial s} = \dfrac{\partial z}{\partial x}\dfrac{\partial x}{\partial s} + \dfrac{\partial z}{\partial y}\dfrac{\partial y}{\partial s},}$ 对 ${t}$ 同理 | ${x = x(s, t),}$ ${y = y(s, t)}$ |
 | 切平面 | ${z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)}$ | ${z = f(x, y)}$ 在 ${(a, b)}$ 处的图像 |
 | 线性近似 | ${f(x, y) \approx f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)}$ | ${(x, y)}$ 在 ${(a, b)}$ 附近 |
 | 等值面的切平面 | ${\nabla F(P)\cdot\langle x - x_0,\ y - y_0,\ z - z_0\rangle = 0}$ | 过 ${P=(x_0,y_0,z_0)}$ 的等值面 ${F(x,y,z)=k}$，其中 ${F}$ 在附近具有连续的一阶偏导数，且 ${\nabla F(P)\ne\vb{0}}$ |
 
-混合偏导数不连续时，克莱罗定理可能失效。例如，对 $f(x, y) = \dfrac{xy(x^2 - y^2)}{x^2 + y^2}$，若
-$f(0, 0) = 0$ 在原点处的混合偏导数分别为 $f_{xy}(0, 0) = -1$ 和 $f_{yx}(0, 0) = 1$
+混合偏导数不连续时，克莱罗定理可能失效。例如，对 $f(x, y) = \dfrac{xy(x^2 - y^2)}{x^2 + y^2}$，补充定义
+$f(0, 0) = 0$，则在原点处的混合偏导数分别为 $f_{xy}(0, 0) = -1$ 和 $f_{yx}(0, 0) = 1$。
 
 ```check
 fxy = x**3*y**2 + sin(x*y) + exp(x - 2*y)
@@ -1151,7 +1151,7 @@ same_set(solve(nP.dot(Matrix([x - 1, y - 2, z - 3])), z), [3 + diff(zg, x).subs(
 $\nabla f = \vb{0}$，或有一个偏导数不存在。定义域内部的
 局部极大值和极小值只能出现在临界点。设 $(a,b)$ 是一个内部临界点，两个一阶偏导数都为零，二阶偏导数
 在其邻域内连续。记
-$$H = \begin{pmatrix} f_{xx} & f_{xy}\\ f_{yx} & f_{yy}\end{pmatrix}, \qquad D = \det H = f_{xx}f_{yy} - f_{xy}^2 \quad\text{at } (a, b).$$
+$$H = \begin{pmatrix} f_{xx} & f_{xy}\\ f_{yx} & f_{yy}\end{pmatrix}, \qquad D = \det H = f_{xx}f_{yy} - f_{xy}^2 \quad\text{在点} (a, b).$$
 
 | ${D}$ | ${f_{xx}(a, b)}$ | ${(a, b)}$ 是 |
 |---|---|---|
@@ -1160,11 +1160,11 @@ $$H = \begin{pmatrix} f_{xx} & f_{xy}\\ f_{yx} & f_{yy}\end{pmatrix}, \qquad D =
 | ${D < 0}$ |  | 鞍点 |
 | ${D = 0}$ |  | 无法用此判别法确定其类型 |
 
-**用拉格朗日乘数法。** 假设 $f$ 和约束函数有连续的一阶偏导数
-在一个受约束的极值点附近。在 $g=k$ 的一个正则点，且 $\nabla g\ne\vb{0}$，它必须满足
+**拉格朗日乘子法。** 假设目标函数 $f$ 和约束函数在条件极值点附近
+具有连续的一阶偏导数。对约束 $g=k$，若该点满足 $\nabla g\ne\vb{0}$，则有
 $\nabla f=\lambda\,\nabla g$。当有两个约束 $g=k$ 和 $h=c$ 且梯度线性无关时，
-它必须满足 $\nabla f=\lambda\,\nabla g+\mu\,\nabla h$。检查奇点和任何边界
-限制要另行检查。
+它必须满足 $\nabla f=\lambda\,\nabla g+\mu\,\nabla h$。奇点和受边界
+限制的点要另行检查。
 
 ```check
 O0 = {x: 0, y: 0}
@@ -1216,7 +1216,7 @@ same(solve(diff(2*s**2 + (1 - 2*s)**2, s), s), [Rational(1, 3)])   # along the l
   $$m = \iint_D \rho\,dA, \qquad \bar{x} = \frac{1}{m}\iint_D x\rho\,dA, \qquad \bar{y} = \frac{1}{m}\iint_D y\rho\,dA.$$
 - **高斯积分** 在半径为 $R$ 的圆盘上，二重积分 $e^{-(x^2+y^2)}$ 为
   $\pi(1-e^{-R^2})$，这是用极坐标计算得到的。当 $R\to\infty$ 时，比较圆盘和正方形，可得
-  $\int_{-\infty}^{\infty}e^{-x^2}\,dx=\sqrt{\pi}$ ([模块 19](module_19_ZH.html#gaussian)).
+  $\int_{-\infty}^{\infty}e^{-x^2}\,dx=\sqrt{\pi}$ （[模块 19](module_19_ZH.html#gaussian)）。
 
 ```check
 rs, rhos = symbols('r_s rho_s', nonnegative=True)
@@ -1248,17 +1248,17 @@ same(integrate(rs*cos(ths)*rs, (rs, 0, Rq), (ths, 0, pi))/mh, 0)
 ### 向量微积分 {#vector-calculus}
 
 [模块 20](module_20_ZH.html) 教授这些内容。$\vb{F} = \langle P, Q, R\rangle$ 是一个向量场，且
-$C$ 是参数 $a\le t\le b$ 下由 $\vb{r}(t)$ 描绘的有向光滑路径。对于分段光滑的路径，
+$C$ 是参数 $a\le t\le b$ 下由 $\vb{r}(t)$ 描绘的有向光滑路径。对于分片光滑的路径，
 将其各段的积分相加。
 
 | 要点 | 公式 | 适用条件 |
 |---|---|---|
-| 函数的线积分 | ${\displaystyle\int_C f\,ds = \int_a^b f\big(\vb{r}(t)\big)\,\norm{\vb{r}'(t)}\,dt}$ | ${f}$ 在 ${C}$ 上连续 |
-| 场的线积分（功） | ${\displaystyle\int_C \vb{F}\cdot d\vb{r} = \int_a^b \vb{F}\big(\vb{r}(t)\big)\cdot\vb{r}'(t)\,dt}$ | ${\vb{F}}$ 在 ${C}$ 上连续。路径反转会使积分取反 |
-| 线积分的基本定理 | ${\displaystyle\int_C \nabla f\cdot d\vb{r} = f\big(\vb{r}(b)\big) - f\big(\vb{r}(a)\big)}$ | ${f}$ 在 ${C}$ 的邻域内可微且梯度连续 |
+| 函数的曲线积分 | ${\displaystyle\int_C f\,ds = \int_a^b f\big(\vb{r}(t)\big)\,\norm{\vb{r}'(t)}\,dt}$ | ${f}$ 在 ${C}$ 上连续 |
+| 场的曲线积分（功） | ${\displaystyle\int_C \vb{F}\cdot d\vb{r} = \int_a^b \vb{F}\big(\vb{r}(t)\big)\cdot\vb{r}'(t)\,dt}$ | ${\vb{F}}$ 在 ${C}$ 上连续。路径反转会使积分取反 |
+| 曲线积分的基本定理 | ${\displaystyle\int_C \nabla f\cdot d\vb{r} = f\big(\vb{r}(b)\big) - f\big(\vb{r}(a)\big)}$ | ${f}$ 在 ${C}$ 的邻域内可微且梯度连续 |
 | 保守场 | 存在 ${f}$ 使 ${\langle P, Q\rangle = \nabla f}$，当且仅当 ${P_y = Q_x;}$；在空间中，${\vb{F} = \nabla f}$ 当且仅当 ${\operatorname{curl}\vb{F} = \vb{0}}$ | 开单连通区域（连通，且每条闭曲线都可在区域内连续收缩为一点）内的一阶偏导数连续 |
-| 旋度 | ${\operatorname{curl}\vb{F} = \nabla\times\vb{F} = \langle R_y - Q_z,\ P_z - R_x,\ Q_x - P_y\rangle}$ | 下标表示偏导数： ${R_y = \partial R/\partial y}$ |
-| 发散 | ${\operatorname{div}\vb{F} = \nabla\cdot\vb{F} = P_x + Q_y + R_z}$ |  |
+| 旋度 | ${\operatorname{curl}\vb{F} = \nabla\times\vb{F} = \langle R_y - Q_z,\ P_z - R_x,\ Q_x - P_y\rangle}$ | 下标表示偏导数：${R_y = \partial R/\partial y}$ |
+| 散度 | ${\operatorname{div}\vb{F} = \nabla\cdot\vb{F} = P_x + Q_y + R_z}$ |  |
 | 恒等式 | ${\operatorname{curl}(\nabla f) = \vb{0},}$ ${\ \operatorname{div}(\operatorname{curl}\vb{F}) = 0}$ | 连续二阶偏导数 |
 | 曲面积分 | ${\displaystyle\iint_S f\,dS = \iint_D f\big(\vb{r}(u, v)\big)\,\norm{\vb{r}_u\times\vb{r}_v}\,du\,dv}$ | ${f}$ 在 ${S}$ 上连续，具有一个光滑参数化，覆盖 ${S}$ 一次，除了可能的边界重复 |
 | 通量 | ${\displaystyle\iint_S \vb{F}\cdot d\vb{S} = \iint_D \vb{F}\big(\vb{r}(u, v)\big)\cdot(\vb{r}_u\times\vb{r}_v)\,du\,dv}$ | 相同的参数化，其中 ${\vb{F}}$ 连续且 ${\vb{r}_u\times\vb{r}_v}$ 指向 ${S}$ 所选的一侧 |
@@ -1266,16 +1266,16 @@ $C$ 是参数 $a\le t\le b$ 下由 $\vb{r}(t)$ 描绘的有向光滑路径。对
 单连通性使这个导数判别法成为充分条件。即使在有孔的区域上，
 只要存在势函数，向量场仍为保守场。作为该判别法无法推出势函数存在的例子，向量场 $\vb{F} = \dfrac{\langle -y, x\rangle}{x^2 + y^2}$
 在原点之外满足 $\partial P/\partial y = \partial Q/\partial x$，但它沿单位圆逆时针一周的
-线积分为 $2\pi$，故在挖去原点的平面上并非保守场。
+曲线积分为 $2\pi$，故在挖去原点的平面上并非保守场。
 
 | 定理 | 公式 | 适用条件 |
 |---|---|---|
-| 格林定理 | ${\displaystyle\oint_C P\,dx + Q\,dy = \iint_D \Big(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\Big)\,dA}$ | ${C}$ 一条按逆时针方向绘制的分段光滑简单闭合曲线，包围 ${D;}$ ${P,}$ ${Q}$，在包含 ${D}$ 的开区域上，其一阶偏导数连续 |
-| 格林定理计算面积 | ${A = \dfrac12\displaystyle\oint_C x\,dy - y\,dx}$ | 与 ${C}$ 和 ${D}$ 相同 |
-| 斯托克斯定理 | ${\displaystyle\oint_C \vb{F}\cdot d\vb{r} = \iint_S \operatorname{curl}\vb{F}\cdot d\vb{S}}$ | ${S}$ 紧致、有定向且分段光滑，具有分段光滑简单闭合边界 ${C}$，由 ${S}$ 定向。场在 ${S}$ 的邻域内一阶偏导数连续 |
-| 散度定理 | ${\displaystyle\iint_S \vb{F}\cdot d\vb{S} = \iiint_E \operatorname{div}\vb{F}\,dV}$ | ${S}$ 是一个有界实体 ${E}$ 的向外定向的分段光滑边界。场在 ${E}$ 的邻域内一阶偏导数连续 |
+| 格林定理 | ${\displaystyle\oint_C P\,dx + Q\,dy = \iint_D \Big(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\Big)\,dA}$ | ${C}$ 一条按逆时针方向绘制的分片光滑简单闭合曲线，包围 ${D;}$ ${P,}$ ${Q}$，在包含 ${D}$ 的开区域上，其一阶偏导数连续 |
+| 格林定理计算面积 | ${A = \dfrac12\displaystyle\oint_C x\,dy - y\,dx}$ | 对 ${C}$ 和 ${D}$ 的要求同上 |
+| 斯托克斯定理 | ${\displaystyle\oint_C \vb{F}\cdot d\vb{r} = \iint_S \operatorname{curl}\vb{F}\cdot d\vb{S}}$ | ${S}$ 紧致、有定向且分片光滑，具有分片光滑简单闭合边界 ${C}$，由 ${S}$ 定向。场在 ${S}$ 的邻域内一阶偏导数连续 |
+| 散度定理 | ${\displaystyle\iint_S \vb{F}\cdot d\vb{S} = \iiint_E \operatorname{div}\vb{F}\,dV}$ | ${S}$ 是一个有界实体 ${E}$ 的向外定向的分片光滑边界。场在 ${E}$ 的邻域内一阶偏导数连续 |
 
-五个基本定理（微积分基本定理、线积分基本定理、格林定理、斯托克斯定理和散度
+五个基本定理（微积分基本定理、曲线积分基本定理、格林定理、斯托克斯定理和散度
 定理）结构相同：在区域上对导数积分，得到对应的边界表达式。边界可以是区间或曲线的两个端点、曲面的边缘，或
 立体区域的表面。
 
@@ -1335,27 +1335,27 @@ same(flux_d, vol_d); same(vol_d, Rational(12, 5)*pi)
 ## SymPy 命令 {#sympy}
 
 下表列出本系列「动手计算」栏在执行 `import sympy as sp` 后使用的命令。
-模块一列指向相应的讲解和例题。
+“模块”一列指向相应的讲解和例题。
 
 | 命令 | 它的作用 | 模块 |
 |---|---|---|
-| `sp.symbols('x n')` | 创建符号：`x, n = sp.symbols('x n')`; `positive=True` 添加一个假设 | [1](module_01_ZH.html), [6](module_06_ZH.html) |
+| `sp.symbols('x n')` | 创建符号：`x, n = sp.symbols('x n')`；`positive=True` 添加一个假设 | [1](module_01_ZH.html)，[6](module_06_ZH.html) |
 | `f.subs(x, 2)` | 在 `f` 中用 ${2}$ 替换 ${x}$ | [1](module_01_ZH.html) |
 | `sp.expand(f)` | 展开乘积和幂 | [1](module_01_ZH.html) |
 | `sp.factor(f)` | 因式分解 | [1](module_01_ZH.html) |
 | `sp.simplify(f)` | 简化 | [1](module_01_ZH.html) |
 | `sp.N(f, 10)` | `f` 在 10 位有效数字精度下的数值近似 | [1](module_01_ZH.html) |
 | `sp.lambdify(x, f)` | 将 `f` 转换为可调用的函数以进行数值评估 | [1](module_01_ZH.html) |
-| `sp.log(x)` | ${\ln x,}$ 保持原样 `math.log(x)`; `sp.log(x, 10)` 是 ${\log_{10} x}$ | [1](module_01_ZH.html) |
+| `sp.log(x)` | ${\ln x,}$ 与 `math.log(x)` 相同；`sp.log(x, 10)` 是 ${\log_{10} x}$ | [1](module_01_ZH.html) |
 | `sp.limit(f, x, a, '+-')` | 当 ${x \to a;}$ 时的极限。省略 `'+-'` 时，SymPy 默认取右极限（`'+'`）；`'-'` 表示取左极限 | [2](module_02_ZH.html) |
-| `sp.oo` | ${\infty,}$ 如 `sp.limit(f, x, sp.oo)` 所示 | [2](module_02_ZH.html), [3](module_03_ZH.html) |
+| `sp.oo` | ${\infty,}$ 如 `sp.limit(f, x, sp.oo)` 所示 | [2](module_02_ZH.html)，[3](module_03_ZH.html) |
 | `sp.diff(f, x)` | 导数；`sp.diff(f, x, 2)` 是二阶导数 | [4](module_04_ZH.html) |
-| `sp.solve(f, x)` | 试图解 ${f=0}$ 对于 `x`。当它解一个方程对于一个符号时，它返回一个列表 | [8](module_08_ZH.html) |
-| `sp.summation(a, (n, 1, N))` | 求和 ${\sum_{n=1}^{N} a;}$；${N}$ 可以是 `sp.oo` | [9](module_09_ZH.html), [14](module_14_ZH.html) |
+| `sp.solve(f, x)` | 尝试解方程 ${f=0}$，求出 `x`。解单个方程、求一个未知量时，返回解的列表 | [8](module_08_ZH.html) |
+| `sp.summation(a, (n, 1, N))` | 求和 ${\sum_{n=1}^{N} a;}$；${N}$ 可以是 `sp.oo` | [9](module_09_ZH.html)，[14](module_14_ZH.html) |
 | `sp.integrate(f, x)` | 试图找到一个原函数，不带 ${+\,C}$ | [10](module_10_ZH.html) |
 | `sp.integrate(f, (x, a, b))` | 试图计算定积分 ${\int_a^b f\,dx}$ | [10](module_10_ZH.html) |
 | `sp.dsolve(eq, y(x))` | 试图解微分方程；首先 `y = sp.Function('y')` | [13](module_13_ZH.html) |
-| `sp.series(f, x, a, n)` | 在 ${a}$ 附近展开到 ${n}$ 阶，通常带有 ${O\big((x-a)^n\big)}$ 余项。泰勒展开是普通非负整数幂的情况 | [15](module_15_ZH.html) |
+| `sp.series(f, x, a, n)` | 在 ${a}$ 附近展开，在 ${n}$ 次幂之前截断，通常带有 ${O\big((x-a)^n\big)}$ 余项。泰勒展开是普通非负整数幂的情况 | [15](module_15_ZH.html) |
 
 ::: compute 一段程序中的 11 个命令
 

@@ -18,11 +18,11 @@ lead: 借助下列定义区分数据、目标、规则以及规则提供的保�
 ## 准则与精度 {#estimation}
 
 - **[风险](module_04_ZH.html#loss) · Risk**　固定参数处按重复抽样计算的规则期望损失。
-- **[一致最小方差无偏估计量](module_04_ZH.html#improve) · UMVU estimator**　在每个参数处对所有无偏竞争者方差均达到最小的无偏估计量。
+- **[一致最小方差无偏估计量](module_04_ZH.html#improve) · UMVU estimator**　在每个参数值处，方差都不超过任何其他无偏估计量的无偏估计量。
 - **[贝叶斯规则](module_04_ZH.html#minimax) · Bayes rule**　在给定先验和损失下最小化先验平均风险的规则。
 - **[极小极大规则](module_04_ZH.html#minimax) · Minimax rule**　在参数空间上最小化风险上确界的规则。
 - **[得分](module_05_ZH.html#score) · Score**　对数似然对参数的导数或梯度。
-- **[费舍尔信息量](module_05_ZH.html#score) · Fisher information**　得分与自身外积的期望，在正则模型中等于得分的协方差矩阵。
+- **[费舍尔信息量](module_05_ZH.html#score) · Fisher information**　得分列向量与其转置相乘所得矩阵的期望，在正则模型中等于得分的协方差矩阵。
 - **[干扰参数](module_05_ZH.html#vector) · Nuisance parameter**　模型中需要、但并非当前目标的未知参数。
 - **[相合性](module_06_ZH.html#consistency) · Consistency**　样本量增长时估计量依概率收敛到目标。
 - **[德尔塔方法](module_06_ZH.html#consequences) · Delta method**　通过一阶近似将极限分布传递到可微变换后的方法。

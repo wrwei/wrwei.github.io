@@ -18,4 +18,4 @@ lead: 学习微积分前，先掌握代数、图像与三角函数。求两个�
 
 每课有三道附解答的练习、一次自测和一个 Python 示例。[示例脚本](precalculus-code.zip)只需要标准库。学习时可随时查阅[公式表](formulas_ZH.html)、[术语表](glossary_ZH.html)和[常见错误](mistakes_ZH.html)。
 
-开始学习[微积分](../calculus/index_ZH.html)之前，试着解释为什么图像在一个空点附近的高度可以预测、弧度如何把运动与正弦联系起来，以及为什么有限和能任意接近某个长度。[数学推理与证明](../mathematical-proof/index_ZH.html)帮助你把这些解释转变为严谨的论证。
+开始学习[微积分](../calculus/index_ZH.html)之前，试着解释为什么图像在一个空心点附近的高度可以预测、弧度如何把运动与正弦联系起来，以及为什么有限和能任意接近某个长度。[数学推理与证明](../mathematical-proof/index_ZH.html)帮助你把这些解释转变为严谨的论证。

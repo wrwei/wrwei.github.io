@@ -3,9 +3,9 @@
   "hours": 6,
   "title": {"en": "Optional algebra refresher", "zh": "可选代数复习"},
   "lead": {"en": "Rebuild the arithmetic and algebra used throughout the series: fractions, signs, equations, powers, and graphs. Work through the examples until you can explain the operations.", "zh": "复习贯穿本系列的算术与代数：分数、符号、方程、乘方与图像。通过例题练习，直到能解释每一步操作。"},
-  "prerequisites": {"en": "Whole-number arithmetic. Use the entry diagnostic to choose the sections you need; this refresher is optional.", "zh": "需要整值数算术。利用入门诊断选择所需内容；本复习为可选。"},
-  "outcomes": {"en": ["Calculate with fractions, signs, and scientific notation.", "Rearrange equations and inequalities while preserving their solutions.", "Expand and factor simple polynomials.", "Use powers, logarithms, coordinates, and slopes with their conditions."], "zh": ["进行分数、符号与科学计数法计算。", "保持解集不变地整理方程与不等式。", "展开并分解简单多项式。", "明确条件地使用乘方、对数、坐标与斜率。"]},
-  "planLead": {"en": "Four optional sessions of 90 minutes including handwritten practice. Skip sections only after explaining their checks. Python orientation is a separate one-hour resource.", "zh": "四个可选时段，每个 90 分钟，包含书面练习。只有能解释理解检查时才跳过对应内容。Python 入门另计一小时。"},
+  "prerequisites": {"en": "Whole-number arithmetic. Use the entry diagnostic to choose the sections you need; this refresher is optional.", "zh": "只需掌握非负整数的基本运算。可根据入门诊断的结果选择复习章节。本模块为选修。"},
+  "outcomes": {"en": ["Calculate with fractions, signs, and scientific notation.", "Rearrange equations and inequalities while preserving their solutions.", "Expand and factor simple polynomials.", "Use powers, logarithms, coordinates, and slopes with their conditions."], "zh": ["进行分数、符号与科学计数法计算。", "在不改变解集的前提下变形方程与不等式。", "展开并分解简单多项式。", "说明乘方、对数、坐标和斜率的适用条件并正确使用它们。"]},
+  "planLead": {"en": "Four optional sessions of 90 minutes including handwritten practice. Skip sections only after explaining their checks. Python orientation is a separate one-hour resource.", "zh": "本模块分为四个可选的学习时段，每段 90 分钟，包含书面练习。只有能解释自测题答案时，才建议跳过相应章节。Python 入门另需一小时。"},
   "labs": [],
   "sessions": [
     {"minutes": 90, "title": {"en": "Fractions, signs, and proportions", "zh": "分数、符号与比例"}, "activities": [
@@ -25,8 +25,8 @@
     ]},
     {"minutes": 90, "title": {"en": "Graphs, faults, and readiness", "zh": "图像、错误与准备检查"}, "activities": [
       {"minutes": 30, "anchor": "s6", "kind": "read", "text": {"en": "Read coordinates and slopes; draw the examples.", "zh": "阅读坐标与斜率，画出例子。"}},
-      {"minutes": 45, "anchor": "practice", "kind": "exercises", "text": {"en": "Finish the graph tasks and repair invalid manipulations.", "zh": "完成图像题并修复无效变换。"}},
-      {"minutes": 15, "anchor": "ready", "kind": "review", "text": {"en": "Repeat the first five diagnostic tasks without guessing.", "zh": "不猜测地重做前五项诊断题。"}}
+      {"minutes": 45, "anchor": "practice", "kind": "exercises", "text": {"en": "Finish the graph tasks and repair invalid manipulations.", "zh": "完成图像题并纠正错误的变形步骤。"}},
+      {"minutes": 15, "anchor": "ready", "kind": "review", "text": {"en": "Repeat the first five diagnostic tasks without guessing.", "zh": "重新解答前五道诊断题，写出推理过程，避免猜答案。"}}
     ]}
   ]
 }

@@ -10,7 +10,7 @@ $$
 (A_hx)_i=\frac{2x_i-x_{i-1}-x_{i+1}}{h^2},\qquad
 x^\mathsf T A_hx=\sum_{i=0}^{n}\frac{(x_{i+1}-x_i)^2}{h^2}.
 $$
-对 $A_hU=f_h$ 及残差 $r=f_h-A_h\widehat U$，[离散极小值原理](module_01_ZH.html#bound)给出 $\norm{U-\widehat U}_\infty\le\norm r_\infty/8$。若测量误差 $E(h)$ 存在非零幂次首项，则观测阶为
+对 $A_hU=f_h$ 及残差 $r=f_h-A_h\widehat U$，[离散极小值原理](module_01_ZH.html#bound)给出 $\norm{U-\widehat U}_\infty\le\norm r_\infty/8$。若测得的误差 $E(h)$ 的首项是步长的幂且系数非零，则观测阶为
 $$
 p_{\rm obs}=\log_2\!\left(\frac{E(h)}{E(h/2)}\right).
 $$

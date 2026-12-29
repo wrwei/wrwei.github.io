@@ -8,18 +8,18 @@ goals:
   - 从值表或图像估计极限，并识别极限不存在的三种情况
   - 找出单侧极限，并利用它们判断极限是否存在
   - 使用极限法则、直接代入、因式分解、有理化和合并分数来计算极限
-  - 使用夹逼定理，并证明当θ趋近于0时，sin θ/θ趋近于1
-  - 陈述极限的ε–δ定义，并使用它来证明一次函数和二次函数的极限
-  - 解释浮点运算中的取消误差，并使用SymPy计算极限
+  - 使用夹逼定理，并证明当 $\theta$ 趋近于 0 时，$\sin\theta/\theta$ 趋近于 1
+  - 陈述极限的 ε–δ 定义，并使用它来证明一次函数和二次函数的极限
+  - 解释浮点运算中的相消误差，并使用 SymPy 计算极限
 ---
 
 ## 极限的概念 {#idea}
 
-第1模块以一个下落的球结束。在 $t$ 秒后，它下落了 $s(t) = 4.9t^2$ 米，且在时间 $t = 1$ 和 $t = 1 + h$ 之间的平均速度是差商
+模块 1 的最后一个例子是小球下落。在 $t$ 秒后，它下落了 $s(t) = 4.9t^2$ 米，且在时间 $t = 1$ 和 $t = 1 + h$ 之间的平均速度是差商
 
 $$\frac{s(1 + h) - s(1)}{h} = 9.8 + 4.9h \qquad (h \ne 0).$$
 
-当 $h$ 从两侧趋近于 0 时，这些平均速度趋于 9.8 m/s，这是球在时刻 $t = 1$ 的瞬时速度（[第1.6节](module_01_ZH.html#shrinking)）。有两点值得注意。你不能将 $h = 0$ 带入：商将变为 $0/0$，这没有意义。而且 9.8 并不是平均速度之一，因为 $9.8 + 4.9h = 9.8$ 仅当 $h = 0$ 时成立。这个数是平均速度趋近的数。这样的数是一个 **极限**，整个微积分都建立在这个概念之上。
+当 $h$ 从两侧趋近于 0 时，这些平均速度趋于 9.8 m/s，这是球在时刻 $t = 1$ 的瞬时速度（[第 1.6 节](module_01_ZH.html#shrinking)）。有两点值得注意。你不能将 $h = 0$ 代入：商将变为 $0/0$，这没有意义。而且 9.8 并不是平均速度之一，因为 $9.8 + 4.9h = 9.8$ 仅当 $h = 0$ 时成立。这个数是平均速度趋近的数。这样的数是一个 **极限**，整个微积分都建立在这个概念之上。
 
 ```check
 s49 = Rational(49, 10)*t**2
@@ -30,11 +30,11 @@ holds(dq.subs(h, 0) is S.NaN)
 limit_is(dq, h, 0, Rational(98, 10))
 ```
 
-这里是没有物理的情境。函数
+再看一个不涉及物理的例子。函数
 
 $$f(x) = \frac{x^2 - 1}{x - 1}$$
 
-在 $x = 1$ 处未定义，那里它给出 $0/0$。在接近 1 的地方它是有定义的，其值的表格显示了它在那里行为：
+在 $x = 1$ 处未定义，那里它给出 $0/0$。但在 1 附近的其他点，它都有定义。下表给出一些函数值：
 
 ```valuetable
 x = 0.9, 0.99, 0.999, 0.9999, 1.0001, 1.001, 1.01, 1.1
@@ -55,7 +55,7 @@ $x$ 越接近 1（从任一侧），则 $f(x)$ 越接近 2。代数解释了这�
 
 $$f(x) = \frac{(x - 1)(x + 1)}{x - 1} = x + 1 \qquad (x \ne 1).$$
 
-因此，$f$ 的图像是一条 $y = x + 1$ 的直线，但缺少一个点，在 $(1, 2)$ 处有一个空洞，就像 [例 1.5](module_01_ZH.html#rational) (图 2.1, left) 中的有理函数。当 $x$ 接近 1 时，$f(x) = x + 1$ 接近 2。
+因此，$f$ 的图像是一条 $y = x + 1$ 的直线，但缺少一个点，在 $(1, 2)$ 处有一个空洞，就像 [例 1.5](module_01_ZH.html#rational) 中的有理函数（图 2.1 左图）。当 $x$ 接近 1 时，$f(x) = x + 1$ 接近 2。
 
 ```check
 f21 = (x**2 - 1)/(x - 1)
@@ -74,16 +74,16 @@ $\lim_{x\to a} f(x) = L$ 读作「x 趋近 a 时，f(x) 的极限为 L」。也�
 
 $$\begin{aligned} \lim_{x\to 1}\frac{x^2 - 1}{x - 1} &= 2, \\ \lim_{h\to 0}\frac{s(1 + h) - s(1)}{h} &= 9.8. \end{aligned}$$
 
-变量的名称并不重要：在第二个极限中$h$起$x$的作用，0起$a$的作用。
+变量的名称并不重要：在第二个极限中 $h$ 起 $x$ 的作用，0 起 $a$ 的作用。
 
-定义2.1是不正式的：“任意接近”和“足够接近”尚未精确。第2.7节将它们转化为数值，并用这些数值进行证明。在那之前，表格、图像和代数将足够使用。
+定义 2.1 是非形式化的：“任意接近”和“足够接近”尚未精确。第 2.7 节将它们转化为数值，并用这些数值进行证明。在那之前，表格、图像和代数就够用了。
 
 ::: keyidea
-一个极限描述的是$f(x)$在$x$趋近于$a$时的行为，而不是在$a$处发生的事情。值$f(a)$可能是未定义的、等于极限的或与极限不同的，而这三种情况下极限都是相同的（图2.1）。
+一个极限描述的是 $f(x)$ 在 $x$ 趋近于 $a$ 时的行为，而不是在 $a$ 处发生的事情。值 $f(a)$ 可能是未定义的、等于极限的或与极限不同的，而这三种情况下极限都是相同的（图 2.1）。
 :::
 
 ::: figure id=fig-02-1
-三个函数在 $x = 1$ 处有相同的极限；左图：$f(x) = \dfrac{x^2 - 1}{x - 1}$ 在 1 处未定义；当 $x$ 从两侧趋近于 1（$x$ 轴上的橙色箭头），$f(x)$ 趋近于 2（$y$ 轴旁的橙色箭头）。中间：$g(x) = x + 1$，带有 $g(1) = 2$。右图：$h(x) = x + 1$ 对于 $x \ne 1$，以及 $h(1) = 1$。远离 $x = 1$ 时，三个图像都是同一条直线，因此在 1 处所有三个极限都是 2。
+三个函数在 $x = 1$ 处有相同的极限；左图：$f(x) = \dfrac{x^2 - 1}{x - 1}$ 在 1 处未定义；当 $x$ 从两侧趋近于 1（$x$ 轴上的橙色箭头），$f(x)$ 趋近于 2（$y$ 轴旁的橙色箭头）。中图：$g(x) = x + 1$，其中 $g(1) = 2$。右图：当 $x \ne 1$ 时，$h(x) = x + 1$，另有 $h(1) = 1$。除了 $x = 1$ 这一点外，三个图像都是同一条直线，因此在 1 处所有三个极限都是 2。
 :::
 
 ::: example 从表格估计极限
@@ -112,7 +112,7 @@ $$\frac{\sin(-x)}{-x} = \frac{-\sin x}{-x} = \frac{\sin x}{x}.$$
 
 $$\lim_{x\to 0}\frac{\sin x}{x} = 1.$$
 
-一张表格建议了一个极限，但并不能证明它。第 2.6 节证明了这个极限，它是微积分中最重要的极限之一。
+表格可以帮我们猜测极限，却不能证明它。第 2.6 节证明了这个极限，它是微积分中最重要的极限之一。
 
 ```check
 steps(sin(-x)/(-x), -sin(x)/(-x), sin(x)/x)
@@ -121,7 +121,7 @@ limit_is(sin(x)/x, x, 0, 1)
 :::
 
 ::: pitfall
-一张表格显示有限个值，这些值可能会产生误导。尝试 $f(x) = \sin(\pi/x)$ 在 $x = 0.1$，0.01 和 0.001 处：这些值分别是 $\sin(10\pi)$，$\sin(100\pi)$ 和 $\sin(1000\pi)$，全部精确为 0，因此表格暗示极限为 0，如 $x \to 0$ 所示。但在 $x = \tfrac{2}{21} \approx 0.095$ 处的值是 $\sin\tfrac{21\pi}{2} = 1$，在 $x = \tfrac{2}{201} \approx 0.00995$ 处的值又回到 $\sin\tfrac{201\pi}{2} = 1$。无论你如何接近 0，都存在使得 $f(x) = 0$ 的点和使得 $f(x) = 1$ 的点，因此极限不存在，原因如 例 2.3 所述，对于 $\sin(1/x)$。用表格来猜测；用代数或证明来确保正确。
+表格只能显示有限个值，有时会误导我们。试算 $f(x) = \sin(\pi/x)$ 在 $x = 0.1$、0.01 和 0.001 处的值，分别得到 $\sin(10\pi)$、$\sin(100\pi)$ 和 $\sin(1000\pi)$，恰好都等于 0。这容易让人误以为 $x \to 0$ 时极限为 0。但在 $x = \tfrac{2}{21} \approx 0.095$ 处，函数值为 $\sin\tfrac{21\pi}{2} = 1$，在 $x = \tfrac{2}{201} \approx 0.00995$ 处也有 $\sin\tfrac{201\pi}{2} = 1$。无论离 0 多近，都有点使 $f(x) = 0$，也有点使 $f(x) = 1$。因此极限不存在，理由与例 2.3 中的 $\sin(1/x)$ 相同。表格用于猜测，结论还需代数推导或证明来确认。
 
 ```check
 fpi = sin(pi/x)
@@ -136,7 +136,7 @@ same(fpi.subs(x, Rational(2, 201)), 1); same(sin(201*pi/2), 1); rounds(Rational(
 
 模块 1 绘制了分段函数
 
-$$f(x) = \begin{cases} x^2 & \text{if } x < 1, \\ 3 - x & \text{if } x \ge 1, \end{cases}$$
+$$f(x) = \begin{cases} x^2 & \text{若} x < 1, \\ 3 - x & \text{若} x \ge 1, \end{cases}$$
 
 其图像在 $x = 1$（[例 1.3](module_01_ZH.html#piecewise)）处跳跃。在 1 附近，其值为
 
@@ -156,14 +156,14 @@ x | f(x)
 在 1 的左侧，$f(x) = x^2$ 接近 1；在 1 的右侧，$f(x) = 3 - x$ 接近 2。没有一个数是从两侧同时接近的，因此 $\lim_{x\to1} f(x)$ 不存在。但是每个单独的一侧都有一个极限。
 
 ::: definition 单侧极限
-设 $f$ 在一个开区间 $(c, a)$ 上定义，该区间在 $a$ 处结束。如果通过取 $x$ 足够接近 $a$ 且满足 $x < a$，可以使 $f(x)$ 任意接近一个数 $L$，那么 $L$ 是 **左侧极限**（或 **左极限**）$f$ 在 $a$ 处的值，记作
+设 $f$ 在一个开区间 $(c, a)$ 上定义，该区间在 $a$ 处结束。如果通过取 $x$ 足够接近 $a$ 且满足 $x < a$，可以使 $f(x)$ 任意接近一个数 $L$，那么 $L$ 是 $f$ 在 $a$ 处的**左极限**（也称**左侧极限**），记作
 
 $$\lim_{x\to a^-} f(x) = L.$$
 
 **右极限**（或称**右侧极限**）$\lim_{x\to a^+} f(x) = L$ 的定义类似，其中 $f$ 在区间 $(a, d)$ 上有定义，且 $x > a$。
 :::
 
-将 $x \to a^-$ 读作 "x 从左侧趋近于 a"，通过小于 $a$ 的值；将 $x \to a^+$ 读作 "x 从右侧趋近于 a"。对于上面的分段函数，
+将 $x \to a^-$ 读作“x 从左侧趋近于 a”，通过小于 $a$ 的值；将 $x \to a^+$ 读作“x 从右侧趋近于 a”。对于上面的分段函数，
 
 $$\lim_{x\to 1^-} f(x) = 1, \quad \lim_{x\to 1^+} f(x) = 2, \quad f(1) = 2.$$
 
@@ -178,7 +178,7 @@ same(fpw.subs(x, 1), 2)
 定义 2.1 中的双侧极限要求同时在两侧接近，因此它存在的条件是单侧极限存在且一致：
 
 ::: keyidea
-$\lim_{x\to a} f(x) = L$ 恰当当 $\lim_{x\to a^-} f(x) = L$ 且 $\lim_{x\to a^+} f(x) = L$。如果单侧极限不同，或者其中一个不存在，则 $\lim_{x\to a} f(x)$ 不存在。（定理 2.7 从精确定义中证明了这一点。）
+$\lim_{x\to a} f(x) = L$ 当且仅当 $\lim_{x\to a^-} f(x) = L$ 且 $\lim_{x\to a^+} f(x) = L$。如果单侧极限不同，或者其中一个不存在，则 $\lim_{x\to a} f(x)$ 不存在。（定理 2.7 从精确定义中证明了这一点。）
 :::
 
 ::: example 在 0 处有跳跃
@@ -186,9 +186,9 @@ $\lim_{x\to a} f(x) = L$ 恰当当 $\lim_{x\to a^-} f(x) = L$ 且 $\lim_{x\to a^
 
 $f$ 在每个 $x \ne 0$ 都有定义。对于 $x > 0$，$\abs{x} = x$，因此 $f(x) = x/x = 1$；对于 $x < 0$，$\abs{x} = -x$，因此 $f(x) = -x/x = -1$。每个部分都是常数，因此
 
-$$\lim_{x\to0^-}\frac{\abs{x}}{x} = -1 \quad\text{and}\quad \lim_{x\to0^+}\frac{\abs{x}}{x} = 1.$$
+$$\lim_{x\to0^-}\frac{\abs{x}}{x} = -1 \quad\text{且}\quad \lim_{x\to0^+}\frac{\abs{x}}{x} = 1.$$
 
-单侧极限不同，因此 $\lim_{x\to0} \abs{x}/x$ 不存在。图（图 2.2，左）由两条水平射线组成，在 $x = 0$ 处有一个 2 的跳跃。
+单侧极限不同，因此 $\lim_{x\to0} \abs{x}/x$ 不存在。其图像（图 2.2 左图）由两条水平射线组成，在 $x = 0$ 处的跳跃幅度为 2。
 
 ```check
 xpos = symbols('x', positive=True); xneg = symbols('x', negative=True)
@@ -211,15 +211,15 @@ same(ustep.subs(t, -hp), 0); same(ustep.subs(t, hp), 1)
 
 ## 不存在的极限 {#no-limit}
 
-极限可能以三种方式不存在。图 2.2 展示了其中一种情况。
+极限可能以三种方式不存在。图 2.2 各给出了一个例子。
 
 ::: figure id=fig-02-2
-极限不存在的三种方式，全部在 $x = 0$ 处。左侧，跳跃：$\abs{x}/x$ 在 0 的左侧为 $-1$，右侧为 1。中间，无穷大：$1/x^2$ 超过每一个界限。右侧，震荡：$\sin(1/x)$ 在 $-1$ 和 1 之间摆动，且随着 $x$ 接近 0 越来越快；在接近 0 处，摆动过于密集以至于无法绘制，图像看起来像一条实线带。
+极限不存在的三种方式，全部在 $x = 0$ 处。左侧，跳跃：$\abs{x}/x$ 在 0 的左侧为 $-1$，右侧为 1。中间，无穷大：$1/x^2$ 超过每一个界限。右侧，振荡：$\sin(1/x)$ 在 $-1$ 和 1 之间摆动，且随着 $x$ 接近 0 越来越快；在接近 0 处，摆动过于密集以至于无法绘制，图像看起来像一条实线带。
 :::
 
 **跳变。** 单侧极限存在但不同，如 $\abs{x}/x$ 在 0 处（例 2.2）。
 
-**爆炸。** 当 $x$ 接近 0 时，$1/x^2$ 的值超过任意界限：
+**无界增长。** 当 $x$ 接近 0 时，$1/x^2$ 的值超过任意界限：
 
 ```valuetable
 x = 1, 0.1, 0.01, 0.001
@@ -232,7 +232,7 @@ x | \dfrac{1}{x^2}
 0.001 | 1\times10^{6}
 ```
 
-且 $-x$ 给出的值与 $x$ 相同。无论你命名哪个数 $L$，$1/x^2 > \abs{L} + 1$ 对于每一个 $x \ne 0$ 满足 $x^2 < 1/(\abs{L} + 1)$，因此接近 0 时，$1/x^2$ 的值与 $L$ 的距离超过 1。没有数是极限。模块 3 通过写 $\lim_{x\to0} 1/x^2 = \infty$ 来描述这种行为，即 **无限极限**；但 $\infty$ 不是一个数，在定义 2.1 的意义上极限不存在。
+而 $-x$ 和 $x$ 给出的值相同。任取一个数 $L$，只要 $x \ne 0$ 且 $x^2 < 1/(\abs{L} + 1)$，就有 $1/x^2 > \abs{L} + 1$。因此，当自变量充分接近 0 而不等于 0 时，$1/x^2$ 与 $L$ 的距离大于 1。没有哪个实数可以作为极限。模块 3 用 $\lim_{x\to0} 1/x^2 = \infty$ 表示这种情形，称为**无穷极限**。但 $\infty$ 不是实数，按定义 2.1，极限不存在。
 
 ```check
 same((1/x**2).subs(x, -x), 1/x**2)
@@ -246,15 +246,15 @@ for Lv_ in (-3, 0, Rational(5, 2), 100):
 ::: example 振荡
 证明 $\lim_{x\to0}\sin(1/x)$ 不存在。
 
-$\sin u = 1$ 当 $u = \tfrac{\pi}{2}, \tfrac{5\pi}{2}, \tfrac{9\pi}{2}, \dots$，且 $\sin u = -1$ 当 $u = \tfrac{3\pi}{2}, \tfrac{7\pi}{2}, \tfrac{11\pi}{2}, \dots$。取 $u = 1/x$，即 $x = 1/u$，得到越来越接近 0 的点，其中 $\sin(1/x)$ 是 1，而 $-1$ 依次：
+当 $u = \tfrac{\pi}{2}, \tfrac{5\pi}{2}, \tfrac{9\pi}{2}, \dots$ 时，$\sin u = 1$，当 $u = \tfrac{3\pi}{2}, \tfrac{7\pi}{2}, \tfrac{11\pi}{2}, \dots$ 时，$\sin u = -1$。令 $u = 1/x$，即 $x = 1/u$，就得到一列越来越接近 0 的点。在这些点上，$\sin(1/x)$ 交替取值 1 和 $-1$：
 
 ```valuetable
 x = 2/pi, 2/(3*pi), 2/(5*pi), 2/(7*pi), 2/(9*pi), 2/(11*pi)
-$x\ (\text{decimal})$ = x
+$x\ (\text{小数})$ = x
 $\sin(1/x)$ = sin(1/x)
 digits = 4
 ---
-x | x\ (\text{decimal}) | \sin(1/x)
+x | x\ (\text{小数}) | \sin(1/x)
 \frac{2}{\pi} | 0.6366 | 1
 \frac{2}{3 \pi} | 0.2122 | -1
 \frac{2}{5 \pi} | 0.1273 | 1
@@ -263,7 +263,7 @@ x | x\ (\text{decimal}) | \sin(1/x)
 \frac{2}{11 \pi} | 0.05787 | -1
 ```
 
-一般来说 $x = \dfrac{2}{(4k + 1)\pi}$ 给出 $\sin(1/x) = 1$，$x = \dfrac{2}{(4k + 3)\pi}$ 给出 $\sin(1/x) = -1$，对于 $k = 0, 1, 2, \dots$，并且当 $k$ 增大时，这些点可以任意接近 0。因此，每个包含 0 的开区间，无论多小，都包含使得 $\sin(1/x) = 1$ 成立的点和使得 $\sin(1/x) = -1$ 成立的点。如果 0 附近的所有值都保持在某个数 $L$ 的 $\tfrac12$ 之内，那么 1 和 $-1$ 都会在 $\tfrac12$ 之内 $L$，从而彼此之间不超过 1；但它们之间相差 2。没有数 $L$ 是极限。
+一般来说 $x = \dfrac{2}{(4k + 1)\pi}$ 给出 $\sin(1/x) = 1$，$x = \dfrac{2}{(4k + 3)\pi}$ 给出 $\sin(1/x) = -1$，对于 $k = 0, 1, 2, \dots$，并且当 $k$ 增大时，这些点可以任意接近 0。因此，每个包含 0 的开区间，无论多小，都包含使得 $\sin(1/x) = 1$ 成立的点和使得 $\sin(1/x) = -1$ 成立的点。如果 0 附近的所有值都保持在某个数 $L$ 的 $\tfrac12$ 之内，那么 1 和 $-1$ 与 $L$ 的距离都小于 $\tfrac12$，从而彼此的距离小于 1；但它们之间相差 2。没有数 $L$ 是极限。
 
 ```check
 kk = symbols('k', integer=True, nonnegative=True)
@@ -280,11 +280,11 @@ same(limit(sin(1/x), x, 0, '+-'), AccumBounds(-1, 1))
 
 ## 极限法则 {#laws}
 
-表格和图像提示极限；极限法则通过将复杂极限分解为简单极限来动手计算们。最简单的两个是
+表格和图像帮我们猜测极限，极限法则则把复杂的极限拆成简单的极限，便于计算。最简单的两个是
 
-$$\lim_{x\to a} c = c \qquad\text{and}\qquad \lim_{x\to a} x = a$$
+$$\lim_{x\to a} c = c \qquad\text{且}\qquad \lim_{x\to a} x = a$$
 
-对于每一个常数 $c$ 和每一个数 $a$。第一个法则说明常数函数保持其常数值；第二个法则说明当 $x$ 趋近于 $a$ 时，函数值 $x$ 趋近于 $a$。第2.7节从精确定义出发证明了这两个法则。
+对于每一个常数 $c$ 和每一个数 $a$。第一个法则说明常数函数保持其常数值；第二个法则说明当 $x$ 趋近于 $a$ 时，函数值 $x$ 趋近于 $a$。第 2.7 节从精确定义出发证明了这两个法则。
 
 ::: theorem 极限法则
 假设 $\lim_{x\to a} f(x) = L$ 和 $\lim_{x\to a} g(x) = M$，并且设 $c$ 为一个常数。那么：
@@ -302,7 +302,7 @@ $$\lim_{x\to a} c = c \qquad\text{and}\qquad \lim_{x\to a} x = a$$
 对于单侧极限，相同的法则也成立。
 :::
 
-词语：和的极限是各极限之和，积的极限是各极限之积，依此类推，前提是各部分的极限存在，并且对于商的情况，分母的极限不为 0。这些法则如你所预期的那样：如果 $f(x)$ 接近 $L$ 且 $g(x)$ 接近 $M$，那么 $f(x) + g(x)$ 接近 $L + M$ 且 $f(x)g(x)$ 接近 $LM$。将“接近”转化为证明需要精确的定义，因此证明见第 2.7 节，其中有一个“深入一步”框证明了和、积和商法则。其余法则由这三个法则推导得出：$f - g$ 是 $f + (-1)g$；常数倍 $c\,f$ 是 $f$ 与常数函数 $c$ 的乘积；幂法则则是乘积法则使用 $n - 1$ 次。平方根的根法则见练习 2.9。其他根的处理方式类似，只是用 $n$ 次幂的差代替平方差；对于 $L = 0$ 的情况，奇数 $n$ 允许的，更简单，因为 $\abs{\sqrt[n]{f(x)}} < c$ 每当 $\abs{f(x)} < c^n$。
+用文字来说，和的极限是各极限之和，积的极限是各极限之积，依此类推，前提是各部分的极限存在，并且对于商的情况，分母的极限不为 0。这些法则如你所预期的那样：如果 $f(x)$ 接近 $L$ 且 $g(x)$ 接近 $M$，那么 $f(x) + g(x)$ 接近 $L + M$ 且 $f(x)g(x)$ 接近 $LM$。将“接近”转化为证明需要精确的定义，因此证明见第 2.7 节，其中有一个“深入一步”框证明了和、积和商法则。其余法则由这三个法则推导得出：$f - g$ 是 $f + (-1)g$；常数倍 $c\,f$ 是 $f$ 与常数函数 $c$ 的乘积；幂法则只需反复使用乘积法则 $n - 1$ 次。平方根的根法则见练习 2.9。其他根的处理方式类似，只是用 $n$ 次幂的差代替平方差；当 $n$ 为奇数时，还允许 $L = 0$。此时更简单，取任意 $c>0$，只要 $\abs{f(x)} < c^n$，便有 $\abs{\sqrt[n]{f(x)}} < c$。
 
 ```check
 fF, gF = Function('f')(x), Function('g')(x)
@@ -318,13 +318,13 @@ for n_ in (3, 5):                                  # odd n: the nth root of y = 
 
 $$\lim_{x\to2}\frac{2x^2 - 3x + 1}{x + 3},$$
 
-用于每一步的定律名称。
+并指出每一步用了哪条法则。
 
 从分子开始。根据和差法则，再根据常数倍法则，
 
 $$\begin{aligned} &\lim_{x\to2}\big(2x^2 - 3x + 1\big) \\ &\quad= 2\lim_{x\to2} x^2 - 3\lim_{x\to2} x + \lim_{x\to2} 1. \end{aligned}$$
 
-根据幂法则和两个基本极限 $\lim_{x\to2} x^2 = 2^2 = 4$、$\lim_{x\to2} x = 2$ 和 $\lim_{x\to2} 1 = 1$，因此分子趋近于 $2 \cdot 4 - 3 \cdot 2 + 1 = 3$。同样地，分母趋近于 $2 + 3 = 5$。这不等于 0，因此商法则适用：
+根据幂法则和两个基本极限可得 $\lim_{x\to2} x^2 = 2^2 = 4$、$\lim_{x\to2} x = 2$ 和 $\lim_{x\to2} 1 = 1$，因此分子趋近于 $2 \cdot 4 - 3 \cdot 2 + 1 = 3$。同样地，分母趋近于 $2 + 3 = 5$。这不等于 0，因此商法则适用：
 
 $$\lim_{x\to2}\frac{2x^2 - 3x + 1}{x + 3} = \frac{3}{5}.$$
 
@@ -345,7 +345,7 @@ limit_is(num4/(x + 3), x, 2, Rational(3, 5))
 :::
 
 ::: proof
-写出 $p(x) = c_n x^n + \dots + c_1 x + c_0$。根据幂法则和基本极限 $\lim_{x\to a} x = a$，对于每个 $\lim_{x\to a} x^k = a^k$，$k \ge 1$ 成立；根据常数倍法则，$\lim_{x\to a} c_k x^k = c_k a^k$；再根据和法则，每个加号使用一次，结合 $\lim_{x\to a} c_0 = c_0$，
+写出 $p(x) = c_n x^n + \dots + c_1 x + c_0$。根据幂法则和基本极限 $\lim_{x\to a} x = a$，对每个 $k \ge 1$ 都有 $\lim_{x\to a} x^k = a^k$；根据常数倍法则，$\lim_{x\to a} c_k x^k = c_k a^k$；再根据和法则，每个加号使用一次，结合 $\lim_{x\to a} c_0 = c_0$，
 
 $$\begin{aligned} \lim_{x\to a} p(x) &= c_n a^n + \dots + c_1 a + c_0 \\ &= p(a). \end{aligned}$$
 
@@ -360,14 +360,14 @@ limit_is(pg/(x**2 - 2*x + 5), x, a, pg.subs(x, a)/(a**2 - 2*a + 5))   # a ration
 same(Rational(2*2**2 - 3*2 + 1, 2 + 3), Rational(3, 5))
 ```
 
-直接代入法也适用于根的情况，根据根的法则：例如，$\lim_{x\to4}\sqrt{x} = \sqrt4 = 2$。模块3显示，这种方法适用于模块1目录中所有函数在其定义域内的每个点；这样的函数被称为**连续**。在本模块中，直到那时为止，仅对多项式、有理函数和根使用直接代入法，第2.6节通过手动证明了$\sin\theta \to 0$和$\cos\theta \to 1$在$\theta \to 0$时的极限。
+根据开方法则，在满足法则条件时也可直接代入根式，例如 $\lim_{x\to4}\sqrt{x} = \sqrt4 = 2$。模块 3 将说明，模块 1 介绍的基本初等函数在各自定义域内都可以直接代入，这些函数是**连续**的。在此之前，我们只对多项式、有理函数和根式直接代入。第 2.6 节将另行证明，当 $\theta \to 0$ 时，$\sin\theta \to 0$ 且 $\cos\theta \to 1$。
 
 ```check
 limit_is(sqrt(x), x, 4, 2)
 ```
 
 ::: pitfall
-两个法则的误用。首先，商法则需要$M \ne 0$。对于$\lim_{x\to1}\dfrac{x^2 - 1}{x - 1}$，它会给出$\dfrac00$，这不是一个数：法则不适用，极限2必须通过其他方法找到，如第2.1节所示。其次，法则仅单向适用。如果各个部分有极限，那么组合也有极限；但组合可能有极限，而各个部分却没有。尽管$\sin(1/x)$和$-\sin(1/x)$在0处都没有极限，它们的和对于每一个$x \ne 0$都是0，极限为0。
+两个法则的误用。首先，商法则需要 $M \ne 0$。对于 $\lim_{x\to1}\dfrac{x^2 - 1}{x - 1}$，它会给出 $\dfrac00$，这不是一个数：法则不适用，极限 2 必须通过其他方法找到，如第 2.1 节所示。其次，法则仅单向适用。如果各个部分有极限，那么组合也有极限；但组合可能有极限，而各个部分却没有。尽管 $\sin(1/x)$ 和 $-\sin(1/x)$ 在 0 处都没有极限，它们的和对于每一个 $x \ne 0$ 都是 0，极限为 0。
 
 ```check
 same((x**2 - 1).subs(x, 1), 0); same((x - 1).subs(x, 1), 0)
@@ -377,9 +377,9 @@ same(sin(1/x) + (-sin(1/x)), 0)
 
 ## 代数技巧 {#algebra}
 
-### 0/0型 {#zero-over-zero}
+### 0/0 型 {#zero-over-zero}
 
-当直接代入商式得到$0/0$时，极限仍可能存在，且可以是任何数。这四个商式在$0/0$处都给出$x = 1$：
+当直接代入商式得到 $0/0$ 时，极限仍可能存在，且可以是任何数。这四个商式在 $x = 1$ 处都给出 $0/0$：
 
 | $f(x)$ | 当 $x \ne 1$ 时，$f(x)$ | $\lim\limits_{x\to1} f(x)$ |
 |---|---|---|
@@ -388,7 +388,7 @@ same(sin(1/x) + (-sin(1/x)), 0)
 | $\dfrac{x^2 - 2x + 1}{x - 1}$ | $x - 1$ | 0 |
 | $\dfrac{x - 1}{x^2 - 2x + 1}$ | $\dfrac{1}{x - 1}$ | 不存在 |
 
-最后一个在 1 处发散，1 右侧有极大的正值，左侧有极大的负值。因此 $0/0$ 被称为一个 **不定式**：这种形式本身并不能确定极限。这是一个需要进一步工作的信号，而不是答案。这种工作是代数运算，将商式 $x \ne a$ 重写为一个可以直接代入的函数，而这个定理使得这种做法合法：
+最后一个在 1 处发散，1 右侧有极大的正值，左侧有极大的负值。因此 $0/0$ 被称为一个 **不定式**：这种形式本身并不能确定极限。这是一个需要进一步工作的信号，而不是答案。我们要利用代数运算，在 $x \ne a$ 时把商式改写成可以直接代入的形式。这样做的依据是下面的定理：
 
 ```check
 for num_, den_, simp_ in ((x**2 - 1, x - 1, x + 1), (3*x - 3, x - 1, 3), (x**2 - 2*x + 1, x - 1, x - 1), (x - 1, x**2 - 2*x + 1, 1/(x - 1))):
@@ -398,20 +398,20 @@ limit_is((x - 1)/(x**2 - 2*x + 1), x, 1, oo, '+'); limit_is((x - 1)/(x**2 - 2*x 
 ```
 
 ::: theorem 在某一点附近相等的函数
-如果 $f(x) = g(x)$ 对于每一个 $x \ne a$ 在包含 $a$ 的开区间内，且 $\lim_{x\to a} g(x) = L$，那么 $\lim_{x\to a} f(x) = L$。当考虑单侧极限时，同样的结论也成立，只要 $f(x) = g(x)$ 在一个以 $a$ 为端点的开区间内。
+如果在包含 $a$ 的某个开区间内，对每个 $x \ne a$ 都有 $f(x) = g(x)$，且 $\lim_{x\to a} g(x) = L$，那么 $\lim_{x\to a} f(x) = L$。对单侧极限，同样的结论也成立，只需在以 $a$ 为端点的相应一侧开区间内有 $f(x) = g(x)$。
 :::
 
 ::: proof
-极限 $f$ 在 $a$ 处仅依赖于 $f(x)$ 在 $a$ 附近 $x$ 的值，且 $x \ne a$。足够接近 $a$ 时，每个这样的 $x$ 都在区间内，其中 $f(x) = g(x)$。因此，$f(x)$ 可以被任意接近 $L$，当且仅当 $g(x)$ 也可以被任意接近。 （用第 2.7 节的语言：一个对 $g$ 起作用的 $\delta$，如果需要的话可以减小，使得 $(a - \delta, a + \delta)$ 位于区间内，那么它对 $f$ 也起作用。）对于单侧极限，相同的论证只考虑 $a$ 一侧。
+$f$ 在 $a$ 处的极限只取决于 $x$ 充分接近 $a$ 且 $x \ne a$ 时 $f(x)$ 的值。只要足够接近 $a$，这样的 $x$ 就在上述区间内，因此 $f(x) = g(x)$。于是 $f(x)$ 与 $g(x)$ 可以同时任意接近 $L$。（用第 2.7 节的语言说，对 $g$ 适用的 $\delta$，必要时可以缩小到使 $(a - \delta, a + \delta)$ 包含在上述区间内。这样它对 $f$ 也适用。）对于单侧极限，只需考虑 $a$ 的相应一侧。
 :::
 
 ### 因式分解并约分 {#factor}
 
-如果替换后得到 $0/0$ 在多项式商中，则 $x - a$ 是分子和分母的公因式。原因：如果 $p(a) = 0$，则 $p(x) = p(x) - p(a) = c_n(x^n - a^n) + \dots + c_1(x - a)$，且每个 $x^k - a^k$ 都包含因式 $x - a$：
+若在两个多项式的商中直接代入得到 $0/0$，则 $x - a$ 是分子和分母的公因式。原因：如果 $p(a) = 0$，则 $p(x) = p(x) - p(a) = c_n(x^n - a^n) + \dots + c_1(x - a)$，且每个 $x^k - a^k$ 都包含因式 $x - a$：
 
 $$\begin{aligned} &x^k - a^k \\ &\quad= (x - a)\big(x^{k-1} + x^{k-2}a + \dots + a^{k-1}\big). \end{aligned}$$
 
-因此，对分子和分母进行因式分解，约去 $x - a$（允许这样做，因为 $x \ne a$），然后替换；如果 $0/0$ 再次出现，则重复此过程。
+因此，对分子和分母进行因式分解，约去 $x - a$（允许这样做，因为 $x \ne a$），然后代入；如果 $0/0$ 再次出现，则重复此过程。
 
 ```check
 for N_ in range(1, 7):
@@ -420,7 +420,7 @@ same(expand(pg - pg.subs(x, a)), expand(sum(cs[j]*(x**j - a**j) for j in range(1
 ```
 
 ::: example 下落球的速度
-求下落球的速度，$s(t) = 4.9t^2$，在时间 $t = a$ 时：
+已知小球下落的距离为 $s(t) = 4.9t^2$，求它在 $t = a$ 时的速度：
 
 $$\lim_{h\to0}\frac{s(a + h) - s(a)}{h}.$$
 
@@ -472,7 +472,7 @@ limit_is(n6/d6, x, 3, Rational(5, 6))
 
 ### 有理化 {#rationalise}
 
-当 $0/0$ 来自一个包含平方根的差时，将分子和分母都乘以 **共轭**，即两个相同项之间符号相反的表达式。 $\sqrt{A} - B$ 的共轭是 $\sqrt{A} + B$，它们的乘积为
+当 $0/0$ 来自一个包含平方根的差时，将分子和分母都乘以 **共轭**，即两个相同项之间符号相反的表达式。$\sqrt{A} - B$ 的共轭是 $\sqrt{A} + B$，它们的乘积为
 
 $$\big(\sqrt{A} - B\big)\big(\sqrt{A} + B\big) = A - B^2 \quad (A \ge 0),$$
 
@@ -488,11 +488,11 @@ same(expand((sqrt(Ann) - b)*(sqrt(Ann) + b)), Ann - b**2)
 
 $$\lim_{x\to0}\frac{\sqrt{x + 9} - 3}{x}.$$
 
-替换得到 $(\sqrt9 - 3)/0 = 0/0$。将分子和分母乘以共轭 $\sqrt{x + 9} + 3$，其为正数。对于 $x \ne 0$（和 $x \ge -9$），
+代入得到 $(\sqrt9 - 3)/0 = 0/0$。将分子和分母乘以共轭 $\sqrt{x + 9} + 3$，其为正数。对于 $x \ne 0$（和 $x \ge -9$），
 
 $$\begin{aligned} \frac{\sqrt{x + 9} - 3}{x} &= \frac{\big(\sqrt{x + 9} - 3\big)\big(\sqrt{x + 9} + 3\big)}{x\big(\sqrt{x + 9} + 3\big)} \\ &= \frac{(x + 9) - 9}{x\big(\sqrt{x + 9} + 3\big)} \\ &= \frac{1}{\sqrt{x + 9} + 3}. \end{aligned}$$
 
-根据根的法则，$\sqrt{x + 9} \to \sqrt9 = 3$ 等于 $x \to 0$；然后利用和与商的法则得到
+由开方法则，当 $x \to 0$ 时，$\sqrt{x + 9} \to \sqrt9 = 3$。再利用和与商的极限法则得到
 
 $$\lim_{x\to0}\frac{\sqrt{x + 9} - 3}{x} = \frac{1}{3 + 3} = \frac16.$$
 
@@ -506,14 +506,14 @@ limit_is(sqrt(x + 9), x, 0, 3); limit_is(q7, x, 0, Rational(1, 6))
 
 ### 合并分数 {#combine}
 
-当商中含有分数时，先将其放在同一个分母上。
+当商中含有分数时，先通分。
 
 ::: example 合并分数
 求
 
 $$\lim_{x\to3}\frac{\dfrac1x - \dfrac13}{x - 3}.$$
 
-替换得到 $\big(\tfrac13 - \tfrac13\big)/0 = 0/0$。在公共分母 $3x$ 上，分子是
+代入得到 $\big(\tfrac13 - \tfrac13\big)/0 = 0/0$。在公共分母 $3x$ 上，分子是
 
 $$\frac1x - \frac13 = \frac{3 - x}{3x} = -\frac{x - 3}{3x}.$$
 
@@ -521,7 +521,7 @@ $$\frac1x - \frac13 = \frac{3 - x}{3x} = -\frac{x - 3}{3x}.$$
 
 $$\frac{\dfrac1x - \dfrac13}{x - 3} = -\frac{x - 3}{3x(x - 3)} = -\frac{1}{3x},$$
 
-并且根据定理 2.3 和直接替换，极限是 $-\dfrac{1}{3 \cdot 3} = -\dfrac19$。这是 $1/x$ 在 $x = 3$ 处的变化率。[练习 1.9](module_01_ZH.html#ex-1-9) 发现 $1/x$ 在 $a$ 处的差商趋近于 $-1/a^2$，以及 $-1/3^2 = -\tfrac19$。
+并且根据定理 2.3 和直接代入，极限是 $-\dfrac{1}{3 \cdot 3} = -\dfrac19$。这是 $1/x$ 在 $x = 3$ 处的变化率。[练习 1.9](module_01_ZH.html#ex-1-9) 发现 $1/x$ 在 $a$ 处的差商趋近于 $-1/a^2$，以及 $-1/3^2 = -\tfrac19$。
 
 ```check
 same(1/x - Rational(1, 3), (3 - x)/(3*x)); same((3 - x)/(3*x), -(x - 3)/(3*x))
@@ -532,7 +532,7 @@ same(-1/Integer(3)**2, -Rational(1, 9))
 :::
 
 ::: pitfall
-两张带有 $0/0$ 的卡片。"替换得到 $0/0$，因此极限是 0"（或 1，或"不存在"）是错误的：$0/0$ 是一种形式，而不是值，而且本节开头的表格显示了四种 $0/0$ 形式，对应四种不同的结果。并且要约去因子，不要约去项：在 $\dfrac{x^2 - x - 6}{x^2 - 9}$ 中，你可以在两个都分解后约去因子 $x - 3$，但你不能将 $x^2$ 上下交叉约去以得到 $\dfrac{-x - 6}{-9}$，这是不同的函数（在 $x = 1$ 处得到 $\tfrac79$，而原函数得到 $\tfrac34$）。
+处理 $0/0$ 时常犯两种错误。断言“代入得到 $0/0$，因此极限是 0”（或 1，或“不存在”）是错误的：$0/0$ 是一种形式，而不是值，而且本节开头的表格显示了四种 $0/0$ 形式，对应四种不同的结果。另一种错误是把项当成因子约去：在 $\dfrac{x^2 - x - 6}{x^2 - 9}$ 中，你可以在分子和分母都因式分解后约去因子 $x - 3$，但你不能将 $x^2$ 上下交叉约去以得到 $\dfrac{-x - 6}{-9}$，这是不同的函数（在 $x = 1$ 处得到 $\tfrac79$，而原函数得到 $\tfrac34$）。
 
 ```check
 same(((x**2 - x - 6)/(x**2 - 9)).subs(x, 1), Rational(3, 4)); same(((-x - 6)/(-9)).subs(x, 1), Rational(7, 9))
@@ -543,7 +543,7 @@ same(((x**2 - x - 6)/(x**2 - 9)).subs(x, 1), Rational(3, 4)); same(((-x - 6)/(-9
 
 一些极限是通过夹逼找到的。将例 2.3 中振荡的 $\sin(1/x)$ 乘以 $x$。由于 $\abs{\sin(1/x)} \le 1$，
 
-$$\abs{x\sin\frac1x} = \abs{x}\,\abs{\sin\frac1x} \le \abs{x}, \quad\text{that is,}$$
+$$\abs{x\sin\frac1x} = \abs{x}\,\abs{\sin\frac1x} \le \abs{x}, \quad\text{即}$$
 
 $$-\abs{x} \le x\sin\frac1x \le \abs{x} \qquad (x \ne 0).$$
 
@@ -561,9 +561,9 @@ $$\lim_{x\to a} g(x) = \lim_{x\to a} h(x) = L.$$
 那么 $\lim_{x\to a} f(x) = L$。单侧极限也适用，只需考虑 $a$ 一侧的不等式。
 :::
 
-原因是：在 $a$ 附近，值 $g(x)$ 和 $h(x)$ 都可以任意接近 $L$，介于它们之间的每个数，包括 $f(x)$，也是如此。第 2.7 节的“深入理解”框中用精确定义写出了这一点。该定理也被称为夹逼定理。
+原因是：在 $a$ 附近，值 $g(x)$ 和 $h(x)$ 都可以任意接近 $L$，介于它们之间的每个数，包括 $f(x)$，也是如此。第 2.7 节的“深入一步”框中用精确定义写出了这一点。该定理也被称为夹挤定理。
 
-::: example 被夹逼的震荡
+::: example 被夹逼的振荡
 证明 $\lim_{x\to0} x\sin(1/x) = 0$。
 
 该函数对于每一个 $x \ne 0$ 都有定义，对于那些 $x$，如上所示，$-\abs{x} \le x\sin(1/x) \le \abs{x}$。两个界都趋于 0。事实上 $\abs{x} = -x$ 对于 $x < 0$，$\abs{x} = x$ 对于 $x > 0$，因此 $\abs{x}$ 在 0 处的两个单侧极限都是 0，且 $\lim_{x\to0}\abs{x} = 0$；然后 $\lim_{x\to0}\big(-\abs{x}\big) = 0$ 由常数倍法则。根据夹逼定理，$\lim_{x\to0} x\sin(1/x) = 0$。因子 $x$ 抑制了例 2.3 中的振荡。
@@ -578,9 +578,9 @@ limit_is(x*sin(1/x), x, 0, 0)
 
 ### 两个三角函数极限 {#trig-limits}
 
-夹逼定理最重要的应用是例2.1中猜测的极限。它需要从单位圆的几何中得出一个不等式。设 $0 < \theta < \pi/2$。在图2.4中，$O$ 是原点，$A = (1, 0)$，$P = (\cos\theta, \sin\theta)$ 是单位圆上角度为 $\theta$ 的点，$Q = (1, \tan\theta)$ 是直线 $OP$ 与垂直直线 $x = 1$ 相交的点。三个区域依次嵌套：三角形 $OAP$，扇形 $OAP$（在半径 $OA$ 和 $OP$ 之间的圆盘切片）以及三角形 $OAQ$。因此它们的面积按此顺序递增。三角形 $OAP$ 的底边为 $OA = 1$，高为 $\sin\theta$。扇形是整个圆盘面积 $\theta/(2\pi)$ 的一部分，整个圆盘的面积是 $\pi$，因此扇形的面积是 $\theta/2$。三角形 $OAQ$ 的底边为1，高为 $\tan\theta$。因此
+夹逼定理最重要的应用是例 2.1 中猜测的极限。它需要从单位圆的几何中得出一个不等式。设 $0 < \theta < \pi/2$。在图 2.4 中，$O$ 是原点，$A = (1, 0)$，$P = (\cos\theta, \sin\theta)$ 是单位圆上角度为 $\theta$ 的点，$Q = (1, \tan\theta)$ 是直线 $OP$ 与垂直直线 $x = 1$ 相交的点。三个区域依次嵌套：三角形 $OAP$，扇形 $OAP$（在半径 $OA$ 和 $OP$ 之间的圆盘切片）以及三角形 $OAQ$。因此它们的面积按此顺序递增。三角形 $OAP$ 的底边为 $OA = 1$，高为 $\sin\theta$。扇形是整个圆盘的 $\theta/(2\pi)$，整个圆盘的面积是 $\pi$，因此扇形的面积是 $\theta/2$。三角形 $OAQ$ 的底边为 1，高为 $\tan\theta$。因此
 
-$$\begin{aligned} \frac12\sin\theta &< \frac12\theta < \frac12\tan\theta, \quad\text{so} \\ \sin\theta &< \theta < \tan\theta \qquad \Big(0 < \theta < \frac{\pi}{2}\Big). \end{aligned}$$
+$$\begin{aligned} \frac12\sin\theta &< \frac12\theta < \frac12\tan\theta, \quad\text{所以} \\ \sin\theta &< \theta < \tan\theta \qquad \Big(0 < \theta < \frac{\pi}{2}\Big). \end{aligned}$$
 
 ::: figure id=fig-02-4
 定理 2.5 的面积比较，角 $\theta$ 在零与 $\pi/2$ 之间。左图的三角形 $OAP$ 包含在中图的扇形 $OAP$ 中，扇形又包含在右图的三角形 $OAQ$ 中，因此 $\tfrac12\sin\theta < \tfrac12\theta < \tfrac12\tan\theta$。
@@ -595,20 +595,20 @@ for v in [Rational(j, 20) for j in range(1, 32)]:
 holds(Rational(31, 20) < pi/2)
 ```
 
-::: example 正弦和余弦在0附近
+::: example 正弦和余弦在 0 附近
 证明 $\lim_{\theta\to0}\sin\theta = 0$ 和 $\lim_{\theta\to0}\cos\theta = 1$。
 
 对于 $0 < \theta < \pi/2$，$\sin\theta > 0$（点 $P$ 位于 $x$ 轴上方），并且上面的不等式给出 $\sin\theta < \theta$；因此 $0 < \sin\theta < \theta$。正弦是奇函数，因此对于 $-\pi/2 < \theta < 0$ 这个变为 $\theta < \sin\theta < 0$。在两种情况下
 
 $$-\abs{\theta} \le \sin\theta \le \abs{\theta} \qquad \Big(0 < \abs{\theta} < \frac{\pi}{2}\Big),$$
 
-并且两个界都趋近于0（例2.9），因此 $\lim_{\theta\to0}\sin\theta = 0$ 由夹逼定理。
+并且两个界都趋近于 0（例 2.9），因此 $\lim_{\theta\to0}\sin\theta = 0$ 由夹逼定理。
 
 对于余弦，使用 $\sin^2\theta + \cos^2\theta = 1$。对于 $0 < \abs{\theta} < \pi/2$，点 $P$ 位于 $y$ 轴右侧，因此 $\cos\theta > 0$ 和 $1 + \cos\theta > 1$。将 $1 + \cos\theta$ 相乘相除：
 
 $$\begin{aligned} 1 - \cos\theta &= \frac{(1 - \cos\theta)(1 + \cos\theta)}{1 + \cos\theta} \\ &= \frac{\sin^2\theta}{1 + \cos\theta}. \end{aligned}$$
 
-这个值介于0和 $\sin^2\theta$ 之间，因为分母大于1，且 $\sin^2\theta \le \theta^2$ 由第一部分给出。因此 $0 \le 1 - \cos\theta \le \theta^2$。由于 $\theta^2 \to 0$，夹逼定理给出 $1 - \cos\theta \to 0$，差值法则给出 $\cos\theta = 1 - (1 - \cos\theta) \to 1 - 0 = 1$。
+这个值介于 0 和 $\sin^2\theta$ 之间，因为分母大于 1，且 $\sin^2\theta \le \theta^2$ 由第一部分给出。因此 $0 \le 1 - \cos\theta \le \theta^2$。由于 $\theta^2 \to 0$，夹逼定理给出 $1 - \cos\theta \to 0$，差值法则给出 $\cos\theta = 1 - (1 - \cos\theta) \to 1 - 0 = 1$。
 
 ```check
 thr = symbols('theta', real=True)
@@ -633,7 +633,7 @@ $$\lim_{\theta\to0}\frac{\sin\theta}{\theta} = 1.$$
 
 $$\cos\theta < \frac{\sin\theta}{\theta} < 1.$$
 
-余弦函数是偶函数 ([小节 1.4](module_01_ZH.html#trig)), 同样 $\dfrac{\sin\theta}{\theta}$ (例 2.1) 也是偶函数，因此对于 $-\pi/2 < \theta < 0$ (图 2.3，右图) 也成立相同的不等式。如 $\theta \to 0$，$\cos\theta \to 1$ (例 2.10)，常数 1 保持为 1。根据夹逼定理，$\dfrac{\sin\theta}{\theta} \to 1$。
+余弦函数是偶函数（[第 1.4 节](module_01_ZH.html#trig)），同样 $\dfrac{\sin\theta}{\theta}$ （例 2.1）也是偶函数，因此对于 $-\pi/2 < \theta < 0$ （图 2.3，右图）也成立相同的不等式。当 $\theta \to 0$ 时，$\cos\theta \to 1$ （例 2.10），常数 1 保持为 1。根据夹逼定理，$\dfrac{\sin\theta}{\theta} \to 1$。
 :::
 
 ```check
@@ -651,11 +651,11 @@ $$\lim_{\theta\to0}\frac{1 - \cos\theta}{\theta} = 0.$$
 :::
 
 ::: proof
-对于 $0 < \abs{\theta} < \pi/2$, $1 + \cos\theta > 0$. 将分子和分母同乘以 $1 + \cos\theta$，并使用 $1 - \cos^2\theta = \sin^2\theta$：
+对于 $0 < \abs{\theta} < \pi/2$，$1 + \cos\theta > 0$。将分子和分母同乘以 $1 + \cos\theta$，并使用 $1 - \cos^2\theta = \sin^2\theta$：
 
 $$\begin{aligned} \frac{1 - \cos\theta}{\theta} &= \frac{1 - \cos^2\theta}{\theta(1 + \cos\theta)} \\ &= \frac{\sin\theta}{\theta}\cdot\frac{\sin\theta}{1 + \cos\theta}. \end{aligned}$$
 
-如 $\theta \to 0$, $\dfrac{\sin\theta}{\theta} \to 1$ (定理 2.5), $\sin\theta \to 0$ 和 $1 + \cos\theta \to 2$ (例 2.10)。根据乘积与商的极限法则，极限为 $1 \cdot \dfrac02 = 0$。
+当 $\theta \to 0$ 时，$\dfrac{\sin\theta}{\theta} \to 1$ （定理 2.5），$\sin\theta \to 0$ 和 $1 + \cos\theta \to 2$ （例 2.10）。根据乘积与商的极限法则，极限为 $1 \cdot \dfrac02 = 0$。
 :::
 
 ```check
@@ -677,7 +677,7 @@ rounds(sin(Rational(1, 10))/Rational(1, 10), '0.99833')
 
 $$\frac{\sin 3x}{x} = 3\cdot\frac{\sin 3x}{3x} = 3\cdot\frac{\sin\theta}{\theta}.$$
 
-当 $x \to 0$ 与 $x \ne 0$，$\theta \to 0$ 与 $\theta \ne 0$，所以 $\sin\theta/\theta \to 1$。 （第 2.7 节使这一步精确：如果 $\sin\theta/\theta$ 在 $\varepsilon$ 之内为 1 时，只要 $0 < \abs{\theta} < \delta$，那么 $\sin 3x/(3x)$ 在 $\varepsilon$ 之内为 1 时，只要 $0 < \abs{x} < \delta/3$，因为此时 $0 < \abs{3x} < \delta$。）根据常数倍法则，
+当 $x \to 0$ 且 $x \ne 0$ 时，$\theta \to 0$ 且 $\theta \ne 0$，所以 $\sin\theta/\theta \to 1$。（第 2.7 节将给出严谨的表述。假设只要 $0 < \abs{\theta} < \delta$，$\sin\theta/\theta$ 与 1 的距离就小于 $\varepsilon$；那么只要 $0 < \abs{x} < \delta/3$，$\sin 3x/(3x)$ 与 1 的距离就小于 $\varepsilon$，因为此时 $0 < \abs{3x} < \delta$。）根据常数倍法则，
 
 $$\lim_{x\to0}\frac{\sin 3x}{x} = 3 \cdot 1 = 3.$$
 
@@ -685,7 +685,7 @@ $$\lim_{x\to0}\frac{\sin 3x}{x} = 3 \cdot 1 = 3.$$
 
 $$\frac{\tan x}{x} = \frac{\sin x}{x}\cdot\frac{1}{\cos x}.$$
 
-第一个因子趋近于 1（定理 2.5）和 $\cos x \to 1$（例 2.10），因此根据乘积法则和商法则
+第一个因子趋近于 1（定理 2.5），而 $\cos x \to 1$（例 2.10），因此根据乘积法则和商法则
 
 $$\lim_{x\to0}\frac{\tan x}{x} = 1 \cdot \frac11 = 1.$$
 
@@ -697,11 +697,11 @@ same(tan(x)/x, (sin(x)/x)*(1/cos(x))); limit_is(tan(x)/x, x, 0, 1)
 :::
 
 ::: pitfall
-定理 2.5 需要以弧度为单位。一个 $x$ 度的角等于 $\pi x/180$ 弧度，因此以度数为单位时，例 2.11 中的参数给出
+定理 2.5 需要以弧度为单位。一个 $x$ 度的角等于 $\pi x/180$ 弧度，因此以度数为单位时，例 2.11 中的论证给出
 
 $$\begin{aligned} \lim_{x\to0}\frac{\sin(x^\circ)}{x} &= \lim_{x\to0}\frac{\pi}{180}\cdot\frac{\sin(\pi x/180)}{\pi x/180} \\ &= \frac{\pi}{180} \approx 0.01745, \end{aligned}$$
 
-并不是 1：这是微积分在弧度下有效的一个原因。并且只有 $\sin\theta/\theta$，在上面和下面都使用相同的 $\theta$，才会趋近于 1：$\dfrac{\sin 3x}{x}$ 趋近于 3。
+而非 1。这也是微积分中采用弧度制的原因之一。套用 $\sin\theta/\theta$ 趋于 1 这一结论时，正弦的自变量要与分母中的 $\theta$ 相同。例如，$\dfrac{\sin 3x}{x}$ 趋近于 3。
 
 ```check
 same(sin(pi*x/180)/x, pi/180*sin(pi*x/180)/(pi*x/180))
@@ -713,7 +713,7 @@ limit_is(sin(pi*x/180)/x, x, 0, pi/180); rounds(pi/180, '0.01745')
 
 定义 2.1 依赖于两个短语，“接近到你想要的程度”和“足够接近”。要证明一个极限是 $L$，或者一个函数没有极限，你必须确切地说明它们的含义。答案是 19 世纪 20 年代的柯西和 19 世纪 60 年代和 70 年代的魏尔斯特拉斯为微积分所提供的基础。它通过距离来衡量接近程度：$\abs{f(x) - L}$ 是 $f(x)$ 和 $L$ 之间的距离，而 $\abs{x - a}$ 是 $x$ 和 $a$ 之间的距离（[第 1.3 节](module_01_ZH.html#piecewise)）。对于一个正数 $\delta$，
 
-$$\abs{x - a} < \delta \quad\text{means}\quad a - \delta < x < a + \delta,$$
+$$\abs{x - a} < \delta \quad\text{表示}\quad a - \delta < x < a + \delta,$$
 
 除了上述内容，$0 < \abs{x - a} < \delta$ 还说明 $x \ne a$。同样地，$\abs{f(x) - L} < \varepsilon$ 表示 $L - \varepsilon < f(x) < L + \varepsilon$。希腊字母 $\varepsilon$（“epsilon”）和 $\delta$（“delta”）是这两个距离的传统名称。
 
@@ -723,7 +723,7 @@ same(solveset(Abs(xr2 - ar2) < dl, xr2, S.Reals), Interval.open(ar2 - dl, ar2 + 
 ```
 
 ::: definition 极限，精确定义
-设 $f$ 在包含 $a$ 的开区间上定义，除了可能在 $a$ 本身处未定义。那么 $\lim_{x\to a} f(x) = L$ 表示：对于每一个数 $\varepsilon > 0$，存在一个数 $\delta > 0$，使得对于每一个 $x$ 满足 $0 < \abs{x - a} < \delta$，
+设 $f$ 在包含 $a$ 的开区间上定义，除了可能在 $a$ 本身处未定义。那么 $\lim_{x\to a} f(x) = L$ 表示：对于每一个数 $\varepsilon > 0$，存在一个数 $\delta > 0$，使得对每个满足 $0 < \abs{x - a} < \delta$ 的 $x$ 都有
 
 $$\abs{f(x) - L} < \varepsilon.$$
 :::
@@ -769,18 +769,18 @@ holds(Abs(Rational(37, 10)**2 - 9) >= 3); holds(Abs(Rational(23, 10)**2 - 9) >= 
 
 ### 使用 ε 和 δ 的证明 {#proofs}
 
-一个证明 $\lim_{x\to a} f(x) = L$ 是该游戏的策略：一个将任何 $\varepsilon$ 转换为获胜 $\delta$ 的规则。你分两个阶段找到它。在 **草稿工作** 中，你从 $\abs{f(x) - L} < \varepsilon$ 开始并反向推导出 $\abs{x - a}$ 上的条件。在 **证明** 中，你从 $0 < \abs{x - a} < \delta$ 向 $\abs{f(x) - L} < \varepsilon$ 正向运行论证。
+证明 $\lim_{x\to a} f(x) = L$ 就是为这个游戏找出必胜策略，即对任意 $\varepsilon$ 都给出一个能获胜的 $\delta$。分两步来做。先在**草稿**中从 $\abs{f(x) - L} < \varepsilon$ 出发，反推 $\abs{x - a}$ 需要满足的条件。再在**证明**中，从 $0 < \abs{x - a} < \delta$ 出发，正向推导出 $\abs{f(x) - L} < \varepsilon$。
 
 ::: example 一条直线的 ε–δ 证明
 证明 $\lim_{x\to2}(3x - 1) = 5$。
 
-*草稿.* $\abs{(3x - 1) - 5} = \abs{3x - 6} = 3\abs{x - 2}$, 并且这小于 $\varepsilon$ 恰好当 $\abs{x - 2} < \varepsilon/3$. 所以尝试 $\delta = \varepsilon/3$.
+*草稿。* $\abs{(3x - 1) - 5} = \abs{3x - 6} = 3\abs{x - 2}$，并且这小于 $\varepsilon$ 恰好当 $\abs{x - 2} < \varepsilon/3$。所以尝试 $\delta = \varepsilon/3$。
 
-*证明.* 设 $\varepsilon > 0$, 并选择 $\delta = \varepsilon/3$. 如果 $0 < \abs{x - 2} < \delta$, 那么
+*证明。* 设 $\varepsilon > 0$，并选择 $\delta = \varepsilon/3$。如果 $0 < \abs{x - 2} < \delta$，那么
 
 $$\abs{(3x - 1) - 5} = 3\abs{x - 2} < 3\delta = \varepsilon.$$
 
-所以每个挑战都被满足，且 $\lim_{x\to2}(3x - 1) = 5$. 例如，挑战 $\varepsilon = 0.3$ 被 $\delta = 0.1$ 满足：如果 $x$ 在 2 的 0.1 范围内，那么 $3x - 1$ 在 5 的 0.3 范围内。
+所以每个挑战都被满足，且 $\lim_{x\to2}(3x - 1) = 5$。例如，挑战 $\varepsilon = 0.3$ 被 $\delta = 0.1$ 满足：如果 $x$ 在 2 的 0.1 范围内，那么 $3x - 1$ 在 5 的 0.3 范围内。
 
 ```check
 xr = symbols('x', real=True); ep = symbols('epsilon', positive=True)
@@ -790,7 +790,7 @@ same(3*(ep/3), ep); same(Rational(3, 10)/3, Rational(1, 10))
 ```
 :::
 
-相同的论证证明了 $\lim_{x\to a}(mx + b) = ma + b$ 对于每条斜率为 $m \ne 0$ 的直线都成立：由于 $\abs{(mx + b) - (ma + b)} = \abs{m}\,\abs{x - a}$，响应 $\delta = \varepsilon/\abs{m}$ 赢得。如果 $m = 0$，函数是常数 $b$，$\abs{f(x) - b} = 0 < \varepsilon$ 对于每个 $x$，每个 $\delta$ 都赢得。结合 $m = 0$ 和 $b = c$，以及 $m = 1$ 和 $b = 0$，这证明了第 2.4 节的两个基本极限 $\lim_{x\to a} c = c$ 和 $\lim_{x\to a} x = a$.
+相同的论证证明了 $\lim_{x\to a}(mx + b) = ma + b$ 对于每条斜率为 $m \ne 0$ 的直线都成立：由于 $\abs{(mx + b) - (ma + b)} = \abs{m}\,\abs{x - a}$，取 $\delta = \varepsilon/\abs{m}$ 即可获胜。如果 $m = 0$，函数是常数 $b$，$\abs{f(x) - b} = 0 < \varepsilon$ 对每个 $x$ 都成立，任取正数 $\delta$ 都可获胜。分别取 $m = 0$ 和 $b = c$，以及 $m = 1$ 和 $b = 0$，这证明了第 2.4 节的两个基本极限 $\lim_{x\to a} c = c$ 和 $\lim_{x\to a} x = a$。
 
 ```check
 mr, br, ar = symbols('m b a', real=True); mnz = symbols('m', real=True, nonzero=True)
@@ -801,9 +801,9 @@ same(Abs(mnz)*(ep/Abs(mnz)), ep)
 ::: example 一个关于抛物线的 ε–δ 证明
 证明 $\lim_{x\to3} x^2 = 9$。
 
-*草稿.* $\abs{x^2 - 9} = \abs{x - 3}\,\abs{x + 3}$. 这个因子 $\abs{x - 3}$ 可以小到你想要的程度；这个因子 $\abs{x + 3}$ 并不是常数，但当 $x$ 接近 3 时它并不大。因此事先约定取 $\delta \le 1$。那么 $\abs{x - 3} < 1$ 表示 $2 < x < 4$，因此 $5 < x + 3 < 7$ 和 $\abs{x + 3} < 7$。这样，$\abs{x^2 - 9} < 7\abs{x - 3}$，当 $\abs{x - 3} < \varepsilon/7$ 时它小于 $\varepsilon$。如果 $\delta$ 是 1 和 $\varepsilon/7$ 中的较小者，即 $\delta = \min(1, \varepsilon/7)$，那么这两个条件都成立。
+*草稿。* $\abs{x^2 - 9} = \abs{x - 3}\,\abs{x + 3}$。这个因子 $\abs{x - 3}$ 可以任意小；这个因子 $\abs{x + 3}$ 并不是常数，但当 $x$ 接近 3 时它并不大。因此事先约定取 $\delta \le 1$。那么 $\abs{x - 3} < 1$ 表示 $2 < x < 4$，因此 $5 < x + 3 < 7$ 和 $\abs{x + 3} < 7$。这样，$\abs{x^2 - 9} < 7\abs{x - 3}$，当 $\abs{x - 3} < \varepsilon/7$ 时它小于 $\varepsilon$。如果 $\delta$ 是 1 和 $\varepsilon/7$ 中的较小者，即 $\delta = \min(1, \varepsilon/7)$，那么这两个条件都成立。
 
-*证明.* 设 $\varepsilon > 0$ 和 $\delta = \min(1, \varepsilon/7)$。假设 $0 < \abs{x - 3} < \delta$。由于 $\delta \le 1$，$2 < x < 4$，因此 $\abs{x + 3} < 7$。由于 $\delta \le \varepsilon/7$，$\abs{x - 3} < \varepsilon/7$。因此
+*证明。* 设 $\varepsilon > 0$ 和 $\delta = \min(1, \varepsilon/7)$。假设 $0 < \abs{x - 3} < \delta$。由于 $\delta \le 1$，$2 < x < 4$，因此 $\abs{x + 3} < 7$。由于 $\delta \le \varepsilon/7$，$\abs{x - 3} < \varepsilon/7$。因此
 
 $$\abs{x^2 - 9} = \abs{x + 3}\,\abs{x - 3} < 7 \cdot \frac{\varepsilon}{7} = \varepsilon.$$
 
@@ -853,11 +853,11 @@ same(Abs(dp/2)/(dp/2), 1); same(Abs(-dp/2)/(-dp/2), -1); holds(dp/2 < dp)
 ```
 :::
 
-使用例2.3中的点，可以证明 $\sin(1/x)$ 在0处没有极限（练习2.10）。它还表明，当极限存在时，它是一个单一的数。假设 $f(x)$ 趋向于 $L$ 且趋向于 $M \ne L$，并用 $\varepsilon = \abs{L - M}/2$ 挑战这两个极限。对于足够接近 $a$ 的 $x \ne a$，两个 $\abs{f(x) - L} < \varepsilon$ 和 $\abs{f(x) - M} < \varepsilon$ 都成立，然后通过三角不等式，
+使用例 2.3 中的点，可以证明 $\sin(1/x)$ 在 0 处没有极限（练习 2.10）。这个策略还可以证明极限的唯一性。假设 $f(x)$ 趋向于 $L$ 且趋向于 $M \ne L$，并用 $\varepsilon = \abs{L - M}/2$ 挑战这两个极限。对于足够接近 $a$ 的 $x \ne a$，两个 $\abs{f(x) - L} < \varepsilon$ 和 $\abs{f(x) - M} < \varepsilon$ 都成立，然后通过三角不等式，
 
 $$\begin{aligned} \abs{L - M} &= \abs{\big(L - f(x)\big) + \big(f(x) - M\big)} \\ &\le \abs{L - f(x)} + \abs{f(x) - M} \\ &< \varepsilon + \varepsilon = \abs{L - M}, \end{aligned}$$
 
-这是不可能的。精确的定义也证明了第2.2节的核心思想：
+这是不可能的。精确的定义也证明了第 2.2 节的核心思想：
 
 ```check
 LL, MM, FF = symbols('L M F', real=True)
@@ -871,11 +871,11 @@ $\lim_{x\to a} f(x) = L$ 当且仅当 $\lim_{x\to a^-} f(x) = L$ 和 $\lim_{x\to
 :::
 
 ::: proof
-假设 $\lim_{x\to a} f(x) = L$，并令 $\varepsilon > 0$。一个 $\delta$ 如果对两边极限成立，则对每个单侧极限也成立，因为 $a - \delta < x < a$ 和 $a < x < a + \delta$ 都蕴含 $0 < \abs{x - a} < \delta$。反之，假设两个单侧极限都是 $L$，并令 $\varepsilon > 0$。存在一个 $\delta_1 > 0$ 对 $x$ 与 $a - \delta_1 < x < a$ 成立，且存在一个 $\delta_2 > 0$ 对 $x$ 与 $a < x < a + \delta_2$ 成立。令 $\delta = \min(\delta_1, \delta_2)$。每一个 $x$ 与 $0 < \abs{x - a} < \delta$ 满足 $a - \delta_1 < x < a$ 或 $a < x < a + \delta_2$，因此 $\abs{f(x) - L} < \varepsilon$。
+假设 $\lim_{x\to a} f(x) = L$，任取 $\varepsilon > 0$。满足双侧极限定义的 $\delta$ 也适用于每个单侧极限，因为 $a - \delta < x < a$ 和 $a < x < a + \delta$ 都蕴含 $0 < \abs{x - a} < \delta$。反之，假设两个单侧极限都是 $L$，任取 $\varepsilon > 0$。由左极限的定义，存在 $\delta_1 > 0$，使得只要 $a - \delta_1 < x < a$，$x$ 对应的函数值与极限的距离就小于给定误差。由右极限的定义，存在 $\delta_2 > 0$，使得满足 $a < x < a + \delta_2$ 的 $x$ 也有此性质。令 $\delta = \min(\delta_1, \delta_2)$。每个满足 $0 < \abs{x - a} < \delta$ 的 $x$ 都满足 $a - \delta_1 < x < a$ 或 $a < x < a + \delta_2$，因此 $\abs{f(x) - L} < \varepsilon$。
 :::
 
 ::: pitfall
-词语的顺序很重要。"对于每一个 $\varepsilon$ 存在一个 $\delta$" 允许 $\delta$ 依赖于 $\varepsilon$。"存在一个 $\delta$ 对每一个 $\varepsilon$ 成立" 表示更多：此时 $\abs{f(x) - L}$ 小于每一个正数，因此 $f(x) = L$ 对每一个 $x$ 与 $0 < \abs{x - a} < \delta$ 成立。赢得一轮并不能证明什么：$\delta = 0.1$ 在 $\varepsilon = 0.3$ 处对 $3x - 1$ 回答 2，但一个证明必须对每一个 $\varepsilon$ 回答，正如 $\delta = \varepsilon/3$ 所做的那样。
+量词的顺序很重要。“对每个 $\varepsilon$ 都存在一个 $\delta$”允许 $\delta$ 依赖于 $\varepsilon$。“存在一个 $\delta$ 对每个 $\varepsilon$ 都适用”则强得多。这意味着对每个满足 $0 < \abs{x - a} < \delta$ 的 $x$，$\abs{f(x) - L}$ 都小于任意正数，因而 $f(x) = L$。反过来，只赢一轮也证明不了极限。例如，考察 $3x - 1$ 在 2 处的极限，取 $\delta = 0.1$ 足以应对 $\varepsilon = 0.3$，但证明需要应对每个 $\varepsilon$，而 $\delta = \varepsilon/3$ 就能做到。
 :::
 
 ::: deeper 夹逼定理和极限法则的证明
@@ -889,11 +889,11 @@ $$L - \varepsilon < g(x) \le f(x) \le h(x) < L + \varepsilon,$$
 
 从这里开始，$\lim_{x\to a} f(x) = L$ 和 $\lim_{x\to a} g(x) = M$。
 
-**和积法则。** 挑战 $f$ 与 $\varepsilon/2$：存在一个 $\delta_1 > 0$，使得 $\abs{f(x) - L} < \varepsilon/2$ 每当 $0 < \abs{x - a} < \delta_1$ 时成立。同样地，存在一个 $\delta_2 > 0$ 对于 $g$。令 $\delta = \min(\delta_1, \delta_2)$。如果 $0 < \abs{x - a} < \delta$，两个不等式都成立，并且通过三角不等式
+**和法则。** 对 $f$ 取容许误差 $\varepsilon/2$，则存在 $\delta_1 > 0$，使得只要 $0 < \abs{x - a} < \delta_1$ 就有 $\abs{f(x) - L} < \varepsilon/2$。类似地，对 $g$ 存在相应的 $\delta_2 > 0$。令 $\delta = \min(\delta_1, \delta_2)$。如果 $0 < \abs{x - a} < \delta$，两个不等式都成立，由三角不等式得
 
 $$\begin{aligned} &\abs{\big(f(x) + g(x)\big) - (L + M)} \\ &\quad\le \abs{f(x) - L} + \abs{g(x) - M} \\ &\quad< \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon. \end{aligned}$$
 
-**乘积法则。** 首先， $g$ 在 $a$ 附近保持有界：挑战 1 给出一个 $\delta_0 > 0$ 使得 $\abs{g(x) - M} < 1$，因此 $\abs{g(x)} < \abs{M} + 1$，对于 $0 < \abs{x - a} < \delta_0$。接下来，
+**乘积法则。** 首先，$g$ 在 $a$ 的某个去心邻域内有界。取容许误差 1，则存在 $\delta_0 > 0$，使得只要 $0 < \abs{x - a} < \delta_0$ 就有 $\abs{g(x) - M} < 1$，因而 $\abs{g(x)} < \abs{M} + 1$。接下来，
 
 $$\begin{aligned} &f(x)g(x) - LM \\ &\quad= \big(f(x) - L\big)g(x) + L\big(g(x) - M\big), \end{aligned}$$
 
@@ -901,15 +901,15 @@ $$\begin{aligned} &f(x)g(x) - LM \\ &\quad= \big(f(x) - L\big)g(x) + L\big(g(x) 
 
 $$\begin{aligned} &\abs{f(x)g(x) - LM} \\ &\quad\le \abs{f(x) - L}\big(\abs{M} + 1\big) \\ &\qquad + \abs{L}\,\abs{g(x) - M}. \end{aligned}$$
 
-现在选择 $\delta \le \delta_0$ 足够小，使得 $\abs{f(x) - L} < \dfrac{\varepsilon}{2(\abs{M} + 1)}$ 和 $\abs{g(x) - M} < \dfrac{\varepsilon}{2(\abs{L} + 1)}$ 对于 $0 < \abs{x - a} < \delta$。然后
+现在取足够小的正数 $\delta \le \delta_0$，使得当 $0 < \abs{x - a} < \delta$ 时，$\abs{f(x) - L} < \dfrac{\varepsilon}{2(\abs{M} + 1)}$ 且 $\abs{g(x) - M} < \dfrac{\varepsilon}{2(\abs{L} + 1)}$。于是
 
 $$\begin{aligned} \abs{f(x)g(x) - LM} &< \frac{\varepsilon}{2} + \frac{\abs{L}}{\abs{L} + 1}\cdot\frac{\varepsilon}{2} \\ &< \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon. \end{aligned}$$
 
-**商法则。** 由于 $f/g = f \cdot (1/g)$，乘积法则将此简化为 $\lim_{x\to a} 1/g(x) = 1/M$，对于 $M \ne 0$。挑战 $\abs{M}/2$ 给出了一个 $\delta_0 > 0$，其中 $\abs{g(x) - M} < \abs{M}/2$ 对于 $0 < \abs{x - a} < \delta_0$。对于那些 $x$，三角不等式 $\abs{M} \le \abs{M - g(x)} + \abs{g(x)}$ 给出 $\abs{g(x)} > \abs{M}/2$；特别是 $g(x) \ne 0$，因此 $1/g(x)$ 是定义的，并且
+**商法则。** 由于 $f/g = f \cdot (1/g)$，根据乘积法则，我们只需在 $M \ne 0$ 时证明 $\lim_{x\to a} 1/g(x) = 1/M$。取容许误差 $\abs{M}/2$，则存在 $\delta_0 > 0$，使得当 $0 < \abs{x - a} < \delta_0$ 时有 $\abs{g(x) - M} < \abs{M}/2$。对这样的 $x$，三角不等式 $\abs{M} \le \abs{M - g(x)} + \abs{g(x)}$ 给出 $\abs{g(x)} > \abs{M}/2$。特别地，$g(x) \ne 0$，所以 $1/g(x)$ 有定义，并且
 
 $$\begin{aligned} \abs{\frac{1}{g(x)} - \frac1M} &= \frac{\abs{M - g(x)}}{\abs{g(x)}\,\abs{M}} \\ &\le \frac{2}{\abs{M}^2}\,\abs{g(x) - M}. \end{aligned}$$
 
-选择 $\delta \le \delta_0$ 足够小，使得 $\abs{g(x) - M} < \tfrac12\varepsilon\abs{M}^2$ 对于 $0 < \abs{x - a} < \delta$；然后 $\abs{1/g(x) - 1/M} < \varepsilon$。
+取足够小的正数 $\delta \le \delta_0$，使得当 $0 < \abs{x - a} < \delta$ 时有 $\abs{g(x) - M} < \tfrac12\varepsilon\abs{M}^2$，从而 $\abs{1/g(x) - 1/M} < \varepsilon$。
 
 ```check
 fS, gS, LS, MS = symbols('f g L M')
@@ -965,9 +965,9 @@ def wins_(f_, a_, L_, eps_, d_, n_=200_000):
 same([wins_(lambda q: q**2, 3, 9, 0.5, d_) for d_ in (0.1, 0.0825, 0.082, 1/14)], [False, False, True, True])
 ```
 
-### 消去 {#cancellation}
+### 相消 {#cancellation}
 
-在模块 1 结束时，Python 计算出自由下落物体在 $[1, 1.001]$ 期间的平均速度为 9.804899999998895，其中精确值为 9.8049，而本教程当时说过会解释这个差异。计算机将实数存储为 **浮点数**：以二进制形式存储，四舍五入到大约 16 位有效十进制数字。因此，几乎每个数都被存储为略微错误的值，通常是在第 16 位（甚至像 4.9 这样的数也没有精确的二进制表示）。将两个几乎相等的数相减时，这种舍入造成的相对误差可能会被大大放大。这里 $s(1.001) = 4.9098049$ 和 $s(1) = 4.9$ 在前三位数字上一致；在它们的差值 0.0098049 中，这些数字被抵消了，而原本在 $s(1.001)$ 的第 16 位的舍入误差现在出现在结果的第 13 位。除以 $h = 0.001$ 并不能修复这些误差。当两个几乎相等的数相减时，导致精度损失的现象称为 **消去误差**。两个数越接近，被抵消的位数越多：两个在前 $k$ 位上一致的数相减，会损失大约 $k$ 位的精度。
+在模块 1 结束时，Python 计算出自由下落物体在 $[1, 1.001]$ 期间的平均速度为 9.804899999998895，其中精确值为 9.8049，而本教程当时说过会解释这个差异。计算机将实数存储为 **浮点数**：以二进制形式存储，四舍五入到大约 16 位有效十进制数字。因此，几乎每个数都被存储为略微错误的值，通常是在第 16 位（甚至像 4.9 这样的数也没有精确的二进制表示）。将两个几乎相等的数相减时，这种舍入造成的相对误差可能会被大大放大。这里 $s(1.001) = 4.9098049$ 和 $s(1) = 4.9$ 在前三位数字上一致；在它们的差值 0.0098049 中，这些数字被抵消了，而原本在 $s(1.001)$ 的第 16 位的舍入误差现在出现在结果的第 13 位。除以 $h = 0.001$ 并不能修复这些误差。当两个几乎相等的数相减时，导致精度损失的现象称为 **相消误差**。两个数越接近，被抵消的位数越多：两个在前 $k$ 位上一致的数相减，会损失大约 $k$ 位的精度。
 
 ```check
 holds(Rational(4.9) != Rational(49, 10)); holds(abs(Rational(4.9) - Rational(49, 10)) < Rational(49, 10)/10**15)   # 4.9 is stored slightly wrong, in about the 16th digit
@@ -978,8 +978,8 @@ holds((s_(1 + 1e-3) - s_(1))/1e-3 == 9.804899999998895)
 holds(abs((s_(1 + 1e-3) - s_(1))/1e-3 - 9.8049) < 1e-11); holds(abs((s_(1 + 1e-3) - s_(1))/1e-3 - 9.8049) > 1e-13)
 ```
 
-::: compute 浮点数中的消去
-首先是一个下落的球体，其$h$收缩程度比模块1中更为剧烈：
+::: compute 浮点数中的相消
+先看下落的小球，这次让 $h$ 比模块 1 中取得更小：
 
 ```python
 def s(t):
@@ -997,9 +997,9 @@ for h in [1e-3, 1e-6, 1e-9, 1e-12, 1e-15]:
 1e-15 10.658141036401503
 ```
 
-精确的值是$9.8 + 4.9h$：9.8049，9.8000049，9.8000000049，依此类推。随着$h$收缩，$s(1 + h)$和$s(1)$共享更多位数，更多的数字被抵消，误差也随之增大，从大约$10^{-12}$在$h = 10^{-3}$时，到大约$10^{-3}$在$h = 10^{-12}$时；在$h = 10^{-15}$时，答案变为10.66而不是9.8。更小的$h$有助于公式，但会损害计算，模块4找到了最佳的折中方案。
+精确值是 $9.8 + 4.9h$，依次为 9.8049、9.8000049、9.8000000049，等等。随着 $h$ 减小，$s(1 + h)$ 和 $s(1)$ 的前几位中相同的数字越来越多，相减时相消的位数也越多。误差从 $h = 10^{-3}$ 时的约 $10^{-12}$ 增大到 $h = 10^{-12}$ 时的约 $10^{-3}$。取 $h = 10^{-15}$ 时，算出的结果是 10.66，与 9.8 相差甚远。减小 $h$ 可以改善理论近似，却会放大浮点计算中的误差。模块 4 将寻找最佳折中。
 
-现在是$\dfrac{1 - \cos x}{x^2}$，其在0处的极限是$\tfrac12$，如下文所示。第二列从重新排列的公式计算相同的函数：
+现在是 $\dfrac{1 - \cos x}{x^2}$，其在 0 处的极限是 $\tfrac12$，如下文所示。第二列从重新排列的公式计算相同的函数：
 
 ```python
 import math
@@ -1022,7 +1022,7 @@ x = 1e-08:  0.000000000000  0.500000000000
 x = 1e-09:  0.000000000000  0.500000000000
 ```
 
-两列在$x = 0.1$和$x = 0.01$时一致。然后直接公式开始偏离：在$x = 10^{-6}$时，误差大约为$4 \times 10^{-5}$，从$x = 10^{-8}$开始它给出0，这是一个完全错误的答案。原因如下：
+两列在 $x = 0.1$ 和 $x = 0.01$ 时一致。然后直接公式开始偏离：在 $x = 10^{-6}$ 时，误差大约为 $4 \times 10^{-5}$，从 $x = 10^{-8}$ 开始它给出 0，这是一个完全错误的答案。原因如下：
 
 ```python
 print(math.cos(1e-8), math.cos(1e-8) == 1)
@@ -1032,11 +1032,11 @@ print(math.cos(1e-8), math.cos(1e-8) == 1)
 1.0 True
 ```
 
-$\cos(10^{-8}) = 1 - 5 \times 10^{-17} + \dots$ 比任何其他浮点数更接近 1，因此计算机存储的是精确的 1，而 $1 - \cos x$ 输出为 0：每一位数字都相互抵消了。重新排列的公式来源于定理 2.6 的证明。将分子和分母同时乘以 $1 + \cos x$，它在 $\abs{x} < \pi$ 时为正。对于 $0 < \abs{x} < \pi$，
+$\cos(10^{-8}) = 1 - 5 \times 10^{-17} + \dots$ 与 1 的距离小于它与任何其他浮点数的距离，因此计算机存储的是精确的 1，而 $1 - \cos x$ 输出为 0：每一位数字都相互抵消了。重新排列的公式来源于定理 2.6 的证明。将分子和分母同时乘以 $1 + \cos x$，它在 $\abs{x} < \pi$ 时为正。对于 $0 < \abs{x} < \pi$，
 
 $$\begin{aligned} \frac{1 - \cos x}{x^2} &= \frac{1 - \cos^2 x}{x^2(1 + \cos x)} \\ &= \Big(\frac{\sin x}{x}\Big)^2\cdot\frac{1}{1 + \cos x}. \end{aligned}$$
 
-该公式并未减去任何内容，且其输出的每一位数字都是正确的。它还给出了极限：根据定理 2.5 和例 2.10，它趋近于 $1^2 \cdot \tfrac12 = \tfrac12$。
+这个公式不含减法，且其输出的每一位数字都是正确的。它还给出了极限：根据定理 2.5 和例 2.10，它趋近于 $1^2 \cdot \tfrac12 = \tfrac12$。
 :::
 
 ```check
@@ -1066,7 +1066,7 @@ holds(Rational(5, 10**17) < Rational(1, 2**54))                  # less than hal
 ### 使用 SymPy 计算极限 {#sympy}
 
 ::: compute 使用 SymPy 计算极限
-SymPy 用 `sp.limit(f, x, a, '+-')` 精确计算极限。它的参数是表达式、变量、点和侧边：`'+-'` 要求的是定义 2.1 中的双边极限，$x$ 从两侧趋近于 $a$。
+SymPy 用 `sp.limit(f, x, a, '+-')` 精确计算极限。它的参数是表达式、变量、趋近的点和方向：`'+-'` 要求的是定义 2.1 中的双边极限，$x$ 从两侧趋近于 $a$。
 
 ```python
 import sympy as sp
@@ -1084,7 +1084,7 @@ print(sp.limit((1 - sp.cos(x))/x**2, x, 0, '+-'))
 1/2
 ```
 
-这些是第2.1节，例2.7，定理2.5以及上面的框中的极限，它们是精确的：`1/6`，不是0.1666…。对于单侧极限，写`'-'`（从左侧）或`'+'`（从右侧）代替。省略侧边，会发生一些令人惊讶的事情：
+这些是第 2.1 节，例 2.7，定理 2.5 以及上面的框中的极限，它们是精确的：`1/6`，不是 0.1666…。对于单侧极限，写 `'-'`（从左侧）或 `'+'`（从右侧）代替。省略方向参数，会发生一些令人惊讶的事情：
 
 ```python
 f = sp.Abs(x)/x
@@ -1097,7 +1097,7 @@ print(sp.limit(f, x, 0))
 1
 ```
 
-看第二行：没有第四个参数时，SymPy计算的是右侧极限，并且没有提及左侧。两侧极限不存在，并且使用`'+-'`时，SymPy会说明这一点：
+看第二行：没有第四个参数时，SymPy 计算的是右侧极限，并且没有提及左侧。两侧极限不存在，并且使用 `'+-'` 时，SymPy 会说明这一点：
 
 ```python fails
 print(sp.limit(f, x, 0, '+-'))
@@ -1107,7 +1107,7 @@ print(sp.limit(f, x, 0, '+-'))
 ValueError: The limit does not exist since left hand limit = -1 and right hand limit = 1
 ```
 
-SymPy解释了为什么极限不存在。对于另外两种失败的方式，它描述了值的行为：
+SymPy 解释了为什么极限不存在。对于另外两类极限不存在的情况，它会描述函数值如何变化：
 
 ```python
 print(sp.limit(1/x**2, x, 0, '+-'))
@@ -1119,7 +1119,7 @@ oo
 AccumBounds(-1, 1)
 ```
 
-`oo`，两个字母o，是SymPy的$\infty$（`sp.oo`在程序中）：$1/x^2$的值会超过每一个界限，模块 3将其写为$\lim_{x\to0} 1/x^2 = \infty$的爆炸。`AccumBounds(-1, 1)`，即“积累界限”，表示在0附近，$\sin(1/x)$的值在$-1$和1之间不断摆动而无法稳定：即例2.3中的振荡。这两种情况都不符合定义2.1中的极限意义。
+`oo`，两个字母 o，是 SymPy 的 $\infty$（`sp.oo` 在程序中）：$1/x^2$ 的值会超过每一个界限，模块 3 将其写为 $\lim_{x\to0} 1/x^2 = \infty$。`AccumBounds(-1, 1)`，即“聚点的上下界”，表示在 0 附近，$\sin(1/x)$ 的值在 $-1$ 和 1 之间不断摆动而无法稳定：即例 2.3 中的振荡。这两种情况都不符合定义 2.1 中的极限意义。
 :::
 
 ```check
@@ -1130,7 +1130,7 @@ same(limit(1/x**2, x, 0, '+-'), oo)
 ```
 
 ::: pitfall
-`sp.limit(f, x, a)` 是一个单侧极限：如果没有第四个参数，SymPy 默认从右侧趋近。因此 `sp.limit(sp.Abs(x)/x, x, 0)` 给出 1，`sp.limit(1/x, x, 0)` 给出 `oo`，尽管这两个函数在 0 处都没有极限：$\abs{x}/x$ 在那里跳跃，而 $1/x$ 在 0 的右侧极大正数，左侧极大负数。当你想表示定义 2.1 中的极限时，应使用 `'+-'`；对于 $1/x$，SymPy 则返回 `zoo`，这是它表示无限值但无确定符号的符号。
+`sp.limit(f, x, a)` 是一个单侧极限：如果没有第四个参数，SymPy 默认从右侧趋近。因此 `sp.limit(sp.Abs(x)/x, x, 0)` 给出 1，`sp.limit(1/x, x, 0)` 给出 `oo`，尽管这两个函数在 0 处都没有极限：$\abs{x}/x$ 在那里跳跃，而 $1/x$ 从右侧趋近 0 时趋于正无穷，从左侧趋近 0 时趋于负无穷。当你想表示定义 2.1 中的极限时，应使用 `'+-'`；对于 $1/x$，SymPy 则返回 `zoo`，这是它表示无限值但无确定符号的符号。
 
 ```check
 same(limit(Abs(x)/x, x, 0), 1); same(limit(1/x, x, 0), oo); same(limit(1/x, x, 0, '-'), -oo)
@@ -1142,31 +1142,31 @@ same(limit(1/x, x, 0, '+-'), zoo)
 
 - $\lim_{x\to a} f(x) = L$ 表示，通过让 $x$ 足够接近 $a$（但不等于 $a$），可以使 $f(x)$ 任意接近 $L$。如果存在，$f(a)$ 的值并不起作用。
 - 表格和图像可以提示极限，但可能产生误导；代数和证明可以确认极限。
-- 单侧极限 $x \to a^-$ 和 $x \to a^+$ 仅考虑一侧。极限存在的条件是当且仅当两个单侧极限都存在且相等。
-- 极限可能因跳跃、无穷大或震荡而不存在。
-- 极限法则给出了和、差、常数倍、积、商（当分母的极限不为0时）、幂和根的极限。对于多项式，以及分母在 $a$ 处不为0的有理函数，极限是直接代入的值。
-- $0/0$ 是一个不确定形式，提示需要做更多工作：因式分解并约分，用共轭有理化，或合并分数，然后代入。
-- 夹逼定理将一个函数夹在两个具有相同极限的函数之间。在单位圆的面积中，它证明了 $\lim_{\theta\to0}\dfrac{\sin\theta}{\theta} = 1$ 和 $\lim_{\theta\to0}\dfrac{1 - \cos\theta}{\theta} = 0$，其中 $\theta$ 以弧度为单位。
+- 单侧极限 $x \to a^-$ 和 $x \to a^+$ 仅考虑一侧。双侧极限存在，当且仅当两个单侧极限都存在且相等。
+- 极限可能因跳跃、无穷大或振荡而不存在。
+- 极限法则给出了和、差、常数倍、积、商（当分母的极限不为 0 时）、幂和根的极限。对于多项式，以及分母在 $a$ 处不为 0 的有理函数，极限是直接代入的值。
+- $0/0$ 是一个不定式，提示需要做更多工作：因式分解并约分，用共轭有理化，或合并分数，然后代入。
+- 夹逼定理将一个函数夹在两个具有相同极限的函数之间。结合单位圆中的面积比较，可用它证明 $\lim_{\theta\to0}\dfrac{\sin\theta}{\theta} = 1$ 和 $\lim_{\theta\to0}\dfrac{1 - \cos\theta}{\theta} = 0$，其中 $\theta$ 以弧度为单位。
 - 精确地说，$\lim_{x\to a} f(x) = L$ 表示对于每一个 $\varepsilon > 0$，存在一个 $\delta > 0$，使得 $0 < \abs{x - a} < \delta$ 推出 $\abs{f(x) - L} < \varepsilon$。一个证明是一个规则，将任何 $\varepsilon$ 转换为一个成功的 $\delta$；要反驳一个极限，找到一个 $\varepsilon$，使得没有 $\delta$ 能够回答。
-- 浮点数保留大约16位有效数字，相减几乎相等的数会丢失这些数字：抵消误差。重新排列公式可以避免这种情况。SymPy 的 `sp.limit` 可以精确计算极限；如果没有第四个参数，它计算的是右边的极限，因此要写 `'+-'` 来得到双边极限。
+- 浮点数保留大约 16 位有效数字，两个几乎相等的数相减会损失有效数字：相消误差。重新排列公式可以避免这种情况。SymPy 的 `sp.limit` 可以精确计算极限；如果没有第四个参数，它计算的是右边的极限，因此要写 `'+-'` 来得到双边极限。
 
 ## 练习 {#exercises}
 
 :::: exercise 阅读分段函数 {#ex-2-1} ★
 设
 
-$$f(x) = \begin{cases} 2x + 1 & \text{if } x < 1, \\ 5 & \text{if } x = 1, \\ 4 - x^2 & \text{if } x > 1. \end{cases}$$
+$$f(x) = \begin{cases} 2x + 1 & \text{若} x < 1, \\ 5 & \text{若} x = 1, \\ 4 - x^2 & \text{若} x > 1. \end{cases}$$
 
 - (a) 求 $\lim_{x\to1^-} f(x)$ 和 $\lim_{x\to1^+} f(x)$。$\lim_{x\to1} f(x)$ 是否存在？
 - (b) 在 1 处的极限是否等于 $f(1)$？描述 $x = 1$ 附近的图像。
 - (c) 求 $\lim_{x\to-2} f(x)$ 和 $\lim_{x\to2} f(x)$。
 
 ::: solution
-**(a)** 在 1 的左侧，$f(x) = 2x + 1$，其趋近于 $2 \cdot 1 + 1 = 3$（定理 2.3 对一侧，以及线性公式中的直接代入）。在右侧，$f(x) = 4 - x^2$，其趋近于 $4 - 1 = 3$。两个单侧极限都是 3，因此 $\lim_{x\to1} f(x) = 3$。
+**(a)** 在 1 的左侧，$f(x) = 2x + 1$，其趋近于 $2 \cdot 1 + 1 = 3$（用定理 2.3 的单侧极限版本，再在一次式中直接代入）。在右侧，$f(x) = 4 - x^2$，其趋近于 $4 - 1 = 3$。两个单侧极限都是 3，因此 $\lim_{x\to1} f(x) = 3$。
 
 **(b)** 否：$f(1) = 5$，而极限是 3。图像在左侧是直线 $y = 2x + 1$，在右侧是抛物线 $y = 4 - x^2$。它们在 $(1, 3)$ 处相交，该点不在图像上（空心点），图像在 $(1, 5)$ 处有一个实心点，位于空洞之上。极限忽略该点。
 
-**(c)** 在包含 $(-\infty, 1)$ 的开区间 $-2$ 上，$f(x) = 2x + 1$；因此根据定理 2.3 和直接代入，$\lim_{x\to-2} f(x) = 2(-2) + 1 = -3$。在 $(1, \infty)$ 上，包含 2，$f(x) = 4 - x^2$，因此 $\lim_{x\to2} f(x) = 4 - 4 = 0$。
+**(c)** 在包含 $-2$ 的开区间 $(-\infty, 1)$ 上，$f(x) = 2x + 1$。因此根据定理 2.3 和直接代入法，$\lim_{x\to-2} f(x) = 2(-2) + 1 = -3$。在包含 2 的开区间 $(1, \infty)$ 上，$f(x) = 4 - x^2$，故 $\lim_{x\to2} f(x) = 4 - 4 = 0$。
 
 ```check
 f1e = Piecewise((2*x + 1, x < 1), (5, Eq(x, 1)), (4 - x**2, True))
@@ -1194,7 +1194,7 @@ same(f1e.subs(x, 2), 0); limit_is(4 - x**2, x, 2, 0)
 
 **(c)** 根据根法则（$f$ 的极限是 $4 > 0$），$\sqrt{f(x)} \to \sqrt4 = 2$。分母的极限是 $-2$，不是 0，因此根据商法则，极限是 $2/(-2) = -1$。
 
-**(d)** 分母趋于 $4 + 2(-2) = 0$，因此商法则不适用。事实上这个极限不存在。称商为 $q(x)$。如果 $q(x)$ 有一个极限 $K$，乘积法则将给出 $f(x) = q(x)\big(f(x) + 2g(x)\big) \to K \cdot 0 = 0$；但 $f(x) \to 4$。例如， $f(x) = 4 + x$ 和 $g(x) = -2 + x$ 在 $a = 0$ 处给出 $q(x) = \dfrac{4 + x}{3x}$，它在 0 处发散。
+**(d)** 分母趋于 $4 + 2(-2) = 0$，因此商法则不适用。事实上这个极限不存在。称商为 $q(x)$。如果 $q(x)$ 有一个极限 $K$，乘积法则将给出 $f(x) = q(x)\big(f(x) + 2g(x)\big) \to K \cdot 0 = 0$；但 $f(x) \to 4$。例如，$f(x) = 4 + x$ 和 $g(x) = -2 + x$ 在 $a = 0$ 处给出 $q(x) = \dfrac{4 + x}{3x}$，它在 0 处发散。
 
 ```check
 same(3*4 - (-2), 14); same(4*(-2)**2, 16); same(sqrt(4)/(-2), -1); same(4 + 2*(-2), 0)
@@ -1207,7 +1207,7 @@ limit_is(fx2/(fx2 + 2*gx2), x, 0, -oo, '-'); limit_is(fx2/(fx2 + 2*gx2), x, 0, o
 :::
 ::::
 
-:::: exercise 极限是否存在？ {#ex-2-3} ★
+:::: exercise 极限是否存在？{#ex-2-3} ★
 求每个极限，或解释为什么不存在。
 
 - (a) $\lim_{x\to2}\dfrac{x^2 + x - 6}{x - 2}$
@@ -1215,18 +1215,18 @@ limit_is(fx2/(fx2 + 2*gx2), x, 0, -oo, '-'); limit_is(fx2/(fx2 + 2*gx2), x, 0, o
 - (c) $\lim_{x\to0}\cos\dfrac1x$
 - (d) $\lim_{x\to0} x^2\cos\dfrac1x$
 
-然后 (e) 从值表中估计 $\lim_{x\to0^+} x^x$。为什么这里只有右边的极限有意义？
+- (e) 从值表中估计 $\lim_{x\to0^+} x^x$。为什么这里只有右边的极限有意义？
 
 ::: solution
 **(a)** 代入得到 $0/0$。因式分解：$x^2 + x - 6 = (x - 2)(x + 3)$，因此对于 $x \ne 2$，商为 $x + 3$，极限为 $2 + 3 = 5$。
 
-**(b)** 它不存在：出现爆破现象。在 0 的右侧，$1/x$ 是一个非常大的正数 ($1/0.001 = 1000$); 在左侧，它是一个非常大的负数 ($1/(-0.001) = -1000$). 关于 $1/x^2$ 在第 2.3 节中，无论你命名哪个数 $L$，$1/x > \abs{L} + 1$ 对于 $0 < x < 1/(\abs{L} + 1)$，所以接近 0 的地方都有值与 $L$ 相距超过 1：没有数是极限。
+**(b)** 极限不存在，因为函数无界。从右侧趋近 0 时，$1/x$ 取很大的正值（$1/0.001 = 1000$），从左侧趋近时则取绝对值很大的负值（$1/(-0.001) = -1000$）。仿照第 2.3 节对 $1/x^2$ 的论证，无论指定哪个数 $L$，只要 $0 < x < 1/(\abs{L} + 1)$ 就有 $1/x > \abs{L} + 1$。因此，无论多接近 0，总有函数值与 $L$ 的距离超过 1，没有哪个实数可以作为极限。
 
-**(c)** 它不存在：出现震荡现象。$\cos(1/x) = 1$ 在 $x = 1/(2k\pi)$ 处和 $\cos(1/x) = -1$ 在 $x = 1/\big((2k + 1)\pi\big)$ 处，对于 $k = 1, 2, 3, \dots$，并且这些点可以无限接近 0。如同例 2.3 中那样，值 1 和 $-1$ 相距 2，不能同时都在某个数的 $\tfrac12$ 邻域内。
+**(c)** 极限不存在，因为函数不断振荡。对于 $k = 1, 2, 3, \dots$，在 $x = 1/(2k\pi)$ 处有 $\cos(1/x) = 1$，在 $x = 1/\big((2k + 1)\pi\big)$ 处有 $\cos(1/x) = -1$，这些点可以任意接近 0。如例 2.3 所示，1 与 $-1$ 相距 2，不可能同时落入某个数的 $\tfrac12$ 邻域内。
 
 **(d)** 它是 0，根据夹逼定理：$\abs{\cos(1/x)} \le 1$，因此 $-x^2 \le x^2\cos(1/x) \le x^2$ 对于 $x \ne 0$，并且两个界都趋近于 0。
 
-**(e)** $x^x$ 是一个具有变量指数的幂，需要一个正底数（[第 1.4 节 ](module_01_ZH.html#exponential)）。因此 $x^x$ 对于每一个 $x > 0$ 都有定义，但在 0 左侧的任何区间上都没有定义（例如在 $x = -\tfrac12$ 处，它将是 $1/\sqrt{-1/2}$），只有从右侧的极限才有意义。其在 0 附近的值：
+**(e)** $x^x$ 是一个具有变量指数的幂，需要一个正底数（[第 1.4 节](module_01_ZH.html#exponential)）。因此 $x^x$ 对于每一个 $x > 0$ 都有定义，但在 0 左侧的任何区间上都没有定义（例如在 $x = -\tfrac12$ 处，它将是 $1/\sqrt{-1/2}$），只有从右侧的极限才有意义。其在 0 附近的值：
 
 ```valuetable
 x = 0.1, 0.01, 0.001, 0.0001, 0.00001
@@ -1273,13 +1273,13 @@ limit_is(x**2, x, 0, 0); limit_is(-x**2, x, 0, 0); limit_is(x**2*cos(1/x), x, 0,
 
 $$\begin{aligned} \frac{x^2 + 5x + 6}{x^2 - 4} &= \frac{x + 3}{x - 2} \\ &\to \frac{-2 + 3}{-2 - 2} = -\frac14. \end{aligned}$$
 
-**(b)** 替换得到 $0/0$。将分子和分母乘以共轭 $\sqrt x + 3$，或者注意到对于 $x \ge 0$，$x - 9 = \big(\sqrt x - 3\big)\big(\sqrt x + 3\big)$。无论哪种方式，对于 $x \ge 0$ 中的 $x \ne 9$，
+**(b)** 代入得到 $0/0$。将分子和分母乘以共轭 $\sqrt x + 3$，或者注意到对于 $x \ge 0$，$x - 9 = \big(\sqrt x - 3\big)\big(\sqrt x + 3\big)$。无论哪种方式，对于 $x \ge 0$ 中的 $x \ne 9$，
 
 $$\begin{aligned} \frac{x - 9}{\sqrt x - 3} &= \sqrt x + 3 \\ &\to \sqrt9 + 3 = 6 \end{aligned}$$
 
 根据根与和的法则。
 
-**(c)** 替换得到 $0/0$。将括号放在公共分母 $(1 + h)^2$ 上并展开：
+**(c)** 代入得到 $0/0$。将括号内各项通分，公分母取 $(1 + h)^2$，再展开：
 
 $$\begin{aligned} \frac{1}{(1 + h)^2} - 1 &= \frac{1 - (1 + h)^2}{(1 + h)^2} \\ &= \frac{-2h - h^2}{(1 + h)^2} \\ &= \frac{-h(2 + h)}{(1 + h)^2}. \end{aligned}$$
 
@@ -1305,14 +1305,14 @@ same((1/(1 + h)**2 - 1)/h, ((1/x**2).subs(x, 1 + h) - (1/x**2).subs(x, 1))/h)   
 ::::
 
 :::: exercise 三角函数极限 {#ex-2-5} ★★
-以 $x$ 弧度为单位，求
+设角 $x$ 以弧度为单位，求
 
 - (a) $\lim_{x\to0}\dfrac{\sin 5x}{2x}$
 - (b) $\lim_{x\to0}\dfrac{\sin 3x}{\sin 2x}$
 - (c) $\lim_{x\to0}\dfrac{1 - \cos x}{x\sin x}$
 
 ::: solution
-**(a)** 使角度出现在下方：$\dfrac{\sin 5x}{2x} = \dfrac52\cdot\dfrac{\sin 5x}{5x}$。如例 2.11 所示，$\dfrac{\sin 5x}{5x} \to 1$，因此极限是 $\dfrac52$。
+**(a)** 让分母与正弦函数的自变量相同：$\dfrac{\sin 5x}{2x} = \dfrac52\cdot\dfrac{\sin 5x}{5x}$。如例 2.11 所示，$\dfrac{\sin 5x}{5x} \to 1$，因此极限是 $\dfrac52$。
 
 **(b)** 将分子和分母都除以 $x$，并将两者按 (a) 的方式整理：
 
@@ -1337,7 +1337,7 @@ limit_is((1 - cos(x))/(x*sin(x)), x, 0, Rational(1, 2))
 :::: exercise 选择一个常数 {#ex-2-6} ★★
 设
 
-$$f(x) = \begin{cases} x^2 + c & \text{if } x < 2, \\ 3x - 1 & \text{if } x \ge 2, \end{cases}$$
+$$f(x) = \begin{cases} x^2 + c & \text{若} x < 2, \\ 3x - 1 & \text{若} x \ge 2, \end{cases}$$
 
 其中 $c$ 是一个常数。
 
@@ -1350,7 +1350,7 @@ $$f(x) = \begin{cases} x^2 + c & \text{if } x < 2, \\ 3x - 1 & \text{if } x \ge 
 
 **(b)** 极限存在的充要条件是单侧极限相等：$4 + c = 5$，因此 $c = 1$。此时 $\lim_{x\to2} f(x) = 5$，这同样等于 $f(2)$：两部分连接处没有间隙。
 
-**(c)** 以 $c = 3$ 为界，左侧极限为 7，右侧极限为 5。图象在 $x = 2$ 处跳跃下降 2：抛物线在 $(2, 7)$ 处以空点结束，直线从实点 $(2, 5)$ 开始。
+**(c)** 当 $c = 3$ 时，左侧极限为 7，右侧极限为 5。图像在 $x = 2$ 处跳跃下降 2：抛物线在 $(2, 7)$ 处以空点结束，直线从实点 $(2, 5)$ 开始。
 
 ```check
 f6x = Piecewise((x**2 + c, x < 2), (3*x - 1, True))
@@ -1367,13 +1367,13 @@ same((4 + c).subs(c, 3), 7); same(7 - 5, 2)
 - (b) 你的证明为 $\varepsilon = 0.01$ 给出哪个 $\delta$？是否有更大的 $\delta$ 也成立？
 
 ::: solution
-**(a)** *草稿工作。* $\abs{(5 - 2x) - 7} = \abs{-2x - 2} = 2\abs{x + 1}$ 小于 $\varepsilon$ 恰好当 $\abs{x + 1} < \varepsilon/2$。
+**(a)** *草稿。* $\abs{(5 - 2x) - 7} = \abs{-2x - 2} = 2\abs{x + 1}$ 小于 $\varepsilon$，当且仅当 $\abs{x + 1} < \varepsilon/2$。
 
 *证明。* 设 $\varepsilon > 0$ 和 $\delta = \varepsilon/2$。若 $0 < \abs{x - (-1)} < \delta$，即 $0 < \abs{x + 1} < \delta$，则
 
 $$\begin{aligned} \abs{(5 - 2x) - 7} &= 2\abs{x + 1} \\ &< 2\delta = \varepsilon. \end{aligned}$$
 
-**(b)** $\delta = 0.01/2 = 0.005$。没有更大的 $\delta$ 成立：若 $\delta > 0.005$，点 $x = -1.005$ 满足 $0 < \abs{x + 1} = 0.005 < \delta$，但 $\abs{(5 - 2x) - 7} = \abs{7.01 - 7} = 0.01$，这不小于 $\varepsilon$。对于直线，草稿工作中的“恰好当”使证明的 $\delta$ 成为最佳可能；而对于例 2.13 中的抛物线则不是。
+**(b)** $\delta = 0.01/2 = 0.005$。没有更大的 $\delta$ 成立：若 $\delta > 0.005$，点 $x = -1.005$ 满足 $0 < \abs{x + 1} = 0.005 < \delta$，但 $\abs{(5 - 2x) - 7} = \abs{7.01 - 7} = 0.01$，这不小于 $\varepsilon$。对于直线，草稿中的“当且仅当”使证明的 $\delta$ 达到最大值；而对于例 2.13 中的抛物线则不是。
 
 ```check
 steps(Abs((5 - 2*xr) - 7), Abs(-2*xr - 2), 2*Abs(xr + 1))
@@ -1386,7 +1386,7 @@ holds(Abs((5 - 2*x7) - 7) >= Rational(1, 100))
 :::
 ::::
 
-:::: exercise 瓷砖需要切割多精确？ {#ex-2-8} ★★
+:::: exercise 瓷砖需要切割多精确？{#ex-2-8} ★★
 一个正方形瓷砖的面积应为 400 cm²，客户接受的面积范围在 399 到 401 cm² 之间。用第 2.7 节的语言来说，这是 $\varepsilon = 1$ 对 $\lim_{s\to20} s^2 = 400$ 的挑战，其中 $s$ 是以厘米为单位的边长。
 
 - (a) 使用例 2.13 的方法，首先确定 $\delta \le 1$，找出一个 $\delta$，使得 $\abs{s - 20} < \delta$ 保证公差。
@@ -1394,11 +1394,11 @@ holds(Abs((5 - 2*x7) - 7) >= Rational(1, 100))
 - (c) 将 (a) 转化为定义 2.3 的证明，证明 $\lim_{s\to20} s^2 = 400$：给出一个 $\delta$，它能击败每一个 $\varepsilon > 0$。
 
 ::: solution
-**(a)** $\abs{s^2 - 400} = \abs{s - 20}\,\abs{s + 20}$. 如果 $\abs{s - 20} < 1$，则 $19 < s < 21$，因此 $39 < s + 20 < 41$ 和 $\abs{s + 20} < 41$. 然后 $\abs{s^2 - 400} < 41\abs{s - 20}$，当 $\abs{s - 20} < \tfrac{1}{41}$ 时小于 1。因此 $\delta = \min\big(1, \tfrac{1}{41}\big) = \tfrac{1}{41} \approx 0.0244$ 厘米可行。
+**(a)** $\abs{s^2 - 400} = \abs{s - 20}\,\abs{s + 20}$。如果 $\abs{s - 20} < 1$，则 $19 < s < 21$，因此 $39 < s + 20 < 41$ 和 $\abs{s + 20} < 41$。然后 $\abs{s^2 - 400} < 41\abs{s - 20}$，当 $\abs{s - 20} < \tfrac{1}{41}$ 时小于 1。因此 $\delta = \min\big(1, \tfrac{1}{41}\big) = \tfrac{1}{41} \approx 0.0244$ 厘米可行。
 
-**(b)** 对于 $s > 0$，当 $\sqrt{399} < s < \sqrt{401}$ 时，容忍度 $399 < s^2 < 401$ 恰好成立，也就是说，大约 $19.97498 < s < 20.02498$。20 附近的区间必须在两侧都包含，并且两侧并不相等：$20 - \sqrt{399} \approx 0.025016$ 和 $\sqrt{401} - 20 \approx 0.024984$。最大的 $\delta$ 是较小的，$\sqrt{401} - 20 \approx 0.0250$ 厘米：边必须被切割到大约十分之一毫米以内。$\delta$ 的 (a) 是稍微小一点的，正如例 2.13 所预期的那样。
+**(b)** 对 $s > 0$，面积满足公差要求 $399 < s^2 < 401$ 当且仅当 $\sqrt{399} < s < \sqrt{401}$，即约为 $19.97498 < s < 20.02498$。以 20 为中心的区间不能从任一侧超出这个范围。20 到两端的距离不同，分别为 $20 - \sqrt{399} \approx 0.025016$ 和 $\sqrt{401} - 20 \approx 0.024984$。最大的 $\delta$ 取两者中较小的一个，即 $\sqrt{401} - 20 \approx 0.0250$ 厘米。换算成毫米，边长误差必须小于约四分之一毫米。与例 2.13 一样，(a) 给出的 $\delta$ 略小。
 
-**(c)** 用 (a) 中的任意 $\varepsilon > 0$ 替换容忍度 1。*证明。* 设 $\varepsilon > 0$ 和 $\delta = \min(1, \varepsilon/41)$。假设 $0 < \abs{s - 20} < \delta$。由于 $\delta \le 1$，$19 < s < 21$，因此 $\abs{s + 20} < 41$。由于 $\delta \le \varepsilon/41$，$\abs{s - 20} < \varepsilon/41$。因此
+**(c)** 在 (a) 中用任意 $\varepsilon > 0$ 代替容许误差 1。*证明。* 设 $\varepsilon > 0$ 和 $\delta = \min(1, \varepsilon/41)$。假设 $0 < \abs{s - 20} < \delta$。由于 $\delta \le 1$，$19 < s < 21$，因此 $\abs{s + 20} < 41$。由于 $\delta \le \varepsilon/41$，$\abs{s - 20} < \varepsilon/41$。因此
 
 $$\begin{aligned} \abs{s^2 - 400} &= \abs{s + 20}\,\abs{s - 20} \\ &< 41 \cdot \frac{\varepsilon}{41} = \varepsilon. \end{aligned}$$
 
@@ -1421,17 +1421,17 @@ same(Min(1, ep/41).subs(ep, 1), Rational(1, 41))
 :::
 ::::
 
-:::: exercise 平方根的根律 {#ex-2-9} ★★★
+:::: exercise 平方根的极限法则 {#ex-2-9} ★★★
 假设 $\lim_{x\to a} f(x) = L$，其中 $L > 0$。
 
-- (a) 证明存在一个 $\delta_0 > 0$，使得 $f(x) > L/2$ 当且仅当 $0 < \abs{x - a} < \delta_0$。 （因此，对于那些 $x$，$\sqrt{f(x)}$ 是定义良好的。）
-- (b) 证明对于那些 $x$，$\big\lvert\sqrt{f(x)} - \sqrt{L}\big\rvert \le \dfrac{\abs{f(x) - L}}{\sqrt L}$。 （请合理化。）
-- (c) 证明 $\lim_{x\to a}\sqrt{f(x)} = \sqrt L$。 推论 $\lim_{x\to a}\sqrt x = \sqrt a$ 对于每一个 $a > 0$ 都成立。
+- (a) 证明存在 $\delta_0 > 0$，使得只要 $0 < \abs{x - a} < \delta_0$ 就有 $f(x) > L/2$。（因此对这样的 $x$，$\sqrt{f(x)}$ 有定义。）
+- (b) 证明对于那些 $x$，$\big\lvert\sqrt{f(x)} - \sqrt{L}\big\rvert \le \dfrac{\abs{f(x) - L}}{\sqrt L}$。（提示：有理化。）
+- (c) 证明 $\lim_{x\to a}\sqrt{f(x)} = \sqrt L$。由此推出 $\lim_{x\to a}\sqrt x = \sqrt a$ 对于每一个 $a > 0$ 都成立。
 
 ::: solution
-**(a)** 使用定义 2.3 中的挑战 $\varepsilon = L/2$：存在一个 $\delta_0 > 0$，使得 $\abs{f(x) - L} < L/2$ 当且仅当 $0 < \abs{x - a} < \delta_0$。 然后 $f(x) > L - L/2 = L/2 > 0$。
+**(a)** 在定义 2.3 中取 $\varepsilon = L/2$，则存在 $\delta_0 > 0$，使得只要 $0 < \abs{x - a} < \delta_0$ 就有 $\abs{f(x) - L} < L/2$。因此 $f(x) > L - L/2 = L/2 > 0$。
 
-**(b)** 对于这样的 $x$，$\sqrt{f(x)}$ 和 $\sqrt L$ 都是定义良好的，且它们的和至少为 $\sqrt L > 0$。 乘以并除以共轭 $\sqrt{f(x)} + \sqrt L$；由于 $\big(\sqrt{f(x)} - \sqrt L\big)\big(\sqrt{f(x)} + \sqrt L\big) = f(x) - L$，
+**(b)** 对于这样的 $x$，$\sqrt{f(x)}$ 和 $\sqrt L$ 都是定义良好的，且它们的和至少为 $\sqrt L > 0$。乘以并除以共轭 $\sqrt{f(x)} + \sqrt L$；由于 $\big(\sqrt{f(x)} - \sqrt L\big)\big(\sqrt{f(x)} + \sqrt L\big) = f(x) - L$，
 
 $$\sqrt{f(x)} - \sqrt L = \frac{f(x) - L}{\sqrt{f(x)} + \sqrt L}.$$
 
@@ -1439,7 +1439,7 @@ $$\sqrt{f(x)} - \sqrt L = \frac{f(x) - L}{\sqrt{f(x)} + \sqrt L}.$$
 
 $$\begin{aligned} \big\lvert\sqrt{f(x)} - \sqrt L\big\rvert &= \frac{\abs{f(x) - L}}{\sqrt{f(x)} + \sqrt L} \\ &\le \frac{\abs{f(x) - L}}{\sqrt L}. \end{aligned}$$
 
-**(c)** 设 $\varepsilon > 0$。 挑战 $f$ 与 $\varepsilon\sqrt L$：存在一个 $\delta_1 > 0$，使得 $\abs{f(x) - L} < \varepsilon\sqrt L$ 当且仅当 $0 < \abs{x - a} < \delta_1$。 设 $\delta = \min(\delta_0, \delta_1)$。 如果 $0 < \abs{x - a} < \delta$，则由 (b)
+**(c)** 设 $\varepsilon > 0$。对 $f$ 取容许误差 $\varepsilon\sqrt L$，则存在 $\delta_1 > 0$，使得只要 $0 < \abs{x - a} < \delta_1$ 就有 $\abs{f(x) - L} < \varepsilon\sqrt L$。令 $\delta = \min(\delta_0, \delta_1)$。若 $0 < \abs{x - a} < \delta$，则由 (b) 得
 
 $$\begin{aligned} \big\lvert\sqrt{f(x)} - \sqrt L\big\rvert &\le \frac{\abs{f(x) - L}}{\sqrt L} \\ &< \frac{\varepsilon\sqrt L}{\sqrt L} = \varepsilon. \end{aligned}$$
 
@@ -1490,7 +1490,7 @@ same((1 - Lsym) + (Lsym + 1), 2)
 设 $f(x) = \dfrac{\sqrt{x^2 + 1} - 1}{x^2}$ 对于 $x \ne 0$。
 
 - (a) 通过有理化求 $\lim_{x\to0} f(x)$。
-- (b) 在 Python 中，`(math.sqrt(x**2 + 1) - 1)/x**2` 给出 `0.0` 对于 `x = 1e-8`。解释原因。
+- (b) 在 Python 中，当 `x = 1e-8` 时，`(math.sqrt(x**2 + 1) - 1)/x**2` 得到 `0.0`。解释原因。
 - (c) 找出一个公式 $f(x)$，使得计算机在小 $x$ 时能够准确计算，并比较 Python 中的两个公式。
 
 ::: solution
@@ -1498,7 +1498,7 @@ same((1 - Lsym) + (Lsym + 1), 2)
 
 $$\begin{aligned} f(x) &= \frac{(x^2 + 1) - 1}{x^2\big(\sqrt{x^2 + 1} + 1\big)} \\ &= \frac{1}{\sqrt{x^2 + 1} + 1} \qquad (x \ne 0). \end{aligned}$$
 
-根据根定律，$\sqrt{x^2 + 1} \to 1$，因此 $f(x) \to \dfrac{1}{1 + 1} = \dfrac12$。
+根据开方法则，$\sqrt{x^2 + 1} \to 1$，因此 $f(x) \to \dfrac{1}{1 + 1} = \dfrac12$。
 
 **(b)** 对于 $x = 10^{-8}$，$x^2 + 1 = 1 + 10^{-16}$。1 之后的下一个浮点数大约是 $1 + 2.2 \times 10^{-16}$，因此 $1 + 10^{-16}$，更接近 1，被存储为恰好 1。然后 $\sqrt1 - 1 = 0$：每一位都抵消了，商为 $0/10^{-16} = 0$。
 
@@ -1520,7 +1520,7 @@ x = 1e-07:  0.488498130835  0.500000000000
 x = 1e-08:  0.000000000000  0.500000000000
 ```
 
-直接公式随着 $x$ 变小而损失数字，并在 $x = 10^{-8}$ 处给出 0；有理化公式则保持准确并趋近于 $\tfrac12$，如 (a) 所述。
+直接公式随着 $x$ 变小而损失有效数字，并在 $x = 10^{-8}$ 处给出 0；有理化公式则保持准确并趋近于 $\tfrac12$，如 (a) 所述。
 
 ```check
 steps((sqrt(x**2 + 1) - 1)/x**2, ((x**2 + 1) - 1)/(x**2*(sqrt(x**2 + 1) + 1)), 1/(sqrt(x**2 + 1) + 1))
@@ -1538,14 +1538,14 @@ for xv in (1e-2, 1e-4, 1e-6, 1e-7, 1e-8):
 ## 自测 {#quiz}
 
 ```quiz
-? 如果 $f(x) = x + 1$ 对于每一个 $x \ne 1$，且 $f(1) = 5$，那么 $\lim_{x\to1} f(x)$ 是
+? 如果对每个 $x \ne 1$ 都有 $f(x) = x + 1$，且 $f(1) = 5$，那么 $\lim_{x\to1} f(x)$ 是
 - [ ] 5
 - [x] 2
 - [ ] 1
 - [ ] 不存在，因为图在 $x = 1$ 处有间断点
 > 在 1 附近，$f(x) = x + 1$，从两侧趋近于 2；极限忽略 1 处本身的值。5 是 $f(1)$，不是极限。在 $(1, 5)$ 处的单独点不会阻止两侧极限相等，因此极限存在。1 是 $x$ 的值，而不是 $f(x)$ 的值。
 
-? $\lim_{x\to2^-}\dfrac{\abs{x - 2}}{x - 2}$等于
+? $\lim_{x\to2^-}\dfrac{\abs{x - 2}}{x - 2}$ 等于
 - [ ] 1
 - [ ] 0
 - [x] $-1$
@@ -1559,14 +1559,14 @@ for xv in (1e-2, 1e-4, 1e-6, 1e-7, 1e-8):
 - [x] 是 4
 > $0/0$ 是一个不定式，提示需要进一步计算：对于 $x \ne 2$，$\dfrac{x^2 - 4}{x - 2} = x + 2$，其趋近于 4。其他三个答案将 $0/0$ 当作一个值来处理。
 
-? $\lim_{x\to0}\dfrac{\sqrt{1 + x} - 1}{x}$等于
+? $\lim_{x\to0}\dfrac{\sqrt{1 + x} - 1}{x}$ 等于
 - [x] $\dfrac12$
 - [ ] 0
 - [ ] 2
 - [ ] 1
 > 有理化：$\dfrac{\sqrt{1 + x} - 1}{x} = \dfrac{1}{\sqrt{1 + x} + 1} \to \dfrac{1}{1 + 1} = \dfrac12$。0 来源于仅在分子中代入；2 是 $\sqrt{1 + x} + 1$ 的极限，但忽略了倒数；1 来源于舍去平方根。
 
-? 以 $x$ 弧度计算，$\lim_{x\to0}\dfrac{\sin 4x}{x}$ 为
+? 设 $x$ 以弧度为单位，$\lim_{x\to0}\dfrac{\sin 4x}{x}$ 为
 - [ ] 1
 - [x] 4
 - [ ] $\dfrac14$
@@ -1592,7 +1592,7 @@ for xv in (1e-2, 1e-4, 1e-6, 1e-7, 1e-8):
 - [ ] $x^2 = 10^{-16}$ 对于计算机来说太小，因此变为 0。
 - [x] $\cos(10^{-8})$ 非常接近 1，以至于被存储为恰好 1，因此分子为 0。
 - [ ] Python 的 `math.cos` 以度数计算。
-> $\cos(10^{-8}) = 1 - 5 \times 10^{-17} + \dots$ 比任何其他浮点数更接近 1，因此 $1 - \cos x$ 结果为 0：抵消。Python 处理的数值远小于 $10^{-16}$（双精度 binary64 的最小正规正数约为 $2.2\times10^{-308}$，还有更小的次正规数），且 $0/10^{-16}$ 为 0，而非错误；`math.cos` 以弧度计算；并且极限确实为 $\tfrac12$，如第 2.8 节的重排公式和 SymPy 所证实。
+> $\cos(10^{-8}) = 1 - 5 \times 10^{-17} + \dots$ 与 1 的距离小于它与任何其他浮点数的距离，因此 $1 - \cos x$ 因相消而得到 0。Python 处理的数值远小于 $10^{-16}$（双精度 binary64 的最小正规正数约为 $2.2\times10^{-308}$，还有更小的次正规数），且 $0/10^{-16}$ 为 0，而非错误；`math.cos` 以弧度计算；并且极限确实为 $\tfrac12$，如第 2.8 节的重排公式和 SymPy 所证实。
 ```
 
 ```check

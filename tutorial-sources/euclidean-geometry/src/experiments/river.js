@@ -1,5 +1,5 @@
 experiment('river',{
-  title:t('Reflect the camp across the bank','让营地关于岸线反射'),
+  title:t('Reflect the camp across the bank','作营地关于河岸的对称点'),
   controls:[
     {key:'x',text:t('Stop position x','停留位置 x'),min:0,max:12,step:0.25,initial:6},
     {key:'gate',text:t('Accessible bank','可用岸段'),initial:'full',options:[

@@ -97,7 +97,7 @@ same(exp(2*pi*I*j0),1)
 :::
 ::::
 
-:::: exercise 对数的乘积法则成立吗 {#ex-2-2} ★★
+:::: exercise 对数的乘积法则成立吗？ {#ex-2-2} ★★
 令 $z=w=e^{3\pi i/4}$。比较 $\operatorname{Log}(zw)$ 与 $\operatorname{Log}z+\operatorname{Log}w$。
 ::: solution
 乘积的辐角为 $3\pi/2$，在所选分支中应化为 $-\pi/2$。因此 $\operatorname{Log}(zw)=-\pi i/2$，而两项之和为 $3\pi i/2$。尽管三个输入都在割平面内，两者仍相差一个虚周期。

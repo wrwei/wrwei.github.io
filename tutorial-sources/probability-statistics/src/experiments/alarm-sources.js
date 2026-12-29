@@ -35,10 +35,10 @@ experiment('alarm-sources', {
     for (const p of [0,.5,1]) {
       art+=label(left+p*span,205,(100*p)+'%',p===0?'start':p===1?'end':'middle',muted)
     }
-    const first=rule==='copy'?t('The copy adds no evidence. ','复制未增加证据。'):
+    const first=rule==='copy'?t('The copy adds no evidence. ','复制同一个监测器并不会提供新证据。'):
       rule==='one'?'':t('The monitors are independent within each class. ','给定请求类别后两个监测器独立。')
     const detail=posterior===null?t('There are no triggers, so the conditional fraction has no value.',
-      '没有告警，无法计算条件比例。'):
+      '告警概率为零，给定告警时的条件概率未定义。'):
       t('Of the expected '+per(total)+' triggers per 10,000 requests, '+per(tp)+' concern late requests ('+fraction+').',
         '每一万次请求预计有 '+per(total)+' 次告警，其中 '+per(tp)+' 次涉及超时（'+fraction+'）。')
     const summary=first+detail

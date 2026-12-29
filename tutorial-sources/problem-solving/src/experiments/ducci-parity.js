@@ -31,7 +31,7 @@ experiment('ducci-parity',{
       t('This exact row first appeared at round '+repeat+'. The nonzero cycle has begun.',
         '这行最早在第 '+repeat+' 轮出现。已进入非零循环。'):
       even?t('All entries are even. Halving gives the smaller row shown below the grid.',
-        '各项都是偶数。表格下方给出了减半后的较小一行。'):
+        '各项都是偶数。表格下方给出了把这一行各项都除以 2 的结果。'):
       t('At least one entry is odd. Compare the parity two and four rounds later.',
         '至少一项为奇数。比较两轮、四轮后的奇偶性。')
     return {height:262,art,alt:t('Round ','轮次 ')+step+' · '+row.join(', '),

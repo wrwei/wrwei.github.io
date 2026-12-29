@@ -20,7 +20,7 @@ $$
 \forall\varepsilon>0\quad\exists N\quad\forall n\ge N\quad
 \forall x\in D\quad\abs{f_n(x)-f(x)}<\varepsilon.
 $$
-等价地，最大可能误差的上确界 $E_n=\sup_{x\in D}\abs{f_n(x)-f(x)}$ 趋于零。若误差无界，允许 $E_n=+\infty$。正向证明用容许误差 $\varepsilon/2$ 就得到 $E_n\le\varepsilon/2<\varepsilon$。反过来，每个误差都不超过 $E_n$，故结论成立。
+等价地，误差的上确界 $E_n=\sup_{x\in D}\abs{f_n(x)-f(x)}$ 趋于零。若误差无界，允许 $E_n=+\infty$。正向证明用容许误差 $\varepsilon/2$ 就得到 $E_n\le\varepsilon/2<\varepsilon$。反过来，每个误差都不超过 $E_n$，故结论成立。
 :::
 
 ::: example nocheck 向边界移动的点
@@ -87,12 +87,12 @@ for n in (4, 8, 16, 32, 64):
 ::: widget name=spike-grid
 保持 $m=16$，比较 $n=8,12,16$。两幅图在不同的横向尺度下显示同一函数。虚线连接采样值，其下方面积就是复合梯形法的估计值。分成 $m$ 个区间的网格有 $m+1$ 个点。当 $n\ge m$ 时，首个正网格点 $1/m$ 已到达或超过 $1/n$，于是所有采样值都为零。
 
-再将缩放方式改为峰值固定为一，此时图像表示 $g_n/(2n)$。尝试练习 2 之前，比较两族函数的真实面积与上确界误差。
+再将缩放方式改为峰值固定为一，此时图像表示 $g_n/(2n)$。尝试练习 2 之前，比较两族函数的真实面积与误差上确界。
 :::
 
 ## 可以逐项积分的级数 {#mtest}
 
-::: theorem 魏尔斯特拉斯判别法
+::: theorem 魏尔斯特拉斯 M 判别法
 若对所有 $x\in D$ 都有 $\abs{u_k(x)}\le M_k$，且 $\sum M_k$ 收敛，则 $\sum u_k(x)$ 在 $D$ 上一致收敛。
 :::
 
@@ -128,7 +128,7 @@ $$
 :::: exercise 补足逐项求导的条件 {#ex-8-3} ★★★
 设 $f_n$ 在 $[a,b]$ 上连续可导，且 $f_n(a)\to A$，$f_n'$ 一致收敛于 $g$。证明 $f_n$ 一致收敛到一个在 $(a,b)$ 内导数为 $g$ 的函数。
 ::: solution nocheck
-一致极限 $g$ 连续。令 $F(x)=A+\int_a^x g(t)\,\dd t$，由微积分基本定理，内部有 $F'=g$。又 $f_n(x)=f_n(a)+\int_a^x f_n'(t)\,\dd t$。故 $\abs{f_n(x)-F(x)}\le\abs{f_n(a)-A}+(b-a)\sup_{[a,b]}\abs{f_n'-g}$。右边两项都趋于零，且与 $x$ 无关。在 $a$ 处的条件控制了相加的常数。
+一致极限 $g$ 连续。令 $F(x)=A+\int_a^x g(t)\,\dd t$，由微积分基本定理，内部有 $F'=g$。又 $f_n(x)=f_n(a)+\int_a^x f_n'(t)\,\dd t$。故 $\abs{f_n(x)-F(x)}\le\abs{f_n(a)-A}+(b-a)\sup_{[a,b]}\abs{f_n'-g}$。右边两项都趋于零，且与 $x$ 无关。在 $a$ 处的条件控制了积分常数。
 :::
 ::::
 
@@ -147,7 +147,7 @@ $$
 - [ ] 所有导数一致收敛。
 > 三项误差的证明控制的是函数值。要控制导数还需要其他条件。
 
-? 哪个界能用魏尔斯特拉斯判别法证明 $\sum_{k=1}^\infty u_k(x)$ 一致收敛？
+? 哪个界能用魏尔斯特拉斯 M 判别法证明 $\sum_{k=1}^\infty u_k(x)$ 一致收敛？
 - [ ] $\abs{u_k(x)}\le1/k$
 - [x] $\abs{u_k(x)}\le1/k^2$
 - [ ] $\abs{u_k(x)}\le1$

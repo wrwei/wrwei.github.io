@@ -1,5 +1,5 @@
 experiment('split-shears',{
-  title:t('Can small shears reproduce the flow?','小错切能否逼近流？'),
+  title:t('Can small shears reproduce the flow?','小幅剪切能否逼近流？'),
   controls:[
     {key:'rule',text:t('Order of application','作用顺序'),initial:'yx',options:[
       ['yx','Y → X'],['xy','X → Y'],['s','X/2 → Y → X/2']]},
@@ -31,10 +31,10 @@ experiment('split-shears',{
       +pathLine(samples(80,p=>point([Math.cosh(tEnd*p),Math.sinh(tEnd*p)])),blue,2.6)
       +dot(left,202,3.5,ink)+line(X(x),Y(y),X(u),Y(v),ink,1.5,'3 3')
       +dot(X(x),Y(y),5,orange)+dot(X(u),Y(v),3.5,blue)
-      +label(w*.3,246,t('Shear steps','错切步骤'),'middle',orange,13)
+      +label(w*.3,246,t('Shear steps','剪切步骤'),'middle',orange,13)
       +label(w*.71,246,t('Exact flow','精确流'),'middle',blue,13)
     return {art,height:260,
-      alt:t('Shear path ends at ','错切路径终点 ')+'('+num(x)+', '+num(y)+')'+
+      alt:t('Shear path ends at ','剪切路径终点 ')+'('+num(x)+', '+num(y)+')'+
         t(', exact endpoint ','，精确终点 ')+'('+num(u)+', '+num(v)+').',
       results:[['x',num(x),orange],['y',num(y),orange],['cosh T',num(u),blue],['sinh T',num(v),blue],
         [t('Endpoint error','终点误差'),num(err),ink]],

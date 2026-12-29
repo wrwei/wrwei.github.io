@@ -46,7 +46,7 @@ experiment('triangle-cosets', {
     }
     const explanation=H==='r'
       ?t('Rotations have index two, so both sides agree for every representative.',
-         '旋转子群的指数为二，所以对任意代表元两侧都相等。')
+         '旋转子群的指数为二，所以任意代表元的左陪集都等于其右陪集。')
       :equal?t('Here a belongs to H. Try a nonidentity rotation to see two different cosets.',
                '此时 a 属于 H。换成非恒等旋转，就能看到两个不同的陪集。')
       :t('Both cosets contain a. The second member changes when you switch the side of multiplication.',

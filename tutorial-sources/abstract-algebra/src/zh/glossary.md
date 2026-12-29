@@ -12,9 +12,9 @@ lead: 查阅定义并通过链接回到相应模块查看用法。
 | [子群](module_02_ZH.html#test) | 在原运算下构成群的子集。 |
 | [生成元](module_02_ZH.html#order) | 整数次幂遍及整个群的元素。这样的群称为循环群。 |
 | [阶](module_02_ZH.html#order) | 群的阶是群的基数。元素的阶是它生成的循环子群的大小。 |
-| [左陪集](module_03_ZH.html#cosets) | 子群左移得到的集合 $aH$。它的代表元 $a$ 不一定唯一。 |
+| [左陪集](module_03_ZH.html#cosets) | 将子群左乘一个群元素得到的集合 $aH$。它的代表元 $a$ 不一定唯一。 |
 | [指数](module_03_ZH.html#cosets) | 一个子群的不同左陪集的个数。 |
-| [同态](module_04_ZH.html#maps) | 保持所讨论结构的运算的映射。双射的同态称为同构。 |
+| [同态](module_04_ZH.html#maps) | 保持所讨论结构的运算的映射。同时也是双射的同态称为同构。 |
 | [核](module_04_ZH.html#kernel) | 群同态下映到单位元的所有输入，或环同态下映到零的所有输入。 |
 | [像与纤维](module_04_ZH.html#kernel) | 像由实际达到的输出组成。纤维由具有某个指定输出的所有输入组成。 |
 | [正规子群](module_04_ZH.html#quotient) | 对每个 $a\in G$ 都满足 $aN=Na$ 的子群 $N$。它的陪集构成商群 $G/N$。 |
@@ -25,7 +25,7 @@ lead: 查阅定义并通过链接回到相应模块查看用法。
 |---|---|
 | [作用](module_05_ZH.html#actions) | 给每个群元素指定一个集合上的置换，并保持乘积与单位元的规则。 |
 | [轨道](module_05_ZH.html#actions) | 通过群作用从指定对象能到达的全部对象。 |
-| [稳定子](module_05_ZH.html#stabiliser) | 固定指定对象的所有动作组成的子群。 |
+| [稳定子](module_05_ZH.html#stabiliser) | 使指定对象保持不变的所有群元素组成的子群。 |
 | [不动点集](module_05_ZH.html#burnside) | 指定动作下保持原样的全部对象。 |
 
 ## 环与多项式 {#rings}

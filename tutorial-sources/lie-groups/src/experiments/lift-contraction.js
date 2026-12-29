@@ -42,7 +42,7 @@ experiment('lift-contraction',{
         s===1?t('The quaternion path is constant. Every based rotation is now the identity.',
           '四元数路径为常值，修正基点后的所有旋转都是恒等变换。'):
         k==='1'?t('The two endpoints are opposite lifts of the identity. Increase s to test whether this persists.',
-          '两个端点是恒等旋转的互为相反数的原像。增大 s 检验这种关系能否保持。'):
+          '两个端点互为相反数，都映到恒等旋转。增大 s 检验这种关系能否保持。'):
         t('The quaternion endpoints coincide throughout the deformation, keeping the rotation path closed.',
           '在整个变形中，四元数路径的两个端点重合，所以旋转路径始终闭合。')}
   }

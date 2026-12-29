@@ -21,13 +21,13 @@
 <p><strong>对筛选报告沿用未筛选的似然。</strong> 在<a href="module_01_ZH.html#selection">正计数报告例子</a>中，先选设置再要求在该设置下计数为正，会引入依赖参数的归一化因子。更新前写出筛选顺序。</p>
 <p><strong>把贝叶斯因子解释为后验概率。</strong> 因子四会将一比三的<a href="module_01_ZH.html#odds">先验赔率</a>变成四比三。对应的后验概率为七分之四。比较时始终使用同一观测空间。</p>
 <p><strong>让方便的先验代替分析单位的选择。</strong> 同一批中的十次检查共享未知概率。分别来自无关批次的十次检查可能有不同的预测分布。计算尾概率之前应指定<a href="module_06_ZH.html#predict">未来抽样单位</a>。</p>
-<p><strong>称先验均匀却不说明坐标。</strong> 从概率变到对数赔率要通过<a href="module_03_ZH.html#scale">雅可比因子</a>改变密度。整个对数赔率轴上的正常数密度不能归一化。即使对全零或全一结果也要检查后验是否存在。</p>
+<p><strong>称先验均匀却不说明坐标。</strong> 从概率变到对数赔率要通过<a href="module_03_ZH.html#scale">雅可比因子</a>改变密度。若密度在整个对数赔率轴上恒为正的常数，就无法归一化。即使对全零或全一结果也要检查后验是否存在。</p>
 <p><strong>更新混合分量却保留先验权重。</strong> 若某个计数在两个分量下的意外程度不同，<a href="module_03_ZH.html#mixture">分量后验赔率</a>就会改变。要按各分量的预测概率重新加权。</p>
 <span class="section-anchor" id="reports"></span>
 <div class="section-header"><span class="section-num">2</span><h2>解释不确定性</h2></div>
-<p><strong>只用一个后验均值预测计数。</strong> 一个伯努利产品可用后验均值。若共同缺陷概率的后验方差为正，且给定此概率时两件产品的缺陷指标相互独立，则这两个指标有<a href="module_02_ZH.html#spread">正预测协方差</a>。应对计数分布积分，或每次复制只模拟一个共同概率。</p>
+<p><strong>只用一个后验均值预测计数。</strong> 预测一件产品有缺陷的概率可用后验均值。若共同缺陷概率的后验方差为正，且给定此概率时两件产品的缺陷指标相互独立，则这两个指标有<a href="module_02_ZH.html#spread">正预测协方差</a>。应对计数分布积分，或每次复制只模拟一个共同概率。</p>
 <p><strong>由可信集承诺逐点覆盖率。</strong> 对正规联合模型，可以由后验概率推出<a href="module_04_ZH.html#coverage">重复抽样覆盖率的先验平均值</a>。每个固定参数处的覆盖率是另一种性质。</p>
-<p><strong>没有成本就由尾概率直接决定行动。</strong> <a href="module_08_ZH.html#sensitivity">筛查例子</a>中，预防不完全或价格提高都会改变阈值。应指明每种行动在相关结果下的损失。</p>
+<p><strong>未指定成本就由尾概率直接决定行动。</strong> <a href="module_08_ZH.html#sensitivity">筛查例子</a>中，预防不完全或价格提高都会改变阈值。应指明每种行动在相关结果下的损失。</p>
 <p><strong>把后验预测尾概率当作校准过的 p 值。</strong> 重复使用记录作拟合和检验，即使模型成立也可能使尾概率向中间集中。请看<a href="module_05_ZH.html#calibration">正态例子</a>，并将探索性检查与新数据上的评价分开。</p>
 <span class="section-anchor" id="computation"></span>
 <div class="section-header"><span class="section-num">3</span><h2>模拟之后</h2></div>

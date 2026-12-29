@@ -1,5 +1,5 @@
 experiment('kripke',{
-  title:t('What follows at each world?','每个世界都能推出什么？'),
+  title:t('What follows at each world?','各个世界分别强迫哪些公式？'),
   controls:[
     {key:'set',text:t('Worlds forcing P','强迫 P 的世界'),initial:'1',options:[
       ['-',t('None','无')],['1','1'],['2','2'],['12','1, 2'],['012','0, 1, 2']]},

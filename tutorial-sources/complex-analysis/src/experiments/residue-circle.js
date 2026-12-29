@@ -41,7 +41,7 @@ experiment('residue-circle', {
     }
     const msg=boundary
       ?t('A pole lies on the contour. The ordinary contour integral does not exist.',
-         '极点位于围道上，这里的通常围道积分没有定义。')
+         '极点位于围道上，通常意义下的围道积分没有定义。')
       :!gaps.some(g=>g<0)
       ?t('Both poles lie outside the circle. The function is holomorphic on the closed disk and nearby.',
          '两个极点都在圆外。函数在闭圆盘及其邻域上全纯。')

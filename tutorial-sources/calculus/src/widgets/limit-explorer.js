@@ -165,12 +165,12 @@ CalcWidgets.register('limit-explorer', function (root, api) {
       var cL = nb('L = ' + dec(L)), cE = nb('ε ≤ ' + dec(T))
       if (L === 0) {
         lines.push(t('With ' + cL + ', no δ wins once ' + cE + ': every interval around 0, however small, contains x with ' + nb('f(x) = 1') + ' and x with ' + nb('f(x) = −1') + ', both 1 away from L.',
-          '取 ' + cL + ' 时，只要 ' + cE + '，任何 δ 都不能获胜：0 附近无论多小的区间里，都既有使 ' + nb('f(x) = 1') + ' 的 x，也有使 ' + nb('f(x) = −1') + ' 的 x，它们与 L 都相距 1。'))
+          '取 ' + cL + ' 时，只要 ' + cE + '，任何 δ 都不能获胜：0 附近无论多小的区间里，都既有使 ' + nb('f(x) = 1') + ' 的 x，也有使 ' + nb('f(x) = −1') + ' 的 x。这两个函数值与 L 都相距 1。'))
       } else {
         lines.push(t('With ' + cL + ', no δ wins once ' + cE + ': every interval around 0, however small, contains x with ' + nb('f(x) = ' + dec(far)) + ', which is ' + dec(T) + ' away from L.',
-          '取 ' + cL + ' 时，只要 ' + cE + '，任何 δ 都不能获胜：0 附近无论多小的区间里，都有使 ' + nb('f(x) = ' + dec(far)) + ' 的 x，它与 L 相距 ' + dec(T) + '。'))
+          '取 ' + cL + ' 时，只要 ' + cE + '，任何 δ 都不能获胜：0 附近无论多小的区间里，都有使 ' + nb('f(x) = ' + dec(far)) + ' 的 x。这个函数值与 L 相距 ' + dec(T) + '。'))
       }
-      lines.push(t('Every L loses once ' + nb('ε ≤ 1') + ', so f has no limit at 0.', '任何 L 在 ' + nb('ε ≤ 1') + ' 时都会失败，所以 f 在 0 处没有极限。'))
+      lines.push(t('Every L loses once ' + nb('ε ≤ 1') + ', so f has no limit at 0.', '任何候选值 L 在 ' + nb('ε ≤ 1') + ' 时都不满足要求，所以 f 在 0 处没有极限。'))
     }
     return lines.join('\n')
   }

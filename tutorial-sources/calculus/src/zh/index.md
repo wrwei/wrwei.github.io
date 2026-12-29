@@ -29,4 +29,4 @@ lead: 从函数与极限学到向量微积分。掌握导数、积分、微分�
 
 ## 继续学习 {#further}
 
-本站的[面向计算机科学与人工智能的数学基础](../math/index_ZH.html) 将微积分与线性代数、概率论和优化结合起来。[AI 系列](../ai/index_ZH.html) 展示梯度如何用于机器学习。想多做练习，可以阅读免费的 [OpenStax 微积分教材](https://openstax.org/new-subjects/math-books)，或学习 MIT OpenCourseWare 的[单变量微积分](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/)和[多元微积分](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/)课程。
+本站的[面向计算机科学与人工智能的数学基础](../math/index_ZH.html) 将微积分与线性代数、概率论和优化结合起来。[AI 系列](../ai/index_ZH.html) 展示梯度如何用于机器学习。想多做练习，可以阅读免费的 [OpenStax 微积分教材](https://openstax.org/new-subjects/math-books)，或学习 MIT OpenCourseWare 的[单变量微积分](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/) 和[多元微积分](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/) 课程。

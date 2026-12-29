@@ -52,7 +52,7 @@ experiment('rate-posterior', {
     panel(143,t('Posterior density','后验密度'),top,density,violet,mode)
     art+=line(X(mean),170,X(mean),251,teal,1.8,'5 3')
     art+=line(10,288,32,288,teal,2,'5 3')+label(40,292,t('Posterior mean','后验均值'),'start',teal)
-    art+=label(w-10,292,t('Rate p','速率 p'),'end',muted)
+    art+=label(w-10,292,t('Rate p','超时概率 p'),'end',muted)
     const show=x=>x===null?t('All tie','全部并列'):x.toFixed(5)
     const summary=t('n = '+n+'. The shaded region has 95% of the Beta('+A+', '+B+') posterior mass. The posterior mean gives the chance of a late request next.',
       'n = '+n+'。阴影区域占 Beta('+A+', '+B+') 后验概率的 95%，后验均值预测下次超时的概率。')

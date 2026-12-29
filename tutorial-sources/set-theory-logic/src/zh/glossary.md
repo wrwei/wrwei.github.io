@@ -31,8 +31,8 @@ lead: 沿术语链接查找相应的构造、例子与证明。
 
 | English | 中文 | 含义 |
 |---|---|---|
-| [Signature](module_06_ZH.html#syntax) | 符号表 | 指定常元、函数符号、关系符号和元数。 |
-| [Sentence](module_06_ZH.html#syntax) | 句子 | 不含自由变量出现的公式。 |
+| [Signature](module_06_ZH.html#syntax) | 符号表 | 常元符号、函数符号和关系符号以及相应的元数。 |
+| [Sentence](module_06_ZH.html#syntax) | 句子 | 没有变量自由出现的公式。 |
 | [Structure](module_06_ZH.html#semantics) | 结构 | 论域以及符号表中各符号的解释。 |
 | [Satisfaction](module_06_ZH.html#semantics) | 满足 | 公式在指定结构与赋值下为真。 |
 | [Variable capture](module_06_ZH.html#substitution) | 变量捕获 | 代入项中的自由变量被外层量词约束。 |

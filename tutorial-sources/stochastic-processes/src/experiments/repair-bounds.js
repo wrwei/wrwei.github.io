@@ -34,7 +34,7 @@ experiment('repair-bounds',{
     art+=dot(pos(trueValue),217,4,ink,'white')
     for(const p of [0,.25,.5,.75,1])art+=label(pos(p),238,String(p),'middle',muted,11)
     const summary=t('The top graph shows clock counts up to 36. The lower segment encloses the analytic probability (dot) before rounding. ',
-      '上图画出至多 36 次的时钟概率。下图中的区间在舍入前包含解析概率（圆点）。')+
+      '上图显示时钟事件次数为 0 到 36 时的各项概率。下图中的区间在舍入前包含解析概率（圆点）。')+
       t('The omitted mass includes counts beyond the graph.','遗漏概率还包括图外的更大计数。')
     return {height:250,art,summary,
       alt:t('Poisson weights and a truncation interval for the probability of being under repair. ',

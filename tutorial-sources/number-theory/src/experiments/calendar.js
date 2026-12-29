@@ -32,7 +32,7 @@ experiment('calendar',{
     const note=success?t('Meetings occur on days ','重合日为第 ')+first+', '+(first+L)+', '+(first+2*L)+
       t(', … The pattern repeats every ',' 天等。上述模式每 ')+L+t(' days.',' 天重复一次。'):
       t('There is no meeting. Every later block repeats the same pattern.','没有重合日。后续每个周期都会重复相同的模式。')
-    return {height:legend+13,art,summary:note,alt:t('Six days per row. First market day ','每行六天。首次开市日为 ')+r+t(', first bus day ',', 首次发车日为 ')+s+t(', bus interval ','，公交间隔天数 ')+n+'. '+note,
+    return {height:legend+13,art,summary:note,alt:t('Six days per row. First market day ','每行六天。首次开市日为 ')+r+t(', first bus day ','，首次发车日为 ')+s+t(', bus interval ','，公交间隔天数 ')+n+'. '+note,
       results:[['gcd(6, n)',g,ink],['s − r',s-r,ink],[t('Cycle','周期'),L,teal],
         [t('First meeting','首次重合'),first??t('None','无'),violet]]}
   }

@@ -12,7 +12,7 @@ $$
 Q_u[\eta]&=\int_a^b(F_{yy}\eta^2+2F_{yp}\eta\eta'+F_{pp}\eta'^2)\,\dd x.
 \end{aligned}
 $$
-对内部变分自由的 $C^2$ 驻值曲线，[欧拉–拉格朗日方程](module_02_ZH.html#equation)与一个首次积分为
+对内部变分自由的 $C^2$ 驻值曲线，[欧拉–拉格朗日方程](module_02_ZH.html#equation)与一个第一积分为
 $$
 \frac{\dd}{\dd x}F_p=F_y,\qquad
 F_x=0\ \Longrightarrow\ F-u'F_p=C .
@@ -38,7 +38,7 @@ $$
 
 ## 紧性与振动 {#vibration}
 
-在 $[0,1]$ 上，每个导数平方可积的[零端点绝对连续函数](module_06_ZH.html#space)都满足
+在 $[0,1]$ 上，每个导数平方可积的[两端取零的绝对连续函数](module_06_ZH.html#space)都满足
 $$
 \abs{u(x)-u(y)}\le \norm{u'}_2\sqrt{\abs{x-y}},\qquad
 \int_0^1u'^2\,\dd x\ge\pi^2\int_0^1u^2\,\dd x .

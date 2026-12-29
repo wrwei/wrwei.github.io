@@ -88,7 +88,7 @@ holds(Interval(0,3).is_subset(Interval.open(u0-1,u0+1).union(Interval.open(v0-1,
 :::: exercise 限制到闭子集后仍紧致 {#ex-6-2} ★★
 证明紧致空间 $X$ 的闭子集 $F$ 紧致。
 ::: solution nocheck
-将 $F$ 的开覆盖中的每个相对开集写成 $F\cap U_i$，其中 $U_i$ 在 $X$ 中开。将开集 $X\setminus F$ 加到各 $U_i$ 中，就覆盖了 $X$。取一个有限子覆盖。补集没有覆盖 $F$ 中任何一点，因此选中的有限个 $F\cap U_i$ 就能覆盖 $F$。
+将 $F$ 的开覆盖中的每个相对开集写成 $F\cap U_i$，其中 $U_i$ 在 $X$ 中开。把开集 $X\setminus F$ 加入由各 $U_i$ 组成的集合族，就覆盖了 $X$。取一个有限子覆盖。补集没有覆盖 $F$ 中任何一点，因此选中的有限个 $F\cap U_i$ 就能覆盖 $F$。
 :::
 ::::
 
@@ -103,7 +103,7 @@ holds(Interval(0,3).is_subset(Interval.open(u0-1,u0+1).union(Interval.open(v0-1,
 
 ```quiz
 
-? 否定紧致性需要几个反例开覆盖？
+? 要否定紧致性，需要找出几个没有有限子覆盖的开覆盖？
 - [x] 一个没有有限子覆盖的开覆盖
 - [ ] 无穷多个
 - [ ] 任意一个无限开覆盖

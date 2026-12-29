@@ -22,13 +22,13 @@ $$
 \lvert Gx\rvert=\frac{\lvert G\rvert}{\lvert G_x\rvert}.
 $$
 
-若 $X$ 也有限，可用[伯恩赛德引理](module_05_ZH.html#burnside)计算轨道数。将每个动作的不动点数相加，记得计入恒等变换，再除以 $\lvert G\rvert$。
+若 $X$ 也有限，可用[伯恩赛德引理](module_05_ZH.html#burnside)计算轨道数。将各群元素的不动点数相加，记得计入单位元，再除以 $\lvert G\rvert$。
 
 ## 环与域 {#rings}
 
 | 法则 | 结论与条件 |
 |---|---|
-| [消去律](module_06_ZH.html#domains) | 整环中若 $a\ne0$ 且 $ax=ay$，则 $x=y$。在域中此时 $ax=b$ 的解为 $a^{-1}b$。 |
+| [消去律](module_06_ZH.html#domains) | 整环中若 $a\ne0$ 且 $ax=ay$，则 $x=y$。在域中，若 $a\ne0$，则 $ax=b$ 的唯一解为 $a^{-1}b$。 |
 | [商环](module_07_ZH.html#quotients) | 对理想 $I$，$[a]=[b]$ 当且仅当 $a-b\in I$。先将代表元相加或相乘，再取类。 |
 | [多项式除法](module_08_ZH.html#division) | 在域上，若 $f\ne0$，则唯一地有 $p=qf+r$，其中 $r=0$ 或 $\deg r<\deg f$。 |
 | [域的判别](module_08_ZH.html#irreducible) | 若 $F$ 为域且 $\deg f>0$，则 $F[t]/(f)$ 是域当且仅当 $f$ 在 $F$ 上不可约。 |

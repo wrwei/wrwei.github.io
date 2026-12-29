@@ -46,7 +46,7 @@ experiment('square-cycles',{
     const yes=b=>b?t('Yes','是'):t('No','否')
     const summary=bound?
       !sum.length?t('Equal edge chains cancel in pairs. The zero two-chain already fills their sum.',
-                   '相同的边链成对抵消。二维零链就能填充它们的和。')
+                   '相同的边成对抵消。两条闭链的和为零，它是各面系数全为零的二维链的边界。')
       :t('Their sum is the boundary of ','两者之和是 ')+bound.name+t('. Adding this boundary changes the representative without changing its class.',
         ' 的边界。加上这一边界只改变代表元，类不变。')
       :t('No combination of available faces has this boundary. The cycles give different classes.',

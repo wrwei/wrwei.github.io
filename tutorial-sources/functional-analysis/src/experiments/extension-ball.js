@@ -42,14 +42,14 @@ experiment('extension-ball', {
     const verdict=same?t('Preserved','保范'):t('Increased','范数增大')
     const explanation=same
       ? t('The two lines coincide. The unit ball stays in F ≤ 1, and (1, 0) reaches equality.',
-          '两条直线重合。单位球上的点都满足 F ≤ 1，点 (1, 0) 取等号。')
+          '两条直线重合。闭单位球内及边界上的点都满足 F ≤ 1，点 (1, 0) 取等号。')
       : t('The line F = 1 cuts through the ball. The marked point achieves the larger value '+fmt(norm)+'.',
           '直线 F = 1 穿过单位球内部，标出的点使 F 达到更大的值 '+fmt(norm)+'。')
     const detail=ball==='sum' && b===1
       ? t('A whole edge maximises F.','整条边上的点都使 F 取最大值。')
       : t('The maximum of F equals the maximum of |F| by symmetry.','由对称性，F 和 |F| 的最大值相同。')
     return {height:row+16,art,
-      alt:t('Unit ball and parallel level lines. A maximiser is ','单位球及等值线。一个最大值点为 ')+
+      alt:t('Unit ball and parallel level lines. A maximiser is ','闭单位球及两条平行等值线。一个最大值点为 ')+
         '('+fmt(u)+', '+fmt(v)+'). '+explanation,
       results:[
         [t('Dual norm ‖F‖','对偶范数 ‖F‖'),fmt(norm),teal],

@@ -33,7 +33,7 @@ experiment('ideal-test',{
       !ideal?t('This element passes, but the second generator fails. Try z = b + s.',
         '此元素通过了检验，但第二个生成元未通过。试选 z = b + s。'):
       t('Both generators pass. Distributivity now proves closure for every grid point.',
-        '两个生成元都通过了检验。分配律保证整个格对乘法封闭。')
+        '两个生成元都通过了检验。由分配律，格中任意元素乘以 s 仍在格内，进而乘以任意环元素也仍在格内。')
     return {art,height:Y(-6)+42,alt:'z = '+pair(x,y)+', sz = '+pair(u,v)+'. '+member+'. '+summary,
       results:[[t('Index','指数'),a],[t('Residue of sz','sz 的余数'),test,col],
         [t('Product sz','乘积 sz'),member,col],[t('Ideal?','是理想吗？'),status,ideal?teal:orange]],

@@ -39,7 +39,7 @@ experiment('runge-nodes',{
     art+=label(w/2,248,t('Position x','位置 x'),'middle',ink)
     const summary=t('At x = '+p+', data errors of magnitude at most η can change the fitted value by up to '+
       amp.toFixed(4)+' × η. The vertical scale follows the chosen curve.',
-      '在 x = '+p+' 处，各数据至多为 η 的误差能使插值结果最多改变 '+amp.toFixed(4)+' × η。纵轴范围随曲线调整。')
+      '在 x = '+p+' 处，若每个数据点的绝对误差不超过 η，插值结果最多会改变 '+amp.toFixed(4)+' × η。纵轴范围随曲线调整。')
     return {height:260,art,summary,
       alt:t('Target function, interpolating polynomial and sample nodes. ',
         '目标函数、插值多项式与采样节点。')+summary,

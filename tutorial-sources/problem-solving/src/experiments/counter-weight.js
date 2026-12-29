@@ -22,7 +22,7 @@ experiment('counter-weight',{
     art+=rect(14,bottom,w-28,9,palette.pale,3)+rect(14,bottom,X(total)-14,9,teal,3)
     art+=line(X(1),bottom-7,X(1),bottom+14,orange,2)+label(X(1),bottom+29,'1','middle',orange)
     const summary=total<1?t('The target alone costs 1. This finite rectangle cannot supply enough weight.',
-       '仅目标棋子就需要权重 1。这个有限矩形无法提供足够的权重。'):
+       '仅目标位置上的一枚棋子就需要权重 1。这个有限矩形无法提供足够的权重。'):
       t('The weight test leaves this case open. A construction would still need legal jumps.',
         '权重判据无法判定这个例子。构造仍然需要合法的跳跃步骤。')
     return {height:bottom+37,art,alt:t('Dot areas show weights relative to the closest counter. Total ',

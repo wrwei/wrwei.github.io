@@ -18,7 +18,7 @@ goals:
 
 ## 正负号为什么交替 {#principle}
 
-设 $A_1,\ldots,A_m$ 是有限集合 $U$ 内各类不合要求的结果。对下标子集 $J$，令 $A_J=\bigcap_{j\in J} A_j$，约定 $A_\varnothing=U$。避开所有这些集合的结果数为
+设 $A_1,\ldots,A_m$ 是有限集合 $U$ 中各类不合要求的结果分别组成的子集。对下标子集 $J$，令 $A_J=\bigcap_{j\in J} A_j$，约定 $A_\varnothing=U$。避开所有这些集合的结果数为
 
 $$
 \sum_{J\subseteq\{1,\ldots,m\}}(-1)^{|J|}|A_J|.
@@ -47,7 +47,7 @@ same(Rational(9,24),Rational(3,8))
 :::
 
 ::: compute 对照公式与枚举
-代码中的位置从零开始编号。all 中的判断要求每个位置都发生变化。把范围再扩大一，预测哪种方法的计算量增长更快。
+代码中的位置从零开始编号。all 中的判断要求每个位置都发生变化。把测试的最大长度增加 1，预测哪种方法的计算量增长更快。
 ```python
 from itertools import permutations
 from math import comb, factorial

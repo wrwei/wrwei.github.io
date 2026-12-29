@@ -8,10 +8,10 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 量 | 公式 | 条件 |
 |---|---|---|
 | 回路增益 | $L=PC$ | 在稳态下，$P$ 和 $C$ 分别是被控对象和控制器的稳态增益；模块 3 把它们变成传递函数。 |
-| 扰动下的稳态误差 | $y-r=\dfrac{P\,d}{1+L}$ | 带前馈 $r/P$ 的比例反馈；$d$ 从被控对象的输入端进入；开环时误差为 $P\,d$。 |
-| 模型有误时的误差 | $\dfrac{y-r}{r}=\dfrac{\varepsilon}{1+L_1}$ | 前馈假定被控对象的增益为 $P$，实际为 $P(1+\varepsilon)$；$L_1$ 是真实被控对象的回路增益。 |
+| 扰动下的稳态输出偏差 | $y-r=\dfrac{P\,d}{1+L}$ | 带前馈 $r/P$ 的比例反馈；$d$ 从被控对象的输入端进入；开环时输出偏差为 $P\,d$。 |
+| 模型有误时的相对输出偏差 | $\dfrac{y-r}{r}=\dfrac{\varepsilon}{1+L_1}$ | 前馈假定被控对象的增益为 $P$，实际为 $P(1+\varepsilon)$；$L_1$ 是真实被控对象的回路增益。 |
 | 灵敏度函数与补灵敏度函数 | $S=\dfrac1{1+L}$，$T=\dfrac L{1+L}$，$S+T=1$；$\dfrac{dT}{T}=S\,\dfrac{dP}{P}$ | 扰动的影响乘以 $S$，加性传感器噪声乘以 $-T$。 |
-| 一阶被控对象走一个周期 | $x_{k+1}=a\,x_k+K(1-a)\,u_k$，$a=e^{-h/\tau}$ | $\tau\dot x=-x+Ku$，$u$ 保持 $h$ 不变（零阶保持）；精确。 |
+| 一阶被控对象的单步更新 | $x_{k+1}=a\,x_k+K(1-a)\,u_k$，$a=e^{-h/\tau}$ | $\tau\dot x=-x+Ku$，$u$ 在长度为 $h$ 的周期内保持不变（零阶保持）；精确。 |
 | 采样的比例回路 | $e_{k+1}=(a-b_hk_p)\,e_k-b_hd_k$；稳定当且仅当 $k_p<(1+a)/b_h$ | $b_h=K(1-a)$，$0<a<1$，$K>0$，$k_p\ge0$；对汽车，$h=1$ s 时 $k_p<2{,}400.5$ N/(m/s)。 |
 | 状态空间模型的精确一步 | $x_{k+1}=A_dx_k+B_du_k$，$A_d=e^{Ah}$，$B_d=\int_0^he^{As}\,ds\,B$ | $\dot x=Ax+Bu$，$u$ 在每个周期 $h$ 内保持不变。 |
 | 欧拉步及其限制 | $x_{k+1}=(I+hA)\,x_k+hBu_k$；稳定当且仅当 $\lvert1+h\lambda_i\rvert<1$ | 实特征值 $\lambda_i<0$：对每个 $i$ 都有 $h<2/\lvert\lambda_i\rvert$；对 $\tau\dot x=-x+Ku$，$h<2\tau$。 |
@@ -23,7 +23,7 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 由状态空间求传递函数 | $G(s)=C(sI-A)^{-1}B+D$；分子为 $\det(sI-A+BC)-\det(sI-A)$ | 初始状态为零；分子公式适用于 $D=0$ 的单输入单输出系统；除非有因子相消，极点就是 $A$ 的特征值。 |
 | 一对复极点 | $s=-\zeta\omega_n\pm j\,\omega_n\sqrt{1-\zeta^2}$；超调量 $e^{-\pi\lvert\operatorname{Re}s\rvert/\operatorname{Im}s}$ | $\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$，没有零点，$0<\zeta<1$，计算时取 $\operatorname{Im}s>0$ 的极点；$\lvert s\rvert=\omega_n$，峰值出现在 $\pi/\operatorname{Im}s$。 |
 | 终值定理 | $\lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s)$；单位阶跃之后为 $G(0)$ | 对严格真有理函数 $Y$，当且仅当 $sY(s)$ 的每个极点都有负实部时成立。 |
-| 反馈回路 | $\dfrac{Y}{R}=\dfrac{G}{1+GH}$；闭环极点：$d(s)+n(s)$ 的根 | 负反馈；后者适用于 最简分式 $L=n/d$ 的单位反馈。 |
+| 反馈回路 | $\dfrac{Y}{R}=\dfrac{G}{1+GH}$；闭环极点：$d(s)+n(s)$ 的根 | 负反馈；后者适用于最简分式 $L=n/d$ 的单位反馈。 |
 | 三次多项式的劳斯条件 | $a_0,a_1,a_2,a_3>0$ 且 $a_1a_2>a_0a_3$ | $a_0s^3+a_1s^2+a_2s+a_3$；若第一列无零项，劳斯表第一列自上而下的符号变化次数等于右半平面根的个数。 |
 | PID 控制器 | $C(s)=k_p+\dfrac{k_i}{s}+k_ds=K\Big(1+\dfrac1{T_is}+T_ds\Big)$ | $k_p=K$，$k_i=K/T_i$，$k_d=KT_d$；实践中微分项要滤波：$k_ds/(T_fs+1)$。 |
 | 稳态误差 | 单位阶跃：0 型为 $1/(1+L(0))$，1 型及以上为 0；单位斜坡：1 型为 $1/\lim_{s\to0}sL(s)$ | 回路稳定；型别是 $L$ 在 $s=0$ 处的极点个数。 |
@@ -38,7 +38,7 @@ lead: 每个公式都要连同旁边的条件一起看。
 |---|---|---|
 | 频率响应 | $G(j\omega)=C(j\omega I-A)^{-1}B+D$；$\sin\omega t\mapsto\lvert G(j\omega)\rvert\sin(\omega t+\arg G(j\omega))$ | 稳定、线性、时不变；指暂态 $e^{At}(x(0)-X)$ 消失之后的稳态响应。 |
 | 相位折算为时间滞后 | 滞后 $=-\arg G(j\omega)/\omega$ 秒 | $\arg G$ 以弧度计；对 CPU 封装，在 $2\pi/60$ rad/s 处，$57.52°$ 相当于 9.59 s。 |
-| 伯德图上的实极点 | 渐近线低于 $p$ 时为 0 dB，高于它时每十倍频程 $-20$ dB；$\omega=p$ 处为 $-3.01$ dB 和 $-45°$ | $1/(1+s/p)$，$p>0$；$p/10$ 处相位为 $-5.71°$，$10p$ 处为 $-84.29°$；零点是它的镜像。 |
+| 伯德图上的实极点 | 角频率低于 $p$ 时，幅频渐近线为 0 dB，高于 $p$ 时斜率为每十倍频程 $-20$ dB；$\omega=p$ 处为 $-3.01$ dB 和 $-45°$ | $1/(1+s/p)$，$p>0$；$p/10$ 处相位为 $-5.71°$，$10p$ 处为 $-84.29°$；零点是它的镜像。 |
 | 二阶系统的峰值与带宽 | $\omega_r=\omega_n\sqrt{1-2\zeta^2}$，$M_r=\dfrac1{2\zeta\sqrt{1-\zeta^2}}$；$\omega_{bw}=\omega_n\sqrt{1-2\zeta^2+\sqrt{(1-2\zeta^2)^2+1}}$ | $\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)$；$\omega_n>0$，$\zeta>0$，只有 $\zeta<1/\sqrt2$ 时才有峰值。 |
 | 一阶系统的带宽与上升时间 | $\omega_{bw}=1/\tau$，$t_r\,\omega_{bw}=\ln9=2.197$ | $1/(\tau s+1)$，上升时间从 10% 到 90%；带宽是增益降到零频率处数值的 $1/\sqrt2$ 时的频率。 |
 | 卷积与频率响应 | $y=g*u$，$G(j\omega)=\int_0^\infty g(t)e^{-j\omega t}\,dt$，$Y=GU$ | $g(t)=Ce^{At}B$，即 $D=0$ 的稳定系统的冲激响应。 |
@@ -53,13 +53,13 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 双线性（Tustin）变换 | $s=\dfrac2h\dfrac{z-1}{z+1}$；$A_d=(I-\tfrac h2A)^{-1}(I+\tfrac h2A)$，$B_d=(I-\tfrac h2A)^{-1}Bh$，$C_d=C(I-\tfrac h2A)^{-1}$，$D_d=D+\tfrac12CB_d$ | 对每个 $h$ 都把左半平面映射到单位圆盘内；离散频率 $\omega$ 对应连续频率 $\tfrac2h\tan(\omega h/2)$。 |
 | 把保持看作时滞 | $\dfrac{1-e^{-j\omega h}}{j\omega h}=e^{-j\omega h/2}\dfrac{\sin(\omega h/2)}{\omega h/2}$；相位代价约为 $\omega_{gc}h/2$ | $\omega h$ 远小于 $\pi$ 时的近似；对 $2/(s+1)^3$，直到 $\omega_{gc}h=0.52$，它与采样回路裕度的差距都在 1° 以内。在稳定边界附近，它可能偏向任何一边：采样后的 $k/s$ 在 $kh=2$ 而不是 $\pi$ 时失稳。 |
 | 混叠 | $e^{j(\omega+2\pi/h)kh}=e^{j\omega kh}$；奈奎斯特频率 $\pi/h$ | 高于 $\pi/h$ 的分量在采样值中表现为一个更慢的分量；一个周期上的平均值的增益为 $\lvert\sin(\omega h/2)/(\omega h/2)\rvert$。 |
-| 根在单位圆内的二次多项式 | $z^2+a_1z+a_0$：两个根都在圆内当且仅当 $\lvert a_0\rvert<1$ 且 $1\pm a_1+a_0>0$ | 先更新积分的 PI 自动扩缩容器由此得到 $h<2.33$ s。 |
-| 可控性 | $W_c=\begin{bmatrix}B&AB&\cdots&A^{n-1}B\end{bmatrix}$；可控当且仅当 $\operatorname{rank}W_c=n$ | $n$ 个状态；一个方向有多难操纵，要用 格拉姆矩阵（下一行）衡量，而不是用 $W_c$ 的奇异值，后者随单位而变。 |
+| 根在单位圆内的二次多项式 | $z^2+a_1z+a_0$：两个根都在圆内当且仅当 $\lvert a_0\rvert<1$ 且 $1\pm a_1+a_0>0$ | 先更新积分的 PI 自动扩缩器由此得到 $h<2.33$ s。 |
+| 可控性 | $W_c=\begin{bmatrix}B&AB&\cdots&A^{n-1}B\end{bmatrix}$；可控当且仅当 $\operatorname{rank}W_c=n$ | $n$ 个状态；一个方向有多难操纵，要用格拉姆矩阵（下一行）衡量，而不是用 $W_c$ 的奇异值，后者随单位而变。 |
 | 可控性格拉姆矩阵 | $AW+WA^{\mathsf T}=-BB^{\mathsf T}$；从静止到 $x$ 的最小输入能量的极限为 $x^{\mathsf T}W^{-1}x$ | $A$ 稳定，系统可控，时域趋于无穷；$W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$。 |
 | 可观测性 | $W_o=\begin{bmatrix}C\\CA\\\vdots\\CA^{n-1}\end{bmatrix}$；可观测当且仅当 $\operatorname{rank}W_o=n$ | $W_o(A,C)=W_c(A^{\mathsf T},C^{\mathsf T})^{\mathsf T}$（对偶性）。 |
 | Ackermann 公式 | $K=\begin{bmatrix}0&\cdots&0&1\end{bmatrix}W_c^{-1}\varphi(A)$ | 单输入，可控；$\varphi$ 是期望的特征多项式，它的根成为 $A-BK$ 的特征值；允许重根。 |
 | 观测器 | $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$，误差 $\dot e=(A-LC)e$；$L^{\mathsf T}$ 等于 $(A^{\mathsf T},C^{\mathsf T})$ 的 Ackermann 增益 | 可观测，$y=Cx$。误差与 $u$ 和 $x$ 无关；对偶公式要求单输出。 |
-| 分离原理 | $\begin{bmatrix}A-BK&BK\\0&A-LC\end{bmatrix}$ 的特征值就是 $A-BK$ 和 $A-LC$ 的特征值 | 坐标为 $(x,e)$，$u=-K\hat x$；在离散时间中用 $A_d$、$B_d$ 同样成立；它保证的是极点，不是鲁棒性。 |
+| 分离原理 | $\begin{bmatrix}A-BK&BK\\0&A-LC\end{bmatrix}$ 的特征值由 $A-BK$ 与 $A-LC$ 的特征值合并而成（计入重数） | 坐标为 $(x,e)$，$u=-K\hat x$；在离散时间中用 $A_d$、$B_d$ 同样成立；它保证的是极点，不是鲁棒性。 |
 | 线性化的 Gymnasium 步进 | $A_E=I+\tau A$，$B_E=\tau B$ | 欧拉步 $x+\tau f(x,u)$（$\tau=0.02$ s）的精确线性化；保持离散化会给出 $e^{A\tau}$，两者最多相差 0.0032。 |
 
 ## 最优控制、估计与约束 {#part3}
@@ -72,7 +72,7 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 作为李雅普诺夫函数的剩余代价 | $\dot V=-(x^\top Qx+u^\top Ru)$，其中 $V=x^\top Px$；$\int_0^\infty(x^\top Qx+u^\top Ru)\,dt=x_0^\top Px_0$ | 正定李雅普诺夫函数要求 $P\succ0$。闭环 $u=-Kx$，$P$ 取 CARE 的解；在离散时间中，$V(x_k)-V(x_{k+1})=x_k^\top Qx_k+u_k^\top Ru_k$。 |
 | 回差等式与 LQR 的裕度 | $\lvert1+L(j\omega)\rvert^2=1+\tfrac1R\lVert Q^{1/2}(j\omega I-A)^{-1}B\rVert^2\ge1$；相位裕度 $\ge60°$，输入增益在 $(1/2,\infty)$ 内都稳定 | 连续时间 LQR，单输入，反馈完整状态，$L=K(sI-A)^{-1}B$ 在被控对象输入端断开；不适用于采样 LQR 或 LQG，也不是时滞裕度。 |
 | Bryson 法则 | $Q_{ii}=1/x_{i,\max}^2$，$R_{jj}=1/u_{j,\max}^2$ | 选择初始权重的经验规则，再观察响应加以调整。 |
-| 一个数的高斯更新 | $K=\dfrac{P}{P+R}$，$m^+=m+K(y-m)$，$\dfrac1{P^+}=\dfrac1P+\dfrac1R$ | $x\sim N(m,P)$ 与 $v\sim N(0,R)$ 独立，$P,R>0$，$y=x+v$。 |
+| 标量高斯分布的更新 | $K=\dfrac{P}{P+R}$，$m^+=m+K(y-m)$，$\dfrac1{P^+}=\dfrac1P+\dfrac1R$ | $x\sim N(m,P)$ 与 $v\sim N(0,R)$ 独立，$P,R>0$，$y=x+v$。 |
 | 卡尔曼校正 | $K=P^-C^\top(CP^-C^\top+R)^{-1}$；$\hat x^+=\hat x^-+K(y-C\hat x^-)$；$P^+=(I-KC)P^-$ | $y=Cx+v$，测量噪声为独立零均值高斯噪声，协方差为 $R\succ0$；`loops.KalmanFilter` 用 Joseph 形式写出 $P^+$，即 $(I-KC)P^-(I-KC)^\top+KRK^\top$。 |
 | 卡尔曼预测 | $\hat x^-_{k+1}=A\hat x^+_k+Bu_k$；$P^-_{k+1}=AP^+_kA^\top+Q$ | $x_{k+1}=Ax_k+Bu_k+w_k$，过程噪声独立，均值为零，协方差为 $Q$；稳态的 $P^-$ 是以 $A^\top$ 代替 $A$、以 $C^\top$ 代替 $B$ 的 DARE 的解。 |
 | 预测增益 | $L=AK$；$\hat x^-_{k+1}=A\hat x^-_k+Bu_k+L(y_k-C\hat x^-_k)$ | 同一个滤波器写成单一递推的形式；python-control 的 `dlqe` 返回的是 $L$，不是 $K$。 |
@@ -85,7 +85,7 @@ lead: 每个公式都要连同旁边的条件一起看。
 | 投影梯度步 | $U\leftarrow\operatorname{clip}\big(U-g/(2\lambda_{\max}(H))\big)$ | 盒约束非空且 $H\succ0$。当 $H$ 病态时，收敛可能很慢。 |
 | 使 MPC 精确的终端代价 | $Q_f=P$（DARE）$\Rightarrow K_N=K$，对每个 $N$ 成立 | 无约束，或者无约束计划满足约束时。 |
 | 由日志得到的已处理请求数 | $s_k=\lambda_k+q_{k-1}-q_k=\mu\,n_{k-d}$ | 队列为正时成立；用最小二乘拟合 $b=\mu$ 和纯时滞 $d$，$b=\sum n_{k-d}s_k/\sum n_{k-d}^2$。 |
-| 采样的队列回路 | $L(z)=\mu C(z)z^{-41}/(1-z^{-1})\approx\mu C(s)e^{-40.5s}/s$ | 从请求到服务 31 个采样，指标延迟 10 个采样；累加和比积分超前半个采样。 |
+| 采样的队列回路 | $L(z)=\mu C(z)z^{-41}/(1-z^{-1})\approx\mu C(s)e^{-40.5s}/s$ | 从申请副本到开始服务需要 31 个采样周期，指标延迟 10 个采样周期；累加和比积分超前半个采样。 |
 | 带时滞的 PI：相位裕度 | $\text{相位裕度}=\pi/2-\omega_c\tau-\arctan\big(1/(\omega_cT_i)\big)$ | 积分型被控对象 $\mu e^{-s\tau}/s$，$C=k_p(1+1/(T_is))$；并且 $\mu k_p\sqrt{1+1/(\omega_cT_i)^2}=\omega_c$。 |
-| 负载阶跃后的积分误差 | $\int e\,dt=\Delta\lambda/(\mu k_i)$ | 作用于队列的 PI，到达率阶跃 $\Delta\lambda$，回路已稳定下来；$\Delta\lambda=30$、$k_i=4.3184\times10^{-6}$ 时为 694,694 请求·秒。 |
-| 随机游走滤波器的增益 | $p=\tfrac12\big(q_w+\sqrt{q_w^2+4q_wr}\big)$，$K=p/(p+r)$ | 速率 $\lambda_{k+1}=\lambda_k+w_k$ 透过噪声读出；$K$ 只取决于 $q_w/r$。 |
+| 负载阶跃后的队列误差积分 | $\int e\,dt=\Delta\lambda/(\mu k_i)$ | 作用于队列的 PI，到达率阶跃 $\Delta\lambda$，回路已稳定下来；$\Delta\lambda=30$、$k_i=4.3184\times10^{-6}$ 时为 694,694 请求·秒。 |
+| 随机游走滤波器的增益 | $p=\tfrac12\big(q_w+\sqrt{q_w^2+4q_wr}\big)$，$K=p/(p+r)$ | 速率 $\lambda_{k+1}=\lambda_k+w_k$ 由带噪声的测量值估计；$K$ 只取决于 $q_w/r$。 |

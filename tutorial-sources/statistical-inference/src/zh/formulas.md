@@ -19,7 +19,7 @@ $$
 R(\theta,D)=\operatorname{Var}_\theta D+(E_\theta D-g(\theta))^2=R(\theta,D^*)+E_\theta[(D-D^*)^2].
 $$
 
-若 $T$ 还完备且 $D$ 无偏，则 $D^*$ 为 UMVU 估计量。对极小极大风险，任意先验平均风险都给相应最坏风险提供下界。因此相对于概率先验的常风险[贝叶斯规则](module_04_ZH.html#minimax)就达到极小极大风险。
+若 $T$ 还完备且 $D$ 无偏，则 $D^*$ 为 UMVU 估计量。对极小极大风险，任意先验平均风险都给相应规则的最坏风险提供下界。因此相对于概率先验的常风险[贝叶斯规则](module_04_ZH.html#minimax)就达到极小极大风险。
 
 **[信息下界](module_05_ZH.html#bound)。** 在共同正值支集、模块 5 的求导和可积条件及正有限信息量下，记 $m(\theta)=E_\theta D$。对完整数据密度 $f_\theta$，
 
@@ -41,7 +41,7 @@ $$
 
 **[简单假设](module_07_ZH.html#np)。** 取阈值 $c\ge0$，在 $f_1>cf_0$ 时拒绝，$f_1<cf_0$ 时不拒绝。在等号集合上分配剩余水平。此种大小为 $\alpha$ 的规则在水平 $\alpha$ 的检验中使对 $f_1$ 的功效最大。反演一族水平 $\alpha$ 的点检验，所得覆盖率至少为 $1-\alpha$。
 
-**[指数寿命](module_08_ZH.html#stopping)。** 对独立且速率相同的寿命，用 $D$ 表示失效数，$W$ 表示总暴露时间。模块 8 的两种设计均给出 $L(\lambda)\propto\lambda^D e^{-\lambda W}$。在 $D>0$ 时拟合值为 $D/W$。
+**[指数寿命](module_08_ZH.html#stopping)。** 对独立且服从同一指数分布的寿命，用 $D$ 表示失效数，$W$ 表示总暴露时间。模块 8 的两种设计均给出 $L(\lambda)\propto\lambda^D e^{-\lambda W}$。在 $D>0$ 时拟合值为 $D/W$。
 
 - 固定时间 $c$ 时，$D\sim\operatorname{Binomial}(n,1-e^{-\lambda c})$。反演二项尾概率，再把概率 $q$ 映为 $-\log(1-q)/c$。
 - 在预设的第 $r$ 次失效停止，$\lambda W\sim\operatorname{Gamma}(r,1)$。将等尾分位数除以 $W$ 得精确区间。完整寿命对应 $r=n$。

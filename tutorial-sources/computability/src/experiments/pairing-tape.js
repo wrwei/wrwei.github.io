@@ -54,9 +54,9 @@ experiment('pairing-tape',{
     const note=meaning[q]+(halted()?t(' Halted at step '+i+'.','在第 '+i+' 步停机。'):
       t(' Read '+mark(tape[h])+' in state '+q+'.','当前状态为 '+q+'，读到 '+mark(tape[h])+'。'))
     return {height:184,art,summary:note,alt:t('Tape ','纸带 ')+tapeText+
-      t('. Head at cell '+(h-1)+'. ','。头在第 '+(h-1)+' 格。')+note,results:[
+      t('. Head at cell '+(h-1)+'. ','。读写头在第 '+(h-1)+' 格。')+note,results:[
       [t('Steps completed','已执行步数'),i,ink],[t('State','状态'),q,accent],
-      [t('Head position','头的位置'),h-1,blue],[t('Next instruction','下一条指令'),next,accent]
+      [t('Head position','读写头的位置'),h-1,blue],[t('Next instruction','下一条指令'),next,accent]
     ]}
   }
 })

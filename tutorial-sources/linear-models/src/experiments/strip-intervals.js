@@ -25,7 +25,7 @@ experiment('strip-intervals',{
     const summary=(Math.abs(u)>2?t('Outside the observed range. ','超出已观测范围。'):
       t('Inside the observed range. ','在已观测范围内。'))+
       t('The wider interval includes variability of one independent future strip.',
-        '较宽的区间包括一条独立新胶带的变异。')
+        '预测区间较宽，因为它还考虑了独立新胶带自身的变异。')
     const interval=a=>(mean-a).toFixed(3)+' … '+(mean+a).toFixed(3)
     return {height:269,art,summary,
       alt:t('At u = ','在 u = ')+u+t(', intervals for mean and future force. ',' 处的均值与新剥离力区间。')+summary,

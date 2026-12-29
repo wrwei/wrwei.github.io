@@ -5,7 +5,7 @@ lead: 把每个极限和它的假设一起阅读。对某个时刻证明的界�
 
 ## 分布与无限序列 {#laws}
 
-**[推前与分位数](module_01_ZH.html#quantile)。** 对非负博雷尔或可积的 $g$，有 $E[g(X)]=\int g\,dP_X$，其中 $P_X(B)=P(X\in B)$。对 $0<u<1$，$Q_F(u)=\inf\{x:F(x)\ge u\}$ 满足 $Q_F(u)\le x$ 当且仅当 $u\le F(x)$。因此在 $(0,1)$ 上均匀的 $U$ 经变换 $Q_F(U)$ 后，分布函数为 $F$。
+**[推前与分位数](module_01_ZH.html#quantile)。** 对非负或可积的博雷尔函数 $g$，有 $E[g(X)]=\int g\,dP_X$，其中 $P_X(B)=P(X\in B)$。对 $0<u<1$，$Q_F(u)=\inf\{x:F(x)\ge u\}$ 满足 $Q_F(u)\le x$ 当且仅当 $u\le F(x)$。因此在 $(0,1)$ 上均匀的 $U$ 经变换 $Q_F(U)$ 后，分布函数为 $F$。
 
 **[博雷尔–坎泰利](module_02_ZH.html#infinitely)。** $A_n$ 无穷多次发生的事件是 $\bigcap_m\bigcup_{n\ge m} A_n$。若 $\sum_n P(A_n)<\infty$，该集合概率为零。若事件相互独立且概率和发散，该集合概率为一。对独立变量，[尾 σ 代数](module_02_ZH.html#tail)中的事件概率只能为零或一。
 
@@ -23,7 +23,7 @@ $$
 E[(X-Z)^2]=E[(X-Y)^2]+E[(Y-Z)^2].
 $$
 
-## 鞅与独立和 {#sums}
+## 鞅与独立随机变量之和 {#sums}
 
 **[鞅收敛](module_05_ZH.html#maximal)。** 对鞅 $M_n$，$L^1$ 范数一致有界给出几乎必然有限的极限。一致可积性还给出 $L^1$ 收敛。若二阶矩一致有界，则还有 $L^2$ 收敛。对平方可积鞅，当 $m>n$ 且 $\varepsilon>0$ 时，
 

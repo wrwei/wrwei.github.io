@@ -9,7 +9,7 @@ lead: 根据集合或函数的特点，选择相应的极限定理。
 $$
 \mu\left(\bigcup_n A_n\right)\le\sum_n\mu(A_n).
 $$
-集合两两不交时取等号。若级数有限，则 $\mu(\bigcap_N\bigcup_{n\ge N} A_n)=0$。
+集合两两不交时取等号。若级数之和有限，则 $\mu(\bigcap_N\bigcup_{n\ge N} A_n)=0$。
 
 若 $A_n\uparrow A$，则 $\mu(A_n)\uparrow\mu(A)$。若 $A_n\downarrow A$，在 $\mu(A_1)$ 有限时可保证 $\mu(A_n)\downarrow\mu(A)$。
 

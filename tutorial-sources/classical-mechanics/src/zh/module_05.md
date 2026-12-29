@@ -42,7 +42,7 @@ $$
 \frac{\dd}{\dd t}\frac{\partial L}{\partial\dot q_j}
 -\frac{\partial L}{\partial q_j}=0.
 $$
-若 $L$ 不显含 $q_j$，则称它为循环坐标，其共轭动量 $p_j=\partial L/\partial\dot q_j$ 守恒。极坐标中若势能是中心势，角度就是循环坐标，且 $p_\theta=mr^2\dot\theta$。
+若 $L$ 不显含 $q_j$，则称 $q_j$ 为循环坐标，其共轭动量 $p_j=\partial L/\partial\dot q_j$ 守恒。极坐标中若势能是中心势，角度就是循环坐标，且 $p_\theta=mr^2\dot\theta$。
 
 ## 从作用量驻值得到同一方程 {#action}
 
@@ -70,7 +70,7 @@ $$
 小珠的实际 $K+U$ 比 $E_L$ 多出 $mR^2\Omega^2\sin^2\theta$，该项可变。保持圆环转速的驱动装置可以向小珠传递能量。
 
 ::: compute 追踪稳定位置
-取 $g/R=1$。输出角速度、一个稳定角度的度数和由线性化得到的微振动频率。
+取 $g/R=1$。依次输出圆环的角速度、一个稳定平衡位置对应的角度（度）和线性化得到的小振动角频率。
 ```python
 from math import acos, degrees, sqrt, sin
 
@@ -104,7 +104,7 @@ for omega in (0, 0.8, 1, 1.2, 2, 5):
 ::::
 
 :::: exercise 阈值情形 {#ex-5-2} ★★
-当 $\Omega^2=g/R$ 时，证明尽管线性频率为零，最低点仍稳定。
+当 $\Omega^2=g/R$ 时，证明尽管线性化得到的角频率为零，最低点仍稳定。
 ::: solution
 $E_L$ 中的有效势能与最低点值之差为 $mgR(1-\cos\theta)^2/2$，在该处有四阶严格局部极小值。在任意给定的充分小的球形邻域边界上，守恒的超额能量都有正的最小值。充分接近静止平衡态的初值有更小的超额能量，因而不能越过该边界。
 ```check
@@ -114,7 +114,7 @@ same(series((1-cos(x))**2/2,x,0,6).removeO(),x**4/8)
 :::
 ::::
 
-:::: exercise 附近存在更小作用量的驻值路径 {#ex-5-3} ★★★
+:::: exercise 作用量取驻值时，邻近路径的作用量可能更小 {#ex-5-3} ★★★
 对 $L=(\dot q^2-\omega^2q^2)/2$，取 $\omega>0$，考察 $[0,T]$ 上的 $q=0$。求 $q_\epsilon=\epsilon\sin(\pi t/T)$ 的作用量，并解释 $T>\pi/\omega$ 时的情形。
 ::: solution
 正弦和余弦的平方分别积分都得 $T/2$。故 $S[q_\epsilon]=\epsilon^2T[(\pi/T)^2-\omega^2]/4$，在给定条件下对非零 $\epsilon$ 为负。尽管 $q=0$ 满足运动方程且作用量为零，任意小的扰动仍有可能降低它。

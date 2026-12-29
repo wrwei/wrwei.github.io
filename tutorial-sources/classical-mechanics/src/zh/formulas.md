@@ -40,7 +40,7 @@ $$
 
 ## 约束与转动 {#constraints}
 
-对[理想完整约束](module_05_ZH.html#lagrange)和有势力，取 $L=K-U$。若速度海森矩阵非奇异，则[哈密顿量](module_07_ZH.html#legendre)由 $H=p\cdot\dot q-L$ 局部定义，其中要消去速度。
+对[理想完整约束](module_05_ZH.html#lagrange)，若主动力来自势能函数，则取 $L=K-U$。若拉格朗日量关于速度的海森矩阵非奇异，则[哈密顿量](module_07_ZH.html#legendre)由 $H=p\cdot\dot q-L$ 局部定义，其中要消去速度。
 $$
 p=\nabla_{\dot q}L,\qquad
 \dot p=\nabla_q L,\qquad

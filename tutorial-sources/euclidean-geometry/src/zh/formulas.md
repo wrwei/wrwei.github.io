@@ -8,10 +8,10 @@ lead: 使用右侧关系之前，先核对左侧的条件。
 | 已知条件 | 结论 |
 | --- | --- |
 | 平面三角形的[三个内角](module_01_ZH.html#parallel) | $A+B+C=180^\circ$ |
-| [正边长](module_02_ZH.html#rigid) $a,b,c$ | 三角形存在当且仅当 $\lvert a-b\rvert<c<a+b$ |
+| [三个正数作为边长](module_02_ZH.html#rigid) $a,b,c$ | 三角形存在当且仅当 $\lvert a-b\rvert<c<a+b$ |
 | 底 $b$ 与[垂直高度](module_03_ZH.html#height) $h$ | 面积为 $bh/2$ |
 | $c$ 所对的角为[直角](module_03_ZH.html#pythagoras) | $c^2=a^2+b^2$，反之也成立 |
-| [相似三角形](module_04_ZH.html#scale)的长度比为 $k$ | 面积比为 $k^2$ |
+| [相似三角形](module_04_ZH.html#scale)的对应边长之比为 $k$ | 面积比为 $k^2$ |
 
 全等可由 SSS、SAS 或 ASA 判定。两对对应角相等即可判定相似。设 $C$ 为边 $c$ 的对角，则 $c^2-a^2-b^2$ 为负、零、正分别对应 $C$ 为锐角、直角、钝角。
 

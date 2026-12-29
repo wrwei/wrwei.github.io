@@ -1,6 +1,6 @@
 ---
 title: 公式表
-lead: 所有表示都在复数域上且有限维，群 G 有限。内积对第一变量线性。
+lead: 群 $G$ 是有限群，所有表示均为有限维复表示。内积对第一个变量线性。
 ---
 
 ## 约定与平均 {#actions}
@@ -33,7 +33,7 @@ $$
 \langle f,h\rangle=\frac1{|G|}\sum_C |C|f(c_C)\overline{h(c_C)}.
 $$
 
-让 $U_i$ 遍历各不可约类型的一组代表，对应特征标 $\chi_i$ 和维数 $d_i$。对 $V\simeq\bigoplus_i U_i^{\oplus m_i}$，
+令 $U_i$ 遍历每种不可约表示各取一个代表所得的集合，对应特征标 $\chi_i$ 和维数 $d_i$。对 $V\simeq\bigoplus_i U_i^{\oplus m_i}$，
 
 $$
 m_i=\langle\chi_V,\chi_i\rangle,\qquad
@@ -60,4 +60,4 @@ $$
 \chi_{\bigwedge^2 V}(g)=\frac{\chi(g)^2-\chi(g^2)}2.
 $$
 
-在幺元处求值得维数 $d(d+1)/2$ 和 $d(d-1)/2$。与符号表示作张量积时可比较[三角形群的表](module_06_ZH.html#table)和[立方体群的表](module_08_ZH.html#table)。
+在幺元处求值，得到对应的维数 $d(d+1)/2$ 和 $d(d-1)/2$。与符号表示作张量积时可比较[三角形对称群的表](module_06_ZH.html#table)和[立方体群的表](module_08_ZH.html#table)。

@@ -12,20 +12,20 @@
   "sessions": [
     {"minutes":120,"title":{"en":"Connectives and implication","zh":"联结词与蕴含"},"activities":[
       {"minutes":50,"anchor":"s1","kind":"read","text":{"en":"Read Sections 1–2 and build the four-row tables.","zh":"阅读第 1–2 节，构造四行真值表。"}},
-      {"minutes":40,"anchor":"lab1","kind":"lab","text":{"en":"Predict and run Lab 1; explain the failing converse.","zh":"预测并运行实验 1，解释失败的逆命题。"}},
+      {"minutes":40,"anchor":"lab1","kind":"lab","text":{"en":"Predict and run Lab 1; explain the failing converse.","zh":"先预测实验 1 的结果，再运行脚本，解释逆命题为何不成立。"}},
       {"minutes":20,"anchor":"e1","kind":"exercises","text":{"en":"Complete fluency Exercises 1–4.","zh":"完成基础练习 1–4。"}},
       {"minutes":10,"anchor":"summary","kind":"review","text":{"en":"Explain implication and its contrapositive from memory.","zh":"凭记忆解释蕴含与逆否命题。"}}
     ]},
     {"minutes":120,"title":{"en":"Domains, witnesses, and scope","zh":"论域、见证与作用域"},"activities":[
       {"minutes":55,"anchor":"s3","kind":"read","text":{"en":"Read Sections 3–4 and use the quantifier explorer.","zh":"阅读第 3–4 节并使用量词探索器。"}},
-      {"minutes":40,"anchor":"lab2","kind":"lab","text":{"en":"Run Lab 2; change the catalogue and test empty domains.","zh":"运行实验 2，改变目录并检验空论域。"}},
+      {"minutes":40,"anchor":"lab2","kind":"lab","text":{"en":"Run Lab 2; change the catalogue and test empty domains.","zh":"运行实验 2，改变候选对象的集合，并检查论域为空的情形。"}},
       {"minutes":10,"anchor":"e5","kind":"exercises","text":{"en":"Prove the equivalence in Exercise 5.","zh":"证明练习 5 的等价式。"}},
       {"minutes":15,"anchor":"reading","kind":"papers","text":{"en":"Read the proposition and implication selection.","zh":"阅读指定的命题与蕴含选段。"}}
     ]},
     {"minutes":120,"title":{"en":"Specifications as promises","zh":"作为承诺的规格说明"},"activities":[
       {"minutes":40,"anchor":"s5","kind":"read","text":{"en":"Read Section 5 and write a search contract.","zh":"阅读第 5 节并写出搜索约定。"}},
       {"minutes":20,"anchor":"e6","kind":"exercises","text":{"en":"Complete reasoning Exercises 6–7.","zh":"完成推理练习 6–7。"}},
-      {"minutes":30,"anchor":"e8","kind":"exercises","text":{"en":"Translate application Exercises 8–10.","zh":"翻译应用练习 8–10。"}},
+      {"minutes":30,"anchor":"e8","kind":"exercises","text":{"en":"Translate application Exercises 8–10.","zh":"将应用练习 8–10 中的要求写成逻辑表达式。"}},
       {"minutes":20,"anchor":"reading","kind":"papers","text":{"en":"Read predicate logic and explain one scope change.","zh":"阅读谓词逻辑，并解释一次作用域变化。"}},
       {"minutes":10,"anchor":"summary","kind":"review","text":{"en":"Retrieve the two quantified negation rules.","zh":"回忆两条量词否定规则。"}}
     ]},
@@ -33,7 +33,7 @@
       {"minutes":35,"anchor":"s6","kind":"read","text":{"en":"Read Section 6 and diagnose the misconceptions.","zh":"阅读第 6 节并诊断常见误解。"}},
       {"minutes":40,"anchor":"lab3","kind":"lab","text":{"en":"Run Lab 3; repair the rule and explain both mismatches.","zh":"运行实验 3，修复规则并解释两处不一致。"}},
       {"minutes":30,"anchor":"e11","kind":"exercises","text":{"en":"Complete fault diagnosis Exercises 11–12.","zh":"完成故障诊断练习 11–12。"}},
-      {"minutes":15,"anchor":"quiz","kind":"quiz","text":{"en":"Complete the choices, written response, and exit check.","zh":"完成选择题、书面回答与结业检查。"}}
+      {"minutes":15,"anchor":"quiz","kind":"quiz","text":{"en":"Complete the choices, written response, and exit check.","zh":"完成选择题、简答题和课末自测。"}}
     ]}
   ]
 }

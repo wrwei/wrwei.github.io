@@ -132,7 +132,7 @@ experiment('burgers-fan', {
     }
     const choice=fan?t('Fan','稀疏波'):shock?t('Shock','激波'):t('Constant','常值解')
     const explanation=fan?t('The orange dashed jump conserves mass but produces positive entropy. The green fan fills the gap between the two characteristic speeds.',
-        '橙色虚线跳跃保持质量，却产生正的熵增。绿色稀疏波填补两侧特征速度之间的空隙。')
+        '橙色虚线所示的跳跃满足质量守恒，但熵产生率为正。绿色稀疏波填补两侧特征速度之间的空隙。')
       :shock?t('The blue characteristics terminate at the green shock. Its speed is strictly between the two incoming speeds.',
          '蓝色特征线终止于绿色激波。激波速度严格介于两侧入射速度之间。')
       :t('The states agree. The paths are parallel and there is no jump.',

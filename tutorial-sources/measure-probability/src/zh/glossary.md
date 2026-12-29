@@ -6,7 +6,7 @@ lead: 利用这些术语确定样本空间、可用信息与收敛结论的强�
 ## 结果与信息 {#laws}
 
 - **[概率空间](module_01_ZH.html#space) · Probability space** 带有事件 σ 代数和总质量为一的概率测度的样本空间。
-- **[随机变量](module_01_ZH.html#space) · Random variable** 从样本点到取值空间的可测映射，本课的值通常在实线上。
+- **[随机变量](module_01_ZH.html#space) · Random variable** 从样本空间到取值空间的可测映射，本课的值通常在实线上。
 - **[推前分布](module_01_ZH.html#space) · Pushforward law** 通过可测集的原像在观测值空间上定义的概率测度。
 - **[实值分布的原子](module_01_ZH.html#cdf) · Atom of a real law** 具有正概率的点，在分布函数中表现为跳跃。
 - **[分位数函数](module_01_ZH.html#quantile) · Quantile function** 分布函数首次达到或超过给定概率的阈值，该概率严格介于零与一之间。
@@ -22,7 +22,7 @@ lead: 利用这些术语确定样本空间、可用信息与收敛结论的强�
 - **[版本](module_04_ZH.html#existence) · Version** 条件期望的可测代表，只在相差零测集的意义下唯一。
 - **[正交投影](module_04_ZH.html#prediction) · Orthogonal projection** 在平方可积预测中，残差与所有基于已有信息的平方可积可测变量正交。
 - **[滤过](module_05_ZH.html#forecasts) · Filtration** 记录各时刻可用信息的递增 σ 代数族。
-- **[鞅](module_05_ZH.html#forecasts) · Martingale** 当前值等于下一值条件均值的可积适应过程。
+- **[鞅](module_05_ZH.html#forecasts) · Martingale** 可积的适应过程，给定当前信息后，下一时刻取值的条件期望几乎必然等于当前值。
 - **[上穿](module_05_ZH.html#upcrossings) · Upcrossing** 从不高于下水平的位置到达不低于上水平的位置，完成一次穿越。
 
 ## 求和与换测度 {#applications}

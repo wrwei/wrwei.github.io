@@ -40,7 +40,7 @@ experiment('logistic-return', {
     const fmt=v=>Number(v.toFixed(5))
     const gap=j=>Math.abs(orbit[n]-orbit[n-j])
     const status=rate<300?t('The positive fixed point attracts locally. Consecutive iterates can alternate as they settle.',
-            '正不动点局部吸引，连续两次迭代可交替靠近它。')
+            '正不动点局部吸引，迭代点可以从两侧交替靠近它。')
       : rate===300?t('The fixed-point multiplier is −1. Module 6 proves slow attraction by examining two steps.',
             '不动点乘子为 −1。模块 6 通过考察两步迭代证明了缓慢的吸引。')
       : Math.abs(m)<1?t('The pair attracts locally. The two-step gap can shrink while the one-step gap remains large.',

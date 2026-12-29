@@ -24,7 +24,7 @@ experiment('exchange-modes',{
     const fmt=v=>Math.abs(v)<.0000005?'0.000000':v.toFixed(6)
     const summary=(mean===0&&gap===0?t('Both blocks stay at ambient temperature. ',
       '两块物体都保持在环境温度。'):t('The squared distance in mode coordinates decreases. ',
-      '模态坐标的距离平方递减。'))+
+      '模态坐标点到原点的距离平方随时间递减。'))+
       t('At t = '+time+', the rate of change of v is '+fmt(slope)+'.',
         '在 t = '+time+' 处，v 的变化率为 '+fmt(slope)+'。')
     return {height:248,art,summary,

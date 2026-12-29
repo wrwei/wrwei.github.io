@@ -1,5 +1,5 @@
 experiment('refutations',{
-  title:t('Which assignments break the rule’s goal?','哪些赋值会反驳目标？'),
+  title:t('Which assignments break the rule’s goal?','哪些赋值能反驳目标相继式？'),
   controls:[
     {key:'op',text:t('Connective','联结词'),initial:'imp',options:[
       ['imp','P → Q'],['and','P ∧ Q'],['or','P ∨ Q']]},

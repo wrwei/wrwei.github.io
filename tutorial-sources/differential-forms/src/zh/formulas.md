@@ -14,7 +14,7 @@ $$
 
 ## 积分与求导 {#calculus}
 
-[拉回](module_02_ZH.html#pullback)对系数作代换，将 $dx^i$ 变为 $dF^i$，且保持外积。若 $\deg\eta=p$，则
+[拉回](module_02_ZH.html#pullback)对系数作代换，将 $dx^i$ 变为 $dF^i$，且保持楔积。若 $\deg\eta=p$，则
 $$
 d\omega=\sum_I da_I\wedge dx^I\quad(\omega=\sum_I a_I\,dx^I),\qquad d^2=0,
 $$

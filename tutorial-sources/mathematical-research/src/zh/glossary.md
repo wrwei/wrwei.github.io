@@ -22,6 +22,6 @@ lead: 用准确术语描述图、问题和所给的证据。
 | Feasible | 可行 | 存在同时满足所有指定性质的对象 |
 | Witness | 见证 | 确认存在性断言的具体对象 |
 | Sharp bound | 紧界 | 在指定对象类上无法进一步改进的界 |
-| Exhaustive search | 穷举搜索 | 覆盖指定有限域内每个情形的检查 |
+| Exhaustive search | 穷举搜索 | 逐一检查指定有限范围内的所有情形 |
 | Attribution | 出处说明 | 指明想法或成果来源的记录 |
 | Referee report | 评审报告 | 对稿件作出评价，给出理由与具体修改意见 |

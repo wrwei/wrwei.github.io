@@ -91,7 +91,7 @@ report(lambda x, y: (x+y, y))
 
 ## 练习 {#exercises}
 
-:::: exercise 找到镜面 {#ex-1-1} ★
+:::: exercise 找出反射轴 {#ex-1-1} ★
 求 $f(x,y)=(x,6-y)$ 的不动点和线性部分的行列式。它是等距变换吗？
 ::: solution
 解 $y=6-y$ 得到直线 $y=3$，其中 $x$ 任意。矩阵 $\operatorname{diag}(1,-1)$ 是正交矩阵，行列式为 $-1$。这个映射就是关于该直线的反射。
@@ -134,7 +134,7 @@ same(A*(Matrix([4,3])-centre)+centre,Matrix([0,5]))
 - [ ] 旋转半圈
 - [ ] 平移
 - [x] 关于直线反射一次
-> 反射固定沿直线的向量，将垂直向量反向。
+> 反射的线性部分保持平行于反射轴的向量不变，使垂直于反射轴的向量反向。
 
 ? 若 $A$ 正交，$p\mapsto Ap+b$ 的逆映射是什么？
 - [x] $q\mapsto A^\mathsf T(q-b)$

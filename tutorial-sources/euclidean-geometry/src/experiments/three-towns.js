@@ -40,7 +40,7 @@ experiment('three-towns',{
     const format=z=>String(Number(z.toFixed(3)))
     const summary=covered?t('The shaded disk covers every town. ','阴影圆盘覆盖了全部城镇。'):
       t('C is outside the shaded disk. ','C 在阴影圆盘之外。')
-    const detail=summary+t('Use the ','最优作法为 ')+(zh?strategy:strategy[0].toLowerCase()+strategy.slice(1))+t('.','。')
+    const detail=summary+t('Use the ','最优作图方法为 ')+(zh?strategy:strategy[0].toLowerCase()+strategy.slice(1))+t('.','。')
     return {height:Y(-5)+14,art,summary:detail,
       alt:'A(0, 0), B(8, 0), C('+x+', '+h+'). '+detail,
       results:[[t('Shown centre','图中圆心'),'('+current.map(format).join(', ')+')',teal],

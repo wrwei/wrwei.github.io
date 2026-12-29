@@ -122,7 +122,7 @@ experiment('clock-product', {
     const reason=a===0?t('Every input maps to zero. Zero is excluded from our definition of a zero divisor.',
                            '每个输入都映到零。这里的零因子定义排除了零本身。')
       :inv>=0?t('Multiplication by '+a+' permutes the twelve marks. Its inverse multiplier is '+inv+'.',
-                '乘以 '+a+' 将十二个刻度重新排列。逆乘数为 '+inv+'。')
+                '乘以 '+a+' 将十二个刻度重新排列。乘法逆元为 '+inv+'。')
       :t('The multiplier sends '+values.indexOf(0,1)+' to zero. Each reached output has '+(12/image.size)+' preimages.',
          '乘以该数将 '+values.indexOf(0,1)+' 送到零。每个可达输出都有 '+(12/image.size)+' 个原像。')
     return {art,height:base+43,
@@ -184,7 +184,7 @@ experiment('triangle-cosets', {
     }
     const explanation=H==='r'
       ?t('Rotations have index two, so both sides agree for every representative.',
-         '旋转子群的指数为二，所以对任意代表元两侧都相等。')
+         '旋转子群的指数为二，所以任意代表元的左陪集都等于其右陪集。')
       :equal?t('Here a belongs to H. Try a nonidentity rotation to see two different cosets.',
                '此时 a 属于 H。换成非恒等旋转，就能看到两个不同的陪集。')
       :t('Both cosets contain a. The second member changes when you switch the side of multiplication.',

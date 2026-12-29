@@ -1,13 +1,13 @@
 ---
-title: 噪声、分数与扩散
+title: 噪声、得分函数与扩散
 part: 5
 minutes: 85
-needs: 模块9，以及独立变量之和的方差
+needs: 模块 9 和独立变量之和的方差
 lead: 一步一步加入高斯噪声，再学会把它去掉。
 goals:
   - 由单步加噪规则推导给定 $x_0$ 时 $x_t$ 的分布
   - 由 $x_t$ 及其中的噪声恢复 $x_0$，并说明为什么预测噪声就够了
-  - 把噪声预测与高斯分布的分数联系起来
+  - 把噪声预测与高斯分布的得分函数联系起来
 ---
 
 ## 一步一步加噪声 {#forward}
@@ -55,7 +55,7 @@ $$
 采样器只知道 $x_t$ 和 $t$。它在均值公式里用 $\hat x_0$ 代替 $x_0$，再配上选定的反向方差。这个高斯模型是对反向转移的近似。按给定 $x_t$ 时 $x_0$ 的分布对训练后验求平均，一般会得到混合分布。
 
 ::: example 退回一步的数值
-沿用上面的调度，取 $x_0=2$，$x_2=1.5$。从 $x_0$ 看，$x_1$ 的均值为 $2\sqrt{0.9}\approx1.897$，方差为 $0.1$。把 $x_2$ 的似然视为 $x_1$ 的函数，可得到中心为 $1.5/\sqrt{0.8}\approx1.677$，方差为 $0.2/0.8$ 的高斯曲线。两个精度分别为 $10$ 和 $4$，所以 $\tilde\beta_2=1/14\approx0.0714$；无论用公式还是用加权平均，都得到 $\tilde\mu_2\approx1.834$。
+沿用上面的调度，取 $x_0=2$，$x_2=1.5$。给定 $x_0$ 时，$x_1$ 的均值为 $2\sqrt{0.9}\approx1.897$，方差为 $0.1$。把 $x_2$ 的似然视为 $x_1$ 的函数，可得到中心为 $1.5/\sqrt{0.8}\approx1.677$，方差为 $0.2/0.8$ 的高斯曲线。两个精度分别为 $10$ 和 $4$，所以 $\tilde\beta_2=1/14\approx0.0714$；无论用公式还是用加权平均，都得到 $\tilde\mu_2\approx1.834$。
 ```check
 bt = (1 - Rational(9,10))*Rational(1,5)/(1 - Rational(18,25))
 same(bt, Rational(1,14))
@@ -69,9 +69,9 @@ same(mt, (10*sqrt(Rational(9,10))*2 + 4*Rational(3,2)/sqrt(Rational(4,5)))/preci
 ```
 :::
 
-## 同一个损失，从分数估计的角度看 {#score}
+## 从得分函数估计的角度理解同一个损失 {#score}
 
-一个密度的**分数**（score）是其对数对变量的梯度 $\nabla_x\ln p(x)$，梯度非零时，它指向局部密度增大的方向。统计学也用 score 一词指对参数的梯度，[模块 12](module_12_ZH.html#log-derivative) 求的正是这种梯度；这里的梯度是对 $x$ 求的。对 $\mathcal N(\mu,\sigma^2)$，分数为 $-(x-\mu)/\sigma^2$。对前向分布 $q(x_t\mid x_0)=\mathcal N\big(\sqrt{\bar\alpha_t}\,x_0,\,1-\bar\alpha_t\big)$，代入 $x_t-\sqrt{\bar\alpha_t}\,x_0=\sqrt{1-\bar\alpha_t}\,\varepsilon$：
+这里的**得分函数**（score）指对数密度关于输入变量的梯度 $\nabla_x\ln p(x)$，梯度非零时，它指向局部密度增大的方向。统计学也用 score 一词指对参数的梯度，[模块 12](module_12_ZH.html#log-derivative) 求的正是这种梯度；这里的梯度是对 $x$ 求的。对 $\mathcal N(\mu,\sigma^2)$，得分函数为 $-(x-\mu)/\sigma^2$。对前向分布 $q(x_t\mid x_0)=\mathcal N\big(\sqrt{\bar\alpha_t}\,x_0,\,1-\bar\alpha_t\big)$，代入 $x_t-\sqrt{\bar\alpha_t}\,x_0=\sqrt{1-\bar\alpha_t}\,\varepsilon$：
 $$
 \nabla_{x_t}\ln q(x_t\mid x_0)=-\frac{\varepsilon}{\sqrt{1-\bar\alpha_t}}.
 $$
@@ -82,10 +82,10 @@ $$
 \nabla\ln p_t(x_t)=\int \nabla_{x_t}\ln q(x_t\mid x_0)\,\frac{q(x_t\mid x_0)}{p_t(x_t)}\,dP(x_0)
 =-\frac{\mathbb E[\varepsilon\mid x_t]}{\sqrt{1-\bar\alpha_t}}.
 $$
-积分中的权重对应给定 $x_t$ 时 $x_0$ 的后验分布。因此，把最优噪声预测乘以上式中的系数，就得到带噪数据的分数。
+积分中的权重对应给定 $x_t$ 时 $x_0$ 的后验分布。因此，把最优噪声预测乘以上式中的系数，就得到带噪数据分布的得分函数。
 
-::: example 分数的数值
-取 $\bar\alpha_2=0.72$，$x_0=2$，$x_2=1.5$，噪声为 $\varepsilon=(1.5-2\sqrt{0.72})/\sqrt{0.28}\approx-0.372$。条件密度 $q(x_2\mid x_0=2)$ 在该点的分数 $-(1.5-2\sqrt{0.72})/0.28\approx0.704$ 等于 $-\varepsilon/\sqrt{0.28}$。它为正：密度更高的地方在更大的值那一侧。
+::: example 计算得分函数的值
+取 $\bar\alpha_2=0.72$，$x_0=2$，$x_2=1.5$，噪声为 $\varepsilon=(1.5-2\sqrt{0.72})/\sqrt{0.28}\approx-0.372$。条件密度 $q(x_2\mid x_0=2)$ 在该点的得分 $-(1.5-2\sqrt{0.72})/0.28\approx0.704$ 等于 $-\varepsilon/\sqrt{0.28}$。该值为正，说明在此处稍微增大输入值，密度就会增大。
 ```check
 ab = Rational(18,25)
 noise = (Rational(3,2) - 2*sqrt(ab))/sqrt(1 - ab)
@@ -123,7 +123,7 @@ print(f"{2 * sqrt(0.72):.3f} {1 - 0.72:.3f}")
 
 ## 在 AI 系列中 {#ai}
 
-AI 系列的[模块 5](../ai/module_05_ZH.html#s5) 构建前向过程及其闭式解，在“从证据下界到预测噪声”中推导噪声预测损失，并在“同一个损失，从分数估计的角度看”中把它理解为分数估计。[紧接着的一节](../ai/module_05_ZH.html#s6)把训练好的网络变成采样器。
+AI 系列的[模块 5](../ai/module_05_ZH.html#s5) 构建前向过程及其闭式解，在“从证据下界到预测噪声”中推导噪声预测损失，并在“同一个损失，从分数估计的角度看”中把它解释为对得分函数的估计。[紧接着的一节](../ai/module_05_ZH.html#s6)把训练好的网络变成采样器。
 
 ## 练习 {#exercises}
 
@@ -172,11 +172,11 @@ same(sqrt(a1)*(1 - 1)/(1 - a1), 0)
 - [ ] 网络预测的是 $x_t$
 > 各个噪声项合并成一个方差为 $1-\bar\alpha_t$ 的噪声项。
 
-? 固定时刻时，平方误差下最优的噪声预测与哪个量成正比？
+? 在给定时刻，平方误差下最优的噪声预测与哪个量成正比？
 - [ ] 先验
-- [x] 带噪数据的分数
+- [x] 带噪数据分布的得分函数
 - [ ] 到先验的 KL 散度
-> 目标 $-\varepsilon/\sqrt{1-\bar\alpha_t}$ 是 $q(x_t\mid x_0)$ 的分数。按给定 $x_t$ 时 $x_0$ 的后验分布求平均后，它就是带噪数据的分数。
+> 目标 $-\varepsilon/\sqrt{1-\bar\alpha_t}$ 是 $q(x_t\mid x_0)$ 关于 $x_t$ 的得分函数。按给定 $x_t$ 时 $x_0$ 的后验分布求平均后，它就是带噪数据分布的得分函数。
 
 ? 固定 $x_0$ 时，随着 $\bar\alpha_t\to0$，$x_t$ 的分布趋于什么？
 - [ ] $x_0$

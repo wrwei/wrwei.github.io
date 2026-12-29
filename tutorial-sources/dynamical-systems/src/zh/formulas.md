@@ -27,7 +27,7 @@ $$
 
 ## 精确轨道公式 {#orbits}
 
-[圆周旋转](module_01_ZH.html#rotation)满足 $R_\alpha^n(x)=\{x+n\alpha\}$。既约有理数 $\alpha=p/q$ 对应周期 $q$。无理角对应稠密轨道，同时保持距离。
+[圆周旋转](module_01_ZH.html#rotation)满足 $R_\alpha^n(x)=\{x+n\alpha\}$。既约有理数 $\alpha=p/q$ 对应周期 $q$。旋转圈数为无理数时，每条轨道都稠密，同时保持距离。
 
 对[康托尔编码](module_08_ZH.html#coding)，$\pi(s)=\sum_{j\ge0}2s_j/3^{j+1}$ 且 $F(\pi(s))=\pi(\sigma s)$。若两个编码首次在 $j$ 处不同，则
 $$

@@ -37,7 +37,7 @@ experiment('complex-turn', {
           '乘零将每个点送到原点。此时没有定义旋转角。')
       :t('Move z along the unit circle. Its image stays on a circle of radius '+num(scale)+
           '. The added angle stays at '+rotation+' modulo a full turn.',
-          '让 z 沿单位圆移动。它的像始终在半径为 '+num(scale)+' 的圆上。模一整圈，增加的角始终为 '+rotation+'。')
+          '让 z 沿单位圆移动。它的像始终在半径为 '+num(scale)+' 的圆上。忽略整圈的差别，辐角的增量始终为 '+rotation+'。')
     return {art,height:side+23,
       alt:t('Unit point and image. ','单位圆上的点与像。')+
         '('+num(x)+', '+num(y)+') → ('+num(X)+', '+num(Y)+').',

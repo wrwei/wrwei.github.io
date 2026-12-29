@@ -36,7 +36,7 @@ experiment('panel-errors',{
     const summary=t('The signed area under each curve is its quadrature error. ',
       '每条曲线下的有向面积就是相应的求积误差。')+
       (kind==='square'?t('The quadratic fits exactly, so its mathematical error is zero.',
-        '二次函数完全拟合，数学上的误差为零。'):
+        '二次插值多项式与原函数重合，理论求积误差为零。'):
         t('The quadratic error changes sign within each panel pair. Its areas partly cancel.',
           '每对小区间内的二次插值误差会变号，有向面积部分抵消。'))
     return {height:269,art,summary,

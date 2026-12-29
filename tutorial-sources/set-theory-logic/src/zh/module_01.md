@@ -18,9 +18,9 @@ goals:
 
 ## 哪些集合可以构造？ {#construction}
 
-我们采用经典集合论，假设自然数集 $\mathbb N=\{0,1,2,\ldots\}$ 及通常的集合论公理。以下是后面要用到的四种存在性假设，它们的出发点各不相同。
+我们采用经典集合论，假定存在自然数集 $\mathbb N=\{0,1,2,\ldots\}$ ，并采用通常的集合论公理。以下是后面要用到的四种存在性假设，它们的出发点各不相同。
 
-- **配对**给出集合 $a,b$ 组成的 $\{a,b\}$。令 $a=b$ 即得单元素集。
+- **配对**允许我们由集合 $a,b$ 构造集合 $\{a,b\}$。令 $a=b$ 即得单元素集。
 - **并集**给出 $\bigcup F$，其元素至少属于 $F$ 中的一个集合。
 - **幂集**给出 $\mathcal P(A)$，即 $A$ 的所有子集组成的集合。
 - **分离**允许从集合 $A$ 中用一个可带参数的公式 $P$ 筛出 $\{x\in A:P(x)\}$。
@@ -41,7 +41,7 @@ same(len(code_pair(1,1)),1)
 
 ## 用指标组织集合族 {#families}
 
-设 $A_i\subseteq U$ 是小组 $i$ 可用的教室，$i\in I$。即使两个小组提交相同的清单，它们的指标仍然不同。对 $x\in U$ 有
+设 $A_i\subseteq U$ 是小组 $i$ 可用的教室组成的集合，$i\in I$。即使两个小组提交相同的清单，它们的指标仍然不同。对 $x\in U$ 有
 
 $$
 \begin{aligned}
@@ -87,7 +87,7 @@ for lists in [[{1, 2}, {2, 3}, {2, 4}], [], [set()]]:
 :::: exercise 子集还是元素？ {#ex-1-1} ★
 对 $A=\{\varnothing,\{\varnothing\}\}$ 列出 $\mathcal P(A)$，判断 $A\in A$ 与 $A\in\mathcal P(A)$ 是否成立。
 ::: solution
-四个子集是 $\varnothing$、$\{\varnothing\}$、$\{\{\varnothing\}\}$ 和 $A$。$A$ 的两个元素都没有两个元素，所以 $A\notin A$。因 $A\subseteq A$，有 $A\in\mathcal P(A)$。
+四个子集是 $\varnothing$、$\{\varnothing\}$、$\{\{\varnothing\}\}$ 和 $A$。$A$ 的两个元素分别含有零个和一个元素，所以 $A\notin A$。因 $A\subseteq A$，有 $A\in\mathcal P(A)$。
 ```check
 empty=frozenset()
 unit=frozenset([empty])

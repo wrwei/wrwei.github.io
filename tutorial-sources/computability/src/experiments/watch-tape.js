@@ -71,6 +71,6 @@ experiment('watch-tape',{
     return {height:legend+12,art,summary:why,
       alt:t('Step, state, head position, tape contents. ','步数、状态、头位置、纸带内容。')+spoken+'. '+why,
       results:[[t('Verdict','观察结果'),verdict,accent],[t('Transitions','转移次数'),history.length-1,ink],
-      [t('Last state','最后状态'),q,ink],[t('Head position','头的位置'),h,ink]]}
+      [t('Last state','最后状态'),q,ink],[t('Head position','读写头的位置'),h,ink]]}
   }
 })

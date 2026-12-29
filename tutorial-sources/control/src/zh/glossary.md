@@ -15,10 +15,10 @@ lead: 查阅各课中使用的术语。
 | 开环（open loop） | 只根据参考值和模型计算控制量，不测量输出。 |
 | 闭环（closed loop） | 测量输出并根据误差行动的控制。 |
 | 方框图（block diagram） | 回路的图示：方框表示系统，箭头表示信号，圆圈把信号相加并标出正负号。 |
-| 前馈（feedforward） | 输入中由模型根据参考值算出的部分，例如 $r/P$。 |
+| 前馈（feedforward） | 根据参考值或测得的扰动，借助模型直接算出的控制量，例如 $r/P$。 |
 | 回路增益（loop gain） | $L=PC$，一个变化沿回路走一圈时所乘的因子。 |
 | 灵敏度函数（sensitivity） | $S=1/(1+L)$，输出端扰动所乘的因子，也把被控对象的微小相对变化映射为 $T$ 的相对变化。 |
-| 补灵敏度函数（complementary sensitivity） | $T=L/(1+L)$，闭环从参考值到输出的增益。加性传感器噪声通过 $-T$ 传到输出。 |
+| 补灵敏度函数（complementary sensitivity） | $T=L/(1+L)$，无额外前馈时闭环从参考值到输出的增益。加性传感器噪声通过 $-T$ 传到输出。 |
 | 采样周期（sampling period） | 数字控制器测量和动作的时间间隔 $h$。 |
 | 零阶保持（zero-order hold） | 在两次采样之间保持输入不变，数字控制器就是这样做的。 |
 | 状态（state） | 这样一组数：有了它们，再加上从现在起的输入，系统的未来就确定了。 |
@@ -30,19 +30,19 @@ lead: 查阅各课中使用的术语。
 | 模态（mode） | 沿 $A$ 的特征向量 $v$ 的自由响应 $e^{\lambda t}v$；特征值 $\lambda$ 的实部为负时它衰减。 |
 | 刚性（stiff） | 用来形容各模态速度相差悬殊的模型，这时欧拉方法所需的步长远短于它所跟踪的响应。 |
 | 工作点（operating point） | 模型在其附近线性化的一组状态和输入 $(x_0,u_0)$；若 $f(x_0,u_0)=0$，它就是平衡点。 |
-| 线性化（linearisation） | 在工作点附近，用泰勒展开的一阶项代替非线性模型。 |
-| 自然频率（natural frequency） | $\ddot y+2\zeta\omega_n\dot y+\omega_n^2y=\omega_n^2u$ 中的 $\omega_n$；它决定二阶响应的时间尺度。 |
-| 阻尼比（damping ratio） | 同一方程中的 $\zeta$；超调量只由它决定，$\zeta\ge1$ 表示不振荡。 |
+| 线性化（linearisation） | 在工作点附近，用保留至一阶的泰勒展开近似非线性模型。 |
+| 固有角频率（natural frequency） | $\ddot y+2\zeta\omega_n\dot y+\omega_n^2y=\omega_n^2u$ 中的 $\omega_n$；它决定二阶响应的时间尺度。 |
+| 阻尼比（damping ratio） | 同一方程中的 $\zeta$；对无零点的标准二阶系统，阶跃超调量只由它决定，$\zeta\ge1$ 表示不振荡。 |
 | 超调量（overshoot） | 阶跃响应的峰值超出终值多少，表示为终值的分数或百分比。 |
-| 上升时间与调节时间（rise time, settling time） | 从终值的 10% 到 90% 所用的时间，以及响应从此保持在终值 2% 以内的时刻。 |
+| 上升时间与调节时间（rise time, settling time） | 从终值的 10% 到 90% 所用的时间，以及响应进入终值上下 2% 的误差带并从此不再离开所需的时间。 |
 | 复数（complex number） | $z=a+jb$，$j^2=-1$：实部为 $a$，虚部为 $b$。控制领域写 $j$，数学中写 $i$。 |
 | 模与辐角（modulus, argument） | $\lvert z\rvert=\sqrt{a^2+b^2}$，以及从正实轴量起的角度 $\angle z$，于是 $z=\lvert z\rvert e^{j\angle z}$。 |
 | 欧拉公式（Euler's formula） | $e^{j\theta}=\cos\theta+j\sin\theta$。 |
 | s 平面（s-plane） | 拉普拉斯变量 $s$ 的复平面，极点画在这里：左半平面的模态衰减，右半平面的模态增长。 |
 | 拉普拉斯变换（Laplace transform） | $F(s)=\int_0^\infty f(t)e^{-st}\,dt$，它把从静止开始的线性微分方程变成代数运算。 |
 | 传递函数（transfer function） | 所有初始条件为零时，输出的变换除以输入的变换：$G(s)=Y(s)/U(s)$。 |
-| 极点（pole） | 传递函数分母的根；每个极点为响应贡献一个模态 $e^{pt}$。 |
-| 零点（zero） | 传递函数分子的根；它改变各模态的权重，而不改变模态本身。 |
+| 极点（pole） | 最简传递函数分母的根。单极点 $p$ 对应指数模态 $e^{pt}$，重极点还会产生带时间多项式因子的项。 |
+| 零点（zero） | 最简传递函数分子的根；它改变各模态的权重，而不改变模态本身。 |
 | 稳定（stable） | 所有极点都在开左半平面：每个模态都衰减，有界输入产生有界输出。 |
 | 临界稳定（marginally stable） | 右半平面没有极点，虚轴上有极点且每个都是单极点，于是它们的模态既不增长也不衰减；虚轴上的重极点使系统不稳定。 |
 | 直流增益（DC gain） | $G(0)$，稳定系统在单位恒定输入下的稳态输出；即模块 2 的稳态增益。 |
@@ -50,11 +50,11 @@ lead: 查阅各课中使用的术语。
 | 闭环极点（closed-loop poles） | $1+L(s)=0$ 的根；它们决定回路是否稳定。 |
 | 劳斯表（Routh array） | 由多项式的系数构造的表；当第一列中没有零时，这一列的符号变化次数等于右半平面根的个数。 |
 | PID 控制器（PID controller） | 输出为 $k_pe+k_i\int e\,dt+k_d\,de/dt$ 的控制器，微分常常对 $-y$ 而不是对 $e$ 求取。 |
-| 比例、积分和微分作用（proportional, integral and derivative action） | 三个项：分别作用于当前误差、误差累积的过去，以及误差的变化率。 |
+| 比例、积分和微分作用（proportional, integral and derivative action） | 三个项：分别作用于当前误差、过去误差的累积值，以及误差的变化率。 |
 | 标准形式（standard form） | $K\big(1+1/(T_is)+T_ds\big)$，其中 $T_i$ 为积分时间，$T_d$ 为微分时间，整定规则使用这种形式。 |
 | 系统型别（system type） | 开环传递函数 $L$ 中积分器的个数，即 $s=0$ 处的极点数。 |
-| 稳态误差（steady-state error） | 稳定的回路稳定下来之后剩下的误差，用终值定理由 $E=S\,R$ 读出。 |
-| 增量形式（incremental form） | 把 PI 控制器写成每个采样的变化量，$n_k=n_{k-1}+k_p(e_k-e_{k-1})+k_ihe_k$，就像自动扩缩容器调整副本数那样。 |
+| 稳态误差（steady-state error） | 回路进入稳态后剩下的误差，用终值定理由 $E=S\,R$ 读出。 |
+| 增量形式（incremental form） | 把 PI 控制器写成每个采样的变化量，$n_k=n_{k-1}+k_p(e_k-e_{k-1})+k_ihe_k$，就像自动扩缩器调整副本数那样。 |
 | 积分饱和（integral windup） | 执行器饱和期间积分不断增长，可能引起超调。 |
 | 设定值加权（setpoint weighting） | 比例项作用于 $\beta r-y$ 而不是 $r-y$；取 $\beta=0$ 可以去掉 PI 控制器给 $T$ 加上的零点，从而去掉参考值阶跃时额外的超调，而不改变对扰动的响应。 |
 | 钳位（clamping） | 一种抗积分饱和方法：当输出朝误差推动的方向饱和时冻结积分；也叫条件积分。 |
@@ -75,7 +75,7 @@ lead: 查阅各课中使用的术语。
 | 伯德图（Bode plot） | 以分贝表示的增益和以度表示的相位，横轴都是对数刻度的频率。 |
 | 分贝（decibel） | 增益的 $20\log_{10}$：10 倍是 20 dB，2 倍是 6.02 dB，$1/\sqrt2$ 是 $-3.01$ dB。 |
 | 转折频率（corner frequency） | 实极点或实零点 $1+s/p$ 的频率 $p$，它的两条渐近线在此相交。 |
-| 渐近线（asymptotes） | 构成伯德草图的直线：在转折频率以下是平的，在其以上每个极点或零点贡献每十倍频程 20 dB 的斜率。 |
+| 渐近线（asymptotes） | 构成伯德草图的直线：对单个一阶因子，幅频渐近线在转折频率以下是水平的，以上的斜率对极点为每十倍频程 −20 dB，对零点为每十倍频程 +20 dB。 |
 | 谐振峰值（resonant peak） | 阻尼小的系统的最大增益，高于它在零频率处的值：对 $\zeta=0.3$、$\omega_n=2$ rad/s，在 1.811 rad/s 处为 1.747。 |
 | 带宽（bandwidth） | 系统增益降到零频率处数值的 $1/\sqrt2$（低 3.01 dB）时的频率；python-control 的 `bandwidth` 用的是恰好 3 dB。 |
 | 冲激响应（impulse response） | 当 $D=0$ 时，$g(t)=Ce^{At}B$，从静止开始、在 $t=0$ 受到单位冲激后的输出。 |
@@ -103,15 +103,15 @@ lead: 查阅各课中使用的术语。
 | 谱半径（spectral radius） | 矩阵特征值模的最大值；当它小于 1 时，回路 $x_{k+1}=Mx_k$ 稳定。 |
 | 双线性（Tustin）变换（bilinear (Tustin) map） | 代换 $s=\tfrac2h\tfrac{z-1}{z+1}$，即梯形积分；它让稳定的设计保持稳定，并且除了 $A$ 和 $B$ 之外还改变 $C$ 和 $D$。 |
 | 预畸变（prewarping） | 调整连续时间设计，使双线性变换弯曲的频率轴恰好把选定的一个频率对准。 |
-| 奈奎斯特频率（Nyquist frequency） | $\pi/h$，采样频率 $2\pi/h$ 的一半；只有低于它的频率才能从采样值中区分开。 |
+| 奈奎斯特频率（Nyquist frequency） | $\pi/h$，采样频率 $2\pi/h$ 的一半；当信号的所有频率都严格低于它时，采样可避免混叠。 |
 | 混叠分量（alias） | 高于奈奎斯特频率、在采样值中表现为较慢分量的分量，就像每 15 s 读一次的 20 s 突发看起来是 60 s 的波。 |
-| 无差拍（deadbeat） | 在有限个采样内到达目标：所有离散极点都在 $z=0$。在负载恒定、指标实时且与副本数成反比、副本数可连续调节、无限幅或容差带时，理想比值规则具有这一性质。 |
+| 无差拍（deadbeat） | 在有限个采样内到达目标：所有离散极点都在 $z=0$。在负载恒定、指标实时且与副本数成反比、副本数可连续调节、没有限幅和容差带时，理想比值规则具有这一性质。 |
 | 死区（dead zone） | 一个误差范围，在其中控制器什么也不做；即 Kubernetes 对指标与目标之比设置的 ±0.1 容差。 |
 | 速率限制（rate limit） | 对控制器输出变化快慢的限制；即 Kubernetes 每次同步最多扩容到 $\max(2\times\text{当前副本数},4)$ 个副本的上限。 |
 | 稳定窗口（stabilisation window） | Kubernetes 的缩容规则：副本数只能降到过去 300 s 内最大的推荐值；这个滑动最大值推迟了减少，但不限制减少的幅度。 |
 | 状态反馈（state feedback） | 使用整个状态的控制律 $u=-Kx$；闭环为 $\dot x=(A-BK)x$。 |
 | 可控（controllable） | 输入能在有限时间内把状态从任意一点带到任意另一点；$\operatorname{rank}W_c=n$。 |
-| 可控性矩阵（controllability matrix） | $W_c=\begin{bmatrix}B&AB&\cdots&A^{n-1}B\end{bmatrix}$，它的列张成输入从零状态出发所能到达的每个状态。 |
+| 可控性矩阵（controllability matrix） | $W_c=\begin{bmatrix}B&AB&\cdots&A^{n-1}B\end{bmatrix}$，它的列张成从零状态出发的可达子空间。 |
 | 可控性格拉姆矩阵（controllability Gramian） | 稳定系统的 $W=\int_0^\infty e^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}dt$。若系统可控，从静止到达 $x$ 所需的最小输入能量随时域的增长趋于 $x^{\mathsf T}W^{-1}x$。 |
 | 可观测（observable） | 根据有限时间内的输出和已知的输入，可以推算出初始状态；$\operatorname{rank}W_o=n$。 |
 | 可观测性矩阵（observability matrix） | $W_o$，由行 $C,CA,\dots,CA^{n-1}$ 堆叠而成，它把状态映射为零输入下的输出及其各阶导数。 |
@@ -142,8 +142,8 @@ lead: 查阅各课中使用的术语。
 | 纯随机搜索（pure random search） | 一种无导数方法：沿随机方向扰动策略的参数，再按测得的代价差迈步（Recht，2018，第 3.3.3 节）。 |
 | 先验与后验（prior and posterior） | 测量之前和之后对状态的信念；对卡尔曼滤波器，是均值为 $\hat x^-$、$\hat x^+$，协方差为 $P^-$、$P^+$ 的高斯分布。 |
 | 卡尔曼滤波器（Kalman filter） | 交替进行模型预测和逐次测量校正的估计器，对带高斯噪声的线性模型是最优的。 |
-| 新息（innovation） | $y-C\hat x^-$，测量中预测没有预见到的部分；它的协方差为 $S=CP^-C^\top+R$。 |
-| 滤波增益（filter gain） | $K=P^-C^\top S^{-1}$，新息中加到预测上的比例：$\hat x^+=\hat x^-+K(y-C\hat x^-)$。 |
+| 新息（innovation） | $y-C\hat x^-$，实测值与预测测量值之差；它的协方差为 $S=CP^-C^\top+R$。 |
+| 滤波增益（filter gain） | $K=P^-C^\top S^{-1}$，把新息映射为状态校正量的矩阵：$\hat x^+=\hat x^-+K(y-C\hat x^-)$。 |
 | 预测增益（predictor gain） | $L=AK$，把滤波器写成关于预测值的单一递推时的增益；python-control 的 `dlqe` 返回的就是它。 |
 | Joseph 形式（Joseph form） | 把后验协方差写成 $(I-KC)P^-(I-KC)^\top+KRK^\top$；对最优增益它等于 $(I-KC)P^-$，并能减小舍入误差破坏对称性和半正定性的风险。 |
 | 卡尔曼–LQR 对偶性（Kalman–LQR duality） | 滤波器的里卡蒂方程就是调节器的里卡蒂方程，只是以 $A^\top$ 代替 $A$、以 $C^\top$ 代替 $B$，并且在时间上向前而不是向后运行。 |
@@ -160,10 +160,10 @@ lead: 查阅各课中使用的术语。
 | 盒约束（box constraint） | 对每个变量分别设定的下界和上界，例如 $\lvert u\rvert\le1$ 或 $1\le n\le30$ 个副本。 |
 | 活跃约束（active constraint） | 在解处以等式成立的约束，例如处于限值的输入。 |
 | KKT 条件（KKT conditions） | 约束问题的最优性条件；对上下界不同的盒约束，梯度分量在内部为零，在下界处非负，在上界处非正。 |
-| 终端代价（terminal cost） | 加在最后一个预测状态上的权重 $Q_f$，代表时域之后的代价；取 $Q_f=P$ 时，它对 LQR 是精确的。 |
+| 终端代价（terminal cost） | 对最后一个预测状态计入的代价 $x_N^\top Q_f x_N$，用来近似时域之后的代价；取 $Q_f=P$ 时，它对 LQR 是精确的。 |
 | 限幅 LQR（clipped LQR） | $u=\operatorname{clip}(-Kx)$：事后对输出限幅的 LQR，没有为限制做规划。 |
-| 软约束（soft constraint） | 允许被违反、但要在代价中付出惩罚的状态约束，使 QP 总是有解。 |
-| 投影梯度（projected gradient） | 先走一步梯度步，再投影回可行集；对盒约束，就是把每个变量截断到界限之内。 |
+| 软约束（soft constraint） | 允许违反但在目标函数中惩罚违反量的约束。其余硬约束可行时，软约束不会导致 QP 无解。 |
+| 投影梯度（projected gradient） | 先沿负梯度方向走一步，再投影回可行集；对盒约束，就是把每个变量截断到界限之内。 |
 | L-BFGS-B | SciPy 中带界限的有限内存拟牛顿法；`loops.mpc_control` 配合精确梯度使用它。 |
 | 阶跃试验（step test） | 阶跃式改变一个输入、根据响应辨识模型的实验；这里是在持续的积压下每分钟增加一个副本。 |
 | 纯时滞（dead time） | 输入与它的第一个效果之间的纯延迟；对测试平台，是从请求副本到它处理第一个请求之间的 31 s。 |
@@ -175,4 +175,4 @@ lead: 查阅各课中使用的术语。
 | 余量（headroom） | 在负载之外保留的容量，就像 HPA 的 70% 利用率目标所保留的那样；对付比回路时滞更快的突增，这是唯一的防御。 |
 | 史密斯预估器（Smith predictor） | 用模型预测被控对象纯时滞期间输出的控制器，使它依据预测的输出而不是滞后的输出行动。 |
 | 容差带（tolerance band） | Kubernetes 的死区：指标与目标值相差在 10% 以内时不作改变。 |
-| 副本小时数（replica-hours） | 存在的副本（无论已就绪还是正在启动）对时间的累计：自动扩缩策略的成本。 |
+| 副本小时数（replica-hours） | 所有副本（无论已就绪还是正在启动）的累计存续时间，以小时计：自动扩缩策略的成本。 |

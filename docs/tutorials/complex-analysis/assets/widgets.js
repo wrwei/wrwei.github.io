@@ -125,7 +125,7 @@ experiment('complex-turn', {
           '乘零将每个点送到原点。此时没有定义旋转角。')
       :t('Move z along the unit circle. Its image stays on a circle of radius '+num(scale)+
           '. The added angle stays at '+rotation+' modulo a full turn.',
-          '让 z 沿单位圆移动。它的像始终在半径为 '+num(scale)+' 的圆上。模一整圈，增加的角始终为 '+rotation+'。')
+          '让 z 沿单位圆移动。它的像始终在半径为 '+num(scale)+' 的圆上。忽略整圈的差别，辐角的增量始终为 '+rotation+'。')
     return {art,height:side+23,
       alt:t('Unit point and image. ','单位圆上的点与像。')+
         '('+num(x)+', '+num(y)+') → ('+num(X)+', '+num(Y)+').',
@@ -179,7 +179,7 @@ experiment('residue-circle', {
     }
     const msg=boundary
       ?t('A pole lies on the contour. The ordinary contour integral does not exist.',
-         '极点位于围道上，这里的通常围道积分没有定义。')
+         '极点位于围道上，通常意义下的围道积分没有定义。')
       :!gaps.some(g=>g<0)
       ?t('Both poles lie outside the circle. The function is holomorphic on the closed disk and nearby.',
          '两个极点都在圆外。函数在闭圆盘及其邻域上全纯。')

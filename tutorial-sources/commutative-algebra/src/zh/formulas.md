@@ -22,7 +22,7 @@ $$
 m/s=n/t\ \Longleftrightarrow\ \exists u\in S,\quad u(tm-sn)=0.
 $$
 
-局部化保持正合性。对子模 $N\subseteq M$ 有 $S^{-1}(M/N)\simeq S^{-1}M/S^{-1}N$。$S^{-1}R$ 的素理想对应于与 $S$ 不交的素理想。取 $S=R\setminus\mathfrak p$ 时，
+局部化保持正合性。对子模 $N\subseteq M$ 有 $S^{-1}(M/N)\simeq S^{-1}M/S^{-1}N$。$S^{-1}R$ 的素理想与原环中不与 $S$ 相交的素理想一一对应。取 $S=R\setminus\mathfrak p$ 时，
 
 $$
 R_{\mathfrak p}/\mathfrak pR_{\mathfrak p}\simeq\operatorname{Frac}(R/\mathfrak p),\qquad
@@ -33,7 +33,7 @@ $$
 
 ## 生成元的两种条件 {#finite}
 
-在诺特环上，有限生成模的每个子模都有限生成。这样的环上的有限变量多项式环、商环与局部化都是诺特环。
+在诺特环上，有限生成模的每个子模都有限生成。诺特环上的有限个变量的多项式环以及诺特环的商环和局部化都是诺特环。
 
 对剩余域为 $k$ 的局部环 $(R,\mathfrak m)$ 及有限生成模 $M$，[中山引理](module_06_ZH.html#lift) 给出
 

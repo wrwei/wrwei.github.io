@@ -15,4 +15,4 @@ lead: 有多少种排班方式？能让每个人都排上班吗？从计数论�
 
 可查阅[方法指南](formulas_ZH.html)、[术语表](glossary_ZH.html)与[常见错误](mistakes_ZH.html)。请用 Python 3.10 或更新版本运行 [Python 实验](discrete-mathematics-code.zip)，只需标准库。先试着预测更小规模的结果。
 
-在[排班项目](module_08_ZH.html#project)中，请同伴分别检查你的排班表和上界。如果两者不同，考虑应当改进哪一项。
+在[排班项目](module_08_ZH.html#project)中，请同伴分别检查你的排班表和上界。如果实际排班人数和上界不同，考虑应当改进哪一项。

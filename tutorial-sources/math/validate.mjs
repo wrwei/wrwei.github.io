@@ -83,6 +83,14 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400 && r.url().startsWith('http://127.0.0.1'))failures.push(`${r.status()} ${r.url()}`);});
   const base=`http://127.0.0.1:${server.address().port}/tutorials/math/`;
+  async function switchLanguage(file){
+    const other=file.endsWith('_EN.html')?'ZH':'EN';
+    await Promise.all([
+      page.waitForNavigation({waitUntil:'load'}),
+      page.click('.lang-switch')
+    ]);
+    assert.equal(new URL(page.url()).pathname, new URL(file.replace(/_(EN|ZH)\.html$/, `_${other}.html`),base).pathname);
+  }
   for(const record of report.records){
     await page.setViewport({width:1280,height:900});
     await page.goto(base+record.file,{waitUntil:'networkidle0'});
@@ -778,7 +786,7 @@ try{
       await page.$eval('.free-response input',e=>{e.checked=true;e.dispatchEvent(new Event('change'));});
       await page.reload({waitUntil:'networkidle0'});
       assert.equal(await page.$eval('.session-done input',e=>e.checked),true);
-      await page.click('.lang-switch');
+      await switchLanguage(record.file);
       assert.equal(await page.$eval('.session-done input',e=>e.checked),true,'Session progress shared across languages');
       assert.equal(await page.$eval('#q10-response',e=>e.value),'Check the intermediate domain.');
       assert.equal(await page.$eval('.free-response input',e=>e.checked),true);
@@ -802,7 +810,7 @@ try{
       await page.$eval('.free-response input',e=>{e.checked=true;e.dispatchEvent(new Event('change'));});
       await page.reload({waitUntil:'networkidle0'});
       assert.equal(await page.$eval('#q10-response',e=>e.value),'State the model and proof obligations.');
-      await page.click('.lang-switch');
+      await switchLanguage(record.file);
       assert.equal(await page.$eval('.session-done input',e=>e.checked),true);
       assert.equal(await page.$eval('#q10-response',e=>e.value),'State the model and proof obligations.');
       assert.equal(await page.$eval('.free-response input',e=>e.checked),true);

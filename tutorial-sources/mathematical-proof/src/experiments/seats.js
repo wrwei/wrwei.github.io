@@ -34,7 +34,7 @@ experiment('seats',{
     }
     art+=line(3,187,20,187,teal,3)+label(28,191,t('Accepted by everyone','所有人都接受'),'start')
     const yes=t('Yes','是'), no=t('No','否')
-    let note=empty.length?t('No seat works for ','没有可用座位的人为 ')+empty.join(', ')+t('.','。'):
+    let note=empty.length?t('No seat works for ','没有可接受座位的是 ')+empty.join(', ')+t('.','。'):
       shared.length?t('A single choice works for everyone.','存在所有人都接受的同一个座位。'):
         t('Every row has a yes, yet no column has three.','每行都有“是”，却没有一列全是“是”。')
     if (matching) note+=t(' One assignment with distinct seats is ',' 一种互不重复的分配是 ')+

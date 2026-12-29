@@ -63,9 +63,9 @@ experiment('mass-or-density', {
     art+=line(X(x),23,X(x),112,orange,1.6,'5 3')+line(X(x),150,X(x),248,orange,1.6,'5 3')
     art+=dot(X(x),C(cdf),4.5,orange,'white')
     const summary=count?t('The CDF includes all bars at or below x. Each filled dot belongs to the step on its right.',
-      '分布函数累加所有不超过 x 的柱。每个实心点属于它右边的台阶。'):
+      '分布函数的值等于横坐标不超过 x 的各柱高度之和。每个实心点属于它右边的台阶。'):
       mixed?t('The atom at zero contributes 0.70 for x ≥ 0. The shaded area adds the continuous part.',
-        '当 x ≥ 0 时，零点质量贡献 0.70。阴影面积再加上连续部分。'):
+        '当 x ≥ 0 时，零点处的概率质量为累积概率贡献 0.70。再加上阴影面积，就得到分布函数的值。'):
       t('The uniform density has height '+(1/b)+'. The shaded area gives the cumulative probability.',
         '均匀密度高度为 '+(1/b)+'。阴影面积给出累积概率。')
     const alt=summary+t(' At x = ',' 当 x = ')+x+t(', the CDF is ',' 时，分布函数为 ')+cdf.toFixed(5)+

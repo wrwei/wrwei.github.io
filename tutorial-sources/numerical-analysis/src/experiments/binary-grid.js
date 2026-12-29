@@ -24,7 +24,7 @@ experiment('binary-grid',{
     art+=line(xr,86,xr,145,teal,2.2)+dot(xr,86,5,teal,'white')
     art+=label(10,165,t('Nearest','最近值')+'  '+rounded,'start',teal)
     art+=label(w-10,165,'2^'+e+' = '+base,'end',muted,11)
-    art+=label(10,190,t('Long tick = even','长刻度表示偶数'),'start',blue,11)
+    art+=label(10,190,t('Long tick = even','长刻度表示有效数字末位为 0'),'start',blue,11)
     art+=label(w-10,190,'u = '+2**(-p),'end',muted,11)
     const summary=(rem===0?t('This input is exactly representable.',
       '此输入可以精确表示。'):tie?t('Halfway. Round to the neighbour whose last bit is zero.',

@@ -30,7 +30,7 @@ $$
 \nabla f(a)=DG(a)^\top\lambda,\qquad
 v^\top H_{f-\lambda^\top G}(a)v\ge0\quad(v\in\ker DG(a)).
 $$
-驻值条件加上对非零切向量严格为正，足以保证严格局部极小。
+若满足驻值条件，且上述二次型对所有非零切向量均严格为正，则该点是严格局部极小点。
 
 ## 积分与项目 {#volume}
 

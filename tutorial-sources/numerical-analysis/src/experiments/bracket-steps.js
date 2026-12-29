@@ -1,5 +1,5 @@
 experiment('bracket-steps',{
-  title:t('Keep a root inside the bracket', '判断括区间的哪一部分会留下'),
+  title:t('Keep a root inside the bracket', '求根时应保留区间的哪一段？'),
   controls:[
     {key:'start',text:t('Initial interval','初始区间'),initial:'wide',
       options:[['narrow','[−2, −1]'],['wide','[−2, 0]'],['long','[−3, 0]']]},

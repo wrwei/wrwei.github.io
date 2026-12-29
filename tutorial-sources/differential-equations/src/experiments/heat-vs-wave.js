@@ -26,7 +26,7 @@ experiment('heat-vs-wave',{
       '弦的动能占总能量的 '+(100*kinetic/total).toFixed(1)+'%。')+
       (n%2===1&&tick%12===6?
         t('The whole string passes through zero displacement now.',
-          '此刻整条弦都经过零位移位置。'):
+          '此刻弦上各点的位移都为零。'):
         n*sensor%20===0?t('This sensor is at a node of the extra mode.',
           '探头位于附加模态的波节。'):
         t('Change the time to compare decay with oscillation.',

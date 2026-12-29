@@ -35,7 +35,7 @@ experiment('sampling-copies', {
     }
     for(const r of [0,.25,.5,.75,1]) art+=label(X(r),214,r.toString(),'middle',muted)
     art+=line(X(q),33,X(q),base,teal,1.8,'5 3')+dot(X(q),33,3.5,teal)
-    art+=rect(10,232,12,12,orange)+label(29,242,t('Error ≥ ε','误差 ≥ ε'),'start',orange)
+    art+=rect(10,232,12,12,orange)+label(29,242,t('Error ≥ ε','绝对误差 ≥ ε'),'start',orange)
     art+=line(w-105,238,w-83,238,teal,2,'5 3')+label(w-78,242,t('True p','真实 p'),'start',teal)
     const se=Math.sqrt(q*(1-q)/m)
     const bound=Math.min(1,(se/(eps/100))**2)
@@ -50,7 +50,7 @@ experiment('sampling-copies', {
       results:[
         [t('Independent draws','独立抽取次数'),m,ink],
         [t('Standard error','标准误'),se.toFixed(6),blue],
-        [t('P(error ≥ ε)','P(误差 ≥ ε)'),prob,orange],
+        [t('P(error ≥ ε)','P(绝对误差 ≥ ε)'),prob,orange],
         [t('Chebyshev bound','切比雪夫上界'),bound.toFixed(6),teal]]}
   }
 })

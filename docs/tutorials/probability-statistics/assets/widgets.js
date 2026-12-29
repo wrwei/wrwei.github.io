@@ -123,10 +123,10 @@ experiment('alarm-sources', {
     for (const p of [0,.5,1]) {
       art+=label(left+p*span,205,(100*p)+'%',p===0?'start':p===1?'end':'middle',muted)
     }
-    const first=rule==='copy'?t('The copy adds no evidence. ','复制未增加证据。'):
+    const first=rule==='copy'?t('The copy adds no evidence. ','复制同一个监测器并不会提供新证据。'):
       rule==='one'?'':t('The monitors are independent within each class. ','给定请求类别后两个监测器独立。')
     const detail=posterior===null?t('There are no triggers, so the conditional fraction has no value.',
-      '没有告警，无法计算条件比例。'):
+      '告警概率为零，给定告警时的条件概率未定义。'):
       t('Of the expected '+per(total)+' triggers per 10,000 requests, '+per(tp)+' concern late requests ('+fraction+').',
         '每一万次请求预计有 '+per(total)+' 次告警，其中 '+per(tp)+' 次涉及超时（'+fraction+'）。')
     const summary=first+detail
@@ -362,9 +362,9 @@ experiment('mass-or-density', {
     art+=line(X(x),23,X(x),112,orange,1.6,'5 3')+line(X(x),150,X(x),248,orange,1.6,'5 3')
     art+=dot(X(x),C(cdf),4.5,orange,'white')
     const summary=count?t('The CDF includes all bars at or below x. Each filled dot belongs to the step on its right.',
-      '分布函数累加所有不超过 x 的柱。每个实心点属于它右边的台阶。'):
+      '分布函数的值等于横坐标不超过 x 的各柱高度之和。每个实心点属于它右边的台阶。'):
       mixed?t('The atom at zero contributes 0.70 for x ≥ 0. The shaded area adds the continuous part.',
-        '当 x ≥ 0 时，零点质量贡献 0.70。阴影面积再加上连续部分。'):
+        '当 x ≥ 0 时，零点处的概率质量为累积概率贡献 0.70。再加上阴影面积，就得到分布函数的值。'):
       t('The uniform density has height '+(1/b)+'. The shaded area gives the cumulative probability.',
         '均匀密度高度为 '+(1/b)+'。阴影面积给出累积概率。')
     const alt=summary+t(' At x = ',' 当 x = ')+x+t(', the CDF is ',' 时，分布函数为 ')+cdf.toFixed(5)+
@@ -379,7 +379,7 @@ experiment('mass-or-density', {
 experiment('queue-variance', {
   title:t('Reallocate the eight late requests', '重新分配八个超时请求'),
   controls:[
-    {key:'joint',text:t('Late with queue 2, out of 32','队长为 2 且超时，合计 32 次'),min:0,max:8,initial:4,format:n=>n+'/32'},
+    {key:'joint',text:t('Late with queue 2, out of 32','32 个请求中队列长度为 2 且超时的个数'),min:0,max:8,initial:4,format:n=>n+'/32'},
     {key:'prediction',text:t('Prediction rule','预测规则'),initial:'group',options:[
       ['group',t('Each group mean','按各组均值')],
       ['constant',t('Overall mean','按总均值')],
@@ -395,7 +395,7 @@ experiment('queue-variance', {
     const error=within+(20*(p0-guesses[0])**2+12*(p2-guesses[1])**2)/32
     const cov=2*joint/32-.25*.75
     const width=w-20, left=10
-    let art=label(10,15,t('Late fraction by queue length','各队长下的超时比例'),'start',ink,13)
+    let art=label(10,15,t('Late fraction by queue length','不同队列长度下的超时比例'),'start',ink,13)
     for(const i of [0,1]) {
       const y=48+60*i, rate=cond[i]
       art+=label(left,y-7,'Y = '+(2*i),'start',ink)
@@ -412,7 +412,7 @@ experiment('queue-variance', {
     const share=(100*explained/total).toFixed(2)+'%'
     const summary=(joint===3?t('The columns have equal late rates. X and Y are independent. ',
       '两列超时比例相等，X 与 Y 独立。'):t('Queue length explains '+share+' of the total variance. ',
-      '队长解释了总方差的 '+share+'。'))+
+      '队列长度解释了总方差的 '+share+'。'))+
       t('The chosen predictions are '+guesses.map(x=>x.toFixed(3)).join(' and ')+'.',
         '所选预测值分别为 '+guesses.map(x=>x.toFixed(3)).join(' 和 ')+'。')
     const alt=t('Within-group late rates ','组内超时比例为 ')+cond.map(x=>x.toFixed(5)).join(', ')+
@@ -480,7 +480,7 @@ experiment('rate-posterior', {
     panel(143,t('Posterior density','后验密度'),top,density,violet,mode)
     art+=line(X(mean),170,X(mean),251,teal,1.8,'5 3')
     art+=line(10,288,32,288,teal,2,'5 3')+label(40,292,t('Posterior mean','后验均值'),'start',teal)
-    art+=label(w-10,292,t('Rate p','速率 p'),'end',muted)
+    art+=label(w-10,292,t('Rate p','超时概率 p'),'end',muted)
     const show=x=>x===null?t('All tie','全部并列'):x.toFixed(5)
     const summary=t('n = '+n+'. The shaded region has 95% of the Beta('+A+', '+B+') posterior mass. The posterior mean gives the chance of a late request next.',
       'n = '+n+'。阴影区域占 Beta('+A+', '+B+') 后验概率的 95%，后验均值预测下次超时的概率。')
@@ -535,7 +535,7 @@ experiment('sampling-copies', {
     }
     for(const r of [0,.25,.5,.75,1]) art+=label(X(r),214,r.toString(),'middle',muted)
     art+=line(X(q),33,X(q),base,teal,1.8,'5 3')+dot(X(q),33,3.5,teal)
-    art+=rect(10,232,12,12,orange)+label(29,242,t('Error ≥ ε','误差 ≥ ε'),'start',orange)
+    art+=rect(10,232,12,12,orange)+label(29,242,t('Error ≥ ε','绝对误差 ≥ ε'),'start',orange)
     art+=line(w-105,238,w-83,238,teal,2,'5 3')+label(w-78,242,t('True p','真实 p'),'start',teal)
     const se=Math.sqrt(q*(1-q)/m)
     const bound=Math.min(1,(se/(eps/100))**2)
@@ -550,7 +550,7 @@ experiment('sampling-copies', {
       results:[
         [t('Independent draws','独立抽取次数'),m,ink],
         [t('Standard error','标准误'),se.toFixed(6),blue],
-        [t('P(error ≥ ε)','P(误差 ≥ ε)'),prob,orange],
+        [t('P(error ≥ ε)','P(绝对误差 ≥ ε)'),prob,orange],
         [t('Chebyshev bound','切比雪夫上界'),bound.toFixed(6),teal]]}
   }
 })
@@ -588,12 +588,12 @@ experiment('service-timeline', {
     const gap=Math.max(0,ever[step]-now[step])
     const summary=t('Starting fast, the chance of a past slowdown followed by a fast reading at minute '+step+
       ' is '+gap.toFixed(5)+'. ', '从快状态开始，到第 '+step+' 分钟曾经缓慢而当前已恢复的概率为 '+gap.toFixed(5)+'。')+
-      (a+b===0?t('Both states are absorbing.','两个状态都吸收。'):
+      (a+b===0?t('Both states are absorbing.','两个状态都是吸收态。'):
        a+b===2?t('The service switches every minute.','服务每分钟切换状态。'):
        a===0?t('The slow state is unreachable.','无法到达慢状态。'):
        b===0?t('The first slowdown is permanent.','首次变慢后不会恢复。'):
          t('Recovery changes the current state, while only the slowdown rate affects the first visit.',
-           '恢复率影响当前状态，而只有变慢的概率影响首次到达。'))
+           '恢复概率会影响当前处于慢状态的概率，而首次进入慢状态的时间分布只取决于变慢的概率。'))
     return {height:251,art,summary,
       alt:t('Probabilities at the selected minute. Slow now ','所选分钟的概率。此刻缓慢 ')+now[step].toFixed(5)+
         t(', slow at least once ','，曾经缓慢 ')+ever[step].toFixed(5)+t('. ','。')+summary,
@@ -601,7 +601,7 @@ experiment('service-timeline', {
         [t('Slow now','此刻缓慢'),now[step].toFixed(5),blue],
         [t('Slow at least once','曾经缓慢'),ever[step].toFixed(5),orange],
         [t('Slow earlier, fast now','曾慢现快'),gap.toFixed(5),teal],
-        [t('Stationary slow share','平稳慢状态概率'),a+b===0?t('Not unique','不唯一'):(a/(a+b)).toFixed(5),ink]]}
+        [t('Stationary slow share','平稳分布下的慢状态概率'),a+b===0?t('Not unique','不唯一'):(a/(a+b)).toFixed(5),ink]]}
   }
 })
 

@@ -49,8 +49,8 @@ experiment('signed-rectangle',{
       results:[
         [t('Rectangle sum','矩形和'),total,blue],
         [t('Absolute sum in cut','矩形内绝对值之和'),absolute,orange],
-        [t('Sum each full row first','先求各整行之和'),0,teal],
-        [t('Sum each full column first','先求各整列之和'),limit,teal]
+        [t('Sum each full row first','先逐行求和再相加'),0,teal],
+        [t('Sum each full column first','先逐列求和再相加'),limit,teal]
       ]}
   }
 })

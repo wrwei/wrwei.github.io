@@ -5,7 +5,7 @@ lead: 使用每个公式前，先核对定义域、初值与边界条件。
 
 ## 特征线与跳跃 {#transport}
 
-对实线上初值为 $u(x,0)=f(x)$ 的[常速输运](module_01_ZH.html#characteristics)，
+对实轴上初值为 $u(x,0)=f(x)$ 的[常速输运](module_01_ZH.html#characteristics)，
 $$
 u_t+cu_x=s,\qquad
 u(x,t)=f(x-ct)+\int_0^t s(x-c(t-\tau),\tau)\,\dd\tau.
@@ -16,7 +16,7 @@ $$
 
 ## 波与扩散 {#modes}
 
-在实线上，对光滑初始位移 $f$ 与初始速度 $g$，当 $c>0$ 时，[波动方程的解](module_03_ZH.html#dalembert)为
+在实轴上，对光滑初始位移 $f$ 与初始速度 $g$，当 $c>0$ 时，[波动方程的解](module_03_ZH.html#dalembert)为
 $$
 u(x,t)=\tfrac12[f(x-ct)+f(x+ct)]+\frac1{2c}\int_{x-ct}^{x+ct}g(y)\,\dd y.
 $$

@@ -24,7 +24,7 @@ experiment('moving-direction', {
     art+=line(2,259,21,259,blue,2.5)+label(26,263,'y = m x','start',blue)
       +line(w*.53,259,w*.53+20,259,orange,2,'5 3')+label(w*.53+25,263,'y = x²','start',orange)
     const summary=n===j?t('At h = m the probes coincide. This is the maximum for the fixed line.',
-       '当 h = m 时两个探针重合。固定直线上的比值在此达到最大。')
+       '当 h = m 时，直线与抛物线上的两个取样点重合。固定直线上的比值在此达到最大。')
       :n<j?t('The step still exceeds the fixed slope. Halving h moves the line reading towards its peak.',
        '步长仍大于固定斜率。将 h 减半，直线上的读数会靠近峰值。')
       :t('The line reading now decays. The parabola follows a changing direction and its ratio approaches one half.',

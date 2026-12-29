@@ -154,7 +154,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 01 Mathematical language numbers and functions
 
-**Time:** 6 hours. **Prerequisites:** entry algebra skills or Module 00. **Chinese title:** 数学语言 数与函数.
+**Time:** 6 hours. **Prerequisites:** entry algebra skills or Module 00. **Chinese title:** 数学语言、数与函数.
 
 **Outcomes:** distinguish definitions from claims; track free and bound symbols; state a function's domain and codomain; expand a finite sum or product; translate an expression into a small program.
 
@@ -175,7 +175,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 02 Logic quantifiers and specifications
 
-**Time:** 8 hours. **Prerequisites:** 01. **Chinese title:** 逻辑 量词与规格说明.
+**Time:** 8 hours. **Prerequisites:** 01. **Chinese title:** 逻辑、量词与规格说明.
 
 **Outcomes:** construct truth tables; distinguish implication from its converse; negate quantified statements; translate requirements into predicates; identify vacuous truth and scope errors.
 
@@ -196,7 +196,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 03 Sets relations and discrete structures
 
-**Time:** 8 hours. **Prerequisites:** 01 and 02. **Chinese title:** 集合 关系与离散结构.
+**Time:** 8 hours. **Prerequisites:** 01 and 02. **Chinese title:** 集合、关系与离散结构.
 
 **Outcomes:** compute set operations; represent and classify relations; build equivalence classes; distinguish an order from an equivalence; test injectivity and surjectivity.
 
@@ -217,7 +217,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 04 Proof methods induction and invariants
 
-**Time:** 10 hours. **Prerequisites:** 02 and 03. **Chinese title:** 证明方法 归纳法与不变式.
+**Time:** 10 hours. **Prerequisites:** 02 and 03. **Chinese title:** 证明方法、归纳法与不变式.
 
 **Outcomes:** choose an appropriate proof method; write complete induction arguments; distinguish a counterexample from a proof; prove correctness and termination separately; state a loop invariant at the correct program point.
 
@@ -240,7 +240,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 05 Counting combinatorics and finite probability
 
-**Time:** 8 hours. **Prerequisites:** 03 and 04. **Chinese title:** 计数 组合数学与有限概率.
+**Time:** 8 hours. **Prerequisites:** 03 and 04. **Chinese title:** 计数、组合数学与有限概率.
 
 **Outcomes:** choose sum/product rules correctly; count ordered and unordered selections; apply inclusion–exclusion and the pigeonhole principle; identify when equally likely counting gives a probability.
 
@@ -261,7 +261,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 06 Sequences sums asymptotics and recurrences
 
-**Time:** 10 hours. **Prerequisites:** 01 and 04. **Chinese title:** 数列 求和 渐近分析与递推关系.
+**Time:** 10 hours. **Prerequisites:** 01 and 04. **Chinese title:** 数列、求和、渐近分析与递推关系.
 
 **Outcomes:** evaluate common finite sums; prove Big O and Theta statements from definitions; solve simple recurrences; distinguish exact operation counts from asymptotic growth and elapsed time.
 
@@ -282,7 +282,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 07 Graphs trees and state transitions
 
-**Time:** 8 hours. **Prerequisites:** 03, 04, and 06. **Chinese title:** 图 树与状态转移.
+**Time:** 8 hours. **Prerequisites:** 03, 04, and 06. **Chinese title:** 图、树与状态转移.
 
 **Outcomes:** choose a graph model; prove a basic graph property; explain BFS and DFS invariants; identify DAGs and valid topological orders; relate a state-transition graph to reachability.
 
@@ -326,7 +326,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 09 Vectors geometry and array notation
 
-**Time:** 8 hours. **Prerequisites:** 01 and 03. **Chinese title:** 向量 几何与数组记法.
+**Time:** 8 hours. **Prerequisites:** 01 and 03. **Chinese title:** 向量、几何与数组记法.
 
 **Outcomes:** compute vector operations and distances; interpret a dot product geometrically; choose and explain a norm; distinguish vectors from their coordinate arrays; track shapes in simple data operations.
 
@@ -347,7 +347,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 10 Matrices linear maps and linear systems
 
-**Time:** 10 hours. **Prerequisites:** 09. **Chinese title:** 矩阵 线性映射与线性方程组.
+**Time:** 10 hours. **Prerequisites:** 09. **Chinese title:** 矩阵、线性映射与线性方程组.
 
 **Outcomes:** multiply compatible matrices; interpret composition of linear maps; solve small systems by elimination; distinguish unique, inconsistent, and underdetermined systems; use a solver instead of explicitly forming an inverse.
 
@@ -368,7 +368,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 11 Vector spaces bases rank and identifiability
 
-**Time:** 10 hours. **Prerequisites:** 04 and 10. **Chinese title:** 向量空间 基 秩与可辨识性.
+**Time:** 10 hours. **Prerequisites:** 04 and 10. **Chinese title:** 向量空间、基、秩与可辨识性.
 
 **Outcomes:** test linear independence; find a basis and coordinates; compute rank and nullity; explain the four fundamental subspaces; relate non-unique parameters to null-space directions.
 
@@ -389,7 +389,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 12 Orthogonality projections and least squares
 
-**Time:** 10 hours. **Prerequisites:** 11. **Chinese title:** 正交性 投影与最小二乘.
+**Time:** 10 hours. **Prerequisites:** 11. **Chinese title:** 正交性、投影与最小二乘.
 
 **Outcomes:** compute an orthogonal projection; construct an orthonormal basis; derive normal equations geometrically; solve least squares with QR; explain residual orthogonality and rank-deficient solutions.
 
@@ -410,7 +410,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 13 Eigenvalues spectral geometry and quadratic forms
 
-**Time:** 10 hours. **Prerequisites:** 12. **Chinese title:** 特征值 谱几何与二次型.
+**Time:** 10 hours. **Prerequisites:** 12. **Chinese title:** 特征值、谱几何与二次型.
 
 **Outcomes:** compute eigenpairs in small cases; distinguish diagonalisation from the symmetric spectral theorem; classify a symmetric quadratic form; interpret repeated linear transformations; connect spectra with conditioning.
 
@@ -431,7 +431,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 14 SVD low rank approximation and PCA
 
-**Time:** 10 hours. **Prerequisites:** 13. **Chinese title:** 奇异值分解 低秩近似与主成分分析.
+**Time:** 10 hours. **Prerequisites:** 13. **Chinese title:** 奇异值分解、低秩近似与主成分分析.
 
 **Outcomes:** interpret the shapes and geometry of an SVD; compute a truncated approximation; explain a pseudoinverse; carry out centred PCA; distinguish reconstruction error from predictive usefulness.
 
@@ -454,7 +454,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 15 Limits continuity and convergence
 
-**Time:** 8 hours. **Prerequisites:** 01 and 04. **Chinese title:** 极限 连续性与收敛.
+**Time:** 8 hours. **Prerequisites:** 01 and 04. **Chinese title:** 极限、连续性与收敛.
 
 **Outcomes:** reason about finite/infinite limits; distinguish a sequence from its limit; explain continuity; identify divergent behaviour; use convergence conditions rather than relying on a plot.
 
@@ -475,7 +475,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 16 Derivatives Taylor approximation and sensitivity
 
-**Time:** 10 hours. **Prerequisites:** 15. **Chinese title:** 导数 泰勒近似与敏感性.
+**Time:** 10 hours. **Prerequisites:** 15. **Chinese title:** 导数、泰勒近似与敏感性.
 
 **Outcomes:** derive a derivative from a difference quotient; use product/quotient/chain rules; interpret local sensitivity; construct a Taylor approximation with an error statement; classify simple stationary points.
 
@@ -496,7 +496,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 17 Integration accumulation and simple differential equations
 
-**Time:** 10 hours. **Prerequisites:** 16. **Chinese title:** 积分 累积与简单微分方程.
+**Time:** 10 hours. **Prerequisites:** 16. **Chinese title:** 积分、累积与简单微分方程.
 
 **Outcomes:** interpret a definite integral; apply the fundamental theorem of calculus with conditions; normalise a simple density; approximate an integral numerically; solve and discretise a simple first-order ODE.
 
@@ -517,7 +517,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 18 Multivariable derivatives matrix calculus and automatic differentiation
 
-**Time:** 12 hours. **Prerequisites:** 10 and 16. **Chinese title:** 多元微分 矩阵微积分与自动微分.
+**Time:** 12 hours. **Prerequisites:** 10 and 16. **Chinese title:** 多元微分、矩阵微积分与自动微分.
 
 **Outcomes:** compute partial/directional derivatives; distinguish a gradient, Jacobian, and Hessian; propagate derivatives through a computation graph; derive matrix gradients with shapes; verify a manual backward pass.
 
@@ -540,7 +540,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 19 Convexity gradient methods and unconstrained optimisation
 
-**Time:** 12 hours. **Prerequisites:** 13 and 18. **Chinese title:** 凸性 梯度方法与无约束优化.
+**Time:** 12 hours. **Prerequisites:** 13 and 18. **Chinese title:** 凸性、梯度方法与无约束优化.
 
 **Outcomes:** distinguish convexity from smoothness; classify stationary points; derive gradient descent on a quadratic; state convergence assumptions; compare gradient, Newton, and coordinate methods.
 
@@ -561,7 +561,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 20 Constrained optimisation Lagrange multipliers and duality
 
-**Time:** 12 hours. **Prerequisites:** 19. **Chinese title:** 约束优化 拉格朗日乘子与对偶性.
+**Time:** 12 hours. **Prerequisites:** 19. **Chinese title:** 约束优化、拉格朗日乘子与对偶性.
 
 **Outcomes:** formulate constraints precisely; derive a Lagrangian; interpret multipliers; write KKT conditions; distinguish necessity, sufficiency, weak duality, and strong duality under their assumptions.
 
@@ -584,7 +584,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 21 Probability models conditioning and Bayes rule
 
-**Time:** 10 hours. **Prerequisites:** 03 and 05. **Chinese title:** 概率模型 条件概率与贝叶斯法则.
+**Time:** 10 hours. **Prerequisites:** 03 and 05. **Chinese title:** 概率模型、条件概率与贝叶斯法则.
 
 **Outcomes:** define a sample space and events; apply probability axioms; calculate conditional probabilities; distinguish independence from disjointness; explain a base-rate effect using Bayes' rule.
 
@@ -605,7 +605,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 22 Random variables distributions and transformations
 
-**Time:** 10 hours. **Prerequisites:** 21; 17 for the continuous branch. **Chinese title:** 随机变量 分布与变换.
+**Time:** 10 hours. **Prerequisites:** 21; 17 for the continuous branch. **Chinese title:** 随机变量、分布与变换.
 
 **Outcomes:** distinguish a random variable from an outcome or observation; use PMFs, PDFs, and CDFs correctly; select a distribution with stated assumptions; compute probabilities after simple transformations.
 
@@ -626,7 +626,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 23 Expectation joint distributions covariance and dependence
 
-**Time:** 10 hours. **Prerequisites:** 22; 17 for continuous integrals; 12 for the vector covariance extension. **Chinese title:** 期望 联合分布 协方差与依赖关系.
+**Time:** 10 hours. **Prerequisites:** 22; 17 for continuous integrals; 12 for the vector covariance extension. **Chinese title:** 期望、联合分布、协方差与依赖关系.
 
 **Outcomes:** compute moments and conditional expectations; use linearity without assuming independence; distinguish uncorrelated from independent; apply total expectation/variance; interpret a covariance matrix when following the AI branch.
 
@@ -647,7 +647,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 24 Limit theorems concentration and Monte Carlo
 
-**Time:** 10 hours. **Prerequisites:** 04 and 23; 17 for continuous integration examples. **Chinese title:** 极限定理 集中不等式与蒙特卡洛方法.
+**Time:** 10 hours. **Prerequisites:** 04 and 23; 17 for continuous integration examples. **Chinese title:** 极限定理、集中不等式与蒙特卡洛方法.
 
 **Outcomes:** state useful forms of the law of large numbers and central limit theorem; calculate a Monte Carlo standard error; apply a basic concentration bound; distinguish statistical error from deterministic numerical error.
 
@@ -668,7 +668,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 25 Estimation likelihood and Bayesian updating
 
-**Time:** 12 hours. **Prerequisites:** 16, 17, 23, and 24. **Chinese title:** 参数估计 似然与贝叶斯更新.
+**Time:** 12 hours. **Prerequisites:** 16, 17, 23, and 24. **Chinese title:** 参数估计、似然与贝叶斯更新.
 
 **Outcomes:** distinguish a parameter from an estimator and estimate; derive a maximum-likelihood estimator; compare bias, variance, and mean squared error; perform a conjugate Bayesian update; explain the assumptions behind MAP regularisation.
 
@@ -689,7 +689,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 26 Statistical inference experiments and regression
 
-**Time:** 12 hours. **Prerequisites:** 12, 19, and 25. **Chinese title:** 统计推断 实验设计与回归.
+**Time:** 12 hours. **Prerequisites:** 12, 19, and 25. **Chinese title:** 统计推断、实验设计与回归.
 
 **Outcomes:** interpret confidence intervals and p-values correctly; design a comparison with an appropriate unit of analysis; derive basic regression fits from likelihoods; distinguish fit, prediction, and causal interpretation; diagnose leakage and repeated testing.
 
@@ -712,7 +712,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 27 Information theory entropy and probabilistic objectives
 
-**Time:** 10 hours. **Prerequisites:** 16, 23, and 25. **Chinese title:** 信息论 熵与概率目标函数.
+**Time:** 10 hours. **Prerequisites:** 16, 23, and 25. **Chinese title:** 信息论、熵与概率目标函数.
 
 **Outcomes:** compute discrete entropy and cross-entropy; explain KL divergence's direction and support conditions; derive cross-entropy from likelihood; interpret mutual information; calculate perplexity with a stated log base and token unit.
 
@@ -733,7 +733,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 28 Stochastic optimisation regularisation and training dynamics
 
-**Time:** 12 hours. **Prerequisites:** 19, 23, and 25. **Chinese title:** 随机优化 正则化与训练动态.
+**Time:** 12 hours. **Prerequisites:** 19, 23, and 25. **Chinese title:** 随机优化、正则化与训练动态.
 
 **Outcomes:** derive a mini-batch gradient estimator; state when it is unbiased; explain batch variance and sampling assumptions; distinguish regularisation methods; diagnose noisy, ill-conditioned, and unstable training.
 
@@ -754,7 +754,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 29 Numerical computation conditioning and reliable experiments
 
-**Time:** 12 hours. **Prerequisites:** 14, 18, and 19. **Chinese title:** 数值计算 条件数与可靠实验.
+**Time:** 12 hours. **Prerequisites:** 14, 18, and 19. **Chinese title:** 数值计算、条件数与可靠实验.
 
 **Outcomes:** distinguish conditioning from algorithmic stability; explain rounding/cancellation; implement stable probability calculations; choose a suitable linear solver; report approximation error and reproducibility limits.
 
@@ -775,7 +775,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 30 Generalisation kernels and mathematical learning theory
 
-**Time:** 12 hours. **Prerequisites:** 12, 24, 26, and 27; 20 for the full SVM duality extension. **Chinese title:** 泛化 核方法与数学学习理论.
+**Time:** 12 hours. **Prerequisites:** 12, 24, 26, and 27; 20 for the full SVM duality extension. **Chinese title:** 泛化、核方法与数学学习理论.
 
 **Outcomes:** distinguish empirical from population risk; explain why repeated model selection affects evaluation; derive a finite-class uniform bound under assumptions; verify a small positive-semidefinite kernel matrix; connect capacity and regularisation without overclaiming.
 
@@ -798,7 +798,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 31 CS capstone verified dependency planner
 
-**Time:** 14 hours. **Prerequisites:** 04, 06, 07, 08, 21, and 24. **Chinese title:** 计算机科学综合项目 可验证的依赖规划器.
+**Time:** 14 hours. **Prerequisites:** 04, 06, 07, 08, 21, and 24. **Chinese title:** 计算机科学综合项目：可验证的依赖规划器.
 
 **Problem:** build a small planner for tasks with prerequisites and finite random duration models. It must either return a valid dependency order and predicted completion times or provide a cycle witness. Use a DAG model with unlimited parallel workers for critical-path calculations; do not imply this solves a resource-constrained scheduling problem.
 
@@ -819,7 +819,7 @@ Module 30 includes a constrained optimisation introduction for learners followin
 
 ### Module 32 AI capstone a learning pipeline with mathematical checks
 
-**Time:** 16 hours. **Prerequisites:** 14, 18, 26, 27, 28, 29, and 30. **Chinese title:** 人工智能综合项目 具备数学检验的学习流程.
+**Time:** 16 hours. **Prerequisites:** 14, 18, 26, 27, 28, 29, and 30. **Chinese title:** 人工智能综合项目：用数学方法检验机器学习流程.
 
 **Problem:** implement and explain a small binary classifier from data generation to an honest final evaluation. Include ill-scaled and nearly dependent features so the mathematics predicts failures that the learner must then repair. No GPU, paid API, or external dataset is required.
 

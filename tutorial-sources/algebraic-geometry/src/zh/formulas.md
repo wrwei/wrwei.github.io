@@ -43,7 +43,7 @@ F^*:\mathbb C[Y]&\to\mathbb C[X],\quad h\mapsto h\circ F,\\
 \end{aligned}
 $$
 
-映射 $F$ 为同构当且仅当 $F^*$ 为复代数同构。其像稠密当且仅当 $F^*$ 为单射。$\mathbb C(X)=\operatorname{Frac}(\mathbb C[X])$ 中的分式 $a/b$ 在 $b\ne0$ 处正则。在断言某点不能延拓前，须考虑其他表示。见[模块 4](module_04_ZH.html#regular)。
+映射 $F$ 为同构当且仅当 $F^*$ 为复代数同构。$F$ 的像稠密当且仅当 $F^*$ 为单射。$\mathbb C(X)=\operatorname{Frac}(\mathbb C[X])$ 中的分式 $a/b$ 在 $b\ne0$ 处正则。在断言函数无法正则延拓到某点之前，须考虑其他表示。见[模块 4](module_04_ZH.html#regular)。
 
 ## 切空间 {#tangent}
 
@@ -67,7 +67,7 @@ $$
 f^h(X,W)=W^d f(X/W).
 $$
 
-[射影闭包](module_07_ZH.html#closure)使用**所有** $f\in I(X)$ 的齐次方程 $f^h=0$。对 $C=V_+(XZ-Y^2)$，[模块 8](module_08_ZH.html#count)采用
+[射影闭包](module_07_ZH.html#closure)由**所有** $f\in I(X)$ 对应的齐次方程 $f^h=0$ 共同定义。对 $C=V_+(XZ-Y^2)$，[模块 8](module_08_ZH.html#count)采用
 
 $$
 \begin{aligned}

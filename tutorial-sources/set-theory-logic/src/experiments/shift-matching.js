@@ -33,7 +33,7 @@ experiment('shift-matching', {
       +line(w/2+10,290,w/2+37,290,teal,2,'6 4')+label(w/2+45,294,'g⁻¹','start',teal,14)
     const message=!q
       ?t('The map g reaches every input, so all stages are empty and reversing g everywhere works.',
-          '映射 g 覆盖每个输入，各阶段都是空集，处处逆着 g 走即可。')
+          '映射 g 覆盖每个输入，各阶段得到的集合都是空集，对所有输入用 g 的逆映射配对即可。')
       :stop==='all'
       ?t('Every forced input uses f. The proof above shows that the pairing works beyond the ten inputs pictured here.',
           '所有被迫前进的输入都用了 f。上面的证明说明配对在图中十个输入以外也成立。')

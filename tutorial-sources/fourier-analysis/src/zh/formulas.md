@@ -22,7 +22,7 @@ $$
 | [费耶尔平均](module_03_ZH.html#fejer) | $\max(1-\abs k/N,0)$ | $N\ge1$ |
 | [热传导](module_08_ZH.html#kernel) | $e^{-\kappa k^2t}$ | $\kappa,t>0$ |
 
-## 实线 {#line}
+## 实直线 {#line}
 
 若 $f,\widehat f\in L^1(\R)$，采用[角频率变换](module_05_ZH.html#convention)并在连续点 $t$ 处使用[反演公式](module_06_ZH.html#inversion)。
 $$

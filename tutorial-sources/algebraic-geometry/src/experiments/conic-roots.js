@@ -21,7 +21,7 @@ experiment('conic-roots',{
       t('The finite roots coincide at 1. The angle control has no effect at zero.',
       '有限根在 1 处重合。此时角度不影响结果。')
     return {art,height:y+R+42,alt:'|c| = '+r+', θ = '+a+'°. '+summary,
-      results:[[t('Distinct points','不同交点'),r?4:2],[t('Order per finite root','每个有限根的阶'),r?n:3*n],
-        [t('Order at infinity','无穷远处的阶'),n],[t('Total','总计'),4*n]],summary}
+      results:[[t('Distinct points','不同交点'),r?4:2],[t('Order per finite root','各有限根的重数'),r?n:3*n],
+        [t('Order at infinity','无穷远点的交数'),n],[t('Total','总计'),4*n]],summary}
   }
 })

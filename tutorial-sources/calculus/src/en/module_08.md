@@ -227,7 +227,7 @@ print(sp.N((x**sp.Rational(2, 3)*(x - 5)).subs(x, -1)), g.subs(x, -1))
 3.0 - 5.19615242270663*I -6
 ```
 
-SymPy's derivative looks different from Example 8.1, but for $x \ne 0$, $(x^2)^{1/3}/x = 1/\sqrt[3]{x}$, so it is $\dfrac{5(x - 2)}{3\sqrt[3]{x}}$. `solve` finds the zero 2 of $g'$ but not the critical number 0, where $g'$ does not exist; substituting 0 gives `nan`. Look for the points where $f'$ is undefined yourself. The last line shows the trap: `x**sp.Rational(2, 3)` at $-1$ is the complex number $3 - 5.196i$, not $g(-1) = -6$.
+SymPy's derivative looks different from Example 8.1, but for $x \ne 0$, $(x^2)^{1/3}/x = 1/\sqrt[3]{x}$, so it is $\dfrac{5(x - 2)}{3\sqrt[3]{x}}$. `solve` finds the zero 2 of $g'$ but not the critical number 0, where $g'$ does not exist; substituting 0 gives `nan`. Look for the points where $f'$ is undefined yourself. The last line shows the trap: at $x=-1$, `x**sp.Rational(2, 3)*(x - 5)` gives the complex value $3 - 3\sqrt{3}i \approx 3 - 5.196i$, whereas $g(-1) = -6$.
 :::
 
 ```check
@@ -1167,7 +1167,7 @@ eta = 0.6: 3 1.23 0.6673 0.5748 0.5676 0.5672 0.5671 0.5671
 eta = 1.4: 3 -1.13 4.787 -1.903 10.15 -4.061 82.85 -33.14
 ```
 
-With $\eta = 1.4$ the next step lands near $3.5 \times 10^{14}$, and two steps later `math.exp` fails with an overflow error: the number $e^{x}$ it is asked for is too large for a float. A program needs a rule for when to stop, usually when $\abs{f'(x_k)}$ is tiny. How many steps does each step size need until $\abs{f'(x_k)} < 10^{-10}$?
+With $\eta = 1.4$ the next step lands near $3.5 \times 10^{14}$, and two steps later `math.exp` fails with an overflow error: the number $e^{-x}$ it is asked for is too large for a float. A program needs a rule for when to stop, usually when $\abs{f'(x_k)}$ is tiny. How many steps does each step size need until $\abs{f'(x_k)} < 10^{-10}$?
 
 ```python
 def steps_needed(eta, tol=1e-10):

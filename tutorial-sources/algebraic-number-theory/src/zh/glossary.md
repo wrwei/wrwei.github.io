@@ -23,8 +23,8 @@ lead: 以下定义针对二次域 K 及其完整整数环 R。
 
 | English | 中文 | 含义 |
 |---|---|---|
-| Integral ideal | 整理想 | 对 $R$ 中元素的乘法封闭的 $R$ 的加法子群。 |
-| Principal ideal | 主理想 | $R$ 中一个生成元的全部环倍数。 |
+| Integral ideal | 整理想 | $R$ 的加法子群，其中任一元素乘以 $R$ 的任一元素仍在子群中。 |
+| Principal ideal | 主理想 | 由 $R$ 中某个元素乘以 $R$ 中所有元素得到的集合。 |
 | Ideal norm | 理想范数 | 非零整理想在 $R$ 的加法群中的正指数。 |
 | Fractional ideal | 分式理想 | 整理想除以一个正整数所得的集合。 |
 | Prime ideal | 素理想 | 使商环为整环的真理想。 |

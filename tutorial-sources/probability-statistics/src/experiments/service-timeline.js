@@ -30,12 +30,12 @@ experiment('service-timeline', {
     const gap=Math.max(0,ever[step]-now[step])
     const summary=t('Starting fast, the chance of a past slowdown followed by a fast reading at minute '+step+
       ' is '+gap.toFixed(5)+'. ', '从快状态开始，到第 '+step+' 分钟曾经缓慢而当前已恢复的概率为 '+gap.toFixed(5)+'。')+
-      (a+b===0?t('Both states are absorbing.','两个状态都吸收。'):
+      (a+b===0?t('Both states are absorbing.','两个状态都是吸收态。'):
        a+b===2?t('The service switches every minute.','服务每分钟切换状态。'):
        a===0?t('The slow state is unreachable.','无法到达慢状态。'):
        b===0?t('The first slowdown is permanent.','首次变慢后不会恢复。'):
          t('Recovery changes the current state, while only the slowdown rate affects the first visit.',
-           '恢复率影响当前状态，而只有变慢的概率影响首次到达。'))
+           '恢复概率会影响当前处于慢状态的概率，而首次进入慢状态的时间分布只取决于变慢的概率。'))
     return {height:251,art,summary,
       alt:t('Probabilities at the selected minute. Slow now ','所选分钟的概率。此刻缓慢 ')+now[step].toFixed(5)+
         t(', slow at least once ','，曾经缓慢 ')+ever[step].toFixed(5)+t('. ','。')+summary,
@@ -43,6 +43,6 @@ experiment('service-timeline', {
         [t('Slow now','此刻缓慢'),now[step].toFixed(5),blue],
         [t('Slow at least once','曾经缓慢'),ever[step].toFixed(5),orange],
         [t('Slow earlier, fast now','曾慢现快'),gap.toFixed(5),teal],
-        [t('Stationary slow share','平稳慢状态概率'),a+b===0?t('Not unique','不唯一'):(a/(a+b)).toFixed(5),ink]]}
+        [t('Stationary slow share','平稳分布下的慢状态概率'),a+b===0?t('Not unique','不唯一'):(a/(a+b)).toFixed(5),ink]]}
   }
 })

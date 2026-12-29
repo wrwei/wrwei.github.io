@@ -15,6 +15,6 @@ lead: 由术语跳转至使用它的计算或证明。
 | [约化海森矩阵](module_04_ZH.html#nullspace) | Reduced Hessian | 用可行位移坐标表示的曲率。 |
 | [活跃不等式](module_05_ZH.html#quota) | Active inequality | 在所考虑点取等号的不等式。 |
 | [乘子](module_05_ZH.html#kkt) | Multiplier | 拉格朗日函数中约束项的系数。 |
-| [凸共轭函数](module_06_ZH.html#definition) | Convex conjugate | 每个给定斜率所对应的最佳下界截距修正量。 |
+| [凸共轭函数](module_06_ZH.html#definition) | Convex conjugate | 对每个给定的斜率，取所有仿射下界中最高者的截距的相反数。若不存在这样的下界，则取正无穷。 |
 | [近端映射](module_07_ZH.html#threshold) | Proximal map | 使罚项与到给定点的距离平方项之和最小的映射。 |
 | [对偶间隙](module_08_ZH.html#potentials) | Duality gap | 最小化问题中，可行方案的目标值与对偶可行下界的差。 |

@@ -18,7 +18,7 @@ lead: 点击术语回到课程中的相应例子或证明。
 
 | 术语 | 含义 |
 |---|---|
-| [拓扑](module_04_ZH.html#topology) | 包含空集和全集且对任意并、有限交封闭的一族开集。 |
+| [拓扑](module_04_ZH.html#topology) | 包含空集和全集且对任意并、有限交封闭的一族子集。 |
 | [子空间](module_04_ZH.html#relative) | 赋予相对拓扑的子集，其开集由它与大空间的开集相交得到。 |
 | [内部](module_04_ZH.html#relative) | 包含于给定集合的最大开集。 |
 | [闭包](module_04_ZH.html#relative) | 包含给定集合的最小闭集。 |
@@ -31,7 +31,7 @@ lead: 点击术语回到课程中的相应例子或证明。
 | 术语 | 含义 |
 |---|---|
 | [紧致](module_06_ZH.html#covers) | 每个开覆盖都有有限子覆盖。 |
-| [一致连续](module_06_ZH.html#uniform) | 对每个给定的正输出容许误差，同一个输入容许误差适用于所有点。 |
+| [一致连续](module_06_ZH.html#uniform) | 对每个给定的正输出容许误差，存在一个适用于所有点的正输入容许误差。 |
 | [连通](module_07_ZH.html#separation) | 空间不能分成两个互不相交的非空开集。 |
 | [道路](module_07_ZH.html#paths) | 从闭单位区间到空间的连续映射。 |
 | [坐标图](module_08_ZH.html#charts) | 把无边界曲面上的一个开区域与平面上的一个开集对应起来的同胚。 |

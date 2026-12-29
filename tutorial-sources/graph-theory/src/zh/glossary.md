@@ -7,10 +7,10 @@ lead: 路、迹与游走对哪些对象可以重复有不同的规定。
 
 | 术语 | English | 含义 |
 |---|---|---|
-| [游走](module_01_ZH.html#layers) | Walk | 允许重复的连续行进。 |
+| [游走](module_01_ZH.html#layers) | Walk | 沿相邻的边依次行进，顶点和边都可以重复。 |
 | [迹](module_08_ZH.html#pairing) | Trail | 不重复经过同一条边的游走。 |
 | [路](module_01_ZH.html#layers) | Path | 不重复顶点的游走。 |
-| [二分图](module_01_ZH.html#odd) | Bipartite graph | 顶点可以正常二着色的图。 |
+| [二分图](module_01_ZH.html#odd) | Bipartite graph | 顶点可用两种颜色着色且相邻顶点颜色不同的图。 |
 | [离心率](module_02_ZH.html#centre) | Eccentricity | 从给定顶点出发的最大距离。 |
 | [直径](module_02_ZH.html#diameter) | Diameter | 连通图中顶点间的最大距离。 |
 | [基本圈](module_03_ZH.html#basis) | Fundamental cycle | 在生成树中加入一条树外边得到的唯一圈。 |

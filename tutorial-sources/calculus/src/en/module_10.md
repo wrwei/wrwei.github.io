@@ -897,7 +897,7 @@ print(sp.Integral(x**2, (x, 0, 1)).doit())
 1/3
 ```
 
-The middle answer is 0 for every $x$, as Example 10.5(c) found. SymPy also knows the trap of Section 10.5:
+In the domain $x>0$ used in Example 10.5(c), the middle derivative is 0. SymPy also knows the trap of Section 10.5:
 
 ```python
 print(sp.integrate(1/x**2, (x, -1, 1)))
@@ -968,7 +968,7 @@ same(integrate(1/x, (x, -2, -1)), -log(2)); same(log(abs(-1)) - log(abs(-2)), -l
 ```
 
 ::: pitfall
-Do not check your antiderivative by subtracting SymPy's: two right answers may differ by a constant, as $\tfrac14(x^2 + 1)^4$ and SymPy's polynomial do, so the difference need not be 0. Differentiate your answer instead and compare it with the integrand, as in the first box: `sp.simplify(sp.diff(F, x) - f)` must give 0. A difference that comes out as a constant also means that both answers are right.
+Do not check your antiderivative by subtracting SymPy's: two right answers may differ by a constant, as $\tfrac14(x^2 + 1)^4$ and SymPy's polynomial do, so the difference need not be 0. Differentiate your answer instead and compare it with the integrand, as in the first box: `sp.simplify(sp.diff(F, x) - f)` must give 0. If you compare two antiderivatives directly, a constant difference on the interval means they have the same derivative.
 
 ```check
 same(simplify(diff((x**2 + 1)**4/4, x) - 2*x*(x**2 + 1)**3), 0); same(diff((x**2 + 1)**4/4 - (x**8/4 + x**6 + 3*x**4/2 + x**2), x), 0)

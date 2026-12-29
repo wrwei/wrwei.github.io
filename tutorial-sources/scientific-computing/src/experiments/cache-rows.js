@@ -56,7 +56,7 @@ experiment('cache-rows', {
         [t('Offset','偏移量'),saved.offset,ink],
         [t('This read','本次读取'),saved.miss?t('Miss','未命中'):t('Hit','命中'),saved.miss?orange:teal],
         [t('Misses so far','累计未命中'),saved.misses,orange],
-        [t('Misses in 64','全程未命中'),misses,blue]
+        [t('Misses in 64','全程未命中次数'),misses,blue]
       ]}
   }
 })

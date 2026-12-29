@@ -30,7 +30,7 @@ $$
 
 这里 $\cos^2\theta$ 表示 $(\cos\theta)^2$。两个坐标每隔 $2\pi$ 重复一次。关于横轴反射把 $\theta$ 变成 $-\theta$，所以余弦是偶函数，正弦是奇函数。关于纵轴反射把 $\theta$ 变成 $\pi-\theta$，正弦不变，余弦变号。
 
-将半径放大到 $r$，坐标为 $(r\cos\theta,r\sin\theta)$。在第一象限向横轴作垂线，就得到斜边长为 $r$ 的直角三角形。对边和邻边分别除以 $r$ 就得到正弦和余弦。只要 $\cos\theta\ne0$，从圆心到该点的直线斜率就是 $\tan\theta=\sin\theta/\cos\theta$。
+将半径调整为 $r$，坐标为 $(r\cos\theta,r\sin\theta)$。在第一象限向横轴作垂线，就得到斜边长为 $r$ 的直角三角形。对边和邻边分别除以 $r$ 就得到正弦和余弦。只要 $\cos\theta\ne0$，从圆心到该点的直线斜率就是 $\tan\theta=\sin\theta/\cos\theta$。
 
 ## 从两幅图得到精确值 {#exact}
 

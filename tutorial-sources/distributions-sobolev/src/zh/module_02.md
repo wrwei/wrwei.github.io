@@ -3,7 +3,7 @@ title: 跳跃处的求导
 part: 1
 minutes: 80
 needs: 模块 1 与分部积分
-lead: 阶跃函数在跳跃点之外导数为零。在跳跃点取值为一的试验函数能准确测出带符号的高度变化。
+lead: 阶跃函数在跳跃点之外导数为零。在跳跃点取值为一的检验函数能准确测出带符号的高度变化。
 goals:
   - 对广义函数求导并解释负号
   - 计算跳跃产生的点质量
@@ -12,11 +12,11 @@ goals:
 
 ## 转移求导操作 {#derivative}
 
-对 $f\in C^1(\Omega)$ 和试验函数 $\phi$，乘积 $f\phi$ 的支撑远离边界。将乘积作零延拓，沿第 $i$ 个坐标方向的每条直线积分其相应偏导数，两端函数值均为零。再对其余变量积分，得到
+对 $f\in C^1(\Omega)$ 和检验函数 $\phi$，乘积 $f\phi$ 的支撑远离边界。将乘积作零延拓，沿第 $i$ 个坐标方向的每条直线积分其相应偏导数，两端函数值均为零。再对其余变量积分，得到
 $$
 \int_\Omega(\partial_i f)\phi=-\int_\Omega f\,\partial_i\phi.
 $$
-右边只要求 $f$ 局部可积。更一般地，可以把求导后的试验函数交给任意广义函数。
+右边只要求 $f$ 局部可积。更一般地，可以把求导后的检验函数交给任意广义函数。
 
 ::: definition 广义导数
 定义 $\langle\partial_i T,\phi\rangle=-\langle T,\partial_i\phi\rangle$。反复应用得
@@ -25,11 +25,11 @@ $$
 $$
 :::
 
-试验函数的导数仍为试验函数，且支撑不变大。把模块 1 估计中的 $m_K$ 增加 $\abs\alpha$ 即可。混合偏导数可交换，因为在光滑试验函数上可以交换。若 $T_n\to T$ 依广义函数收敛，把收敛条件用于 $\partial_i\phi$ 即得 $\partial_iT_n\to\partial_iT$ 依广义函数收敛。这里没有假定逼近序列的经典导数有一致控制。
+检验函数的导数仍为检验函数，且支撑不会扩大。把模块 1 估计中的 $m_K$ 增加 $\abs\alpha$ 即可。混合偏导数可交换，因为在光滑检验函数上可以交换。若 $T_n\to T$ 在广义函数意义下收敛，把收敛条件用于 $\partial_i\phi$ 即得 $\partial_iT_n\to\partial_iT$ 在广义函数意义下收敛。这里没有假定逼近序列的经典导数有一致控制。
 
 ## 逐一计算端点项 {#jump}
 
-在实线上用 $D$ 表示求导，把局部可积函数与它定义的正则广义函数等同。设 $H_c(x)=\mathbf1_{\{x>c\}}$，则
+在实直线上用 $D$ 表示求导，把局部可积函数与它定义的正则广义函数等同。设 $H_c(x)=\mathbf1_{\{x>c\}}$，则
 $$
 \langle DH_c,\phi\rangle=-\int_c^\infty\phi'(x)\,\dd x=\phi(c),
 \qquad DH_c=\delta_c .
@@ -45,28 +45,28 @@ $$
 
 ## 乘法需要谨慎 {#product}
 
-对光滑函数 $a$，定义 $\langle aT,\phi\rangle=\langle T,a\phi\rangle$。利用试验函数的乘积法则及 $a$ 的各阶导数在紧集上的有界性可得局部估计。由 $a\partial_i\phi=\partial_i(a\phi)-(\partial_i a)\phi$ 得
+对光滑函数 $a$，定义 $\langle aT,\phi\rangle=\langle T,a\phi\rangle$。利用检验函数的乘积法则及 $a$ 的各阶导数在紧集上的有界性可得局部估计。由 $a\partial_i\phi=\partial_i(a\phi)-(\partial_i a)\phi$ 得
 $$
 \partial_i(aT)=a\partial_iT+(\partial_i a)T.
 $$
 例如 $x\delta_0=0$。求导得 $xD\delta_0=-\delta_0$。这个规则无法定义 $H_0\delta_0$ 之类的乘积。若直接指定 $H_0(0)$ 的值，结果将依赖于原正则广义函数无法区分的选择。
 
-## 求导丢失了什么 {#constant}
+## 求导丢失了什么？ {#constant}
 
 ::: theorem 区间上的常数
 在任意开区间 $I$ 上，若 $DT=0$，则 $T$ 是常值正则广义函数。
 :::
 
 ::: proof
-将积分为零的试验函数 $\eta$ 作零延拓，则 $\Phi(x)=\int_{-\infty}^x\eta(t)\,\dd t$ 是它的试验函数原函数。在支撑左侧它为零，关键是在右侧也为零。它的支撑落在 $\eta$ 支撑的最左点和最右点之间。因此 $\langle T,\eta\rangle=-\langle DT,\Phi\rangle=0$。
+将积分为零的检验函数 $\eta$ 作零延拓，则 $\Phi(x)=\int_{-\infty}^x\eta(t)\,\dd t$ 是它的一个原函数，而且仍是检验函数。在支撑左侧它为零，关键是在右侧也为零。它的支撑落在 $\eta$ 支撑的最左点和最右点之间。因此 $\langle T,\eta\rangle=-\langle DT,\Phi\rangle=0$。
 
-在 $I$ 内固定积分为一的试验函数 $\theta$。对任意 $\phi$ 取 $\eta=\phi-(\int_I\phi)\theta$，得到 $\langle T,\phi\rangle=\langle T,\theta\rangle\int_I\phi$，恰为常数的作用。
+在 $I$ 内固定积分为一的检验函数 $\theta$。对任意 $\phi$ 取 $\eta=\phi-(\int_I\phi)\theta$，得到 $\langle T,\phi\rangle=\langle T,\theta\rangle\int_I\phi$，恰为常数的作用。
 :::
 
 因此，在含 $c$ 的区间上，$DU=\delta_c$ 的每个解均为 $H_c+C$。区间这一条件很重要。在两个不相交的开区间上可分别选取常数。
 
 ::: compute 对收缩脉冲求导
-取 $c=0$，模块 1 中对称密度的导数为 $(\delta_{-h}-\delta_h)/(2h)$。让它作用于在脉冲附近等于 $x+x^3$ 的试验函数。把读数与 $\langle D\delta_0,\phi\rangle=-1$ 比较。
+取 $c=0$，模块 1 中对称密度的导数为 $(\delta_{-h}-\delta_h)/(2h)$。让它作用于在脉冲附近等于 $x+x^3$ 的检验函数。把读数与 $\langle D\delta_0,\phi\rangle=-1$ 比较。
 ```python
 from fractions import Fraction
 
@@ -90,7 +90,7 @@ for n in (2, 4, 8, 16):
 ## 练习 {#exercises}
 
 :::: exercise 两个边缘 {#ex-2-1} ★
-在实线上求 $D(x^2\mathbf1_{(1,3)})$。用在 $[1,3]$ 附近等于 $x$ 的函数检验。
+在实直线上求 $D(x^2\mathbf1_{(1,3)})$。用在 $[1,3]$ 附近等于 $x$ 的函数检验。
 ::: solution
 结果为 $2x\mathbf1_{(1,3)}+\delta_1-9\delta_3$。读数 $\int_1^3 2x^2\,\dd x+1-27=-26/3$ 与 $-\int_1^3x^2\,\dd x$ 相符。
 ```check
@@ -129,7 +129,7 @@ same(-integrate(x**2,(x,1,3)),-Rational(26,3))
 - [ ] $4$
 > 右极限减去左极限。
 
-? 什么条件使区间上的试验函数具有紧支撑原函数？
+? 什么条件使区间上的检验函数具有紧支撑原函数？
 - [x] 其积分为零。
 - [ ] 其峰值为一。
 - [ ] 区间有界。

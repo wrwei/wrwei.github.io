@@ -9,7 +9,7 @@ lead: 跟踪繁忙系统中的请求，解释误报、预测等待时间，并�
 
 入门需要分数、集合与代数知识。从模块 2 开始用到基本的[微积分](../calculus/index_ZH.html)，从模块 4 开始还需要少量[线性代数](../linear-algebra/index_ZH.html)。想先复习入门知识，可阅读[数学基础模块 21 至 26](../math/module_21_ZH.html)。
 
-每课包含计算示例、三道附解答的练习和自测。八个交互实验让你分别改变模型的不同部分。可以比较[曾经变慢的概率](module_04_ZH.html#timeline)与当前读数，也可以[修改一次基准试验响应](module_08_ZH.html#leverage)，观察预测怎样移动。[Python 示例](probability-statistics-code.zip)只用到 Python 3.8 及以上版本的标准库。
+每课包含计算示例、三道附解答的练习和自测。八个交互实验让你分别改变模型的不同部分。可以比较[曾经变慢的概率](module_04_ZH.html#timeline)与当前读数，也可以[修改一次基准试验的响应值](module_08_ZH.html#leverage)，观察预测值怎样变化。[Python 示例](probability-statistics-code.zip)只用到 Python 3.8 及以上版本的标准库。
 
 <!-- modules -->
 

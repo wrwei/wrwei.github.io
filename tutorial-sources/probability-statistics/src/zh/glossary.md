@@ -6,7 +6,7 @@ lead: 在概率模型与数据分析之间切换时，准确区分各个术语�
 ## 结果与分布 {#models}
 
 - **[事件](module_01_ZH.html#events) · event**　模型赋予概率的一组试验结果。
-- **条件独立 · conditional independence**　在指定条件下，联合概率可以分解为条件概率之积。混合不同组后独立性可能消失。
+- **条件独立 · conditional independence**　在给定条件下，联合条件概率等于相同条件下各事件的条件概率之积。混合不同组后独立性可能消失。
 - **[分布函数](module_02_ZH.html#cdf) · distribution function**　把概率 $P(X\le x)$ 看作阈值 $x$ 的函数。
 - **概率质量点 · atom**　概率严格为正的单点，对应分布函数上的跳跃。
 - **生存函数 · survival function**　等待时间超过 $t$ 的概率 $P(T>t)$。

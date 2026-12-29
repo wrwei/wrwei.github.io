@@ -8,7 +8,7 @@ lead: 许多术语取决于具体的观测方式。请注意所用的信息或�
 - **[样本路径](module_01_ZH.html#paths) · Sample path**　固定一次试验结果后，随机过程随时间取得的全部值。
 - **[马尔可夫性](module_01_ZH.html#markov) · Markov property**　给定当前状态后，更早的历史不再提供预测下一状态的信息。
 - **[强可合并性](module_01_ZH.html#state) · Strong lumpability**　一组内各状态到达每个目标组的总概率分别相等，使合并后的过程对任意初始分布都具有马尔可夫性。
-- **[初达时间](module_02_ZH.html#clocks) · Hitting time**　首次进入指定集合的时刻，零时刻也计入。
+- **[首达时间](module_02_ZH.html#clocks) · Hitting time**　首次进入指定集合的时刻，零时刻也计入。
 - **[首返时间](module_02_ZH.html#clocks) · First return time**　链首次回到起始状态的正时刻。
 - **[零常返](module_02_ZH.html#recurrence) · Null recurrence**　几乎必然返回，但平均首返时间无穷大。
 - **[不可约性](module_03_ZH.html#cycles) · Irreducibility**　任意状态都能在有限步内以正概率到达其他任意状态。
@@ -28,9 +28,9 @@ lead: 许多术语取决于具体的观测方式。请注意所用的信息或�
 ## 信息与观测 {#observation}
 
 - **[滤过](module_06_ZH.html#information) · Filtration**　描述各时刻可用信息的递增 σ 代数族。
-- **[鞅](module_06_ZH.html#information) · Martingale**　下一个值的条件均值为当前值的可积适应过程。
+- **[鞅](module_06_ZH.html#information) · Martingale**　可积的适应过程，给定当前信息后，下一时刻取值的条件期望几乎必然等于当前值。
 - **[停时](module_06_ZH.html#stopping) · Stopping time**　对任意期限，只用截至该期限的信息就能判断是否已停止的随机时间。
 - **[二次变差](module_07_ZH.html#variation) · Quadratic variation**　沿逐渐细化的时间划分，对增量平方求和并按指定方式取极限得到的量。
 - **[布朗桥](module_07_ZH.html#bridge) · Brownian bridge**　给定两个端点后的一段布朗路径。
 - **[阻塞概率](module_08_ZH.html#arrivals) · Blocking probability**　平衡时尝试到达的包中被拒绝的比例。
-- **[逗留时间](module_08_ZH.html#delay) · Sojourn time**　从获准进入到离开的时间，包括服务时间。
+- **[停留时间](module_08_ZH.html#delay) · Sojourn time**　从获准进入到离开的时间，包括服务时间。

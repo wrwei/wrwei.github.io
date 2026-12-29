@@ -92,7 +92,7 @@ lang: zh-CN
 | <span data-alias="Angles and the unit circle">角与单位圆</span> | 微积分预备 [5](../../precalculus/module_05_ZH.html) |
 | <span data-alias="Angle addition and sinusoidal motion">和角公式与正弦型运动</span> | 微积分预备 [6](../../precalculus/module_06_ZH.html) |
 | <span data-alias="Exponential growth and logarithms">指数增长与对数</span> | 微积分预备 [7](../../precalculus/module_07_ZH.html) |
-| <span data-alias="Geometric sequences and finite geometric sums">等比数列与有限求和</span> | 微积分预备 [8](../../precalculus/module_08_ZH.html) |
+| <span data-alias="Geometric sequences and finite geometric sums">等比数列与前 n 项和</span> | 微积分预备 [8](../../precalculus/module_08_ZH.html) |
 
 </section>
 
@@ -110,7 +110,7 @@ lang: zh-CN
 | <span data-alias="Contraposition and the converse">逆否命题与逆命题</span> | 数学证明 [4](../../mathematical-proof/module_04_ZH.html) |
 | <span data-alias="Contradiction and least counterexamples">反证法与最小反例</span> | 数学证明 [5](../../mathematical-proof/module_05_ZH.html) |
 | <span data-alias="Existence and uniqueness">存在性与唯一性</span> | 数学证明 [6](../../mathematical-proof/module_06_ZH.html) |
-| <span data-alias="Proof and induction">证明与归纳</span> | 解题方法 [3](../../problem-solving/module_03_ZH.html), [7](../../problem-solving/module_07_ZH.html) · 数学证明 [7](../../mathematical-proof/module_07_ZH.html) · 形式化方法 [5](../../formal-methods/module_05_ZH.html), [6](../../formal-methods/module_06_ZH.html), [11](../../formal-methods/module_11_ZH.html) · 数学基础 [4](../../math/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
+| <span data-alias="Proof and induction">证明与数学归纳法</span> | 解题方法 [3](../../problem-solving/module_03_ZH.html), [7](../../problem-solving/module_07_ZH.html) · 数学证明 [7](../../mathematical-proof/module_07_ZH.html) · 形式化方法 [5](../../formal-methods/module_05_ZH.html), [6](../../formal-methods/module_06_ZH.html), [11](../../formal-methods/module_11_ZH.html) · 数学基础 [4](../../math/module_04_ZH.html) · 计算机科学基础 [4](../../cs/module_04_ZH.html) |
 
 </section>
 
@@ -172,7 +172,7 @@ lang: zh-CN
 | 主题 | 讲授位置 |
 |---|---|
 | <span data-alias="Finite automata and what a state remembers">有限自动机与状态记录的信息</span> | 可计算性 [1](../../computability/module_01_ZH.html) |
-| <span data-alias="Memory bounds and equivalence of automata">记忆下界与自动机的等价性</span> | 可计算性 [2](../../computability/module_02_ZH.html) |
+| <span data-alias="Memory bounds and equivalence of automata">状态数下界与自动机的等价性</span> | 可计算性 [2](../../computability/module_02_ZH.html) |
 | <span data-alias="Turing machines and termination">图灵机与终止性</span> | 可计算性 [3](../../computability/module_03_ZH.html) |
 | <span data-alias="Recognisers, deciders and fair search">识别器、判定器与公平搜索</span> | 可计算性 [4](../../computability/module_04_ZH.html) |
 | <span data-alias="Machine descriptions and universal simulation">机器描述与通用模拟</span> | 可计算性 [5](../../computability/module_05_ZH.html) |
@@ -193,9 +193,9 @@ lang: zh-CN
 | <span data-alias="Checking an experiment and revising a conjecture">核查实验与修正猜想</span> | 研究与写作 [3](../../mathematical-research/module_03_ZH.html) |
 | <span data-alias="Reading a paper and recording attribution">阅读论文与记录出处</span> | 研究与写作 [4](../../mathematical-research/module_04_ZH.html) |
 | <span data-alias="Leaf counts and the diameter of a tree">树的叶子数与直径</span> | 研究与写作 [5](../../mathematical-research/module_05_ZH.html) |
-| <span data-alias="Constructing trees with prescribed measurements">按指定测量值构造树</span> | 研究与写作 [6](../../mathematical-research/module_06_ZH.html) |
+| <span data-alias="Constructing trees with prescribed measurements">按给定的顶点数、叶子数和直径构造树</span> | 研究与写作 [6](../../mathematical-research/module_06_ZH.html) |
 | <span data-alias="Writing a proof and responding to review">撰写证明与回应评审</span> | 研究与写作 [7](../../mathematical-research/module_07_ZH.html) |
-| <span data-alias="Writing a short paper and giving a seminar">撰写短论文与研讨班报告</span> | 研究与写作 [8](../../mathematical-research/module_08_ZH.html) |
+| <span data-alias="Writing a short paper and giving a seminar">撰写短论文与作研讨班报告</span> | 研究与写作 [8](../../mathematical-research/module_08_ZH.html) |
 
 </section>
 
@@ -213,7 +213,7 @@ lang: zh-CN
 | <span data-alias="Dynamic programming and value iteration">动态规划与价值迭代</span> | 计算机科学基础 [8](../../cs/module_08_ZH.html#s4) · 强化学习 [3](../../rl/module_03_ZH.html#iteration) |
 | <span data-alias="Modular arithmetic and algebraic structures">模运算与代数结构</span> | 初等数论 [5](../../number-theory/module_05_ZH.html) · 数学基础 [8](../../math/module_08_ZH.html) |
 | <span data-alias="Computability and formal languages">可计算性与形式语言</span> | 可计算性 [1](../../computability/module_01_ZH.html), [2](../../computability/module_02_ZH.html), [3](../../computability/module_03_ZH.html) · 计算机科学基础 [13](../../cs/module_13_ZH.html) |
-| <span data-alias="Machine-checked proof">机器检验的证明</span> | 形式化方法 [7](../../formal-methods/module_07_ZH.html), [8](../../formal-methods/module_08_ZH.html), [9](../../formal-methods/module_09_ZH.html), [10](../../formal-methods/module_10_ZH.html), [11](../../formal-methods/module_11_ZH.html), [12](../../formal-methods/module_12_ZH.html), [13](../../formal-methods/module_13_ZH.html), [14](../../formal-methods/module_14_ZH.html) |
+| <span data-alias="Machine-checked proof">经计算机核验的证明</span> | 形式化方法 [7](../../formal-methods/module_07_ZH.html), [8](../../formal-methods/module_08_ZH.html), [9](../../formal-methods/module_09_ZH.html), [10](../../formal-methods/module_10_ZH.html), [11](../../formal-methods/module_11_ZH.html), [12](../../formal-methods/module_12_ZH.html), [13](../../formal-methods/module_13_ZH.html), [14](../../formal-methods/module_14_ZH.html) |
 | <span data-alias="Bijections and double counting">双射与双计数</span> | 离散数学 [1](../../discrete-mathematics/module_01_ZH.html) |
 | <span data-alias="Inclusion–exclusion and the pigeonhole principle">容斥原理与抽屉原理</span> | 离散数学 [2](../../discrete-mathematics/module_02_ZH.html), [3](../../discrete-mathematics/module_03_ZH.html) |
 | <span data-alias="Recurrences and generating functions">递推关系与生成函数</span> | 离散数学 [4](../../discrete-mathematics/module_04_ZH.html), [5](../../discrete-mathematics/module_05_ZH.html) |
@@ -252,7 +252,7 @@ lang: zh-CN
 | <span data-alias="Congruences and the Chinese remainder theorem">同余与中国剩余定理</span> | 初等数论 [5](../../number-theory/module_05_ZH.html) |
 | <span data-alias="Divisor sums and perfect numbers">约数和与完全数</span> | 初等数论 [6](../../number-theory/module_06_ZH.html) |
 | <span data-alias="Rational approximation and continued fractions">有理逼近与连分数</span> | 初等数论 [7](../../number-theory/module_07_ZH.html) |
-| <span data-alias="Pythagorean triples">勾股数组</span> | 初等数论 [8](../../number-theory/module_08_ZH.html) |
+| <span data-alias="Pythagorean triples">勾股三元组</span> | 初等数论 [8](../../number-theory/module_08_ZH.html) |
 
 </section>
 
@@ -269,7 +269,7 @@ lang: zh-CN
 | <span data-alias="Ideals as lattices">作为格的理想</span> | 代数数论 [5](../../algebraic-number-theory/module_05_ZH.html) |
 | <span data-alias="Inverse ideals and unique factorisation">逆理想与唯一分解</span> | 代数数论 [6](../../algebraic-number-theory/module_06_ZH.html) |
 | <span data-alias="How rational primes split">有理素数的分解</span> | 代数数论 [7](../../algebraic-number-theory/module_07_ZH.html) |
-| <span data-alias="Ideal classes and the geometry of numbers">理想类与数的几何</span> | 代数数论 [8](../../algebraic-number-theory/module_08_ZH.html) |
+| <span data-alias="Ideal classes and the geometry of numbers">理想类与几何数论</span> | 代数数论 [8](../../algebraic-number-theory/module_08_ZH.html) |
 
 </section>
 
@@ -305,13 +305,13 @@ lang: zh-CN
 
 | 主题 | 讲授位置 |
 |---|---|
-| <span data-alias="Linear approximation in every direction">各个方向上的线性逼近</span> | 多元分析 [1](../../multivariable-analysis/module_01_ZH.html) |
+| <span data-alias="Linear approximation in every direction">适用于所有方向的线性近似</span> | 多元分析 [1](../../multivariable-analysis/module_01_ZH.html) |
 | <span data-alias="The chain rule and segment estimates">链式法则与线段估计</span> | 多元分析 [2](../../multivariable-analysis/module_02_ZH.html) |
 | <span data-alias="Mixed derivatives and Taylor’s theorem">混合偏导数与泰勒定理</span> | 多元分析 [3](../../multivariable-analysis/module_03_ZH.html) |
 | <span data-alias="The inverse function theorem">反函数定理</span> | 多元分析 [4](../../multivariable-analysis/module_04_ZH.html) |
 | <span data-alias="Implicit functions and constant rank">隐函数与常秩</span> | 多元分析 [5](../../multivariable-analysis/module_05_ZH.html) |
 | <span data-alias="Curvature under constraints">约束下的曲率</span> | 多元分析 [6](../../multivariable-analysis/module_06_ZH.html) |
-| <span data-alias="Change of variables in several dimensions">多元换元积分</span> | 多元分析 [7](../../multivariable-analysis/module_07_ZH.html) |
+| <span data-alias="Change of variables in several dimensions">重积分换元法</span> | 多元分析 [7](../../multivariable-analysis/module_07_ZH.html) |
 | <span data-alias="Locating a source with two sensors">用两个传感器定位信号源</span> | 多元分析 [8](../../multivariable-analysis/module_08_ZH.html) |
 
 </section>
@@ -322,7 +322,7 @@ lang: zh-CN
 
 | 主题 | 讲授位置 |
 |---|---|
-| <span data-alias="Complex geometry, exponentials and logarithm branches">复数几何、指数函数与对数分支</span> | 复分析 [1](../../complex-analysis/module_01_ZH.html), [2](../../complex-analysis/module_02_ZH.html) |
+| <span data-alias="Complex geometry, exponentials and logarithm branches">复数的几何意义、复指数与对数分支</span> | 复分析 [1](../../complex-analysis/module_01_ZH.html), [2](../../complex-analysis/module_02_ZH.html) |
 | <span data-alias="Complex differentiation and the Cauchy–Riemann equations">复微分与柯西–黎曼方程</span> | 复分析 [3](../../complex-analysis/module_03_ZH.html) |
 | <span data-alias="Contour integrals and Cauchy’s integral formula">围道积分与柯西积分公式</span> | 复分析 [4](../../complex-analysis/module_04_ZH.html), [5](../../complex-analysis/module_05_ZH.html) |
 | <span data-alias="Taylor and Laurent series">泰勒级数与洛朗级数</span> | 复分析 [6](../../complex-analysis/module_06_ZH.html) |
@@ -369,7 +369,7 @@ lang: zh-CN
 | <span data-alias="Partial sums and the Dirichlet kernel">部分和与狄利克雷核</span> | 傅里叶分析 [2](../../fourier-analysis/module_02_ZH.html) |
 | <span data-alias="Pointwise convergence and Fejér means">逐点收敛与费耶尔平均</span> | 傅里叶分析 [3](../../fourier-analysis/module_03_ZH.html) |
 | <span data-alias="Mean-square convergence and Parseval’s identity">均方收敛与帕塞瓦尔恒等式</span> | 傅里叶分析 [4](../../fourier-analysis/module_04_ZH.html) |
-| <span data-alias="The Fourier transform on the line">实线上的傅里叶变换</span> | 傅里叶分析 [5](../../fourier-analysis/module_05_ZH.html) |
+| <span data-alias="The Fourier transform on the line">实轴上的傅里叶变换</span> | 傅里叶分析 [5](../../fourier-analysis/module_05_ZH.html) |
 | <span data-alias="Convolution and Fourier inversion">卷积与傅里叶反演</span> | 傅里叶分析 [6](../../fourier-analysis/module_06_ZH.html) |
 | <span data-alias="Sampling and the discrete Fourier transform">采样与离散傅里叶变换</span> | 傅里叶分析 [7](../../fourier-analysis/module_07_ZH.html) |
 | <span data-alias="Heat flow on a ring">圆环上的热传导</span> | 傅里叶分析 [8](../../fourier-analysis/module_08_ZH.html) |
@@ -406,7 +406,7 @@ lang: zh-CN
 | <span data-alias="Boundary traces and compactness">边界迹与紧性</span> | 广义函数与索伯列夫空间 [5](../../distributions-sobolev/module_05_ZH.html) |
 | <span data-alias="Dual loads and weak solutions">对偶空间中的载荷与弱解</span> | 广义函数与索伯列夫空间 [6](../../distributions-sobolev/module_06_ZH.html) |
 | <span data-alias="Diffusion across an interface">界面两侧的扩散</span> | 广义函数与索伯列夫空间 [7](../../distributions-sobolev/module_07_ZH.html) |
-| <span data-alias="Resolving a point source with finite elements">用有限元解析点源</span> | 广义函数与索伯列夫空间 [8](../../distributions-sobolev/module_08_ZH.html) |
+| <span data-alias="Resolving a point source with finite elements">用有限元法求解点源问题</span> | 广义函数与索伯列夫空间 [8](../../distributions-sobolev/module_08_ZH.html) |
 
 </section>
 
@@ -474,7 +474,7 @@ lang: zh-CN
 | <span data-alias="Characters and orthogonality">特征标与正交性</span> | 群表示 [4](../../group-representations/module_04_ZH.html) |
 | <span data-alias="The regular representation and completeness">正则表示与特征标的完备性</span> | 群表示 [5](../../group-representations/module_05_ZH.html) |
 | <span data-alias="The triangle character table">三角形对称群的特征标表</span> | 群表示 [6](../../group-representations/module_06_ZH.html) |
-| <span data-alias="Tensor products and squares">张量积与两种平方</span> | 群表示 [7](../../group-representations/module_07_ZH.html) |
+| <span data-alias="Tensor products and squares">张量积、对称平方与外平方</span> | 群表示 [7](../../group-representations/module_07_ZH.html) |
 | <span data-alias="Eight vertices of a rotating cube">旋转立方体的八个顶点</span> | 群表示 [8](../../group-representations/module_08_ZH.html) |
 
 </section>
@@ -490,7 +490,7 @@ lang: zh-CN
 | <span data-alias="Localisation and surviving primes">局部化与保留下来的素理想</span> | 交换代数 [3](../../commutative-algebra/module_03_ZH.html) |
 | <span data-alias="Local rings and local tests">局部环与局部判据</span> | 交换代数 [4](../../commutative-algebra/module_04_ZH.html) |
 | <span data-alias="Noetherian rings and modules">诺特环与诺特模</span> | 交换代数 [5](../../commutative-algebra/module_05_ZH.html) |
-| <span data-alias="Nakayama’s lemma and minimal generators">中山引理与最少生成元</span> | 交换代数 [6](../../commutative-algebra/module_06_ZH.html) |
+| <span data-alias="Nakayama’s lemma and minimal generators">中山引理与生成元的最少个数</span> | 交换代数 [6](../../commutative-algebra/module_06_ZH.html) |
 | <span data-alias="Integral dependence and finite extensions">整依赖与有限扩张</span> | 交换代数 [7](../../commutative-algebra/module_07_ZH.html) |
 | <span data-alias="Normalising the cusp">尖点曲线的正规化</span> | 交换代数 [8](../../commutative-algebra/module_08_ZH.html) |
 
@@ -567,7 +567,7 @@ lang: zh-CN
 
 | 主题 | 讲授位置 |
 |---|---|
-| <span data-alias="Arc length and plane curvature">弧长与平面曲率</span> | 微分几何 [1](../../differential-geometry/module_01_ZH.html) |
+| <span data-alias="Arc length and plane curvature">平面曲线的弧长与曲率</span> | 微分几何 [1](../../differential-geometry/module_01_ZH.html) |
 | <span data-alias="Frames along space curves">空间曲线的标架</span> | 微分几何 [2](../../differential-geometry/module_02_ZH.html) |
 | <span data-alias="Surface patches and tangent planes">曲面参数片与切平面</span> | 微分几何 [3](../../differential-geometry/module_03_ZH.html) |
 | <span data-alias="The first fundamental form">第一基本形式</span> | 微分几何 [4](../../differential-geometry/module_04_ZH.html) |
@@ -586,7 +586,7 @@ lang: zh-CN
 |---|---|
 | <span data-alias="Homotopies and deformation retracts">同伦与形变收缩</span> | 代数拓扑 [1](../../algebraic-topology/module_01_ZH.html) |
 | <span data-alias="The fundamental group">基本群</span> | 代数拓扑 [2](../../algebraic-topology/module_02_ZH.html) |
-| <span data-alias="Winding around a circle">绕圆的圈数</span> | 代数拓扑 [3](../../algebraic-topology/module_03_ZH.html) |
+| <span data-alias="Winding around a circle">圆周上环路的绕数</span> | 代数拓扑 [3](../../algebraic-topology/module_03_ZH.html) |
 | <span data-alias="Covering spaces and lifting">覆叠空间与提升</span> | 代数拓扑 [4](../../algebraic-topology/module_04_ZH.html) |
 | <span data-alias="The torus and its loops">环面与环路</span> | 代数拓扑 [5](../../algebraic-topology/module_05_ZH.html) |
 | <span data-alias="Simplicial complexes and chains">单纯复形与链</span> | 代数拓扑 [6](../../algebraic-topology/module_06_ZH.html) |
@@ -686,7 +686,7 @@ lang: zh-CN
 | <span data-alias="Modes of convergence and uniform integrability">收敛方式与一致可积性</span> | 测度概率 [3](../../measure-probability/module_03_ZH.html) |
 | <span data-alias="Conditional expectation">条件期望</span> | 测度概率 [4](../../measure-probability/module_04_ZH.html) |
 | <span data-alias="Martingale convergence">鞅收敛</span> | 测度概率 [5](../../measure-probability/module_05_ZH.html) |
-| <span data-alias="Independent sums and strong laws">独立和与强大数定律</span> | 测度概率 [6](../../measure-probability/module_06_ZH.html) |
+| <span data-alias="Independent sums and strong laws">独立随机变量之和与强大数定律</span> | 测度概率 [6](../../measure-probability/module_06_ZH.html) |
 | <span data-alias="Characteristic functions and the central limit theorem">特征函数与中心极限定理</span> | 测度概率 [7](../../measure-probability/module_07_ZH.html) |
 | <span data-alias="Changing probability measures">概率测度变换</span> | 测度概率 [8](../../measure-probability/module_08_ZH.html) |
 
@@ -699,7 +699,7 @@ lang: zh-CN
 | 主题 | 讲授位置 |
 |---|---|
 | <span data-alias="Markov chains and path probabilities">马尔可夫链与路径概率</span> | 随机过程 [1](../../stochastic-processes/module_01_ZH.html) |
-| <span data-alias="Hitting times and returns">初达时间与首返时间</span> | 随机过程 [2](../../stochastic-processes/module_02_ZH.html) |
+| <span data-alias="Hitting times and returns">首达时间与首返时间</span> | 随机过程 [2](../../stochastic-processes/module_02_ZH.html) |
 | <span data-alias="Invariant laws and convergence">不变分布与收敛</span> | 随机过程 [3](../../stochastic-processes/module_03_ZH.html) |
 | <span data-alias="Poisson processes and waiting times">泊松过程与等待时间</span> | 随机过程 [4](../../stochastic-processes/module_04_ZH.html) |
 | <span data-alias="Continuous-time chains and generators">连续时间马尔可夫链与生成元</span> | 随机过程 [5](../../stochastic-processes/module_05_ZH.html) |
@@ -752,7 +752,7 @@ lang: zh-CN
 | <span data-alias="Bayesian models and conditioning">贝叶斯模型与条件化</span> | 贝叶斯统计 [1](../../bayesian-statistics/module_01_ZH.html) |
 | <span data-alias="Conjugacy and posterior prediction">共轭先验与后验预测</span> | 贝叶斯统计 [2](../../bayesian-statistics/module_02_ZH.html) |
 | <span data-alias="Prior design and sensitivity">先验设计与敏感性</span> | 贝叶斯统计 [3](../../bayesian-statistics/module_03_ZH.html) |
-| <span data-alias="Credible sets and decisions under loss">可信集与损失下的决策</span> | 贝叶斯统计 [4](../../bayesian-statistics/module_04_ZH.html) |
+| <span data-alias="Credible sets and decisions under loss">可信集与基于损失函数的决策</span> | 贝叶斯统计 [4](../../bayesian-statistics/module_04_ZH.html) |
 | <span data-alias="Posterior predictive checks">后验预测检验</span> | 贝叶斯统计 [5](../../bayesian-statistics/module_05_ZH.html) |
 | <span data-alias="Hierarchical models and partial pooling">分层模型与部分汇聚</span> | 贝叶斯统计 [6](../../bayesian-statistics/module_06_ZH.html) |
 | <span data-alias="Posterior simulation and diagnostics">后验模拟与诊断</span> | 贝叶斯统计 [7](../../bayesian-statistics/module_07_ZH.html) |
@@ -800,13 +800,13 @@ lang: zh-CN
 | <span data-alias="Numerical differentiation and integration">数值微分与数值积分</span> | 数值分析 [6](../../numerical-analysis/module_06_ZH.html) · 微积分 [4](../../calculus/module_04_ZH.html#numerical), [11](../../calculus/module_11_ZH.html#numerical) · 数学基础 [16](../../math/module_16_ZH.html#s6), [17](../../math/module_17_ZH.html#s5) |
 | <span data-alias="Euler and Runge–Kutta methods">欧拉法与龙格–库塔法</span> | 数值分析 [7](../../numerical-analysis/module_07_ZH.html) · 微积分 [13](../../calculus/module_13_ZH.html#euler) · 数学基础 [17](../../math/module_17_ZH.html#s6) |
 | <span data-alias="Floating point, conditioning and stability">浮点数、条件数与数值稳定性</span> | 数值分析 [1](../../numerical-analysis/module_01_ZH.html), [2](../../numerical-analysis/module_02_ZH.html) · 数学基础 [29](../../math/module_29_ZH.html) · AI 数学 [7](../../ai-maths/module_07_ZH.html) · 线性代数 [8](../../linear-algebra/module_08_ZH.html) |
-| <span data-alias="Bisection and root-finding safeguards">二分法与求根的保障措施</span> | 数值分析 [3](../../numerical-analysis/module_03_ZH.html) |
-| <span data-alias="Pivoting, residuals and linear system error">选主元、残差与线性方程组误差</span> | 数值分析 [4](../../numerical-analysis/module_04_ZH.html) |
+| <span data-alias="Bisection and root-finding safeguards">二分法与求根迭代的收敛保障</span> | 数值分析 [3](../../numerical-analysis/module_03_ZH.html) |
+| <span data-alias="Pivoting, residuals and linear system error">选主元、残差与线性方程组的求解误差</span> | 数值分析 [4](../../numerical-analysis/module_04_ZH.html) |
 | <span data-alias="Polynomial interpolation and Chebyshev nodes">多项式插值与切比雪夫节点</span> | 数值分析 [5](../../numerical-analysis/module_05_ZH.html) |
 | <span data-alias="Time stepping and stiffness">时间推进与刚性</span> | 数值分析 [7](../../numerical-analysis/module_07_ZH.html) |
 | <span data-alias="Finite differences for the heat equation">热方程的有限差分法</span> | 数值分析 [8](../../numerical-analysis/module_08_ZH.html) |
 | <span data-alias="Number formats, quantisation and mixed precision">数值格式、量化与混合精度</span> | AI 数学 [8](../../ai-maths/module_08_ZH.html), [19](../../ai-maths/module_19_ZH.html) |
-| <span data-alias="Counting FLOPs, bytes and time">统计浮点运算、字节与时间</span> | AI 数学 [20](../../ai-maths/module_20_ZH.html) |
+| <span data-alias="Counting FLOPs, bytes and time">浮点运算次数、字节数与运行时间</span> | AI 数学 [20](../../ai-maths/module_20_ZH.html) |
 
 </section>
 
@@ -819,7 +819,7 @@ lang: zh-CN
 | <span data-alias="Computational experiments and verification">计算实验与验证</span> | 科学计算 [1](../../scientific-computing/module_01_ZH.html) |
 | <span data-alias="Arrays and memory layout">数组与内存布局</span> | 科学计算 [2](../../scientific-computing/module_02_ZH.html) |
 | <span data-alias="Sparse matrices and matrix-free operators">稀疏矩阵与无矩阵算子</span> | 科学计算 [3](../../scientific-computing/module_03_ZH.html) |
-| <span data-alias="Conjugate gradients and preconditioning">共轭梯度与预条件</span> | 科学计算 [4](../../scientific-computing/module_04_ZH.html) |
+| <span data-alias="Conjugate gradients and preconditioning">共轭梯度法与预条件技术</span> | 科学计算 [4](../../scientific-computing/module_04_ZH.html) |
 | <span data-alias="Parallel reductions and reproducibility">并行归约与可复现性</span> | 科学计算 [5](../../scientific-computing/module_05_ZH.html) |
 | <span data-alias="Monte Carlo and variance reduction">蒙特卡洛方法与方差缩减</span> | 科学计算 [6](../../scientific-computing/module_06_ZH.html) |
 | <span data-alias="Automatic differentiation and adjoints">自动微分与伴随法</span> | 科学计算 [7](../../scientific-computing/module_07_ZH.html) |
@@ -855,7 +855,7 @@ lang: zh-CN
 | <span data-alias="Least squares on the log scale">对数尺度上的最小二乘法</span> | 数学建模 [4](../../mathematical-modelling/module_04_ZH.html) |
 | <span data-alias="Identifiability and better experiments">可辨识性与实验设计</span> | 数学建模 [5](../../mathematical-modelling/module_05_ZH.html) |
 | <span data-alias="Testing predictions on later observations">用后续观测检验预测</span> | 数学建模 [6](../../mathematical-modelling/module_06_ZH.html) |
-| <span data-alias="Sensitivity and worst-case bounds">灵敏度与最坏情形界</span> | 数学建模 [7](../../mathematical-modelling/module_07_ZH.html) |
+| <span data-alias="Sensitivity and worst-case bounds">灵敏度与最坏情形下的预测上界</span> | 数学建模 [7](../../mathematical-modelling/module_07_ZH.html) |
 | <span data-alias="Optimising a rinse plan under two constraints">两个约束下冲洗方案的优化</span> | 数学建模 [8](../../mathematical-modelling/module_08_ZH.html) |
 
 </section>
@@ -866,10 +866,10 @@ lang: zh-CN
 
 | 主题 | 讲授位置 |
 |---|---|
-| <span data-alias="Initial values, uniqueness and forcing">初值、唯一性与外力</span> | 微分方程 [1](../../differential-equations/module_01_ZH.html), [2](../../differential-equations/module_02_ZH.html) |
+| <span data-alias="Initial values, uniqueness and forcing">初值、解的唯一性与外部激励</span> | 微分方程 [1](../../differential-equations/module_01_ZH.html), [2](../../differential-equations/module_02_ZH.html) |
 | <span data-alias="Oscillations and resonance">振动与共振</span> | 微分方程 [3](../../differential-equations/module_03_ZH.html) |
 | <span data-alias="Linear systems, phase lines and bifurcations">线性系统、相线与分岔</span> | 动力系统 [3](../../dynamical-systems/module_03_ZH.html), [4](../../dynamical-systems/module_04_ZH.html), [6](../../dynamical-systems/module_06_ZH.html) · 微分方程 [4](../../differential-equations/module_04_ZH.html), [5](../../differential-equations/module_05_ZH.html) |
-| <span data-alias="Boundary values and eigenfunctions">边值与特征函数</span> | 微分方程 [6](../../differential-equations/module_06_ZH.html) |
+| <span data-alias="Boundary values and eigenfunctions">边值问题与特征函数</span> | 微分方程 [6](../../differential-equations/module_06_ZH.html) |
 | <span data-alias="Fourier series and the heat equation">傅里叶级数与热方程</span> | 偏微分方程 [5](../../partial-differential-equations/module_05_ZH.html) · 微分方程 [7](../../differential-equations/module_07_ZH.html) |
 | <span data-alias="Transport and the wave equation">输运与波动方程</span> | 偏微分方程 [1](../../partial-differential-equations/module_01_ZH.html), [3](../../partial-differential-equations/module_03_ZH.html) · 微分方程 [8](../../differential-equations/module_08_ZH.html) |
 
@@ -883,7 +883,7 @@ lang: zh-CN
 |---|---|
 | <span data-alias="Equations, data and characteristics">方程、数据与特征线</span> | 偏微分方程 [1](../../partial-differential-equations/module_01_ZH.html) |
 | <span data-alias="Conservation laws and shocks">守恒律与激波</span> | 偏微分方程 [2](../../partial-differential-equations/module_02_ZH.html) |
-| <span data-alias="Waves on the line">实线上的波</span> | 偏微分方程 [3](../../partial-differential-equations/module_03_ZH.html) |
+| <span data-alias="Waves on the line">实轴上的波</span> | 偏微分方程 [3](../../partial-differential-equations/module_03_ZH.html) |
 | <span data-alias="Boundary conditions and normal modes">边界条件与简正模态</span> | 偏微分方程 [4](../../partial-differential-equations/module_04_ZH.html) |
 | <span data-alias="Diffusion on an interval">区间上的扩散</span> | 偏微分方程 [5](../../partial-differential-equations/module_05_ZH.html) |
 | <span data-alias="Harmonic functions and the Dirichlet problem">调和函数与狄利克雷问题</span> | 偏微分方程 [6](../../partial-differential-equations/module_06_ZH.html) |
@@ -943,7 +943,7 @@ lang: zh-CN
 | <span data-alias="Optimal control with the linear quadratic regulator">线性二次型调节器与最优控制</span> | 控制理论 [9](../../control/module_09_ZH.html) |
 | <span data-alias="State estimation with the Kalman filter">用卡尔曼滤波器估计状态</span> | 控制理论 [10](../../control/module_10_ZH.html) |
 | <span data-alias="Model predictive control">模型预测控制</span> | 控制理论 [11](../../control/module_11_ZH.html) |
-| <span data-alias="System identification and an autoscaler">系统辨识与自动扩缩容器</span> | 控制理论 [12](../../control/module_12_ZH.html) |
+| <span data-alias="System identification and an autoscaler">系统辨识与自动扩缩器</span> | 控制理论 [12](../../control/module_12_ZH.html) |
 
 </section>
 
@@ -953,6 +953,6 @@ lang: zh-CN
 
 | 主题 | 讲授位置 |
 |---|---|
-| <span data-alias="A verified dependency planner (CS route) and a checked learning pipeline (AI route)">可验证的依赖规划器（CS 路线）与带数学检查的学习流程（AI 路线）</span> | 数学基础 [31](../../math/module_31_ZH.html), [32](../../math/module_32_ZH.html) |
+| <span data-alias="A verified dependency planner (CS route) and a checked learning pipeline (AI route)">验证依赖规划器的正确性（计算机科学路线）与检验机器学习流程（人工智能路线）</span> | 数学基础 [31](../../math/module_31_ZH.html), [32](../../math/module_32_ZH.html) |
 
 </section>

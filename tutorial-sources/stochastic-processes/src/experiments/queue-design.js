@@ -2,7 +2,7 @@ experiment('queue-design',{
   title:t('Which capacities meet both requirements?', '哪些容量能同时满足两项要求？'),
   controls:[
     {key:'rate',text:t('Attempts per minute','每分钟到达尝试数'),min:400,max:420,initial:420,format:j=>(j/100).toFixed(2)},
-    {key:'speed',text:t('Service rate per busy minute','忙时每分钟服务率'),min:6,max:7,initial:7},
+    {key:'speed',text:t('Service rate per busy minute','忙时服务率（每分钟）'),min:6,max:7,initial:7},
     {key:'capacity',text:t('Total capacity K','总容量 K'),min:1,max:15,initial:8},
     {key:'seconds',text:t('Deadline in seconds','时限（秒）'),min:45,max:60,step:5,initial:60}
   ],
@@ -43,7 +43,7 @@ experiment('queue-design',{
     art+=label(w/2,319,t('Total capacity K','总容量 K'),'middle',ink)
     const first=options.findIndex(o=>o.works)
     const summary=(works?t('The selected capacity meets both targets. ','所选容量满足两项目标。'):
-      t('The selected capacity fails at least one target. ','所选容量至少一项不满足。'))+
+      t('The selected capacity fails at least one target. ','所选容量至少有一项目标未达标。'))+
       (first<0?t('No capacity from 1 through 15 works at these settings.',
         '当前设定下，1 至 15 中没有可行容量。'):
         t('The smallest feasible capacity is '+(first+1)+'.','最小可行容量为 '+(first+1)+'。'))

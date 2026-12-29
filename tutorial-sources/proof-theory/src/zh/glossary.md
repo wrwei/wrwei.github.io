@@ -20,9 +20,9 @@ lead: 将推导中的对象与关于它们的论断联系起来。
 
 | English | 中文 | 含义 |
 | --- | --- | --- |
-| Soundness | 可靠性 | 可推导蕴含在指定语义中有效 |
-| Completeness | 完备性 | 有效蕴含可推导 |
+| Soundness | 可靠性 | 可推导的结论在指定语义下必定有效 |
+| Completeness | 完备性 | 有效的结论必定可以推导 |
 | Admissibility | 可容许性 | 前提可推导足以保证结论可推导 |
-| Invertibility | 可逆性 | 在这里指目标有效蕴含每个前提都有效 |
+| Invertibility | 可逆性 | 这里指目标若有效，则每个前提都有效 |
 | Forcing | 强迫关系 | 有序模型中某世界处的满足关系 |
 | Persistence | 持久性 | 被强迫的公式在后续世界中依然被强迫 |

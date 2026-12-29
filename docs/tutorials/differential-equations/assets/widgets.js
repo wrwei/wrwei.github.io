@@ -115,12 +115,12 @@ experiment('boundary-sine',{
     const status=singular?(target===0?t('Any B','B 任意'):t('No solution','无解')):t('Unique','唯一解')
     const summary=singular?(target===0?
       t('At integer k all multipliers hit zero. Change B to see different solutions.',
-        '整数波数下所有系数都命中零。改变 B，观察不同的解。'):
+        '波数为整数时，无论 B 取何值，右端点的函数值都为零。改变 B，观察不同的解。'):
       t('At integer k the right endpoint is always zero. The chosen target is impossible.',
         '整数波数下右端值总为零，无法满足所选目标。')):
       t('The solid blue curve uses the unique multiplier. A small endpoint change scales by '+
         Math.abs(1/s).toFixed(3)+' in the multiplier.',
-        '蓝色实线采用唯一的系数。端点小变化在系数上放大 '+Math.abs(1/s).toFixed(3)+' 倍。')
+        '蓝色实线对应唯一解。系数 B 的变化幅度是右端边界值变化幅度的 '+Math.abs(1/s).toFixed(3)+' 倍。')
     const fmt=v=>Math.abs(v)<.0000005?'0.000000':v.toFixed(6)
     return {height:267,art,summary,
       alt:t('Trial and boundary condition. At π the trial reaches ',
@@ -286,7 +286,7 @@ experiment('exchange-modes',{
     const fmt=v=>Math.abs(v)<.0000005?'0.000000':v.toFixed(6)
     const summary=(mean===0&&gap===0?t('Both blocks stay at ambient temperature. ',
       '两块物体都保持在环境温度。'):t('The squared distance in mode coordinates decreases. ',
-      '模态坐标的距离平方递减。'))+
+      '模态坐标点到原点的距离平方随时间递减。'))+
       t('At t = '+time+', the rate of change of v is '+fmt(slope)+'.',
         '在 t = '+time+' 处，v 的变化率为 '+fmt(slope)+'。')
     return {height:248,art,summary,
@@ -436,7 +436,7 @@ experiment('heat-vs-wave',{
       '弦的动能占总能量的 '+(100*kinetic/total).toFixed(1)+'%。')+
       (n%2===1&&tick%12===6?
         t('The whole string passes through zero displacement now.',
-          '此刻整条弦都经过零位移位置。'):
+          '此刻弦上各点的位移都为零。'):
         n*sensor%20===0?t('This sensor is at a node of the extra mode.',
           '探头位于附加模态的波节。'):
         t('Change the time to compare decay with oscillation.',

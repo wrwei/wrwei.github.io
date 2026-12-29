@@ -182,8 +182,8 @@ experiment('normal-section',{
     const bend=num(k)===0?t('The section is straight.','截线是直线。'):
       k>0?t('The section opens upwards.','截线开口向上。'):t('The section opens downwards.','截线开口向下。')
     const result=sign>0?t('The chosen normal reads the second derivative directly.',
-       '所选法向直接给出高度的二阶导数。'):t('The downward normal reverses the signed curvature, leaving the section unchanged.',
-       '向下法向改变法曲率的符号，截线保持原样。')
+       '取向上的单位法向量时，原点处的法曲率等于截线高度函数的二阶导数。'):t('The downward normal reverses the signed curvature, leaving the section unchanged.',
+       '改用向下的单位法向量会使法曲率变号，截线保持原样。')
     return {art,height:cy+r+37,
       alt:'θ = '+angle+'°, z = '+num(k/2)+' r², n '+(sign>0?'↑':'↓')+'. '+bend,
       results:[[t('Normal curvature kₙ','法曲率 kₙ'),num(sign*k),teal],

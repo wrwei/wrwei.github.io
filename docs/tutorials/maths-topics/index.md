@@ -92,7 +92,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="角与单位圆">Angles and the unit circle</span> | Precalculus [5](../precalculus/module_05_EN.html) |
 | <span data-alias="和角公式与正弦型运动">Angle addition and sinusoidal motion</span> | Precalculus [6](../precalculus/module_06_EN.html) |
 | <span data-alias="指数增长与对数">Exponential growth and logarithms</span> | Precalculus [7](../precalculus/module_07_EN.html) |
-| <span data-alias="等比数列与有限求和">Geometric sequences and finite geometric sums</span> | Precalculus [8](../precalculus/module_08_EN.html) |
+| <span data-alias="等比数列与前 n 项和">Geometric sequences and finite geometric sums</span> | Precalculus [8](../precalculus/module_08_EN.html) |
 
 </section>
 
@@ -110,7 +110,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="逆否命题与逆命题">Contraposition and the converse</span> | Proof [4](../mathematical-proof/module_04_EN.html) |
 | <span data-alias="反证法与最小反例">Contradiction and least counterexamples</span> | Proof [5](../mathematical-proof/module_05_EN.html) |
 | <span data-alias="存在性与唯一性">Existence and uniqueness</span> | Proof [6](../mathematical-proof/module_06_EN.html) |
-| <span data-alias="证明与归纳">Proof and induction</span> | Problem Solving [3](../problem-solving/module_03_EN.html), [7](../problem-solving/module_07_EN.html) · Proof [7](../mathematical-proof/module_07_EN.html) · Formal Methods [5](../formal-methods/module_05_EN.html), [6](../formal-methods/module_06_EN.html), [11](../formal-methods/module_11_EN.html) · Mathematical Foundations [4](../math/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
+| <span data-alias="证明与数学归纳法">Proof and induction</span> | Problem Solving [3](../problem-solving/module_03_EN.html), [7](../problem-solving/module_07_EN.html) · Proof [7](../mathematical-proof/module_07_EN.html) · Formal Methods [5](../formal-methods/module_05_EN.html), [6](../formal-methods/module_06_EN.html), [11](../formal-methods/module_11_EN.html) · Mathematical Foundations [4](../math/module_04_EN.html) · CS Fundamentals [4](../cs/module_04_EN.html) |
 
 </section>
 
@@ -172,7 +172,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | Topic | Where it is taught |
 |---|---|
 | <span data-alias="有限自动机与状态记录的信息">Finite automata and what a state remembers</span> | Computability [1](../computability/module_01_EN.html) |
-| <span data-alias="记忆下界与自动机的等价性">Memory bounds and equivalence of automata</span> | Computability [2](../computability/module_02_EN.html) |
+| <span data-alias="状态数下界与自动机的等价性">Memory bounds and equivalence of automata</span> | Computability [2](../computability/module_02_EN.html) |
 | <span data-alias="图灵机与终止性">Turing machines and termination</span> | Computability [3](../computability/module_03_EN.html) |
 | <span data-alias="识别器、判定器与公平搜索">Recognisers, deciders and fair search</span> | Computability [4](../computability/module_04_EN.html) |
 | <span data-alias="机器描述与通用模拟">Machine descriptions and universal simulation</span> | Computability [5](../computability/module_05_EN.html) |
@@ -193,9 +193,9 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="核查实验与修正猜想">Checking an experiment and revising a conjecture</span> | Research and Writing [3](../mathematical-research/module_03_EN.html) |
 | <span data-alias="阅读论文与记录出处">Reading a paper and recording attribution</span> | Research and Writing [4](../mathematical-research/module_04_EN.html) |
 | <span data-alias="树的叶子数与直径">Leaf counts and the diameter of a tree</span> | Research and Writing [5](../mathematical-research/module_05_EN.html) |
-| <span data-alias="按指定测量值构造树">Constructing trees with prescribed measurements</span> | Research and Writing [6](../mathematical-research/module_06_EN.html) |
+| <span data-alias="按给定的顶点数、叶子数和直径构造树">Constructing trees with prescribed measurements</span> | Research and Writing [6](../mathematical-research/module_06_EN.html) |
 | <span data-alias="撰写证明与回应评审">Writing a proof and responding to review</span> | Research and Writing [7](../mathematical-research/module_07_EN.html) |
-| <span data-alias="撰写短论文与研讨班报告">Writing a short paper and giving a seminar</span> | Research and Writing [8](../mathematical-research/module_08_EN.html) |
+| <span data-alias="撰写短论文与作研讨班报告">Writing a short paper and giving a seminar</span> | Research and Writing [8](../mathematical-research/module_08_EN.html) |
 
 </section>
 
@@ -213,7 +213,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="动态规划与价值迭代">Dynamic programming and value iteration</span> | CS Fundamentals [8](../cs/module_08_EN.html#s4) · Reinforcement Learning [3](../rl/module_03_EN.html#iteration) |
 | <span data-alias="模运算与代数结构">Modular arithmetic and algebraic structures</span> | Number Theory [5](../number-theory/module_05_EN.html) · Mathematical Foundations [8](../math/module_08_EN.html) |
 | <span data-alias="可计算性与形式语言">Computability and formal languages</span> | Computability [1](../computability/module_01_EN.html), [2](../computability/module_02_EN.html), [3](../computability/module_03_EN.html) · CS Fundamentals [13](../cs/module_13_EN.html) |
-| <span data-alias="机器检验的证明">Machine-checked proof</span> | Formal Methods [7](../formal-methods/module_07_EN.html), [8](../formal-methods/module_08_EN.html), [9](../formal-methods/module_09_EN.html), [10](../formal-methods/module_10_EN.html), [11](../formal-methods/module_11_EN.html), [12](../formal-methods/module_12_EN.html), [13](../formal-methods/module_13_EN.html), [14](../formal-methods/module_14_EN.html) |
+| <span data-alias="经计算机核验的证明">Machine-checked proof</span> | Formal Methods [7](../formal-methods/module_07_EN.html), [8](../formal-methods/module_08_EN.html), [9](../formal-methods/module_09_EN.html), [10](../formal-methods/module_10_EN.html), [11](../formal-methods/module_11_EN.html), [12](../formal-methods/module_12_EN.html), [13](../formal-methods/module_13_EN.html), [14](../formal-methods/module_14_EN.html) |
 | <span data-alias="双射与双计数">Bijections and double counting</span> | Discrete Maths [1](../discrete-mathematics/module_01_EN.html) |
 | <span data-alias="容斥原理与抽屉原理">Inclusion–exclusion and the pigeonhole principle</span> | Discrete Maths [2](../discrete-mathematics/module_02_EN.html), [3](../discrete-mathematics/module_03_EN.html) |
 | <span data-alias="递推关系与生成函数">Recurrences and generating functions</span> | Discrete Maths [4](../discrete-mathematics/module_04_EN.html), [5](../discrete-mathematics/module_05_EN.html) |
@@ -252,7 +252,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="同余与中国剩余定理">Congruences and the Chinese remainder theorem</span> | Number Theory [5](../number-theory/module_05_EN.html) |
 | <span data-alias="约数和与完全数">Divisor sums and perfect numbers</span> | Number Theory [6](../number-theory/module_06_EN.html) |
 | <span data-alias="有理逼近与连分数">Rational approximation and continued fractions</span> | Number Theory [7](../number-theory/module_07_EN.html) |
-| <span data-alias="勾股数组">Pythagorean triples</span> | Number Theory [8](../number-theory/module_08_EN.html) |
+| <span data-alias="勾股三元组">Pythagorean triples</span> | Number Theory [8](../number-theory/module_08_EN.html) |
 
 </section>
 
@@ -269,7 +269,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="作为格的理想">Ideals as lattices</span> | Algebraic Number Theory [5](../algebraic-number-theory/module_05_EN.html) |
 | <span data-alias="逆理想与唯一分解">Inverse ideals and unique factorisation</span> | Algebraic Number Theory [6](../algebraic-number-theory/module_06_EN.html) |
 | <span data-alias="有理素数的分解">How rational primes split</span> | Algebraic Number Theory [7](../algebraic-number-theory/module_07_EN.html) |
-| <span data-alias="理想类与数的几何">Ideal classes and the geometry of numbers</span> | Algebraic Number Theory [8](../algebraic-number-theory/module_08_EN.html) |
+| <span data-alias="理想类与几何数论">Ideal classes and the geometry of numbers</span> | Algebraic Number Theory [8](../algebraic-number-theory/module_08_EN.html) |
 
 </section>
 
@@ -305,13 +305,13 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 | Topic | Where it is taught |
 |---|---|
-| <span data-alias="各个方向上的线性逼近">Linear approximation in every direction</span> | Multivariable Analysis [1](../multivariable-analysis/module_01_EN.html) |
+| <span data-alias="适用于所有方向的线性近似">Linear approximation in every direction</span> | Multivariable Analysis [1](../multivariable-analysis/module_01_EN.html) |
 | <span data-alias="链式法则与线段估计">The chain rule and segment estimates</span> | Multivariable Analysis [2](../multivariable-analysis/module_02_EN.html) |
 | <span data-alias="混合偏导数与泰勒定理">Mixed derivatives and Taylor’s theorem</span> | Multivariable Analysis [3](../multivariable-analysis/module_03_EN.html) |
 | <span data-alias="反函数定理">The inverse function theorem</span> | Multivariable Analysis [4](../multivariable-analysis/module_04_EN.html) |
 | <span data-alias="隐函数与常秩">Implicit functions and constant rank</span> | Multivariable Analysis [5](../multivariable-analysis/module_05_EN.html) |
 | <span data-alias="约束下的曲率">Curvature under constraints</span> | Multivariable Analysis [6](../multivariable-analysis/module_06_EN.html) |
-| <span data-alias="多元换元积分">Change of variables in several dimensions</span> | Multivariable Analysis [7](../multivariable-analysis/module_07_EN.html) |
+| <span data-alias="重积分换元法">Change of variables in several dimensions</span> | Multivariable Analysis [7](../multivariable-analysis/module_07_EN.html) |
 | <span data-alias="用两个传感器定位信号源">Locating a source with two sensors</span> | Multivariable Analysis [8](../multivariable-analysis/module_08_EN.html) |
 
 </section>
@@ -322,7 +322,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 | Topic | Where it is taught |
 |---|---|
-| <span data-alias="复数几何、指数函数与对数分支">Complex geometry, exponentials and logarithm branches</span> | Complex Analysis [1](../complex-analysis/module_01_EN.html), [2](../complex-analysis/module_02_EN.html) |
+| <span data-alias="复数的几何意义、复指数与对数分支">Complex geometry, exponentials and logarithm branches</span> | Complex Analysis [1](../complex-analysis/module_01_EN.html), [2](../complex-analysis/module_02_EN.html) |
 | <span data-alias="复微分与柯西–黎曼方程">Complex differentiation and the Cauchy–Riemann equations</span> | Complex Analysis [3](../complex-analysis/module_03_EN.html) |
 | <span data-alias="围道积分与柯西积分公式">Contour integrals and Cauchy’s integral formula</span> | Complex Analysis [4](../complex-analysis/module_04_EN.html), [5](../complex-analysis/module_05_EN.html) |
 | <span data-alias="泰勒级数与洛朗级数">Taylor and Laurent series</span> | Complex Analysis [6](../complex-analysis/module_06_EN.html) |
@@ -369,7 +369,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="部分和与狄利克雷核">Partial sums and the Dirichlet kernel</span> | Fourier Analysis [2](../fourier-analysis/module_02_EN.html) |
 | <span data-alias="逐点收敛与费耶尔平均">Pointwise convergence and Fejér means</span> | Fourier Analysis [3](../fourier-analysis/module_03_EN.html) |
 | <span data-alias="均方收敛与帕塞瓦尔恒等式">Mean-square convergence and Parseval’s identity</span> | Fourier Analysis [4](../fourier-analysis/module_04_EN.html) |
-| <span data-alias="实线上的傅里叶变换">The Fourier transform on the line</span> | Fourier Analysis [5](../fourier-analysis/module_05_EN.html) |
+| <span data-alias="实轴上的傅里叶变换">The Fourier transform on the line</span> | Fourier Analysis [5](../fourier-analysis/module_05_EN.html) |
 | <span data-alias="卷积与傅里叶反演">Convolution and Fourier inversion</span> | Fourier Analysis [6](../fourier-analysis/module_06_EN.html) |
 | <span data-alias="采样与离散傅里叶变换">Sampling and the discrete Fourier transform</span> | Fourier Analysis [7](../fourier-analysis/module_07_EN.html) |
 | <span data-alias="圆环上的热传导">Heat flow on a ring</span> | Fourier Analysis [8](../fourier-analysis/module_08_EN.html) |
@@ -406,7 +406,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="边界迹与紧性">Boundary traces and compactness</span> | Distributions and Sobolev Spaces [5](../distributions-sobolev/module_05_EN.html) |
 | <span data-alias="对偶空间中的载荷与弱解">Dual loads and weak solutions</span> | Distributions and Sobolev Spaces [6](../distributions-sobolev/module_06_EN.html) |
 | <span data-alias="界面两侧的扩散">Diffusion across an interface</span> | Distributions and Sobolev Spaces [7](../distributions-sobolev/module_07_EN.html) |
-| <span data-alias="用有限元解析点源">Resolving a point source with finite elements</span> | Distributions and Sobolev Spaces [8](../distributions-sobolev/module_08_EN.html) |
+| <span data-alias="用有限元法求解点源问题">Resolving a point source with finite elements</span> | Distributions and Sobolev Spaces [8](../distributions-sobolev/module_08_EN.html) |
 
 </section>
 
@@ -474,7 +474,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="特征标与正交性">Characters and orthogonality</span> | Group Representations [4](../group-representations/module_04_EN.html) |
 | <span data-alias="正则表示与特征标的完备性">The regular representation and completeness</span> | Group Representations [5](../group-representations/module_05_EN.html) |
 | <span data-alias="三角形对称群的特征标表">The triangle character table</span> | Group Representations [6](../group-representations/module_06_EN.html) |
-| <span data-alias="张量积与两种平方">Tensor products and squares</span> | Group Representations [7](../group-representations/module_07_EN.html) |
+| <span data-alias="张量积、对称平方与外平方">Tensor products and squares</span> | Group Representations [7](../group-representations/module_07_EN.html) |
 | <span data-alias="旋转立方体的八个顶点">Eight vertices of a rotating cube</span> | Group Representations [8](../group-representations/module_08_EN.html) |
 
 </section>
@@ -490,7 +490,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="局部化与保留下来的素理想">Localisation and surviving primes</span> | Commutative Algebra [3](../commutative-algebra/module_03_EN.html) |
 | <span data-alias="局部环与局部判据">Local rings and local tests</span> | Commutative Algebra [4](../commutative-algebra/module_04_EN.html) |
 | <span data-alias="诺特环与诺特模">Noetherian rings and modules</span> | Commutative Algebra [5](../commutative-algebra/module_05_EN.html) |
-| <span data-alias="中山引理与最少生成元">Nakayama’s lemma and minimal generators</span> | Commutative Algebra [6](../commutative-algebra/module_06_EN.html) |
+| <span data-alias="中山引理与生成元的最少个数">Nakayama’s lemma and minimal generators</span> | Commutative Algebra [6](../commutative-algebra/module_06_EN.html) |
 | <span data-alias="整依赖与有限扩张">Integral dependence and finite extensions</span> | Commutative Algebra [7](../commutative-algebra/module_07_EN.html) |
 | <span data-alias="尖点曲线的正规化">Normalising the cusp</span> | Commutative Algebra [8](../commutative-algebra/module_08_EN.html) |
 
@@ -567,7 +567,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 | Topic | Where it is taught |
 |---|---|
-| <span data-alias="弧长与平面曲率">Arc length and plane curvature</span> | Differential Geometry [1](../differential-geometry/module_01_EN.html) |
+| <span data-alias="平面曲线的弧长与曲率">Arc length and plane curvature</span> | Differential Geometry [1](../differential-geometry/module_01_EN.html) |
 | <span data-alias="空间曲线的标架">Frames along space curves</span> | Differential Geometry [2](../differential-geometry/module_02_EN.html) |
 | <span data-alias="曲面参数片与切平面">Surface patches and tangent planes</span> | Differential Geometry [3](../differential-geometry/module_03_EN.html) |
 | <span data-alias="第一基本形式">The first fundamental form</span> | Differential Geometry [4](../differential-geometry/module_04_EN.html) |
@@ -586,7 +586,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 |---|---|
 | <span data-alias="同伦与形变收缩">Homotopies and deformation retracts</span> | Algebraic Topology [1](../algebraic-topology/module_01_EN.html) |
 | <span data-alias="基本群">The fundamental group</span> | Algebraic Topology [2](../algebraic-topology/module_02_EN.html) |
-| <span data-alias="绕圆的圈数">Winding around a circle</span> | Algebraic Topology [3](../algebraic-topology/module_03_EN.html) |
+| <span data-alias="圆周上环路的绕数">Winding around a circle</span> | Algebraic Topology [3](../algebraic-topology/module_03_EN.html) |
 | <span data-alias="覆叠空间与提升">Covering spaces and lifting</span> | Algebraic Topology [4](../algebraic-topology/module_04_EN.html) |
 | <span data-alias="环面与环路">The torus and its loops</span> | Algebraic Topology [5](../algebraic-topology/module_05_EN.html) |
 | <span data-alias="单纯复形与链">Simplicial complexes and chains</span> | Algebraic Topology [6](../algebraic-topology/module_06_EN.html) |
@@ -686,7 +686,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="收敛方式与一致可积性">Modes of convergence and uniform integrability</span> | Probability Theory [3](../measure-probability/module_03_EN.html) |
 | <span data-alias="条件期望">Conditional expectation</span> | Probability Theory [4](../measure-probability/module_04_EN.html) |
 | <span data-alias="鞅收敛">Martingale convergence</span> | Probability Theory [5](../measure-probability/module_05_EN.html) |
-| <span data-alias="独立和与强大数定律">Independent sums and strong laws</span> | Probability Theory [6](../measure-probability/module_06_EN.html) |
+| <span data-alias="独立随机变量之和与强大数定律">Independent sums and strong laws</span> | Probability Theory [6](../measure-probability/module_06_EN.html) |
 | <span data-alias="特征函数与中心极限定理">Characteristic functions and the central limit theorem</span> | Probability Theory [7](../measure-probability/module_07_EN.html) |
 | <span data-alias="概率测度变换">Changing probability measures</span> | Probability Theory [8](../measure-probability/module_08_EN.html) |
 
@@ -699,7 +699,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | Topic | Where it is taught |
 |---|---|
 | <span data-alias="马尔可夫链与路径概率">Markov chains and path probabilities</span> | Stochastic Processes [1](../stochastic-processes/module_01_EN.html) |
-| <span data-alias="初达时间与首返时间">Hitting times and returns</span> | Stochastic Processes [2](../stochastic-processes/module_02_EN.html) |
+| <span data-alias="首达时间与首返时间">Hitting times and returns</span> | Stochastic Processes [2](../stochastic-processes/module_02_EN.html) |
 | <span data-alias="不变分布与收敛">Invariant laws and convergence</span> | Stochastic Processes [3](../stochastic-processes/module_03_EN.html) |
 | <span data-alias="泊松过程与等待时间">Poisson processes and waiting times</span> | Stochastic Processes [4](../stochastic-processes/module_04_EN.html) |
 | <span data-alias="连续时间马尔可夫链与生成元">Continuous-time chains and generators</span> | Stochastic Processes [5](../stochastic-processes/module_05_EN.html) |
@@ -752,7 +752,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="贝叶斯模型与条件化">Bayesian models and conditioning</span> | Bayesian Statistics [1](../bayesian-statistics/module_01_EN.html) |
 | <span data-alias="共轭先验与后验预测">Conjugacy and posterior prediction</span> | Bayesian Statistics [2](../bayesian-statistics/module_02_EN.html) |
 | <span data-alias="先验设计与敏感性">Prior design and sensitivity</span> | Bayesian Statistics [3](../bayesian-statistics/module_03_EN.html) |
-| <span data-alias="可信集与损失下的决策">Credible sets and decisions under loss</span> | Bayesian Statistics [4](../bayesian-statistics/module_04_EN.html) |
+| <span data-alias="可信集与基于损失函数的决策">Credible sets and decisions under loss</span> | Bayesian Statistics [4](../bayesian-statistics/module_04_EN.html) |
 | <span data-alias="后验预测检验">Posterior predictive checks</span> | Bayesian Statistics [5](../bayesian-statistics/module_05_EN.html) |
 | <span data-alias="分层模型与部分汇聚">Hierarchical models and partial pooling</span> | Bayesian Statistics [6](../bayesian-statistics/module_06_EN.html) |
 | <span data-alias="后验模拟与诊断">Posterior simulation and diagnostics</span> | Bayesian Statistics [7](../bayesian-statistics/module_07_EN.html) |
@@ -800,13 +800,13 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="数值微分与数值积分">Numerical differentiation and integration</span> | Numerical Analysis [6](../numerical-analysis/module_06_EN.html) · Calculus [4](../calculus/module_04_EN.html#numerical), [11](../calculus/module_11_EN.html#numerical) · Mathematical Foundations [16](../math/module_16_EN.html#s6), [17](../math/module_17_EN.html#s5) |
 | <span data-alias="欧拉法与龙格–库塔法">Euler and Runge–Kutta methods</span> | Numerical Analysis [7](../numerical-analysis/module_07_EN.html) · Calculus [13](../calculus/module_13_EN.html#euler) · Mathematical Foundations [17](../math/module_17_EN.html#s6) |
 | <span data-alias="浮点数、条件数与数值稳定性">Floating point, conditioning and stability</span> | Numerical Analysis [1](../numerical-analysis/module_01_EN.html), [2](../numerical-analysis/module_02_EN.html) · Mathematical Foundations [29](../math/module_29_EN.html) · Maths for AI [7](../ai-maths/module_07_EN.html) · Linear Algebra [8](../linear-algebra/module_08_EN.html) |
-| <span data-alias="二分法与求根的保障措施">Bisection and root-finding safeguards</span> | Numerical Analysis [3](../numerical-analysis/module_03_EN.html) |
-| <span data-alias="选主元、残差与线性方程组误差">Pivoting, residuals and linear system error</span> | Numerical Analysis [4](../numerical-analysis/module_04_EN.html) |
+| <span data-alias="二分法与求根迭代的收敛保障">Bisection and root-finding safeguards</span> | Numerical Analysis [3](../numerical-analysis/module_03_EN.html) |
+| <span data-alias="选主元、残差与线性方程组的求解误差">Pivoting, residuals and linear system error</span> | Numerical Analysis [4](../numerical-analysis/module_04_EN.html) |
 | <span data-alias="多项式插值与切比雪夫节点">Polynomial interpolation and Chebyshev nodes</span> | Numerical Analysis [5](../numerical-analysis/module_05_EN.html) |
 | <span data-alias="时间推进与刚性">Time stepping and stiffness</span> | Numerical Analysis [7](../numerical-analysis/module_07_EN.html) |
 | <span data-alias="热方程的有限差分法">Finite differences for the heat equation</span> | Numerical Analysis [8](../numerical-analysis/module_08_EN.html) |
 | <span data-alias="数值格式、量化与混合精度">Number formats, quantisation and mixed precision</span> | Maths for AI [8](../ai-maths/module_08_EN.html), [19](../ai-maths/module_19_EN.html) |
-| <span data-alias="统计浮点运算、字节与时间">Counting FLOPs, bytes and time</span> | Maths for AI [20](../ai-maths/module_20_EN.html) |
+| <span data-alias="浮点运算次数、字节数与运行时间">Counting FLOPs, bytes and time</span> | Maths for AI [20](../ai-maths/module_20_EN.html) |
 
 </section>
 
@@ -819,7 +819,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="计算实验与验证">Computational experiments and verification</span> | Scientific Computing [1](../scientific-computing/module_01_EN.html) |
 | <span data-alias="数组与内存布局">Arrays and memory layout</span> | Scientific Computing [2](../scientific-computing/module_02_EN.html) |
 | <span data-alias="稀疏矩阵与无矩阵算子">Sparse matrices and matrix-free operators</span> | Scientific Computing [3](../scientific-computing/module_03_EN.html) |
-| <span data-alias="共轭梯度与预条件">Conjugate gradients and preconditioning</span> | Scientific Computing [4](../scientific-computing/module_04_EN.html) |
+| <span data-alias="共轭梯度法与预条件技术">Conjugate gradients and preconditioning</span> | Scientific Computing [4](../scientific-computing/module_04_EN.html) |
 | <span data-alias="并行归约与可复现性">Parallel reductions and reproducibility</span> | Scientific Computing [5](../scientific-computing/module_05_EN.html) |
 | <span data-alias="蒙特卡洛方法与方差缩减">Monte Carlo and variance reduction</span> | Scientific Computing [6](../scientific-computing/module_06_EN.html) |
 | <span data-alias="自动微分与伴随法">Automatic differentiation and adjoints</span> | Scientific Computing [7](../scientific-computing/module_07_EN.html) |
@@ -855,7 +855,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="对数尺度上的最小二乘法">Least squares on the log scale</span> | Modelling [4](../mathematical-modelling/module_04_EN.html) |
 | <span data-alias="可辨识性与实验设计">Identifiability and better experiments</span> | Modelling [5](../mathematical-modelling/module_05_EN.html) |
 | <span data-alias="用后续观测检验预测">Testing predictions on later observations</span> | Modelling [6](../mathematical-modelling/module_06_EN.html) |
-| <span data-alias="灵敏度与最坏情形界">Sensitivity and worst-case bounds</span> | Modelling [7](../mathematical-modelling/module_07_EN.html) |
+| <span data-alias="灵敏度与最坏情形下的预测上界">Sensitivity and worst-case bounds</span> | Modelling [7](../mathematical-modelling/module_07_EN.html) |
 | <span data-alias="两个约束下冲洗方案的优化">Optimising a rinse plan under two constraints</span> | Modelling [8](../mathematical-modelling/module_08_EN.html) |
 
 </section>
@@ -866,10 +866,10 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 | Topic | Where it is taught |
 |---|---|
-| <span data-alias="初值、唯一性与外力">Initial values, uniqueness and forcing</span> | Differential Equations [1](../differential-equations/module_01_EN.html), [2](../differential-equations/module_02_EN.html) |
+| <span data-alias="初值、解的唯一性与外部激励">Initial values, uniqueness and forcing</span> | Differential Equations [1](../differential-equations/module_01_EN.html), [2](../differential-equations/module_02_EN.html) |
 | <span data-alias="振动与共振">Oscillations and resonance</span> | Differential Equations [3](../differential-equations/module_03_EN.html) |
 | <span data-alias="线性系统、相线与分岔">Linear systems, phase lines and bifurcations</span> | Dynamical Systems [3](../dynamical-systems/module_03_EN.html), [4](../dynamical-systems/module_04_EN.html), [6](../dynamical-systems/module_06_EN.html) · Differential Equations [4](../differential-equations/module_04_EN.html), [5](../differential-equations/module_05_EN.html) |
-| <span data-alias="边值与特征函数">Boundary values and eigenfunctions</span> | Differential Equations [6](../differential-equations/module_06_EN.html) |
+| <span data-alias="边值问题与特征函数">Boundary values and eigenfunctions</span> | Differential Equations [6](../differential-equations/module_06_EN.html) |
 | <span data-alias="傅里叶级数与热方程">Fourier series and the heat equation</span> | PDEs [5](../partial-differential-equations/module_05_EN.html) · Differential Equations [7](../differential-equations/module_07_EN.html) |
 | <span data-alias="输运与波动方程">Transport and the wave equation</span> | PDEs [1](../partial-differential-equations/module_01_EN.html), [3](../partial-differential-equations/module_03_EN.html) · Differential Equations [8](../differential-equations/module_08_EN.html) |
 
@@ -883,7 +883,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 |---|---|
 | <span data-alias="方程、数据与特征线">Equations, data and characteristics</span> | PDEs [1](../partial-differential-equations/module_01_EN.html) |
 | <span data-alias="守恒律与激波">Conservation laws and shocks</span> | PDEs [2](../partial-differential-equations/module_02_EN.html) |
-| <span data-alias="实线上的波">Waves on the line</span> | PDEs [3](../partial-differential-equations/module_03_EN.html) |
+| <span data-alias="实轴上的波">Waves on the line</span> | PDEs [3](../partial-differential-equations/module_03_EN.html) |
 | <span data-alias="边界条件与简正模态">Boundary conditions and normal modes</span> | PDEs [4](../partial-differential-equations/module_04_EN.html) |
 | <span data-alias="区间上的扩散">Diffusion on an interval</span> | PDEs [5](../partial-differential-equations/module_05_EN.html) |
 | <span data-alias="调和函数与狄利克雷问题">Harmonic functions and the Dirichlet problem</span> | PDEs [6](../partial-differential-equations/module_06_EN.html) |
@@ -943,7 +943,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="线性二次型调节器与最优控制">Optimal control with the linear quadratic regulator</span> | Control Theory [9](../control/module_09_EN.html) |
 | <span data-alias="用卡尔曼滤波器估计状态">State estimation with the Kalman filter</span> | Control Theory [10](../control/module_10_EN.html) |
 | <span data-alias="模型预测控制">Model predictive control</span> | Control Theory [11](../control/module_11_EN.html) |
-| <span data-alias="系统辨识与自动扩缩容器">System identification and an autoscaler</span> | Control Theory [12](../control/module_12_EN.html) |
+| <span data-alias="系统辨识与自动扩缩器">System identification and an autoscaler</span> | Control Theory [12](../control/module_12_EN.html) |
 
 </section>
 
@@ -953,6 +953,6 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 
 | Topic | Where it is taught |
 |---|---|
-| <span data-alias="可验证的依赖规划器（CS 路线）与带数学检查的学习流程（AI 路线）">A verified dependency planner (CS route) and a checked learning pipeline (AI route)</span> | Mathematical Foundations [31](../math/module_31_EN.html), [32](../math/module_32_EN.html) |
+| <span data-alias="验证依赖规划器的正确性（计算机科学路线）与检验机器学习流程（人工智能路线）">A verified dependency planner (CS route) and a checked learning pipeline (AI route)</span> | Mathematical Foundations [31](../math/module_31_EN.html), [32](../math/module_32_EN.html) |
 
 </section>

@@ -1,7 +1,7 @@
 experiment('queue-variance', {
   title:t('Reallocate the eight late requests', '重新分配八个超时请求'),
   controls:[
-    {key:'joint',text:t('Late with queue 2, out of 32','队长为 2 且超时，合计 32 次'),min:0,max:8,initial:4,format:n=>n+'/32'},
+    {key:'joint',text:t('Late with queue 2, out of 32','32 个请求中队列长度为 2 且超时的个数'),min:0,max:8,initial:4,format:n=>n+'/32'},
     {key:'prediction',text:t('Prediction rule','预测规则'),initial:'group',options:[
       ['group',t('Each group mean','按各组均值')],
       ['constant',t('Overall mean','按总均值')],
@@ -17,7 +17,7 @@ experiment('queue-variance', {
     const error=within+(20*(p0-guesses[0])**2+12*(p2-guesses[1])**2)/32
     const cov=2*joint/32-.25*.75
     const width=w-20, left=10
-    let art=label(10,15,t('Late fraction by queue length','各队长下的超时比例'),'start',ink,13)
+    let art=label(10,15,t('Late fraction by queue length','不同队列长度下的超时比例'),'start',ink,13)
     for(const i of [0,1]) {
       const y=48+60*i, rate=cond[i]
       art+=label(left,y-7,'Y = '+(2*i),'start',ink)
@@ -34,7 +34,7 @@ experiment('queue-variance', {
     const share=(100*explained/total).toFixed(2)+'%'
     const summary=(joint===3?t('The columns have equal late rates. X and Y are independent. ',
       '两列超时比例相等，X 与 Y 独立。'):t('Queue length explains '+share+' of the total variance. ',
-      '队长解释了总方差的 '+share+'。'))+
+      '队列长度解释了总方差的 '+share+'。'))+
       t('The chosen predictions are '+guesses.map(x=>x.toFixed(3)).join(' and ')+'.',
         '所选预测值分别为 '+guesses.map(x=>x.toFixed(3)).join(' 和 ')+'。')
     const alt=t('Within-group late rates ','组内超时比例为 ')+cond.map(x=>x.toFixed(5)).join(', ')+

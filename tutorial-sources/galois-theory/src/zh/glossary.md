@@ -29,5 +29,5 @@ lead: 沿链接查找每个术语对应的首次构造或证明。元素、多�
 | [Transitive action](module_05_ZH.html#action) | 传递作用 | 任意两点间都有群元素将前者送到后者。 |
 | [Fixed field](module_06_ZH.html#fixed) | 不动域 | 被给定子群中每个映射固定的全部元素。 |
 | [Subgroup index](module_06_ZH.html#correspondence) | 子群指数 | 左陪集的个数，此处等于不动域在基域上的次数。 |
-| [Point stabiliser](module_07_ZH.html#subgroups) | 点稳定子 | 在群作用中固定指定点的子群。 |
+| [Point stabiliser](module_07_ZH.html#subgroups) | 点稳定子 | 在群作用中由所有固定指定点的群元素组成的子群。 |
 | [Constructible number](module_08_ZH.html#moves) | 可作数 | 从零和一出发，经过有限次尺规作图能够获得的实数坐标。 |

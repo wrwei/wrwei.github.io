@@ -180,7 +180,7 @@ experiment('fourth-root-branches', {
       (!valid?t('The square relation fails. Choose either root on the blue branch.',
                 '平方关系不成立。请选蓝色分支上的任一个根。')
        :real?t('This root generates the original real field. The embedding is an automorphism.',
-               '这个根生成原实数域。该嵌入是自同构。')
+               '这个根生成的域仍是原来的 ℚ(θ)。该嵌入是 ℚ(θ) 的自同构。')
        :t('The extension exists, but its image contains a nonreal number.',
           '延拓存在，但它的像包含非实数。'))
     const yes=b=>b?t('Yes','是'):t('No','否')

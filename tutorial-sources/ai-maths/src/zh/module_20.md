@@ -2,17 +2,17 @@
 title: 计算 FLOPs、字节与时间
 part: 8
 minutes: 80
-needs: 矩阵乘法，以及模块19
-lead: 在运行任何东西之前，先估算训练和服务所需的计算量、内存和时间。
+needs: 矩阵乘法和模块 19
+lead: 在运行模型之前，先估算训练和推理服务所需的计算量、内存和时间。
 goals:
-  - 计算矩阵乘积的 FLOPs $2mnk$，以及训练 Transformer 的 FLOPs，即对 $N$ 个参数每个词元约 $6N$
+  - 估算矩阵乘法的运算量（$2mnk$ FLOPs）以及训练含 $N$ 个参数的 Transformer 时每个词元的运算量（约 $6N$ FLOPs）
   - 计算权重、优化器状态和 KV 缓存的字节数，并计算算术强度
   - 用屋顶线模型判断一步是计算受限还是带宽受限，并用内存带宽给解码速度定界
 ---
 
 ## 运算量 {#flops}
 
-$m\times k$ 矩阵乘以 $k\times n$ 矩阵，要计算 $mn$ 个长度为 $k$ 的点积：直接展开有 $mnk$ 次乘法和 $mn(k-1)$ 次加法。依照惯例，把每次乘加计为两次**浮点运算**（FLOPs），共计 $2mnk$ 次。一个 $d_{\rm out}\times d_{\rm in}$ 权重矩阵作用于一个词元，花费 $2d_{\rm in}d_{\rm out}$ 次 FLOPs，每个权重两次。所以 Transformer 的前向传播每个词元约需 $2N$ 次 FLOPs，其中 $N$ 统计矩阵乘法中的权重。反向传播要求出对激活和对权重两者的梯度，代价约为前向的两倍。因此在 $D$ 个词元上训练约需
+$m\times k$ 矩阵乘以 $k\times n$ 矩阵，要计算 $mn$ 个长度为 $k$ 的点积：直接展开有 $mnk$ 次乘法和 $mn(k-1)$ 次加法。依照惯例，把每次乘加计为两次**浮点运算**（FLOPs），共计 $2mnk$ 次。一个 $d_{\rm out}\times d_{\rm in}$ 权重矩阵作用于一个词元，花费 $2d_{\rm in}d_{\rm out}$ 次 FLOPs，每个权重对应一次乘法和一次累加。所以 Transformer 的前向传播每个词元约需 $2N$ 次 FLOPs，其中 $N$ 统计矩阵乘法中的权重。反向传播要求出对激活和对权重两者的梯度，代价约为前向的两倍。因此在 $D$ 个词元上训练约需
 $$
 C\approx6ND\ \text{次 FLOPs}.
 $$
@@ -29,7 +29,7 @@ rounds(C/(Rational(2,5)*989*10**12)/86400, "47")
 
 ## 字节与屋顶线 {#roofline}
 
-用 Adam 做混合精度训练时，模型状态每个参数约占 **16 个字节**，尚未计入任何激活：bf16 的权重和梯度（各 2 个字节），以及 fp32 的主权重和两个 fp32 矩（各 4 个字节）。服务时保存权重（bf16 下每个 2 个字节）和 **KV 缓存**。对每个词元，$L$ 层中的每一层都为它的 $n_{\rm kv}$ 个键值头各存储一个键向量和一个值向量，每个向量有 $d_{\rm head}$ 个元素，每个元素 $b$ 个字节：
+用 Adam 做混合精度训练时，模型状态每个参数约占 **16 个字节**，尚未计入任何激活：bf16 的权重和梯度（各 2 个字节），以及 fp32 的主权重和两个 fp32 矩估计值（各 4 个字节）。服务时保存权重（bf16 下每个 2 个字节）和 **KV 缓存**。对每个词元，$L$ 层中的每一层都为它的 $n_{\rm kv}$ 个键值头各存储一个键向量和一个值向量，每个向量有 $d_{\rm head}$ 个元素，每个元素 $b$ 个字节：
 $$
 k=2\,L\,n_{\rm kv}\,d_{\rm head}\,b\ \text{字节/词元},\qquad M_{\rm KV}=k\,T\,B,
 $$
@@ -52,7 +52,7 @@ rounds(Rational(989, 1)/Rational(335, 100), "295")
 :::
 
 ::: widget name=roofline
-保持 H100 和 $B=1$：点位于屋顶倾斜部分、带宽受限的低处。增大批量，直到读数第一次变为计算受限。滑块可能跳过精确的拐角位置。然后切换到 L4，并把 $d$ 设为 1024。为什么到达脊点所需的批量变了？为什么点再也爬不过 $I=512$？
+保持 H100 和 $B=1$：图上的点位于斜线段下部，此时带宽限制了性能。增大批量，直到读数第一次变为计算受限。滑块可能跳过精确的拐角位置。然后切换到 L4，并把 $d$ 设为 1024。为什么到达脊点所需的批量变了？为什么算术强度始终无法超过 $I=512$？
 :::
 
 ::: compute 规划计算器
@@ -87,9 +87,9 @@ L4: ridge 403 FLOP/byte, at most 18.7500 tokens/s for 16 GB of weights
 
 AI 系列的[模块 2](../ai/module_02_ZH.html#s2) 为一个小型网络统计参数、FLOPs 和内存，[模块 3](../ai/module_03_ZH.html#s4) 对卷积做同样的统计。[模块 8](../ai/module_08_ZH.html#s1) 统一了 FLOP 计数约定并把计算量换算为时间，随后以每个参数 16 个字节[核算内存](../ai/module_08_ZH.html#s8)。[模块 10](../ai/module_10_ZH.html#s2) 发展了屋顶线模型、[KV 缓存](../ai/module_10_ZH.html#s3)以及[规格表上的数字](../ai/module_10_ZH.html#s4)。
 
-[基础模型与预训练系列的模块 10](../llm/module_10_ZH.html#chinchilla) 在参数与词元之间分配计算预算，[它的模块 12](../llm/module_12_ZH.html#bill) 则把浮点运算次数换算成 GPU 小时和能耗。
+[基础模型与预训练系列的模块 10](../llm/module_10_ZH.html#chinchilla) 在参数与词元之间分配计算预算，[模块 12](../llm/module_12_ZH.html#bill) 则把浮点运算次数换算成 GPU 小时和能耗。
 
-[用 Triton 编写 GPU kernel 系列的模块 1](../triton/module_01_ZH.html#roofline) 把一个逐元素 kernel 搬运的字节数换算成屋顶线时间：对 Llama 3 8B 的 4,096 个词元，SwiGLU 的激活写成一个融合 kernel 在 H100 上至少需要 105 µs，写成三个 eager kernel 则需要 280 µs。[它的模块 9](../triton/module_09_ZH.html#roofline) 在 A100、H100 和 B200 的屋顶线上预测该系列模块 1 至 8 中的每个 kernel，并把实测时间读成预测值的一个比例。
+[用 Triton 编写 GPU kernel 系列的模块 1](../triton/module_01_ZH.html#roofline) 把一个逐元素 kernel 搬运的字节数换算成屋顶线时间：对 Llama 3 8B 的 4,096 个词元，SwiGLU 的激活写成一个融合 kernel 在 H100 上至少需要 105 µs，写成三个 eager kernel 则需要 280 µs。[模块 9](../triton/module_09_ZH.html#roofline) 在 A100、H100 和 B200 的屋顶线上预测该系列模块 1 至 8 中的每个 kernel，并用实测时间与预测时间之比衡量两者的差距。
 
 ## 练习 {#exercises}
 
@@ -158,5 +158,5 @@ same(B_ridge*d/(d + 2*B_ridge), ridge)
 - [ ] softmax 很昂贵
 - [x] 每个词元把每个权重读一遍，却只用它做大约两次 FLOPs，远低于脊点
 - [ ] KV 缓存以 fp8 存储
-> 它的算术强度约为 1 FLOP/字节；脊点在数百。
+> 它的算术强度约为 1 FLOP/字节；而该设备脊点处的算术强度为每字节数百次浮点运算。
 ```
