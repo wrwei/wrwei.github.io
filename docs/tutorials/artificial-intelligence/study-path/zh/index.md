@@ -99,7 +99,7 @@ template: formal-methods-zh.html
 
 </details>
 
-从 [AI 系统](../../../ai-systems/index_ZH.html)开始，重点看[性能测量](../../../ai-systems/module_06_ZH.html)。再到[用 Triton 编写 GPU kernel](../../../triton/index_ZH.html)学习[第一个核函数](../../../triton/module_01_ZH.html)和[完整训练比较](../../../triton/module_12_ZH.html)。区分能在纸上推演的实验与必须在目标设备上验证的计时结论。
+从 [AI 系统](../../../ai-systems/index_ZH.html)开始，重点看[性能测量](../../../ai-systems/module_06_ZH.html)。在[训练布局实验](../../../ai-systems/module_08_ZH.html#layouts)中，保持计算速率不变，看看哪些方案满足 40 GB 的显存预算。再到[用 Triton 编写 GPU kernel](../../../triton/index_ZH.html)学习[第一个核函数](../../../triton/module_01_ZH.html)和[完整训练比较](../../../triton/module_12_ZH.html)。区分能在纸上推演的实验与必须在目标设备上验证的计时结论。
 
 ## 查找课程模块 {#lessons}
 

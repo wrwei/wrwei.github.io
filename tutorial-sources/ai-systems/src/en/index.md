@@ -1,18 +1,29 @@
 ---
 title: Systems for AI
-lead: Learn the layer of computing that AI runs on, from Python threads to GPU kernels and the links between devices, and cost a whole training step.
+lead: A training step takes nine seconds. Will more workers, fewer memory transfers or a different split across GPUs help? Trace one batch through the system to decide.
 ---
 
 ## Start here {#start}
 
-The AI series explains how large models are trained and served across many devices: memory accounting, parallel layouts, batching and the roofline. This series teaches the layer underneath. Part 1 is concurrency on one machine: threads, processes and asyncio in Python, the atomic operations and memory ordering beneath locks, and pipelines that keep a GPU fed. Part 2 goes inside the GPU: how a kernel runs, why tiling and fusion make kernels fast, and how to measure performance honestly. Part 3 is communication: the cost of collectives over different links, and a model of a whole training step that puts compute, memory, communication and overlap together.
+A worker prepares a batch. A queue holds it until the GPU is ready. A kernel reads its data, and several GPUs exchange gradients before the next update. A delay anywhere along this route can leave expensive hardware waiting. In eight modules you will model each stage, then compare five ways to train the same model on 32 GPUs.
 
-No GPU is needed. Behaviour that depends on the machine is shown as a deterministic simulation whose numbers are checked, followed by a real experiment for you to run. Each module has worked examples, three or four exercises with solutions and a short self-check.
+You can complete the main course on a CPU. Extract the [eight Python labs](ai-systems-code.zip), open a terminal in `ai-systems-code` and activate a Python 3 virtual environment. Run `python -m pip install numpy` followed by `python module_01.py`. The download contains the reproducible calculations. Separate experiments in the lessons use local timings, extra packages or a GPU. Their results depend on your machine.
 
-You need Python, and to know what a matrix product and a transformer are, from [AI Modules 2](../ai/module_02_EN.html) and [6](../ai/module_06_EN.html). [Computer Science Fundamentals, Modules 9 and 10](../cs/module_10_EN.html#s1), on caches, processes and threads, and [Maths for AI and LLMs, Module 20](../ai-maths/module_20_EN.html), on FLOPs and the roofline, help. The series meets [AI Module 8](../ai/module_08_EN.html), on parallel training, and [Module 10](../ai/module_10_EN.html), on serving, and links to them rather than repeating them.
+### What to review first
+
+Start with Python. For Modules 1–3, review [processes and threads](../cs/module_10_EN.html#s1) and try [two concurrent increments](../concurrency/module_01_EN.html). Before Module 4, review [caches](../cs/module_09_EN.html), [memory bandwidth](../computer-architecture/module_06_EN.html) and [matrix products](../ai/module_02_EN.html). For the final comparison, use [transformers](../ai/module_06_EN.html), [parallel training](../ai/module_08_EN.html) and [the roofline model](../ai-maths/module_20_EN.html).
+
+### Four experiments in your browser
+
+| Try this | Predict the result before changing the setting |
+|---|---|
+| [Interleave two updates](module_02_EN.html#interleavings) | In the CAS loop, let both threads read the old value. Which thread has to retry? |
+| [Trace a warp's addresses](module_04_EN.html#coalescing) | Shift a contiguous load by one word. How many sectors does it touch? |
+| [Compare a ring and a tree](module_07_EN.html#alpha-beta) | Double the latency. Where do the cost curves meet now? |
+| [Choose a training layout](module_08_EN.html#layouts) | Tighten the memory budget. Which of the five layouts still fit? |
 
 <!-- modules -->
 
 ## Reference {#reference}
 
-Use the [formula sheet](formulas_EN.html), [glossary](glossary_EN.html) and [guide to common mistakes](mistakes_EN.html) while solving the exercises.
+Check the [formula sheet](formulas_EN.html), [bilingual glossary](glossary_EN.html) and [common mistakes](mistakes_EN.html). Then trace a [data pipeline](../pretrain/module_02_EN.html), [measure a Triton kernel](../triton/module_09_EN.html) or explore [serving a language model](../ai/module_10_EN.html). Return to the [AI study path](../artificial-intelligence/study-path/#systems).

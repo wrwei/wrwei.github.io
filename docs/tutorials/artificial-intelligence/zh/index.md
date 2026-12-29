@@ -127,7 +127,7 @@ template: formal-methods-zh.html
 
 **8 个模块** · [English](../../ai-systems/index.html) · [中文](../../ai-systems/index_ZH.html)
 
-追踪一个训练步如何经过 Python 工作进程、队列、GPU 核函数与设备间通信。用交互示例研究竞态条件、内存访问和集合通信。
+查明一次更新为何丢失，逐步模拟集合通信，再[为 32 块 GPU 选择训练布局](../../ai-systems/module_08_ZH.html#layouts)。改变显存预算，观察布局选择如何变化。[八个 Python 实验](../../ai-systems/ai-systems-code.zip)都可用 NumPy 在 CPU 上运行。
 
 ### 用 Triton 编写 GPU kernel
 

@@ -12,7 +12,7 @@
   <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
   <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Threads, processes and asyncio in Python<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Atomics, memory order and lock-free updates<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Queues, pipelines and backpressure<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How a GPU runs a kernel<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Fast kernels through tiling and fusion<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Measuring performance honestly<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>The cost of communication<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Anatomy of a training step<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
   <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#concurrency"><span class="num">1</span><span class="side-t">Concurrency</span></a><a href="#gpu"><span class="num">2</span><span class="side-t">Inside the GPU</span></a><a href="#communication"><span class="num">3</span><span class="side-t">Communication and the whole step</span></a></nav>
-  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="ai-systems-code.zip">All the Python (ZIP)</a></div></aside>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="ai-systems-code.zip">Python examples (ZIP)</a></div></aside>
   <main id="main"><div class="module-hero"><div class="series">Systems for AI · Reference</div>
   <h1 class="module-title">Glossary</h1>
   <p class="module-lead">Look up the terms used in the lessons.</p></div>
@@ -21,122 +21,166 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Term</th>
+<th>English</th>
+<th>中文</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Process</td>
-<td>A running program with its own memory.</td>
+<td>进程</td>
+<td>A running instance of a program with its own virtual address space. Processes can explicitly share memory.</td>
 </tr>
 <tr>
 <td>Thread</td>
+<td>线程</td>
 <td>A sequence of instructions scheduled within a process, sharing the process’s memory.</td>
 </tr>
 <tr>
 <td>Global interpreter lock (GIL)</td>
-<td>The lock a CPython thread must hold to run Python bytecode, so that one thread runs Python code at a time.</td>
+<td>全局解释器锁（GIL）</td>
+<td>In a GIL-enabled CPython interpreter, a thread needs this lock to execute Python bytecode. Native extensions may release it during computation.</td>
 </tr>
 <tr>
 <td>Free-threaded build</td>
-<td>An optional CPython build without the GIL, experimental in Python 3.13 and supported since 3.14.</td>
+<td>自由线程构建</td>
+<td>A <a href="https://docs.python.org/3/howto/free-threading-python.html" target="_blank" rel="noopener">CPython build</a> that can run with the GIL disabled. An incompatible extension can enable the GIL again.</td>
 </tr>
 <tr>
 <td>asyncio</td>
-<td>Python’s library for running many tasks in one thread; each task can give up control only at an <code>await</code>.</td>
+<td>asyncio</td>
+<td>Python’s library for asynchronous I/O. Tasks on an event loop cooperate by suspending. An <code>await</code> on an already available result need not yield.</td>
 </tr>
 <tr>
 <td>Event loop</td>
-<td>The loop that resumes whichever asyncio task is ready to continue.</td>
+<td>事件循环</td>
+<td>Runs ready callbacks and resumes suspended tasks when their waits complete. Blocking the loop delays other tasks.</td>
 </tr>
 <tr>
 <td>Speed-up</td>
-<td>The time on one worker divided by the time on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> workers.</td>
+<td>加速比</td>
+<td>Elapsed time on one worker divided by elapsed time for the same work on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> workers.</td>
 </tr>
 <tr>
 <td>Amdahl’s law</td>
+<td>阿姆达尔定律</td>
 <td>The speed-up of a fixed problem, limited by the part that cannot be shared.</td>
 </tr>
 <tr>
 <td>Gustafson’s law</td>
-<td>The scaled speed-up when the problem grows with the number of workers.</td>
+<td>古斯塔夫森定律</td>
+<td>Scaled speed-up when the parallel workload grows with the number of workers under a fixed time budget.</td>
+</tr>
+<tr>
+<td>Karp–Flatt metric</td>
+<td>Karp–Flatt 指标</td>
+<td>The effective serial fraction obtained by fitting the fixed-work speed-up equation to a measurement.</td>
 </tr>
 <tr>
 <td>Interleaving</td>
-<td>One order in which the steps of several threads can run.</td>
+<td>交错</td>
+<td>A sequence of steps that preserves each participating thread’s own order in the model.</td>
 </tr>
 <tr>
 <td>Race condition</td>
-<td>A result that depends on the interleaving.</td>
+<td>竞态条件</td>
+<td>A timing or ordering dependence that can violate a correctness requirement.</td>
+</tr>
+<tr>
+<td>Data race</td>
+<td>数据竞争</td>
+<td>In C++, conflicting potentially concurrent accesses with at least one non-atomic access and no happens-before ordering. A data race gives undefined behaviour.</td>
 </tr>
 <tr>
 <td>Lost update</td>
+<td>丢失的更新</td>
 <td>An update overwritten by another thread that loaded the old value.</td>
 </tr>
 <tr>
 <td>Atomic operation</td>
-<td>An operation that no other thread can observe half done.</td>
+<td>原子操作</td>
+<td>An operation that appears indivisible to other participants within its scope. A sequence of atomic operations may still interleave.</td>
 </tr>
 <tr>
 <td>Compare-and-swap (CAS)</td>
-<td>An atomic instruction that writes a new value only if the location still holds the expected one.</td>
+<td>比较并交换（CAS）</td>
+<td>An atomic conditional update. Strong CAS succeeds on a match. Weak CAS may also fail spuriously.</td>
 </tr>
 <tr>
 <td>Fetch-and-add</td>
-<td>An atomic instruction that adds to a location and returns its old value.</td>
+<td>取并加</td>
+<td>Atomically add to a location and return the old value.</td>
 </tr>
 <tr>
 <td>Lock-free</td>
-<td>Guaranteeing that some thread always completes its operation, whatever the others do, so that a paused thread cannot stop the others.</td>
+<td>无锁</td>
+<td>System-wide progress. If threads keep taking steps on pending operations, some operation must complete. Individual threads can starve.</td>
+</tr>
+<tr>
+<td>Wait-free</td>
+<td>无等待</td>
+<td>Every operation finishes in a finite number of its own steps regardless of other threads’ progress.</td>
 </tr>
 <tr>
 <td>Store buffer</td>
-<td>A queue in which a core holds its stores while later loads go ahead.</td>
+<td>存储缓冲区</td>
+<td>Hardware that can hold a core’s pending writes while later instructions proceed, subject to ordering rules.</td>
 </tr>
 <tr>
 <td>Memory model</td>
-<td>The rules for when one thread’s writes become visible to another.</td>
+<td>内存模型</td>
+<td>Rules specifying which values a read may observe in a concurrent execution.</td>
 </tr>
 <tr>
 <td>Happens-before</td>
-<td>The ordering, created by locks, atomics and thread start and join, that guarantees visibility.</td>
+<td>先行发生</td>
+<td>In C++, a transitive ordering built from sequencing within threads and synchronisation across threads. A relaxed atomic access alone does not publish unrelated writes.</td>
 </tr>
 <tr>
 <td>Hogwild!</td>
-<td>Lock-free asynchronous gradient descent whose threads read and update shared parameters without locks, tolerating stale and conflicting updates.</td>
+<td>Hogwild!</td>
+<td>An asynchronous stochastic gradient method where workers can update shared parameters without locking the whole vector. Its analysis relies on assumptions such as sparse conflicts.</td>
 </tr>
 <tr>
 <td>Producer and consumer</td>
+<td>生产者与消费者</td>
 <td>The thread or task that makes items, and the one that uses them.</td>
 </tr>
 <tr>
 <td>Bounded queue</td>
-<td>A queue with a maximum size, whose <code>put</code> blocks when full.</td>
+<td>有界队列</td>
+<td>A queue with a capacity limit. When full, a blocking <code>put</code> waits for space. Other APIs may reject the item.</td>
 </tr>
 <tr>
 <td>Backpressure</td>
-<td>The slowing of a producer by a full queue, travelling back along a pipeline.</td>
+<td>背压</td>
+<td>A downstream capacity limit forces upstream stages to slow down or stop submitting work.</td>
 </tr>
 <tr>
 <td>Pipeline</td>
-<td>Stages joined by queues, all working at once on different items.</td>
+<td>流水线</td>
+<td>A sequence of stages that can process different items concurrently.</td>
 </tr>
 <tr>
 <td>Bottleneck</td>
-<td>The slowest stage, which sets a pipeline’s throughput.</td>
+<td>瓶颈</td>
+<td>A stage or resource whose capacity limits sustainable throughput.</td>
 </tr>
 <tr>
 <td>Throughput</td>
+<td>吞吐量</td>
 <td>Items completed per unit of time.</td>
 </tr>
 <tr>
 <td>Latency</td>
+<td>延迟</td>
 <td>The time one item takes from entering to leaving.</td>
 </tr>
 <tr>
 <td>Little’s law</td>
-<td>In steady state, the average number of items in a system equals their arrival rate times the average time each spends there.</td>
+<td>Little 定律</td>
+<td>With stable long-run averages, mean occupancy equals admitted rate times mean time in the same system.</td>
 </tr>
 </tbody>
 </table></div>
@@ -145,105 +189,135 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Term</th>
+<th>English</th>
+<th>中文</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Kernel</td>
-<td>A function that a GPU runs on many threads at once.</td>
+<td>核函数</td>
+<td>A function launched on a GPU grid. Hardware can schedule its blocks in several waves.</td>
 </tr>
 <tr>
 <td>Grid and block</td>
-<td>All the threads of a kernel launch, and the groups of them that each run on one SM.</td>
+<td>网格与线程块</td>
+<td>A CUDA grid consists of blocks. All threads of an ordinary block execute on one SM.</td>
 </tr>
 <tr>
 <td>Streaming multiprocessor (SM)</td>
+<td>流式多处理器（SM）</td>
 <td>One of a GPU’s processors, with its own arithmetic units, registers and shared memory.</td>
 </tr>
 <tr>
 <td>Warp</td>
-<td>32 threads that issue the same instruction together.</td>
+<td>线程束</td>
+<td>A group of 32 CUDA threads. A warp instruction can operate on a subset of active lanes.</td>
 </tr>
 <tr>
 <td>Lane</td>
+<td>通道</td>
 <td>One of the 32 thread positions of a warp.</td>
 </tr>
 <tr>
 <td>SIMT</td>
-<td>Single instruction, multiple threads: the warp’s way of running.</td>
+<td>SIMT</td>
+<td>Single instruction, multiple threads. Hardware issues an instruction to active lanes, while each thread keeps its own state.</td>
 </tr>
 <tr>
 <td>Register</td>
-<td>The fastest storage, private to one thread.</td>
+<td>寄存器</td>
+<td>Fast on-chip storage allocated to a thread. Values that spill may need memory accesses.</td>
 </tr>
 <tr>
 <td>Shared memory</td>
+<td>共享内存</td>
 <td>Fast on-chip memory shared by the threads of a block and managed by the kernel.</td>
 </tr>
 <tr>
 <td>Global memory</td>
-<td>The GPU’s large main memory (HBM), visible to all threads.</td>
+<td>全局内存</td>
+<td>A device-wide memory address space, typically backed by GPU DRAM such as HBM. Caches can satisfy some requests.</td>
 </tr>
 <tr>
 <td>Tensor core</td>
-<td>A unit that multiplies small matrices in one instruction.</td>
+<td>张量核心</td>
+<td>A hardware unit that accelerates matrix multiply-accumulate operations for supported shapes and data types.</td>
 </tr>
 <tr>
 <td>Sector</td>
-<td>The 32-byte unit in which global memory is read.</td>
+<td>扇区</td>
+<td>The 32-byte unit used to count coalesced requests in this CUDA model. Cache behaviour determines traffic to HBM.</td>
 </tr>
 <tr>
 <td>Coalesced access</td>
-<td>A warp’s loads that fall in as few sectors as possible.</td>
+<td>合并访问</td>
+<td>Combining the lanes’ requests into as few memory transactions as possible for that access.</td>
 </tr>
 <tr>
 <td>Branch divergence</td>
-<td>Threads of one warp taking different paths, which the warp runs in turn, with the other path’s threads idle.</td>
+<td>分支发散</td>
+<td>Threads of a warp follow different paths. Some instructions execute with lanes masked off.</td>
 </tr>
 <tr>
 <td>Occupancy</td>
-<td>Resident warps as a fraction of the most an SM can hold.</td>
+<td>占用率</td>
+<td>Resident warps divided by the SM’s maximum warp count. Eligibility to issue an instruction is a separate question.</td>
 </tr>
 <tr>
 <td>Arithmetic intensity</td>
-<td>FLOPs per byte moved to or from memory.</td>
+<td>算术强度</td>
+<td>Floating-point operations per byte transferred at a specified level of the memory hierarchy.</td>
+</tr>
+<tr>
+<td>Roofline ridge point</td>
+<td>屋顶线拐点</td>
+<td>Where peak compute throughput and the bandwidth roof meet. Its intensity is peak FLOP/s divided by bytes/s.</td>
 </tr>
 <tr>
 <td>Tiling</td>
-<td>Splitting operands into tiles kept in fast memory, so that each number fetched is reused.</td>
+<td>分块</td>
+<td>Work on small subarrays so data in fast memory can be reused across operations.</td>
 </tr>
 <tr>
 <td>Kernel fusion</td>
-<td>Running several operations as one kernel, so that intermediates stay in fast memory.</td>
+<td>核函数融合</td>
+<td>Combine operations in one kernel to avoid writing some intermediate results back to memory. Register demand can rise.</td>
 </tr>
 <tr>
 <td>Warm-up</td>
-<td>Runs made before timing, to pay one-off costs such as compilation and first-touch of memory.</td>
+<td>预热</td>
+<td>Preliminary runs that absorb one-off costs such as compilation before steady-state timing.</td>
 </tr>
 <tr>
 <td>Synchronisation (timing)</td>
-<td>Waiting for queued GPU work to finish before reading the clock.</td>
+<td>同步（计时）</td>
+<td>Waiting for the relevant work to complete. A host timer needs well-defined start and end boundaries.</td>
 </tr>
 <tr>
 <td>Interquartile range</td>
-<td>The spread from the 25th to the 75th percentile.</td>
+<td>四分位距</td>
+<td>The 75th percentile minus the 25th percentile.</td>
 </tr>
 <tr>
 <td>Bootstrap</td>
-<td>Estimating an interval by resampling the data with replacement.</td>
+<td>自助法</td>
+<td>Repeatedly resample observational units with replacement to estimate sampling variation. Keep matched timings paired.</td>
 </tr>
 <tr>
 <td>Model FLOPs utilisation (MFU)</td>
-<td>The model’s FLOPs per second as a fraction of the hardware’s peak.</td>
+<td>模型 FLOPs 利用率（MFU）</td>
+<td>Useful model FLOPs per second divided by aggregate peak FLOP/s at the chosen precision.</td>
 </tr>
 <tr>
 <td>Hardware FLOPs utilisation</td>
-<td>All FLOPs actually run, including recomputation, as a fraction of the peak.</td>
+<td>硬件 FLOPs 利用率</td>
+<td>Executed FLOPs per second, including recomputation, divided by the matching aggregate peak rate.</td>
 </tr>
 <tr>
 <td>Profile</td>
+<td>性能剖析</td>
 <td>A timeline of the kernels, launches, copies and communication of a run.</td>
 </tr>
 </tbody>
@@ -253,121 +327,170 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Term</th>
+<th>English</th>
+<th>中文</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Collective</td>
-<td>A standard pattern of communication among many ranks.</td>
+<td>集合通信</td>
+<td>An operation defined across a group of participants. They must agree on the order and compatible arguments.</td>
 </tr>
 <tr>
 <td>Rank</td>
-<td>One process, usually one GPU, taking part in a collective.</td>
+<td>进程编号</td>
+<td>A participant’s integer identifier in a communication group. The labs typically associate one process with each device.</td>
 </tr>
 <tr>
 <td>Broadcast</td>
+<td>广播</td>
 <td>One rank’s data copied to all ranks.</td>
 </tr>
 <tr>
 <td>Reduce</td>
-<td>The ranks’ data summed onto one rank.</td>
+<td>归约（reduce）</td>
+<td>Combine the ranks’ contributions with an operation such as sum, delivering the result to one designated rank.</td>
 </tr>
 <tr>
 <td>All-reduce</td>
-<td>The ranks’ data summed, with the sum on every rank.</td>
+<td>全归约</td>
+<td>A reduction whose result reaches every rank. To average equally weighted contributions with a sum, divide by the rank count.</td>
 </tr>
 <tr>
 <td>All-gather</td>
-<td>Every rank ending with every rank’s piece.</td>
+<td>全收集</td>
+<td>Collect rank-ordered pieces into the complete buffer on every rank.</td>
 </tr>
 <tr>
 <td>Reduce-scatter</td>
-<td>The ranks’ data summed, with each rank keeping one piece of the sum.</td>
+<td>归约散发</td>
+<td>Reduce across ranks and give each rank a distinct shard of the result.</td>
 </tr>
 <tr>
 <td>All-to-all</td>
-<td>Every rank sending a different piece to every other rank.</td>
+<td>全交换</td>
+<td>Each participant contributes separate pieces for the destinations in its group, including itself.</td>
 </tr>
 <tr>
 <td>Latency (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo lspace="0em" rspace="0em"><mtext>)</mtext></mo></mrow><annotation encoding="application/x-tex">\alpha\mathclose{\text{)}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mclose"><span class="mord text"><span class="mord">)</span></span></span></span></span></span></td>
+<td>延迟（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo lspace="0em" rspace="0em"><mtext>）</mtext></mo></mrow><annotation encoding="application/x-tex">\alpha\mathclose{\text{）}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">）</span></span></span></span></span></span></td>
 <td>The fixed cost of starting a message.</td>
 </tr>
 <tr>
 <td>Bandwidth (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo lspace="0em" rspace="0em"><mtext>)</mtext></mo></mrow><annotation encoding="application/x-tex">\beta\mathclose{\text{)}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mclose"><span class="mord text"><span class="mord">)</span></span></span></span></span></span></td>
+<td>带宽（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo lspace="0em" rspace="0em"><mtext>）</mtext></mo></mrow><annotation encoding="application/x-tex">\beta\mathclose{\text{）}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">）</span></span></span></span></span></span></td>
 <td>The rate at which a link moves bytes.</td>
 </tr>
 <tr>
+<td>Crossover size</td>
+<td>交叉消息大小</td>
+<td>A positive message size where two cost models predict the same time. Such a size need not exist.</td>
+</tr>
+<tr>
 <td>Ring all-reduce</td>
-<td>An all-reduce in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2(p-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> steps in which each rank sends pieces to its neighbour.</td>
+<td>环形 all-reduce</td>
+<td>Here a neighbour exchange in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2(p-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span> rounds on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> ranks, split into reduce-scatter and all-gather.</td>
 </tr>
 <tr>
 <td>Tree all-reduce</td>
+<td>树形 all-reduce</td>
 <td>An all-reduce that sums pairs of ranks, then pairs of pairs, up to one rank, and broadcasts back down.</td>
 </tr>
 <tr>
 <td>Hierarchical all-reduce</td>
+<td>分层 all-reduce</td>
 <td>An all-reduce done in stages, inside servers over fast links and between servers over the network.</td>
 </tr>
 <tr>
 <td>NCCL</td>
-<td>NVIDIA’s library of collectives for GPUs, which chooses an algorithm, such as a ring or a tree, for each call.</td>
+<td>NCCL</td>
+<td>NVIDIA’s <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html" target="_blank" rel="noopener">collective communication library</a> for GPUs. Algorithms and protocols can vary with hardware and message size.</td>
 </tr>
 <tr>
 <td>NVLink</td>
-<td>NVIDIA’s fast link between the GPUs of a server.</td>
+<td>NVLink</td>
+<td>An NVIDIA interconnect used for high-bandwidth communication between supported devices.</td>
 </tr>
 <tr>
+<td>InfiniBand</td>
 <td>InfiniBand</td>
 <td>A network used between servers in GPU clusters.</td>
 </tr>
 <tr>
 <td>Overlap</td>
-<td>Communication running at the same time as computation, so that it adds no time.</td>
+<td>重叠</td>
+<td>Parts of communication and computation run concurrently. Contention and dependencies can limit the time saved.</td>
 </tr>
 <tr>
 <td>Exposed communication</td>
-<td>The part of the communication that overlap does not hide, which adds to the step.</td>
+<td>暴露的通信</td>
+<td>Communication time that remains on the critical path after accounting for overlap.</td>
 </tr>
 <tr>
 <td>Critical path</td>
-<td>The chain of steps that sets the total time; work on it cannot be hidden.</td>
+<td>关键路径</td>
+<td>A longest dependency chain in a schedule. Shortening one may leave another equally long chain.</td>
 </tr>
 <tr>
 <td>Micro-batch</td>
-<td>The slice of a replica’s batch processed in one forward and backward pass; gradients are summed over several before the update.</td>
+<td>微批量（micro-batch）</td>
+<td>Part of a replica’s batch processed in one forward and backward pass.</td>
 </tr>
 <tr>
 <td>Gradient accumulation</td>
-<td>Summing the gradients of several micro-batches before one update.</td>
+<td>梯度累积</td>
+<td>Combine gradients across micro-batches before an update. Weight by the actual counts if sizes differ and the goal is a per-token mean.</td>
 </tr>
 <tr>
+<td>Data parallelism (DP)</td>
+<td>数据并行</td>
+<td>Replicas process different data and combine gradients for the same update.</td>
+</tr>
+<tr>
+<td>ZeRO-1</td>
 <td>ZeRO-1</td>
 <td>Data parallelism with the optimiser states sharded across the replicas.</td>
 </tr>
 <tr>
+<td>Tensor parallelism (TP)</td>
+<td>张量并行</td>
+<td>Split operations within a layer across devices and exchange partial results.</td>
+</tr>
+<tr>
 <td>ZeRO-2</td>
-<td>ZeRO-1 with the gradients sharded as well, so that each micro-batch reduce-scatters its gradients.</td>
+<td>ZeRO-2</td>
+<td>Shard gradients as well as optimiser states across data-parallel replicas. The schedule determines how often to communicate.</td>
+</tr>
+<tr>
+<td>Pipeline parallelism (PP)</td>
+<td>流水线并行</td>
+<td>Assign successive groups of layers to stages that process different micro-batches concurrently.</td>
 </tr>
 <tr>
 <td>Sequence parallelism</td>
+<td>序列并行</td>
 <td>Splitting along the sequence the activations that tensor parallelism leaves on every GPU of its group, such as the inputs of the norms.</td>
 </tr>
 <tr>
 <td>Activation checkpointing</td>
-<td>Storing only each layer’s input and recomputing the layer during the backward pass: less memory for a third more compute.</td>
+<td>激活检查点</td>
+<td>Save selected activations and regenerate others during backpropagation. The cost depends on which operations are repeated.</td>
 </tr>
 <tr>
 <td>Pipeline bubble</td>
+<td>流水线气泡</td>
 <td>The idle time while a pipeline fills and drains.</td>
 </tr>
 <tr>
 <td>One-forward-one-backward schedule</td>
-<td>A pipeline schedule in which each stage, once the pipeline is full, alternates one micro-batch’s forward pass with an earlier one’s backward pass, so that the first stage holds at most <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> micro-batches.</td>
+<td>一前一后调度</td>
+<td>After warm-up, alternate forward and backward work. In the balanced, non-interleaved schedule the first of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> stages holds at most <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> micro-batches of activations at a time.</td>
 </tr>
 <tr>
 <td>Layout</td>
+<td>布局</td>
 <td>The split of a run’s GPUs into data-, tensor- and pipeline-parallel groups, written DP × TP × PP.</td>
 </tr>
 </tbody>

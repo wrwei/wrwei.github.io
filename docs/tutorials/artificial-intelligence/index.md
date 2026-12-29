@@ -133,8 +133,7 @@ model on eight GPUs.
 
 **8 modules** · [English](../ai-systems/index.html) · [中文](../ai-systems/index_ZH.html)
 
-Trace a training step through Python workers, queues, GPU kernels and communication between devices.
-Use the interactive examples to investigate race conditions, memory access and collective operations.
+Trace a lost update, step through a collective and [choose a layout for 32 GPUs](../ai-systems/module_08_EN.html#layouts). Test how the choice changes with the memory budget. The [eight Python labs](../ai-systems/ai-systems-code.zip) run on a CPU with NumPy.
 
 ### GPU Kernels with Triton
 

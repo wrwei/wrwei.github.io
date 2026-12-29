@@ -95,7 +95,7 @@ The new time is 60 plus 20, or 80 ms. The step now runs 1.25 times as fast, assu
 
 </details>
 
-Begin with [Systems for AI](../../ai-systems/index.html), especially [performance measurement](../../ai-systems/module_06_EN.html). Continue to [GPU Kernels with Triton](../../triton/index.html) for a [first kernel](../../triton/module_01_EN.html) and a [full training comparison](../../triton/module_12_EN.html). Separate experiments you can reason through on paper from timing claims that require the target device.
+Begin with [Systems for AI](../../ai-systems/index.html), especially [performance measurement](../../ai-systems/module_06_EN.html). In the [training layout experiment](../../ai-systems/module_08_EN.html#layouts), keep compute speed fixed and see which candidates fit a 40 GB budget. Continue to [GPU Kernels with Triton](../../triton/index.html) for a [first kernel](../../triton/module_01_EN.html) and a [full training comparison](../../triton/module_12_EN.html). Separate experiments you can reason through on paper from timing claims that require the target device.
 
 ## Find a lesson {#lessons}
 
