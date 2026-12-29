@@ -1,0 +1,199 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Who gets the two sketch cards? · Recommender Systems</title>
+  <meta name="description" content="A neighbourhood sketch club offers two drawing ideas each Friday. The log shows three saves of the archway for one member and no save of the ducks. What should the club infer from that blank?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="recommender-systems" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Recommender Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Who gets the two sketch cards?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What do archways and eaves have in common?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Can two numbers describe a sketchbook?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A new member and a card nobody has saved<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Could the club have known that on Friday?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Who had a chance to see the greenhouse?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — choose the Friday sketch feed<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Recommender systems reference sheet</a><a href="glossary_EN.html">Recommender systems glossary</a><a href="mistakes_EN.html">Common mistakes in recommendation</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">Start with the Friday decision</span></a><a href="#matrix"><span class="num">2</span><span class="side-t">What was actually observed?</span></a><a href="#baseline"><span class="num">3</span><span class="side-t">Count people once per card</span></a><a href="#limits"><span class="num">4</span><span class="side-t">Whose tastes are represented?</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Recommender systems reference sheet</a><a href="glossary_EN.html">Recommender systems glossary</a><a href="mistakes_EN.html">Common mistakes in recommendation</a><a href="recommender-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Recommender Systems · From saves to neighbours</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Who gets the two sketch cards?</h1>
+  <p class="module-lead">A neighbourhood sketch club offers two drawing ideas each Friday. The log shows three saves of the archway for one member and no save of the ducks. What should the club infer from that blank?</p><div class="hero-chips"><span class="chip chip-time">40 min</span><span class="chip chip-needs">You need Sets, fractions and Python dictionaries</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Define the user, item and time of a recommendation</li><li>Build a sparse interaction matrix without inventing dislikes</li><li>Implement a popularity baseline with eligibility checks</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Start with the Friday decision</h2></div>
+<p>The fictional Willow Bank Sketch Club posts free cards, each describing one drawing prompt. A member can browse the whole collection, save cards to a personal sketchbook and return to favourites. On Friday the home page has room for two suggestions. There is no typed query. The club wants each member to discover <strong>different, previously unsaved</strong> prompts they might save in the following week. Saving a card and completing a drawing are different outcomes. We have records only for the former.</p>
+<p>Use one ID per member and one per card. The first catalogue has A (archway), B (bell tower), C (canal), D (ducks), E (eaves) and F (ferns). For a request at time <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">t\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8095em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">t</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">I_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> be the cards already released and available, and let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H_u(t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span> contain all distinct cards saved by member <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> <strong>before</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">t\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Eligible cards are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>I</mi><mi>t</mi></msub><mo>∖</mo><msub><mi>H</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">C_u(t)=I_t\setminus H_u(t)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Filter before taking the first two or a previous favourite might waste a slot. If fewer than two survive, leave the unused space empty.</p>
+<span class="section-anchor" id="matrix"></span>
+<div class="section-header"><span class="section-num">2</span><h2>What was actually observed?</h2></div>
+<p>Here are nine members’ histories in the first snapshot. A 1 records <strong>at least one save</strong>. A dash means no save was recorded. A member may never have seen the card, may have disliked it or may have sketched it without saving. The log alone cannot distinguish these cases.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+<th>E</th>
+<th>F</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+<td>–</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>–</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>5</td>
+<td>–</td>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>6</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>7</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>1</td>
+</tr>
+<tr>
+<td>8</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+</tr>
+<tr>
+<td>9</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>An explicit rating would ask for an opinion. A save is <strong>implicit feedback</strong>, an action used as a clue to preference. For counting we encode each dash as zero in a binary interaction matrix <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">R\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The zero describes the recorded action. A model deciding how strongly to trust that zero must make an additional assumption. <a href="https://yifanhu.net/PUB/cf.pdf" target="_blank" rel="noopener">Hu, Koren and Volinsky</a> explain why the evidence in implicit feedback varies in strength.</p>
+<span class="section-anchor" id="baseline"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Count people once per card</h2></div>
+<p>A popularity baseline ranks by distinct savers <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>u</mi></msub><msub><mi>R</mi><mrow><mi>u</mi><mi>i</mi></mrow></msub><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">n_i=\sum_u R_{ui}\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.0017em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> breaking ties by card ID in alphabetical order. Store just the saved IDs in each row instead of materialising every cell. This sparse representation needs one membership entry per observed pair. Keep the full card list separately so a new card with no saves can still appear.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Separate events, saved pairs and candidates</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import Counter
+
+cards = 'ABCDEF'
+events = ['AAA', 'ABE', 'AB', 'AC', 'BC', 'CD', 'CDF', 'CF', 'CF']
+histories = [set(row) for row in events]
+counts = Counter(i for row in histories for i in row)
+
+def popular(history, k=2):
+    eligible = set(cards) - history
+    return ''.join(sorted(eligible, key=lambda i: (-counts[i], i))[:k])
+
+print(sum(map(len, events)), sum(counts.values()))
+print([(i, counts[i]) for i in cards])
+print([popular(row) for row in histories[:3]])
+assert popular(set()) == 'CA'
+assert popular(set('ABCDE')) == 'F'
+assert popular(set(cards)) == ''">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+
+cards = <span class="py-str">'ABCDEF'</span>
+events = [<span class="py-str">'AAA'</span>, <span class="py-str">'ABE'</span>, <span class="py-str">'AB'</span>, <span class="py-str">'AC'</span>, <span class="py-str">'BC'</span>, <span class="py-str">'CD'</span>, <span class="py-str">'CDF'</span>, <span class="py-str">'CF'</span>, <span class="py-str">'CF'</span>]
+histories = [<span class="py-bi">set</span>(row) <span class="py-kw">for</span> row <span class="py-kw">in</span> events]
+counts = <span class="py-fn">Counter</span>(i <span class="py-kw">for</span> row <span class="py-kw">in</span> histories <span class="py-kw">for</span> i <span class="py-kw">in</span> row)
+
+<span class="py-kw">def</span> <span class="py-def">popular</span>(history, k=<span class="py-num">2</span>):
+    eligible = <span class="py-bi">set</span>(cards) - history
+    <span class="py-kw">return</span> <span class="py-str">''</span>.<span class="py-fn">join</span>(<span class="py-bi">sorted</span>(eligible, key=<span class="py-kw">lambda</span> i: (-counts[i], i))[:k])
+
+<span class="py-bi">print</span>(<span class="py-bi">sum</span>(<span class="py-bi">map</span>(len, events)), <span class="py-bi">sum</span>(counts.<span class="py-fn">values</span>()))
+<span class="py-bi">print</span>([(i, counts[i]) <span class="py-kw">for</span> i <span class="py-kw">in</span> cards])
+<span class="py-bi">print</span>([<span class="py-fn">popular</span>(row) <span class="py-kw">for</span> row <span class="py-kw">in</span> histories[:<span class="py-num">3</span>]])
+<span class="py-kw">assert</span> <span class="py-fn">popular</span>(<span class="py-bi">set</span>()) == <span class="py-str">'CA'</span>
+<span class="py-kw">assert</span> <span class="py-fn">popular</span>(<span class="py-bi">set</span>(<span class="py-str">'ABCDE'</span>)) == <span class="py-str">'F'</span>
+<span class="py-kw">assert</span> <span class="py-fn">popular</span>(<span class="py-bi">set</span>(cards)) == <span class="py-str">''</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>21 19
+[('A', 4), ('B', 3), ('C', 6), ('D', 2), ('E', 1), ('F', 3)]
+['CB', 'CF', 'CF']</code></pre></div>
+<p>There are 21 save events and 19 distinct pairs out of 54 possible cells. Repeated A events change no other member’s ranking. Member 1 gets C then B. A would have been second on the unfiltered list. Member 2 already has B as well, so F moves into the second slot.</p>
+</div>
+<span class="section-anchor" id="limits"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Whose tastes are represented?</h2></div>
+<p>This baseline uses the same score for everyone. Members who saved very different cards can still receive identical lists. If the old home page always put C first, C also had more chances to be saved. Retain the baseline for comparison and start recording which cards were displayed and where. In <a href="module_02_EN.html#columns">Module 2</a> the same matrix will give different scores for different histories.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Count the blanks</span></div>
+<p>How many cells have no recorded save? Can we call this the number of disliked cards?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>There are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><mn>6</mn><mo>−</mo><mn>19</mn><mo>=</mo><mn>35</mn></mrow><annotation encoding="application/x-tex">9\times6-19=35</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">19</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">35</span></span></span></span> blanks. They count member–card pairs, and no exposure or opinion is guaranteed for any one of them.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Catch the tie</span></div>
+<p>Which two cards go to member 4? Explain the tie.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Exclude A and C. B and F each have three savers, ahead of D with two and E with one. B wins the alphabetical tie.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Move the filter</span></div>
+<p>For member 4, what happens if the system takes the two most popular cards and only then removes old saves?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>C and A occupy both positions, then both vanish. Filtering first recovers two slots. Taking a longer shortlist helps only if enough eligible cards actually reach it.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>What does a dash guarantee here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The card was seen.</button></li><li><button type="button" class="quiz-opt" data-i="1">No save was recorded for this pair.</button></li><li><button type="button" class="quiz-opt" data-i="2">The prompt was disliked.</button></li></ol><div class="quiz-expl" hidden>The log covers saves only.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which change increases the popularity of A by one?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Member 5 saves A for the first time.</button></li><li><button type="button" class="quiz-opt" data-i="1">Member 1 saves A again.</button></li><li><button type="button" class="quiz-opt" data-i="2">A appears at the top of the page.</button></li></ol><div class="quiz-expl" hidden>Only a new member–card pair increases this count.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Who gets the unfiltered ranking at this snapshot?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Member 1</button></li><li><button type="button" class="quiz-opt" data-i="1">Member 4</button></li><li><button type="button" class="quiz-opt" data-i="2">A new member with no saves</button></li></ol><div class="quiz-expl" hidden>An empty history excludes no candidates.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Recommender Systems</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">What do archways and eaves have in common?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

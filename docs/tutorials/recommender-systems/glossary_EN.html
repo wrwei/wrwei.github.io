@@ -1,0 +1,217 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Recommender systems glossary · Recommender Systems</title>
+  <meta name="description" content="These definitions use the club’s unit of analysis. One member can save the same card several times and still contribute only one observed pair.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="recommender-systems" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Recommender Systems</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who gets the two sketch cards?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What do archways and eaves have in common?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Can two numbers describe a sketchbook?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>A new member and a card nobody has saved<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Could the club have known that on Friday?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Who had a chance to see the greenhouse?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — choose the Friday sketch feed<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Recommender systems reference sheet</a><a href="glossary_EN.html">Recommender systems glossary</a><a href="mistakes_EN.html">Common mistakes in recommendation</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#inputs"><span class="num">1</span><span class="side-t">Records at request time</span></a><a href="#methods"><span class="num">2</span><span class="side-t">Ways to score a card</span></a><a href="#audit"><span class="num">3</span><span class="side-t">Evaluation and exposure</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Recommender systems reference sheet</a><a href="glossary_EN.html">Recommender systems glossary</a><a href="mistakes_EN.html">Common mistakes in recommendation</a><a href="recommender-systems-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Recommender Systems · Reference</div>
+  <h1 class="module-title">Recommender systems glossary</h1>
+  <p class="module-lead">These definitions use the club’s unit of analysis. One member can save the same card several times and still contribute only one observed pair.</p></div>
+  <div class="content"><span class="section-anchor" id="inputs"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Records at request time</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning in the club</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User</td>
+<td>用户</td>
+<td>Member receiving a personalised list</td>
+</tr>
+<tr>
+<td>Item</td>
+<td>物品</td>
+<td>A recommendable sketch card with a stable ID</td>
+</tr>
+<tr>
+<td>Explicit feedback</td>
+<td>显式反馈</td>
+<td>An expressed judgement such as a rating</td>
+</tr>
+<tr>
+<td>Implicit feedback</td>
+<td>隐式反馈</td>
+<td>An action such as saving a card used as evidence of interest</td>
+</tr>
+<tr>
+<td>Interaction matrix</td>
+<td>交互矩阵</td>
+<td>Member rows and card columns with one entry per pair</td>
+</tr>
+<tr>
+<td>Sparsity</td>
+<td>稀疏性</td>
+<td>A small share of possible pairs has recorded interactions</td>
+</tr>
+<tr>
+<td>Eligibility</td>
+<td>候选资格</td>
+<td>Whether a card is released, available and absent from prior saves</td>
+</tr>
+<tr>
+<td>Candidate generation</td>
+<td>候选生成</td>
+<td>Selecting the items a later scorer may rank</td>
+</tr>
+<tr>
+<td>Popularity baseline</td>
+<td>热门基线</td>
+<td>Order cards by the number of distinct members who saved them</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="methods"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Ways to score a card</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning in the club</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collaborative filtering</td>
+<td>协同过滤</td>
+<td>Using patterns of behaviour across members to make suggestions</td>
+</tr>
+<tr>
+<td>Item neighbourhood</td>
+<td>物品近邻</td>
+<td>Other cards with similar interaction columns under a chosen measure</td>
+</tr>
+<tr>
+<td>Cosine similarity</td>
+<td>余弦相似度</td>
+<td>Dot product divided by the product of two nonzero vector lengths</td>
+</tr>
+<tr>
+<td>Matrix factorisation</td>
+<td>矩阵分解</td>
+<td>Learning member and card vectors whose dot products give predicted scores</td>
+</tr>
+<tr>
+<td>Latent factor</td>
+<td>潜在因子</td>
+<td>A learned dimension shared by the two sets of vectors</td>
+</tr>
+<tr>
+<td>Confidence weight</td>
+<td>置信权重</td>
+<td>Multiplier setting a pair’s influence on the fitting error</td>
+</tr>
+<tr>
+<td>Regularisation</td>
+<td>正则化</td>
+<td>Here, a penalty discouraging excessively large vectors</td>
+</tr>
+<tr>
+<td>Cold start</td>
+<td>冷启动</td>
+<td>Insufficient interaction history for a new user or item</td>
+</tr>
+<tr>
+<td>Content-based filtering</td>
+<td>基于内容的过滤</td>
+<td>Matching member interests against the card’s features</td>
+</tr>
+<tr>
+<td>Jaccard similarity</td>
+<td>Jaccard 相似度</td>
+<td>Size of the intersection divided by the size of the nonempty union</td>
+</tr>
+<tr>
+<td>Hybrid recommender</td>
+<td>混合推荐系统</td>
+<td>A system combining signals such as neighbour similarity and tags</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="audit"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Evaluation and exposure</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning in the club</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Temporal leakage</td>
+<td>时间泄漏</td>
+<td>A decision uses information unavailable at the time being replayed</td>
+</tr>
+<tr>
+<td>Recall at K</td>
+<td>前 K 项召回率</td>
+<td>Fraction of eligible target cards recovered in the first K positions</td>
+</tr>
+<tr>
+<td>Macro average</td>
+<td>宏平均</td>
+<td>Average of member scores with equal weight per scored member</td>
+</tr>
+<tr>
+<td>Pooled recall</td>
+<td>汇总召回率</td>
+<td>Total hits divided by the sum of member target counts</td>
+</tr>
+<tr>
+<td>Catalogue coverage</td>
+<td>目录覆盖率</td>
+<td>Fraction of the catalogue shown at least once in a batch of lists</td>
+</tr>
+<tr>
+<td>Exposure bias</td>
+<td>曝光偏差</td>
+<td>Differences in what members could see distort observed behaviour as evidence of preference</td>
+</tr>
+<tr>
+<td>Logging policy</td>
+<td>日志策略</td>
+<td>Assignment rule that produced the observed displays</td>
+</tr>
+<tr>
+<td>Target policy</td>
+<td>目标策略</td>
+<td>Alternative assignment rule being evaluated</td>
+</tr>
+<tr>
+<td>Propensity</td>
+<td>倾向得分</td>
+<td>Probability of a display action given the logged context</td>
+</tr>
+<tr>
+<td>Support</td>
+<td>支持条件</td>
+<td>Every action the target might take was possible for the logger in that context</td>
+</tr>
+<tr>
+<td>Importance weight</td>
+<td>重要性权重</td>
+<td>Target action probability divided by the logging probability</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Recommender Systems</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

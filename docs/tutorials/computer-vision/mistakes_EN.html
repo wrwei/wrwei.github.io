@@ -1,0 +1,37 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Where a computer vision pipeline can go wrong · Computer Vision</title>
+  <meta name="description" content="Locate the first stage where a known example changes unexpectedly. Keep the inputs and outputs of that stage as a regression test.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-vision" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Vision</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Where is the tile in this photograph?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What disappears in a thumbnail?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Which pixels are glass?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many pieces does the mask contain?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Find repeated tiles with a sliding window<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Two boxes, two tiles, one missed detection<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — can the workshop trust the count?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Computer vision reference sheet</a><a href="glossary_EN.html">Computer vision glossary</a><a href="mistakes_EN.html">Where a computer vision pipeline can go wrong</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#image"><span class="num">1</span><span class="side-t">The pixels are in the wrong place</span></a><a href="#masks"><span class="num">2</span><span class="side-t">The regions look plausible</span></a><a href="#objects"><span class="num">3</span><span class="side-t">The count looks right</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Computer vision reference sheet</a><a href="glossary_EN.html">Computer vision glossary</a><a href="mistakes_EN.html">Where a computer vision pipeline can go wrong</a><a href="computer-vision-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Vision · Reference</div>
+  <h1 class="module-title">Where a computer vision pipeline can go wrong</h1>
+  <p class="module-lead">Locate the first stage where a known example changes unexpectedly. Keep the inputs and outputs of that stage as a regression test.</p></div>
+  <div class="content"><span class="section-anchor" id="image"></span>
+<div class="section-header"><span class="section-num">1</span><h2>The pixels are in the wrong place</h2></div>
+<p><strong>The crop has the right shape but contains only background.</strong> Repeat the <a href="module_01_EN.html#crop">two-column offset test</a>. Read the array by row first, then translate both horizontal boundaries back to the full image. Test on a nonsquare image so swapping row and column becomes easier to notice.</p>
+<p><strong>The box is one pixel too small.</strong> Test a single foreground pixel. Its box must have width and height one. Under the half-open convention the maximum included index plus one gives the excluded boundary.</p>
+<p><strong>The preview changes when the camera moves slightly.</strong> Run the <a href="module_02_EN.html#sample">alternating stripe experiment</a> from both sampling offsets. Compare a filtered thumbnail and the original grid. A preview that looks stable can still have lost a thin feature needed for counting.</p>
+<span class="section-anchor" id="masks"></span>
+<div class="section-header"><span class="section-num">2</span><h2>The regions look plausible</h2></div>
+<p><strong>A slightly different threshold loses an entire tile.</strong> In the <a href="module_03_EN.html#scene">work mat</a>, the shaded square equals the cutoff of 6 in all four cells. Check equality and the intensity scale before adjusting the detector.</p>
+<p><strong>Pixel IoU is one but two tiles share a label.</strong> Toggle corner neighbours in the <a href="module_04_EN.html#experiment">mask experiment</a> and inspect the step from B to C. Component labels depend on paths. A higher minimum area cannot break a path inside a retained component.</p>
+<span class="section-anchor" id="objects"></span>
+<div class="section-header"><span class="section-num">3</span><h2>The count looks right</h2></div>
+<p><strong>Two proposals survive for one piece.</strong> Print their costs and overlaps in <a href="module_05_EN.html#suppress">the sliding-window lab</a>. Rank low costs first. Exactly one third of overlap survives a suppression rule that removes only overlaps greater than one third. A change in tie order can also change the retained set.</p>
+<p><strong>A duplicate earns a second hit.</strong> In the <a href="module_06_EN.html#order">matching experiment</a>, list unused references after each match. A box can have perfect overlap with an already claimed reference and still be a false positive. Reset the available references between images.</p>
+<p><strong>Six entries for six tiles pass inspection.</strong> Reconstruct the <a href="module_07_EN.html#audit">three test rows</a>. Check matched locations and separate false positives from misses. After changing a rule in response to these errors, label the old trial as development evidence and gather fresh trays for the next independent comparison.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Computer Vision</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -56,7 +56,22 @@ The delayed return is 3.6 or 2 respectively. Waiting wins in the first case and 
 
 If actions and their effects are given, start with [Search and Planning](../../ai-search/index.html) and try to construct a valid sequence before optimising it. Use [Reinforcement Learning](../../rl/index.html) for [value functions](../../rl/module_02_EN.html) and [planning with a model](../../rl/module_11_EN.html). In [AI Agents](../../agent/index.html), trace a [tool call](../../agent/module_06_EN.html) through to its result, then design an [evaluation](../../agent/module_14_EN.html) that can detect a plausible but incorrect answer.
 
-## 4. What did the language model learn? {#train}
+## 4. When do two tiles become one? {#applications}
+
+A camera sees two bright pixels touching at a corner on an otherwise dark mat. A maker says “red red” and the speech recogniser produces the path `R_R`, where the underscore stands for a blank. How many regions will the camera software find? How many words should the decoder write?
+
+<details class="rw-path-check" markdown="1">
+<summary>Follow each rule in order</summary>
+
+Keep even single-pixel regions. If a step can cross only a shared edge, there are two regions. Allow diagonal steps and there is one. Neither count proves how many physical pieces are on the mat. The speech decoder first merges runs of the same symbol and then removes blanks. The blank keeps the two copies of R separate, so the result is two words. Removing blanks first would lose a word.
+
+</details>
+
+Start with [Computer Vision](../../computer-vision/index.html). Switch the neighbourhood in the [mask experiment](../../computer-vision/module_04_EN.html#experiment) and check the [object count](../../computer-vision/module_07_EN.html#handover). In [Speech Recognition](../../speech-recognition/index.html), try a [different probability of blank](../../speech-recognition/module_05_EN.html#mass) and measure [word errors](../../speech-recognition/module_07_EN.html#edits).
+
+For written text, use [Natural Language Processing](../../natural-language-processing/index.html) to trace a place name through [segmentation](../../natural-language-processing/module_02_EN.html#boundaries) and [sequence tagging](../../natural-language-processing/module_05_EN.html#trace). If the input is a history of choices, try [Recommender Systems](../../recommender-systems/index.html). Decide how a [new sketch card](../../recommender-systems/module_04_EN.html#experiment) could reach a reader before anyone has saved it.
+
+## 5. What did the language model learn? {#train}
 
 The test set contains 100 book descriptions. Twelve are also in the training data. The model answers a question correctly for each of the twelve and for 66 other descriptions. Which score would you report?
 
@@ -69,7 +84,7 @@ Report 78 out of 100 overall and 66 out of 88, or 75%, after removing the known 
 
 Use [Foundation Models and Pre-training](../../llm/index.html) to study [contamination](../../llm/module_08_EN.html) and [base-model evaluation](../../llm/module_13_EN.html). In [Pretraining in Practice](../../pretrain/index.html), start with a [single machine](../../pretrain/module_02_EN.html). Check that the same evaluation can be repeated before tackling the [124M model project](../../pretrain/module_12_EN.html).
 
-## 5. Will a faster kernel help? {#systems}
+## 6. Will a faster kernel help? {#systems}
 
 A training step takes 100 ms. One operation takes 40 ms, and the rest runs in sequence. A new kernel halves the operation’s time. What speed-up should you expect for the full step?
 
@@ -244,6 +259,58 @@ Open a course below to jump to any module. The course home pages explain prerequ
 13. [Safety & Guardrails](../../agent/module_13_EN.html)
 14. [Testing & Evaluation](../../agent/module_14_EN.html)
 15. [Deployment & Best Practices](../../agent/module_15_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Computer Vision</summary>
+
+1. [Where is the tile in this photograph?](../../computer-vision/module_01_EN.html)
+2. [What disappears in a thumbnail?](../../computer-vision/module_02_EN.html)
+3. [Which pixels are glass?](../../computer-vision/module_03_EN.html)
+4. [How many pieces does the mask contain?](../../computer-vision/module_04_EN.html)
+5. [Find repeated tiles with a sliding window](../../computer-vision/module_05_EN.html)
+6. [Two boxes, two tiles, one missed detection](../../computer-vision/module_06_EN.html)
+7. [Project — can the workshop trust the count?](../../computer-vision/module_07_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Speech Recognition</summary>
+
+1. [How many chances to hear a word?](../../speech-recognition/module_01_EN.html)
+2. [Same energy, different sounds](../../speech-recognition/module_02_EN.html)
+3. [Align a slow word with a fast one](../../speech-recognition/module_03_EN.html)
+4. [Which hidden path explains the frames?](../../speech-recognition/module_04_EN.html)
+5. [When does red mean red twice?](../../speech-recognition/module_05_EN.html)
+6. [Decode before the transcript is known](../../speech-recognition/module_06_EN.html)
+7. [Project — protect the repeated tiles](../../speech-recognition/module_07_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Natural Language Processing</summary>
+
+1. [What exactly should the garden desk highlight?](../../natural-language-processing/module_01_EN.html)
+2. [Which word boundaries let us mark the name?](../../natural-language-processing/module_02_EN.html)
+3. [Does the visitor want a map or opening times?](../../natural-language-processing/module_03_EN.html)
+4. [Turn place names into a sequence of labels](../../natural-language-processing/module_04_EN.html)
+5. [Find the best legal name sequence](../../natural-language-processing/module_05_EN.html)
+6. [Which mistakes disappear in an average?](../../natural-language-processing/module_06_EN.html)
+7. [Project — should the desk hide a place name?](../../natural-language-processing/module_07_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Recommender Systems</summary>
+
+1. [Who gets the two sketch cards?](../../recommender-systems/module_01_EN.html)
+2. [What do archways and eaves have in common?](../../recommender-systems/module_02_EN.html)
+3. [Can two numbers describe a sketchbook?](../../recommender-systems/module_03_EN.html)
+4. [A new member and a card nobody has saved](../../recommender-systems/module_04_EN.html)
+5. [Could the club have known that on Friday?](../../recommender-systems/module_05_EN.html)
+6. [Who had a chance to see the greenhouse?](../../recommender-systems/module_06_EN.html)
+7. [Project — choose the Friday sketch feed](../../recommender-systems/module_07_EN.html)
 
 </details>
 

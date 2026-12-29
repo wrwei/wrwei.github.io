@@ -81,6 +81,32 @@ template: formal-methods-zh.html
 
 构建能调用工具、检索信息、跟踪先前工作的智能体。学习如何通过 MCP 连接服务、协调多个智能体、评估行为并部署应用。
 
+## 人工智能应用
+
+### 计算机视觉
+
+**7 个模块** · [English](../../computer-vision/index.html) · [中文](../../computer-vision/index_ZH.html)
+
+三张托盘照片中共有六块拼片。检测出六个框，为什么还会漏掉两块？从坐标和掩膜入手，追踪连通分量与匹配规则。
+
+### 语音识别
+
+**7 个模块** · [English](../../speech-recognition/index.html) · [中文](../../speech-recognition/index_ZH.html)
+
+记录拼贴画作者口述的颜色。追踪重复词在声学特征、时间对齐与解码中的表现，再决定哪一行需要复核。
+
+### 自然语言处理
+
+**7 个模块** · [English](../../natural-language-processing/index.html) · [中文](../../natural-language-processing/index_ZH.html)
+
+帮助植物园回答中英文问题。跟踪文本规范化前后的地名位置，训练意图分类器，解码出合法的标签序列。
+
+### 推荐系统
+
+**7 个模块** · [English](../../recommender-systems/index.html) · [中文](../../recommender-systems/index_ZH.html)
+
+为速写社挑选两张创作提示卡。比较近邻方法与学习得到的向量，给新卡展示机会，再检查过去的曝光如何影响日志中的记录。
+
 ## 语言模型与训练
 
 ### 基础模型与预训练

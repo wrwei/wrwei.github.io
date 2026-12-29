@@ -60,7 +60,22 @@ template: formal-methods-zh.html
 
 若动作和效果已经给定，可先学[搜索与规划](../../../ai-search/index_ZH.html)，先构造可行序列再优化。在[强化学习](../../../rl/index_ZH.html)中学习[价值函数](../../../rl/module_02_ZH.html)与[基于模型的规划](../../../rl/module_11_ZH.html)。在[构建 AI 智能体](../../../agent/index_ZH.html)中跟踪一次[工具调用](../../../agent/module_06_ZH.html)直到取得结果，再设计能识别貌似合理的错误回答的[评估](../../../agent/module_14_ZH.html)。
 
-## 4. 语言模型学到了什么？ {#train}
+## 4. 两块拼片什么时候会变成一块？ {#applications}
+
+在一张暗色垫子的照片中，只有两个亮像素，且只在角上相接。作者念出“red red”，语音识别器给出的路径是 `R_R`，下划线代表空白符。图像程序会找到几个区域？解码器应写下几个词？
+
+<details class="rw-path-check" markdown="1">
+<summary>按顺序应用两套规则</summary>
+
+连单像素区域也保留。若每步只能跨过共用的边，就有两个区域。若允许沿对角线移动，就只有一个。两个结果都不能证明垫子上实际有几块拼片。语音解码器先合并连续出现的相同符号，再删去空白符。空白符隔开了两个 R，最终得到两个词。如果先删空白符，就会漏掉一个词。
+
+</details>
+
+先学[计算机视觉](../../../computer-vision/index_ZH.html)，在[掩膜实验](../../../computer-vision/module_04_ZH.html#experiment)里切换邻域规则，再核对[物体计数](../../../computer-vision/module_07_ZH.html#handover)。在[语音识别](../../../speech-recognition/index_ZH.html)中，试着[改变空白符概率](../../../speech-recognition/module_05_ZH.html#mass)，然后测量[词错误率](../../../speech-recognition/module_07_ZH.html#edits)。
+
+处理书面文本时，用[自然语言处理](../../../natural-language-processing/index_ZH.html)中的[分词](../../../natural-language-processing/module_02_ZH.html#boundaries)和[序列标注](../../../natural-language-processing/module_05_ZH.html#trace)追踪一个地名。若输入是一串历次选择，可试试[推荐系统](../../../recommender-systems/index_ZH.html)，想想在还没有人收藏时，怎样让读者看到[新速写卡](../../../recommender-systems/module_04_ZH.html#experiment)。
+
+## 5. 语言模型学到了什么？ {#train}
 
 测试集含 100 条图书简介，其中 12 条也出现在训练数据中。针对每条简介有一个问题，模型答对了这 12 题及其他 66 题。你会报告哪个分数？
 
@@ -73,7 +88,7 @@ template: formal-methods-zh.html
 
 借助[基础模型与预训练](../../../llm/index_ZH.html)学习[数据污染](../../../llm/module_08_ZH.html)和[基础模型评估](../../../llm/module_13_ZH.html)。学习[预训练实战](../../../pretrain/index_ZH.html)时先从[单机数据处理](../../../pretrain/module_02_ZH.html)开始。确认能够复现评估结果后再挑战 [1.24 亿参数模型项目](../../../pretrain/module_12_ZH.html)。
 
-## 5. 加速核函数有什么用？ {#systems}
+## 6. 加速核函数有什么用？ {#systems}
 
 一个训练步耗时 100 毫秒。其中一个操作占 40 毫秒，其余工作与它串行执行。新核函数使该操作耗时减半。整个训练步预计能加速多少？
 
@@ -248,6 +263,58 @@ template: formal-methods-zh.html
 13. [安全与护栏](../../../agent/module_13_ZH.html)
 14. [测试与评估](../../../agent/module_14_ZH.html)
 15. [部署与最佳实践](../../../agent/module_15_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>计算机视觉</summary>
+
+1. [照片中的拼片在哪里？](../../../computer-vision/module_01_ZH.html)
+2. [缩略图里消失了什么？](../../../computer-vision/module_02_ZH.html)
+3. [哪些像素属于玻璃拼片？](../../../computer-vision/module_03_ZH.html)
+4. [一张掩膜里有几块拼片？](../../../computer-vision/module_04_ZH.html)
+5. [用滑动窗口寻找重复拼片](../../../computer-vision/module_05_ZH.html)
+6. [两个框、两块拼片，为什么还有漏检？](../../../computer-vision/module_06_ZH.html)
+7. [项目——工坊能相信清点结果吗？](../../../computer-vision/module_07_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>语音识别</summary>
+
+1. [听一个词时能取到多少帧？](../../../speech-recognition/module_01_ZH.html)
+2. [能量相同，声音有别](../../../speech-recognition/module_02_ZH.html)
+3. [对齐语速不同的同一个词](../../../speech-recognition/module_03_ZH.html)
+4. [哪条隐藏路径能解释这些帧？](../../../speech-recognition/module_04_ZH.html)
+5. [什么时候红色要记两次？](../../../speech-recognition/module_05_ZH.html)
+6. [在转写未知时解码](../../../speech-recognition/module_06_ZH.html)
+7. [项目——保住重复的瓷片](../../../speech-recognition/module_07_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>自然语言处理</summary>
+
+1. [植物园服务台该标出哪几个字？](../../../natural-language-processing/module_01_ZH.html)
+2. [怎样分词才能标出地名？](../../../natural-language-processing/module_02_ZH.html)
+3. [游客想看地图还是开放时间？](../../../natural-language-processing/module_03_ZH.html)
+4. [把地名写成标签序列](../../../natural-language-processing/module_04_ZH.html)
+5. [寻找最优的合法地名标签序列](../../../natural-language-processing/module_05_ZH.html)
+6. [平均分掩盖了哪些错误？](../../../natural-language-processing/module_06_ZH.html)
+7. [项目：服务台要不要遮住地名？](../../../natural-language-processing/module_07_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>推荐系统</summary>
+
+1. [给每位成员推荐哪两张速写卡？](../../../recommender-systems/module_01_ZH.html)
+2. [拱门和屋檐有什么共同点？](../../../recommender-systems/module_02_ZH.html)
+3. [两个数能描述一本速写本吗？](../../../recommender-systems/module_03_ZH.html)
+4. [新成员与零收藏的新卡片](../../../recommender-systems/module_04_ZH.html)
+5. [周五当时能知道这件事吗？](../../../recommender-systems/module_05_ZH.html)
+6. [谁有机会看见温室卡？](../../../recommender-systems/module_06_ZH.html)
+7. [综合项目：为周五首页选择推荐方案](../../../recommender-systems/module_07_ZH.html)
 
 </details>
 

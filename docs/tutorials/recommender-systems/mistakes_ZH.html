@@ -1,0 +1,39 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>推荐系统常见错误 · 推荐系统</title>
+  <meta name="description" content="保留第一个出错的成员编号、目录版本和有序名单。用这些小测试定位究竟是哪个阶段改变了决定。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="recommender-systems" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">推荐系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>给每位成员推荐哪两张速写卡？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>拱门和屋檐有什么共同点？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>两个数能描述一本速写本吗？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>新成员与零收藏的新卡片<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>周五当时能知道这件事吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>谁有机会看见温室卡？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目：为周五首页选择推荐方案<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">推荐系统速查表</a><a href="glossary_ZH.html">推荐系统术语表</a><a href="mistakes_ZH.html">推荐系统常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#log"><span class="num">1</span><span class="side-t">输入被误读了</span></a><a href="#score"><span class="num">2</span><span class="side-t">排序不合常理</span></a><a href="#evaluation"><span class="num">3</span><span class="side-t">换一份报告，胜者也变了</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">推荐系统速查表</a><a href="glossary_ZH.html">推荐系统术语表</a><a href="mistakes_ZH.html">推荐系统常见错误</a><a href="recommender-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">推荐系统 · 参考</div>
+  <h1 class="module-title">推荐系统常见错误</h1>
+  <p class="module-lead">保留第一个出错的成员编号、目录版本和有序名单。用这些小测试定位究竟是哪个阶段改变了决定。</p></div>
+  <div class="content"><span class="section-anchor" id="log"></span>
+<div class="section-header"><span class="section-num">1</span><h2>输入被误读了</h2></div>
+<p><strong>拱门有六位收藏者。</strong> 回放成员 1 的<a href="module_01_ZH.html#baseline">三次 A 收藏</a>。按收藏人数计热度时只计一次。先按时间切分，再按成员和卡片去重。若要用重复次数确定置信权重，可另存原始事件。</p>
+<p><strong>野鸭收到了差评。</strong> 先找实际评分事件。<a href="module_01_ZH.html#matrix">收藏表的空白</a>可能只是因为没有展示。要分清拟合时的目标值、置信权重和成员确实表达的意见。</p>
+<p><strong>还有四个备选项却收到空名单。</strong> 给成员 4 重新排一次，先过滤，再截取前两名。最热门的两张卡已经在这位成员的速写本里了。</p>
+<span class="section-anchor" id="score"></span>
+<div class="section-header"><span class="section-num">2</span><h2>排序不合常理</h2></div>
+<p><strong>屋檐看似是证据充足的近邻。</strong> 在<a href="module_02_ZH.html#columns">余弦分数</a>旁列出共同收藏人数。E 和 A 仅有一名共同收藏者。设置最低人数门槛可能消除这条联系，也可能排除全部小众题材。</p>
+<p><strong>因子模型一开始就学不动了。</strong> 测试<a href="module_03_ZH.html#update">一次更新</a>。两个零向量仍会是零向量。用文中的非零例子，q 的第一维应变为 0.2。若得到 0.198，可能是过早覆盖了 p。</p>
+<p><strong>内容权重已经拉满，新卡仍然落选。</strong> 检查<a href="module_04_ZH.html#candidates">初选名单</a>。若第一阶段只用近邻，在查阅标签之前 G 就被删了。分别对照已发布目录、初选名单和最终两个位置。</p>
+<span class="section-anchor" id="evaluation"></span>
+<div class="section-header"><span class="section-num">3</span><h2>换一份报告，胜者也变了</h2></div>
+<p><strong>离线成绩好得出奇。</strong> 核查所有成员的时间戳，包括用于统计公共热度与相似度的事件。重建<a href="module_05_ZH.html#clock">全局快照</a>，确认在相应日期确实可以推荐温室卡。</p>
+<p><strong>按初选名单算出满分，却漏掉了卡片。</strong> 虽然初选名单没有 D，仍要把它放回<a href="module_05_ZH.html#ceiling">成员 m 的目标集合</a>。报告初选名单可达的命中上限，再按完整目标报告实际结果。</p>
+<p><strong>一次收藏就证明新卡更好。</strong> 检查<a href="module_06_ZH.html#trial">展示权重</a>。只展示温室卡的策略只有两次访问带有非零权重。先核对旧展示机制能否产生要评估的动作。一个位置的记录无法还原两张卡同时展示的名单。</p>
+<p><strong>两个策略同分，受益人群就一样。</strong> 对照<a href="module_07_ZH.html#decision">项目的成员分组</a>和两种召回率定义。有两个目标的成员对汇总分母的贡献是只有一个目标的成员的两倍。没有目标的成员仍要计入覆盖率核查。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">推荐系统</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

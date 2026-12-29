@@ -1,0 +1,150 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>怎样分词才能标出地名？ · 自然语言处理</title>
+  <meta name="description" content="一条短消息问茶园的入口在哪。词典一开始就认出一个较长的词。若直接选它，反而无法按要求标出地名。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="natural-language-processing" data-lessons="7" data-lesson="2">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">自然语言处理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 2 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>植物园服务台该标出哪几个字？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html" class="active"><span class="dd-n">2</span>怎样分词才能标出地名？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>游客想看地图还是开放时间？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>把地名写成标签序列<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>寻找最优的合法地名标签序列<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>平均分掩盖了哪些错误？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：服务台要不要遮住地名？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">自然语言处理速查表</a><a href="glossary_ZH.html">自然语言处理术语表</a><a href="mistakes_ZH.html">自然语言处理中的常见错误</a></div></div><a class="lang-switch" href="module_02_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#policy"><span class="num">1</span><span class="side-t">哪些词属于地名？</span></a><a href="#paths"><span class="num">2</span><span class="side-t">列出可选路径</span></a><a href="#prefix"><span class="num">3</span><span class="side-t">复用前缀的最优解</span></a><a href="#boundaries"><span class="num">4</span><span class="side-t">分开检查两种性质</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">自然语言处理速查表</a><a href="glossary_ZH.html">自然语言处理术语表</a><a href="mistakes_ZH.html">自然语言处理中的常见错误</a><a href="natural-language-processing-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">自然语言处理 · 文本与边界</div>
+  <h1 class="module-title"><span class="title-n">模块 2</span>怎样分词才能标出地名？</h1>
+  <p class="module-lead">一条短消息问茶园的入口在哪。词典一开始就认出一个较长的词。若直接选它，反而无法按要求标出地名。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 1 的半开区间与 Python 字典</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把分词方案与书面的标注规则联系起来</li><li>用动态规划求总代价最小的分词方案</li><li>区分分词缺失边界和后续标注错误</li></ul></section>
+  <div class="content"><span class="section-anchor" id="policy"></span>
+<div class="section-header"><span class="section-num">1</span><h2>哪些词属于地名？</h2></div>
+<p>植物园要标出登记过的地名。游客写下 <code>茶园门口在哪</code>，英文大意是“Where is the Tea Garden entrance?” 其中 <code>茶园</code> 是登记的名称，<code>门口</code> 是普通描述。应标出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">[0,2)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>英文问句中的 <code>entrance</code> 也不计入地名。把这些决定写下来，第二位标注员才有章可循。</p>
+<p>这里的<strong>词元</strong>是系统能赋予一个标签的连续片段。若切出 <code>Tea</code> 和 <code>Garden</code> 两个词元，一个地名可以跨越两者。若系统只给整个词元打标签，就不能在词元中间结束地名。按空格切分，整条中文问题只得到一个词元，需要另想办法。<a href="https://aclanthology.org/I05-3017/" target="_blank" rel="noopener">中文分词评测</a>说明了比较不同方法时为何要指明分词标准。</p>
+<span class="section-anchor" id="paths"></span>
+<div class="section-header"><span class="section-num">2</span><h2>列出可选路径</h2></div>
+<p>通用词典除了收录牌子上的地名，还收录了复合词 <code>茶园门</code>。本练习手工指定以下代价，越小越好。每个位置还可退回到单个码点，代价为四。每条路径都必须完整覆盖字符串，不能留下空隙或重叠。这些代价用来说明解码方法，没有概率含义。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>词元</th>
+<th>区间</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>茶园</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[0,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span></td>
+<td>2</td>
+</tr>
+<tr>
+<td>茶园门</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[0,3)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span></td>
+<td>1</td>
+</tr>
+<tr>
+<td>门口</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[2,4)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mclose">)</span></span></span></span></td>
+<td>1</td>
+</tr>
+<tr>
+<td>在哪</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>4</mn><mo separator="true">,</mo><mn>6</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[4,6)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6</span><span class="mclose">)</span></span></span></span></td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>最长匹配</strong>先取 <code>茶园门</code>，接下来只剩单个 <code>口</code>，最后取 <code>在哪</code>，总代价 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1+4+1=6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>位置 2 的地名边界消失了。若先取 <code>茶园</code>，下一步就能把 <code>门口</code> 两个字一起取走，总代价 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2+1+1=4\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>要证明它确实最优，还得考虑所有退回单字的路径。</p>
+<span class="section-anchor" id="prefix"></span>
+<div class="section-header"><span class="section-num">3</span><h2>复用前缀的最优解</h2></div>
+<p>在 0 到 6 的每个边界上画一个节点。每个候选词元都是一条有向边，从起点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 指向终点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">j\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">D[j]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose">]</span></span></span></span> 表示到达 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> 的最小代价，初始 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false">[</mo><mn>0</mn><mo stretchy="false">]</mo><mo>=</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">D[0]=0\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mopen">[</span><span class="mord">0</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>对每个在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> 结束的词元，考虑 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo>+</mo><mi>c</mi><mo stretchy="false">(</mo><mi>i</mi><mo separator="true">,</mo><mi>j</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">D[i]+c(i,j)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mopen">(</span><span class="mord mathnormal">i</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 是该词元的代价。取最小值并记录对应的前驱。若代价相同，取编号较小的前驱。</p>
+<p>这样做有效，是因为每条非空路径都有最后一条边。固定这条边，把前面的路径换成更便宜的路径，不会改变这条边的代价。如果词元代价还取决于前一个词，就必须在边界编号以外记录更多信息。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">还原词元与原文偏移量</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="text = &quot;茶园门口在哪&quot;
+cost = {&quot;茶园&quot;: 2, &quot;茶园门&quot;: 1, &quot;门口&quot;: 1, &quot;在哪&quot;: 1}
+width = max(map(len, cost))
+best, prev = [0], [None]
+for j in range(1, len(text)+1):
+    options = [(best[j-1]+4, j-1)]
+    for i in range(max(0, j-width), j):
+        token = text[i:j]
+        if token in cost:
+            options.append((best[i]+cost[token], i))
+    value, start = min(options)
+    best.append(value)
+    prev.append(start)
+
+tokens = []
+j = len(text)
+while j:
+    i = prev[j]
+    tokens.append((text[i:j], i, j))
+    j = i
+tokens.reverse()
+print(best)
+print(tokens)
+assert &quot;&quot;.join(t for t, i, j in tokens) == text
+assert best[-1] == 4 and tokens[0][1:] == (0, 2)">复制</button></div><pre class="pycode-body"><code>text = <span class="py-str">&quot;茶园门口在哪&quot;</span>
+cost = {<span class="py-str">&quot;茶园&quot;</span>: <span class="py-num">2</span>, <span class="py-str">&quot;茶园门&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;门口&quot;</span>: <span class="py-num">1</span>, <span class="py-str">&quot;在哪&quot;</span>: <span class="py-num">1</span>}
+width = <span class="py-bi">max</span>(<span class="py-bi">map</span>(len, cost))
+best, prev = [<span class="py-num">0</span>], [<span class="py-kw">None</span>]
+<span class="py-kw">for</span> j <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-bi">len</span>(text)+<span class="py-num">1</span>):
+    options = [(best[j-<span class="py-num">1</span>]+<span class="py-num">4</span>, j-<span class="py-num">1</span>)]
+    <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">max</span>(<span class="py-num">0</span>, j-width), j):
+        token = text[i:j]
+        <span class="py-kw">if</span> token <span class="py-kw">in</span> cost:
+            options.<span class="py-fn">append</span>((best[i]+cost[token], i))
+    value, start = <span class="py-bi">min</span>(options)
+    best.<span class="py-fn">append</span>(value)
+    prev.<span class="py-fn">append</span>(start)
+
+tokens = []
+j = <span class="py-bi">len</span>(text)
+<span class="py-kw">while</span> j:
+    i = prev[j]
+    tokens.<span class="py-fn">append</span>((text[i:j], i, j))
+    j = i
+tokens.<span class="py-fn">reverse</span>()
+<span class="py-bi">print</span>(best)
+<span class="py-bi">print</span>(tokens)
+<span class="py-kw">assert</span> <span class="py-str">&quot;&quot;</span>.<span class="py-fn">join</span>(t <span class="py-kw">for</span> t, i, j <span class="py-kw">in</span> tokens) == text
+<span class="py-kw">assert</span> best[-<span class="py-num">1</span>] == <span class="py-num">4</span> <span class="py-kw">and</span> tokens[<span class="py-num">0</span>][<span class="py-num">1</span>:] == (<span class="py-num">0</span>, <span class="py-num">2</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[0, 4, 2, 1, 3, 7, 4]
+[('茶园', 0, 2), ('门口', 2, 4), ('在哪', 4, 6)]</code></pre></div>
+<p>算到位置四时，比较 <code>best[2]</code> 加一和 <code>best[3]</code> 加四。此前较贵的前缀反而胜出。从六向后依次经过 4、2 和 0。随着前缀变长，最小代价可能下降，因为新的低价词元可以跨过原来的终点。</p>
+</div>
+<span class="section-anchor" id="boundaries"></span>
+<div class="section-header"><span class="section-num">4</span><h2>分开检查两种性质</h2></div>
+<p>把 2 和 4 作为本句的参考内部边界。最长匹配提出 3 和 4，两个切点中只有一个吻合。另做一项检查，看目标地名的两个端点是否都可用。逐字切分虽然多出了切点，也能通过第二项检查。后面还要衡量标注器能否真正选中这个地名。若想比较目标不同的分词方法，可读<a href="../llm/module_03_ZH.html">子词切分</a>。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-2-1"><div class="ex-label"><span class="ex-num">练习 2.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">核对一个前缀</span></div>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false">[</mo><mn>4</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">D[4]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mopen">[</span><span class="mord">4</span><span class="mclose">]</span></span></span></span> 是多少？最优路径中位置 4 的前驱是哪里？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>最后一条边有两种选择，分别得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2+1=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1+4=5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>最小代价是三，经由位置 2。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-2"><div class="ex-label"><span class="ex-num">练习 2.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">改变词典代价</span></div>
+<p>把 <code>茶园</code> 的代价从 2 提到 4。按规定的平局规则，哪种切分胜出？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>到边界 4 的两种方案代价都是五。较小的前驱是 2，因此仍保留完整地名。总代价变为六。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-2-3"><div class="ex-label"><span class="ex-num">练习 2.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">评价逐字切分</span></div>
+<p>给六个码点各分一个词元。提出的内部边界中有多少正确？找回了多少参考边界？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>提出五个切点，参考切点有两个且都找到了，所以查准率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">2/5\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>查全率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2/2\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>用前两个词元仍可标出地名。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>最长匹配路径上哪一步单独就花了四点？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">词间必须留空格</button></li><li><button type="button" class="quiz-opt" data-i="1">最后的双字疑问词</button></li><li><button type="button" class="quiz-opt" data-i="2">首次选择后剩下的单字</button></li></ol><div class="quiz-expl" hidden>从第四个字起没有可用的更长词典项。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>计算完分数后，保留什么就能还原路径？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有最终代价</button></li><li><button type="button" class="quiz-opt" data-i="1">每个边界选中的前驱和原文</button></li><li><button type="button" class="quiz-opt" data-i="2">无序的词元类型集合</button></li></ol><div class="quiz-expl" hidden>从末尾回溯到零，再反转顺序。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>哪种切分使整词元标注无法表示所需地名？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">茶园门 / 口 / 在哪</button></li><li><button type="button" class="quiz-opt" data-i="1">茶园 / 门口 / 在哪</button></li><li><button type="button" class="quiz-opt" data-i="2">茶 / 园 / 门口 / 在哪</button></li></ol><div class="quiz-expl" hidden>有问题的切分中，第一个词元超出了登记地名的终点。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="2"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_01_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">植物园服务台该标出哪几个字？</span></a>
+  <a class="mnav next" href="module_03_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">游客想看地图还是开放时间？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

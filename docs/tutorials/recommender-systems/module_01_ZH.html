@@ -1,0 +1,199 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>给每位成员推荐哪两张速写卡？ · 推荐系统</title>
+  <meta name="description" content="社区速写社每周五推荐两个写生题材。日志中，一位成员有三次收藏拱门的记录，却没有收藏野鸭的记录。面对这处空白，社团能推断出什么？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="recommender-systems" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">推荐系统</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>给每位成员推荐哪两张速写卡？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>拱门和屋檐有什么共同点？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>两个数能描述一本速写本吗？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>新成员与零收藏的新卡片<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>周五当时能知道这件事吗？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>谁有机会看见温室卡？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目：为周五首页选择推荐方案<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">推荐系统速查表</a><a href="glossary_ZH.html">推荐系统术语表</a><a href="mistakes_ZH.html">推荐系统常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#brief"><span class="num">1</span><span class="side-t">从周五的决定入手</span></a><a href="#matrix"><span class="num">2</span><span class="side-t">实际观察到了什么？</span></a><a href="#baseline"><span class="num">3</span><span class="side-t">每张卡片按人数计数</span></a><a href="#limits"><span class="num">4</span><span class="side-t">排序反映谁的喜好？</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">推荐系统速查表</a><a href="glossary_ZH.html">推荐系统术语表</a><a href="mistakes_ZH.html">推荐系统常见错误</a><a href="recommender-systems-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">推荐系统 · 从收藏记录到近邻</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>给每位成员推荐哪两张速写卡？</h1>
+  <p class="module-lead">社区速写社每周五推荐两个写生题材。日志中，一位成员有三次收藏拱门的记录，却没有收藏野鸭的记录。面对这处空白，社团能推断出什么？</p><div class="hero-chips"><span class="chip chip-time">40 分钟</span><span class="chip chip-needs">开始之前 集合、分数与 Python 字典</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>明确推荐的对象、物品和时间</li><li>构造稀疏交互矩阵，避免把空白当作不喜欢</li><li>实现先检查候选资格的热门推荐基线</li></ul></section>
+  <div class="content"><span class="section-anchor" id="brief"></span>
+<div class="section-header"><span class="section-num">1</span><h2>从周五的决定入手</h2></div>
+<p>虚构的柳岸速写社免费发布写生卡片，每张介绍一个题材。成员可以浏览全部卡片，把感兴趣的卡片收藏到个人速写本里，也能再次打开收藏。周五首页有两个推荐位，成员不用输入查询。社团希望每人发现两个<strong>互不相同、此前未收藏</strong>的题材，并愿意在接下来一周收藏。收藏卡片和完成画作是两件事，现有记录只能看到前者。</p>
+<p>每位成员、每张卡片各有一个编号。第一版目录包含 A 拱门、B 钟楼、C 运河、D 野鸭、E 屋檐和 F 蕨叶。对时刻 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 的请求，用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">I_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 表示已发布且可用的卡片，用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H_u(t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span> 表示成员 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> 在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> <strong>之前</strong>收藏过的所有不同卡片。候选集为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>I</mi><mi>t</mi></msub><mo>∖</mo><msub><mi>H</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">C_u(t)=I_t\setminus H_u(t)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>先过滤再取前两名，否则旧收藏可能白占一个位置。若剩下的卡片不足两张，多余的位置留空。</p>
+<span class="section-anchor" id="matrix"></span>
+<div class="section-header"><span class="section-num">2</span><h2>实际观察到了什么？</h2></div>
+<p>下表是第一份快照中九位成员的历史。1 表示<strong>至少收藏过一次</strong>，短横线表示没有收藏记录。可能从未见过卡片，可能不喜欢，也可能画过却没有收藏。只凭日志无法区分这些情形。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>成员</th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+<th>E</th>
+<th>F</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+<td>–</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>–</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>5</td>
+<td>–</td>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>6</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>7</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+<td>1</td>
+<td>–</td>
+<td>1</td>
+</tr>
+<tr>
+<td>8</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+</tr>
+<tr>
+<td>9</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+<td>–</td>
+<td>–</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>显式评分直接询问意见。收藏属于<strong>隐式反馈</strong>，用行为推测偏好。为方便计数，我们在二元交互矩阵 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 中用零编码每个短横线。零描述的是行为记录。模型还需要额外的假设，才能决定在多大程度上相信这些零。<a href="https://yifanhu.net/PUB/cf.pdf" target="_blank" rel="noopener">Hu、Koren 和 Volinsky 的论文</a>讨论了隐式反馈的证据强弱为何会有差别。</p>
+<span class="section-anchor" id="baseline"></span>
+<div class="section-header"><span class="section-num">3</span><h2>每张卡片按人数计数</h2></div>
+<p>热门推荐基线按收藏人数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>u</mi></msub><msub><mi>R</mi><mrow><mi>u</mi><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">n_i=\sum_u R_{ui}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.0017em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">u</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight">i</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 降序排列，同分时按卡片编号的字母顺序排列。每行只存收藏过的编号，省去逐格存储。这种稀疏表示为每个有记录的成员与卡片组合存一个条目。另存完整卡片目录，才能让零收藏的新卡也有机会出现。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">区分事件、收藏关系与候选项</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import Counter
+
+cards = 'ABCDEF'
+events = ['AAA', 'ABE', 'AB', 'AC', 'BC', 'CD', 'CDF', 'CF', 'CF']
+histories = [set(row) for row in events]
+counts = Counter(i for row in histories for i in row)
+
+def popular(history, k=2):
+    eligible = set(cards) - history
+    return ''.join(sorted(eligible, key=lambda i: (-counts[i], i))[:k])
+
+print(sum(map(len, events)), sum(counts.values()))
+print([(i, counts[i]) for i in cards])
+print([popular(row) for row in histories[:3]])
+assert popular(set()) == 'CA'
+assert popular(set('ABCDE')) == 'F'
+assert popular(set(cards)) == ''">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+
+cards = <span class="py-str">'ABCDEF'</span>
+events = [<span class="py-str">'AAA'</span>, <span class="py-str">'ABE'</span>, <span class="py-str">'AB'</span>, <span class="py-str">'AC'</span>, <span class="py-str">'BC'</span>, <span class="py-str">'CD'</span>, <span class="py-str">'CDF'</span>, <span class="py-str">'CF'</span>, <span class="py-str">'CF'</span>]
+histories = [<span class="py-bi">set</span>(row) <span class="py-kw">for</span> row <span class="py-kw">in</span> events]
+counts = <span class="py-fn">Counter</span>(i <span class="py-kw">for</span> row <span class="py-kw">in</span> histories <span class="py-kw">for</span> i <span class="py-kw">in</span> row)
+
+<span class="py-kw">def</span> <span class="py-def">popular</span>(history, k=<span class="py-num">2</span>):
+    eligible = <span class="py-bi">set</span>(cards) - history
+    <span class="py-kw">return</span> <span class="py-str">''</span>.<span class="py-fn">join</span>(<span class="py-bi">sorted</span>(eligible, key=<span class="py-kw">lambda</span> i: (-counts[i], i))[:k])
+
+<span class="py-bi">print</span>(<span class="py-bi">sum</span>(<span class="py-bi">map</span>(len, events)), <span class="py-bi">sum</span>(counts.<span class="py-fn">values</span>()))
+<span class="py-bi">print</span>([(i, counts[i]) <span class="py-kw">for</span> i <span class="py-kw">in</span> cards])
+<span class="py-bi">print</span>([<span class="py-fn">popular</span>(row) <span class="py-kw">for</span> row <span class="py-kw">in</span> histories[:<span class="py-num">3</span>]])
+<span class="py-kw">assert</span> <span class="py-fn">popular</span>(<span class="py-bi">set</span>()) == <span class="py-str">'CA'</span>
+<span class="py-kw">assert</span> <span class="py-fn">popular</span>(<span class="py-bi">set</span>(<span class="py-str">'ABCDE'</span>)) == <span class="py-str">'F'</span>
+<span class="py-kw">assert</span> <span class="py-fn">popular</span>(<span class="py-bi">set</span>(cards)) == <span class="py-str">''</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>21 19
+[('A', 4), ('B', 3), ('C', 6), ('D', 2), ('E', 1), ('F', 3)]
+['CB', 'CF', 'CF']</code></pre></div>
+<p>共 21 次收藏事件，在 54 个可能的格子里留下 19 个不同的收藏关系。A 的重复事件不会改变其他成员的排序。成员 1 先看到 C 再看到 B。若不过滤，第二名本来是 A。成员 2 连 B 也收藏过了，于是 F 递补到第二位。</p>
+</div>
+<span class="section-anchor" id="limits"></span>
+<div class="section-header"><span class="section-num">4</span><h2>排序反映谁的喜好？</h2></div>
+<p>这条基线给每个人使用同一套分数。两位成员的收藏可能很不一样，收到的推荐却完全相同。如果旧首页总把 C 排在首位，C 就有更多机会被收藏。保留这条基线作比较，同时开始记录实际展示了哪些卡片及其位置。<a href="module_02_ZH.html#columns">模块 2</a>将用同一张矩阵针对不同历史计算不同的分数。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">数空白</span></div>
+<p>有多少个格子没有收藏记录？可以把它叫作不喜欢的卡片数吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>空白有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><mn>6</mn><mo>−</mo><mn>19</mn><mo>=</mo><mn>35</mn></mrow><annotation encoding="application/x-tex">9\times6-19=35</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">19</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">35</span></span></span></span> 个。这里数的是成员与卡片的组合，不能保证其中任何一对发生过曝光，也不能保证有明确意见。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">处理并列</span></div>
+<p>成员 4 收到哪两张卡？怎样处理并列？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>排除 A 和 C。B 和 F 各有三人收藏，超过 D 的两人和 E 的一人。按字母顺序 B 在前。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">调整过滤顺序</span></div>
+<p>对成员 4，若系统先取全社最热门的两张卡，再删掉旧收藏，会怎样？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>C 和 A 占满两个位置，之后又双双被删。先过滤能找回两个位置。扩大初选名单只有在足够多的合格卡片能进入名单时才管用。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>这里的短横线保证了什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这张卡被看过。</button></li><li><button type="button" class="quiz-opt" data-i="1">这对成员与卡片没有收藏记录。</button></li><li><button type="button" class="quiz-opt" data-i="2">成员不喜欢这个题材。</button></li></ol><div class="quiz-expl" hidden>日志只记录收藏行为。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>哪种变化能让 A 的热度增加一？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">成员 5 首次收藏 A。</button></li><li><button type="button" class="quiz-opt" data-i="1">成员 1 再次收藏 A。</button></li><li><button type="button" class="quiz-opt" data-i="2">A 出现在页首。</button></li></ol><div class="quiz-expl" hidden>只有新增的收藏关系才会增加计数。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>在这份快照中，谁能直接使用未过滤的排序？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">成员 1</button></li><li><button type="button" class="quiz-opt" data-i="1">成员 4</button></li><li><button type="button" class="quiz-opt" data-i="2">没有收藏的新成员</button></li></ol><div class="quiz-expl" hidden>空历史不会排除任何候选项。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">推荐系统</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">拱门和屋檐有什么共同点？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

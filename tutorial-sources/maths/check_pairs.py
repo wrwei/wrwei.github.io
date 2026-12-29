@@ -9,9 +9,15 @@ FENCE = re.compile(r"^```(\w+)([^\n]*\n.*?)^```[ \t]*$", re.M | re.S)
 
 
 def destination(link, lang):
-    """Only the local HTML filename varies by language. Preserve the fragment."""
+    """Compare localised lesson and study path links, preserving the fragment."""
     if ":" in link or link.startswith("//"):
         return link
+    # MkDocs study paths use directories, whereas lesson files have suffixes.
+    guide = re.fullmatch(r"(\.\./[\w-]+/study-path/)(zh/)?([?#].*)?", link)
+    if guide:
+        target = "zh" if guide[2] else "en"
+        key = "guide" if target == lang else f"wrong-language-{lang}"
+        return f"{key}:{guide[1]}{guide[3] or ''}"
     return re.sub(rf"_{lang.upper()}(?=\.html(?:[?#]|$))", "", link)
 
 

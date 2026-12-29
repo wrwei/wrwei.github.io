@@ -1,0 +1,38 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常见错误 · 语音识别</title>
+  <meta name="description" content="遇到漏词时，找到正确转写最早在哪一步变得不可能。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="speech-recognition" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">语音识别</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>听一个词时能取到多少帧？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>能量相同，声音有别<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>对齐语速不同的同一个词<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>哪条隐藏路径能解释这些帧？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>什么时候红色要记两次？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>在转写未知时解码<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——保住重复的瓷片<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#clock"><span class="num">1</span><span class="side-t">把步进次数当成帧数</span></a><a href="#energy"><span class="num">2</span><span class="side-t">除以为零的频带总量</span></a><a href="#paths"><span class="num">3</span><span class="side-t">把一条路径当成全部答案</span></a><a href="#blank"><span class="num">4</span><span class="side-t">先删除空白符</span></a><a href="#score"><span class="num">5</span><span class="side-t">看过答案再选复核样例</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="speech-recognition-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">语音识别 · 参考</div>
+  <h1 class="module-title">常见错误</h1>
+  <p class="module-lead">遇到漏词时，找到正确转写最早在哪一步变得不可能。</p></div>
+  <div class="content"><span class="section-anchor" id="clock"></span>
+<div class="section-header"><span class="section-num">1</span><h2>把步进次数当成帧数</h2></div>
+<p>一段恰好等于窗口宽度的信号有一整帧，移动次数却为零。先减去帧长，再除以帧移。比较时间戳前应检查软件是否填充或把窗口居中。</p>
+<span class="section-anchor" id="energy"></span>
+<div class="section-header"><span class="section-num">2</span><h2>除以为零的频带总量</h2></div>
+<p>两个频带略去了两个频点。常数序列或等幅正负交替序列的保留能量都可能为零。要显式标明特征缺失，直接填零可能被误当成低频占优的有力证据。</p>
+<span class="section-anchor" id="paths"></span>
+<div class="section-header"><span class="section-num">3</span><h2>把一条路径当成全部答案</h2></div>
+<p>对照<a href="module_04_ZH.html#recurrence">模块 4</a>的最佳联合权重 144 与证据总权重 364。求后验时，把相容的联合权重之和除以证据权重。CTC 要把给出相同文本的路径概率相加。</p>
+<span class="section-anchor" id="blank"></span>
+<div class="section-header"><span class="section-num">4</span><h2>先删除空白符</h2></div>
+<p>手算 <code>R_R</code>。过早删除空白符会让两个相邻的相同符号合并。搜索剪枝时，应区分结尾为空白符的前缀与结尾为最后一个标签的前缀。</p>
+<span class="section-anchor" id="score"></span>
+<div class="section-header"><span class="section-num">5</span><h2>看过答案再选复核样例</h2></div>
+<p>工作室分配复核任务时知道得分差距，之后才知道漏了哪些词。要先冻结选择规则，评分时保留所有重复词，修改规则后换新说话人再测试。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">语音识别</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

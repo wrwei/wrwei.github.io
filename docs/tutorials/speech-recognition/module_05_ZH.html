@@ -1,0 +1,134 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>什么时候红色要记两次？ · 语音识别</title>
+  <meta name="description" content="转写写的是连续两个红色，却没有人标出两词之间的时刻。把所有相容对齐的概率加起来，给这份转写打分。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="speech-recognition" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">语音识别</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>听一个词时能取到多少帧？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>能量相同，声音有别<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>对齐语速不同的同一个词<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>哪条隐藏路径能解释这些帧？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>什么时候红色要记两次？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>在转写未知时解码<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——保住重复的瓷片<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#collapse"><span class="num">1</span><span class="side-t">先让空白符发挥作用</span></a><a href="#minimum"><span class="num">2</span><span class="side-t">先检查能否对齐</span></a><a href="#mass"><span class="num">3</span><span class="side-t">对各种可能性求和</span></a><a href="#cost"><span class="num">4</span><span class="side-t">超过三步以后</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="speech-recognition-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">语音识别 · 语音与符号的对齐</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>什么时候红色要记两次？</h1>
+  <p class="module-lead">转写写的是连续两个红色，却没有人标出两词之间的时刻。把所有相容对齐的概率加起来，给这份转写打分。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 3–4 与概率乘法</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>按正确顺序折叠路径</li><li>计算相邻重复标签所需的时间步数</li><li>计算转写概率与训练损失</li></ul></section>
+  <div class="content"><span class="section-anchor" id="collapse"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先让空白符发挥作用</h2></div>
+<p>连接时序分类（CTC）在普通输出字母表中增加一个<strong>空白符</strong>。网络在每个输出时间步给出包括空白符在内的各符号概率。输出步数可以少于原始声学帧数。一条路径每步选一个符号。工作室例子中 <code>R</code> 和 <code>B</code> 各代表一个完整的颜色词，<code>_</code> 表示空白符。</p>
+<p>先把连续相同的符号合并，再删除空白符。下表从左向右读。空白符表示这一步不输出普通标签，未必对应声音中的静音。更长的对齐见 <a href="https://distill.pub/2017/ctc/" target="_blank" rel="noopener">CTC 图解</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>合并连续段后</th>
+<th>转写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RRR</code></td>
+<td><code>R</code></td>
+<td><code>R</code></td>
+</tr>
+<tr>
+<td><code>R_R</code></td>
+<td><code>R_R</code></td>
+<td><code>RR</code></td>
+</tr>
+<tr>
+<td><code>R__BB</code></td>
+<td><code>R_B</code></td>
+<td><code>RB</code></td>
+</tr>
+<tr>
+<td><code>___</code></td>
+<td><code>_</code></td>
+<td>空串</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="minimum"></span>
+<div class="section-header"><span class="section-num">2</span><h2>先检查能否对齐</h2></div>
+<p>目标 <code>RRB</code> 至少需要四步，因为要有三个普通标签，还得在前两个中间插入一个空白符。一般地，最少步数等于目标长度加上相邻且相等的标签对数。每道这样的边界都需要分隔符，恰好在这些位置插入空白符就得到合法路径。若识别器把每条输入都压成三步，无论怎样设参数都无法产生这个目标。</p>
+<span class="section-anchor" id="mass"></span>
+<div class="section-header"><span class="section-num">3</span><h2>对各种可能性求和</h2></div>
+<p>给定完整输入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">x\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">x</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>CTC 赋予路径 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi></mrow><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span></span></span></span> 的权重是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mi>t</mi></msub><msub><mi>p</mi><mi>t</mi></msub><mo stretchy="false">(</mo><msub><mi>π</mi><mi>t</mi></msub><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">\prod_t p_t(\pi_t\mid x)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∏</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1308em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这种分解以输入为条件，编码器可以利用跨帧信息。将折叠操作记为 C。把所有满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>π</mi><mo stretchy="false">)</mo><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">C(\pi)=y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span> 的路径权重相加，就得到目标 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span> 的概率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">P(y\mid x)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这个训练样例只观测到一份目标转写，概率为正时损失为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>ln</mi><mo>⁡</mo><mi>P</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">-\ln P(y\mid x)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">枚举三步输入的路径</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import groupby, product
+from collections import Counter
+from math import prod, log
+
+def collapse(path):
+    return &quot;&quot;.join(s for s, _ in groupby(path) if s != &quot;_&quot;)
+
+rows = [{&quot;R&quot;:4, &quot;_&quot;:6} for _ in range(3)]
+mass = Counter()
+for path in product(*rows):
+    mass[collapse(path)] += prod(row[s] for row,s in zip(rows,path))
+assert sum(mass.values()) == 1000
+for text in (&quot;&quot;, &quot;R&quot;, &quot;RR&quot;):
+    print(repr(text), mass[text], round(-log(mass[text]/1000), 4))
+assert collapse(&quot;R_R&quot;) == &quot;RR&quot;
+assert collapse(&quot;RR_BB&quot;) == &quot;RB&quot;">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> groupby, product
+<span class="py-kw">from</span> collections <span class="py-kw">import</span> Counter
+<span class="py-kw">from</span> math <span class="py-kw">import</span> prod, log
+
+<span class="py-kw">def</span> <span class="py-def">collapse</span>(path):
+    <span class="py-kw">return</span> <span class="py-str">&quot;&quot;</span>.<span class="py-fn">join</span>(s <span class="py-kw">for</span> s, _ <span class="py-kw">in</span> <span class="py-fn">groupby</span>(path) <span class="py-kw">if</span> s != <span class="py-str">&quot;_&quot;</span>)
+
+rows = [{<span class="py-str">&quot;R&quot;</span>:<span class="py-num">4</span>, <span class="py-str">&quot;_&quot;</span>:<span class="py-num">6</span>} <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">3</span>)]
+mass = <span class="py-fn">Counter</span>()
+<span class="py-kw">for</span> path <span class="py-kw">in</span> <span class="py-fn">product</span>(*rows):
+    mass[<span class="py-fn">collapse</span>(path)] += <span class="py-fn">prod</span>(row[s] <span class="py-kw">for</span> row,s <span class="py-kw">in</span> <span class="py-bi">zip</span>(rows,path))
+<span class="py-kw">assert</span> <span class="py-bi">sum</span>(mass.<span class="py-fn">values</span>()) == <span class="py-num">1000</span>
+<span class="py-kw">for</span> text <span class="py-kw">in</span> (<span class="py-str">&quot;&quot;</span>, <span class="py-str">&quot;R&quot;</span>, <span class="py-str">&quot;RR&quot;</span>):
+    <span class="py-bi">print</span>(<span class="py-fn">repr</span>(text), mass[text], <span class="py-bi">round</span>(-<span class="py-fn">log</span>(mass[text]/<span class="py-num">1000</span>), <span class="py-num">4</span>))
+<span class="py-kw">assert</span> <span class="py-fn">collapse</span>(<span class="py-str">&quot;R_R&quot;</span>) == <span class="py-str">&quot;RR&quot;</span>
+<span class="py-kw">assert</span> <span class="py-fn">collapse</span>(<span class="py-str">&quot;RR_BB&quot;</span>) == <span class="py-str">&quot;RB&quot;</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>'' 216 1.5325
+'R' 688 0.374
+'RR' 96 2.3434</code></pre></div>
+<p>这里用十分之一为单位，B 的概率设为零。只用 R 与空白符的八条路径中，只有一条产生两个词，权重为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4</mn><mo>⋅</mo><mn>0.6</mn><mo>⋅</mo><mn>0.4</mn><mo>=</mo><mn>0.096</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.4\cdot0.6\cdot0.4=0.096\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.096</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>另一条路径全是空白符，权重为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.216</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.216\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.216</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>其余六条都只产生一个词，合计 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0.096</mn><mo>−</mo><mn>0.216</mn><mo>=</mo><mn>0.688</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1-0.096-0.216=0.688\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.096</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.216</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.688</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div>
+<div class="widget-wrap"><div class="widget-label">动手试试</div><div class="widget" data-widget="tile-blank"></div><div class="widget-caption">
+<p>把首尾两步的概率都向 R 移动。中间一步要怎样调整，才能确定得到两个词？</p>
+</div></div>
+<span class="section-anchor" id="cost"></span>
+<div class="section-header"><span class="section-num">4</span><h2>超过三步以后</h2></div>
+<p>对固定目标，在标签前后和标签之间插入空白符。每个位置维护一个累计权重。路径可以停留、前进一步，或在<strong>不同</strong>的普通标签间移动时跳过中间空白符。非空目标只能从开头空白符或首标签出发，在末标签或尾部空白符结束。这个动态规划复用部分对齐，无须列出指数多条路径。下一模块考虑目标未知的情况。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">检查顺序</span></div>
+<p>若先删去 <code>RR__R</code> 的空白符，会出什么错？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>三个相同符号变得相邻，合并后只剩一个。正确顺序会保留两个词。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">允许连说三次</span></div>
+<p><code>RRRB</code> 至少需要多少步？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>四个标签加两个分隔符，共六步。一条最短路径为 <code>R_R_RB</code>。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">让中间必为空白</span></div>
+<p>首尾两步 R 的概率仍为 0.4，中间空白符概率设为一。各输出概率是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>无词的概率为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.6</mn><mn>2</mn></msup><mo>=</mo><mn>0.36</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">0.6^2=0.36\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.36</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>两词为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.4</mn><mn>2</mn></msup><mo>=</mo><mn>0.16</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">0.4^2=0.16\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.16</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>一词占余下的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.48</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.48\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.48</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>哪条路径能产生两个相同词？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>_RR</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>RRR</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>R_R</code></button></li></ol><div class="quiz-expl" hidden>合并时两次出现之间要有分隔符。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>原实验中哪条路径概率最高？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>RRR</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>___</code></button></li><li><button type="button" class="quiz-opt" data-i="2"><code>R_R</code></button></li></ol><div class="quiz-expl" hidden>每一步都更倾向空白符。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>原实验中哪份转写概率最高？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>R</code></button></li><li><button type="button" class="quiz-opt" data-i="1"><code>RR</code></button></li><li><button type="button" class="quiz-opt" data-i="2">空串</button></li></ol><div class="quiz-expl" hidden>六条路径都支持一个词。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">哪条隐藏路径能解释这些帧？</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">在转写未知时解码</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

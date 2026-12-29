@@ -1,0 +1,189 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目——保住重复的瓷片 · 语音识别</title>
+  <meta name="description" content="新识别器把词错误率降了一半。它的两处错误却都缩短了连续同色瓷片的数量。判断多一个复核名额能否让这次更换达到要求。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="speech-recognition" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">语音识别</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 7 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>听一个词时能取到多少帧？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>能量相同，声音有别<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>对齐语速不同的同一个词<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>哪条隐藏路径能解释这些帧？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>什么时候红色要记两次？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>在转写未知时解码<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html" class="active"><span class="dd-n">7</span>项目——保住重复的瓷片<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_07_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#project"><span class="num">1</span><span class="side-t">事先约定试用评分方法</span></a><a href="#edits"><span class="num">2</span><span class="side-t">对齐词序列以统计错误</span></a><a href="#diagnosis"><span class="num">3</span><span class="side-t">解释失败，但不臆测原因</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="speech-recognition-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">语音识别 · 解码与评估</div>
+  <h1 class="module-title"><span class="title-n">模块 7</span>项目——保住重复的瓷片</h1>
+  <p class="module-lead">新识别器把词错误率降了一半。它的两处错误却都缩短了连续同色瓷片的数量。判断多一个复核名额能否让这次更换达到要求。</p><div class="hero-chips"><span class="chip chip-time">65 分钟</span><span class="chip chip-needs">开始之前 模块 1、5、6 与模块 3 的最小代价路径</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>实现词级编辑距离</li><li>分别核查汇总词错误和整行错误</li><li>在复核预算下决策，选行时不使用参考标签</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>事先约定试用评分方法</h2></div>
+<p>拼贴画工作室比较两套已冻结的识别器。听写小组独立听写，不查看预测。这次虚构试用中的说话人与选择模型和复核规则时用的说话人分开。六段录音每段对应一行。每个字母代表<strong>一个完整的词</strong>。映射两个英文颜色词之前，先去掉标点并统一大小写。保留重复词。</p>
+<p>试用要求原始词错误率下降，新系统复核后的完全正确行数不得少于旧系统复核前的行数。此外，参考文本中凡有相邻重复词的行，复核后都必须正确。复核名额只有一个。按约定规则，选择解码器前两名得分差距<strong>最小</strong>的行，同分取编号靠前者。差距以千分之一为单位。假设复核能将选中行的整份转写改成正确答案。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>行</th>
+<th>参考</th>
+<th>旧</th>
+<th>新</th>
+<th>新系统差距</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>RBRB</code></td>
+<td><code>BBRR</code></td>
+<td><code>RBRB</code></td>
+<td>180</td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>BRB</code></td>
+<td><code>BR</code></td>
+<td><code>BRB</code></td>
+<td>95</td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>RBR</code></td>
+<td><code>RBRB</code></td>
+<td><code>RBR</code></td>
+<td>75</td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>BR</code></td>
+<td><code>BR</code></td>
+<td><code>BR</code></td>
+<td>110</td>
+</tr>
+<tr>
+<td>E</td>
+<td><code>RRB</code></td>
+<td><code>RRB</code></td>
+<td><code>RB</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>F</td>
+<td><code>BB</code></td>
+<td><code>BB</code></td>
+<td><code>B</code></td>
+<td>230</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="edits"></span>
+<div class="section-header"><span class="section-num">2</span><h2>对齐词序列以统计错误</h2></div>
+<p>参考长度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">n\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">n</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>假设文本长度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">m\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">m</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">D_{ij}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> 为两者前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 和前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> 个词之间的最小编辑次数。初值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi>i</mi><mn>0</mn></mrow></msub><mo>=</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">D_{i0}=i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mord mtight">0</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><mo>=</mo><mi>j</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">D_{0j}=j\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0</span><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>对角移动时，匹配代价为零，替换为一。删除一个参考词或插入一个假设词的代价都是一。可以对照<a href="module_03_ZH.html#table">时间规整</a>中的移动与局部代价。</p>
+<p>逐行独立计算，把各行替换、删除、插入三类操作合计的最少次数相加。用汇总次数除以参考总词数，得到<strong>词错误率</strong>（WER）。<a href="https://github.com/usnistgov/SCTK" target="_blank" rel="noopener">NIST 评分工具包</a>支持更复杂的评分约定。换语言或任务时，要先声明切分方式再计数。字错误率的分母可能不同。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">先不看答案选行，再评分</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction
+
+ref = [&quot;RBRB&quot;,&quot;BRB&quot;,&quot;RBR&quot;,&quot;BR&quot;,&quot;RRB&quot;,&quot;BB&quot;]
+old = [&quot;BBRR&quot;,&quot;BR&quot;,&quot;RBRB&quot;,&quot;BR&quot;,&quot;RRB&quot;,&quot;BB&quot;]
+new = [&quot;RBRB&quot;,&quot;BRB&quot;,&quot;RBR&quot;,&quot;BR&quot;,&quot;RB&quot;,&quot;B&quot;]
+gaps = [180,95,75,110,15,230]
+review = min(range(len(gaps)), key=gaps.__getitem__)
+
+def edits(a,b):
+    row = list(range(len(b)+1))
+    for i,x in enumerate(a,1):
+        nxt = [i]
+        for j,y in enumerate(b,1):
+            nxt.append(min(row[j]+1, nxt[-1]+1, row[j-1]+(x!=y)))
+        row = nxt
+    return row[-1]
+
+def score(pred):
+    assert len(pred) == len(ref)
+    errors = [edits(a,b) for a,b in zip(ref,pred)]
+    repeat_misses = [i for i,a in enumerate(ref)
+                     if errors[i] and any(x==y for x,y in zip(a,a[1:]))]
+    wer = Fraction(sum(errors), sum(map(len,ref)))
+    print(errors, wer, errors.count(0), repeat_misses)
+    return wer, errors.count(0), repeat_misses
+
+old_rate, baseline, _ = score(old)
+new_rate, _, _ = score(new)
+fixed = new.copy()
+fixed[review] = ref[review]
+_, exact, failed = score(fixed)
+assert review == 4 and failed == [5]
+print(new_rate &lt; old_rate and exact &gt;= baseline and not failed)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction
+
+ref = [<span class="py-str">&quot;RBRB&quot;</span>,<span class="py-str">&quot;BRB&quot;</span>,<span class="py-str">&quot;RBR&quot;</span>,<span class="py-str">&quot;BR&quot;</span>,<span class="py-str">&quot;RRB&quot;</span>,<span class="py-str">&quot;BB&quot;</span>]
+old = [<span class="py-str">&quot;BBRR&quot;</span>,<span class="py-str">&quot;BR&quot;</span>,<span class="py-str">&quot;RBRB&quot;</span>,<span class="py-str">&quot;BR&quot;</span>,<span class="py-str">&quot;RRB&quot;</span>,<span class="py-str">&quot;BB&quot;</span>]
+new = [<span class="py-str">&quot;RBRB&quot;</span>,<span class="py-str">&quot;BRB&quot;</span>,<span class="py-str">&quot;RBR&quot;</span>,<span class="py-str">&quot;BR&quot;</span>,<span class="py-str">&quot;RB&quot;</span>,<span class="py-str">&quot;B&quot;</span>]
+gaps = [<span class="py-num">180</span>,<span class="py-num">95</span>,<span class="py-num">75</span>,<span class="py-num">110</span>,<span class="py-num">15</span>,<span class="py-num">230</span>]
+review = <span class="py-bi">min</span>(<span class="py-bi">range</span>(<span class="py-bi">len</span>(gaps)), key=gaps.__getitem__)
+
+<span class="py-kw">def</span> <span class="py-def">edits</span>(a,b):
+    row = <span class="py-bi">list</span>(<span class="py-bi">range</span>(<span class="py-bi">len</span>(b)+<span class="py-num">1</span>))
+    <span class="py-kw">for</span> i,x <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(a,<span class="py-num">1</span>):
+        nxt = [i]
+        <span class="py-kw">for</span> j,y <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(b,<span class="py-num">1</span>):
+            nxt.<span class="py-fn">append</span>(<span class="py-bi">min</span>(row[j]+<span class="py-num">1</span>, nxt[-<span class="py-num">1</span>]+<span class="py-num">1</span>, row[j-<span class="py-num">1</span>]+(x!=y)))
+        row = nxt
+    <span class="py-kw">return</span> row[-<span class="py-num">1</span>]
+
+<span class="py-kw">def</span> <span class="py-def">score</span>(pred):
+    <span class="py-kw">assert</span> <span class="py-bi">len</span>(pred) == <span class="py-bi">len</span>(ref)
+    errors = [<span class="py-fn">edits</span>(a,b) <span class="py-kw">for</span> a,b <span class="py-kw">in</span> <span class="py-bi">zip</span>(ref,pred)]
+    repeat_misses = [i <span class="py-kw">for</span> i,a <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(ref)
+                     <span class="py-kw">if</span> errors[i] <span class="py-kw">and</span> <span class="py-bi">any</span>(x==y <span class="py-kw">for</span> x,y <span class="py-kw">in</span> <span class="py-bi">zip</span>(a,a[<span class="py-num">1</span>:]))]
+    wer = <span class="py-fn">Fraction</span>(<span class="py-bi">sum</span>(errors), <span class="py-bi">sum</span>(<span class="py-bi">map</span>(len,ref)))
+    <span class="py-bi">print</span>(errors, wer, errors.<span class="py-fn">count</span>(<span class="py-num">0</span>), repeat_misses)
+    <span class="py-kw">return</span> wer, errors.<span class="py-fn">count</span>(<span class="py-num">0</span>), repeat_misses
+
+old_rate, baseline, _ = <span class="py-fn">score</span>(old)
+new_rate, _, _ = <span class="py-fn">score</span>(new)
+fixed = new.<span class="py-fn">copy</span>()
+fixed[review] = ref[review]
+_, exact, failed = <span class="py-fn">score</span>(fixed)
+<span class="py-kw">assert</span> review == <span class="py-num">4</span> <span class="py-kw">and</span> failed == [<span class="py-num">5</span>]
+<span class="py-bi">print</span>(new_rate &lt; old_rate <span class="py-kw">and</span> exact &gt;= baseline <span class="py-kw">and</span> <span class="py-kw">not</span> failed)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>[2, 1, 1, 0, 0, 0] 4/17 3 []
+[0, 0, 0, 0, 1, 1] 2/17 4 [4, 5]
+[0, 0, 0, 0, 0, 1] 1/17 5 [5]
+False</code></pre></div>
+<p>原始错误率分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi mathvariant="normal">/</mi><mn>17</mn></mrow><annotation encoding="application/x-tex">4/17</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4/17</span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>17</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2/17\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/17</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>旧系统有三行完全正确，即使用好自己的一个名额也至多达到四行。新系统复核前四行正确，复核后五行正确。打印列表中的编号从零开始。复核改正了编号 4 的 E，却让编号 5 的 F 仍有错误。按给定条件不应批准试用。</p>
+</div>
+<span class="section-anchor" id="diagnosis"></span>
+<div class="section-header"><span class="section-num">3</span><h2>解释失败，但不臆测原因</h2></div>
+<p>得分差距很大也没能保住 F。先查输出步数。如果只有两步，CTC 根本无法产生 <code>BB</code>。若至少有三步，就检查空白符概率、尝试更宽的搜索，再判断是否是编码器的问题。仅凭表格无法断定原因。</p>
+<p>提交三行评分、未满足的要求和下一项测试。保留这些样例做回归测试。若修改规则，要换新说话人，覆盖不同语速、连续同色与交替颜色，并核查复核人的实际准确率。配对数据比较可参考<a href="../model-evaluation/index_ZH.html">机器学习模型评估</a>。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">练习 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">汇总词数</span></div>
+<p>复核前，新系统六行词错误率的等权均值是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>只有 E、F 有错误，得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo>+</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>6</mn><mo>=</mo><mn>5</mn><mi mathvariant="normal">/</mi><mn>36</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(1/3+1/2)/6=5/36\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1/3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span><span class="mclose">)</span><span class="mord">/6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5/36</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>汇总词错误率给长行更大权重，结果为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>17</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2/17\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/17</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">练习 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">再给一次复核</span></div>
+<p>按冻结的规则，下一行选谁？能挽救试用吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>C 的差距为 75，排第二小。它本来就正确，F 仍不达标。若因为知道参考答案就改选 F，评估方式便改变了。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">练习 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">超过百分之百</span></div>
+<p>一个词的参考文本 <code>B</code> 得到 <code>BBB</code>。词错误率是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>两次插入，参考词数为一，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>1</mn><mo>=</mo><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">2/1=2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>即 200%。这个比率表示每个参考词对应的编辑次数。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>这里一个字母代表什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一个声学帧</button></li><li><button type="button" class="quiz-opt" data-i="1">一个完整的颜色词</button></li><li><button type="button" class="quiz-opt" data-i="2">英语拼写中的一个字母</button></li></ol><div class="quiz-expl" hidden>映射决定评分单位。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>复核为什么漏掉 F？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">它的差距最大。</button></li><li><button type="button" class="quiz-opt" data-i="1">小组丢弃了这一行。</button></li><li><button type="button" class="quiz-opt" data-i="2">参考中没有重复。</button></li></ol><div class="quiz-expl" hidden>差距最小的行得到名额。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>仅凭表格能得出什么结论？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">编码器一定用了两步。</button></li><li><button type="button" class="quiz-opt" data-i="1">今后每次识别都会失败。</button></li><li><button type="button" class="quiz-opt" data-i="2">给定试用规则在这几行上未通过。</button></li></ol><div class="quiz-expl" hidden>结果已知，内部对齐信息缺失。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">在转写未知时解码</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

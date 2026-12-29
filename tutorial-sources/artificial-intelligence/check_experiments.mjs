@@ -133,4 +133,153 @@ check('information-retrieval','ir-rank', ({f,d,b10},alt) => {
   return [(b10/10).toFixed(1),score.toFixed(3),leader]
 })
 
+check('computer-vision','mosaic-masks', ({level,area,links},alt)=>{
+  // Build the image from annotated shapes and two artefacts. Partition
+  // selected cells by merging every touching pair, without flood filling.
+  const truth=new Map()
+  for(const [left,top,tone] of [[1,1,9],[4,1,8],[6,3,6]])
+    for(const dx of [0,1]) for(const dy of [0,1]) truth.set(9*(top+dy)+left+dx,tone)
+  const values=Array.from({length:54},(_,i)=>truth.get(i)??(i===8?7:i===12?5:1))
+  const rows=items=>items.join('').match(/.{9}/gu).join(' / ')
+  assert.ok(alt.includes(rows(values)))
+  const active=values.map((_,i)=>i).filter(i=>values[i]>=level)
+  let pieces=active.map(i=>[i])
+  for(const i of active) for(const j of active) {
+    if(j>=i) continue
+    const d=(i%9-j%9)**2+(Math.floor(i/9)-Math.floor(j/9))**2
+    if(d>(links==='4'?1:2)) continue
+    const a=pieces.find(p=>p.includes(i)), b=pieces.find(p=>p.includes(j))
+    if(a!==b) {
+      a.push(...b)
+      pieces=pieces.filter(p=>p!==b)
+    }
+  }
+  const kept=pieces.filter(p=>p.length>=area).sort((a,b)=>Math.min(...a)-Math.min(...b))
+  const marks=values.map((v,i)=>{
+    const index=kept.findIndex(p=>p.includes(i))
+    return v<level?'.':index<0?'×':String.fromCharCode(65+index)
+  })
+  assert.ok(alt.includes(rows(marks)))
+  const predicted=kept.flat()
+  const miss=[...truth.keys()].filter(i=>!predicted.includes(i)).length
+  const extra=predicted.filter(i=>!truth.has(i)).length
+  assert.ok(alt.includes((12-miss)+'/'+(12+extra)))
+  return [kept.length,predicted.length,((12-miss)/(12+extra)).toFixed(3)]
+})
+
+check('computer-vision','box-matching', ({span,first,minimum},alt)=>{
+  // Q exactly covers A. P covers all of A and span - 3 pixels of B per row.
+  // As A is always the first choice if available, the alternative can be
+  // worked out separately for each score order.
+  const left=3/span, right=(span-3)/6
+  const target=first==='P'?(left>=minimum/100?'A':null):(right>=minimum/100?'B':null)
+  const qTarget=target==='A'?null:'A'
+  const p='P ('+left.toFixed(3)+', '+right.toFixed(3)+') → '+(target||'—')
+  const q='Q (1.000, 0.000) → '+(qTarget||'—')
+  assert.ok(alt.includes((first==='P'?[p,q]:[q,p]).join(' · ')))
+  assert.ok(alt.includes('P [1, '+(span+1)+')'))
+  const hits=Number(!!target)+Number(!!qTarget)
+  return [hits,2-hits,2-hits]
+})
+
+check('speech-recognition','tile-warp',({first,third,fourth,last,template},alt)=>{
+  const x=[first,first,third,fourth,last], r=[0,2,4], b=[4,2,0]
+  // Enumerate every prefix path independently of the dynamic programme.
+  // Compare paths from their ends, preferring diagonal, down, then right.
+  function enumerate(y){
+    const rows=x.map(()=>y.map(()=>Infinity))
+    let best='', priority=''
+    function visit(i,j,price,path,order){
+      if(i>=x.length || j>=y.length) return
+      price+=Math.abs(x[i]-y[j])
+      path.push([i+1,j+1].join(','))
+      if(i===4 && j===2 && (price<rows[i][j] || (price===rows[i][j] && order<priority))) {
+        best=path.join(' → ')
+        priority=order
+      }
+      rows[i][j]=Math.min(rows[i][j],price)
+      visit(i+1,j+1,price,path,'0'+order)
+      visit(i+1,j,price,path,'1'+order)
+      visit(i,j+1,price,path,'2'+order)
+      path.pop()
+    }
+    visit(0,0,0,[],'')
+    return {rows,best,total:rows[4][2]}
+  }
+  const red=enumerate(r), blue=enumerate(b), R=red.total, B=blue.total
+  const {rows,best}=template==='R'?red:blue
+  const parts=[x,template==='R'?r:b,...rows].map(row=>row.join(' '))
+  assert.equal(alt,[...parts,best].join(' / '))
+  return [R,B,R===B?'R = B':R<B?'R':'B']
+})
+
+check('speech-recognition','tile-blank',({p1:a,p2:b,p3:c},alt)=>{
+  const x=10-a,y=10-b,z=10-c
+  const paths=[x*y*z,x*y*c,x*b*z,x*b*c,a*y*z,a*y*c,a*b*z,a*b*c]
+  assert.deepEqual(alt.match(/\d\.\d{3}/g).map(n=>Math.round(1000*Number(n))),paths)
+  assert.deepEqual(alt.split(' · ').map(entry=>entry.split(' ')[2]),['∅','R','R','R','R','RR','R','R'])
+  return [paths[0],1000-paths[0]-paths[5],paths[5]].map(v=>(v/1000).toFixed(3))
+})
+
+check('natural-language-processing','garden-tags', ({tea,garden,fee},alt,lang)=>{
+  // Enumerate all prefixes, independently of the widget's dynamic programme.
+  const options=['B','I','O']
+  const table=[[tea-fee,0,3],[2-fee,garden,1],[-fee,0,3]]
+  const value=path=>Array.from(path,(t,i)=>table[i][options.indexOf(t)]).reduce((a,b)=>a+b,0)
+  const ranked=paths=>[...paths].sort((a,b)=>value(b)-value(a))
+  const valid=path=>path[0]!=='I' && !path.includes('OI')
+  let paths=['']
+  const lines=[lang==='en'?'Best prefix scores':'最优前缀分数']
+  for(const token of ['Tea','Garden','hours']) {
+    paths=paths.flatMap(prefix=>options.map(t=>prefix+t))
+    const candidates=ranked(paths.filter(valid))
+    const cells=options.map(t=>{
+      const match=candidates.find(p=>p.endsWith(t))
+      return t+' '+(match?value(match):'×')
+    })
+    lines.push([token,...cells].join(' '))
+  }
+  const legal=ranked(paths.filter(valid))[0]
+  assert.equal(alt,[...lines,legal].join(' · '))
+  return [ranked(paths)[0],legal,value(legal)]
+})
+
+check('recommender-systems','sketch-mix', ({profile,mix,release},alt,lang)=>{
+  // Precompute the binary column Gram matrix, then divide shared counts
+  // by column lengths. The tag overlaps below were tabulated separately.
+  const ids='ABCDEFG', freq=[4,3,6,2,1,3,0]
+  const shared={A:[4,2,1,0,1,0,0],C:[1,1,6,2,0,3,0],F:[0,0,3,1,0,3,0]}
+  const tags={
+    A:[1,1/3,0,0,0,0,1/3],
+    AC:[0,1/5,0,1/5,0,0,1/5],
+    CF:[0,0,0,1/5,1/5,0,1/5],
+    leaf:[0,0,0,0,0,1/2,1/2],arch:[1/2,0,0,0,0,0,1/2],
+    none:[0,0,0,0,0,0,0]
+  }
+  const seen=/^[ACF]+$/.test(profile)?profile:''
+  const rows=[]
+  for(let i=0;i<ids.length;i++){
+    const id=ids[i]
+    if(seen.includes(id) || (id==='G' && release==='no')) continue
+    let l=profile==='none'?freq[i]/9:0
+    for(const saved of seen){
+      const den=Math.sqrt(freq[ids.indexOf(saved)]*freq[i])
+      if(den)l+=shared[saved][i]/den*(1-mix/10)/seen.length
+    }
+    const r=tags[profile][i]*(seen?mix/10:1)
+    rows.push({id,l,r,total:l+r})
+  }
+  rows.sort((a,b)=>Math.round(b.total*1e10)-Math.round(a.total*1e10)||ids.indexOf(a.id)-ids.indexOf(b.id))
+  const parts=alt.split(' · ').slice(1)
+  assert.equal(parts.length,rows.length)
+  rows.forEach(({id,l,r,total},i)=>{
+    assert.equal(parts[i][0],id)
+    const values=parts[i].slice(2).split(' / ').map(Number)
+    assert.equal(values.length,3)
+    ;[l,r,total].forEach((v,j)=>assert.ok(Math.abs(v-values[j])<=0.000501))
+  })
+  const rank=rows.findIndex(r=>r.id==='G')+1
+  return [rows[0].id,rows[1].id,rank||(lang==='en'?'Unreleased':'未发布')]
+})
+
 report()

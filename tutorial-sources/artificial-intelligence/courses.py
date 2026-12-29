@@ -26,6 +26,10 @@ COURSES = (
     ("ai-search", "Search and Planning", "搜索与规划", 7),
     ("rl", "Reinforcement Learning", "强化学习", 12),
     ("agent", "AI Agents", "构建 AI 智能体", 15),
+    ("computer-vision", "Computer Vision", "计算机视觉", 7),
+    ("speech-recognition", "Speech Recognition", "语音识别", 7),
+    ("natural-language-processing", "Natural Language Processing", "自然语言处理", 7),
+    ("recommender-systems", "Recommender Systems", "推荐系统", 7),
     ("llm", "Foundation Models and Pre-training", "基础模型与预训练", 20),
     ("pretrain", "Pretraining in Practice", "预训练实战", 12),
     ("ai-systems", "Systems for AI", "AI 系统", 8),
@@ -35,6 +39,7 @@ CORE = (
     "tabular-learning", "unsupervised-learning", "model-evaluation",
     "knowledge-representation", "constraint-solving", "probabilistic-reasoning",
     "information-retrieval", "ai-search",
+    "computer-vision", "speech-recognition", "natural-language-processing", "recommender-systems",
 )
 LEGACY = {key: n for key, _, _, n in COURSES if key not in CORE}
 
@@ -74,6 +79,14 @@ def check(root):
     base = root / "tutorials"
     issues, totals = [], Counter()
     require, verify = page_checks(root, issues, totals)
+    # A composed accent looks identical in the browser but shifts every
+    # subsequent offset in the raw-message example and the first table.
+    message = "🌿 Cafe\u0301 在哪？"
+    for language in ("EN", "ZH"):
+        lesson = base / "natural-language-processing" / f"module_01_{language}.html"
+        text = unescape(lesson.read_text(encoding="utf-8"))
+        require(f"<code>{message}</code>" in text, lesson, "raw message must retain the combining accent")
+        require(f"<td>{message[2:7]}</td>" in text, lesson, "name must match raw code points [2,7)")
     for course, count in LEGACY.items():
         directory = base / course
         for lang, subdir in (("EN", ""), ("ZH", "zh")):

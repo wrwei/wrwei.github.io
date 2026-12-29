@@ -85,6 +85,32 @@ model post-training. Try the interactive gridworld and run the NumPy examples.
 Build agents that call tools, retrieve information and keep track of previous work. Learn how to
 connect services through MCP, coordinate multiple agents, evaluate behaviour and deploy an agent.
 
+## Applications of AI
+
+### Computer Vision
+
+**7 modules** · [English](../computer-vision/index.html) · [中文](../computer-vision/index_ZH.html)
+
+Three trays hold six glass tiles in total. How could six detected boxes still leave two tiles out? Trace coordinates, masks, connected components and matching rules.
+
+### Speech Recognition
+
+**7 modules** · [English](../speech-recognition/index.html) · [中文](../speech-recognition/index_ZH.html)
+
+Transcribe a mosaic maker’s spoken colours. Track a repeated word through acoustic features, time alignment and decoding, then decide which row needs review.
+
+### Natural Language Processing
+
+**7 modules** · [English](../natural-language-processing/index.html) · [中文](../natural-language-processing/index_ZH.html)
+
+Help a botanic garden answer questions in English and Chinese. Track a name through text normalisation, train an intent classifier and decode a legal sequence of tags.
+
+### Recommender Systems
+
+**7 modules** · [English](../recommender-systems/index.html) · [中文](../recommender-systems/index_ZH.html)
+
+Choose two drawing prompts for a sketch club. Compare neighbours and learned vectors, give new cards a chance and check what past exposure hides in the logs.
+
 ## Language models and training
 
 ### Foundation Models and Pre-training

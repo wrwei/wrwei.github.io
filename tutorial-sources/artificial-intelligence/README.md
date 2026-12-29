@@ -1,8 +1,8 @@
 # Artificial Intelligence course map
 
-The [English](../../docs/tutorials/artificial-intelligence/index.md) and [Chinese](../../docs/tutorials/artificial-intelligence/zh/index.md) catalogues use the same five subject groups as the tutorial menu. The [English](../../docs/tutorials/artificial-intelligence/study-path/index.md) and [Chinese](../../docs/tutorials/artificial-intelligence/study-path/zh/index.md) study paths start with a library routing problem and link directly to the modules in each course.
+The [English](../../docs/tutorials/artificial-intelligence/index.md) and [Chinese](../../docs/tutorials/artificial-intelligence/zh/index.md) catalogues use the same six subject groups as the tutorial menu. The [English](../../docs/tutorials/artificial-intelligence/study-path/index.md) and [Chinese](../../docs/tutorials/artificial-intelligence/study-path/zh/index.md) study paths start with a library routing problem and link directly to the modules in each course.
 
-The original seven series cover 89 modules. The ten-module overview leads into model architectures, training and serving. Two series cover reinforcement learning and agent building. Four more concentrate on language models, pretraining, systems and GPU kernels. The eight courses below add 56 modules, bringing the catalogue to 145 modules per language. The worked problems cover learning, reasoning, retrieval and planning.
+The original seven series cover 89 modules. The ten-module overview leads into model architectures, training and serving. Two series cover reinforcement learning and agent building. Four more concentrate on language models, pretraining, systems and GPU kernels. The twelve courses below add 84 modules, bringing the catalogue to 173 modules per language. The worked problems cover learning, reasoning, retrieval, planning and applications.
 
 | Course | Starting question | Related material |
 | --- | --- | --- |
@@ -14,8 +14,12 @@ The original seven series cover 89 modules. The ten-module overview leads into m
 | [Probabilistic Reasoning](../probabilistic-reasoning) | How much is a gardener’s log worth? | Apply [probability](../probability-statistics) to exact and approximate inference, filtering and decisions. |
 | [Information Retrieval](../information-retrieval) | How can a clip lacking both query terms be found? | Build an index and compare rankings before [retrieval-augmented generation](../../docs/tutorials/agent/module_08_EN.html). |
 | [Search and Planning](../ai-search) | How can a travelling show guarantee its start time? | Build a state space and validate conditional plans between [graph algorithms](../data-structures-algorithms) and [learning to plan](../../docs/tutorials/rl/module_11_EN.html). |
+| [Computer Vision](../computer-vision) | Why do six boxes miss two of six tiles? | Compare foreground masks with object detections before [convolutional networks](../../docs/tutorials/ai/module_03_EN.html). |
+| [Speech Recognition](../speech-recognition) | When does the second spoken colour disappear? | Use [Fourier Analysis](../fourier-analysis) for the input, then inspect alignment, decoding and errors. |
+| [Natural Language Processing](../natural-language-processing) | Does a visitor want a map or opening times? | Preserve place names through segmentation, classification and sequence tagging. Compare [language model tokens](../../docs/tutorials/llm/module_03_EN.html). |
+| [Recommender Systems](../recommender-systems) | Can a newly published card reach the front page? | Learn from sparse interactions, check temporal splits and account for the old recommendation policy. |
 
-Each addition includes six lessons and a project, a glossary, common mistakes, a reference sheet, downloadable Python labs and an interactive experiment. The examples use fictional records and the Python standard library.
+Each addition includes six lessons and a project, a glossary, common mistakes, a reference sheet, downloadable Python labs and at least one interactive experiment. The examples use fictional records and the Python standard library.
 
 ## Editing and building
 
@@ -44,4 +48,4 @@ python -B -c "import sys; sys.path.insert(0, 'tutorial-sources/artificial-intell
 python -B tutorial-sources/check_code_archives.py
 ```
 
-The catalogue checker verifies all course links and the lesson lists. For the eight courses above it also checks paired lesson structure, expressions, tables, solution and quiz counts, and the downloaded scripts against both editions. The interactive tests compare all control settings with independent calculations. Older series have their own lab dependencies and checks, including [Pretraining in Practice](../pretrain/README.md).
+The catalogue checker verifies all course links and the lesson lists. For the twelve courses above it also checks paired lesson structure, expressions, tables, solution and quiz counts, and the downloaded scripts against both editions. The checker also verifies that the raw Unicode example and its table in Natural Language Processing retain the combining accent required by the stated offsets. The interactive tests compare all control settings with independent calculations. Older series have their own lab dependencies and checks, including [Pretraining in Practice](../pretrain/README.md).

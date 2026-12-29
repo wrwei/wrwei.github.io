@@ -1,0 +1,271 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project — can the workshop trust the count? · Computer Vision</title>
+  <meta name="description" content="The workshop needs one inventory entry per tile. Choose a detector on two development images, freeze its settings and audit three new trays. A correct total can conceal both missed objects and invented ones.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="computer-vision" data-lessons="7" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Vision</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Where is the tile in this photograph?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What disappears in a thumbnail?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Which pixels are glass?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>How many pieces does the mask contain?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Find repeated tiles with a sliding window<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Two boxes, two tiles, one missed detection<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Project — can the workshop trust the count?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Computer vision reference sheet</a><a href="glossary_EN.html">Computer vision glossary</a><a href="mistakes_EN.html">Where a computer vision pipeline can go wrong</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#project"><span class="num">1</span><span class="side-t">Agree on the inventory contract</span></a><a href="#development"><span class="num">2</span><span class="side-t">Compare the two development views</span></a><a href="#audit"><span class="num">3</span><span class="side-t">Run an audit from the raw grids</span></a><a href="#handover"><span class="num">4</span><span class="side-t">Explain the apparent success</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Computer vision reference sheet</a><a href="glossary_EN.html">Computer vision glossary</a><a href="mistakes_EN.html">Where a computer vision pipeline can go wrong</a><a href="computer-vision-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Vision · Evaluation and a workshop project</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Project — can the workshop trust the count?</h1>
+  <p class="module-lead">The workshop needs one inventory entry per tile. Choose a detector on two development images, freeze its settings and audit three new trays. A correct total can conceal both missed objects and invented ones.</p><div class="hero-chips"><span class="chip chip-time">90 min</span><span class="chip chip-needs">You need Connected components, box matching and mask IoU from Modules 3–6</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Select a brightness threshold using object-level costs</li><li>Compare pooled mask overlap with one-to-one detection results</li><li>Trace failures to specific cells and propose a fresh test</li></ul></section>
+  <div class="content"><span class="section-anchor" id="project"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Agree on the inventory contract</h2></div>
+<p>The workshop will use a suggested list only if staff can trace every entry back to the mat. During this trial every suggested box is checked against an independent layout record. A false entry costs one unit of correction work. Finding and adding a missing tile costs two. All tiles are the same class. The loss is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>F</mi><mi>P</mi><mo>+</mo><mn>2</mn><mi>F</mi><mi>N</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">L=FP+2FN\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> summed over trays. The workshop wants every test tray to have zero misses before it considers using the list without manual checking. These are fictional requirements for the exercise.</p>
+<p>Use the <a href="module_04_EN.html#fill">component detector</a> with edge neighbours, a minimum area of two pixels and a single intensity threshold from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mn>5</mn><mo separator="true">,</mo><mn>6</mn><mo separator="true">,</mo><mn>7</mn><mo stretchy="false">}</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\{5,6,7\}\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mclose">}</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Rank retained regions by peak intensity, breaking ties by the first cell encountered in row order. Report their tight boxes. These disjoint components already give one proposal per region. Apply no additional suppression. Use <a href="module_06_EN.html#rule">score-ordered matching</a> at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\alpha=1/2\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> with ties in reference order. Choose the lowest development loss, breaking ties by lower intensity threshold.</p>
+<span class="section-anchor" id="development"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Compare the two development views</h2></div>
+<p>The first view is the <a href="module_03_EN.html#scene">mat with a reflection</a>. The second keeps the same arrangement. Remove the fleck and reflection by resetting them to 1, then reduce C to intensity 5. Both views belong in the development set. The new trays use other layouts. Every reference is a filled square of side two, recorded by its top-left corner. Write down the ranked boxes and costs for both development views before looking at the audit results.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threshold</th>
+<th>Hits</th>
+<th>False entries</th>
+<th>Misses</th>
+<th>Loss</th>
+<th>Pooled mask IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>4</td>
+<td>1</td>
+<td>2</td>
+<td>5</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mi mathvariant="normal">/</mi><mn>25</mn></mrow><annotation encoding="application/x-tex">24/25</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">24/25</span></span></span></span></td>
+</tr>
+<tr>
+<td>6</td>
+<td>5</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mi mathvariant="normal">/</mi><mn>24</mn></mrow><annotation encoding="application/x-tex">20/24</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20/24</span></span></span></span></td>
+</tr>
+<tr>
+<td>7</td>
+<td>4</td>
+<td>0</td>
+<td>2</td>
+<td>4</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mi mathvariant="normal">/</mi><mn>24</mn></mrow><annotation encoding="application/x-tex">16/24</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">16/24</span></span></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The IoU column divides the sum of foreground intersections by the sum of foreground unions after area filtering. At 5 a single extra pixel joins A and B in the first image. At 6 the second image loses C. The object loss selects 6 even though the best mask overlap occurs at 5. Freeze 6 before evaluating the new trays.</p>
+<span class="section-anchor" id="audit"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Run an audit from the raw grids</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Select on the development set and evaluate once on the test set</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction as F
+from collections import deque
+
+layout = [(1,1),(4,1),(6,3)]
+dev = [
+    ('mat', '111111117 199588111 199188111 111111661 111111661 111111111',
+     layout),
+    ('dim', '111111111 199188111 199188111 111111551 111111551 111111111',
+     layout)
+]
+
+def cells(box):
+    x,y,r,b = box
+    return {(i,j) for i in range(x,r) for j in range(y,b)}
+
+def detect(rows, level):
+    active = {(x,y) for y,row in enumerate(rows)
+              for x,v in enumerate(row) if int(v) &gt;= level}
+    ranked, mask = [], set()
+    for y,row in enumerate(rows):
+        for x in range(len(row)):
+            if (x,y) not in active:
+                continue
+            active.remove((x,y))
+            part, queue = [], deque([(x,y)])
+            while queue:
+                a,b = queue.popleft()
+                part.append((a,b))
+                for p in [(a-1,b),(a+1,b),(a,b-1),(a,b+1)]:
+                    if p in active:
+                        active.remove(p)
+                        queue.append(p)
+            if len(part) &lt; 2:
+                continue
+            mask.update(part)
+            xs,ys = zip(*part)
+            box = (min(xs),min(ys),max(xs)+1,max(ys)+1)
+            peak = max(int(rows[j][i]) for i,j in part)
+            ranked.append((-peak,y,x,box))
+    return [box for _,_,_,box in sorted(ranked)],mask
+
+def audit(case, level, show=False):
+    name,picture,starts = case
+    boxes,mask = detect(picture.split(),level)
+    refs = [cells((x,y,x+2,y+2)) for x,y in starts]
+    glass = set().union(*refs)
+    unused = list(range(len(refs)))
+    for box in boxes:
+        if not unused:
+            break
+        s = cells(box)
+        scores = {j:F(len(s &amp; refs[j]),len(s | refs[j])) for j in unused}
+        j = max(unused,key=scores.get)
+        if scores[j] &gt;= F(1,2):
+            unused.remove(j)
+    hits = len(refs)-len(unused)
+    counts = (hits,len(boxes)-hits,len(unused))
+    if show:
+        print(name,boxes,counts)
+    return counts + (len(mask &amp; glass),len(mask | glass))
+
+def evaluate(cases, level, show=False):
+    rows = [audit(case,level,show) for case in cases]
+    tp,fp,fn,common,union = map(sum,zip(*rows))
+    loss = fp + 2*fn
+    print(level, (tp,fp,fn), loss, F(common,union) if union else None)
+    return loss
+
+loss,chosen = min((evaluate(dev,t),t) for t in (5,6,7))
+assert (loss,chosen) == (2,6)
+test = [
+    ('edge', '881111111 881199111 111199111 111111111 111111177 111111177',
+     [(0,0),(4,1),(7,4)]),
+    ('glare','111111188 111111188 996771111 991771111 111111111 111111111',
+     [(7,0),(0,2),(3,2)]),
+    ('empty','111111111 111771111 111111111 111111111 111111111 111111111',
+     [])
+]
+test_loss = evaluate(test,chosen,True)
+assert test_loss == 6">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction <span class="py-kw">as</span> F
+<span class="py-kw">from</span> collections <span class="py-kw">import</span> deque
+
+layout = [(<span class="py-num">1</span>,<span class="py-num">1</span>),(<span class="py-num">4</span>,<span class="py-num">1</span>),(<span class="py-num">6</span>,<span class="py-num">3</span>)]
+dev = [
+    (<span class="py-str">'mat'</span>, <span class="py-str">'111111117 199588111 199188111 111111661 111111661 111111111'</span>,
+     layout),
+    (<span class="py-str">'dim'</span>, <span class="py-str">'111111111 199188111 199188111 111111551 111111551 111111111'</span>,
+     layout)
+]
+
+<span class="py-kw">def</span> <span class="py-def">cells</span>(box):
+    x,y,r,b = box
+    <span class="py-kw">return</span> {(i,j) <span class="py-kw">for</span> i <span class="py-kw">in</span> <span class="py-bi">range</span>(x,r) <span class="py-kw">for</span> j <span class="py-kw">in</span> <span class="py-bi">range</span>(y,b)}
+
+<span class="py-kw">def</span> <span class="py-def">detect</span>(rows, level):
+    active = {(x,y) <span class="py-kw">for</span> y,row <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(rows)
+              <span class="py-kw">for</span> x,v <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(row) <span class="py-kw">if</span> <span class="py-bi">int</span>(v) &gt;= level}
+    ranked, mask = [], <span class="py-bi">set</span>()
+    <span class="py-kw">for</span> y,row <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(rows):
+        <span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(row)):
+            <span class="py-kw">if</span> (x,y) <span class="py-kw">not</span> <span class="py-kw">in</span> active:
+                <span class="py-kw">continue</span>
+            active.<span class="py-fn">remove</span>((x,y))
+            part, queue = [], <span class="py-fn">deque</span>([(x,y)])
+            <span class="py-kw">while</span> queue:
+                a,b = queue.<span class="py-fn">popleft</span>()
+                part.<span class="py-fn">append</span>((a,b))
+                <span class="py-kw">for</span> p <span class="py-kw">in</span> [(a-<span class="py-num">1</span>,b),(a+<span class="py-num">1</span>,b),(a,b-<span class="py-num">1</span>),(a,b+<span class="py-num">1</span>)]:
+                    <span class="py-kw">if</span> p <span class="py-kw">in</span> active:
+                        active.<span class="py-fn">remove</span>(p)
+                        queue.<span class="py-fn">append</span>(p)
+            <span class="py-kw">if</span> <span class="py-bi">len</span>(part) &lt; <span class="py-num">2</span>:
+                <span class="py-kw">continue</span>
+            mask.<span class="py-fn">update</span>(part)
+            xs,ys = <span class="py-bi">zip</span>(*part)
+            box = (<span class="py-bi">min</span>(xs),<span class="py-bi">min</span>(ys),<span class="py-bi">max</span>(xs)+<span class="py-num">1</span>,<span class="py-bi">max</span>(ys)+<span class="py-num">1</span>)
+            peak = <span class="py-bi">max</span>(<span class="py-bi">int</span>(rows[j][i]) <span class="py-kw">for</span> i,j <span class="py-kw">in</span> part)
+            ranked.<span class="py-fn">append</span>((-peak,y,x,box))
+    <span class="py-kw">return</span> [box <span class="py-kw">for</span> _,_,_,box <span class="py-kw">in</span> <span class="py-bi">sorted</span>(ranked)],mask
+
+<span class="py-kw">def</span> <span class="py-def">audit</span>(<span class="py-kw">case</span>, level, show=<span class="py-kw">False</span>):
+    name,picture,starts = <span class="py-kw">case</span>
+    boxes,mask = <span class="py-fn">detect</span>(picture.<span class="py-fn">split</span>(),level)
+    refs = [<span class="py-fn">cells</span>((x,y,x+<span class="py-num">2</span>,y+<span class="py-num">2</span>)) <span class="py-kw">for</span> x,y <span class="py-kw">in</span> starts]
+    glass = <span class="py-bi">set</span>().<span class="py-fn">union</span>(*refs)
+    unused = <span class="py-bi">list</span>(<span class="py-bi">range</span>(<span class="py-bi">len</span>(refs)))
+    <span class="py-kw">for</span> box <span class="py-kw">in</span> boxes:
+        <span class="py-kw">if</span> <span class="py-kw">not</span> unused:
+            <span class="py-kw">break</span>
+        s = <span class="py-fn">cells</span>(box)
+        scores = {j:<span class="py-fn">F</span>(<span class="py-bi">len</span>(s &amp; refs[j]),<span class="py-bi">len</span>(s | refs[j])) <span class="py-kw">for</span> j <span class="py-kw">in</span> unused}
+        j = <span class="py-bi">max</span>(unused,key=scores.get)
+        <span class="py-kw">if</span> scores[j] &gt;= <span class="py-fn">F</span>(<span class="py-num">1</span>,<span class="py-num">2</span>):
+            unused.<span class="py-fn">remove</span>(j)
+    hits = <span class="py-bi">len</span>(refs)-<span class="py-bi">len</span>(unused)
+    counts = (hits,<span class="py-bi">len</span>(boxes)-hits,<span class="py-bi">len</span>(unused))
+    <span class="py-kw">if</span> show:
+        <span class="py-bi">print</span>(name,boxes,counts)
+    <span class="py-kw">return</span> counts + (<span class="py-bi">len</span>(mask &amp; glass),<span class="py-bi">len</span>(mask | glass))
+
+<span class="py-kw">def</span> <span class="py-def">evaluate</span>(cases, level, show=<span class="py-kw">False</span>):
+    rows = [<span class="py-fn">audit</span>(<span class="py-kw">case</span>,level,show) <span class="py-kw">for</span> <span class="py-kw">case</span> <span class="py-kw">in</span> cases]
+    tp,fp,fn,common,union = <span class="py-bi">map</span>(sum,<span class="py-bi">zip</span>(*rows))
+    loss = fp + <span class="py-num">2</span>*fn
+    <span class="py-bi">print</span>(level, (tp,fp,fn), loss, <span class="py-fn">F</span>(common,union) <span class="py-kw">if</span> union <span class="py-kw">else</span> <span class="py-kw">None</span>)
+    <span class="py-kw">return</span> loss
+
+loss,chosen = <span class="py-bi">min</span>((<span class="py-fn">evaluate</span>(dev,t),t) <span class="py-kw">for</span> t <span class="py-kw">in</span> (<span class="py-num">5</span>,<span class="py-num">6</span>,<span class="py-num">7</span>))
+<span class="py-kw">assert</span> (loss,chosen) == (<span class="py-num">2</span>,<span class="py-num">6</span>)
+test = [
+    (<span class="py-str">'edge'</span>, <span class="py-str">'881111111 881199111 111199111 111111111 111111177 111111177'</span>,
+     [(<span class="py-num">0</span>,<span class="py-num">0</span>),(<span class="py-num">4</span>,<span class="py-num">1</span>),(<span class="py-num">7</span>,<span class="py-num">4</span>)]),
+    (<span class="py-str">'glare'</span>,<span class="py-str">'111111188 111111188 996771111 991771111 111111111 111111111'</span>,
+     [(<span class="py-num">7</span>,<span class="py-num">0</span>),(<span class="py-num">0</span>,<span class="py-num">2</span>),(<span class="py-num">3</span>,<span class="py-num">2</span>)]),
+    (<span class="py-str">'empty'</span>,<span class="py-str">'111111111 111771111 111111111 111111111 111111111 111111111'</span>,
+     [])
+]
+test_loss = <span class="py-fn">evaluate</span>(test,chosen,<span class="py-kw">True</span>)
+<span class="py-kw">assert</span> test_loss == <span class="py-num">6</span></code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>5 (4, 1, 2) 5 24/25
+6 (5, 0, 1) 2 5/6
+7 (4, 0, 2) 4 2/3
+edge [(4, 1, 6, 3), (0, 0, 2, 2), (7, 4, 9, 6)] (3, 0, 0)
+glare [(0, 2, 5, 4), (7, 0, 9, 2)] (1, 1, 2)
+empty [(3, 1, 5, 2)] (0, 1, 0)
+6 (4, 2, 2) 6 8/9</code></pre></div>
+<p>The first three lines print threshold, object counts, loss and pooled pixel IoU. Each test line shows predicted boxes and counts in the order hits, false positives and misses. The last line pools the three test trays. The queue replaces the stack from Module 4. Every cell entering it leaves <code>active</code> immediately and is explored once. The detector receives only the picture and threshold. The reference layout is used in evaluation.</p>
+</div>
+<span class="section-anchor" id="handover"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Explain the apparent success</h2></div>
+<p>The detector proposes six boxes for six reference tiles. Only four pairs match. On <code>edge</code> the border cells are handled correctly. On <code>glare</code> a single reflection at column 2 in row 2 joins two squares. The combined box has IoU <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi mathvariant="normal">/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">4/10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4/10</span></span></span></span> with each, so both references are missed. On <code>empty</code> the neighbouring sevens survive the area test. The two misses cancel the two false positives in the total count.</p>
+<p>Keep manual verification. The trial fails the zero-miss requirement even though every reference foreground pixel was selected. Submit the two development traces, the frozen settings, the three test rows and a diagram marking the three extra foreground cells. Explain whether a proposed improvement addresses fragmentation, merging or spurious regions. To test it, collect new layouts including close pairs, dim tiles and empty mats with reflections. Once the test failures have influenced the design, keep those examples as regression tests and evaluate the revision on fresh trays.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Reconstruct the pooled score</span></div>
+<p>Count the mask intersection and union separately for each test tray. Recover the pooled IoU.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The edge image gives 12 and 12. The glare image gives 12 and 13. The empty tray gives zero and two. The pooled score is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>12</mn><mo>+</mo><mn>12</mn><mo>+</mo><mn>0</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>12</mn><mo>+</mo><mn>13</mn><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>8</mn><mi mathvariant="normal">/</mi><mn>9</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(12+12+0)/(12+13+2)=8/9\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">13</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8/9</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Revise the area rule</span></div>
+<p>After reviewing the failures, raise the minimum area to three. What changes on these test images? Can you now approve the detector?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The two-pixel false region disappears, but the nine-pixel merged component remains. There are four hits, one false positive and two misses. Loss falls to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1+2(2)=5\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Misses still prevent approval, and the revised settings would need an independent trial.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Check a proposed split</span></div>
+<p>A colleague suggests applying the <a href="module_05_EN.html#template">template detector</a> with its original cost limit of 2 to the merged patch in the glare image. Evaluate all four horizontal placements of the standard template in that two-row patch. Would either true tile be recovered?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The two rows are <code>99677</code> and <code>99177</code>. Costs from left to right are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo separator="true">,</mo><mn>55</mn><mo separator="true">,</mo><mn>55</mn><mo separator="true">,</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">4,55,55,4\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">55</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">55</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The true left and right tiles each differ from intensity 8 by one at every pixel. Neither passes the original limit. A new limit is a design choice to test on other trays.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which threshold does the specified development loss select?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">5</button></li><li><button type="button" class="quiz-opt" data-i="1">6</button></li><li><button type="button" class="quiz-opt" data-i="2">7</button></li></ol><div class="quiz-expl" hidden>One miss and no false entries cost two units, the smallest loss.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why does the empty tray matter for evaluation?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It tests whether reflections alone can create entries.</button></li><li><button type="button" class="quiz-opt" data-i="1">It guarantees perfect precision.</button></li><li><button type="button" class="quiz-opt" data-i="2">It always contributes a missed tile.</button></li></ol><div class="quiz-expl" hidden>There are no reference objects, so every prediction there is a false positive.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What is the strongest conclusion supported by this audit?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">No vision system could count the tiles.</button></li><li><button type="button" class="quiz-opt" data-i="1">The measured error rate applies to every future mat.</button></li><li><button type="button" class="quiz-opt" data-i="2">These settings fail the stated acceptance rule on the test trays.</button></li></ol><div class="quiz-expl" hidden>The failure is observable on these examples. Broader performance requires representative new data.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Two boxes, two tiles, one missed detection</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -1,0 +1,154 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How many pieces does the mask contain? · Computer Vision</title>
+  <meta name="description" content="The mask matches every glass pixel. One counting program reports three tiles and another reports two. Trace the single step that joins two pieces without changing their total area.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="computer-vision" data-lessons="7" data-lesson="4">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Computer Vision</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 4 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Where is the tile in this photograph?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>What disappears in a thumbnail?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Which pixels are glass?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html" class="active"><span class="dd-n">4</span>How many pieces does the mask contain?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Find repeated tiles with a sliding window<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Two boxes, two tiles, one missed detection<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — can the workshop trust the count?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Computer vision reference sheet</a><a href="glossary_EN.html">Computer vision glossary</a><a href="mistakes_EN.html">Where a computer vision pipeline can go wrong</a></div></div><a class="lang-switch" href="module_04_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#neighbours"><span class="num">1</span><span class="side-t">Decide which cells touch</span></a><a href="#experiment"><span class="num">2</span><span class="side-t">Test an area cutoff</span></a><a href="#fill"><span class="num">3</span><span class="side-t">Grow one region at a time</span></a><a href="#measure"><span class="num">4</span><span class="side-t">A region is a hypothesis</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Computer vision reference sheet</a><a href="glossary_EN.html">Computer vision glossary</a><a href="mistakes_EN.html">Where a computer vision pipeline can go wrong</a><a href="computer-vision-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Computer Vision · From pixels to individual objects</div>
+  <h1 class="module-title"><span class="title-n">Module 4</span>How many pieces does the mask contain?</h1>
+  <p class="module-lead">The mask matches every glass pixel. One counting program reports three tiles and another reports two. Trace the single step that joins two pieces without changing their total area.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need The mat and reference mask from Module 3</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Translate a neighbour rule into a connected component</li><li>Remove small components and measure the surviving regions</li><li>Explain when a connected region can represent an individual object</li></ul></section>
+  <div class="content"><span class="section-anchor" id="neighbours"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Decide which cells touch</h2></div>
+<p>Return to the <a href="module_03_EN.html#scene">work mat</a>. At threshold 6, the mask includes three squares and one isolated bright fleck. Imagine a graph whose vertices are the selected cells. Join two vertices when the cells are neighbours. Two cells are <strong>connected</strong> if a path of such steps links them through selected cells. A <strong>connected component</strong> is a maximal set of mutually connected cells. Each selected cell belongs to exactly one component.</p>
+<p>With <strong>4-connectivity</strong>, a step crosses a shared edge. With <strong>8-connectivity</strong>, a step can also cross a shared corner. In coordinates, different cells with offsets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi mathvariant="normal">Δ</mi><mi>x</mi><mo separator="true">,</mo><mi mathvariant="normal">Δ</mi><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(\Delta x,\Delta y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">Δ</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span></span> are neighbours in the first case when <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">∣</mo><mi mathvariant="normal">Δ</mi><mi>x</mi><mo stretchy="false">∣</mo><mo>+</mo><mo stretchy="false">∣</mo><mi mathvariant="normal">Δ</mi><mi>y</mi><mo stretchy="false">∣</mo><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">\lvert\Delta x\rvert+\lvert\Delta y\rvert=1\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∣</span><span class="mord">Δ</span><span class="mord mathnormal">x</span><span class="mclose">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∣</span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> and in the second when <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">∣</mo><mi mathvariant="normal">Δ</mi><mi>x</mi><mo stretchy="false">∣</mo><mo separator="true">,</mo><mo stretchy="false">∣</mo><mi mathvariant="normal">Δ</mi><mi>y</mi><mo stretchy="false">∣</mo><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">\max(\lvert\Delta x\rvert,\lvert\Delta y\rvert)=1\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(∣</span><span class="mord">Δ</span><span class="mord mathnormal">x</span><span class="mclose">∣</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">∣</span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">∣)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The <a href="https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.label" target="_blank" rel="noopener">scikit-image labelling examples</a> show both conventions in two dimensions.</p>
+<p>Tile B has a cell at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>5</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(5,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span> and tile C has one at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>6</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(6,3)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> The second rule makes them neighbours. Since each square is internally connected, that single link is enough to unite all eight pixels. Switching the rule can merge components. Adding edges to the same graph cannot split a component because all previous paths still exist.</p>
+<span class="section-anchor" id="experiment"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Test an area cutoff</h2></div>
+<p>Label all components before removing any. Discard each component with fewer than <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> pixels. This is a size assumption about the smallest piece the workshop intends to count. Letter labels are assigned to retained components in order of their first cell, reading left to right across each row and top to bottom. These letters can change across settings. Only the reference positions stay fixed.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="mosaic-masks"></div><div class="widget-caption">
+<p>Begin with threshold 6, minimum area 2 and edge neighbours. Switch to 8 neighbours and watch both the region count and the IoU. Then return to 4 neighbours and lower the threshold to 5. Set the minimum area to 1, then raise it back to 2. Which of the two background errors disappears?</p>
+</div></div>
+<p>At the initial setting the size filter removes the fleck. Switching to corner neighbours keeps every remaining cell but joins B and C. At threshold 5 with edge neighbours, the reflection joins A and B. Raising the area cutoff can discard an entire small region. It cannot remove a bridge from inside a large one while preserving the rest.</p>
+<span class="section-anchor" id="fill"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Grow one region at a time</h2></div>
+<p>Start a component from the first unseen foreground cell. Mark each newly discovered neighbour as seen immediately and put it on a stack for later exploration. A cell enters the stack only once. When the stack empties, any path from the seed to an undiscovered cell would have to cross an edge that our loop already checked. Thus the region contains exactly the cells reachable from its seed. Continue with the next unseen cell.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Trace the four combinations of threshold and adjacency</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="image = ['111111117','199588111','199188111',
+         '111111661','111111661','111111111']
+
+def regions(rows, level, neighbours, minimum):
+    steps = [(1,0), (0,1), (-1,0), (0,-1)]
+    if neighbours == 8:
+        steps += [(1,1), (1,-1), (-1,1), (-1,-1)]
+    unseen = {(x,y) for y,row in enumerate(rows)
+              for x,v in enumerate(row) if int(v) &gt;= level}
+    for y,row in enumerate(rows):
+        for x in range(len(row)):
+            start = (x,y)
+            if start not in unseen:
+                continue
+            unseen.remove(start)
+            cells, stack = {start}, [start]
+            while stack:
+                a,b = stack.pop()
+                for dx,dy in steps:
+                    p = a+dx,b+dy
+                    if p in unseen:
+                        unseen.remove(p)
+                        cells.add(p)
+                        stack.append(p)
+            if len(cells) &gt;= minimum:
+                yield cells
+    assert not unseen
+
+def box(cells):
+    xs,ys = zip(*cells)
+    return min(xs),min(ys),max(xs)+1,max(ys)+1
+
+for level in (6,5):
+    for neighbours in (4,8):
+        parts = list(regions(image,level,neighbours,2))
+        print(level, neighbours, [len(c) for c in parts])
+        print([box(c) for c in parts])
+        assert sum(map(len,parts)) == len(set().union(*parts))">Copy</button></div><pre class="pycode-body"><code>image = [<span class="py-str">'111111117'</span>,<span class="py-str">'199588111'</span>,<span class="py-str">'199188111'</span>,
+         <span class="py-str">'111111661'</span>,<span class="py-str">'111111661'</span>,<span class="py-str">'111111111'</span>]
+
+<span class="py-kw">def</span> <span class="py-def">regions</span>(rows, level, neighbours, minimum):
+    steps = [(<span class="py-num">1</span>,<span class="py-num">0</span>), (<span class="py-num">0</span>,<span class="py-num">1</span>), (-<span class="py-num">1</span>,<span class="py-num">0</span>), (<span class="py-num">0</span>,-<span class="py-num">1</span>)]
+    <span class="py-kw">if</span> neighbours == <span class="py-num">8</span>:
+        steps += [(<span class="py-num">1</span>,<span class="py-num">1</span>), (<span class="py-num">1</span>,-<span class="py-num">1</span>), (-<span class="py-num">1</span>,<span class="py-num">1</span>), (-<span class="py-num">1</span>,-<span class="py-num">1</span>)]
+    unseen = {(x,y) <span class="py-kw">for</span> y,row <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(rows)
+              <span class="py-kw">for</span> x,v <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(row) <span class="py-kw">if</span> <span class="py-bi">int</span>(v) &gt;= level}
+    <span class="py-kw">for</span> y,row <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(rows):
+        <span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-bi">len</span>(row)):
+            start = (x,y)
+            <span class="py-kw">if</span> start <span class="py-kw">not</span> <span class="py-kw">in</span> unseen:
+                <span class="py-kw">continue</span>
+            unseen.<span class="py-fn">remove</span>(start)
+            cells, stack = {start}, [start]
+            <span class="py-kw">while</span> stack:
+                a,b = stack.<span class="py-fn">pop</span>()
+                <span class="py-kw">for</span> dx,dy <span class="py-kw">in</span> steps:
+                    p = a+dx,b+dy
+                    <span class="py-kw">if</span> p <span class="py-kw">in</span> unseen:
+                        unseen.<span class="py-fn">remove</span>(p)
+                        cells.<span class="py-fn">add</span>(p)
+                        stack.<span class="py-fn">append</span>(p)
+            <span class="py-kw">if</span> <span class="py-bi">len</span>(cells) &gt;= minimum:
+                <span class="py-kw">yield</span> cells
+    <span class="py-kw">assert</span> <span class="py-kw">not</span> unseen
+
+<span class="py-kw">def</span> <span class="py-def">box</span>(cells):
+    xs,ys = <span class="py-bi">zip</span>(*cells)
+    <span class="py-kw">return</span> <span class="py-bi">min</span>(xs),<span class="py-bi">min</span>(ys),<span class="py-bi">max</span>(xs)+<span class="py-num">1</span>,<span class="py-bi">max</span>(ys)+<span class="py-num">1</span>
+
+<span class="py-kw">for</span> level <span class="py-kw">in</span> (<span class="py-num">6</span>,<span class="py-num">5</span>):
+    <span class="py-kw">for</span> neighbours <span class="py-kw">in</span> (<span class="py-num">4</span>,<span class="py-num">8</span>):
+        parts = <span class="py-bi">list</span>(<span class="py-fn">regions</span>(image,level,neighbours,<span class="py-num">2</span>))
+        <span class="py-bi">print</span>(level, neighbours, [<span class="py-bi">len</span>(c) <span class="py-kw">for</span> c <span class="py-kw">in</span> parts])
+        <span class="py-bi">print</span>([<span class="py-fn">box</span>(c) <span class="py-kw">for</span> c <span class="py-kw">in</span> parts])
+        <span class="py-kw">assert</span> <span class="py-bi">sum</span>(<span class="py-bi">map</span>(len,parts)) == <span class="py-bi">len</span>(<span class="py-bi">set</span>().<span class="py-fn">union</span>(*parts))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>6 4 [4, 4, 4]
+[(1, 1, 3, 3), (4, 1, 6, 3), (6, 3, 8, 5)]
+6 8 [4, 8]
+[(1, 1, 3, 3), (4, 1, 8, 5)]
+5 4 [9, 4]
+[(1, 1, 6, 3), (6, 3, 8, 5)]
+5 8 [13]
+[(1, 1, 8, 5)]</code></pre></div>
+<p>For each setting the program prints areas, then tight boxes. Each cell contributes its full width and height, hence the extra one on the upper limits. The assertion checks that no cell was counted twice. With a fixed number of neighbours and constant-time set operations on average, scanning the image and exploring the selected cells takes work proportional to the number of pixels.</p>
+</div>
+<span class="section-anchor" id="measure"></span>
+<div class="section-header"><span class="section-num">4</span><h2>A region is a hypothesis</h2></div>
+<p>The joined B and C region has eight cells but its tight box covers sixteen. Counting the whole box as glass would double its area. Conversely, two rectangular pieces sharing an edge can have the same silhouette as one larger rectangle. A rule based solely on the mask cannot distinguish those arrangements. <strong>Instance segmentation</strong> asks for a separate mask for each object. Connected components supply candidate instances when the physical arrangement makes the separation assumption plausible.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-4-1"><div class="ex-label"><span class="ex-num">Exercise 4.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Trace the diagonal step</span></div>
+<p>For the selected cells <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>5</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(5,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>6</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">(6,3)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> evaluate the two neighbour tests.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Both offsets are one. Their absolute sum is 2, and their maximum is 1. Only 8-connectivity admits the step.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-2"><div class="ex-label"><span class="ex-num">Exercise 4.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Count without removing the fleck</span></div>
+<p>At threshold 6 and minimum area 1, give the component counts under both neighbour rules. What is the mask IoU in both cases?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Edge neighbours give the fleck and three squares, four regions. Corner neighbours give the fleck, A and the joined pair, three regions. Both keep thirteen cells and have IoU <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mi mathvariant="normal">/</mi><mn>13</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">12/13\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">12/13</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-4-3"><div class="ex-label"><span class="ex-num">Exercise 4.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Can adding edges increase the count?</span></div>
+<p>Use a two-by-two image with bright cells only on the main diagonal. At minimum area 2, compare the number of retained regions under 4- and 8-connectivity. Reconcile this with the earlier path argument.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Two separate singletons both fail the area cutoff. Their union passes, so the retained count rises from zero to one. Before filtering the component count fell from two to one, as required by the path argument.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which operation can merge two components without changing the selected cells?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Discarding each small component</button></li><li><button type="button" class="quiz-opt" data-i="1">Allowing diagonal steps</button></li><li><button type="button" class="quiz-opt" data-i="2">Changing the names of the labels</button></li></ol><div class="quiz-expl" hidden>New graph edges can connect the old components.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>When should a discovered cell leave the unseen set in this lab?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">When it is first discovered</button></li><li><button type="button" class="quiz-opt" data-i="1">After its entire component is complete</button></li><li><button type="button" class="quiz-opt" data-i="2">Only if it survives the size test</button></li></ol><div class="quiz-expl" hidden>Early removal prevents two neighbours from scheduling the same cell.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does perfect semantic IoU guarantee for a nonempty reference?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every object has a separate label.</button></li><li><button type="button" class="quiz-opt" data-i="1">All boxes have equal area.</button></li><li><button type="button" class="quiz-opt" data-i="2">The selected pixel set equals the reference set.</button></li></ol><div class="quiz-expl" hidden>A union and its intersection have equal size here only when the two sets agree.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="4"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_03_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Which pixels are glass?</span></a>
+  <a class="mnav next" href="module_05_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Find repeated tiles with a sliding window</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

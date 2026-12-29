@@ -1,0 +1,180 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which mistakes disappear in an average? · Natural Language Processing</title>
+  <meta name="description" content="The desk correctly highlights three names across six messages. Only two messages have every highlight right. Reconcile those counts, then decide whether to revisit segmentation or tagging.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="natural-language-processing" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Natural Language Processing</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 6 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What exactly should the garden desk highlight?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which word boundaries let us mark the name?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Does the visitor want a map or opening times?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Turn place names into a sequence of labels<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Find the best legal name sequence<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html" class="active"><span class="dd-n">6</span>Which mistakes disappear in an average?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — should the desk hide a place name?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Natural language processing reference sheet</a><a href="glossary_EN.html">Natural language processing glossary</a><a href="mistakes_EN.html">Common mistakes in language processing</a></div></div><a class="lang-switch" href="module_06_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#unit"><span class="num">1</span><span class="side-t">Make the unit of credit explicit</span></a><a href="#ledger"><span class="num">2</span><span class="side-t">Account for each unmatched span</span></a><a href="#isolate"><span class="num">3</span><span class="side-t">Find the first point at which success was impossible</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Natural language processing reference sheet</a><a href="glossary_EN.html">Natural language processing glossary</a><a href="mistakes_EN.html">Common mistakes in language processing</a><a href="natural-language-processing-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Natural Language Processing · Error analysis and integration</div>
+  <h1 class="module-title"><span class="title-n">Module 6</span>Which mistakes disappear in an average?</h1>
+  <p class="module-lead">The desk correctly highlights three names across six messages. Only two messages have every highlight right. Reconcile those counts, then decide whether to revisit segmentation or tagging.</p><div class="hero-chips"><span class="chip chip-time">60 min</span><span class="chip chip-needs">You need Raw offsets and BIO decoding from Modules 1, 4 and 5</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Score exact mention boundaries across multiple messages</li><li>Compare pooled scores with scores for each language</li><li>Separate representational limits from prediction errors</li></ul></section>
+  <div class="content"><span class="section-anchor" id="unit"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Make the unit of credit explicit</h2></div>
+<p>A clerk supplies reference highlights for six development cases. The predictions below are a fictional trace from a trial system. We score names alone in this lesson. The project will also check intent. Keep the message ID with each highlight. Repeating the same name in a different message creates another opportunity to get it wrong.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Raw message</th>
+<th>Reference</th>
+<th>Predicted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Tea Garden hours?</td>
+<td>Tea Garden</td>
+<td>Tea Garden</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Where is Pine Hall?</td>
+<td>Pine Hall</td>
+<td>Pine</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Map to Open Lawn</td>
+<td>Open Lawn</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Z1</td>
+<td>茶园在哪</td>
+<td>茶园</td>
+<td>茶园</td>
+</tr>
+<tr>
+<td>Z2</td>
+<td>松厅几点开门</td>
+<td>松厅</td>
+<td>松厅, 开门</td>
+</tr>
+<tr>
+<td>Z3</td>
+<td>茶园门口在哪</td>
+<td>茶园</td>
+<td>茶园门</td>
+</tr>
+</tbody>
+</table></div>
+<p>For exact mention scoring, two records match only when the message ID, start, end and type all agree. We use a single type, place. The <a href="https://aclanthology.org/W03-0419/" target="_blank" rel="noopener">CoNLL 2003 evaluation</a> also requires exact entity matches. Our raw character offsets make it possible to compare systems that tokenise differently. A token-by-token comparison would first need a shared alignment.</p>
+<span class="section-anchor" id="ledger"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Account for each unmatched span</h2></div>
+<p>Let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> be the set of predicted mention records and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi></mrow><annotation encoding="application/x-tex">G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span> the reference set. Their intersection gives the true positives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>P</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">TP\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Predictions outside the reference set give <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">FP</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> and missed references give <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>N</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">FN\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> In E2 the system highlights a real part of the name but stops too soon. This adds <strong>one extra prediction and one missed reference</strong>. In Z2 the correct name earns one hit even though there is also an extra highlight.</p>
+<p>Precision divides hits by the number predicted. Recall divides hits by the number in the reference. Their harmonic mean can be written <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mi>T</mi><mi>P</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">F_1=2TP/(2TP+FP+FN)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Separately, a message is exactly right only when its two span sets are equal. This stricter rule rejects Z2.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare counts for English, Chinese and the whole set</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from fractions import Fraction as F
+
+cases = {
+    &quot;E1&quot;: (&quot;Tea Garden hours?&quot;, (0, 10), [(0, 10)]),
+    &quot;E2&quot;: (&quot;Where is Pine Hall?&quot;, (9, 18), [(9, 13)]),
+    &quot;E3&quot;: (&quot;Map to Open Lawn&quot;, (7, 16), []),
+    &quot;Z1&quot;: (&quot;茶园在哪&quot;, (0, 2), [(0, 2)]),
+    &quot;Z2&quot;: (&quot;松厅几点开门&quot;, (0, 2), [(0, 2), (4, 6)]),
+    &quot;Z3&quot;: (&quot;茶园门口在哪&quot;, (0, 2), [(0, 3)]),
+}
+
+def audit(ids):
+    gold, found = set(), set()
+    exact = 0
+    for key in ids:
+        text, ref, guess = cases[key]
+        assert len(guess) == len(set(guess))
+        assert all(0 &lt;= a &lt; b &lt;= len(text) for a, b in [ref, *guess])
+        gold.add((key, *ref))
+        found.update((key, a, b) for a, b in guess)
+        exact += set(guess) == {ref}
+    hit = len(gold &amp; found)
+    counts = hit, len(found-gold), len(gold-found)
+    f1 = F(2*hit, len(gold)+len(found))
+    print(counts, f1, F(exact, len(ids)))
+    return f1
+
+en = audit([&quot;E1&quot;, &quot;E2&quot;, &quot;E3&quot;])
+zh = audit([&quot;Z1&quot;, &quot;Z2&quot;, &quot;Z3&quot;])
+pooled = audit(list(cases))
+print((en+zh)/2)
+assert pooled == F(1, 2)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> fractions <span class="py-kw">import</span> Fraction <span class="py-kw">as</span> F
+
+cases = {
+    <span class="py-str">&quot;E1&quot;</span>: (<span class="py-str">&quot;Tea Garden hours?&quot;</span>, (<span class="py-num">0</span>, <span class="py-num">10</span>), [(<span class="py-num">0</span>, <span class="py-num">10</span>)]),
+    <span class="py-str">&quot;E2&quot;</span>: (<span class="py-str">&quot;Where is Pine Hall?&quot;</span>, (<span class="py-num">9</span>, <span class="py-num">18</span>), [(<span class="py-num">9</span>, <span class="py-num">13</span>)]),
+    <span class="py-str">&quot;E3&quot;</span>: (<span class="py-str">&quot;Map to Open Lawn&quot;</span>, (<span class="py-num">7</span>, <span class="py-num">16</span>), []),
+    <span class="py-str">&quot;Z1&quot;</span>: (<span class="py-str">&quot;茶园在哪&quot;</span>, (<span class="py-num">0</span>, <span class="py-num">2</span>), [(<span class="py-num">0</span>, <span class="py-num">2</span>)]),
+    <span class="py-str">&quot;Z2&quot;</span>: (<span class="py-str">&quot;松厅几点开门&quot;</span>, (<span class="py-num">0</span>, <span class="py-num">2</span>), [(<span class="py-num">0</span>, <span class="py-num">2</span>), (<span class="py-num">4</span>, <span class="py-num">6</span>)]),
+    <span class="py-str">&quot;Z3&quot;</span>: (<span class="py-str">&quot;茶园门口在哪&quot;</span>, (<span class="py-num">0</span>, <span class="py-num">2</span>), [(<span class="py-num">0</span>, <span class="py-num">3</span>)]),
+}
+
+<span class="py-kw">def</span> <span class="py-def">audit</span>(ids):
+    gold, found = <span class="py-bi">set</span>(), <span class="py-bi">set</span>()
+    exact = <span class="py-num">0</span>
+    <span class="py-kw">for</span> key <span class="py-kw">in</span> ids:
+        text, ref, guess = cases[key]
+        <span class="py-kw">assert</span> <span class="py-bi">len</span>(guess) == <span class="py-bi">len</span>(<span class="py-bi">set</span>(guess))
+        <span class="py-kw">assert</span> <span class="py-bi">all</span>(<span class="py-num">0</span> &lt;= a &lt; b &lt;= <span class="py-bi">len</span>(text) <span class="py-kw">for</span> a, b <span class="py-kw">in</span> [ref, *guess])
+        gold.<span class="py-fn">add</span>((key, *ref))
+        found.<span class="py-fn">update</span>((key, a, b) <span class="py-kw">for</span> a, b <span class="py-kw">in</span> guess)
+        exact += <span class="py-bi">set</span>(guess) == {ref}
+    hit = <span class="py-bi">len</span>(gold &amp; found)
+    counts = hit, <span class="py-bi">len</span>(found-gold), <span class="py-bi">len</span>(gold-found)
+    f1 = <span class="py-fn">F</span>(<span class="py-num">2</span>*hit, <span class="py-bi">len</span>(gold)+<span class="py-bi">len</span>(found))
+    <span class="py-bi">print</span>(counts, f1, <span class="py-fn">F</span>(exact, <span class="py-bi">len</span>(ids)))
+    <span class="py-kw">return</span> f1
+
+en = <span class="py-fn">audit</span>([<span class="py-str">&quot;E1&quot;</span>, <span class="py-str">&quot;E2&quot;</span>, <span class="py-str">&quot;E3&quot;</span>])
+zh = <span class="py-fn">audit</span>([<span class="py-str">&quot;Z1&quot;</span>, <span class="py-str">&quot;Z2&quot;</span>, <span class="py-str">&quot;Z3&quot;</span>])
+pooled = <span class="py-fn">audit</span>(<span class="py-bi">list</span>(cases))
+<span class="py-bi">print</span>((en+zh)/<span class="py-num">2</span>)
+<span class="py-kw">assert</span> pooled == <span class="py-fn">F</span>(<span class="py-num">1</span>, <span class="py-num">2</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>(1, 1, 2) 2/5 1/3
+(2, 2, 1) 4/7 1/3
+(3, 3, 3) 1/2 1/3
+17/35</code></pre></div>
+<p>The first three lines give counts in the order hits, extra predictions and misses, followed by F1 and the share of exactly correct messages. Pooling the counts gives a <strong>micro</strong> F1 of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">1/2\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Giving the two language scores equal weight gives a <strong>macro</strong> F1 of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>17</mn><mi mathvariant="normal">/</mi><mn>35</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">17/35\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">17/35</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Here each group has three messages, yet their numbers of predictions differ. With no predictions and no references, report the undefined mention score separately.</p>
+</div>
+<span class="section-anchor" id="isolate"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Find the first point at which success was impossible</h2></div>
+<p>Check the token boundaries before reading the tag scores. Suppose the trace for Z3 contains <code>茶园门</code> as its first token. The reference end is unreachable. Rerun just that message with the <a href="module_02_EN.html#prefix">alternative segmentation</a> and the same tagger, recomputing its features. If it now recovers the correct name, keep this example as a test for the interaction. If it still fails, there is more to diagnose.</p>
+<p>For E2 the tokens <code>Pine</code> and <code>Hall</code> are separate. The desired name can be represented and a one-word prediction is legal. Inspect the score for continuing at the second word. Compare E2 with another two-word name in the same sentence frame. Six handpicked cases are useful for isolating mechanisms but cannot establish a difference in quality between the two languages in general.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">Exercise 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Read one language slice</span></div>
+<p>What are precision and recall for the three Chinese messages?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Two of four proposed mentions are exact. Two of three reference mentions are found. Precision is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span> and recall is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">2/3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">Exercise 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Repair only the Pine Hall boundary</span></div>
+<p>If E2 now has the exact name and no other prediction changes, what are the pooled counts and F1?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Replace one extra prediction and one miss by a single hit. The counts become <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">(4,2,2)\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> giving <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi mathvariant="normal">/</mi><mn>12</mn><mo>=</mo><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">8/12=2/3\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8/12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Exactly three of the six messages now pass.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">Exercise 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Drop the message IDs by mistake</span></div>
+<p>For the original table a colleague stores two sets of distinct surface strings and compares them. Which F1 does this produce and why does it mislead?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>There are five reference strings because <code>茶园</code> occurs twice. There are six predicted strings and three shared strings. The resulting <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi mathvariant="normal">/</mi><mn>11</mn></mrow><annotation encoding="application/x-tex">6/11</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">6/11</span></span></span></span> hides the missed occurrence in Z3 because Z1 already supplied the same name.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>How much exact mention credit does a proper prefix of the reference name receive?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Zero</button></li><li><button type="button" class="quiz-opt" data-i="1">Half a hit</button></li><li><button type="button" class="quiz-opt" data-i="2">A full hit</button></li></ol><div class="quiz-expl" hidden>The predicted endpoint differs from the reference.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Why does Z2 fail the whole-message test?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It misses the registered place.</button></li><li><button type="button" class="quiz-opt" data-i="1">The language has no spaces.</button></li><li><button type="button" class="quiz-opt" data-i="2">It includes a second, spurious mention.</button></li></ol><div class="quiz-expl" hidden>The correct mention alone cannot make the two sets equal.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which quantity is averaged directly for macro F1 here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">All token probabilities</button></li><li><button type="button" class="quiz-opt" data-i="1">The two per-language F1 values</button></li><li><button type="button" class="quiz-opt" data-i="2">The two language sample sizes</button></li></ol><div class="quiz-expl" hidden>The macro convention gives each language one vote.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Find the best legal name sequence</span></a>
+  <a class="mnav next" href="module_07_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Project — should the desk hide a place name?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
