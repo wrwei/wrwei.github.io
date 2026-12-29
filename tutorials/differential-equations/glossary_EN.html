@@ -1,0 +1,54 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Glossary · Differential Equations</title>
+  <meta name="description" content="Look up the terms that connect initial conditions, stability and spatial modes.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="differential-equations" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Differential Equations</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Initial values and separation<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Linear equations and forcing<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Oscillations and resonance<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Linear systems and modes<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Nonlinear dynamics<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Boundary values and eigenfunctions<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Fourier series and heat flow<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Transport and waves<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#equations"><span class="num">1</span><span class="side-t">Rates and solutions</span></a><a href="#dynamics"><span class="num">2</span><span class="side-t">Dynamics</span></a><a href="#space"><span class="num">3</span><span class="side-t">Spatial problems</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="differential-equations-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Differential Equations · Reference</div>
+  <h1 class="module-title">Glossary</h1>
+  <p class="module-lead">Look up the terms that connect initial conditions, stability and spatial modes.</p></div>
+  <div class="content"><span class="section-anchor" id="equations"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Rates and solutions</h2></div>
+<ul>
+<li><strong><a href="module_01_EN.html#initial">Ordinary differential equation</a> · 常微分方程.</strong> An equation involving derivatives with respect to a single independent variable.</li>
+<li><strong>Order · 阶数.</strong> The highest derivative order appearing in the equation.</li>
+<li><strong>Initial condition · 初始条件.</strong> A value of an unknown function or its derivative at a starting point.</li>
+<li><strong><a href="module_02_EN.html#factor">Integrating factor</a> · 积分因子.</strong> A multiplier that lets a derivative of a product replace part of an equation.</li>
+<li><strong>Forcing · 外部输入.</strong> A specified input, such as a heating rate or an applied force.</li>
+<li><strong>Transient · 暂态.</strong> A part of the response that fades with time in the stable systems studied here.</li>
+<li><strong><a href="module_03_EN.html#damping">Damping</a> · 阻尼.</strong> A mechanism removing energy from motion, modelled here by a force opposing velocity.</li>
+</ul>
+<span class="section-anchor" id="dynamics"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Dynamics</h2></div>
+<ul>
+<li><strong><a href="module_04_EN.html#state">State</a> · 状态.</strong> The current information sufficient to continue a model with known future inputs.</li>
+<li><strong>Mode · 模态.</strong> A component with its own simple evolution, such as an exponential along an eigenvector.</li>
+<li><strong><a href="module_05_EN.html#phase">Equilibrium</a> · 平衡点.</strong> A state giving a constant solution. In an autonomous system it is a zero of the vector field.</li>
+<li><strong>Phase plane · 相平面.</strong> A plane of two state coordinates on which solutions trace trajectories.</li>
+<li><strong>Jacobian · 雅可比矩阵.</strong> The matrix of first partial derivatives that describes the local linear response.</li>
+<li><strong><a href="module_05_EN.html#bifurcation">Bifurcation</a> · 分岔.</strong> A qualitative change in dynamics as a parameter varies, such as the disappearance of two equilibria.</li>
+</ul>
+<span class="section-anchor" id="space"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Spatial problems</h2></div>
+<ul>
+<li><strong><a href="module_06_EN.html#boundary">Boundary condition</a> · 边界条件.</strong> A restriction on a solution at the edge of its spatial domain.</li>
+<li><strong>Eigenfunction · 特征函数.</strong> A nonzero function whose image under a specified linear operator is a scalar multiple of itself, subject to the operator’s boundary conditions.</li>
+<li><strong><a href="module_07_EN.html#heat">Diffusivity</a> · 扩散率.</strong> A coefficient with dimensions of length squared per time that controls how fast spatial variations smooth out.</li>
+<li><strong>Fourier coefficient · 傅里叶系数.</strong> A weight obtained by projection onto a sine or cosine in the appropriate orthogonal expansion.</li>
+<li><strong><a href="module_08_EN.html#characteristics">Characteristic</a> · 特征线.</strong> A curve along which the transport equation reduces to an ordinary differential equation.</li>
+<li><strong>Node · 波节.</strong> A point of zero displacement at every time in a standing wave.</li>
+</ul>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Differential Equations</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
