@@ -5180,7 +5180,7 @@
   <a href="#exercise-4-withhold-unresolved-evidence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exercise 4 Withhold unresolved evidence
+        Exercise 4 Withhold permission unless supported
       
     </span>
   </a>
@@ -5242,6 +5242,67 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#trace-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trace lab · What happened between the first and last readings?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Trace lab · What happened between the first and last readings?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#trace-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Decide what a rejection does
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trace-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Predict the whole trace
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trace-proof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Prove that every recorded state is in range
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trace-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Check what the theorem leaves open
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5261,23 +5322,31 @@
 
 <h1 id="isabelle-exercises">Isabelle exercises<a class="headerlink" href="#isabelle-exercises" title="Permanent link">&para;</a></h1>
 <p><a href="../../">Formal Methods with Isabelle</a> · <a href="../">Project guide</a> · <a href="../reference/">Quick reference</a> · <a href="../../../isabelle/examples/isabelle-tutorial.zip">Download examples</a> · <a href="../zh/exercises/" hreflang="zh-CN">简体中文</a></p>
-<p>Try these after reading the guide. Use a copy of the files for experiments so you can return to the complete examples. <code>Exercise_Answers.thy</code> imports <code>Isabelle_Tutorial.thy</code> and contains every answer below.</p>
+<p>Try each exercise before opening its answer. The download contains two theories. <code>Exercise_Answers.thy</code> imports <code>Isabelle_Tutorial.thy</code>, so the tutorial's definitions and theorems are available throughout the answers. Exercise 6 is already in the tutorial. The other seven solutions are in the answers file.</p>
+<p><strong>Set up a practice copy</strong></p>
+<ol>
+<li>Unpack the ZIP and keep the original directory intact. Copy the whole directory for practice so that the two theory files stay together.</li>
+<li>In <a href="../#start-isabelle-and-open-a-theory">Isabelle/jEdit</a>, close any original theories you have open. Open <code>Exercise_Answers.thy</code> in the practice directory. Keep the header through <code>begin</code> and the final <code>end</code>. Clear just the material between them.</li>
+<li>Write your solutions before <code>end</code>. You can try the exercises in any order. Define each name once. To try a different proof, replace the proof of the existing lemma. For Exercise 6, read the imported declarations without repeating them.</li>
+</ol>
+<p>Use the <a href="../reference/#proof-methods">proof methods</a> as a reminder. If you get an error, inspect the first failing command before changing later lines.</p>
 <h2 id="exercise-1-change-the-angle-limit">Exercise 1 Change the angle limit<a class="headerlink" href="#exercise-1-change-the-angle-limit" title="Permanent link">&para;</a></h2>
-<p>Define <code>angle_ok_60</code> for integer angles between 0 and 60. Prove that an accepted angle is at most 60. Evaluate 60 and 90 to check your interpretation of the definition.</p>
+<p>Define <code>angle_ok_60</code> to accept integer angles from 0 to 60 degrees, including both endpoints. Prove that every accepted angle is at most 60. Predict what happens at 60 and 90, then evaluate both cases.</p>
 <details>
 <summary>Show the definition and proof</summary>
 <!-- checked: Exercise_Answers.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">angle_ok_60</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"int ⇒ bool"</span><span class="w"> </span><span class="kp">where</span>
+<div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">angle_ok_60</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"int ⇒ bool"</span><span class="w"> </span><span class="kp">where</span>
 <span class="w">  </span><span class="s">"angle_ok_60 a ⟷ 0 ≤ a ∧ a ≤ 60"</span>
 
 <span class="kn">lemma</span><span class="w"> </span><span class="n">sixty_degree_guard_sound</span><span class="o">:</span>
 <span class="w">  </span><span class="s">"angle_ok_60 a ⟹ a ≤ 60"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">angle_ok_60_def</span><span class="o">)</span>
 </code></pre></div>
-The lower and upper bounds belong in the predicate. The lemma follows by unfolding it. A stronger invariant would retain both bounds in its conclusion.</p>
+<p>After the definition, try <code>value "angle_ok_60 60"</code> and <code>value "angle_ok_60 90"</code> on separate lines. The first returns <code>True</code> because the upper bound is inclusive. The second returns <code>False</code> because 90 exceeds the new limit.</p>
+<p>Unfolding <code>angle_ok_60_def</code> gives <code>0 ≤ a ∧ a ≤ 60</code>. The lemma needs only the second part. A predicate that also accepted negative angles could pass this proof. To check both bounds, strengthen the conclusion to <code>0 ≤ a ∧ a ≤ 60</code> and try <code>value "angle_ok_60 (-1)"</code> as a boundary test. Expect <code>False</code>.</p>
 </details>
 <h2 id="exercise-2-extract-a-guard-condition">Exercise 2 Extract a guard condition<a class="headerlink" href="#exercise-2-extract-a-guard-condition" title="Permanent link">&para;</a></h2>
-<p>Prove that every operation admitted by <code>may_open</code> starts with an unlatched lid. You need no assumption about the target beyond the existing guard.</p>
+<p>Prove that if <code>may_open s target</code> holds, the lid is unlatched in the starting state <code>s</code>. Use the <a href="../#define-state-and-an-operation-contract">guard definition</a> without adding a separate assumption about the target.</p>
 <details>
 <summary>Show the proof</summary>
 <!-- checked: Exercise_Answers.thy -->
@@ -5285,13 +5354,14 @@ The lower and upper bounds belong in the predicate. The lemma follows by unfoldi
 <span class="w">  </span><span class="s">"may_open s target ⟹ ¬ lid_latched s"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">may_open_def</span><span class="o">)</span>
 </code></pre></div>
+<p>Unfold <code>may_open_def</code>. The premise is a conjunction, and <code>¬ lid_latched s</code> is one of its parts. This proves a necessary condition. An unlatched lid alone still leaves the current angle, support and target angle to check.</p>
 </details>
 <h2 id="exercise-3-require-a-stationary-object">Exercise 3 Require a stationary object<a class="headerlink" href="#exercise-3-require-a-stationary-object" title="Permanent link">&para;</a></h2>
-<p>Introduce a Boolean <code>moving</code> observation and a guard <code>stationary_open</code> requiring both <code>may_open s target</code> and a stationary object. Prove that this new guard implies <code>¬ moving</code>, and reuse the existing invariant theorem.</p>
+<p>Use a Boolean parameter <code>moving</code> to say whether the object is moving. Define <code>stationary_open</code> to require both <code>may_open s target</code> and a stationary object. Prove that the new guard implies <code>¬ moving</code>. Then use <code>opening_preserves_invariant</code> to prove that the update preserves the lid invariant under this guard.</p>
 <details>
 <summary>Show the definition and both proofs</summary>
 <!-- checked: Exercise_Answers.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">stationary_open</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"lid_state ⇒ int ⇒ bool ⇒ bool"</span><span class="w"> </span><span class="kp">where</span>
+<div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">stationary_open</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"lid_state ⇒ int ⇒ bool ⇒ bool"</span><span class="w"> </span><span class="kp">where</span>
 <span class="w">  </span><span class="s">"stationary_open s target moving ⟷ may_open s target ∧ ¬ moving"</span>
 
 <span class="kn">lemma</span><span class="w"> </span><span class="n">stationary_guard_requires_stop</span><span class="o">:</span>
@@ -5303,10 +5373,11 @@ The lower and upper bounds belong in the predicate. The lemma follows by unfoldi
 <span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">opening_preserves_invariant</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">auto</span><span class="w"> </span><span class="n">simp</span><span class="o">:</span><span class="w"> </span><span class="n">stationary_open_def</span><span class="o">)</span>
 </code></pre></div>
-The moving observation is a separate parameter in this exercise. A larger model can include it in its state record and define how observations and operations change it.</p>
+<p>Each proof uses a different part of the conjunction. The second part gives <code>¬ moving</code> directly. The first gives <code>may_open s target</code>, exactly the premise of <code>opening_preserves_invariant</code>. Strengthening the guard leaves the update unchanged, so the old theorem still applies.</p>
+<p>Here <code>moving</code> is an observation supplied to the guard. The proofs say nothing about how it was measured or whether the object stays still while the lid opens.</p>
 </details>
-<h2 id="exercise-4-withhold-unresolved-evidence">Exercise 4 Withhold unresolved evidence<a class="headerlink" href="#exercise-4-withhold-unresolved-evidence" title="Permanent link">&para;</a></h2>
-<p>Using the <code>check_result</code> datatype, prove that any result other than <code>Supported</code> withholds permission. Reuse <code>permission_requires_support</code> instead of repeating its case analysis.</p>
+<h2 id="exercise-4-withhold-unresolved-evidence">Exercise 4 Withhold permission unless supported<a class="headerlink" href="#exercise-4-withhold-unresolved-evidence" title="Permanent link">&para;</a></h2>
+<p>For the datatype <code>check_result</code>, prove that any result other than <code>Supported</code> withholds permission. Reuse <code>permission_requires_support</code> so you do not have to split the proof into cases again.</p>
 <details>
 <summary>Show the proof</summary>
 <!-- checked: Exercise_Answers.thy -->
@@ -5314,25 +5385,29 @@ The moving observation is a separate parameter in this exercise. A larger model 
 <span class="w">  </span><span class="s">"result ≠ Supported ⟹ ¬ permitted result"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">permission_requires_support</span><span class="o">)</span>
 </code></pre></div>
+<p>The equivalence <code>permission_requires_support</code> lets <code>simp</code> rewrite <code>permitted result</code> as <code>result = Supported</code>. The premise rules out exactly that equality. Both <code>Unsupported</code> and <code>Unknown</code> therefore withhold permission. Here <code>Unknown</code> means the evidence is unresolved. It does not establish that the requirement is false.</p>
 </details>
 <h2 id="exercise-5-find-a-missing-guard-condition">Exercise 5 Find a missing guard condition<a class="headerlink" href="#exercise-5-find-a-missing-guard-condition" title="Permanent link">&para;</a></h2>
-<p>In a copy, remove <code>angle_ok target</code> from <code>may_open</code>. Start with <code>demo_lid</code> and choose target 120. The starting invariant, latch and support conditions still hold, but the update breaks the invariant. Explain why automation cannot prove the original preservation statement for that weakened guard.</p>
+<p>Predict what happens if <code>may_open</code> stops checking the target angle. Start with <code>demo_lid</code> and use 120 as the target. Which parts of the guard still hold? Does the updated state satisfy the invariant? Explain what this means for the preservation proof.</p>
+<p>To try the change, edit only the practice copy of <code>Isabelle_Tutorial.thy</code>. Remove the entire final <code>∧ angle_ok target</code> from <code>may_open</code>, including the conjunction sign. Find the existing <code>value "may_open demo_lid 120"</code> just before the first preservation lemma. Compare its result before and after the edit. Then restore the original guard before continuing.</p>
 <details>
 <summary>Show the concrete counterexample</summary>
 <!-- checked: Exercise_Answers.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">unguarded_counterexample</span><span class="o">:</span>
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">unguarded_counterexample</span><span class="o">:</span>
 <span class="w">  </span><span class="s">"lid_invariant demo_lid ∧ ¬ lid_latched demo_lid ∧ lid_supported demo_lid ∧</span>
 <span class="s">    ¬ lid_invariant (set_lid_angle demo_lid 120)"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">demo_lid_def</span><span class="w"> </span><span class="n">lid_invariant_def</span><span class="w"> </span><span class="n">angle_ok_def</span><span class="w"> </span><span class="n">set_lid_angle_def</span><span class="o">)</span>
 </code></pre></div>
-This lemma is proved in the original theory without changing <code>may_open</code>: it shows that the other starting conditions alone cannot justify the update. The false preservation statement belongs only in your experimental copy.</p>
+<p>The angle starts at 0, the lid is unlatched and the container has support. Removing the target check changes the guard's result from <code>False</code> to <code>True</code>. The update writes 120 into the angle field. The upper bound <code>120 ≤ 90</code> is false, so the invariant fails.</p>
+<p>This counterexample disproves both <code>opening_preserves_invariant</code> and <code>admitted_target_is_in_range</code> for the weakened guard. Trying a stronger proof method cannot make those statements true. The lemma above uses only the remaining starting conditions and the update, so it works with the original tutorial unchanged.</p>
 </details>
 <h2 id="exercise-6-find-an-invalid-translation">Exercise 6 Find an invalid translation<a class="headerlink" href="#exercise-6-find-an-invalid-translation" title="Permanent link">&para;</a></h2>
-<p>Read <code>bad_lower</code> in the tutorial theory. It swaps the source angle and limit. For source angle 120 and limit 90, calculate source validity and checker acceptance. Explain how a correct numeric checker can accept an incorrectly translated input.</p>
+<p>Read <code>bad_lower</code> in <a href="../#prove-that-a-translation-preserves-meaning">the tutorial's translation example</a>. It swaps the angle and limit. For a source angle of 120 and a limit of 90, evaluate <code>source_ok</code> on the source and <code>checker_accepts</code> on the translated record. How can a checker apply its rule correctly yet admit an invalid source?</p>
 <details>
 <summary>Show the faulty mapping and counterexample</summary>
+<p>Both declarations below are already in <code>Isabelle_Tutorial.thy</code>. To practise the proof, copy only the lemma into your practice answers file and give it a fresh name.</p>
 <!-- checked: Isabelle_Tutorial.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">bad_lower</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"source_lid ⇒ checker_lid"</span><span class="w"> </span><span class="kp">where</span>
+<div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">bad_lower</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"source_lid ⇒ checker_lid"</span><span class="w"> </span><span class="kp">where</span>
 <span class="w">  </span><span class="s">"bad_lower m = ⦇checker_angle = source_limit m, checker_limit = source_angle m⦈"</span>
 
 <span class="kn">lemma</span><span class="w"> </span><span class="n">swapped_fields_can_admit_invalid_source</span><span class="o">:</span>
@@ -5340,35 +5415,170 @@ This lemma is proved in the original theory without changing <code>may_open</cod
 <span class="s">    checker_accepts (bad_lower ⦇source_angle = 120, source_limit = 90⦈)"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">source_ok_def</span><span class="w"> </span><span class="n">checker_accepts_def</span><span class="w"> </span><span class="n">bad_lower_def</span><span class="o">)</span>
 </code></pre></div>
-The good translation satisfies <code>lower_preserves_satisfaction</code>. The faulty translation does not: the checker sees angle 90 and limit 120. Source-to-checker correctness is an additional obligation to correctness of the checker itself.</p>
+<p>For the source, <code>0 ≤ 120 ∧ 120 ≤ 90</code> is false. The checker receives angle 90 and limit 120, so <code>0 ≤ 90 ∧ 90 ≤ 120</code> is true. The checker correctly tests the numbers it receives. The translation took those numbers from the wrong fields.</p>
+<p>The theorem <code>lower_preserves_satisfaction</code> relates the source predicate to the specific mapping <code>lower</code>. This one example rules out the same equivalence for <code>bad_lower</code>.</p>
 </details>
 <h2 id="exercise-7-use-a-preservation-theorem">Exercise 7 Use a preservation theorem<a class="headerlink" href="#exercise-7-use-a-preservation-theorem" title="Permanent link">&para;</a></h2>
-<p>Prove only the soundness direction: acceptance of <code>lower m</code> implies source validity. Reuse the equivalence theorem already established in the tutorial.</p>
+<p>Prove the soundness direction for the correct translation. If the checker accepts <code>lower m</code>, then <code>source_ok m</code> holds. Use the equivalence already proved in the tutorial.</p>
 <details>
 <summary>Show the proof</summary>
 <!-- checked: Exercise_Answers.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">translated_acceptance_is_source_valid</span><span class="o">:</span>
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">translated_acceptance_is_source_valid</span><span class="o">:</span>
 <span class="w">  </span><span class="s">"checker_accepts (lower m) ⟹ source_ok m"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">lower_preserves_satisfaction</span><span class="o">)</span>
 </code></pre></div>
-An equivalence establishes two implications. Conservative analyses may support just one direction; the statement should match the property you can justify.</p>
+<p>The theorem rewrites the premise <code>checker_accepts (lower m)</code> to <code>source_ok m</code>, which is the goal. This direction rules out the false acceptance in Exercise 6. The converse would rule out rejecting a valid source. The tutorial proves both directions, but this lemma asks for only the first.</p>
 </details>
 <h2 id="exercise-8-practise-induction">Exercise 8 Practise induction<a class="headerlink" href="#exercise-8-practise-induction" title="Permanent link">&para;</a></h2>
-<p>Prove that reversing a list does not change <code>step_count</code>. Reuse <code>step_count_append</code> in the inductive step.</p>
+<p>Prove by induction that reversing a list preserves <code>step_count</code>. In the inductive step, use <code>step_count_append</code> to count the two parts of the reversed list.</p>
 <details>
 <summary>Show the proof</summary>
 <!-- checked: Exercise_Answers.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">step_count_reverse</span><span class="o">:</span>
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">step_count_reverse</span><span class="o">:</span>
 <span class="w">  </span><span class="s">"step_count (rev xs) = step_count xs"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">induction</span><span class="w"> </span><span class="n">xs</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">simp_all</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">step_count_append</span><span class="o">)</span>
 </code></pre></div>
-The empty-list case simplifies immediately. Reversing <code>x # xs</code> produces <code>rev xs @ [x]</code>, so the append lemma and induction hypothesis establish the step.</p>
+<p>For the empty list, both sides simplify to 0. For <code>x # xs</code>, reversing moves the first element to the end, giving <code>rev xs @ [x]</code>.</p>
+<ol>
+<li>Apply <code>step_count_append</code> to get <code>step_count (rev xs) + step_count [x]</code>.</li>
+<li>The induction hypothesis replaces <code>step_count (rev xs)</code> with <code>step_count xs</code>. The singleton <code>[x]</code> contributes 1.</li>
+<li>The result <code>step_count xs + 1</code> equals <code>Suc (step_count xs)</code>, exactly what the definition gives for <code>step_count (x # xs)</code>.</li>
+</ol>
 </details>
 <h2 id="check-all-answers">Check all answers<a class="headerlink" href="#check-all-answers" title="Permanent link">&para;</a></h2>
-<p>From the directory containing the downloaded <code>ROOT</code> file, run:</p>
+<p>To check your work, restore the original guard from Exercise 5 if necessary and save the practice files. To check <strong>all supplied answers</strong>, use the untouched directory from the ZIP. In either case, open a terminal in the chosen directory containing <code>ROOT</code>. Replace <code>/path/to/isabelle</code> with the path to your Isabelle command.</p>
 <div class="highlight"><pre><span></span><code>/path/to/isabelle<span class="w"> </span>build<span class="w"> </span>-D<span class="w"> </span>.
 </code></pre></div>
-<p>The session checks both theories and every answer. <a href="../#check-the-complete-example-session">Return to the guide</a>.</p>
+<p>The <code>Isabelle_Web_Tutorial</code> session checks both theories in that directory. The build checks what you saved. It cannot detect a missing exercise. A statement admitted with <code>sorry</code> still needs a proof, even if the build succeeds.</p>
+<p><a href="../../../isabelle/examples/proof-status.json">Supplied proof-check record for Isabelle2025-2</a> · <a href="../#check-the-complete-example-session">Return to the guide</a></p>
+<h2 id="trace-lab">Trace lab · What happened between the first and last readings?<a class="headerlink" href="#trace-lab" title="Permanent link">&para;</a></h2>
+<p>Start with an unlatched, supported lid at 0°. Request 60°, 120°, 30° and 30° in order. An observer sees only the angles. Can they tell which request was rejected? Can a proof about one update tell us that <strong>every</strong> reading in a run lies in range?</p>
+<p>This optional lab uses the guard from the guide and the list induction from Exercise 8. Allow about 30 minutes. <a href="../../../isabelle/lid-traces.zip">Download the trace lab</a> and extract it into its own folder. In Isabelle2026, close any other copy of <code>Isabelle_Tutorial.thy</code> before opening <code>Lid_Traces.thy</code>. The ZIP includes both files. You can check the <code>Lid_Trace_Lab</code> session from that folder with <code>isabelle build -D .</code>.</p>
+<h3 id="trace-step">1. Decide what a rejection does<a class="headerlink" href="#trace-step" title="Permanent link">&para;</a></h3>
+<p><code>may_open</code> returns a Boolean. A caller still has to decide what to do when the result is <code>False</code>. We keep the old state and continue processing later requests. Stopping at the first rejection would give a different trace.</p>
+<!-- checked: Lid_Traces.thy -->
+
+<div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">request_angle</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"lid_state ⇒ int ⇒ lid_state"</span><span class="w"> </span><span class="kp">where</span>
+<span class="w">  </span><span class="s">"request_angle s t = (if may_open s t then set_lid_angle s t else s)"</span>
+</code></pre></div>
+<p>The original preservation lemma covers an <strong>accepted</strong> request. For a rejected one the state is unchanged, so we need the invariant at the start. Watch how the following proof brings those two facts together.</p>
+<!-- checked: Lid_Traces.thy -->
+
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">request_preserves</span><span class="o">:</span>
+<span class="w">  </span><span class="kp">assumes</span><span class="w"> </span><span class="s">"lid_invariant s"</span>
+<span class="w">  </span><span class="kp">shows</span><span class="w"> </span><span class="s">"lid_invariant (request_angle s t)"</span>
+<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">assms</span><span class="w"> </span><span class="n">opening_preserves_invariant</span>
+<span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">auto</span><span class="w"> </span><span class="n">simp</span><span class="o">:</span><span class="w"> </span><span class="n">request_angle_def</span><span class="o">)</span>
+</code></pre></div>
+<h3 id="trace-run">2. Predict the whole trace<a class="headerlink" href="#trace-run" title="Permanent link">&para;</a></h3>
+<p>For an empty request list, we record the starting state once. For a non-empty list, record that state, deal with the first request <code>t</code>, then pass the resulting state to the remaining requests <code>ts</code>.</p>
+<!-- checked: Lid_Traces.thy -->
+
+<div class="highlight"><pre><span></span><code><span class="k">fun</span><span class="w"> </span><span class="n">lid_trace</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"lid_state ⇒ int list ⇒ lid_state list"</span><span class="w"> </span><span class="kp">where</span>
+<span class="w">  </span><span class="s">"lid_trace s [] = [s]"</span><span class="w"> </span><span class="o">|</span>
+<span class="w">  </span><span class="s">"lid_trace s (t # ts) = s # lid_trace (request_angle s t) ts"</span>
+</code></pre></div>
+<p>Write your prediction before evaluating the next line. In the <a href="../#explore-a-concrete-guard">guard explorer</a>, reset once, change only the target, and submit each request. Compare the four rows with the five angles from <code>map lid_angle</code>.</p>
+<!-- checked: Lid_Traces.thy -->
+
+<div class="highlight"><pre><span></span><code><span class="kt">value</span><span class="w"> </span><span class="s">"map lid_angle (lid_trace demo_lid [60, 120, 30, 30])"</span>
+</code></pre></div>
+<details>
+<summary>Compare the decisions with the readings</summary>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Start</th>
+<th style="text-align: right;">Target</th>
+<th style="text-align: center;">Guard</th>
+<th style="text-align: right;">End</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: center;"><code>True</code></td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: center;"><code>False</code></td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: center;"><code>True</code></td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: center;"><code>True</code></td>
+<td style="text-align: right;">30</td>
+</tr>
+</tbody>
+</table>
+<p>The trace includes the initial state, so the angles are <code>[0, 60, 60, 30, 30]</code>. The second and fourth requests both leave the angle unchanged. One fails the upper bound. The other asks for the current angle and passes every check. Now reset and try <code>[60, 60, 30, 120]</code>. You get exactly the same five angles, but this time the <strong>fourth</strong> request is rejected. A log of the angles alone loses that distinction. If an audit needs the decision, record it alongside the request.</p>
+<!-- checked: Lid_Traces.thy -->
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">example_trace</span><span class="o">:</span>
+<span class="w">  </span><span class="s">"map lid_angle (lid_trace demo_lid [60, 120, 30, 30]) = [0, 60, 60, 30, 30]"</span>
+<span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">demo_lid_def</span><span class="w"> </span><span class="n">request_angle_def</span><span class="w"> </span><span class="n">may_open_def</span>
+<span class="w">      </span><span class="n">lid_invariant_def</span><span class="w"> </span><span class="n">angle_ok_def</span><span class="w"> </span><span class="n">set_lid_angle_def</span><span class="o">)</span>
+</code></pre></div>
+</details>
+<h3 id="trace-proof">3. Prove that every recorded state is in range<a class="headerlink" href="#trace-proof" title="Permanent link">&para;</a></h3>
+<p>Checking only the final angle could miss a bad intermediate reading. A faulty caller that bypasses the guard twice could write 120° and then 30°. The predicate <code>list_all lid_invariant</code> checks the initial state and every subsequent state in the list.</p>
+<!-- checked: Lid_Traces.thy -->
+
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">every_state_in_range</span><span class="o">:</span>
+<span class="w">  </span><span class="kp">assumes</span><span class="w"> </span><span class="s">"lid_invariant s"</span>
+<span class="w">  </span><span class="kp">shows</span><span class="w"> </span><span class="s">"list_all lid_invariant (lid_trace s ts)"</span>
+<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">assms</span>
+<span class="k">proof</span><span class="w"> </span><span class="o">(</span><span class="n">induction</span><span class="w"> </span><span class="n">ts</span><span class="w"> </span><span class="n">arbitrary</span><span class="o">:</span><span class="w"> </span><span class="n">s</span><span class="o">)</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="n">Nil</span>
+<span class="w">  </span><span class="k">then</span><span class="w"> </span><span class="k">show</span><span class="w"> </span><span class="o">?</span><span class="k">case</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">simp</span>
+<span class="k">next</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="o">(</span><span class="n">Cons</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="n">ts</span><span class="o">)</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">next_ok</span><span class="o">:</span><span class="w"> </span><span class="s">"lid_invariant (request_angle s t)"</span>
+<span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">Cons.prems</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">rule</span><span class="w"> </span><span class="n">request_preserves</span><span class="o">)</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">rest</span><span class="o">:</span><span class="w"> </span><span class="s">"list_all lid_invariant (lid_trace (request_angle s t) ts)"</span>
+<span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">next_ok</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">rule</span><span class="w"> </span><span class="n">Cons.IH</span><span class="o">)</span>
+<span class="w">  </span><span class="k">from</span><span class="w"> </span><span class="n">Cons.prems</span><span class="w"> </span><span class="n">rest</span><span class="w"> </span><span class="k">show</span><span class="w"> </span><span class="o">?</span><span class="k">case</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">simp</span>
+<span class="k">qed</span>
+</code></pre></div>
+<ul>
+<li><strong>Empty list.</strong> The only state is <code>s</code>. The assumption supplies its invariant.</li>
+<li><strong>First request.</strong> <code>Cons.prems</code> gives the invariant at <code>s</code>. The lemma from step 1 gives it at <code>request_angle s t</code>.</li>
+<li><strong>Remaining requests.</strong> The induction hypothesis applies to a shorter list with a <strong>possibly different starting state</strong>. The option <a href="../../module_11_EN.html#arbitrary"><code>arbitrary: s</code></a> generalises <code>s</code> so the hypothesis applies at that new state. The final step combines the invariant at the head with <code>rest</code>.</li>
+</ul>
+<p>Try removing <code>arbitrary: s</code> in a copy. Look at the state in the induction hypothesis and compare it with the state needed for <code>rest</code>. Restore the proof before rebuilding.</p>
+<h3 id="trace-questions">4. Check what the theorem leaves open<a class="headerlink" href="#trace-questions" title="Permanent link">&para;</a></h3>
+<ol>
+<li>For <code>n</code> requests, how many readings do you get if every request is rejected?</li>
+<li>Can an unchanged angle establish that the request was rejected?</li>
+<li>If the initial angle is 120° and the first request is 30°, does the model repair the angle?</li>
+</ol>
+<details>
+<summary>Check the answers and two more proofs</summary>
+<p><strong>1.</strong> There are <code>n + 1</code> readings. Each request adds one state, even when it repeats the preceding one.</p>
+<!-- checked: Lid_Traces.thy -->
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">trace_length</span><span class="o">:</span>
+<span class="w">  </span><span class="s">"length (lid_trace s ts) = Suc (length ts)"</span>
+<span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">induction</span><span class="w"> </span><span class="n">ts</span><span class="w"> </span><span class="n">arbitrary</span><span class="o">:</span><span class="w"> </span><span class="n">s</span><span class="o">)</span><span class="w"> </span><span class="n">simp_all</span>
+</code></pre></div>
+<p><strong>2.</strong> No. Here are the decisions behind the two repeated readings in our run.</p>
+<!-- checked: Lid_Traces.thy -->
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">repeated_angle_different_decisions</span><span class="o">:</span>
+<span class="w">  </span><span class="s">"(¬ may_open (set_lid_angle demo_lid 60) 120) ∧</span>
+<span class="s">    may_open (set_lid_angle demo_lid 30) 30"</span>
+<span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">demo_lid_def</span><span class="w"> </span><span class="n">may_open_def</span><span class="w"> </span><span class="n">lid_invariant_def</span><span class="w"> </span><span class="n">angle_ok_def</span><span class="w"> </span><span class="n">set_lid_angle_def</span><span class="o">)</span>
+</code></pre></div>
+<p><strong>3.</strong> No. The starting state fails the invariant, so the guard rejects the request and the angle stays at 120°. This also shows why we cannot drop the initial assumption. The theorem covers finite lists of instantaneous requests. It gives no guarantee about motion between readings or eventual progress.</p>
+</details>
+<p>Return to <a href="../../module_13_EN.html#invariants">state machines and invariants</a> to see how to express a similar argument when several different events can occur.</p>
 
 
 

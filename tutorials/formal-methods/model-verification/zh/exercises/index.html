@@ -5180,7 +5180,7 @@
   <a href="#exercise-4-withhold-unresolved-evidence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        练习 4 缺少证据时拒绝操作
+        练习 4 只有结果为 Supported 才允许操作
       
     </span>
   </a>
@@ -5242,6 +5242,67 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#trace-lab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        轨迹实验 · 首尾两次读数之间发生了什么？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="轨迹实验 · 首尾两次读数之间发生了什么？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#trace-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 规定请求被拒绝时的行为
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trace-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 预测完整轨迹
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trace-proof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 证明每个记录的状态都满足角度约束
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trace-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 分清定理能回答哪些问题
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5263,23 +5324,31 @@
 
 <h1 id="isabelle">Isabelle 模型验证练习<a class="headerlink" href="#isabelle" title="Permanent link">&para;</a></h1>
 <p><a href="../../../index_ZH.html">用 Isabelle 学形式化方法</a> · <a href="../">项目指南</a> · <a href="../reference/">速查表</a> · <a href="../../../../isabelle/examples/isabelle-tutorial.zip">下载示例</a> · <a href="../../exercises/" hreflang="en">English</a></p>
-<p>读完指南后试做这些练习。请在文件副本中实验，方便随时回到原来的完整示例。<code>Exercise_Answers.thy</code> 导入 <code>Isabelle_Tutorial.thy</code> 并包含以下每个答案。</p>
+<p>先自己尝试，再展开每道题的解答。下载包中有两个理论文件。<code>Exercise_Answers.thy</code> 导入了 <code>Isabelle_Tutorial.thy</code>，因此写解答时可以直接使用教程中的定义和定理。第 6 题的解答在教程文件中，另外七题的解答在练习解答文件中。</p>
+<p><strong>准备练习副本</strong></p>
+<ol>
+<li>解压后保留原目录，再复制整个目录用于练习。这样两个理论文件仍在同一个目录中。</li>
+<li>在 <a href="../#start-isabelle-and-open-a-theory">Isabelle/jEdit</a> 中先关闭原目录中的理论文件（如果已经打开），再打开练习目录里的 <code>Exercise_Answers.thy</code>。保留从文件开头到 <code>begin</code> 的内容以及最后的 <code>end</code>，只清空两者之间的内容。</li>
+<li>在 <code>end</code> 之前写下自己的解答。各题可以按任意顺序练习。同一个名字只声明一次。想换一种证明方法时，直接替换已有引理的证明。第 6 题的声明已随教程导入，阅读即可，无须重复写入。</li>
+</ol>
+<p>忘了某种方法的用法时，可查阅<a href="../reference/#proof-methods">证明方法速查表</a>。如果出现错误，先检查最早报错的命令，再看后面的内容。</p>
 <h2 id="exercise-1-change-the-angle-limit">练习 1 修改角度上限<a class="headerlink" href="#exercise-1-change-the-angle-limit" title="Permanent link">&para;</a></h2>
-<p>为 0 到 60 之间的整数角度定义 <code>angle_ok_60</code>。证明被接受的角度至多为 60。求值 60 和 90 以检查你对定义的理解。</p>
+<p>定义谓词 <code>angle_ok_60</code>，接受 0 到 60 度之间的整数角度，包含两个端点。证明凡是被接受的角度都不超过 60 度。先预测输入 60 和 90 时的结果，再分别求值。</p>
 <details>
 <summary>查看定义与证明</summary>
 <!-- checked: Exercise_Answers.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">angle_ok_60</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"int ⇒ bool"</span><span class="w"> </span><span class="kp">where</span>
+<div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">angle_ok_60</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"int ⇒ bool"</span><span class="w"> </span><span class="kp">where</span>
 <span class="w">  </span><span class="s">"angle_ok_60 a ⟷ 0 ≤ a ∧ a ≤ 60"</span>
 
 <span class="kn">lemma</span><span class="w"> </span><span class="n">sixty_degree_guard_sound</span><span class="o">:</span>
 <span class="w">  </span><span class="s">"angle_ok_60 a ⟹ a ≤ 60"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">angle_ok_60_def</span><span class="o">)</span>
 </code></pre></div>
-下界与上界应归入谓词。该引理通过展开谓词得证。更强的不变式会在其结论中同时保留这两个界。</p>
+<p>在定义后分两行写下 <code>value "angle_ok_60 60"</code> 和 <code>value "angle_ok_60 90"</code>。第一条返回 <code>True</code>，因为允许角度等于上限。第二条返回 <code>False</code>，因为 90 超过了新上限。</p>
+<p>用 <code>angle_ok_60_def</code> 展开定义，得到 <code>0 ≤ a ∧ a ≤ 60</code>。引理只用到后半部分。即使谓词误把负角度也算作合规，这条引理仍有可能成立。要证明上下界都满足，可以把结论加强为 <code>0 ≤ a ∧ a ≤ 60</code>。再用 <code>value "angle_ok_60 (-1)"</code> 测试下界外的一个值，预期结果是 <code>False</code>。</p>
 </details>
 <h2 id="exercise-2-extract-a-guard-condition">练习 2 提取守卫条件<a class="headerlink" href="#exercise-2-extract-a-guard-condition" title="Permanent link">&para;</a></h2>
-<p>证明由 <code>may_open</code> 接受的每个操作都以未锁定的盖子开始。除了现有的守卫条件外，对目标无需任何假设。</p>
+<p>证明只要 <code>may_open s target</code> 成立，盖子在初始状态 <code>s</code> 中就没有锁住。直接使用<a href="../#define-state-and-an-operation-contract">守卫的定义</a>，无需对目标角度另加假设。</p>
 <details>
 <summary>查看证明</summary>
 <!-- checked: Exercise_Answers.thy -->
@@ -5287,13 +5356,14 @@
 <span class="w">  </span><span class="s">"may_open s target ⟹ ¬ lid_latched s"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">may_open_def</span><span class="o">)</span>
 </code></pre></div>
+<p>用 <code>may_open_def</code> 展开前提，可以看到它是一个合取式，<code>¬ lid_latched s</code> 正是其中一项。这就证明了一个必要条件。仅仅知道盖子没有锁住还不够，仍需检查当前角度、支撑条件和目标角度。</p>
 </details>
 <h2 id="exercise-3-require-a-stationary-object">练习 3 要求对象静止<a class="headerlink" href="#exercise-3-require-a-stationary-object" title="Permanent link">&para;</a></h2>
-<p>用布尔值 <code>moving</code> 表示对象是否在运动。定义守卫 <code>stationary_open</code>，要求 <code>may_open s target</code> 成立且对象静止。证明新守卫蕴涵 <code>¬ moving</code>，并复用已有的不变式保持定理。</p>
+<p>用布尔参数 <code>moving</code> 表示对象是否在运动。定义守卫 <code>stationary_open</code>，要求 <code>may_open s target</code> 成立且对象静止。先证明新守卫成立时必有 <code>¬ moving</code>，再用 <code>opening_preserves_invariant</code> 证明，在新守卫成立的条件下，更新操作保持盖子的不变式。</p>
 <details>
 <summary>查看定义与两条证明</summary>
 <!-- checked: Exercise_Answers.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">stationary_open</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"lid_state ⇒ int ⇒ bool ⇒ bool"</span><span class="w"> </span><span class="kp">where</span>
+<div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">stationary_open</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"lid_state ⇒ int ⇒ bool ⇒ bool"</span><span class="w"> </span><span class="kp">where</span>
 <span class="w">  </span><span class="s">"stationary_open s target moving ⟷ may_open s target ∧ ¬ moving"</span>
 
 <span class="kn">lemma</span><span class="w"> </span><span class="n">stationary_guard_requires_stop</span><span class="o">:</span>
@@ -5305,10 +5375,11 @@
 <span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">opening_preserves_invariant</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">auto</span><span class="w"> </span><span class="n">simp</span><span class="o">:</span><span class="w"> </span><span class="n">stationary_open_def</span><span class="o">)</span>
 </code></pre></div>
-是否在运动是本练习中的一个独立参数。一个更大的模型可以将其包含在状态记录中，并定义观测和操作如何改变它。</p>
+<p>两条证明分别用到了合取式的不同部分。第二项直接给出 <code>¬ moving</code>。第一项给出 <code>may_open s target</code>，恰好是 <code>opening_preserves_invariant</code> 的前提。我们加强了守卫，更新操作本身没有改变，因此原定理仍然适用。</p>
+<p>这里的 <code>moving</code> 是传给守卫的观测值。这两条证明都没有说明如何测得该值，也不能保证实际开盖过程中对象始终静止。</p>
 </details>
-<h2 id="exercise-4-withhold-unresolved-evidence">练习 4 缺少证据时拒绝操作<a class="headerlink" href="#exercise-4-withhold-unresolved-evidence" title="Permanent link">&para;</a></h2>
-<p>利用<code>check_result</code>数据类型，证明除<code>Supported</code>外的任何结果均不授予权限。复用<code>permission_requires_support</code>而非重复其案例分析。</p>
+<h2 id="exercise-4-withhold-unresolved-evidence">练习 4 只有结果为 Supported 才允许操作<a class="headerlink" href="#exercise-4-withhold-unresolved-evidence" title="Permanent link">&para;</a></h2>
+<p>对数据类型 <code>check_result</code>，证明只要结果不是 <code>Supported</code>，就不允许操作。复用 <code>permission_requires_support</code>，这样就不必再分情况证明。</p>
 <details>
 <summary>查看证明</summary>
 <!-- checked: Exercise_Answers.thy -->
@@ -5316,25 +5387,29 @@
 <span class="w">  </span><span class="s">"result ≠ Supported ⟹ ¬ permitted result"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">permission_requires_support</span><span class="o">)</span>
 </code></pre></div>
+<p>利用等价定理 <code>permission_requires_support</code>，<code>simp</code> 可以把 <code>permitted result</code> 改写为 <code>result = Supported</code>。前提恰好排除了这种相等关系。因此，<code>Unsupported</code> 和 <code>Unknown</code> 这两种结果都不允许操作。其中，<code>Unknown</code> 表示现有证据不足以作出判断，并不意味着已经证明需求不成立。</p>
 </details>
 <h2 id="exercise-5-find-a-missing-guard-condition">练习 5 找出遗漏的守卫条件<a class="headerlink" href="#exercise-5-find-a-missing-guard-condition" title="Permanent link">&para;</a></h2>
-<p>在副本中，从 <code>may_open</code> 移除 <code>angle_ok target</code>。从 <code>demo_lid</code> 开始并选择目标 120。初始角度合规、盖子未锁住、容器有支撑，但这次更新会破坏不变式。解释为何自动化无法证明该弱化守卫下的原始保持性陈述。</p>
+<p>如果 <code>may_open</code> 不再检查目标角度，会发生什么？以 <code>demo_lid</code> 为初始状态，把目标角度设为 120 度。守卫的哪些条件仍然成立？更新后的状态还满足不变式吗？这对原来的保持性证明有什么影响？</p>
+<p>要动手验证，只修改练习副本里的 <code>Isabelle_Tutorial.thy</code>。从 <code>may_open</code> 的末尾删掉整个 <code>∧ angle_ok target</code>，包括合取符号。在第一条保持性引理之前找到已有的 <code>value "may_open demo_lid 120"</code>，比较修改前后的结果。继续练习前，先恢复原来的守卫。</p>
 <details>
 <summary>查看具体反例</summary>
 <!-- checked: Exercise_Answers.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">unguarded_counterexample</span><span class="o">:</span>
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">unguarded_counterexample</span><span class="o">:</span>
 <span class="w">  </span><span class="s">"lid_invariant demo_lid ∧ ¬ lid_latched demo_lid ∧ lid_supported demo_lid ∧</span>
 <span class="s">    ¬ lid_invariant (set_lid_angle demo_lid 120)"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">demo_lid_def</span><span class="w"> </span><span class="n">lid_invariant_def</span><span class="w"> </span><span class="n">angle_ok_def</span><span class="w"> </span><span class="n">set_lid_angle_def</span><span class="o">)</span>
 </code></pre></div>
-原理论无需修改 <code>may_open</code> 即可证明该引理。它说明，其余初始条件不足以保证这次更新保持不变式。该错误的保持性陈述仅存在于你的实验副本中。</p>
+<p>初始角度是 0 度，盖子没有锁住，容器有支撑。删去目标角度检查后，守卫的结果从 <code>False</code> 变成 <code>True</code>。更新操作把 120 写入角度字段。由于 <code>120 ≤ 90</code> 不成立，不变式被破坏了。</p>
+<p>在弱化后的守卫下，这个反例同时推翻了 <code>opening_preserves_invariant</code> 和 <code>admitted_target_is_in_range</code>。换用更强的证明方法也无法让错误的命题成立。上面的引理只用到了保留下来的初始条件和更新操作，所以无须修改原教程就能证明。</p>
 </details>
 <h2 id="exercise-6-find-an-invalid-translation">练习 6 找出错误的转换<a class="headerlink" href="#exercise-6-find-an-invalid-translation" title="Permanent link">&para;</a></h2>
-<p>在教程理论中找到 <code>bad_lower</code>，它把源角度与上限对调。对源角度 120、上限 90 的例子，分别判断源模型是否合规，以及转换结果是否通过检查，并解释这种差异。</p>
+<p>在<a href="../#prove-that-a-translation-preserves-meaning">教程的转换示例</a>中查看 <code>bad_lower</code>。它把角度和上限对调了。给定源角度 120、上限 90，用 <code>source_ok</code> 判断源模型是否合规，再用 <code>checker_accepts</code> 判断转换后的记录能否通过检查。为什么检查器正确执行了规则，却仍然放过了不合规的源模型？</p>
 <details>
 <summary>查看错误的映射与反例</summary>
+<p><code>Isabelle_Tutorial.thy</code> 中已有下面的定义和引理。想自己练习这段证明，可以只把引理复制到练习副本的解答文件中，并给它另起一个名字。</p>
 <!-- checked: Isabelle_Tutorial.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">bad_lower</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"source_lid ⇒ checker_lid"</span><span class="w"> </span><span class="kp">where</span>
+<div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">bad_lower</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"source_lid ⇒ checker_lid"</span><span class="w"> </span><span class="kp">where</span>
 <span class="w">  </span><span class="s">"bad_lower m = ⦇checker_angle = source_limit m, checker_limit = source_angle m⦈"</span>
 
 <span class="kn">lemma</span><span class="w"> </span><span class="n">swapped_fields_can_admit_invalid_source</span><span class="o">:</span>
@@ -5342,35 +5417,170 @@
 <span class="s">    checker_accepts (bad_lower ⦇source_angle = 120, source_limit = 90⦈)"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">source_ok_def</span><span class="w"> </span><span class="n">checker_accepts_def</span><span class="w"> </span><span class="n">bad_lower_def</span><span class="o">)</span>
 </code></pre></div>
-对正确的转换，<code>lower_preserves_satisfaction</code> 给出等价性。错误转换后，检查器看到的是角度 90、上限 120。除了证明检查器本身的正确性，还需要证明源模型到检查器输入的转换正确。</p>
+<p>对于源模型，<code>0 ≤ 120 ∧ 120 ≤ 90</code> 不成立。检查器收到的角度是 90，上限是 120，因此 <code>0 ≤ 90 ∧ 90 ≤ 120</code> 成立。检查器对收到的数值作出了正确的判断，错误出在转换时选错了字段。</p>
+<p>定理 <code>lower_preserves_satisfaction</code> 证明的是使用 <code>lower</code> 这一特定映射时的等价性。只要这一个反例，就能说明换成 <code>bad_lower</code> 后等价性不再成立。</p>
 </details>
 <h2 id="exercise-7-use-a-preservation-theorem">练习 7 使用语义保持定理<a class="headerlink" href="#exercise-7-use-a-preservation-theorem" title="Permanent link">&para;</a></h2>
-<p>证明可靠性方向：如果 <code>lower m</code> 通过检查，那么源模型满足规约。请复用教程中已经证明的等价关系。</p>
+<p>证明正确转换的可靠性，也就是从检查器接受 <code>lower m</code> 推出 <code>source_ok m</code> 成立。请复用教程中已经证明的等价关系。</p>
 <details>
 <summary>查看证明</summary>
 <!-- checked: Exercise_Answers.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">translated_acceptance_is_source_valid</span><span class="o">:</span>
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">translated_acceptance_is_source_valid</span><span class="o">:</span>
 <span class="w">  </span><span class="s">"checker_accepts (lower m) ⟹ source_ok m"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">lower_preserves_satisfaction</span><span class="o">)</span>
 </code></pre></div>
-等价关系确立两个蕴含方向。保守分析可能仅支持其中一个方向；该陈述应与可证明的性质相匹配。</p>
+<p>利用原定理，可以把前提 <code>checker_accepts (lower m)</code> 改写为 <code>source_ok m</code>，正好就是要证明的目标。这个方向排除了第 6 题中把不合规的源模型判为合规的情况。反过来，则可保证合规的源模型能通过检查。教程证明了两个方向，本题只要求第一个。</p>
 </details>
 <h2 id="exercise-8-practise-induction">练习 8 练习归纳证明<a class="headerlink" href="#exercise-8-practise-induction" title="Permanent link">&para;</a></h2>
-<p>证明反转列表不改变<code>step_count</code>。在归纳步骤中复用<code>step_count_append</code>。</p>
+<p>用归纳法证明反转列表不会改变 <code>step_count</code> 的结果。在归纳步骤中，利用 <code>step_count_append</code> 分别计算反转后两部分的步数。</p>
 <details>
 <summary>查看证明</summary>
 <!-- checked: Exercise_Answers.thy -->
-<p><div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">step_count_reverse</span><span class="o">:</span>
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">step_count_reverse</span><span class="o">:</span>
 <span class="w">  </span><span class="s">"step_count (rev xs) = step_count xs"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">induction</span><span class="w"> </span><span class="n">xs</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">simp_all</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">step_count_append</span><span class="o">)</span>
 </code></pre></div>
-空列表情况立即化简。对 <code>x # xs</code> 进行反转得到 <code>rev xs @ [x]</code>，再用列表拼接引理和归纳假设，即可完成归纳步骤。</p>
+<p>空列表的情形下，等式两边都化简为 0。对于 <code>x # xs</code>，反转会把首元素移到末尾，得到 <code>rev xs @ [x]</code>。</p>
+<ol>
+<li>用 <code>step_count_append</code> 把步数写成 <code>step_count (rev xs) + step_count [x]</code>。</li>
+<li>由归纳假设，可把 <code>step_count (rev xs)</code> 换成 <code>step_count xs</code>。列表 <code>[x]</code> 只含一个元素，计为 1 步。</li>
+<li>结果 <code>step_count xs + 1</code> 等于 <code>Suc (step_count xs)</code>。按定义，这正是 <code>step_count (x # xs)</code> 的值。</li>
+</ol>
 </details>
 <h2 id="check-all-answers">检查全部解答<a class="headerlink" href="#check-all-answers" title="Permanent link">&para;</a></h2>
-<p>从包含下载的 <code>ROOT</code> 文件的目录运行：</p>
+<p>要检查自己的解答，先确认第 5 题中改动过的守卫已经恢复原样，再保存练习文件。要检查<strong>全部示例解答</strong>，请使用解压后保留的原目录。选好目录后，在包含 <code>ROOT</code> 的这一层打开终端，把 <code>/path/to/isabelle</code> 换成你本机上 Isabelle 命令的路径。</p>
 <div class="highlight"><pre><span></span><code>/path/to/isabelle<span class="w"> </span>build<span class="w"> </span>-D<span class="w"> </span>.
 </code></pre></div>
-<p>会话检查两个理论以及每个答案。<a href="../#check-the-complete-example-session">返回指南</a>。</p>
+<p><code>Isabelle_Web_Tutorial</code> 会话检查所选目录中的两个理论文件。构建时只检查已经保存的内容，无法发现你漏做了哪道题。即使构建成功，用 <code>sorry</code> 跳过的命题仍然需要补上证明。</p>
+<p><a href="../../../../isabelle/examples/proof-status.json">示例附带的 Isabelle2025-2 证明检查记录</a> · <a href="../#check-the-complete-example-session">返回指南</a></p>
+<h2 id="trace-lab">轨迹实验 · 首尾两次读数之间发生了什么？<a class="headerlink" href="#trace-lab" title="Permanent link">&para;</a></h2>
+<p>盖子起初未锁住，有支撑，角度为 0°。现在依次请求把角度设为 60°、120°、30°、30°。观察者只能看到角度读数，能判断哪次请求被拒绝了吗？我们已经证明了一次更新能保持不变式，如何进一步证明<strong>每一次</strong>读数都在范围内？</p>
+<p>这是一个约需 30 分钟的选做实验，用到了指南中的守卫条件和练习 8 中的列表归纳法。<a href="../../../../isabelle/lid-traces.zip">下载轨迹实验</a>，解压到单独的目录。先在 Isabelle2026 中关闭已打开的其他 <code>Isabelle_Tutorial.thy</code> 副本，再打开 <code>Lid_Traces.thy</code>。压缩包内含这两个文件。在解压目录中运行 <code>isabelle build -D .</code> 可以检查 <code>Lid_Trace_Lab</code> 会话。</p>
+<h3 id="trace-step">1. 规定请求被拒绝时的行为<a class="headerlink" href="#trace-step" title="Permanent link">&para;</a></h3>
+<p><code>may_open</code> 返回一个布尔值。当结果为 <code>False</code> 时，调用者该怎么做？这里规定保留原状态，继续处理后续请求。如果规定第一次拒绝时就停止，得到的轨迹就会不同。</p>
+<!-- checked: Lid_Traces.thy -->
+
+<div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">request_angle</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"lid_state ⇒ int ⇒ lid_state"</span><span class="w"> </span><span class="kp">where</span>
+<span class="w">  </span><span class="s">"request_angle s t = (if may_open s t then set_lid_angle s t else s)"</span>
+</code></pre></div>
+<p>原来的保持性引理适用于<strong>获准执行</strong>的请求。请求被拒绝时状态不变，因此需要知道起始状态已经满足不变式。看看下面的证明如何结合这两个事实。</p>
+<!-- checked: Lid_Traces.thy -->
+
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">request_preserves</span><span class="o">:</span>
+<span class="w">  </span><span class="kp">assumes</span><span class="w"> </span><span class="s">"lid_invariant s"</span>
+<span class="w">  </span><span class="kp">shows</span><span class="w"> </span><span class="s">"lid_invariant (request_angle s t)"</span>
+<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">assms</span><span class="w"> </span><span class="n">opening_preserves_invariant</span>
+<span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">auto</span><span class="w"> </span><span class="n">simp</span><span class="o">:</span><span class="w"> </span><span class="n">request_angle_def</span><span class="o">)</span>
+</code></pre></div>
+<h3 id="trace-run">2. 预测完整轨迹<a class="headerlink" href="#trace-run" title="Permanent link">&para;</a></h3>
+<p>请求列表为空时，只记录一次起始状态。列表非空时，先记录起始状态，再处理第一个请求 <code>t</code>，然后从处理后的状态出发，继续处理剩余请求 <code>ts</code>。</p>
+<!-- checked: Lid_Traces.thy -->
+
+<div class="highlight"><pre><span></span><code><span class="k">fun</span><span class="w"> </span><span class="n">lid_trace</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"lid_state ⇒ int list ⇒ lid_state list"</span><span class="w"> </span><span class="kp">where</span>
+<span class="w">  </span><span class="s">"lid_trace s [] = [s]"</span><span class="w"> </span><span class="o">|</span>
+<span class="w">  </span><span class="s">"lid_trace s (t # ts) = s # lid_trace (request_angle s t) ts"</span>
+</code></pre></div>
+<p>先写下预测，再对下一行求值。在<a href="../#explore-a-concrete-guard">守卫条件演示</a>中重置一次，接下来只改目标角度，依次提交四个请求。将表中的四行记录与 <code>map lid_angle</code> 得到的五个角度对照。</p>
+<!-- checked: Lid_Traces.thy -->
+
+<div class="highlight"><pre><span></span><code><span class="kt">value</span><span class="w"> </span><span class="s">"map lid_angle (lid_trace demo_lid [60, 120, 30, 30])"</span>
+</code></pre></div>
+<details>
+<summary>对照守卫判定和角度读数</summary>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">起始角度</th>
+<th style="text-align: right;">目标角度</th>
+<th style="text-align: center;">守卫</th>
+<th style="text-align: right;">结果角度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: center;"><code>True</code></td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: center;"><code>False</code></td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: center;"><code>True</code></td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: center;"><code>True</code></td>
+<td style="text-align: right;">30</td>
+</tr>
+</tbody>
+</table>
+<p>轨迹包括初始状态，所以角度依次为 <code>[0, 60, 60, 30, 30]</code>。第二次和第四次请求都没有改变角度。第二次请求的目标超过了上限，第四次请求的目标恰好等于当前角度，而且通过了所有检查。重置后试试 <code>[60, 60, 30, 120]</code>。得到的五个角度完全相同，但这次被拒绝的是<strong>第四次</strong>请求。仅凭角度记录无法区分这两种情况。如果审计时需要知道判定结果，就应将它和请求一起记录下来。</p>
+<!-- checked: Lid_Traces.thy -->
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">example_trace</span><span class="o">:</span>
+<span class="w">  </span><span class="s">"map lid_angle (lid_trace demo_lid [60, 120, 30, 30]) = [0, 60, 60, 30, 30]"</span>
+<span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">demo_lid_def</span><span class="w"> </span><span class="n">request_angle_def</span><span class="w"> </span><span class="n">may_open_def</span>
+<span class="w">      </span><span class="n">lid_invariant_def</span><span class="w"> </span><span class="n">angle_ok_def</span><span class="w"> </span><span class="n">set_lid_angle_def</span><span class="o">)</span>
+</code></pre></div>
+</details>
+<h3 id="trace-proof">3. 证明每个记录的状态都满足角度约束<a class="headerlink" href="#trace-proof" title="Permanent link">&para;</a></h3>
+<p>只检查最终角度可能会漏掉中间的异常读数。例如，有缺陷的调用者可能两次绕过守卫，先写入 120°，再写入 30°。谓词 <code>list_all lid_invariant</code> 要求列表中的初始状态和每个后续状态都满足不变式。</p>
+<!-- checked: Lid_Traces.thy -->
+
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">every_state_in_range</span><span class="o">:</span>
+<span class="w">  </span><span class="kp">assumes</span><span class="w"> </span><span class="s">"lid_invariant s"</span>
+<span class="w">  </span><span class="kp">shows</span><span class="w"> </span><span class="s">"list_all lid_invariant (lid_trace s ts)"</span>
+<span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">assms</span>
+<span class="k">proof</span><span class="w"> </span><span class="o">(</span><span class="n">induction</span><span class="w"> </span><span class="n">ts</span><span class="w"> </span><span class="n">arbitrary</span><span class="o">:</span><span class="w"> </span><span class="n">s</span><span class="o">)</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="n">Nil</span>
+<span class="w">  </span><span class="k">then</span><span class="w"> </span><span class="k">show</span><span class="w"> </span><span class="o">?</span><span class="k">case</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">simp</span>
+<span class="k">next</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="o">(</span><span class="n">Cons</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="n">ts</span><span class="o">)</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">next_ok</span><span class="o">:</span><span class="w"> </span><span class="s">"lid_invariant (request_angle s t)"</span>
+<span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">Cons.prems</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">rule</span><span class="w"> </span><span class="n">request_preserves</span><span class="o">)</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">rest</span><span class="o">:</span><span class="w"> </span><span class="s">"list_all lid_invariant (lid_trace (request_angle s t) ts)"</span>
+<span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">next_ok</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">rule</span><span class="w"> </span><span class="n">Cons.IH</span><span class="o">)</span>
+<span class="w">  </span><span class="k">from</span><span class="w"> </span><span class="n">Cons.prems</span><span class="w"> </span><span class="n">rest</span><span class="w"> </span><span class="k">show</span><span class="w"> </span><span class="o">?</span><span class="k">case</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">simp</span>
+<span class="k">qed</span>
+</code></pre></div>
+<ul>
+<li><strong>空列表。</strong> 只有一个状态 <code>s</code>，由假设可知它满足不变式。</li>
+<li><strong>第一个请求。</strong> <code>Cons.prems</code> 给出状态 <code>s</code> 满足不变式的事实。由第 1 步的引理可知，<code>request_angle s t</code> 也满足不变式。</li>
+<li><strong>剩余请求。</strong> 请求列表变短了，<strong>起始状态也可能变了</strong>。要让归纳假设适用于新的起始状态，归纳时需用 <a href="../../../module_11_ZH.html#arbitrary"><code>arbitrary: s</code></a> 将 <code>s</code> 一般化。最后把列表首个状态满足不变式这一事实与 <code>rest</code> 合起来即可。</li>
+</ul>
+<p>在副本中试着删掉 <code>arbitrary: s</code>。对照归纳假设中的状态和证明 <code>rest</code> 所需的状态。重新构建前恢复原证明。</p>
+<h3 id="trace-questions">4. 分清定理能回答哪些问题<a class="headerlink" href="#trace-questions" title="Permanent link">&para;</a></h3>
+<ol>
+<li>如果 <code>n</code> 个请求全部被拒绝，会得到多少次读数？</li>
+<li>角度没有变化，能证明该请求被拒绝了吗？</li>
+<li>如果初始角度是 120°，第一次请求的目标为 30°，模型会纠正角度吗？</li>
+</ol>
+<details>
+<summary>核对答案并查看另外两个证明</summary>
+<p><strong>1.</strong> 共 <code>n + 1</code> 次。每个请求都会增加一条状态记录，即使它和上一条相同。</p>
+<!-- checked: Lid_Traces.thy -->
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">trace_length</span><span class="o">:</span>
+<span class="w">  </span><span class="s">"length (lid_trace s ts) = Suc (length ts)"</span>
+<span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">induction</span><span class="w"> </span><span class="n">ts</span><span class="w"> </span><span class="n">arbitrary</span><span class="o">:</span><span class="w"> </span><span class="n">s</span><span class="o">)</span><span class="w"> </span><span class="n">simp_all</span>
+</code></pre></div>
+<p><strong>2.</strong> 不能。下面的引理给出了本次运行中两处重复读数所对应的守卫判定。</p>
+<!-- checked: Lid_Traces.thy -->
+<div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">repeated_angle_different_decisions</span><span class="o">:</span>
+<span class="w">  </span><span class="s">"(¬ may_open (set_lid_angle demo_lid 60) 120) ∧</span>
+<span class="s">    may_open (set_lid_angle demo_lid 30) 30"</span>
+<span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">demo_lid_def</span><span class="w"> </span><span class="n">may_open_def</span><span class="w"> </span><span class="n">lid_invariant_def</span><span class="w"> </span><span class="n">angle_ok_def</span><span class="w"> </span><span class="n">set_lid_angle_def</span><span class="o">)</span>
+</code></pre></div>
+<p><strong>3.</strong> 不会。起始状态不满足不变式，所以守卫拒绝请求，角度仍为 120°。这也说明不能省略对初始状态的假设。定理讨论的是由有限个瞬时请求组成的列表，无法保证两次观测之间的运动符合要求，也无法保证系统最终会取得进展。</p>
+</details>
+<p>回到<a href="../../../module_13_ZH.html#invariants">状态机与不变式</a>，看看当系统可能发生多种事件时，如何构造类似的证明。</p>
 
 
 

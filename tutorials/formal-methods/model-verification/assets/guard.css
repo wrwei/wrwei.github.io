@@ -36,3 +36,17 @@
   .isabelle-inputs { grid-template-columns: 1fr; }
   .isabelle-explorer { padding: .8rem; }
 }
+.isabelle-explorer [hidden] { display: none !important; }
+.isabelle-explorer [data-guard-history] { margin-block: 1rem; }
+.isabelle-explorer [data-guard-history] .isabelle-trace {
+  display: table; width: 100%; min-width: 0; font-size: .84em;
+  border-spacing: 0; font-variant-numeric: tabular-nums; border-collapse: collapse;
+}
+.isabelle-explorer [data-guard-history] caption {
+  text-align: left; padding-bottom: .4rem; font-weight: 700;
+}
+.isabelle-explorer [data-guard-history] .isabelle-trace :is(th,td) {
+  min-width: 0; text-align: center; padding: .35rem .16rem; white-space: nowrap;
+  border-bottom: 1px solid var(--md-default-fg-color--lighter);
+}
+.isabelle-explorer [data-guard-history] p { font-size: .9em; }

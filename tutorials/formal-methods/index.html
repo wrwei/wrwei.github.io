@@ -1,66 +1,88 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Formal Methods with Isabelle — a tutorial series</title>
-<meta name="description" content="From logic and discrete mathematics to machine-checked proof. Learn the mathematics that formal methods rest on, then prove programs and system models correct in Isabelle/HOL, with every proof checked by Isabelle2026.">
+<meta name="description" content="A sorting program returns the scores in order but drops a pupil’s mark. How would you rule that out for every input? Learn to state exactly what a program must do, then prove it in Isabelle/HOL.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<noscript><style>
+.module-dropdown,.copy-btn,.done-box,.ip-bar,.ip-text,.quiz-bar{display:none}
+@media(max-width:960px){#layout{display:block}#sidebar{display:block;position:static;width:auto;height:auto}}
+</style></noscript>
 </head>
 <body class="index-page" data-lessons="14" data-series="formal-methods">
-<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="index.html">Formal methods</a><a class="lang-switch" href="index_ZH.html">中文</a></nav>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="site-nav"><a class="nav-brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="nav-sep">/</span><a class="nav-crumb" href="index.html">Formal methods</a><a class="lang-switch" hreflang="zh-CN" href="index_ZH.html">中文</a></nav>
+<main id="main">
 <div class="index-hero">
   <h1>Formal Methods with Isabelle</h1>
-  <p class="lead">From logic and discrete mathematics to machine-checked proof. Learn the mathematics that formal methods rest on, then prove programs and system models correct in Isabelle/HOL, with every proof checked by Isabelle2026.</p>
+  <p class="lead">A sorting program returns the scores in order but drops a pupil’s mark. How would you rule that out for every input? Learn to state exactly what a program must do, then prove it in Isabelle/HOL.</p>
   <div class="hero-tags"><span class="tag tag-module">14 modules</span><span class="tag tag-theme">about 51 hours</span><span class="tag tag-time">Isabelle2026</span><span class="tag tag-time">EN · 中文</span></div>
   <div class="index-progress" data-label="{d} of {n} modules done"><div class="ip-bar"><span></span></div><span class="ip-text"></span><a class="ip-next" href="module_01_EN.html" data-start="Start with Module 1" data-resume="Continue with">Start with Module 1 &rarr;</a></div>
 </div>
 <div class="index-body content">
 <h2 id="who">Who this series is for</h2>
-<p>You can program a little in some language and remember school algebra. You have not studied logic or
-proof, and you have never used a proof assistant. You may be a student of computer science or software
-engineering, or an engineer who wants to verify designs rather than only test them. The series assumes
-nothing else and explains every idea on paper before Isabelle checks it.</p>
+<p>You need a little programming experience in any language and school algebra. We introduce logic,
+proof and the proof assistant from the beginning. Start with <a href="module_01_EN.html">Module 1</a> to see
+why sorting <code>[80, 55, 80]</code> requires more than getting the order right. Later you will
+<a href="module_12_EN.html#isort-theorem">prove insertion sort correct</a> for lists of any length.</p>
 <h2 id="outcomes">What you will be able to do</h2>
 <ul>
 <li>Write precise specifications in propositional and predicate logic, and reason with sets, relations,
 functions and induction.</li>
-<li>Explain what a proof is, build natural-deduction proofs by hand, and replay them in Isabelle.</li>
-<li>Define functions and data types in Isabelle/HOL, and prove properties about them with automation,
+<li>Build natural-deduction proofs by hand and replay them in Isabelle.</li>
+<li>Define functions and data types in Isabelle/HOL and prove their properties with automation,
 structured Isar proofs and induction.</li>
-<li>Verify functional programs against their specifications, model systems as state machines and prove
-their invariants, and prove a small compiler correct.</li>
+<li>Verify functional programs, <a href="module_13_EN.html#invariants">prove state invariants</a> and
+<a href="module_14_EN.html#proof">prove a small compiler correct</a>.</li>
 </ul>
 <h2 id="how">How it works</h2>
-<p>Fourteen modules in four parts, about 51 hours in all. Each module has worked examples, exercises at
-three levels with full solutions, and a short quiz. Every Isabelle output on these pages, including
-every error message, was produced by Isabelle2026 from the text shown, and every proof, including the
-exercise solutions, is checked by Isabelle. Start with Module 1, which also walks you through installing Isabelle.</p>
+<p>Plan for about 51 hours across 14 modules. Each module opens with its prerequisites and ends with
+exercises at three levels, worked solutions and a quiz. Mark a module as done to resume here in
+either language. Progress stays in this browser when local storage is available.</p>
+<ol>
+<li><strong>Set up.</strong> <a href="module_01_EN.html#install">Install Isabelle2026</a> and
+<a href="module_01_EN.html#first-file">create your first theory</a>.</li>
+<li><strong>Predict.</strong> Before running a command, write down the result or the proof goal you expect.
+Some examples fail on purpose. Compare the first error with the explanation below it.</li>
+<li><strong>Check.</strong> Try each exercise before opening its solution. Use the
+<a href="cheatsheet_EN.html">proof methods</a> and <a href="troubleshooting_EN.html">message lookup</a> when you get stuck.</li>
+</ol>
 
 </div>
 <section class="index-part"><h2 class="part-h">Part I · Foundations</h2><div class="index-grid"><a class="module-card" href="module_01_EN.html" data-lesson="1"><div class="card-top"><span class="card-num">Module 1</span><span class="card-time">2.5 h</span></div><div class="card-title">Formal methods, what and why</div><div class="card-desc">What formal methods can establish about software, how specifications and proofs work together, where Isabelle fits among the other methods, and how to write your first theory in Isabelle/HOL.</div><div class="card-done" aria-hidden="true">&#10003;</div></a><a class="module-card" href="module_02_EN.html" data-lesson="2"><div class="card-top"><span class="card-num">Module 2</span><span class="card-time">3.5 h</span></div><div class="card-title">Propositional logic</div><div class="card-desc">Read and write formulas built with ¬, ∧, ∨, ⟶ and ⟷, decide with truth tables whether they are tautologies, equivalences or valid arguments, put them into normal forms, and use Isabelle to check requirements written as formulas.</div><div class="card-done" aria-hidden="true">&#10003;</div></a><a class="module-card" href="module_03_EN.html" data-lesson="3"><div class="card-top"><span class="card-num">Module 3</span><span class="card-time">4 h</span></div><div class="card-title">Predicate logic</div><div class="card-desc">Say what holds for every object or for some, work out whether a formula is true in a structure, find countermodels, and turn requirements into precise formulas, on paper and in Isabelle.</div><div class="card-done" aria-hidden="true">&#10003;</div></a><a class="module-card" href="module_04_EN.html" data-lesson="4"><div class="card-top"><span class="card-num">Module 4</span><span class="card-time">3.5 h</span></div><div class="card-title">Sets, relations and functions</div><div class="card-desc">Describe collections with sets, connect their elements with relations, find the states a system can reach, compare the sizes of sets with functions, and see why some infinite sets are larger than others, with examples and proofs checked in Isabelle.</div><div class="card-done" aria-hidden="true">&#10003;</div></a><a class="module-card" href="module_05_EN.html" data-lesson="5"><div class="card-top"><span class="card-num">Module 5</span><span class="card-time">4 h</span></div><div class="card-title">Induction and recursion</div><div class="card-desc">Define functions on numbers, lists and trees by recursion and evaluate them step by step; prove general claims by induction, on paper and in Isabelle; and see why Isabelle’s <code>fun</code> requires a termination proof.</div><div class="card-done" aria-hidden="true">&#10003;</div></a></div></section><section class="index-part"><h2 class="part-h">Part II · Formal proof</h2><div class="index-grid"><a class="module-card" href="module_06_EN.html" data-lesson="6"><div class="card-top"><span class="card-num">Module 6</span><span class="card-time">3.7 h</span></div><div class="card-title">What is a proof? Natural deduction</div><div class="card-desc">What turns an argument into a proof, and how to write proofs that a machine can check. You will learn the rules of natural deduction for every connective, both quantifiers and equality, build derivations by hand, and find them by working backwards from the goal, as Isabelle does.</div><div class="card-done" aria-hidden="true">&#10003;</div></a><a class="module-card" href="module_07_EN.html" data-lesson="7"><div class="card-top"><span class="card-num">Module 7</span><span class="card-time">4 h</span></div><div class="card-title">Natural deduction in Isabelle</div><div class="card-desc">Turn the paper proofs of Module 6 into Isabelle proof scripts, rule by rule, read every proof state on the way, and recognise what went wrong when a step fails.</div><div class="card-done" aria-hidden="true">&#10003;</div></a></div></section><section class="index-part"><h2 class="part-h">Part III · Isabelle/HOL in practice</h2><div class="index-grid"><a class="module-card" href="module_08_EN.html" data-lesson="8"><div class="card-top"><span class="card-num">Module 8</span><span class="card-time">3.5 h</span></div><div class="card-title">Functional programming in HOL</div><div class="card-desc">Use Isabelle/HOL as a typed functional programming language. Define your own data types and functions, compute with them, read the types and messages Isabelle prints, see why recursive definitions need termination proofs, and turn executable definitions into Haskell code.</div><div class="card-done" aria-hidden="true">&#10003;</div></a><a class="module-card" href="module_09_EN.html" data-lesson="9"><div class="card-top"><span class="card-num">Module 9</span><span class="card-time">3.5 h</span></div><div class="card-title">Proof automation</div><div class="card-desc">Use Isabelle’s automatic tools with understanding. Steer the simplifier, choose the right method for logic, sets and arithmetic, find lemmas and counterexamples, call Sledgehammer, and know what to do when automation fails.</div><div class="card-done" aria-hidden="true">&#10003;</div></a><a class="module-card" href="module_10_EN.html" data-lesson="10"><div class="card-top"><span class="card-num">Module 10</span><span class="card-time">3.7 h</span></div><div class="card-title">Structured proofs in Isar</div><div class="card-desc">Write proofs that a reader can follow line by line and Isabelle checks step by step. You will state each step of a proof in Isar, pass facts from one step to the next, calculate with chains of equations and inequalities, and split proofs into cases and induction steps.</div><div class="card-done" aria-hidden="true">&#10003;</div></a><a class="module-card" href="module_11_EN.html" data-lesson="11"><div class="card-top"><span class="card-num">Module 11</span><span class="card-time">3.7 h</span></div><div class="card-title">Induction in depth</div><div class="card-desc">Learn what to do when the obvious induction gets stuck. You will read a failed induction from its proof state, generalise or strengthen the claim, find the missing lemma, follow a function’s own recursion, prove facts about predicates defined by rules, and choose the right kind of induction for each goal.</div><div class="card-done" aria-hidden="true">&#10003;</div></a></div></section><section class="index-part"><h2 class="part-h">Part IV · Verification</h2><div class="index-grid"><a class="module-card" href="module_12_EN.html" data-lesson="12"><div class="card-top"><span class="card-num">Module 12</span><span class="card-time">3.8 h</span></div><div class="card-title">Verifying functional programs</div><div class="card-desc">Prove that a program does what its specification says, for every input that meets the preconditions. You will verify insertion sort, a binary search tree and a queue made of two lists, see why a specification needs each of its parts, and turn the verified functions into Haskell code.</div><div class="card-done" aria-hidden="true">&#10003;</div></a><a class="module-card" href="module_13_EN.html" data-lesson="13"><div class="card-top"><span class="card-num">Module 13</span><span class="card-time">3.8 h</span></div><div class="card-title">Modelling systems: state machines and invariants</div><div class="card-desc">Describe a system as a state machine and prove in Isabelle that nothing bad ever happens in it. You will model states, events, guards and effects, define the reachable states, prove safety properties with invariants, strengthen an invariant that is not inductive, turn a counterexample into a trace, and carry what you proved about an abstract model over to a more concrete one.</div><div class="card-done" aria-hidden="true">&#10003;</div></a><a class="module-card" href="module_14_EN.html" data-lesson="14"><div class="card-top"><span class="card-num">Module 14</span><span class="card-time">4 h</span></div><div class="card-title">Capstone: a verified compiler</div><div class="card-desc">Build a small compiler in Isabelle, from arithmetic expressions to code for a stack machine, test it, and prove that the code it produces is right for every expression. Then verify an optimisation, export the compiler as Haskell code, and extend it with subtraction, conditionals and jumps.</div><div class="card-done" aria-hidden="true">&#10003;</div></a></div></section>
 <div class="index-body content">
 
 <h2 id="model-verification">Applied project</h2>
-<p><a href="model-verification/index.html">Isabelle for model verification</a> builds on
-<a href="module_13_EN.html#invariants">Module 13</a> and <a href="module_14_EN.html#proof">Module 14</a>. Use a small lid model
-to write a guard, prove an invariant and check that a translation preserves meaning. The project
-includes an interactive guard explorer, eight worked exercises and an Isabelle2025-2 theory download.</p>
+<p><a href="model-verification/index.html">Isabelle for model verification</a> uses the same Isabelle2026
+installation. Decide whether a request to change a lid’s angle should be allowed, prove the guard
+preserves the angle invariant and check a translation between two representations. The
+<a href="model-verification/exercises/">eight exercises</a> lead to an optional
+<a href="model-verification/exercises/#trace-lab">trace lab</a>. Discover why two identical readings can hide
+different decisions and prove a property of every state in a finite run.</p>
 <h2 id="reference">Reference and downloads</h2>
-<p>The <strong>cheat sheet</strong> collects symbols, commands, proof methods and rules; <strong>troubleshooting</strong> explains
-Isabelle’s common messages with their causes and fixes; the <strong>glossary</strong> defines every term, with its
-Chinese equivalent. All the Isabelle theories of the series and the checked exercise solutions are in
-one download, <a href="formal-methods-theories.zip">formal-methods-theories.zip</a>.</p>
+<ul>
+<li><a href="cheatsheet_EN.html">Cheat sheet</a> for notation, commands and proof rules.</li>
+<li><a href="troubleshooting_EN.html">Troubleshooting</a> for 62 diagnostics and symptoms. Search by a few words from the Output panel.</li>
+<li><a href="glossary_EN.html">Bilingual glossary</a> with 368 terms. Search in either language, then follow a link to the explanation.</li>
+<li><a href="formal-methods-theories.zip">Theories and solutions for Modules 1–14</a>. Each module has its own theory and a second file importing it for the solutions. Deliberate failures and unchecked templates stay on the pages.</li>
+<li><a href="../isabelle/examples/isabelle-tutorial.zip">Project and solutions</a> and <a href="../isabelle/lid-traces.zip">trace lab</a>. Extract each ZIP to a separate folder. Both include the same base theory.</li>
+</ul>
+<p>The proofs and exercise solutions were checked with Isabelle2026. Commands marked <strong>fails on purpose</strong>
+were checked separately for the expected errors. Results marked as examples of a single run can vary,
+particularly when Isabelle searches for proofs.</p>
 <h2 id="further">Going further</h2>
-<p>Isabelle comes with its own documentation (the Documentation panel in Isabelle/jEdit). <em>Programming and
-Proving in Isabelle/HOL</em> by Tobias Nipkow is the official tutorial; the book <em>Concrete Semantics</em> by
-Tobias Nipkow and Gerwin Klein continues it with the semantics of programming languages. The
-<a href="https://www.isa-afp.org" target="_blank" rel="noopener">Archive of Formal Proofs</a> holds hundreds of checked Isabelle developments. On
-this site, <a href="../math/index.html">Mathematical Foundations</a> gives more practice in the mathematics of
-Part I.</p>
+<p>For more practice with Part I, try <a href="../math/index.html">Mathematical Foundations</a>. To compare a proof
+with evidence from a recorded run, investigate the <a href="../mde/locker_EN.html#experiment">locker timing lab</a>.
+Which assumptions about the log would you need before drawing a conclusion about the system?</p>
+<p>The Documentation panel in Isabelle/jEdit includes Tobias Nipkow’s <em>Programming and Proving in Isabelle/HOL</em>.
+His book <em>Concrete Semantics</em>, written with Gerwin Klein, develops the semantics of programming languages
+in Isabelle. The <a href="https://www.isa-afp.org" target="_blank" rel="noopener">Archive of Formal Proofs</a> collects machine-checked developments.</p>
 
 </div>
+</main>
 <footer class="site-footer"><p>&copy; Ran Wei &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> &middot; Isabelle fonts: BSD-3-Clause</p></footer>
 <script src="assets/tutorial.js" defer></script>
 </body></html>

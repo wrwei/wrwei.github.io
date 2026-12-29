@@ -1,19 +1,24 @@
 <!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cheat sheet — Formal Methods with Isabelle</title>
-<meta name="description" content="The series on one page. How to type and read the symbols, the commands, the proof methods, the rules of natural deduction, Isar, induction and the editor, each with a link to the section that explains it.">
+<meta name="description" content="Look up Isabelle notation, commands, proof methods, natural-deduction rules, Isar, induction and editor shortcuts. The section links lead to worked examples.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<noscript><style>
+.module-dropdown,.copy-btn,.done-box,.ip-bar,.ip-text,.quiz-bar{display:none}
+@media(max-width:960px){#layout{display:block}#sidebar{display:block;position:static;width:auto;height:auto}}
+</style></noscript>
 </head>
 <body class="reference" data-lessons="14" data-series="formal-methods">
+<a class="skip" href="#main">Skip to content</a>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index.html" class="crumb">Formal methods</a><span class="sep">/</span><span class="crumb crumb-now">Cheat sheet</span>
-  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-haspopup="true" aria-expanded="false">Reference</button><div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Formal methods, what and why<span class="dd-done" data-lesson="1"></span></a>
+  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-controls="module-menu" aria-expanded="false" aria-label="All modules · Reference"><span class="full-label">Reference</span><span class="short-label">Modules</span></button><div class="dropdown-menu" id="module-menu"><a href="index.html">All modules</a><a href="module_01_EN.html"><span class="dd-n">1</span>Formal methods, what and why<span class="dd-done" data-lesson="1"></span></a>
 <a href="module_02_EN.html"><span class="dd-n">2</span>Propositional logic<span class="dd-done" data-lesson="2"></span></a>
 <a href="module_03_EN.html"><span class="dd-n">3</span>Predicate logic<span class="dd-done" data-lesson="3"></span></a>
 <a href="module_04_EN.html"><span class="dd-n">4</span>Sets, relations and functions<span class="dd-done" data-lesson="4"></span></a>
@@ -26,30 +31,33 @@
 <a href="module_11_EN.html"><span class="dd-n">11</span>Induction in depth<span class="dd-done" data-lesson="11"></span></a>
 <a href="module_12_EN.html"><span class="dd-n">12</span>Verifying functional programs<span class="dd-done" data-lesson="12"></span></a>
 <a href="module_13_EN.html"><span class="dd-n">13</span>Modelling systems: state machines and invariants<span class="dd-done" data-lesson="13"></span></a>
-<a href="module_14_EN.html"><span class="dd-n">14</span>Capstone: a verified compiler<span class="dd-done" data-lesson="14"></span></a><div class="dd-sep"></div><a href="cheatsheet_EN.html" class="active"><span class="dd-n">&#9670;</span>Cheat sheet</a>
+<a href="module_14_EN.html"><span class="dd-n">14</span>Capstone: a verified compiler<span class="dd-done" data-lesson="14"></span></a><div class="dd-sep"></div><a href="cheatsheet_EN.html" class="active" aria-current="page"><span class="dd-n">&#9670;</span>Cheat sheet</a>
 <a href="troubleshooting_EN.html"><span class="dd-n">&#9670;</span>Troubleshooting</a>
-<a href="glossary_EN.html"><span class="dd-n">&#9670;</span>Glossary</a></div></div>
+<a href="glossary_EN.html"><span class="dd-n">&#9670;</span>Glossary</a><a href="model-verification/index.html">Model verification project</a></div></div>
+  <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>Contents</button>
   <a href="cheatsheet_ZH.html" class="lang-switch" hreflang="zh-CN">中文</a>
 </header>
 <div id="layout">
-<aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#symbols"><span class="num">1</span><span class="side-t">Typing symbols</span></a><a href="#notation"><span class="num">2</span><span class="side-t">Reading the notation aloud</span></a><a href="#theory"><span class="num">3</span><span class="side-t">Theories</span></a><a href="#hol"><span class="num">4</span><span class="side-t">Types and terms</span></a><a href="#commands"><span class="num">5</span><span class="side-t">Commands</span></a><a href="#methods"><span class="num">6</span><span class="side-t">Proof methods</span></a><a href="#rules"><span class="num">7</span><span class="side-t">Natural-deduction rules</span></a><a href="#isar"><span class="num">8</span><span class="side-t">Isar</span></a><a href="#induction"><span class="num">9</span><span class="side-t">Induction</span></a><a href="#jedit"><span class="num">10</span><span class="side-t">Isabelle/jEdit</span></a></nav>
-<div class="sidebar-label">Reference</div><div class="side-links"><a href="cheatsheet_EN.html">Cheat sheet</a><a href="troubleshooting_EN.html">Troubleshooting</a><a href="glossary_EN.html">Glossary</a><a href="formal-methods-theories.zip">Theory files (ZIP)</a></div></aside>
+<aside id="sidebar"><div class="sidebar-label">On this page</div><nav aria-label="On this page"><a href="#symbols"><span class="num">1</span><span class="side-t">Typing symbols</span></a><a href="#notation"><span class="num">2</span><span class="side-t">Reading the notation aloud</span></a><a href="#theory"><span class="num">3</span><span class="side-t">Theories</span></a><a href="#hol"><span class="num">4</span><span class="side-t">Types and terms</span></a><a href="#commands"><span class="num">5</span><span class="side-t">Commands</span></a><a href="#methods"><span class="num">6</span><span class="side-t">Proof methods</span></a><a href="#rules"><span class="num">7</span><span class="side-t">Natural-deduction rules</span></a><a href="#isar"><span class="num">8</span><span class="side-t">Isar</span></a><a href="#induction"><span class="num">9</span><span class="side-t">Induction</span></a><a href="#jedit"><span class="num">10</span><span class="side-t">Isabelle/jEdit</span></a></nav>
+<div class="sidebar-label">Reference</div><div class="side-links"><a href="cheatsheet_EN.html">Cheat sheet</a><a href="troubleshooting_EN.html">Troubleshooting</a><a href="glossary_EN.html">Glossary</a><a href="formal-methods-theories.zip">Theory files (ZIP)</a><a href="model-verification/index.html">Model verification project</a></div></aside>
   <main id="main">
     <div class="module-hero">
       <div class="series">Formal Methods with Isabelle &middot; Reference</div>
       <h1 class="module-title">Cheat sheet</h1>
-      <p class="module-lead">The series on one page. How to type and read the symbols, the commands, the proof methods, the rules of natural deduction, Isar, induction and the editor, each with a link to the section that explains it.</p>
+      <p class="module-lead">Look up Isabelle notation, commands, proof methods, natural-deduction rules, Isar, induction and editor shortcuts. The section links lead to worked examples.</p>
     </div>
+
 <div class="content">
-<p>A message you do not understand? See <a href="troubleshooting_EN.html">Troubleshooting</a>. A word you do not know? See
-the <a href="glossary_EN.html">Glossary</a>. The numbers in the last column of each table are sections of the modules:
-7.2.2 is Module 7, Section 7.2.2. The Isabelle text on this page is copied from the modules, where Isabelle
-checked it.</p>
+<p>For unfamiliar messages, see <a href="troubleshooting_EN.html">Troubleshooting</a>. For definitions, see
+the <a href="glossary_EN.html">Glossary</a>. A link labelled 7.2.2 takes you to Section 7.2.2 of Module 7.
+The tables mix paper notation, command patterns and excerpts from the checked examples.
+Run an excerpt with the imports and earlier definitions of its module.</p>
 <span class="section-anchor" id="symbols"></span>
 <div class="section-header"><span class="section-num">1</span><h2>Typing symbols</h2></div>
-<p>In Isabelle/jEdit, type a symbol’s abbreviation, or a backslash and its name, and accept the completion
-with <kbd>Tab</kbd>; <kbd>Return</kbd> does not accept it. The <strong>Symbols</strong> panel at the bottom of the window
-inserts any symbol with a click, and text copied from these pages works as it is.</p>
+<p>In Isabelle/jEdit, type a symbol’s abbreviation or a backslash followed by its name.
+Some completions are immediate. If a list appears, select the symbol and press <kbd>Tab</kbd>.
+By default <kbd>Return</kbd> does not accept a completion. You can also click a symbol in the
+<strong>Symbols</strong> panel or paste a symbol from this page.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -142,7 +150,7 @@ inserts any symbol with a click, and text copied from these pages works as it is
 <td>⇒</td>
 <td><code>=&gt;</code></td>
 <td><code>\Rightarrow</code></td>
-<td>function type; <code>case</code> branches</td>
+<td>function types and <code>case</code> branches</td>
 <td><a href="module_01_EN.html#tour">1.6</a></td>
 </tr>
 <tr>
@@ -217,9 +225,9 @@ inserts any symbol with a click, and text copied from these pages works as it is
 </tr>
 <tr>
 <td>×</td>
-<td><code>&lt;*&gt;</code>, or write <code>*</code></td>
+<td><code>&lt;*&gt;</code>, or write <code>*</code> in a type</td>
 <td><code>\times</code></td>
-<td>pairs, products</td>
+<td>product types and Cartesian products</td>
 <td><a href="module_08_EN.html#types">8.1.1</a></td>
 </tr>
 <tr>
@@ -268,14 +276,14 @@ inserts any symbol with a click, and text copied from these pages works as it is
 <td>…</td>
 <td><code>...</code></td>
 <td></td>
-<td>the previous right-hand side</td>
+<td>the previous right-hand side in a calculation</td>
 <td><a href="module_10_EN.html#calc-eq">10.4.1</a></td>
 </tr>
 </tbody>
 </table></div>
 <div class="callout pitfall"><div class="callout-label">Watch out</div>
-<p>Type ⟷ as <code>&lt;--&gt;</code>. The shorter <code>&lt;-&gt;</code> is also the abbreviation of ↔, which jEdit offers first and HOL
-rejects.</p>
+<p>Type ⟷ as <code>&lt;--&gt;</code>. The shorter <code>&lt;-&gt;</code> can also complete to ↔. Check the selected
+symbol before accepting it. HOL uses ⟷ for logical equivalence.</p>
 </div>
 <span class="section-anchor" id="notation"></span>
 <div class="section-header"><span class="section-num">2</span><h2>Reading the notation aloud</h2></div>
@@ -310,12 +318,12 @@ rejects.</p>
 </tr>
 <tr>
 <td>A ⟷ B</td>
-<td>“A if and only if B”; Isabelle prints it as <code>=</code></td>
+<td>“A if and only if B”. Isabelle prints this as Boolean equality <code>=</code></td>
 <td><a href="module_02_EN.html#priorities">2.2.2</a></td>
 </tr>
 <tr>
 <td>φ ≡ ψ</td>
-<td>“φ is equivalent to ψ”</td>
+<td>“φ and ψ are logically equivalent” in the paper notation of Module 2</td>
 <td><a href="module_02_EN.html#equivalence">2.5</a></td>
 </tr>
 <tr>
@@ -340,12 +348,12 @@ rejects.</p>
 </tr>
 <tr>
 <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">M</mi><mo>⊨</mo><mi>φ</mi></mrow><annotation encoding="application/x-tex">\mathcal M \models \varphi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.999em;vertical-align:-0.249em;"></span><span class="mord mathcal">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊨</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">φ</span></span></span></span></td>
-<td>“φ is true in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">M</mi></mrow><annotation encoding="application/x-tex">\mathcal M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathcal">M</span></span></span></span>”</td>
+<td>“the sentence φ is true in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">M</mi></mrow><annotation encoding="application/x-tex">\mathcal M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathcal">M</span></span></span></span>”. Free variables require an assignment</td>
 <td><a href="module_03_EN.html#structures">3.3</a></td>
 </tr>
 <tr>
 <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo stretchy="false">[</mo><mi>t</mi><mi mathvariant="normal">/</mi><mi>x</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\varphi[t/x]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">φ</span><span class="mopen">[</span><span class="mord mathnormal">t</span><span class="mord">/</span><span class="mord mathnormal">x</span><span class="mclose">]</span></span></span></span></td>
-<td>“φ with t for x”</td>
+<td>“substitute t for the free occurrences of x in φ”, avoiding variable capture</td>
 <td><a href="module_03_EN.html#substitution">3.5.2</a></td>
 </tr>
 <tr>
@@ -370,7 +378,7 @@ rejects.</p>
 </tr>
 <tr>
 <td>g ∘ f</td>
-<td>“g after f”</td>
+<td>“g after f”, so apply f first</td>
 <td><a href="module_04_EN.html#inverse">4.6.3</a></td>
 </tr>
 <tr>
@@ -385,7 +393,7 @@ rejects.</p>
 </tr>
 <tr>
 <td><code>'a list</code></td>
-<td>“alpha list”</td>
+<td>“a list of elements of type α”</td>
 <td><a href="module_05_EN.html#lists">5.2.1</a></td>
 </tr>
 <tr>
@@ -400,7 +408,7 @@ rejects.</p>
 </tr>
 <tr>
 <td>⊥</td>
-<td>“bottom” or “falsum”; Isabelle writes <code>False</code></td>
+<td>“bottom” or “falsum”. In HOL, use <code>False</code></td>
 <td><a href="module_06_EN.html#not">6.4.5</a></td>
 </tr>
 <tr>
@@ -420,12 +428,12 @@ rejects.</p>
 </tr>
 <tr>
 <td><code>a ≡ b</code></td>
-<td>“a equals b”, or “a is defined as b” in definitions</td>
+<td>“a equals b” in Pure, or “a is defined as b” in a definition</td>
 <td><a href="module_07_EN.html#meta-pure">7.1.1</a></td>
 </tr>
 <tr>
 <td><code>?P</code></td>
-<td>a schematic variable: it can be instantiated by a term of the right type and permitted scope</td>
+<td>a schematic variable that can be instantiated by a term of the right type and permitted scope</td>
 <td><a href="module_07_EN.html#rules-thm">7.2.1</a></td>
 </tr>
 <tr>
@@ -440,17 +448,17 @@ rejects.</p>
 </tr>
 <tr>
 <td><code>?thesis</code></td>
-<td>“the thesis”: the statement being proved</td>
+<td>“the thesis”, the statement being proved</td>
 <td><a href="module_10_EN.html#shape-assms">10.2.5</a></td>
 </tr>
 <tr>
 <td><code>?case</code></td>
-<td>“the case”: the claim of the current case</td>
+<td>“the case”, the claim of the current case</td>
 <td><a href="module_10_EN.html#induction-skeleton">10.6.1</a></td>
 </tr>
 <tr>
 <td><code>‹A›</code></td>
-<td>“the fact A”</td>
+<td>“the fact A”, referenced by its statement</td>
 <td><a href="module_10_EN.html#facts-names">10.3.2</a></td>
 </tr>
 <tr>
@@ -465,14 +473,15 @@ rejects.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Among Isabelle’s connectives, ¬ binds most tightly, followed by ∧, then ∨, then ⟶ and ⟷ at equal priority. The binary connectives group to the right, and <code>=</code> binds more
-tightly than all of them, and a quantifier’s scope runs as far to the right as possible. When you mix ⟶ and
-⟷, write the parentheses (<a href="module_02_EN.html#priorities">2.2.2</a>, <a href="module_03_EN.html#scope">3.2.4</a>,
-<a href="module_03_EN.html#equality">3.6</a>).</p>
+<p>In Isabelle/HOL, <code>=</code> binds more tightly than ¬, which binds more tightly than ∧, then ∨.
+The weakest of these connectives are ⟶ and ⟷, with equal priority. The connectives ∧, ∨, ⟶ and ⟷
+group to the right. A quantifier’s scope extends as far to the right as possible. Use
+parentheses when mixing ⟶ and ⟷ (<a href="module_02_EN.html#priorities">2.2.2</a>, <a href="module_03_EN.html#scope">3.2.4</a>,
+<a href="module_03_EN.html#equality">3.6</a>). For example, <code>¬ x = y</code> means <code>¬ (x = y)</code>.</p>
 <span class="section-anchor" id="theory"></span>
 <div class="section-header"><span class="section-num">3</span><h2>Theories</h2></div>
-<p>Everything you write goes into a theory. The theory <code>First</code> lives in the file <code>First.thy</code>
-(<a href="module_01_EN.html#first-file">1.7.1</a>):</p>
+<p>Write declarations and proofs inside a theory. Save the theory <code>First</code> in <code>First.thy</code>
+(<a href="module_01_EN.html#first-file">1.7.1</a>).</p>
 <pre class="code"><code class="language-text">theory First
   imports Main
 begin
@@ -480,7 +489,7 @@ begin
 end
 </code></pre>
 <p>A theory that needs a library theory outside <code>Main</code> names it after <code>imports</code>
-(<a href="module_12_EN.html#isort-program">12.2.1</a>):</p>
+(<a href="module_12_EN.html#isort-program">12.2.1</a>).</p>
 <pre class="code"><code class="language-text">theory Verify
   imports Main &quot;HOL-Library.Multiset&quot;
 begin
@@ -488,15 +497,17 @@ begin
 end
 </code></pre>
 <ul>
-<li>Commands go between <code>begin</code> and <code>end</code>, and Isabelle checks them as you type.</li>
-<li>Terms and types go between quotation marks (inner syntax); commands such as <code>value</code> and <code>lemma</code> stay
+<li>Put the body of a theory between <code>begin</code> and <code>end</code>. Isabelle/jEdit checks it as you type.</li>
+<li>Put compound terms and types in double quotes (inner syntax). Commands such as <code>value</code> and <code>lemma</code> stay
 outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</li>
-<li>A string is written between two pairs of single quotes: <code>''alice''</code> (<a href="module_04_EN.html#rel-ops">4.2.4</a>).</li>
-<li>Every theory of the series is in <a href="formal-methods-theories.zip">formal-methods-theories.zip</a>.</li>
+<li>For a HOL string such as <code>''alice''</code>, type two single quotes at each end (<a href="module_04_EN.html#rel-ops">4.2.4</a>).</li>
+<li>The 14 modules and their exercise solutions are in <a href="formal-methods-theories.zip">formal-methods-theories.zip</a>.</li>
 </ul>
 <span class="section-anchor" id="hol"></span>
 <div class="section-header"><span class="section-num">4</span><h2>Types and terms</h2></div>
 <h3 id="hol-types">Types</h3>
+<p>The variables <code>'a</code> and <code>'b</code> stand for types. Each example uses a suitable instance of the
+type in the first column. For example, <code>Suc</code> has type <code>nat ⇒ nat</code>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -548,17 +559,17 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 </tr>
 <tr>
 <td><code>string</code></td>
-<td><code>''x''</code>; another name for <code>char list</code></td>
+<td><code>''x''</code>. The type is an alias for <code>char list</code></td>
 <td><a href="module_14_EN.html#syntax">14.2.1</a></td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>A type annotation fixes a type: <code>value &quot;2 + 3 :: nat&quot;</code> (<a href="module_01_EN.html#first-compute">1.7.2</a>,
+<li>Use a type annotation to fix the type, as in <code>value &quot;2 + 3 :: nat&quot;</code> (<a href="module_01_EN.html#first-compute">1.7.2</a>,
 <a href="module_08_EN.html#terms">8.1.2</a>).</li>
-<li>On <code>nat</code>, subtraction is truncated: <code>(2::nat) - 3</code> is <code>0</code> (<a href="module_08_EN.html#nat-int">8.6.1</a>).</li>
-<li><code>a div 0 = 0</code> and <code>a mod 0 = a</code> for every natural number or integer <code>a</code> (<a href="module_08_EN.html#nat-int">8.6.1</a>).</li>
-<li>Isabelle prints negative numbers with a space after the minus sign: <code>- 1</code>
+<li>Subtraction on <code>nat</code> stops at zero, so <code>(2::nat) - 3</code> is <code>0</code> (<a href="module_08_EN.html#nat-int">8.6.1</a>).</li>
+<li>For every natural number or integer <code>a</code>, we have <code>a div 0 = 0</code> and <code>a mod 0 = a</code> (<a href="module_08_EN.html#nat-int">8.6.1</a>).</li>
+<li>Isabelle can display a negative number with a space after the minus sign, as in <code>- 1</code>
 (<a href="module_08_EN.html#nat-int">8.6.1</a>).</li>
 </ul>
 <h3 id="hol-sets">Sets, relations and functions</h3>
@@ -573,7 +584,7 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 <tbody>
 <tr>
 <td><code>{x ∈ {0..10}. x mod 3 = (0::nat)}</code></td>
-<td>the elements of a set that satisfy a condition</td>
+<td>the multiples of 3 from 0 through 10, namely <code>{0, 3, 6, 9}</code></td>
 <td><a href="module_04_EN.html#sets-isabelle">4.1.4</a></td>
 </tr>
 <tr>
@@ -583,7 +594,7 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 </tr>
 <tr>
 <td><code>r O s</code>, <code>r¯</code></td>
-<td>composition and converse of relations</td>
+<td>composition (an r-step followed by an s-step) and converse (reverse each pair)</td>
 <td><a href="module_04_EN.html#rel-ops">4.2.4</a></td>
 </tr>
 <tr>
@@ -593,27 +604,27 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 </tr>
 <tr>
 <td><code>refl_on A r</code>, <code>sym r</code>, <code>trans r</code></td>
-<td>reflexive on A, symmetric, transitive</td>
+<td>reflexive on A, symmetric on the whole type, transitive on the whole type</td>
 <td><a href="module_04_EN.html#rel-ops">4.2.4</a></td>
 </tr>
 <tr>
 <td><code>equiv A r</code>, <code>A // r</code></td>
-<td>equivalence relation on A; the set of its classes</td>
+<td>r is an equivalence relation on A, and the quotient set of its classes</td>
 <td><a href="module_04_EN.html#equivalence">4.3</a></td>
 </tr>
 <tr>
 <td><code>wf r</code></td>
-<td>r is well-founded</td>
+<td>r is well-founded. It admits no infinite descending chain, where <code>(y, x) ∈ r</code> makes y a predecessor of x</td>
 <td><a href="module_04_EN.html#well-founded">4.4.3</a></td>
 </tr>
 <tr>
 <td><code>r⇧+</code>, <code>r⇧*</code></td>
-<td>transitive and reflexive–transitive closure</td>
+<td>transitive closure (one or more steps) and reflexive–transitive closure (zero or more). The latter includes <code>(x, x)</code> for every x of the element type</td>
 <td><a href="module_04_EN.html#closure-def">4.5.1</a></td>
 </tr>
 <tr>
 <td><code>inj f</code>, <code>surj f</code>, <code>bij f</code>, <code>inv f</code></td>
-<td>injective, surjective, bijective; inverse for a bijection</td>
+<td>injective, surjective, bijective. <code>inv f</code> always denotes a function. A bijection guarantees both inverse laws</td>
 <td><a href="module_04_EN.html#inverse">4.6.3</a></td>
 </tr>
 <tr>
@@ -623,12 +634,12 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 </tr>
 <tr>
 <td><code>g ∘ f</code>, <code>range f</code></td>
-<td>composition; the set of all values of f</td>
+<td>apply f then g, and the set of all outputs of f</td>
 <td><a href="module_04_EN.html#inverse">4.6.3</a>, <a href="module_04_EN.html#cantor">4.7.4</a></td>
 </tr>
 <tr>
 <td><code>f(a := v)</code></td>
-<td>f, except that a is mapped to v</td>
+<td>a function mapping a to v and agreeing with f everywhere else. The original f is unchanged</td>
 <td><a href="module_14_EN.html#eval">14.2.2</a></td>
 </tr>
 </tbody>
@@ -660,22 +671,22 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 </tr>
 <tr>
 <td><code>foldr f xs e</code></td>
-<td>the elements combined with f, from the right</td>
+<td>fold from the right with starting value e. On <code>[a, b]</code> the result is <code>f a (f b e)</code></td>
 <td><a href="module_08_EN.html#library">8.5.1</a></td>
 </tr>
 <tr>
 <td><code>zip xs ys</code></td>
-<td>pairs of corresponding elements</td>
+<td>pairs of corresponding elements, stopping when either list ends</td>
 <td><a href="module_08_EN.html#library">8.5.1</a></td>
 </tr>
 <tr>
 <td><code>take n xs</code>, <code>drop n xs</code></td>
-<td>the first n elements; the rest</td>
+<td>the first n elements (or all if fewer), and the remainder</td>
 <td><a href="module_08_EN.html#library">8.5.1</a></td>
 </tr>
 <tr>
 <td><code>xs ! n</code>, <code>[m..&lt;n]</code></td>
-<td>element number n, from 0; the natural numbers from m up to but excluding n</td>
+<td>the element at index n, counting from 0, and the list of natural numbers from m up to but excluding n</td>
 <td><a href="module_08_EN.html#library">8.5.1</a></td>
 </tr>
 <tr>
@@ -685,17 +696,17 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 </tr>
 <tr>
 <td><code>set xs</code></td>
-<td>the set of the elements of xs</td>
+<td>the elements of xs as a set, forgetting order and repetitions</td>
 <td><a href="module_10_EN.html#induction-names">10.6.2</a></td>
 </tr>
 <tr>
 <td><code>sorted xs</code>, <code>mset xs</code></td>
-<td>xs is sorted; the multiset of its elements</td>
+<td>xs is in nondecreasing order, and its multiset (with <code>HOL-Library.Multiset</code> imported)</td>
 <td><a href="module_12_EN.html#isort-spec">12.2.2</a></td>
 </tr>
 </tbody>
 </table></div>
-<p><code>hd []</code> and <code>xs ! n</code> beyond the end are unspecified: <code>value</code> can raise an exception on them
+<p>HOL leaves <code>hd []</code> and <code>xs ! n</code> with <code>length xs ≤ n</code> unspecified. Computing either with <code>value</code> can raise an exception
 (<a href="module_08_EN.html#comprehension">8.5.2</a>).</p>
 <span class="section-anchor" id="commands"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Commands</h2></div>
@@ -713,7 +724,7 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 <tr>
 <td><code>value</code></td>
 <td><code>value &quot;rev [1, 2, 3 :: nat]&quot;</code></td>
-<td>evaluates a term and prints it with its type</td>
+<td>evaluates an executable term and prints the result and its type</td>
 <td><a href="module_01_EN.html#first-compute">1.7.2</a></td>
 </tr>
 <tr>
@@ -737,36 +748,36 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 <tr>
 <td><code>of</code></td>
 <td><code>thm conjI[of &quot;door_closed&quot; &quot;lift_stopped&quot;]</code></td>
-<td>replaces a theorem’s schematic variables, from left to right</td>
+<td>an attribute that instantiates schematic term variables in order of first occurrence</td>
 <td><a href="module_07_EN.html#rules-thm">7.2.1</a></td>
 </tr>
 <tr>
 <td><code>find_theorems</code></td>
 <td><code>find_theorems &quot;rev (rev _)&quot;</code></td>
-<td>searches the library</td>
+<td>searches the available facts for a matching pattern</td>
 <td><a href="module_09_EN.html#find">9.6</a></td>
 </tr>
 <tr>
 <td><code>find_consts</code></td>
 <td><code>find_consts &quot;'a list ⇒ 'a set&quot;</code></td>
-<td>finds functions by their type</td>
+<td>finds constants whose type or part of it matches the pattern</td>
 <td><a href="module_09_EN.html#find">9.6</a></td>
 </tr>
 <tr>
 <td><code>print_cases</code></td>
 <td><code>print_cases</code></td>
-<td>inside a proof: lists the cases of an induction</td>
+<td>lists the cases available at this point in the proof</td>
 <td><a href="module_10_EN.html#induction-names">10.6.2</a></td>
 </tr>
 <tr>
 <td><code>declare</code></td>
 <td><code>declare [[show_sorts]]</code></td>
-<td>sets an option: here, sorts are shown in the output</td>
+<td>here it makes sort constraints visible in the output</td>
 <td><a href="module_08_EN.html#classes">8.6.2</a></td>
 </tr>
 </tbody>
 </table></div>
-<p>Search criteria for <code>find_theorems</code>, which you can combine (<a href="module_09_EN.html#find">9.6</a>):</p>
+<p><code>find_theorems</code> returns facts that match all the criteria you give (<a href="module_09_EN.html#find">9.6</a>).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -777,15 +788,15 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 <tbody>
 <tr>
 <td><code>&quot;pattern&quot;</code></td>
-<td>that contain the pattern; use <code>_</code> for any term</td>
+<td>that contain the pattern. Use <code>_</code> to match any term</td>
 </tr>
 <tr>
 <td><code>name: s</code></td>
-<td>whose name contains <code>s</code></td>
+<td>whose qualified name matches <code>s</code>. For example, <code>name: mono</code> finds names containing <code>mono</code>. You can also use <code>*</code> as a wildcard</td>
 </tr>
 <tr>
 <td><code>simp: &quot;term&quot;</code></td>
-<td>that are equations whose left side matches the term</td>
+<td>whose rewrite rule has a left-hand side matching the term, even outside the current simp set</td>
 </tr>
 <tr>
 <td><code>intro</code>, <code>elim</code>, <code>dest</code></td>
@@ -816,54 +827,58 @@ outside (outer syntax) (<a href="module_01_EN.html#first-compute">1.7.2</a>).</l
 </tr>
 <tr>
 <td><code>fun</code></td>
-<td>a function by equations with patterns; termination is proved</td>
+<td>a function by pattern matching. Isabelle must prove termination automatically for this command to succeed</td>
 <td><code>f.simps</code> (simp rules), <code>f.induct</code></td>
 <td><a href="module_05_EN.html#nat-functions">5.1.2</a>, <a href="module_08_EN.html#fun-primrec">8.4.2</a></td>
 </tr>
 <tr>
 <td><code>primrec</code></td>
-<td>primitive recursion, one equation per constructor</td>
+<td>primitive recursion, normally one equation per constructor</td>
 <td><code>f.simps</code></td>
 <td><a href="module_08_EN.html#fun-primrec">8.4.2</a></td>
 </tr>
 <tr>
 <td><code>definition</code></td>
 <td>a non-recursive constant, one equation</td>
-<td><code>f_def</code>, not a simp rule by default</td>
+<td><code>f_def</code>. Use <code>simp add: f_def</code> to unfold it locally</td>
 <td><a href="module_08_EN.html#definition">8.4.1</a></td>
 </tr>
 <tr>
 <td><code>inductive</code></td>
-<td>the smallest predicate closed under rules</td>
-<td>for <code>ev</code> below: <code>ev.intros</code>, <code>ev.induct</code>, <code>ev.cases</code></td>
+<td>the least predicate closed under the given rules. The operator must be monotone</td>
+<td>for <code>ev</code> below, <code>ev.intros</code>, <code>ev.induct</code>, <code>ev.cases</code></td>
 <td><a href="module_11_EN.html#ev">11.6.1</a></td>
 </tr>
 <tr>
 <td><code>inductive_cases</code></td>
-<td>an inversion rule for one shape of fact</td>
+<td>an inversion rule for an inductive fact of a given form</td>
 <td>an elimination rule</td>
 <td><a href="module_11_EN.html#inversion">11.6.3</a></td>
 </tr>
 <tr>
 <td><code>record</code></td>
 <td>a tuple with named fields</td>
-<td>selectors, <code>s⦇cars := Amber⦈</code> updates</td>
+<td>field selectors and updates. <code>s⦇cars := Amber⦈</code> returns a record with that field set to Amber, leaving s unchanged</td>
 <td><a href="module_13_EN.html#records">13.4.1</a></td>
 </tr>
 <tr>
 <td><code>type_synonym</code></td>
 <td>a new name for an existing type</td>
-<td>nothing new</td>
+<td>an abbreviation for the same type</td>
 <td><a href="module_14_EN.html#syntax">14.2.1</a></td>
 </tr>
 <tr>
 <td><code>typedecl</code>, <code>consts</code></td>
-<td>a type and constants, without definitions</td>
+<td>declarations of a nonempty type and typed constants, respectively, without definitions</td>
 <td>uninterpreted symbols</td>
 <td><a href="module_03_EN.html#types">3.8</a></td>
 </tr>
 </tbody>
 </table></div>
+<p>These are separate examples. The definition of <code>safe</code> uses the earlier declaration
+<code>datatype light = Red | RedAmber | Green | Amber</code> from Module 8. In a fresh theory,
+put that declaration before <code>safe</code>. When using a module’s theory, reuse its existing names
+and avoid declaring them a second time.</p>
 <pre class="code"><code class="language-text">datatype 'a tree2 = Tip | Node &quot;'a tree2&quot; 'a &quot;'a tree2&quot;
 
 fun mirror :: &quot;'a tree2 ⇒ 'a tree2&quot; where
@@ -889,7 +904,7 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 <tbody>
 <tr>
 <td><code>lemma name: &quot;…&quot;</code></td>
-<td>states a claim; <code>theorem</code> and <code>corollary</code> mean the same</td>
+<td>states a claim. <code>theorem</code> and <code>corollary</code> have the same logical status</td>
 <td><a href="module_01_EN.html#first-prove">1.7.3</a></td>
 </tr>
 <tr>
@@ -899,7 +914,7 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tr>
 <tr>
 <td><code>assumes &quot;…&quot;</code> <code>shows &quot;…&quot;</code></td>
-<td>a lemma with named assumptions, available as <code>assms</code></td>
+<td>state premises and a conclusion. <code>assms</code> collects the premises, even without individual names</td>
 <td><a href="module_10_EN.html#shape-assms">10.2.5</a></td>
 </tr>
 <tr>
@@ -909,12 +924,12 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tr>
 <tr>
 <td><code>by m</code>, <code>by m₁ m₂</code></td>
-<td>a proof in one line; fails unless no subgoal is left</td>
+<td>finish with one or two methods. Remaining subgoals must close by assumption</td>
 <td><a href="module_05_EN.html#by-induction">5.4.3</a></td>
 </tr>
 <tr>
 <td><code>apply m</code> … <code>done</code></td>
-<td>an apply script; <code>done</code> checks that nothing is left</td>
+<td>run the methods step by step. <code>done</code> checks that no goals remain</td>
 <td><a href="module_05_EN.html#induction-state">5.4.2</a></td>
 </tr>
 <tr>
@@ -924,29 +939,30 @@ inductive ev :: &quot;nat ⇒ bool&quot; where
 </tr>
 <tr>
 <td><code>oops</code></td>
-<td>abandons a proof</td>
+<td>abandons the proof without recording a theorem</td>
 <td><a href="module_01_EN.html#first-refute">1.7.5</a></td>
 </tr>
 <tr>
 <td><code>sorry</code></td>
-<td>stands in for a missing proof while you work; a theory with <code>sorry</code> is not proved</td>
+<td>admits a claim without proof during interactive work. Replace every <code>sorry</code> with an actual proof before relying on the result</td>
 <td><a href="module_10_EN.html#cases-bool">10.5.1</a></td>
 </tr>
 <tr>
 <td><code>declare name [simp]</code></td>
-<td>makes a proved lemma a simp rule; <code>[simp del]</code> removes it</td>
+<td>adds a proved lemma to the simp set. <code>[simp del]</code> removes it from that set</td>
 <td><a href="module_09_EN.html#simp-rules">9.2.3</a></td>
 </tr>
 <tr>
 <td><code>using [[simp_trace]] by simp</code></td>
-<td>shows every rewriting step of the simplifier</td>
+<td>traces the simplifier for this call. Long traces may pause in jEdit</td>
 <td><a href="module_09_EN.html#tracing">9.3.5</a></td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="commands-test">Testing</h3>
-<p>Test a claim before you try to prove it. By default, Isabelle/jEdit tries Quickcheck automatically on new goals.
-Nitpick and Sledgehammer run when you call them.</p>
+<p>By default Isabelle/jEdit tries Quickcheck automatically on new goals. Call Nitpick
+and Sledgehammer explicitly. A bounded search that finds no counterexample leaves the
+proof open. Check any result that Nitpick marks as potentially spurious.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -960,19 +976,19 @@ Nitpick and Sledgehammer run when you call them.</p>
 <tr>
 <td><code>quickcheck</code></td>
 <td><code>[random]</code>, <code>[size = 5]</code>, <code>[timeout = 30]</code>, <code>[expect = counterexample]</code></td>
-<td>runs the claim on many small values</td>
+<td>tests the claim on small inputs when executable</td>
 <td><a href="module_01_EN.html#first-refute">1.7.5</a>, <a href="module_09_EN.html#quickcheck">9.7.1</a></td>
 </tr>
 <tr>
 <td><code>nitpick</code></td>
 <td><code>[card 'a = 2]</code>, <code>[card = 6]</code>, <code>[satisfy]</code></td>
-<td>searches for a finite countermodel with a SAT solver; the option <code>show_consts</code> also shows the values of constants</td>
+<td>uses SAT to search bounded scopes for countermodels. <code>[satisfy]</code> asks for a model instead. <code>show_consts</code> displays constant values</td>
 <td><a href="module_02_EN.html#classify">2.4</a>, <a href="module_03_EN.html#types">3.8</a>, <a href="module_09_EN.html#nitpick">9.7.2</a></td>
 </tr>
 <tr>
 <td><code>sledgehammer</code></td>
 <td><code>[timeout = 60]</code></td>
-<td>asks external provers, and suggests a proof to paste</td>
+<td>searches for a proof. Replace the command with a suggestion and check that Isabelle accepts it</td>
 <td><a href="module_09_EN.html#sledgehammer">9.8</a></td>
 </tr>
 </tbody>
@@ -999,17 +1015,19 @@ Nitpick and Sledgehammer run when you call them.</p>
 </tr>
 <tr>
 <td><code>export_code open …</code></td>
-<td>also exports type classes and constructors</td>
+<td>in the Haskell example, also exposes classes and constructors, allowing callers to bypass the interface</td>
 <td><a href="module_12_EN.html#export">12.7</a></td>
 </tr>
 <tr>
 <td><code>imports Main &quot;HOL-Library.Code_Target_Nat&quot;</code></td>
-<td>the generated code uses the target language’s own integers</td>
+<td>in the Haskell example, represents <code>nat</code> using the target’s arbitrary-precision integers</td>
 <td><a href="module_08_EN.html#codegen">8.8</a></td>
 </tr>
 </tbody>
 </table></div>
-<p>The code appears as <em>theory exports</em>: click the link in the message to open it in the File Browser.</p>
+<p>The code appears as <em>theory exports</em>. Click the message link to open it in the File Browser.
+The proofs concern the logical equations. Correct execution also depends on the generator,
+its configuration and the target runtime.</p>
 <span class="section-anchor" id="methods"></span>
 <div class="section-header"><span class="section-num">6</span><h2>Proof methods</h2></div>
 <h3 id="methods-simp">The simplifier</h3>
@@ -1039,12 +1057,12 @@ Nitpick and Sledgehammer run when you call them.</p>
 </tr>
 <tr>
 <td><code>simp only: a b</code></td>
-<td>only <code>a</code> and <code>b</code>, plus the assumptions</td>
+<td>replaces the ordinary rewrite rules with <code>a</code> and <code>b</code>. Assumptions and implicit solvers (including some arithmetic) still apply</td>
 <td><a href="module_09_EN.html#modifiers">9.2.4</a></td>
 </tr>
 <tr>
 <td><code>simp split: option.split</code></td>
-<td>also splits <code>case</code> on options in the conclusion; <code>option.splits</code> and <code>if_splits</code> work in the assumptions</td>
+<td>splits an option <code>case</code> in the conclusion. To split in assumptions too, use <code>option.splits</code> for options or <code>if_splits</code> for conditionals</td>
 <td><a href="module_09_EN.html#splits">9.3.3</a></td>
 </tr>
 <tr>
@@ -1072,52 +1090,52 @@ Nitpick and Sledgehammer run when you call them.</p>
 <tr>
 <th>Method</th>
 <th>Works on</th>
-<th>When it fails</th>
+<th>If the proof is incomplete</th>
 <th>Section</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>auto</code></td>
-<td>all subgoals: simplifies, applies safe rules, searches a little</td>
-<td>leaves what it could not prove</td>
+<td>simplification, safe rules and limited search on all subgoals</td>
+<td>leaves unsolved subgoals, or fails if nothing changes</td>
 <td><a href="module_09_EN.html#auto">9.4.2</a></td>
 </tr>
 <tr>
 <td><code>blast</code></td>
-<td>first subgoal: search in first-order logic, sets and relations</td>
-<td>fails, with no hint</td>
+<td>first-order search on the first subgoal, including sets and relations</td>
+<td>fails without returning a partial proof</td>
 <td><a href="module_09_EN.html#blast">9.4.1</a></td>
 </tr>
 <tr>
 <td><code>force</code>, <code>fastforce</code></td>
-<td>first subgoal: search with rewriting at every step</td>
-<td>fails, with no hint</td>
+<td>search combined with simplification on the first subgoal</td>
+<td>fail without returning a partial proof</td>
 <td><a href="module_09_EN.html#force">9.4.3</a></td>
 </tr>
 <tr>
 <td><code>clarsimp</code></td>
-<td>first subgoal: safe rules and the simplifier</td>
-<td>does not try to finish; leaves the goal tidied</td>
+<td>simplification and safe clarification on the first subgoal. This can solve it outright</td>
+<td>often leaves a simpler goal for the next method</td>
 <td><a href="module_09_EN.html#clarsimp">9.4.4</a></td>
 </tr>
 <tr>
 <td><code>metis</code></td>
-<td>a first-order proof from the facts you name</td>
+<td>first-order search using the facts you supply and local assumptions</td>
 <td>fails, or runs for a long time</td>
 <td><a href="module_09_EN.html#sledgehammer">9.8</a></td>
 </tr>
 <tr>
 <td><code>sat</code></td>
-<td>propositional tautologies, with Isabelle’s own SAT solver</td>
-<td>fails with a countermodel</td>
+<td>propositional tautologies via a SAT solver</td>
+<td>a countermodel for the propositional abstraction may ignore relations between atoms</td>
 <td><a href="module_02_EN.html#sat">2.8</a></td>
 </tr>
 </tbody>
 </table></div>
 <p><code>auto</code>, <code>force</code>, <code>fastforce</code> and <code>clarsimp</code> take the simplifier’s modifiers, written <code>simp add:</code>, <code>simp del:</code>
-and <code>split:</code>, and rules for the search: <code>intro:</code>, <code>elim:</code> and <code>dest:</code>. Examples from the modules:
-<code>auto simp add: grant_def</code>, <code>auto split: if_splits</code>, <code>auto intro: step</code>, <code>auto elim: ev_SSE ev_1E</code>,
+and <code>split:</code>. They also accept <code>intro:</code>, <code>elim:</code> and <code>dest:</code> to guide search. <code>blast</code> takes these search rules but does no simplification. Compare
+<code>auto simp add: grant_def</code>, <code>auto split: if_splits</code>, <code>auto intro: step</code>, <code>auto elim: ev_SSE ev_1E</code> and
 <code>blast intro: move.intros step stay</code> (<a href="module_09_EN.html#clarsimp">9.4.4</a>). Modules 4 and 11 to 13 also
 write <code>auto simp: trans_def</code>: <code>simp:</code> is short for <code>simp add:</code>.</p>
 <h3 id="methods-arith">Arithmetic</h3>
@@ -1132,12 +1150,12 @@ write <code>auto simp: trans_def</code>: <code>simp:</code> is short for <code>s
 <tbody>
 <tr>
 <td><code>linarith</code></td>
-<td>linear arithmetic over <code>nat</code>, <code>int</code> and <code>real</code> (incomplete on <code>nat</code> and <code>int</code>)</td>
+<td>linear arithmetic over <code>nat</code>, <code>int</code> and <code>real</code> (incomplete on <code>nat</code> and <code>int</code>). For <code>real</code> import <code>Complex_Main</code></td>
 <td><a href="module_09_EN.html#arith">9.5</a></td>
 </tr>
 <tr>
 <td><code>presburger</code></td>
-<td>linear arithmetic on natural numbers and integers, with quantifiers, divisibility, <code>div</code> and <code>mod</code> by constants</td>
+<td>linear arithmetic on natural numbers and integers, with quantifiers, divisibility by constants, and <code>div</code> and <code>mod</code> by constants</td>
 <td><a href="module_09_EN.html#arith">9.5</a></td>
 </tr>
 <tr>
@@ -1161,7 +1179,7 @@ write <code>auto simp: trans_def</code>: <code>simp:</code> is short for <code>s
 </thead>
 <tbody>
 <tr>
-<td>The conclusion has a connective to break up</td>
+<td>Match a rule’s conclusion to the goal and prove its premises</td>
 <td><code>rule</code></td>
 <td><code>apply (rule conjI)</code></td>
 <td><a href="module_07_EN.html#backward-rule">7.3.2</a></td>
@@ -1179,8 +1197,8 @@ write <code>auto simp: trans_def</code>: <code>simp:</code> is short for <code>s
 <td><a href="module_07_EN.html#assumptions-erule">7.4.1</a></td>
 </tr>
 <tr>
-<td>An assumption gives a new fact</td>
-<td><code>drule</code>, or <code>frule</code> to keep it</td>
+<td>Derive a new fact from an assumption</td>
+<td><code>drule</code> consumes the assumption, <code>frule</code> keeps it</td>
 <td><code>apply (drule mp)</code></td>
 <td><a href="module_07_EN.html#assumptions-drule">7.4.3</a></td>
 </tr>
@@ -1198,8 +1216,8 @@ write <code>auto simp: trans_def</code>: <code>simp:</code> is short for <code>s
 </tr>
 </tbody>
 </table></div>
-<p>A useful strategy is to fix first and guess later. Apply <code>allI</code> and <code>exE</code>, which fix variables, before <code>exI</code>, <code>allE</code> and <code>spec</code>, which
-create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
+<p>Where the goal permits, fix first and guess later. Apply <code>allI</code> and <code>exE</code>, which fix variables, before <code>exI</code>, <code>allE</code> and <code>spec</code>, which
+can leave schematic variables to instantiate (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 <h3 id="methods-induction">Induction and cases</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1227,7 +1245,7 @@ create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 </tr>
 <tr>
 <td><code>induction rule: ev.induct</code></td>
-<td>rule induction on the first premise</td>
+<td>in the examples, rule induction on the first matching <code>ev</code> premise</td>
 <td><a href="module_11_EN.html#rule-induction">11.6.2</a></td>
 </tr>
 <tr>
@@ -1247,7 +1265,7 @@ create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 </tr>
 <tr>
 <td><code>cases</code></td>
-<td>with a fact <code>I t</code> passed to it: rule inversion</td>
+<td>invert an inductive fact <code>I t</code> passed to it using the predicate’s cases rule</td>
 <td><a href="module_11_EN.html#inversion">11.6.3</a></td>
 </tr>
 </tbody>
@@ -1286,7 +1304,7 @@ create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 </tr>
 <tr>
 <td>(∧E₁) and (∧E₂) at once</td>
-<td>use both parts of A ∧ B</td>
+<td>given A ∧ B, prove the goal with A and B as separate assumptions</td>
 <td><code>conjE</code></td>
 <td><code>⟦?P ∧ ?Q; ⟦?P; ?Q⟧ ⟹ ?R⟧ ⟹ ?R</code></td>
 </tr>
@@ -1322,7 +1340,7 @@ create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 </tr>
 <tr>
 <td>(⟶E), elimination form</td>
-<td>the same, for an assumption A ⟶ B</td>
+<td>given A ⟶ B, prove A and then prove the goal assuming B</td>
 <td><code>impE</code></td>
 <td><code>⟦?P ⟶ ?Q; ?P; ?Q ⟹ ?R⟧ ⟹ ?R</code></td>
 </tr>
@@ -1334,7 +1352,7 @@ create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 </tr>
 <tr>
 <td><a href="module_06_EN.html#not">(¬E)</a></td>
-<td>from ¬A and A, conclude ⊥ (and then anything)</td>
+<td>from ¬A and A, conclude any formula, including ⊥</td>
 <td><code>notE</code></td>
 <td><code>⟦¬ ?P; ?P⟧ ⟹ ?R</code></td>
 </tr>
@@ -1358,7 +1376,7 @@ create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 </tr>
 <tr>
 <td>(∀E), elimination form</td>
-<td>the same, for an assumption ∀x. P x</td>
+<td>given ∀x. P x, prove the goal assuming one instance P t</td>
 <td><code>allE</code></td>
 <td><code>⟦∀x. ?P x; ?P ?x ⟹ ?R⟧ ⟹ ?R</code></td>
 </tr>
@@ -1394,7 +1412,7 @@ create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 </tr>
 <tr>
 <td><a href="module_06_EN.html#equality">(=E)</a></td>
-<td>substitution: replace equals by equals</td>
+<td>given s = t and P s, conclude P t</td>
 <td><code>subst</code></td>
 <td><code>⟦?s = ?t; ?P ?s⟧ ⟹ ?P ?t</code></td>
 </tr>
@@ -1405,22 +1423,22 @@ create unknowns (<a href="module_07_EN.html#quantifiers-order">7.6.3</a>).</p>
 <td><code>⟦?t = ?s; ?P ?s⟧ ⟹ ?P ?t</code></td>
 </tr>
 <tr>
-<td>none</td>
+<td>no separate rule in Module 6</td>
 <td>prove A ⟷ B from both implications</td>
 <td><code>iffI</code></td>
 <td><code>⟦?P ⟹ ?Q; ?Q ⟹ ?P⟧ ⟹ ?P = ?Q</code></td>
 </tr>
 <tr>
-<td>none</td>
-<td>use A ⟷ B in one direction</td>
+<td>no separate rule in Module 6</td>
+<td>use A ⟷ B from left to right or from right to left, respectively</td>
 <td><code>iffD1</code>, <code>iffD2</code></td>
 <td><code>⟦?Q = ?P; ?Q⟧ ⟹ ?P</code>, <code>⟦?P = ?Q; ?Q⟧ ⟹ ?P</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>The same rules as steps of an apply script and of an Isar proof (<a href="module_10_EN.html#translate-rules">10.7.2</a>).
+<p>Compare the same reasoning in apply scripts and Isar proofs (<a href="module_10_EN.html#translate-rules">10.7.2</a>).
 <code>ab</code>, <code>imp</code>, <code>a</code>, <code>b</code>, <code>na</code>, <code>all</code>, <code>pa</code> and <code>ex</code> are the names of facts A ∧ B, A ⟶ B, A, B, ¬ A, ∀x. P x,
-P a and ∃x. P x.</p>
+P a and ∃x. P x. In <code>from a</code>, <code>a</code> names a fact. In <code>&quot;P a&quot;</code>, the same letter denotes a term.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1448,7 +1466,7 @@ P a and ∃x. P x.</p>
 <tr>
 <td>(∧E₁), (∧E₂)</td>
 <td><code>erule conjE</code></td>
-<td><code>from ab have &quot;A&quot; by (rule conjunct1)</code></td>
+<td><code>from ab have &quot;A&quot; by (rule conjunct1)</code> or <code>from ab have &quot;B&quot; by (rule conjunct2)</code></td>
 </tr>
 <tr>
 <td>(∨I₁)</td>
@@ -1499,8 +1517,8 @@ P a and ∃x. P x.</p>
 </table></div>
 <span class="section-anchor" id="isar"></span>
 <div class="section-header"><span class="section-num">8</span><h2>Isar</h2></div>
-<p>Two proofs from Module 10: natural deduction written forwards, and an induction whose step is a
-calculation.</p>
+<p>The first proof from Module 10 uses forward natural deduction. The second uses a chain of equations
+in the induction step. It assumes that <code>mysum :: &quot;nat list ⇒ nat&quot;</code> has been defined as in Section 10.6.</p>
 <pre class="code"><code class="language-text">lemma &quot;A ∧ B ⟶ B ∧ A&quot;
 proof (rule impI)
   assume ab: &quot;A ∧ B&quot;
@@ -1537,17 +1555,17 @@ qed
 </tr>
 <tr>
 <td><code>proof</code></td>
-<td>starts a block with the standard rule for the goal</td>
+<td>starts with the standard method, which takes the goal and any chained facts into account</td>
 <td><a href="module_10_EN.html#shape-start">10.2.6</a></td>
 </tr>
 <tr>
 <td><code>proof -</code></td>
-<td>starts a block without changing the goal</td>
+<td>starts a block without applying a rule</td>
 <td><a href="module_10_EN.html#shape-assms">10.2.5</a></td>
 </tr>
 <tr>
 <td><code>qed</code></td>
-<td>closes the block once every pending goal is solved</td>
+<td>finishes remaining goals by assumption and closes the block. A proved <code>show</code> must also fit a pending goal</td>
 <td><a href="module_10_EN.html#shape-blocks">10.2.1</a></td>
 </tr>
 <tr>
@@ -1562,12 +1580,12 @@ qed
 </tr>
 <tr>
 <td><code>have b: &quot;B&quot;</code></td>
-<td>states an intermediate fact, with its own proof</td>
+<td>states an intermediate claim to prove separately</td>
 <td><a href="module_10_EN.html#shape-have">10.2.2</a></td>
 </tr>
 <tr>
 <td><code>show &quot;B ∧ A&quot;</code></td>
-<td>states a claim that solves a pending goal</td>
+<td>states a claim to prove in order to solve a pending goal</td>
 <td><a href="module_10_EN.html#shape-blocks">10.2.1</a></td>
 </tr>
 <tr>
@@ -1582,7 +1600,7 @@ qed
 </tr>
 <tr>
 <td><code>from a</code>, <code>with a</code>, <code>using a</code></td>
-<td>pass named facts; <code>with a</code> is <code>from a this</code></td>
+<td>pass the facts before the claim with <code>from</code> or after it with <code>using</code>. <code>with a</code> means <code>from a this</code></td>
 <td><a href="module_10_EN.html#facts-names">10.3.2</a></td>
 </tr>
 <tr>
@@ -1607,17 +1625,17 @@ qed
 </tr>
 <tr>
 <td><code>also</code> … <code>finally</code></td>
-<td>builds a chain of (in)equations; <code>…</code> is the previous right-hand side</td>
+<td>chains equations or inequalities by transitivity. <code>…</code> stands for the previous right-hand side</td>
 <td><a href="module_10_EN.html#calc-eq">10.4.1</a></td>
 </tr>
 <tr>
 <td><code>.</code>, <code>..</code></td>
-<td>proof by the fact passed; proof by one standard rule step</td>
+<td><code>by this</code> uses the supplied facts directly. <code>by standard</code> tries one standard step</td>
 <td><a href="module_10_EN.html#calc-eq">10.4.1</a>, <a href="module_10_EN.html#translate-nd">10.7.1</a></td>
 </tr>
 <tr>
 <td><code>assms</code>, <code>assms(i)</code></td>
-<td>the assumptions of the lemma</td>
+<td>all the lemma’s <code>assumes</code> facts, or the i-th one (numbered from 1)</td>
 <td><a href="module_10_EN.html#shape-assms">10.2.5</a></td>
 </tr>
 <tr>
@@ -1647,12 +1665,12 @@ qed
 </tr>
 <tr>
 <td><code>ev_SS.hyps</code>, <code>&quot;3.IH&quot;(1)</code></td>
-<td>the premises of a rule; a numbered case, in quotes</td>
+<td>the premise of rule <code>ev_SS</code>, and the first induction hypothesis of case 3 (quote the entire fact name)</td>
 <td><a href="module_11_EN.html#rule-induction">11.6.2</a>, <a href="module_11_EN.html#f-induct">11.5.3</a></td>
 </tr>
 </tbody>
 </table></div>
-<p>What <code>proof</code> with no method does depends on the goal (<a href="module_10_EN.html#shape-start">10.2.6</a>):</p>
+<p>With no chained facts, <code>proof</code> normally chooses an introduction rule for these goals. If no rule fits, try <code>proof -</code> or specify the rule (<a href="module_10_EN.html#shape-start">10.2.6</a>):</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1732,7 +1750,7 @@ qed
 <td><a href="module_11_EN.html#rule-induction">11.6.2</a></td>
 </tr>
 <tr>
-<td>what a single fact <code>I t</code> implies</td>
+<td>the possible last rules deriving an inductive fact <code>I t</code></td>
 <td>rule inversion</td>
 <td><code>cases</code>, <code>inductive_cases</code></td>
 <td><a href="module_11_EN.html#inversion">11.6.3</a></td>
@@ -1748,9 +1766,9 @@ qed
 <ul>
 <li>First try <code>by (induction xs) auto</code>, on the argument that the function takes apart
 (<a href="module_05_EN.html#by-induction">5.4.3</a>, <a href="module_05_EN.html#list-induction">5.5.1</a>).</li>
-<li>In the proof state, read <code>⋀n.</code> as “for an arbitrary n”; the induction hypothesis stands to the left of
+<li>Read <code>⋀n.</code> as “for an arbitrary n”. In a simple induction step, look for the induction hypothesis (IH) to the left of
 <code>⟹</code> (<a href="module_05_EN.html#induction-state">5.4.2</a>).</li>
-<li>In these examples rule induction uses the first premise. Use variables for the arguments you induct over. For constants, retain their values with equations or supply the terms explicitly to <code>induction</code>
+<li>Here, without explicit arguments or chained facts, rule induction uses the first matching premise. Use variables for the arguments you induct over. For constants, retain their values with equations or supply the terms explicitly to <code>induction</code>
 (<a href="module_11_EN.html#closure">11.7.1</a>, <a href="module_11_EN.html#constants">11.7.2</a>).</li>
 <li>The cases are named after the constructors (<code>Nil</code>, <code>Cons</code>, <code>0</code>, <code>Suc</code>), the rules (<code>ev_0</code>, <code>ev_SS</code>), the
 equations (<code>1</code>, <code>2</code>, <code>3</code>), or <code>less</code> for <code>less_induct</code> (<a href="module_10_EN.html#induction-skeleton">10.6.1</a>,
@@ -1774,7 +1792,7 @@ conclusion (<a href="module_11_EN.html#choose">11.9</a>):</p>
 </tr>
 <tr>
 <td>the IH fixes an argument (<code>0</code>, <code>[]</code>, <code>acc</code>) that the conclusion needs with another value</td>
-<td>generalise: a variable instead of the constant, and <code>arbitrary:</code></td>
+<td>replace a constant by a variable in the claim if needed. Generalise the free variable with <code>arbitrary:</code></td>
 <td><a href="module_11_EN.html#generalise">11.2</a></td>
 </tr>
 <tr>
@@ -1793,7 +1811,7 @@ conclusion (<a href="module_11_EN.html#choose">11.9</a>):</p>
 <td><a href="module_11_EN.html#constants">11.7.2</a></td>
 </tr>
 <tr>
-<td>a fact about a term built from constructors</td>
+<td>an inductive fact whose argument starts with a constructor</td>
 <td>rule inversion</td>
 <td><a href="module_11_EN.html#inversion">11.6.3</a></td>
 </tr>
@@ -1806,7 +1824,7 @@ conclusion (<a href="module_11_EN.html#choose">11.9</a>):</p>
 <thead>
 <tr>
 <th>Panel</th>
-<th>Where</th>
+<th>Default location</th>
 <th>What it shows</th>
 <th>Section</th>
 </tr>
@@ -1821,7 +1839,7 @@ conclusion (<a href="module_11_EN.html#choose">11.9</a>):</p>
 <tr>
 <td><strong>State</strong></td>
 <td>right</td>
-<td>the proof state, while <strong>Proof state</strong> in the Output panel is not ticked</td>
+<td>the proof state, independently of the <strong>Proof state</strong> checkbox in the Output panel</td>
 <td>–</td>
 </tr>
 <tr>
@@ -1839,7 +1857,7 @@ conclusion (<a href="module_11_EN.html#choose">11.9</a>):</p>
 <tr>
 <td><strong>Symbols</strong></td>
 <td>bottom</td>
-<td>every symbol, inserted with a click</td>
+<td>a palette of symbols to click and insert</td>
 <td><a href="module_01_EN.html#tour">1.6</a></td>
 </tr>
 <tr>
@@ -1879,7 +1897,7 @@ conclusion (<a href="module_11_EN.html#choose">11.9</a>):</p>
 </tr>
 <tr>
 <td><kbd>Ctrl</kbd> and hover over a name</td>
-<td>shows its type and definition; click to jump there</td>
+<td>shows details such as the type. Click to jump to the definition when linked</td>
 <td><a href="module_01_EN.html#tour">1.6</a></td>
 </tr>
 <tr>
@@ -1946,13 +1964,13 @@ conclusion (<a href="module_11_EN.html#choose">11.9</a>):</p>
 <td><a href="module_01_EN.html#first-refute">1.7.5</a></td>
 </tr>
 <tr>
-<td>a name in blue</td>
+<td>a blue variable name in a term (default colours)</td>
 <td>a free variable, perhaps a misspelt constant</td>
 <td><a href="module_08_EN.html#terms">8.1.2</a></td>
 </tr>
 <tr>
 <td>a line starting with <code>theorem</code> above a failed proof</td>
-<td>nothing: the red message is what counts</td>
+<td>the statement was printed even though the proof failed. Inspect the first error</td>
 <td><a href="module_01_EN.html#first-refute">1.7.5</a></td>
 </tr>
 <tr>

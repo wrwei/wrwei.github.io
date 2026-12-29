@@ -5473,19 +5473,19 @@
 
 <h1 id="isabelle-for-model-verification">Isabelle for model verification<a class="headerlink" href="#isabelle-for-model-verification" title="Permanent link">&para;</a></h1>
 <p><a href="../">Formal Methods with Isabelle</a> · <a href="exercises/">Exercises</a> · <a href="reference/">Quick reference</a> · <a href="../../isabelle/examples/isabelle-tutorial.zip">Download all examples</a> · <a href="zh/" hreflang="zh-CN">简体中文</a></p>
-<p>Learn how to turn a model, a constraint and an operation into a machine-checked argument. This guide starts with Isabelle/HOL and develops a small lid model: define an angle limit, admit an opening operation, prove an invariant, and check a translation between two representations.</p>
-<p>This applied project uses the guarded operations and invariants from <a href="../module_13_EN.html#invariants">Module 13</a>. Its translation-preservation proof uses the same idea as the compiler correctness theorem in <a href="../module_14_EN.html#proof">Module 14</a>.</p>
-<p>You need basic programming experience and a willingness to read logical formulas. No previous theorem-proving experience is assumed. Work through the sections in order the first time; use the contents and <a href="reference/">quick reference</a> when returning to a topic.</p>
+<p>When may a controller set a lid to 60°? What can we prove about every permitted update? In Isabelle/HOL we will define an angle limit, specify when the controller may act, and prove that each admitted update keeps the angle within bounds. Finally we will check whether a translation preserves an angle constraint across two representations.</p>
+<p>This project applies the guarded operations and invariants from <a href="../module_13_EN.html#invariants">Module 13</a>. The translation proof follows the pattern of the compiler correctness theorem in <a href="../module_14_EN.html#proof">Module 14</a>.</p>
+<p>Basic programming experience is enough to start, even if you have never used a theorem prover. You can learn the logical notation as you go. Work through the sections in order the first time, then use the <a href="reference/">quick reference</a> to look up notation and proof methods.</p>
 <h2 id="start-isabelle-and-open-a-theory">Start Isabelle and open a theory<a class="headerlink" href="#start-isabelle-and-open-a-theory" title="Permanent link">&para;</a></h2>
-<p>Use <strong>Isabelle2025-2</strong> for the examples in this guide. The <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/installation.html">official installation page</a> provides applications for macOS, Windows and Linux. Start the Isabelle/jEdit application rather than a plain text editor: the application connects the text to the prover.</p>
+<p>You can use the <strong>Isabelle2026</strong> installation from <a href="../module_01_EN.html#install">Module 1</a>. Both theories also pass unchanged on <strong>Isabelle2025-2</strong>. The <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/installation.html">archived installation instructions</a> and the <a href="../../isabelle/examples/proof-status.json">original proof record</a> refer to that earlier release.</p>
 <ol>
 <li>Download and unpack the <a href="../../isabelle/examples/isabelle-tutorial.zip">example ZIP</a>.</li>
 <li>Open <code>Isabelle_Tutorial.thy</code> in Isabelle/jEdit.</li>
-<li>Open the <strong>Output</strong> panel and enable <strong>Proof state</strong>.</li>
-<li>Place the cursor at a definition or lemma. Read the output for that command before moving on.</li>
+<li>Open the <strong>Output</strong> panel and enable <strong>Proof state</strong>. See the <a href="../module_01_EN.html#tour">editor tour</a> for the panel layout.</li>
+<li>Put the cursor on a <code>value</code> command to read its result. Move to a <code>lemma</code> statement to see what remains to prove.</li>
 </ol>
-<p>The ZIP also contains <code>Exercise_Answers.thy</code> and a <code>ROOT</code> file defining a build session. Opening the first theory in the IDE is enough to start learning; the session becomes useful when checking all files together.</p>
-<p>An Isabelle file is a <strong>theory</strong>. The header names the theory and its imports; <code>begin</code> and <code>end</code> enclose its declarations:</p>
+<p>The ZIP also contains the solutions in <code>Exercise_Answers.thy</code> and a <code>ROOT</code> file defining a session for <a href="#check-the-complete-example-session">checking both theories together</a>. For now, keep <code>Isabelle_Tutorial.thy</code> open in Isabelle/jEdit so the prover checks each command as you edit.</p>
+<p>A <strong>theory</strong> groups definitions and proofs. The header of a <code>.thy</code> file names the theory and its imports. Its declarations go between <code>begin</code> and <code>end</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="k">theory</span><span class="w"> </span><span class="n">Isabelle_Tutorial</span>
 <span class="w">  </span><span class="kp">imports</span><span class="w"> </span><span class="n">Main</span>
 <span class="k">begin</span>
@@ -5494,10 +5494,10 @@
 
 <span class="k">end</span>
 </code></pre></div>
-<p>The file must be named <code>Isabelle_Tutorial.thy</code>. <code>Main</code> supplies the standard HOL theories. Keep one final <code>end</code> and insert new examples before it. The downloadable theory already contains the complete sequence.</p>
-<p>Isabelle processes the document as you edit. If an error appears, start with the earliest failing command: a later failure may simply depend on an earlier definition that was not accepted. The <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/prog-prove.pdf">official introduction</a> explains this theory structure and the proof state.</p>
+<p>The theory name determines the file name, <code>Isabelle_Tutorial.thy</code>. <code>Main</code> supplies the HOL foundations used here. The file already contains the examples below. Locate them by name, and put any new experiments before the final <code>end</code> in a working copy.</p>
+<p>If you see several errors, start with the earliest failing command. A rejected definition can cause every later use of its name to fail. The <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/prog-prove.pdf">Isabelle2025-2 introduction</a> explains theory structure and proof states.</p>
 <h2 id="define-a-property-and-evaluate-examples">Define a property and evaluate examples<a class="headerlink" href="#define-a-property-and-evaluate-examples" title="Permanent link">&para;</a></h2>
-<p>HOL is a typed logic. A function has an input and output type, and its mathematical definition describes the result. Define a predicate for integer angles between 0 and 90 degrees:</p>
+<p>A <strong>predicate</strong> is a function that returns a truth value. Our first predicate accepts integer angles from 0° to 90°, including both endpoints.</p>
 <!-- checked: Isabelle_Tutorial.thy -->
 
 <p><div class="highlight"><pre><span></span><code><span class="k">definition</span><span class="w"> </span><span class="n">angle_ok</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"int ⇒ bool"</span><span class="w"> </span><span class="kp">where</span>
@@ -5507,8 +5507,8 @@
 <span class="kt">value</span><span class="w"> </span><span class="s">"angle_ok 120"</span>
 <span class="kt">value</span><span class="w"> </span><span class="s">"angle_ok (-10)"</span>
 </code></pre></div>
-<code>int ⇒ bool</code> means a function from integers to truth values. <code>angle_ok a</code> applies that function to <code>a</code>. The expression after <code>⟷</code> states exactly when it is true. Degrees are an interpretation we attach to these integers; the type <code>int</code> does not itself enforce a unit.</p>
-<p>The three <code>value</code> commands calculate individual cases: 60 is allowed, 120 is outside the upper bound, and −10 is outside the lower bound. They illustrate the definition. A general theorem will cover every input satisfying its premises.</p>
+<code>int ⇒ bool</code> is the type of a function from integers to truth values. <code>angle_ok a</code> applies the function to <code>a</code>. The formula after <code>⟷</code> states exactly when the result is true. We interpret each integer as a number of degrees. The type <code>int</code> alone cannot enforce that choice of unit.</p>
+<p>In order, the three <code>value</code> commands give <code>True</code>, <code>False</code> and <code>False</code>. The angle 60° lies within bounds, 120° exceeds the upper limit and −10° falls below zero. These calculations cover three inputs. A theorem can cover every input that satisfies its premises.</p>
 <table>
 <thead>
 <tr>
@@ -5543,14 +5543,15 @@
 </tr>
 <tr>
 <td><code>∀x. P x</code>, <code>∃x. P x</code></td>
-<td>Every <code>x</code>, or at least one <code>x</code></td>
+<td>For every <code>x</code>, <code>P x</code> holds. For at least one <code>x</code>, <code>P x</code> holds.</td>
 </tr>
 </tbody>
 </table>
-<p><code>nat</code> represents natural numbers, including zero; <code>int</code> also represents negative integers. On <code>nat</code>, subtraction cannot produce a negative number, so choose the type deliberately. <code>real</code> represents mathematical real numbers, rather than machine floating-point values. The running model uses integer degrees to keep the first proofs small.</p>
-<p>The downloadable source stores Isabelle symbol escapes such as <code>\&lt;le&gt;</code>. Isabelle/jEdit renders them as mathematical symbols such as <code>≤</code>.</p>
+<p>The natural numbers (<code>nat</code>) include zero. Subtraction on <code>nat</code> truncates at zero. If we modelled a 10° decrease from zero this way, <code>(0 :: nat) - 10</code> would give <code>0</code>, hiding the violation. The same subtraction on <code>int</code> gives <code>-10</code>, which our predicate rejects.</p>
+<p>For a model using <code>real</code>, import <code>Complex_Main</code>. The <code>real</code> type represents mathematical real numbers, distinct from machine floating-point values. <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/library/HOL/HOL/Main.html">The <code>Main</code> import alone omits this type</a>.</p>
+<p>The downloaded <code>.thy</code> file stores symbols as escape sequences. For example, Isabelle/jEdit displays <code>\&lt;le&gt;</code> as <code>≤</code>.</p>
 <h2 id="prove-a-statement-for-every-admitted-angle">Prove a statement for every admitted angle<a class="headerlink" href="#prove-a-statement-for-every-admitted-angle" title="Permanent link">&para;</a></h2>
-<p>A <code>lemma</code> states a proposition and supplies a proof. This first lemma follows directly from the definition:</p>
+<p>The <code>lemma</code> command states a proposition to prove. Here the desired conclusion follows directly from the definition.</p>
 <!-- checked: Isabelle_Tutorial.thy -->
 
 <p><div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">angle_guard_sound</span><span class="o">:</span>
@@ -5568,17 +5569,17 @@ The variable <code>a</code> is arbitrary. The result covers every integer for wh
 <li><code>unfolding angle_ok_def</code> replaces the named predicate with its defining expression.</li>
 <li><code>by simp</code> finishes by simplification.</li>
 </ul>
-<p>Defining <code>angle_ok</code> creates a theorem named <code>angle_ok_def</code>. A definition introduces the model; a lemma establishes a consequence of that model. Here the consequence is deliberately immediate so you can see the proof mechanics.</p>
-<p>To prove just one concrete instance, the file also contains:</p>
+<p>The definition of <code>angle_ok</code> generates a theorem called <code>angle_ok_def</code>. Unfolding it turns the premise into the very conjunction we need to prove. This explains why simplification finishes the proof.</p>
+<p>The file also proves one particular instance.</p>
 <!-- checked: Isabelle_Tutorial.thy -->
 
 <p><div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">sixty_is_allowed</span><span class="o">:</span>
 <span class="w">  </span><span class="s">"angle_ok 60"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">angle_ok_def</span><span class="o">)</span>
 </code></pre></div>
-Read a proof as a chain of justified steps. The proof method <code>simp</code> rewrites and simplifies; it does not understand the English intention of “opening a lid”. That meaning must be represented by the definitions and the statement you choose.</p>
+Here <code>simp</code> uses <code>angle_ok_def</code> to reduce the goal to two numerical comparisons. The proof checks the chosen bounds. Deciding whether those bounds suit a real lid is a separate modelling decision. In <a href="exercises/#exercise-1-change-the-angle-limit">Exercise 1</a>, try a 60° limit and predict what happens at 90°.</p>
 <h2 id="define-state-and-an-operation-contract">Define state and an operation contract<a class="headerlink" href="#define-state-and-an-operation-contract" title="Permanent link">&para;</a></h2>
-<p>A <strong>record</strong> groups typed observations of an object. This lid has an angle, a latch flag and a support flag:</p>
+<p>A <strong>record</strong> groups related values in named, typed fields. Here we record the lid angle, whether the lid is latched and whether the container has support.</p>
 <!-- checked: Isabelle_Tutorial.thy -->
 
 <p><div class="highlight"><pre><span></span><code><span class="k">record</span><span class="w"> </span><span class="n">lid_state</span><span class="w"> </span><span class="o">=</span>
@@ -5597,9 +5598,10 @@ Read a proof as a chain of justified steps. The proof method <code>simp</code> r
 <span class="k">definition</span><span class="w"> </span><span class="n">set_lid_angle</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"lid_state ⇒ int ⇒ lid_state"</span><span class="w"> </span><span class="kp">where</span>
 <span class="w">  </span><span class="s">"set_lid_angle s target = s⦇lid_angle := target⦈"</span>
 </code></pre></div>
-<code>lid_invariant s</code> is the property we want the state <code>s</code> to satisfy. <code>may_open s target</code> is an admission guard: the starting state must satisfy the invariant, the lid must be unlatched, support must be present, and the target angle must be allowed.</p>
-<p><code>set_lid_angle s target</code> returns a new record with one changed field. The syntax <code>s⦇lid_angle := target⦈</code> retains the other fields. The function is a mathematical state update; the guard is defined separately.</p>
-<p>The preservation theorem connects them:</p>
+An <strong>invariant</strong> is a property we require in every reachable state. Here <code>lid_invariant s</code> says only that the angle in state <code>s</code> is in range. The <strong>guard</strong> <code>may_open s target</code> determines when we allow the operation. It requires the invariant to hold initially, the lid to be unlatched, the container to have support and the target to be in range.</p>
+<p><code>set_lid_angle s target</code> returns a record with <code>lid_angle</code> set to <code>target</code>. The update <code>s⦇lid_angle := target⦈</code> retains the other fields. It is defined even when the guard is false, so a program implementing this contract must check the guard before applying the update.</p>
+<p>When the starting conditions hold, <code>may_open</code> allows any target in range, including a smaller angle. From 60° it permits 30° and even 60° itself. In the latter case the resulting record equals the original. To require a strict increase, we would need another condition, <code>lid_angle s &lt; target</code>.</p>
+<p>We can now state exactly what the guard guarantees about the result.</p>
 <!-- checked: Isabelle_Tutorial.thy -->
 
 <p><div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">opening_preserves_invariant</span><span class="o">:</span>
@@ -5608,14 +5610,14 @@ Read a proof as a chain of justified steps. The proof method <code>simp</code> r
 <span class="w">  </span><span class="k">using</span><span class="w"> </span><span class="n">assms</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">auto</span><span class="w"> </span><span class="n">simp</span><span class="o">:</span><span class="w"> </span><span class="n">may_open_def</span><span class="w"> </span><span class="n">lid_invariant_def</span><span class="w"> </span><span class="n">set_lid_angle_def</span><span class="o">)</span>
 </code></pre></div>
-If the guard holds, the resulting state satisfies the angle invariant. The target is permitted by the guard, and the update puts that target into the angle field. The executing program must enforce admission before applying the update.</p>
-<p>This theorem concerns an instantaneous state transition. A trajectory that stays within bounds throughout movement, a correctly identified physical lid, and a controller that follows the trajectory require further models and evidence.</p>
+Read the conclusion backwards. Expanding <code>lid_invariant</code> gives <code>angle_ok (lid_angle (set_lid_angle s target))</code>. Reading the field we just assigned reduces this to <code>angle_ok target</code>, the last conjunct of the guard. That conjunct alone proves the new angle is in range. The other conditions still matter for permission to act. Try <a href="exercises/#exercise-2-extract-a-guard-condition">extracting the latch condition</a> and <a href="exercises/#exercise-3-require-a-stationary-object">adding a stationary condition</a>.</p>
+<p>This theorem covers one instantaneous update. To claim that an actual lid stays within bounds throughout its motion, we would also need to connect the model to the correct physical lid, describe its trajectory and show that the controller follows it.</p>
 <h3 id="explore-a-concrete-guard">Explore a concrete guard<a class="headerlink" href="#explore-a-concrete-guard" title="Permanent link">&para;</a></h3>
-<p>Change the inputs, then try the update. Compare the guard calculation with the general theorem above.</p>
+<p>Start with the default inputs. The downloaded theory calls this initial state <code>demo_lid</code>. Its angle is 0°, the lid is unlatched and the container has support. The 60° target makes the guard true, so we have at least one case in which the theorem applies.</p>
 <p><link rel="stylesheet" href="assets/guard.css"></p>
 <div class="isabelle-explorer" data-isabelle-explorer>
   <p class="isabelle-explorer-intro"><strong>Angle range: 0° to 90°.</strong> This browser illustration calculates concrete cases of the lesson’s guard. Isabelle checks the general theorem in the downloadable theory.</p>
-  <form data-guard-form>
+  <form data-guard-form hidden>
     <div class="isabelle-inputs">
       <label>Current angle in degrees <input name="current" type="number" min="-180" max="180" step="1" value="0" required></label>
       <label>Target angle in degrees <input name="target" type="number" min="-180" max="180" step="1" value="60" required></label>
@@ -5624,21 +5626,28 @@ If the guard holds, the resulting state satisfies the angle invariant. The targe
       <label><input name="latched" type="checkbox"> Lid is latched</label>
       <label><input name="supported" type="checkbox" checked> Container has support</label>
     </div>
-    <div class="isabelle-actions"><button type="submit">Try opening</button><button type="button" data-guard-reset>Reset example</button></div>
+    <div class="isabelle-actions"><button type="submit">Submit request</button><button type="button" data-guard-reset>Reset example</button></div>
   </form>
   <div class="isabelle-result" aria-live="polite" aria-atomic="true">
-    <p data-guard-summary>Enable JavaScript to calculate this example, or evaluate the same inputs in Isabelle.</p>
+    <p data-guard-summary>Try the command below in Isabelle. The lid starts at 0°, unlatched and supported, so the guard returns True for 60°. Enable JavaScript to vary the inputs here.</p>
     <ul data-guard-checks></ul>
     <p data-guard-effect></p>
   </div>
-  <p>Copy this concrete expression into Isabelle:</p>
+  <div data-guard-history hidden>
+    <table class="isabelle-trace"><caption>Last 8 requests</caption><thead><tr><th scope="col">Start</th><th scope="col">Target</th><th scope="col">Guard</th><th scope="col">End</th></tr></thead>
+    <tbody></tbody></table>
+    <p>Editing the current angle, latch or support starts a new trace. Change only the target to continue.</p>
+  </div>
+  <p>Isabelle command for this guard check</p>
   <pre><code data-guard-expression>value "may_open demo_lid 60"</code></pre>
 </div>
 <script src="assets/guard.js" defer></script>
 
-<p>Try target 120°, a latched lid, or missing support. A false guard withholds the illustrated update; changing the inputs is not a new proof of the theorem.</p>
+<p><strong>Try a sequence.</strong> Reset, then submit 60°, 120°, 30° and 30° in that order, changing only the target. Which two requests leave the angle unchanged? Are both rejected? Check your prediction in the <a href="exercises/#trace-lab">trace lab</a> and prove that every intermediate state satisfies the angle invariant.</p>
+<p>To repeat a trial in Isabelle/jEdit, paste the displayed <code>value</code> command into <code>Isabelle_Tutorial.thy</code> after the complete <code>demo_lid</code> definition and before the final <code>end</code>. Put the cursor on the command and read <strong>Output</strong>. The expression tests the inputs you submitted, even when the update succeeds.</p>
+<p>Reset between trials and change one input at a time. Try a target of 120°, latch the lid or remove support. Each change makes a different part of the guard false. In <a href="exercises/#exercise-5-find-a-missing-guard-condition">Exercise 5</a>, see why removing the target check invalidates the proof.</p>
 <h2 id="read-a-structured-proof">Read a structured proof<a class="headerlink" href="#read-a-structured-proof" title="Permanent link">&para;</a></h2>
-<p><strong>Isar</strong> is Isabelle’s language for writing proofs with named assumptions and intermediate facts. The next proof makes its reasoning explicit:</p>
+<p><strong>Isar</strong> lets us name assumptions and prove intermediate facts. Here we want to show that the target meets both bounds. First extract <code>angle_ok target</code> from the guard, then unfold the angle predicate.</p>
 <!-- checked: Isabelle_Tutorial.thy -->
 
 <p><div class="highlight"><pre><span></span><code><span class="kn">lemma</span><span class="w"> </span><span class="n">admitted_target_is_in_range</span><span class="o">:</span>
@@ -5652,10 +5661,10 @@ If the guard holds, the resulting state satisfies the angle invariant. The targe
 <span class="w">    </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">angle_ok_def</span><span class="o">)</span>
 <span class="k">qed</span>
 </code></pre></div>
-<code>guard</code> names the assumption. <code>have</code> establishes an intermediate fact. <code>from</code> selects a fact to use, <code>show</code> addresses the current goal, and <code>?thesis</code> stands for that goal. <code>qed</code> closes the structured proof. This style helps a reviewer see why the conclusion follows. The <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/isar-ref.pdf">Isar reference manual</a> explains the commands and proof contexts in detail.</p>
-<p>For a larger argument, first write its intended steps in ordinary mathematical prose. Then give each important step a name and prove it in Isar. Very short proofs can remain a single <code>by</code> command.</p>
+<code>guard</code> names the assumption. <code>proof -</code> begins the structured proof without applying an initial rule. <code>have</code> establishes the intermediate fact <code>target_allowed</code>. In <code>from target_allowed show ?thesis</code>, <code>from</code> selects that fact and <code>show</code> uses it to address the conclusion denoted by <code>?thesis</code>. <code>qed</code> closes the proof. The <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/isar-ref.pdf">Isar reference manual</a> explains the commands and proof contexts in detail.</p>
+<p>For a longer proof, sketch the argument in ordinary language. Give each useful intermediate claim a name and prove it in Isar. A single <code>by</code> command often suffices for a short argument.</p>
 <h2 id="use-datatypes-and-induction">Use datatypes and induction<a class="headerlink" href="#use-datatypes-and-induction" title="Permanent link">&para;</a></h2>
-<p>A datatype describes explicit alternatives. A three-valued checking result can distinguish support, contradiction and unresolved evidence:</p>
+<p>A datatype lets us list distinct alternatives. Suppose a check can find evidence for a requirement, find evidence against it or leave the question open. We can distinguish the three outcomes even if only one permits action.</p>
 <!-- checked: Isabelle_Tutorial.thy -->
 
 <p><div class="highlight"><pre><span></span><code><span class="k">datatype</span><span class="w"> </span><span class="n">check_result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Supported</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Unsupported</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Unknown</span>
@@ -5673,8 +5682,8 @@ If the guard holds, the resulting state satisfies the angle invariant. The targe
 <span class="w">  </span><span class="s">"permitted result ⟷ result = Supported"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">cases</span><span class="w"> </span><span class="n">result</span><span class="o">)</span><span class="w"> </span><span class="n">simp_all</span>
 </code></pre></div>
-The <code>fun</code> command defines <code>permitted</code> by cases. Only <code>Supported</code> permits execution. <code>Unknown</code> withholds it without asserting that the requirement has been disproved. <code>cases result</code> considers each constructor of the datatype; <code>simp_all</code> simplifies the resulting goals.</p>
-<p>For a recursive structure, induction lets a finite proof cover arbitrarily large instances. Here <code>step_count</code> counts the elements of an abstract sequence:</p>
+The <code>fun</code> command defines <code>permitted</code> by cases. <code>Unknown</code> withholds permission while leaving the truth of the requirement unresolved. In the second proof, <code>cases result</code> creates one goal per constructor. <code>simp_all</code> simplifies each goal using the corresponding equation. <a href="exercises/#exercise-4-withhold-unresolved-evidence">Exercise 4</a> asks you to use this equivalence to show that every result other than <code>Supported</code> withholds permission.</p>
+<p>Lists have a recursive structure, so we can use induction to prove a result for every finite length. The type <code>'a list</code> allows any element type. The function <code>step_count</code> counts elements without inspecting their values.</p>
 <!-- checked: Isabelle_Tutorial.thy -->
 
 <p><div class="highlight"><pre><span></span><code><span class="k">fun</span><span class="w"> </span><span class="n">step_count</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="s">"'a list ⇒ nat"</span><span class="w"> </span><span class="kp">where</span>
@@ -5685,10 +5694,14 @@ The <code>fun</code> command defines <code>permitted</code> by cases. Only <code
 <span class="w">  </span><span class="s">"step_count (xs @ ys) = step_count xs + step_count ys"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">induction</span><span class="w"> </span><span class="n">xs</span><span class="o">)</span><span class="w"> </span><span class="n">auto</span>
 </code></pre></div>
-<code>[]</code> is the empty list, <code>x # xs</code> adds an element at the front, <code>Suc</code> is successor, and <code>@</code> appends lists. The induction splits the proof into an empty-list case and a step that assumes the property for <code>xs</code> and establishes it for <code>x # xs</code>.</p>
-<p>This lemma counts sequence entries. Proving that a robot protocol preserves an invariant would additionally require a transition relation, its guards and effects, and an induction over accepted steps.</p>
+<code>[]</code> is the empty list, <code>x # xs</code> adds <code>x</code> at the front, <code>Suc</code> adds one and <code>@</code> appends two lists. The lemma <code>step_count_append</code> says that the length of the concatenation is the sum of the two lengths.</p>
+<ul>
+<li><strong>Base case.</strong> Appending <code>ys</code> to <code>[]</code> gives <code>ys</code>. The right side counts zero plus the length of <code>ys</code>.</li>
+<li><strong>Inductive step.</strong> Assume the equation holds for <code>xs</code>. Adding <code>x</code> at the front increases both sides by one, so the equation also holds for <code>x # xs</code>.</li>
+</ul>
+<p><a href="exercises/#exercise-8-practise-induction">Exercise 8</a> uses this lemma to prove that reversal preserves length. To prove an invariant for a sequence of robot operations, we would instead specify the initial states and the transitions, establish the invariant initially and show that every permitted step preserves it.</p>
 <h2 id="prove-that-a-translation-preserves-meaning">Prove that a translation preserves meaning<a class="headerlink" href="#prove-that-a-translation-preserves-meaning" title="Permanent link">&para;</a></h2>
-<p>A source model and a checker may use different representations. The source predicate should express the intended property independently of the translation. In this small example, each representation has an angle and a limit:</p>
+<p>Suppose an engineering tool exports data to a separate checker. This time the angle limit travels with each model, so it can vary. We need to know whether the checker accepts exactly the valid source models. Define validity on the source record independently of the translation, then specify the field mapping and the checker.</p>
 <!-- checked: Isabelle_Tutorial.thy -->
 
 <p><div class="highlight"><pre><span></span><code><span class="k">record</span><span class="w"> </span><span class="n">source_lid</span><span class="w"> </span><span class="o">=</span>
@@ -5714,25 +5727,29 @@ The <code>fun</code> command defines <code>permitted</code> by cases. Only <code
 <span class="w">  </span><span class="s">"checker_accepts (lower m) ⟷ source_ok m"</span>
 <span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="n">simp</span><span class="w"> </span><span class="n">add</span><span class="o">:</span><span class="w"> </span><span class="n">checker_accepts_def</span><span class="w"> </span><span class="n">lower_def</span><span class="w"> </span><span class="n">source_ok_def</span><span class="o">)</span>
 </code></pre></div>
-<code>lower</code> maps the source fields to checker fields. The theorem establishes equivalence for this exact mapping and these numeric predicates. A weaker one-way result would establish only that accepted translated inputs satisfy the source property.</p>
-<p>A wrong field mapping can invalidate the connection even when the checker itself behaves correctly. The file defines <code>bad_lower</code>, which swaps angle and limit, and proves a concrete counterexample: a source angle of 120 with limit 90 is invalid, but the swapped checker input passes. Explore it in <a href="exercises/#exercise-6-find-an-invalid-translation">Exercise 6</a>.</p>
-<p>For a linked engineering model, a useful preservation relation may also need identities, participant roles, units, coordinate frames, model revisions and evidence assumptions. A theorem about the encoded checker input does not by itself establish that a parser or database adapter constructs the right input. State where the formal relation starts, which properties it preserves, and which external assumptions remain.</p>
+<code>lower</code> copies the angle into <code>checker_angle</code> and the limit into <code>checker_limit</code>. Expand <code>checker_accepts (lower m)</code> and read those fields. The two inequalities are exactly the ones in <code>source_ok m</code>. This proves both directions of <code>⟷</code> for these predicates and this mapping.</p>
+<ul>
+<li><strong>Soundness.</strong> If the checker accepts the translation, the source satisfies the property. This rules out false acceptance. <a href="exercises/#exercise-7-use-a-preservation-theorem">Exercise 7</a> proves this direction alone.</li>
+<li><strong>Completeness.</strong> If the source satisfies the property, the checker accepts the translation. This rules out false rejection.</li>
+</ul>
+<p>What if we swap the fields? For an angle of 120° and a limit of 90°, the source fails because <code>120 ≤ 90</code> is false. The faulty <code>bad_lower</code> sends the checker an angle of 90° and a limit of 120°. The checker correctly accepts its input because <code>0 ≤ 90 ∧ 90 ≤ 120</code>. This counterexample refutes soundness for that mapping. See <a href="exercises/#exercise-6-find-an-invalid-translation">Exercise 6</a>.</p>
+<p>The theorem starts with a <code>source_lid</code> record. If a parser or database adapter builds that record, we still have to justify how it chose the object, the model revision and the units. For example, a value in radians can satisfy the same numeric bounds while representing a very different angle. A larger translation may also need to preserve participant roles, coordinate frames and assumptions about the evidence.</p>
 <h2 id="place-isabelle-utp-in-the-picture">Place Isabelle UTP in the picture<a class="headerlink" href="#place-isabelle-utp-in-the-picture" title="Permanent link">&para;</a></h2>
-<p>Isabelle/HOL is the logical foundation used throughout this guide. <strong>Isabelle/UTP</strong> builds on HOL with reusable semantic theories for programs and modelling languages. It can help express relations between observations, contracts, composition and refinement. The <a href="https://isabelle-utp.york.ac.uk/home">Isabelle/UTP project</a> and its <a href="https://isa-afp.org/entries/UTP.html">Archive of Formal Proofs entry</a> explain the framework.</p>
-<p>Our tiny <code>lower</code> theorem is already expressible in HOL. UTP becomes useful when a larger development benefits from established semantic structures and laws. A refinement claim must name the specification, implementation, observations and relation; its direction should express the intended inclusion of behaviours. Physical applicability still needs a justified connection between those observations and the actual system.</p>
-<p>Work through the HOL exercises before adding a UTP dependency. They establish the habits that carry over: precise types, explicit assumptions, small reusable lemmas and a clear interpretation of the result.</p>
+<p><strong>Isabelle/UTP</strong> builds on Isabelle/HOL to provide reusable semantic theories for programs and modelling languages. It supports reasoning about relations between observations, contracts, composition and refinement. See the <a href="https://isabelle-utp.york.ac.uk/home">Isabelle/UTP project</a> and its <a href="https://isa-afp.org/entries/UTP.html">Archive of Formal Proofs entry</a>.</p>
+<p>The proof of <code>lower_preserves_satisfaction</code> uses HOL alone. For a larger development, UTP offers laws for composing models and reasoning about refinement. To state a refinement claim, identify the specification, the implementation and the observable behaviour of each. Explain which set of behaviours must be included in the other under the chosen relation. Applying the result to a physical system still requires evidence linking those observations to the system.</p>
+<p>The <a href="exercises/">HOL exercises</a> need no UTP installation. Practise stating assumptions, choosing types and proving small reusable lemmas before taking on a larger model.</p>
 <h2 id="check-the-complete-example-session">Check the complete example session<a class="headerlink" href="#check-the-complete-example-session" title="Permanent link">&para;</a></h2>
-<p>From the unpacked examples directory, run:</p>
+<p>In a terminal, go to the unpacked directory containing <code>ROOT</code>. Replace <code>/path/to/isabelle</code> with the path to the <code>isabelle</code> command on your system. The dot selects the current directory.</p>
 <div class="highlight"><pre><span></span><code>/path/to/isabelle<span class="w"> </span>build<span class="w"> </span>-D<span class="w"> </span>.
 </code></pre></div>
-<p><code>ROOT</code> defines the <code>Isabelle_Web_Tutorial</code> session and lists both theories. The build checks the tutorial and all exercise answers together. After changing a definition, rerun it and inspect any affected proofs. <a href="../../isabelle/examples/proof-status.json">Proof-check record</a></p>
-<p>When a proof fails, first ask whether the statement is true. Then check the types, the available assumptions and the definitions that need unfolding. Use the <a href="reference/">quick reference</a> for proof methods and common errors, and the <a href="exercises/">exercises</a> to practise.</p>
+<p><code>ROOT</code> defines the session <code>Isabelle_Web_Tutorial</code>. The build checks both <code>Isabelle_Tutorial.thy</code> and <code>Exercise_Answers.thy</code>. Save your changes before rerunning it. The <a href="../../isabelle/examples/proof-status.json">Isabelle2025-2 proof record</a> identifies the original files by their hashes. It covers that version of the files only.</p>
+<p>A failed proof method leaves a question open. Look for a counterexample, then inspect the goal, the types and the available assumptions. Check which definitions need unfolding. The <a href="reference/">quick reference</a> covers <a href="reference/#proof-methods">proof methods</a> and <a href="reference/#common-problems">common problems</a>. Return to the <a href="exercises/">exercises</a> to test a revised argument.</p>
 <h2 id="further-reading">Further reading<a class="headerlink" href="#further-reading" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/prog-prove.pdf">Programming and Proving in Isabelle/HOL</a>: types and definitions, simplification, induction, logic and structured proofs.</li>
-<li><a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/isar-ref.pdf">Isabelle/Isar Reference Manual</a>: command and proof-language reference.</li>
-<li><a href="https://isabelle.in.tum.de/website-Isabelle2025-2/documentation.html">Isabelle2025-2 documentation</a>: installation, IDE, code generation and proof tools.</li>
-<li><a href="https://isabelle-utp.york.ac.uk/home">Isabelle/UTP</a>: semantic theory engineering after the HOL foundations.</li>
+<li><a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/prog-prove.pdf">Programming and Proving in Isabelle/HOL</a> covers types, definitions, simplification, induction, logic and structured proofs.</li>
+<li>The <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/isar-ref.pdf">Isabelle/Isar Reference Manual</a> documents commands and the proof language.</li>
+<li>The <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/documentation.html">Isabelle2025-2 documentation</a> collects manuals for the earlier release. For manuals matching your installation, open <strong>Documentation</strong> in Isabelle/jEdit.</li>
+<li><a href="https://isabelle-utp.york.ac.uk/home">Isabelle/UTP</a> presents tools for developing semantic theories on top of HOL.</li>
 </ul>
 
 

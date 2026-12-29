@@ -7,13 +7,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
+<noscript><style>
+.module-dropdown,.copy-btn,.done-box,.ip-bar,.ip-text,.quiz-bar{display:none}
+@media(max-width:960px){#layout{display:block}#sidebar{display:block;position:static;width:auto;height:auto}}
+</style></noscript>
 </head>
 <body data-lesson="1" data-lessons="14" data-series="formal-methods">
+<a class="skip" href="#main">Skip to content</a>
 <div id="progress-bar"></div>
 <header id="topbar">
   <a href="../../tutorials/" class="brand">Ran <span>Wei</span></a><span class="sep">/</span>
   <a href="index.html" class="crumb">Formal methods</a><span class="sep">/</span><span class="crumb crumb-now">Module 1</span>
-  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-haspopup="true" aria-expanded="false">Module 1 of 14</button><div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Formal methods, what and why<span class="dd-done" data-lesson="1"></span></a>
+  <div class="module-dropdown" id="moduleDropdown"><button class="badge" type="button" aria-controls="module-menu" aria-expanded="false" aria-label="All modules · Module 1 of 14"><span class="full-label">Module 1 of 14</span><span class="short-label">Modules</span></button><div class="dropdown-menu" id="module-menu"><a href="index.html">All modules</a><a href="module_01_EN.html" class="active" aria-current="page"><span class="dd-n">1</span>Formal methods, what and why<span class="dd-done" data-lesson="1"></span></a>
 <a href="module_02_EN.html"><span class="dd-n">2</span>Propositional logic<span class="dd-done" data-lesson="2"></span></a>
 <a href="module_03_EN.html"><span class="dd-n">3</span>Predicate logic<span class="dd-done" data-lesson="3"></span></a>
 <a href="module_04_EN.html"><span class="dd-n">4</span>Sets, relations and functions<span class="dd-done" data-lesson="4"></span></a>
@@ -28,12 +33,13 @@
 <a href="module_13_EN.html"><span class="dd-n">13</span>Modelling systems: state machines and invariants<span class="dd-done" data-lesson="13"></span></a>
 <a href="module_14_EN.html"><span class="dd-n">14</span>Capstone: a verified compiler<span class="dd-done" data-lesson="14"></span></a><div class="dd-sep"></div><a href="cheatsheet_EN.html"><span class="dd-n">&#9670;</span>Cheat sheet</a>
 <a href="troubleshooting_EN.html"><span class="dd-n">&#9670;</span>Troubleshooting</a>
-<a href="glossary_EN.html"><span class="dd-n">&#9670;</span>Glossary</a></div></div>
+<a href="glossary_EN.html"><span class="dd-n">&#9670;</span>Glossary</a><a href="model-verification/index.html">Model verification project</a></div></div>
+  <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>Contents</button>
   <a href="module_01_ZH.html" class="lang-switch" hreflang="zh-CN">中文</a>
 </header>
 <div id="layout">
-<aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#why"><span class="num">1</span><span class="side-t">When software must not fail</span></a><a href="#formal"><span class="num">2</span><span class="side-t">What makes a method formal</span></a><a href="#landscape"><span class="num">3</span><span class="side-t">A map of formal methods</span></a><a href="#trust"><span class="num">4</span><span class="side-t">Proof assistants and why you can trust them</span></a><a href="#install"><span class="num">5</span><span class="side-t">Install Isabelle2026</span></a><a href="#tour"><span class="num">6</span><span class="side-t">A tour of Isabelle/jEdit</span></a><a href="#first"><span class="num">7</span><span class="side-t">Your first theory</span></a><a href="#series"><span class="num">8</span><span class="side-t">How this series works</span></a><a href="#summary"><span class="num">9</span><span class="side-t">What you learned</span></a><a href="#exercises"><span class="num">10</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">11</span><span class="side-t">Check yourself</span></a></nav>
-<div class="sidebar-label">Reference</div><div class="side-links"><a href="cheatsheet_EN.html">Cheat sheet</a><a href="troubleshooting_EN.html">Troubleshooting</a><a href="glossary_EN.html">Glossary</a><a href="formal-methods-theories.zip">Theory files (ZIP)</a></div></aside>
+<aside id="sidebar"><div class="sidebar-label">On this page</div><nav aria-label="On this page"><a href="#why"><span class="num">1</span><span class="side-t">When software must not fail</span></a><a href="#formal"><span class="num">2</span><span class="side-t">What makes a method formal</span></a><a href="#landscape"><span class="num">3</span><span class="side-t">A map of formal methods</span></a><a href="#trust"><span class="num">4</span><span class="side-t">Proof assistants and why you can trust them</span></a><a href="#install"><span class="num">5</span><span class="side-t">Install Isabelle2026</span></a><a href="#tour"><span class="num">6</span><span class="side-t">A tour of Isabelle/jEdit</span></a><a href="#first"><span class="num">7</span><span class="side-t">Your first theory</span></a><a href="#series"><span class="num">8</span><span class="side-t">How this series works</span></a><a href="#summary"><span class="num">9</span><span class="side-t">What you learned</span></a><a href="#exercises"><span class="num">10</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">11</span><span class="side-t">Check yourself</span></a></nav>
+<div class="sidebar-label">Reference</div><div class="side-links"><a href="cheatsheet_EN.html">Cheat sheet</a><a href="troubleshooting_EN.html">Troubleshooting</a><a href="glossary_EN.html">Glossary</a><a href="formal-methods-theories.zip">Theory files (ZIP)</a><a href="model-verification/index.html">Model verification project</a></div></aside>
   <main id="main">
     <div class="module-hero">
       <div class="series">Formal Methods with Isabelle &middot; Part I · Foundations</div>
@@ -275,64 +281,78 @@ checked Isabelle proofs. Other proof assistants you may meet are Rocq (formerly 
 ACL2. They differ in their logics and styles, but the ideas in this series carry over.</p>
 <span class="section-anchor" id="install"></span>
 <div class="section-header"><span class="section-num">5</span><h2>Install Isabelle2026</h2></div>
-<p>This series uses Isabelle2026, released in October 2026. The application bundle includes the
-Isabelle/jEdit editor, Java, the prebuilt HOL logic, the automatic provers and the manuals. You do not
-need a separate Java installation or a LaTeX installation to follow this series. Isabelle’s home page
-asks for 4 GB of memory and 2 processor cores for small experiments, and 8 GB and 4 cores for medium-sized applications; this series stays small.</p>
-<p>Download the bundle for your system from the <a href="https://isabelle.in.tum.de/" target="_blank" rel="noopener">Isabelle home page</a>, then
-follow the steps below. The <a href="https://isabelle.in.tum.de/installation.html" target="_blank" rel="noopener">official installation instructions</a>
-give platform requirements and further troubleshooting advice.</p>
-<div class="tabs" data-group="1"><div class="tab-buttons" role="tablist"></div>
+<p>This series uses Isabelle2026, released in October 2026. The bundle includes Isabelle/jEdit, Java, the
+prebuilt HOL logic, automatic provers and manuals. You do not need a separate Java or LaTeX installation.
+The <a href="https://isabelle.in.tum.de/" target="_blank" rel="noopener">Isabelle home page</a> lists 4 GB of memory and 2 CPU cores for small
+experiments and 8 GB and 4 cores for medium-sized applications. Start with the small examples here.</p>
+<p><strong>Before opening the download</strong>, check that the file matches the official release. Choose the bundle for
+your system on the home page. The <a href="https://isabelle.in.tum.de/website-Isabelle2026/installation.html" target="_blank" rel="noopener">Isabelle2026 installation page</a>
+lists supported systems and links to the <strong>distribution files</strong>. Find the exact file name there and
+look for its <strong>SHA256</strong> value. The <a href="https://www.cst.cam.ac.uk/research/hvg/Isabelle/dist/index.html" target="_blank" rel="noopener">Cambridge distribution mirror</a>
+also lists checksums for the current release.</p>
+<p>In the first step for your system, calculate the checksum of the downloaded file. Compare
+<strong>all 64 characters</strong> with the published value, ignoring upper and lower case. If the values differ, stop
+and download a fresh copy from the official site. Even with a match, check that you trust the source
+and pay attention to security alerts. On a managed computer, follow your organisation’s installation policy.</p>
+<div class="tabs" data-group="1"><div class="tab-buttons" role="tablist" aria-label="Operating system"></div>
 <div class="tab-panel" role="tabpanel" data-tab="windows" data-label="Windows">
 <ol>
-<li>Download <strong>Isabelle2026.exe</strong> (for Windows 10 or 11) and run it. It is a self-extracting archive: choose
-a folder to unpack into, for example your home folder.</li>
-<li>Isabelle is not signed by a registered developer, so Windows rejects it at first. If a blue window
-says “Windows protected your PC”, click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
-<li>The installer starts Isabelle/jEdit when it has finished and creates a desktop shortcut. Use the
-shortcut from now on.</li>
+<li>For Windows 10 or 11, download <strong>Isabelle2026.exe</strong>. Open PowerShell. If you saved the
+file in Downloads under your home folder, run <code>Set-Location &quot;$HOME\Downloads&quot;</code> to go there.
+Then run <code>(Get-FileHash -Algorithm SHA256 -LiteralPath .\Isabelle2026.exe).Hash</code>
+(<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash" target="_blank" rel="noopener">Microsoft’s file check instructions</a>).</li>
+<li>After checking the file, open it. The Isabelle2026 installer is unsigned, so you may see
+<strong>Windows protected your PC</strong>. Select <strong>More info</strong> to inspect the warning. Only consider
+<strong>Run anyway</strong> if it is offered, the warning concerns an unrecognised app and you trust the verified
+download. If Windows reports a threat or a policy block, stop.</li>
+<li>Choose a folder for the self-extracting archive, for example your home folder. The installer starts
+Isabelle/jEdit and creates a desktop shortcut for future use.</li>
 </ol>
 </div>
 <div class="tab-panel" role="tabpanel" data-tab="mac" data-label="macOS">
 <ol>
-<li>Download the bundle for your Mac: <strong>macOS (ARM)</strong> for Apple silicon (M1 and later), <strong>macOS (Intel)</strong>
-otherwise. Unpack it if your browser has not done so, and move <strong>Isabelle2026.app</strong> into the
-<strong>Applications</strong> folder.</li>
-<li>Isabelle is not signed by a registered developer, so macOS blocks it at first. Open Isabelle2026.app
-and click <strong>Cancel</strong> in the security dialog.</li>
-<li>Open <strong>System Settings → Privacy &amp; Security</strong>. Near the bottom, a message says Isabelle2026 was
-blocked; click <strong>Open Anyway</strong> and confirm. From now on Isabelle starts like any other application.</li>
+<li>Download <strong>macOS (ARM)</strong> for Apple silicon or <strong>macOS (Intel)</strong> for an Intel Mac. Check the original
+<code>.tar.gz</code> archive. If your browser unpacked it automatically, download it again with automatic opening
+disabled. In Terminal, use <code>cd ~/Downloads</code> if the file is in Downloads. For Apple silicon run
+<code>shasum -a 256 Isabelle2026_macos_arm.tar.gz</code>. For Intel run <code>shasum -a 256 Isabelle2026_macos.tar.gz</code>.</li>
+<li>After checking the file, unpack it, move <strong>Isabelle2026.app</strong> to <strong>Applications</strong> and open it.
+If macOS cannot verify the developer, dismiss the alert. If it reports damage or malware, stop.</li>
+<li>For an unidentified developer warning, if you trust the verified download, look for
+<strong>Open Anyway</strong> under <strong>System Settings → Privacy &amp; Security</strong>. Confirm only for the app you checked.
+See <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noopener">Apple’s guidance on opening apps</a>.</li>
 </ol>
 </div>
 <div class="tab-panel" role="tabpanel" data-tab="linux" data-label="Linux">
 <ol>
 <li>
-<p>Download <strong>Isabelle2026_linux.tar.gz</strong> (or the Linux (ARM) bundle on an ARM computer) and unpack it
-wherever you like:</p>
+<p>Download <strong>Isabelle2026_linux.tar.gz</strong> or, on ARM, <strong>Isabelle2026_linux_arm.tar.gz</strong>. In a terminal,
+use <code>cd ~/Downloads</code> if the file is in Downloads. Run <code>sha256sum Isabelle2026_linux.tar.gz</code> to check
+the file before unpacking it. On ARM, use <code>Isabelle2026_linux_arm.tar.gz</code> in both commands.
+The <code>$</code> below is the terminal prompt. Type only the part after it.</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="tar -xzf Isabelle2026_linux.tar.gz">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">tar -xzf Isabelle2026_linux.tar.gz</span></span></code></pre></div>
 </li>
 <li>
-<p>Start Isabelle/jEdit:</p>
+<p>From the same directory, start Isabelle/jEdit in a graphical desktop session.</p>
 <div class="term"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Terminal</span><button type="button" class="copy-btn" data-copy="Isabelle2026/Isabelle2026">Copy</button></div><pre class="term-body"><code><span class="t-line"><span class="t-prompt">$ </span><span class="t-cmd">Isabelle2026/Isabelle2026</span></span></code></pre></div>
-<p>You need a graphical desktop. The command-line tools are in <code>Isabelle2026/bin/isabelle</code>; this series
-does not need them.</p>
+<p>The command-line tools are in <code>Isabelle2026/bin/isabelle</code>. The examples here use the editor.</p>
 </li>
 </ol>
 </div>
 </div>
-<p>On the first start Isabelle/jEdit opens a scratch theory called <code>Scratch.thy</code> in your home folder.
-Wait until the <strong>Theories</strong> panel on the right says <strong>Prover: ready</strong>: Isabelle has then loaded HOL and is
-ready to check what you type.</p>
+<p>On first launch, Isabelle/jEdit normally opens a scratch theory called <code>Scratch.thy</code> in your home folder.
+Wait for <strong>Prover: ready</strong> in the <strong>Theories</strong> panel on the right. With the default HOL session loaded,
+you can start writing your own theory.</p>
 <details class="trouble"><summary>If something went wrong</summary><div class="details-body">
 <ul>
-<li><strong>Windows: Sledgehammer or <code>smt</code> reports that a prover failed to run.</strong> Windows Defender can block
-Isabelle’s external provers. Isabelle’s installation page recommends excluding the whole Isabelle
-folder in <strong>Virus &amp; threat protection</strong>. Follow the official installation advice if you encounter
-this problem; neither tool is needed for the examples in this module.</li>
-<li><strong>macOS: there is no Open Anyway button.</strong> It appears only after you have tried to open the
-application once. Open Isabelle2026.app again, click Cancel, and look again in Privacy &amp; Security.</li>
-<li><strong>Isabelle is very slow, or stops with an out-of-memory message.</strong> Close other large programs.
-Isabelle needs the memory stated above.</li>
+<li><strong>A Windows prover fails to start.</strong> Microsoft Defender can block an external prover used by
+Sledgehammer or <code>smt</code>. Look for the file in
+<a href="https://support.microsoft.com/en-us/windows/security/windows-security/protection-history-in-the-windows-security-app" target="_blank" rel="noopener">Windows Security → Protection history</a>.
+Keep protection enabled. Avoid excluding the whole installation folder. If a file is flagged, ask your
+administrator for help. This module does not need either tool.</li>
+<li><strong>No Open Anyway button on macOS.</strong> Check Privacy &amp; Security after attempting to open the verified app.
+If the option is unavailable, check for a different warning or a device policy with your administrator.</li>
+<li><strong>Isabelle is slow or runs out of memory.</strong> Close other large applications and check the memory
+available on your machine.</li>
 </ul>
 </div></details>
 <span class="section-anchor" id="tour"></span>
@@ -802,16 +822,16 @@ an error in proof search need not become an error in an accepted proof.</p>
 <span class="section-anchor" id="quiz"></span>
 <div class="section-header"><span class="section-num">11</span><h2>Check yourself</h2></div>
 <div class="quiz" data-n="6">
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>A function has been formally verified against its specification. What does that guarantee?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">That the function has no bugs of any kind</button></li><li><button type="button" class="quiz-opt" data-i="1">That it meets the stated specification in its model for the cases covered by the proof, under its assumptions</button></li><li><button type="button" class="quiz-opt" data-i="2">That it passes every test the customer will write</button></li><li><button type="button" class="quiz-opt" data-i="3">That the specification says what the customer wants</button></li></ol><div class="quiz-expl" hidden>The guarantee has the scope of the proved claim and its assumptions, and relies on sound proof checking. Whether the specification and model describe the intended system is validation.</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What did Dijkstra say testing can and cannot do?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It can show that bugs are absent, given enough tests</button></li><li><button type="button" class="quiz-opt" data-i="1">It can show that bugs are present, but never that they are absent</button></li><li><button type="button" class="quiz-opt" data-i="2">It cannot find bugs that a proof would miss</button></li><li><button type="button" class="quiz-opt" data-i="3">It is a formal method</button></li></ol><div class="quiz-expl" hidden>This is the warning about testing selected cases: passing them does not establish correctness on untested cases. Exhaustive testing is possible for some small finite domains, as Section 1.1 explains.</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which activity is validation?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Proving that an implementation meets its specification</button></li><li><button type="button" class="quiz-opt" data-i="1">Model checking a protocol against its safety property</button></li><li><button type="button" class="quiz-opt" data-i="2">Reviewing the specification with its users to see whether it says what they need</button></li><li><button type="button" class="quiz-opt" data-i="3">Running the kernel’s inference rules</button></li></ol><div class="quiz-expl" hidden>Validation asks “are we building the right product?”, so it checks the specification against what is wanted.</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">4</span><div>Which component enforces the inference rules when Isabelle’s proof tools construct an ordinary proof?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The simplifier</button></li><li><button type="button" class="quiz-opt" data-i="1">Sledgehammer and the automatic provers it calls</button></li><li><button type="button" class="quiz-opt" data-i="2">The kernel that implements the inference rules</button></li><li><button type="button" class="quiz-opt" data-i="3">The editor</button></li></ol><div class="quiz-expl" hidden>Proof tools construct theorems through kernel operations. Trust also depends on the logic, assumptions and runtime; an axiom, admission or oracle is not made true by this architecture.</div></div>
-<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">5</span><div>Why does Isabelle need the annotation in <code>value &quot;2 + 3 :: nat&quot;</code>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>value</code> only works for natural numbers</button></li><li><button type="button" class="quiz-opt" data-i="1">In this expression, no other context fixes a concrete number type for evaluation</button></li><li><button type="button" class="quiz-opt" data-i="2">Annotations make evaluation faster</button></li><li><button type="button" class="quiz-opt" data-i="3"><code>nat</code> turns on the simplifier</button></li></ol><div class="quiz-expl" hidden>Numerals such as <code>2</code> exist in many types (natural numbers, integers, reals …). The annotation picks one; in other expressions, context may already determine the type.</div></div>
-<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div>Quickcheck reports “found a counterexample: n = 1” for a lemma. What do you know?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The lemma is true, but <code>simp</code> cannot prove it</button></li><li><button type="button" class="quiz-opt" data-i="1">The lemma is true for <code>n = 1</code></button></li><li><button type="button" class="quiz-opt" data-i="2">The lemma is false: for <code>n = 1</code> the statement does not hold</button></li><li><button type="button" class="quiz-opt" data-i="3">Isabelle has a bug</button></li></ol><div class="quiz-expl" hidden>A counterexample is a value that makes the statement false, so no proof can succeed. Fix the statement, or abandon it with <code>oops</code>.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>A function has been formally verified against its specification. What does that guarantee?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">That the function has no bugs of any kind</button></li><li><button type="button" class="quiz-opt" data-i="1">That it meets the stated specification in its model for the cases covered by the proof, under its assumptions</button></li><li><button type="button" class="quiz-opt" data-i="2">That it passes every test the customer will write</button></li><li><button type="button" class="quiz-opt" data-i="3">That the specification says what the customer wants</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>The guarantee has the scope of the proved claim and its assumptions, and relies on sound proof checking. Whether the specification and model describe the intended system is validation.</div><noscript><details><summary>Show answer</summary><strong>B</strong> · The guarantee has the scope of the proved claim and its assumptions, and relies on sound proof checking. Whether the specification and model describe the intended system is validation.</details></noscript></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>What did Dijkstra say testing can and cannot do?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It can show that bugs are absent, given enough tests</button></li><li><button type="button" class="quiz-opt" data-i="1">It can show that bugs are present, but never that they are absent</button></li><li><button type="button" class="quiz-opt" data-i="2">It cannot find bugs that a proof would miss</button></li><li><button type="button" class="quiz-opt" data-i="3">It is a formal method</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>This is the warning about testing selected cases: passing them does not establish correctness on untested cases. Exhaustive testing is possible for some small finite domains, as Section 1.1 explains.</div><noscript><details><summary>Show answer</summary><strong>B</strong> · This is the warning about testing selected cases: passing them does not establish correctness on untested cases. Exhaustive testing is possible for some small finite domains, as Section 1.1 explains.</details></noscript></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which activity is validation?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Proving that an implementation meets its specification</button></li><li><button type="button" class="quiz-opt" data-i="1">Model checking a protocol against its safety property</button></li><li><button type="button" class="quiz-opt" data-i="2">Reviewing the specification with its users to see whether it says what they need</button></li><li><button type="button" class="quiz-opt" data-i="3">Running the kernel’s inference rules</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>Validation asks “are we building the right product?”, so it checks the specification against what is wanted.</div><noscript><details><summary>Show answer</summary><strong>C</strong> · Validation asks “are we building the right product?”, so it checks the specification against what is wanted.</details></noscript></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">4</span><div>Which component enforces the inference rules when Isabelle’s proof tools construct an ordinary proof?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The simplifier</button></li><li><button type="button" class="quiz-opt" data-i="1">Sledgehammer and the automatic provers it calls</button></li><li><button type="button" class="quiz-opt" data-i="2">The kernel that implements the inference rules</button></li><li><button type="button" class="quiz-opt" data-i="3">The editor</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>Proof tools construct theorems through kernel operations. Trust also depends on the logic, assumptions and runtime; an axiom, admission or oracle is not made true by this architecture.</div><noscript><details><summary>Show answer</summary><strong>C</strong> · Proof tools construct theorems through kernel operations. Trust also depends on the logic, assumptions and runtime; an axiom, admission or oracle is not made true by this architecture.</details></noscript></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">5</span><div>Why does Isabelle need the annotation in <code>value &quot;2 + 3 :: nat&quot;</code>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0"><code>value</code> only works for natural numbers</button></li><li><button type="button" class="quiz-opt" data-i="1">In this expression, no other context fixes a concrete number type for evaluation</button></li><li><button type="button" class="quiz-opt" data-i="2">Annotations make evaluation faster</button></li><li><button type="button" class="quiz-opt" data-i="3"><code>nat</code> turns on the simplifier</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>Numerals such as <code>2</code> exist in many types (natural numbers, integers, reals …). The annotation picks one; in other expressions, context may already determine the type.</div><noscript><details><summary>Show answer</summary><strong>B</strong> · Numerals such as <code>2</code> exist in many types (natural numbers, integers, reals …). The annotation picks one; in other expressions, context may already determine the type.</details></noscript></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">6</span><div>Quickcheck reports “found a counterexample: n = 1” for a lemma. What do you know?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The lemma is true, but <code>simp</code> cannot prove it</button></li><li><button type="button" class="quiz-opt" data-i="1">The lemma is true for <code>n = 1</code></button></li><li><button type="button" class="quiz-opt" data-i="2">The lemma is false: for <code>n = 1</code> the statement does not hold</button></li><li><button type="button" class="quiz-opt" data-i="3">Isabelle has a bug</button></li></ol><div class="quiz-expl" tabindex="-1" hidden>A counterexample is a value that makes the statement false, so no proof can succeed. Fix the statement, or abandon it with <code>oops</code>.</div><noscript><details><summary>Show answer</summary><strong>C</strong> · A counterexample is a value that makes the statement false, so no proof can succeed. Fix the statement, or abandon it with <code>oops</code>.</details></noscript></div>
 <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
 
 </div>
-<section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section>
+<section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" aria-live="polite" data-label="{d} of {n} modules done"></div></section>
 <nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">&larr; All modules</span><span class="mnav-title">Formal Methods with Isabelle</span></a><a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next &rarr;</span><span class="mnav-title">Module 2: Propositional logic</span></a></nav>
   </main>
 </div>

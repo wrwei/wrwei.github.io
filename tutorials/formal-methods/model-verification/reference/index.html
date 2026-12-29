@@ -5217,7 +5217,7 @@
 
 <h1 id="isabelle-quick-reference">Isabelle quick reference<a class="headerlink" href="#isabelle-quick-reference" title="Permanent link">&para;</a></h1>
 <p><a href="../../">Formal Methods with Isabelle</a> · <a href="../">Project guide</a> · <a href="../exercises/">Exercises</a> · <a href="../../../isabelle/examples/isabelle-tutorial.zip">Download examples</a> · <a href="../zh/reference/" hreflang="zh-CN">简体中文</a></p>
-<p>Use this page while reading or editing a theory. The <a href="../">guide</a> explains each idea with a complete running example.</p>
+<p>Use this page beside Isabelle/jEdit. The <a href="../">guide</a> develops the lid model in <code>Isabelle_Tutorial.thy</code>. The <a href="../exercises/">exercise solutions</a> in <code>Exercise_Answers.thy</code> import that theory and reuse its definitions.</p>
 <h2 id="files-and-commands">Files and commands<a class="headerlink" href="#files-and-commands" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5229,23 +5229,23 @@
 <tbody>
 <tr>
 <td><code>Name.thy</code></td>
-<td>A theory whose header says <code>theory Name</code></td>
+<td>A theory file headed <code>theory Name</code>. Put declarations between <code>begin</code> and <code>end</code></td>
 </tr>
 <tr>
 <td><code>imports Main</code></td>
-<td>Standard HOL foundations</td>
+<td>Import the standard HOL theories used by the lid model</td>
 </tr>
 <tr>
 <td><code>ROOT</code></td>
-<td>Sessions and their theory files</td>
+<td>Describe sessions and the theories they check</td>
 </tr>
 <tr>
 <td><code>definition</code></td>
-<td>Introduce a mathematical definition</td>
+<td>Introduce a constant or function with a defining equation</td>
 </tr>
 <tr>
 <td><code>fun</code></td>
-<td>Define a function by equations, with termination obligations where needed</td>
+<td>Define a function by equations. Isabelle <a href="https://isabelle.in.tum.de/library/Doc/Functions/Functions.html">checks the patterns and tries to prove termination</a> automatically</td>
 </tr>
 <tr>
 <td><code>datatype</code></td>
@@ -5257,29 +5257,29 @@
 </tr>
 <tr>
 <td><code>lemma</code>, <code>theorem</code></td>
-<td>State a proposition and prove it</td>
+<td>State a proposition and start its proof</td>
 </tr>
 <tr>
-<td><code>value "expression"</code></td>
-<td>Calculate a concrete expression</td>
+<td><code>value "angle_ok 60"</code></td>
+<td>Evaluate an executable expression. Here the result is <code>True</code></td>
 </tr>
 <tr>
-<td><code>thm name</code></td>
-<td>Display an established fact</td>
+<td><code>thm angle_ok_def</code></td>
+<td>Display the defining equation of <code>angle_ok</code></td>
 </tr>
 <tr>
-<td><code>term "expression"</code></td>
-<td>Inspect a term and its inferred type</td>
+<td><code>term "angle_ok"</code></td>
+<td>Inspect a term and its inferred type, here <code>int ⇒ bool</code></td>
 </tr>
 </tbody>
 </table>
-<p>Run a session from the directory containing <code>ROOT</code>:</p>
+<p>You can use the <a href="../../module_01_EN.html#install">Isabelle2026 installation from Module 1</a>. Unpack the examples and open a Bash terminal in the directory containing <code>ROOT</code>. Replace <code>/path/to/isabelle</code> with the path to your installation's <code>bin/isabelle</code> script. Quote the path if it contains spaces. This command checks both saved theories in the <code>Isabelle_Web_Tutorial</code> session.</p>
 <div class="highlight"><pre><span></span><code>/path/to/isabelle<span class="w"> </span>build<span class="w"> </span>-D<span class="w"> </span>.
 </code></pre></div>
-<p>To open the editor from a terminal:</p>
+<p>To open the first theory in Isabelle/jEdit, run this command from the same directory.</p>
 <div class="highlight"><pre><span></span><code>/path/to/isabelle<span class="w"> </span>jedit<span class="w"> </span>Isabelle_Tutorial.thy
 </code></pre></div>
-<p>The application launcher provides the same IDE without a terminal. Keep shell commands outside the theory buffer.</p>
+<p>You can also open the file from the Isabelle application. Keep shell commands in the terminal. Try the last three commands in the table in a working copy of the theory. Put them after the definition of <code>angle_ok</code> and before the final <code>end</code>. Place the cursor on a command to see its result in the <a href="../../module_01_EN.html#tour">Output panel</a>.</p>
 <h2 id="types-and-logical-notation">Types and logical notation<a class="headerlink" href="#types-and-logical-notation" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5291,7 +5291,7 @@
 <tbody>
 <tr>
 <td><code>bool</code></td>
-<td>Truth values</td>
+<td>The truth values <code>True</code> and <code>False</code></td>
 </tr>
 <tr>
 <td><code>nat</code></td>
@@ -5299,11 +5299,11 @@
 </tr>
 <tr>
 <td><code>int</code></td>
-<td>Mathematical integers</td>
+<td>Mathematical integers. The model uses these for angles in whole degrees</td>
 </tr>
 <tr>
 <td><code>real</code></td>
-<td>Mathematical real numbers</td>
+<td>Mathematical real numbers. <a href="https://isabelle.in.tum.de/library/HOL/HOL/Main.html"><code>Main</code></a> excludes them. For a theory that needs them, use <a href="https://isabelle.in.tum.de/library/HOL/HOL/Complex_Main.html"><code>imports Complex_Main</code></a></td>
 </tr>
 <tr>
 <td><code>'a list</code></td>
@@ -5311,7 +5311,7 @@
 </tr>
 <tr>
 <td><code>'a set</code></td>
-<td>Sets of elements of type <code>'a</code></td>
+<td>Sets with element type <code>'a</code></td>
 </tr>
 <tr>
 <td><code>'a ⇒ 'b</code></td>
@@ -5319,43 +5319,44 @@
 </tr>
 <tr>
 <td><code>x :: int</code></td>
-<td>A type annotation</td>
+<td>A type annotation for <code>x</code></td>
 </tr>
 <tr>
 <td><code>P ∧ Q</code>, <code>P ∨ Q</code>, <code>¬ P</code></td>
-<td>Logical conjunction, disjunction and negation</td>
+<td>Conjunction, disjunction and negation</td>
 </tr>
 <tr>
 <td><code>P ⟶ Q</code></td>
-<td>HOL implication, inside a logical formula</td>
+<td>Implication within a HOL formula</td>
 </tr>
 <tr>
 <td><code>P ⟹ Q</code></td>
-<td>Isabelle rule implication, used for premises and conclusions</td>
+<td>Isabelle rule implication. Given premise <code>P</code>, establish conclusion <code>Q</code></td>
 </tr>
 <tr>
 <td><code>P ⟷ Q</code></td>
-<td>Logical equivalence</td>
+<td>Logical equivalence. Each side implies the other</td>
 </tr>
 <tr>
 <td><code>∀x. P x</code>, <code>∃x. P x</code></td>
-<td>Universal and existential quantification</td>
+<td>The first says <code>P x</code> holds for every <code>x</code>. The second says it holds for at least one <code>x</code></td>
 </tr>
 <tr>
 <td><code>x ∈ A</code></td>
-<td>Set membership</td>
+<td><code>x</code> belongs to the set <code>A</code></td>
 </tr>
 <tr>
 <td><code>[]</code>, <code>x # xs</code>, <code>xs @ ys</code></td>
-<td>Empty list, list constructor and append</td>
+<td>Empty list, prepend an element, concatenate two lists</td>
 </tr>
 <tr>
-<td><code>s⦇field := value⦈</code></td>
-<td>Update a record field</td>
+<td><code>s⦇lid_angle := target⦈</code></td>
+<td>Return a record with the new angle. All other fields keep their values and <code>s</code> is unchanged</td>
 </tr>
 </tbody>
 </table>
-<p>Terms and types appear inside double quotes where the outer command expects inner syntax. An ambiguous numeral may need a type annotation, such as <code>(0 :: int)</code>. Function application is <code>f x y</code>; its function type is <code>a ⇒ b ⇒ c</code>, with arrows associating to the right.</p>
+<p>The downloaded source uses symbol escapes. For instance, Isabelle/jEdit displays <code>\&lt;le&gt;</code> as <code>≤</code>. Use double quotes around a compound expression or type where a command expects Isabelle's inner syntax. A type annotation such as <code>(0 :: int)</code> can resolve an ambiguous numeral.</p>
+<p><strong>Function application groups to the left, type arrows to the right.</strong> Read <code>f x y</code> as <code>(f x) y</code> and <code>f :: 'a ⇒ 'b ⇒ 'c</code> as <code>f :: 'a ⇒ ('b ⇒ 'c)</code>. For <code>x :: 'a</code> and <code>y :: 'b</code>, the intermediate result <code>f x</code> has type <code>'b ⇒ 'c</code> and the final result has type <code>'c</code>. In the model, <code>may_open demo_lid</code> has type <code>int ⇒ bool</code>, so <code>may_open demo_lid 60</code> is a Boolean.</p>
 <h2 id="proof-vocabulary">Proof vocabulary<a class="headerlink" href="#proof-vocabulary" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5367,127 +5368,134 @@
 <tbody>
 <tr>
 <td><code>assumes a: "P"</code></td>
-<td>Introduce and optionally name a premise</td>
+<td>Introduce a premise and name it <code>a</code></td>
 </tr>
 <tr>
 <td><code>shows "Q"</code></td>
-<td>State the conclusion</td>
+<td>State the conclusion of the lemma</td>
 </tr>
 <tr>
 <td><code>using a</code></td>
-<td>Supply an available fact</td>
+<td>Pass fact <code>a</code> to the next proof method</td>
 </tr>
 <tr>
-<td><code>unfolding name_def</code></td>
-<td>Expand a definition</td>
+<td><code>unfolding angle_ok_def</code></td>
+<td>Expand the definition of <code>angle_ok</code></td>
 </tr>
 <tr>
 <td><code>have h: "P"</code></td>
-<td>Establish an intermediate fact</td>
+<td>State an intermediate claim. Once proved, it is available as <code>h</code></td>
 </tr>
 <tr>
 <td><code>from h show "Q"</code></td>
-<td>Address a goal using a selected fact</td>
+<td>Supply <code>h</code> for the proof of a claim intended to solve a pending goal</td>
 </tr>
 <tr>
 <td><code>show ?thesis</code></td>
-<td>Address the current thesis</td>
+<td>State the current conclusion as the claim to prove next</td>
 </tr>
 <tr>
 <td><code>proof -</code> … <code>qed</code></td>
-<td>A structured proof</td>
+<td>Start a structured proof without changing the initial goal, then close the proof</td>
 </tr>
 <tr>
-<td><code>by method</code></td>
-<td>Finish using a proof method</td>
+<td><code>by simp</code></td>
+<td>Finish the proof if simplification solves the goal</td>
 </tr>
 </tbody>
 </table>
-<p><code>assms</code> refers to assumptions introduced by an <code>assumes</code> statement; <code>?thesis</code> refers to the current conclusion. A theorem can have assumptions and still be fully proved: the result is conditional on those assumptions. Replacing the proof with <code>sorry</code> admits the result without completing its proof, so it is unsuitable for the checked examples.</p>
+<p>In a lemma with <code>assumes</code>, <code>assms</code> collects the stated assumptions. In the <a href="../#read-a-structured-proof">structured proof</a> of <code>admitted_target_is_in_range</code>, the premise also has the name <code>guard</code>. The proof first derives <code>angle_ok target</code>, then unfolds the angle test to obtain the two bounds.</p>
+<p>A proved conditional theorem guarantees its conclusion whenever its premises hold. For example, <code>opening_preserves_invariant</code> assumes <code>may_open s target</code>. The update function <code>set_lid_angle</code> itself never tests the guard. Replacing a proof with <code>sorry</code> admits the claim without proof. Neither example theory uses it.</p>
 <h2 id="proof-methods">Proof methods<a class="headerlink" href="#proof-methods" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Method or tool</th>
-<th>Start here when</th>
+<th>When to use it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>simp</code></td>
-<td>The goal follows by rewriting and simplification</td>
+<td>Rewrite and simplify the first subgoal</td>
 </tr>
 <tr>
-<td><code>simp add: f_def</code></td>
-<td>A definition needs to be expanded</td>
+<td><code>by (simp add: angle_ok_def)</code></td>
+<td>Include a specific defining equation in this simplification</td>
+</tr>
+<tr>
+<td><code>simp_all</code></td>
+<td>Simplify every subgoal</td>
 </tr>
 <tr>
 <td><code>auto</code></td>
-<td>Simplification and logical reasoning need to work together</td>
+<td>Combine simplification with logical reasoning</td>
 </tr>
 <tr>
-<td><code>cases x</code></td>
-<td>A Boolean or datatype has distinct cases</td>
+<td><code>by (cases result) simp_all</code></td>
+<td>Split on each constructor of <code>check_result</code> and simplify all three cases</td>
 </tr>
 <tr>
-<td><code>induction xs</code></td>
-<td>A list or recursive structure needs an inductive argument</td>
+<td><code>by (induction xs) auto</code></td>
+<td>Prove <code>step_count_append</code> by list induction. Automation solves the base and step cases here</td>
 </tr>
 <tr>
 <td><code>linarith</code></td>
-<td>Linear equalities and inequalities need combining</td>
+<td>Combine linear equalities and inequalities. It can miss valid goals over <code>nat</code> and <code>int</code></td>
 </tr>
 <tr>
 <td><code>sledgehammer</code></td>
-<td>You need help finding relevant facts and a proof command</td>
+<td>Run a separate search command at an open goal to find facts and suggest a proof</td>
 </tr>
 </tbody>
 </table>
-<p>A failed method may indicate a false statement, a missing assumption, an unsuitable formulation, or a need for another lemma. It does not establish which explanation is correct. Sledgehammer suggestions become useful proofs when their proposed commands replay successfully in Isabelle. See the <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/prog-prove.pdf">official proof automation introduction</a>.</p>
+<p>In the <a href="../#use-datatypes-and-induction">datatype example</a>, <code>fun</code> generates the equations <code>permitted.simps</code>. Inspect them with <code>thm permitted.simps</code>. The equations are already simplification rules. For a plain <code>definition</code> such as <code>angle_ok</code>, supply the defining equation explicitly when needed.</p>
+<p>In <a href="../exercises/#exercise-8-practise-induction">Exercise 8</a>, the induction step of <code>step_count_reverse</code> produces <code>rev xs @ [x]</code>. The proof <code>by (induction xs) (simp_all add: step_count_append)</code> gives the simplifier the earlier lemma so it can count the two parts of that list separately.</p>
+<p>If a method fails, check the statement, premises and available facts. A failed attempt alone cannot tell you whether the claim is false. When <a href="../../module_09_EN.html#sledgehammer">Sledgehammer</a> suggests a proof, replace the search command with the suggestion and check that Isabelle accepts it and closes the goal. See <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/prog-prove.pdf">Programming and Proving in Isabelle/HOL</a> for more examples.</p>
 <h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Symptom</th>
-<th>Check</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Theory name does not match filename</td>
-<td>Match <code>theory Name</code> with <code>Name.thy</code></td>
+<td><a href="../../troubleshooting_EN.html#bad-theory-name">Theory name does not match filename</a></td>
+<td>Match <code>theory Name</code> with <code>Name.thy</code>, including capitalisation</td>
 </tr>
 <tr>
 <td>Unknown constant or type</td>
-<td>Check spelling, imports and the first earlier error</td>
+<td>Check the earliest error, spelling, imports and declaration order</td>
 </tr>
 <tr>
-<td>Type unification fails</td>
-<td>Inspect the inferred type; distinguish <code>nat</code>, <code>int</code>, <code>real</code> and function types</td>
+<td><a href="../../troubleshooting_EN.html#type-clash">Type unification fails</a></td>
+<td>Inspect the inferred type with <code>term</code>. Check the number types and the order of function arguments</td>
 </tr>
 <tr>
-<td>A definition stays opaque</td>
-<td>Add its generated <code>name_def</code> fact to simplification</td>
+<td>A definition stays folded</td>
+<td>Use the defining fact from <code>definition</code> in a simplification step, as in <code>by (simp add: angle_ok_def)</code></td>
 </tr>
 <tr>
-<td>The proof has remaining goals</td>
-<td>Read each goal and the facts actually available in that context</td>
+<td><a href="../../troubleshooting_EN.html#finish-proof">The proof has remaining goals</a></td>
+<td>Read each subgoal. If you need a <a href="../../troubleshooting_EN.html#not-passed">local fact</a>, pass it explicitly with <code>using</code></td>
 </tr>
 <tr>
 <td>Arithmetic behaves unexpectedly</td>
-<td>Check the number type, especially natural-number subtraction</td>
+<td><code>(0 :: nat) - 10</code> gives <code>0</code>, while <code>(0 :: int) - 10</code> gives <code>-10</code>. The lid model needs to distinguish these angles</td>
 </tr>
 <tr>
-<td>A statement is false for one case</td>
-<td>Use that case to repair the model, guard or intended conclusion</td>
+<td>A proposed property fails for one case</td>
+<td>Check whether the case satisfies the premises. An <a href="../exercises/#exercise-5-find-a-missing-guard-condition">unguarded update</a> to <code>120</code> breaks the invariant. Since <code>may_open demo_lid 120</code> is false, the preservation theorem does not apply</td>
 </tr>
 <tr>
 <td>A <code>value</code> command works but a lemma fails</td>
-<td>Concrete evaluation and a general proof ask different questions</td>
+<td>A concrete calculation gives the result of one expression. A general lemma must cover every input allowed by its premises</td>
 </tr>
 </tbody>
 </table>
-<p>The <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/isar-ref.pdf">Isar manual</a> is the detailed command reference. The <a href="../exercises/">exercises</a> include complete answers whose proofs are checked with the tutorial session.</p>
+<p>For specific messages, see <a href="../../troubleshooting_EN.html">troubleshooting</a>. The <a href="https://isabelle.in.tum.de/website-Isabelle2025-2/dist/Isabelle2025-2/doc/isar-ref.pdf">Isar manual</a> describes the commands in detail. The <a href="../../../isabelle/examples/proof-status.json">original proof-check record</a> documents the Isabelle2025-2 build of both theories, including the <a href="../exercises/">exercise answers</a>. It records 19 lemmas and theorems in total, all proved without admissions.</p>
 
 
 
