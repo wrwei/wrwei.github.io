@@ -1,0 +1,144 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>双语术语表 · 域扩张与伽罗瓦理论</title>
+  <meta name="description" content="沿链接查找每个术语对应的首次构造或证明。元素、多项式和扩张的性质可能分别需要不同的判据。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="galois-theory" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">域扩张与伽罗瓦理论</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>添加一个根<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>扩张次数与域塔<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>分裂域与可分性<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>嵌入与共轭根<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>作为置换群的伽罗瓦群<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>伽罗瓦对应<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>三次多项式分裂域的所有中间域<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>尺规作图<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#fields"><span class="num">1</span><span class="side-t">域扩张</span></a><a href="#symmetry"><span class="num">2</span><span class="side-t">对称与几何</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="galois-theory-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">域扩张与伽罗瓦理论 · 参考</div>
+  <h1 class="module-title">双语术语表</h1>
+  <p class="module-lead">沿链接查找每个术语对应的首次构造或证明。元素、多项式和扩张的性质可能分别需要不同的判据。</p></div>
+  <div class="content"><span class="section-anchor" id="fields"></span>
+<div class="section-header"><span class="section-num">1</span><h2>域扩张</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_01_ZH.html#adjoin">Base field</a></td>
+<td>基域</td>
+<td>形成扩张 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi mathvariant="normal">/</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">L/F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">L</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> 时作为出发点的域 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">F\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td><a href="module_01_ZH.html#adjoin">Simple extension</a></td>
+<td>单扩张</td>
+<td>由一个元素生成的扩张。</td>
+</tr>
+<tr>
+<td><a href="module_01_ZH.html#minimal">Algebraic element</a></td>
+<td>代数元</td>
+<td>基域上某个非零多项式的根。</td>
+</tr>
+<tr>
+<td><a href="module_01_ZH.html#minimal">Minimal polynomial</a></td>
+<td>最小多项式</td>
+<td>在该元素处取零的次数最低的唯一首一多项式。</td>
+</tr>
+<tr>
+<td><a href="module_02_ZH.html#degree">Degree</a></td>
+<td>扩张次数</td>
+<td>大域作为小域上向量空间的维数。</td>
+</tr>
+<tr>
+<td><a href="module_02_ZH.html#tower">Tower</a></td>
+<td>域塔</td>
+<td>按包含关系排列的一列域。</td>
+</tr>
+<tr>
+<td><a href="module_03_ZH.html#splitting">Splitting field</a></td>
+<td>分裂域</td>
+<td>在基域上由多项式的所有根生成的域。</td>
+</tr>
+<tr>
+<td><a href="module_03_ZH.html#separable">Separable polynomial</a></td>
+<td>可分多项式</td>
+<td>没有重根的非常数多项式。</td>
+</tr>
+<tr>
+<td><a href="module_03_ZH.html#normal">Normal extension</a></td>
+<td>正规扩张</td>
+<td>基域上每个在扩域中有根的不可约多项式都在该扩域中分裂。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="symmetry"></span>
+<div class="section-header"><span class="section-num">2</span><h2>对称与几何</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_04_ZH.html#embeddings">Embedding</a></td>
+<td>嵌入</td>
+<td>保持单位元的单射域同态。</td>
+</tr>
+<tr>
+<td><a href="module_04_ZH.html#embeddings">Conjugates</a></td>
+<td>共轭根</td>
+<td>指定基域上同一最小多项式的各个根。</td>
+</tr>
+<tr>
+<td><a href="module_05_ZH.html#group">Automorphism</a></td>
+<td>自同构</td>
+<td>从域到自身的同构。</td>
+</tr>
+<tr>
+<td><a href="module_05_ZH.html#group">Finite Galois extension</a></td>
+<td>有限伽罗瓦扩张</td>
+<td>有限次、正规且可分的扩张。</td>
+</tr>
+<tr>
+<td><a href="module_05_ZH.html#action">Faithful action</a></td>
+<td>忠实作用</td>
+<td>仅单位元在整个集合上作用为恒等映射。</td>
+</tr>
+<tr>
+<td><a href="module_05_ZH.html#action">Transitive action</a></td>
+<td>传递作用</td>
+<td>任意两点间都有群元素将前者送到后者。</td>
+</tr>
+<tr>
+<td><a href="module_06_ZH.html#fixed">Fixed field</a></td>
+<td>不动域</td>
+<td>被给定子群中每个映射固定的全部元素。</td>
+</tr>
+<tr>
+<td><a href="module_06_ZH.html#correspondence">Subgroup index</a></td>
+<td>子群指数</td>
+<td>左陪集的个数，此处等于不动域在基域上的次数。</td>
+</tr>
+<tr>
+<td><a href="module_07_ZH.html#subgroups">Point stabiliser</a></td>
+<td>点稳定子</td>
+<td>在群作用中固定指定点的子群。</td>
+</tr>
+<tr>
+<td><a href="module_08_ZH.html#moves">Constructible number</a></td>
+<td>可作数</td>
+<td>从零和一出发，经过有限次尺规作图能够获得的实数坐标。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">域扩张与伽罗瓦理论</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

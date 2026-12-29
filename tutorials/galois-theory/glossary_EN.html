@@ -1,0 +1,144 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bilingual glossary · Field Extensions and Galois Theory</title>
+  <meta name="description" content="Follow the links to the first construction or proof for each term. A property of an element, of a polynomial and of an extension can require three different tests.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="galois-theory" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Field Extensions and Galois Theory</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Adjoining a root<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Degrees and towers<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Splitting fields and separability<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Embeddings and conjugates<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Galois groups as permutation groups<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>The Galois correspondence<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Every subfield of a cubic splitting field<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Straightedge and compass<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#fields"><span class="num">1</span><span class="side-t">Field extensions</span></a><a href="#symmetry"><span class="num">2</span><span class="side-t">Symmetry and geometry</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Formula sheet</a><a href="glossary_EN.html">Bilingual glossary</a><a href="mistakes_EN.html">Common mistakes</a><a href="galois-theory-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Field Extensions and Galois Theory · Reference</div>
+  <h1 class="module-title">Bilingual glossary</h1>
+  <p class="module-lead">Follow the links to the first construction or proof for each term. A property of an element, of a polynomial and of an extension can require three different tests.</p></div>
+  <div class="content"><span class="section-anchor" id="fields"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Field extensions</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_01_EN.html#adjoin">Base field</a></td>
+<td>基域</td>
+<td>The field <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> over which we form the extension <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi mathvariant="normal">/</mi><mi>F</mi><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">L/F\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">L</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td><a href="module_01_EN.html#adjoin">Simple extension</a></td>
+<td>单扩张</td>
+<td>An extension generated by a single element.</td>
+</tr>
+<tr>
+<td><a href="module_01_EN.html#minimal">Algebraic element</a></td>
+<td>代数元</td>
+<td>A root of a nonzero polynomial over the base.</td>
+</tr>
+<tr>
+<td><a href="module_01_EN.html#minimal">Minimal polynomial</a></td>
+<td>最小多项式</td>
+<td>The unique monic polynomial of least degree vanishing at the element.</td>
+</tr>
+<tr>
+<td><a href="module_02_EN.html#degree">Degree</a></td>
+<td>扩张次数</td>
+<td>Dimension of the larger field as a vector space over the smaller.</td>
+</tr>
+<tr>
+<td><a href="module_02_EN.html#tower">Tower</a></td>
+<td>域塔</td>
+<td>A chain of field inclusions.</td>
+</tr>
+<tr>
+<td><a href="module_03_EN.html#splitting">Splitting field</a></td>
+<td>分裂域</td>
+<td>The field generated over the base by all roots of the polynomial.</td>
+</tr>
+<tr>
+<td><a href="module_03_EN.html#separable">Separable polynomial</a></td>
+<td>可分多项式</td>
+<td>A nonconstant polynomial with no repeated roots.</td>
+</tr>
+<tr>
+<td><a href="module_03_EN.html#normal">Normal extension</a></td>
+<td>正规扩张</td>
+<td>Each irreducible polynomial over the base having a root in the extension splits there.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="symmetry"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Symmetry and geometry</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="module_04_EN.html#embeddings">Embedding</a></td>
+<td>嵌入</td>
+<td>An injective field homomorphism preserving one.</td>
+</tr>
+<tr>
+<td><a href="module_04_EN.html#embeddings">Conjugates</a></td>
+<td>共轭根</td>
+<td>Roots of the same minimal polynomial over the specified base.</td>
+</tr>
+<tr>
+<td><a href="module_05_EN.html#group">Automorphism</a></td>
+<td>自同构</td>
+<td>An isomorphism of a field with itself.</td>
+</tr>
+<tr>
+<td><a href="module_05_EN.html#group">Finite Galois extension</a></td>
+<td>有限伽罗瓦扩张</td>
+<td>A finite normal separable extension.</td>
+</tr>
+<tr>
+<td><a href="module_05_EN.html#action">Faithful action</a></td>
+<td>忠实作用</td>
+<td>Only the identity acts trivially on the whole set.</td>
+</tr>
+<tr>
+<td><a href="module_05_EN.html#action">Transitive action</a></td>
+<td>传递作用</td>
+<td>Every point can be sent to every other point by a group element.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#fixed">Fixed field</a></td>
+<td>不动域</td>
+<td>Elements fixed by every map in the given subgroup.</td>
+</tr>
+<tr>
+<td><a href="module_06_EN.html#correspondence">Subgroup index</a></td>
+<td>子群指数</td>
+<td>Number of left cosets, equal here to the degree of the fixed field over the base.</td>
+</tr>
+<tr>
+<td><a href="module_07_EN.html#subgroups">Point stabiliser</a></td>
+<td>点稳定子</td>
+<td>Subgroup fixing a specified point of an action.</td>
+</tr>
+<tr>
+<td><a href="module_08_EN.html#moves">Constructible number</a></td>
+<td>可作数</td>
+<td>A real coordinate obtainable by finitely many straightedge and compass operations from zero and one.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Field Extensions and Galois Theory</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
