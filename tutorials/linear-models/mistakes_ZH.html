@@ -1,0 +1,35 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常见误区 · 线性模型与试验设计</title>
+  <meta name="description" content="检查问题、设计和分析之间是否匹配。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="linear-models" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">线性模型与试验设计</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>设计矩阵与可估效应<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>最小二乘与高斯–马尔可夫定理<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>正态模型下的推断与预测<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>嵌套模型、方差分析与对比<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>杠杆值、影响度与模型检验<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>随机化、区组与重复<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>析因设计与交互作用<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>一项区组析因试验<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#fit"><span class="num">1</span><span class="side-t">解读拟合</span></a><a href="#trial"><span class="num">2</span><span class="side-t">解释试验</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见误区</a><a href="linear-models-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">线性模型与试验设计 · 参考</div>
+  <h1 class="module-title">常见误区</h1>
+  <p class="module-lead">检查问题、设计和分析之间是否匹配。</p></div>
+  <div class="content"><span class="section-anchor" id="fit"></span>
+<div class="section-header"><span class="section-num">1</span><h2>解读拟合</h2></div>
+<p><strong>把输出系数视为唯一确定。</strong> 在含截距与两个组指示列的模型中，截距加一、两个偏移量各减一不会改变任何预测。检查所需对比的<a href="module_01_ZH.html#estimable">可估性</a>。</p>
+<p><strong>把预测变量的离散程度当成独立信息。</strong> 若每个温度只对应一个时间且两列成比例，停留时间范围再宽也无助于区分两个效应。检查<a href="module_02_ZH.html#partial">剔除其他列后的预测变量</a>。</p>
+<p><strong>用均值区间预测明天的胶带。</strong> 在所述模型下新胶带还引入一份独立变异。单个新响应应使用<a href="module_03_ZH.html#prediction">预测区间</a>。</p>
+<p><strong>先搜索，再把选中的比较称为预先计划。</strong> 说明有哪些候选比较。使用<a href="module_04_ZH.html#multiple">同时区间</a>，或在独立数据上验证。</p>
+<p><strong>自动删除影响大的点。</strong> 检查测量记录与运行范围。真实的高杠杆观测可能暴露依据不足的外推。比较<a href="module_05_ZH.html#influence">删点前后的拟合</a>。</p>
+<span class="section-anchor" id="trial"></span>
+<div class="section-header"><span class="section-num">2</span><h2>解释试验</h2></div>
+<p><strong>把子样本当成独立分配。</strong> 同一张材料上切出的十条试样共用一个压机设置。评估重复时要数独立分配的<a href="module_06_ZH.html#units">试验单位</a>。</p>
+<p><strong>遗漏二倍关系。</strong> 正负号编码下，回归交互项系数为差中之差的四分之一。解释大小前先写出<a href="module_07_ZH.html#coding">对比</a>。</p>
+<p><strong>把标签跨卷任意重排。</strong> 有些排列会让一卷的四张材料都得到同一设置，这在<a href="module_08_ZH.html#randomisation">区组试验</a>中是不可能的。应在每个区组内随机化，并遵守给定的条件。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">线性模型与试验设计</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
