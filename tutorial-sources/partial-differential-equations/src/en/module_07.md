@@ -29,7 +29,7 @@ A function $u\in L^2(\Omega)$ has **weak derivative** $w_j\in L^2(\Omega)$ if fo
 $$
 \int_\Omega u\,\partial_j\varphi\,\dd A=-\int_\Omega w_j\varphi\,\dd A .
 $$
-Such a derivative is unique up to equality almost everywhere by density of smooth compactly supported functions in $L^2$. We use this standard density result here. Smooth functions recover the ordinary derivative by integration by parts.
+Suppose $w_j$ and $\widetilde w_j$ satisfy the same identity. Then $z=w_j-\widetilde w_j$ has zero integral against every test. Choose tests converging to $z$ in $L^2$. Cauchy–Schwarz gives $\int_\Omega z^2=0$, proving uniqueness up to null sets. Such tests exist by first cutting off a thin boundary strip, whose contribution to $\int_\Omega z^2$ tends to zero, then [smoothing inside the square](../distributions-sobolev/module_03_EN.html#lp) with a radius smaller than the width of the strip. For smooth functions with square-integrable derivatives, integration by parts recovers the usual derivative.
 
 Let $H^1(\Omega)$ consist of square-integrable functions whose two weak derivatives are square integrable. Its squared norm is $\norm u_2^2+\norm{\nabla u}_2^2$. It is complete. Indeed an $H^1$ Cauchy sequence gives three $L^2$ limits, one for the functions and one for each derivative. Pass to the limit in the test identity by Cauchy–Schwarz to see that the latter two are the derivatives of the first.
 
@@ -60,7 +60,7 @@ Define $J(v)=a(v,v)/2-L(v)$. Expanding about the solution gives $J(u+w)=J(u)+a(u
 
 For a concrete one-dimensional problem on $[0,1]$ take the energy space of absolutely continuous functions $v$ vanishing at both ends with $v'\in L^2$. This space is complete under $\norm{v'}_2$. Indeed $v\mapsto v'$ identifies it isometrically with the closed subspace of $L^2$ functions of integral zero, with inverse given by integration from the left endpoint.
 
-For $0<a<1$ let $L(v)=v(a)$. This point measurement is bounded because $\abs{v(a)}\le\sqrt a\,\norm{v'}_2$. The same conclusion cannot be transferred to the two-dimensional space by this one-dimensional estimate. Now solve
+For $0<a<1$ let $L(v)=v(a)$. This point measurement is bounded because $\abs{v(a)}\le\sqrt a\,\norm{v'}_2$. In two dimensions [smooth peaks](../distributions-sobolev/module_05_EN.html#dimension) supported in a small disk around an interior point can keep unit height as their energy norms tend to zero. Translation and a fixed change of scale put the disk inside this square. Point evaluation therefore fails to be bounded in the square's energy norm. Now solve
 $$
 \int_0^1 u'v'\,\dd x=v(a).
 $$

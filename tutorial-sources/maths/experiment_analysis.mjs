@@ -5,6 +5,7 @@ function close(value, expected, places = 5) {
 }
 
 export function checkAnalysis(load, lang) {
+  pdes(load, lang)
   fourier(load, lang)
   functional(load, lang)
   measure(load, lang)
@@ -184,6 +185,39 @@ function fourier(load,lang) {
       assert.equal(bins,peak)
       close(energy,high)
       assert.equal(+nonzero,a%4===0?1:n)
+    }
+  }
+}
+
+function pdes(load,lang) {
+  const burgers=load('partial-differential-equations','burgers-fan',lang)
+  for(let L=-2;L<=2;L++)for(let R=-2;R<=2;R++)for(let step=1;step<=8;step++){
+    const [choice,at,production,width]=burgers({L,R,step})
+    const s=L===R ? L : ((R**2-L**2)/2)/(R-L)
+    const rate=(R**3-L**3)/3-s*(R**2-L**2)/2
+    const type=L===R?0:rate>0?1:2
+    assert.equal(choice,(lang==='en'?['Constant','Fan','Shock']:['常值解','稀疏波','激波'])[type])
+    if(type)close(at,s*step/4)
+    else assert.equal(at,'—')
+    close(production,rate)
+    close(width,type===1?(R-L)*step/4:0)
+  }
+  const heat=load('partial-differential-equations','heat-step',lang)
+  for(const n of [4,8,16,32])for(const mode of ['low','mid','high']){
+    const k=mode==='low'?1:mode==='mid'?n/2:n-1
+    const vector=j=>Math.sin(Math.PI*k*j/n)
+    let maxLoss=0
+    for(let j=1;j<n;j++)maxLoss=Math.max(maxLoss,2-2*Math.cos(Math.PI*j/n))
+    for(let ratio=10;ratio<=70;ratio++){
+      const [g,b,f,limit]=heat({N:String(n),mode,ratio})
+      const r=ratio/100
+      // Apply the stencil at j=1 and recover the implicit gain by solving
+      // the inverse stencil at the same nonzero entry of this sine mode.
+      const a=vector(1), lap=vector(2)+vector(0)-2*a
+      close(g,(a+r*lap)/a)
+      close(b,a/(a-r*lap))
+      close(f,Math.exp(-(Math.PI**2)*k**2*r/n**2))
+      close(limit,2/maxLoss)
     }
   }
 }

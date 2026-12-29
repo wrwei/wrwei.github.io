@@ -68,7 +68,12 @@ x/t,&0<x<t,\\
 $$
 Inside the fan $u_t=-x/t^2$ and $u u_x=x/t^2$. The values and fluxes match at both edges, so integration by parts leaves no jump terms there. At small time the fan differs from the initial step only over length $t$ and by at most one. Integrating first from time $\delta>0$ and letting $\delta\downarrow0$ thus supplies the required initial term. This **rarefaction wave** fills in the gap between characteristics moving apart.
 
-To select admissible solutions, take a smooth convex function $\eta$ and an entropy flux $Q$ with $Q'(u)=\eta'(u)F'(u)$. Smooth solutions satisfy $\eta(u)_t+Q(u)_x=0$. For weak solutions impose $\eta(u)_t+Q(u)_x\le0$ in the distributional sense for all such pairs. Equivalently the weak integral above with $\eta,Q,\eta(f)$ in place of $u,F,f$ must be nonnegative for nonnegative tests.
+To select admissible solutions, take a smooth convex function $\eta$ and an entropy flux $Q$ with $Q'(u)=\eta'(u)F'(u)$. Smooth solutions satisfy $\eta(u)_t+Q(u)_x=0$ by the chain rule. For weak solutions impose the entropy inequality including the initial data. For every such pair and every smooth nonnegative test of compact support up to $t=0$, require
+$$
+\int_0^\infty\int_\R\big(\eta(u)\varphi_t+Q(u)\varphi_x\big)\,\dd x\,\dd t
++\int_\R\eta(f(x))\varphi(x,0)\,\dd x\ge0 .
+$$
+With tests supported away from $t=0$ this is $\eta(u)_t+Q(u)_x\le0$ in the distributional sense. The sign reverses when derivatives move onto the test.
 
 For a jump this requires $[Q]-s[\eta]\le0$. Taking $\eta(u)=u^2/2$ and $Q(u)=u^3/3$ gives
 $$
@@ -96,6 +101,12 @@ for n in (10, 100, 1000):
 1000 fan 0.500000 0.166667
 ```
 Both masses equal $1/2$. The quadratic entropy integrals approach $1/4$ and $1/6$ respectively. The difference $1/12$ agrees with the inadmissible jump's excess over one time unit.
+:::
+
+::: widget name=burgers-fan
+Start with $u_L=0$, $u_R=2$ and $T=1$. Predict which quantities stay fixed when you exchange the states. The upper panel shows the solution at time $T$ and the lower panel traces the characteristic paths up from time zero. The horizontal coordinate is $x$ in both.
+
+In both orders conservation places a trial jump at $x=(u_L+u_R)T/2=1$. Swapping the states reverses the sign of the quadratic entropy production, from $2/3$ to $-2/3$. For $u_L<u_R$ the admissible solution follows $u=x/t$ between the rays $x=u_Lt$ and $x=u_Rt$, so the width is $(u_R-u_L)T$. For $u_L>u_R$ the two families of characteristics would overlap. The incoming paths instead stop at a single shock. Try $u_L=1$, $u_R=-1$ for a stationary shock with moving characteristics.
 :::
 
 ## Exercises {#exercises}
