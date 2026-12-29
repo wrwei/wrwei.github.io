@@ -1,0 +1,141 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Finding a winning strategy · Mathematical Problem Solving</title>
+  <meta name="description" content="You may take one, three or four counters. Solve the game for 100 counters and prove that your strategy works against every possible reply.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"><link rel="stylesheet" href="assets/experiments.css"></head>
+  <body data-series="problem-solving" data-lessons="8" data-lesson="7">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Mathematical Problem Solving</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 7 of 8</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Working backwards from the last move<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Invariants and a panel of lamps<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Descent in a circle of differences<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Extremal choices and uncrossing<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A weighted bound on a grid<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Averaging over all orders<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html" class="active"><span class="dd-n">7</span>Finding a winning strategy<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Twelve coins and three weighings<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">A guide to choosing a method</a><a href="glossary_EN.html">Problem-solving vocabulary</a><a href="mistakes_EN.html">Common mistakes in problem solving</a></div></div><a class="lang-switch" href="module_07_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#outcome"><span class="num">1</span><span class="side-t">Start at the end</span></a><a href="#proof"><span class="num">2</span><span class="side-t">Two checks on seven residues</span></a><a href="#mirror"><span class="num">3</span><span class="side-t">The same proof without arithmetic</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">A guide to choosing a method</a><a href="glossary_EN.html">Problem-solving vocabulary</a><a href="mistakes_EN.html">Common mistakes in problem solving</a><a href="problem-solving-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Mathematical Problem Solving · Strategies and guarantees</div>
+  <h1 class="module-title"><span class="title-n">Module 7</span>Finding a winning strategy</h1>
+  <p class="module-lead">You may take one, three or four counters. Solve the game for 100 counters and prove that your strategy works against every possible reply.</p><div class="hero-chips"><span class="chip chip-time">55 min</span><span class="chip chip-needs">You need Induction and remainders after division</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Classify positions from the viewpoint of the next player</li><li>Turn a small table into a conjecture</li><li>Prove both parts of a winning strategy</li></ul></section>
+  <div class="content"><span class="section-anchor" id="outcome"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Start at the end</h2></div>
+<p>Two players alternate turns on one pile. On a turn take exactly 1, 3 or 4 counters, without taking more than remain. Whoever has no legal move loses. There is no chance of a draw because the pile shrinks at every turn. With 100 counters, would you prefer to play first or second?</p>
+<p>Call a position <strong>winning</strong> if the player about to move has a strategy that wins against every reply. Call it <strong>losing</strong> if the other player can force a win. The labels change viewpoint at every move.</p>
+<ul>
+<li>A move to even one losing position makes the current position winning.</li>
+<li>If every legal move gives the opponent a winning position, the current position is losing. This includes the empty pile.</li>
+</ul>
+<p>These rules are exhaustive by induction. Every move leads to a smaller pile whose status is already determined. Each winning position needs one witness. Each losing position needs <strong>all</strong> moves checked.</p>
+<div class="box box-example"><div class="box-label">Example 7.1<span class="box-title">The first few decisions</span></div>
+<p>At 0 we lose. At 1 we take the last counter. At 2 we can only leave 1, so we lose. From 3 or 4 we can empty the pile. From 5 or 6 we can leave 2. But from 7 the only possible remainders are 6, 4 and 3, all winning. So 7 is losing.</p>
+</div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Generate a conjecture</span></div>
+<p>The list at index <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> will contain every move that hands the opponent a losing position. An empty list means the player to move cannot force a win. Predict the entries at 8 and 9 before running it.</p>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="moves = (1, 3, 4)
+good = []
+for n in range(101):
+    good.append([k for k in moves if k &lt;= n and not good[n-k]])
+
+print([n for n in range(30) if not good[n]])
+for n in (8, 9, 97, 100):
+    print(n, good[n])
+assert all((not good[n]) == (n % 7 in {0, 2}) for n in range(101))">Copy</button></div><pre class="pycode-body"><code>moves = (<span class="py-num">1</span>, <span class="py-num">3</span>, <span class="py-num">4</span>)
+good = []
+<span class="py-kw">for</span> n <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">101</span>):
+    good.<span class="py-fn">append</span>([k <span class="py-kw">for</span> k <span class="py-kw">in</span> moves <span class="py-kw">if</span> k &lt;= n <span class="py-kw">and</span> <span class="py-kw">not</span> good[n-k]])
+
+<span class="py-bi">print</span>([n <span class="py-kw">for</span> n <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">30</span>) <span class="py-kw">if</span> <span class="py-kw">not</span> good[n]])
+<span class="py-kw">for</span> n <span class="py-kw">in</span> (<span class="py-num">8</span>, <span class="py-num">9</span>, <span class="py-num">97</span>, <span class="py-num">100</span>):
+    <span class="py-bi">print</span>(n, good[n])
+<span class="py-kw">assert</span> <span class="py-bi">all</span>((<span class="py-kw">not</span> good[n]) == (n % <span class="py-num">7</span> <span class="py-kw">in</span> {<span class="py-num">0</span>, <span class="py-num">2</span>}) <span class="py-kw">for</span> n <span class="py-kw">in</span> <span class="py-bi">range</span>(<span class="py-num">101</span>))</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>[0, 2, 7, 9, 14, 16, 21, 23, 28]
+8 [1]
+9 []
+97 [4]
+100 []</code></pre></div>
+<p>The observed losing sizes repeat in pairs seven apart. An arbitrarily long finite table leaves the next size undecided until we can explain the pattern.</p>
+</div>
+<span class="section-anchor" id="proof"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Two checks on seven residues</h2></div>
+<div class="box box-theorem"><div class="box-label">Theorem 7.1<span class="box-title">The losing piles</span></div>
+<p>With moves <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">1,3,4\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> a pile is losing precisely when its size is congruent to 0 or 2 modulo 7.</p>
+</div>
+<div class="proof"><div class="proof-label">Proof</div>
+<p>First, two residues in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{0,2\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">}</span></span></span></span> can differ only by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo separator="true">,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0,2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span></span></span></span> or <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn></mrow><annotation encoding="application/x-tex">5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> modulo 7. None is an allowed move. Thus there is no move between two proposed losing sizes.</p>
+<p>Second, every other residue can reach one of them. The table gives one move for each. Each subtraction is legal even for the smallest pile of that residue.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Remainder</th>
+<th>Take</th>
+<th>New remainder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Since 0 is losing, induction on the pile size with these two checks proves the classification.</p>
+<span class="qed" aria-label="end of proof">&#8718;</span></div>
+<p>Now <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>=</mo><mn>14</mn><mo>⋅</mo><mn>7</mn><mo>+</mo><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">100=14\cdot7+2\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">100</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Choose to play second. After an opening move of 3 you see 97, with remainder 6. Take 4 to leave 93, with remainder 2. Repeat the table rule after <strong>each</strong> opponent move. Your opponent always receives a losing pile and the game ends, so the opponent receives the empty pile.</p>
+<span class="section-anchor" id="mirror"></span>
+<div class="section-header"><span class="section-num">3</span><h2>The same proof without arithmetic</h2></div>
+<p>Change to two piles. A move removes any positive number from exactly one pile. Equal piles have no move to equal piles. Unequal piles can be made equal by reducing the larger pile. Since the empty pair is equal and every move decreases the total, equal piles are exactly the losing positions. The two tests have survived a complete change of move rules.</p>
+<div class="widget-wrap"><div class="widget-label">Try it</div><div class="widget" data-widget="pile-plan"></div><div class="widget-caption">
+<p>At 17 counters, can two choices both win? Set the pile to 1 and reverse the terminal rule. Check whether your description of losing positions still works at 0, 1 and 2.</p>
+</div></div>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-7-1"><div class="ex-label"><span class="ex-num">Exercise 7.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Two good moves</span></div>
+<p>Find all winning moves from 17 counters.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>Taking 1 leaves 16, with remainder 2. Taking 3 leaves 14, with remainder 0. Taking 4 leaves 13, with remainder 6, so it fails against best play.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-2"><div class="ex-label"><span class="ex-num">Exercise 7.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">A different subtraction rule</span></div>
+<p>If a turn removes 2 or 3 counters, prove that the losing sizes have remainders 0 or 1 modulo 5.</p>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Both 0 and 1 are terminal. Differences of the proposed residues are 0, 1 or 4 modulo 5. None permits a move between them. For remainders 2, 3 and 4 respectively take 2, 3 and 3, leaving remainder 0, 0 and 1. Induct on the pile size.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-7-3"><div class="ex-label"><span class="ex-num">Exercise 7.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Reverse the ending</span></div>
+<p>Return to moves 1, 3 and 4, but now the player with no move wins. Determine all losing positions.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The results in this box were verified with the SymPy computer algebra system">&#10003; Checked</span></summary><div class="details-body">
+<p>Zero is winning and 1 is losing. For <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">n&gt;0\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> the new status of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> equals the old status of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">n-1\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Prove this by induction. Moves leaving at least 1 correspond exactly to old moves on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">n-1\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> An extra move that empties the pile only gives the opponent a win. Thus the losing sizes are precisely the positive integers congruent to 1 or 3 modulo 7.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>How do you prove that a position is winning under the original rule?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Exhibit one move to a losing position.</button></li><li><button type="button" class="quiz-opt" data-i="1">Exhibit one move to a winning position.</button></li><li><button type="button" class="quiz-opt" data-i="2">Count how many counters have gone.</button></li></ol><div class="quiz-expl" hidden>The opponent is the next player after your move.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which pile is losing for moves 1, 3 and 4?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">24</button></li><li><button type="button" class="quiz-opt" data-i="1">25</button></li><li><button type="button" class="quiz-opt" data-i="2">23</button></li></ol><div class="quiz-expl" hidden>The remainders are 2, 3 and 4 respectively.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>What makes the induction on two piles valid?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Every move makes the piles equal.</button></li><li><button type="button" class="quiz-opt" data-i="1">Every move decreases the total number of counters.</button></li><li><button type="button" class="quiz-opt" data-i="2">Both piles must start nonempty.</button></li></ol><div class="quiz-expl" hidden>The total gives a nonnegative integer that decreases regardless of the chosen pile.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="7"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_06_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Averaging over all orders</span></a>
+  <a class="mnav next" href="module_08_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Twelve coins and three weighings</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/widgets.js" defer></script><script src="assets/tutorial.js" defer></script>
+  </body></html>

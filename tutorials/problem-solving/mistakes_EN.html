@@ -1,0 +1,41 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common mistakes in problem solving · Mathematical Problem Solving</title>
+  <meta name="description" content="Each of these arguments sounds plausible. Try to give the smallest example that breaks it before reading the repair.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="problem-solving" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Mathematical Problem Solving</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Working backwards from the last move<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Invariants and a panel of lamps<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Descent in a circle of differences<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Extremal choices and uncrossing<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>A weighted bound on a grid<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Averaging over all orders<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Finding a winning strategy<span class="dd-done" data-lesson="7"></span></a><a href="module_08_EN.html"><span class="dd-n">8</span>Twelve coins and three weighings<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">A guide to choosing a method</a><a href="glossary_EN.html">Problem-solving vocabulary</a><a href="mistakes_EN.html">Common mistakes in problem solving</a></div></div><a class="lang-switch" href="mistakes_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#routes"><span class="num">1</span><span class="side-t">A blocked route settles the question</span></a><a href="#parity"><span class="num">2</span><span class="side-t">Equal parity guarantees success</span></a><a href="#descent"><span class="num">3</span><span class="side-t">Strict decrease always terminates</span></a><a href="#strict"><span class="num">4</span><span class="side-t">The upper bound is one, so one is impossible</span></a><a href="#average"><span class="num">5</span><span class="side-t">A large average works for every order</span></a><a href="#plans"><span class="num">6</span><span class="side-t">A few wins prove the strategy</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">A guide to choosing a method</a><a href="glossary_EN.html">Problem-solving vocabulary</a><a href="mistakes_EN.html">Common mistakes in problem solving</a><a href="problem-solving-code.zip">All the Python (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Mathematical Problem Solving · Reference</div>
+  <h1 class="module-title">Common mistakes in problem solving</h1>
+  <p class="module-lead">Each of these arguments sounds plausible. Try to give the smallest example that breaks it before reading the repair.</p></div>
+  <div class="content"><span class="section-anchor" id="routes"></span>
+<div class="section-header"><span class="section-num">1</span><h2>A blocked route settles the question</h2></div>
+<p>A failed reverse move only rules out paths using that move. If several predecessors exist, eliminate all of them or prove why the choice is forced. See how positivity forces the <a href="module_01_EN.html#last">last button</a>.</p>
+<span class="section-anchor" id="parity"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Equal parity guarantees success</h2></div>
+<p>On a four-by-four panel, light only two adjacent lamps on the top row. The total is even. A rectangle through the first and third columns and first two rows still has only one lit corner. <a href="module_02_EN.html#border">Check the relevant rectangles</a>.</p>
+<span class="section-anchor" id="descent"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Strict decrease always terminates</h2></div>
+<p>The positive real numbers <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo separator="true">,</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">1,1/2,1/4,\ldots</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1/2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1/4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span></span></span></span> strictly decrease forever. <a href="module_03_EN.html#descent">Four corners</a> uses integers, and <a href="module_04_EN.html#uncross">uncrossing</a> has only finitely many matchings.</p>
+<span class="section-anchor" id="strict"></span>
+<div class="section-header"><span class="section-num">4</span><h2>The upper bound is one, so one is impossible</h2></div>
+<p>A non-strict upper bound still allows equality. In the <a href="module_05_EN.html#sum">grid argument</a> every actual initial layout omits terms from the infinite sum and every omitted term is positive. Those facts give strictness.</p>
+<span class="section-anchor" id="average"></span>
+<div class="section-header"><span class="section-num">5</span><h2>A large average works for every order</h2></div>
+<p>Two scores 1 and 5 have mean 3. One is below the mean. <a href="module_06_EN.html#average">Averaging</a> gives a witness somewhere in the family. Finding one efficiently may require a second idea.</p>
+<span class="section-anchor" id="plans"></span>
+<div class="section-header"><span class="section-num">6</span><h2>A few wins prove the strategy</h2></div>
+<p>A winning plan has to handle every legal reply. <a href="module_07_EN.html#proof">Classify positions</a> instead of relying on your opponent to follow a script. For the <a href="module_08_EN.html#plan">coin project</a>, include both possible directions of the mass difference and verify equal pan counts.</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Mathematical Problem Solving</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
