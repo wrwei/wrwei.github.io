@@ -32,7 +32,22 @@ template: formal-methods-zh.html
 
 数据量小时，可在[表格数据的监督学习](../../../tabular-learning/index_ZH.html)中拟合打印时间预测器。没有标签时，可尝试[无监督学习](../../../unsupervised-learning/index_ZH.html)，看看改变一个测量单位会带来什么变化。通过[机器学习模型评估](../../../model-evaluation/index_ZH.html)，将图书馆的决策一直追踪到[分馆核查](../../../model-evaluation/module_07_ZH.html)。
 
-## 2. 智能体该采取哪个动作？ {#act}
+## 2. 从检索结果能推出什么？ {#reason}
+
+两幅版画都叫《晨曦》，只有一幅进入检索结果前三名。插图导览册规定，只要署名画室中有一家位于北区，且馆方有作品照片，就符合收录条件。已知返回的作品有北区画室署名。它符合条件吗？关于未进入前三名的那幅，又能得出什么结论？
+
+<details class="rw-path-check" markdown="1">
+<summary>试着构造两份可能的目录</summary>
+
+在一份目录中，返回的作品有照片，符合条件。在另一份中，它没有照片，也不符合条件。两份目录都满足现有证据和规则。另一幅作品完全可能满足两个条件，却只排第四。应分别核对两幅作品的编号，再寻找有关照片的证据。这条规则给出的是充分条件，即使确认没有照片，也不能排除通过其他途径获得资格。
+
+</details>
+
+在[知识表示与推理](../../../knowledge-representation/index_ZH.html)中建立博物馆目录，[检验这条规则](../../../knowledge-representation/module_02_ZH.html#entailment)。若多项选择必须彼此相容，例如[手工书工作室排课](../../../constraint-solving/module_05_ZH.html#experiment)，可以学习[约束满足](../../../constraint-solving/index_ZH.html)。若观测有不确定性且概率模型明确，试试[概率推理](../../../probabilistic-reasoning/index_ZH.html)中的[庭院地面湿了的例子](../../../probabilistic-reasoning/module_03_ZH.html#lab)。
+
+要追查未出现的记录，可以跟着[信息检索](../../../information-retrieval/index_ZH.html)中的声音档案库，先比较[两份候选列表](../../../information-retrieval/module_05_ZH.html#fusion)，再构建[利用检索证据的智能体](../../../agent/module_08_ZH.html)。
+
+## 3. 智能体该采取哪个动作？ {#act}
 
 读者可以立即获得三分奖励并结束，也可以花一步收集信息，这一步没有奖励，下一步一定得到四分。如果把下一步的奖励乘以 0.9 或 0.5，选择有何变化？
 
@@ -45,7 +60,7 @@ template: formal-methods-zh.html
 
 若动作和效果已经给定，可先学[搜索与规划](../../../ai-search/index_ZH.html)，先构造可行序列再优化。在[强化学习](../../../rl/index_ZH.html)中学习[价值函数](../../../rl/module_02_ZH.html)与[基于模型的规划](../../../rl/module_11_ZH.html)。在[构建 AI 智能体](../../../agent/index_ZH.html)中跟踪一次[工具调用](../../../agent/module_06_ZH.html)直到取得结果，再设计能识别貌似合理的错误回答的[评估](../../../agent/module_14_ZH.html)。
 
-## 3. 语言模型学到了什么？ {#train}
+## 4. 语言模型学到了什么？ {#train}
 
 测试集含 100 条图书简介，其中 12 条也出现在训练数据中。针对每条简介有一个问题，模型答对了这 12 题及其他 66 题。你会报告哪个分数？
 
@@ -58,7 +73,7 @@ template: formal-methods-zh.html
 
 借助[基础模型与预训练](../../../llm/index_ZH.html)学习[数据污染](../../../llm/module_08_ZH.html)和[基础模型评估](../../../llm/module_13_ZH.html)。学习[预训练实战](../../../pretrain/index_ZH.html)时先从[单机数据处理](../../../pretrain/module_02_ZH.html)开始。确认能够复现评估结果后再挑战 [1.24 亿参数模型项目](../../../pretrain/module_12_ZH.html)。
 
-## 4. 加速核函数有什么用？ {#systems}
+## 5. 加速核函数有什么用？ {#systems}
 
 一个训练步耗时 100 毫秒。其中一个操作占 40 毫秒，其余工作与它串行执行。新核函数使该操作耗时减半。整个训练步预计能加速多少？
 
@@ -129,6 +144,58 @@ template: formal-methods-zh.html
 5. [0.75 的分数意味着四次中有三次吗？](../../../model-evaluation/module_05_ZH.html)
 6. [多少错误从未到过柜台？](../../../model-evaluation/module_06_ZH.html)
 7. [项目：图书馆该启用自动转介吗？](../../../model-evaluation/module_07_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>知识表示与推理</summary>
+
+1. [两幅同名的《晨曦》](../../../knowledge-representation/module_01_ZH.html)
+2. [哪些结论能从记录中推出？](../../../knowledge-representation/module_02_ZH.html)
+3. [推导所有有依据的标签](../../../knowledge-representation/module_03_ZH.html)
+4. [哪家画室把藏品与北区联系起来？](../../../knowledge-representation/module_04_ZH.html)
+5. [何时可以把空白当作否定？](../../../knowledge-representation/module_05_ZH.html)
+6. [核验证明，质疑解释](../../../knowledge-representation/module_06_ZH.html)
+7. [项目——核查博物馆导览册](../../../knowledge-representation/module_07_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>约束满足</summary>
+
+1. [哪些课可以同时上？](../../../constraint-solving/module_01_ZH.html)
+2. [一个时段何时会失去最后一个支持？](../../../constraint-solving/module_02_ZH.html)
+3. [试排失败后怎样撤销？](../../../constraint-solving/module_03_ZH.html)
+4. [先让哪门课挑时间？](../../../constraint-solving/module_04_ZH.html)
+5. [为什么两门课能占住两个时段？](../../../constraint-solving/module_05_ZH.html)
+6. [迁就老师的时间偏好要付出多少代价？](../../../constraint-solving/module_06_ZH.html)
+7. [综合项目：排出工作室开放日课表](../../../constraint-solving/module_07_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>概率推理</summary>
+
+1. [一把撑开的伞能告诉我们什么？](../../../probabilistic-reasoning/module_01_ZH.html)
+2. [两份报告何时可以相乘？](../../../probabilistic-reasoning/module_02_ZH.html)
+3. [地面湿了，两个独立事件为何有了联系？](../../../probabilistic-reasoning/module_03_ZH.html)
+4. [逐个消去隐藏变量](../../../probabilistic-reasoning/module_04_ZH.html)
+5. [模拟清晨的情形，保留证据信息](../../../probabilistic-reasoning/module_05_ZH.html)
+6. [根据连续的入口报告做滤波](../../../probabilistic-reasoning/module_06_ZH.html)
+7. [项目：值得查喷淋记录吗？](../../../probabilistic-reasoning/module_07_ZH.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>信息检索</summary>
+
+1. [检索应该返回什么？](../../../information-retrieval/module_01_ZH.html)
+2. [建立保留位置的索引](../../../information-retrieval/module_02_ZH.html)
+3. [为什么排第一的是屋顶？](../../../information-retrieval/module_03_ZH.html)
+4. [用 BM25 控制重复词的影响](../../../information-retrieval/module_04_ZH.html)
+5. [按语义检索并融合列表](../../../information-retrieval/module_05_ZH.html)
+6. [衡量听众能找到什么](../../../information-retrieval/module_06_ZH.html)
+7. [项目——档案库该换系统吗？](../../../information-retrieval/module_07_ZH.html)
 
 </details>
 

@@ -1,0 +1,202 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Knowledge representation and reasoning glossary · Knowledge Representation and Reasoning</title>
+  <meta name="description" content="Match the terms to the catalogue entries, the worlds used to evaluate them and the evidence supplied with each decision.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="knowledge-representation" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Knowledge Representation and Reasoning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Two prints called Dawn<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which claims follow from the records?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Derive every supported tag<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Which studio connects the print to the north?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When does a blank mean no?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Check a proof and challenge an explanation<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — audit the museum guide<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Knowledge representation and reasoning reference sheet</a><a href="glossary_EN.html">Knowledge representation and reasoning glossary</a><a href="mistakes_EN.html">Common mistakes in knowledge representation and reasoning</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#language"><span class="num">1</span><span class="side-t">Describing records</span></a><a href="#reasoning"><span class="num">2</span><span class="side-t">Evaluating a claim</span></a><a href="#policy"><span class="num">3</span><span class="side-t">Explaining decisions</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Knowledge representation and reasoning reference sheet</a><a href="glossary_EN.html">Knowledge representation and reasoning glossary</a><a href="mistakes_EN.html">Common mistakes in knowledge representation and reasoning</a><a href="knowledge-representation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Knowledge Representation and Reasoning · Reference</div>
+  <h1 class="module-title">Knowledge representation and reasoning glossary</h1>
+  <p class="module-lead">Match the terms to the catalogue entries, the worlds used to evaluate them and the evidence supplied with each decision.</p></div>
+  <div class="content"><span class="section-anchor" id="language"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Describing records</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domain</td>
+<td>论域</td>
+<td>Objects available to the variables in an interpretation.</td>
+</tr>
+<tr>
+<td>Predicate</td>
+<td>谓词</td>
+<td>A named property or relation with ordered argument places.</td>
+</tr>
+<tr>
+<td>Arity</td>
+<td>元数</td>
+<td>Number of argument places in a predicate.</td>
+</tr>
+<tr>
+<td>Signature</td>
+<td>签名</td>
+<td>Here, the ordered argument types of a predicate.</td>
+</tr>
+<tr>
+<td>Ground atom</td>
+<td>基原子式</td>
+<td>A single predicate applied to specific objects with no variables remaining.</td>
+</tr>
+<tr>
+<td>Assertion</td>
+<td>断言</td>
+<td>A statement placed in the knowledge base as given.</td>
+</tr>
+<tr>
+<td>Query</td>
+<td>查询</td>
+<td>A question about a claim or the substitutions that satisfy a pattern.</td>
+</tr>
+<tr>
+<td>Substitution</td>
+<td>代入</td>
+<td>Replacing each variable consistently throughout an expression.</td>
+</tr>
+<tr>
+<td>Witness</td>
+<td>见证</td>
+<td>A particular object that makes an existential claim hold.</td>
+</tr>
+<tr>
+<td>Join</td>
+<td>连接</td>
+<td>Combining tuples whose shared variables agree.</td>
+</tr>
+<tr>
+<td>Projection</td>
+<td>投影</td>
+<td>Keeping selected columns and, under set semantics, merging duplicate results.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="reasoning"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Evaluating a claim</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interpretation</td>
+<td>解释</td>
+<td>Here, an assignment of truth values to the ground atoms with objects fixed.</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>模型</td>
+<td>An interpretation satisfying every statement in the knowledge base.</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>一致性</td>
+<td>Existence of at least one model in this setting.</td>
+</tr>
+<tr>
+<td>Implication</td>
+<td>蕴含式</td>
+<td>A conditional that forbids a true premise with a false conclusion.</td>
+</tr>
+<tr>
+<td>Entailment</td>
+<td>逻辑后承</td>
+<td>A conclusion holding in every model of the premises.</td>
+</tr>
+<tr>
+<td>Countermodel</td>
+<td>反模型</td>
+<td>A model of the premises that falsifies the proposed conclusion.</td>
+</tr>
+<tr>
+<td>Definite clause</td>
+<td>确定子句</td>
+<td>Here, an implication with a conjunction of positive atoms as body and one atom as head. An empty body gives a fact.</td>
+</tr>
+<tr>
+<td>Forward chaining</td>
+<td>前向链推</td>
+<td>Adding conclusions of rules whose premises are all available.</td>
+</tr>
+<tr>
+<td>Closure</td>
+<td>闭包</td>
+<td>The smallest superset of the initial facts closed under the rules.</td>
+</tr>
+<tr>
+<td>Least model</td>
+<td>最小模型</td>
+<td>A model whose true atoms are a subset of those in every model.</td>
+</tr>
+<tr>
+<td>Soundness</td>
+<td>可靠性</td>
+<td>Every derived conclusion follows from the premises.</td>
+</tr>
+<tr>
+<td>Completeness</td>
+<td>完备性</td>
+<td>Every entailed answer in the stated query class can be derived.</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="policy"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Explaining decisions</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open-world assumption</td>
+<td>开放世界假设</td>
+<td>Lack of support by itself does not establish falsity.</td>
+</tr>
+<tr>
+<td>Closed-world assumption</td>
+<td>封闭世界假设</td>
+<td>Treat unsupported instances as false within a declared scope.</td>
+</tr>
+<tr>
+<td>Monotonicity</td>
+<td>单调性</td>
+<td>Adding premises preserves earlier consequences.</td>
+</tr>
+<tr>
+<td>Provenance</td>
+<td>来源信息</td>
+<td>Records and derivations that account for a claim.</td>
+</tr>
+<tr>
+<td>Proof certificate</td>
+<td>证明证书</td>
+<td>A supplied derivation that can be checked against named facts and rules.</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Knowledge Representation and Reasoning</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

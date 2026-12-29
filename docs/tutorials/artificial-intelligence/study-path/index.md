@@ -28,7 +28,22 @@ In [AI: From Machine Learning to Large Language Models](../../ai/index.html), st
 
 For a small dataset, fit [a predictor of print time](../../tabular-learning/index.html) in Supervised Learning for Tabular Data. If there are no labels, try [Unsupervised Learning](../../unsupervised-learning/index.html) and check what changes when you rescale one measurement. Follow the library decision all the way to a [branch audit](../../model-evaluation/module_07_EN.html) in [Evaluating Machine Learning Models](../../model-evaluation/index.html).
 
-## 2. Which action should an agent take? {#act}
+## 2. What can we infer from a search result? {#reason}
+
+Two prints share the title *Dawn*. Only one appears in the first three search results. A guide accepts every print that has both a northern studio credit and a photograph. We know the returned print has a northern credit. Does it qualify? What can we conclude about the missing print?
+
+<details class="rw-path-check" markdown="1">
+<summary>Try two possible catalogues</summary>
+
+In one catalogue the returned print has a photograph and qualifies. In another it has no photograph and is ineligible. Both fit the evidence and the rule. The missing print could satisfy both conditions and still rank fourth. Check the two print IDs separately, then look for evidence of a photograph. The rule supplies a sufficient condition, so even a confirmed lack of a photograph would leave other ways of qualifying open.
+
+</details>
+
+Build the [museum catalogue](../../knowledge-representation/index.html) in Knowledge Representation and Reasoning and [test the rule](../../knowledge-representation/module_02_EN.html#entailment). Use [Constraint Satisfaction](../../constraint-solving/index.html) when several choices must work together, as in a [shared studio timetable](../../constraint-solving/module_05_EN.html#experiment). With uncertain observations and an explicit probability model, try the [wet courtyard](../../probabilistic-reasoning/module_03_EN.html#lab) in [Probabilistic Reasoning](../../probabilistic-reasoning/index.html).
+
+For the missing record, follow a sound archive through [Information Retrieval](../../information-retrieval/index.html). Compare [two candidate lists](../../information-retrieval/module_05_EN.html#fusion) before building an agent that [uses retrieved evidence](../../agent/module_08_EN.html).
+
+## 3. Which action should an agent take? {#act}
 
 A reader can take an immediate reward of three and stop, or spend one step gathering information for zero reward and then receive four for certain. How does the choice change if next-step rewards are multiplied by 0.9 or by 0.5?
 
@@ -41,7 +56,7 @@ The delayed return is 3.6 or 2 respectively. Waiting wins in the first case and 
 
 If actions and their effects are given, start with [Search and Planning](../../ai-search/index.html) and try to construct a valid sequence before optimising it. Use [Reinforcement Learning](../../rl/index.html) for [value functions](../../rl/module_02_EN.html) and [planning with a model](../../rl/module_11_EN.html). In [AI Agents](../../agent/index.html), trace a [tool call](../../agent/module_06_EN.html) through to its result, then design an [evaluation](../../agent/module_14_EN.html) that can detect a plausible but incorrect answer.
 
-## 3. What did the language model learn? {#train}
+## 4. What did the language model learn? {#train}
 
 The test set contains 100 book descriptions. Twelve are also in the training data. The model answers a question correctly for each of the twelve and for 66 other descriptions. Which score would you report?
 
@@ -54,7 +69,7 @@ Report 78 out of 100 overall and 66 out of 88, or 75%, after removing the known 
 
 Use [Foundation Models and Pre-training](../../llm/index.html) to study [contamination](../../llm/module_08_EN.html) and [base-model evaluation](../../llm/module_13_EN.html). In [Pretraining in Practice](../../pretrain/index.html), start with a [single machine](../../pretrain/module_02_EN.html). Check that the same evaluation can be repeated before tackling the [124M model project](../../pretrain/module_12_EN.html).
 
-## 4. Will a faster kernel help? {#systems}
+## 5. Will a faster kernel help? {#systems}
 
 A training step takes 100 ms. One operation takes 40 ms, and the rest runs in sequence. A new kernel halves the operation’s time. What speed-up should you expect for the full step?
 
@@ -125,6 +140,58 @@ Open a course below to jump to any module. The course home pages explain prerequ
 5. [Does a score of 0.75 mean three in four?](../../model-evaluation/module_05_EN.html)
 6. [How many errors never reach the desk?](../../model-evaluation/module_06_EN.html)
 7. [Project — should the library switch on referrals?](../../model-evaluation/module_07_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Knowledge Representation and Reasoning</summary>
+
+1. [Two prints called Dawn](../../knowledge-representation/module_01_EN.html)
+2. [Which claims follow from the records?](../../knowledge-representation/module_02_EN.html)
+3. [Derive every supported tag](../../knowledge-representation/module_03_EN.html)
+4. [Which studio connects the print to the north?](../../knowledge-representation/module_04_EN.html)
+5. [When does a blank mean no?](../../knowledge-representation/module_05_EN.html)
+6. [Check a proof and challenge an explanation](../../knowledge-representation/module_06_EN.html)
+7. [Project — audit the museum guide](../../knowledge-representation/module_07_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Constraint Satisfaction</summary>
+
+1. [Who can teach at the same time?](../../constraint-solving/module_01_EN.html)
+2. [When does a period lose its last support?](../../constraint-solving/module_02_EN.html)
+3. [How do we undo a failed booking?](../../constraint-solving/module_03_EN.html)
+4. [Which class should choose first?](../../constraint-solving/module_04_EN.html)
+5. [Why can two classes reserve two periods?](../../constraint-solving/module_05_EN.html)
+6. [What is the cost of pleasing a tutor?](../../constraint-solving/module_06_EN.html)
+7. [Project — publish the studio’s open day](../../constraint-solving/module_07_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Probabilistic Reasoning</summary>
+
+1. [What does an open umbrella tell us?](../../probabilistic-reasoning/module_01_EN.html)
+2. [When can two reports be multiplied?](../../probabilistic-reasoning/module_02_EN.html)
+3. [Why a wet courtyard connects two independent events](../../probabilistic-reasoning/module_03_EN.html)
+4. [Eliminate hidden variables one at a time](../../probabilistic-reasoning/module_04_EN.html)
+5. [Sample possible mornings without losing the evidence](../../probabilistic-reasoning/module_05_EN.html)
+6. [Filter a sequence of gate reports](../../probabilistic-reasoning/module_06_EN.html)
+7. [Project — is the sprinkler log worth opening?](../../probabilistic-reasoning/module_07_EN.html)
+
+</details>
+
+<details class="rw-path-check" markdown="1">
+<summary>Information Retrieval</summary>
+
+1. [What should the search return?](../../information-retrieval/module_01_EN.html)
+2. [Build an index that remembers positions](../../information-retrieval/module_02_EN.html)
+3. [Why does the roof come first?](../../information-retrieval/module_03_EN.html)
+4. [Control repetition with BM25](../../information-retrieval/module_04_EN.html)
+5. [Retrieve by meaning and combine the lists](../../information-retrieval/module_05_EN.html)
+6. [Measure what the listener finds](../../information-retrieval/module_06_EN.html)
+7. [Project — should the archive switch?](../../information-retrieval/module_07_EN.html)
 
 </details>
 

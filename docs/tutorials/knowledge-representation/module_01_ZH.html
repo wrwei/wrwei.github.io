@@ -1,0 +1,149 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>两幅同名的《晨曦》 · 知识表示与推理</title>
+  <meta name="description" content="策展人想知道《晨曦》出自哪家画室。馆里有两幅作品都叫《晨曦》，其中一幅还由两家画室共同署名。你的目录能保留全部三条署名关系吗？">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="knowledge-representation" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">知识表示与推理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>两幅同名的《晨曦》<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪些结论能从记录中推出？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>推导所有有依据的标签<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>哪家画室把藏品与北区联系起来？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>何时可以把空白当作否定？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>核验证明，质疑解释<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——核查博物馆导览册<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">知识表示与推理速查表</a><a href="glossary_ZH.html">知识表示与推理术语表</a><a href="mistakes_ZH.html">知识表示与推理中的常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#objects"><span class="num">1</span><span class="side-t">给什么分配标识符？</span></a><a href="#atoms"><span class="num">2</span><span class="side-t">目录能表达什么断言？</span></a><a href="#sources"><span class="num">3</span><span class="side-t">分开统计事实和资料卡</span></a><a href="#boundary"><span class="num">4</span><span class="side-t">怎样准确地回答“没有”</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">知识表示与推理速查表</a><a href="glossary_ZH.html">知识表示与推理术语表</a><a href="mistakes_ZH.html">知识表示与推理中的常见错误</a><a href="knowledge-representation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">知识表示与推理 · 事实、查询与可能世界</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>两幅同名的《晨曦》</h1>
+  <p class="module-lead">策展人想知道《晨曦》出自哪家画室。馆里有两幅作品都叫《晨曦》，其中一幅还由两家画室共同署名。你的目录能保留全部三条署名关系吗？</p><div class="hero-chips"><span class="chip chip-time">40 分钟</span><span class="chip chip-needs">开始之前 Python 元组、集合与循环</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>选取标识符，定义谓词的参数</li><li>区分已记录的事实和带变量的查询</li><li>为事实去重时保留证据来源</li></ul></section>
+  <div class="content"><span class="section-anchor" id="objects"></span>
+<div class="section-header"><span class="section-num">1</span><h2>给什么分配标识符？</h2></div>
+<p>虚构的河门版画馆里，一位志愿者用作品名作为字典的键。录入第二幅《晨曦》后，第一幅就查不到了。选择数据结构之前，先弄清策展人想问什么。导览册中的每一条介绍都对应一件实物。给每件实物一个固定的标识符，作品名则作为不同实物可以共有的属性。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>藏品编号</th>
+<th>作品名</th>
+<th>署名画室</th>
+<th>资料卡编号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a</code></td>
+<td>晨曦</td>
+<td><code>reed</code> 和 <code>lark</code></td>
+<td>1、2 记载芦苇画室，3 记载云雀画室</td>
+</tr>
+<tr>
+<td><code>b</code></td>
+<td>晨曦</td>
+<td><code>heron</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>渡口</td>
+<td><code>kite</code></td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>本课约定同一类型内不同编号代表不同对象。每份快照记录某一时刻的数据，快照内的对象清单固定。这些都属于建模假设。若两个档案库用不同编号指代同一幅版画，应先核对身份再合并记录。即使两个对象都已知，它们之间的署名关系仍有可能未知。</p>
+<span class="section-anchor" id="atoms"></span>
+<div class="section-header"><span class="section-num">2</span><h2>目录能表达什么断言？</h2></div>
+<p><strong>谓词</strong>给属性或关系命名，其参数有固定顺序。约定 <code>made(x,s)</code> 表示版画 <code>x</code> 上有画室 <code>s</code> 的署名。这条关系并未说明印制地点或现任藏家。这个谓词需要两个参数，因此<strong>元数</strong>为二。<code>photo(x)</code> 表示馆里有这幅版画的照片，是一元谓词。</p>
+<p>把两个位置都填上具体名称，就得到一个<strong>基原子式</strong>，例如 <code>made(a,reed)</code>。断言它成立会向知识库添加事实，查询是否已有这条记录则不会改动事实。在 <code>made(a,s)</code> 中让 <code>s</code> 作变量，就是求哪些代入能匹配，得到 <code>reed</code> 和 <code>lark</code>。若改问 <code>made(x,reed)</code>，答案就变成了版画。</p>
+<span class="section-anchor" id="sources"></span>
+<div class="section-header"><span class="section-num">3</span><h2>分开统计事实和资料卡</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">查找一件藏品并撤回一张资料卡</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import defaultdict
+
+title = {'a': 'Dawn', 'b': 'Dawn', 'c': 'Ferry'}
+slips = [(1,'a','reed'), (2,'a','reed'), (3,'a','lark'),
+         (4,'b','heron'), (5,'c','kite')]
+
+def catalogue(records):
+    sources = defaultdict(set)
+    for number, x, s in records:
+        sources[x,s].add(number)
+    return dict(sources)
+
+def credits(facts, item):
+    return sorted(s for x,s in facts if x == item)
+
+facts = catalogue(slips)
+print(len(slips), len(facts))
+for item in sorted(title):
+    if title[item] == 'Dawn':
+        print(item, credits(facts, item))
+
+after = catalogue(slips[1:])
+print(sorted(after['a','reed']))
+assert set(facts) == set(after)
+assert credits(catalogue(slips[2:]), 'a') == ['lark']">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> defaultdict
+
+title = {<span class="py-str">'a'</span>: <span class="py-str">'Dawn'</span>, <span class="py-str">'b'</span>: <span class="py-str">'Dawn'</span>, <span class="py-str">'c'</span>: <span class="py-str">'Ferry'</span>}
+slips = [(<span class="py-num">1</span>,<span class="py-str">'a'</span>,<span class="py-str">'reed'</span>), (<span class="py-num">2</span>,<span class="py-str">'a'</span>,<span class="py-str">'reed'</span>), (<span class="py-num">3</span>,<span class="py-str">'a'</span>,<span class="py-str">'lark'</span>),
+         (<span class="py-num">4</span>,<span class="py-str">'b'</span>,<span class="py-str">'heron'</span>), (<span class="py-num">5</span>,<span class="py-str">'c'</span>,<span class="py-str">'kite'</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">catalogue</span>(records):
+    sources = <span class="py-fn">defaultdict</span>(set)
+    <span class="py-kw">for</span> number, x, s <span class="py-kw">in</span> records:
+        sources[x,s].<span class="py-fn">add</span>(number)
+    <span class="py-kw">return</span> <span class="py-bi">dict</span>(sources)
+
+<span class="py-kw">def</span> <span class="py-def">credits</span>(facts, item):
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(s <span class="py-kw">for</span> x,s <span class="py-kw">in</span> facts <span class="py-kw">if</span> x == item)
+
+facts = <span class="py-fn">catalogue</span>(slips)
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(slips), <span class="py-bi">len</span>(facts))
+<span class="py-kw">for</span> item <span class="py-kw">in</span> <span class="py-bi">sorted</span>(title):
+    <span class="py-kw">if</span> title[item] == <span class="py-str">'Dawn'</span>:
+        <span class="py-bi">print</span>(item, <span class="py-fn">credits</span>(facts, item))
+
+after = <span class="py-fn">catalogue</span>(slips[<span class="py-num">1</span>:])
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(after[<span class="py-str">'a'</span>,<span class="py-str">'reed'</span>]))
+<span class="py-kw">assert</span> <span class="py-bi">set</span>(facts) == <span class="py-bi">set</span>(after)
+<span class="py-kw">assert</span> <span class="py-fn">credits</span>(<span class="py-fn">catalogue</span>(slips[<span class="py-num">2</span>:]), <span class="py-str">'a'</span>) == [<span class="py-str">'lark'</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>5 4
+a ['lark', 'reed']
+b ['heron']
+[2]</code></pre></div>
+<p>字典中的一个键是一对有序参数，值是支持这条事实的资料卡编号集合。五张卡对应四条事实。撤回 1 号卡会改变芦苇画室署名的证据，事实仍然保留。撤回两张相关卡才会改变答案。代码用剩余资料卡重建字典，避免把来源集合已空的键误当成事实。</p>
+</div>
+<span class="section-anchor" id="boundary"></span>
+<div class="section-header"><span class="section-num">4</span><h2>怎样准确地回答“没有”</h2></div>
+<p>这份快照里有 <code>made(c,reed)</code> 吗？没有。那能断定《渡口》上没有芦苇画室的署名吗？这取决于署名记录是否完整。除非另有说明，本课允许存在尚未录入的署名。<a href="module_02_ZH.html#worlds">模块 2</a>会给出两个可能世界，它们都符合全部记录，却对同一查询给出不同答案。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">反向提问</span></div>
+<p>查询 <code>made(x,reed)</code> 时能找到几件不同的藏品、几张资料卡？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>只有 <code>a</code> 匹配，1、2 号卡都支持该事实。藏品数为一，资料卡数为二。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">撤回记录时避免误删</span></div>
+<p>撤回 1、3 号卡后，<code>a</code> 还保留哪些署名？总共还剩几条不同的署名事实？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>2 号卡仍支持 <code>reed</code>。云雀画室失去了唯一的证据。再加上另外两件藏品各自不变的事实，共剩三条。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">设计同名冲突测试</span></div>
+<p>报表只保留作品名和画室的配对。给出两种不同的《晨曦》署名分配，使报表完全相同。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>把云雀画室的署名从 <code>a</code> 移到 <code>b</code>，其余两家画室的署名不动。三对作品名和画室完全相同，但正在看 <code>a</code> 的访客会得到不同答案。查询时应始终保留藏品编号。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>本例中哪一项能唯一标识一件版画？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">作品名</button></li><li><button type="button" class="quiz-opt" data-i="1">藏品编号</button></li><li><button type="button" class="quiz-opt" data-i="2">署名画室数</button></li></ol><div class="quiz-expl" hidden>有两件藏品同名，也有两件藏品各有一家署名画室。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div><code>made</code> 的元数是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2</button></li><li><button type="button" class="quiz-opt" data-i="1">4</button></li><li><button type="button" class="quiz-opt" data-i="2">5</button></li></ol><div class="quiz-expl" hidden>数的是参数位置，事实数量变化不影响元数。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>查找结果为空能直接说明什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">这幅版画没有画室署名。</button></li><li><button type="button" class="quiz-opt" data-i="1">策展人已核对所有现存资料卡。</button></li><li><button type="button" class="quiz-opt" data-i="2">没有匹配的已存事实。</button></li></ol><div class="quiz-expl" hidden>更强的结论需要记录完整的保证或单独的否定断言。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">知识表示与推理</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">哪些结论能从记录中推出？</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

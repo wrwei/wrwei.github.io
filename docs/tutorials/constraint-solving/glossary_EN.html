@@ -1,0 +1,182 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Constraint satisfaction glossary · Constraint Satisfaction</title>
+  <meta name="description" content="Use the studio examples to tell apart a retained value, a feasible schedule and an optimal schedule.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="constraint-solving" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Constraint Satisfaction</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Who can teach at the same time?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>When does a period lose its last support?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>How do we undo a failed booking?<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Which class should choose first?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>Why can two classes reserve two periods?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>What is the cost of pleasing a tutor?<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — publish the studio’s open day<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Constraint satisfaction reference sheet</a><a href="glossary_EN.html">Constraint satisfaction glossary</a><a href="mistakes_EN.html">Common mistakes in constraint satisfaction</a></div></div><a class="lang-switch" href="glossary_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#model"><span class="num">1</span><span class="side-t">From a class to a constraint</span></a><a href="#filter"><span class="num">2</span><span class="side-t">What survives a check?</span></a><a href="#choose"><span class="num">3</span><span class="side-t">Search and preference terms</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Constraint satisfaction reference sheet</a><a href="glossary_EN.html">Constraint satisfaction glossary</a><a href="mistakes_EN.html">Common mistakes in constraint satisfaction</a><a href="constraint-solving-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Constraint Satisfaction · Reference</div>
+  <h1 class="module-title">Constraint satisfaction glossary</h1>
+  <p class="module-lead">Use the studio examples to tell apart a retained value, a feasible schedule and an optimal schedule.</p></div>
+  <div class="content"><span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">1</span><h2>From a class to a constraint</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Variable</td>
+<td>变量</td>
+<td>A decision such as the period for folding</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td>值域</td>
+<td>Values currently available for one variable</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>作用域</td>
+<td>The variables a rule refers to</td>
+</tr>
+<tr>
+<td>Relation</td>
+<td>关系</td>
+<td>Allowed tuples in an agreed column order</td>
+</tr>
+<tr>
+<td>Arity</td>
+<td>元数</td>
+<td>Number of variables in the scope</td>
+</tr>
+<tr>
+<td>Partial assignment</td>
+<td>部分赋值</td>
+<td>Values fixed for a subset of variables</td>
+</tr>
+<tr>
+<td>Solution</td>
+<td>解</td>
+<td>Total assignment satisfying all hard constraints</td>
+</tr>
+<tr>
+<td>Constraint graph</td>
+<td>约束图</td>
+<td>For binary rules, variables joined when they share a constraint</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="filter"></span>
+<div class="section-header"><span class="section-num">2</span><h2>What survives a check?</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Support</td>
+<td>支持</td>
+<td>An allowed tuple containing the proposed value and respecting the current domains</td>
+</tr>
+<tr>
+<td>Arc consistency</td>
+<td>弧一致性</td>
+<td>On a binary arc every value at the tail has a support at the head</td>
+</tr>
+<tr>
+<td>Propagation</td>
+<td>约束传播</td>
+<td>Passing domain changes on to affected constraints</td>
+</tr>
+<tr>
+<td>Fixed point</td>
+<td>不动点</td>
+<td>Domains on which further applications of the selected checks make no change</td>
+</tr>
+<tr>
+<td>Global constraint</td>
+<td>全局约束</td>
+<td>A rule over a group of variables with shared structure, such as AllDifferent</td>
+</tr>
+<tr>
+<td>Generalised arc consistency</td>
+<td>广义弧一致性</td>
+<td>Each surviving value has a joint support in each constraint mentioning its variable</td>
+</tr>
+<tr>
+<td>Hall set</td>
+<td>Hall 集</td>
+<td>Within AllDifferent, a variable subset whose domain union has the same size as the subset</td>
+</tr>
+<tr>
+<td>Matching</td>
+<td>匹配</td>
+<td>Edges with no shared endpoint, pairing classes with distinct periods here</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="choose"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Search and preference terms</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forward checking</td>
+<td>前向检查</td>
+<td>Filtering unassigned neighbours after a decision</td>
+</tr>
+<tr>
+<td>Backtracking</td>
+<td>回溯</td>
+<td>Returning to an earlier decision point to explore a different choice</td>
+</tr>
+<tr>
+<td>Minimum remaining values</td>
+<td>最少剩余值</td>
+<td>Choose a variable with the fewest current options</td>
+</tr>
+<tr>
+<td>Least constraining value</td>
+<td>最少限制值</td>
+<td>Try a value estimated to remove the fewest other choices</td>
+</tr>
+<tr>
+<td>Hard constraint</td>
+<td>硬约束</td>
+<td>A requirement every solution must satisfy</td>
+</tr>
+<tr>
+<td>Soft constraint</td>
+<td>软约束</td>
+<td>A preference represented here by a penalty function</td>
+</tr>
+<tr>
+<td>Incumbent</td>
+<td>当前最优可行解</td>
+<td>Best feasible assignment found so far</td>
+</tr>
+<tr>
+<td>Branch and bound</td>
+<td>分支定界法</td>
+<td>Explore alternatives and use bounds to eliminate subtrees that cannot contribute a required answer</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Constraint Satisfaction</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

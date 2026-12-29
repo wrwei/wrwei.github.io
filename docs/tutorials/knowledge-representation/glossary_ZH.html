@@ -1,0 +1,202 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>知识表示与推理术语表 · 知识表示与推理</title>
+  <meta name="description" content="把术语与目录条目、用于求值的世界和每项决定附带的证据对应起来。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="knowledge-representation" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">知识表示与推理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>两幅同名的《晨曦》<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>哪些结论能从记录中推出？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>推导所有有依据的标签<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>哪家画室把藏品与北区联系起来？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>何时可以把空白当作否定？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>核验证明，质疑解释<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——核查博物馆导览册<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">知识表示与推理速查表</a><a href="glossary_ZH.html">知识表示与推理术语表</a><a href="mistakes_ZH.html">知识表示与推理中的常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#language"><span class="num">1</span><span class="side-t">描述记录</span></a><a href="#reasoning"><span class="num">2</span><span class="side-t">判定命题</span></a><a href="#policy"><span class="num">3</span><span class="side-t">解释决定</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">知识表示与推理速查表</a><a href="glossary_ZH.html">知识表示与推理术语表</a><a href="mistakes_ZH.html">知识表示与推理中的常见错误</a><a href="knowledge-representation-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">知识表示与推理 · 参考</div>
+  <h1 class="module-title">知识表示与推理术语表</h1>
+  <p class="module-lead">把术语与目录条目、用于求值的世界和每项决定附带的证据对应起来。</p></div>
+  <div class="content"><span class="section-anchor" id="language"></span>
+<div class="section-header"><span class="section-num">1</span><h2>描述记录</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domain</td>
+<td>论域</td>
+<td>在给定解释中变量可以取到的对象。</td>
+</tr>
+<tr>
+<td>Predicate</td>
+<td>谓词</td>
+<td>有名称、参数位置有序的属性或关系。</td>
+</tr>
+<tr>
+<td>Arity</td>
+<td>元数</td>
+<td>谓词中参数位置的个数。</td>
+</tr>
+<tr>
+<td>Signature</td>
+<td>签名</td>
+<td>本课指谓词按顺序列出的参数类型。</td>
+</tr>
+<tr>
+<td>Ground atom</td>
+<td>基原子式</td>
+<td>一个谓词作用于具体对象后得到的不含变量的原子式。</td>
+</tr>
+<tr>
+<td>Assertion</td>
+<td>断言</td>
+<td>作为已知条件加入知识库的语句。</td>
+</tr>
+<tr>
+<td>Query</td>
+<td>查询</td>
+<td>询问某条断言是否成立，或哪些代入能满足给定模式。</td>
+</tr>
+<tr>
+<td>Substitution</td>
+<td>代入</td>
+<td>在整个表达式中对同一变量作一致的替换。</td>
+</tr>
+<tr>
+<td>Witness</td>
+<td>见证</td>
+<td>使存在命题成立的具体对象。</td>
+</tr>
+<tr>
+<td>Join</td>
+<td>连接</td>
+<td>将共享变量取值一致的元组合并。</td>
+</tr>
+<tr>
+<td>Projection</td>
+<td>投影</td>
+<td>保留选定列，并在集合语义下合并重复的结果。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="reasoning"></span>
+<div class="section-header"><span class="section-num">2</span><h2>判定命题</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interpretation</td>
+<td>解释</td>
+<td>本课指对象固定时对各基原子式的真值赋值。</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>模型</td>
+<td>满足知识库全部语句的解释。</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>一致性</td>
+<td>本课指至少存在一个模型。</td>
+</tr>
+<tr>
+<td>Implication</td>
+<td>蕴含式</td>
+<td>不允许前件为真而后件为假的条件命题。</td>
+</tr>
+<tr>
+<td>Entailment</td>
+<td>逻辑后承</td>
+<td>结论在前提的每个模型中都成立。</td>
+</tr>
+<tr>
+<td>Countermodel</td>
+<td>反模型</td>
+<td>满足前提却使所提结论为假的模型。</td>
+</tr>
+<tr>
+<td>Definite clause</td>
+<td>确定子句</td>
+<td>本课指规则体为正原子式的合取、规则头为单个原子式的蕴含式。空规则体对应事实。</td>
+</tr>
+<tr>
+<td>Forward chaining</td>
+<td>前向链推</td>
+<td>当前提全部具备时加入相应规则的结论。</td>
+</tr>
+<tr>
+<td>Closure</td>
+<td>闭包</td>
+<td>包含初始事实且在给定规则下封闭的最小集合。</td>
+</tr>
+<tr>
+<td>Least model</td>
+<td>最小模型</td>
+<td>真原子式集合包含于每个模型的真原子式集合中的模型。</td>
+</tr>
+<tr>
+<td>Soundness</td>
+<td>可靠性</td>
+<td>每个导出的结论都是前提的逻辑后承。</td>
+</tr>
+<tr>
+<td>Completeness</td>
+<td>完备性</td>
+<td>指定查询范围内的每个逻辑后承都能被推导出来。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="policy"></span>
+<div class="section-header"><span class="section-num">3</span><h2>解释决定</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open-world assumption</td>
+<td>开放世界假设</td>
+<td>单凭缺乏支持无法判定为假。</td>
+</tr>
+<tr>
+<td>Closed-world assumption</td>
+<td>封闭世界假设</td>
+<td>在声明的范围内把缺乏支持的实例视为假。</td>
+</tr>
+<tr>
+<td>Monotonicity</td>
+<td>单调性</td>
+<td>增加前提后，原有的逻辑后承仍然成立。</td>
+</tr>
+<tr>
+<td>Provenance</td>
+<td>来源信息</td>
+<td>一条断言所依据的记录与推导过程。</td>
+</tr>
+<tr>
+<td>Proof certificate</td>
+<td>证明证书</td>
+<td>可对照指定事实和规则逐步核验的推导。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">知识表示与推理</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

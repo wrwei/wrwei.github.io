@@ -1,0 +1,176 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>迁就老师的时间偏好要付出多少代价？ · 约束满足</title>
+  <meta name="description" content="两位老师都想在唯一教室上第一节课，另一位希望避开最后一节。给取舍标上分值，找出所有最优课表。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="constraint-solving" data-lessons="7" data-lesson="6">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">约束满足</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 6 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>哪些课可以同时上？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一个时段何时会失去最后一个支持？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>试排失败后怎样撤销？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>先让哪门课挑时间？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>为什么两门课能占住两个时段？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html" class="active"><span class="dd-n">6</span>迁就老师的时间偏好要付出多少代价？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目：排出工作室开放日课表<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">约束满足速查表</a><a href="glossary_ZH.html">约束满足术语表</a><a href="mistakes_ZH.html">约束满足常见错误</a></div></div><a class="lang-switch" href="module_06_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#penalties"><span class="num">1</span><span class="side-t">先约定怎样权衡</span></a><a href="#bound"><span class="num">2</span><span class="side-t">这个分支最少可能罚几分？</span></a><a href="#search"><span class="num">3</span><span class="side-t">先照顾违约罚分更高的请求</span></a><a href="#review"><span class="num">4</span><span class="side-t">看看每一分由谁承担</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">约束满足速查表</a><a href="glossary_ZH.html">约束满足术语表</a><a href="mistakes_ZH.html">约束满足常见错误</a><a href="constraint-solving-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">约束满足 · 共享资源与偏好</div>
+  <h1 class="module-title"><span class="title-n">模块 6</span>迁就老师的时间偏好要付出多少代价？</h1>
+  <p class="module-lead">两位老师都想在唯一教室上第一节课，另一位希望避开最后一节。给取舍标上分值，找出所有最优课表。</p><div class="hero-chips"><span class="chip chip-time">55 分钟</span><span class="chip chip-needs">开始之前 模块 5 的全异约束、求和与最小值</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>把偏好写成作用于少数变量的罚分</li><li>推导部分赋值的乐观下界</li><li>剪枝时保留所有并列最优解</li></ul></section>
+  <div class="content"><span class="section-anchor" id="penalties"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先约定怎样权衡</h2></div>
+<p>把 C 的可用时间延长到第四时段。A 和 B 仍只能选 1、2，D 四个时段都可以选。保留一间教室的全异约束，不要求先后顺序。按<a href="module_05_ZH.html#reserve">预留时段的推断</a>，C 和 D 只能选 3、4。把缩小后的值域和教室约束都当作硬性要求。下面每条软规则会增加罚分，总分越低越好。分值是为这场虚构活动设定的。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>偏好</th>
+<th>罚分</th>
+<th>作用域</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>折页希望在时段 1</td>
+<td>未满足加 2</td>
+<td>A</td>
+</tr>
+<tr>
+<td>装订希望在时段 1</td>
+<td>未满足加 4</td>
+<td>B</td>
+</tr>
+<tr>
+<td>压印希望在时段 3</td>
+<td>未满足加 1</td>
+<td>D</td>
+</tr>
+<tr>
+<td>一名访客要听 A、C 两场</td>
+<td>中间每空一个时段加 1</td>
+<td>A, C</td>
+</tr>
+</tbody>
+</table></div>
+<p>用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>P</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[P]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose">]</span></span></span></span> 表示条件 P 成立时取 1，否则取 0。缩小值域后，C 总比 A 晚。总代价为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>2</mn><mo stretchy="false">[</mo><mi>A</mi><mo mathvariant="normal">≠</mo><mn>1</mn><mo stretchy="false">]</mo><mo>+</mo><mn>4</mn><mo stretchy="false">[</mo><mi>B</mi><mo mathvariant="normal">≠</mo><mn>1</mn><mo stretchy="false">]</mo><mo>+</mo><mo stretchy="false">[</mo><mi>D</mi><mo mathvariant="normal">≠</mo><mn>3</mn><mo stretchy="false">]</mo><mo>+</mo><mi>C</mi><mo>−</mo><mi>A</mi><mo>−</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">F=2[A\ne1]+4[B\ne1]+[D\ne3]+C-A-1\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">[</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,2,3,4)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mclose">)</span></span></span></span> 中，装订错过第一时段，压印错过第三时段，访客还要等过第二时段。总罚分是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">4+1+1=6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>只要满足硬性要求，课表就可行，与评分高低无关。</p>
+<span class="section-anchor" id="bound"></span>
+<div class="section-header"><span class="section-num">2</span><h2>这个分支最少可能罚几分？</h2></div>
+<p>对每一项代价，在它涉及的变量的当前值域上单独取最小值，再相加得到下界 L。任何合法补全方案的每一项都不会小于对应的最小值。各项取到最小时所需的选择可能互相冲突。例如在根节点，A 和 B 单独看都可以不罚分，但只有一门课能在第一时段上。下界即使很松，仍然有效。</p>
+<p>目前找到的可行完整课表中的最低代价是最优值的<strong>上界</strong> U。分支定界法在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>&gt;</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">L&gt;U</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span></span></span></span> 时剪去该分支。若只需一个最优解，已有可行方案后还可以剪去 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">L=U</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span></span></span></span> 的分支。这里要找全并列解，因此相等时仍须继续。</p>
+<span class="section-anchor" id="search"></span>
+<div class="section-header"><span class="section-num">3</span><h2>先照顾违约罚分更高的请求</h2></div>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">用全部教室使用顺序核对剪枝搜索</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from itertools import permutations
+
+domains = [(1, 2), (1, 2), (3, 4), (3, 4)]
+
+def lower(rows):
+    a, b, c, d = rows
+    return (2 * (1 not in a) + 4 * (1 not in b) + (3 not in d)
+            + min(j - i - 1 for i in a for j in c))
+
+def optimise():
+    best, winners, cuts = float('inf'), [], []
+    def visit(prefix):
+        nonlocal best, winners
+        rows = [(prefix[i],) if i &lt; len(prefix)
+                else tuple(v for v in row if v not in prefix)
+                for i, row in enumerate(domains)]
+        if not all(rows):
+            return
+        bound = lower(rows)
+        if bound &gt; best:
+            cuts.append((prefix, bound))
+            return
+        if len(prefix) == 4:
+            if bound &lt; best:
+                best, winners = bound, []
+            winners.append(prefix)
+            return
+        for v in reversed(rows[len(prefix)]):
+            visit(prefix + (v,))
+    visit(())
+    return best, sorted(winners), cuts
+
+best, winners, cuts = optimise()
+print(best, winners)
+print(cuts)
+audit = [(2*(a != 1) + 4*(b != 1) + (d != 3) + c-a-1, (a,b,c,d))
+         for a,b,c,d in permutations(range(1, 5)) if a &lt;= 2 and b &lt;= 2]
+assert best == min(cost for cost, row in audit)
+assert winners == sorted(row for cost, row in audit if cost == best)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> itertools <span class="py-kw">import</span> permutations
+
+domains = [(<span class="py-num">1</span>, <span class="py-num">2</span>), (<span class="py-num">1</span>, <span class="py-num">2</span>), (<span class="py-num">3</span>, <span class="py-num">4</span>), (<span class="py-num">3</span>, <span class="py-num">4</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">lower</span>(rows):
+    a, b, c, d = rows
+    <span class="py-kw">return</span> (<span class="py-num">2</span> * (<span class="py-num">1</span> <span class="py-kw">not</span> <span class="py-kw">in</span> a) + <span class="py-num">4</span> * (<span class="py-num">1</span> <span class="py-kw">not</span> <span class="py-kw">in</span> b) + (<span class="py-num">3</span> <span class="py-kw">not</span> <span class="py-kw">in</span> d)
+            + <span class="py-bi">min</span>(j - i - <span class="py-num">1</span> <span class="py-kw">for</span> i <span class="py-kw">in</span> a <span class="py-kw">for</span> j <span class="py-kw">in</span> c))
+
+<span class="py-kw">def</span> <span class="py-def">optimise</span>():
+    best, winners, cuts = <span class="py-bi">float</span>(<span class="py-str">'inf'</span>), [], []
+    <span class="py-kw">def</span> <span class="py-def">visit</span>(prefix):
+        <span class="py-kw">nonlocal</span> best, winners
+        rows = [(prefix[i],) <span class="py-kw">if</span> i &lt; <span class="py-bi">len</span>(prefix)
+                <span class="py-kw">else</span> <span class="py-bi">tuple</span>(v <span class="py-kw">for</span> v <span class="py-kw">in</span> row <span class="py-kw">if</span> v <span class="py-kw">not</span> <span class="py-kw">in</span> prefix)
+                <span class="py-kw">for</span> i, row <span class="py-kw">in</span> <span class="py-bi">enumerate</span>(domains)]
+        <span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-bi">all</span>(rows):
+            <span class="py-kw">return</span>
+        bound = <span class="py-fn">lower</span>(rows)
+        <span class="py-kw">if</span> bound &gt; best:
+            cuts.<span class="py-fn">append</span>((prefix, bound))
+            <span class="py-kw">return</span>
+        <span class="py-kw">if</span> <span class="py-bi">len</span>(prefix) == <span class="py-num">4</span>:
+            <span class="py-kw">if</span> bound &lt; best:
+                best, winners = bound, []
+            winners.<span class="py-fn">append</span>(prefix)
+            <span class="py-kw">return</span>
+        <span class="py-kw">for</span> v <span class="py-kw">in</span> <span class="py-bi">reversed</span>(rows[<span class="py-bi">len</span>(prefix)]):
+            <span class="py-fn">visit</span>(prefix + (v,))
+    <span class="py-fn">visit</span>(())
+    <span class="py-kw">return</span> best, <span class="py-bi">sorted</span>(winners), cuts
+
+best, winners, cuts = <span class="py-fn">optimise</span>()
+<span class="py-bi">print</span>(best, winners)
+<span class="py-bi">print</span>(cuts)
+audit = [(<span class="py-num">2</span>*(a != <span class="py-num">1</span>) + <span class="py-num">4</span>*(b != <span class="py-num">1</span>) + (d != <span class="py-num">3</span>) + c-a-<span class="py-num">1</span>, (a,b,c,d))
+         <span class="py-kw">for</span> a,b,c,d <span class="py-kw">in</span> <span class="py-fn">permutations</span>(<span class="py-bi">range</span>(<span class="py-num">1</span>, <span class="py-num">5</span>)) <span class="py-kw">if</span> a &lt;= <span class="py-num">2</span> <span class="py-kw">and</span> b &lt;= <span class="py-num">2</span>]
+<span class="py-kw">assert</span> best == <span class="py-bi">min</span>(cost <span class="py-kw">for</span> cost, row <span class="py-kw">in</span> audit)
+<span class="py-kw">assert</span> winners == <span class="py-bi">sorted</span>(row <span class="py-kw">for</span> cost, row <span class="py-kw">in</span> audit <span class="py-kw">if</span> cost == best)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>3 [(2, 1, 3, 4), (2, 1, 4, 3)]
+[((1,), 5)]</code></pre></div>
+<p>按降序先试 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>2</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">A=2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>这样 B 就能取 1。课表 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,1,4,3)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,1,3,4)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mclose">)</span></span></span></span> 都罚 3 分。前者让访客等一个时段，后者让压印老师多付一分。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">A=1\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>前向检查会把 B 限定为 2，访客也至少要等一个时段，下界为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">4+1=5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>这两个补全方案都可以跳过。到达叶节点时每个值域都只有一个值，所以下界等于实际代价。</p>
+</div>
+<span class="section-anchor" id="review"></span>
+<div class="section-header"><span class="section-num">4</span><h2>看看每一分由谁承担</h2></div>
+<p>两个并列方案影响的人不同。除了总分，还应列出每一项罚分，方便组织者审视取舍。如果一位老师确实无法留到第四时段，就把该值从值域中删掉。若只加一笔有限的罚分，求解器可能选择承受这笔代价。一般模型可参考 <a href="https://artint.info/3e/html/ArtInt3e.Ch4.S8.html" target="_blank" rel="noopener">Poole 和 Mackworth 对分解式优化的介绍</a>。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-6-1"><div class="ex-label"><span class="ex-num">练习 6.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">给另一种顺序计分</span></div>
+<p>课表 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,2,4,3)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span> 的罚分是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>装订错过第一时段，罚四分。压印得到第三时段，访客要等第二和第三两个时段。合计 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>6</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">4+2=6\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">6</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-2"><div class="ex-label"><span class="ex-num">练习 6.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">加强下界</span></div>
+<p>在根节点把两项第一时段请求合并，计算最小值时要求两门课错开。其他项仍独立计算，下界变成多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>A 与 B 恰有一个错过第一时段。选择较轻的罚分需要两分，另外两项各自可以为零。新下界为 2，比最优值少一分。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-6-3"><div class="ex-label"><span class="ex-num">练习 6.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">改变访客等待时间的权重</span></div>
+<p>访客每空一个时段的罚分翻倍。原来的两个最优解哪个还保留？之前落选的方案有可能胜出吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>课表 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,1,3,4)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mclose">)</span></span></span></span> 无须等待，仍为 3 分。另一个上升到 4 分。其他方案原来就至少 6 分，代价只可能不变或上升。因此最优解唯一。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">1</span><div>这个最小化问题的上界来自哪里？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一张完整可行的课表</button></li><li><button type="button" class="quiz-opt" data-i="1">对访客耐心的猜测</button></li><li><button type="button" class="quiz-opt" data-i="2">尚未填完的低分方案</button></li></ol><div class="quiz-expl" hidden>真正的最小值不会高于任何可行方案的代价。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>各罚分项单独取最小值为什么可能低估？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">所有最小值都为负。</button></li><li><button type="button" class="quiz-opt" data-i="1">它们总会重复计入某一项。</button></li><li><button type="button" class="quiz-opt" data-i="2">各自最便宜的选择可能冲突。</button></li></ol><div class="quiz-expl" hidden>A 和 B 不能同时如愿。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">3</span><div>当前最好代价为 3，要找全所有最优解，哪个分支可以剪掉？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">下界为 3</button></li><li><button type="button" class="quiz-opt" data-i="1">下界为 4</button></li><li><button type="button" class="quiz-opt" data-i="2">下界为 2</button></li></ol><div class="quiz-expl" hidden>只有下界为 4 时，才能排除改进或打平的可能。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="6"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_05_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">为什么两门课能占住两个时段？</span></a>
+  <a class="mnav next" href="module_07_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">综合项目：排出工作室开放日课表</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

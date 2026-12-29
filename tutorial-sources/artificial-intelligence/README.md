@@ -1,14 +1,18 @@
 # Artificial Intelligence course map
 
-The [English](../../docs/tutorials/artificial-intelligence/index.md) and [Chinese](../../docs/tutorials/artificial-intelligence/zh/index.md) catalogues use the same four subject groups as the tutorial menu. The [English](../../docs/tutorials/artificial-intelligence/study-path/index.md) and [Chinese](../../docs/tutorials/artificial-intelligence/study-path/zh/index.md) study paths start with a library routing problem and link directly to the modules in each course.
+The [English](../../docs/tutorials/artificial-intelligence/index.md) and [Chinese](../../docs/tutorials/artificial-intelligence/zh/index.md) catalogues use the same five subject groups as the tutorial menu. The [English](../../docs/tutorials/artificial-intelligence/study-path/index.md) and [Chinese](../../docs/tutorials/artificial-intelligence/study-path/zh/index.md) study paths start with a library routing problem and link directly to the modules in each course.
 
-The original seven series cover 89 modules. The ten-module overview leads into model architectures, training and serving. Two series cover reinforcement learning and agent building. Four more concentrate on language models, pretraining, systems and GPU kernels. These four additions cover decisions that a learner can practise before training large models.
+The original seven series cover 89 modules. The ten-module overview leads into model architectures, training and serving. Two series cover reinforcement learning and agent building. Four more concentrate on language models, pretraining, systems and GPU kernels. The eight courses below add 56 modules, bringing the catalogue to 145 modules per language. The worked problems cover learning, reasoning, retrieval and planning.
 
 | Course | Starting question | Related material |
 | --- | --- | --- |
 | [Supervised Learning for Tabular Data](../tabular-learning) | Can a print shop estimate a job from information available at submission? | Compare baselines, neighbours, trees and ensembles before moving to neural networks in [AI Module 2](../../docs/tutorials/ai/module_02_EN.html). |
 | [Unsupervised Learning](../unsupervised-learning) | Which recorded journeys should a bicycle workshop replay? | Explore distance, clusters, projections and stability, with [Linear Algebra](../linear-algebra) for the geometry. |
 | [Evaluating Machine Learning Models](../model-evaluation) | Which library requests should go to a staffed desk? | Relate ranking, probability, capacity and audit sampling to [paired comparisons](../../docs/tutorials/ai-maths/module_18_EN.html). |
+| [Knowledge Representation and Reasoning](../knowledge-representation) | Can a curator justify an entry in a museum guide? | Use countermodels, proofs and explicit rules. Compare queries with joins in [Databases](../databases). |
+| [Constraint Satisfaction](../constraint-solving) | Can several classes share a studio? | Compare local support with complete solutions before optimising a timetable. |
+| [Probabilistic Reasoning](../probabilistic-reasoning) | How much is a gardener’s log worth? | Apply [probability](../probability-statistics) to exact and approximate inference, filtering and decisions. |
+| [Information Retrieval](../information-retrieval) | How can a clip lacking both query terms be found? | Build an index and compare rankings before [retrieval-augmented generation](../../docs/tutorials/agent/module_08_EN.html). |
 | [Search and Planning](../ai-search) | How can a travelling show guarantee its start time? | Build a state space and validate conditional plans between [graph algorithms](../data-structures-algorithms) and [learning to plan](../../docs/tutorials/rl/module_11_EN.html). |
 
 Each addition includes six lessons and a project, a glossary, common mistakes, a reference sheet, downloadable Python labs and an interactive experiment. The examples use fictional records and the Python standard library.
@@ -40,4 +44,4 @@ python -B -c "import sys; sys.path.insert(0, 'tutorial-sources/artificial-intell
 python -B tutorial-sources/check_code_archives.py
 ```
 
-The catalogue checker verifies all course links and the lesson lists. For the four new courses it also checks paired lesson structure, expressions, tables, solution and quiz counts, and the downloaded scripts against both editions. The interactive tests compare all control settings with independent calculations. Older series have their own lab dependencies and checks, including [Pretraining in Practice](../pretrain/README.md).
+The catalogue checker verifies all course links and the lesson lists. For the eight courses above it also checks paired lesson structure, expressions, tables, solution and quiz counts, and the downloaded scripts against both editions. The interactive tests compare all control settings with independent calculations. Older series have their own lab dependencies and checks, including [Pretraining in Practice](../pretrain/README.md).

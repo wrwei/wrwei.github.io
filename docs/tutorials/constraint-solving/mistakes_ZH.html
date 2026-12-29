@@ -1,0 +1,38 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>约束满足常见错误 · 约束满足</title>
+  <meta name="description" content="保留一个出错的小例子。一个反例往往就能找出漏掉的规则或不合理的删值。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="constraint-solving" data-lessons="7" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">约束满足</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>哪些课可以同时上？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>一个时段何时会失去最后一个支持？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>试排失败后怎样撤销？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>先让哪门课挑时间？<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>为什么两门课能占住两个时段？<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>迁就老师的时间偏好要付出多少代价？<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>综合项目：排出工作室开放日课表<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">约束满足速查表</a><a href="glossary_ZH.html">约束满足术语表</a><a href="mistakes_ZH.html">约束满足常见错误</a></div></div><a class="lang-switch" href="mistakes_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#model"><span class="num">1</span><span class="side-t">结果违反了规则</span></a><a href="#filter"><span class="num">2</span><span class="side-t">找不到解或漏掉了解</span></a><a href="#cost"><span class="num">3</span><span class="side-t">比较结果有误导性</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">约束满足速查表</a><a href="glossary_ZH.html">约束满足术语表</a><a href="mistakes_ZH.html">约束满足常见错误</a><a href="constraint-solving-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">约束满足 · 参考</div>
+  <h1 class="module-title">约束满足常见错误</h1>
+  <p class="module-lead">保留一个出错的小例子。一个反例往往就能找出漏掉的规则或不合理的删值。</p></div>
+  <div class="content"><span class="section-anchor" id="model"></span>
+<div class="section-header"><span class="section-num">1</span><h2>结果违反了规则</h2></div>
+<p><strong>多一间教室也没变化。</strong> 检查是否因为每门课都需要教室，就把所有课都放进了全异约束。<a href="module_01_ZH.html#enumerate">周五的课表</a>允许 B 与 C 同时开课。把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,2,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span> 留作必须通过的测试。</p>
+<p><strong>先装订后折页。</strong> 先读允许元组的列名。反向检查弧时，关系的两列也要对调。装订选 3 时，需要更早的折页时段作支持。用单值域测试<a href="module_02_ZH.html#support">两个方向</a>。</p>
+<p><strong>一位老师同时出现在两间教室。</strong> 检查<a href="module_07_ZH.html#model">开放日</a>的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">(1,2,4,3,3)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>只看场地容量发现不了共用老师的冲突。为 D 和 E 加防冲突约束，同时保留 C 和 E 的合法重叠。</p>
+<span class="section-anchor" id="filter"></span>
+<div class="section-header"><span class="section-num">2</span><h2>找不到解或漏掉了解</h2></div>
+<p><strong>扫一遍后还有值没有支持。</strong> 在<a href="module_02_ZH.html#queue">展览的先后关系链</a>中，记录 B 的第三时段被删掉的时刻。A 的第二时段失去了最后一个支持。值域每次有变化，都要让指向该变量的弧重新入队。</p>
+<p><strong>每个值域都非空，就停了。</strong> 在<a href="module_05_ZH.html#experiment">教室实验</a>中，把 A、B、C 的截止时段都设为 2。每对都有支持，可两个时段放不下三门课。应拿出一份通过全部原始规则的完整赋值。</p>
+<p><strong>第二个分支继承了第一个分支的失败。</strong> 在每次<a href="module_03_ZH.html#restore">递归调用</a>前后打印父节点的值域。字典复制后仍可能引用原来的集合。为修改过的值域换上新集合，或逐项撤销删除。</p>
+<span class="section-anchor" id="cost"></span>
+<div class="section-header"><span class="section-num">3</span><h2>比较结果有误导性</h2></div>
+<p><strong>尝试少就一定省事。</strong> 重做<a href="module_04_ZH.html#compare">四种策略的实验</a>，把候选值评分次数也算进去。保持停止条件一致。寻找首个解与收集全部解时，适合的策略可能不同。</p>
+<p><strong>并列最优课表只剩一张。</strong> 检查下界等于当前最好代价的剪枝记录。要保留所有并列最优解，使用<a href="module_06_ZH.html#bound">严格不等式剪枝</a>。找到更优方案时应清空旧记录，同分时则要追加。</p>
+<p><strong>得分好就容许冲突。</strong> 计分前先查硬约束。按<a href="module_07_ZH.html#project">项目要求</a>，老师不能出席的时段，无论罚多少分都不能排课。应区分无解和代价高两种情况。</p>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">约束满足</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

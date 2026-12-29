@@ -6,7 +6,7 @@ icon: material/brain
 
 [中文](zh/index.md){ hreflang=zh-CN } · [A path through artificial intelligence](study-path/index.md) · [人工智能学习路线](study-path/zh/index.md)
 
-Start with machine learning foundations to train your first model. To evaluate predictions, make decisions, train a language model or speed up a computation, try a problem in the study path. [Maths for AI and LLMs](../ai-maths/index.html) covers the calculations behind these methods.
+Start with machine learning foundations to train your first model. To evaluate predictions, reason from evidence, retrieve information, make decisions, train a language model or speed up a computation, try a problem in the study path. [Maths for AI and LLMs](../ai-maths/index.html) covers the calculations behind these methods.
 
 ## Machine learning foundations
 
@@ -35,6 +35,32 @@ Compare cargo bike journeys with no labels to learn from. Explore how units, dis
 **7 modules** · [English](../model-evaluation/index.html) · [中文](../model-evaluation/index_ZH.html)
 
 Decide which library requests to send to staff. Check for leakage, rank requests, assess probabilities, audit missed cases and defend a decision for two branches.
+
+## Knowledge, reasoning and retrieval
+
+### Knowledge Representation and Reasoning
+
+**7 modules** · [English](../knowledge-representation/index.html) · [中文](../knowledge-representation/index_ZH.html)
+
+Two prints share a title. Decide which one a museum can include in a guide, explain each inference and trace what changes when the museum withdraws a credit.
+
+### Constraint Satisfaction
+
+**7 modules** · [English](../constraint-solving/index.html) · [中文](../constraint-solving/index_ZH.html)
+
+Fit book arts workshops into a shared studio. Follow constraint propagation, undo a failed choice and find every timetable with the lowest penalty.
+
+### Probabilistic Reasoning
+
+**7 modules** · [English](../probabilistic-reasoning/index.html) · [中文](../probabilistic-reasoning/index_ZH.html)
+
+Rain or the sprinkler? Build a Bayesian network for a wet courtyard, update beliefs with new evidence and decide how much to pay for a gardener’s log.
+
+### Information Retrieval
+
+**7 modules** · [English](../information-retrieval/index.html) · [中文](../information-retrieval/index_ZH.html)
+
+Find a recording of an owl in the rain. Build a positional index, compare BM25 with vector retrieval and test whether merging the rankings helps listeners.
 
 ## Decision-making and agents
 

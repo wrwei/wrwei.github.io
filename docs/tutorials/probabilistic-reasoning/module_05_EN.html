@@ -1,0 +1,165 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sample possible mornings without losing the evidence · Probabilistic Reasoning</title>
+  <meta name="description" content="Imagine extending the fair model until its intermediate tables no longer fit in memory. Test two sampling methods while the original network still gives us an exact answer for comparison.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="probabilistic-reasoning" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Probabilistic Reasoning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>What does an open umbrella tell us?<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>When can two reports be multiplied?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Why a wet courtyard connects two independent events<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Eliminate hidden variables one at a time<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>Sample possible mornings without losing the evidence<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Filter a sequence of gate reports<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — is the sprinkler log worth opening?<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Probabilistic reasoning reference sheet</a><a href="glossary_EN.html">Probabilistic reasoning glossary</a><a href="mistakes_EN.html">Where probabilistic reasoning goes wrong</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#target"><span class="num">1</span><span class="side-t">Count compatible simulations</span></a><a href="#weights"><span class="num">2</span><span class="side-t">Give each pair of parents a weight</span></a><a href="#rare"><span class="num">3</span><span class="side-t">Make the record rarer without changing the answer</span></a><a href="#diagnosis"><span class="num">4</span><span class="side-t">Inspect the concentration of weights</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Probabilistic reasoning reference sheet</a><a href="glossary_EN.html">Probabilistic reasoning glossary</a><a href="mistakes_EN.html">Where probabilistic reasoning goes wrong</a><a href="probabilistic-reasoning-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Probabilistic Reasoning · Exact and approximate inference</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>Sample possible mornings without losing the evidence</h1>
+  <p class="module-lead">Imagine extending the fair model until its intermediate tables no longer fit in memory. Test two sampling methods while the original network still gives us an exact answer for comparison.</p><div class="hero-chips"><span class="chip chip-time">65 min</span><span class="chip chip-needs">You need The exact rain posterior from Module 4 and Python loops</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Generate independent samples from a Bayesian network</li><li>Implement rejection sampling and likelihood weighting</li><li>Diagnose rare evidence and concentrated weights separately</li></ul></section>
+  <div class="content"><span class="section-anchor" id="target"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Count compatible simulations</h2></div>
+<p>For umbrellas and wet stones, <a href="module_04_EN.html">Module 4</a> gave <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>r</mi><mo>∣</mo><mi>u</mi><mo separator="true">,</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mn>134</mn><mi mathvariant="normal">/</mi><mn>149</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">P(r\mid u,w)=134/149\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">u</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">134/149</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Hide this number until the code is ready. To draw one possible morning, visit parents before children. Draw rain and the sprinkler from their independent priors, then draw an umbrella report from the rain row and wetness from the row for both parents. The microphone has no observed descendants and is irrelevant to this query, so omit it.</p>
+<p><strong>Rejection sampling</strong> keeps only draws with both observed values. Among the retained draws, count the fraction with rain. Each draw survives with probability 0.149. With 20,000 independent attempts the expected number retained is 2,980. Zero matches would leave the estimate undefined. A larger model can have many possible explanations yet almost no matches to a long list of observations.</p>
+<span class="section-anchor" id="weights"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Give each pair of parents a weight</h2></div>
+<p>In <strong>likelihood weighting</strong>, draw the same two hidden roots and fix the observed values. Give the draw weight <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>u</mi><mo>∣</mo><mi>R</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>w</mi><mo>∣</mo><mi>R</mi><mo separator="true">,</mo><mi>S</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">L=P(u\mid R)P(w\mid R,S)\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> This is its conditional chance of surviving rejection. The proposal already samples the roots at their prior rates. Multiplying those priors into the weight again would count them twice.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rain</th>
+<th>Sprinkler</th>
+<th>Draw probability</th>
+<th>Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0.60</td>
+<td>0.005</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0.20</td>
+<td>0.060</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0.15</td>
+<td>0.640</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0.05</td>
+<td>0.760</td>
+</tr>
+</tbody>
+</table></div>
+<p>Divide the sum of rainy weights by the sum of all weights. Why does this target the right probability? Averaging <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> under the prior sums the joint masses of the evidence to 0.149. Averaging <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">RL</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord mathnormal">L</span></span></span></span> sums just the rainy masses to 0.134. With independent draws the two sample averages converge to those expectations, and the denominator limit is positive. A ratio from a finite run can still be biased.</p>
+<span class="section-anchor" id="rare"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Make the record rarer without changing the answer</h2></div>
+<p>A clerk independently tags each record with probability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>&gt;</mo><mn>0</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">q&gt;0\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Now condition on a tag as well. Rejection retains a fraction <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.149</mn><mi>q</mi></mrow><annotation encoding="application/x-tex">0.149q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.149</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> on average. In weighting every weight acquires the same factor <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo lspace="0em" rspace="0em"><mtext>,</mtext></mo></mrow><annotation encoding="application/x-tex">q\mathclose{\text{,}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose"><span class="mord text"><span class="mord">,</span></span></span></span></span></span> which cancels. A real query planner could simply discard this irrelevant observation. We leave it in the rejection test to isolate the cost of matching it.</p>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Compare both estimators on the same draws</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from random import Random
+
+gate = [10, 80]
+wet = [[5, 60], [80, 95]]
+
+def compare(n, seed, rate):
+    if n &lt;= 0 or not 0 &lt; rate &lt;= 1:
+        raise ValueError(&quot;Need draws and a possible tag&quot;)
+    draw = Random(seed).random
+    kept = hits = total = rainy = squared = 0
+    for _ in range(n):
+        r, s = draw() &lt; 0.2, draw() &lt; 0.25
+        u, w = draw() &lt; gate[r]/100, draw() &lt; wet[r][s]/100
+        tagged = draw() &lt; rate
+        if u and w and tagged:
+            kept += 1
+            hits += r
+        weight = gate[r]*wet[r][s]
+        total += weight
+        rainy += r*weight
+        squared += weight**2
+    reject = f&quot;{hits/kept:.4f}&quot; if kept else &quot;empty&quot;
+    print(seed, rate, kept, reject, f&quot;{rainy/total:.4f}&quot;,
+          round(total**2/squared))
+
+print(f&quot;{134/149:.4f}&quot;)
+for seed in (14, 27):
+    for rate in (1, 0.01):
+        compare(20000, seed, rate)">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> random <span class="py-kw">import</span> Random
+
+gate = [<span class="py-num">10</span>, <span class="py-num">80</span>]
+wet = [[<span class="py-num">5</span>, <span class="py-num">60</span>], [<span class="py-num">80</span>, <span class="py-num">95</span>]]
+
+<span class="py-kw">def</span> <span class="py-def">compare</span>(n, seed, rate):
+    <span class="py-kw">if</span> n &lt;= <span class="py-num">0</span> <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt; rate &lt;= <span class="py-num">1</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;Need draws and a possible tag&quot;</span>)
+    draw = <span class="py-fn">Random</span>(seed).random
+    kept = hits = total = rainy = squared = <span class="py-num">0</span>
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(n):
+        r, s = <span class="py-fn">draw</span>() &lt; <span class="py-num">0.2</span>, <span class="py-fn">draw</span>() &lt; <span class="py-num">0.25</span>
+        u, w = <span class="py-fn">draw</span>() &lt; gate[r]/<span class="py-num">100</span>, <span class="py-fn">draw</span>() &lt; wet[r][s]/<span class="py-num">100</span>
+        tagged = <span class="py-fn">draw</span>() &lt; rate
+        <span class="py-kw">if</span> u <span class="py-kw">and</span> w <span class="py-kw">and</span> tagged:
+            kept += <span class="py-num">1</span>
+            hits += r
+        weight = gate[r]*wet[r][s]
+        total += weight
+        rainy += r*weight
+        squared += weight**<span class="py-num">2</span>
+    reject = <span class="py-str">f&quot;{hits/kept:.4f}&quot;</span> <span class="py-kw">if</span> kept <span class="py-kw">else</span> <span class="py-str">&quot;empty&quot;</span>
+    <span class="py-bi">print</span>(seed, rate, kept, reject, <span class="py-str">f&quot;{rainy/total:.4f}&quot;</span>,
+          <span class="py-bi">round</span>(total**<span class="py-num">2</span>/squared))
+
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{134/149:.4f}&quot;</span>)
+<span class="py-kw">for</span> seed <span class="py-kw">in</span> (<span class="py-num">14</span>, <span class="py-num">27</span>):
+    <span class="py-kw">for</span> rate <span class="py-kw">in</span> (<span class="py-num">1</span>, <span class="py-num">0.01</span>):
+        <span class="py-fn">compare</span>(<span class="py-num">20000</span>, seed, rate)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>0.8993
+14 1 2987 0.8989 0.8987 4874
+14 0.01 29 0.8966 0.8987 4874
+27 1 2943 0.9093 0.8988 4884
+27 0.01 29 0.9655 0.8988 4884</code></pre></div>
+<p>Read each row as seed, tag rate, retained count, rejection estimate, weighted estimate and a weight diagnostic. Integer percentages multiply all weights by 10,000, which also cancels. Both rare runs keep 29 records. One gets close to the exact answer by chance, while the other gives 0.9655. Reusing a seed pairs the draws for the two tag rates. Use different seeds to study variation.</p>
+</div>
+<span class="section-anchor" id="diagnosis"></span>
+<div class="section-header"><span class="section-num">4</span><h2>Inspect the concentration of weights</h2></div>
+<p>The final column is the rounded effective sample size heuristic <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>L</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mi mathvariant="normal">/</mi><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>L</mi><mi>i</mi><mn>2</mn></msubsup><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">(\sum_i L_i)^2/\sum_i L_i^2\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1138em;vertical-align:-0.2997em;"></span><span class="mopen">(</span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4413em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2587em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> It equals the number of draws for equal positive weights and approaches one when a single weight dominates. It gives no error guarantee for a particular query. Even apparently balanced weights can miss an important region entirely. Inspect repeated runs and check a smaller network exactly. See <a href="https://arxiv.org/abs/1809.04129" target="_blank" rel="noopener">Elvira, Martino and Robert on effective sample size</a> for limitations.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Expected matches</span></div>
+<p>How many of 20,000 draws should match on average if the tag rate is 1%?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Independence gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20000</mn><mo stretchy="false">(</mo><mn>0.149</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>0.01</mn><mo stretchy="false">)</mo><mo>=</mo><mn>29.8</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">20000(0.149)(0.01)=29.8\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20000</span><span class="mopen">(</span><span class="mord">0.149</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">0.01</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">29.8</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A fractional expectation is compatible with an integer count in every run.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Two possible mornings</span></div>
+<p>One draw has rain without the sprinkler. The other has the sprinkler without rain. Find their weighted rain estimate.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The weights are 0.64 and 0.06. The estimate is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.64</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>0.64</mn><mo>+</mo><mn>0.06</mn><mo stretchy="false">)</mo><mo>=</mo><mn>32</mn><mi mathvariant="normal">/</mi><mn>35</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">0.64/(0.64+0.06)=32/35\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.64/</span><span class="mopen">(</span><span class="mord">0.64</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.06</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">32/35</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Counting each once without weighting would give half.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">The clerk changes the rule</span></div>
+<p>Suppose a tag is now twice as likely in rain as in dry weather, independently of the other variables given rain state. What posterior should a tagged record with both reports target?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The common factor no longer accounts for the whole tag likelihood. Multiply the rain mass by two relative to the dry mass to obtain <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>268</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>268</mn><mo>+</mo><mn>15</mn><mo stretchy="false">)</mo><mo>=</mo><mn>268</mn><mi mathvariant="normal">/</mi><mn>283</mn><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">268/(268+15)=268/283\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">268/</span><span class="mopen">(</span><span class="mord">268</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">15</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">268/283</span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> Dropping the tag would change the target.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which values are sampled in the weighting method here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Both observed reports only</button></li><li><button type="button" class="quiz-opt" data-i="1">The final posterior itself</button></li><li><button type="button" class="quiz-opt" data-i="2">Rain and sprinkler states</button></li></ol><div class="quiz-expl" hidden>Both hidden variables are roots. The observations enter through likelihoods.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>No draws survive rejection. Which estimate is justified?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Rain has probability zero.</button></li><li><button type="button" class="quiz-opt" data-i="1">The ratio is undefined.</button></li><li><button type="button" class="quiz-opt" data-i="2">Rain has probability one.</button></li></ol><div class="quiz-expl" hidden>The denominator is the number retained.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Four draws have equal positive weights. What does the weight diagnostic report?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">4</button></li><li><button type="button" class="quiz-opt" data-i="1">1</button></li><li><button type="button" class="quiz-opt" data-i="2">16</button></li></ol><div class="quiz-expl" hidden>The common scale cancels, leaving sixteen divided by four.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Eliminate hidden variables one at a time</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Filter a sequence of gate reports</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

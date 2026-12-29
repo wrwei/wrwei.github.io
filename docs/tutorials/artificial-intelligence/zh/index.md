@@ -7,7 +7,7 @@ template: formal-methods-zh.html
 
 [English](../index.md){ hreflang=en } · [人工智能学习路线](../study-path/zh/index.md)
 
-第一次训练模型，可以从机器学习基础开始。想判断预测是否可信、做决策、训练语言模型或加速计算，可以先试做学习路线中的问题。需要补充数学基础时，可参考[AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html)。
+第一次训练模型，可以从机器学习基础开始。想判断预测是否可信、从证据推理、检索资料、做决策、训练语言模型或加速计算，可以先试做学习路线中的问题。需要补充数学基础时，可参考[AI 与大语言模型的数学基础](../../ai-maths/index_ZH.html)。
 
 ## 机器学习基础
 
@@ -34,6 +34,32 @@ template: formal-methods-zh.html
 **7 个模块** · [English](../../model-evaluation/index.html) · [中文](../../model-evaluation/index_ZH.html)
 
 决定哪些图书请求需要转给工作人员。检查信息泄漏，给请求排序，评估预测概率，抽查漏报，并为两家分馆的决策提供依据。
+
+## 知识、推理与检索
+
+### 知识表示与推理
+
+**7 个模块** · [English](../../knowledge-representation/index.html) · [中文](../../knowledge-representation/index_ZH.html)
+
+两幅版画同名，博物馆能将哪一幅收入插图导览册？解释每一步推理，追踪撤回一条署名记录后结论如何改变。
+
+### 约束满足
+
+**7 个模块** · [English](../../constraint-solving/index.html) · [中文](../../constraint-solving/index_ZH.html)
+
+为手工书工作室的课程排课。追踪约束传播，撤销失败的选择，找出所有惩罚最低的课表。
+
+### 概率推理
+
+**7 个模块** · [English](../../probabilistic-reasoning/index.html) · [中文](../../probabilistic-reasoning/index_ZH.html)
+
+庭院地面湿了，是下雨了还是开过喷淋？建立贝叶斯网络，依据新证据更新概率，判断值得花多少钱查看园丁的记录。
+
+### 信息检索
+
+**7 个模块** · [English](../../information-retrieval/index.html) · [中文](../../information-retrieval/index_ZH.html)
+
+寻找雨中猫头鹰叫声的录音。建立位置索引，比较 BM25 和向量检索，检验融合排名能否帮助听众。
 
 ## 决策与智能体
 

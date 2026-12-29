@@ -1,0 +1,137 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>When does a blank mean no? · Knowledge Representation and Reasoning</title>
+  <meta name="description" content="One ledger is still being transcribed. A second lists every editorial hold for this edition. The same empty lookup should lead to different decisions in the two ledgers.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="knowledge-representation" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Knowledge Representation and Reasoning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 5 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html"><span class="dd-n">1</span>Two prints called Dawn<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which claims follow from the records?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Derive every supported tag<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Which studio connects the print to the north?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html" class="active"><span class="dd-n">5</span>When does a blank mean no?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Check a proof and challenge an explanation<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — audit the museum guide<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Knowledge representation and reasoning reference sheet</a><a href="glossary_EN.html">Knowledge representation and reasoning glossary</a><a href="mistakes_EN.html">Common mistakes in knowledge representation and reasoning</a></div></div><a class="lang-switch" href="module_05_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#scope"><span class="num">1</span><span class="side-t">Two kinds of silence</span></a><a href="#policy"><span class="num">2</span><span class="side-t">A hold changes the action</span></a><a href="#revision"><span class="num">3</span><span class="side-t">Compare three snapshots</span></a><a href="#monotonic"><span class="num">4</span><span class="side-t">What can disappear?</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Knowledge representation and reasoning reference sheet</a><a href="glossary_EN.html">Knowledge representation and reasoning glossary</a><a href="mistakes_EN.html">Common mistakes in knowledge representation and reasoning</a><a href="knowledge-representation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Knowledge Representation and Reasoning · Rules, relations and exceptions</div>
+  <h1 class="module-title"><span class="title-n">Module 5</span>When does a blank mean no?</h1>
+  <p class="module-lead">One ledger is still being transcribed. A second lists every editorial hold for this edition. The same empty lookup should lead to different decisions in the two ledgers.</p><div class="hero-chips"><span class="chip chip-time">50 min</span><span class="chip chip-needs">You need Positive closure and joined records from Modules 3 and 4</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Specify a completeness claim for one predicate and snapshot</li><li>Separate logical eligibility from an editorial action</li><li>Recompute a decision when a new exception arrives</li></ul></section>
+  <div class="content"><span class="section-anchor" id="scope"></span>
+<div class="section-header"><span class="section-num">1</span><h2>Two kinds of silence</h2></div>
+<p>The transcription of studio addresses is unfinished. Under the <strong>open-world assumption</strong>, a missing address leaves room for new information. With our positive facts and rules the least model omits the northern tag for <code>c</code>, while a model adding a northern address for Kite and the resulting tag is possible. The query is unknown. Similarly, a missing photo entry by itself would leave the photo query open.</p>
+<p>The editor certifies the <strong>hold</strong> register for this edition at noon. It lists every print on editorial hold among <code>a</code>, <code>b</code> and <code>c</code>. Treat this one predicate as <strong>closed</strong> for those IDs at that time. If the register contains only <code>b</code>, we can use “no hold on <code>a</code>” and “no hold on <code>c</code>” for the noon decision. Nothing follows about a fourth print, tomorrow’s list or the completeness of studio addresses.</p>
+<p>A finite list of objects and a complete list of facts are different commitments. Knowing the three prints lets us enumerate every possible hold. Knowing the register is complete lets us determine which of those holds are false. The <a href="https://www.w3.org/TR/owl2-primer/" target="_blank" rel="noopener">W3C OWL 2 Primer</a> discusses open-world reasoning for ontologies. Our small program specifies its own scope and names.</p>
+<span class="section-anchor" id="policy"></span>
+<div class="section-header"><span class="section-num">2</span><h2>A hold changes the action</h2></div>
+<p>Revisit the <a href="module_04_EN.html#schema">joined credits</a>. All three prints have photos. The studios of <code>a</code> establish its northern link. The curator selects <code>b</code> as a special feature. Applying both eligibility rules gives the supported set <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false">{</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">E_t=\{a,b\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">}</span></span></span></span> at noon. No rule removes a print’s eligibility when a hold arrives. The editor first computes that set and then consults the register to decide which entries to send for layout.</p>
+<p>For a complete hold set <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">H_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> on this scope, the layout queue is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>t</mi></msub><mo>=</mo><msub><mi>E</mi><mi>t</mi></msub><mo>∖</mo><msub><mi>H</mi><mi>t</mi></msub><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">Q_t=E_t\setminus H_t\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A hold is an <strong>exception</strong> to the usual action of queuing an eligible item. With an incomplete register, a recorded hold still blocks the print. If eligibility is established but no hold is recorded, ask for verification before sending the entry. An unproved eligibility claim stays open for research.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>First condition that applies</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A hold is recorded</td>
+<td><code>held</code></td>
+</tr>
+<tr>
+<td>Eligibility lacks support</td>
+<td><code>research</code></td>
+</tr>
+<tr>
+<td>The register lacks a completeness guarantee</td>
+<td><code>verify</code></td>
+</tr>
+<tr>
+<td>None of the preceding conditions applies</td>
+<td><code>queue</code></td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="revision"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Compare three snapshots</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Keep the evidence fixed and vary the register</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="scope = set('abc')
+north, photo, feature = {'a'}, set('abc'), {'b'}
+eligible = (north &amp; photo) | feature
+
+def action(x, holds, complete):
+    if x not in scope or not holds &lt;= scope:
+        raise ValueError('outside snapshot')
+    if x in holds:
+        return 'held'
+    if x not in eligible:
+        return 'research'
+    return 'queue' if complete else 'verify'
+
+for version,holds,complete in [('noon', {'b'}, True),
+                               ('draft', {'b'}, False),
+                               ('update', {'a','b'}, True)]:
+    results = {x:action(x,holds,complete) for x in sorted(scope)}
+    print(version, results)
+    queued = {x for x in results if results[x] == 'queue'}
+    assert queued == (eligible - holds if complete else set())
+assert eligible == {'a','b'}">Copy</button></div><pre class="pycode-body"><code>scope = <span class="py-bi">set</span>(<span class="py-str">'abc'</span>)
+north, photo, feature = {<span class="py-str">'a'</span>}, <span class="py-bi">set</span>(<span class="py-str">'abc'</span>), {<span class="py-str">'b'</span>}
+eligible = (north &amp; photo) | feature
+
+<span class="py-kw">def</span> <span class="py-def">action</span>(x, holds, complete):
+    <span class="py-kw">if</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> scope <span class="py-kw">or</span> <span class="py-kw">not</span> holds &lt;= scope:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">'outside snapshot'</span>)
+    <span class="py-kw">if</span> x <span class="py-kw">in</span> holds:
+        <span class="py-kw">return</span> <span class="py-str">'held'</span>
+    <span class="py-kw">if</span> x <span class="py-kw">not</span> <span class="py-kw">in</span> eligible:
+        <span class="py-kw">return</span> <span class="py-str">'research'</span>
+    <span class="py-kw">return</span> <span class="py-str">'queue'</span> <span class="py-kw">if</span> complete <span class="py-kw">else</span> <span class="py-str">'verify'</span>
+
+<span class="py-kw">for</span> version,holds,complete <span class="py-kw">in</span> [(<span class="py-str">'noon'</span>, {<span class="py-str">'b'</span>}, <span class="py-kw">True</span>),
+                               (<span class="py-str">'draft'</span>, {<span class="py-str">'b'</span>}, <span class="py-kw">False</span>),
+                               (<span class="py-str">'update'</span>, {<span class="py-str">'a'</span>,<span class="py-str">'b'</span>}, <span class="py-kw">True</span>)]:
+    results = {x:<span class="py-fn">action</span>(x,holds,complete) <span class="py-kw">for</span> x <span class="py-kw">in</span> <span class="py-bi">sorted</span>(scope)}
+    <span class="py-bi">print</span>(version, results)
+    queued = {x <span class="py-kw">for</span> x <span class="py-kw">in</span> results <span class="py-kw">if</span> results[x] == <span class="py-str">'queue'</span>}
+    <span class="py-kw">assert</span> queued == (eligible - holds <span class="py-kw">if</span> complete <span class="py-kw">else</span> <span class="py-bi">set</span>())
+<span class="py-kw">assert</span> eligible == {<span class="py-str">'a'</span>,<span class="py-str">'b'</span>}</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>noon {'a': 'queue', 'b': 'held', 'c': 'research'}
+draft {'a': 'verify', 'b': 'held', 'c': 'research'}
+update {'a': 'held', 'b': 'held', 'c': 'research'}</code></pre></div>
+<p>The draft is a later export whose coverage is uncertain. Its rows happen to match noon. The same absence now sends <code>a</code> for verification. The complete update then puts <code>a</code> on hold. In all three snapshots <code>b</code> remains eligible and held, and the museum still lacks a proof of eligibility for <code>c</code>.</p>
+</div>
+<span class="section-anchor" id="monotonic"></span>
+<div class="section-header"><span class="section-num">4</span><h2>What can disappear?</h2></div>
+<p>Positive deduction is <strong>monotonic</strong>. If <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>⊆</mo><msup><mi>F</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">F\subseteq F&#x27;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span> and the positive rules stay fixed, every derivation from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> can be replayed from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo lspace="0em" rspace="0em"><mtext>.</mtext></mo></mrow><annotation encoding="application/x-tex">F&#x27;\mathclose{\text{.}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord">.</span></span></span></span></span></span> A policy using absence as a default is <strong>nonmonotonic</strong> in the supplied rows. Adding an exception can remove a queue entry. With a certified register, replace the old snapshot and its completeness claim together. Appending a hold while retaining an explicit denial for the same print and instant would create a conflict.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">Exercise 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Which entries go to layout?</span></div>
+<p>The noon register is complete. The editor removes the hold on <code>b</code> and certifies the resulting empty register. What is queued now?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Both <code>a</code> and <code>b</code> have support and neither is held. The absence of a hold on <code>c</code> still cannot establish eligibility.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">Exercise 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Change one predicate</span></div>
+<p>The noon holds stay fixed. A new record locates Kite in the north. What changes for <code>c</code>?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>The Kite credit now establishes a northern link. Together with the photo it establishes eligibility. The complete register excludes a hold, so <code>c</code> moves from research to the queue with <code>a</code>.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">Exercise 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Shrink the certified scope</span></div>
+<p>Suppose all three prints have eligibility proofs. A register containing <code>b</code> is certified complete only for <code>a</code> and <code>b</code>. Give the three actions and explain why a single Boolean for the whole register would lose information.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Queue <code>a</code>, hold <code>b</code> and verify <code>c</code>. A global true flag would release <code>c</code> without evidence of coverage. A global false flag would send <code>a</code> for redundant verification. Check membership in a certified scope for each print.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which fact supports using absence as a negative here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The archive uses a dictionary.</button></li><li><button type="button" class="quiz-opt" data-i="1">The number of prints is small.</button></li><li><button type="button" class="quiz-opt" data-i="2">The editor certified this predicate, scope and snapshot.</button></li></ol><div class="quiz-expl" hidden>The claim concerns the coverage of one relation at a particular time.</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>Which combination is possible under the policy?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Queued and held in the same snapshot</button></li><li><button type="button" class="quiz-opt" data-i="1">Eligible and held</button></li><li><button type="button" class="quiz-opt" data-i="2">Queued without eligibility support</button></li></ol><div class="quiz-expl" hidden>A hold changes the action while the positive eligibility proof can survive.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Why compute eligibility before the exception test?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">It preserves the independent justification for a blocked print.</button></li><li><button type="button" class="quiz-opt" data-i="1">It makes every missing address false.</button></li><li><button type="button" class="quiz-opt" data-i="2">It makes future queues monotonic.</button></li></ol><div class="quiz-expl" hidden>An editor can explain the qualifying evidence and the reason for the hold separately.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_EN.html"><span class="mnav-label">Previous</span><span class="mnav-title">Which studio connects the print to the north?</span></a>
+  <a class="mnav next" href="module_06_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Check a proof and challenge an explanation</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -19,6 +19,10 @@ COURSES = (
     ("tabular-learning", "Supervised Learning for Tabular Data", "表格数据的监督学习", 7),
     ("unsupervised-learning", "Unsupervised Learning", "无监督学习", 7),
     ("model-evaluation", "Evaluating Machine Learning Models", "机器学习模型评估", 7),
+    ("knowledge-representation", "Knowledge Representation and Reasoning", "知识表示与推理", 7),
+    ("constraint-solving", "Constraint Satisfaction", "约束满足", 7),
+    ("probabilistic-reasoning", "Probabilistic Reasoning", "概率推理", 7),
+    ("information-retrieval", "Information Retrieval", "信息检索", 7),
     ("ai-search", "Search and Planning", "搜索与规划", 7),
     ("rl", "Reinforcement Learning", "强化学习", 12),
     ("agent", "AI Agents", "构建 AI 智能体", 15),
@@ -27,7 +31,11 @@ COURSES = (
     ("ai-systems", "Systems for AI", "AI 系统", 8),
     ("triton", "GPU Kernels with Triton", "用 Triton 编写 GPU kernel", 12),
 )
-CORE = ("tabular-learning", "unsupervised-learning", "model-evaluation", "ai-search")
+CORE = (
+    "tabular-learning", "unsupervised-learning", "model-evaluation",
+    "knowledge-representation", "constraint-solving", "probabilistic-reasoning",
+    "information-retrieval", "ai-search",
+)
 LEGACY = {key: n for key, _, _, n in COURSES if key not in CORE}
 
 

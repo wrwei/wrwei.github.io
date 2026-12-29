@@ -1,0 +1,149 @@
+<!doctype html>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Two prints called Dawn · Knowledge Representation and Reasoning</title>
+  <meta name="description" content="A curator asks who made Dawn. The museum has two prints with that title. One credits two studios. Can your catalogue preserve all three attributions?">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="knowledge-representation" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index.html">Knowledge Representation and Reasoning</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">Module 1 of 7</button>
+  <div class="dropdown-menu"><a href="module_01_EN.html" class="active"><span class="dd-n">1</span>Two prints called Dawn<span class="dd-done" data-lesson="1"></span></a><a href="module_02_EN.html"><span class="dd-n">2</span>Which claims follow from the records?<span class="dd-done" data-lesson="2"></span></a><a href="module_03_EN.html"><span class="dd-n">3</span>Derive every supported tag<span class="dd-done" data-lesson="3"></span></a><a href="module_04_EN.html"><span class="dd-n">4</span>Which studio connects the print to the north?<span class="dd-done" data-lesson="4"></span></a><a href="module_05_EN.html"><span class="dd-n">5</span>When does a blank mean no?<span class="dd-done" data-lesson="5"></span></a><a href="module_06_EN.html"><span class="dd-n">6</span>Check a proof and challenge an explanation<span class="dd-done" data-lesson="6"></span></a><a href="module_07_EN.html"><span class="dd-n">7</span>Project — audit the museum guide<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_EN.html">Knowledge representation and reasoning reference sheet</a><a href="glossary_EN.html">Knowledge representation and reasoning glossary</a><a href="mistakes_EN.html">Common mistakes in knowledge representation and reasoning</a></div></div><a class="lang-switch" href="module_01_ZH.html" hreflang="zh-CN">中文</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">On this page</div><nav><a href="#objects"><span class="num">1</span><span class="side-t">What gets an identifier?</span></a><a href="#atoms"><span class="num">2</span><span class="side-t">Claims the catalogue can express</span></a><a href="#sources"><span class="num">3</span><span class="side-t">Count claims and slips separately</span></a><a href="#boundary"><span class="num">4</span><span class="side-t">A precise negative answer</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">Exercises</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">Check yourself</span></a></nav>
+  <div class="sidebar-label">Reference</div><div class="side-links"><a href="formulas_EN.html">Knowledge representation and reasoning reference sheet</a><a href="glossary_EN.html">Knowledge representation and reasoning glossary</a><a href="mistakes_EN.html">Common mistakes in knowledge representation and reasoning</a><a href="knowledge-representation-code.zip">Python examples (ZIP)</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">Knowledge Representation and Reasoning · Facts, queries and possible worlds</div>
+  <h1 class="module-title"><span class="title-n">Module 1</span>Two prints called Dawn</h1>
+  <p class="module-lead">A curator asks who made Dawn. The museum has two prints with that title. One credits two studios. Can your catalogue preserve all three attributions?</p><div class="hero-chips"><span class="chip chip-time">40 min</span><span class="chip chip-needs">You need Python tuples, sets and loops</span></div></div><section class="goals"><h2 class="goals-h">In this module you will</h2><ul><li>Choose identifiers and define predicate arguments</li><li>Distinguish a recorded fact from a query with a variable</li><li>Preserve the sources of a fact when removing duplicates</li></ul></section>
+  <div class="content"><span class="section-anchor" id="objects"></span>
+<div class="section-header"><span class="section-num">1</span><h2>What gets an identifier?</h2></div>
+<p>At the fictional River Gate Print Museum a volunteer starts a dictionary keyed by title. After entering the second Dawn they can no longer retrieve the first. Before choosing a data structure, decide what the curator wants to ask. A guide entry describes one physical print. Give each print a stable identifier and treat the title as a property that several prints can share.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Print ID</th>
+<th>Title</th>
+<th>Credited studios</th>
+<th>Source slips</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a</code></td>
+<td>Dawn</td>
+<td><code>reed</code> and <code>lark</code></td>
+<td>1 and 2 for Reed, 3 for Lark</td>
+</tr>
+<tr>
+<td><code>b</code></td>
+<td>Dawn</td>
+<td><code>heron</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>Ferry</td>
+<td><code>kite</code></td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>In this course different IDs within one type denote different objects. We also keep the list of objects fixed within a snapshot, a copy of the records at a particular time. These are explicit modelling choices. When two archives use different IDs for the same print, reconcile their identities before combining the records. An unknown credit can still connect two known objects.</p>
+<span class="section-anchor" id="atoms"></span>
+<div class="section-header"><span class="section-num">2</span><h2>Claims the catalogue can express</h2></div>
+<p>A <strong>predicate</strong> names a property or relation with an ordered list of arguments. Define <code>made(x,s)</code> to mean that studio <code>s</code> is credited on print <code>x</code>. This says nothing about the printer’s address or the present owner. The predicate has <strong>arity</strong> two because it has two argument places. A property such as <code>photo(x)</code>, meaning the museum has a photograph of the print, has arity one.</p>
+<p>Filling both places with names gives a <strong>ground atom</strong> such as <code>made(a,reed)</code>. Asserting it adds a fact to the knowledge base. Asking whether it is recorded leaves the facts untouched. Asking <code>made(a,s)</code> with <code>s</code> a variable requests the substitutions that match. Here the answers are <code>reed</code> and <code>lark</code>. Compare this with <code>made(x,reed)</code>, where the answer is a print.</p>
+<span class="section-anchor" id="sources"></span>
+<div class="section-header"><span class="section-num">3</span><h2>Count claims and slips separately</h2></div>
+<div class="box box-compute"><div class="box-label">Compute it<span class="box-title">Look up one print and retract one slip</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from collections import defaultdict
+
+title = {'a': 'Dawn', 'b': 'Dawn', 'c': 'Ferry'}
+slips = [(1,'a','reed'), (2,'a','reed'), (3,'a','lark'),
+         (4,'b','heron'), (5,'c','kite')]
+
+def catalogue(records):
+    sources = defaultdict(set)
+    for number, x, s in records:
+        sources[x,s].add(number)
+    return dict(sources)
+
+def credits(facts, item):
+    return sorted(s for x,s in facts if x == item)
+
+facts = catalogue(slips)
+print(len(slips), len(facts))
+for item in sorted(title):
+    if title[item] == 'Dawn':
+        print(item, credits(facts, item))
+
+after = catalogue(slips[1:])
+print(sorted(after['a','reed']))
+assert set(facts) == set(after)
+assert credits(catalogue(slips[2:]), 'a') == ['lark']">Copy</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> collections <span class="py-kw">import</span> defaultdict
+
+title = {<span class="py-str">'a'</span>: <span class="py-str">'Dawn'</span>, <span class="py-str">'b'</span>: <span class="py-str">'Dawn'</span>, <span class="py-str">'c'</span>: <span class="py-str">'Ferry'</span>}
+slips = [(<span class="py-num">1</span>,<span class="py-str">'a'</span>,<span class="py-str">'reed'</span>), (<span class="py-num">2</span>,<span class="py-str">'a'</span>,<span class="py-str">'reed'</span>), (<span class="py-num">3</span>,<span class="py-str">'a'</span>,<span class="py-str">'lark'</span>),
+         (<span class="py-num">4</span>,<span class="py-str">'b'</span>,<span class="py-str">'heron'</span>), (<span class="py-num">5</span>,<span class="py-str">'c'</span>,<span class="py-str">'kite'</span>)]
+
+<span class="py-kw">def</span> <span class="py-def">catalogue</span>(records):
+    sources = <span class="py-fn">defaultdict</span>(set)
+    <span class="py-kw">for</span> number, x, s <span class="py-kw">in</span> records:
+        sources[x,s].<span class="py-fn">add</span>(number)
+    <span class="py-kw">return</span> <span class="py-bi">dict</span>(sources)
+
+<span class="py-kw">def</span> <span class="py-def">credits</span>(facts, item):
+    <span class="py-kw">return</span> <span class="py-bi">sorted</span>(s <span class="py-kw">for</span> x,s <span class="py-kw">in</span> facts <span class="py-kw">if</span> x == item)
+
+facts = <span class="py-fn">catalogue</span>(slips)
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(slips), <span class="py-bi">len</span>(facts))
+<span class="py-kw">for</span> item <span class="py-kw">in</span> <span class="py-bi">sorted</span>(title):
+    <span class="py-kw">if</span> title[item] == <span class="py-str">'Dawn'</span>:
+        <span class="py-bi">print</span>(item, <span class="py-fn">credits</span>(facts, item))
+
+after = <span class="py-fn">catalogue</span>(slips[<span class="py-num">1</span>:])
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(after[<span class="py-str">'a'</span>,<span class="py-str">'reed'</span>]))
+<span class="py-kw">assert</span> <span class="py-bi">set</span>(facts) == <span class="py-bi">set</span>(after)
+<span class="py-kw">assert</span> <span class="py-fn">credits</span>(<span class="py-fn">catalogue</span>(slips[<span class="py-num">2</span>:]), <span class="py-str">'a'</span>) == [<span class="py-str">'lark'</span>]</code></pre></div>
+<div class="pyout"><div class="pyout-bar">Output</div><pre class="pyout-body"><code>5 4
+a ['lark', 'reed']
+b ['heron']
+[2]</code></pre></div>
+<p>A dictionary key is one ordered pair. Its value is a set of supporting slip numbers. Five slips give four facts. Removing slip 1 changes the evidence for Reed but leaves the fact in place. Removing both Reed slips changes the answers. The code rebuilds from the surviving records so an empty set of sources never masquerades as a fact.</p>
+</div>
+<span class="section-anchor" id="boundary"></span>
+<div class="section-header"><span class="section-num">4</span><h2>A precise negative answer</h2></div>
+<p>Is <code>made(c,reed)</code> in this snapshot? No. Can the catalogue establish that Reed had no credit on Ferry? That depends on whether the record of credits is complete. Unless a lesson says otherwise, allow unrecorded credits. In <a href="module_02_EN.html#worlds">Module 2</a> we will describe two possible worlds that agree on every recorded fact and disagree on a query.</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>Exercises</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">Exercise 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">Ask in the other direction</span></div>
+<p>How many distinct prints and how many slips answer <code>made(x,reed)</code>?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Only <code>a</code> matches. Both slips 1 and 2 support it, so the counts are one and two.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">Exercise 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">Withdraw without overdeleting</span></div>
+<p>Remove slips 1 and 3. Which credits remain for <code>a</code> and how many distinct facts remain overall?</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Slip 2 still supports <code>reed</code>. The Lark credit loses its last source. With the two unchanged facts for the other prints, three facts remain.</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">Exercise 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">Design a collision test</span></div>
+<p>A report keeps only pairs of title and studio. Exhibit two different attributions that would give exactly the same report for the two copies of Dawn.</p>
+<details class="solution"><summary>Show solution<span class="chk" title="The course test script verified a calculation in this box">&#10003; Checked</span></summary><div class="details-body">
+<p>Move the Lark credit from <code>a</code> to <code>b</code>, keeping Reed and Heron where they are. The three title and studio pairs survive unchanged, yet a visitor looking at <code>a</code> would get a different answer. Keep the print ID through the lookup.</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>Check yourself</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>Which choice uniquely identifies a print here?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The title</button></li><li><button type="button" class="quiz-opt" data-i="1">The print ID</button></li><li><button type="button" class="quiz-opt" data-i="2">The number of credited studios</button></li></ol><div class="quiz-expl" hidden>Two prints share a title and two have one credited studio each.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>What is the arity of <code>made</code>?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">2</button></li><li><button type="button" class="quiz-opt" data-i="1">4</button></li><li><button type="button" class="quiz-opt" data-i="2">5</button></li></ol><div class="quiz-expl" hidden>Count argument positions, even when the number of facts changes.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>What does an empty lookup establish immediately?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The print has no studio credit.</button></li><li><button type="button" class="quiz-opt" data-i="1">The curator has checked every slip in existence.</button></li><li><button type="button" class="quiz-opt" data-i="2">No stored fact matches.</button></li></ol><div class="quiz-expl" hidden>A stronger conclusion needs evidence of completeness or a separate negative statement.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">Finished this module?</div><button type="button" class="done-btn" data-yes="Done" data-no="Mark as done" data-undo="Mark as not done">Mark as done</button><div class="done-progress" data-label="{d} of {n} modules done"></div></section><nav class="module-nav"><a class="mnav prev" href="index.html"><span class="mnav-label">All modules</span><span class="mnav-title">Knowledge Representation and Reasoning</span></a>
+  <a class="mnav next" href="module_02_EN.html"><span class="mnav-label">Next</span><span class="mnav-title">Which claims follow from the records?</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">Tutorials</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

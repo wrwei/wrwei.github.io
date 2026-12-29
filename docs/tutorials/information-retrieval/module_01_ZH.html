@@ -1,0 +1,140 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>检索应该返回什么？ · 信息检索</title>
+  <meta name="description" content="听众在声音档案库中输入两个词。有一条录音的描述两个词都有，录音里却没有猫头鹰叫声。另一条更合适的录音，描述里两个词都没有。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="information-retrieval" data-lessons="7" data-lesson="1">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">信息检索</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 1 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html" class="active"><span class="dd-n">1</span>检索应该返回什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>建立保留位置的索引<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>为什么排第一的是屋顶？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>用 BM25 控制重复词的影响<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>按语义检索并融合列表<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>衡量听众能找到什么<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目——档案库该换系统吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="module_01_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#need"><span class="num">1</span><span class="side-t">先写试听判据</span></a><a href="#tokens"><span class="num">2</span><span class="side-t">怎样才算同一个词？</span></a><a href="#diagnose"><span class="num">3</span><span class="side-t">改一处，预测错误</span></a><a href="#exercises"><span class="num">4</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">5</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="information-retrieval-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">信息检索 · 文档与精确匹配</div>
+  <h1 class="module-title"><span class="title-n">模块 1</span>检索应该返回什么？</h1>
+  <p class="module-lead">听众在声音档案库中输入两个词。有一条录音的描述两个词都有，录音里却没有猫头鹰叫声。另一条更合适的录音，描述里两个词都没有。</p><div class="hero-chips"><span class="chip chip-time">35 分钟</span><span class="chip chip-needs">开始之前 分数与 Python 集合</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>区分信息需求、查询和相关性判断</li><li>对文档和查询应用同一套文本处理规则</li><li>找出一次误检与一次漏检的原因</li></ul></section>
+  <div class="content"><span class="section-anchor" id="need"></span>
+<div class="section-header"><span class="section-num">1</span><h2>先写试听判据</h2></div>
+<p>电台制作人想找一段<strong>下雨时或雨刚停时能听到猫头鹰叫的录音</strong>，毛毛雨也算。她输入的查询是 <code>rain owl</code>。她想播放录音，所以每条结果应指向一段录音。对于两小时的录音带，也可以返回一个时间段。这会改变要评判的单位，也会改变如何界定重复结果。</p>
+<p>下面是虚构馆藏的全部六段录音。检索程序只能看到编号与英文描述。最后一列是独立试听小组的判断。凭这些判断可以核查检索规则，评判结果本身不作为检索输入。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>建索引的描述</th>
+<th>试听判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>owl calls after rain</code></td>
+<td>相关，阵雨刚停就有叫声，录音里听不到雨声</td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>rain rain rain on roof</code></td>
+<td>不相关，只有雨打屋顶声</td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>owl call in rain</code></td>
+<td>相关，两种声音都能听到</td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>barn owl field guide</code></td>
+<td>不相关，只有解说</td>
+</tr>
+<tr>
+<td>E</td>
+<td><code>rain owl recorder test</code></td>
+<td>不相关，是技师念出了这几个词</td>
+</tr>
+<tr>
+<td>F</td>
+<td><code>tawny hoot in drizzle</code></td>
+<td>相关，毛毛雨中有灰林鸮叫声</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="tokens"></span>
+<div class="section-header"><span class="section-num">2</span><h2>怎样才算同一个词？</h2></div>
+<p>对于这套受控词汇，先折叠大小写，再取由 a 到 z 字母组成的每个最长连续片段。查询 <code>Rain, OWL!</code> 会产生相同的两个词项。暂时将 <code>call</code> 与 <code>calls</code> 分开。切分、大小写折叠和词形归并都会改变索引保留的区别。<a href="https://www.cambridge.org/highereducation/books/introduction-to-information-retrieval/669D108D20F556C5C30957D63B5AB65C" target="_blank" rel="noopener">《信息检索导论》</a>第 2 章讨论了这些选择。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">要求命中全部查询词</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="import re
+
+docs = dict(A=&quot;owl calls after rain&quot;, B=&quot;rain rain rain on roof&quot;,
+            C=&quot;owl call in rain&quot;, D=&quot;barn owl field guide&quot;,
+            E=&quot;rain owl recorder test&quot;, F=&quot;tawny hoot in drizzle&quot;)
+
+def terms(s):
+    return re.findall(&quot;[a-z]+&quot;, s.casefold())
+
+q = set(terms(&quot;Rain, OWL!&quot;))
+if not q:
+    raise ValueError(&quot;Empty query after analysis&quot;)
+found = {i for i, s in docs.items() if q &lt;= set(terms(s))}
+relevant = set(&quot;ACF&quot;)
+print(sorted(found), sorted(found - relevant), sorted(relevant - found))
+print(len(found &amp; relevant), len(found), len(relevant))
+assert found == set(&quot;ACE&quot;)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">import</span> re
+
+docs = <span class="py-bi">dict</span>(A=<span class="py-str">&quot;owl calls after rain&quot;</span>, B=<span class="py-str">&quot;rain rain rain on roof&quot;</span>,
+            C=<span class="py-str">&quot;owl call in rain&quot;</span>, D=<span class="py-str">&quot;barn owl field guide&quot;</span>,
+            E=<span class="py-str">&quot;rain owl recorder test&quot;</span>, F=<span class="py-str">&quot;tawny hoot in drizzle&quot;</span>)
+
+<span class="py-kw">def</span> <span class="py-def">terms</span>(s):
+    <span class="py-kw">return</span> re.<span class="py-fn">findall</span>(<span class="py-str">&quot;[a-z]+&quot;</span>, s.<span class="py-fn">casefold</span>())
+
+q = <span class="py-bi">set</span>(<span class="py-fn">terms</span>(<span class="py-str">&quot;Rain, OWL!&quot;</span>))
+<span class="py-kw">if</span> <span class="py-kw">not</span> q:
+    <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;Empty query after analysis&quot;</span>)
+found = {i <span class="py-kw">for</span> i, s <span class="py-kw">in</span> docs.<span class="py-fn">items</span>() <span class="py-kw">if</span> q &lt;= <span class="py-bi">set</span>(<span class="py-fn">terms</span>(s))}
+relevant = <span class="py-bi">set</span>(<span class="py-str">&quot;ACF&quot;</span>)
+<span class="py-bi">print</span>(<span class="py-bi">sorted</span>(found), <span class="py-bi">sorted</span>(found - relevant), <span class="py-bi">sorted</span>(relevant - found))
+<span class="py-bi">print</span>(<span class="py-bi">len</span>(found &amp; relevant), <span class="py-bi">len</span>(found), <span class="py-bi">len</span>(relevant))
+<span class="py-kw">assert</span> found == <span class="py-bi">set</span>(<span class="py-str">&quot;ACE&quot;</span>)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>['A', 'C', 'E'] ['E'] ['F']
+2 3 3</code></pre></div>
+<p>第一行依次列出结果、误检和漏检。第二行依次统计命中的相关录音、返回的录音和全部相关录音。<strong>查准率</strong>用第一个数除以第二个数，<strong>查全率</strong>用第一个数除以第三个数，这里都是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2/3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>集合舍弃了顺序与重复次数。B 重复一个词，在这条规则下没有额外优势。</p>
+</div>
+<span class="section-anchor" id="diagnose"></span>
+<div class="section-header"><span class="section-num">3</span><h2>改一处，预测错误</h2></div>
+<p>改成<strong>任一词</strong>命中即可，就会增加 B 和 D。查准率降到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>5</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2/5\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/5</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>F 对两个概念都用了不同的词，所以查全率仍是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">2/3\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>只给这五条候选录音重新排序，无论如何也无法把 F 排在第一位。模块 5 会再讨论这个限制。</p>
+<p>试试查询“雨中鸮鸣”。演示用的分析器会丢弃每个字符。空集是任何集合的子集，所以要在判断包含关系前检出空结果。中文馆藏需要另一种分析器，例如提取相邻且可重叠的双字片段。若想用中文检索英文描述，还得建立两种语言之间的对应关系。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">4</span><h2>练习</h2></div>
+<div class="exercise" id="ex-1-1"><div class="ex-label"><span class="ex-num">练习 1.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">数词项</span></div>
+<p>B 贡献多少个词次和多少个不同的词？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>五个词次，三个不同的词。前三个词次在集合中合为一个元素。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-2"><div class="ex-label"><span class="ex-num">练习 1.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">换一个需求</span></div>
+<p>制作人现在要找有人念出查询原词的录音。E 应沿用原标签吗？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>E 对新需求是正例。原判断随原任务保留，按新任务重新评判每段录音。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-1-3"><div class="ex-label"><span class="ex-num">练习 1.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">找回漏检录音</span></div>
+<p>要求 <code>rain</code> 和 <code>drizzle</code> 中至少出现一个，同时 <code>owl</code> 和 <code>hoot</code> 中至少出现一个。结果有何变化？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>F 加入 A、C、E。查准率变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">3/4\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/4</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>查全率达到一。汽车喇叭声也可能用 hoot 描述，采用这种扩展前还需测试更多查询。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">5</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>这里评判什么对象？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">一个孤立的词</button></li><li><button type="button" class="quiz-opt" data-i="1">一段录音对某个需求的相关性</button></li><li><button type="button" class="quiz-opt" data-i="2">分析器的运行时间</button></li></ol><div class="quiz-expl" hidden>听众根据任务要求核查整段录音。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">2</span><div>任意一词命中即可时，仍漏掉哪段相关录音？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">F</button></li><li><button type="button" class="quiz-opt" data-i="1">C</button></li><li><button type="button" class="quiz-opt" data-i="2">A</button></li></ol><div class="quiz-expl" hidden>它的描述里两个词都没有。</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">3</span><div>对评判完整且有相关项的集合，高查全率保证什么？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">大部分返回项有用。</button></li><li><button type="button" class="quiz-opt" data-i="1">第一项相关。</button></li><li><button type="button" class="quiz-opt" data-i="2">大部分相关项被返回。</button></li></ol><div class="quiz-expl" hidden>分母包含所有相关项。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="1"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">信息检索</span></a>
+  <a class="mnav next" href="module_02_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">建立保留位置的索引</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

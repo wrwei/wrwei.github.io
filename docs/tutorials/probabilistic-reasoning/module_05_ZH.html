@@ -1,0 +1,165 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>模拟清晨的情形，保留证据信息 · 概率推理</title>
+  <meta name="description" content="假设集市模型不断扩大，中间表终于放不进内存了。趁原来的小网络还能算出精确答案，先用它检验两种抽样方法。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="probabilistic-reasoning" data-lessons="7" data-lesson="5">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">概率推理</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">模块 5 / 7</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>一把撑开的伞能告诉我们什么？<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>两份报告何时可以相乘？<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>地面湿了，两个独立事件为何有了联系？<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>逐个消去隐藏变量<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html" class="active"><span class="dd-n">5</span>模拟清晨的情形，保留证据信息<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>根据连续的入口报告做滤波<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>项目：值得查喷淋记录吗？<span class="dd-done" data-lesson="7"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">概率推理速查表</a><a href="glossary_ZH.html">概率推理术语表</a><a href="mistakes_ZH.html">概率推理中的常见错误</a></div></div><a class="lang-switch" href="module_05_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#target"><span class="num">1</span><span class="side-t">统计符合条件的模拟次数</span></a><a href="#weights"><span class="num">2</span><span class="side-t">给每对父节点取值赋权</span></a><a href="#rare"><span class="num">3</span><span class="side-t">让记录更稀少，保持答案不变</span></a><a href="#diagnosis"><span class="num">4</span><span class="side-t">检查权重集中程度</span></a><a href="#exercises"><span class="num">5</span><span class="side-t">练习</span></a><a href="#quiz"><span class="num">6</span><span class="side-t">自测</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">概率推理速查表</a><a href="glossary_ZH.html">概率推理术语表</a><a href="mistakes_ZH.html">概率推理中的常见错误</a><a href="probabilistic-reasoning-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">概率推理 · 精确推理与近似推理</div>
+  <h1 class="module-title"><span class="title-n">模块 5</span>模拟清晨的情形，保留证据信息</h1>
+  <p class="module-lead">假设集市模型不断扩大，中间表终于放不进内存了。趁原来的小网络还能算出精确答案，先用它检验两种抽样方法。</p><div class="hero-chips"><span class="chip chip-time">65 分钟</span><span class="chip chip-needs">开始之前 模块 4 的精确下雨后验与 Python 循环</span></div></div><section class="goals"><h2 class="goals-h">在本模块中，你将</h2><ul><li>从贝叶斯网络生成相互独立的样本</li><li>实现拒绝采样和似然加权</li><li>分别诊断证据稀少和权重集中的问题</li></ul></section>
+  <div class="content"><span class="section-anchor" id="target"></span>
+<div class="section-header"><span class="section-num">1</span><h2>统计符合条件的模拟次数</h2></div>
+<p>已知有人撑伞且石板湿，<a href="module_04_ZH.html">模块 4</a>给出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>r</mi><mo>∣</mo><mi>u</mi><mo separator="true">,</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mn>134</mn><mi mathvariant="normal">/</mi><mn>149</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">P(r\mid u,w)=134/149\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">u</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">134/149</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>先把这个答案盖住，写完程序再核对。模拟一次清晨，先访问父节点，再访问子节点。独立抽取下雨和喷淋状态，按对应的天气行抽取撑伞报告，再按两个父节点的取值抽取地面干湿。麦克风没有已观测的后代，与本次查询无关，可以省略。</p>
+<p><strong>拒绝采样</strong>只保留两项观测都吻合的样本，再计算其中下雨的比例。每次抽取被保留的概率为 0.149。独立尝试 20,000 次，预计能保留 2,980 次。如果一次也没匹配上，估计值便无定义。更大的模型可能有许多种解释，却很难模拟出一整串与观测完全相符的结果。</p>
+<span class="section-anchor" id="weights"></span>
+<div class="section-header"><span class="section-num">2</span><h2>给每对父节点取值赋权</h2></div>
+<p>用<strong>似然加权</strong>时，仍然抽取两个隐藏的根节点，把观测变量固定为实际观测值。给每个样本权重 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>u</mi><mo>∣</mo><mi>R</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>w</mi><mo>∣</mo><mi>R</mi><mo separator="true">,</mo><mi>S</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">L=P(u\mid R)P(w\mid R,S)\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>它就是给定根节点后通过拒绝采样筛选的概率。提议分布已按先验抽取根节点，若在权重中再乘一次先验，就会重复计算。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>下雨</th>
+<th>喷淋</th>
+<th>抽到的概率</th>
+<th>权重</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0.60</td>
+<td>0.005</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0.20</td>
+<td>0.060</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0.15</td>
+<td>0.640</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0.05</td>
+<td>0.760</td>
+</tr>
+</tbody>
+</table></div>
+<p>用下雨样本的权重和除以全部权重和。为什么这能估计所求概率？按先验对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> 取平均，得到所有符合证据的联合概率之和 0.149。对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">RL</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord mathnormal">L</span></span></span></span> 取平均，只计入下雨的部分，得到 0.134。独立抽样时，两个样本均值分别收敛到相应的期望，且分母极限为正。有限次抽样得到的比值仍可能有偏。</p>
+<span class="section-anchor" id="rare"></span>
+<div class="section-header"><span class="section-num">3</span><h2>让记录更稀少，保持答案不变</h2></div>
+<p>一位文员以概率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 独立地给每条记录加标记。现在又已知记录有标记。拒绝采样平均保留的比例为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.149</mn><mi>q</mi><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.149q\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">0.149</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>似然加权时，每个权重都乘上同一个因子 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">q\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>相除时会约掉。实际推理程序可以直接去掉这条无关观测。这里让拒绝采样仍检查它，单独考察匹配标记的代价。</p>
+<div class="box box-compute"><div class="box-label">动手计算<span class="box-title">在同一批抽样上比较两种估计</span></div>
+<div class="pycode"><div class="pycode-bar"><span class="pycode-title">Python</span><button type="button" class="copy-btn" data-copy="from random import Random
+
+gate = [10, 80]
+wet = [[5, 60], [80, 95]]
+
+def compare(n, seed, rate):
+    if n &lt;= 0 or not 0 &lt; rate &lt;= 1:
+        raise ValueError(&quot;Need draws and a possible tag&quot;)
+    draw = Random(seed).random
+    kept = hits = total = rainy = squared = 0
+    for _ in range(n):
+        r, s = draw() &lt; 0.2, draw() &lt; 0.25
+        u, w = draw() &lt; gate[r]/100, draw() &lt; wet[r][s]/100
+        tagged = draw() &lt; rate
+        if u and w and tagged:
+            kept += 1
+            hits += r
+        weight = gate[r]*wet[r][s]
+        total += weight
+        rainy += r*weight
+        squared += weight**2
+    reject = f&quot;{hits/kept:.4f}&quot; if kept else &quot;empty&quot;
+    print(seed, rate, kept, reject, f&quot;{rainy/total:.4f}&quot;,
+          round(total**2/squared))
+
+print(f&quot;{134/149:.4f}&quot;)
+for seed in (14, 27):
+    for rate in (1, 0.01):
+        compare(20000, seed, rate)">复制</button></div><pre class="pycode-body"><code><span class="py-kw">from</span> random <span class="py-kw">import</span> Random
+
+gate = [<span class="py-num">10</span>, <span class="py-num">80</span>]
+wet = [[<span class="py-num">5</span>, <span class="py-num">60</span>], [<span class="py-num">80</span>, <span class="py-num">95</span>]]
+
+<span class="py-kw">def</span> <span class="py-def">compare</span>(n, seed, rate):
+    <span class="py-kw">if</span> n &lt;= <span class="py-num">0</span> <span class="py-kw">or</span> <span class="py-kw">not</span> <span class="py-num">0</span> &lt; rate &lt;= <span class="py-num">1</span>:
+        <span class="py-kw">raise</span> <span class="py-fn">ValueError</span>(<span class="py-str">&quot;Need draws and a possible tag&quot;</span>)
+    draw = <span class="py-fn">Random</span>(seed).random
+    kept = hits = total = rainy = squared = <span class="py-num">0</span>
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> <span class="py-bi">range</span>(n):
+        r, s = <span class="py-fn">draw</span>() &lt; <span class="py-num">0.2</span>, <span class="py-fn">draw</span>() &lt; <span class="py-num">0.25</span>
+        u, w = <span class="py-fn">draw</span>() &lt; gate[r]/<span class="py-num">100</span>, <span class="py-fn">draw</span>() &lt; wet[r][s]/<span class="py-num">100</span>
+        tagged = <span class="py-fn">draw</span>() &lt; rate
+        <span class="py-kw">if</span> u <span class="py-kw">and</span> w <span class="py-kw">and</span> tagged:
+            kept += <span class="py-num">1</span>
+            hits += r
+        weight = gate[r]*wet[r][s]
+        total += weight
+        rainy += r*weight
+        squared += weight**<span class="py-num">2</span>
+    reject = <span class="py-str">f&quot;{hits/kept:.4f}&quot;</span> <span class="py-kw">if</span> kept <span class="py-kw">else</span> <span class="py-str">&quot;empty&quot;</span>
+    <span class="py-bi">print</span>(seed, rate, kept, reject, <span class="py-str">f&quot;{rainy/total:.4f}&quot;</span>,
+          <span class="py-bi">round</span>(total**<span class="py-num">2</span>/squared))
+
+<span class="py-bi">print</span>(<span class="py-str">f&quot;{134/149:.4f}&quot;</span>)
+<span class="py-kw">for</span> seed <span class="py-kw">in</span> (<span class="py-num">14</span>, <span class="py-num">27</span>):
+    <span class="py-kw">for</span> rate <span class="py-kw">in</span> (<span class="py-num">1</span>, <span class="py-num">0.01</span>):
+        <span class="py-fn">compare</span>(<span class="py-num">20000</span>, seed, rate)</code></pre></div>
+<div class="pyout"><div class="pyout-bar">输出</div><pre class="pyout-body"><code>0.8993
+14 1 2987 0.8989 0.8987 4874
+14 0.01 29 0.8966 0.8987 4874
+27 1 2943 0.9093 0.8988 4884
+27 0.01 29 0.9655 0.8988 4884</code></pre></div>
+<p>每行依次是种子、标记率、保留数、拒绝采样估计、加权估计和权重诊断值。用整数百分数会把所有权重放大 10,000 倍，这个倍数同样会约掉。两次稀有标记实验都保留了 29 条记录。一次碰巧接近精确答案，另一次却得到 0.9655。复用种子可以让两种标记率对应同一批抽样。研究波动要换不同种子。</p>
+</div>
+<span class="section-anchor" id="diagnosis"></span>
+<div class="section-header"><span class="section-num">4</span><h2>检查权重集中程度</h2></div>
+<p>最后一列是有效样本量的经验估计 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>L</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mi mathvariant="normal">/</mi><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>L</mi><mi>i</mi><mn>2</mn></msubsup><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">(\sum_i L_i)^2/\sum_i L_i^2\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1138em;vertical-align:-0.2997em;"></span><span class="mopen">(</span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4413em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2587em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>取整后显示。所有权重相等且为正时，它等于抽样次数。一个权重占绝对优势时，它接近一。它不能保证具体查询的误差。即使权重看似均衡，也可能完全漏掉某个重要区域。应检查多次运行的结果，再用小网络做精确核对。其局限可参阅 <a href="https://arxiv.org/abs/1809.04129" target="_blank" rel="noopener">Elvira、Martino 和 Robert 关于有效样本量的论文</a>。</p>
+<span class="section-anchor" id="exercises"></span>
+<div class="section-header"><span class="section-num">5</span><h2>练习</h2></div>
+<div class="exercise" id="ex-5-1"><div class="ex-label"><span class="ex-num">练习 5.1</span><span class="ex-stars" title="1">★</span><span class="ex-title">预计匹配次数</span></div>
+<p>标记率为 1% 时，20,000 次抽样平均能匹配多少次？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>由独立性得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20000</mn><mo stretchy="false">(</mo><mn>0.149</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>0.01</mn><mo stretchy="false">)</mo><mo>=</mo><mn>29.8</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">20000(0.149)(0.01)=29.8\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20000</span><span class="mopen">(</span><span class="mord">0.149</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">0.01</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">29.8</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>期望可以是小数，每次实际得到的次数仍为整数。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-2"><div class="ex-label"><span class="ex-num">练习 5.2</span><span class="ex-stars" title="2">★★</span><span class="ex-title">两个可能的清晨</span></div>
+<p>一次抽到下雨没开喷淋，另一次抽到没下雨开过喷淋。求加权下雨概率估计。</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>权重分别为 0.64 和 0.06。估计值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.64</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>0.64</mn><mo>+</mo><mn>0.06</mn><mo stretchy="false">)</mo><mo>=</mo><mn>32</mn><mi mathvariant="normal">/</mi><mn>35</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">0.64/(0.64+0.06)=32/35\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.64/</span><span class="mopen">(</span><span class="mord">0.64</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.06</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">32/35</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>不加权、各算一次会得到一半。</p>
+</div></details>
+</div>
+<div class="exercise" id="ex-5-3"><div class="ex-label"><span class="ex-num">练习 5.3</span><span class="ex-stars" title="3">★★★</span><span class="ex-title">文员改了规则</span></div>
+<p>假设下雨时加标记的概率变为没下雨时的两倍，给定天气状态后，标记与其余变量独立。两项报告均肯定且有标记时，目标后验是多少？</p>
+<details class="solution"><summary>查看解答<span class="chk" title="课程测试脚本已验证本框中的一项计算">&#10003; 已检验</span></summary><div class="details-body">
+<p>公因子不再代表全部标记似然。把下雨的概率质量相对没下雨的放大两倍，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>268</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>268</mn><mo>+</mo><mn>15</mn><mo stretchy="false">)</mo><mo>=</mo><mn>268</mn><mi mathvariant="normal">/</mi><mn>283</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">268/(268+15)=268/283\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">268/</span><span class="mopen">(</span><span class="mord">268</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">15</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">268/283</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span>去掉标记会改变目标。</p>
+</div></details>
+</div>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header"><span class="section-num">6</span><h2>自测</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">1</span><div>本例用似然加权时抽取哪些变量？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">只有两项已知报告</button></li><li><button type="button" class="quiz-opt" data-i="1">最终的后验概率</button></li><li><button type="button" class="quiz-opt" data-i="2">下雨和喷淋状态</button></li></ol><div class="quiz-expl" hidden>两个隐藏变量都是根节点，观测通过似然进入计算。</div></div>
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">2</span><div>拒绝采样没有留下任何样本，能给出怎样的估计？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">下雨概率为零。</button></li><li><button type="button" class="quiz-opt" data-i="1">比值无定义。</button></li><li><button type="button" class="quiz-opt" data-i="2">下雨概率为一。</button></li></ol><div class="quiz-expl" hidden>分母是保留下来的样本数。</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>四次抽样权重相等且为正，权重诊断值是多少？</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">4</button></li><li><button type="button" class="quiz-opt" data-i="1">1</button></li><li><button type="button" class="quiz-opt" data-i="2">16</button></li></ol><div class="quiz-expl" hidden>约去共同倍数，得到十六除以四。</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">重新作答</button></div></div>
+</div><section class="done-box" data-lesson="5"><div class="done-q">学完这个模块了吗？</div><button type="button" class="done-btn" data-yes="已完成" data-no="标记为已完成" data-undo="标记为未完成">标记为已完成</button><div class="done-progress" data-label="已完成 {d} / {n} 个模块"></div></section><nav class="module-nav"><a class="mnav prev" href="module_04_ZH.html"><span class="mnav-label">上一模块</span><span class="mnav-title">逐个消去隐藏变量</span></a>
+  <a class="mnav next" href="module_06_ZH.html"><span class="mnav-label">下一模块</span><span class="mnav-title">根据连续的入口报告做滤波</span></a></nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>
