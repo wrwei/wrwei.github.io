@@ -148,16 +148,16 @@ $$V = \int_a^b A(x)\,dx = \int_a^b\Big[\int_c^d f(x, y)\,dy\Big]\,dx.$$
 
 $$\int_a^b\int_c^d f(x, y)\,dy\,dx.$$
 
-从内到外进行计算：内层积分，其 $dy$ 和上下限 $c$ 和 $d$ 最接近 $f$，先进行。通过 $y = \text{constant}$ 方向的平面进行切分，得到累次积分 $\int_c^d\int_a^b f(x, y)\,dx\,dy$，其中 $x$ 积分在内层。
+累次积分从内往外算。先对 $y$ 积分，紧靠 $f$ 的 $dy$ 和上下限 $c$、$d$ 属于这一层。如果改用 $y = \text{constant}$ 的平面切片，就得到 $\int_c^d\int_a^b f(x, y)\,dx\,dy$，内层改为对 $x$ 积分。
 
 ::: example 例 19.1 的体积
-找出在 $z = 8 - x^2 - y^2$ 上方、在 $R = [0, 2] \times [0, 2]$ 下方，首先通过 $x = \text{constant}$ 方向的平面进行切分，然后再通过 $y = \text{constant}$ 方向的平面进行切分的体积。
+求曲面 $z = 8 - x^2 - y^2$ 下方、矩形 $R = [0, 2] \times [0, 2]$ 上方的立体体积。分别用 $x = \text{constant}$ 和 $y = \text{constant}$ 的平面切片，各算一次。
 
 **在固定 $x$ 时的切片。** 将 $x$ 视为常数，关于 $y$ 对 $8 - x^2 - y^2$ 的原函数是 $8y - x^2y - \tfrac{y^3}{3}$，因此
 
 $$\begin{aligned} A(x) &= \int_0^2 \big(8 - x^2 - y^2\big)\,dy \\ &= \Big[8y - x^2y - \frac{y^3}{3}\Big]_{y=0}^{y=2} \\ &= 16 - 2x^2 - \frac83 = \frac{40}{3} - 2x^2. \end{aligned}$$
 
-例如，$A(0) = \tfrac{40}{3}$ 是抛物线 $z = 8 - y^2$ 在 $0 \le y \le 2$ 下方的面积，而 $x = 0$ 平面中固体的面。然后
+例如，在 $x = 0$ 的截面上，$A(0) = \tfrac{40}{3}$ 就是 $0 \le y \le 2$ 时抛物线 $z = 8 - y^2$ 下方的面积。于是
 
 $$V = \int_0^2 \Big(\frac{40}{3} - 2x^2\Big)\,dx = \frac{80}{3} - \frac{16}{3} = \frac{64}{3}.$$
 
@@ -600,7 +600,7 @@ same(integrate(Rational(8, 3)*cos(theta)**3, (theta, 0, 2*pi)), 0); holds(2*cos(
 
 ### 高斯积分 {#gaussian}
 
-模块 12 需要 $\int_{-\infty}^{\infty} e^{-x^2}\,dx$ 的值来证明正态密度函数的总面积为 1，并引用了它（[第 12.9 节 ](module_12_ZH.html#normal)]）并承诺在此处给出证明。没有 $e^{-x^2}$ 的初等原函数（模块 11）。技巧是将积分平方：平方后是一个双重积分，在极坐标下因子 $r$ 使得 $e^{-r^2}$ 容易积分。
+模块 12 需要 $\int_{-\infty}^{\infty} e^{-x^2}\,dx$ 的值来证明正态密度函数的总面积为 1，并引用了它（[第 12.9 节 ](module_12_ZH.html#normal)）并承诺在此处给出证明。没有 $e^{-x^2}$ 的初等原函数（模块 11）。技巧是将积分平方：平方后是一个双重积分，在极坐标下因子 $r$ 使得 $e^{-r^2}$ 容易积分。
 
 ::: theorem 高斯积分
 $$\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt\pi.$$
@@ -702,7 +702,7 @@ $$\bar x = \frac{M_y}{m}, \qquad \bar y = \frac{M_x}{m}.$$
 若 $\rho$ 是一个正常数，且 $D$ 有正面积，则其被抵消，质心即为 **的 $D$ 的**。
 :::
 
-板在其中心质心处平衡，如同 [第 12.7 节 ](module_12_ZH.html#centre-of-mass)] 中的杆和板一样。模块 12 中均匀板在两曲线之间的质心公式即为此定义，其中内层积分已完成：在 $y$ 中对 $x$ 和 $y$ 从 $g(x)$ 积分到 $f(x)$，得到 $x\big(f(x) - g(x)\big)$ 和 $\tfrac12\big(f(x)^2 - g(x)^2\big)$。
+板在其中心质心处平衡，如同 [第 12.7 节 ](module_12_ZH.html#centre-of-mass) 中的杆和板一样。模块 12 中均匀板在两曲线之间的质心公式即为此定义，其中内层积分已完成：在 $y$ 中对 $x$ 和 $y$ 从 $g(x)$ 积分到 $f(x)$，得到 $x\big(f(x) - g(x)\big)$ 和 $\tfrac12\big(f(x)^2 - g(x)^2\big)$。
 
 ```check
 fU, gU = Function('f'), Function('g')
@@ -766,7 +766,7 @@ same(Mm*aM**2/(Mm*aM**2/2), 2)
 $$P\big((X, Y) \in D\big) = \iint_D f(x, y)\,dA.$$
 :::
 
-$P\big((X, Y) \in D\big)$ 读作“点 $(X, Y)$ 落在 $D$ 中的概率”。对整个平面的积分是反常积分。对于该模块中在某个区域内连续、在其外为零的密度函数，它是正方形 $[-a, a] \times [-a, a]$ 上积分的极限，当 $a \to \infty$ 趋于无穷时，如同定理 19.5 的证明所示，函数 $f \ge 0$ 的反常二重积分可以按任意顺序计算为反常积分的累次积分。此处直接接受富比尼定理的这一推广。
+$P\big((X, Y) \in D\big)$ 读作“点 $(X, Y)$ 落在 $D$ 中的概率”。整个平面上的积分是反常积分。本模块中的密度函数在某个区域内连续，在区域外为零。像定理 19.5 的证明那样，可以先在正方形 $[-a, a] \times [-a, a]$ 上积分，再令 $a \to \infty$ 取极限。对于非负可测函数 $f \ge 0$，托内利定理允许我们按任一顺序计算累次积分，内层积分可以取无穷大。这里直接使用这一结论，不作证明。
 
 **独立性。**两个随机变量 $X$ 和 $Y$，其密度分别为 $f_1$ 和 $f_2$，若它们的联合密度可以表示为 $f(x, y) = f_1(x)f_2(y)$ 的乘积，则称它们为**相互独立**。此时，根据第19.2节的乘积法则，
 
@@ -775,7 +775,7 @@ $$\begin{aligned} &P(a \le X \le b \text{ and } c \le Y \le d) \\ &\quad= \int_a
 知道 $X$ 落在何处并不会改变 $Y$ 的概率。这是独立性的基本描述；概率论对所有随机变量定义了独立性，并证明了对于具有密度的随机变量，这种独立性等价于上述乘积法则。
 
 ::: example 哪个请求先到达？
-两个服务器各自等待下一个请求（一个假设系统）。等待时间以秒为单位，是相互独立的：第一个，$X$，服从速率为 1 的指数分布，第二个，$Y$，服从速率为 2 的指数分布（[第 12.9 节](module_12_ZH.html#exponential-distribution)]）。求第二个服务器请求先到达的概率 $P(Y < X)$。
+两个服务器各自等待下一个请求（一个假设系统）。等待时间以秒为单位，是相互独立的：第一个，$X$，服从速率为 1 的指数分布，第二个，$Y$，服从速率为 2 的指数分布（[第 12.9 节](module_12_ZH.html#exponential-distribution)）。求第二个服务器请求先到达的概率 $P(Y < X)$。
 
 联合密度在$x \ge 0$和$y \ge 0$时为$f(x, y) = e^{-x}\cdot 2e^{-2y}$，在其他地方为0；两个因子在$[0, \infty)$上的积分均为1，因此其在平面上的积分为1。事件$Y < X$是第一象限中直线$y = x$下方的部分：对于每个$x \ge 0$，$y$从0运行到$x$。所以
 
@@ -901,7 +901,7 @@ $$x = r\cos\theta, \qquad y = r\sin\theta, \qquad z = z.$$
 
 $$\iiint_E f\,dV = \int_\alpha^\beta\int_{h_1(\theta)}^{h_2(\theta)}\int_{u_1}^{u_2} f\,r\,dz\,dr\,d\theta,$$
 
-其中 $f$ 在 $(r\cos\theta, r\sin\theta, z)$ 处计算， $u_1$ 和 $u_2$ 在 $(x, y) = (r\cos\theta, r\sin\theta)$ 上的限。
+其中在 $(r\cos\theta,r\sin\theta,z)$ 处计算 $f$ 的值，并在 $(x,y)=(r\cos\theta,r\sin\theta)$ 处计算积分的下限 $u_1$ 和上限 $u_2$。
 :::
 
 ::: example 抛物面碗中的水
@@ -985,7 +985,7 @@ $$\begin{aligned} V &= \int_0^\pi\int_0^{2\pi}\int_0^a \rho^2\sin\varphi\,d\rho\
 
 $$V = \frac12\cdot 2\pi\cdot\frac{a^3}{3} = \frac{\pi a^3}{3},$$
 
-一个球体的四分之一。锥体 $\varphi = \pi/3$ 是表面 $z = \tfrac{1}{\sqrt3}\sqrt{x^2 + y^2}$，因为在 $r = z\tan\tfrac{\pi}{3} = \sqrt3\,z$ 上。在 $x$ 中， $y$ 和 $z$ 的冰淇淋锥需要带有平方根的限制，内积分在锥体下方和球体上方；在球坐标系中，所有六个限制都是常数。
+即球体体积的四分之一。圆锥面 $\varphi = \pi/3$ 上有 $r = z\tan\tfrac{\pi}{3} = \sqrt3\,z$，所以锥面方程为 $z = \tfrac{1}{\sqrt3}\sqrt{x^2 + y^2}$。用直角坐标 $x$、$y$ 和 $z$ 描述这个冰淇淋筒形的立体，积分限会带根号，最内层积分的下限由锥面给出，上限由球面给出。而用球坐标时，六个积分限都是常数。
 
 ```check
 aB = symbols('a', positive=True)
@@ -1593,7 +1593,7 @@ same(pi*(2*sqrt(3))**3/6, 4*sqrt(3)*pi); rounds(4*sqrt(3)*pi, '21.77'); same(pi*
 
 $$\varphi(x)\varphi(y) = \frac{1}{2\pi}e^{-(x^2 + y^2)/2}.$$
 
-- (a) 对于 $c \ge 0$，使用极坐标来证明落在靶心距离 $c$ 内的概率为 $1 - e^{-c^2/2}$。对 $c = 1$、2 和 3 进行计算，并与 [第12.9节](module_12_ZH.html#normal)] 的 68–95–99.7 规则进行比较。
+- (a) 对于 $c \ge 0$，使用极坐标来证明落在靶心距离 $c$ 内的概率为 $1 - e^{-c^2/2}$。对 $c = 1$、2 和 3 进行计算，并与 [第12.9节](module_12_ZH.html#normal) 的 68–95–99.7 规则进行比较。
 - (b) 在 [小节 12.9](module_12_ZH.html#expected-value) 定义一个随机变量的均值的方式下，量 $g(X, Y)$ 在平面上的有限均值 $\iint g(x, y)f(x, y)\,dA$，前提是 $\iint \abs{g(x, y)}f(x, y)\,dA < \infty$。证明目标点的平均距离是 $\sqrt{\pi/2} \approx 1.253$。你可以使用高斯积分。
 
 ::: solution
@@ -1655,12 +1655,12 @@ same(integrate(r*exp(-r**2/2)*r/(2*pi), (r, 0, oo), (theta, 0, 2*pi)), sqrt(pi/2
 - [ ] $\displaystyle\int_0^{2\pi}\int_0^9 r\,dr\,d\theta$
 > 圆盘是 $0 \le r \le 3$， $0 \le \theta \le 2\pi$，和 $dA = r\,dr\,d\theta$，这给出 $9\pi$。没有因子 $r$ 的积分是 $6\pi$； $\theta$ 到 $\pi$ 仅覆盖上半圆盘；半径是 3，不是 $r^2 = 9$。
 
-? 对于 $g$ 在 $[0, 1]$ 上连续，交换积分顺序得到 $\displaystyle\int_0^1\int_x^1 g(y)\,dy\,dx$ 等于
+? 对 $[0,1]$ 上的任意连续函数 $g$，交换积分顺序得到 $\displaystyle\int_0^1\int_x^1 g(y)\,dy\,dx$ 等于
 - [x] $\displaystyle\int_0^1 y\,g(y)\,dy$
 - [ ] $\displaystyle\int_0^1 (1 - y)\,g(y)\,dy$
 - [ ] $\displaystyle\int_0^1 g(y)\,dy$
-- [ ] $\displaystyle\int_0^1\int_0^1 g(y)\,dx\,dy$
-> 区域是 $0 \le x \le y \le 1$。在高度 $y$ 处， $x$ 从 0 到 $y$，一个长度为 $y$ 的切片，因此积分是 $\int_0^1\int_0^y g(y)\,dx\,dy = \int_0^1 y\,g(y)\,dy$。因子 $1 - y$ 属于另一个三角形 $y \le x \le 1$； $\int_0^1 g(y)\,dy$ 忽略了切片的长度；最后一个积分是在整个正方形上进行的。
+- [ ] $\displaystyle\int_0^1 y^2g(y)\,dy$
+> 区域是 $0 \le x \le y \le 1$。在高度 $y$ 处， $x$ 从 0 到 $y$，一个长度为 $y$ 的切片，因此积分是 $\int_0^1\int_0^y g(y)\,dx\,dy = \int_0^1 y\,g(y)\,dy$。因子 $1 - y$ 属于另一个三角形 $y \le x \le 1$； $\int_0^1 g(y)\,dy$ 忽略了切片的长度；最后一个积分把切片长度误写成了长度的平方。
 
 ? 变换 $x = 2u + v$， $y = u - v$ 将单位正方形 $0 \le u \le 1$， $0 \le v \le 1$ 映射到一个平行四边形。其面积是
 - [ ] $-3$
@@ -1669,7 +1669,7 @@ same(integrate(r*exp(-r**2/2)*r/(2*pi), (r, 0, oo), (theta, 0, 2*pi)), sqrt(pi/2
 - [ ] 2
 > 雅可比行列式是 $x_uy_v - x_vy_u = 2 \cdot (-1) - 1 \cdot 1 = -3$，面积按其绝对值缩放： $3 \cdot 1 = 3$。 $-3$ 忽略了绝对值（面积永远不会为负）；1 将两个乘积 $-2 + 1 = -1$ 相加，而不是相减。
 
-? 在球坐标中，以 $\rho \ge 0$ 和 $0 \le \varphi \le \pi$ 从正 $z$ 轴测量，体积元素 $dV$ 是
+? 在球坐标中，设 $\rho \ge 0$ 是到原点的距离，$0 \le \varphi \le \pi$ 是从正 $z$ 轴量起的夹角。体积元 $dV$ 为
 - [ ] $\rho\sin\varphi\,d\rho\,d\theta\,d\varphi$
 - [x] $\rho^2\sin\varphi\,d\rho\,d\theta\,d\varphi$
 - [ ] $\rho^2\cos\varphi\,d\rho\,d\theta\,d\varphi$

@@ -1590,7 +1590,7 @@ same(limit(2/n, n, oo), 0)
 - [ ] $\dfrac32$
 > $\int_0^3 2x\,dx$ is the area of a triangle with base 3 and height 6, which is 9, and $f_{\text{avg}} = \tfrac93 = 3$. 9 is the integral, not yet divided by the length of the interval; 6 is the largest value, $f(3)$; $\tfrac32$ is the middle of the interval, the point where $f$ takes its average value, not the value itself.
 
-? Which of these functions is integrable on $[0, 2]$?
+? Which of these functions is Riemann integrable on $[0, 2]$?
 - [ ] $f(x) = \dfrac{1}{x}$ for $0 < x \le 2$, with $f(0) = 0$
 - [ ] $f(x) = 1$ for rational $x$ and $f(x) = 0$ for irrational $x$
 - [x] $f(x) = 1$ for $x < 1$ and $f(x) = 3$ for $x \ge 1$

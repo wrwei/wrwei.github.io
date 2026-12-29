@@ -655,7 +655,7 @@ Its proof also rests on the completeness of the real numbers, but takes more wor
 
 - *A closed interval.* $f(x) = x$ is continuous on the open interval $(0, 1)$ but has no maximum value there: for any $x$ in $(0, 1)$, the number $\tfrac{x + 1}{2}$ is in $(0, 1)$ too, and larger. The values approach 1, but the end where they would reach it is missing. Likewise there is no minimum value.
 - *Continuity.* On $[0, 1]$, let $f(x) = x$ for $0 \le x < 1$ and $f(1) = 0$. Again the values approach 1 without reaching it: at 1, where $f$ is not continuous from the left, the value drops to 0. This $f$ has the minimum value 0, but no maximum value.
-- *A bounded interval.* $[0, \infty)$ contains its endpoint but has no right end, so it is not a closed interval $[a, b]$. On it, $f(x) = \dfrac{x}{x + 1} = 1 - \dfrac{1}{x + 1}$ is continuous, and it increases as $x$ increases, creeping up towards 1 (Section 3.7) without reaching it. Every value is beaten by a later one: no maximum value.
+- *A bounded interval.* $[0, \infty)$ is closed but unbounded, so we cannot write it as $[a, b]$ for finite $a,b$. On it, $f(x) = \dfrac{x}{x + 1} = 1 - \dfrac{1}{x + 1}$ is continuous, and it increases as $x$ increases, creeping up towards 1 (Section 3.7) without reaching it. Every value is beaten by a later one: no maximum value.
 
 ::: figure id=fig-03-4
 The Extreme Value Theorem. Left: $f(x) = x^2 - 4x + 1$ is continuous on the closed interval $[0, 3]$ and reaches a maximum value 1 (at 0) and a minimum value $-3$ (at 2), as Example 3.9 shows. Centre: $x$ on the open interval $(0, 1)$ has neither; the hollow dots are the missing ends. Right: $f(x) = x$ for $0 \le x < 1$ and $f(1) = 0$ is not continuous at 1, and its values approach 1 without reaching it.
@@ -828,7 +828,7 @@ x | r(x) = \dfrac{x^2 - 4}{x^2 - x - 2}
 1000 | 1.00100
 ```
 
-As $x$ grows, positive or negative, $r(x)$ settles down to 1: from above for large positive $x$, from below for large negative $x$. The cancelled form shows why: for $x \ne 2$ and $x \ne -1$,
+As the magnitude of $x$ grows, $r(x)$ settles down to 1: from above for large positive $x$, from below for large negative $x$. The cancelled form shows why: for $x \ne 2$ and $x \ne -1$,
 
 $$r(x) = \frac{x + 2}{x + 1} = 1 + \frac{1}{x + 1},$$
 
@@ -969,7 +969,7 @@ So it holds for $n = 2$, then for $n = 3$, and so on for every $n$. Hence $a^n$ 
 
 $$\begin{aligned} \lim_{x\to\infty} a^x &= \infty, \\ \lim_{x\to-\infty} a^x &= \lim_{x\to-\infty}\frac{1}{a^{-x}} = 0. \end{aligned}$$
 
-For $0 < a < 1$ the two limits are swapped. In particular $e^x \to \infty$ as $x \to \infty$ and $e^x \to 0$ as $x \to -\infty$: the $x$-axis is a horizontal asymptote of $y = e^x$ on the left, as [Figure 1.3](module_01_EN.html#fig-01-3) shows.
+For $0 < a < 1$ the two limits are swapped. For the base $e>1$, we have $e^x \to \infty$ as $x \to \infty$ and $e^x \to 0$ as $x \to -\infty$: the $x$-axis is a horizontal asymptote of $y = e^x$ on the left, as [Figure 1.3](module_01_EN.html#fig-01-3) shows.
 
 **Logarithms.** $\ln x$ grows without bound too, but slowly: $\ln x > M$ exactly when $x > e^M$, so $\ln x \to \infty$ as $x \to \infty$, yet to pass 100, $x$ must exceed $e^{100} \approx 2.7 \times 10^{43}$.
 
@@ -1778,7 +1778,7 @@ rounds(sv, '0.618'); rounds(7 + 8*sv, '11.94'); rounds((7 + 8*sv - 11)*60, '57')
 - [ ] $f(c) = 6$ for some $c$ in $(1, 4)$
 > 0 lies between $f(1) = 5$ and $f(4) = -2$, so the Intermediate Value Theorem gives at least one $c$ with $f(c) = 0$. It does not say exactly one: the graph may cross the axis three times. Nothing forces $f$ to decrease all the way. And 6 is not between 5 and $-2$, so the theorem says nothing about it.
 
-? The bisection method starts from the bracket $[0, 3]$. After 8 steps the width of the bracket is
+? The bisection method starts from the bracket $[0, 3]$. After 8 halvings without an exact hit the width of the bracket is
 - [ ] $3/8 = 0.375$
 - [ ] $3/2^7 \approx 0.0234$
 - [ ] $0.3/8 = 0.0375$

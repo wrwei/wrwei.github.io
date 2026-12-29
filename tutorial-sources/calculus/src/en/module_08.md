@@ -248,7 +248,7 @@ same(Rational(3, 60), Rational(1, 20)); same(5/Rational(1, 20), 100)
 ```
 
 ::: theorem Rolle's theorem
-Let $f$ be continuous on $[a, b]$ and differentiable on $(a, b)$, with $f(a) = f(b)$. Then there is a number $c$ in $(a, b)$ with $f'(c) = 0$.
+Let $a<b$. Let $f$ be continuous on $[a, b]$ and differentiable on $(a, b)$, with $f(a) = f(b)$. Then there is a number $c$ in $(a, b)$ with $f'(c) = 0$.
 :::
 
 ::: proof
@@ -297,7 +297,7 @@ same(len(real_roots(p83)), 1); rounds(nsolve(p83, x, 0.3), '0.33199')
 Now tilt the picture. In Figure 8.2, right, the ends of the graph are at different heights, and the secant line joining them has slope 1. Somewhere in between, at $c_1$ and at $c_2$, the tangent is parallel to the secant.
 
 ::: theorem The Mean Value Theorem
-Let $f$ be continuous on $[a, b]$ and differentiable on $(a, b)$. Then there is a number $c$ in $(a, b)$ with
+Let $a<b$. Let $f$ be continuous on $[a, b]$ and differentiable on $(a, b)$. Then there is a number $c$ in $(a, b)$ with
 
 $$f'(c) = \frac{f(b) - f(a)}{b - a},$$
 
@@ -399,7 +399,7 @@ same(diff(atan(x) + atan(1/x), x), 0); same(atan(1) + atan(1), pi/2); same(atan(
 Module 7 stated L'Hôpital's rule in general, proved it only in its simple form, and promised the general proof here. It rests on a mean value theorem for two functions at once.
 
 ::: theorem Cauchy's mean value theorem
-Let $f$ and $g$ be continuous on $[a, b]$ and differentiable on $(a, b)$. Then there is a number $c$ in $(a, b)$ with
+Let $a<b$. Let $f$ and $g$ be continuous on $[a, b]$ and differentiable on $(a, b)$. Then there is a number $c$ in $(a, b)$ with
 
 $$\big(f(b) - f(a)\big)g'(c) = \big(g(b) - g(a)\big)f'(c).$$
 
@@ -520,7 +520,7 @@ Let $c$ be a critical number of $f$, let $f$ be continuous at $c$, and let $f$ b
 
 - If $f'$ changes from positive to negative at $c$ (that is, $f'(x) > 0$ for $x < c$ and $f'(x) < 0$ for $x > c$, in that interval), then $f(c)$ is a local maximum value.
 - If $f'$ changes from negative to positive at $c$, then $f(c)$ is a local minimum value.
-- If $f'$ has the same sign on both sides of $c$, then $f$ has no local extremum at $c$.
+- If $f'$ has the same strict sign on both sides of $c$, then $f$ has no local extremum at $c$.
 :::
 
 ::: proof
@@ -933,7 +933,7 @@ The best cut seems to be near 5 cm. Now calculus. Expand: $V(x) = 4x^3 - 138x^2 
 
 $$\begin{aligned} V'(x) &= 12x^2 - 276x + 1080 \\ &= 12(x^2 - 23x + 90) = 12(x - 5)(x - 18). \end{aligned}$$
 
-The critical numbers are 5 and 18, and only 5 lies in $[0, 12]$. By the closed interval method, compare $V(0) = 0$, $V(5) = 5 \cdot 14 \cdot 35 = 2450$ and $V(12) = 0$: the largest volume is 2450 cm³, about 2.45 litres, with cuts of 5 cm, for a box 35 cm by 14 cm by 5 cm deep. The critical number 18 is a value of $x$ for which no box exists.
+The derivative of the polynomial vanishes at 5 and 18, and only 5 lies in $[0, 12]$. By the closed interval method, compare $V(0) = 0$, $V(5) = 5 \cdot 14 \cdot 35 = 2450$ and $V(12) = 0$: the largest volume is 2450 cm³, about 2.45 litres, with cuts of 5 cm, for a box 35 cm by 14 cm by 5 cm deep. Thus 18 lies outside the domain of the volume function for this box.
 
 ```check
 V813 = x*(24 - 2*x)*(45 - 2*x)
@@ -999,7 +999,7 @@ same((1 - 0)/(1 - 3), -Rational(1, 2)); same(diff(x**2, x).subs(x, 1), 2)
 :::
 
 ::: example Snell's law from the principle of least time
-A lifeguard on a beach runs faster than she swims. To reach a swimmer in the sea as fast as possible she should not head straight for him: running a little further along the beach shortens the slow swim. Light faces the same problem when it passes from air into water, where it travels more slowly, and **Fermat's principle** says that light takes the path of least time. Find the path.
+A lifeguard runs faster than she swims. To reach a swimmer diagonally across the shoreline, she can save time by running a little further along the beach to shorten the swim. Light encounters the same geometry when it travels from air into water. **Fermat's principle** says the travel time is stationary, so a small shift of the crossing point has no first-order effect on the time. Find the ray and show that it minimises the travel time here.
 
 Put the boundary on the $x$-axis, the start $A = (0, a)$ above it and the end $B = (d, -b)$ below it, with $a, b, d > 0$. Light crosses the boundary at $P = (x, 0)$, travelling at speed $v_1$ from $A$ to $P$ and $v_2$ from $P$ to $B$. Distance over speed gives the time:
 
@@ -1620,7 +1620,7 @@ same(diff(c*exp(x**2), x), 2*x*c*exp(x**2))
 > The only critical number is 1, where $f'(x) = 2x - 2 = 0$. The values are $f(0) = 0$, $f(1) = -1$ and $f(3) = 3$, so the maximum is 3, at the endpoint 3. $-1$ is the minimum value; 1 is the critical number itself, not a value; 0 is the value at the other endpoint.
 
 ? $f$ is differentiable on $\R$, $f(1) = 2$ and $f(4) = 11$. The Mean Value Theorem guarantees a number $c$ in $(1, 4)$ with
-- [ ] $f(c) = 3$
+- [ ] $f(c) = 12$
 - [ ] $f'(c) = 9$
 - [ ] $f'(c) = 0$
 - [x] $f'(c) = 3$

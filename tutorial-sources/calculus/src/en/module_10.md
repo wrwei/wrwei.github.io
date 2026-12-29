@@ -1382,7 +1382,7 @@ $$\begin{aligned} \int_0^{\pi/2} \sin^n x\,dx &= \int_{\pi/2}^0 \cos^n u\,(-du) 
 $$\begin{aligned} 2S &= \int_0^{\pi/2} \big(\sin^2 x + \cos^2 x\big)\,dx \\ &= \int_0^{\pi/2} 1\,dx = \frac{\pi}{2}, \end{aligned}$$
 so $S = \dfrac{\pi}{4}$. No antiderivative of $\sin^2 x$ was needed.
 
-**(c)** On $[\tfrac{\pi}{2}, \pi]$ substitute $u = \pi - x$: since $\sin(\pi - u) = \sin u$, $\int_{\pi/2}^\pi \sin^2 x\,dx = \int_0^{\pi/2} \sin^2 u\,du = \dfrac{\pi}{4}$. So $\int_0^\pi \sin^2 x\,dx = \dfrac{\pi}{2}$, and the average value is $\dfrac{1}{\pi}\cdot\dfrac{\pi}{2} = \dfrac12$. This is why an alternating voltage $V_0\sin\omega t$ delivers, on average, the power of a steady voltage $V_0/\sqrt2$: power is proportional to the square of the voltage, and the average of $\sin^2$ over a half period is $\tfrac12$.
+**(c)** On $[\tfrac{\pi}{2}, \pi]$ substitute $u = \pi - x$: since $\sin(\pi - u) = \sin u$, $\int_{\pi/2}^\pi \sin^2 x\,dx = \int_0^{\pi/2} \sin^2 u\,du = \dfrac{\pi}{4}$. So $\int_0^\pi \sin^2 x\,dx = \dfrac{\pi}{2}$, and the average value is $\dfrac{1}{\pi}\cdot\dfrac{\pi}{2} = \dfrac12$. Across a fixed resistor, an alternating voltage $V_0\sin\omega t$ delivers, on average, the power of a steady voltage $V_0/\sqrt2$: power is proportional to the square of the voltage, and the average of $\sin^2$ over a half period is $\tfrac12$.
 
 ```check
 same(sin(pi/2 - u), cos(u)); same(sin(pi/2)*cos(u) - cos(pi/2)*sin(u), cos(u))
@@ -1445,7 +1445,7 @@ same(integrate((V0s*sin(w_*t))**2, (t, 0, pi/w_))/(pi/w_), (V0s/sqrt(2))**2)
 - [ ] Your answer is wrong, and SymPy's is right
 - [ ] SymPy's answer is wrong, because it has no $+\,C$
 - [ ] Both are wrong, because they are different functions
-- [x] Both are right: they differ by the constant $\tfrac12$
+- [x] Both are right. With $C=0$ the two antiderivatives differ by $\tfrac12$.
 > $\tfrac12\sin^2 x - \big(-\tfrac12\cos^2 x\big) = \tfrac12(\sin^2 x + \cos^2 x) = \tfrac12$, a constant, and antiderivatives on an interval may differ by a constant (Theorem 10.1); differentiating either gives $\sin x\cos x$. SymPy leaves out "$+\,C$" by convention, which does not make its answer wrong, and two different functions can both be antiderivatives of the same function.
 
 ? $\displaystyle\int_{-1}^1 (x^3 + 3x^2)\,dx$ equals

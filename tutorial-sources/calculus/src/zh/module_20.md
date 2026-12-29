@@ -90,7 +90,7 @@ same(Matrix([4, 4]).dot(Matrix([1, -1])), 0)
 三个矢量场。左：例20.1中的旋转场$\langle -y, x\rangle$，与原点周围的圆相切，越远离原点越长；虚线圆是一条流线。中间：一个反平方场指向原点，如重力场，所有箭头长度相同，仅显示方向。空心圆标记场未定义的位置。右：例20.2中$f(x, y) = x^2 + 2y^2$的梯度场，与$f$的等值线（橙色椭圆）垂直相交。
 :::
 
-在速度场为$\vb{F}$的稳定流动中，粒子沿一条**流线**（或流线）运动：该曲线$\vb{r}(t)$在其位置处的速度等于该场，即$\vb{r}'(t) = \vb{F}\big(\vb{r}(t)\big)$。对于旋转场，原点静止，其他流线为圆。对于$a > 0$，$\vb{r}(t) = \langle a\cos t, a\sin t\rangle$具有$\vb{r}'(t) = \langle -a\sin t, a\cos t\rangle$，其在$\vb{r}(t)$处为$\vb{F}$。求流线意味着求解微分方程，如同[第13.3节](module_13_ZH.html#direction-fields)]中的方向场一样。
+在速度场为$\vb{F}$的稳定流动中，粒子沿一条**流线**（或流线）运动：该曲线$\vb{r}(t)$在其位置处的速度等于该场，即$\vb{r}'(t) = \vb{F}\big(\vb{r}(t)\big)$。对于旋转场，原点静止，其他流线为圆。对于$a > 0$，$\vb{r}(t) = \langle a\cos t, a\sin t\rangle$具有$\vb{r}'(t) = \langle -a\sin t, a\cos t\rangle$，其在$\vb{r}(t)$处为$\vb{F}$。求流线意味着求解微分方程，如同[第13.3节](module_13_ZH.html#direction-fields)中的方向场一样。
 
 ```check
 rfl = Matrix([a*cos(t), a*sin(t)]); same(rfl.diff(t), F201(rfl[0], rfl[1]))
@@ -141,7 +141,7 @@ $\int_C f\,ds$表示“沿曲线C对f关于弧长s的积分”；$ds = \norm{\vb
 
 $$\begin{aligned} M &= \int_C (1 + y)\,ds = \int_0^\pi (1 + \sin t)\,dt \\ &= \big[t - \cos t\big]_0^\pi = \pi + 2 \approx 5.142 \text{ kg}, \end{aligned}$$
 
-即这些和所趋近的数。由对称性，质心位于 $y$ 轴上。其高度等于关于 $y$ 的一阶矩除以质量，类似[第 12.7 节](module_12_ZH.html#centre-of-mass)中的细杆，只需用 $y\,\rho\,ds$ 代替 $x\,\rho(x)\,dx$。代入 $\int_0^\pi \sin^2 t\,dt = \pi/2$（见[练习 10.12](module_10_ZH.html#ex-10-12)），
+即这些和所趋近的数。由对称性，质心位于 $y$ 轴上。其高度等于关于 $x$ 轴的一阶矩除以质量，类似[第 12.7 节](module_12_ZH.html#centre-of-mass)中的细杆，只需用 $y\,\rho\,ds$ 代替 $x\,\rho(x)\,dx$。代入 $\int_0^\pi \sin^2 t\,dt = \pi/2$（见[练习 10.12](module_10_ZH.html#ex-10-12)），
 
 $$\begin{aligned} \bar y &= \frac{1}{M}\int_C y(1 + y)\,ds \\ &= \frac{1}{M}\int_0^\pi \big(\sin t + \sin^2 t\big)\,dt \\ &= \frac{2 + \pi/2}{\pi + 2} \approx 0.694 \text{ m}. \end{aligned}$$
 
@@ -171,7 +171,7 @@ same(integrate((1 + sin(2*u))*2, (u, 0, pi/2)), pi + 2)
 
 ### 功 {#work}
 
-恒力$\vb{F}$沿直线位移$\vb{D}$做功$W = \vb{F}\cdot\vb{D}$（第16模块），而[[小节 12.6](module_12_ZH.html#work)]]对沿直线变化的力进行了积分。现在设力随点变化且路径弯曲。从$t$到$t + \Delta t$，沿$\vb{r}(t)$运动的物体位移约为$\vb{r}'(t)\,\Delta t$，因此力做功约为$\vb{F}\big(\vb{r}(t)\big)\cdot\vb{r}'(t)\,\Delta t$。将这些相加并令$\Delta t \to 0$趋于零，即得积分。
+恒力$\vb{F}$沿直线位移$\vb{D}$做功$W = \vb{F}\cdot\vb{D}$（第16模块），而[小节 12.6](module_12_ZH.html#work)对沿直线变化的力进行了积分。现在设力随点变化且路径弯曲。从$t$到$t + \Delta t$，沿$\vb{r}(t)$运动的物体位移约为$\vb{r}'(t)\,\Delta t$，因此力做功约为$\vb{F}\big(\vb{r}(t)\big)\cdot\vb{r}'(t)\,\Delta t$。将这些相加并令$\Delta t \to 0$，即得积分。
 
 ::: definition 向量场的线积分
 设 $C$ 为由 $\vb{r}(t)$ 描绘的光滑曲线，其中 $a \le t \le b$。若向量场 $\vb{F}$ 在 $C$ 上连续，则 $\vb{F}$ 沿 $C$ 的**曲线积分**定义为
@@ -1148,7 +1148,7 @@ same(Sa.dot(Sa.diff(ths).cross(Sa.diff(phs))), -aS**3*sin(phs)); same(integrate(
 曲面$S$的边界曲线$C$是**正定向**的，条件是：当你沿$C$行走且头部指向$\vb{n}$方向时，曲面位于你的左侧。对于平面圆盘，将右手手指沿$C$方向卷曲，拇指指向$\vb{n}$方向（**右手法则**；图20.5，左侧）。
 
 ::: theorem 斯托克斯定理
-设 $S$ 为定向的分片光滑曲面，其边界 $C$ 是取正向的分片光滑简单闭合曲线。若 $\vb{F}$ 的各分量在空间中包含 $S$ 的某个开区域上具有连续的一阶偏导数，则
+设 $S$ 为紧致、有定向的分片光滑曲面，其边界 $C$ 是取正向的分片光滑简单闭合曲线。若 $\vb{F}$ 的各分量在空间中包含 $S$ 的某个开区域上具有连续的一阶偏导数，则
 
 $$\oint_C \vb{F}\cdot d\vb{r} = \iint_S \operatorname{curl}\vb{F}\cdot d\vb{S}.$$
 :::
@@ -1382,7 +1382,7 @@ same(integrate(simplify(Eq_.subs({x: Sa[0], y: Sa[1], z: Sa[2]}, simultaneous=Tr
 这是该系列的结尾，也是几条道路的起点。
 
 - **微分方程.**第13模块 解析单变量函数的方程。物理学中的微分形式定律，如麦克斯韦方程组，是**偏微分方程**：热方程、波动方程和拉普拉斯方程 $\operatorname{div}(\nabla u) = 0$。散度定理是将守恒定律（“从一个区域流出的量等于该区域内损失的量”）转化为这种方程的方式，流体和热的数值模拟方法都是建立在它之上的。
-- **实变分析** 通过 [第2.7节](module_02_ZH.html#precise)] 的 ε–δ 推理来证明，本系列使用的某些结果未给出完整证明，包括极值定理、连续函数的可积性、弗比尼定理的一般形式、变量替换公式以及一般区域上的格林定理。
+- **实变分析** 通过 [第2.7节](module_02_ZH.html#precise) 的 ε–δ 推理来证明，本系列使用的某些结果未给出完整证明，包括极值定理、连续函数的可积性、弗比尼定理的一般形式、变量替换公式以及一般区域上的格林定理。
 - **复变函数** 是用复变量函数进行的微积分，如欧拉公式 $e^{i\theta} = \cos\theta + i\sin\theta$ 所在的模块 15。其核心定理，柯西定理，说明 $\oint_C f(z)\,dz = 0$ 对于一条分段光滑的闭合路径 $C$，当 $f$ 在包含 $C$ 的开单连通区域内复可微时。它是格林定理的近亲。例如 $1/z$，其定义域在 0 处有空洞，例 20.6 中的 $2\pi$ 在绕以 0 为中心、逆时针方向一周的圆上返回 $\oint_C dz/z = 2\pi i$。
 - **微分几何**使用微积分研究曲线和曲面：它们的弯曲方式以及其上的最短路径。在其**微分形式**的语言中，表格中的五个定理是一个定理，写作$\int_M d\omega = \int_{\partial M} \omega$：$\omega$的导数在区域$M$上的积分等于$\omega$在其边界$\partial M$上的积分。
 
@@ -1414,7 +1414,7 @@ uL = Function('u')(x, y, z); same(div3(grad3(uL)), diff(uL, x, 2) + diff(uL, y, 
 - (c) $\vb{F}$ 是保守场吗？
 
 ::: solution
-**(a)** $\vb{F}(1, 0) = \langle 1, 1\rangle$, $\vb{F}(0, 1) = \langle -1, 1\rangle$, $\vb{F}(-1, 0) = \langle -1, -1\rangle$, $\vb{F}(0, -1) = \langle 1, -1\rangle$ and $\vb{F}(1, 1) = \langle 0, 2\rangle$. 每个箭头都指向外部并逆时针旋转。一般来说 $\vb{F}\cdot\langle x, y\rangle = x^2 + y^2$ 和 $\norm{\vb{F}} = \sqrt{2}\sqrt{x^2 + y^2}$，因此远离原点的角度 $\alpha$ 在 $\vb{F}$ 和位置矢量之间有 $\cos\alpha = 1/\sqrt2$：每个箭头与远离原点的方向形成 $\pi/4$ 的角度。具有这种速度的流体呈螺旋状向外运动。
+**(a)** $\vb{F}(1, 0) = \langle 1, 1\rangle$, $\vb{F}(0, 1) = \langle -1, 1\rangle$, $\vb{F}(-1, 0) = \langle -1, -1\rangle$, $\vb{F}(0, -1) = \langle 1, -1\rangle$，$\vb{F}(1, 1) = \langle 0, 2\rangle$. 每个箭头都指向外部并逆时针旋转。一般来说 $\vb{F}\cdot\langle x, y\rangle = x^2 + y^2$ 和 $\norm{\vb{F}} = \sqrt{2}\sqrt{x^2 + y^2}$，因此远离原点的角度 $\alpha$ 在 $\vb{F}$ 和位置矢量之间有 $\cos\alpha = 1/\sqrt2$：每个箭头与远离原点的方向形成 $\pi/4$ 的角度。具有这种速度的流体呈螺旋状向外运动。
 
 **(b)** $\langle x - y, x + y\rangle = \langle -y, x\rangle + \langle x, y\rangle$，旋转场加上源场。 $Q_x - P_y = 1 - (-1) = 2$ 和 $P_x + Q_y = 1 + 1 = 2$：该场像旋转场一样旋转，像源场一样扩散。
 
@@ -1717,7 +1717,7 @@ $$\begin{aligned} &\oint_C \vb{F}\cdot d\vb{r} + \oint_{-C_\varepsilon} \vb{F}\c
 
 由 (a) 又得 $\oint_C \vb{F}\cdot d\vb{r} = \oint_{C_\varepsilon} \vb{F}\cdot d\vb{r} = 2\pi$。
 
-**(c)** 0. 现在区域 $D$ 位于 $C$ 内部，且不包含原点，且 $\vb{F}$ 在包含 $D$ 的开区域上具有连续的偏导数（即不含原点的平面）。格林定理给出 $\oint_C \vb{F}\cdot d\vb{r} = \iint_D 0\,dA = 0$。因此，场 $\vb{F}$ 沿简单闭合曲线的线积分等于 $2\pi$ 或 0，取决于曲线是否绕原点旋转：这就是 $\vb{F}$ 计算旋转次数的方式。当 $C$ 经过原点时，该点处的场未定义，因此普通线积分的定义不适用。
+**(c)** 0. 现在区域 $D$ 位于 $C$ 内部，且不包含原点，且 $\vb{F}$ 在包含 $D$ 的开区域上具有连续的偏导数（即不含原点的平面）。格林定理给出 $\oint_C \vb{F}\cdot d\vb{r} = \iint_D 0\,dA = 0$。因此，场 $\vb{F}$ 沿正向简单闭曲线的线积分在原点位于内部时等于 $2\pi$，在原点位于外部时等于 0。将曲线反向时，积分变号。当 $C$ 经过原点时，该点处的场未定义，因此普通线积分的定义不适用。
 
 ```check
 ep = symbols('varepsilon', positive=True); ceps = Matrix([ep*cos(t), ep*sin(t)])
@@ -1791,7 +1791,7 @@ same(qch/(4*pi*e0)*4*pi, qch/e0)
 - [x] $\langle y, x\rangle$
 > 对 $\langle y, x\rangle$，$P_y = 1 = Q_x$ 在单连通平面，确实它是 $\nabla(xy)$。$\langle -y, x\rangle$ 有 $P_y = -1 \ne 1 = Q_x$；$\langle y, -x\rangle$ 有 $P_y = 1 \ne -1 = Q_x$；$\langle x^2, xy\rangle$ 有 $P_y = 0$ 但 $Q_x = y$。
 
-? 向量场 $\langle -y, x\rangle/(x^2 + y^2)$ 在其定义域内处处有 $P_y = Q_x$，但其沿单位圆的环流量为 $2\pi$。为什么这不违背保守场的判定定理？
+? 向量场 $\langle -y, x\rangle/(x^2 + y^2)$ 在其定义域内处处有 $P_y = Q_x$，但其沿单位圆逆时针一周的环流量为 $2\pi$。为什么这不违背保守场的判定定理？
 - [ ] $P_y$ 和 $Q_x$ 在圆周上的点不连续
 - [x] 平面除去原点后不是单连通的
 - [ ] 单位圆不是一个光滑曲线

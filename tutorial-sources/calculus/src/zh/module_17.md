@@ -231,7 +231,7 @@ $$\lim_{(x, y)\to(a, b)} f(x, y) = f(a, b).$$
 若 **在集合** 上连续，则其在该集合的每一点处连续（在定义域边缘的点，极限取定义域内的点）。
 :::
 
-如[模块 3](module_03_ZH.html#continuous-functions)]所述，连续函数的和、积、商（分母不为 0）都是连续的，复合函数也是如此：如果 $g(x, y)$ 在 $(a, b)$ 处连续，且一个变量函数 $h$ 在 $g(a, b)$ 处连续，则 $h\big(g(x, y)\big)$ 在 $(a, b)$ 处连续。由于 $x$ 和 $y$ 本身是连续的，因此所有关于 $x$ 和 $y$ 的多项式函数在全定义域内连续，所有有理函数在其分母不为 0 的地方连续，以及如 $e^{xy}\sin y$ 和 $\ln(x^2 + y^2)$ 这样的函数在其定义域内连续。
+如[模块 3](module_03_ZH.html#continuous-functions)所述，连续函数的和、积、商（分母不为 0）都是连续的，复合函数也是如此：如果 $g(x, y)$ 在 $(a, b)$ 处连续，且一个变量函数 $h$ 在 $g(a, b)$ 处连续，则 $h\big(g(x, y)\big)$ 在 $(a, b)$ 处连续。由于 $x$ 和 $y$ 本身是连续的，因此所有关于 $x$ 和 $y$ 的多项式函数在全定义域内连续，所有有理函数在其分母不为 0 的地方连续，以及如 $e^{xy}\sin y$ 和 $\ln(x^2 + y^2)$ 这样的函数在其定义域内连续。
 
 在公式失效的点上，仔细观察。例 17.3 和 17.4 中的函数在原点处均未定义。在原点处给每个函数赋予值 0：例 17.4 中的函数在原点处连续，因为其在原点处的极限为 0，而例 17.3 中的函数在原点处不连续，因为其在该点处无极限。此内容将在第 17.4 节中再次提及，作为警告。
 
@@ -616,7 +616,7 @@ same((Fxc*dX + Fyd*dY) - (fx0*dX + fy0*dY), (Fxc - fx0)*dX + (Fyd - fy0)*dY)   #
 $$dz = f_x(x, y)\,dx + f_y(x, y)\,dy = \frac{\partial z}{\partial x}\,dx + \frac{\partial z}{\partial y}\,dy.$$
 :::
 
-当$x$和$y$分别变化$dx$和$dy$时，$z$的实际变化为$\Delta z = f(x + dx, y + dy) - f(x, y)$，而$dz$是线性化的变化；当$dx$和$dy$较小时，$\Delta z \approx dz$成立。如[[小节 7.3](module_07_ZH.html#errors)所述，这会传播测量误差，且现在来自多个测量值。
+当$x$和$y$分别变化$dx$和$dy$时，$z$的实际变化为$\Delta z = f(x + dx, y + dy) - f(x, y)$，而$dz$是线性化的变化；当$dx$和$dy$较小时，$\Delta z \approx dz$成立。如[小节 7.3](module_07_ZH.html#errors)所述，这会传播测量误差，且现在来自多个测量值。
 
 ::: example 一个圆柱体的测量误差
 一个圆柱体的半径和高度分别测量为 $r = 3$ 厘米和 $h = 10$ 厘米，其中半径 $r$ 的绝对误差不超过 0.02 厘米，高度 $h$ 的绝对误差不超过 0.05 厘米。估计计算出的体积 $V = \pi r^2 h$ 的最大可能绝对误差和相对误差。
@@ -655,7 +655,7 @@ $dz$ 不等于 $\Delta z$：$dz$ 是切平面方向的变化，$\Delta z$ 是曲
 在单变量情形下，速率相乘（[小节 5.5](module_05_ZH.html#chain))。当$z$依赖于$x$和$y$，且两者均依赖于时间$t$时，$t$的变化通过两条路径影响$z$，即经由$x$和经由$y$，且这两部分贡献相加。
 
 ::: theorem 链式法则
-假设 $x = x(t)$ 和 $y = y(t)$ 在 $t_0$ 处可导，且 $z = f(x, y)$ 在 $\big(x(t_0), y(t_0)\big)$ 处可导。那么 $z = f\big(x(t), y(t)\big)$ 在 $t_0$ 处可导，并
+假设 $x = x(t)$ 和 $y = y(t)$ 在 $t_0$ 处可导，且 $z = f(x, y)$ 在 $\big(x(t_0), y(t_0)\big)$ 处可微。那么 $z = f\big(x(t), y(t)\big)$ 在 $t_0$ 处可导，并
 
 $$\frac{dz}{dt} = \frac{\partial z}{\partial x}\,\frac{dx}{dt} + \frac{\partial z}{\partial y}\,\frac{dy}{dt},$$
 
@@ -712,7 +712,7 @@ rounds(Rational(33, 10)*pi, '10.37'); holds(Rational(33, 10)*pi > 0); same(Ratio
 当 $x$ 和 $y$ 依赖于两个变量 $s$ 和 $t$，保持 $t$ 固定：那么 $x$ 和 $y$ 是 $s$ 的函数，且定理 17.6 适用，其中 $s$ 代替 $t$。对 $s$ 的导数，当 $t$ 固定时为偏导数，因此：
 
 ::: theorem 两个参数的链式法则
-假设 $x = x(s, t)$ 和 $y = y(s, t)$ 在 $(s, t)$ 处有偏导数，且 $z = f(x, y)$ 在 $\big(x(s, t), y(s, t)\big)$ 处可导。那么
+假设 $x = x(s, t)$ 和 $y = y(s, t)$ 在 $(s, t)$ 处有偏导数，且 $z = f(x, y)$ 在 $\big(x(s, t), y(s, t)\big)$ 处可微。那么
 
 $$\begin{aligned} \frac{\partial z}{\partial s} &= \frac{\partial z}{\partial x}\,\frac{\partial x}{\partial s} + \frac{\partial z}{\partial y}\,\frac{\partial y}{\partial s}, \\ \frac{\partial z}{\partial t} &= \frac{\partial z}{\partial x}\,\frac{\partial x}{\partial t} + \frac{\partial z}{\partial y}\,\frac{\partial y}{\partial t}. \end{aligned}$$
 :::
@@ -759,7 +759,7 @@ steps(8*sqrt(3)/2*(Rational(3, 4) - Rational(1, 2)), sqrt(3))
 
 ### 隐函数求导 {#implicit}
 
-[小节 6.4](module_06_ZH.html#implicit)] 找到曲线如圆 $x^2 + y^2 = 25$ 的切线斜率，通过对其方程进行求导。链式法则解释了该方法并将其转化为公式。将曲线写成 $F(x, y) = 0$，其中 $F$ 在所讨论的点附近可导，且假设在该点附近曲线是某个可导函数 $y = y(x)$ 的图像。则 $F\big(x, y(x)\big) = 0$ 对所有 $x$ 附近的点成立。根据定理 17.6 对 $x$ 求导，其中 $x$ 本身作为第一个中间变量（$dx/dx = 1$）：
+[小节 6.4](module_06_ZH.html#implicit) 找到曲线如圆 $x^2 + y^2 = 25$ 的切线斜率，通过对其方程进行求导。链式法则解释了该方法并将其转化为公式。将曲线写成 $F(x, y) = 0$，其中 $F$ 在所讨论的点附近可导，且假设在该点附近曲线是某个可导函数 $y = y(x)$ 的图像。则 $F\big(x, y(x)\big) = 0$ 对所有 $x$ 附近的点成立。根据定理 17.6 对 $x$ 求导，其中 $x$ 本身作为第一个中间变量（$dx/dx = 1$）：
 
 $$F_x + F_y\,\frac{dy}{dx} = 0, \quad\text{so}\quad \frac{dy}{dx} = -\frac{F_x}{F_y} \quad (F_y \ne 0).$$
 
@@ -1343,7 +1343,7 @@ for _ in range(100):
 rounds(Lw.subs({W_: wb_[0], B_: wb_[1]}), '0.0279')
 ```
 
-神经网络也有前向和反向两个阶段，只是用数组代替单个数，在各层间使用非线性函数，并且运算次数可能达到数百万次。参数可用梯度下降的变体来更新。[人工智能：从机器学习到大语言模型](../ai/index_ZH.html)在[模块 2](../ai/module_02_ZH.html)中讲解神经网络的反向传播。[数学基础[模块 18](../math/module_18_ZH.html)则用矩阵写出同一条链式法则。
+神经网络也有前向和反向两个阶段，只是用数组代替单个数，在各层间使用非线性函数，并且运算次数可能达到数百万次。参数可用梯度下降的变体来更新。[人工智能：从机器学习到大语言模型](../ai/index_ZH.html)在[模块 2](../ai/module_02_ZH.html)中讲解神经网络的反向传播。[数学基础的模块 18](../math/module_18_ZH.html)则用矩阵写出同一条链式法则。
 
 ## 你所学到的内容 {#summary}
 
@@ -1705,7 +1705,7 @@ same(w1*xv + b1, Rational(268, 100)); same(w1*(w1*xv + b1) + b1, Rational(5704, 
 - [ ] $D_{\vb{u}} f = 0$ 对 $\vb{u} = \langle 3, -4\rangle/5$。
 > 最大速率为$\norm{\nabla f} = \sqrt{9 + 16} = 5$，方向为$\nabla f$（定理17.10）。7将各分量的大小相加而非取长度；$\langle -3, 4\rangle/5$是最快减少的方向；而在与$\nabla f$垂直的方向$\pm\langle 4, 3\rangle/5$上，速率为0，而非沿其方向。
 
-? 克莱罗定理说明当 $f_{xy}(a, b) = f_{yx}(a, b)$ 满足
+? 根据克莱罗定理，下列哪个条件足以保证 $f_{xy}(a, b) = f_{yx}(a, b)$？
 - [x] $f_{xy}$ 和 $f_{yx}$ 在以 $(a, b)$ 为中心的开圆盘上连续
 - [ ] $f_x$ 和 $f_y$ 在 $(a, b)$ 处存在
 - [ ] $f$ 在 $(a, b)$ 处连续
@@ -1719,12 +1719,12 @@ same(w1*xv + b1, Rational(268, 100)); same(w1*(w1*xv + b1) + b1, Rational(5704, 
 - [ ] $(0, 0)$
 > $\nabla f(1, 2) = \langle 2, 4\rangle$, 所以新的点是 $(1, 2) - 0.25\,\langle 2, 4\rangle = (0.5, 1)$。 $(1.5, 3)$ 添加 $\eta\nabla f$ 并向上爬； $(0.75, 1.75)$ 减去 $\eta$ 本身而不是 $\eta\nabla f$； $(0, 0)$，即最小值，是用 $\eta = 0.5$ 一步就能到达的地方。
 
-? 在反向传播中，一个值被两个后续节点 $c_1$ 和 $c_2$ 使用的节点 $v$ 会获得对应的共轭量
+? 在反向传播中，若只有两个后续节点 $c_1$ 和 $c_2$ 直接使用节点 $v$ 的值，则 $v$ 的伴随量为
 - [ ] $\bar c_1\,\dfrac{\partial c_1}{\partial v}\cdot\bar c_2\,\dfrac{\partial c_2}{\partial v}$
 - [ ] $\bar c_1$ 和 $\bar c_2$ 中较大的那个
 - [ ] $\bar c_1\,\dfrac{\partial c_1}{\partial v}$ 仅来自两个子节点中的第一个
 - [x] $\bar c_1\,\dfrac{\partial c_1}{\partial v} + \bar c_2\,\dfrac{\partial c_2}{\partial v}$
-> $L$ 通过 $c_1$ 和 $c_2$ 两个路径依赖于 $v$，链式法则为每个路径添加一项，如同树状图所示。相乘两个项、取较大共轭量或仅保留一项都会丢失部分依赖关系。
+> $L$ 通过 $c_1$ 和 $c_2$ 两个路径依赖于 $v$，链式法则为每个路径添加一项，如同树状图所示。将两项相乘、取较大的伴随量或仅保留一项都会丢失部分依赖关系。
 ```
 
 ```check

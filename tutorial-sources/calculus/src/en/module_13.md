@@ -209,13 +209,13 @@ same(diff(y131, t).subs(t, log(2)), 0); holds(diff(y131, t, 2).subs(t, log(2)) >
 When $F$ does not depend on $t$, the equation $y' = f(y)$ is called **autonomous**. Its slope depends only on the height $y$, so its direction field is the same along every horizontal line (Figure 13.1, right). All four models of Section 13.2 are autonomous.
 
 ::: definition Equilibrium and stability
-An **equilibrium solution** of $y' = f(y)$ is a constant solution $y = y^*$ (read "y star"). Its derivative is 0, so the equilibria are the numbers $y^*$ with $f(y^*) = 0$. An equilibrium is **stable** if every solution that starts close enough to it approaches it as $t \to \infty$, and **unstable** if some solutions that start as close to it as you like move away from it.
+An **equilibrium solution** of $y'=f(y)$ is a constant $y=y^*$, so $f(y^*)=0$. It is **stable** if solutions starting sufficiently close stay as close as prescribed for all future time. It is **unstable** if some fixed neighbourhood is left by solutions starting arbitrarily close. If a stable equilibrium also attracts all sufficiently nearby solutions as $t\to\infty$, it is **asymptotically stable**. These notions differ. For $y'=0$ every solution stays put, so every equilibrium is stable and none attracts its neighbours.
 :::
 
-Between two neighbouring equilibria, a continuous $f$ has no zero, so it has one sign throughout (by the Intermediate Value Theorem of Module 3). So every solution there moves steadily up if $f > 0$, or steadily down if $f < 0$; and by uniqueness it never crosses an equilibrium. A sketch of the $y$-axis with arrows, up where $f > 0$ and down where $f < 0$, is the equation's **phase line**: it shows at a glance where every solution goes. The derivative of $f$ gives a quick test.
+Between two neighbouring equilibria, a continuous $f$ has no zero, so it has one sign throughout (by the Intermediate Value Theorem of Module 3). So every solution there moves steadily up if $f > 0$, or steadily down if $f < 0$; and if solutions are locally unique, as when $f'$ is continuous, no trajectory crosses an equilibrium. Continuity alone does not suffice. For $y'=3\abs{y}^{2/3}$ the solution $y=t^3$ crosses zero at $t=0$. A sketch of the $y$-axis with arrows, up where $f > 0$ and down where $f < 0$, is the equation's **phase line**: it shows at a glance where every solution goes. The derivative of $f$ gives a quick test.
 
 ::: theorem A test for stability
-Let $f$ have a continuous derivative, and let $f(y^*) = 0$. If $f'(y^*) < 0$, the equilibrium $y^*$ of $y' = f(y)$ is stable; if $f'(y^*) > 0$, it is unstable.
+Let $f$ have a continuous derivative, and let $f(y^*) = 0$. If $f'(y^*) < 0$, the equilibrium $y^*$ of $y' = f(y)$ is asymptotically stable. If $f'(y^*) > 0$, it is unstable.
 :::
 
 **The idea of the proof.** If $f'(y^*) < 0$, then $f' < 0$ on an interval around $y^*$ (because $f'$ is continuous), so $f$ is decreasing there (Module 8). Since $f(y^*) = 0$, $f$ is positive on the part of that interval below $y^*$ and negative on the part above it: solutions a little below $y^*$ rise towards it, and solutions a little above fall towards it. If $f'(y^*) > 0$ the signs are reversed and solutions move away. That a solution moving towards $y^*$ actually reaches it in the limit, rather than stopping short, takes two more facts: a function that keeps increasing but stays below a bound has a limit (for sequences, this is the Monotone Convergence Theorem of Module 14), and that limit must be a zero of $f$, which on this interval only $y^*$ is. The linear approximation of Module 7 shows the mechanism: near $y^*$, $f(y) \approx f'(y^*)(y - y^*)$, so the distance $u = y - y^*$ obeys $u' \approx f'(y^*)\,u$, exponential decay if $f'(y^*) < 0$ and growth if $f'(y^*) > 0$.
@@ -1282,7 +1282,7 @@ For $y' = y^2 - y - 2$:
 **(b)** The signs of $f$: for $y < -1$ both factors are negative, so $f > 0$; for $-1 < y < 2$, $f < 0$; for $y > 2$, $f > 0$.
 
 - $y(0) = 0$ lies between the equilibria, where $f < 0$: the solution decreases and approaches $-1$, without ever reaching it.
-- $y(0) = 3$ lies above 2, where $f > 0$: the solution increases, away from 2, without bound.
+- $y(0) = 3$ lies above 2, where $f > 0$: the solution grows without bound in **finite** time. Separating gives $\ln((y-2)/(y+1))=3t-\ln 4$. The left side approaches zero as $y\to\infty$, so blow-up occurs at $t=(\ln 4)/3$.
 - $y(0) = -2$ lies below $-1$, where $f > 0$: the solution increases and approaches $-1$ from below.
 
 ```check
@@ -1290,6 +1290,7 @@ f2e = y**2 - y - 2
 same(factor(f2e), (y - 2)*(y + 1)); same_set(solve(f2e, y), [2, -1])
 same(diff(f2e, y).subs(y, -1), -3); same(diff(f2e, y).subs(y, 2), 3)
 holds(f2e.subs(y, -2) > 0); holds(f2e.subs(y, 0) < 0); holds(f2e.subs(y, 3) > 0)
+same(diff(log((y-2)/(y+1)), y)*f2e, 3); same(log((y-2)/(y+1)).subs(y, 3), -log(4)); same(limit(log((y-2)/(y+1)), y, oo), 0)
 ```
 :::
 ::::
@@ -1561,7 +1562,7 @@ For fast bodies, air resistance is closer to proportional to $v^2$. Suppose that
 - (c) How long does the body take to reach 95% of its terminal velocity? Compare with Exercise 13.6, where the resistance was $0.2v$ and the terminal velocity also 49 m/s.
 
 ::: solution
-**(a)** $v' = 0$ when $v^2 = 9.8 \cdot 245 = 2401$, at the terminal velocity $v = 49$ m/s.
+**(a)** The condition $v'=0$ gives $v^2=9.8\cdot245=2401$. With downwards positive, the body falls from rest with $v\ge0$, so choose $v=49$ m/s. Part (b) will verify that the speed tends to this value.
 
 **(b)** Write $v' = \dfrac{2401 - v^2}{245}$. The solution starts at 0, below the equilibrium 49, so $0 \le v < 49$ for $t \ge 0$ (it rises, since $v' > 0$ there, and cannot cross the equilibrium), and you may separate:
 
@@ -1676,7 +1677,7 @@ same(diff(qw, t) + qw, sin(wq*t)); same(sqrt(1 + wq**2)/(1 + wq**2), 1/sqrt(1 + 
 - [ ] 2.718
 > Each step multiplies by $1 + h = 1.5$, and two steps reach $t = 1$: $1.5^2 = 2.25$. 1.5 is the value after one step, at $t = 0.5$; 2 is what one step with $h = 1$ gives, or two steps that keep the starting slope 1; 2.718 is the exact value $e$, which no finite number of Euler steps reaches.
 
-? With step $h = 0.1$, Euler's method has error 0.04 at $t = 2$. With $h = 0.05$ its error at $t = 2$ is about
+? Assume the leading first-order error term dominates. With step $h = 0.1$, Euler's method has error 0.04 at $t = 2$. With $h = 0.05$ its error at $t = 2$ is about
 - [ ] 0.04
 - [ ] 0.01
 - [ ] 0.0025

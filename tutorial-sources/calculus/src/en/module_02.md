@@ -1573,12 +1573,12 @@ for xv in (1e-2, 1e-4, 1e-6, 1e-7, 1e-8):
 - [ ] 0
 > $\dfrac{\sin 4x}{x} = 4\cdot\dfrac{\sin 4x}{4x} \to 4 \cdot 1 = 4$. Theorem 2.5 gives 1 only when the angle above is the same as the denominator below. $\tfrac14$ turns the factor upside down, and 0 comes from $\sin 0 = 0$ in the numerator alone.
 
-? If $1 - x^2 \le f(x) \le 1 + x^2$ for every $x$, then $\lim_{x\to0} f(x)$
+? If $1 - x^2 \le f(x) \le 1 + x^2$ for every $x\ne0$, then $\lim_{x\to0} f(x)$
 - [ ] cannot be found without a formula for $f$
 - [ ] is 0
 - [ ] exists only if $f(0) = 1$
 - [x] is 1
-> Both bounds approach 1 as $x \to 0$, so by the squeeze theorem $f(x) \to 1$, whatever the formula. The value $f(0)$ plays no part in the limit (here the inequalities happen to force $f(0) = 1$ anyway). 0 is the limit of $x^2$, not of the bounds.
+> Both bounds approach 1 as $x \to 0$, so by the squeeze theorem $f(x) \to 1$, whatever the formula. The value $f(0)$ plays no part in the limit, so even $f(0)=7$ would give the same limit. 0 is the limit of $x^2$, not of the bounds.
 
 ? For $\lim_{x\to1}(4x + 3) = 7$, which response $\delta$ wins against every challenge $\varepsilon > 0$?
 - [x] $\delta = \varepsilon/4$
@@ -1592,7 +1592,7 @@ for xv in (1e-2, 1e-4, 1e-6, 1e-7, 1e-8):
 - [ ] $x^2 = 10^{-16}$ is too small for the computer, so it becomes 0.
 - [x] $\cos(10^{-8})$ is so close to 1 that it is stored as exactly 1, so the numerator is 0.
 - [ ] Python's `math.cos` works in degrees.
-> $\cos(10^{-8}) = 1 - 5 \times 10^{-17} + \dots$ is closer to 1 than to any other floating-point number, so $1 - \cos x$ comes out as 0: cancellation. Python handles numbers far smaller than $10^{-16}$ (down to about $10^{-308}$), and $0/10^{-16}$ is 0, not an error; `math.cos` works in radians; and the limit really is $\tfrac12$, as the rearranged formula of Section 2.8 and SymPy confirm.
+> $\cos(10^{-8}) = 1 - 5 \times 10^{-17} + \dots$ is closer to 1 than to any other floating-point number, so $1 - \cos x$ comes out as 0: cancellation. Python handles numbers far smaller than $10^{-16}$ (the smallest positive normal binary64 value is about $2.2\times10^{-308}$, with subnormals smaller still), and $0/10^{-16}$ is 0, not an error; `math.cos` works in radians; and the limit really is $\tfrac12$, as the rearranged formula of Section 2.8 and SymPy confirm.
 ```
 
 ```check

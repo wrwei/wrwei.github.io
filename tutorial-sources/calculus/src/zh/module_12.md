@@ -37,7 +37,7 @@ n | L_n | R_n
 1000 | 4.66267 | 4.67067
 ```
 
-密度沿杆增加，因此每个小段的质量比其左端估计值大，比其右端估计值小：杆的真实质量 $M$ 满足 $L_n \le M \le R_n$ 对于每个 $n$。这两个和都是 $\rho$ 在 $[0, 2]$ 上的黎曼和，因此当 $n \to \infty$ 趋近于 0 时（模块 9），它们都趋近于 $\int_0^2 \rho(x)\,dx$，而 $M$ 被这两个和夹在中间，因此必须等于该积分：
+密度沿杆增加，因此每个小段的质量比其左端估计值大，比其右端估计值小：杆的真实质量 $M$ 满足 $L_n \le M \le R_n$ 对于每个 $n$。这两个和都是 $\rho$ 在 $[0, 2]$ 上的黎曼和，因此当 $n \to \infty$ 时（模块 9），它们都趋近于 $\int_0^2 \rho(x)\,dx$，而 $M$ 被这两个和夹在中间，因此必须等于该积分：
 
 $$\begin{aligned} M &= \int_0^2 (1 + x^2)\,dx = \Big[x + \frac{x^3}{3}\Big]_0^2 \\ &= 2 + \frac83 = \frac{14}{3} \approx 4.667 \text{ kg}. \end{aligned}$$
 
@@ -435,7 +435,7 @@ $$L = \int_a^b \sqrt{1 + f'(x)^2}\,dx.$$
 
 $$\begin{aligned} &\sqrt{(\Delta x)^2 + f'(x_i^*)^2(\Delta x)^2} \\ &\qquad= \sqrt{1 + f'(x_i^*)^2}\,\Delta x, \end{aligned}$$
 
-和这个多边形的长度为 $\sum_{i=1}^{n} \sqrt{1 + f'(x_i^*)^2}\,\Delta x$。这是函数 $\sqrt{1 + f'(x)^2}$ 的一个黎曼和，该函数在 $[a, b]$ 上连续，因为 $f'$ 是连续的。因此，当 $n \to \infty$ 趋于 0 时，多边形的长度趋近于 $\int_a^b \sqrt{1 + f'(x)^2}\,dx$（模块 9）。
+故这条折线的长度为 $\sum_{i=1}^{n} \sqrt{1 + f'(x_i^*)^2}\,\Delta x$。这是函数 $\sqrt{1 + f'(x)^2}$ 的一个黎曼和，该函数在 $[a, b]$ 上连续，因为 $f'$ 是连续的。因此，当 $n \to \infty$ 时，折线的长度趋近于 $\int_a^b \sqrt{1 + f'(x)^2}\,dx$（模块 9）。
 :::
 
 ```check
@@ -629,7 +629,7 @@ same(Rational(392, 100)*20, Rational(784, 10)); same(Rational(784, 10)*20, 1568)
 :::
 
 ::: example 排空储罐
-圆锥形水箱如[例7.2](module_07_ZH.html#more-rates)]，深4米，顶点在底部，顶部半径为2米，装满水，水的密度为1000 kg/m³。将所有水抽到顶部需要做多少功？
+圆锥形水箱如[例7.2](module_07_ZH.html#more-rates)，深4米，顶点在底部，顶部半径为2米，装满水，水的密度为1000 kg/m³。将所有水抽到顶部需要做多少功？
 
 设$y$为顶点以上的高度（图12.4，右）。如例7.2所示，相似三角形给出高度为$y$时水面的半径为$y/2$。高度在$y$到$y + \Delta y$之间的水层近似为一个半径为$y/2$、厚度为$\Delta y$的圆盘，因此
 
@@ -747,7 +747,7 @@ t | \int_1^t dx/x^2 | \int_1^t dx/x
 10^{6} | 0.999999 | 13.8155
 ```
 
-当 $t \to \infty$ 趋于无穷时，第一个积分趋近于 1，而第二个积分无限增长，但增长缓慢。曲线 $1/x^2$ 下的区域，虽然无限长，但面积有限，为 1；而曲线 $1/x$ 下的区域则没有有限面积。两条曲线看起来相似，但 $1/x^2$ 趋于 0 的速度更快。
+当 $t \to \infty$ 时，第一个积分趋近于 1，而第二个积分无限增长，但增长缓慢。曲线 $1/x^2$ 下的区域，虽然无限长，但面积有限，为 1；而曲线 $1/x$ 下的区域则没有有限面积。两条曲线看起来相似，但 $1/x^2$ 趋于 0 的速度更快。
 
 ```check
 antideriv(-1/x, x**-2, x); same(integrate(x**-2, (x, 1, t)), 1 - 1/t)
@@ -887,7 +887,7 @@ for pv in (Rational(1, 2), Rational(-1, 2), 2):
 ::: theorem 比较判别法
 设 $f$ 和 $g$ 在 $[a, \infty)$ 上连续，且 $0 \le f(x) \le g(x)$ 对所有 $x \ge a$ 成立。
 
-(a) 如果 $\int_a^\infty g(x)\,dx$ 收敛，则 $\int_a^\infty f(x)\,dx$ 也收敛，且 $\int_a^\infty f(x)\,dx \le \int_a^\infty g(x)\,dx$ 也收敛。
+(a) 如果 $\int_a^\infty g(x)\,dx$ 收敛，则 $\int_a^\infty f(x)\,dx$ 也收敛，且 $\int_a^\infty f(x)\,dx \le \int_a^\infty g(x)\,dx$。
 
 (b) 如果 $\int_a^\infty f(x)\,dx$ 发散，则 $\int_a^\infty g(x)\,dx$ 也发散。
 
@@ -936,7 +936,7 @@ same(integrate(1/(2*sqrt(x)), (x, 1, oo)), oo)
 找到正确的不等式需要一些注意。通常，比较大 $x$ 的行为更容易：
 
 ::: theorem 极限比较
-设 $f$ 和 $g$ 在 $[a, \infty)$ 上连续且非负，且 $f(x)/g(x) \to L$ 为 $x \to \infty$，其中 $0 < L < \infty$。则 $\int_a^\infty f(x)\,dx$ 和 $\int_a^\infty g(x)\,dx$ 或者同时收敛，或者同时发散。
+设 $f$ 和 $g$ 在 $[a, \infty)$ 上连续且严格为正，并且当 $x\to\infty$ 时 $f(x)/g(x)\to L$，其中 $0 < L < \infty$。则 $\int_a^\infty f(x)\,dx$ 和 $\int_a^\infty g(x)\,dx$ 或者同时收敛，或者同时发散。
 :::
 
 ::: proof
@@ -1444,7 +1444,7 @@ same(integrate(240*x, (x, Rational(25, 100), Rational(35, 100))), Rational(72, 1
 
 $$\int_0^t \frac{dx}{\sqrt{4 - x}} = 4 - 2\sqrt{4 - t},$$
 
-当 $t \to 4^-$ 趋近于 4 时，它收敛，值为 4。
+当 $t \to 4^-$ 时，它收敛，值为 4。
 
 **(e)** 对于任意 $x$， $0 \le \cos^2 x \le 1$，因此对于 $x \ge 1$
 

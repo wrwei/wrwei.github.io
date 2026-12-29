@@ -1930,12 +1930,12 @@ for p_, q_ in ((3, -5), (-2, -7), (Rational(1, 2), 4), (0, 3)):
 - [ ] gives $\rho = \tfrac12$, so the series converges
 > $\dfrac{a_{n+1}}{a_n} = \dfrac{n^2}{(n + 1)^2} \to 1$. With $\rho = 1$ the ratio test says nothing: the harmonic series also has $\rho = 1$ and diverges. The convergence comes from the $p$-series test (or the integral test).
 
-? The partial sum $S_9 = 1 - \tfrac12 + \tfrac13 - \cdots + \tfrac19$ of the alternating harmonic series approximates its sum $\ln 2$ with an error whose size is at most
+? The partial sum $S_9 = 1 - \tfrac12 + \tfrac13 - \cdots + \tfrac19$ of the alternating harmonic series approximates its sum $\ln 2$. Which bound on the absolute error does the first omitted term give?
 - [ ] $\dfrac19$
 - [ ] $\dfrac{1}{100}$
 - [x] $\dfrac{1}{10}$
 - [ ] $\dfrac{1}{81}$
-> By the alternating series test, $\abs{S - S_N} \le b_{N+1}$, the size of the first term left out: $\tfrac{1}{10}$. $\tfrac19$ is the last term included. The true error, $\ln 2 - S_9 \approx -0.052$, is indeed smaller than $\tfrac{1}{10}$ in size. It is negative, and $S_9$ lies above $\ln 2$, because the first term left out, $-\tfrac{1}{10}$, is negative.
+> By the alternating series test, $\abs{S - S_N} \le b_{N+1}$, the size of the first term left out: $\tfrac{1}{10}$. $\tfrac19$ is also an upper bound, but a looser one based on the last term included. The true error, $\ln 2 - S_9 \approx -0.052$, is indeed smaller than $\tfrac{1}{10}$ in size. It is negative, and $S_9$ lies above $\ln 2$, because the first term left out, $-\tfrac{1}{10}$, is negative.
 
 ? The series $\displaystyle\sum_{n=1}^{\infty}\frac{(-1)^n}{\sqrt n}$
 - [ ] converges absolutely

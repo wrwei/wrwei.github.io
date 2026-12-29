@@ -252,7 +252,7 @@ $\dfrac{dx}{dt} = r(1 - \cos t)$ 和 $\dfrac{dy}{dt} = r\sin t$。第一个在 $
 
 $$\frac{dy}{dx} = \frac{r\sin t}{r(1 - \cos t)} = \frac{\sin t}{1 - \cos t}.$$
 
-这可以简化。[第 1.4 节](module_01_ZH.html#trig)] 中的加法公式，当两个角都等于 $t/2$ 时，给出 **双角公式**
+这可以简化。[第 1.4 节](module_01_ZH.html#trig) 中的加法公式，当两个角都等于 $t/2$ 时，给出 **双角公式**
 
 $$\begin{aligned} \sin t &= 2\sin\tfrac{t}{2}\cos\tfrac{t}{2}, \\ \cos t &= \cos^2\tfrac{t}{2} - \sin^2\tfrac{t}{2} = 1 - 2\sin^2\tfrac{t}{2}, \end{aligned}$$
 
@@ -332,7 +332,7 @@ for vals in ((1, 2, 5), (-3, 1, -2), (0, 4, 4), (2, -7, 3)):
 ```
 :::
 
-如果 $t$ 是时间，被积函数是速度，定理 16.2 表示行驶的距离是速度的积分：就像 [1.1 节](module_01_ZH.html#about)] 中的汽车，其里程表累计速度表的读数。对于函数 $y = f(x)$ 的图像，取 $x = t$， $y = f(t)$：被积函数变为 $\sqrt{1 + f'(t)^2}$，定理 16.2 给出模块 12 的公式。
+如果 $t$ 是时间，被积函数是速度，定理 16.2 表示行驶的距离是速度的积分：就像 [1.1 节](module_01_ZH.html#about) 中的汽车，其里程表累计速度表的读数。对于函数 $y = f(x)$ 的图像，取 $x = t$， $y = f(t)$：被积函数变为 $\sqrt{1 + f'(t)^2}$，定理 16.2 给出模块 12 的公式。
 
 ```check
 same(sqrt(diff(t, t)**2 + diff(fP(t), t)**2), sqrt(1 + Derivative(fP(t), t)**2))
@@ -1313,7 +1313,7 @@ $$\vb{r}'(t) = \lim_{h\to0} \frac{\vb{r}(t + h) - \vb{r}(t)}{h},$$
 前提是该极限存在。差商按分量计算，所以 $\vb{r}'(t) = \langle f'(t), g'(t), h'(t)\rangle$，即对各个分量分别求导。
 :::
 
-几何上，$\vb{r}(t + h) - \vb{r}(t)$是从曲线上一点到邻近一点的向量，即割线；除以$h$对其进行缩放，当$h \to 0$时，其方向变为切线的方向。因此，在$\vb{r}'(t) \ne \vb{0}$处，它是一个**切向量**，指向曲线追踪的方向。如果$t$是时间，导数具有模块4中沿直线运动的名称（[第4.6节](module_04_ZH.html#motion)]），现在作为向量：**速度**是$\vb{v}(t) = \vb{r}'(t)$，**速率**是其长度$\norm{\vb{v}(t)}$，**加速度**是$\vb{a}(t) = \vb{v}'(t) = \vb{r}''(t)$。对于平面中的参数曲线，速度是第16.2节中的箭头$\langle x'(t), y'(t)\rangle$。一次处理一个分量，模块4和5的规则延续：$(\vb{u} + \vb{w})' = \vb{u}' + \vb{w}'$，$(f\vb{u})' = f'\vb{u} + f\vb{u}'$对于标量函数$f$，链式法则$\big(\vb{u}(f(t))\big)' = f'(t)\,\vb{u}'\big(f(t)\big)$，以及两个乘积法则：
+几何上，$\vb{r}(t + h) - \vb{r}(t)$是从曲线上一点到邻近一点的向量，即割线；除以$h$对其进行缩放，当$h \to 0$时，其方向变为切线的方向。因此，在$\vb{r}'(t) \ne \vb{0}$处，它是一个**切向量**，指向曲线追踪的方向。如果$t$是时间，导数具有模块4中沿直线运动的名称（[第4.6节](module_04_ZH.html#motion)），现在作为向量：**速度**是$\vb{v}(t) = \vb{r}'(t)$，**速率**是其长度$\norm{\vb{v}(t)}$，**加速度**是$\vb{a}(t) = \vb{v}'(t) = \vb{r}''(t)$。对于平面中的参数曲线，速度是第16.2节中的箭头$\langle x'(t), y'(t)\rangle$。一次处理一个分量，模块4和5的规则延续：$(\vb{u} + \vb{w})' = \vb{u}' + \vb{w}'$，$(f\vb{u})' = f'\vb{u} + f\vb{u}'$对于标量函数$f$，链式法则$\big(\vb{u}(f(t))\big)' = f'(t)\,\vb{u}'\big(f(t)\big)$，以及两个乘积法则：
 
 $$(\vb{u}\cdot\vb{w})' = \vb{u}'\cdot\vb{w} + \vb{u}\cdot\vb{w}', \qquad (\vb{u}\times\vb{w})' = \vb{u}'\times\vb{w} + \vb{u}\times\vb{w}'.$$
 

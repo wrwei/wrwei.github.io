@@ -852,7 +852,7 @@ for n_, slope_ in ((1, 3), (3, 5), (5, 7)):                   # the error of T_n
     same(Rational(2)**slope_, 2**(n_ + 2))
 ```
 
-Why do Taylor polynomials fit so well? Because $T_n$ has the same value and the same first $n$ derivatives at $a$ as $f$: differentiating $T_n$ $k$ times and putting $x = a$ leaves $k!$ times its $k$th coefficient, which is $f^{(k)}(a)$, for every $k \le n$. $T_1$ matches the value and the slope, so it is the tangent line; $T_2$ matches the second derivative too, which decides how the graph bends (Module 8); and so on. No other polynomial of degree at most $n$ does this, because the derivatives of a polynomial at $a$ fix its coefficients (Theorem 15.5 holds for polynomials, whose series stop).
+Why do Taylor polynomials fit so well? Because $T_n$ has the same value and the same first $n$ derivatives at $a$ as $f$: differentiating $T_n$ $k$ times and putting $x = a$ leaves $k!$ times the coefficient of $(x-a)^k$. This product is $k!\cdot f^{(k)}(a)/k! = f^{(k)}(a)$ for every $k \le n$. $T_1$ matches the value and the slope, so it is the tangent line; $T_2$ matches the second derivative too, which decides how the graph bends (Module 8); and so on. No other polynomial of degree at most $n$ does this, because the derivatives of a polynomial at $a$ fix its coefficients (Theorem 15.5 holds for polynomials, whose series stop).
 
 ```check
 for n_ in (1, 3, 5):
@@ -1169,7 +1169,7 @@ The series of Theorem 15.3 for $\pi$, $\tfrac{\pi}{4} = 1 - \tfrac13 + \tfrac15 
 
 $$\frac{\pi}{4} = 4\arctan\frac15 - \arctan\frac{1}{239},$$
 
-which Exercise 15.11 proves, needs $\arctan$ only at $\tfrac15$ and $\tfrac{1}{239}$. Each term of the series of $\arctan\tfrac15$ is about 25 times smaller in size than the one before. The series alternate, with terms that decrease in size, so the absolute error of each partial sum is less than the size of the first term left out. Five terms of the first series and two of the second give
+which Exercise 15.11 proves, needs $\arctan$ only at $\tfrac15$ and $\tfrac{1}{239}$. For $\arctan\tfrac15$, the ratio of successive term magnitudes is $\frac{2n+1}{25(2n+3)}<1/25$ for $n\ge0$. The series alternate, with terms that decrease in size, so the absolute error of each partial sum is less than the size of the first term left out. Five terms of the first series and two of the second give
 
 $$\begin{aligned} \arctan\frac15 &\approx \frac15 - \frac{1}{3\cdot5^3} + \frac{1}{5\cdot5^5} \\ &\qquad - \frac{1}{7\cdot5^7} + \frac{1}{9\cdot5^9}, \\ \arctan\frac{1}{239} &\approx \frac{1}{239} - \frac{1}{3\cdot239^3}, \end{aligned}$$
 
@@ -1948,12 +1948,12 @@ same(expand_complex(exp(2*I*thr)/4 + Rational(1, 2) + exp(-2*I*thr)/4), (1 + cos
 :::: exercise The number e is irrational {#ex-15-10} ★★★
 Suppose, to the contrary, that $e = p/q$ for whole numbers $p$ and $q \ge 1$. Since also $e = 2p/(2q)$, you may assume that $q \ge 2$. Let $s_q = \sum_{k=0}^{q} 1/k!$.
 
-- (a) Show that $q!\,(e - s_q)$ is a whole number.
+- (a) Show that $q!\,(e - s_q)$ is an integer.
 - (b) Use the bound $0 < e - s_n < \dfrac{3}{(n + 1)!}$ of Section 15.6 to show that $0 < q!\,(e - s_q) < 1$.
 - (c) Conclude that $e$ is irrational.
 
 ::: solution
-**(a)** $q!\,e = q!\,\dfrac{p}{q} = p\,(q - 1)!$, a whole number. And $q!\,s_q = \sum_{k=0}^{q} \dfrac{q!}{k!}$, where each $\dfrac{q!}{k!} = (k + 1)(k + 2)\cdots q$ (or 1, when $k = q$) is a whole number. So $q!\,(e - s_q)$ is the difference of two whole numbers: a whole number.
+**(a)** $q!\,e = q!\,\dfrac{p}{q} = p\,(q - 1)!$, an integer. And $q!\,s_q = \sum_{k=0}^{q} \dfrac{q!}{k!}$, where each $\dfrac{q!}{k!} = (k + 1)(k + 2)\cdots q$ (or 1, when $k = q$) is an integer. So $q!\,(e - s_q)$ is the difference of two integers and is itself an integer.
 
 **(b)** Multiply $0 < e - s_q < \dfrac{3}{(q + 1)!}$ by $q!$:
 
@@ -1961,7 +1961,7 @@ $$\begin{aligned} 0 < q!\,(e - s_q) &< \frac{3\,q!}{(q + 1)!} \\ &= \frac{3}{q +
 
 since $q \ge 2$.
 
-**(c)** By (a) and (b), $q!\,(e - s_q)$ is a whole number strictly between 0 and 1. There is no such number, so the assumption $e = p/q$ is false: $e$ is irrational. The proof works because the series of $e$ converges so fast that the error after the term $1/q!$ is too small to be a multiple of $1/q!$.
+**(c)** By (a) and (b), $q!\,(e - s_q)$ is an integer strictly between 0 and 1. There is no such number, so the assumption $e = p/q$ is false: $e$ is irrational. The proof works because the series of $e$ converges so fast that the error after the term $1/q!$ is too small to be a multiple of $1/q!$.
 
 ```check
 qI = symbols('q', integer=True, positive=True); pI = symbols('p', integer=True, positive=True)

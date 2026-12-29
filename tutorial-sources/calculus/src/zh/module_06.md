@@ -501,7 +501,7 @@ $$\Big(1 + \frac{x}{n}\Big)^n = e^{\,n\ln(1 + x/n)}.$$
 
 $$n\ln\Big(1 + \frac{x}{n}\Big) = x\cdot\frac{\ln(1 + h)}{h}.$$
 
-当 $n \to \infty$ 趋近于 $h \to 0$ 时，取 $h \ne 0$，因此这个趋于 $x \cdot 1 = x$。最后， $e^u$ 是连续的（它是可导的，且模块 4 显示可导函数是连续的），因此 $e^{\,n\ln(1 + x/n)}$ 趋近于 $e^x$。
+当 $n \to \infty$ 时，$h \to 0$ 且 $h \ne 0$，故上式趋于 $x \cdot 1 = x$。最后， $e^u$ 是连续的（它是可导的，且模块 4 显示可导函数是连续的），因此 $e^{\,n\ln(1 + x/n)}$ 趋近于 $e^x$。
 :::
 
 ```check
@@ -535,7 +535,7 @@ n | 1000\Big(1 + \dfrac{0.05}{n}\Big)^n
 
 $$\begin{aligned} &1000\Big(1 + \frac{0.05}{n}\Big)^{nt} \\ &\quad= 1000\Big[\Big(1 + \frac{0.05}{n}\Big)^n\Big]^t, \end{aligned}$$
 
-当 $n \to \infty$ 趋近于 $1000\big(e^{0.05}\big)^t = 1000e^{0.05t}$ 时，它在 $e^{0.05t} = 2$ 时加倍，即当 $0.05t = \ln 2$ 时：
+当 $n \to \infty$ 时，金额趋于 $1000\big(e^{0.05}\big)^t = 1000e^{0.05t}$。金额在 $e^{0.05t} = 2$ 时加倍，即当 $0.05t = \ln 2$ 时：
 
 $$t = \frac{\ln 2}{0.05} \approx 13.86 \text{ years}.$$
 
@@ -747,7 +747,7 @@ same(th_.subs(Hh, 100), pi/4); rounds(Rational(5, 1000)*180/pi, '0.29')
 :::
 
 ::: note
-三个更多的反函数 ${\arccot}$、$\arcsec$ 和 ${\arccsc}$ 使用较少，不同书籍对其定义域意见不一。正割函数的值是所有 $x$ 且 $\abs{x} \ge 1$ 的数。对于这样的 $x$，该级数将 $\arcsec x$（读作“x 的反正割”）定义为 $y$，即 $[0, \pi/2) \cup (\pi/2, \pi]$ 中满足 $\sec y = x$ 的角，即 $\arcsec x = \arccos(1/x)$。对于 $\abs{x} > 1$，链式法则则给出
+另外三个反函数 ${\arccot}$、$\arcsec$ 和 ${\arccsc}$ 使用较少，不同书籍对其值域的约定不同。正割函数的值是所有 $x$ 且 $\abs{x} \ge 1$ 的数。对于这样的 $x$，本教程将 $\arcsec x$（读作“x 的反正割”）定义为 $y$，即 $[0, \pi/2) \cup (\pi/2, \pi]$ 中满足 $\sec y = x$ 的角，即 $\arcsec x = \arccos(1/x)$。对于 $\abs{x} > 1$，链式法则则给出
 
 $$\begin{aligned} &\frac{d}{dx}\arcsec x \\ &\quad= -\frac{1}{\sqrt{1 - 1/x^2}}\cdot\Big(-\frac{1}{x^2}\Big) \\ &\quad= \frac{1}{x^2\sqrt{1 - 1/x^2}} = \frac{1}{\abs{x}\sqrt{x^2 - 1}}, \end{aligned}$$
 
@@ -928,7 +928,7 @@ same(sinh(x), (exp(x) - exp(-x))/2); same(cosh(x), (exp(x) + exp(-x))/2)
 same(tanh(x), sinh(x)/cosh(x)); same(tanh(x).rewrite(exp), (exp(x) - exp(-x))/(exp(x) + exp(-x)))
 ```
 
-它们的图像见图6.5（左）。 $\cosh x$ 是偶函数，最小值为 $\cosh 0 = 1$； $\sinh x$ 是奇函数且单调递增，具有 $\sinh 0 = 0$； $\tanh x$ 是奇函数且单调递增，位于 $-1$ 和 1 之间，当 $x \to \infty$ 趋于无穷大时趋近于 1，当 $-1$ 趋于无穷大时趋近于 $x \to -\infty$。对于大的 $x$， $e^{-x}$ 很小，因此 $\cosh x$ 和 $\sinh x$ 都接近 $\tfrac12 e^x$。S 形的 $\tanh$ 是神经网络的标准激活函数之一。
+它们的图像见图6.5（左）。 $\cosh x$ 是偶函数，最小值为 $\cosh 0 = 1$； $\sinh x$ 是奇函数且单调递增，具有 $\sinh 0 = 0$； $\tanh x$ 是奇函数且单调递增，位于 $-1$ 和 1 之间，当 $x \to \infty$ 时趋于 1，当 $x \to -\infty$ 时趋于 $-1$。对于大的 $x$， $e^{-x}$ 很小，因此 $\cosh x$ 和 $\sinh x$ 都接近 $\tfrac12 e^x$。S 形的 $\tanh$ 是神经网络的标准激活函数之一。
 
 ```check
 same(cosh(-x), cosh(x)); same(sinh(-x), -sinh(x)); same(tanh(-x), -tanh(x)); same(cosh(0), 1); same(sinh(0), 0)
@@ -1072,7 +1072,7 @@ same(Rational(70, 5), 14); rounds(log(2)/Rational(5, 100), '13.86')
 ```
 
 ::: example 模块 1 的细菌
-模块 1 的 [例 1.6](module_01_ZH.html#exponential)] 用 $N(t) = 1000 \cdot 2^{t/3}$ 个细胞在 $t$ 小时后建模了一个细菌群落。写出 $N$ 的形式 $Ce^{kt}$，检查其翻倍时间，并找出该群落在 $t = 0$ 和 $t = 6$ 时的增长速率。
+模块 1 的 [例 1.6](module_01_ZH.html#exponential) 用 $N(t) = 1000 \cdot 2^{t/3}$ 个细胞在 $t$ 小时后建模了一个细菌群落。写出 $N$ 的形式 $Ce^{kt}$，检查其翻倍时间，并找出该群落在 $t = 0$ 和 $t = 6$ 时的增长速率。
 
 自从 $2 = e^{\ln 2}$， $2^{t/3} = e^{(\ln 2/3)t}$，和 $N(t) = 1000e^{kt}$ 有
 
@@ -1152,7 +1152,7 @@ print(sp.N(k8, 4), sp.N(sp.exp(30*k8), 3), sp.N(sp.log(sp.Rational(1, 100))/k8, 
 
 ## 你所学到的内容 {#summary}
 
-- 复利，$\big(1 + \tfrac1n\big)^n$，以及 $a^x$ 在 0 处的斜率导致同一个数值 $e \approx 2.71828$。该级数通过 $\lim_{h\to0}(e^h - 1)/h = 1$ 定义 $e$，假定模块 1 的实数幂以及 $2^x$ 在 0 处有斜率，并证明 $\big(1 + \tfrac{x}{n}\big)^n \to e^x$。
+- 复利，$\big(1 + \tfrac1n\big)^n$，以及 $a^x$ 在 0 处的斜率导致同一个数值 $e \approx 2.71828$。本教程通过 $\lim_{h\to0}(e^h - 1)/h = 1$ 定义 $e$，假定模块 1 的实数幂以及 $2^x$ 在 0 处有斜率，并证明 $\big(1 + \tfrac{x}{n}\big)^n \to e^x$。
 - $a^x$ 的导数是其在 0 处的斜率乘以 $a^x$，且在 0 处的斜率为 $\ln a$：即 $(e^x)' = e^x$ 和 $(a^x)' = a^x\ln a$。
 - 如果 $f$ 在一个开区间和 $f'(a) \ne 0$ 上连续且单射，则 $(f^{-1})'\big(f(a)\big) = 1/f'(a)$：在 $y = x$ 上的反射将斜率 $m$ 转换为斜率 $1/m$。
 - $(\ln x)' = 1/x$ 对应 $x > 0$， $(\ln\abs{x})' = 1/x$ 对应 $x \ne 0$， $(\ln\abs{u})' = u'/u$ 在 $u \ne 0$ 处，且 $(\log_a x)' = 1/(x\ln a)$。
@@ -1618,11 +1618,11 @@ rounds(bankB - monthly59, '0.15'); holds(bankB - monthly59 < bankA - monthly59) 
 ? 对于$x > 0$，$\dfrac{d}{dx}\big(x^x\big)$等于
 - [ ] $x\cdot x^{x-1}$
 - [ ] $x^x\ln x$
-- [ ] $x^x$
+- [ ] $x^{x-1}(\ln x+1)$
 - [x] $x^x(\ln x + 1)$
-> 用 $\ln y = x\ln x$，$\dfrac{y'}{y} = \ln x + 1$。$x\cdot x^{x-1}$ 把幂法则当作指数为常数来使用，$x^x\ln x$ 把指数法则当作底数为常数来使用：正确答案是它们的和。$x^x$ 是 $x\cdot x^{x-1}$ 简化后的形式。
+> 用 $\ln y = x\ln x$，$\dfrac{y'}{y} = \ln x + 1$。$x\cdot x^{x-1}$ 把幂法则当作指数为常数来使用，$x^x\ln x$ 把指数法则当作底数为常数来使用：正确答案是它们的和。由 $y'/y$ 求 $y'$ 时，要乘以 $x^x$，而非 $x^{x-1}$。
 
-? 一个量在$t$年后变为$y = 50e^{-0.2t}$。
+? 某个量经过 $t$ 年后的值为 $y = 50e^{-0.2t}$。它的半衰期为
 - [ ] 2.5 年
 - [ ] 5 年
 - [x] $\dfrac{\ln 2}{0.2} \approx 3.47$ 年

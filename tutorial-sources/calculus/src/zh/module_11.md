@@ -225,7 +225,7 @@ same(integrate(x*cos(x), (x, 0, 2)), (x*sin(x)).subs(x, 2) - (x*sin(x)).subs(x, 
 same(integrate(log(x)*x, (x, 1, 3)), (log(x)*x**2/2).subs(x, 3) - (log(x)*x**2/2).subs(x, 1) - integrate(x/2, (x, 1, 3)))
 ```
 
-当$u = f(x)$和$v = g(x)$永非负且均随$x$递增时，该定理具有几何图像（图11.1）。随着$x$从$a$变化至$b$，点$(u, v)$描绘出一条从$(u_1, v_1)$到$(u_2, v_2)$的曲线，其中涉及$u_1 = f(a)$、$v_1 = g(a)$、$u_2 = f(b)$和$v_2 = g(b)$。积分$\int v\,du = \int_a^b g(x)f'(x)\,dx$为该曲线与$u$轴之间的面积，而$\int u\,dv = \int_a^b f(x)g'(x)\,dx$为该曲线与$v$轴之间的面积。这两个区域共同填满矩形$u_2v_2$，仅除去矩形$u_1v_1$：
+当$u = f(x)$和$v = g(x)$都非负且均随$x$递增时，该定理具有几何图像（图11.1）。随着$x$从$a$变化至$b$，点$(u, v)$描绘出一条从$(u_1, v_1)$到$(u_2, v_2)$的曲线，其中涉及$u_1 = f(a)$、$v_1 = g(a)$、$u_2 = f(b)$和$v_2 = g(b)$。积分$\int v\,du = \int_a^b g(x)f'(x)\,dx$为该曲线与$u$轴之间的面积，而$\int u\,dv = \int_a^b f(x)g'(x)\,dx$为该曲线与$v$轴之间的面积。这两个区域共同填满矩形$u_2v_2$，仅除去矩形$u_1v_1$：
 
 $$\int u\,dv + \int v\,du = u_2v_2 - u_1v_1 = \big[uv\big]_a^b,$$
 
@@ -443,7 +443,7 @@ antideriv(sin(2*x)/2, cos(2*x), x); same(diff(sin(2*x), x), 2*cos(2*x))
 
 ### 正切与正割的幂 {#tan-sec}
 
-对于正切和正割，导数 $(\tan x)' = \sec^2 x$ 和 $(\sec x)' = \sec x\tan x$ 的 [模块 5](module_05_ZH.html#other-trig)] 分别扮演 $\cos x$ 和 $\sin x$ 的角色，而 $\sec^2 x = 1 + \tan^2 x$ 则扮演毕达哥拉斯恒等式的作用。
+对于正切和正割，导数 $(\tan x)' = \sec^2 x$ 和 $(\sec x)' = \sec x\tan x$ 的 [模块 5](module_05_ZH.html#other-trig) 分别扮演 $\cos x$ 和 $\sin x$ 的角色，而 $\sec^2 x = 1 + \tan^2 x$ 则扮演毕达哥拉斯恒等式的作用。
 
 ::: keyidea
 积分 $\tan^m x\sec^n x$，其中 $m$ 和 $n$ 是整数：
@@ -540,7 +540,7 @@ antideriv(sec(x)*tan(x)/2 + log(sec(x) + tan(x))/2, sec(x)**3, x); antideriv(sec
 ::: theorem 反向替换
 设 $g$ 在区间 $J$ 上有连续导数。
 
-- (a) 如果 $f$ 在包含 $g$ 所有值的区间 $J$ 上连续，那么对于所有 $\alpha$ 和 $\beta$ 在 $J$ 内，
+- (a) 若 $f$ 在某个包含 $g$ 在 $J$ 上所有取值的区间上连续，则对 $J$ 内任意的 $\alpha$ 和 $\beta$，
   $$\begin{aligned} &\int_{g(\alpha)}^{g(\beta)} f(x)\,dx \\ &\quad= \int_\alpha^\beta f\big(g(\theta)\big)\,g'(\theta)\,d\theta. \end{aligned}$$
 - (b) 假设 $J$ 是开集，$g$ 在 $J$ 上是一对一的，$f$ 在 $g$ 于 $J$ 上的值构成的区间 $I$ 上连续，且 $G$ 是 $f\big(g(\theta)\big)\,g'(\theta)$ 在 $J$ 上的一个原函数，则 $G\big(g^{-1}(x)\big)$ 是 $f$ 在 $I$ 上的一个原函数。
 :::
@@ -653,7 +653,7 @@ same(9/(x**2*sqrt(9 - x**2)) - 1/sqrt(9 - x**2), (9 - x**2)/(x**2*sqrt(9 - x**2)
 ::: example 切线与正割替换法
 求 (a) $\displaystyle\int \frac{dx}{\sqrt{x^2 + 4}}$ 和 (b) $\displaystyle\int \frac{\sqrt{x^2 - 4}}{x}\,dx$ 对于 $x > 2$。
 
-**(a)** 用 $x = 2\tan\theta$ 替换为 $-\tfrac{\pi}{2} < \theta < \tfrac{\pi}{2}$。然后 $dx = 2\sec^2\theta\,d\theta$ 和 $\sqrt{x^2 + 4} = \sqrt{4\tan^2\theta + 4} = 2\sec\theta$，因此，根据定理 11.4，
+**(a)** 令 $x = 2\tan\theta$，其中 $-\tfrac{\pi}{2} < \theta < \tfrac{\pi}{2}$。然后 $dx = 2\sec^2\theta\,d\theta$ 和 $\sqrt{x^2 + 4} = \sqrt{4\tan^2\theta + 4} = 2\sec\theta$，因此，根据定理 11.4，
 
 $$\begin{aligned} \int \frac{dx}{\sqrt{x^2 + 4}} &= \int \frac{2\sec^2\theta}{2\sec\theta}\,d\theta \\ &= \int \sec\theta\,d\theta \\ &= \ln\abs{\sec\theta + \tan\theta} + C_1. \end{aligned}$$
 
@@ -667,7 +667,7 @@ $$\begin{aligned} &\int \frac{dx}{\sqrt{x^2 + a^2}} \\ &\quad= \ln\big(x + \sqrt
 
 对于 $a = 1$，这个原函数是反双曲正弦函数，即 $\operatorname{arsinh} x$，见[练习 6.10](module_06_ZH.html#ex-6-10)。
 
-**(b)** 用 $x = 2\sec\theta$ 替换 $0 < \theta < \tfrac{\pi}{2}$，一对一映射到 $(2, \infty)$。然后 $dx = 2\sec\theta\tan\theta\,d\theta$ 和 $\sqrt{x^2 - 4} = 2\tan\theta$，因此，如例 11.10(c)，
+**(b)** 令 $x = 2\sec\theta$，其中 $0 < \theta < \tfrac{\pi}{2}$，一对一映射到 $(2, \infty)$。然后 $dx = 2\sec\theta\tan\theta\,d\theta$ 和 $\sqrt{x^2 - 4} = 2\tan\theta$，因此，如例 11.10(c)，
 
 $$\begin{aligned} &\int \frac{\sqrt{x^2 - 4}}{x}\,dx \\ &\quad= \int \frac{2\tan\theta}{2\sec\theta}\,2\sec\theta\tan\theta\,d\theta \\ &\quad= 2\int \tan^2\theta\,d\theta \\ &\quad= 2\tan\theta - 2\theta + C. \end{aligned}$$
 
@@ -792,7 +792,7 @@ $$\begin{aligned} \frac{P(x)}{Q(x)} &= \frac{A_1}{x - r_1} + \frac{A_2}{x - r_2}
 
 对于每一个 $x$（除 $r_1, \dots, r_n$ 外）均成立。每个 $A_k$ 可由覆盖法给出：
 
-$$\begin{aligned} A_k &= \frac{P(r_k)}{Q_k(r_k)}, \quad\text{where} \\ Q_k(x) &= \frac{Q(x)}{x - r_k}. \end{aligned}$$
+$$\begin{aligned} A_k &= \frac{P(r_k)}{Q_k(r_k)}, \quad\text{where} \\ Q_k(x) &= \prod_{j\ne k}(x-r_j). \end{aligned}$$
 :::
 
 ::: proof
@@ -957,7 +957,7 @@ same(apart(1/(x**2 - 2), x, extension=sqrt(2)), (1/(2*sqrt(2)))*(1/(x - sqrt(2))
 ::: keyidea
 **积分策略。**
 
-1. **简化**被积函数：展开、约分、拆分分数、使用恒等式如 $\sin x\cos x = \tfrac12\sin 2x$ 或 $\tan^2 x = \sec^2 x - 1$。然后参阅 [第10.1节](module_10_ZH.html#table)]。
+1. **简化**被积函数：展开、约分、拆分分数、使用恒等式如 $\sin x\cos x = \tfrac12\sin 2x$ 或 $\tan^2 x = \sec^2 x - 1$。然后参阅 [第10.1节](module_10_ZH.html#table)。
 2. **替换**，如果被积函数包含一个函数及其导数，可能相差一个常数因子（[第10.7节](module_10_ZH.html#substitution)）。
 3. **按形式分类** 被积函数：
    - 一个幂函数 $x$ 与 $e^{kx}$、$\sin kx$ 或 $\cos kx$ 相乘，或与 $\ln x$ 或反三角函数相乘：使用分部积分法（第11.1节）；
@@ -1017,7 +1017,7 @@ antideriv((x**2 + 1)**Rational(3, 2)/3, x*sqrt(x**2 + 1), x)
 
 ## 用计算机进行积分 {#by-computer}
 
-如 SymPy 这样的计算机代数系统可以与本模块的方法以及处理整个积分函数族的算法相结合。模块 10 引入了 `sp.integrate`（[第 10.8 节](module_10_ZH.html#sympy)]）；此处是本模块积分的示例，考虑到模块 10 的经验：看起来不同的答案未必错误。
+如 SymPy 这样的计算机代数系统可以与本模块的方法以及处理整个积分函数族的算法相结合。模块 10 引入了 `sp.integrate`（[第 10.8 节](module_10_ZH.html#sympy)）；此处是本模块积分的示例，考虑到模块 10 的经验：看起来不同的答案未必错误。
 
 ::: compute 本模块积分的计算机计算
 ```python
@@ -1100,7 +1100,7 @@ rounds(log(2), '0.693147180559945')
 
 $$e^{-x^2}, \quad \frac{\sin x}{x}, \quad \frac{1}{\ln x}, \quad \frac{e^x}{x}, \quad \sin\big(x^2\big)$$
 
-都没有初等原函数；同样，例 11.2 中遇到的 $e^{x^2}$ 也没有初等原函数。这个级数既不能证明刘维尔定理，也不能证明它的这些结论：这些证明需要用到本级数之外的代数知识。但它们的含义并不超出这个范围：用本模块的方法进行巧妙的尝试也无法找到这样的原函数，因为这样的原函数根本不存在。
+都没有初等原函数；同样，例 11.2 中遇到的 $e^{x^2}$ 也没有初等原函数。本教程不证明刘维尔定理及其上述推论，所需的代数知识超出了本教程的范围。但它们的含义并不超出这个范围：用本模块的方法进行巧妙的尝试也无法找到这样的原函数，因为这样的原函数根本不存在。
 
 这些函数都有原函数，而且都是一样的。每个函数在其定义域内的每个区间上都是连续的，因此根据基本定理的第一部分（[第10.4节](module_10_ZH.html#ftc1)）在这样的区间内，以 $a$ 为变量的面积函数 $\int_a^x f(t)\,dt$ 是一个原函数。其中最有用的函数有名称，它们的值以与计算器计算 $\sin x$ 和 $\ln x$ 相同的方式进行数值计算。
 
@@ -1302,11 +1302,11 @@ same(diff(1/x, x).subs(x, Rational(3, 2)), Rational(-4, 9))
 ### 误差界 {#error-bounds}
 
 ::: theorem 中点规则和梯形规则的误差界
-设 $f''$ 在 $[a, b]$ 上连续，且设 $K$ 是一个数，使得对于每个 $\abs{f''(x)} \le K$ 在 $x$ 中都有 $[a, b]$。那么，对于每个 $n \ge 1$，
+设 $f''$ 在 $[a,b]$ 上连续，常数 $K$ 满足对每个 $x\in[a,b]$ 都有 $\abs{f''(x)}\le K$。则对每个正整数 $n$，
 
 $$\begin{aligned} \abs{E_T} &\le \frac{K(b - a)^3}{12n^2} \quad\text{and} \\ \abs{E_M} &\le \frac{K(b - a)^3}{24n^2}. \end{aligned}$$
 
-如果 $f''(x) \ge 0$ 对于 $x$ 中的每个 $[a, b]$ 都成立，则 $M_n \le \int_a^b f(x)\,dx \le T_n$；如果 $f''(x) \le 0$ 对于 $x$ 中的每个 $[a, b]$ 都成立，则 $T_n \le \int_a^b f(x)\,dx \le M_n$。
+如果 $f''(x) \ge 0$ 对 $[a,b]$ 中的每个 $x$ 都成立，则 $M_n \le \int_a^b f(x)\,dx \le T_n$；如果 $f''(x) \le 0$ 对 $[a,b]$ 中的每个 $x$ 都成立，则 $T_n \le \int_a^b f(x)\,dx \le M_n$。
 :::
 
 存在这样一个 $K$： $\abs{f''}$ 在闭区间 $[a, b]$ 上连续，因此根据极值定理（[模块 3](module_03_ZH.html#evt)）在该区间上取得最大值。 上界收缩如 $\tfrac{1}{n^2}$，且 $M_n$ 的上界是 $T_n$ 的上界的一半。 一个上界只限制误差的大小，但误差本身通常遵循相同的模式：深入一步框中说明了为什么将 $n$ 加倍会使误差减少约 4 倍，也说明了 $E_T \approx -2E_M$。 它还证明了梯形法则定理的梯形部分；练习 11.12 以相同方式证明了中点法则部分。
@@ -1352,9 +1352,9 @@ rounds(-Rational(1, 16)/12*Rational(3, 4), '-0.00391'); rounds(Rational(1, 16)/2
 ```
 
 ::: example 有多少个子区间？
-$n$ 至少要多大，才能使 $T_n$ 和 $M_n$ 对 $\ln 2 = \int_1^2 \frac{dx}{x}$ 的近似误差不超过 $10^{-6}$？
+由定理 11.8，取多大的 $n$ 可以保证 $T_n$ 和 $M_n$ 对 $\ln 2 = \int_1^2 \frac{dx}{x}$ 的近似误差不超过 $10^{-6}$？
 
-$f(x) = \tfrac1x$ 在 $f''(x) = \tfrac{2}{x^3}$ 上有 $[1, 2]$，它在 $x = 1$ 处为正且最大，因此取 $K = 2$。利用 $b - a = 1$，定理 11.8 保证
+对 $f(x) = \tfrac1x$，有 $f''(x) = \tfrac{2}{x^3}$。它在 $[1,2]$ 上为正，且在 $x=1$ 处取得最大值，因此可取 $K=2$。因为 $b-a=1$，由定理 11.8 可知
 
 $$\abs{E_T} \le \frac{2}{12n^2} = \frac{1}{6n^2}.$$
 
@@ -1661,7 +1661,7 @@ $$\begin{aligned} \sin^2 x\cos^2 x &= \tfrac14\sin^2 2x \\ &= \tfrac18\big(1 - \
 
 $$\begin{aligned} &\int \sin^2 x\cos^2 x\,dx \\ &\quad= \frac{x}{8} - \frac{\sin 4x}{32} + C. \end{aligned}$$
 
-**(c)** 正切的幂是偶数： $\sec^4 x = \big(1 + \tan^2 x\big)\sec^2 x$。使用 $u = \tan x$，积分限变为 $\tan 0 = 0$ 和 $\tan\tfrac{\pi}{4} = 1$：
+**(c)** 正割的幂是偶数： $\sec^4 x = \big(1 + \tan^2 x\big)\sec^2 x$。使用 $u = \tan x$，积分限变为 $\tan 0 = 0$ 和 $\tan\tfrac{\pi}{4} = 1$：
 
 $$\begin{aligned} &\int_0^{\pi/4} \sec^4 x\,dx \\ &\quad= \int_0^1 \big(1 + u^2\big)\,du \\ &\quad= 1 + \frac13 = \frac43. \end{aligned}$$
 
@@ -2100,7 +2100,7 @@ same(nq*(Kq/24)*((bq_ - aq)/nq)**3, Kq*(bq_ - aq)**3/(24*nq**2))
 
 ? 你求得 $\displaystyle\int \frac{dx}{\sqrt{x^2 + 4}} = \ln\big(x + \sqrt{x^2 + 4}\big) + C$，且 SymPy 输出 `asinh(x/2)`。哪一项是正确的？
 - [ ] 你的答案错误
-- [x] 两者都正确：它们相差一个常数 $\ln 2$
+- [x] 两者都正确。取 $C=0$ 时，两个原函数相差 $\ln 2$。
 - [ ] SymPy 的答案错误
 - [ ] 它们不能都对，因为它们是不同的函数
 > $\operatorname{arsinh}\dfrac{x}{2} = \ln\Big(\dfrac{x}{2} + \sqrt{\dfrac{x^2}{4} + 1}\Big) = \ln\big(x + \sqrt{x^2 + 4}\big) - \ln 2$。区间上的原函数可能相差一个常数，因此两者都对；对任一原函数求导都得到 $\dfrac{1}{\sqrt{x^2 + 4}}$。不同的函数可以是同一函数的原函数，这正是 "$+\,C$" 所说的。
@@ -2112,14 +2112,14 @@ same(nq*(Kq/24)*((bq_ - aq)/nq)**3, Kq*(bq_ - aq)**3/(24*nq**2))
 - [ ] $e^{-2x}$
 > 根据刘维尔定理，$e^{-x^2}$ 没有初等原函数；其原函数是 $\tfrac{\sqrt\pi}{2}\operatorname{erf} x + C$。其余的都是初等函数：$-\tfrac12e^{-x^2}$ 用替换法，$-\big(x^2 + 2x + 2\big)e^{-x}$ 用分部积分两次，$-\tfrac12e^{-2x}$ 可以从积分表中找到。
 
-? 如果 $\abs{f''(x)} \le 3$ 在 $[0, 2]$ 上连续，定理 11.8 对 $T_{10}$ 的误差界为
+? 若 $f''$ 在 $[0, 2]$ 上连续且满足 $\abs{f''(x)} \le 3$，定理 11.8 给出的 $T_{10}$ 的误差上界为
 - [x] $0.02$
 - [ ] $0.01$
 - [ ] $0.2$
 - [ ] $0.002$
 > $\dfrac{K(b - a)^3}{12n^2} = \dfrac{3\cdot 2^3}{12\cdot 10^2} = \dfrac{24}{1200} = 0.02$. 0.01 是中点法的误差界，其区间数为 24 而非 12。0.2 是除以 $n$ 而非 $n^2$，0.002 是除以 $n^3$。
 
-? 对于如 $e^x$ 在 $[0, 1]$ 上的光滑函数，辛普森法则中将 $n$ 加倍会使误差减少约
+? 用辛普森公式对 $e^x$ 在 $[0, 1]$ 上积分。当偶数 $n$ 已足够大且舍入误差尚未占主导时，将 $n$ 加倍，误差通常会缩小多少倍？
 - [ ] 2
 - [ ] 4
 - [ ] 8

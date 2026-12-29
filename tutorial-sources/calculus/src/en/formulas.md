@@ -1272,7 +1272,7 @@ anticlockwise round the unit circle is $2\pi$, so it is not conservative on the 
 |---|---|---|
 | Green's theorem | ${\displaystyle\oint_C P\,dx + Q\,dy = \iint_D \Big(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\Big)\,dA}$ | ${C}$ a piecewise smooth simple closed curve traced anticlockwise, bounding ${D;}$ ${P,}$ ${Q}$ with continuous first partials on an open region containing ${D}$ |
 | Area from Green's theorem | ${A = \dfrac12\displaystyle\oint_C x\,dy - y\,dx}$ | the same ${C}$ and ${D}$ |
-| Stokes' theorem | ${\displaystyle\oint_C \vb{F}\cdot d\vb{r} = \iint_S \operatorname{curl}\vb{F}\cdot d\vb{S}}$ | ${S}$ oriented and piecewise smooth, with piecewise smooth simple closed boundary ${C}$ oriented by ${S}$. The field has continuous first partials on a neighbourhood of ${S}$ |
+| Stokes' theorem | ${\displaystyle\oint_C \vb{F}\cdot d\vb{r} = \iint_S \operatorname{curl}\vb{F}\cdot d\vb{S}}$ | ${S}$ compact, oriented and piecewise smooth, with piecewise smooth simple closed boundary ${C}$ oriented by ${S}$. The field has continuous first partials on a neighbourhood of ${S}$ |
 | Divergence theorem | ${\displaystyle\iint_S \vb{F}\cdot d\vb{S} = \iiint_E \operatorname{div}\vb{F}\,dV}$ | ${S}$ is the outward-oriented, piecewise smooth boundary of a bounded solid ${E}$. The field has continuous first partials on a neighbourhood of ${E}$ |
 
 All five fundamental theorems (of calculus, for line integrals, Green's, Stokes' and the divergence

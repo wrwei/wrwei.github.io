@@ -1148,7 +1148,7 @@ Green's theorem relates the circulation round a closed curve in the plane to the
 The boundary curve $C$ of an oriented surface $S$ is **positively oriented** if, when you walk along $C$ with your head pointing in the direction of $\vb{n}$, the surface is on your left. For a flat disc, curl the fingers of your right hand in the direction of $C$ and your thumb points along $\vb{n}$ (the **right-hand rule**; Figure 20.5, left).
 
 ::: theorem Stokes' theorem
-Let $S$ be an oriented, piecewise smooth surface whose boundary is a simple closed, piecewise smooth curve $C$ with positive orientation. If the components of $\vb{F}$ have continuous first partial derivatives on an open region of space that contains $S$, then
+Let $S$ be a compact, oriented, piecewise smooth surface whose boundary is a simple closed, piecewise smooth curve $C$ with positive orientation. If the components of $\vb{F}$ have continuous first partial derivatives on an open region of space that contains $S$, then
 
 $$\oint_C \vb{F}\cdot d\vb{r} = \iint_S \operatorname{curl}\vb{F}\cdot d\vb{S}.$$
 :::
@@ -1717,7 +1717,7 @@ $$\begin{aligned} &\oint_C \vb{F}\cdot d\vb{r} + \oint_{-C_\varepsilon} \vb{F}\c
 
 and $\oint_C \vb{F}\cdot d\vb{r} = \oint_{C_\varepsilon} \vb{F}\cdot d\vb{r} = 2\pi$, by (a).
 
-**(c)** 0. Now the region $D$ inside $C$ does not contain the origin, and $\vb{F}$ has continuous partial derivatives on an open region that contains $D$ (the plane without a small enough disc about the origin). Green's theorem gives $\oint_C \vb{F}\cdot d\vb{r} = \iint_D 0\,dA = 0$. So the line integral of $\vb{F}$ round a simple closed curve is $2\pi$ or 0, depending only on whether the curve goes round the origin: this is how $\vb{F}$ counts turns. When $C$ passes through the origin, the field is undefined there, so the ordinary line integral definition does not apply.
+**(c)** 0. Now the region $D$ inside $C$ does not contain the origin, and $\vb{F}$ has continuous partial derivatives on an open region that contains $D$ (the plane without a small enough disc about the origin). Green's theorem gives $\oint_C \vb{F}\cdot d\vb{r} = \iint_D 0\,dA = 0$. So the line integral of $\vb{F}$ round a positively oriented simple closed curve is $2\pi$ if the origin lies inside and 0 if it lies outside. Reversing the orientation reverses the sign of the integral. When $C$ passes through the origin, the field is undefined there, so the ordinary line integral definition does not apply.
 
 ```check
 ep = symbols('varepsilon', positive=True); ceps = Matrix([ep*cos(t), ep*sin(t)])
@@ -1791,7 +1791,7 @@ same(qch/(4*pi*e0)*4*pi, qch/e0)
 - [x] $\langle y, x\rangle$
 > For $\langle y, x\rangle$, $P_y = 1 = Q_x$ on the simply connected plane, and indeed it is $\nabla(xy)$. $\langle -y, x\rangle$ has $P_y = -1 \ne 1 = Q_x$; $\langle y, -x\rangle$ has $P_y = 1 \ne -1 = Q_x$; $\langle x^2, xy\rangle$ has $P_y = 0$ but $Q_x = y$.
 
-? The field $\langle -y, x\rangle/(x^2 + y^2)$ has $P_y = Q_x$ wherever it is defined, yet its line integral round the unit circle is $2\pi$. Why does this not contradict the test for conservative fields?
+? The field $\langle -y, x\rangle/(x^2 + y^2)$ has $P_y = Q_x$ wherever it is defined, yet its line integral once anticlockwise round the unit circle is $2\pi$. Why does this not contradict the test for conservative fields?
 - [ ] $P_y$ and $Q_x$ are not continuous at the points of the circle
 - [x] the plane without the origin is not simply connected
 - [ ] the unit circle is not a smooth curve

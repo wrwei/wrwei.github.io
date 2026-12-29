@@ -1690,7 +1690,7 @@ same(2*Rational(49, 10)*1, Rational(98, 10))
 - [ ] $3$
 - [x] $2\ln x$
 - [ ] $(\ln x)^2$
-> $\ln\big(x^3\big) - \ln x = \ln\dfrac{x^3}{x} = \ln\big(x^2\big) = 2\ln x$, by the second and third laws of logarithms. $\ln\big(x^3 - x\big)$ is a different number: the laws are about products, quotients and powers, not differences.
+> $\ln\big(x^3\big) - \ln x = \ln\dfrac{x^3}{x} = \ln\big(x^2\big) = 2\ln x$, by the second and third laws of logarithms. The alternative $\ln\big(x^3 - x\big)$ cannot be an identity for $x>0$. For instance at $x=1$ it would require $\ln 0$, whereas the original difference is zero.
 
 ? If $f(x) = 3x - 6$, then $f^{-1}(x)$ is
 - [ ] $\dfrac{1}{3x - 6}$

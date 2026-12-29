@@ -766,7 +766,7 @@ A **joint density** is a function $f(x, y) \ge 0$ whose integral over the whole 
 $$P\big((X, Y) \in D\big) = \iint_D f(x, y)\,dA.$$
 :::
 
-$P\big((X, Y) \in D\big)$ reads "the probability that the point $(X, Y)$ lies in $D$". The integral over the whole plane is improper. For the densities of this module, which are continuous on a region and 0 outside it, it is the limit of the integrals over the squares $[-a, a] \times [-a, a]$ as $a \to \infty$, as in the proof of Theorem 19.5, and an improper double integral of a function $f \ge 0$ can be computed as an iterated integral of improper integrals, in either order. This extension of Fubini's theorem is taken on trust here.
+$P\big((X, Y) \in D\big)$ reads "the probability that the point $(X, Y)$ lies in $D$". The integral over the whole plane is improper. For the densities of this module, which are continuous on a region and 0 outside it, it is the limit of the integrals over the squares $[-a, a] \times [-a, a]$ as $a \to \infty$, as in the proof of Theorem 19.5, and an improper double integral of a function $f \ge 0$ can be computed as an iterated integral of improper integrals, in either order. For nonnegative measurable functions this is Tonelli’s theorem. The iterated integrals are understood in the extended sense, allowing an inner integral to be infinite. We use the result without proof.
 
 **Independence.** Two random variables $X$ and $Y$ with densities $f_1$ and $f_2$ are **independent** if they have a joint density that can be written as the product $f(x, y) = f_1(x)f_2(y)$. Then, by the product rule of Section 19.2,
 
@@ -1655,12 +1655,12 @@ same(integrate(r*exp(-r**2/2)*r/(2*pi), (r, 0, oo), (theta, 0, 2*pi)), sqrt(pi/2
 - [ ] $\displaystyle\int_0^{2\pi}\int_0^9 r\,dr\,d\theta$
 > The disc is $0 \le r \le 3$, $0 \le \theta \le 2\pi$, and $dA = r\,dr\,d\theta$, which gives $9\pi$. Without the factor $r$ the integral is $6\pi$; $\theta$ up to $\pi$ covers only the upper half disc; and the radius is 3, not $r^2 = 9$.
 
-? For $g$ continuous on $[0, 1]$, reversing the order of integration gives $\displaystyle\int_0^1\int_x^1 g(y)\,dy\,dx$ equal to
+? For every continuous $g$ on $[0,1]$, reversing the order of integration gives $\displaystyle\int_0^1\int_x^1 g(y)\,dy\,dx$ equal to
 - [x] $\displaystyle\int_0^1 y\,g(y)\,dy$
 - [ ] $\displaystyle\int_0^1 (1 - y)\,g(y)\,dy$
 - [ ] $\displaystyle\int_0^1 g(y)\,dy$
-- [ ] $\displaystyle\int_0^1\int_0^1 g(y)\,dx\,dy$
-> The region is $0 \le x \le y \le 1$. At height $y$, $x$ runs from 0 to $y$, a slice of length $y$, so the integral is $\int_0^1\int_0^y g(y)\,dx\,dy = \int_0^1 y\,g(y)\,dy$. The factor $1 - y$ belongs to the other triangle, $y \le x \le 1$; $\int_0^1 g(y)\,dy$ forgets the length of the slice; and the last integral is over the whole square.
+- [ ] $\displaystyle\int_0^1 y^2g(y)\,dy$
+> The region is $0 \le x \le y \le 1$. At height $y$, $x$ runs from 0 to $y$, a slice of length $y$, so the integral is $\int_0^1\int_0^y g(y)\,dx\,dy = \int_0^1 y\,g(y)\,dy$. The factor $1 - y$ belongs to the other triangle, $y \le x \le 1$; $\int_0^1 g(y)\,dy$ forgets the length of the slice; and the last integral uses the square of that length.
 
 ? The transformation $x = 2u + v$, $y = u - v$ maps the unit square $0 \le u \le 1$, $0 \le v \le 1$ onto a parallelogram. Its area is
 - [ ] $-3$

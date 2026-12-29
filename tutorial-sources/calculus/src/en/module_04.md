@@ -1047,13 +1047,13 @@ holds(Abs(((1.0 + 1e-15)**3 - 1.0)/1e-15 - 3.0) > 0.1); holds(Abs(((1.0 + 1e-15)
 same(1.0 + 1e-16 == 1.0, True); same(1.0 + 1e-15 == 1.0, False)
 ```
 
-Figure 4.5 plots the sizes of the same errors for 481 values of $h$. On logarithmic axes a power $Ch^p$ appears as a straight line of slope $p$, because $\log\big(Ch^p\big) = \log C + p\log h$: the sizes of the truncation errors are lines of slopes 1 and 2, and the size of the rounding error a ragged band along $\varepsilon/h$, of slope $-1$.
+Figure 4.5 plots the sizes of the same errors for 481 values of $h$. On logarithmic axes a power $Ch^p$ appears as a straight line of slope $p$, because $\log\big(Ch^p\big) = \log C + p\log h$: the leading terms of the truncation errors in absolute value give lines of slopes 1 and 2, and the size of the rounding error a ragged band along $\varepsilon/h$, of slope $-1$.
 
 ::: figure id=fig-04-5
 The sizes of the errors of the forward (blue) and central (orange) differences of $f(x) = x^3$ at $a = 1$, computed in floating point for 481 steps $h$ between $10^{-16}$ and 1, on logarithmic scales. On the right, truncation error dominates, along the dashed lines $3h$ and $h^2$. On the left, rounding error dominates, ragged and close to $\varepsilon/h$ (dashed grey). The dotted lines mark the best steps, about $10^{-8}$ for the forward difference and $5 \times 10^{-6}$ for the central one.
 :::
 
-The best step is where the two kinds of error balance. For the forward difference, the bound $3h + \varepsilon/h$ is smallest when its two parts are equal (Exercise 4.12 proves it), at $h = \sqrt{\varepsilon/3} \approx 9 \times 10^{-9}$, where it is about $2\sqrt{3\varepsilon} \approx 5 \times 10^{-8}$. For the central difference, the size of the error is at most about $h^2 + \varepsilon/h$, which is smallest at $h = (\varepsilon/2)^{1/3} \approx 5 \times 10^{-6}$ (Module 8 shows how to find such minima), where it is about $7 \times 10^{-11}$. The table agrees: its smallest errors, in size, lie near those steps. The central ones, about $10^{-10}$, match the estimate; the forward one, $-4 \times 10^{-9}$ at $h = 10^{-8}$, beats it, thanks to the lucky cancellation (Exercise 4.12 looks at the rows near the best step).
+The best step is where the two kinds of error balance. For the forward difference, the error estimate $3h + \varepsilon/h$ is smallest when its two parts are equal (Exercise 4.12 proves it), at $h = \sqrt{\varepsilon/3} \approx 9 \times 10^{-9}$, where it is about $2\sqrt{3\varepsilon} \approx 5 \times 10^{-8}$. For the central difference, the model for the size of the error is $h^2 + \varepsilon/h$, which is smallest at $h = (\varepsilon/2)^{1/3} \approx 5 \times 10^{-6}$ (Module 8 shows how to find such minima), where it is about $7 \times 10^{-11}$. The table agrees: its smallest errors, in size, lie near those steps. The central ones, about $10^{-10}$, match the estimate; the forward one, $-4 \times 10^{-9}$ at $h = 10^{-8}$, beats it, thanks to the lucky cancellation (Exercise 4.12 looks at the rows near the best step).
 
 ```check
 eps_ = Integer(2)**-52
@@ -1085,7 +1085,7 @@ rounds(abs(((1.0 + 1e-15)**3 - 1.0)/1e-15 - 3.0), '0.33'); same(((1.0 + 1e-16)**
 - A function has no derivative at a corner, a cusp, a vertical tangent or a discontinuity, nor where its difference quotients keep oscillating. Differentiable implies continuous; continuous does not imply differentiable ($\abs{x}$ at 0).
 - $\dfrac{d}{dx}(c) = 0$, $\dfrac{d}{dx}\big(x^n\big) = nx^{n-1}$ for positive integers $n$, $(cf)' = cf'$ and $(f \pm g)' = f' \pm g'$: polynomials are differentiated term by term.
 - Higher derivatives $f''$, $f'''$, $f^{(n)}$. For motion along a line, velocity $v = s'$, acceleration $a = s''$ and jerk $j = s'''$; an object speeds up when $v$ and $a$ have the same sign.
-- Numerically, the forward difference has truncation error $O(h)$ and the central difference $O(h^2)$. Rounding error grows like $\varepsilon/h$, so in floating point the best steps are about $10^{-8}$ and $10^{-5}$, and smaller steps make things worse.
+- For sufficiently smooth functions, the truncation errors of the forward and central differences are $O(h)$ and $O(h^2)$ respectively. Here rounding error can grow like $\varepsilon/h$. For $x^3$ at 1 in double precision this suggests steps near $10^{-8}$ and $10^{-5}$ respectively. The best steps depend on the function and the precision.
 - SymPy: `sp.diff(f, x)`, `sp.diff(f, x, 2)`, and `sp.limit(q, h, 0, '+-')` for the definition; a formula for $f'$ says nothing at a point where $f$ is not differentiable.
 
 ## Exercises {#exercises}
@@ -1447,7 +1447,7 @@ limit_is(h*sin(1/h), h, 0, 0); limit_is(x**2, x, 0, 0); same(diff(x**2, x).subs(
 ::::
 
 :::: exercise The best step size {#ex-4-12} ★★★
-Section 4.7 bounded the size of the error of the forward difference of $x^3$ at 1 by about $3h + \varepsilon/h$. More generally, let $E(h) = Ch + \dfrac{K}{h}$, with positive constants $C$ and $K$.
+Section 4.7 estimated the size of the error of the forward difference of $x^3$ at 1 by about $3h + \varepsilon/h$. More generally, let $E(h) = Ch + \dfrac{K}{h}$, with positive constants $C$ and $K$.
 
 - (a) Show that $E(h) \ge 2\sqrt{CK}$ for every $h > 0$, with equality exactly when $h = \sqrt{K/C}$. (Expand $\big(\sqrt{Ch} - \sqrt{K/h}\big)^2 \ge 0$.)
 - (b) So the best step is $h^* = \sqrt{K/C}$, where the two parts of $E$ are equal. Find $h^*$ and $E(h^*)$ for $C = 3$ and $K = \varepsilon \approx 2.2 \times 10^{-16}$, and compare with the table in Section 4.7.

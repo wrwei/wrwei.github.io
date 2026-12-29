@@ -174,10 +174,10 @@ $(fg)' = f'g'$ 是错误的，如 $x \cdot x^2$ 所示。记住正确法则的�
 
 ## 商法则 {#quotient}
 
-一个分数在分子变化时和分母变化时都会改变，这两种变化效果方向相反：分子变大使得分数变大，分母变大使得分数变小。这个规则包含这两种效果，中间用减号连接。
+当分子、分母都为正时，单独增大分子会使分数变大，单独增大分母则使分数变小。商法则同时考虑这两种作用，中间用减号相连。只要分母非零，下面的证明也适用于其他符号组合。
 
 ::: theorem 商法则
-如果 $f$ 和 $g$ 在 $x$ 和 $g(x) \ne 0$ 处可导，则 $f/g$ 在 $x$ 处可导，并且
+若 $f$ 和 $g$ 在 $x$ 处可导，且 $g(x)\ne0$，则 $f/g$ 在 $x$ 处可导，且
 
 $$\Big(\frac{f}{g}\Big)'(x) = \frac{f'(x)\,g(x) - f(x)\,g'(x)}{g(x)^2}.$$
 :::
@@ -201,12 +201,12 @@ lhs_q = (fF(x + h)/gF(x + h) - fF(x)/gF(x))/h
 same(lhs_q, ((fF(x + h) - fF(x))/h*gF(x) - fF(x)*(gF(x + h) - gF(x))/h)/(gF(x)*gF(x + h)))
 ```
 
-分子是乘积法则的 $f'g + fg'$ 带一个负号，因此顺序是有区别的：导数在上边的先求。有些人用口诀帮助记忆：“低导高减高导低，除以下面的平方”。
+分子第一项对原来的分子求导。与乘积法则的 $f'g + fg'$ 相比，第二项变号，所以顺序很重要。可记作“分子导数乘分母，减去分子乘分母的导数，再除以分母的平方”。
 
 ::: example 多项式的商
 对 $y = \dfrac{x^2 - 1}{x^2 + 1}$ 求导，并找出其切线水平的点。
 
-分母 $x^2 + 1$ 永远不为 0，因此规则在每个 $x$ 都适用。Both $x^2 - 1$ 和 $x^2 + 1$ 的导数都是 $2x$：
+分母 $x^2 + 1$ 永远不为 0，因此规则在每个 $x$ 都适用。$x^2 - 1$ 和 $x^2 + 1$ 的导数都是 $2x$：
 
 $$\begin{aligned} y' &= \frac{2x(x^2 + 1) - (x^2 - 1)(2x)}{(x^2 + 1)^2} \\ &= \frac{2x^3 + 2x - 2x^3 + 2x}{(x^2 + 1)^2} \\ &= \frac{4x}{(x^2 + 1)^2}. \end{aligned}$$
 
@@ -1562,8 +1562,8 @@ same(f12.subs(x, 2), Rational(1, 5)); same(diff(f12, x).subs(x, 2), Rational(-4,
 - [ ] $10 + 4\varepsilon$
 - [ ] $10 + \varepsilon$
 - [x] $10 + 7\varepsilon$
-- [ ] $10 + 7\varepsilon + \varepsilon^2$
-> $(2 + \varepsilon)^2 + 3(2 + \varepsilon) = 4 + 4\varepsilon + 6 + 3\varepsilon = 10 + 7\varepsilon$：值为 $f(2) = 10$，导数为 $f'(2) = 2\cdot 2 + 3 = 7$。 $10 + 4\varepsilon$ 忘记了 $\varepsilon$ 来自 $3x$； $10 + \varepsilon$ 是 $f(2) + \varepsilon$，如同输入的变化未改变地传递到输出； $\varepsilon^2$ 由定义为 0。
+- [ ] $11 + 7\varepsilon$
+> $(2 + \varepsilon)^2 + 3(2 + \varepsilon) = 4 + 4\varepsilon + 6 + 3\varepsilon = 10 + 7\varepsilon$，因为 $\varepsilon^2=0$。常数项是函数值 $f(2) = 10$，一次项系数是导数 $f'(2) = 2\cdot 2 + 3 = 7$。选 $10 + 4\varepsilon$ 会漏掉 $3x$ 的贡献，选 $10 + \varepsilon$ 则把输入的变化原样传给了输出。若误把 $\varepsilon^2$ 当作 $1$，就会得到 $11+7\varepsilon$。
 ```
 
 ```check

@@ -1618,9 +1618,9 @@ rounds(bankB - monthly59, '0.15'); holds(bankB - monthly59 < bankA - monthly59) 
 ? For $x > 0$, $\dfrac{d}{dx}\big(x^x\big)$ equals
 - [ ] $x\cdot x^{x-1}$
 - [ ] $x^x\ln x$
-- [ ] $x^x$
+- [ ] $x^{x-1}(\ln x+1)$
 - [x] $x^x(\ln x + 1)$
-> With $\ln y = x\ln x$, $\dfrac{y'}{y} = \ln x + 1$. $x\cdot x^{x-1}$ uses the power rule as if the exponent were constant, and $x^x\ln x$ the rule for exponentials as if the base were constant: the right answer is their sum. $x^x$ is what $x\cdot x^{x-1}$ simplifies to.
+> With $\ln y = x\ln x$, $\dfrac{y'}{y} = \ln x + 1$. $x\cdot x^{x-1}$ uses the power rule as if the exponent were constant, and $x^x\ln x$ the rule for exponentials as if the base were constant: the right answer is their sum. To recover $y'$ from $y'/y$ multiply by $x^x$, not $x^{x-1}$.
 
 ? A quantity is $y = 50e^{-0.2t}$ after $t$ years. Its half-life is
 - [ ] 2.5 years

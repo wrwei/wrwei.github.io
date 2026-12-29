@@ -689,7 +689,7 @@ Let $a > 0$ and $x_0 > 0$, and let $x_{n+1} = \tfrac12\big(x_n + a/x_n\big)$ for
 
 $$x_{n+1} - \sqrt a = \frac{(x_n - \sqrt a)^2}{2x_n}.$$
 
-Consequently $x_n \ge \sqrt a$ for every $n \ge 1$, the iterates decrease from $x_1$ on, and they approach $\sqrt a$.
+Consequently $x_n \ge \sqrt a$ for every $n \ge 1$, the iterates are nonincreasing from $x_1$ on, and they approach $\sqrt a$.
 :::
 
 ::: proof
@@ -697,7 +697,7 @@ All the iterates are positive: $x_0 > 0$, and each step averages two positive nu
 
 $$\begin{aligned} x_{n+1} - \sqrt a &= \frac{x_n^2 + a}{2x_n} - \sqrt a \\ &= \frac{x_n^2 - 2\sqrt a\,x_n + a}{2x_n} \\ &= \frac{(x_n - \sqrt a)^2}{2x_n}. \end{aligned}$$
 
-The right side is never negative, so $x_{n+1} \ge \sqrt a$ for every $n \ge 0$: all the iterates from $x_1$ on are at least $\sqrt a$. For such an $x_n$, $a/x_n \le \sqrt a \le x_n$, so $x_{n+1}$, the average of $a/x_n$ and $x_n$, is at most $x_n$: the iterates decrease. Finally, here the root is $\sqrt a$, so $e_n = x_n - \sqrt a$. For $n \ge 1$, $0 \le e_n < x_n$, so
+The right side is never negative, so $x_{n+1} \ge \sqrt a$ for every $n \ge 0$: all the iterates from $x_1$ on are at least $\sqrt a$. For such an $x_n$, $a/x_n \le \sqrt a \le x_n$, so $x_{n+1}$, the average of $a/x_n$ and $x_n$, is at most $x_n$: the iterates never increase from this point. Finally, here the root is $\sqrt a$, so $e_n = x_n - \sqrt a$. For $n \ge 1$, $0 \le e_n < x_n$, so
 
 $$e_{n+1} = e_n \cdot \frac{e_n}{2x_n} \le \frac{e_n}{2},$$
 
@@ -715,21 +715,21 @@ The identity explains the table of Example 7.9. Near the root $2x_n \approx 2\sq
 rounds(2*sqrt(2), '2.8'); rounds(Rational(1, 10)**10/(2*sqrt(2)), '4e-11')
 ```
 
-The same happens for any function with a nonzero derivative at its root.
+A similar estimate holds near a simple root when the function is twice continuously differentiable.
 
-::: theorem Newton's method converges quadratically
+::: theorem At least quadratic convergence of Newton's method
 Let $f(r) = 0$. Suppose that $f'$ and $f''$ are continuous on an open interval containing $r$, and that $f'(r) \ne 0$. Then there is a $\delta > 0$ such that, for every starting value $x_0$ with $\abs{x_0 - r} < \delta$, Newton's method never meets $f'(x_n) = 0$, the iterates approach $r$, and $e_n = x_n - r$ satisfies
 
 $$\lim_{n\to\infty}\frac{e_{n+1}}{e_n^2} = \frac{f''(r)}{2f'(r)}$$
 
-(if no iterate lands exactly on $r$). Each $e_{n+1}$ is roughly a fixed multiple of $e_n^2$, so each absolute error is roughly a fixed multiple of the square of the one before: Newton's method **converges quadratically**.
+(if no iterate lands exactly on $r$). Thus convergence is **at least quadratic**. When $f''(r)\ne0$, the absolute error is asymptotically a nonzero constant times the previous error squared. If $f''(r)=0$, the ratio tends to zero and convergence can be even faster.
 :::
 
 **The idea of the proof.** Newton's step solves $L_n(x) = 0$, where $L_n$ is the linearisation of $f$ at $x_n$. The root solves $f(r) = 0$ instead, and by Section 7.2 the error of the linearisation at $r$ is $f(r) - L_n(r) \approx \tfrac12 f''(x_n)(r - x_n)^2$, so $L_n(r) \approx -\tfrac12 f''(x_n)\,e_n^2$. But $L_n$ is a line of slope $f'(x_n)$ that is 0 at $x_{n+1}$, so $L_n(r) = f'(x_n)(r - x_{n+1}) = -f'(x_n)\,e_{n+1}$. Equating the two expressions for $L_n(r)$ gives
 
 $$e_{n+1} \approx \frac{f''(x_n)}{2f'(x_n)}\,e_n^2.$$
 
-Taylor's theorem (Module 15) controls the error of the first $\approx$ and turns this idea into a proof. For $f(x) = x^2 - a$ the constant is $\dfrac{2}{2 \cdot 2\sqrt a} = \dfrac{1}{2\sqrt a}$, as in Theorem 7.2; for $\sqrt2$ it is $1/(2\sqrt2) \approx 0.354$, and the iterates of Example 7.9 indeed give $e_5/e_4^2 \approx 0.354$.
+To make this rigorous, choose a small closed interval about $r$ on which $\abs{f'}\ge m>0$ and $\abs{f''}\le M$ for some $M>0$. Taylor's theorem (Module 15) gives the exact equality $e_{n+1}=f''(\xi_n)e_n^2/(2f'(x_n))$ with $\xi_n$ between $r$ and $x_n$. Choose $\delta$ within the interval's radius with $M\delta\le m$. Then $\abs{e_{n+1}}\le M\abs{e_n}^2/(2m)\le\abs{e_n}/2$ whenever $\abs{e_n}<\delta$. This keeps all iterates inside and proves $x_n\to r$. Now $\xi_n\to r$ too, giving the stated ratio by continuity. For $f(x) = x^2 - a$ the constant is $\dfrac{2}{2 \cdot 2\sqrt a} = \dfrac{1}{2\sqrt a}$, as in Theorem 7.2; for $\sqrt2$ it is $1/(2\sqrt2) \approx 0.354$, and the iterates of Example 7.9 indeed give $e_5/e_4^2 \approx 0.354$.
 
 ```check
 rr_, xn1, d1 = symbols('r x_n1 d1')
@@ -1315,7 +1315,7 @@ same(2**3, 8); same(3**2, 9)
 - The **linearisation** $L(x) = f(a) + f'(a)(x - a)$ is the tangent line at $a$, and $f(x) \approx L(x)$ near $a$. Its error is small compared with $x - a$ (Theorem 7.1), and usually close to $\tfrac12 f''(a)(x - a)^2$. Examples: $\sqrt{4.1} \approx 2.025$, $\sin\theta \approx \theta$.
 - **Differentials**: $dy = f'(x)\,dx$ is the change along the tangent line, $\Delta y$ the change along the curve, and $\Delta y \approx dy$ when $dx$ is small.
 - **Errors** propagate as $\Delta y \approx f'(x)\,\Delta x$. The relative error of $x^k$ is about $\abs{k}$ times that of $x$, so a ball's volume has three times the relative error of its radius.
-- **Newton's method** $x_{n+1} = x_n - f(x_n)/f'(x_n)$ follows tangent lines to the $x$-axis. Near a root with $f'(r) \ne 0$ it converges quadratically, roughly doubling the correct digits at each step; for square roots, $x_{n+1} = \tfrac12(x_n + a/x_n)$. It fails at horizontal tangents, can cycle, run away or leave the domain, and is slow at multiple roots.
+- **Newton's method** $x_{n+1} = x_n - f(x_n)/f'(x_n)$ follows tangent lines to the $x$-axis. For a twice continuously differentiable function near a root with $f'(r) \ne 0$ it converges at least quadratically, roughly doubling the correct digits at each step; for square roots, $x_{n+1} = \tfrac12(x_n + a/x_n)$. It fails at horizontal tangents, can cycle, run away or leave the domain, and is slow at multiple roots.
 - **L'Hôpital's rule**: for the forms $0/0$ and $\infty/\infty$, with $g' \ne 0$ near $a$, $\lim f/g = \lim f'/g'$ whenever the second limit exists. The simple form, $f'(a)/g'(a)$ when $f(a) = g(a) = 0$ and $g'(a) \ne 0$, follows from the definition of the derivative. Check the form before each use, and differentiate the top and the bottom separately.
 - The other **indeterminate forms**: turn $0\cdot\infty$ into a quotient, put $\infty - \infty$ over a common denominator, and take logarithms of $1^\infty$, $0^0$ and $\infty^0$. In particular $(1 + a/x)^x \to e^a$.
 - **Growth rates**: $\ln x \ll x^p \ll a^x$ for $p > 0$ and $a > 1$, though "eventually" may mean "only for very large $x$".
@@ -1555,7 +1555,7 @@ holds((exp(x) - 1 + x*exp(x)).subs(x, Rational(-1, 10)) < 0); holds((exp(x) - 1 
 ::::
 
 :::: exercise Exponential forms {#ex-7-8} ★★
-- (a) A data set has $n$ items. A **bootstrap sample**, used in statistics and machine learning, draws $n$ items from it at random, one at a time, with replacement. The chance that a given item is never drawn is $(1 - 1/n)^n$. What does it approach as $n \to \infty$?
+- (a) A data set has $n$ items. A **bootstrap sample**, used in statistics and machine learning, draws $n$ items from it independently and uniformly with replacement. The chance that a given item is never drawn is $(1 - 1/n)^n$. What does it approach as $n \to \infty$?
 - (b) Find $\displaystyle\lim_{x\to0^+}(\sin x)^x$.
 - (c) Find $\displaystyle\lim_{x\to\infty}(\ln x)^{1/x}$.
 
@@ -1626,7 +1626,7 @@ Programs that must avoid division compute $1/\sqrt a$, for $a > 0$, as the posit
 
 $$\begin{aligned} y - \frac{g(y)}{g'(y)} &= y - \frac{y^{-2} - a}{-2y^{-3}} \\ &= y + \frac{y^3\big(y^{-2} - a\big)}{2} \\ &= y + \frac{y - ay^3}{2} \\ &= \frac{3y - ay^3}{2} \\ &= \frac12 y\big(3 - ay^2\big). \end{aligned}$$
 
-The step uses only multiplications, a subtraction and the halving, which in binary is exact and cheap.
+The step uses only multiplications, a subtraction and the halving, which is exact in binary floating point provided the result stays in the normal range.
 
 **(b)** With $y_n = (1 + \varepsilon_n)/\sqrt a$, $ay_n^2 = (1 + \varepsilon_n)^2$, so
 
@@ -1638,7 +1638,7 @@ $$y_{n+1} = \frac{1 - \tfrac32\varepsilon_n^2 - \tfrac12\varepsilon_n^3}{\sqrt a
 
 that is, $\varepsilon_{n+1} = -\tfrac32\varepsilon_n^2 - \tfrac12\varepsilon_n^3 = -\tfrac12\varepsilon_n^2(3 + \varepsilon_n)$: quadratic convergence again.
 
-**(c)** While $\abs{\varepsilon_n} \le 0.01$, $\abs{\varepsilon_{n+1}} \le \tfrac12\varepsilon_n^2 \cdot 3.01$. From $\abs{\varepsilon_0} \le 0.01$ this gives, with each bound rounded up, $\abs{\varepsilon_1} \le 1.51 \times 10^{-4}$, $\abs{\varepsilon_2} \le 3.41 \times 10^{-8}$, $\abs{\varepsilon_3} \le 1.75 \times 10^{-15}$ and $\abs{\varepsilon_4} \le 4.61 \times 10^{-30}$; all are below 0.01, so the inequality applies at every step. Three steps are not quite enough by this bound; four steps are.
+**(c)** While $\abs{\varepsilon_n} \le 0.01$, $\abs{\varepsilon_{n+1}} \le \tfrac12\varepsilon_n^2 \cdot 3.01$. From $\abs{\varepsilon_0} \le 0.01$ this gives, rounding each bound up only for display, $\abs{\varepsilon_1} \le 1.51 \times 10^{-4}$, $\abs{\varepsilon_2} \le 3.41 \times 10^{-8}$, $\abs{\varepsilon_3} \le 1.75 \times 10^{-15}$ and $\abs{\varepsilon_4} \le 4.61 \times 10^{-30}$; all are below 0.01, so the inequality applies at every step. These bounds guarantee the target in four steps in exact arithmetic. For $\varepsilon_0=0.01$, direct substitution gives $\abs{\varepsilon_3}\approx 1.73\times10^{-15}$, so three steps can fall short.
 
 ```check
 yy, ae = symbols('y a', positive=True)
@@ -1655,6 +1655,9 @@ for _ in range(4):
 E_ = lambda m, k: Rational(m, 100)*Rational(1, 10)**k                  # m/100 x 10^-k
 holds(bd[1] <= E_(151, 4)); holds(bd[2] <= E_(341, 8)); holds(bd[3] <= E_(175, 15)); holds(bd[4] <= E_(461, 30))   # the bounds shown, rounded up
 holds(bd[1] > E_(150, 4)); holds(bd[2] > E_(340, 8)); holds(bd[3] > E_(174, 15)); holds(bd[4] > E_(460, 30))       # and rounded up by less than 0.01
+e3test = Rational(1,100)
+for i_test in range(3): e3test = -e3test**2*(3+e3test)/2
+holds(Abs(e3test) > 10**-15); rounds(Abs(e3test), '1.73e-15')
 holds(Abs(3 + ep).subs(ep, Rational(1, 100)) <= Rational(301, 100)); holds(Abs(3 + ep).subs(ep, -Rational(1, 100)) <= Rational(301, 100))
 holds(bd[3] > Rational(1, 10)**15); holds(bd[4] < Rational(1, 10)**15)
 holds(all(b <= Rational(1, 100) for b in bd))
@@ -1665,7 +1668,7 @@ holds(all(b <= Rational(1, 100) for b in bd))
 :::: exercise How late is "eventually"? {#ex-7-11} ★★★
 - (a) Prove that $\displaystyle\lim_{x\to\infty}\frac{(\ln x)^{10}}{x^{0.1}} = 0$.
 - (b) Show that, nevertheless, $(\ln x)^{10}$ is much larger than $x^{0.1}$ at $x = 10^{100}$.
-- (c) With $u = \ln x$, the two functions are equal where $10\ln u = 0.1u$, that is, where $g(u) = u - 100\ln u$ is 0. Use Newton's method from $u_0 = 600$ to find the large solution to 5 decimal places, and write the corresponding $x$ as a power of 10.
+- (c) For $x>1$, write $u = \ln x$. Then the two functions are equal where $10\ln u = 0.1u$, that is, where $g(u) = u - 100\ln u$ is 0. Use Newton's method from $u_0 = 600$ to find the large solution to 5 decimal places, and write the corresponding $x$ as a power of 10.
 
 ::: solution
 **(a)** Write the quotient as a tenth power:
@@ -1699,7 +1702,7 @@ rounds(it11[3]/log(10), '281.1')
 ::::
 
 :::: exercise Condition numbers {#ex-7-12} ★★★
-Suppose $x$ is known with a small relative error $\rho$ (Greek "rho"), and $y = f(x)$ is computed from it.
+Suppose $x$ is known with a small relative error $\rho$ (Greek "rho"), and $y = f(x)$ is computed from it. Assume $x\ne0$, $f(x)\ne0$ and $f$ is differentiable at $x$.
 
 - (a) Use differentials to show that the relative error of $y$ is about $\kappa(x)\,\rho$, where $\kappa(x) = \abs{\dfrac{x f'(x)}{f(x)}}$ (Greek "kappa") is the **condition number** of $f$ at $x$.
 - (b) Find the condition number of $x^k$, of $e^x$, of $\ln x$ and of $x - 1$.
@@ -1742,12 +1745,12 @@ same(x*diff(x**n, x)/x**n, n)
 - [ ] $3.05$
 > $f'(9) = \dfrac{1}{2\sqrt9} = \dfrac16$, so $L(x) = 3 + \dfrac{x - 9}{6}$ and $L(9.6) = 3 + 0.1 = 3.1$ (the true value is $3.098\ldots$). $3.2$ uses the slope $\tfrac13$, forgetting the 2 in $\dfrac{1}{2\sqrt x}$; $3.6$ uses slope 1; $3.05$ uses slope $\tfrac{1}{12}$.
 
-? The radius of a sphere is measured with a relative error of at most 1%. The relative error of its computed surface area $4\pi r^2$ is about
+? The radius of a sphere is measured with a relative error of at most 1%. The largest possible relative error of its computed surface area $4\pi r^2$ is about
 - [ ] $1\%$
 - [x] $2\%$
 - [ ] $3\%$
 - [ ] $4\%$
-> For $S = cr^2$, $dS/S = 2\,dr/r$: the relative error doubles, to 2%. 3% is the relative error of the volume, a cube; the constant $4\pi$ does not change relative errors, so 4% is wrong; 1% forgets the power.
+> For $S = cr^2$, $dS/S = 2\,dr/r$, so the first-order estimate is 2%. The exact worst case is a radius overestimate of 1%, which raises area by $(1.01)^2-1=0.0201$, or 2.01%. The factor of three would apply to volume to first order.
 
 ? One step of Newton's method for $f(x) = x^2 - 5$ from $x_0 = 2$ gives
 - [ ] $1.75$

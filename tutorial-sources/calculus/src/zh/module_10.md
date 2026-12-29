@@ -345,7 +345,7 @@ $$\frac{A(x + h) - A(x)}{h} = f(c_h),$$
 
 *导数。* 现在设 $x$ 在 $(a, b)$ 内，因此 $h$ 可能为正或负。由于 $c_h$ 介于 $x$ 和 $x + h$ 之间，所以 $\abs{c_h - x} \le \abs{h}$。令 $\varepsilon > 0$。因为 $f$ 在 $x$ 处连续，存在一个 $\delta > 0$，使得 $\abs{f(c) - f(x)} < \varepsilon$ 每当 $c$ 在 $[a, b]$ 且 $\abs{c - x} < \delta$ 时成立。对于 $0 < \abs{h} < \delta$（其中 $x + h$ 在 $[a, b]$，如前所述），则 $\abs{c_h - x} < \delta$，所以
 $$\begin{aligned} \left\lvert \frac{A(x + h) - A(x)}{h} - f(x)\right\rvert &= \abs{f(c_h) - f(x)} \\ &< \varepsilon. \end{aligned}$$
-由极限的定义， $A$ 的差商当 $h \to 0$ 趋近于 $A'(x) = f(x)$ 时趋于 $f(x)$。在 $x = a$ 和 $x = b$ 处， $h$ 只能取一个符号，同样的论证表明 $A$ 的单侧导数分别为 $f(a)$ 和 $f(b)$。
+根据极限的定义，当 $h \to 0$ 时，$A$ 的差商趋于 $f(x)$。这就证明了 $A'(x) = f(x)$。在 $x = a$ 和 $x = b$ 处， $h$ 只能取一个符号，同样的论证表明 $A$ 的单侧导数分别为 $f(a)$ 和 $f(b)$。
 :::
 
 ```check
@@ -355,7 +355,7 @@ same(diff(Integral(fF(t), (t, a, x)), x), fF(x))
 same(diff(integrate(cos(t)*exp(t), (t, 0, x)), x), cos(x)*exp(x))     # an instance
 ```
 
-每个假设都被使用了。在 $[a, b]$ 上的连续性给出了积分的中值定理和 $M$ 的界；在 $x$ 处的连续性使得 $f(c_h)$ 趋近于 $f(x)$。没有连续性，结论可能不成立。令 $f(t) = 0$ 为 $t < 0$， $f(t) = 1$ 为 $t \ge 0$，这是一个可积的函数（其积分是矩形的面积），但在 0 处不连续。此时 $A(x) = \int_0^x f(t)\,dt$ 在 $x \le 0$ 处为 0，在 $x$ 处为 $x \ge 0$：其图像在 0 处有一个拐点，像 [小节 4.4](module_04_ZH.html#failures)] 中 $\abs{x}$ 的图像那样，而 $A'(0)$ 不存在。在第 10.3 节的证明中， `sign(x)` 展示了这样的拐点。
+每个假设都被使用了。在 $[a, b]$ 上的连续性给出了积分的中值定理和 $M$ 的界；在 $x$ 处的连续性使得 $f(c_h)$ 趋近于 $f(x)$。没有连续性，结论可能不成立。令 $f(t) = 0$ 为 $t < 0$， $f(t) = 1$ 为 $t \ge 0$，这是一个可积的函数（其积分是矩形的面积），但在 0 处不连续。此时 $A(x) = \int_0^x f(t)\,dt$ 在 $x \le 0$ 处为 0，在 $x$ 处为 $x \ge 0$：其图像在 0 处有一个拐点，像 [小节 4.4](module_04_ZH.html#failures) 中 $\abs{x}$ 的图像那样，而 $A'(0)$ 不存在。在第 10.3 节的证明中， `sign(x)` 展示了这样的拐点。
 
 ```check
 step_ = Piecewise((0, t < 0), (1, True))
@@ -377,7 +377,7 @@ $$A(x) = \int_p^x f(t)\,dt - \int_p^a f(t)\,dt,$$
 
 ### 变限积分 {#variable-limits}
 
-部分1对一个上限为 $x$ 本身的积分进行求导。当极限是 $x$ 的函数时，模块5的链式法则 [5](module_05_ZH.html#chain)] 会参与进来。
+部分1对一个上限为 $x$ 本身的积分进行求导。当极限是 $x$ 的函数时，模块5的链式法则 [5](module_05_ZH.html#chain) 会参与进来。
 
 ::: theorem 变限积分
 设 $f$ 在开区间 $I$ 上连续， $a$ 属于 $I$，且 $u$ 和 $v$ 是可导函数，其值域在 $I$ 内。则
@@ -506,7 +506,7 @@ n | M_n
 1000 | 2.00000082
 ```
 
-而第 2 部分只需一行就得到 2。阿基米德在公元前 3 世纪用穷竭法求面积，这是黎曼和的前身，他为每种形状都使用了一个巧妙的论证。基本定理将所有这些替换为一个问题：什么函数的导数是这个？它将模块 1 中的面积问题转化为求导的逆运算，这也是为什么积分是一个实用工具而不是极限理论。它也兑现了 [第 1.1 节 ](module_01_ZH.html#about)] 中的承诺。
+而第 2 部分只需一行就得到 2。阿基米德在公元前 3 世纪用穷竭法求面积，这是黎曼和的前身，他为每种形状都使用了一个巧妙的论证。基本定理将所有这些替换为一个问题：什么函数的导数是这个？它将模块 1 中的面积问题转化为求导的逆运算，这也是为什么积分是一个实用工具而不是极限理论。它也兑现了 [第 1.1 节 ](module_01_ZH.html#about) 中的承诺。
 
 ```check
 nn = symbols('n', positive=True, integer=True); ii = symbols('i', integer=True)
@@ -644,7 +644,7 @@ so $\int 2x\cos(x^2)\,dx = \sin(x^2) + C$. 被积函数具有形状 $f\big(g(x)\
 same(diff(sin(x**2), x), cos(x**2)*2*x); antideriv(sin(x**2), 2*x*cos(x**2), x)
 ```
 
-莱布尼茨记号使这种模式变得机械。命名内层函数为 $u = g(x)$。其微分，定义在 [第7.2节](module_07_ZH.html#differentials)] 中，是 $du = g'(x)\,dx$。将 $g(x)$ 替换为 $u$，将 $g'(x)\,dx$ 替换为 $du$：
+莱布尼茨记号使这种模式变得机械。命名内层函数为 $u = g(x)$。其微分，定义在 [第7.2节](module_07_ZH.html#differentials) 中，是 $du = g'(x)\,dx$。将 $g(x)$ 替换为 $u$，将 $g'(x)\,dx$ 替换为 $du$：
 $$\begin{aligned} \int \cos(x^2)\cdot 2x\,dx &= \int \cos u\,du \\ &= \sin u + C = \sin(x^2) + C. \end{aligned}$$
 
 ::: theorem 替换法则
@@ -654,7 +654,7 @@ $$\int f\big(g(x)\big)\,g'(x)\,dx = F\big(g(x)\big) + C$$
 :::
 
 ::: proof
-根据链式法则，对于 $x$ 中的每一个 $I$，都有 $\dfrac{d}{dx}F\big(g(x)\big) = F'\big(g(x)\big)\,g'(x) = f\big(g(x)\big)\,g'(x)$。因此， $F\big(g(x)\big)$ 是 $f\big(g(x)\big)\,g'(x)$ 在 $I$ 上的原函数，定理10.1给出了所有其他的原函数。
+根据链式法则，对区间 $I$ 中的每个 $x$，都有 $\dfrac{d}{dx}F\big(g(x)\big) = F'\big(g(x)\big)\,g'(x) = f\big(g(x)\big)\,g'(x)$。因此， $F\big(g(x)\big)$ 是 $f\big(g(x)\big)\,g'(x)$ 在 $I$ 上的原函数，定理10.1给出了所有其他的原函数。
 :::
 
 ```check
@@ -802,7 +802,7 @@ same(Rational(1, 2)*integrate(u**2, (u, 0, 2)), Rational(4, 3)); same((u**3/6).s
 
 ### 奇函数与偶函数 {#symmetry}
 
-模块9利用对称性求区间$[-a, a]$上的积分：对于偶函数，$y$轴左侧的面积是其右侧面积的镜像，而对于奇函数，两者相互抵消。它通过黎曼和证明了这一点（[第9.6节](module_09_ZH.html#symmetry)]）；对于连续函数，换元法给出了一个两行的证明。
+模块9利用对称性求区间$[-a, a]$上的积分：对于偶函数，$y$轴左侧的面积是其右侧面积的镜像，而对于奇函数，两者相互抵消。它通过黎曼和证明了这一点（[第9.6节](module_09_ZH.html#symmetry)）；对于连续函数，换元法给出了一个两行的证明。
 
 ::: theorem 偶函数与奇函数的积分
 设 $f$ 在 $[-a, a]$ 上连续，其中 $a > 0$.
@@ -1281,7 +1281,7 @@ same(integrate(t**2 - 4*t + 3, (t, 1, 3)), -Rational(4, 3))
 电流是电荷流动的速率：1 安培等于 1 库仑每秒。假设流入电容器的电流是 $I(t) = 0.2e^{-t/5}$ 安培持续 $t \ge 0$ 秒。
 
 - (a) 在前5秒内有多少电荷流过？在前10秒内有多少？均保留三位小数。
-- (b) 找出在前 $T$ 秒内流过的电荷 $Q(T)$，以及当 $T \to \infty$ 趋近于某个值时它所趋近的数值。
+- (b) 找出在前 $T$ 秒内流过的电荷 $Q(T)$，以及当 $T \to \infty$ 时该电荷量的极限。
 
 ::: solution
 **(a)** 根据净变化定理，电荷是电流的积分。利用$k = -\tfrac15$，$e^{-t/5}$的一个原函数是$\dfrac{e^{-t/5}}{-1/5} = -5e^{-t/5}$，因此$I(t)$之一为$0.2\cdot(-5e^{-t/5}) = -e^{-t/5}$。那么
@@ -1308,7 +1308,7 @@ $$L(x) = \int_1^x \frac{dt}{t}.$$
 - (a) 证明 $L$ 在 $(0, \infty)$ 上可导，导数为 $L'(x) = 1/x$，并且 $L(1) = 0$。
 - (b) 修正 $y > 0$。证明函数 $x \mapsto L(xy)$ 和 $x \mapsto L(x) + L(y)$ 在 $(0, \infty)$ 上有相同的导数，并推导出 $L(xy) = L(x) + L(y)$ 对所有 $x, y > 0$ 成立。
 - (c) 推导出 $L(1/x) = -L(x)$，并证明 $L(x^n) = nL(x)$ 对于每一个正整数 $n$ 成立。
-- (d) 证明 $L(2) \ge \tfrac12$，并推导出 $L(x) \to \infty$ 当 $x \to \infty$ 趋于无穷时成立。
+- (d) 证明 $L(2) \ge \tfrac12$，并推导出当 $x \to \infty$ 时有 $L(x) \to \infty$。
 
 ::: solution
 **(a)** $1/t$ 在包含 1 的开区间 $(0, \infty)$ 上连续。根据第 1 部分（适用于开区间的形式），在每个 $x > 0$ 处 $L$ 可导，且导数为 $L'(x) = 1/x$。并且 $L(1) = \int_1^1 \frac{dt}{t} = 0$。
@@ -1382,7 +1382,7 @@ $$\begin{aligned} \int_0^{\pi/2} \sin^n x\,dx &= \int_{\pi/2}^0 \cos^n u\,(-du) 
 $$\begin{aligned} 2S &= \int_0^{\pi/2} \big(\sin^2 x + \cos^2 x\big)\,dx \\ &= \int_0^{\pi/2} 1\,dx = \frac{\pi}{2}, \end{aligned}$$
 所以 $S = \dfrac{\pi}{4}$。未需要 $\sin^2 x$ 的原函数。
 
-**(c)** 在 $[\tfrac{\pi}{2}, \pi]$ 中替换 $u = \pi - x$: 因为 $\sin(\pi - u) = \sin u$, $\int_{\pi/2}^\pi \sin^2 x\,dx = \int_0^{\pi/2} \sin^2 u\,du = \dfrac{\pi}{4}$. 所以 $\int_0^\pi \sin^2 x\,dx = \dfrac{\pi}{2}$，且平均值为 $\dfrac{1}{\pi}\cdot\dfrac{\pi}{2} = \dfrac12$. 这就是为什么一个交流电压 $V_0\sin\omega t$ 在平均上相当于一个恒定电压 $V_0/\sqrt2$ 的功率：功率与电压的平方成正比，且 $\sin^2$ 在半个周期内的平均值为 $\tfrac12$.
+**(c)** 在 $[\tfrac{\pi}{2}, \pi]$ 中替换 $u = \pi - x$: 因为 $\sin(\pi - u) = \sin u$, $\int_{\pi/2}^\pi \sin^2 x\,dx = \int_0^{\pi/2} \sin^2 u\,du = \dfrac{\pi}{4}$. 所以 $\int_0^\pi \sin^2 x\,dx = \dfrac{\pi}{2}$，且平均值为 $\dfrac{1}{\pi}\cdot\dfrac{\pi}{2} = \dfrac12$. 对于同一个定值电阻，交流电压 $V_0\sin\omega t$ 产生的平均功率等于恒定电压 $V_0/\sqrt2$ 产生的功率。功率与电压的平方成正比，且 $\sin^2$ 在半个周期内的平均值为 $\tfrac12$。
 
 ```check
 same(sin(pi/2 - u), cos(u)); same(sin(pi/2)*cos(u) - cos(pi/2)*sin(u), cos(u))
@@ -1406,7 +1406,7 @@ same(integrate((V0s*sin(w_*t))**2, (t, 0, pi/w_))/(pi/w_), (V0s/sqrt(2))**2)
 - [ ] $\dfrac{1}{x}$
 > 写出 $\dfrac{1}{x^2} = x^{-2}$，将幂次加 1 并除以新的幂次：$\dfrac{x^{-1}}{-1} = -\dfrac1x$；检查：$\big(-x^{-1}\big)' = x^{-2}$。$-\dfrac{2}{x^3}$ 是 $\dfrac{1}{x^2}$ 的导数，不是原函数。$\ln(x^2) = 2\ln x$ 的导数是 $\dfrac2x$。$\dfrac1x$ 的导数是 $-\dfrac{1}{x^2}$：符号错误。
 
-? 设 $f$ 在 $\R$ 和 $A(x) = \displaystyle\int_2^x f(t)\,dt$ 上连续。则 $A'(x)$ 是
+? 设 $f$ 在 $\R$ 上连续，且 $A(x) = \displaystyle\int_2^x f(t)\,dt$。则 $A'(x)$ 是
 - [ ] $f(x) - f(2)$
 - [ ] $f'(x)$
 - [x] $f(x)$
@@ -1445,7 +1445,7 @@ same(integrate((V0s*sin(w_*t))**2, (t, 0, pi/w_))/(pi/w_), (V0s/sqrt(2))**2)
 - [ ] 你的答案错误，而 SymPy 的正确
 - [ ] SymPy 的答案错误，因为它没有包含 $+\,C$
 - [ ] 两者都错误，因为它们是不同的函数
-- [x] 两者都正确：它们相差一个常数 $\tfrac12$
+- [x] 两者都正确。取 $C=0$ 时，两个原函数相差 $\tfrac12$。
 > $\tfrac12\sin^2 x - \big(-\tfrac12\cos^2 x\big) = \tfrac12(\sin^2 x + \cos^2 x) = \tfrac12$ 是一个常数，且在区间上的原函数可能相差一个常数（定理 10.1）；对任一函数求导都得到 $\sin x\cos x$。SymPy 通常省略 "$+\,C$"，这并不使其答案错误，且两个不同的函数都可以是同一函数的原函数。
 
 ? $\displaystyle\int_{-1}^1 (x^3 + 3x^2)\,dx$等于

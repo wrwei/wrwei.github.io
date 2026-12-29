@@ -203,10 +203,10 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **复数（complex number）** | 一个数 $z = p + qi$，其中 $p$ 和 $q$ 是实数，$i^2 = -1$：$p$ 是它的实部，$q$ 是它的虚部。复数像 $i$ 中的表达式一样相加和相乘，其中 $i^2$ 被替换为 $-1$。 | [15.7](module_15_ZH.html#complex) |
 | **复平面（complex plane）** | 一个平面，在其中 $z = p + qi$ 表示点 $(p, q)$，实部沿水平轴，虚部沿垂直轴。 | [15.7](module_15_ZH.html#complex) |
 | **分量（component）** | 向量 $\langle a_1, a_2, a_3\rangle$ 的一个数 $a_1, a_2, a_3$：从 $A(x_1, y_1, z_1)$ 到 $B(x_2, y_2, z_2)$ 的向量有分量 $x_2 - x_1$，$y_2 - y_1$，$z_2 - z_1$。向量场的分量函数为 $P$，$Q$，$R$。 | [16.4](module_16_ZH.html#components), [20.1](module_20_ZH.html#fields) |
-| **复合（composition）** | $f \circ g$，函数 $(f \circ g)(x) = f\big(g(x)\big)$。它的定义域是 $x$ 中属于 $g$ 定义域的那些值，使得 $g(x)$ 属于 $f$ 的定义域。 | [1.5](module_01_ZH.html#composition) |
+| **复合（composition）** | $f \circ g$，函数 $(f \circ g)(x) = f\big(g(x)\big)$。它的定义域由所有满足以下条件的 $x$ 组成，即 $x$ 属于 $g$ 的定义域，且 $g(x)$ 属于 $f$ 的定义域。 | [1.5](module_01_ZH.html#composition) |
 | **计算图（computational graph）** | 一个计算的图，每个输入和每个中间结果对应一个节点，每个节点指向直接动手计算的节点：它的子节点；动手计算的节点是它的父节点。每条箭头携带一个局部导数。 | [17.8](module_17_ZH.html#backpropagation) |
 | **凹向上（concave up）** | $f$的图像在开区间 $I$ 上向上凹，当 $f$ 可导，如果 $f'$ 在 $I$ 上递增；向下凹如果 $f'$ 递减。向上凹的图像位于其切线之上。 | [8.4](module_08_ZH.html#concavity) |
-| **凹凸性检验（concavity test）** | 如果 $f''(x) > 0$ 对于开区间 $x$ 中的每一个 $I$，$f$ 的图像在 $I$ 上向上凹；如果 $f''(x) < 0$，则向下凹。 | [8.4](module_08_ZH.html#concavity) |
+| **凹凸性检验（concavity test）** | 如果 $f''(x) > 0$ 对开区间 $I$ 中的每个 $x$ 都成立，$f$ 的图像在 $I$ 上向上凹；如果 $f''(x) < 0$，则向下凹。 | [8.4](module_08_ZH.html#concavity) |
 | **条件数（condition number）** | (1) $\abs{xf'(x)/f(x)}$，计算 $f(x)$ 乘以 $x$ 的相对误差的因子。 (2) 对于碗 $\tfrac12(ax^2 + cy^2)$，$0 < a \le c$，比值 $\kappa = c/a$；当该比值较大时，梯度下降较慢。 | [7.3](module_07_ZH.html#errors), [18.6](module_18_ZH.html#ill-conditioning) |
 | **条件收敛（conditional convergence）** | 若 $\sum a_n$ 条件收敛，即它收敛但 $\sum \abs{a_n}$ 发散。重新排列这样的级数可以改变其和。 | [14.8](module_14_ZH.html#absolute), [14.8](module_14_ZH.html#rearrangements) |
 | **条件概率（conditional probability）** | $P(A \mid B) = \dfrac{P(A \text{ and } B)}{P(B)}$，对于 $P(B) > 0$：在 $A$ 发生的场合中 $B$ 发生的概率。 | [12.9](module_12_ZH.html#exponential-distribution) |
@@ -260,7 +260,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **反函数的导数（derivative of an inverse function）** | 如果 $f$ 在一个开区间上连续且单射，并且在 $a$ 处可导且导数为 $f'(a) \ne 0$，那么 $(f^{-1})'(b) = \dfrac{1}{f'(a)}$ 在 $b = f(a)$ 处为。 | [6.2](module_06_ZH.html#inverse-functions) |
 | **行列式（determinant）** | 数组 $2 \times 2$ 的 $ps - qr$，其行分别为 $p, q$ 和 $r, s$。每个叉乘的分量都是一个；同样，Hessian 矩阵的行列式 $D$ 和雅可比行列式也是如此。 | [16.6](module_16_ZH.html#cross), [18.2](module_18_ZH.html#second-derivative-test), [19.8](module_19_ZH.html#change-of-variables) |
 | **差商（difference quotient）** | $\dfrac{f(a + h) - f(a)}{h}$。其中 $h \ne 0$，$a$ 和 $a + h$ 都在 $f$ 的定义域内。它表示 $f$ 在 $a$ 与 $a + h$ 之间的平均变化率。 | [1.6](module_01_ZH.html#difference-quotient) |
-| **可导（differentiable）** | $f$在 $a$ 处可导，如果 $f'(a)$ 存在且为实数。如果在开区间内每一点都可导，则称其在该开区间上可导；如果在 $[a, b]$ 上可导，并且在 $(a, b)$ 处的右导数和 $a$ 处的左导率存在，则称其在 $b$ 上可导。 | [4.2](module_04_ZH.html#derivative), [4.4](module_04_ZH.html#failures) |
+| **可导（differentiable）** | 若 $f'(a)$ 存在且为实数，称 $f$ 在 $a$ 处可导。若函数在开区间内每一点都可导，称它在该开区间上可导。若它在 $(a,b)$ 内可导，且在 $a$ 处有右导数、在 $b$ 处有左导数，称它在 $[a,b]$ 上可导。 | [4.2](module_04_ZH.html#derivative), [4.4](module_04_ZH.html#failures) |
 | **可导蕴含连续（differentiable implies continuous）** | 如果 $f$ 在 $a$ 处可导，则 $f$ 在 $a$ 处连续。其逆命题不成立：$\abs{x}$ 在 0 处连续但不可导。二维情况也类似。 | [4.4](module_04_ZH.html#continuity), [17.4](module_17_ZH.html#differentiability) |
 | **可微（二元函数）（differentiable (two variables)）** | 一个函数 $f$ 在 $(a, b)$ 处可导，如果 $f_x$ 和 $f_y$ 在那里存在，并且线性近似误差 $E$ 满足 $E(x, y)/\sqrt{(x - a)^2 + (y - b)^2} \to 0$ 当 $(x, y) \to (a, b)$ 很小时。在 $(a, b)$ 的一个邻域内存在且在 $(a, b)$ 处连续的偏导数可以保证这一点。 | [17.4](module_17_ZH.html#differentiability) |
 | **微分（differential）** | 对于 $y = f(x)$ 且 $f$ 可导的情况，微分 $dx$ 是一个独立变量，任何实数，而微分 $dy = f'(x)\,dx$ 是沿切线方向的变化。当 $dx$ 很小时，$\Delta y \approx dy$。 | [7.2](module_07_ZH.html#differentials), [17.4](module_17_ZH.html#differential) |
@@ -303,7 +303,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **椭圆（ellipse）** | 一个沿两个垂直方向按不同比例拉伸的圆：$x = 3\cos t$，$y = 2\sin t$ 跟踪椭圆 $\dfrac{x^2}{9} + \dfrac{y^2}{4} = 1$。 | [16.1](module_16_ZH.html#parametric) |
 | **椭圆积分（elliptic integral）** | 一种积分，例如椭圆的周长，其被积函数没有初等原函数，因此必须数值计算。 | [16.3](module_16_ZH.html#polar-area) |
 | **ε–δ 极限定义（ε–δ definition of a limit）** | $\lim_{x\to a} f(x) = L$ 的意思是：对于每一个 $\varepsilon > 0$，存在一个 $\delta > 0$，使得对于每一个 $x$ 满足 $0 < \abs{x - a} < \delta$ 时，$\abs{f(x) - L} < \varepsilon$ 成立；$f$ 必须在 $a$ 的一个开区间内定义，除了可能在 $a$ 处。 | [2.7](module_02_ZH.html#precise), [2.7](module_02_ZH.html#proofs) |
-| **平衡解（equilibrium solution）** | 一个常数解 $y = y^*$ of $y' = f(y)$: 一个具有 $f(y^*) = 0$ 的数。如果每个从足够接近它的解在 $t \to \infty$ 时趋近于它，则它是稳定的；如果有些从它附近开始的解会远离它，则它是不稳定的。如果 $f'$ 是连续的， $f'(y^*) < 0$ 使其稳定， $f'(y^*) > 0$ 使其不稳定。 | [13.3](module_13_ZH.html#equilibria) |
+| **平衡解（equilibrium solution）** | $y'=f(y)$ 的常数解 $y=y^*$，满足 $f(y^*)=0$。若初值足够接近就能永远留在预先指定的误差范围内，则平衡点稳定。渐近稳定还要求附近的解趋于该点。若 $f'$ 连续，则 $f'(y^*)<0$ 意味着渐近稳定，$f'(y^*)>0$ 意味着不稳定。 | [13.3](module_13_ZH.html#equilibria) |
 | **误差函数（error function）** | $\operatorname{erf} x = \dfrac{2}{\sqrt\pi}\displaystyle\int_0^x e^{-t^2}\,dt$，对于每一个实数 $x$: $e^{-x^2}$ 的一个原函数，乘以一个常数因子，它没有初等公式。正态概率用它来计算。 | [10.8](module_10_ZH.html#special-functions), [11.6](module_11_ZH.html#nonelementary), [12.9](module_12_ZH.html#normal) |
 | **近似误差（error (of an approximation)）** | 精确值减去近似值。当近似值太小时为正，当近似值太大时为负。 | [4.7](module_04_ZH.html#differences), [7.3](module_07_ZH.html#errors), [9.3](module_09_ZH.html#riemann-sums) |
 | **欧拉常数（Euler's constant）** | $\gamma \approx 0.5772$，是 $H_N - \ln N$ 当 $N \to \infty$ 趋近于无穷时的极限。 | [14.5](module_14_ZH.html#slow) |
@@ -327,7 +327,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | 术语 | 含义 | 小节 |
 |---|---|---|
 | **阶乘（factorial）** | $n! = 1 \cdot 2 \cdot 3 \cdots n$，将 $n$ 个物体排成一行的方式数目； $0! = 1$。 | [3.8](module_03_ZH.html#growth) |
-| **费马原理（Fermat's principle）** | 光沿着耗时最少的路径传播。这暗示了折射定律。 | [8.6](module_08_ZH.html#optimisation) |
+| **费马原理（Fermat's principle）** | 固定两端点，光沿实际路径传播所需的时间取驻值。在平面界面折射的例子中，传播时间取最小值。 | [8.6](module_08_ZH.html#optimisation) |
 | **费马定理（Fermat's theorem）** | 如果 $f$ 在 $c$ 处有局部最大值或最小值且 $f'(c)$ 存在，则 $f'(c) = 0$。在两个变量的情况下：如果在局部极值 $(a, b)$ 处一阶偏导数存在，则 $\nabla f(a, b) = \vb{0}$。 | [8.1](module_08_ZH.html#extrema), [18.1](module_18_ZH.html#critical-points) |
 | **有限差分法（finite differences）** | 在 $a$ 和 $a + h$ 处运行程序，再用所得结果计算差商来估计导数。只需知道程序即可求近似值。$h$ 取太大时截断误差较大，取太小时舍入误差较大。 | [5.8](module_05_ZH.html#autodiff) |
 | **一阶导数检验（first derivative test）** | 若 $f$ 在临界数 $c$ 处连续，且 $f'$ 从正变负，则 $f(c)$ 是局部最大值；从负变正则是局部最小值；符号不变则无极值。如果相应符号在 $c$ 两侧、整个区间 $I$ 上都成立，则 $f(c)$ 是 $I$ 上的全局最大值或最小值。 | [8.3](module_08_ZH.html#first-derivative-test), [8.6](module_08_ZH.html#optimisation) |
@@ -342,7 +342,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **前向模式（forward mode）** | 自动微分方法将导数从输入向前传播，经过程序的每一步直到输出，如同双数所做的一样。 | [5.8](module_05_ZH.html#backprop) |
 | **前向计算（forward pass）** | 在反向传播中，从输入计算到输出每个节点的值并保留这些值；随后的反向传播阶段则从输出向输入计算伴随变量。 | [17.8](module_17_ZH.html#backpropagation) |
 | **富比尼定理（Fubini's theorem）** | 如果 $f$ 在矩形 $R = [a, b] \times [c, d]$ 上连续，则 $\iint_R f\,dA = \int_a^b\int_c^d f\,dy\,dx = \int_c^d\int_a^b f\,dx\,dy$：迭代积分的两种顺序给出双重积分。 | [19.2](module_19_ZH.html#iterated) |
-| **函数（function）** | 一个规则 $f$，它将定义域 $x$ 中的每个数 $D$ 分配给恰好一个数 $f(x)$。 | [1.3](module_01_ZH.html#functions) |
+| **函数（function）** | 一个规则 $f$，它给定义域 $D$ 中的每个数 $x$ 指派唯一一个数 $f(x)$。 | [1.3](module_01_ZH.html#functions) |
 | **二元函数（function of two variables）** | 一个规则 $f$，将平面集合 $D$ 中的每个有序对 $(x, y)$ 分配恰好一个实数 $f(x, y)$。一个三变量函数将空间集合中的每个点分配一个数 $f(x, y, z)$。 | [17.1](module_17_ZH.html#functions) |
 | **曲线积分基本定理（fundamental theorem for line integrals）** | 如果 $f$ 在包含从 $A$ 到 $B$ 的分段光滑曲线 $C$ 的开区域上可微，并且梯度连续，则 $\int_C \nabla f\cdot d\vb{r} = f(B) - f(A)$。 | [20.3](module_20_ZH.html#conservative) |
 | **微积分基本定理（Fundamental Theorem of Calculus）** | 对于 $f$ 在 $[a,b]$ 上连续，第 1 部分给出 $A'(x)=f(x)$ 在内部点处的 $A(x)=\int_a^x f(t)\,dt$。第 2 部分给出 $\int_a^b f(x)\,dx=F(b)-F(a)$，如果 $F$ 在 $[a,b]$ 上连续且 $F'=f$ 在 $(a,b)$ 上连续。 | [9.8](module_09_ZH.html#faster-way), [10.4](module_10_ZH.html#ftc1), [10.5](module_10_ZH.html#ftc2) |
@@ -477,7 +477,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **LIATE** | 在分部积分中选择 $u$ 的一个粗略指南：选取列表中排在前面的因子作为 $u$，列表为对数、反三角函数、代数、三角函数、指数。 | [11.1](module_11_ZH.html#choosing) |
 | **极限（limit）** | $\lim_{x\to a} f(x) = L$ 如果 $f(x)$ 可以通过取 $x$ 足够接近 $a$（但不等于 $a$）来使得其尽可能接近 $L$；$f$ 必须在 $a$ 周围的开区间上定义，除了可能在 $a$ 处。第 2.7 节使用 $\varepsilon$ 和 $\delta$ 对此进行了精确描述；第 17.2 节将其扩展到两个变量的情况。 | [1.1](module_01_ZH.html#two-problems), [2.1](module_02_ZH.html#idea), [2.7](module_02_ZH.html#precise), [17.2](module_17_ZH.html#limits) |
 | **无穷远处的极限（limit at infinity）** | $\lim_{x\to\infty} f(x) = L$ 表示通过让 $x$ 足够大，可以使 $f(x)$ 任意接近 $L$； $f$ 必须在区间 $(c, \infty)$ 上定义。对于 $x \to -\infty$， $x$ 是负数且绝对值很大。 | [3.7](module_03_ZH.html#limits-at-infinity) |
-| **极限比较判别法（limit comparison test）** | 如果 $f$ 和 $g$ 在 $f(x)/g(x) \to L$ 作为 $x \to \infty$ 的情况下连续且非负，其中 $0 < L < \infty$，则 $\int_a^\infty f$ 和 $\int_a^\infty g$ 同时收敛或同时发散。对于级数 $a_n > 0$、 $b_n > 0$ 和 $a_n/b_n \to L$， $0 < L < \infty$： $\sum a_n$ 和 $\sum b_n$ 同时收敛或同时发散。 | [12.8](module_12_ZH.html#comparison), [14.6](module_14_ZH.html#limit-comparison) |
+| **极限比较判别法（limit comparison test）** | 如果 $f$ 和 $g$ 在 $[a,\infty)$ 上连续且为正，且当 $x \to \infty$ 时有 $f(x)/g(x) \to L$，其中 $0 < L < \infty$，则 $\int_a^\infty f$ 和 $\int_a^\infty g$ 同时收敛或同时发散。对于级数 $a_n > 0$、 $b_n > 0$ 和 $a_n/b_n \to L$， $0 < L < \infty$： $\sum a_n$ 和 $\sum b_n$ 同时收敛或同时发散。 | [12.8](module_12_ZH.html#comparison), [14.6](module_14_ZH.html#limit-comparison) |
 | **二元函数的极限（limit in two variables）** | 对于在 $(a, b)$周围的一个圆盘上定义的 $f$，除了可能在 $(a, b)$处：$\lim_{(x, y)\to(a, b)} f(x, y) = L$如果对于每一个 $\varepsilon > 0$，存在一个 $\delta > 0$，使得对于每一个 $(x, y)$在距离 $(a, b)$ 0到 $\delta$之间的点，都有 $\abs{f(x, y) - L} < \varepsilon$。如果 $f$沿着两条路径趋近于不同的数值，则极限不存在。 | [17.2](module_17_ZH.html#limits) |
 | **极限法则（limit laws）** | 如果 $\lim f = L$ 和 $\lim g = M$，则 $f + g$、$f - g$、$cf$、$fg$、$f/g$（当 $M \ne 0$ 时）、$f^n$ 和 $\sqrt[n]{f}$ 的极限分别是 $L + M$、$L - M$、$cL$、$LM$、$L/M$、$L^n$ 和 $\sqrt[n]{L}$（对于偶数 $n$，如果 $L > 0$）。序列遵循相同的法则。 | [2.4](module_02_ZH.html#laws), [14.1](module_14_ZH.html#laws) |
 | **数列的极限（limit of a sequence）** | $\lim_{n\to\infty} a_n = L$ 的意思是：对于每一个 $\varepsilon > 0$，存在一个数 $N$，使得对于每一个 $n > N$，都有 $\abs{a_n - L} < \varepsilon$。然后数列收敛于 $L$，记作 $a_n \to L$；否则它发散。 | [14.1](module_14_ZH.html#limit) |
@@ -555,7 +555,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 |---|---|---|
 | **斜渐近线（oblique asymptote）** | 曲线 $y = mx + c$，与 $m \ne 0$ 相交，是函数 $f$ 图像的斜渐近线（或斜渐近线），如果 $f(x) - (mx + c) \to 0$ 当 $x \to \infty$ 或 $x \to -\infty$ 时成立。 | [3.7](module_03_ZH.html#oblique) |
 | **奇函数（odd function）** | 一个函数，对于其定义域中的每个 $x$，都有 $f(-x) = -f(x)$。以原点为中心的半周旋转不会改变其图像，且 $\int_{-a}^{a} f = 0$。 | [1.4](module_01_ZH.html#polynomials), [9.6](module_09_ZH.html#symmetry) |
-| **微积分基本定理的共同形式（the one pattern）** | 每个级数基本定理所说的：在一个区域上对导数求和，得到该区域边界上的值。微积分基本定理、线积分的基本定理、格林定理、斯托克斯定理和散度定理都是这种情况。 | [20.8](module_20_ZH.html#pattern) |
+| **微积分基本定理的共同形式（the one pattern）** | 本系列介绍的各个基本定理具有共同的结构。在区域上对导数积分，就能得到相应的边界项。微积分基本定理、线积分的基本定理、格林定理、斯托克斯定理和散度定理都是这种情况。 | [20.8](module_20_ZH.html#pattern) |
 | **单侧极限（one-sided limit）** | 左极限或右极限。$\lim_{x\to a} f(x) = L$ 当且仅当在 $a$ 处的两个单侧极限都存在且等于 $L$ 时。 | [2.2](module_02_ZH.html#one-sided), [2.7](module_02_ZH.html#no-limit-proof) |
 | **单射（one-to-one）** | 如果不同的输入总是给出不同的输出，则函数是单射的：$x_1 \ne x_2$ 推出 $f(x_1) \ne f(x_2)$。 | [1.5](module_01_ZH.html#inverse) |
 | **开圆盘（open disc）** | 半径为 $r > 0$ 且中心在 $(a, b)$ 的开圆盘是所有满足 $(x, y)$ 的点 $(x - a)^2 + (y - b)^2 < r^2$ 的集合。 | [18.1](module_18_ZH.html#critical-points) |
@@ -626,7 +626,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | 术语 | 含义 | 小节 |
 |---|---|---|
 | **二次（quadratic）** | 次数为 2 的多项式，$ax^2 + bx + c$ 以 $a \ne 0$ 表示。 | [1.4](module_01_ZH.html#polynomials) |
-| **二次收敛（quadratic convergence）** | 收敛方式为每一步的误差大致是前一步误差的平方乘以一个固定常数，使得每一步的正确数字数量大致翻倍。牛顿法在 $r$ 满足 $f'(r) \ne 0$ 且 $f'$ 和 $f''$ 在 $r$ 附近连续，并且 $x_0$ 足够接近 $r$ 时，以二次收敛方式收敛到根。 | [7.4](module_07_ZH.html#quadratic) |
+| **二次收敛（quadratic convergence）** | 收敛方式为每一步的误差大致是前一步误差的平方乘以一个固定常数，使得每一步的正确数字数量大致翻倍。牛顿法在 $r$ 满足 $f'(r) \ne 0$ 且 $f'$ 和 $f''$ 在 $r$ 附近连续，并且 $x_0$ 足够接近 $r$ 时，以至少二次的速度收敛到根。 | [7.4](module_07_ZH.html#quadratic) |
 | **数值积分（quadrature）** | 定积分的数值近似，例如中点法、梯形法则或辛普森法则。 | [11.7](module_11_ZH.html#numerical) |
 | **商法则（quotient rule）** | 如果 $f$ 和 $g$ 在 $x$ 和 $g(x) \ne 0$ 处可导，则 $\Big(\dfrac{f}{g}\Big)'(x) = \dfrac{f'(x)\,g(x) - f(x)\,g'(x)}{g(x)^2}$。 | [5.3](module_05_ZH.html#quotient) |
 
@@ -729,7 +729,7 @@ lead: 查找术语和符号，查看如何朗读符号，前往解释它的模�
 | **最速上升（steepest ascent）** | 对可微 $f$ 在 $\nabla f(a, b) \ne \vb{0}$ 处，方向导数最大为 $\norm{\nabla f}$，在 $\nabla f$ 方向；最小为 $-\norm{\nabla f}$，在相反方向；垂直于它时为 0。 | [17.6](module_17_ZH.html#steepest-ascent) |
 | **步长（step size）** | 数值方法中每一步的步长：在梯度下降法中，机器学习中称之为学习率 $\eta > 0$；在欧拉方法中为 $h > 0$。 | [8.7](module_08_ZH.html#gradient-descent), [13.4](module_13_ZH.html#euler), [17.7](module_17_ZH.html#gradient-descent) |
 | **刚性的（stiff）** | 一个具有快速衰减部分的微分方程，迫使普通方法必须采取极小的步长；数值软件对此有专门的处理方法。 | [13.4](module_13_ZH.html#rk4) |
-| **斯托克斯定理（Stokes' theorem）** | 设 $S$ 是定向的分片光滑曲面，$C$ 是按右手规则定向的简单闭合分片光滑边界。若 $\vb{F}$ 在 $S$ 的某个开邻域内具有连续的一阶偏导数，则 $\oint_C\vb{F}\cdot d\vb{r}=\iint_S\operatorname{curl}\vb{F}\cdot d\vb{S}$。 | [20.7](module_20_ZH.html#stokes) |
+| **斯托克斯定理（Stokes' theorem）** | 设 $S$ 是紧致、有定向的分片光滑曲面，$C$ 是按右手规则定向的简单闭合分片光滑边界。若 $\vb{F}$ 在 $S$ 的某个开邻域内具有连续的一阶偏导数，则 $\oint_C\vb{F}\cdot d\vb{r}=\iint_S\operatorname{curl}\vb{F}\cdot d\vb{S}$。 | [20.7](module_20_ZH.html#stokes) |
 | **积分策略（strategy for integration）** | 简化被积函数；如果它包含一个函数及其导数，可进行替换；按其形式进行分类（分部积分、三角积分、三角替换、部分分式、根式）；如果这些方法都不奏效，尝试结合多种方法再次尝试。 | [11.5](module_11_ZH.html#strategy) |
 | **级数判别策略（strategy for testing series）** | 首先进行发散性检验；然后是已知级数（几何级数、$p$ 级数）；对于由幂次 $n$ 构成的项进行比较；对于阶乘和指数函数使用比值检验；对于 $n$ 次幂使用根值检验；对于 $f(n)$ 且 $f$ 连续、正且递减的情况使用积分检验；对于交替符号的级数，首先进行 $\sum\abs{a_n}$ 检验。 | [14.9](module_14_ZH.html#strategy) |
 | **严格递增（strictly increasing）** | 对于函数，这个级数所称的递增：$x_1 < x_2$ 给出 $f(x_1) < f(x_2)$。对于数列，$a_n < a_{n+1}$ 对于每一个 $n$。严格递减的定义方式相同。 | [Ex. 1.10](module_01_ZH.html#ex-1-10), [8.3](module_08_ZH.html#monotonic), [14.2](module_14_ZH.html#monotone) |

@@ -792,7 +792,7 @@ $$\begin{aligned} \frac{P(x)}{Q(x)} &= \frac{A_1}{x - r_1} + \frac{A_2}{x - r_2}
 
 for every $x$ other than $r_1, \dots, r_n$. Each $A_k$ is given by the cover-up method:
 
-$$\begin{aligned} A_k &= \frac{P(r_k)}{Q_k(r_k)}, \quad\text{where} \\ Q_k(x) &= \frac{Q(x)}{x - r_k}. \end{aligned}$$
+$$\begin{aligned} A_k &= \frac{P(r_k)}{Q_k(r_k)}, \quad\text{where} \\ Q_k(x) &= \prod_{j\ne k}(x-r_j). \end{aligned}$$
 :::
 
 ::: proof
@@ -1352,7 +1352,7 @@ rounds(-Rational(1, 16)/12*Rational(3, 4), '-0.00391'); rounds(Rational(1, 16)/2
 ```
 
 ::: example How many subintervals?
-How large must $n$ be for $T_n$, and for $M_n$, to approximate $\ln 2 = \int_1^2 \frac{dx}{x}$ with an error of at most $10^{-6}$?
+What value of $n$ does Theorem 11.8 guarantee will suffice for $T_n$, and for $M_n$, to approximate $\ln 2 = \int_1^2 \frac{dx}{x}$ with an error of at most $10^{-6}$?
 
 $f(x) = \tfrac1x$ has $f''(x) = \tfrac{2}{x^3}$, which on $[1, 2]$ is positive and largest at $x = 1$, so take $K = 2$. With $b - a = 1$, Theorem 11.8 guarantees
 
@@ -2100,7 +2100,7 @@ same(nq*(Kq/24)*((bq_ - aq)/nq)**3, Kq*(bq_ - aq)**3/(24*nq**2))
 
 ? You find $\displaystyle\int \frac{dx}{\sqrt{x^2 + 4}} = \ln\big(x + \sqrt{x^2 + 4}\big) + C$, and SymPy prints `asinh(x/2)`. Which is true?
 - [ ] Your answer is wrong
-- [x] Both are right: they differ by the constant $\ln 2$
+- [x] Both are right. With $C=0$ the two antiderivatives differ by $\ln 2$.
 - [ ] SymPy's answer is wrong
 - [ ] They cannot both be right, because they are different functions
 > $\operatorname{arsinh}\dfrac{x}{2} = \ln\Big(\dfrac{x}{2} + \sqrt{\dfrac{x^2}{4} + 1}\Big) = \ln\big(x + \sqrt{x^2 + 4}\big) - \ln 2$. Antiderivatives on an interval may differ by a constant, so both are right; differentiating either gives $\dfrac{1}{\sqrt{x^2 + 4}}$. Different functions can be antiderivatives of the same function, which is what "$+\,C$" says.
@@ -2119,7 +2119,7 @@ same(nq*(Kq/24)*((bq_ - aq)/nq)**3, Kq*(bq_ - aq)**3/(24*nq**2))
 - [ ] $0.002$
 > $\dfrac{K(b - a)^3}{12n^2} = \dfrac{3\cdot 2^3}{12\cdot 10^2} = \dfrac{24}{1200} = 0.02$. 0.01 is the bound for the midpoint rule, which has 24 in place of 12. 0.2 divides by $n$ instead of $n^2$, and 0.002 by $n^3$.
 
-? For a smooth function such as $e^x$ on $[0, 1]$, doubling $n$ in Simpson's rule divides the error by about
+? For $e^x$ on $[0, 1]$, by what factor does the error in Simpson's rule typically decrease when a sufficiently large even $n$ is doubled, before roundoff dominates?
 - [ ] 2
 - [ ] 4
 - [ ] 8

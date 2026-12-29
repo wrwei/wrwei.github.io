@@ -225,7 +225,7 @@ same(diff(2**x,x),log(2)*2**x); same((2**x).subs(x,0),1); rounds(log(2),'0.693')
 
 在 $x=y=1$，$\ln(x+y)=\ln2$，而 $\ln x+\ln y=0$。
 
-加法法则为 $\ln(xy)=\ln x+\ln y$，适用于正 $x$ 和 $y$。它适用于乘积。[第 6.3 节 ](module_06_ZH.html#logarithms)]
+加法法则为 $\ln(xy)=\ln x+\ln y$，适用于正 $x$ 和 $y$。它适用于乘积。[第 6.3 节 ](module_06_ZH.html#logarithms)
 
 ```check
 same(log(1+1),log(2)); same(log(1)+log(1),0); holds(log(2)>0)
@@ -901,7 +901,7 @@ P_m,Q_m=-y/(x*x+y*y),x/(x*x+y*y); same(diff(P_m,y),diff(Q_m,x)); circ_m=Matrix([
 
 ### 把对一个变量积分所得的积分常数当作固定数值 {#treating-a-partial-integration-constant-as-a-number}
 
-对于 $f_x=2x$ 和 $f_y=2y$，在 $x$ 中积分得到 $x^2+g(y)$。一个数值常数会得到 $f_y=0$。选择 $g(y)=y^2$ 得到所需的二阶偏导。
+若 $f_x=2x$ 且 $f_y=2y$，由前式对 $x$ 积分得 $f=x^2+g(y)$。若仅加一个数值常数，就会得到 $f_y=0$。取 $g(y)=y^2$，便能满足第二个一阶偏导数条件。
 
 在对一个偏导数进行积分后，允许保留固定变量的任意函数。通过其他偏导数确定它。[小节 20.3](module_20_ZH.html#potential)
 

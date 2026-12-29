@@ -1690,7 +1690,7 @@ same(2*Rational(49, 10)*1, Rational(98, 10))
 - [ ] $3$
 - [x] $2\ln x$
 - [ ] $(\ln x)^2$
-> $\ln\big(x^3\big) - \ln x = \ln\dfrac{x^3}{x} = \ln\big(x^2\big) = 2\ln x$，根据对数的第二和第三法则。$\ln\big(x^3 - x\big)$是一个不同的数：这些法则涉及乘积、商和幂，而不是差。
+> $\ln\big(x^3\big) - \ln x = \ln\dfrac{x^3}{x} = \ln\big(x^2\big) = 2\ln x$，根据对数的第二和第三法则。另一选项 $\ln\big(x^3 - x\big)$ 不可能在 $x>0$ 时与原式恒等。例如，取 $x=1$ 时它需要计算 $\ln 0$，而原式的值为零。
 
 ? 如果$f(x) = 3x - 6$，那么$f^{-1}(x)$等于
 - [ ] $\dfrac{1}{3x - 6}$

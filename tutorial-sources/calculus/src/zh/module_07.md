@@ -689,7 +689,7 @@ rounds(53*log(2, 10), '16')                                # double precision: 5
 
 $$x_{n+1} - \sqrt a = \frac{(x_n - \sqrt a)^2}{2x_n}.$$
 
-因此，对于每一个 $n \ge 1$，$x_n \ge \sqrt a$ 从 $x_1$ 开始递减，并且趋近于 $\sqrt a$。
+因此每个 $n\ge1$ 都满足 $x_n\ge\sqrt a$。从 $x_1$ 起迭代值单调不增，且趋于 $\sqrt a$。
 :::
 
 ::: proof
@@ -697,7 +697,7 @@ $$x_{n+1} - \sqrt a = \frac{(x_n - \sqrt a)^2}{2x_n}.$$
 
 $$\begin{aligned} x_{n+1} - \sqrt a &= \frac{x_n^2 + a}{2x_n} - \sqrt a \\ &= \frac{x_n^2 - 2\sqrt a\,x_n + a}{2x_n} \\ &= \frac{(x_n - \sqrt a)^2}{2x_n}. \end{aligned}$$
 
-右边的值从不为负，因此 $x_{n+1} \ge \sqrt a$ 对于每一个 $n \ge 0$：从 $x_1$ 开始的所有迭代值都不小于 $\sqrt a$。对于这样的 $x_n$， $a/x_n \le \sqrt a \le x_n$，因此 $x_{n+1}$，即 $a/x_n$ 和 $x_n$ 的平均值，最多为 $x_n$：迭代值在减小。最后，这里根是 $\sqrt a$，因此 $e_n = x_n - \sqrt a$。对于 $n \ge 1$， $0 \le e_n < x_n$，因此
+右边的值从不为负，因此 $x_{n+1} \ge \sqrt a$ 对于每一个 $n \ge 0$：从 $x_1$ 开始的所有迭代值都不小于 $\sqrt a$。对于这样的 $x_n$， $a/x_n \le \sqrt a \le x_n$，因此 $x_{n+1}$，即 $a/x_n$ 和 $x_n$ 的平均值，最多为 $x_n$：此后迭代值单调不增。最后，这里根是 $\sqrt a$，因此 $e_n = x_n - \sqrt a$。对于 $n \ge 1$， $0 \le e_n < x_n$，因此
 
 $$e_{n+1} = e_n \cdot \frac{e_n}{2x_n} \le \frac{e_n}{2},$$
 
@@ -715,21 +715,21 @@ steps((xp_ + ap_/xp_)/2 - sqrt(ap_), (xp_**2 + ap_)/(2*xp_) - sqrt(ap_), (xp_**2
 rounds(2*sqrt(2), '2.8'); rounds(Rational(1, 10)**10/(2*sqrt(2)), '4e-11')
 ```
 
-对于任何在根处导数不为零的函数，都会发生相同的情况。
+对于二阶连续可导函数，在单根附近也有类似的估计。
 
-::: theorem 牛顿法收敛于二次速度
+::: theorem 牛顿法的收敛速度至少为二次
 设$f(r) = 0$。假设$f'$和$f''$在包含$r$的开区间上连续，且满足$f'(r) \ne 0$。则存在一个$\delta > 0$，使得对于每个满足$\abs{x_0 - r} < \delta$的初始值$x_0$，牛顿法永远不遇到$f'(x_n) = 0$，迭代序列趋近于$r$，且$e_n = x_n - r$满足
 
 $$\lim_{n\to\infty}\frac{e_{n+1}}{e_n^2} = \frac{f''(r)}{2f'(r)}$$
 
-（如果没有任何迭代恰好落在 $r$ 上）。每个 $e_{n+1}$ 大致是 $e_n^2$ 的一个固定倍数，因此每个绝对误差大致是前一个误差的平方的固定倍数：牛顿法 **收敛速度为二次收敛**。
+（前提是迭代没有恰好落在 $r$ 上）。所以收敛速度**至少为二次**。若 $f''(r)\ne0$，绝对误差渐近等于前一步误差平方的非零常数倍。若 $f''(r)=0$，上述比值趋于零，收敛还可能更快。
 :::
 
 **证明的思想。** 牛顿法求解 $L_n(x) = 0$，其中 $L_n$ 是 $f$ 在 $x_n$ 处的线性化。根求解 $f(r) = 0$，并且根据第7.2节，线性化在 $r$ 处的误差为 $f(r) - L_n(r) \approx \tfrac12 f''(x_n)(r - x_n)^2$，因此 $L_n(r) \approx -\tfrac12 f''(x_n)\,e_n^2$。但 $L_n$ 是一条斜率为 $f'(x_n)$ 的直线，在 $x_{n+1}$ 处为 0，因此 $L_n(r) = f'(x_n)(r - x_{n+1}) = -f'(x_n)\,e_{n+1}$。将 $L_n(r)$ 的两个表达式相等得到
 
 $$e_{n+1} \approx \frac{f''(x_n)}{2f'(x_n)}\,e_n^2.$$
 
-泰勒定理（模块 15）控制第一个 $\approx$ 的误差，并将这一思想转化为证明。对于 $f(x) = x^2 - a$，常数是 $\dfrac{2}{2 \cdot 2\sqrt a} = \dfrac{1}{2\sqrt a}$，如定理 7.2 所示；对于 $\sqrt2$，常数是 $1/(2\sqrt2) \approx 0.354$，并且示例 7.9 中的迭代确实给出 $e_5/e_4^2 \approx 0.354$。
+要把这个思路写成严格证明，先在 $r$ 附近取一个小闭区间，使得其上 $\abs{f'}\ge m>0$ 且 $\abs{f''}\le M$，其中 $M>0$。由泰勒定理（模块 15），有精确等式 $e_{n+1}=f''(\xi_n)e_n^2/(2f'(x_n))$，其中 $\xi_n$ 介于 $r$ 和 $x_n$ 之间。取 $\delta$ 小于该区间的半径且满足 $M\delta\le m$。每当 $\abs{e_n}<\delta$ 就有 $\abs{e_{n+1}}\le M\abs{e_n}^2/(2m)\le\abs{e_n}/2$。因此所有迭代值都留在这个区间内，并且 $x_n\to r$。此时 $\xi_n\to r$，由连续性得到所述的比值极限。对于 $f(x) = x^2 - a$，常数是 $\dfrac{2}{2 \cdot 2\sqrt a} = \dfrac{1}{2\sqrt a}$，如定理 7.2 所示；对于 $\sqrt2$，常数是 $1/(2\sqrt2) \approx 0.354$，并且示例 7.9 中的迭代确实给出 $e_5/e_4^2 \approx 0.354$。
 
 ```check
 rr_, xn1, d1 = symbols('r x_n1 d1')
@@ -1096,7 +1096,7 @@ limit_is(log(1 + ar/x), x, oo, 0); limit_is((1 + ar/x)**x, x, oo, exp(ar)); limi
 
 **$x^x$，的形式为 $0^0$。** $\ln\big(x^x\big) = x\ln x \to 0$ 作为 $x \to 0^+$，根据例 7.15。因此 $x^x \to e^0 = 1$。
 
-**$x^{1/x}$, of the form $\infty^0$.** $\ln\big(x^{1/x}\big) = \dfrac{\ln x}{x}$, of the form $\infty/\infty$. 导数的分母是 1，永远不是 0，导数的商是 $\dfrac{1/x}{1} \to 0$. 所以，根据定理 7.5， $\ln\big(x^{1/x}\big) \to 0$，和 $x^{1/x} \to e^0 = 1$；例如， $1000^{1/1000} \approx 1.0069$.
+**$x^{1/x}$ 是 $\infty^0$ 型。** 取对数得 $\ln\big(x^{1/x}\big) = \dfrac{\ln x}{x}$，这是 $\infty/\infty$ 型。分母的导数恒为 1，分子与分母的导数之比为 $\dfrac{1/x}{1} \to 0$。由定理 7.5，$\ln\big(x^{1/x}\big) \to 0$，所以 $x^{1/x} \to e^0 = 1$。例如 $1000^{1/1000} \approx 1.0069$。
 
 ```check
 xq = symbols('x', positive=True)
@@ -1315,7 +1315,7 @@ same(2**3, 8); same(3**2, 9)
 - **线性近似** $L(x) = f(a) + f'(a)(x - a)$ 是在 $a$ 处的切线，且 $f(x) \approx L(x)$ 在 $a$ 附近。其误差相对于 $x - a$ 很小（定理 7.1），通常接近 $\tfrac12 f''(a)(x - a)^2$。例子： $\sqrt{4.1} \approx 2.025$, $\sin\theta \approx \theta$.
 - **微分**: $dy = f'(x)\,dx$ 是切线上变化量， $\Delta y$ 是曲线上变化量，且 $\Delta y \approx dy$ 当 $dx$ 很小时。
 - **误差** 传播遵循 $\Delta y \approx f'(x)\,\Delta x$。 $x^k$ 的相对误差约为 $\abs{k}$ 倍于 $x$ 的相对误差，因此球体体积的相对误差是其半径的三倍。
-- **牛顿法** $x_{n+1} = x_n - f(x_n)/f'(x_n)$ 沿着切线逼近 $x$ 轴。在具有 $f'(r) \ne 0$ 的根附近，它以二次收敛，每次迭代大致将正确数字翻倍；对于平方根， $x_{n+1} = \tfrac12(x_n + a/x_n)$。它在水平切线处失效，可能循环、发散或离开定义域，并且在多重根处收敛缓慢。
+- **牛顿法** $x_{n+1} = x_n - f(x_n)/f'(x_n)$ 沿着切线逼近 $x$ 轴。若函数二阶连续可导且 $f'(r) \ne 0$，从根附近出发，收敛速度至少为二次，每次迭代大致将正确数字翻倍；对于平方根， $x_{n+1} = \tfrac12(x_n + a/x_n)$。它在水平切线处失效，可能循环、发散或离开定义域，并且在多重根处收敛缓慢。
 - **洛必达法则**: 对于形式 $0/0$ 和 $\infty/\infty$，当 $g' \ne 0$ 接近 $a$ 时，若第二个极限存在，则 $\lim f/g = \lim f'/g'$。简单形式 $f'(a)/g'(a)$ 当 $f(a) = g(a) = 0$ 和 $g'(a) \ne 0$ 时，由导数的定义得出。每次使用前请检查形式，并分别对分子和分母进行求导。
 - 其他 **不定形式**: 将 $0\cdot\infty$ 转换为一个商式，将 $\infty - \infty$ 放在同一个分母上，并对 $1^\infty$、$0^0$ 和 $\infty^0$ 取对数。特别是 $(1 + a/x)^x \to e^a$。
 - **增长速率**: $\ln x \ll x^p \ll a^x$ 对于 $p > 0$ 和 $a > 1$，尽管“最终”可能意味着“仅当 $x$ 非常大时”。
@@ -1555,7 +1555,7 @@ holds((exp(x) - 1 + x*exp(x)).subs(x, Rational(-1, 10)) < 0); holds((exp(x) - 1 
 ::::
 
 :::: exercise 指数形式 {#ex-7-8} ★★
-- (a) 一个数据集有 $n$ 个样本。一个 **bootstrap 样本**，用于统计和机器学习，从数据集中随机抽取 $n$ 个样本，每次抽取一个，允许重复。某个样本未被抽取的概率是 $(1 - 1/n)^n$. 当 $n \to \infty$ 趋近于什么时，这个概率趋近于什么？
+- (a) 一个数据集有 $n$ 条记录。统计学和机器学习中的**自助抽样**（bootstrap）从中独立、等概率、有放回地抽取 $n$ 次。一条指定的记录一次都没被抽中的概率是 $(1 - 1/n)^n$。当 $n \to \infty$ 时，这个概率趋于多少？
 - (b) 求 $\displaystyle\lim_{x\to0^+}(\sin x)^x$。
 - (c) 求 $\displaystyle\lim_{x\to\infty}(\ln x)^{1/x}$.
 
@@ -1618,7 +1618,7 @@ same([correct_dp(v, r9) for v in it9], [0, 2, 6, 14, 29])
 必须避免除法的程序计算 $1/\sqrt a$，对于 $a > 0$，作为 $g(y) = \dfrac{1}{y^2} - a$ 的正根。
 
 - (a) 证明牛顿法用于 $g$ 的迭代步 $y_{n+1} = \tfrac12 y_n\big(3 - ay_n^2\big)$，无需进行除法运算。
-- (b) 将 $y_n = (1 + \varepsilon_n)/\sqrt a$ 表示为 $\abs{\varepsilon_n}$ 是 $y_n$ 的相对误差。证明 $\varepsilon_{n+1} = -\tfrac12\varepsilon_n^2(3 + \varepsilon_n)$。
+- (b) 令 $y_n = (1 + \varepsilon_n)/\sqrt a$，则 $\abs{\varepsilon_n}$ 是 $y_n$ 的相对误差。证明 $\varepsilon_{n+1} = -\tfrac12\varepsilon_n^2(3 + \varepsilon_n)$。
 - (c) 若 $\abs{\varepsilon_0} \le 0.01$，需要多少步才能使相对误差小于 $10^{-15}$？
 
 ::: solution
@@ -1626,7 +1626,7 @@ same([correct_dp(v, r9) for v in it9], [0, 2, 6, 14, 29])
 
 $$\begin{aligned} y - \frac{g(y)}{g'(y)} &= y - \frac{y^{-2} - a}{-2y^{-3}} \\ &= y + \frac{y^3\big(y^{-2} - a\big)}{2} \\ &= y + \frac{y - ay^3}{2} \\ &= \frac{3y - ay^3}{2} \\ &= \frac12 y\big(3 - ay^2\big). \end{aligned}$$
 
-该步骤仅使用乘法、一次减法和一次除以二的操作，在二进制中是精确且高效的。
+该步骤仅使用乘法、一次减法和一次除以二的操作。在二进制浮点运算中，只要结果仍在正规数范围内，除以二就是精确的。
 
 **(b)** 用 $y_n = (1 + \varepsilon_n)/\sqrt a$，则 $ay_n^2 = (1 + \varepsilon_n)^2$，因此
 
@@ -1638,7 +1638,7 @@ $$y_{n+1} = \frac{1 - \tfrac32\varepsilon_n^2 - \tfrac12\varepsilon_n^3}{\sqrt a
 
 即 $\varepsilon_{n+1} = -\tfrac32\varepsilon_n^2 - \tfrac12\varepsilon_n^3 = -\tfrac12\varepsilon_n^2(3 + \varepsilon_n)$：二次收敛性再次成立。
 
-**(c)** 虽然 $\abs{\varepsilon_n} \le 0.01$，但 $\abs{\varepsilon_{n+1}} \le \tfrac12\varepsilon_n^2 \cdot 3.01$。由 $\abs{\varepsilon_0} \le 0.01$ 可得，每个上界向上取整后，得到 $\abs{\varepsilon_1} \le 1.51 \times 10^{-4}$， $\abs{\varepsilon_2} \le 3.41 \times 10^{-8}$， $\abs{\varepsilon_3} \le 1.75 \times 10^{-15}$ 和 $\abs{\varepsilon_4} \le 4.61 \times 10^{-30}$；所有值均小于 0.01，因此在每一步该不等式均成立。根据此上界，三步还不够；四步足够。
+**(c)** 只要 $\abs{\varepsilon_n} \le 0.01$，就有 $\abs{\varepsilon_{n+1}} \le \tfrac12\varepsilon_n^2 \cdot 3.01$。由 $\abs{\varepsilon_0} \le 0.01$ 可得，以下上界仅在显示时向上舍入，即 $\abs{\varepsilon_1} \le 1.51 \times 10^{-4}$， $\abs{\varepsilon_2} \le 3.41 \times 10^{-8}$， $\abs{\varepsilon_3} \le 1.75 \times 10^{-15}$ 和 $\abs{\varepsilon_4} \le 4.61 \times 10^{-30}$；所有值均小于 0.01，因此在每一步该不等式均成立。在精确算术中，四步就能保证达到目标。取 $\varepsilon_0=0.01$，直接迭代得 $\abs{\varepsilon_3}\approx 1.73\times10^{-15}$，可见三步确实有可能不够。
 
 ```check
 yy, ae = symbols('y a', positive=True)
@@ -1655,6 +1655,9 @@ for _ in range(4):
 E_ = lambda m, k: Rational(m, 100)*Rational(1, 10)**k                  # m/100 x 10^-k
 holds(bd[1] <= E_(151, 4)); holds(bd[2] <= E_(341, 8)); holds(bd[3] <= E_(175, 15)); holds(bd[4] <= E_(461, 30))   # the bounds shown, rounded up
 holds(bd[1] > E_(150, 4)); holds(bd[2] > E_(340, 8)); holds(bd[3] > E_(174, 15)); holds(bd[4] > E_(460, 30))       # and rounded up by less than 0.01
+e3test = Rational(1,100)
+for i_test in range(3): e3test = -e3test**2*(3+e3test)/2
+holds(Abs(e3test) > 10**-15); rounds(Abs(e3test), '1.73e-15')
 holds(Abs(3 + ep).subs(ep, Rational(1, 100)) <= Rational(301, 100)); holds(Abs(3 + ep).subs(ep, -Rational(1, 100)) <= Rational(301, 100))
 holds(bd[3] > Rational(1, 10)**15); holds(bd[4] < Rational(1, 10)**15)
 holds(all(b <= Rational(1, 100) for b in bd))
@@ -1665,7 +1668,7 @@ holds(all(b <= Rational(1, 100) for b in bd))
 :::: exercise “最终”何时成立？ {#ex-7-11} ★★★
 - (a) 证明 $\displaystyle\lim_{x\to\infty}\frac{(\ln x)^{10}}{x^{0.1}} = 0$。
 - (b) 证明，尽管如此， $(\ln x)^{10}$ 在 $x = 10^{100}$ 处比 $x^{0.1}$ 大得多。
-- (c) 用 $u = \ln x$，两个函数在 $10\ln u = 0.1u$ 处相等，即 $g(u) = u - 100\ln u$ 为 0 处。从 $u_0 = 600$ 使用牛顿法求出 5 位小数的解，并将对应的 $x$ 写成 10 的幂。
+- (c) 当 $x>1$ 时令 $u = \ln x$，两个函数在 $10\ln u = 0.1u$ 处相等，即 $g(u) = u - 100\ln u$ 为 0 处。从 $u_0 = 600$ 使用牛顿法求出较大的解，精确到小数点后 5 位，并将对应的 $x$ 写成 10 的幂。
 
 ::: solution
 **(a)** 将商写成十分幂：
@@ -1699,7 +1702,7 @@ rounds(it11[3]/log(10), '281.1')
 ::::
 
 :::: exercise 条件数 {#ex-7-12} ★★★
-假设 $x$ 已知，其相对误差为 $\rho$（希腊字母 "rho"），并且 $y = f(x)$ 是由此计算得到的。
+假设 $x$ 已知，其相对误差为 $\rho$（希腊字母 "rho"），并且 $y = f(x)$ 是由此计算得到的。设 $x\ne0$、$f(x)\ne0$，且 $f$ 在 $x$ 处可导。
 
 - (a) 使用微分来证明 $y$ 的相对误差大约为 $\kappa(x)\,\rho$，其中 $\kappa(x) = \abs{\dfrac{x f'(x)}{f(x)}}$（希腊字母 "kappa"）是 $f$ 在 $x$ 处的 **条件数**。
 - (b) 求 $x^k$、$e^x$、$\ln x$ 和 $x - 1$ 的条件数。
@@ -1742,12 +1745,12 @@ same(x*diff(x**n, x)/x**n, n)
 - [ ] $3.05$
 > $f'(9) = \dfrac{1}{2\sqrt9} = \dfrac16$, 所以 $L(x) = 3 + \dfrac{x - 9}{6}$ 和 $L(9.6) = 3 + 0.1 = 3.1$ (真实值为 $3.098\ldots$). $3.2$ 使用斜率 $\tfrac13$，忘记 $\dfrac{1}{2\sqrt x}$ 中的 2; $3.6$ 使用斜率 1; $3.05$ 使用斜率 $\tfrac{1}{12}$.
 
-? 球体的半径测量相对误差最多为 1%。计算出的表面积 $4\pi r^2$ 的相对误差约为
+? 球体的半径测量相对误差最多为 1%。计算出的表面积 $4\pi r^2$ 的最大可能相对误差约为
 - [ ] $1\%$
 - [x] $2\%$
 - [ ] $3\%$
 - [ ] $4\%$
-> 对于 $S = cr^2$, $dS/S = 2\,dr/r$: 相对误差加倍，为 2%. 3% 是立方体体积的相对误差；常数 $4\pi$ 不改变相对误差，因此 4% 是错误的；1% 忽略了幂次。
+> 对 $S = cr^2$，有 $dS/S = 2\,dr/r$，因此一阶估计为 2%。最坏情形是半径高估 1%，面积相对误差的精确值为 $(1.01)^2-1=0.0201$，即 2.01%。若计算球的体积，一阶近似才会把相对误差放大三倍。
 
 ? 牛顿法对 $f(x) = x^2 - 5$ 从 $x_0 = 2$ 的一步计算得到
 - [ ] $1.75$

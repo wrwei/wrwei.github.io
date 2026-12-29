@@ -174,7 +174,7 @@ $(fg)' = f'g'$ is wrong, as $x \cdot x^2$ showed. Two ways to remember the right
 
 ## The quotient rule {#quotient}
 
-A quotient changes when its top changes and when its bottom changes, and the two effects pull in opposite directions: a larger numerator makes the fraction larger, a larger denominator makes it smaller. The rule has both, with a minus sign between them.
+For a fraction of two positive numbers, increasing only the numerator increases the fraction, while increasing only the denominator decreases it. The quotient rule will capture both effects, with a minus sign between them. The proof also covers other signs, provided the denominator is nonzero.
 
 ::: theorem The quotient rule
 If $f$ and $g$ are differentiable at $x$ and $g(x) \ne 0$, then $f/g$ is differentiable at $x$, and
@@ -201,7 +201,7 @@ lhs_q = (fF(x + h)/gF(x + h) - fF(x)/gF(x))/h
 same(lhs_q, ((fF(x + h) - fF(x))/h*gF(x) - fF(x)*(gF(x + h) - gF(x))/h)/(gF(x)*gF(x + h)))
 ```
 
-The numerator is the product rule's $f'g + fg'$ with a minus sign, so the order matters: the derivative of the top comes first. A rhyme helps some people: "low d-high minus high d-low, over the square of what's below".
+The numerator begins with the derivative of the top function. Compared with the product rule's $f'g + fg'$, the second term changes sign, so order matters.
 
 ::: example A quotient of polynomials
 Differentiate $y = \dfrac{x^2 - 1}{x^2 + 1}$, and find where its tangent line is horizontal.
@@ -1562,8 +1562,8 @@ same(f12.subs(x, 2), Rational(1, 5)); same(diff(f12, x).subs(x, 2), Rational(-4,
 - [ ] $10 + 4\varepsilon$
 - [ ] $10 + \varepsilon$
 - [x] $10 + 7\varepsilon$
-- [ ] $10 + 7\varepsilon + \varepsilon^2$
-> $(2 + \varepsilon)^2 + 3(2 + \varepsilon) = 4 + 4\varepsilon + 6 + 3\varepsilon = 10 + 7\varepsilon$: the value $f(2) = 10$ and the derivative $f'(2) = 2\cdot 2 + 3 = 7$. $10 + 4\varepsilon$ forgets the $\varepsilon$ from $3x$; $10 + \varepsilon$ is $f(2) + \varepsilon$, as if a change in the input passed unchanged to the output; and $\varepsilon^2$ is 0 by definition.
+- [ ] $11 + 7\varepsilon$
+> Since $\varepsilon^2=0$, we have $(2 + \varepsilon)^2 + 3(2 + \varepsilon) = 4 + 4\varepsilon + 6 + 3\varepsilon = 10 + 7\varepsilon$. This gives the value $f(2)=10$ and derivative $f'(2)=2\cdot2+3=7$. The choice $10+4\varepsilon$ loses the contribution from $3x$. The choice $10+\varepsilon$ passes the change in the input unchanged to the output. Taking $\varepsilon^2=1$ by mistake gives $11+7\varepsilon$.
 ```
 
 ```check

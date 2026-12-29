@@ -610,7 +610,7 @@ $$\begin{aligned} \binom{k}{n} &= \frac{k(k - 1)\cdots(k - n + 1)}{n!}, \\ \bino
 
 $$\begin{aligned} \sum_{n=0}^\infty \binom{k}{n}x^n &= 1 + kx + \frac{k(k - 1)}{2!}x^2 \\ &\quad + \frac{k(k - 1)(k - 2)}{3!}x^3 + \cdots. \end{aligned}$$
 
-当 $k$ 是整数时，$k \ge 0$，每个含有 $n > k$ 的系数都包含因子 $k - k = 0$，因此级数终止：这就是代数中的二项式定理，如在 $(1 + x)^3 = 1 + 3x + 3x^2 + x^3$ 中所示。对于每一个其他 $k$，没有系数为 0，且比值审敛法给出
+当 $k$ 为非负整数，即整数 $k \ge 0$ 时，所有满足 $n > k$ 的系数都包含因子 $k - k = 0$，因此级数终止：这就是代数中的二项式定理，如在 $(1 + x)^3 = 1 + 3x + 3x^2 + x^3$ 中所示。对于每一个其他 $k$，没有系数为 0，且比值审敛法给出
 
 $$\abs{\frac{\binom{k}{n+1}x^{n+1}}{\binom{k}{n}x^n}} = \frac{\abs{k - n}}{n + 1}\,\abs{x} \to \abs{x},$$
 
@@ -852,7 +852,7 @@ for n_, slope_ in ((1, 3), (3, 5), (5, 7)):                   # the error of T_n
     same(Rational(2)**slope_, 2**(n_ + 2))
 ```
 
-为什么泰勒多项式拟合得这么好？因为 $T_n$ 在 $a$ 处与 $f$ 有相同的值和前 $n$ 个导数值：对 $T_n$ 求导 $k$ 次并在 $x = a$ 处代入，会留下 $k!$ 乘以它的 $k$ 次系数，该系数为 $f^{(k)}(a)$，对每个 $k \le n$ 都成立。 $T_1$ 与值和斜率一致，因此是切线； $T_2$ 也与二阶导数一致，这决定了图像的弯曲程度（模块 8）；依此类推。没有其他次数不超过 $n$ 的多项式能做到这一点，因为多项式在 $a$ 处的导数值确定了它的系数（定理 15.5 对多项式也成立，其级数是有限的）。
+为什么泰勒多项式拟合得这么好？因为 $T_n$ 在 $a$ 处与 $f$ 有相同的值和前 $n$ 个导数值：对 $T_n$ 求导 $k$ 次并在 $x = a$ 处代入，只留下 $k!$ 乘以 $(x-a)^k$ 的系数。这个乘积为 $k!\cdot f^{(k)}(a)/k! = f^{(k)}(a)$，对每个 $k \le n$ 都成立。 $T_1$ 与值和斜率一致，因此是切线； $T_2$ 也与二阶导数一致，这决定了图像的弯曲程度（模块 8）；依此类推。没有其他次数不超过 $n$ 的多项式能做到这一点，因为多项式在 $a$ 处的导数值确定了它的系数（定理 15.5 对多项式也成立，其级数是有限的）。
 
 ```check
 for n_ in (1, 3, 5):
@@ -948,7 +948,7 @@ same(cancel((qq_.subs({dq[0]: 0, dq[1]: 0, dq[2]: 0}))/(x - a)**3), dq[3])
 ::: example 两个误差界
 (a) 估计 $\sin 0.5$ 的误差作为 $T_5(0.5)$ 的估计。 (b) 估计 $T_2(4.1)$ 的误差作为 $\sqrt{4.1}$ 的估计（例 15.9），并判断 $T_2(4.1)$ 是太大还是太小。
 
-**(a)** 每个 $\sin$ 的导数都是 $\pm\sin$ 或 $\pm\cos$，因此 $M = 1$ 可用于每个 $n$。利用 $n = 5$，泰勒不等式给出 $\abs{R_5(0.5)} \le 0.5^6/6! \approx 2.2 \times 10^{-5}$。你可以做得更好。在 $x^6$ 的级数中， $\sin x$ 的系数为 0，因此 $T_5 = T_6$，并且使用 $n = 6$
+**(a)** 每个 $\sin$ 的导数都是 $\pm\sin$ 或 $\pm\cos$，因此 $M = 1$ 可用于每个 $n$。利用 $n = 5$，泰勒不等式给出 $\abs{R_5(0.5)} \le 0.5^6/6! \approx 2.2 \times 10^{-5}$。你可以做得更好。在 $\sin x$ 的级数中，$x^6$ 的系数为 0，因此 $T_5 = T_6$，并且使用 $n = 6$
 
 $$\begin{aligned} &\abs{\sin 0.5 - T_5(0.5)} = \abs{R_6(0.5)} \\ &\quad\le \frac{0.5^7}{7!} = \frac{0.0078125}{5040} \\ &\quad\approx 1.55 \times 10^{-6}. \end{aligned}$$
 
@@ -1043,7 +1043,7 @@ for fn_ in (exp(x), sin(x), x**4):                                 # exact minus
     limit_is((diff(fn_, x).subs(x, a0) - (fn_.subs(x, a0 + h) - fn_.subs(x, a0 - h))/(2*h))/h**2, h, 0, -diff(fn_, x, 3).subs(x, a0)/6)
 ```
 
-如第2部分中的 $h \to 0$， $c$ 被夹逼至 $a$，因此如果 $f''$ 在 $a$ 处连续，误差约为 $-\tfrac{h}{2}f''(a)$；并且如果 $\abs{f''} \le M$ 接近 $a$，其绝对值最多为 $\tfrac{M}{2}h$，因此为 $O(h)$。同样地，第3部分中的误差约为 $-\tfrac{h^2}{6}f'''(a)$，且为 $O(h^2)$。这些是 [第4.7节](module_04_ZH.html#truncation)] 的主张。[第7.2节](module_07_ZH.html#how-good) 的主张由第1部分给出：界 $\tfrac{M}{2}(x - a)^2$，以及当 $f''$ 在 $a$ 处连续时， $f(x) - L(x) \approx \tfrac{f''(a)}{2}(x - a)^2$，因为 $\dfrac{f(x) - L(x)}{(x - a)^2} = \dfrac{f''(c)}{2} \to \dfrac{f''(a)}{2}$ 作为 $x \to a$。
+如第2部分中的 $h \to 0$， $c$ 被夹逼至 $a$，因此如果 $f''$ 在 $a$ 处连续，误差约为 $-\tfrac{h}{2}f''(a)$；并且如果 $\abs{f''} \le M$ 接近 $a$，其绝对值最多为 $\tfrac{M}{2}h$，因此为 $O(h)$。同样地，第3部分中的误差约为 $-\tfrac{h^2}{6}f'''(a)$，且为 $O(h^2)$。这些是 [第4.7节](module_04_ZH.html#truncation) 的主张。[第7.2节](module_07_ZH.html#how-good) 的主张由第1部分给出：界 $\tfrac{M}{2}(x - a)^2$，以及当 $f''$ 在 $a$ 处连续时， $f(x) - L(x) \approx \tfrac{f''(a)}{2}(x - a)^2$，因为 $\dfrac{f(x) - L(x)}{(x - a)^2} = \dfrac{f''(c)}{2} \to \dfrac{f''(a)}{2}$ 作为 $x \to a$。
 
 模块7中的牛顿法是第三个受益者。设 $f(r) = 0$，假设 $f''$ 在包含 $x_n$ 和 $r$ 的开区间上存在，并假设 $f'(x_n) \ne 0$。保持模块7的约定 $e_n = x_n - r$ 表示迭代的符号误差：它是上述近似误差约定的反向。如果 $x_n \ne r$，将关于 $x_n$ 的一次泰勒定理在 $r$ 处求值，得到
 
@@ -1075,7 +1075,7 @@ $$\begin{aligned} e^x &= \sum_{n=0}^\infty \frac{x^n}{n!}, \\ \sin x &= \sum_{n=
 
 $$\abs{R_n(x)} \le e^{\abs{x}}\,\frac{\abs{x}^{n+1}}{(n + 1)!}.$$
 
-对于 $\sin x$ 和 $\cos x$，每个导数都在 $-1$ 和 1 之间，因此 $\abs{R_n(x)} \le \abs{x}^{n+1}/(n + 1)!$。最后，当 $\abs{x}^{m}/m! \to 0$ 趋于 $m \to \infty$ 时，对于每个 $x$：这些是级数 $\sum \abs{x}^m/m!$ 的项，该级数收敛（例 15.2），而收敛级数的项趋于 0。因此 $R_n(x) \to 0$ 在所有三种情况下都成立。
+对于 $\sin x$ 和 $\cos x$，每个导数都在 $-1$ 和 1 之间，因此 $\abs{R_n(x)} \le \abs{x}^{n+1}/(n + 1)!$。最后，对任意固定的 $x$，当 $m \to \infty$ 时都有 $\abs{x}^{m}/m! \to 0$。这是因为这些数是级数 $\sum \abs{x}^m/m!$ 的项，该级数收敛（例 15.2），而收敛级数的项趋于 0。因此 $R_n(x) \to 0$ 在所有三种情况下都成立。
 :::
 
 ```check
@@ -1098,7 +1098,7 @@ $$f(x) = \begin{cases} e^{-1/x^2} & \text{if } x \ne 0, \\ 0 & \text{if } x = 0.
 
 $$\begin{aligned} &f^{(n+1)}(x) \\ &\quad= \Big[\frac{2}{x^3}\,p_n\Big(\frac1x\Big) - \frac{1}{x^2}\,p_n'\Big(\frac1x\Big)\Big]e^{-1/x^2}, \end{aligned}$$
 
-这具有相同的形式，其中 $p_{n+1}(u) = 2u^3p_n(u) - u^2p_n'(u)$。其次，对于每个整数 $m \ge 0$， $u^me^{-u^2} \to 0$ 作为 $u \to \infty$ 和 $u \to -\infty$，因为指数函数增长速度比幂函数快（[第7.7节](module_07_ZH.html#growth)]：对于 $\abs{u} \ge 1$， $u^2 \ge \abs{u}$，所以 $\abs{u}^me^{-u^2} \le \abs{u}^me^{-\abs{u}}$。现在假设 $f^{(n)}(0) = 0$，正如 $n = 0$ 所示。根据导数的定义，带入 $u = 1/x$，
+这具有相同的形式，其中 $p_{n+1}(u) = 2u^3p_n(u) - u^2p_n'(u)$。其次，对于每个整数 $m \ge 0$， $u^me^{-u^2} \to 0$ 作为 $u \to \infty$ 和 $u \to -\infty$，因为指数函数增长速度比幂函数快（[第7.7节](module_07_ZH.html#growth)：对于 $\abs{u} \ge 1$， $u^2 \ge \abs{u}$，所以 $\abs{u}^me^{-u^2} \le \abs{u}^me^{-\abs{u}}$。现在假设 $f^{(n)}(0) = 0$，正如 $n = 0$ 所示。根据导数的定义，带入 $u = 1/x$，
 
 $$\begin{aligned} f^{(n+1)}(0) &= \lim_{x\to0}\frac{f^{(n)}(x) - 0}{x} \\ &= \lim_{x\to0}\frac1x\,p_n\Big(\frac1x\Big)e^{-1/x^2} \\ &= \lim_{u\to\pm\infty} u\,p_n(u)\,e^{-u^2} = 0, \end{aligned}$$
 
@@ -1169,7 +1169,7 @@ rounds(sE(12), '2.718281828'); rounds(E, '2.718281828'); rounds((1 + 1/Float(525
 
 $$\frac{\pi}{4} = 4\arctan\frac15 - \arctan\frac{1}{239},$$
 
-习题 15.11 证明了这一点，只需在 $\arctan$ 处使用 $\tfrac15$ 和 $\tfrac{1}{239}$。该级数 $\arctan\tfrac15$ 的每一项的大小大约是前一项的 25 倍小。该级数交替变化，各项的大小递减，因此每个部分和的绝对误差小于被省略的第一项的大小。第一级数取五项，第二级数取两项，得到
+习题 15.11 证明了这一点，只需在 $\arctan$ 处使用 $\tfrac15$ 和 $\tfrac{1}{239}$。在 $\arctan\tfrac15$ 的级数中，从 $n=0$ 起，后一项与前一项的绝对值之比为 $\frac{2n+1}{25(2n+3)}<1/25$。该级数交替变化，各项的大小递减，因此每个部分和的绝对误差小于被省略的第一项的大小。第一级数取五项，第二级数取两项，得到
 
 $$\begin{aligned} \arctan\frac15 &\approx \frac15 - \frac{1}{3\cdot5^3} + \frac{1}{5\cdot5^5} \\ &\qquad - \frac{1}{7\cdot5^7} + \frac{1}{9\cdot5^9}, \\ \arctan\frac{1}{239} &\approx \frac{1}{239} - \frac{1}{3\cdot239^3}, \end{aligned}$$
 
@@ -1367,7 +1367,7 @@ rounds(100*(2/pi*elliptic_k(sin(Rational(1, 4))**2) - 1), '1.6')
 
 $$\abs{\sin r - T_{15}(r)} \le \frac{(\pi/4)^{17}}{17!} \approx 4.6 \times 10^{-17},$$
 
-and $T_{16}$ 有更小的上界用于 $\cos r$。这限制了多项式近似误差；在浮点数中进行计算会引入舍入误差。对于 $\cos r$ 的偶多项式，以及在 $\sin r$ 近似中 $r$ 的多项式因子，可以从内向外计算为 $c_0 + u\big(c_1 + u(c_2 + \cdots)\big)$ 与 $u = r^2$。这是 **霍纳法则（Horner's rule）**：从最高次系数开始，每个剩余系数需要一次乘法和一次加法。
+而对 $\cos r$，用 $T_{16}$ 近似的误差上界更小。这限制了多项式近似误差；在浮点数中进行计算会引入舍入误差。对于 $\cos r$ 的偶多项式，以及在 $\sin r$ 近似中 $r$ 的多项式因子，可以从内向外计算为 $c_0 + u\big(c_1 + u(c_2 + \cdots)\big)$，其中 $u = r^2$。这是 **霍纳法则（Horner's rule）**：从最高次系数开始，每个剩余系数需要一次乘法和一次加法。
 
 ```check
 mx = max(range(1, 300), key=lambda j: Rational(100)**j/factorial(j)); same(mx, 99)
@@ -1758,13 +1758,13 @@ rounds(v2**5/factorial(5), '2.7e-6'); rounds((v2**5/factorial(5))/(v2**6/factori
 - (c) $\cosh x = \tfrac12(e^x + e^{-x})$
 
 ::: solution
-**(a)** 在 $e^x$ 的级数中将 $-x$ 替换为 $x$，然后乘以 $x^2$：
+**(a)** 在 $e^x$ 的级数中用 $-x$ 代替 $x$，然后乘以 $x^2$：
 
 $$\begin{aligned} x^2e^{-x} &= x^2\sum_{n=0}^\infty \frac{(-x)^n}{n!} \\ &= \sum_{n=0}^\infty (-1)^n\frac{x^{n+2}}{n!} \\ &= x^2 - x^3 + \frac{x^4}{2} - \cdots, \end{aligned}$$
 
 对于每一个 $x$，由于 $e^x$ 的级数等于 $e^x$ 对于每一个 $x$。
 
-**(b)** 在 $\sin x$ 的级数中将 $x^2$ 替换为 $x$：
+**(b)** 在 $\sin x$ 的级数中用 $x^2$ 代替 $x$：
 
 $$\begin{aligned} \sin(x^2) &= \sum_{n=0}^\infty (-1)^n\frac{x^{4n+2}}{(2n + 1)!} \\ &= x^2 - \frac{x^6}{6} + \frac{x^{10}}{120} - \cdots, \end{aligned}$$
 
@@ -1900,7 +1900,7 @@ holds(Abs(log(Rational(4, 5)) - T3l.subs(x, vm)) > Rational(4, 10000)); holds(lo
 
 **(b)** $\arctan x = x - \dfrac{x^3}{3} + O(x^5)$（例如，对于 $\abs{x} \le \tfrac12$，交替级数的界使得误差大小最多为 $\abs{x}^5/5$）。因此 $x - \arctan x = \dfrac{x^3}{3} + O(x^5)$，极限为 $\dfrac13$。
 
-**(c)** 用 $x^2$ 替换 $e^u = 1 + u + O(u^2)$: $e^{x^2} = 1 + x^2 + O(x^4)$。并且 $\cos x = 1 - \dfrac{x^2}{2} + O(x^4)$。因此 $e^{x^2} - \cos x = \dfrac32x^2 + O(x^4)$，极限是 $\dfrac32$。仅保留首项 $e^{x^2} \approx 1$ 和 $\cos x \approx 1$ 会留下 $0/x^2$，得出错误答案 0：保留与分母同阶的项。
+**(c)** 在 $e^u = 1 + u + O(u^2)$ 中令 $u=x^2$，得 $e^{x^2} = 1 + x^2 + O(x^4)$。并且 $\cos x = 1 - \dfrac{x^2}{2} + O(x^4)$。因此 $e^{x^2} - \cos x = \dfrac32x^2 + O(x^4)$，极限是 $\dfrac32$。仅保留首项 $e^{x^2} \approx 1$ 和 $\cos x \approx 1$ 会留下 $0/x^2$，得出错误答案 0：保留与分母同阶的项。
 
 ```check
 same(series(exp(x) - 1 - x - x**2/2, x, 0, 4).removeO(), x**3/6); limit_is((exp(x) - 1 - x - x**2/2)/x**3, x, 0, Rational(1, 6))
@@ -1920,7 +1920,7 @@ limit_is((exp(x**2) - cos(x))/x**2, x, 0, Rational(3, 2))
 ::: solution
 写出 $c = \cos\theta$ 和 $s = \sin\theta$，使得 $e^{i\theta} = c + is$。
 
-**(a)** $(c + is)^2 = c^2 + 2ics + i^2s^2 = (c^2 - s^2) + i\,2sc$. And $e^{2i\theta} = \cos 2\theta + i\sin 2\theta$. 相等的复数有相等的实部和相等的虚部，因此 $\cos 2\theta = \cos^2\theta - \sin^2\theta$ 和 $\sin 2\theta = 2\sin\theta\cos\theta$.
+**(a)** $(c + is)^2 = c^2 + 2ics + i^2s^2 = (c^2 - s^2) + i\,2sc$。又有 $e^{2i\theta} = \cos 2\theta + i\sin 2\theta$。相等的复数有相等的实部和相等的虚部，因此 $\cos 2\theta = \cos^2\theta - \sin^2\theta$ 和 $\sin 2\theta = 2\sin\theta\cos\theta$.
 
 **(b)** 展开立方，使用 $i^2 = -1$ 和 $i^3 = -i$：
 
@@ -2095,7 +2095,7 @@ Bs, Fs = symbols('B F', positive=True); same(Bs/(2*Fs/2), Bs/Fs)
 - [ ] $-\dfrac16$
 - [ ] $0$
 - [ ] $\dfrac13$
-> $\sin x = x - \dfrac{x^3}{6} + O(x^5)$, 所以 $x - \sin x = \dfrac{x^3}{6} + O(x^5)$ 且商趋于 $\dfrac16$。 $-\dfrac16$ 是 $(\sin x - x)/x^3$ 的极限；0 来自于仅用 $\sin x$ 替换 $x$； $\dfrac13$ 是将 $\sin x$ 替换为 $\arctan x$ 后的极限。
+> $\sin x = x - \dfrac{x^3}{6} + O(x^5)$, 所以 $x - \sin x = \dfrac{x^3}{6} + O(x^5)$ 且商趋于 $\dfrac16$。 $-\dfrac16$ 是 $(\sin x - x)/x^3$ 的极限；0 来自于仅用 $x$ 代替 $\sin x$； $\dfrac13$ 是将 $\sin x$ 替换为 $\arctan x$ 后的极限。
 
 ? 根据欧拉公式， $e^{i\pi/2}$ 等于
 - [ ] $-1$

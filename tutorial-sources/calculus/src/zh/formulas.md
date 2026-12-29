@@ -1272,7 +1272,7 @@ $C$ 是参数 $a\le t\le b$ 下由 $\vb{r}(t)$ 描绘的有向光滑路径。对
 |---|---|---|
 | 格林定理 | ${\displaystyle\oint_C P\,dx + Q\,dy = \iint_D \Big(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\Big)\,dA}$ | ${C}$ 一条按逆时针方向绘制的分段光滑简单闭合曲线，包围 ${D;}$ ${P,}$ ${Q}$，在包含 ${D}$ 的开区域上，其一阶偏导数连续 |
 | 格林定理计算面积 | ${A = \dfrac12\displaystyle\oint_C x\,dy - y\,dx}$ | 与 ${C}$ 和 ${D}$ 相同 |
-| 斯托克斯定理 | ${\displaystyle\oint_C \vb{F}\cdot d\vb{r} = \iint_S \operatorname{curl}\vb{F}\cdot d\vb{S}}$ | ${S}$ 有定向且分段光滑，具有分段光滑简单闭合边界 ${C}$，由 ${S}$ 定向。场在 ${S}$ 的邻域内一阶偏导数连续 |
+| 斯托克斯定理 | ${\displaystyle\oint_C \vb{F}\cdot d\vb{r} = \iint_S \operatorname{curl}\vb{F}\cdot d\vb{S}}$ | ${S}$ 紧致、有定向且分段光滑，具有分段光滑简单闭合边界 ${C}$，由 ${S}$ 定向。场在 ${S}$ 的邻域内一阶偏导数连续 |
 | 散度定理 | ${\displaystyle\iint_S \vb{F}\cdot d\vb{S} = \iiint_E \operatorname{div}\vb{F}\,dV}$ | ${S}$ 是一个有界实体 ${E}$ 的向外定向的分段光滑边界。场在 ${E}$ 的邻域内一阶偏导数连续 |
 
 五个基本定理（微积分基本定理、线积分基本定理、格林定理、斯托克斯定理和散度
