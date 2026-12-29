@@ -5285,7 +5285,7 @@
 <p>报告整体答对 100 题中的 78 题，去除已知重叠后答对 88 题中的 66 题，即 75%。相差三个百分点只是对这些子集的描述，无法由此确定记住了多少答案。要检查改写文本，将同一本书的简介分到同一组，并在下次实验前重新划分数据集。</p>
 </details>
 <p>借助<a href="../../../llm/index_ZH.html">基础模型与预训练</a>学习<a href="../../../llm/module_08_ZH.html">数据污染</a>和<a href="../../../llm/module_13_ZH.html">基础模型评估</a>。在<a href="../../../llm/module_19_ZH.html#rope-window">旋转位置编码实验</a>中，比较第 34、35 对坐标的角度跨度。然后在<a href="../../../llm/module_20_ZH.html#checkpoint-lab">检查点实验</a>中，试着只改变重启时间，解释为什么最优保存间隔保持不变。</p>
-<p>学习<a href="../../../pretrain/index_ZH.html">预训练实战</a>时先从<a href="../../../pretrain/module_02_ZH.html">单机数据处理</a>开始。确认能够复现评估结果后再挑战 <a href="../../../pretrain/module_12_ZH.html">1.24 亿参数模型项目</a>。</p>
+<p>学习<a href="../../../pretrain/index_ZH.html">预训练实战</a>时，先<a href="../../../pretrain/module_01_ZH.html#tensors">检验 PyTorch 移植</a>，再<a href="../../../pretrain/module_02_ZH.html#loader">恢复数据加载器</a>。按<a href="../../../pretrain/module_07_ZH.html#mac-launch">本地启动说明</a>运行实验，然后<a href="../../../pretrain/module_08_ZH.html#alive">中断一次训练</a>。如果第 17 步出错，最近的检查点保存在第 10 步结束后，恢复时从第几步开始重算？核对恢复后的权重，再挑战 <a href="../../../pretrain/module_12_ZH.html">1.24 亿参数模型项目</a>。</p>
 <h2 id="systems">6. 加速核函数有什么用？<a class="headerlink" href="#systems" title="Permanent link">&para;</a></h2>
 <p>一个训练步耗时 100 毫秒。其中一个操作占 40 毫秒，其余工作与它串行执行。新核函数使该操作耗时减半。整个训练步预计能加速多少？</p>
 <details class="rw-path-check">
