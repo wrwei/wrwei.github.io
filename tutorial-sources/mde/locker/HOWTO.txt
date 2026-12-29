@@ -1,0 +1,32 @@
+Locker timing lab · 套件柜时延实验
+Eclipse Epsilon 2.8.0 · JDK 17+ · Maven 3.9
+https://wrwei.github.io/tutorials/mde/locker_EN.html
+https://wrwei.github.io/tutorials/mde/locker_ZH.html
+
+Extract the archive. In its root directory, run the following two commands.
+Maven needs network access the first time to fetch its plugins and dependencies.
+解压后进入包含本文件的目录，依次执行下列两条命令。首次构建时 Maven 需联网下载插件和依赖。
+
+mvn -q -f runner/pom.xml package
+java -jar runner/target/mde-runner.jar jobs/2000-base-eol.properties jobs/2000-base-evl.properties
+
+Read out/2000-base-eol/output.txt and out/2000-base-evl/output.txt.
+Check status.txt in both directories. "ok" means the program ran.
+EVL can still report errors in output.txt. Discard any run with a load warning or execution error.
+Both programs load locker.emf, models/2000-base.flexmi and checks.eol.
+查看上述两个输出文件及相同目录中的 status.txt。“ok”仅表示程序已运行。
+EVL 仍可在 output.txt 中报告违反约束的错误。若出现载入警告或执行错误，请勿采用结果。
+两个程序都读取 locker.emf、models/2000-base.flexmi 和 checks.eol。
+
+Substitute another model stem in BOTH job names, for example 2001-repeat or 2000-gap.
+Edit a model and repeat the Java command to overwrite just that pair of reports.
+把两处作业名中的 2000-base 同时换成其他模型的文件主名，如 2001-repeat 或 2000-gap。
+也可以修改模型，重新执行 Java 命令覆盖对应的两份报告。
+
+2000-base      95/100  PASS  · 通过
+2001-repeat    94/100  FAIL  · 未通过      Error [OnTime]
+2000-gap               INCONCLUSIVE · 无法判定    Error [Usable]
+
+The traces are synthetic. The programs operate on loaded model values and assume
+a trusted measurement and import process. They cannot establish log completeness.
+记录均为模拟数据。程序检查载入后的模型值，假定测量和导入过程可信，无法证明日志完整。

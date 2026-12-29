@@ -1,0 +1,10 @@
+import "checks.eol";
+
+if (Batch.all.size() = 1 and Batch.all.first().usable()) {
+  var n = Batch.all.first().timely();
+  ("attempts=100 timely=" + n).println();
+  if (n >= 95) { "PASS".println(); }
+  else { "FAIL".println(); }
+} else {
+  "INCONCLUSIVE".println();
+}

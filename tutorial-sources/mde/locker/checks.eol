@@ -1,0 +1,23 @@
+operation Display wellFormed() : Boolean {
+  return self.attempt >= 1 and self.attempt <= 100
+    and Set{"READY", "REFER", "WAIT"}.includes(self.kind)
+    and self.delayMs.isDefined()
+    and self.delayMs.matches("[0-9]{1,6}");
+}
+
+operation Batch usable() : Boolean {
+  var ids = self.registrations.collect(r | r.number);
+  return self.build = "B" and self.completeLog
+    and ids.size() = 100 and ids.asSet().size() = 100
+    and ids.forAll(i | i >= 1 and i <= 100)
+    and self.displays.forAll(d | d.wellFormed());
+}
+
+operation Batch timely() : Integer {
+  return self.registrations.select(r |
+    self.displays.exists(d |
+      d.attempt = r.number and (d.kind = "READY" or d.kind = "REFER")
+      and d.delayMs.asInteger() <= 2000
+    )
+  ).size();
+}

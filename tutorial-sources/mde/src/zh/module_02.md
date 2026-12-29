@@ -1,10 +1,10 @@
 ## 从领域问题出发 {#s1}
 
-在第 1 模块中，你使用过一个防盗报警器模型，却不必设计它的建模语言。这一次，我们来设计这门语言。目标是让有用的陈述容易表达：架构拥有组件，组件拥有端口，连接器把输出端口接到输入端口。元模型（metamodel）为这些词赋予精确含义。
+第 1 模块用到了防盗报警系统的模型（model）。本模块将设计它的建模语言（modelling language）。我们要表达所属关系和接线方式。架构（architecture）拥有组件（component），组件可以拥有端口（port），完整的连接器（connector）则从输出端口（output port）连到输入端口（input port）。元模型（metamodel）规定可用的元素种类及其关系，使这些描述有明确的含义。
 
-写类之前，先问清模型需要描述什么。对于报警器，我们要给架构和组件命名、列出每个组件的端口，并连接端口。暂时不需要为每种逻辑门各建一个类。模型可以通过名称区分 `OrGate` 与 `Siren`，而元模型把它们都称作 `Component`。只有当新类型能带来有用的区分或规则时，才把它加入元模型。
+先问模型要回答什么问题。报警系统有哪些组件？每个组件有哪些端口？端口如何接线？为了回答这些问题，可以让 `OrGate` 和 `Siren` 使用不同的名字，却属于同一个类（class）`Component`。这样的设计并未说明或门怎样计算输出。需要表达或检查新的区别时，再把它加入语言。
 
-本模块使用 **Emfatic**，即 Ecore 元建模语言的一种简洁文本记法。元模型放在 `components.emf` 中；符合它的模型放在 `alarm.flexmi` 中。请在 Playground 中运行每个示例，并查看这两个文件。示例是同一门语言的逐次修订，因此也要比较相邻的元模型。这种逐步演进的讲法受到 Dimitris Kolovos 的 [*Metamodelling with ChatGPT*](https://www-users.york.ac.uk/dimitris.kolovos/blog/metamodelling-with-chatgpt/)（2022）启发；这里的类与程序专为本系列编写。
+我们使用 [Emfatic](https://eclipse.dev/emfatic/)，即 Ecore 元建模（metamodelling）语言的一种文本记法。打开各例的 `components.emf` 和 `alarm.flexmi`，对照元模型和模型。各例尝试了不同的修订方案，阅读时要留意每个版本声明了哪些特征和数量界限。这种讲法受到 Dimitris Kolovos 的 [*Metamodelling with ChatGPT*](https://www-users.york.ac.uk/dimitris.kolovos/blog/metamodelling-with-chatgpt/)（2022）启发。这里的类和程序专为本系列编写。
 
 ::: keyidea
 元模型规定模型中允许有哪些*种类*的元素和连接。模型则记录具体元素与连接，例如报警器中的 `OrGate` 和 `Siren`。
@@ -12,13 +12,13 @@
 
 ## 类、属性与多重性 {#s2}
 
-先从两个类开始。`Architecture` 是模型的根元素，包含 `Component` 元素。两个类都有 `name` 属性（attribute）。**属性**保存字符串、数字等值；**引用**（reference）指向另一个模型元素。Emfatic 分别用 `attr`、`ref` 和 `val` 表明这些区别。以 `@namespace` 开头的行给包设置 URI；Flexmi 文件通过 `<?nsuri components?>` 选用这个包。
+先从两个类开始。这个模型的根元素是 `Architecture` 的实例（instance），其中包含 `Component` 的实例。两个类都有 `name` 属性。**属性**（attribute，写作 `attr`）保存字符串等数据。**引用**（reference）连接模型元素（model element）。非包含引用用 `ref` 声明，包含引用用 `val` 声明。`@namespace` 注解设置包的 URI，Flexmi 指令 `<?nsuri components?>` 用这个 URI 选择对应的包。
 
 {{EXAMPLE:m02-classes}}
 
-试着在 Flexmi 面板中把 `Siren` 改为 `Bell`。查询会打印新名称，因为 `Component.all` 按元模型中的类型选择元素，并未把名称写死。再加一个 `<component name="Battery"/>`，重新运行。
+在 Flexmi 面板中把 `Siren` 改为 `Bell`。查询（query）会打印新名称，因为 `Component.all` 按类型选取组件。在架构内部再加上 `<component name="Battery"/>` 并运行。现在应该可以找到三个组件，无需修改查询。
 
-元模型中的方括号表示**多重性**（multiplicity），即某个特性可以有多少个值。`String[1]` 表示恰好一个名称，`Component[*]` 表示零个或多个组件。省略方括号时，Emfatic 所采用的 Ecore 默认值是零个或一个，**不是**恰好一个。常见写法如下：
+方括号表示**多重性**（multiplicity），即每个对象的某个特征允许有多少个值。`String[1]` 要求有一个字符串，未规定字符串长度，也未禁止其他组件使用同名。`Component[*]` 允许零个或多个组件。下表列出 [Emfatic 多重性表](https://eclipse.dev/emfatic/)中的几种常用写法。
 
 | Emfatic | 含义 | 示例 |
 |---|---|---|
@@ -28,67 +28,67 @@
 | `[+]` | 一个或多个 | 不可为空的部件列表 |
 | `[2..4]` | 两个到四个 | 有上下限的一组元素 |
 
-下一个元模型把组件的多重性从 `[*]` 改为 `[+]`。比较两个文件，再运行查询。
+下一例把 `Architecture.components` 的多重性从 `[*]` 改为 `[+]`。如果架构有两个组件，哪一种声明会被违反？
 
 {{EXAMPLE:m02-bounds}}
 
-输出统计了两个组件。但它**没有**证明每次载入 Flexmi 文件时都会执行下界检查。Ecore 记录结构上的数量约束，而这里的 Playground 工作流程不会自动对每个模型执行完整的有效性检查。如果删掉两个组件，查询仍然可以运行并报告零个；模型却违反了声明的下界。第 5 模块会介绍怎样用 EVL 明确检查项目需要遵守的规则。同样，`[1]` 记录名称必填这一要求，但不能把它误认为对所有输入文件的自动测试。
+两个组件满足两种多重性要求。再设想保留架构，删去内部的两个组件元素。若加载器接受文件，`Component.all.size()` 的结果就是零。即使查询成功运行，这个架构也违反了 `[+]`。还要注意，多重性约束针对**每个架构**。若模型中一个架构没有组件，另一个有好几个组件，只看全模型的总数就可能漏掉问题。
 
 ::: pitfall
-查询成功运行，不代表模型一定符合元模型。工具可能载入并查询一个违反数量约束的模型。对于工作中依赖的要求，应明确加以检查。
+查询只回答写进程序的问题。应另行检查结构上的符合性（conformance），再验证（validation）额外的领域规则（rule）。第 5 模块会介绍如何用 EVL 进行这些检查。
 :::
 
 ## 包含与普通引用 {#s3}
 
-`val Component[*] components;` 是**包含引用**（containment reference）。架构拥有它的组件；从模型中删除架构也会删除其中的元素。一个组件只能有一个容器，因此模型具有树状的所有权结构。在 Flexmi 中，XML 元素的嵌套表达这种所有权：`<component>` 写在 `<architecture>` 内部。
+`val Component[*] components;` 声明一个**包含引用**（containment reference）。每个对象至多有一个直接容器，根对象没有容器。从架构沿包含关系向下走，就得到一棵所有权树。在这个 Flexmi 模型中，`<component>` 写在 `<architecture>` 内部。把组件移到另一个架构，其容器也随之改变。参见 EMF 的 [EObject](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EObject.html) 和 [EReference](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EReference.html) 接口说明。
 
-连接器需要另一种关系。它的 `source` 是某组件拥有的端口，`target` 是另一个端口。连接器必须**指向**这些端口，而不能占有或移动它们。Emfatic 用 `ref` 表示这种普通的、非包含引用。下面的示例增加了端口与连接器：`Architecture` 包含组件和连接器；组件包含端口；连接器引用两个端口。
+连接器用 `source` 和 `target` 指向端口，端口仍属于各自的组件。Emfatic 用 `ref` 声明这种非包含引用。下例增加了端口和连接器，同时恢复为 `Component[*]`，因此又允许架构不含任何组件。
 
 {{EXAMPLE:m02-references}}
 
-顺着模型的嵌套结构看：`OrGate` 包含输出端口 `open`，`Siren` 包含输入端口 `sound`。连接器写在架构内部，用 `Alarm.OrGate.open` 这样的完整路径指明两个端口。如果把 `source` 写成 `val OutPort source`，连接器便声称自己拥有一个已经由组件拥有的端口。这不符合领域中的实际关系。
+`OrGate` 包含输出端口 `open`，`Siren` 包含输入端口 `sound`。两者的完全限定名（fully qualified name）分别为 `Alarm.OrGate.open` 和 `Alarm.Siren.sound`。连接器由架构包含。查询按从源到目标的顺序打印端口的局部名称。若把 `ref OutPort source;` 改为 `val OutPort source;`，连接器就要包含源端口，而同一个端口不能同时由组件和连接器包含。
 
-`ref OutPort source;` 与 `ref InPort target;` 还限制了连接两端的端口种类。但它们本身无法规定连接器必须连接不同的组件、两个端口的信号类型必须兼容，或所有必需的输入都有连接。这些是第 5 模块要用验证语言表达的**良构性规则**。
+声明 `ref OutPort source;` 和 `ref InPort target;` 限制了端点类型，但两者都允许端点缺失。若要求两端齐全，可以改用 `ref OutPort[1] source;` 和 `ref InPort[1] target;`，并检查这些界限。即便如此，这两个声明也无法禁止同一组件的端口之间形成自环。这样的**良构性规则**（well-formedness rule）可以用 EVL 表达，详见第 5 模块。
 
 选择 `val` 还是 `ref` 时，可以问元素究竟“住在哪里”。架构是否*包含*组件？是，所以用 `val`。连接器是否仅仅*指明*一个已属于组件的端口？是，所以用 `ref`。
 
 ## 反向引用 {#s4}
 
-前三个元模型让我们从架构导航到组件：`a.components`。如果查询从一个组件出发，需要找到其所属架构呢？可以通过 EOL 的 `eContainer()` 沿包含树向上走，但给这个领域关系取名会更直观。**反向引用**（opposite reference）将两个声明配成同一个关系的两个方向。
+前三个元模型都能让查询通过 `a.components` 从架构导航到组件。若要反向查找，处理 EMF 模型的 EOL 程序可以对组件调用 [`eContainer()`](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EObject.html)。给**反向引用**（opposite reference）命名，就能明确表达这个方向的角色，直接查询组件所属的架构。
 
-在 Emfatic 中，`components` 后面的 `#architecture` 指定它的反向引用；`architecture` 后面的 `#components` 则指回来。前者仍是包含引用（`val`），后者是普通引用（`ref`）。Flexmi 模型仍只需把每个组件嵌套写在架构内一次；EMF 会维护反方向的链接。
+从右往左读声明 `val Component[*]#architecture components;`。特征名是 `components`，在 `Component` 上的反向引用名为 `architecture`。再看 `ref Architecture#components architecture;`，其中 `#` 后的名称指回原来的特征。第二条引用指向容器，不会再建立一层包含关系。参见 [Emfatic 引用语法](https://eclipse.dev/emfatic/)和 [EMF 的容器规则](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EReference.html)。
 
 {{EXAMPLE:m02-opposites}}
 
-程序从每个组件出发，打印它的 `architecture.name`。Flexmi 模型中没有额外的 `architecture="Alarm"` 属性。这个反向链接来自元模型中的关系，无需在模型里重复数据。
+程序打印每个组件及其 `architecture.name`。两个组件都属于 `Alarm`。Flexmi 文件中并没有 `architecture="Alarm"` 属性。向包含列表添加组件时，EMF 会维护反向链接。
 
-双向导航经常用到时，反向引用很有帮助，但它也意味着两端必须保持一致。较大的语言中，不必仅因为可以添加反向引用就给每条关系都加上；按导航或约束的实际需要来选择。这里的写法参见 [Emfatic 的引用文档](https://eclipse.dev/emfatic/)。
+如果常用查询或规则需要双向导航，增加反向引用就很有用。若只是偶尔查找父对象，通用的容器导航通常已够用。
 
 ## 继承与枚举 {#s5}
 
-端口声明用到了**继承**（inheritance）。`InPort` 和 `OutPort` 都继承 `Port`，也都继承了它的 `name`。关键字 `abstract` 使 `Port` 成为**抽象类**：模型中的端口必须是输入端口或输出端口，不能直接创建一个笼统的 `Port`。查询 `Port.all` 仍能得到这两种子类的实例，因为它们也都是端口。
+端口声明用到了**继承**（inheritance）。`InPort` 和 `OutPort` 都扩展了 `Port`，也都继承了它的 `name`。这里的 `abstract class Port` 声明了抽象类（abstract class），无法直接实例化。这个版本中只有 `InPort` 和 `OutPort` 两种具体端口类。EOL 查询 `Port.all` 会得到两种子类的实例。
 
-现在需要区分信号种类。使用自由填写的 `String` 会允许 `digital`、`DIGITL` 或 `on/off` 等不统一的写法。**枚举**（enumeration）定义一个有限的、具名的取值集合。示例增加含有 `DIGITAL` 和 `ANALOG` 的 `PortType`，又为 `Port` 添加 `type` 属性。由于 `InPort` 与 `OutPort` 继承 `Port`，它们都拥有这个属性。
+现在需要区分信号种类。使用自由填写的 `String` 会允许 `digital`、`DIGITL` 或 `on/off` 等不统一的写法。**枚举**（enumeration）定义一个有限的、具名的取值集合。示例增加枚举 `PortType`，取值为 `DIGITAL` 和 `ANALOG`。接着将 `type` 属性添加到 `Port` 上。由于 `InPort` 与 `OutPort` 继承 `Port`，它们都拥有这个属性。
 
 {{EXAMPLE:m02-types}}
 
-输出列出每个端口的类型。报警器用的是数字信号。本模块后面的恒温器参考解答会在同一个元模型中同时使用模拟读数和数字命令。
+本例三个端口都显式标为 `DIGITAL`。练习 5 在同一个元模型中使用了两种信号类型。注意 `attr PortType type;` 的下界为零。如果没有赋值，也没有声明显式默认值，这个 EMF 枚举属性就用第一个枚举值 `DIGITAL` 作为默认值。因此，仅凭查询得到的值，无法判断文件中是否显式填写了它。参见[特征默认值](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EStructuralFeature.html)和[类型默认值](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EClassifier.html)。
 
-枚举限制了*可选的值*，却不能决定相连的两个端口是否兼容。模型仍可表示从模拟输出接到数字输入的连接。这是否合法取决于领域；验证规则可以比较 `source.type` 与 `target.type`。
+枚举限制可选的值，却不能决定哪些组合相互兼容。若领域要求信号类型相同，应先检查两端是否存在，再比较 `source.type` 和 `target.type`。若需要区分“未知”，就应显式表示这种情况，不能把省略类型当成数字信号的可靠证据。
 
 这里存在一个设计选择。分别设置 `InPort` 和 `OutPort` 类，让连接器的两端受到类型限制。另一种做法是只有一个 `Port` 类，再用 `direction` 枚举表示方向。后者的类较少，但必须借助验证规则检查源端与目标端的方向。两种设计没有放之四海而皆准的答案；应选择工具实际需要约束或导航的区分。
 
 ## 演进建模语言 {#s6}
 
-随着对领域理解的加深，元模型也会变化。本模块的第一个版本只有架构和组件；之后逐步加入端口、接线、反向导航和信号类型。每次修订都改变了语言，有些修订也要求同步修改模型。例如加入 `PortType` 后，模型需要设置各端口的 `type`。
+元模型会随问题的变化而演进。改用 `[+]` 要求至少有一个组件后，原先有效的空架构就不再符合要求。若把可选特征 `type` 添加到 `Port` 上，情况更微妙。旧模型仍可能加载成功，但直接接受默认信号类型未必符合迁移意图。给旧端口指定类型之前，要先确认其原意。
 
 每次修改都可以用三个问题来审查：
 
-1. **哪些陈述从此可以或不可以表达？** `ref InPort target` 排除了把输出端口当作连接器目标的做法；枚举排除了未声明的信号名称。
+1. **哪些陈述可以表达，哪些不能？** `ref InPort target;` 排除了把输出端口当作合法目标的做法。枚举把取值限制为已声明的枚举值。
 2. **已有模型要怎样改？** 新增特性可能要求旧模型提供取值。特性改名可能使旧 Flexmi 属性无法解析，也可能被模糊匹配机制悄悄映射到别处。
 3. **还有哪些规则需要验证？** Ecore 描述结构和类型；禁止自环、匹配信号类型等领域规则还需额外处理。
 
-可以在 Playground 中打开元模型的图示，从 `Architecture` 沿包含关系追到端口，再沿 `Connector` 的普通引用追到连接端点。这张图是同一个元模型的另一种视图。第 3 模块将着重编写和阅读符合元模型的模型。
+打开信号类型示例的元模型图。从 `Architecture` 沿包含关系追到端口，再从 `Connector` 沿引用追到两种端口类。第 3 模块将基于这个版本编写和检查模型。不同版本即使使用相同的包 URI，也要让每个示例配套使用自己的元模型文件。
 
 ## 练习 {#exercises}
 
@@ -101,11 +101,11 @@
 :::
 
 ::: exercise #e2 level=1 kind=conceptual minutes=5
-**读懂数量约束。** `String[1]`、`Component[+]` 和 `Connector[*]` 各允许多少个值？如果一个没有组件的 Flexmi 模型仍能运行查询，它满足所声明的下界了吗？
+**读懂数量约束。** `String[1]`、`Component[+]` 和 `Connector[*]` 各允许多少个值？如果加载后的架构没有组件，但查询仍能运行，是否满足 `components` 的下界？
 :::
 
 ::: solution
-它们分别表示恰好一个字符串、一个或多个组件、零个或多个连接器。即便查询能够执行，零个组件仍违反了 `Component[+]`。运行成功不等于完成了有效性检查。
+它们分别表示恰好一个字符串、一个或多个组件、零个或多个连接器。架构中没有组件就违反了 `Component[+]` 的要求。仅凭查询运行成功，无法说明满足了该界限。
 :::
 
 ::: exercise #e3 level=1 kind=conceptual minutes=6
@@ -117,21 +117,21 @@
 :::
 
 ::: exercise #e4 level=1 kind=coding minutes=8
-**增加描述。** 从第一个“架构语言”示例出发，为 `Component` 增加可选的 `String` 描述。在 Flexmi 模型中描述两个组件，并打印各组件的名称和描述。`String` 前应该用哪个关键字？
+**增加描述。** 以“第一个架构语言”为起点，为 `Component` 增加可选的 `String` 类型描述。在 Flexmi 模型中描述两个组件，并打印各组件的名称和描述。`String` 前应该用哪个关键字？
 :::
 
 ::: solution
-可选的普通值是属性。不写方括号时，它默认允许零个或一个值。完整文件和输出如下：
+用 `attr String description;` 声明描述，因为描述是文本值。省略方括号时多重性为 0..1。本解答中两个组件都提供了描述。
 
 {{EXAMPLE:m02-e4-solution}}
 :::
 
 ::: exercise #e5 level=2 kind=project minutes=11
-**为恒温器指定类型。** 从“抽象端口与信号类型”示例出发，创建一个 `Thermostat` 架构。它有一个 `Sensor`，输出端口 `reading` 的类型为 `ANALOG`；还有一个 `Controller`，输入端口 `raw` 为 `ANALOG`、输出端口 `command` 为 `DIGITAL`。将 `reading` 接到 `raw`，查询并打印每个端口及其类型。
+**为恒温器指定类型。** 从“抽象端口与信号类型”示例出发，创建一个 `Thermostat` 架构。`Sensor` 有输出端口 `reading`，类型为 `ANALOG`。`Controller` 有输入端口 `raw`，类型为 `ANALOG`，还有输出端口 `command`，类型为 `DIGITAL`。将 `reading` 接到 `raw`，查询并打印每个端口及其类型。
 :::
 
 ::: solution
-同一个元模型也能描述这第二个架构。连接器使用从 `Thermostat` 开始的完整路径：
+连接器的两端都是模拟信号端口。输出端口 `command` 是数字信号端口，这里没有从它出发的连接器。查询从所有端口出发，所以仍会列出它。两端引用的路径都以 `Thermostat` 开头。
 
 {{EXAMPLE:m02-e5-solution}}
 :::
@@ -154,7 +154,7 @@
 - [x] 可以有零个或一个名称
 - [ ] 可以有任意多个名称
 - [ ] 指向另一个模型元素的引用
-> 省略方括号时，Emfatic 使用 Ecore 默认的零到一。
+> 省略方括号时，下界为零，上界为一。
 
 ? 哪个声明表示架构拥有它的组件？
 - [ ] `attr Component[*] components;`
@@ -191,10 +191,10 @@
 - [ ] 双向引用
 > `PortType` 提供声明过的 `DIGITAL` 与 `ANALOG` 两个值。
 
-? 元模型写着 `Component[+]`，但查询仍能在零个组件的模型上运行。能得出什么结论？
+? 元模型写着 `Component[+]`，但查询仍能在没有组件的架构上运行。能得出什么结论？
 - [ ] 这个多重性其实是零个或多个。
 - [ ] Ecore 自动修改了下界。
-- [x] 查询运行了，但模型违反所声明的下界。
+- [x] 查询运行了，但这个架构违反了声明的下界。
 - [ ] 模型中一定有一个隐藏组件。
 > 运行查询并不等于检查所有已经声明的约束。
 ```

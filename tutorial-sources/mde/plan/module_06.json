@@ -10,8 +10,8 @@
     "zh": "用 EGL 模板和 EGX 规则从模型生成 Java、HTML 和图。"
   },
   "prerequisites": {
-    "en": "Modules 1–5 are recommended. Examples run in the Playground unless noted.",
-    "zh": "建议先学习第 1 至 5 模块。除特别说明外，示例均可在 Playground 中运行。"
+    "en": "Review EOL collection operations and model validation. Familiarity with basic Java or HTML helps when inspecting the generated files.",
+    "zh": "复习 EOL 集合操作和模型验证。掌握 Java 或 HTML 基础有助于检查生成的文件。"
   },
   "outcomes": {
     "en": [
@@ -56,8 +56,8 @@
     {
       "minutes": 60,
       "title": {
-        "en": "Generate several formats with EGX",
-        "zh": "用 EGX 生成多种格式"
+        "en": "Generate several formats with EGL and coordinate files with EGX",
+        "zh": "用 EGL 生成多种格式，用 EGX 协调文件生成"
       },
       "activities": [
         {

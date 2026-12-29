@@ -64,7 +64,7 @@ export function problemsWithOutput(example, result) {
   const problems = [];
   if (result.status !== example.expect) problems.push(`expected "${example.expect}" but the run ended with "${result.status}"`);
   if (example.expect === 'error' && !result.output.includes(example.expectContains)) problems.push(`output does not contain "${example.expectContains}"`);
-  if (result.output.includes('Model warning') && !example.allowWarnings) problems.push('the model does not conform (set "allowWarnings": true only when that is the point of the example)');
+  if (result.output.includes('Model warning') && !example.allowWarnings) problems.push('the model produced a warning (set "allowWarnings": true only when that is the point of the example)');
   if (/(?:\b[A-Za-z]:[\\/]|\/(?:Users|home|private|tmp|var)\/|file:\/)/.test(result.output)) problems.push('output contains a file-system path');
   if (/@[0-9a-f]{6,8}\b/.test(result.output)) problems.push('output contains a Java object identity, which changes on every run; pick an error whose message does not print an object');
   if (/^`{4,}/m.test(result.output)) problems.push('output contains a line starting with four backticks, which would end its code block');

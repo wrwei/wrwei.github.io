@@ -1,58 +1,66 @@
 ## From models to text {#s1}
 
-A model can serve as one source for several outputs. The alarm's component names and connections can become a parts list, an HTML report, a Graphviz diagram description or Java source. **Model-to-text generation** derives those outputs from the model so that a change can be reflected by regenerating. It does not make the output automatically correct: a generator must escape data, use valid identifiers and run only on models whose required properties have been checked.
+One alarm model can supply a parts list, an HTML report, a Graphviz diagram description and Java source. **Model-to-text transformation** derives text from selected model features. When the model changes, regenerate the affected artefacts. Each format has its own rules for names, escaping and structure.
 
-Epsilon uses **EGL** (Epsilon Generation Language) for templates and **EGX** to coordinate template runs and target files. Both use the EOL navigation you learned in Module 4. In this module, the captured output is the generated text. For EGX, the local runner also names each generated file. Start with the small alarm; then try changing the model and rerunning a template.
+Epsilon uses **EGL** (Epsilon Generation Language) for templates and **EGX** to coordinate template runs and target files. Both use EOL navigation from Module 4. The local runner shows the generated text. For EGX, it adds a heading for each file. Those headings do not belong in the files themselves.
 
 ## Write an EGL template {#s2}
 
-An EGL template mixes text with dynamic regions. Text outside `[% ... %]` is copied unchanged. A block `[% ... %]` runs EOL statements, while `[%= expression %]` inserts an expression's value. In the first example, a loop visits each component and writes one line with its port count.
+An [EGL template](https://eclipse.dev/epsilon/doc/egl/) mixes static text with dynamic sections. `[% ... %]` runs EOL statements and `[%= expression %]` inserts an expression's value. The statements determine when the surrounding text appears. In this example, the line inside the loop is emitted once per component.
 
 {{EXAMPLE:m06-text}}
 
-The template has a fixed heading and a dynamic list. `Architecture.all.first().name` supplies the architecture name. If you add a component to the Flexmi model, another line appears without editing the template. The generated file is a *derived artefact*: keep the model and template as the sources of truth, then regenerate the artefact after changes.
+`Architecture.all.first().name` supplies the heading, but the loop visits `Component.all`. This works because the model has a single architecture containing every component. If you had several architectures, each report should use the chosen architecture's own `components` collection. Otherwise one heading could cover unrelated components. Try adding a component to this alarm. Its line appears without editing the template.
 
 ::: keyidea
-Static template text supplies the output's shape. Dynamic EOL expressions supply values taken from the model. Both parts are needed for a readable generated document.
+Keep the model and template as the sources for regeneration. Static text sets the layout, expressions supply values and control flow decides which lines to repeat or omit.
 :::
 
 ## Generate several formats {#s3}
 
-EGL is not limited to one target language. This template uses HTML tags as its static text and inserts component names and counts into table cells.
+This HTML template inserts component names and separate counts of input and output ports into table cells.
 
 {{EXAMPLE:m06-html}}
 
-The Playground may render the HTML; the captured block shows the exact generated markup. In a real generator, escape names before inserting them into HTML. The teaching model uses simple names, so the example focuses on the EGL structure rather than a complete HTML escaping library.
+Check the columns against the parts list. Each gate has two inputs and one output. `Siren` has one input and no outputs. The totals are five inputs and two outputs, the same seven ports as before.
 
-The next template produces **Graphviz DOT**, a textual graph description. Each component becomes a node and each connector becomes an arrow between the components that own its endpoint ports.
+The Playground may render the HTML. The captured text lets you inspect the markup directly. `[%=c.name%]` inserts the raw value. For arbitrary names in these cells or the heading, use an HTML text encoder so that characters such as `&` and `<` remain data. The [HTML syntax rules](https://html.spec.whatwg.org/multipage/syntax.html#elements-2) distinguish text from markup.
+
+The next template generates [Graphviz DOT](https://graphviz.org/doc/info/lang.html). The first loop declares nodes, including any isolated components. The second loop follows each connector to its endpoint ports and then to their owners. Each arrow goes from the component that owns the output to the component that owns the input.
 
 {{EXAMPLE:m06-dot}}
 
-DOT is another concrete output, not another model in the MDE sense used here. It omits port details: both the alarm model and an altered one with different port names could generate the same component-level graph. Decide deliberately which information the target artefact needs. A generated diagram can be helpful for review, but a text preview also makes the exact edge data easy to inspect.
+Trace the first arrow from `OrGate` to `AndGate`. Renaming both `open` ports and updating their Flexmi references would leave this graph unchanged. Its nodes use component names as identifiers, so duplicate names would collapse distinct components into one node. The template also assumes simple names that are safe in quoted DOT strings.
+
+The graph identifier `Alarm` is literal template text. Even if you rename the architecture and update the connector paths, this identifier stays the same. Make it dynamic too if it should follow the model. Here the result is DOT text. Module 7 builds a graph of typed model elements that you can navigate with EOL.
 
 ## One file per element with EGX {#s4}
 
-A single EGL template naturally makes one stream of text. **EGX** runs templates for selected model elements and chooses where each result goes. The rule below runs once per `Component`, passes that component as `c` to `template.egl`, and names the output file from `c.name`.
+One execution of a simple EGL template produces a stream of text. The **EGX** rule below runs once per `Component`, passes the current component as `c` to `template.egl` and names the output file from `c.name`.
 
 {{EXAMPLE:m06-java}}
 
-The captured output has three file headers and three Java classes. `template` identifies the EGL template; `target` computes a file name. The template uses EOL's `select` to count input and output ports. For a production generator, validate that every component name is a safe, unique Java identifier and escape any text inserted into generated source. Here the fixed example names meet those conditions.
+`template` identifies the EGL template and `target` computes the file name. For `Siren`, the rule selects `Siren.java`. Inside the class, the two `select` expressions provide the values for `INPUTS` and `OUTPUTS`. They should match the corresponding cells of the HTML report. The local runner lists the three files in path order.
 
-EGX rules can also have guards, parameters and additional workflow controls. The [EGX reference](https://eclipse.dev/epsilon/doc/egx/) describes them. Keep decisions about *which files to produce* in EGX and decisions about *what each file contains* in EGL; that makes each part easier to change.
+Check that each name is a legal [Java type identifier](https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.8). For example, Java 21 forbids a class named `record`. Also check that the target paths stay inside the intended output directory and are distinct on its file system, even if it ignores case.
+
+[EGX rules](https://eclipse.dev/epsilon/doc/egx/) can also have guards and parameters. In this example, changing the directory belongs in EGX. Adding a field to the generated class belongs in EGL.
 
 ## Protected regions {#s5}
 
-Regeneration would normally overwrite hand edits in a generated file. EGL can mark a **protected region** so that a file-generating workflow may preserve a marked section from an existing destination. The example emits a region named `manual-note` using `out.preserve`.
+Regeneration can overwrite manual edits. EGL's `out.preserve` writes a **protected region**. In this example the first two arguments delimit Java comments, `manual-note` identifies the region, `true` enables preservation and the final string supplies initial content.
 
 {{EXAMPLE:m06-preserve}}
 
-The captured output demonstrates the markers and initial content. It does **not** demonstrate a merge with an existing file: this lesson's local runner processes the template without an earlier destination to merge, and the Playground is not an Eclipse file-generation workflow. To test preservation in a local project, generate to a file, edit only the marked region, then regenerate to the same destination with merging enabled. Keep generated and hand-written responsibilities clear; protected regions are not a substitute for reviewing changes to the model or template. The [EGL merge documentation](https://eclipse.dev/epsilon/doc/egl/) explains the marker and merge behaviour.
+The captured output shows the markers and initial content. The runner processes this template as text with no previous destination to merge. To test a merge locally, put an EGX file beside the example's template. Write a rule starting with `rule Notes transform a : Architecture`. Inside its braces, put `template: "generate.egl"`, `merge: true` and `target: "AlarmNotes.java"` on separate lines. Run the rule on the alarm and keep the output directory between runs.
+
+After generating once, edit the comment **between** the markers. Keep the identifier and `on` marker intact. Regenerate to the same path. The [EGL merge engine](https://eclipse.dev/epsilon/doc/egl/#merge-engine) retains the edited comment. If the existing region is switched to `off` before regenerating, the template supplies its content again. Keep a backup and review the changes whenever you rename or remove a region.
 
 ## Review generated artefacts {#s6}
 
-Before using generated text, ask what it assumes. The Java generator assumes names make valid class identifiers. The HTML generator assumes names can be inserted safely into markup. The Graphviz generator ignores ports and signal types. None of the templates alone verifies that a connector is sound; Module 5's EVL rules should check that first when those assumptions affect the output.
+Check the assumptions each template makes. The Java template counts ports without looking at wiring. The DOT template follows both endpoints, so it needs resolved references and valid port owners. If the arrows are meant to show compatible signals, run Module 5's `CompatibleTypes` first. This module uses the original metamodel, so the `Connected` guard from Module 5 would also require adding `external` and marking the external inputs.
 
-A useful generation workflow has three steps: validate the model, generate deterministically, then inspect or test the artefacts. The examples here make the inputs and outputs small enough to compare by eye. In a real project, include generated files in a build and test the code or documents in their target environment. Module 9 shows how to run Epsilon outside the Playground.
+Validate the model, generate the files, then test them in their target environments. Compile the Java, inspect the HTML and check the DOT nodes and edges. If ordering matters, sort the inputs explicitly. Compare two runs on unchanged sources and investigate unexpected differences. Module 9 shows how to run Epsilon outside the Playground.
 
 ## Exercises {#exercises}
 
@@ -61,7 +69,7 @@ A useful generation workflow has three steps: validate the model, generate deter
 :::
 
 ::: solution
-`<tr><td>` is static text copied to the output. `[%=c.name%]` inserts a value from the current component. The `for` block is executable EOL code controlling how often subsequent text is emitted.
+`<tr><td>` is static text. `[%=c.name%]` inserts the component's name. The `for` statement controls how often the text inside the loop is emitted.
 :::
 
 ::: exercise #e2 level=1 kind=conceptual minutes=5
@@ -77,7 +85,7 @@ It omits individual port names and their `DIGITAL`/`ANALOG` types. It also does 
 :::
 
 ::: solution
-The EGX rule computes `c.name + ".java"`; `template.egl` writes the class body. Validate unique, legal class names and the model rules the generated code assumes. Compile or otherwise test the produced Java in a real workflow.
+`generate.egx` computes `c.name + ".java"` and `template.egl` writes the class body. Check class names and target paths for validity and uniqueness. Compile the generated files and compare each class's constants with the model.
 :::
 
 ::: exercise #e4 level=1 kind=coding minutes=10
@@ -85,7 +93,7 @@ The EGX rule computes `c.name + ".java"`; `template.egl` writes the class body. 
 :::
 
 ::: solution
-The loop surrounds one static `<li>` line, while expressions insert its values:
+Put the `<li>` tags inside the loop and the `<ul>` tags around it. That gives one list with three items.
 
 {{EXAMPLE:m06-e4-solution}}
 :::
@@ -95,17 +103,17 @@ The loop surrounds one static `<li>` line, while expressions insert its values:
 :::
 
 ::: solution
-The rule chooses targets; the template produces the contents. The local output shows three separate files:
+The rule chooses the targets and the template writes the contents. The local output shows three separate files.
 
 {{EXAMPLE:m06-e5-solution}}
 :::
 
 ::: exercise #e6 level=2 kind=coding minutes=10
-**Label the edges.** Modify the DOT template so each connector arrow has a label naming its source and target ports.
+**Label the edges.** Generate DOT for the alarm's wiring. Label each arrow with its source and target port names. What would happen to a component with no connections if you used only the connector loop?
 :::
 
 ::: solution
-The added `label` uses `wire.source.name` and `wire.target.name`:
+The `label` uses `wire.source.name` and `wire.target.name`. The edge statements introduce all three components in this alarm. An isolated component would be absent. Keep the original node loop as well if isolated components must appear.
 
 {{EXAMPLE:m06-e6-solution}}
 :::
@@ -113,12 +121,12 @@ The added `label` uses `wire.source.name` and `wire.target.name`:
 ## Self-check quiz {#quiz}
 
 ```quiz
-? What happens to text outside EGL markers?
+? What happens to static text when an EGL template reaches it?
 - [x] It is copied to the output.
 - [ ] It is always executed as EOL.
 - [ ] It is discarded.
 - [ ] It becomes a metamodel class.
-> Static template text defines the output's fixed shape.
+> Control flow can skip or repeat a section. Each time it is reached, its static text is emitted.
 
 ? What does `[%=c.name%]` do?
 - [ ] Declare a new class
@@ -141,14 +149,14 @@ The added `label` uses `wire.source.name` and `wire.target.name`:
 - [ ] In the metamodel namespace
 > EGL provides the text for each file.
 
-? What does the DOT example omit?
+? What does the first DOT template omit?
 - [ ] All components
 - [x] Port-level details and signal types
 - [ ] Every connection
-- [ ] The architecture name from the file name
+- [ ] The direction of the arrows
 > The chosen graph view has component nodes and connector edges.
 
-? Does the protected-region example prove that an edited destination was preserved?
+? Does the captured protected-region output prove that a previous edit survived regeneration?
 - [ ] Yes, the local runner merged an existing file.
 - [x] No, it only shows the generated markers and initial content.
 - [ ] Yes, because every EGL template merges automatically.

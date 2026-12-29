@@ -46,7 +46,7 @@ Compare OOSEM, MagicGrid and IBM Harmony. Use the [locker case file](../mbse/cas
 
 **10 modules** · [English](../mde/index.html) · [中文](../mde/index_ZH.html)
 
-Define metamodels, query models, check constraints and transform one model into another. Run the examples in your browser with the Epsilon Playground.
+Define metamodels, query models and check constraints. [Find a runnable example](../mde/index.html#examples) or use the [locker timing lab](../mde/locker_EN.html) to see how a repeated message can turn 94 timely attempts into a misleading count of 95.
 
 ## Decisions and technical management
 

@@ -39,7 +39,9 @@ template: formal-methods-zh.html
 
 </details>
 
-从[基于模型的系统工程](../../../mbse/index_ZH.html)中的[生命周期](../../../mbse/MBSE_Module2_SELifecycle_ZH.html)入手。在[套件柜案例](../../../mbse/case_ZH.html#rules)中，追查错误链接和过期结果对 [B 版评审](../../../mbse/MBSE_Module12_Future_ZH.html#lab)的影响。在 [SysML v2](../../../sysml/index_ZH.html) 中，从套件柜的[时延需求](../../../sysml/SysMLv2_Module5_Requirements_ZH.html#practice)追溯到[验证案例](../../../sysml/SysMLv2_Module9_Verification_ZH.html#practice)。其他示例可通过[模型索引](../../../sysml/examples_ZH.html)查找。自动化[模型检查](../../../mde/module_05_ZH.html)可继续学习[基于 Eclipse Epsilon 的模型驱动工程](../../../mde/index_ZH.html)。
+从[基于模型的系统工程](../../../mbse/index_ZH.html)中的[生命周期](../../../mbse/MBSE_Module2_SELifecycle_ZH.html)入手。在[套件柜案例](../../../mbse/case_ZH.html#rules)中，追查错误链接和过期结果对 [B 版评审](../../../mbse/MBSE_Module12_Future_ZH.html#lab)的影响。在 [SysML v2](../../../sysml/index_ZH.html) 中，从套件柜的[时延需求](../../../sysml/SysMLv2_Module5_Requirements_ZH.html#practice)追溯到[验证案例](../../../sysml/SysMLv2_Module9_Verification_ZH.html#practice)。其他示例可通过[模型索引](../../../sysml/examples_ZH.html)查找。
+
+验证案例中的两个计数从哪里来？先学习[基于 Eclipse Epsilon 的模型驱动工程](../../../mde/index_ZH.html)。学完[模型验证](../../../mde/module_05_ZH.html)后，在[套件柜时延实验](../../../mde/locker_ZH.html#experiment)中比较指引重复显示、未响应和日志不完整这三种情形。还可以按语言、名称或文件名[查找相关示例](../../../mde/index_ZH.html#examples)。
 
 ## 3. 应该资助哪项改进？ {#choice}
 

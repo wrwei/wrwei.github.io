@@ -35,7 +35,9 @@ A query for missing links reports none. Replace the microphone with an empty cas
 
 </details>
 
-Start with the [life cycle](../../mbse/MBSE_Module2_SELifecycle_EN.html) in [Model-Based Systems Engineering](../../mbse/index.html). In the [locker case](../../mbse/case_EN.html#rules), follow an incorrect link and a stale result through the [build B review](../../mbse/MBSE_Module12_Future_EN.html#lab). In [SysML v2](../../sysml/index.html), trace the locker’s [timing requirement](../../sysml/SysMLv2_Module5_Requirements_EN.html#practice) into a [verification case](../../sysml/SysMLv2_Module9_Verification_EN.html#practice). Use the [model index](../../sysml/examples_EN.html) to find other examples. For automated [model checks](../../mde/module_05_EN.html), follow [Model-Driven Engineering with Eclipse Epsilon](../../mde/index.html).
+Start with the [life cycle](../../mbse/MBSE_Module2_SELifecycle_EN.html) in [Model-Based Systems Engineering](../../mbse/index.html). In the [locker case](../../mbse/case_EN.html#rules), follow an incorrect link and a stale result through the [build B review](../../mbse/MBSE_Module12_Future_EN.html#lab). In [SysML v2](../../sysml/index.html), trace the locker’s [timing requirement](../../sysml/SysMLv2_Module5_Requirements_EN.html#practice) into a [verification case](../../sysml/SysMLv2_Module9_Verification_EN.html#practice). Use the [model index](../../sysml/examples_EN.html) to find other examples.
+
+Where did the two counts in the verification case come from? Start with [Model-Driven Engineering with Eclipse Epsilon](../../mde/index.html). After [model validation](../../mde/module_05_EN.html), use the [locker timing lab](../../mde/locker_EN.html#experiment) to compare a repeated direction, a missing response and a gap in the log. [Find related examples](../../mde/index.html#examples) by language, name or file.
 
 ## 3. Which change should we fund? {#choice}
 

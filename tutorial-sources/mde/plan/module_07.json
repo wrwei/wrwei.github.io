@@ -6,12 +6,12 @@
     "zh": "模型到模型转换"
   },
   "lead": {
-    "en": "Map one metamodel onto another with ETL rules, guards, equivalents and lazy rules.",
-    "zh": "用 ETL 规则、守卫条件、equivalent 与惰性规则在元模型之间转换。"
+    "en": "Transform a component model into a graph model with ETL rules, guards, equivalent() and lazy rules.",
+    "zh": "用 ETL 规则、守卫条件、equivalent() 和惰性规则把组件模型转换为图模型。"
   },
   "prerequisites": {
-    "en": "Modules 1–6 are recommended. Examples run in the Playground unless noted.",
-    "zh": "建议先学习第 1 至 6 模块。除特别说明外，示例均可在 Playground 中运行。"
+    "en": "You will read two Emfatic metamodels and use EOL operations to navigate links. You can take this module independently of text generation.",
+    "zh": "需要读懂两个 Emfatic 元模型，并用 EOL 操作沿链接导航。即使尚未学习文本生成，也可以开始本模块。"
   },
   "outcomes": {
     "en": [

@@ -1,52 +1,52 @@
 ## Flexmi 与元模型 {#s1}
 
-第 2 模块用 Emfatic 定义了一门组件与连接器语言。**元模型**（metamodel）列出它允许的元素种类（`Architecture`、`Component`、`InPort`、`OutPort`、`Connector`）、元素拥有的值以及元素之间的关系。本模块要用这门语言编写**模型**（model）。模型记录具体事物：名为 `Alarm` 的架构、带有 `open` 输出端口的 `OrGate`，以及通往另一个端口的连接器。
+第 2 模块介绍了描述组件与连接器的语言。它的**元模型**（metamodel）定义了五个具体类（class），分别是 `Architecture`、`Component`、`InPort`、`OutPort` 和 `Connector`。抽象类（abstract class）`Port` 提供共用的特征。本模块要用这门语言编写**模型**（model）。报警系统模型中有名为 `Alarm` 的架构（architecture）、名为 `OrGate` 的组件（component），还有名为 `open` 的输出端口（output port）。
 
-我们用 **Flexmi** 编写模型。它是 EMF 模型的一种简洁记法，有 XML 和 YAML 两种写法。Flexmi 借助元模型来解释文本，因此一份短小的文件就能创建许多相连的模型元素。之后，Epsilon 可以查询、验证或转换这个模型。这里我们用简短的 EOL 查询显示实际载入了什么；第 4 模块会系统讲解 EOL。
+我们用 [Flexmi](https://eclipse.dev/epsilon/doc/flexmi/) 编写 EMF 模型，可以选择 XML 或 YAML 写法。Flexmi 根据元模型解释文本，创建通过引用（reference）相连的对象。Epsilon 可以对得到的模型进行查询（query）、验证（validation）或转换。这里用简短的 EOL 查询查看实际加载的内容。第 4 模块将深入讲解 EOL。
 
-学习顺序是：读元模型、写模型、运行查询，然后查看模型图。每个示例下面的输出都由构建过程中的 Epsilon 2.8.0 实际运行得到。浏览器里的 Playground 也能运行示例，但它不会显示所有模型载入警告。第 5 节会故意制造一个这样的警告。
+先读元模型、写模型，再运行查询、查看模型图。每个示例下方的实际输出（captured output）来自本地使用 Epsilon 2.8.0 的运行结果。浏览器中的 Playground 可能不显示模型加载警告（warning），第 5 节会举例说明。运行程序和绘图都需要[远程服务](https://eclipse.dev/epsilon/doc/articles/playground/)，请只在其中使用可以公开的示例。
 
 ::: keyidea
-Flexmi 文件是模型的一种**具体语法**（concrete syntax）。元素类型、特性和关系来自元模型；改变记法并不会改变这些概念。
+Flexmi 为模型提供了书写用的*具体语法*（concrete syntax）。元模型定义模型元素（model element）的类型、特征和关系。换一种记法，仍可以描述相同的对象和连接。
 :::
 
 ## XML 嵌套与元素 {#s2}
 
-打开第一个示例，对照两个可见的文件。`components.emf` 声明了 `Architecture`、它的 `components` 和 `connectors` 包含引用，以及各个端口类。`alarm.flexmi` 以 `<?nsuri components?>` 开头，用来选择该元模型的命名空间。随后，`<architecture name="Alarm">` 创建一个 `Architecture` 实例。
+对照第一个示例中展开的两个文件。`components.emf` 声明了 `Architecture` 及其包含引用（containment reference）`components` 和 `connectors`。在 `alarm.flexmi` 中，指令 `<?nsuri components?>` 选用命名空间 URI 为 `components` 的包。随后，标签 `<architecture name="Alarm">` 创建一个 `Architecture` 实例（instance）。
 
 {{EXAMPLE:m03-xml}}
 
-从外到内阅读 XML。每个 `<component>` 都嵌套在 `<architecture>` 中，因为架构包含组件。每个 `<inPort>` 或 `<outPort>` 都嵌套在其组件中，因为 `Component.ports` 是包含引用。两个 `<connector>` 也位于架构内。它们的 `source` 和 `target` 属性是**普通引用**，并非在连接器内部新建的端口。
+从外向内读。每个 `<component>` 都嵌套在 `<architecture>` 中。端口（port）元素 `<inPort>` 和 `<outPort>` 位于组件内部，因为 `Component.ports` 是包含引用。两个 `<connector>` 元素所代表的连接器（connector）属于架构。它们的 XML 属性（attribute）`source` 和 `target` 表示**非包含引用**，指向已经由组件拥有的端口。
 
-此模型中的三个组件共包含七个端口；架构还包含两个连接器。查询打印的正是这些数量。运行查询，然后删除 `Siren` 元素和指向它的连接器。再次运行前，先预测各项数量。一次小小的文本修改就能改变程序所读到的对象关系。
+输出首行给出架构的**名称**，接下来三行才是数量。两个逻辑门各有三个端口，警报器有一个端口，所以合计有 3 个组件、7 个端口和 2 个连接器。试着预测删除 `Siren` 及指向它的连接器会有什么影响。名称不变，数量变为 2 个组件、6 个端口和 1 个连接器。
 
 Flexmi 根据元模型中的类和包含特性匹配 XML 标签。架构内的 `<component>` 会成为一个 `Component`，组件内的 `<inPort>` 会成为一个 `InPort`。这种匹配有意设计得比较宽松，因此不要把标签的拼写当作严格的解析检查。如果模型行为出乎意料，请查看图示，并查询实际类型与取值，不要假定所有拼写错误都会报错。[Flexmi 文档](https://eclipse.dev/epsilon/doc/flexmi/)解释了匹配规则。
 
 ## 按名称建立引用 {#s3}
 
-包含关系让每个端口在模型树中都有位置，但连接器要连接不同分支的端口。Flexmi 用元素的标识符解析普通引用。如果没有专门的 ID 属性，它会在可用时使用 `name`。**完全限定名**（fully qualified name）从具名根元素出发，沿具名容器一直走到目标。
+包含关系决定端口在模型树中的位置，连接器可以连接不同分支上的端口。解析普通引用时，若类中有标记为 ID 的属性，Flexmi 就用它标识元素。这里没有这样的属性，因此使用 `name`。**完全限定名**（fully qualified name）沿包含关系从根元素写到所引用的元素，依次列出各层的名称。参见 [Flexmi 引用解析规则](https://eclipse.dev/epsilon/doc/flexmi/)。
 
-报警器中有两个名为 `open` 的端口：一个是 `OrGate` 的输出，另一个是 `AndGate` 的输入。单写 `open` 无法清楚地指明其中哪一个。因此，第一个连接器的 `source` 是 `Alarm.OrGate.open`，`target` 是 `Alarm.AndGate.open`。查询在打印端口名称时也打印所属组件，让两者的区别一目了然。
+两个名为 `open` 的端口分属不同组件。一个是 `OrGate` 的输出端口，另一个是 `AndGate` 的输入端口（input port）。第一个连接器写明 `source="Alarm.OrGate.open"` 和 `target="Alarm.AndGate.open"`。即使仅凭短名称看不出端口属于谁，路径也明确给出了所属组件。
 
 {{EXAMPLE:m03-references}}
 
-用同样的方法追踪第二个连接器：从 `Alarm.AndGate.sound` 到 `Alarm.Siren.sound`。这两个端口的短名称也相同。在 Epsilon 2.8.0 中，应使用从根元素开始的完整路径，以便可靠地解析引用。较新版的 Flexmi 文档介绍了后来加入的部分路径；本系列使用 2.8.0 构建并检查示例。
+第二个连接器从 `Alarm.AndGate.sound` 指向 `Alarm.Siren.sound`。查询沿两端引用找到端口，再用 `eContainer()` 取得所属组件，把组件名和端口名一起打印出来。本系列的 Epsilon 2.8.0 示例使用从根元素开始的完整路径。[Flexmi 文档](https://eclipse.dev/epsilon/doc/flexmi/)说明，从 2.9 起也支持部分限定路径。
 
 ::: pitfall
-如果重命名组件或端口，也要更新每一处引用它的路径。XML 嵌套负责创建元素，但连接器的 `source` 和 `target` 文本仍必须能解析到相应元素。
+重命名组件或端口后，所有用到旧名称的 `source` 和 `target` 都要更新。若同名端口所在的各层容器也同名，即使写出完整路径也无法区分。应保持路径唯一，或另行设计标识符。
 :::
 
 ## Epsilon 2.8 中的 YAML {#s4}
 
-Flexmi 也能读取 YAML。下一个示例用**同一个元模型**描述**同一个报警器**，运行的也是与 XML 示例**相同的查询**。比较实际输出：架构、组件、端口与连接器的数量完全一致。
+YAML 示例与 XML 示例采用同一份元模型和 EOL 查询。先核对架构名称及三项数量，再对照端口类型和连接器路径。两种不同的接线方式也可能得到相同的数量。
 
 {{EXAMPLE:m03-yaml}}
 
-请注意 2.8 的写法。`?nsuri: components` 选择元模型。`architecture:` 下面是一组条目，记录根元素的属性及其包含的元素。`- component:` 引入一个组件；其下缩进的条目设置组件的 `name`，并加入端口。连接器可以简写为 `- connector: {source: ..., target: ...}`。缩进很重要，因此要统一使用空格。
+在这种 2.8 写法中，`?nsuri: components` 选择元模型。`architecture:` 下方的序列记录根元素的各项特征。每个 `- component:` 引入一个组件，嵌套条目设置 `name` 并添加端口。每个 `- connector:` 条目用花括号把两个引用路径写在一起。请统一用空格缩进。
 
-[新版 Flexmi 文档](https://eclipse.dev/epsilon/doc/flexmi/)展示的是 Epsilon 2.9 及以后修订过的 YAML 映射，使用 `$nsuri`。本系列的运行器采用 2.8，而实时 Playground 检查也确认了这些示例能按旧版写法运行。因此修改它们时，请遵循[旧版 YAML 参考文档](https://eclipse.dev/epsilon/doc/flexmi/legacy-flexmi-yaml-flavour/)。把 2.9 的示例直接放进 2.8 环境，可能得不到预期结果。
+本课程的运行器使用 Epsilon 2.8.0，请按[旧版 YAML 参考文档](https://eclipse.dev/epsilon/doc/flexmi/legacy-flexmi-yaml-flavour/)编写示例。[Flexmi 文档](https://eclipse.dev/epsilon/doc/flexmi/)还介绍了从 2.9 起修订后的映射，采用 `$nsuri`，嵌套特征的组织方式也有所变化。转换文件时，不能一概只改命名空间键名。
 
-对于这个小架构，XML 的树形结构很容易浏览。YAML 在大部分内容都是名称和值时也很方便。两者是同一**抽象结构**的不同具体语法；选择团队能够可靠阅读和维护的写法。
+要核对两份文件，可以选一个组件，从它的某个端口出发，在两种写法中分别沿连接器追到另一端。XML 采用嵌套标签，YAML 采用缩进条目。两者表达的所属关系和接线应当一致。
 
 ## 警告与符合性 {#s5}
 
@@ -54,36 +54,36 @@ Flexmi 也能读取 YAML。下一个示例用**同一个元模型**描述**同�
 
 {{EXAMPLE:m03-broken}}
 
-按顺序阅读实际输出。本地运行器先给出一条**模型警告**，指出行号和无法解析的 `target`，然后 EOL 查询打印了与有效报警器完全相同的数量。连接器元素本身仍然存在，因此查询数到了两个连接器，尽管第二个没有目标。仅仅统计元素，无法证明接线正确。
+实际输出第一行是针对 Flexmi 文件第 17 行的模型警告，说明 `target` 引用无法解析。EOL 查询只统计对象，不沿引用查找端点，因此仍能找到两个连接器对象。声明 `ref InPort target;` 允许目标为空，单就缺少这个链接而言，并未违反 0..1 的多重性（multiplicity）约束。不过，文本未能正确表达预期的接线。
 
-在 Playground 中，控制台只显示四行数量，**不显示**这条模型警告。切换到模型面板的图示：出错的连接器缺少指向 `Siren.sound` 的箭头。图示能暴露这条断开的关系。第 6 节会介绍怎样改变图示的表现形式。
+在 Playground 中，控制台可能只显示架构名称和三项数量。将模型面板切换到默认模型图，对比两个连接器。第二个连接器缺少指向 `Siren.sound` 的连线。第 6 节会介绍怎样自定义图示。
 
-其他错误需要其他检查方式。Flexmi 可能把拼错的标签模糊匹配到某个类或特性；如果某个 XML 属性在元模型的所有类中都没有声明，本系列的本地运行器会报告它，但 Playground 不会显示该警告。像 `Component[+]` 这样的数量约束虽然已声明，单纯运行查询仍不是完整的有效性检查，第 2 模块已经演示了这一点。对于重要的规则，应检查模型并明确编写验证。第 5 模块会用 EVL 表达输入是否连接、信号类型是否兼容等领域规则。
+要区分三类检查。**加载**可以暴露无法解析的路径，模糊匹配却也可能掩盖拼写错误。本课程的运行器额外检查普通 XML 属性名是否在包中任何一个类上声明过，但可能漏掉把特征用错类的情况。**结构符合性**（conformance）检查包括第 2 模块中 `Component[+]` 这样的数量约束。**领域验证**则可以检查每个内部输入端口是否已连接、信号类型是否匹配。第 5 模块会用 EVL 检查这些规则（rule）。
 
 ::: tip
-排查问题时从模型本身开始：先核对元模型名称，再核对嵌套、取值以及每条非包含引用的路径。把图示与文本对照，并在相信程序看似合理的输出之前读完所有警告。
+依次核对包的 URI、嵌套关系、属性值和引用路径。读完警告，把图与文本对照。查询连接器时，要先确认端点存在，再读取端点的名称。
 :::
 
 ## 图示与语法 {#s6}
 
-模型并不等同于它的 XML 或 YAML 文件。文件只是书写模型的方法。Playground 还能画出载入的模型。默认情况下，它显示对象图，其中有模型元素以及元素间的引用。Emfatic **标注**（annotation）可以指定更有针对性的图形表现形式，而不改变模型的概念或 EOL 查询结果。
+Playground 可以把加载后的模型绘制成对象图。还可以在 Emfatic 文件中加入显示标注（annotation），指定哪些实例画成节点、哪些实例画成边。下例的查询仍然检查模型元素本身。
 
-下面的示例在要画成具名节点的类上加入 `@node(label="name")`，在 `Connector` 上加入 `@edge(source="source", target="target")`，让连接器实例成为端口之间的边。Flexmi 文件与之前有效的报警器相同；变化的只有 Emfatic 中控制显示的标注。
+本例用 `@node(label="name")` 标注 `Component`、`InPort` 和 `OutPort`，让它们的实例显示为带有名称的节点。`Connector` 上的 `@edge(source="source", target="target")` 标注指定由两个单值引用决定边的端点。Flexmi 模型保持不变。参见 [Playground 图形语法指南](https://eclipse.dev/epsilon/doc/articles/playground/graphical-syntax-annotations/)。
 
 {{EXAMPLE:m03-diagram}}
 
-在 Playground 中打开它，切换到**模型**面板的图示。找到两个连接器形成的箭头。然后切回文本，删掉 `@edge` 标注。连接器仍在模型中，EOL 数量也不变，但图示会采用另一种表现方式。这些标注是 Playground 的功能；本地运行器会读取元模型和模型，却不会通过输出检查图示外观。[图形语法标注指南](https://eclipse.dev/epsilon/doc/articles/playground/graphical-syntax-annotations/)列出了可用选项。
+打开**模型**图，找到两条边。按[标注指南](https://eclipse.dev/epsilon/doc/articles/playground/graphical-syntax-annotations/)的说明，两端的默认装饰都是 `none`，因此不能凭布局推断方向。若要显示箭头，请在**元模型**中把标注改为 `@edge(source="source", target="target", targetDecoration="arrow")`。刷新模型图并重新运行统计查询。两个连接器对象都还在。本地输出检查核对的是数量，图形效果还需另行查看。
 
-**元模型**面板也有图示。它展示的是类与引用，而不是这个报警器里的具体组件与端口。请分清两个层次：元模型图解释这门语言；模型图展示这门语言的一个实例。XML、YAML 和图示则是模型抽象结构的不同具体视图。
+对照**元模型**图与**模型**图。前者展示 `Connector` 类及其引用，后者展示这套报警系统中的两个具体连接器。图形视图可能隐藏细节，对于图上省略的信息，要回到文本或用查询核实。
 
 ## 练习 {#exercises}
 
 ::: exercise #e1 level=1 kind=conceptual minutes=4
-**类型还是实例？** 在 XML 示例中，将 `Component`、`OrGate`、`OutPort` 和 `Alarm.OrGate.open` 分别归为元模型类型或模型元素。哪个模型元素是 `OutPort` 的实例？
+**类型还是实例？** 在 `Component`、`OrGate`、`OutPort` 和 `Alarm.OrGate.open` 中，哪些是元模型的类名，哪些标识这套报警系统的具体元素？哪个元素是 `OutPort` 的实例？
 :::
 
 ::: solution
-`Component` 和 `OutPort` 是元模型类型。`OrGate` 和 `Alarm.OrGate.open` 是模型元素。`Alarm.OrGate.open` 是 `OutPort` 的实例；`OrGate` 是 `Component` 的实例。
+`Component` 和 `OutPort` 是元模型中的类。`OrGate` 是一个 `Component` 实例的名称。路径 `Alarm.OrGate.open` 标识该组件包含的一个 `OutPort` 实例。
 :::
 
 ::: exercise #e2 level=1 kind=conceptual minutes=4
@@ -103,11 +103,11 @@ Flexmi 也能读取 YAML。下一个示例用**同一个元模型**描述**同�
 :::
 
 ::: exercise #e4 level=2 kind=coding minutes=6
-**用 XML 建立恒温器模型。** 使用同一个元模型创建 `Thermostat` 架构。把 `Sensor.reading` 接到 `Filter.raw`，再把 `Filter.smoothed` 接到 `Display.value`。将四个端口都设为 `ANALOG`，运行数量查询。先预测输出的四行。
+**用 XML 建立恒温器模型。** 使用同一个元模型创建 `Thermostat`。把 `Thermostat.Sensor.reading` 接到 `Thermostat.Filter.raw`，再把 `Thermostat.Filter.smoothed` 接到 `Thermostat.Display.value`。将四个端口的类型都设为 `ANALOG`。先预测架构名称和三项数量，再运行查询。
 :::
 
 ::: solution
-这个架构有三个组件、四个端口和两个连接器。完整模型与实际输出如下：
+架构名为 `Thermostat`。传感器和显示器各有一个端口，滤波器有两个。因此共有 3 个组件、4 个端口和 2 个连接器。还要单独检查端点路径，因为数量无法说明具体连接了哪些端口。
 
 {{EXAMPLE:m03-e4-solution}}
 :::
@@ -123,11 +123,11 @@ Flexmi 也能读取 YAML。下一个示例用**同一个元模型**描述**同�
 :::
 
 ::: exercise #e6 level=1 kind=coding minutes=5
-**修复并查看。** 打开“无法解析的端口引用”示例，在 Flexmi 文本中找到错误的目标，修复后重新运行。将实际输出与修复后的参考解答比较，并在 Playground 的模型图中检查第二个连接器。
+**修复并查看。** 打开“无法解析的端口引用”示例。修正 Flexmi 文件中的目标，保持统计查询不变。对比修改前后的结果并查看模型图。再对修复后的模型运行第 3 节中的端点查询。第二个查询能说明什么？
 :::
 
 ::: solution
-把 `Alarm.Siren.sond` 改成 `Alarm.Siren.sound`。本地警告消失，连接器的两端都能解析。此查询打印实际的端点名称，让修复后的关系可见：
+把 `Alarm.Siren.sond` 改成 `Alarm.Siren.sound`。本地警告消失，三项数量不变。模型图现在应能显示通往警报器的连线。下面的解答**还更换了查询**。输出的第二行指明实际端点是 `AndGate.sound` 和 `Siren.sound`，这是原来的统计结果无法说明的。
 
 {{EXAMPLE:m03-e6-solution}}
 :::
@@ -163,12 +163,12 @@ Flexmi 也能读取 YAML。下一个示例用**同一个元模型**描述**同�
 - [ ] `namespace = components`
 > 本模块使用 Epsilon 2.8 支持的旧版 YAML 映射。
 
-? “无法解析的端口引用”示例数出了两个连接器，这能证明什么？
+? 在“无法解析的端口引用”示例中，仅凭连接器数量为二这一点，能确定什么？
 - [ ] 两个连接器都有有效的目标端口。
 - [ ] 模型完全符合元模型。
-- [x] 两个连接器元素被载入，但其中一个目标没有解析成功。
+- [x] 已加载两个连接器对象。仅凭数量无法判断目标引用是否有效。
 - [ ] 拼写错误已经自动修正。
-> 元素数量看起来正确，引用仍可能为空。
+> 数量只能说明连接器对象存在。目标引用未能解析是从另一条警告中得知的。
 
 ? 图示示例中的 `@edge(source="source", target="target")` 改变了什么？
 - [ ] EOL 查询的数量结果
@@ -182,7 +182,7 @@ Flexmi 也能读取 YAML。下一个示例用**同一个元模型**描述**同�
 - [x] 建模语言中的类与关系
 - [ ] 只有 EOL 输出
 - [ ] 模型的 Git 历史
-> 模型图展示实例；元模型图展示这些实例所使用的语言类型。
+> 模型图展示具体的实例，元模型图展示描述这些实例所用的类型和关系。
 ```
 
 ## 延伸阅读 {#reading}

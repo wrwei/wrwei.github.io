@@ -5,7 +5,7 @@
       "examples": [
         {
           "id": "m01-conformance",
-          "title": "A model that does not conform",
+          "title": "An unresolved connector target",
           "language": "eol",
           "program": "module_01/m01-conformance/tour.eol",
           "flexmi": "module_01/m01-conformance/alarm.flexmi",
@@ -662,7 +662,7 @@
         },
         {
           "id": "m10-e5-solution",
-          "title": "Generate Java classes with relation targets",
+          "title": "Add entityName() to the generated Java classes",
           "language": "egx",
           "program": "module_10/m10-e5-solution/generate.egx",
           "secondProgram": "module_10/m10-e5-solution/template.egl",

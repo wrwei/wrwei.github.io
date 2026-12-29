@@ -1,61 +1,89 @@
 ## Beyond the browser {#s1}
 
-The Playground made the first eight modules easy to run. A project usually also needs versioned files, repeatable builds, local data, generated files on disk, and integration with other tools. Keep the same three inputs—metamodel, model, program—when moving out of the browser. Export a working example before changing its execution environment, then compare the local result with the captured result on this page.
+A useful first local run answers a narrow question. Can you reproduce the alarm’s component names and port counts from the files on disk? Start with a known example, keep the inputs fixed and compare against the captured output. If the environments disagree, investigate the difference before editing the model or program.
 
-The module's [download bundle](downloads/module_09.zip) contains its example files. The Playground's own **Download** button can package the currently open example as an Eclipse Ant, Maven, Gradle, or Java project, with a README; see the [Playground download guide](https://eclipse.dev/epsilon/doc/articles/playground/). For a local checkout of this tutorial, its [Maven runner source](https://github.com/wrwei/wrwei.github.io/tree/main/tutorial-sources/mde/runner) shows a tested Java embedding of EOL, EVL, EGL, EGX and ETL against the same files.
+The [Module 9 archive](downloads/module_09.zip) contains one folder per example, with no build project. Start in `m09-inspect`. Its metamodel, model and query belong together. For EGX also keep the EGL template, and for ETL keep both metamodels.
+
+The [Playground’s Download menu](https://eclipse.dev/epsilon/doc/articles/playground/) instead packages the **current example** with a build file or a Java project and instructions. Playground execution uses a remote service. Use the public examples there and keep private project data in a suitable local environment.
 
 ## Set up Eclipse Epsilon {#s2}
 
-The [Epsilon download page](https://eclipse.dev/epsilon/download/) describes two routes: choose **Epsilon** in the Eclipse Installer, or use **Help → Install New Software** in an existing Eclipse with the stable update site `https://download.eclipse.org/epsilon/updates/2.8/`. The current stable Epsilon 2.8 line matches this tutorial's captured runs. Open a new project, extract the bundle, and inspect `components.emf`, `alarm.flexmi` and `inspect.eol`. Configure an EOL run with the model named `M`, the Flexmi file as its source and `components.emf` as its metamodel. The model name matters if the program qualifies types or uses named models.
+The [Epsilon download page](https://eclipse.dev/epsilon/download/) describes how to select **Epsilon** in the Eclipse Installer or use **Help → Install New Software** in an existing Eclipse. Check the [release list](https://eclipse.dev/epsilon/download/all-versions/) before selecting an update site. This tutorial uses **Epsilon 2.8.0** for the captured runs. A fresh install or a newly exported project may use a different release. Section 4 gives a local route with the tutorial’s exact dependencies.
 
-Run the query first in the Playground, then locally. Both should list the alarm and its three components. If local loading fails, check the metamodel namespace, file paths and the full paths used by connector references before changing the EOL code.
+Import `m09-inspect` into a project. In an EOL run configuration, choose `inspect.eol` as the program. Add an EMF model named `M` with `alarm.flexmi` as its model file and `components.emf` as its file-based metamodel. Enable reading on load. This query uses unqualified types. When you later write a qualified type such as `M!Component`, the prefix must match a model name or alias.
+
+Run the query and match each component to its count. `OrGate` and `AndGate` have three ports each, and `Siren` has one. Together that makes seven ports. In Section 4 you can compare these counts with the files produced by the batch template.
 
 {{EXAMPLE:m09-inspect}}
 
-The example files are small on purpose. Use the output as a known reference while learning Eclipse's run configuration. The [Epsilon getting started guide](https://eclipse.dev/epsilon/) and the Playground's exported README give the current UI steps for the installation you use.
+If loading fails, check paths, file support and the namespace URI `components`. If the counts match, the containment tree looks plausible. The query never follows a connector, so it cannot confirm that a reference such as `Alarm.Siren.sound` resolved. Check model warnings and the endpoint objects separately. The [getting started guide](https://eclipse.dev/epsilon/getting-started/) describes the available development tools.
 
 ## Run with Ant and Maven {#s3}
 
-An Ant workflow names the models to load and the programs to run. Epsilon supplies Ant tasks for EOL and other languages. A typical EMF model task loads an Ecore metamodel and a model, then the EOL task refers to the loaded model:
+For an Eclipse Ant project, choose **Ant (Eclipse)** when exporting an example. In the Ant launch configuration select **Run in the same JRE as the workspace** as described in the [Epsilon workflow guide](https://eclipse.dev/epsilon/doc/workflow/). Inspect the generated `build.xml` to see where models are loaded and named.
+
+The following illustrative Ant target assumes Epsilon tasks are registered, and that you have exported the metamodel and model as `components.ecore` and `alarm.xmi`. It also assumes `inspect.eol` and `rules.evl` are in the project’s base directory. The two tasks share the same loaded model.
 
 ```xml
-<epsilon.emf.loadModel name="M" modelFile="alarm.xmi" metamodelFile="components.ecore"/>
-<epsilon.eol src="inspect.eol"><model ref="M"/></epsilon.eol>
+<target name="inspect">
+  <epsilon.emf.loadModel name="M" modelFile="alarm.xmi" metamodelFile="components.ecore"/>
+  <epsilon.eol src="inspect.eol"><model ref="M"/></epsilon.eol>
+  <epsilon.evl src="rules.evl" failOnErrors="true">
+    <model ref="M"/>
+  </epsilon.evl>
+  <epsilon.disposeModel model="M"/>
+</target>
 ```
 
-This snippet assumes you have exported the Emfatic and Flexmi inputs as Ecore and XMI. For the tutorial's `.emf` and `.flexmi` files, start from the Playground's **Ant (Eclipse)** download, which includes the required setup, or use the complete [Epsilon command-line Ant example](https://eclipse.dev/epsilon/doc/articles/running-epsilon-ant-tasks-from-command-line/). A bare two-line task fragment does not install Ant tasks or convert file formats.
+The module archive supplies `.emf` and `.flexmi` files. Renaming them does not convert them. To keep the original formats, adapt an exported project or use the Java runner below. To combine these two programs, take the query from `m09-inspect` and the validation rules from `m09-validate`. Both examples use the same input data.
 
-For Maven, choose **Maven** from the Playground download menu and run `mvn clean package` in the extracted project. The generated `pom.xml` supplies dependencies and invokes Epsilon tasks. Pin the Epsilon version in a real project; the [download page](https://eclipse.dev/epsilon/download/) shows Maven coordinates for version 2.8.0. Put validation before generation in the workflow so an invalid model does not quietly produce deliverables. This EVL gate checks connector signal types:
+For a Maven build that invokes Ant tasks, choose **Maven**, read the exported instructions and check which phase runs Epsilon in `pom.xml`. The [command-line example](https://eclipse.dev/epsilon/doc/articles/running-epsilon-ant-tasks-from-command-line/) uses `mvn clean package`. Pin the dependency versions once you have reproduced the result.
+
+The EVL program below checks that the two resolved endpoints of each connector carry the same signal type. Both connections in the alarm carry `DIGITAL` signals.
 
 {{EXAMPLE:m09-validate}}
 
-Inspect the results locally as well as the exit status. A validation finding needs an explicit build policy: report it, fail the build, or allow a documented exception.
+In a copy, change only the type of `Siren.sound` to `ANALOG`. The port counts stay the same, but the second connector fails `Compatible`. A finding stops a build only if the workflow acts on it. In the Ant example `failOnErrors="true"` makes a failed constraint stop the build. The [EVL task](https://eclipse.dev/epsilon/doc/workflow/) has a separate `failOnWarnings` setting for critiques. In the Playground, EVL findings appear on the model diagram while the console stays empty.
 
 ## Run from Java {#s4}
 
-Choose **Java (Maven)** from the Playground download menu to obtain a small Java project and the Epsilon API setup for the current example. The sequence in Java is: create a module such as `EolModule`, parse its program, load a model through an EMC driver, add that model to the module's repository, execute the module, then dispose of resources. The [tutorial runner's `Run.java`](https://github.com/wrwei/wrwei.github.io/blob/main/tutorial-sources/mde/runner/src/main/java/mde/Run.java) is a fuller implementation. Its `pom.xml` pins Epsilon 2.8.0, and the site build uses it to capture every example output.
+Choose **Java (Maven)** for a Java class that calls the Epsilon API. Follow the [Java guide](https://eclipse.dev/epsilon/doc/articles/run-epsilon-from-java/) to create an `EolModule`, parse the program and inspect parse problems. Load the model through an Epsilon Model Connectivity (EMC) driver, add it to the module’s model repository and execute. Arrange cleanup even if execution fails. Decide whether changes should be saved before disposing of the model.
 
-The next EGL template is a useful embedding check: Java can capture its text, or a build can write it to a file. Compare the values with the model rather than assuming that a completed template emitted the intended data.
+For an exact version match, use a local checkout of the [tutorial repository](https://github.com/wrwei/wrwei.github.io). In `tutorial-sources/mde`, use JDK 17 or later and Maven 3.9 or later. Run `mvn -f runner/pom.xml package` to build the tutorial’s runner. In the same directory create `inspect.properties` with the following contents.
+
+```properties
+language=eol
+program=examples/module_09/m09-inspect/inspect.eol
+emfatic=examples/module_09/m09-inspect/components.emf
+flexmi=examples/module_09/m09-inspect/alarm.flexmi
+out=local-check/inspect
+```
+
+Run `java -jar runner/target/mde-runner.jar inspect.properties` from that directory. Compare `local-check/inspect/output.txt` with Section 2 and inspect `status.txt` beside it. In this runner, `ok` records execution without an exception. EVL findings can still appear in the output of a successful run. Review `runner/src/main/java/mde/Run.java` to see how the runner reports them.
+
+For a single EGL template the runner uses `EglTemplateFactoryModuleAdapter` and prints the returned text. This report should describe one architecture with three components and two connectors. The figures count model elements. They tell you nothing about whether the signal types match.
 
 {{EXAMPLE:m09-generate}}
 
-For multiple output files, EGX invokes an EGL template once per matching element. The local runtime must choose a writable output directory; the Playground shows the generated files in its output pane.
+For multiple files the EGX rule invokes an EGL template for each component. Choose a clean, writable output directory. The runner writes files under `gen` in the job’s output directory and includes their contents in its report. Confirm that `Siren.txt` uses the singular noun. Compare the files by name because display order can differ.
 
 {{EXAMPLE:m09-batch}}
 
 ## Other model formats and tools {#s5}
 
-Epsilon's **EMC** layer connects its languages to different model technologies. EMF is one driver, not the definition of a model. The [EMC guide](https://eclipse.dev/epsilon/doc/emc/) lists CSV, XML, JSON, YAML and other drivers. For example, the [CSV driver guide](https://eclipse.dev/epsilon/doc/articles/csv-emc/) uses `Row.all` in EOL and an `epsilon.csv.loadModel` Ant task. A CSV row is still an element you can query, but it does not have the component metamodel used in these Playground examples. Choose a driver and test its type names, feature names and persistence behaviour with a tiny sample before porting rules.
+EMC gives Epsilon languages a common way to access models. The [driver list](https://eclipse.dev/epsilon/doc/emc/) includes adapters for EMF, CSV, XML, JSON and YAML. With the [CSV driver](https://eclipse.dev/epsilon/doc/articles/csv-emc/), for instance, you can load a file through `epsilon.csv.loadModel` and query `Row.all`. A file with a header and two data rows should yield two rows when configured to use the header for column names. Check the driver’s names, value types and persistence settings before adapting a component rule. The examples on this page use EMF.
 
-When a project changes shape, other Epsilon tools become relevant: [ECL](https://eclipse.dev/epsilon/doc/ecl/) compares models, [EML](https://eclipse.dev/epsilon/doc/eml/) merges them, [Flock](https://eclipse.dev/epsilon/doc/flock/) migrates old models, [EUnit](https://eclipse.dev/epsilon/doc/eunit/) tests Epsilon programs, and [Picto](https://eclipse.dev/epsilon/doc/picto/) displays model views in Eclipse. These are starting points for later study, not required for the capstone.
+For related tasks, [ECL](https://eclipse.dev/epsilon/doc/ecl/) matches elements across models, [EML](https://eclipse.dev/epsilon/doc/eml/) uses matches when merging models, and [Flock](https://eclipse.dev/epsilon/doc/flock/) migrates models when their metamodel evolves. [EUnit](https://eclipse.dev/epsilon/doc/eunit/) supports tests of Epsilon programs. [Picto](https://eclipse.dev/epsilon/doc/picto/) displays read-only model views in Eclipse. These tools are optional for the capstone.
 
 ## Plan a real project {#s6}
 
-Decide which model is authoritative, how it is validated, which outputs are regenerated, and what is checked into version control. Keep a small end-to-end example in continuous integration. If a transformation feeds a generator, validate the target model too. The ETL example below reuses the component-to-graph mapping: a local workflow could run EVL on the source, ETL, checks on the graph, then a graph report.
+Decide which files are authoritative and which are regenerated. Keep a small end-to-end test in continuous integration. For example, validate the source model, run the ETL transformation, check the target model and only then generate a graph report. The following example covers the transformation step. Its two models are named `Source` and `Target`.
 
 {{EXAMPLE:m09-transform}}
 
-Record the tool version and the exact input files with generated outputs. Decide how to handle manual edits; Module 6 introduced protected regions, but a project should test regeneration on a disposable copy before trusting a merge. A useful first local milestone is simple: one command or Eclipse launch produces the same component count, validation result and report text as these pages.
+Check that the target contains three nodes and two directed edges. Follow `OrGate` to `AndGate` and then `Siren`. The mapping uses `eContainer()` to get the components at each end. Port names and signal types disappear, which is why checks on those properties belong before this transformation.
+
+The tutorial runner prints the target tree without saving an XMI target. To pass that model to a later task, keep it available in memory or configure explicit storage and reloading. Record versions and input files alongside generated outputs, and test regeneration on a disposable copy before relying on protected regions.
 
 ## Exercises {#exercises}
 
@@ -64,7 +92,7 @@ Record the tool version and the exact input files with generated outputs. Decide
 :::
 
 ::: solution
-Choose **Ant (Eclipse)** for the Eclipse workflow, and **Java (Maven)** for a Java API project with Maven dependencies. Read each exported README and check its paths.
+Choose **Ant (Eclipse)** for the Eclipse workflow. Choose **Java (Maven)** to call the API from a Java class. The plain **Maven** option runs Epsilon through build tasks. Check the exported instructions and paths.
 :::
 
 ::: exercise #e2 level=1 kind=conceptual minutes=5
@@ -84,21 +112,21 @@ EMC provides CSV and XML model drivers. Check the driver's element and feature n
 :::
 
 ::: exercise #e4 level=2 kind=coding minutes=10
-**Inspect exported files.** Write an EOL query that lists every output port as `Component.Port` so you can compare a local run with the Playground.
+**Inspect exported files.** List each output port in `Component.Port` form using EOL. Compare a local run with the captured result.
 :::
 
 ::: solution
-The query selects concrete output ports and prints their owning component names:
+Select output ports from each component’s own ports. The names should identify `OrGate.open` and `AndGate.sound`.
 
 {{EXAMPLE:m09-e4-solution}}
 :::
 
 ::: exercise #e5 level=2 kind=coding minutes=10
-**Add a local gate.** Require component names to be unique before generation. Test the constraint on the alarm.
+**Check names before generation.** Require unique component names across the loaded alarm model. What would happen if two components shared a name?
 :::
 
 ::: solution
-Each alarm component has a distinct name, so this EVL run passes:
+Each component matches itself exactly once, so the alarm passes. Two components named `Siren` would each match twice and both would fail. They would also compete for the same `Siren.txt` output path.
 
 {{EXAMPLE:m09-e5-solution}}
 :::
@@ -108,7 +136,7 @@ Each alarm component has a distinct name, so this EVL run passes:
 :::
 
 ::: solution
-The EGL template reads names from the model and prints the validation step:
+The EGL template reads the architecture and component names. Its last line is a reminder. It does not run `rules.evl` or establish whether validation succeeded.
 
 {{EXAMPLE:m09-e6-solution}}
 :::
@@ -123,7 +151,7 @@ The EGL template reads names from the model and prints the validation step:
 - [ ] The colours in Eclipse
 > A known output helps isolate setup errors.
 
-? Which download contains a Java class that calls the Epsilon API?
+? Which of these downloads includes a Java class that calls the Epsilon API?
 - [ ] Ant (Eclipse)
 - [x] Java (Maven)
 - [ ] A PNG diagram
@@ -139,10 +167,10 @@ The EGL template reads names from the model and prints the validation step:
 
 ? Why pin the Epsilon dependency version?
 - [ ] To change the model's namespace
-- [x] To make local and build runs reproducible
+- [x] To make local and build runs easier to reproduce
 - [ ] To disable validation
 - [ ] To avoid a metamodel
-> A fixed tool version reduces behavioural drift.
+> Pinning reduces differences caused by a change of tool version.
 
 ? Which layer connects Epsilon languages to CSV and XML models?
 - [ ] EGX
@@ -163,11 +191,11 @@ The EGL template reads names from the model and prints the validation step:
 - [ ] Delete the metamodel.
 - [ ] Trust that successful parsing means valid data.
 - [ ] Merge generated output manually without a test.
-> A repeatable workflow makes validation an explicit gate.
+> Configure the build to stop when a required constraint fails.
 ```
 
 ## Further reading {#reading}
 
-- [Epsilon download and Eclipse installation](https://eclipse.dev/epsilon/download/); [Playground exports](https://eclipse.dev/epsilon/doc/articles/playground/).
+- See [Epsilon installation](https://eclipse.dev/epsilon/download/) and [Playground exports](https://eclipse.dev/epsilon/doc/articles/playground/).
 - [Ant and Maven execution](https://eclipse.dev/epsilon/doc/articles/running-epsilon-ant-tasks-from-command-line/) and the [EMC guide](https://eclipse.dev/epsilon/doc/emc/).
 - Dimitris Kolovos's [*Introduction to MDE, EMF and Epsilon* public lectures](https://www.youtube.com/playlist?list=PLRwHao6Ue0YUecg7vEUQTrtySIWwrd_mI) offer further viewing.

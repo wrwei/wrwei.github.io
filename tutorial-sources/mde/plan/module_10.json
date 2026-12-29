@@ -6,12 +6,12 @@
     "zh": "综合项目：MiniJDL"
   },
   "lead": {
-    "en": "Build a JHipster-style entity language end to end: metamodel, models, validation, generation and transformation.",
-    "zh": "端到端构建一个 JHipster 风格的实体语言：元模型、模型、验证、生成与转换。"
+    "en": "Build MiniJDL, a small JHipster-style entity language. Validate an application, generate SQL, Java and HTML, then transform the model into a relational design.",
+    "zh": "构建小型实体语言 MiniJDL，体验 JHipster 风格的建模。验证应用模型，生成 SQL、Java 和 HTML，再将模型转换为关系模型。"
   },
   "prerequisites": {
-    "en": "Modules 1–9 are recommended. Examples run in the Playground unless noted.",
-    "zh": "建议先学习第 1 至 9 模块。除特别说明外，示例均可在 Playground 中运行。"
+    "en": "Combine the skills from Modules 2–7. Review constraints, templates and model transformations first. Basic SQL and Java help when inspecting the results.",
+    "zh": "本模块综合运用第 2 至 7 模块的技能。请先复习约束、模板和模型转换。了解 SQL 和 Java 基础有助于检查结果。"
   },
   "outcomes": {
     "en": [
@@ -117,7 +117,7 @@
         {
           "kind": "exercises",
           "anchor": "exercises",
-          "minutes": 45,
+          "minutes": 50,
           "text": {
             "en": "Six exercises",
             "zh": "六道练习"
@@ -126,7 +126,7 @@
         {
           "kind": "quiz",
           "anchor": "quiz",
-          "minutes": 15,
+          "minutes": 10,
           "text": {
             "en": "Self-check quiz",
             "zh": "自测"

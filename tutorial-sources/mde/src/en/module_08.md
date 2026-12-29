@@ -1,59 +1,63 @@
 ## LLMs as drafting assistants {#s1}
 
-A language model can suggest a metamodel, an example model or an Epsilon program. Its answer is a **draft**: the text may parse yet express the wrong domain rule, and a plausible explanation may disagree with the model. Use the metamodel to define structure, EVL to state constraints, and runnable examples to test the result. An LLM can help propose alternatives; evidence from the model decides which alternative works.
+A language model can suggest a metamodel, an example model or an Epsilon program. Treat its answer as a **draft**. A program can run perfectly and answer the wrong question. For the alarm in this module, start with a requirement you can check independently. Every connector must run from an output port to an input port. Can the proposed metamodel admit a counterexample?
 
-Adapted from Dimitris Kolovos, [*Metamodelling with ChatGPT*, Episode 2](https://www-users.york.ac.uk/~dk135/blog/metamodelling-with-chatgpt/episode-2/). In that experiment, an example of Emfatic helped the language model produce a syntactically usable draft; later feedback improved a generated EGL template. Our drafts below are **illustrations written for this tutorial**, not recorded outputs from that experiment or a live LLM. No example calls an LLM service.
+This approach is adapted from Dimitris Kolovos’s [*Metamodelling with ChatGPT*, Episode 2](https://www-users.york.ac.uk/~dk135/blog/metamodelling-with-chatgpt/episode-2/). In that experiment, supplying an Emfatic example helped with syntax, but the assistant still confused two kinds of reference. Later, feedback helped remove an unwanted row from a generated EGL template. The examples below use **illustrative drafts written for this tutorial**. They make no calls to an LLM service.
 
 ## Review a metamodel draft {#s2}
 
-The first illustrative draft widens `Connector.source` and `Connector.target` to the abstract `Port` type. It therefore accepts an input port as a source and an output port as a target. The EOL query runs successfully and prints a reversed connection. A successful parse and run show that the files are usable by Epsilon; they do not prove that the intended wiring rule holds.
+The draft widens both `Connector.source` and `Connector.target` to the abstract class `Port`. Open `components.emf` and `alarm.flexmi` under **More files**. In the first connector, `AndGate.open` is an `InPort` and `OrGate.open` is an `OutPort`. Both classes extend `Port`, so the draft admits this reversed connection. The EOL query prints the component and port names. You need the declarations in the model to see why the first line is wrong.
 
 {{EXAMPLE:m08-draft}}
 
-Ask a drafting assistant for the classes, containment, multiplicities, endpoint direction and one valid and one invalid example. Review each answer against domain requirements. In particular, check `val` versus `ref`: connectors refer to ports owned by components; they do not contain new copies of those ports.
+Ask for one valid model and one counterexample. For each class, check ownership, multiplicity and reference types. In [Emfatic](https://eclipse.dev/emfatic/), `val` declares containment. A component owns its ports, and a connector uses `ref` to point to those same objects. Changing an endpoint to containment would give it an ownership role. It would not automatically copy the port.
 
 ## Check a model draft {#s3}
 
-EVL can make the direction rule executable. The next check rejects the reversed connector even though the broad draft metamodel accepts it. In the Playground, EVL findings appear as notes on the model diagram; the captured result below records the same validation run.
+The EVL constraint `OutputToInput` checks every loaded connector. Trace the first connector against its two tests. Its source fails `isTypeOf(OutPort)`, and its target fails `isTypeOf(InPort)`. One connector violates one constraint, so the report has one finding. The page shows a local run. In the Playground, the EVL console stays empty and findings appear as notes on the validated model diagram.
 
 {{EXAMPLE:m08-check}}
 
-The corrected metamodel narrows the source to `OutPort` and target to `InPort`. The corrected model also points from `OrGate.open` to `AndGate.open`. The same EVL check now passes.
+To isolate the wiring mistake, first swap the two references on the first connector in a copy of `alarm.flexmi`. Keep the broad metamodel and rerun the same constraint. It now passes. The next example also strengthens the metamodel, restricting the source to `OutPort` and the target to `InPort`. Its first connector runs from `OrGate.open` to `AndGate.open`.
 
 {{EXAMPLE:m08-correct}}
 
-These are two kinds of evidence. The metamodel restricts reference types; EVL checks a rule that can also be applied to the broad draft. A more realistic review would add uniqueness, signal-type compatibility and connection completeness checks from Module 5.
+Two limits matter here. With no explicit multiplicity, each endpoint reference has bounds `0..1`. A type restriction alone therefore allows an absent endpoint. Also, [EOL’s `isTypeOf`](https://eclipse.dev/epsilon/doc/eol/) tests the exact type. If a later design permits specialised port subclasses, consider `isKindOf` and test an instance of the subclass.
+
+As a boundary test, remove both connectors from a copy. The direction constraint still passes because it has nothing to check. To check completeness, use Module 5’s distinction between external and internal inputs. This smaller metamodel lacks the `external` attribute, so you must first represent that distinction.
 
 ## Validate generated claims {#s4}
 
-An assistant might describe the alarm as having three connectors. The model has two. This illustrative claim becomes a constraint so the disagreement is observable rather than a matter of confidence in prose.
+Suppose an assistant reports three connectors. Trace the references in the corrected model before looking at the EVL output. One connector links the two gates. The other connects the second gate to the siren. The following constraint tests the assistant’s claim about this particular alarm.
 
 {{EXAMPLE:m08-claims}}
 
-Translate important claims into tests or queries: element counts, type membership, reachability, uniqueness, and generated-file contents. Keep the claim close to its check. A passing check supports only the property it tests; it is not a general proof that the entire design is correct.
+A failed check tells you where the model and the statement disagree. Return to the requirement before deciding which to change. A count of two is a useful regression check for this example. Imposing it on every possible architecture would rule out legitimate designs with additional components and connections.
 
 ## Generate prompts from models {#s5}
 
-The flow can also run from a model to a prompt. EGX makes one review prompt per component, and EGL fills in the actual port names. These are generated text files for a person or a later tool to use; running this example does not send them anywhere.
+EGX invokes an EGL template for each component. The three distinct names produce three review files. Look at `Siren-review.txt`. The prompt lists one input and leaves the output list empty, just as the model specifies. This is a model-to-text transformation. The generated prompts are available for review before anyone decides whether to use them.
 
 {{EXAMPLE:m08-prompt}}
 
-The prompt asks the reviewer to avoid inventing ports and to compare the answer with the source model. If an LLM later produces an answer, save the answer as a separate draft and run the appropriate Epsilon checks again. Do not silently copy a response into a trusted model.
+The prompt asks for a check of missing inputs and type mismatches, but lists only names grouped by direction. It omits signal types, connector endpoints and any distinction between internal and external inputs. A reviewer needs the model or further evidence to answer. Exercise 6 supplies the types. It still leaves the wiring to be checked separately.
+
+The [Playground guide](https://eclipse.dev/epsilon/doc/articles/playground/) explains that programs run on a remote service. Use the public examples there. For private inputs, use the local setup in Module 9. Generating a prompt and submitting it to a language model are separate steps.
 
 ## Use an evidence loop {#s6}
 
-Start with a domain requirement, request or write a draft, run a parser and checks, inspect their output, then revise the draft. Record both the input and the exact check result. For generated programs, run them on at least a normal, an edge and an invalid model. For generated text, inspect the emitted files as well as whether the generator completed.
+Write down the requirement and an expected result before asking for a draft. Review generated programs before running them on disposable copies of normal, boundary and invalid models. Record the inputs, tool version and actual findings. After a correction, rerun the cases that passed as well as the one that failed.
 
-The tools test different things: Emfatic checks metamodel syntax, Flexmi loads instances, EVL checks domain constraints, ETL checks a mapping through its target, and EGL/EGX exposes generated text. Human review remains necessary for requirements that have not yet been formalised.
+Match each tool to the question. Emfatic syntax checking concerns the metamodel. Flexmi loads the model, so inspect any warnings and confirm that references resolved. EVL checks the rules you supplied. ETL constructs a target model whose contents need their own checks. With EGL and EGX, inspect the generated text and file names. Save any later LLM response separately until you have checked it against the same evidence.
 
 ## Exercises {#exercises}
 
 ::: exercise #e1 level=1 kind=conceptual minutes=5
-**Find the gap.** Why can the first draft run even though its first connector is reversed?
+**Find the gap.** Why can the query run even though the first connector is reversed?
 :::
 
 ::: solution
-Both endpoint references are typed as the broad `Port` class, so either concrete port subtype is accepted. Successful execution does not imply that the intended output-to-input rule holds.
+Both references accept `Port` and its subtypes. Both endpoints resolve, so the query can read their names. It never tests which endpoint is an output.
 :::
 
 ::: exercise #e2 level=1 kind=conceptual minutes=5
@@ -61,7 +65,7 @@ Both endpoint references are typed as the broad `Port` class, so either concrete
 :::
 
 ::: solution
-Parsing establishes that the metamodel syntax can be processed. The EVL constraint checks the direction of each connector in the loaded model. Neither alone establishes all domain requirements.
+Parsing establishes that the metamodel syntax can be processed. EVL checks direction on each connector in the loaded model. A model with no connectors shows why neither test establishes completeness.
 :::
 
 ::: exercise #e3 level=1 kind=conceptual minutes=5
@@ -69,15 +73,15 @@ Parsing establishes that the metamodel syntax can be processed. The EVL constrai
 :::
 
 ::: solution
-There are three components, `OrGate`, `AndGate` and `Siren`, but only two connectors. Check counts against the model, not the paragraph.
+The components are `OrGate`, `AndGate` and `Siren`. There are only two connectors, one from each gate.
 :::
 
 ::: exercise #e4 level=2 kind=coding minutes=10
-**Check the draft's direction.** Add an EVL constraint to reject any connector whose source is not an `OutPort` or target is not an `InPort`.
+**Check the draft’s direction.** Add an EVL constraint that requires an `OutPort` source and an `InPort` target in the broad draft.
 :::
 
 ::: solution
-The illustrative reversed draft fails the constraint:
+Join both endpoint tests with `and`. A connector must meet both conditions. The reversed connector fails this check.
 
 {{EXAMPLE:m08-e4-solution}}
 :::
@@ -87,7 +91,7 @@ The illustrative reversed draft fails the constraint:
 :::
 
 ::: solution
-The corrected model passes:
+Count `self.connectors` within each architecture. The corrected alarm passes. A different pair of connectors could also pass this count check, so keep the direction check.
 
 {{EXAMPLE:m08-e5-solution}}
 :::
@@ -97,7 +101,7 @@ The corrected model passes:
 :::
 
 ::: solution
-The template iterates the model's ports and emits their declared values:
+The template reads `p.type` for the signal type and `p.eClass().name` for the port class. In the two gate files the ports called `open` have the same signal type but opposite directions.
 
 {{EXAMPLE:m08-e6-solution}}
 :::
@@ -119,7 +123,7 @@ The template iterates the model's ports and emits their declared values:
 - [ ] Only external ports
 > Both concrete port types extend `Port`.
 
-? Which example exposes the reversed connection as a rule violation?
+? Which check flags the reversed connector as a rule violation?
 - [ ] The plain EOL printout alone
 - [x] The EVL endpoint constraint
 - [ ] The EGX prompt generator
@@ -131,31 +135,31 @@ The template iterates the model's ports and emits their declared values:
 - [x] Two
 - [ ] Three
 - [ ] Four
-> The model contains two connector elements.
+> One connector links the gates and one leads to the siren.
 
 ? What does the EGX example do?
-- [x] Generate local text prompts from components
+- [x] Generate a text prompt for each component
 - [ ] Call an online LLM
 - [ ] Validate all possible outputs
 - [ ] Change the metamodel
-> EGX produces files; no LLM call occurs.
+> The rule names each file and the template supplies its text. There is no LLM call.
 
 ? What should happen after receiving a later LLM response?
 - [ ] Trust it if it is well written.
 - [x] Save it as a draft and check its claims or artefacts.
 - [ ] Delete the original model.
 - [ ] Skip the invalid cases.
-> Repeat the evidence loop on the response.
+> Check the new draft with the same examples and requirements.
 
-? What does a passing constraint prove?
+? What does a successful evaluation of a constraint establish?
 - [ ] The whole system is correct.
-- [x] The checked property holds for that run and model.
+- [x] The checked property held for the elements evaluated in that run.
 - [ ] The LLM was trained on the model.
 - [ ] All generated code compiles.
-> Checks have a defined, limited scope.
+> An element outside the rule’s scope supplies no evidence about that property.
 ```
 
 ## Further reading {#reading}
 
 - Dimitris Kolovos, [*Metamodelling with ChatGPT*, Episode 2](https://www-users.york.ac.uk/~dk135/blog/metamodelling-with-chatgpt/episode-2/), for the experiment adapted here.
-- The [EVL reference](https://eclipse.dev/epsilon/doc/evl/) and [EGX reference](https://eclipse.dev/epsilon/doc/egx/) describe the two executable parts of this workflow.
+- Consult the [EVL reference](https://eclipse.dev/epsilon/doc/evl/) for constraints and the [EGX reference](https://eclipse.dev/epsilon/doc/egx/) for template coordination.

@@ -1,10 +1,10 @@
 ## Start with domain questions {#s1}
 
-In Module 1, you used a model of a burglar alarm without having to design its language. This time you will design that language. The aim is to make the useful statements easy to express: an architecture owns components, components own ports, and connectors join output ports to input ports. The metamodel is the contract that gives those words precise meanings.
+In Module 1 you used a model of a burglar alarm. Here you will design its modelling language. We need to express ownership and wiring. An architecture owns components, each component can own ports, and a complete connector links an output port to an input port. The metamodel defines the kinds of elements and relationships that make these statements possible.
 
-Before writing a class, ask what a learner needs to say about a system. For the alarm, we need to name the architecture and its components, list the ports of each component, and connect ports. We do **not** yet need a class for every kind of logic gate. The model can distinguish an `OrGate` from a `Siren` by name while the metamodel calls both `Component`. Add a type only when it gives the language a useful distinction or rule.
+Start with the questions the model must answer. Which components are in the alarm? Which ports belong to each? How are they wired? To answer those questions, we can give `OrGate` and `Siren` different names yet use the same class, `Component`. That choice does not describe how an OR gate computes its output. Add distinctions when you need to represent or check them.
 
-We will use **Emfatic**, a compact textual notation for the Ecore metamodelling language. The metamodel lives in `components.emf`; a matching model lives in `alarm.flexmi`. Run each example in the Playground and inspect both files. The examples are small revisions of one language, so compare each metamodel with the previous one. This stepwise approach is inspired by Dimitris Kolovos's [*Metamodelling with ChatGPT*](https://www-users.york.ac.uk/dimitris.kolovos/blog/metamodelling-with-chatgpt/) (2022); the classes and programs here were written for this series.
+Use [Emfatic](https://eclipse.dev/emfatic/), a textual notation for the Ecore metamodelling language. Open `components.emf` and `alarm.flexmi` in each example to compare the metamodel with its model. The examples explore alternative revisions, so check which features and bounds each version declares. This approach draws on Dimitris Kolovos’s [*Metamodelling with ChatGPT*](https://www-users.york.ac.uk/dimitris.kolovos/blog/metamodelling-with-chatgpt/) (2022). The classes and programs here were written for this series.
 
 ::: keyidea
 A metamodel describes the *kinds* of elements and links allowed in models. A model records particular elements and links, such as the alarm's `OrGate` and `Siren`.
@@ -12,13 +12,13 @@ A metamodel describes the *kinds* of elements and links allowed in models. A mod
 
 ## Classes, attributes and multiplicity {#s2}
 
-Start with two classes. `Architecture` is the root of the model and contains `Component` elements. Both classes have a `name` attribute. An **attribute** stores a value, such as a string or number; a **reference** points to another model element. Emfatic uses `attr`, `ref` and `val` to make that difference visible. The line beginning `@namespace` gives the package a URI; the Flexmi file selects it with `<?nsuri components?>`.
+Start with two classes. In this model, an instance of `Architecture` is the root and contains instances of `Component`. Both classes have a `name` attribute. An **attribute** (`attr`) holds data such as a string. A **reference** links model elements. Use `ref` for a non-containment reference or `val` for containment. The `@namespace` annotation sets the package URI. The Flexmi instruction `<?nsuri components?>` selects the package by that URI.
 
 {{EXAMPLE:m02-classes}}
 
-Try changing `Siren` to `Bell` in the Flexmi panel. The query prints the new name, because `Component.all` selects elements by their metamodel type, not by a hard-coded list of names. Add another `<component name="Battery"/>` and run it again.
+In the Flexmi panel change `Siren` to `Bell`. The query prints the new name because `Component.all` selects components by type. Add `<component name="Battery"/>` inside the architecture and run again. You should now find three components. The query does not need to change.
 
-The brackets in the metamodel state **multiplicity**: how many values a feature may have. `String[1]` says exactly one name. `Component[*]` says zero or more components. When the brackets are omitted, Emfatic's Ecore default is zero or one, **not** exactly one. Common forms are:
+The brackets state **multiplicity**, the permitted number of values of a feature on each owner. `String[1]` requires one string. It says nothing about the number of characters or whether another component may share the name. `Component[*]` allows zero or more components. The [Emfatic multiplicity table](https://eclipse.dev/emfatic/) gives these forms.
 
 | Emfatic | Meaning | Example |
 |---|---|---|
@@ -28,67 +28,67 @@ The brackets in the metamodel state **multiplicity**: how many values a feature 
 | `[+]` | one or more | a nonempty list of parts |
 | `[2..4]` | two to four | a bounded group |
 
-The next metamodel changes the component feature from `[*]` to `[+]`. Compare the two files and run the query.
+The next example changes the multiplicity of `Architecture.components` from `[*]` to `[+]`. For an architecture with two components, do you expect either bound to fail?
 
 {{EXAMPLE:m02-bounds}}
 
-The output counts the two components. It does **not** prove that the lower bound is enforced every time a Flexmi file is loaded. Ecore records structural bounds, but this Playground workflow does not automatically perform a complete validity check on every model. If you remove both components and the query still runs, the query reports zero; the model has violated the declared lower bound. In Module 5 you will write explicit EVL checks for rules that matter to your project. Likewise, `[1]` records the requirement for a name but should not be mistaken for an automatic test of every input file.
+Two components satisfy both bounds. Now imagine keeping the architecture and removing both component elements. If the loader accepts the file, `Component.all.size()` returns zero. That architecture violates `[+]` even if the query runs. More generally, the bound applies to **each architecture**. A count across a whole model could hide an empty architecture alongside one that owns several components.
 
 ::: pitfall
-Do not infer conformance from a successful query. A tool may load and query a model even when it violates a declared bound. Check the model against the requirements you rely on.
+A query answers the question you wrote. Check structural conformance separately, then validate additional domain rules. Module 5 introduces EVL for such checks.
 :::
 
 ## Containment and ordinary references {#s3}
 
-`val Component[*] components;` is a **containment reference**. An architecture owns its components; deleting that architecture removes the contained elements from that model. A component can have one container, which gives the model a tree-shaped ownership structure. In Flexmi, nested XML elements express this ownership: `<component>` appears inside `<architecture>`.
+`val Component[*] components;` declares a **containment reference**. An object has at most one direct container, and a root has none. Following containment down from the architecture gives an ownership tree. In our Flexmi model, `<component>` appears inside `<architecture>`. Moving a component to another architecture changes its container. See the EMF [EObject](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EObject.html) and [EReference](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EReference.html) contracts.
 
-A connector needs a different relationship. Its `source` is a port owned by a component, and its `target` is another port. The connector must **point to** those ports without owning or moving them. Emfatic uses `ref` for this ordinary, non-containment reference. The next example adds ports and connectors. `Architecture` contains components and connectors; each component contains ports; each connector refers to two ports.
+A connector uses its `source` and `target` to point to ports that remain inside their components. Emfatic uses `ref` for this non-containment reference. The next example adds ports and connectors. It also returns to `Component[*]`, so the language again permits an architecture with no components.
 
 {{EXAMPLE:m02-references}}
 
-Follow the model's nesting. `OrGate` contains the `open` output port, while `Siren` contains the `sound` input port. The connector sits under the architecture and names both ports with full paths such as `Alarm.OrGate.open`. If `source` were `val OutPort source`, the connector would claim ownership of a port that the component already owns. That is the wrong domain relationship.
+`OrGate` contains the output `open`, and `Siren` contains the input `sound`. Their fully qualified names are `Alarm.OrGate.open` and `Alarm.Siren.sound`. The connector is a child of the architecture. Its query prints the local names in source-to-target order. Replacing `ref OutPort source;` with `val OutPort source;` would give the connector a containment role. The port could no longer belong to the component and connector simultaneously.
 
-`ref OutPort source;` and `ref InPort target;` also restrict the kinds of ports at each end. They do not, by themselves, say that a connector must join distinct components, that two ports have compatible signal types, or that every required input is connected. Those are examples of **well-formedness rules** for Module 5's validation language.
+The declarations `ref OutPort source;` and `ref InPort target;` restrict endpoint types but both permit an absent endpoint. To require both, use `ref OutPort[1] source;` and `ref InPort[1] target;` and check those bounds. Even then, neither declaration prevents a self-loop between ports of the same component. Such a **well-formedness rule** can be stated in EVL, as in Module 5.
 
 A good way to choose between `val` and `ref` is to ask where the element lives. Does the architecture *contain* a component? Yes: `val`. Does a connector merely *identify* a port already inside a component? Yes: `ref`.
 
 ## Opposite references {#s4}
 
-The first three metamodels let you navigate from an architecture to its components: `a.components`. Suppose a query starts at a component and needs its architecture. You could walk up the containment tree with EOL's `eContainer()`, but a named relationship makes the domain easier to read. An **opposite reference** connects two declarations as inverse views of the same relationship.
+The first three metamodels let a query navigate from an architecture to its components via `a.components`. To go back, an EOL program working with EMF can call [`eContainer()`](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EObject.html) on a component. A named **opposite reference** makes the inverse role explicit, so we can ask for the component’s architecture directly.
 
-In Emfatic, `#architecture` on `components` names its opposite, and `#components` on `architecture` points back. The former remains containment (`val`); the latter is an ordinary reference (`ref`). The model still writes each component only once, nested under its architecture. EMF maintains the inverse link.
+Read the declaration `val Component[*]#architecture components;` from right to left. The feature is `components`. Its opposite on `Component` is named `architecture`. In `ref Architecture#components architecture;`, the name after `#` points back to the original feature. This second reference identifies the container. It creates no second containment. See [Emfatic’s reference syntax](https://eclipse.dev/emfatic/) and [EMF’s container rule](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EReference.html).
 
 {{EXAMPLE:m02-opposites}}
 
-The program starts with each component and prints its `architecture.name`. There is no `architecture="Alarm"` attribute in the Flexmi model. The inverse is supplied by the metamodel relationship, not by duplicating the data in the model.
+The program prints each component with its `architecture.name`. Both belong to `Alarm`. There is no `architecture="Alarm"` attribute in the Flexmi file. EMF maintains the inverse when the component is added to the containment list.
 
-Opposites are useful when both directions are common questions. They also add a commitment: the two ends must stay consistent. In a larger language, do not add inverses to every link merely because you can; add them when navigation or an invariant needs them. This syntax follows the [Emfatic reference documentation](https://eclipse.dev/emfatic/).
+Add an opposite when a common query or rule benefits from navigation in both directions. If you need only occasional access to the parent, generic containment navigation may be enough.
 
 ## Inheritance and enumerations {#s5}
 
-The port declarations introduce **inheritance**. `InPort` and `OutPort` both extend `Port`, so both inherit its `name`. The `abstract` keyword prevents a bare `Port` from being created: a port in a model must be an input or an output. A query of `Port.all` still includes instances of both subclasses, because they are ports too.
+The port declarations use **inheritance**. `InPort` and `OutPort` both extend `Port` and inherit its `name`. Here `abstract class Port` rules out direct instances. The only concrete port classes in this version are `InPort` and `OutPort`. An EOL query of `Port.all` includes instances of both subclasses.
 
 Now we need to distinguish signal kinds. A free-form `String` would allow spellings such as `digital`, `DIGITL` or `on/off` with no shared vocabulary. An **enumeration** defines a finite set of named values. The example adds `PortType` with `DIGITAL` and `ANALOG`, and adds a `type` attribute to `Port`. Because `InPort` and `OutPort` inherit from `Port`, both receive that attribute.
 
 {{EXAMPLE:m02-types}}
 
-The output lists each port's type. The alarm uses digital signals. Open the thermostat solution later in this module to see analog readings and a digital command in the same metamodel.
+All three ports in this model are explicitly marked `DIGITAL`. Exercise 5 uses the same metamodel with both signal kinds. Notice that `attr PortType type;` has a lower bound of zero. If no value is set and no explicit default is declared, this EMF enum attribute takes the first literal, `DIGITAL`, as its default. Seeing that value in a query does not tell you whether the file supplied it. See [feature defaults](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EStructuralFeature.html) and [type defaults](https://download.eclipse.org/modeling/emf/emf/javadoc/2.11/org/eclipse/emf/ecore/EClassifier.html).
 
-An enum constrains the *available values*, but it does not decide which connected ports are compatible. A connector that runs from an analog output to a digital input can still be represented. Whether that is legal depends on the domain; a validation rule can compare `source.type` with `target.type`.
+An enum restricts the available values. It cannot decide which pairs are compatible. If the domain demands matching signal kinds, first check that both endpoints exist, then compare `source.type` with `target.type`. If “unknown” matters, represent it explicitly rather than treating an omitted type as reliable evidence of a digital signal.
 
 There is a design choice here. The separate `InPort` and `OutPort` classes make connector ends type-specific. An alternative is one `Port` class with a `direction` enum. That would use fewer classes but move the source/target direction rule into validation. Neither design is universally correct; use the distinctions your tools need to enforce or navigate.
 
 ## Evolving the language {#s6}
 
-A metamodel can change as the domain becomes clearer. In this module, the first version knew only architectures and components. Later versions added ports, wiring, inverse navigation and signal types. Each revision changed the language, and some revisions required corresponding changes to the model. For instance, after adding `PortType`, the model sets each port's `type`.
+A metamodel evolves as the questions change. Requiring a component with `[+]` rules out previously valid empty architectures. Adding the optional `type` feature to `Port` leaves more room for interpretation. Old models can still load, but accepting a default signal kind may be the wrong migration decision. Check the intended meaning before assigning a type to each old port.
 
 Treat a change as three questions:
 
-1. **Which statements become possible or impossible?** `ref InPort target` excludes an output port as a connector target; an enum excludes unknown signal names.
+1. **Which statements become possible or impossible?** `ref InPort target;` rules out an output port as a valid target. An enum restricts values to its declared literals.
 2. **What existing models must change?** Adding a feature can require values in old models. Renaming a feature can leave old Flexmi attributes unresolved or silently fuzzy-matched.
 3. **Which rules still need validation?** Ecore describes structure and types; domain rules such as no self-loop and matching signal types require more work.
 
-A useful review is to open the metamodel diagram in the Playground and trace containment from `Architecture` down to ports, then trace the ordinary references from `Connector`. The drawing is another view of the same metamodel. Module 3 will focus on writing and reading the models that conform to it.
+Open the metamodel diagram of the signal types example. Trace containment down from `Architecture` to ports, then trace references from `Connector` to both port classes. Module 3 uses this revision to write and inspect models. Keep each example with its own metamodel file even when several revisions reuse the same package URI.
 
 ## Exercises {#exercises}
 
@@ -101,15 +101,15 @@ A useful review is to open the metamodel diagram in the Playground and trace con
 :::
 
 ::: exercise #e2 level=1 kind=conceptual minutes=5
-**Read the bounds.** What do `String[1]`, `Component[+]` and `Connector[*]` allow? If a Flexmi model with no components still runs a query, has the lower-bound requirement been satisfied?
+**Read the bounds.** What do `String[1]`, `Component[+]` and `Connector[*]` allow? If a loaded architecture has no components but a query runs, is the lower bound on `components` satisfied?
 :::
 
 ::: solution
-They mean exactly one string, one or more components, and zero or more connectors. A model with zero components violates `Component[+]` even if the query executes. A successful run is not a complete validity check.
+Exactly one string, one or more components, and zero or more connectors. An architecture with no components violates `Component[+]`. A successful query alone cannot establish compliance with that bound.
 :::
 
 ::: exercise #e3 level=1 kind=conceptual minutes=6
-**Draw the ownership tree.** In the references example, who contains `OrGate`, who contains its `open` port, and who contains the connector? Why should the connector's `source` be `ref`?
+**Draw the ownership tree.** In “Owning parts and linking ports”, who contains `OrGate`, its `open` port and the connector? Why should the connector’s `source` be a `ref`?
 :::
 
 ::: solution
@@ -117,27 +117,27 @@ They mean exactly one string, one or more components, and zero or more connector
 :::
 
 ::: exercise #e4 level=1 kind=coding minutes=8
-**Add a description.** Starting from the classes example, add an optional `String` description to `Component`. Describe the two components in the Flexmi model and print each name with its description. Which keyword belongs before `String`?
+**Add a description.** Starting from “A first architecture language”, give `Component` an optional description of type `String`. Describe both components in Flexmi and print each name with its description. Which keyword goes before `String`?
 :::
 
 ::: solution
-An optional plain value is an attribute. With no brackets its multiplicity defaults to zero or one. The complete files and output are here:
+Use `attr String description;` because a description is a text value. Omitting brackets gives it multiplicity 0..1. In this solution both components supply a description.
 
 {{EXAMPLE:m02-e4-solution}}
 :::
 
 ::: exercise #e5 level=2 kind=project minutes=11
-**Type a thermostat.** Starting from the types example, make a `Thermostat` architecture with a `Sensor` output `reading` of type `ANALOG`, a `Controller` input `raw` of type `ANALOG`, and an output `command` of type `DIGITAL`. Connect `reading` to `raw`. Run a query that prints each port and its type.
+**Type a thermostat.** Starting from “Abstract ports and signal types”, build a `Thermostat` architecture. Give `Sensor` an output `reading` of type `ANALOG`. Give `Controller` an input `raw` of type `ANALOG` and an output `command` of type `DIGITAL`. Connect `reading` to `raw`. Run a query that prints each port and its type.
 :::
 
 ::: solution
-The same metamodel describes this second architecture. The connector uses fully qualified paths from `Thermostat`:
+Both ends of the connector are analog. The output `command` is digital and has no outgoing connector here. The port query still lists it, since it starts from all ports. Both reference paths start with `Thermostat`.
 
 {{EXAMPLE:m02-e5-solution}}
 :::
 
 ::: exercise #e6 level=2 kind=coding minutes=10
-**Navigate from a port to its owner.** Starting from the opposites example, give `Component.ports` an opposite called `Port.component`. Print `component.name` and `name` for each port. Does the Flexmi model need an extra `component` attribute?
+**Navigate from a port to its owner.** Starting from “Navigate an opposite reference”, give `Component.ports` an opposite called `Port.component`. Print `component.name` and `name` for each port. Does the Flexmi model need an extra `component` attribute?
 :::
 
 ::: solution
@@ -154,7 +154,7 @@ Pair `val Port[*]#component ports;` with `ref Component#ports component;`. The F
 - [x] Zero or one name
 - [ ] Any number of names
 - [ ] A reference to another model element
-> Emfatic uses Ecore's zero-to-one default when the brackets are absent.
+> Omitted brackets give a lower bound of zero and an upper bound of one.
 
 ? Which declaration expresses that an architecture owns its components?
 - [ ] `attr Component[*] components;`
@@ -170,7 +170,7 @@ Pair `val Port[*]#component ports;` with `ref Component#ports component;`. The F
 - [ ] A connector cannot have attributes.
 > The connector points at a port without becoming its container.
 
-? What does `#architecture` identify in `val Component[*]#architecture components;`?
+? In `val Component[*]#architecture components;`, what does `#architecture` identify?
 - [ ] The package URI
 - [ ] A component subclass
 - [x] The opposite reference on `Component`
@@ -191,10 +191,10 @@ Pair `val Port[*]#component ports;` with `ref Component#ports component;`. The F
 - [ ] A bidirectional reference
 > `PortType` offers the declared literals `DIGITAL` and `ANALOG`.
 
-? A query runs on a model with zero components, while the metamodel says `Component[+]`. What can you conclude?
+? A query runs on an architecture with zero components, while the metamodel says `Component[+]`. What can you conclude?
 - [ ] The bound means zero or more.
 - [ ] Ecore changed the bound automatically.
-- [x] The query ran, but the model violates the declared lower bound.
+- [x] The query ran, but that architecture violates the declared lower bound.
 - [ ] The model must contain a hidden component.
 > Executing a query is not the same as checking every declared constraint.
 ```

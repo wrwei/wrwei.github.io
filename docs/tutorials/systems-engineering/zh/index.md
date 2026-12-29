@@ -47,7 +47,7 @@ template: formal-methods-zh.html
 
 **10 个模块** · [English](../../mde/index.html) · [中文](../../mde/index_ZH.html)
 
-定义元模型、查询模型、检查约束并开展模型转换。可以直接在浏览器的 Epsilon Playground 中运行示例。
+定义元模型、查询模型并检查约束。可以[查找可运行的示例](../../mde/index_ZH.html#examples)，也可以在[套件柜时延实验](../../mde/locker_ZH.html)中查看一条重复消息如何让 94 次及时的尝试看起来像 95 次。
 
 ## 决策与技术管理
 

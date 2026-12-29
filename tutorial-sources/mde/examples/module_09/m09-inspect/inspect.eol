@@ -1,4 +1,7 @@
 ("Architecture: " + Architecture.all.first().name).println();
 for (c in Component.all) {
-  (c.name + ": " + c.ports.size() + " ports").println();
+  var count = c.ports.size();
+  var noun = "ports";
+  if (count = 1) { noun = "port"; }
+  (c.name + ": " + count + " " + noun).println();
 }

@@ -31,6 +31,24 @@ in place of the live site, and compares what the Playground shows with the build
 It sends each example to the Playground's public service, one every few seconds. After deployment,
 `node tutorial-sources/mde/live-check.mjs --published` repeats the check against the live bundle.
 
+## Optional locker lab
+
+After Module 5, the [English](../../docs/tutorials/mde/locker_EN.html) and
+[Chinese](../../docs/tutorials/mde/locker_ZH.html) lab connects the MBSE timing rule to the SysML v2
+verification case. It uses a separate simulated batch. Edit the title and lead on the first two
+lines of `locker/en.md` and `locker/zh.md`, followed by the lesson Markdown. File placeholders
+insert the actual project sources. `{{experiment}}` displays the captured results.
+
+`tools/locker.mjs` generates 32 Flexmi files and runs both EOL and EVL on each one. The build
+checks both outputs against known answers, including all 24 inconclusive cases. It assembles
+`downloads/locker.zip` with the models, the programs, the runner sources and paired job files.
+Extract it into a fresh directory and follow `HOWTO.txt` to reproduce a run. These multi-file
+jobs execute locally and are separate from the 82 Playground examples.
+
+The browser checks use a local server. They exercise the example finder, deep links into
+solutions, both module menus, the shared progress checkboxes and all lab selections at widths
+from 320 to 1280 pixels. Changes to the AI series navigation also affect the MDE pages.
+
 ## How a module is put together
 
 - `plan/series.json`: all ten modules (titles, summaries, hours, focus) and the overview page text.
@@ -53,7 +71,7 @@ It sends each example to the Playground's public service, one every few seconds.
   | `outputType`, `outputLanguage` | passed to the Playground (for example `"outputType": "html"`) |
   | `show` | files shown open on the page, in order; the rest go under "More files" (default: the program) |
   | `expect` | `ok` or `error`; with `error`, `expectContains` names text the output must contain |
-  | `allowWarnings` | `true` only when the example is about a model that does not conform |
+  | `allowWarnings` | `true` only when the example deliberately demonstrates a model warning |
 
 - A line `{{EXAMPLE:<id>}}` in a lesson shows that example: its files, an Open in Playground button
   and the output captured during the build.

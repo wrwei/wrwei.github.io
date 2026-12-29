@@ -1,0 +1,20 @@
+import "checks.eol";
+
+constraint OneBatch {
+  check: Batch.all.size() = 1
+  message: "Expected one batch."
+}
+
+context Batch {
+  constraint Usable {
+    guard: Batch.all.size() = 1
+    check: self.usable()
+    message: "Check build, log coverage, IDs and display fields."
+  }
+
+  constraint OnTime {
+    guard: Batch.all.size() = 1 and self.satisfies("Usable")
+    check: self.timely() >= 95
+    message: "Only " + self.timely() + " of 100 were timely."
+  }
+}

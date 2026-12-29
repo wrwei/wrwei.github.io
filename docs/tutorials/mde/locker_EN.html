@@ -1,0 +1,226 @@
+<!-- Created by Ran Wei · Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Did the locker respond in time? — Model-Driven Engineering with Eclipse Epsilon</title><meta name="description" content="A counter shows 95 quick directions. One student saw the same direction twice. Can the team sign off the batch?"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css"></head><body class="locker">
+<a class="skip-link" href="#main">Skip to content</a><div id="progress-bar"></div>
+<nav class="site-nav" aria-label="All modules"><a class="nav-brand" href="index.html">MDE Series</a>
+<a class="lang-switch" href="locker_ZH.html" hreflang="zh-CN">中文</a></nav>
+<main id="main"><div class="module-hero"><div class="series">Optional lab · After Module 05 · About 45 min</div>
+<h1 class="module-title">Did the locker respond in time?</h1><p class="module-lead">A counter shows 95 quick directions. One student saw the same direction twice. Can the team sign off the batch?</p>
+<a class="download-link" href="downloads/locker.zip" download>Download models, code and run instructions (ZIP)</a></div>
+<nav class="lab-toc" aria-label="Contents"><a href="#rule">Decide what to count</a><a href="#trace-data">Trace a borderline attempt</a><a href="#model">Model the observations</a><a href="#verdict">Separate the verdicts</a><a href="#experiment">Try a counterexample</a><a href="#run">Reproduce and extend</a><a href="#quiz">Check your reasoning</a></nav><div class="content"><span class="section-anchor" id="rule"></span>
+<div class="section-header" data-sec="rule"><span class="section-num">1</span><h2>Decide what to count</h2></div>
+<p>A student taps a card to collect a microphone. The locker can tell the student to collect it (<code>READY</code>), seek help (<code>REFER</code>) or keep waiting (<code>WAIT</code>). The <a href="../mbse/case_EN.html#rules">locker case</a> gives us a testable requirement, <strong>R-TIME</strong>.</p>
+<blockquote>
+<p>In a batch of 100 registered attempts, at least 95 must receive a readable READY or REFER within 2,000 ms of registration. Exactly 2,000 ms counts. If neither appears, the attempt is late.</p>
+</blockquote>
+<p>The <a href="../sysml/SysMLv2_Module5_Requirements_EN.html#practice">SysML v2 requirement</a> takes two integers, <code>attempts</code> and <code>timely</code>. Our job is to derive them from observations. A single attempt may have several display events or none. Start with the registration list so every attempt gets one vote. This lab uses a <strong>new simulated batch</strong> for build B. The original teaching record had 97 timely attempts.</p>
+<p>You will build a small model of the observations, write a query and decide when to withhold a verdict. Review <a href="module_02_EN.html#s3">containment</a>, <a href="module_03_EN.html#s2">Flexmi elements</a>, <a href="module_04_EN.html#s3">quantifiers</a> and <a href="module_05_EN.html#s4">EVL dependencies</a> as needed. You can explore all the results here without installing software.</p>
+<span class="section-anchor" id="trace-data"></span>
+<div class="section-header" data-sec="trace-data"><span class="section-num">2</span><h2>Trace a borderline attempt</h2></div>
+<p>For this test a witness records the first instant each complete message becomes readable. The importer subtracts the registration timestamp for the same attempt, using one clock with integer millisecond readings. For attempt 95 a registration at 42,000 ms followed by REFER at 44,000 ms gives 2,000 ms. An earlier WAIT at 42,300 ms gives 300 ms but cannot finish the wait.</p>
+<p>Here is the corresponding fragment of <code>models/2000-base.flexmi</code>. The complete file groups registrations before displays. The number joins each display to its registration regardless of file order.</p>
+<pre><code class="language-flexmi">&lt;<span class="hljs-name">registration</span> <span class="hljs-attr">number</span>=<span class="hljs-string">&quot;95&quot;</span>/&gt;
+&lt;<span class="hljs-name">display</span> <span class="hljs-attr">attempt</span>=<span class="hljs-string">&quot;95&quot;</span> <span class="hljs-attr">kind</span>=<span class="hljs-string">&quot;WAIT&quot;</span> <span class="hljs-attr">delayMs</span>=<span class="hljs-string">&quot;300&quot;</span>/&gt;
+&lt;<span class="hljs-name">display</span> <span class="hljs-attr">attempt</span>=<span class="hljs-string">&quot;95&quot;</span> <span class="hljs-attr">kind</span>=<span class="hljs-string">&quot;REFER&quot;</span> <span class="hljs-attr">delayMs</span>=<span class="hljs-string">&quot;2000&quot;</span>/&gt;
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Registered attempts</th>
+<th>Observations in the baseline</th>
+<th style="text-align:right">Timely attempts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–94</td>
+<td>READY for odd numbers, REFER for even numbers, all at 1,500 ms</td>
+<td style="text-align:right">94</td>
+</tr>
+<tr>
+<td>95</td>
+<td>WAIT then REFER at the limit</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>96 and 97</td>
+<td>READY at 2,200 ms and REFER at 3,000 ms respectively</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>98–100</td>
+<td>No display before observation ended</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>So <code>attempts = 94 + 1 + 2 + 3 = 100</code> and <code>timely = 94 + 1 = 95</code>. We assume a complete log covers <strong>at least the whole deadline window</strong> for every registration. If the recorder stopped early, a missing message would have a second explanation. We would need to check coverage before interpreting the silence.</p>
+<span class="section-anchor" id="model"></span>
+<div class="section-header" data-sec="model"><span class="section-num">3</span><h2>Model the observations</h2></div>
+<p>In <code>locker.emf</code> the batch owns two collections. Separate observations can describe the same attempt. A raw numeric key lets us keep and report an unknown attempt number such as 101. A reference resolved on import could lose that evidence.</p>
+<pre><code class="language-emfatic"><span class="hljs-meta">@namespace</span>(uri=<span class="hljs-string">&quot;locker&quot;</span>, prefix=<span class="hljs-string">&quot;locker&quot;</span>)
+<span class="hljs-keyword">package</span> locker;
+
+<span class="hljs-keyword">class</span> <span class="hljs-type">Batch</span> {
+  <span class="hljs-keyword">attr</span> <span class="hljs-type">String</span><span class="hljs-number">[1]</span> build;
+  <span class="hljs-keyword">attr</span> <span class="hljs-type">boolean</span> completeLog;
+  <span class="hljs-keyword">val</span> <span class="hljs-type">Registration</span><span class="hljs-number">[*]</span> registrations;
+  <span class="hljs-keyword">val</span> <span class="hljs-type">Display</span><span class="hljs-number">[*]</span> displays;
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-type">Registration</span> {
+  <span class="hljs-keyword">attr</span> <span class="hljs-type">int</span> number;
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-type">Display</span> {
+  <span class="hljs-keyword">attr</span> <span class="hljs-type">int</span> attempt;
+  <span class="hljs-keyword">attr</span> <span class="hljs-type">String</span><span class="hljs-number">[1]</span> kind;
+  <span class="hljs-keyword">attr</span> <span class="hljs-type">String</span><span class="hljs-number">[1]</span> delayMs;
+}
+</code></pre>
+<p>For this fixture we assign the numbers 1 through 100 exactly once. Real systems may use sparse identifiers. In that case, test membership in the registered set directly. We keep <code>delayMs</code> as text so an omitted value cannot turn into a plausible zero through an integer default. Our import convention accepts one to six decimal digits, including zero. It rejects negative and malformed delays before any conversion. That six-digit limit belongs to this data format.</p>
+<p>The following shared operations in <code>checks.eol</code> run on the loaded model.</p>
+<pre><code class="language-eol"><span class="hljs-keyword">operation</span> <span class="hljs-type">Display</span> wellFormed() : <span class="hljs-type">Boolean</span> {
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">self</span>.attempt &gt;= <span class="hljs-number">1</span> <span class="hljs-keyword">and</span> <span class="hljs-keyword">self</span>.attempt &lt;= <span class="hljs-number">100</span>
+    <span class="hljs-keyword">and</span> <span class="hljs-type">Set</span>{<span class="hljs-string">&quot;READY&quot;</span>, <span class="hljs-string">&quot;REFER&quot;</span>, <span class="hljs-string">&quot;WAIT&quot;</span>}.includes(<span class="hljs-keyword">self</span>.kind)
+    <span class="hljs-keyword">and</span> <span class="hljs-keyword">self</span>.delayMs.isDefined()
+    <span class="hljs-keyword">and</span> <span class="hljs-keyword">self</span>.delayMs.matches(<span class="hljs-string">&quot;[0-9]{1,6}&quot;</span>);
+}
+
+<span class="hljs-keyword">operation</span> <span class="hljs-type">Batch</span> usable() : <span class="hljs-type">Boolean</span> {
+  <span class="hljs-keyword">var</span> ids = <span class="hljs-keyword">self</span>.registrations.collect(r | r.number);
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">self</span>.build = <span class="hljs-string">&quot;B&quot;</span> <span class="hljs-keyword">and</span> <span class="hljs-keyword">self</span>.completeLog
+    <span class="hljs-keyword">and</span> ids.size() = <span class="hljs-number">100</span> <span class="hljs-keyword">and</span> ids.asSet().size() = <span class="hljs-number">100</span>
+    <span class="hljs-keyword">and</span> ids.forAll(i | i &gt;= <span class="hljs-number">1</span> <span class="hljs-keyword">and</span> i &lt;= <span class="hljs-number">100</span>)
+    <span class="hljs-keyword">and</span> <span class="hljs-keyword">self</span>.displays.forAll(d | d.wellFormed());
+}
+
+<span class="hljs-keyword">operation</span> <span class="hljs-type">Batch</span> timely() : <span class="hljs-type">Integer</span> {
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">self</span>.registrations.select(r |
+    <span class="hljs-keyword">self</span>.displays.exists(d |
+      d.attempt = r.number <span class="hljs-keyword">and</span> (d.kind = <span class="hljs-string">&quot;READY&quot;</span> <span class="hljs-keyword">or</span> d.kind = <span class="hljs-string">&quot;REFER&quot;</span>)
+      <span class="hljs-keyword">and</span> d.delayMs.asInteger() &lt;= <span class="hljs-number">2000</span>
+    )
+  ).size();
+}
+</code></pre>
+<p><strong>Why is the join safe?</strong> A collection of 100 distinct integers in the range 1–100 contains every integer in that range. Once <code>usable()</code> succeeds, an in-range display key therefore has exactly one registration. Checking the registration count alone would let 99 appear twice while 100 disappeared.</p>
+<p><strong>Why does <code>exists</code> work?</strong> For a given registration, keep the delays of just the READY and REFER displays. If the collection is empty, the predicate is false. Otherwise the smallest delay is at most 2,000 exactly when some delay is at most 2,000. This gives the first-direction timing test without sorting the log. An extra quick display cannot select the same registration a second time. Calculating which message appeared first, or whether it was correct, would require a different query.</p>
+<span class="section-anchor" id="verdict"></span>
+<div class="section-header" data-sec="verdict"><span class="section-num">4</span><h2>Separate the verdicts</h2></div>
+<p>First read <code>tally.eol</code>. The first condition checks how many batches loaded before asking for the first one. Only usable evidence yields a pair of counts.</p>
+<pre><code class="language-eol"><span class="hljs-keyword">import</span> <span class="hljs-string">&quot;checks.eol&quot;</span>;
+
+<span class="hljs-keyword">if</span> (<span class="hljs-type">Batch</span>.all.size() = <span class="hljs-number">1</span> <span class="hljs-keyword">and</span> <span class="hljs-type">Batch</span>.all.first().usable()) {
+  <span class="hljs-keyword">var</span> n = <span class="hljs-type">Batch</span>.all.first().timely();
+  (<span class="hljs-string">&quot;attempts=100 timely=&quot;</span> + n).println();
+  <span class="hljs-keyword">if</span> (n &gt;= <span class="hljs-number">95</span>) { <span class="hljs-string">&quot;PASS&quot;</span>.println(); }
+  <span class="hljs-keyword">else</span> { <span class="hljs-string">&quot;FAIL&quot;</span>.println(); }
+} <span class="hljs-keyword">else</span> {
+  <span class="hljs-string">&quot;INCONCLUSIVE&quot;</span>.println();
+}
+</code></pre>
+<p>Next read <code>rules.evl</code>. The global constraint also catches an empty set of batches, where a rule inside <code>context Batch</code> alone would have no instance to check. After the batch count check, <code>OnTime</code> depends on <code>Usable</code>. The guard skips the timing test when we cannot trust the inputs.</p>
+<pre><code class="language-evl"><span class="hljs-keyword">import</span> <span class="hljs-string">&quot;checks.eol&quot;</span>;
+
+<span class="hljs-keyword">constraint</span> <span class="hljs-type">OneBatch</span> {
+  <span class="hljs-keyword">check</span>: <span class="hljs-type">Batch</span>.all.size() = <span class="hljs-number">1</span>
+  <span class="hljs-keyword">message</span>: <span class="hljs-string">&quot;Expected one batch.&quot;</span>
+}
+
+<span class="hljs-keyword">context</span> <span class="hljs-type">Batch</span> {
+  <span class="hljs-keyword">constraint</span> <span class="hljs-type">Usable</span> {
+    <span class="hljs-keyword">guard</span>: <span class="hljs-type">Batch</span>.all.size() = <span class="hljs-number">1</span>
+    <span class="hljs-keyword">check</span>: <span class="hljs-keyword">self</span>.usable()
+    <span class="hljs-keyword">message</span>: <span class="hljs-string">&quot;Check build, log coverage, IDs and display fields.&quot;</span>
+  }
+
+  <span class="hljs-keyword">constraint</span> <span class="hljs-type">OnTime</span> {
+    <span class="hljs-keyword">guard</span>: <span class="hljs-type">Batch</span>.all.size() = <span class="hljs-number">1</span> <span class="hljs-keyword">and</span> <span class="hljs-keyword">self</span>.satisfies(<span class="hljs-string">&quot;Usable&quot;</span>)
+    <span class="hljs-keyword">check</span>: <span class="hljs-keyword">self</span>.timely() &gt;= <span class="hljs-number">95</span>
+    <span class="hljs-keyword">message</span>: <span class="hljs-string">&quot;Only &quot;</span> + <span class="hljs-keyword">self</span>.timely() + <span class="hljs-string">&quot; of 100 were timely.&quot;</span>
+  }
+}
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Meaning for the review</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All constraints satisfied</td>
+<td>This usable batch meets R-TIME.</td>
+</tr>
+<tr>
+<td><code>Error [OnTime]</code></td>
+<td>The batch was usable and fewer than 95 were timely.</td>
+</tr>
+<tr>
+<td><code>Error [Usable]</code> or <code>Error [OneBatch]</code></td>
+<td>Withhold the timing verdict and investigate the evidence.</td>
+</tr>
+</tbody>
+</table></div>
+<p>These rules assume a successful, warning-free import and a trusted measurement process. An incorrect <code>completeLog=&quot;true&quot;</code> can fool both programs. Compare the recording interval with an independent registration record and inspect import diagnostics before using the result. The two programs share operations, so agreement alone cannot catch a mistake in <code>timely()</code>. The hand calculation above gives us an independent check.</p>
+<span class="section-anchor" id="experiment"></span>
+<div class="section-header" data-sec="experiment"><span class="section-num">5</span><h2>Try a counterexample</h2></div>
+<p>Choose <strong>2,001 ms</strong>, then repeat a direction for attempt 1. Predict the two reports first. Each selection displays the outputs captured from Eclipse Epsilon 2.8.0 on that particular file when the site was built. The browser switches between 32 recorded runs of each program.</p>
+<div class="trace-lab" id="trace">
+<div class="trace-choices" hidden>
+<label>First REFER for 95<select id="time"><option value="2000">2000 ms</option><option value="1999">1999 ms</option><option value="2001">2001 ms</option><option value="missing">Absent</option></select></label>
+<label>One more change<select id="variant"><option value="base">No other change</option><option value="repeat">Repeat a direction for 1</option><option value="duplicate">Register 99 twice, omit 100</option><option value="orphan">Add a display for 101</option><option value="blank">Omit the delay for 96</option><option value="invalid">Delay of −1 ms for 96</option><option value="build">Use build A</option><option value="gap">Mark the log incomplete</option></select></label>
+</div>
+<noscript>The baseline at 2,000 ms is shown. Download and run the other cases locally.</noscript>
+<div id="reports" aria-live="polite" aria-atomic="true"><div id="result-2000-base"><p><code>models/2000-base.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>attempts=100 timely=95
+PASS</pre></div><strong>rules.evl</strong><div class="output"><pre>All constraints are satisfied.</pre></div><p>The limit is inclusive. Attempt 95 supplies the last required success.</p></div><div id="result-2000-repeat" hidden><p><code>models/2000-repeat.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>attempts=100 timely=95
+PASS</pre></div><strong>rules.evl</strong><div class="output"><pre>All constraints are satisfied.</pre></div><p>The limit is inclusive. Attempt 95 supplies the last required success. Attempt 1 still counts once.</p></div><div id="result-2000-duplicate" hidden><p><code>models/2000-duplicate.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>There are 100 rows but only 99 distinct registrations. Reconcile the register before counting.</p></div><div id="result-2000-orphan" hidden><p><code>models/2000-orphan.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>No one registered as 101. Check the join key and batch for this display.</p></div><div id="result-2000-blank" hidden><p><code>models/2000-blank.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>Attempt 96 has a display with no time. A missing timestamp cannot be counted as zero.</p></div><div id="result-2000-invalid" hidden><p><code>models/2000-invalid.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>The display for 96 appears to precede registration. Check clock alignment and pairing.</p></div><div id="result-2000-build" hidden><p><code>models/2000-build.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>This review concerns B. Even a perfect result for A would leave the question about B open.</p></div><div id="result-2000-gap" hidden><p><code>models/2000-gap.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>We cannot tell whether a silent attempt had no direction or the recorder missed it.</p></div><div id="result-1999-base" hidden><p><code>models/1999-base.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>attempts=100 timely=95
+PASS</pre></div><strong>rules.evl</strong><div class="output"><pre>All constraints are satisfied.</pre></div><p>Attempt 95 qualifies with one millisecond to spare.</p></div><div id="result-1999-repeat" hidden><p><code>models/1999-repeat.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>attempts=100 timely=95
+PASS</pre></div><strong>rules.evl</strong><div class="output"><pre>All constraints are satisfied.</pre></div><p>Attempt 95 qualifies with one millisecond to spare. Attempt 1 still counts once.</p></div><div id="result-1999-duplicate" hidden><p><code>models/1999-duplicate.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>There are 100 rows but only 99 distinct registrations. Reconcile the register before counting.</p></div><div id="result-1999-orphan" hidden><p><code>models/1999-orphan.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>No one registered as 101. Check the join key and batch for this display.</p></div><div id="result-1999-blank" hidden><p><code>models/1999-blank.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>Attempt 96 has a display with no time. A missing timestamp cannot be counted as zero.</p></div><div id="result-1999-invalid" hidden><p><code>models/1999-invalid.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>The display for 96 appears to precede registration. Check clock alignment and pairing.</p></div><div id="result-1999-build" hidden><p><code>models/1999-build.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>This review concerns B. Even a perfect result for A would leave the question about B open.</p></div><div id="result-1999-gap" hidden><p><code>models/1999-gap.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>We cannot tell whether a silent attempt had no direction or the recorder missed it.</p></div><div id="result-2001-base" hidden><p><code>models/2001-base.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>attempts=100 timely=94
+FAIL</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [OnTime]: Only 94 of 100 were timely.</pre></div><p>Attempt 95 misses the deadline by one millisecond. WAIT cannot rescue it.</p></div><div id="result-2001-repeat" hidden><p><code>models/2001-repeat.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>attempts=100 timely=94
+FAIL</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [OnTime]: Only 94 of 100 were timely.</pre></div><p>Attempt 95 misses the deadline by one millisecond. WAIT cannot rescue it. Attempt 1 still counts once.</p></div><div id="result-2001-duplicate" hidden><p><code>models/2001-duplicate.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>There are 100 rows but only 99 distinct registrations. Reconcile the register before counting.</p></div><div id="result-2001-orphan" hidden><p><code>models/2001-orphan.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>No one registered as 101. Check the join key and batch for this display.</p></div><div id="result-2001-blank" hidden><p><code>models/2001-blank.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>Attempt 96 has a display with no time. A missing timestamp cannot be counted as zero.</p></div><div id="result-2001-invalid" hidden><p><code>models/2001-invalid.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>The display for 96 appears to precede registration. Check clock alignment and pairing.</p></div><div id="result-2001-build" hidden><p><code>models/2001-build.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>This review concerns B. Even a perfect result for A would leave the question about B open.</p></div><div id="result-2001-gap" hidden><p><code>models/2001-gap.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>We cannot tell whether a silent attempt had no direction or the recorder missed it.</p></div><div id="result-missing-base" hidden><p><code>models/missing-base.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>attempts=100 timely=94
+FAIL</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [OnTime]: Only 94 of 100 were timely.</pre></div><p>The log is complete. Attempt 95 has only WAIT, so it counts as late.</p></div><div id="result-missing-repeat" hidden><p><code>models/missing-repeat.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>attempts=100 timely=94
+FAIL</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [OnTime]: Only 94 of 100 were timely.</pre></div><p>The log is complete. Attempt 95 has only WAIT, so it counts as late. Attempt 1 still counts once.</p></div><div id="result-missing-duplicate" hidden><p><code>models/missing-duplicate.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>There are 100 rows but only 99 distinct registrations. Reconcile the register before counting.</p></div><div id="result-missing-orphan" hidden><p><code>models/missing-orphan.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>No one registered as 101. Check the join key and batch for this display.</p></div><div id="result-missing-blank" hidden><p><code>models/missing-blank.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>Attempt 96 has a display with no time. A missing timestamp cannot be counted as zero.</p></div><div id="result-missing-invalid" hidden><p><code>models/missing-invalid.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>The display for 96 appears to precede registration. Check clock alignment and pairing.</p></div><div id="result-missing-build" hidden><p><code>models/missing-build.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>This review concerns B. Even a perfect result for A would leave the question about B open.</p></div><div id="result-missing-gap" hidden><p><code>models/missing-gap.flexmi</code></p><strong>tally.eol</strong><div class="output"><pre>INCONCLUSIVE</pre></div><strong>rules.evl</strong><div class="output"><pre>Error [Usable]: Check build, log coverage, IDs and display fields.</pre></div><p>We cannot tell whether a silent attempt had no direction or the recorder missed it.</p></div></div>
+</div>
+<p>At 2,001 ms, 94 attempts qualify. The repeat gives <strong>95 quick directions for 94 attempts</strong>. A query that counts display rows would pass the batch incorrectly. Change the delay back to 2,000 ms, then mark the log incomplete. Even with 95 apparent successes, the evidence fails our coverage rule. Repair the evidence before issuing a verdict.</p>
+<span class="section-anchor" id="run"></span>
+<div class="section-header" data-sec="run"><span class="section-num">6</span><h2>Reproduce and extend</h2></div>
+<p><a href="downloads/locker.zip">Download the project</a>, extract it and open a terminal in the directory containing <code>HOWTO.txt</code>. This optional step needs JDK 17 or later and Maven 3.9. The first build downloads dependencies. Run each command on one line.</p>
+<pre><code class="language-bash">mvn -q -f runner/pom.xml package
+java -jar runner/target/mde-runner.jar jobs/2000-base-eol.properties jobs/2000-base-evl.properties
+</code></pre>
+<p>Open <code>out/2000-base-eol/output.txt</code> and <code>out/2000-base-evl/output.txt</code>. Each directory also contains <code>status.txt</code>. The word <code>ok</code> means the runner completed the program. EVL can still report a violation. If you see a load warning or an execution error, resolve it before interpreting any count.</p>
+<p>Replace <code>2000-base</code> in both job names with <code>2001-repeat</code>. The properties files point to the matching model and separate output directories. To try your own case, edit that Flexmi file and rerun the Java command. Save your earlier reports first if you want to compare them.</p>
+<div class="exercise" id="e1"><div class="exercise-head"><span class="exercise-n">Exercise 1</span><span class="stars" title="level 1">★<span class="stars-off">★★</span></span><span class="exercise-kind">conceptual</span><span class="exercise-time">3 min</span></div>
+<p>Someone divides the 95 timely attempts in the baseline by the 97 attempts that received a direction. What question does that answer, and why is it risky?</p>
+</div>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>It estimates the timely fraction <strong>among attempts that got a direction</strong>, about 97.94%. The agreed denominator includes attempts 98–100. Omitting silent attempts makes performance look better. With just 94 timely and the same 97 responses, the conditional figure would still be about 96.91%, even though R-TIME fails.</p>
+</div></details>
+<div class="exercise" id="e2"><div class="exercise-head"><span class="exercise-n">Exercise 2</span><span class="stars" title="level 2">★★<span class="stars-off">★</span></span><span class="exercise-kind">coding</span><span class="exercise-time">5 min</span></div>
+<p>Start with <code>2001-repeat</code>. Append a readable REFER for 96 at 1,900 ms just before <code>&lt;/batch&gt;</code>. Its READY at 2,200 ms now appears earlier in the file. Predict the new counts and explain why.</p>
+</div>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Add the following element.</p>
+<pre><code class="language-flexmi">&lt;<span class="hljs-name">display</span> <span class="hljs-attr">attempt</span>=<span class="hljs-string">&quot;96&quot;</span> <span class="hljs-attr">kind</span>=<span class="hljs-string">&quot;REFER&quot;</span> <span class="hljs-attr">delayMs</span>=<span class="hljs-string">&quot;1900&quot;</span>/&gt;
+</code></pre>
+<p>Attempt 96 now has a qualifying direction. The order of entries is irrelevant to <code>exists</code>. The 94 earlier successes plus 96 give 95 of 100. Evaluate the correctness of the two directions separately.</p>
+</div></details>
+<div class="exercise" id="e3"><div class="exercise-head"><span class="exercise-n">Exercise 3</span><span class="stars" title="level 3">★★★<span class="stars-off"></span></span><span class="exercise-kind">mini-project</span><span class="exercise-time">6 min</span></div>
+<p>An importer receives registration numbers 101–200 instead of 1–100. How would you generalise the check while still rejecting an orphan? Give one test that would catch a partial change.</p>
+</div>
+<details class="solution"><summary>Show solution</summary><div class="details-body">
+<p>Keep both cardinality checks. Replace the range check for registrations with the agreed identifier policy, for example positive integers. Remove the old display range test in <code>wellFormed()</code> and check <code>ids.includes(d.attempt)</code> for each display inside <code>usable()</code>. Shift every registration and display key by 100 and expect the original verdict. Then change just one display key to 1. It is positive but has no parent registration, so the verdict must be inconclusive.</p>
+</div></details>
+<span class="section-anchor" id="quiz"></span>
+<div class="section-header" data-sec="quiz"><span class="section-num">7</span><h2>Check your reasoning</h2></div>
+<div class="quiz" data-n="3">
+<div class="quiz-q" data-answer="1"><div class="quiz-stem"><span class="quiz-n">1</span><div>A complete log contains only WAIT for attempt 95. How does it contribute?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">Remove it from both counts.</button></li><li><button type="button" class="quiz-opt" data-i="1">Count one attempt and zero timely directions for that attempt.</button></li><li><button type="button" class="quiz-opt" data-i="2">Count it as timely if WAIT appeared before the deadline.</button></li></ol><div class="quiz-expl" hidden>WAIT cannot complete the task. The registration remains in the denominator.</div></div>
+<div class="quiz-q" data-answer="2"><div class="quiz-stem"><span class="quiz-n">2</span><div>The EVL output says Error [Usable]. What follows?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The locker was too slow.</button></li><li><button type="button" class="quiz-opt" data-i="1">OnTime passed.</button></li><li><button type="button" class="quiz-opt" data-i="2">Investigate the evidence before judging timing.</button></li></ol><div class="quiz-expl" hidden>The timing guard prevents an unsupported conclusion.</div></div>
+<div class="quiz-q" data-answer="0"><div class="quiz-stem"><span class="quiz-n">3</span><div>Which observation would be needed for a separate claim that every READY directed the student to the correct kit?</div></div><ol class="quiz-opts" type="A"><li><button type="button" class="quiz-opt" data-i="0">The expected item and the item in the assigned bay at each READY</button></li><li><button type="button" class="quiz-opt" data-i="1">The total number of READY messages</button></li><li><button type="button" class="quiz-opt" data-i="2">An average delay below 2,000 ms</button></li></ol><div class="quiz-expl" hidden>Neither a count nor a delay identifies the item.</div></div>
+<div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button type="button" class="quiz-reset">Try again</button></div></div>
+<p>Return to the <a href="../sysml/SysMLv2_Module9_Verification_EN.html#practice">SysML verification case</a> with the baseline counts and a record of their origin. Keep the build, batch, source file and coverage check together. For a worked example of checking the assigned kit, follow the <a href="../mbse/MBSE_Module12_Future_EN.html#lab">MBSE evidence review</a>.</p>
+</div>
+<nav class="module-nav" aria-label="All modules"><a href="module_05_EN.html">← Module 05</a><a href="module_06_EN.html">Module 06 →</a></nav>
+<footer class="site-footer">Created by Ran Wei · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer></main><script src="../ai/assets/tutorial.js" defer></script><script src="assets/locker.js" defer></script></body></html>

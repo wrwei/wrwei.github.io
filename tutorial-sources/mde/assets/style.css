@@ -30,3 +30,30 @@
 @media(max-width:440px){#topbar{padding:0 .75rem;gap:.45rem}.module-dropdown .dropdown-menu{min-width:260px;max-width:calc(100vw - 20px)}.lang-switch{margin-left:0}.index-grid{grid-template-columns:1fr}.example{padding:.8rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 @media print{.skip-link,.mobile-toc,.playground-btn{display:none!important}details:not([open])>.details-body{display:block!important}.quiz-expl[hidden]{display:block}}
+
+/* Navigation between concepts, examples and the optional locker lab. */
+.example,.exercise,.index-body h2[id]{scroll-margin-top:76px}
+.refreshers,.glance .download-link{display:block;margin-top:.7rem}
+.lab-toc{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;font-weight:600;font-size:.95rem}
+.lab-link{margin:1.5rem 0;padding:1rem 1.25rem;border-left:4px solid var(--blue);background:var(--sky-pale)}
+.lab-link a{font-weight:600}
+#example-list summary{font-size:.95rem}
+#example-list ul{list-style:none;margin:0 1rem .7rem}
+#example-list li{padding:.35rem 0;margin:0}
+#example-list li + li{border-top:1px solid var(--border)}
+#example-list [hidden],.trace-lab [hidden]{display:none}
+#example-list code{font-size:.83rem;margin-right:.5rem;color:var(--slate)}
+#filter{margin-bottom:1.5rem}
+#filter label{display:block;color:var(--slate);margin-bottom:.4rem}
+#matches{display:inline-block;font-size:.9rem;margin-left:.4rem;white-space:nowrap}
+#filter input,.trace-choices select{font:inherit;color:var(--navy);background:white;padding:.5rem .7rem;border:1px solid var(--slate);border-radius:6px;width:min(100%,32rem)}
+.locker #main{margin:0 auto}
+.locker .site-nav .nav-brand{display:block}
+.trace-lab{margin:1.5rem 0;padding:1.25rem;border:1px solid var(--border);border-radius:12px;background:white}
+.trace-choices{display:flex;flex-wrap:wrap;gap:.85rem 1.5rem;margin-bottom:1.1rem}
+.trace-choices label{min-width:0;flex:1 1 15rem;font-weight:600;color:var(--navy)}
+.trace-choices select{width:100%;display:block;margin-top:.3rem;font-weight:400}
+.trace-lab .output{border-radius:8px;margin:.4rem 0 1rem}
+.trace-lab .output pre{padding:.75rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:440px){.trace-lab{padding:.8rem}.trace-choices select{font-size:1rem;padding:.5rem .2rem}}
+@media print{#filter,.trace-choices{display:none}}

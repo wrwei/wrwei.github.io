@@ -6,12 +6,12 @@
     "zh": "模型驱动工程与大语言模型"
   },
   "lead": {
-    "en": "Let a language model draft metamodels and programs, check the drafts with Epsilon, and generate prompts from models.",
-    "zh": "让大语言模型起草元模型和程序，用 Epsilon 检查草稿，并从模型生成提示词。"
+    "en": "Review illustrative drafts with Epsilon and generate prompts from a model without calling an online language model.",
+    "zh": "用 Epsilon 审查示例草稿，从模型生成提示词，过程无需调用在线大语言模型。"
   },
   "prerequisites": {
-    "en": "Modules 1–7 are recommended. Examples run in the Playground unless noted.",
-    "zh": "建议先学习第 1 至 7 模块。除特别说明外，示例均可在 Playground 中运行。"
+    "en": "Bring a working knowledge of Emfatic, EVL checks and EGL templates. All drafts are supplied. No model account or API key is required.",
+    "zh": "需要了解 Emfatic、EVL 检查和 EGL 模板。示例草稿均已提供，无需大语言模型服务账号或 API 密钥。"
   },
   "outcomes": {
     "en": [
@@ -29,14 +29,14 @@
     {
       "minutes": 60,
       "title": {
-        "en": "Draft and review a metamodel",
-        "zh": "起草并审查元模型"
+        "en": "Review metamodel and model drafts",
+        "zh": "审查元模型和模型草稿"
       },
       "activities": [
         {
           "kind": "read",
           "anchor": "s1",
-          "minutes": 30,
+          "minutes": 15,
           "text": {
             "en": "LLMs as drafting assistants",
             "zh": "把大语言模型用作起草助手"
@@ -45,52 +45,43 @@
         {
           "kind": "examples",
           "anchor": "s2",
-          "minutes": 30,
+          "minutes": 25,
           "text": {
             "en": "Review a metamodel draft",
             "zh": "审查元模型草稿"
           }
-        }
-      ]
-    },
-    {
-      "minutes": 60,
-      "title": {
-        "en": "Check model drafts and claims",
-        "zh": "检查模型草稿与断言"
-      },
-      "activities": [
+        },
         {
           "kind": "examples",
           "anchor": "s3",
-          "minutes": 30,
+          "minutes": 20,
           "text": {
             "en": "Check a model draft",
             "zh": "检查模型草稿"
           }
-        },
-        {
-          "kind": "examples",
-          "anchor": "s4",
-          "minutes": 30,
-          "text": {
-            "en": "Validate generated claims",
-            "zh": "验证生成的断言"
-          }
         }
       ]
     },
     {
       "minutes": 60,
       "title": {
-        "en": "Apply and practise",
-        "zh": "应用与练习"
+        "en": "Check claims and generate prompts",
+        "zh": "检查断言并生成提示词"
       },
       "activities": [
         {
           "kind": "examples",
+          "anchor": "s4",
+          "minutes": 25,
+          "text": {
+            "en": "Validate generated claims",
+            "zh": "验证生成的断言"
+          }
+        },
+        {
+          "kind": "examples",
           "anchor": "s5",
-          "minutes": 20,
+          "minutes": 25,
           "text": {
             "en": "Generate prompts from models",
             "zh": "从模型生成提示词"
@@ -104,11 +95,20 @@
             "en": "Use an evidence loop",
             "zh": "建立证据循环"
           }
-        },
+        }
+      ]
+    },
+    {
+      "minutes": 60,
+      "title": {
+        "en": "Practice",
+        "zh": "练习"
+      },
+      "activities": [
         {
           "kind": "exercises",
           "anchor": "exercises",
-          "minutes": 20,
+          "minutes": 45,
           "text": {
             "en": "Six exercises",
             "zh": "六道练习"
@@ -117,7 +117,7 @@
         {
           "kind": "quiz",
           "anchor": "quiz",
-          "minutes": 10,
+          "minutes": 15,
           "text": {
             "en": "Self-check quiz",
             "zh": "自测"

@@ -1,0 +1,19 @@
+@namespace(uri="locker", prefix="locker")
+package locker;
+
+class Batch {
+  attr String[1] build;
+  attr boolean completeLog;
+  val Registration[*] registrations;
+  val Display[*] displays;
+}
+
+class Registration {
+  attr int number;
+}
+
+class Display {
+  attr int attempt;
+  attr String[1] kind;
+  attr String[1] delayMs;
+}

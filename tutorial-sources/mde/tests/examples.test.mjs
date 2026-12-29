@@ -46,7 +46,7 @@ test('a run is compared with its declaration', () => {
   const failing = {...valid, expect: 'error', expectContains: 'Parse error'};
   assert.deepEqual(problemsWithOutput(failing, {status: 'error', output: 'Parse error in q.eol line 1: x\n'}), []);
   assert.match(problemsWithOutput(failing, {status: 'error', output: 'Other\n'}).join(), /does not contain/);
-  assert.match(problemsWithOutput(valid, {status: 'ok', output: 'Model warning (line 3): x\n'}).join(), /does not conform/);
+  assert.match(problemsWithOutput(valid, {status: 'ok', output: 'Model warning (line 3): x\n'}).join(), /produced a warning/);
   assert.deepEqual(problemsWithOutput({...valid, allowWarnings: true}, {status: 'ok', output: 'Model warning (line 3): x\n'}), []);
   assert.match(problemsWithOutput(valid, {status: 'ok', output: 'at /Users/me/x\n'}).join(), /file-system path/);
   assert.match(problemsWithOutput(valid, {status: 'ok', output: 'DynamicEObjectImpl@72c927f1\n'}).join(), /object identity/);

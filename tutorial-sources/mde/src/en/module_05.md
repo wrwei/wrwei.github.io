@@ -1,70 +1,72 @@
 ## Why validation needs rules {#s1}
 
-A metamodel says that a connector has an output-port source and an input-port target. It cannot, by that structure alone, decide whether the two ports belong to different components or carry compatible signals. Module 4 could *query* those facts; this module states which ones a valid architecture must satisfy. Epsilon's **EVL** (Epsilon Validation Language) evaluates rules over model elements and reports violations.
+The alarm metamodel declares `source` as an `OutPort` reference and `target` as an `InPort` reference. Each has multiplicity `0..1` here. The declarations allow a missing endpoint and say nothing about whether the ports belong to different components or carry compatible signals. Module 4 showed how to query a model. Now we can turn design decisions into **well-formedness rules** with EVL, the Epsilon Validation Language.
 
-EVL uses EOL expressions inside `check`, `guard` and `message` blocks. A `context Connector` applies its rules to each connector. A **constraint** reports an error when its check is false; a **critique** reports a warning for a less serious issue. The examples deliberately include both valid and invalid models. The captured output below each one is the local runner's readable report. In the Playground, the console stays empty for EVL and the findings appear as notes on the validated model diagram.
+In `context Connector`, `self` denotes the connector under review. EVL uses EOL expressions for the optional `guard`, the `check` and the failure `message`. When an applicable check is false, a **constraint** reports an error and a **critique** reports an advisory warning. Compare the local runner's text under each example with the notes on the validated model diagram in the Playground. These EVL programs print nothing to the Playground console.
 
 ## Constraints and critiques {#s2}
 
-This alarm has a wiring mistake: one connector runs from `AndGate.sound` back to `AndGate.armed`. The `NoSelfLoop` constraint compares the containing components of its source and target. The `Connected` critique asks whether any connector targets each input.
+One wire in this alarm runs from `AndGate.sound` back to `AndGate.armed`. The `NoSelfLoop` constraint compares the components that own the two ports. For each input, the `Connected` critique asks whether any connector targets it.
 
 {{EXAMPLE:m05-basic}}
 
-The error identifies the self-loop. The warnings name inputs without a connector. `OrGate.door` and `OrGate.window` are meant to receive signals from outside this model, so those two warnings are false positives for our intended architecture. The failed self-loop also leaves `Siren.sound` without a connection. A good validation set needs domain distinctions, not just more checks.
+The self-loop produces one error. Why are there three warnings? `OrGate.door` and `OrGate.window` are external inputs that need no internal wire. `Siren.sound` should have received the second wire and is genuinely disconnected. Although `AndGate.armed` is external too, it receives the misdirected wire, so the unguarded `Connected` check succeeds for it. This check asks only whether a wire arrives.
 
-Rules should produce useful messages. `self.source.eContainer().name` names the component of a connector's source port. A bare message such as “invalid connector” would be harder to act on. Use a **critique** when a finding deserves review but does not necessarily invalidate the model, and a **constraint** when a violation makes the model unacceptable for the intended task.
+Write messages that help someone locate the fault. For example, `self.source.eContainer().name` identifies the source component. In a larger model, include both port names too, so a reviewer can distinguish multiple wires on the same component.
 
 ## Guards and messages {#s3}
 
-The metamodel in these examples gives `InPort` an `external` Boolean. A guard can then limit a rule to internal inputs. `guard: not self.external` skips the `Connected` critique for `door`, `window` and `armed`, while still checking the internal `open` and `sound` inputs.
+In this module `InPort` has a new Boolean attribute, `external`. The alarm explicitly marks `door`, `window` and `armed` as external. For `AndGate.open` and `Siren.sound` the flag defaults to false. The **guard** `guard: not self.external` makes the critique apply only to these internal inputs.
 
 {{EXAMPLE:m05-guards}}
 
-The correctly wired alarm satisfies all checks. A guard answers **when to check**; a `check` answers **what must hold** for an applicable element. You can put a guard on one rule or on a whole context. Do not hide an actual error by writing a guard that is too broad. Exercise 4 asks you to compare the guarded and unguarded versions.
+Two things changed. The second wire now reaches `Siren.sound`, and the critique has a guard. To separate their effects, keep the original wiring and add only the guard. The two warnings about external inputs disappear, but the self-loop error and the warning about `Siren.sound` remain. Rewiring alone would leave warnings for all three external inputs.
 
-A different rule checks signal compatibility. The next model makes `Siren.sound` analog while the output feeding it is digital. Both ports are legal instances of the metamodel, and the connector is structurally well-typed; the domain rule still rejects the pairing.
+A guard decides **when to check**. The `check` decides **what must hold**. A false guard skips the check for that element. A guard that excludes too many elements can hide a fault. The [EVL reference](https://eclipse.dev/epsilon/doc/evl/) explains guards on individual rules and entire contexts.
+
+The next model sets `Siren.sound` to analog while the output feeding it is digital. The connector still points from an output to an input, as the metamodel specifies. A separate rule rejects the mismatch in signal types.
 
 {{EXAMPLE:m05-types}}
 
-This is why validation is separate from basic loading. The model can be represented and queried, but a downstream generator should refuse to assume the connection is meaningful until the rule passes.
+`CompatibleTypes` compares the values the model supplies. In this metamodel `DIGITAL` is the first enumeration literal and the default. Removing the `type` attribute from the analog input makes this comparison pass in the local runner, but would lose evidence of the intended signal. Correct the value explicitly after checking the design.
 
 ## Dependencies and fixes {#s4}
 
-Sometimes one rule is meaningful only after another passes. In this draft model, one component has a two-letter name and another has no name. `HasName` checks the prerequisite; `LongEnough` checks length only if `self.satisfies("HasName")`. The prerequisite is marked `@lazy`, so it runs when requested by the dependent rule.
+Sometimes one rule is meaningful only after another passes. In this draft, one component is named `AB` and the other has `name=""`. The `LongEnough` guard calls `self.satisfies("HasName")`. EVL checks the `@lazy` prerequisite on demand and can reuse its result for the same element during validation.
 
 {{EXAMPLE:m05-dependencies}}
 
-The output contains one message for the short name and one for the missing name. It does not try to calculate the length of a missing name. Dependencies make the report focused and avoid errors inside checks. The [EVL reference](https://eclipse.dev/epsilon/doc/evl/) also describes `satisfiesAll` and `satisfiesOne` for several prerequisites.
+`AB` passes `HasName` but fails the minimum length of three. The empty string fails `HasName`, so `LongEnough` is skipped for that component. The empty string has length zero, but a second complaint about length would obscure the missing name. Three spaces would pass both rules. A policy against whitespace-only names needs an additional check. See the [EVL dependency rules](https://eclipse.dev/epsilon/doc/evl/) for `satisfiesAll` and `satisfiesOne`.
 
-EVL rules may offer a **fix** with a title and EOL `do` block. The next critique spots a lowercase `siren` and offers a specific rename. The local runner reports the critique but does not apply the fix. In an Eclipse validation workflow, a user can select a proposed fix; the Playground's validated diagram shows the finding but does not provide that interactive Eclipse fix workflow.
+An EVL **fix** has a title and an EOL `do` block. The next critique spots a lowercase `siren` and offers a rename. The local runner reports the critique without applying the fix. In Eclipse a user can select a proposed fix. The Playground displays the finding on the validated model diagram, without the interactive Eclipse repair step.
 
 {{EXAMPLE:m05-fix}}
 
-A fix is executable code, so its author must ensure that it really repairs the problem. This one is intentionally specific to the `siren` exercise; it would be a poor general fix for every lowercase component. Do not assume that merely declaring a fix changes the model during validation.
+The pattern `[A-Z].*` checks for an initial ASCII capital in these single-line names. The fix assigns the constant `Siren` to any component for which it is chosen. It suits this one-element draft. In a larger model it could erase a different name or create a duplicate. Restrict the fix to the intended case and validate again after applying it.
 
 ## Run and inspect EVL {#s5}
 
-For each example, first read the Flexmi model to predict which elements should fail. Then run it in the Playground and switch to the validated model diagram. Compare its notes with the captured text under the lesson example. The two surfaces present the same kind of result differently: the local runner prints `Error [RuleName]` and `Warning [RuleName]`; the Playground attaches findings to affected model elements.
+For each example, first inspect the Flexmi model and predict which elements should fail. Compare the local runner's `Error [RuleName]` and `Warning [RuleName]` entries with the diagram notes in the Playground. Distinguish an EVL finding from a failure to load or execute the program. In the local runner, a completed run can report violations.
 
-If a model-loading warning appears in the captured output, investigate it before interpreting EVL results. A reference that never resolved may make an EVL expression fail for the wrong reason. This module's validation examples have resolved references; the deliberate failures are domain-rule violations, apart from the name-only draft model, which has no connectors.
+Resolve any model-loading warnings first. The wiring examples assume the endpoints exist and their ports have owners. In a broader rule set, first require `self.source.isDefined() and self.target.isDefined()` on each connector. Make checks that navigate those endpoints depend on that rule so that a missing port is reported in its own right.
 
 ## Design a validation set {#s6}
 
-Write rules around decisions the project must make. For this architecture, a practical first set might require distinct components at connector ends, compatible signal types, and an incoming connection for every *internal* input. Give each rule a stable name and an actionable message. Mark advisory rules as critiques. Use guards to define applicability and dependencies when one check needs another to pass.
+Decide what should prevent generation. For this alarm, a project might require distinct components at connector ends, matching signal types and an incoming connection for every internal input. If the last condition is mandatory, promote the guarded critique to a constraint. To require **exactly one** incoming connector, replace `exists` with `one` and update the message to cover both missing and multiple connections. Forbidding internal wires to external inputs takes a separate rule.
 
-A passing EVL run is evidence for the rules you wrote, not proof of every possible property. A rule set can be incomplete. Review example models that should pass and models that should fail, including boundary cases such as external inputs and empty names. Module 6 will generate artefacts from models; validation should run before generation when the output depends on these assumptions.
+Test models that should pass and ones that should fail. Include external inputs, empty names and duplicate incoming wires. Before using the generators in Module 6, check that the validation rules match the metamodel you use. In particular, the original alarm metamodel has no `external` flag.
 
 ## Exercises {#exercises}
 
 ::: exercise #e1 level=1 kind=conceptual minutes=3
-**Constraint or critique?** Classify a self-loop connector and an input intended to be external but lacking an internal connector. Explain your severity choices.
+**Choose a severity.** A connector loops back to its own component. A separate input has no incoming wire and is explicitly marked as external. For each case, should you report an error, issue a warning or skip the check? Explain.
 :::
 
 ::: solution
-A self-loop violates the intended wiring rule and is a constraint error. An input without an internal connector may be external, so a warning or guarded critique is more suitable until the model states whether it is external.
+Under this alarm's wiring policy, report the loop as a constraint error. Skip the incoming-wire check for a known external input. If external status were unknown, a critique could flag the case for review.
 :::
 
-::: exercise #e2 level=1 kind=conceptual minutes=3
+::: exercise #e2 level=1 kind=conceptual minutes=2
 **Guard or check?** In `guard: not self.external` and `check: Connector.all.exists(c | c.target = self)`, which expression decides applicability, and which decides success?
 :::
 
@@ -77,15 +79,15 @@ The guard decides whether to evaluate the rule for this input. If the guard pass
 :::
 
 ::: solution
-A missing name has no useful length to test. The dependency reports that `AB` is shorter than three characters and that another component has no name, without a misleading length result for the unnamed component.
+`AB` passes the prerequisite and fails the three-character minimum. The other component has an empty name and fails `HasName`. The dependency avoids giving it a second, less useful length error.
 :::
 
 ::: exercise #e4 level=1 kind=coding minutes=4
-**Ignore external inputs.** Start with the `Connected` critique from the bad-wiring example. Add a guard so external inputs are skipped, and use the correctly wired alarm. What does EVL report?
+**Ignore external inputs.** Add a guard to `Connected` in the bad-wiring example. Then redirect the second connector to `Alarm.Siren.sound`. What does EVL report after each change?
 :::
 
 ::: solution
-The guarded check applies only to internal inputs, which are connected in this model:
+With the guard alone, `NoSelfLoop` still fails and `Connected` still warns about `Siren.sound`. After the wiring change, both internal inputs are connected and neither connector loops back. There are no findings.
 
 {{EXAMPLE:m05-e4-solution}}
 :::
@@ -95,7 +97,7 @@ The guarded check applies only to internal inputs, which are connected in this m
 :::
 
 ::: solution
-Both ends of each connector now have the same signal type, so the constraint passes:
+Both ends of each connector now have the same signal type, so the constraint passes.
 
 {{EXAMPLE:m05-e5-solution}}
 :::
@@ -105,7 +107,7 @@ Both ends of each connector now have the same signal type, so the constraint pas
 :::
 
 ::: solution
-The fix's `do` block assigns `Siren`. Declaring it does not run it during validation; the reference model below applies the change explicitly and passes:
+The fix's `do` block assigns `Siren`. Declaring a fix leaves the original name unchanged. The example below uses the edited Flexmi text, so this check passes.
 
 {{EXAMPLE:m05-e6-solution}}
 :::
@@ -125,7 +127,7 @@ The fix's `do` block assigns `Siren`. Declaring it does not run it during valida
 - [ ] A warning only
 - [ ] A new model element
 - [ ] A generated file
-> Constraints represent violations severe enough to report as errors.
+> The local runner reports a failed constraint as an error and a failed critique as a warning.
 
 ? What is a critique for?
 - [ ] Replacing all constraints
@@ -150,7 +152,7 @@ The fix's `do` block assigns `Siren`. Declaring it does not run it during valida
 
 ? Does declaring an EVL `fix` automatically change the model during the local build?
 - [ ] Yes, on every run.
-- [x] No; the runner reports findings without applying fixes.
+- [x] No. The runner reports findings without applying fixes.
 - [ ] Yes, but only for critiques.
 - [ ] It deletes the model.
 > A fix is an offered action in an interactive workflow, not part of ordinary checking.
@@ -160,7 +162,7 @@ The fix's `do` block assigns `Siren`. Declaring it does not run it during valida
 - [x] As notes on the validated model diagram
 - [ ] In the Git commit message
 - [ ] Only in the generated zip
-> The local captured output prints them; the Playground displays diagram notes.
+> The local runner prints a report. The Playground displays diagram notes.
 ```
 
 ## Further reading {#reading}

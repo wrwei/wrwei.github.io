@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {buildLocker} from './tools/locker.mjs';
 import {ensureRunner, runJobs} from './tools/runner.mjs';
 import {loadExamples, toJob, sanitize, problemsWithOutput} from './tools/examples.mjs';
 import {writeBundle, writeZip, zipEntries} from './tools/bundle.mjs';
@@ -54,8 +55,12 @@ export function build({root = HERE, dest = path.resolve(HERE, '../../docs/tutori
     if (meta.contract) checkContract(records.en, meta.contract, own, m.number);
     writeZip(path.join(dest, 'downloads', `module_${pad(m.number)}.zip`), zipEntries(own));
   }
-  for (const lang of ['en', 'zh']) fs.writeFileSync(path.join(dest, overviewFile(lang)), renderOverview({series, published, lang}));
+  for (const lang of ['en', 'zh']) fs.writeFileSync(path.join(dest, overviewFile(lang)), renderOverview({series, published, lang, examples}));
   writeBundle(dest, modules.map(m => ({...m, examples: examples.filter(e => e.module === m.number)})));
+  if (published.includes(5) && published.includes(6)) {
+    const samples = buildLocker({root, dest, jar: ensureRunner(runnerDir)});
+    console.log(`Checked ${samples} locker traces with EOL and EVL.`);
+  }
   return {published, examples: examples.length};
 }
 
