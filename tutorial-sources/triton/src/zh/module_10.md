@@ -7,29 +7,29 @@ lead: 把 Triton kernel 变成 PyTorch 能理解的算子：torch.compile 能不
 goals:
   - 用 `torch.library.custom_op`、`register_fake` 和 `register_autograd` 注册一个 kernel，并把它的反向启动作为第二个算子，使 `torch.compile` 在 `fullgraph=True` 下把它捕获进一张没有中断的图，而模块 5 中包住同一次启动的普通 `autograd.Function` 在这里会在 Dynamo 内部失败；并知道在 GPU 上什么时候 `triton_op` 加 `wrap_triton` 是更好的选择，以及那时 Inductor 看到什么
   - 编写在形状、数据类型、步长和设备上都与真实实现一致、使用符号化大小的 fake 实现，并用 `torch.library.opcheck` 测试它；它能抓住声明为 float16 而不是 float32 的 1/rms 缓冲区、步长跟随转置输入的输出，以及 schema 没有声明的修改
-  - 算清楚边界的代价：Inductor 看不到内部的算子使它无法把残差加法融合进归一化，124M 模型中跟在加法之后的 24 个归一化每个多搬运 0.202 GB，在 H100 上每个微批量多花 1.44 ms；把带步长的输入变成连续的，会使 bf16 下 RMSNorm 的前向流量翻倍，从 0.202 GB 增加到 0.403 GB；大小变化默认要付出一次重新编译，`dynamic=False` 时每种大小一次，`dynamic=True` 时一次也不用
+  - 估算本例中算子边界的代价：Inductor 看不到内部的算子使它无法把残差加法融合进归一化，124M 模型中跟在加法之后的 24 个归一化每个多搬运 0.202 GB，在 H100 上每个微批量多花 1.44 ms；把带步长的输入变成连续的，会使 bf16 下 RMSNorm 的前向流量接近翻倍，从 0.202 GB 增加到 0.403 GB；本例的四种行数默认需要两张图，`dynamic=False` 时需要四张，`dynamic=True` 时只需一张
 ---
 
-到目前为止，本系列的每个 kernel 都是直接从 Python 启动（launch）的。训练代码很少这样运行。预训练实战的综合项目（capstone）用 `torch.compile` 编译它的模型和损失，[它的模块 3](../pretrain/module_03_ZH.html#kernels) 讲解完成这件事的三个阶段：Dynamo 在 Python 字节码运行时读取它，把张量运算记录在一张图中；AOTAutograd 把反向传播和前向传播一起追踪；Inductor 生成融合 kernel，在 GPU 上用 Triton 写成。放进这样一个模型的 kernel 会遇到 Dynamo，而 Dynamo 必须理解它追踪的每一行代码；在 Dynamo 之下，一切都在不带数据的张量上运行。本课把库中的 RMSNorm 变成 PyTorch 能理解的算子：用 `torch.library.custom_op` 注册，用 fake 实现（fake implementation）为追踪描述它，通过 `register_autograd` 求导，用 `torch.library.opcheck` 测试，并为没有 GPU 的机器提供一个 PyTorch 后备实现。然后处理跨越边界的东西：步长（stride）、数据类型、设备，以及每次调用都可能变的大小。一切都在本机的 CPU 上检验，kernel 在 Triton 的解释器（interpreter）中运行，`torch.compile` 既用它的 `aot_eager` 后端，也用 Inductor 的 C++ 后端。Inductor 在 GPU 上怎样通过 `torch.library.triton_op` 处理 Triton kernel，则以 GPU 代码的形式给出，并从 PyTorch 2.16 的源代码中读出；本系列固定使用 PyTorch 2.16 和 Triton 3.9.0，这两个版本在这里都很要紧。
+到目前为止，本系列的每个 kernel 都是直接从 Python 启动（launch）的。训练代码很少这样运行。预训练实战的综合项目（capstone）用 `torch.compile` 编译它的模型和损失，[它的模块 3](../pretrain/module_03_ZH.html#kernels) 讲解完成这件事的三个阶段：Dynamo 在 Python 字节码运行时读取它，把张量运算记录在一张图中；AOTAutograd 把反向传播和前向传播一起追踪；Inductor 生成融合 kernel，在 GPU 上用 Triton 写成。放进这样一个模型的 kernel 会遇到 Dynamo，而 Dynamo 必须理解它追踪的每一行代码；后续追踪阶段要在不读取张量数据的情况下推断其属性。本课把库中的 RMSNorm 变成 PyTorch 能理解的算子：用 `torch.library.custom_op` 注册，用 fake 实现（fake implementation）为追踪描述它，通过 `register_autograd` 求导，用 `torch.library.opcheck` 测试，并为没有 GPU 的机器提供一个 PyTorch 后备实现。然后处理跨越边界的东西：步长（stride）、数据类型、设备，以及每次调用都可能变的大小。可运行的示例都在本机 CPU 上检验，kernel 在 Triton 的解释器（interpreter）中运行，`torch.compile` 既用它的 `aot_eager` 后端，也用 Inductor 的 C++ 后端。Inductor 在 GPU 上怎样通过 `torch.library.triton_op` 处理 Triton kernel，则以 GPU 代码的形式给出，并从 PyTorch 2.16 的源代码中读出；本系列固定使用 PyTorch 2.16 和 Triton 3.9.0，这两个版本在这里都很要紧。
 
 ## `torch.compile` 怎样处理一次启动 {#graph}
 
-Dynamo 符号化地运行一个函数的字节码。它遇到的每个张量运算都成为 FX 图中的一个节点，它所做的每个假设，例如张量的形状或数据类型，都成为一个**守卫**（guard），在此后的每次调用时检查。遇到无法记录的东西时，它就结束这张图，用普通的 Python 运行那一段，再在其后开始一张新图：这就是**图中断**（graph break）。它记录的东西都在 **fake 张量**（fake tensor）上运行，即带有形状、数据类型、步长和设备但不带数据的 `FakeTensor`，AOTAutograd 和 Inductor 也是如此。kernel 启动需要数据：它的参数是指向内存的指针。所以一次启动要么是 Dynamo 知道怎样记录的东西，要么位于一个算子内部，这个算子不必运行就能说明自己会返回什么。
+Dynamo 符号化地运行一个函数的字节码。它遇到的每个张量运算都成为 FX 图中的一个节点，它所做的每个假设，例如张量的形状或数据类型，都成为一个**守卫**（guard），在此后的每次调用时检查。允许图中断时，遇到不支持的运算可能会结束当前图，用普通的 Python 运行那一段，再在其后开始一张新图：这就是**图中断**（graph break）。它记录的东西都在 **fake 张量**（fake tensor）上运行，即带有形状、数据类型、步长和设备但不带数据的 `FakeTensor`，AOTAutograd 和 Inductor 也是如此。kernel 启动需要数据：它的参数是指向内存的指针。所以一次启动要么是 Dynamo 知道怎样记录的东西，要么位于一个算子内部，这个算子不必运行就能说明自己会返回什么。
 
-Dynamo 怎样处理模块 5 的 `RMSNormFunction`？它并不把 `.apply` 当作黑箱。PyTorch 2.16 把 `autograd.Function` 的前向和反向方法追踪成子图，并把由它们构建的一个新 Function 放进图中（Dynamo 的 `higher_order_ops.py` 中的 `AutogradFunctionApplyVariable`）。在前向方法内部，它先到达启动器（launcher），再到达启动。在 GPU 上，kernel 是一个 `JITFunction`，Dynamo 对它有一条规则（`variables/builder.py`）：启动成为高阶算子 `triton_kernel_wrapper_mutation` 的一个节点，PyTorch 把 kernel 的源代码编译成 Triton IR，找出它向哪些指针参数存储，以便把启动改写成 Inductor 可以重新排序的函数式运算（`triton_kernel_wrap.py` 中的 `identify_accessed_tensors`）。所以在 GPU 上，包住一次启动的普通 Function 可以编译进一张图，前提是 Dynamo 理解启动器的每一行。如果不理解，Function 就无法追踪；由于 `AutogradFunctionApplyVariable` 设置了 `_ALLOW_FALLBACK_TO_EAGER`，Dynamo 会在整个 Function 周围中断图，Function 随后不经编译地运行。动手计算用一个替身展示这一点：一个前向方法调用 `torch._dynamo.graph_break()` 的 Function。包住它的那一步变成三张图和一次中断：Function 之前的加法，Function 之后的乘法，以及单独的前向方法自身的代码，Function 在图外运行时，Dynamo 把这段代码当作一个独立的函数来编译；`fullgraph=True` 则拒绝编译。
+Dynamo 怎样处理模块 5 的 `RMSNormFunction`？它并不把 `.apply` 当作黑箱。需要梯度时，PyTorch 2.16 可以把 `autograd.Function` 的前向和反向方法追踪成子图，并把由它们构建的一个新 Function 放进图中（Dynamo 的 `higher_order_ops.py` 中的 `AutogradFunctionApplyVariable`）。在前向方法内部，它先到达启动器（launcher），再到达启动。在 GPU 上，kernel 是一个 `JITFunction`，Dynamo 对它有一条规则（`variables/builder.py`）：启动成为高阶算子 `triton_kernel_wrapper_mutation` 的一个节点，PyTorch 把 kernel 的源代码编译成 Triton IR，找出它向哪些指针参数存储，以便把启动改写成 Inductor 可以重新排序的函数式运算（`triton_kernel_wrap.py` 中的 `identify_accessed_tensors`）。所以在 GPU 上，包住一次启动的普通 Function 可以编译进一张图，前提是 Dynamo 理解启动器的每一行。允许图中断且追踪失败可以恢复时，由于 `AutogradFunctionApplyVariable` 设置了 `_ALLOW_FALLBACK_TO_EAGER`，Dynamo 可以在整个 Function 周围中断图。动手计算用一个替身展示这一点：一个前向方法调用 `torch._dynamo.graph_break()` 的 Function。包住它的那一步变成三张图和一次中断：Function 之前的加法，Function 之后的乘法，以及单独的前向方法自身的代码，Function 在图外运行时，Dynamo 把这段代码当作一个独立的函数来编译；`fullgraph=True` 则拒绝编译。
 
-在这里，在解释器中，情况更糟。设置 `TRITON_INTERPRET=1` 时，`@triton.jit` 返回的是 `InterpretedFunction` 而不是 `JITFunction`，Dynamo 对它没有规则。它把 Triton 的解释器当作普通 Python 来追踪，遇到无法追踪的 C++ 函数（它对 `StorageBase.data_ptr` 和 Triton 的 `native_specialize_impl` 发出警告），然后在 `interpreter.py` 内部以内部错误停下。动手计算编译一个前置归一化（pre-norm）的步骤，即残差加法 $h\leftarrow h+a$ 之后接模块 5 的 Function，以 `InternalTorchDynamoError` 失败，在 `fullgraph=True` 下以 `Unsupported` 失败；统计图和中断的 `torch._dynamo.explain` 也同样失败。这不是图中断，而是编译失败。把 Function 包在 `torch.compiler.disable` 中，就把它变成一次老老实实的图中断：加法一张图，一次中断，Function 以 eager 模式运行，但 `fullgraph=True` 仍然拒绝。（动手计算按 `explain` 的中断原因列表统计中断；它的 `graph_break_count` 是图的数目减一，会漏掉后面什么也没有的中断。）
+CPU 解释器的情况有所不同。设置 `TRITON_INTERPRET=1` 时，`@triton.jit` 返回的是 `InterpretedFunction` 而不是 `JITFunction`，Dynamo 对它没有规则。它把 Triton 的解释器当作普通 Python 来追踪，遇到无法追踪的 C++ 函数（它对 `StorageBase.data_ptr` 和 Triton 的 `native_specialize_impl` 发出警告），随后在 `interpreter.py` 中遇到内部错误而停止。动手计算编译一个前置归一化（pre-norm）的步骤，即残差加法 $h\leftarrow h+a$ 之后接模块 5 的 Function，以 `InternalTorchDynamoError` 失败，在 `fullgraph=True` 下以 `Unsupported` 失败；统计图和中断的 `torch._dynamo.explain` 也同样失败。这不是图中断，而是编译失败。把 Function 包在 `torch.compiler.disable` 中，就把它变成一次可以恢复的图中断：加法一张图，一次中断，Function 以 eager 模式运行，但 `fullgraph=True` 仍然拒绝。（动手计算按 `explain` 的中断原因列表统计中断；它的 `graph_break_count` 是图的数目减一，会漏掉后面什么也没有的中断。）
 
-图中断的代价不止一次 Python 调用。图在那里结束，所以它两侧的运算无法融合；AOTAutograd 的反向图在同一处被拆开；要求只有一张图的 `fullgraph=True` 会失败。在 GPU 上，直接调用 kernel 是留在图中的一种受支持的方式，此外 PyTorch 2.16 还有两种包装。`triton_op` 的文档字符串说明了何时使用它们：优先直接调用 Triton kernel，“因为那样更简单”；而“如果你想创建一个行为像 PyTorch 内置算子那样的算子”，例如在张量子类或 `TorchDispatchMode` 之下使用，就用 `torch.library` 包装。正如刚才所见，解释器需要包装。两者的区别在于编译器看到什么：
+图中断的代价不止一次 Python 调用。图在那里结束，所以它两侧的运算无法融合；AOTAutograd 的反向图在同一处被拆开；要求只有一张图的 `fullgraph=True` 会失败。在 GPU 上，直接调用 kernel 是留在图中的一种受支持的方式，此外 PyTorch 2.16 还有两种包装。[`triton_op` 文档](https://docs.pytorch.org/docs/2.16/library.html#torch.library.triton_op)建议在一般情况下直接调用，以简化代码。如果需要按算子分派，例如配合张量子类或 `TorchDispatchMode` 使用，就用 `torch.library` 包装。正如刚才所见，解释器需要包装。两者的区别在于编译器看到什么：
 
 | | 看得到 kernel | 在这里运行 |
 |---|---|---|
 | `custom_op` | 否：一个不透明的节点 | 以 eager 模式和编译后都能 |
 | `triton_op` + `wrap_triton` | 是 | 只能以 eager 模式 |
 
-`torch.library.custom_op` 把一个 Python 函数注册为算子 `triton_course::rmsnorm_fwd`，Dynamo 把它记录为一个节点，从不进入它的内部：它的文档字符串把“阻止 torch.compile/export/FX 追踪窥视你的函数内部”列为编写自定义算子（custom op）的理由之一。下一节构建它。在 `fullgraph=True` 下编译，这一步变成一张没有中断的图，在两种后端下，它的输出和梯度都与 eager 模式逐位相等。AOTAutograd 的前向图包含加法和 `rmsnorm_fwd`，反向图包含 `rmsnorm_bwd` 和加法，每个 kernel 都是一个不透明的节点。`TorchDispatchMode`，例如模块 1 的字节计数器，把这个算子看作一个有名字的运算 `rmsnorm_fwd.default`；而对模块 5 的 Function，它只能看到启动器的内存分配，以及在这里解释器对每个张量做的复制，从来看不到 kernel。
+`torch.library.custom_op` 把一个 Python 函数注册为算子 `triton_course::rmsnorm_fwd`，Dynamo 把它记录为一个节点，不追踪它的内部实现。下一节构建它。在 `fullgraph=True` 下编译，这一步变成一张没有中断的图，在两种后端下，它的输出和梯度都与 eager 模式在本次测试中完全相等。AOTAutograd 的前向图包含加法和 `rmsnorm_fwd`，反向图包含 `rmsnorm_bwd` 和加法，每个算子都是一个不透明的节点。`TorchDispatchMode`，例如模块 1 的字节计数器，把这个算子看作一个有名字的运算 `rmsnorm_fwd.default`；而对模块 5 的 Function，它只能看到启动器的内存分配，以及在这里解释器对每个张量做的复制，从来看不到 kernel。
 
-`torch.library.triton_op` 建立在 `custom_op` 之上，并打开了这个盒子。它把函数体注册为算子的 fake 实现，所以函数体只能包含“PyTorch 能理解的算子和 triton kernel”，每个 kernel 都包在 `wrap_triton` 中。在 AOTAutograd 内部，算子被它的函数体替换，用其源代码的话说，这样 Inductor“就能看到对 triton kernel 的调用，从而可以把它们内联进下降（lowering）过程，直接优化它们”；在 `torch.export` 下，它仍是一个算子节点。下面是写成 `triton_op` 的 RMSNorm 前向传播；它的反向传播是带两次包装过的启动的第二个 `triton_op`，`register_autograd` 像对 `custom_op` 那样把两者连接起来：
+`torch.library.triton_op` 建立在 `custom_op` 之上。函数体也用作 fake 实现，因此只能包含 PyTorch 能理解的运算和用 `wrap_triton` 包装的 kernel。编译时，AOTAutograd 可以展开函数体，让 Inductor 逐个处理其中的 kernel 启动。在 PyTorch 2.16 中，`torch.export` 通常保留原来的算子节点。下面是用 `triton_op` 编写的 RMSNorm 前向传播。反向传播使用另一个 `triton_op`，其中有两次包装过的 kernel 启动。与 `custom_op` 一样，二者通过 `register_autograd` 连接。
 
 ```python norun
 from torch.library import triton_op, wrap_triton
@@ -48,12 +48,12 @@ def rmsnorm_fwd_traced(x: torch.Tensor, weight: torch.Tensor, eps: float) -> tup
 model_step = torch.compile(step_traced, fullgraph=True)   # on a GPU, with TRITON_INTERPRET=0
 ```
 
-在动手计算中，两个 `triton_op` 都以 eager 模式运行，给出的输出和梯度与自定义算子逐位相同；`wrap_triton` 把 `InterpretedFunction` 原样交还（其源代码注明“TRITON_INTERPRET=1 makes @triton.jit return InterpretedFunction”，即 `TRITON_INTERPRET=1` 让 `@triton.jit` 返回 `InterpretedFunction`）。编译时，它们在这里以 `TorchRuntimeError` 失败：函数体在 fake 张量上运行，而解释器无法读取它们的数据。在 GPU 上，Inductor 的输出代码（`TORCH_LOGS=output_code` 会打印它）在一个 Inductor 装饰器 `user_autotune` 之下保存 kernel 自己的源代码，并以 `rmsnorm_fwd_kernel_0.run` 启动它（Inductor 的 `codegen/wrapper.py`）。它周围是 Inductor 自己的 kernel，按它们所带的装饰器命名：逐点（pointwise）kernel 为 `triton_poi_fused_...`；**持久化归约**（persistent reduction）为 `triton_per_fused_...`，它像模块 2 的 kernel 那样把一整行放在一个块中，Inductor 对沿最后一个轴、至多 1,024 个元素的归约选用它（Inductor 的 `choices.py`）；循环遍历整行的归约为 `triton_red_fused_...`。Inductor 不把任何东西融合进你的 kernel，只有一个例外：打开一个默认关闭的、针对用户 kernel 的尾部融合（epilogue fusion）选项时（动手计算会打印它），它可以把作用于输出的一个运算融合进只有一条 `tl.store` 的 kernel（Inductor 的 `ir.py` 中的 `UserDefinedTritonKernel`）。用 `custom_op` 时，输出代码通过 `torch.ops` 以 `rmsnorm_fwd.default` 调用这个算子，把它当作一个外部 kernel，就像在本机 CPU 上那样。
+在动手计算中，两个 `triton_op` 都以 eager 模式运行，给出的输出和梯度与自定义算子在本次测试中完全相同；`wrap_triton` 把 `InterpretedFunction` 原样返回。编译时，它们在这里以 `TorchRuntimeError` 失败：函数体在 fake 张量上运行，而解释器无法读取它们的数据。在 GPU 上，Inductor 的输出代码（`TORCH_LOGS=output_code` 会打印它）可能在一个 Inductor 装饰器 `user_autotune` 之下保存 kernel 自己的源代码，启动名称可能是 `rmsnorm_fwd_kernel_0.run`（Inductor 的 `codegen/wrapper.py`）。它周围是 Inductor 自己的 kernel，按它们所带的装饰器命名：逐点（pointwise）kernel 为 `triton_poi_fused_...`；**持久化归约**（persistent reduction）为 `triton_per_fused_...`，它像模块 2 的 kernel 那样把一整行放在一个块中，Inductor 对最内层归约使用的基础阈值是 1,024 个元素（Inductor 的 `choices.py`）；循环遍历整行的归约为 `triton_red_fused_...`。编译器看得到 kernel，不一定就能做融合。用户 kernel 的尾部融合（epilogue fusion）选项在这里默认关闭，只针对满足条件且只有一条 `tl.store` 的 kernel（Inductor 的 `ir.py` 中的 `UserDefinedTritonKernel`）。用 `custom_op` 时，输出代码通过 `torch.ops` 以 `rmsnorm_fwd.default` 调用这个算子，把它当作一个外部 kernel，就像在本机 CPU 上那样。
 
-无论哪种方式，算子的边界都是融合的边界。从 PyTorch 代码编译时，这一步的加法和归一化变成一个 kernel：在本机 CPU 上，Inductor 写出单个 C++ kernel，以它融合的运算命名：`add`、`mean`、`mul`、`pow` 和 `rsqrt`。用自定义算子时，它为加法写出 `cpp_fused_add_0`，然后调用算子，算子再把和读回来。
+在本例中，自定义算子阻止了融合。从 PyTorch 代码编译时，这一步的加法和归一化变成一个 kernel：在本机 CPU 上，Inductor 写出单个 C++ kernel，以它融合的运算命名：`add`、`mean`、`mul`、`pow` 和 `rsqrt`。用自定义算子时，它为加法写出 `cpp_fused_add_0`，然后调用算子，算子再把和读回来。
 
 ::: example 不透明算子的代价
-在预训练实战的 124M 模型中，残差流在自动混合精度（autocast）下保持 float32，所以它的归一化以 float32 运行（[它的模块 3](../pretrain/module_03_ZH.html#kernels)）。取一个微批量（micro-batch），$R=65{,}536$ 个宽为 $C=768$ 的词元（token），共 $RC=50{,}331{,}648$ 个元素。一个既做加法又做归一化的 kernel 读取 $h$、$a$ 和增益，写出新的 $h$ 和 $y$：$(4RC+C)\times4=805{,}309{,}440$ 字节，即 0.805 GB，以 H100 的 3.35 TB/s 计需 240 µs。归一化放在算子后面时，加法读两个张量、写一个，$3RC\times4=603{,}979{,}776$ 字节；算子读取和与增益，写出 $y$ 和 1/rms，$(2RC+C)\times4+4R=402{,}918{,}400$ 字节：合计 1.007 GB，需 301 µs，多 25%。差额 $4RC+4R=201{,}588{,}736$ 字节，即 0.202 GB 或 60 µs，是归一化从内存读回的和（融合 kernel 那时还把它放在寄存器（register）中），以及算子写出的 1/rms。模型的 25 个归一化中，有 24 个跟在残差加法之后，例外的是第一个块的第一个归一化，所以一个微批量的前向传播多搬运 4.84 GB，在屋顶线（roofline）上多花 1.44 ms。归一化 kernel 搬运的已是归一化所能搬运的最少字节，可是一旦放在算子边界之后，这一步就输给了 Inductor 本来会自己完成的融合。练习 10.3 把加法移进算子内部。
+在预训练实战的 124M 模型中，残差流在自动混合精度（autocast）下保持 float32，所以它的归一化以 float32 运行（[它的模块 3](../pretrain/module_03_ZH.html#kernels)）。取一个微批量（micro-batch），$R=65{,}536$ 个宽为 $C=768$ 的词元（token），共 $RC=50{,}331{,}648$ 个元素。假设两个加数都是 float32，只统计前向传播。一个既做加法又做归一化的 kernel 读取 $h$、$a$ 和增益，写出新的 $h$ 和 $y$：$(4RC+C)\times4=805{,}309{,}440$ 字节，即 0.805 GB，以 H100 的 3.35 TB/s 计需 240 µs。归一化放在算子后面时，加法读两个张量、写一个，$3RC\times4=603{,}979{,}776$ 字节；算子读取和与增益，写出 $y$ 和 1/rms，$(2RC+C)\times4+4R=402{,}918{,}400$ 字节：合计 1.007 GB，需 301 µs，多 25%。差额 $4RC+4R=201{,}588{,}736$ 字节，即 0.202 GB 或 60 µs，是归一化从内存读回的和（融合 kernel 那时还把它放在寄存器（register）中），以及算子写出的 1/rms。模型的 25 个归一化中，有 24 个跟在残差加法之后，例外的是第一个块的第一个归一化，所以一个微批量的前向传播多搬运 4.84 GB，在屋顶线（roofline）上多花 1.44 ms。这一带宽估计假设融合路径省去一次回读和一次辅助量写入。若分支为 bf16，总流量会变。训练时还可能需要为反向传播保存额外的张量。GPU 上究竟能否融合，需要另行验证。练习 10.3 把加法移进算子内部。
 ```check
 R_, C_ = 65536, 768
 same(R_*C_, 50331648)
@@ -80,7 +80,7 @@ rounds(24*201588736/bw_*10**3, "1.44")
 
 ## 自定义算子 {#custom-op}
 
-`torch.library.custom_op` 把一个带类型提示的 Python 函数变成算子。它的名字形如“namespace::name”；PyTorch 的文档字符串要求用项目的名字作为命名空间，这里是 `triton_course`。类型提示成为算子的 **schema**，即 PyTorch 各个部分都要读取的签名：前向传播的是 `(Tensor x, Tensor weight, float eps) -> (Tensor, Tensor)`。输入可以是张量、数、字符串、数据类型、设备、由张量或数组成的平坦列表，以及这些类型的可选值；算子可以返回一个或多个张量或数。`mutates_args` 列出函数会写入的输入，文档字符串说得毫不含糊：它“必须准确，否则行为是未定义的”。本项目的 RMSNorm 只写新张量，所以 `mutates_args=()`。函数本身就是模块 2 的启动器，单凭它就是每种设备上的实现：GPU，或者开着解释器的本机 CPU。
+`torch.library.custom_op` 把一个带类型提示的 Python 函数变成算子。它的名字形如“namespace::name”；PyTorch 的文档字符串要求用项目的名字作为命名空间，这里是 `triton_course`。类型提示成为算子的 **schema**，即 PyTorch 各个部分都要读取的签名：前向传播的是 `(Tensor x, Tensor weight, float eps) -> (Tensor, Tensor)`。输入可以是张量、数、字符串、数据类型、设备、由张量或数组成的平坦列表，以及这些类型的可选值；算子可以返回一个或多个张量或数。`mutates_args` 列出函数会写入的输入。声明不准确会导致未定义行为。本项目的 RMSNorm 只写新张量，所以 `mutates_args=()`。函数本身就是模块 2 的启动器。注册针对某一设备的实现之前，它就是默认实现。本例假设输入为受支持的浮点类型，增益向量与输入同类型、同设备且每列一个值，行数和列数都大于零，稳定项也大于零。对外部输入要在启动前检查这些条件。fake 实现无法替 eager 调用做检查。
 
 ```python norun
 @torch.library.custom_op("triton_course::rmsnorm_fwd", mutates_args=())
@@ -95,20 +95,20 @@ def rmsnorm_fwd_fake(x, weight, eps):
     return x.new_empty(x.shape), x.new_empty(rows, dtype=torch_dtype(acc_type(x)))
 ```
 
-算子把 1/rms 作为第二个输出返回，而模块 5 的 Function 把它保存在 `ctx` 上。算子的反向传播只能保留它的输入和输出所含的东西，所以前向 kernel 为反向 kernel 算出的任何东西，都必须作为输出离开。
+算子把 1/rms 作为第二个输出返回。模块 5 的 Function 把它直接保存在 `ctx` 上。这里设置上下文的回调只能看到输入和输出，所以要保存一个中间量而不重新计算，就得把它作为输出返回。它是内部辅助量。用 [`ctx.mark_non_differentiable`](https://docs.pytorch.org/docs/2.16/generated/torch.autograd.function.FunctionCtx.mark_non_differentiable.html) 标明这一点，可防止调用方沿这个输出请求反向公式没有实现的梯度。反向回调仍需接收这个位置的占位梯度。本例支持对归一化输出求一阶导数。
 
-用 `register_fake` 注册的 **fake 实现**，就是在 fake 张量上运行的东西。它的文档字符串规定了它的职责：它“规定这个算子在不带数据的张量上的行为。给定一些具有特定属性（大小/步长/存储偏移/设备）的输入张量，它规定输出张量的属性是什么”。它必须准确说出真实函数返回什么：无论输入是什么布局，启动器返回的 $y$ 都是连续的，因为它在 kernel 运行之前复制带步长的输入；1/rms 每行一个数，类型为 `ACC`，即 float32，对 float64 输入则为 float64。`x.new_empty(x.shape)` 给出一个在 $x$ 的设备上、与 $x$ 数据类型相同的连续张量。大小可以是**符号化的**（symbolic），即代表每次调用都可能变的大小的 `SymInt`（第三节），所以 fake 实现用它们做计算，而从不询问它们的值；`torch._check` 陈述一个对符号化大小也成立的前提条件。输出大小取决于数据的算子，例如 `nonzero`，从 `new_dynamic_size()` 得到一个新符号，这是 `torch.library.get_ctx()` 的一个方法。没有 fake 实现时，返回张量的算子会立即编译失败，报 `TorchRuntimeError`：“There was no fake impl registered”。
+用 `register_fake` 注册的 **fake 实现**，在 fake 张量上根据输入的元数据推导输出的元数据。无论输入是什么布局，启动器返回的 $y$ 都是连续的，因为它在 kernel 运行之前复制不连续的输入；1/rms 每行一个数，类型为 `ACC`，即 float32，对 float64 输入则为 float64。`x.new_empty(x.shape)` 给出一个在 $x$ 的设备上、与 $x$ 数据类型相同的连续张量。大小可以是**符号化的**（symbolic），即代表每次调用都可能变的大小的 `SymInt`（第三节），所以 fake 实现用它们做计算，而从不询问它们的值；`torch._check` 陈述一个对符号化大小也成立的前提条件。输出大小取决于数据的算子，例如 `nonzero`，从 `new_dynamic_size()` 得到一个新符号，这是 `torch.library.get_ctx()` 的一个方法。没有 fake 实现时，编译这个算子可能会失败，报 `TorchRuntimeError`：“There was no fake impl registered”。
 
-`register_autograd(backward, setup_context=...)` 给算子它的梯度。`setup_context(ctx, inputs, output)` 在前向算子之后运行，用 `ctx.save_for_backward` 保存反向传播需要的东西，这里是 $x$、增益和 1/rms；`backward(ctx, dy, drstd)` 为每个输出接收一个梯度，为每个输入返回一个梯度，含义与模块 5 的 `backward` 相同：$dx$、$dw$，以及给 `eps` 的 None。它的文档字符串中有两条警告对 kernel 很要紧。传入梯度的步长“是未定义的”，所以 kernel 必须把它们变成连续的，`rmsnorm_backward` 就是这样做的。两个函数都“必须是可追踪的”；“如果你需要一个不可追踪的反向传播，可以把它做成一个单独的 custom_op，在 backward_fn 内部调用”。在这个意义上，原始的启动是不可追踪的：AOTAutograd 通过在 fake 张量上分派来追踪反向传播，而正如 `wrap_triton` 的文档字符串所说，这样的追踪“看不到对原始 triton kernel 的调用”。所以反向启动是第二个算子 `triton_course::rmsnorm_bwd`，有它自己的 fake 实现。在 AOTAutograd 的反向图中，它是节点 `rmsnorm_bwd`。
+`register_autograd(backward, setup_context=...)` 给算子它的梯度。`setup_context(ctx, inputs, output)` 在前向算子之后运行，用 `ctx.save_for_backward` 保存反向传播需要的东西，这里是 $x$、增益和 1/rms；`backward(ctx, dy, drstd)` 为每个输出接收一个梯度，为每个输入返回一个梯度，含义与模块 5 的 `backward` 相同：$dx$、$dw$，以及给 `eps` 的 None。传入梯度的步长没有保证。我们的 kernel 假设梯度连续，因此 `rmsnorm_backward` 会在必要时复制出连续张量。两个回调都必须支持追踪。AOTAutograd 在 fake 张量上分派来追踪反向传播，可能看不到未经包装的 Triton 启动，详见 `wrap_triton` 文档。这里把反向启动写成第二个算子 `triton_course::rmsnorm_bwd`，有它自己的 fake 实现。在 AOTAutograd 的反向图中，它是节点 `rmsnorm_bwd`。
 
-怎样知道注册是对的？`torch.library.opcheck(op, args)` 运行四项测试，它的文档字符串这样描述它们：
+[`torch.library.opcheck(op, args)`](https://docs.pytorch.org/docs/2.16/library.html#torch.library.opcheck) 默认运行四项测试来检查注册。
 
 - `test_schema`：实现遵守 schema 的承诺：它修改的恰好是 schema 所说的东西，并返回新张量，而不是已有的张量或它们的视图；
 - `test_autograd_registration`：对需要梯度的输入，自动求导（autograd）公式注册在它该在的地方，即通过 `register_autograd` 注册；
 - `test_faketensor`：fake 实现存在且正确：它在真实张量和 fake 张量上分别运行算子，比较输出的大小、步长、数据类型、设备、存储偏移和 `requires_grad`，步长只在长度大于 1 的维度上比较（`fake_utils.py` 中的 `CrossRefFakeMode`）；
 - `test_aot_dispatch_dynamic`：算子经 AOTAutograd 以动态形状编译后，给出与 eager 模式相同的输出，有梯度时也给出相同的梯度。
 
-文档字符串还说，“opcheck 和 torch.autograd.gradcheck 测试的是不同的东西”：前者测试对 `torch.library` API 的使用，后者测试反向传播的数学，带梯度的算子两者都需要。前向算子在需要梯度的 float32 输入、三维的 float16 输入和转置视图上通过全部四项测试，反向算子在 float32 输入上通过，在 float64 下，经过两个算子的 gradcheck 也通过。fake 实现中两个看似合理的错误会被 `test_faketensor` 抓住。让 1/rms 取输入数据类型的 fake 实现，对 float16 输入是错的：“Dtypes torch.float32 and torch.float16 are not equal!”。返回 `torch.empty_like(x)` 的 fake 实现对转置输入是错的，因为 `empty_like` 保留稠密输入的布局，而启动器不保留：“Stride mismatch! Strides are (100, 1) and (1, 37)”。没有 opcheck，第二个错误要么很晚才被发现，要么永远发现不了：用 `aot_eager` 的 `torch.compile` 运行它毫无怨言，而 Inductor 生成的代码会对照 fake 实现检查算子的每个输出，用的是一行 `assert_tensor_metadata(buf1, ...)`，其中写着 fake 实现给出的形状 (37, 100) 和步长 (1, 37)，到运行时真实步长原来是 (100, 1)，它就以 `AssertionError` 停下。一个把 1/rms 写进传给它的缓冲区、却声明 `mutates_args=()` 的函数，通不过 `test_schema`：“Argument rstd is not defined as mutable but was mutated”。用 `mutates_args={"rstd"}` 声明后，它的 schema 把这个参数注明为被写入的，`Tensor(a2!) rstd`，而 `register_autograd` 以 `RuntimeError` 拒绝它：修改自己输入的算子不能携带梯度公式，所以原地 kernel，例如把梯度写在 logits 上的模块 6 的交叉熵，不能成为一个带自己反向传播的算子。
+带梯度的算子需要两种测试。opcheck 检查 `torch.library` 的注册方式，gradcheck 则用数值导数检验反向公式。前向算子在需要梯度的 float32 输入、三维的 float16 输入和转置视图上通过全部四项测试，反向算子在 float32 输入上通过，在 float64 下，经过两个算子的 gradcheck 也通过。fake 实现中两个看似合理的错误会被 `test_faketensor` 抓住。让 1/rms 取输入数据类型的 fake 实现，对 float16 输入是错的：“Dtypes torch.float32 and torch.float16 are not equal!”。返回 `torch.empty_like(x)` 的 fake 实现对转置输入是错的，因为 `empty_like` 保留稠密输入的布局，而启动器不保留：“Stride mismatch! Strides are (100, 1) and (1, 37)”。没有 opcheck，第二个错误要么很晚才被发现，要么永远发现不了：用 `aot_eager` 的 `torch.compile` 运行它毫无怨言，而 Inductor 生成的代码会对照 fake 实现检查算子的每个输出，用的是一行 `assert_tensor_metadata(buf1, ...)`，其中写着 fake 实现给出的形状 (37, 100) 和步长 (1, 37)，到运行时真实步长原来是 (100, 1)，它就以 `AssertionError` 停下。一个把 1/rms 写进传给它的缓冲区、却声明 `mutates_args=()` 的函数，通不过 `test_schema`：“Argument rstd is not defined as mutable but was mutated”。用 `mutates_args={"rstd"}` 声明后，它的 schema 把这个参数注明为被写入的，`Tensor(a2!) rstd`，而 `register_autograd` 以 `RuntimeError` 拒绝它：该接口要求算子不修改输入，所以原地 kernel，例如把梯度写在 logits 上的模块 6 的交叉熵，不能成为一个带自己反向传播的算子。
 
 最后一块是 CPU 后备实现。`register_kernel(device_type)` 给某一种设备它自己的实现，优先于默认实现。库中的算子只在开着解释器时（本系列就是这样）才在 CPU 张量上运行 kernel，否则运行 PyTorch 自己的运算，所以同一个模型在既没有 GPU、也不用 Triton 解释器的机器上也能运行：
 
@@ -120,7 +120,7 @@ def _(x, weight, eps):
     return rmsnorm_forward_torch(x, weight, eps)          # PyTorch, with the kernel's dtypes and layout
 ```
 
-后备实现也必须遵守 fake 实现的承诺：`rmsnorm_forward_torch` 像启动器一样，在计算之前把输入变成连续的，使输出具有相同的步长，并把 1/rms 保存为 `ACC` 类型。关掉 kernel 时，这一步的输出和梯度与 kernel 的结果相差在 $2\times10^{-7}$ 以内，opcheck 在两个算子上都通过。
+后备实现也必须遵守 fake 实现的承诺：`rmsnorm_forward_torch` 像启动器一样，在计算之前把输入变成连续的，使输出具有相同的步长，并把 1/rms 保存为 `ACC` 类型。关掉 kernel 时，这一步的输出和梯度相对 kernel 结果的最大归一化误差（每个张量的最大绝对差除以参考张量的最大绝对值）经舍入为 $2\times10^{-7}$，opcheck 在两个算子上都通过。
 
 ::: example fake 实现必须返回什么
 形状为 (2, 17, 96) 的 float16 输入有 $2\times17=34$ 行，每行 96 个元素。它的步长是 (1632, 96, 1)，因为沿第一个轴走一步要跳过 $17\times96=1{,}632$ 个元素。启动器返回形状和步长都相同的 float16 的 $y$，以及 float32 的 1/rms，34 个数，136 字节。fake 实现必须恰好返回这些，opcheck 会逐一比较。再取一个 $100\times37$ 的 float32 张量并转置它：得到一个步长为 (1, 37) 的 $37\times100$ 视图，它的行不是连续的。启动器先把它复制成一个连续的 $37\times100$ 张量，所以 $y$ 的步长是 (100, 1)。`torch.empty_like(x)` 会给出 (1, 37)：同样的 3,700 个元素、14,800 字节，换了一种顺序，按行读取 $y$ 的 kernel 会读错。两个步长都与启动器的不同，所以测试报告在第 0 维不匹配。
@@ -137,12 +137,12 @@ holds(100 > 1)
 
 ## 步长、设备与变化的大小 {#boundary}
 
-kernel 按作者假定的步长对内存做索引。RMSNorm 的 kernel 在 `row * stride + cols` 处读取第 $i$ 行的第 $j$ 个元素：沿一行步长为 1，行与行之间相隔一个步长。许多到达归一化的张量并非如此。融合投影输出的一个切片 `qkv[:, :96]`，行与行相隔 288 个元素；注意力的各个头经过 `.view(B, T, h, d_h).transpose(1, 2)` 之后（预训练实战的模型就是这样排布它们的），相邻的行之间根本没有统一的步长；模块 5 还遇到过步长为 (0, 0) 的梯度。启动器通过复制来处理所有这些情况：`.contiguous()` 复制切片，`reshape` 复制各个头，都只在必要时才复制。动手计算用一个 `TorchDispatchMode` 统计复制：$64\times96$ 的 float32 切片为 24,576 字节，每个元素一次；头则是全部 12,288 字节。复制把每个元素读一次、写一次，每个元素 $e$ 字节时共 $2RCe$ 字节，与归一化本身一样多。增益也是张量：kernel 以单位步长读取它，所以把增益的带步长视图交给 kernel，会一声不响地给出错误结果，在动手计算中误差最大达 8.2；库中的启动器像模块 2 的启动器一样，先复制它。
+kernel 按作者假定的步长对内存做索引。RMSNorm 的 kernel 在 `row * stride + cols` 处读取第 $i$ 行的第 $j$ 个元素：沿一行步长为 1，行与行之间相隔一个步长。许多到达归一化的张量并非如此。融合投影输出的一个切片 `qkv[:, :96]`，行与行相隔 288 个元素；注意力的各个头经过 `.view(B, T, h, d_h).transpose(1, 2)` 之后（预训练实战的模型就是这样排布它们的），相邻的行之间根本没有统一的步长；模块 5 还遇到过步长为 (0, 0) 的梯度。启动器通过复制来处理所有这些情况：`.contiguous()` 复制切片，`reshape` 复制各个头，都只在必要时才复制。动手计算用一个 `TorchDispatchMode` 统计复制：$64\times96$ 的 float32 切片为 24,576 字节，每个元素一次；头则是全部 12,288 字节。复制把每个元素读一次、写一次，每个元素 $e$ 字节时共 $2RCe$ 字节，与归一化本身的流量相近。增益也是张量：kernel 以单位步长读取它，所以把增益的非连续视图交给 kernel，会一声不响地给出错误结果，在动手计算中误差最大达 8.2；库中的启动器像模块 2 的启动器一样，先复制它。
 
-在 `torch.compile` 下，Inductor 决定它产生的张量的布局，而每个算子上的**布局约束**（layout constraint）说明这个算子接受什么。对自定义算子，PyTorch 2.16 的默认值是 `needs_exact_strides`，动手计算从配置中把它打印了出来：算子收到的步长与它在 eager 模式下会收到的完全相同，所以它自己的复制仍然存在。打上 `needs_contiguous_strides` 标签（`torch.Tag` 之一）后，它收到的是连续的输入，而当 Inductor 自己产生某个输入时，它一开始就把这个输入写成连续的：在动手计算中，对转置的 $x$ 计算的 `x * 2` 到达默认算子时步长为 (1, 37)，到达打了标签的算子时为 (100, 1)，两者都来自同样的单个生成 kernel，所以算子的 `.contiguous()` 什么也不复制。对 Inductor 看得到的 Triton kernel，即通过 `triton_op` 或在 GPU 上直接启动的 kernel，默认值是 `needs_fixed_stride_order`：步长的顺序与 eager 模式相同，步长本身则不一定相同。
+在 `torch.compile` 下，Inductor 决定它产生的张量的布局，而每个算子上的**布局约束**（layout constraint）说明这个算子接受什么。对自定义算子，PyTorch 2.16 的默认值是 `needs_exact_strides`，动手计算从配置中把它打印了出来：算子收到的步长与它在 eager 模式下会收到的完全相同，所以它自己的复制仍然存在。打上 `needs_contiguous_strides` 标签（`torch.Tag` 之一）后，它收到的是连续的输入，而当 Inductor 自己产生某个输入时，它有机会一开始就把这个输入写成连续的：在动手计算中，对转置的 $x$ 计算的 `x * 2` 到达默认算子时步长为 (1, 37)，到达打了标签的算子时为 (100, 1)，两种情况都只生成一个 kernel，所以算子的 `.contiguous()` 什么也不复制。对 Inductor 看得到的 Triton kernel，即通过 `triton_op` 或在 GPU 上直接启动的 kernel，默认值是 `needs_fixed_stride_order`：步长的顺序与 eager 模式相同，步长本身则不一定相同。
 
 ::: example 连续副本的代价
-假设对一个微批量做归一化，$R=65{,}536$ 行，每行 $C=768$ 个元素，输入是 bf16 的带步长张量（124M 模型的归一化以 float32 运行，这会使下面每个以 $RC$ 计的字节数翻倍，但不改变它们的比值）。复制读写 $RC=50{,}331{,}648$ 个 2 字节的元素，$2RC\times2=201{,}326{,}592$ 字节，以 3.35 TB/s 计需 60 µs。归一化自身的前向传播搬运 $2RCe+Ce+4R=201{,}590{,}272$ 字节：读入 $x$，写出 $y$，增益，以及每行一个 float32 的 1/rms。加上复制，算子搬运 402,916,864 字节，0.403 GB 对 0.202 GB，120 µs 对 60 µs：同样的结果，两倍的流量。像练习 10.2 那样接受行步长，就去掉了切片的复制；给算子打上 `needs_contiguous_strides` 标签，就在 Inductor 产生输入时去掉了复制。
+假设对一个微批量做归一化，$R=65{,}536$ 行，每行 $C=768$ 个元素，输入是非连续的 bf16 张量，增益向量连续且为 bf16（124M 模型的归一化以 float32 运行，这会使下面每个以 $RC$ 计的字节数翻倍，但不改变它们的比值）。复制读写 $RC=50{,}331{,}648$ 个 2 字节的元素，$2RC\times2=201{,}326{,}592$ 字节，以 3.35 TB/s 计需 60 µs。归一化自身的前向传播搬运 $2RCe+Ce+4R=201{,}590{,}272$ 字节：读入 $x$ 和增益，写出 $y$ 以及每行一个 float32 的 1/rms。加上复制，算子搬运 402,916,864 字节，0.403 GB 对 0.202 GB，120 µs 对 60 µs：同样的结果，近两倍的流量。像练习 10.2 那样接受行步长，就去掉了切片的复制；给算子打上 `needs_contiguous_strides` 标签，也可能在 Inductor 产生输入时省去复制。
 ```check
 R_, C_ = 65536, 768
 bw_ = Rational(335, 100)*10**12
@@ -160,11 +160,11 @@ rounds(Rational(norm_ + copy_, norm_), "2.0")
 ```
 :::
 
-数据类型和设备跨越的是同一道边界。算子接受 kernel 所接受的一切，这在模块 2 和 5 中测试过：它们以 `ACC` 计算，只在存储时舍入一次；bf16 输入在加载后立即加宽，因为解释器的 bf16 算术是错的（模块 11）；fake 实现说明 1/rms 保持 float32，在 gradcheck 下为 float64。fake 实现用 `new_empty` 在输入所在的设备上创建输出，opcheck 的文档字符串要求在算子支持的每种设备上都运行一遍。
+数据类型和设备跨越的是同一道边界。算子接受 kernel 所接受的一切，这在模块 2 和 5 中测试过：它们以 `ACC` 计算，在存储时转换成输出类型；bf16 输入在加载后立即加宽，因为解释器对某些 bf16 运算的处理有误（模块 11）；fake 实现说明 1/rms 保持 float32，在 gradcheck 下为 float64。fake 实现用 `new_empty` 在输入所在的设备上创建输出，opcheck 的文档字符串要求在算子支持的每种设备上都运行一遍。
 
-大小是最后一样会变的东西，每一次变化都可能付出一次编译。Dynamo 对它看到的每个大小都设守卫。大小通不过守卫的调用会被再编译一次，即**重新编译**（recompilation），`torch.compile` 的 `dynamic` 参数决定怎样重新编译：为 `True` 时，“我们会预先尝试生成尽可能动态的 kernel，以避免重新编译”；为 `False` 时，“我们永远不会生成动态 kernel，总是会特化”；为默认值 `None` 时，“我们自动检测是否出现了动态性，并在重新编译时编译一个更动态的 kernel”。动手计算在 37、64、100 和 128 行上运行这一步。`dynamic=False` 时它编译四张图；默认时编译两张，第一张恰好针对 37 行，第二张把行数作为 `SymInt`；`dynamic=True` 时编译一张，从一开始就是符号化的。符号化的大小以 `SymInt` 的形式到达 fake 实现，这就是 fake 实现必须用大小做计算、而不能检验它们的值的原因。在编译后的函数第一次运行之前调用 `torch._dynamo.mark_dynamic(x, 0)`，可以让某一个维度从一开始就是符号化的。
+大小变化时，若缓存里没有一张图满足守卫条件，就可能触发**重新编译**（recompilation）。[`torch.compile`](https://docs.pytorch.org/docs/2.16/generated/torch.compile.html) 的 `dynamic` 参数设为 `True` 时，会从一开始尝试用符号化的大小，但某些运算仍可能要求特化。设为 `False` 时按大小特化，默认值 `None` 则会在重新编译时尝试泛化。动手计算在 37、64、100 和 128 行上运行这一步。`dynamic=False` 时它编译四张图；默认时编译两张，第一张恰好针对 37 行，第二张把行数作为 `SymInt`；`dynamic=True` 时编译一张，从一开始就是符号化的。符号化的大小以 `SymInt` 的形式到达 fake 实现，这就是 fake 实现必须用大小做计算、而不能检验它们的值的原因。在编译后的函数第一次运行之前调用 `torch._dynamo.mark_dynamic(x, 0)`，可以让某一个维度从一开始就是符号化的。
 
-编译次数达到 `recompile_limit`（Dynamo 的 `config.py` 中为 8）之后，Dynamo 就不再编译这个函数：此后的大小以 eager 模式运行，在 `fullgraph=True` 下则抛出 `FailOnRecompileLimitHit`（练习 10.1）。`dynamic=True` 时，Dynamo 还把 Python 浮点数变成符号化的，而从变量或默认参数到达算子 `float` 参数的浮点数必须重新特化，这会让追踪重新开始（日志中报告“Restarting analysis”）；这一步把 `eps` 作为字面量传入。对它通过 `triton_op` 追踪的 kernel，PyTorch 把每个由大小算出的 `tl.constexpr` 参数都特化，例如由 `triton.next_power_of_2` 算出的 `BLOCK`，因为反正 Triton 必须为每个值编译一个新 kernel（`triton_kernel_wrap.py` 中的注释“Specialize tl.constexpr args in user-defined triton kernels”）：新的宽度意味着新的图。在 `custom_op` 后面，启动器在运行时看到的是真实的大小，而 Triton 自己的缓存也以同样的 constexpr 作为编译好的 kernel 的键。
+编译次数达到 `recompile_limit`（Dynamo 的 `config.py` 中为 8）之后，本例中不满足任何已缓存图守卫条件的新大小以 eager 模式运行，在 `fullgraph=True` 下则抛出 `FailOnRecompileLimitHit`（练习 10.1）。`dynamic=True` 时，Dynamo 还可能把 Python 浮点参数符号化，而从变量或默认参数到达算子 `float` 参数的浮点数必须重新特化，这会让追踪重新开始（日志中报告“Restarting analysis”）；这一步把 `eps` 作为字面量传入。对它通过 `triton_op` 追踪的 kernel，PyTorch 把每个由大小算出的 `tl.constexpr` 参数都特化，例如由 `triton.next_power_of_2` 算出的 `BLOCK`，因为反正 Triton 必须为每个值编译一个新 kernel（`triton_kernel_wrap.py` 中的注释“Specialize tl.constexpr args in user-defined triton kernels”）：若宽度变化导致块大小改变，就可能需要新图。在 `custom_op` 后面，启动器在运行时看到的是真实的大小，而 Triton 自己的缓存也以同样的 constexpr 作为编译好的 kernel 的键。
 
 ::: compute 一个算子：编译、测试，以及带步长的输入
 第一个代码块是本项目 `kernels.py` 中本课需要的部分：`acc_type` 和 `torch_dtype`；模块 2 中 RMSNorm 的前向 kernel、启动器和参照实现；以及模块 5 中它的反向 kernel、启动器和 `autograd.Function`，与库中一致。本课新增的有：PyTorch 后备实现 `rmsnorm_forward_torch` 和 `rmsnorm_backward_torch`，写成返回与 kernel 相同的数据类型和布局；两个自定义算子，连同它们的 fake 实现、CPU 实现和自动求导注册；用 `wrap_triton` 写成 `triton_op` 的同一对算子；前置归一化步骤（残差加法和 RMSNorm）的三个版本，分别经由算子、经由模块 5 的 Function，以及用 PyTorch 写成；以及一些辅助函数，分别用来运行前向和反向传播、给出异常的名字、捕获 AOTAutograd 的图、列出 Inductor 代码中的 kernel，以及记录 `TorchDispatchMode` 看到的算子和复制的字节数。`triton_op` 自己启动 kernel，所以它们像启动器一样复制带步长的增益。第二个代码块打印：(1) `torch.compile` 怎样处理 Function、不可追踪启动器的替身、`torch.compiler.disable` 后面的 Function 以及自定义算子，两种后端都试，以及 Inductor 在本机 CPU 上写出的代码；(2) 用 opcheck 和 gradcheck 测试的算子约定、opcheck 抓住的三个错误，以及后备实现；(3) 边界上的步长和变化的大小。Inductor 的缓存热了之后，运行约需 15 秒；在一台机器上第一次运行还要再多约 15 秒，几乎全部用于编译；它不打印计时。
@@ -224,6 +224,9 @@ def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK
 def rmsnorm_forward(x, weight, eps=1e-5):
     """Returns y and 1/rms per row (float32, or float64 for float64 inputs). Normalises over the last axis."""
     shape, n_cols = x.shape, x.shape[-1]
+    if weight.shape != (n_cols,) or weight.device != x.device or n_cols == 0:
+        raise ValueError("expected a gain vector matching the nonempty last dimension on the input device")
+
     x = x.reshape(-1, n_cols).contiguous()
     weight = weight.contiguous()   # the kernel reads the gain at unit stride; a slice such as w[::2] is copied
     y = torch.empty_like(x)
@@ -285,6 +288,12 @@ def rmsnorm_backward(dy, x, weight, rstd, dw_mode="two-stage", programs=None):
     """dx and dweight; dweight summed over rows by atomics (dw_mode="atomic") or by two kernels ("two-stage"),
     or not at all (None, for a frozen gain). On a GPU, `programs` would be a few per SM; here fewer run faster."""
     shape, n_cols = x.shape, x.shape[-1]
+    if weight.shape != (n_cols,) or weight.device != x.device or n_cols == 0:
+        raise ValueError("expected a gain vector matching the nonempty last dimension on the input device")
+
+    if dy.shape != shape or dy.device != x.device or rstd.device != x.device or rstd.numel() != x.numel() // n_cols:
+        raise ValueError("expected one gradient per element and one inverse RMS per row on the input device")
+    rstd = rstd.contiguous()
     x, dy = x.reshape(-1, n_cols).contiguous(), dy.reshape(-1, n_cols).contiguous()   # strides of dy are not ours
     weight = weight.contiguous()   # read at unit stride, as in rmsnorm_forward
     n_rows = x.shape[0]
@@ -397,10 +406,11 @@ def _(dy, x, weight, rstd):
 def setup_context(ctx, inputs, output):   # runs after the forward operator, with its inputs and outputs
     x, weight, eps = inputs
     y, rstd = output
+    ctx.mark_non_differentiable(rstd)   # saved auxiliary output, not a differentiable result
     ctx.save_for_backward(x, weight, rstd)
 
 
-def backward(ctx, dy, drstd):   # one gradient per output; 1/rms gets none that matters (drstd is ignored)
+def backward(ctx, dy, drstd):   # drstd is a placeholder for the non-differentiable auxiliary output
     x, weight, rstd = ctx.saved_tensors
     dx, dw = rmsnorm_bwd_op(dy, x, weight, rstd)   # the kernel launch is an operator too, so it can be traced
     return dx, dw, None                            # one per input: x, weight, eps
@@ -532,7 +542,8 @@ class OpLog(TorchDispatchMode):
 
 def worst(out, ref):
     """As in Module 1: the largest error of out against a reference, relative to the reference's largest value."""
-    return ((out.double() - ref).abs().max() / ref.abs().max()).item()
+    diff, scale = (out.double() - ref.double()).abs().max(), ref.double().abs().max()
+    return (diff / scale if scale else diff).item() if torch.isfinite(diff) else float("inf")
 ```
 ```python
 g = torch.Generator().manual_seed(0)
@@ -563,11 +574,13 @@ class Untraceable(torch.autograd.Function):   # stands for a launcher with a lin
     @staticmethod
     def forward(ctx, x, weight):
         torch._dynamo.graph_break()
+        ctx.save_for_backward(x, weight)
         return x * weight
 
     @staticmethod
     def backward(ctx, dy):
-        return dy, None
+        x, weight = ctx.saved_tensors
+        return dy * weight, (dy * x).sum_to_size(weight.shape)
 
 
 walled = torch.compiler.disable(rmsnorm)
@@ -623,6 +636,7 @@ y, rstd = rmsnorm_forward(h, w)
 passed = [k[5:] for k, v in torch.library.opcheck(rmsnorm_bwd_op, (gy, h, w, rstd)).items() if v == "SUCCESS"]
 print(f"   opcheck(rmsnorm_bwd): {', '.join(passed)} pass")
 xg, wg = randn(3, 8, dtype=torch.float64).requires_grad_(), randn(8, dtype=torch.float64).requires_grad_()
+assert not rmsnorm_fwd_op(xg, wg, 1e-5)[1].requires_grad
 print(f"   gradcheck through both operators, float64, 3 x 8: {torch.autograd.gradcheck(rmsnorm_op, (xg, wg))}")
 RECEIVED = []
 
@@ -737,7 +751,7 @@ for dynamic in (False, None, True):
    eager: outputs and gradients within 2e-07 of PyTorch's
    compiled with aot_eager, fullgraph=True: outputs and gradients equal to eager bit for bit: True
    compiled with inductor, fullgraph=True: outputs and gradients equal to eager bit for bit: True
-   AOTAutograd's graphs: forward ['add', 'rmsnorm_fwd', 'detach']; backward ['detach', 'rmsnorm_bwd', 'add']
+   AOTAutograd's graphs: forward ['add', 'rmsnorm_fwd']; backward ['rmsnorm_bwd', 'add']
    a TorchDispatchMode sees the Function as ['copy_', 'empty', 'empty_like', 'new_empty', 'set_', 'view'], never the kernel; the operator as ['triton_course.rmsnorm_fwd.default']
    triton_op with wrap_triton, eagerly: outputs and gradients equal to the custom operator's: True; compiled: TorchRuntimeError
    Inductor's CPU code for the step in PyTorch: kernels ['cpp_fused_add_mean_mul_pow_rsqrt_0'], operators called []
@@ -773,7 +787,7 @@ for dynamic in (False, None, True):
 ```
 :::
 
-在这里，模块 5 的 Function 经不住 `torch.compile`：Dynamo 走进 Triton 的解释器，以内部错误失败。不可追踪启动器的替身展示了在 GPU 上遇到 Dynamo 无法跟随的 Function 时会怎样：三张图、一次中断，不能用 `fullgraph=True`；而同一个 Function 放在 `torch.compiler.disable` 后面，给出一张图和一次中断。自定义算子在两种后端下都编译成一张没有中断的图，输出和梯度与 eager 模式逐位相等，与 PyTorch 的 RMSNorm 相差在 $2\times10^{-7}$ 以内；两个 `triton_op` 以 eager 模式运行时也是如此。即便在本机 CPU 上，Inductor 的代码也显示了不透明的代价：用 PyTorch 写成的这一步只有一个 C++ kernel，而用算子时是一个加法 kernel 加上一次对算子的调用。opcheck 在尝试过的每种输入上都通过了两个算子，经过它们的 gradcheck 也通过了，三个错误各自被针对它的测试抓住，而 `aot_eager` 一声不吭地带着错误的步长运行，Inductor 则在运行时停下。在边界上，启动器复制了 $64\times96$ 的 float32 切片，24,576 字节，以及转置后的头的全部 3,072 个元素，12,288 字节；拿到带步长增益的 kernel 把它读错了，误差最大达 8.2，而复制它的启动器读得正确；标签让 Inductor 从同一个单独的 kernel 交给算子一个连续的输入；四种行数分别花费四张、两张或一张图。
+在这里，模块 5 的 Function 经不住 `torch.compile`：Dynamo 走进 Triton 的解释器，以内部错误失败。不可追踪启动器的替身在这台 CPU 上演示了一种可以恢复的追踪失败：三张图、一次中断，不能用 `fullgraph=True`；而模块 5 的 Function 放在 `torch.compiler.disable` 后面，给出一张图和一次中断。自定义算子在两种后端下都编译成一张没有中断的图，输出和梯度与 eager 模式完全相等，相对于 PyTorch 结果的最大归一化误差经舍入为 $2\times10^{-7}$；两个 `triton_op` 以 eager 模式运行时也是如此。即便在本机 CPU 上，Inductor 的代码也显示了不透明的代价：用 PyTorch 写成的这一步只有一个 C++ kernel，而用算子时是一个加法 kernel 加上一次对算子的调用。opcheck 在尝试过的每种输入上都通过了两个算子，经过它们的 gradcheck 也通过了，三个错误各自被针对它的测试抓住，而 `aot_eager` 一声不吭地带着错误的步长运行，Inductor 则在运行时停下。在边界上，启动器复制了 $64\times96$ 的 float32 切片，24,576 字节，以及转置后的头的全部 3,072 个元素，12,288 字节；拿到带步长增益的 kernel 把它读错了，误差最大达 8.2，而复制它的启动器读得正确；标签让 Inductor 从同一个单独的 kernel 交给算子一个连续的输入；四种行数分别花费四张、两张或一张图。
 ```check
 same(64*96*4, 24576)
 same(2*4*16*24, 3072)
@@ -783,7 +797,7 @@ same(4*16*24, 1536)
 same(4*24, 96)
 ```
 
-在 GPU 上，可以直接比较这一步的三个版本。在第一个代码块运行之前设置 `TRITON_INTERPRET=0`，下面的代码就会在 124M 模型的一个微批量上编译每个版本，为它计时，并根据例题中的字节数打印它应当接近的屋顶线时间。用 `TORCH_LOGS=output_code python step.py` 运行它，就能读到 Inductor 写出的代码。这里没有运行它；模块 9 讲解如何正确地为 kernel 计时。
+在 GPU 上，可以直接比较这一步的三个版本。在第一个代码块运行之前设置 `TRITON_INTERPRET=0`，下面的代码就会在 124M 模型的一个微批量上编译每个版本，为它计时，并根据例题中的字节数打印理想化的 H100 带宽时间估计。用 `TRITON_INTERPRET=0 TORCH_LOGS=output_code python step.py` 运行它，就能读到 Inductor 写出的代码。这里没有运行它；模块 9 讲解如何正确地为 kernel 计时。
 
 ```python norun
 torch.manual_seed(0)
@@ -799,10 +813,10 @@ for name, fn in (("PyTorch", step_torch), ("custom_op", step), ("triton_op", ste
 ```
 
 ```bash norun
-TORCH_LOGS=output_code python step.py 2>&1 | grep -E "def (triton_|rmsnorm)|\.run\(|torch\.ops\.triton_course"
+TRITON_INTERPRET=0 TORCH_LOGS=output_code python step.py 2>&1 | grep -E "def (triton_|rmsnorm)|\.run\(|torch\.ops\.triton_course"
 ```
 
-按 PyTorch 2.16 的 Inductor 源代码的写法，在那份输出中应当看到（这里没有运行）：对用 PyTorch 写成的这一步，一个名字以 `triton_per_fused_` 开头的 kernel，即对每行 768 个元素的持久化归约；对自定义算子，一个做加法的逐点 kernel，以及一次通过 `torch.ops` 对算子的调用；对 `triton_op`，同样的加法 kernel，以及 `user_autotune` 之下 kernel 自己的源代码，它的 `def` 被改名为 `rmsnorm_fwd_kernel_0`（`codegen/wrapper.py` 中的 `_rename_kernel_module_globals`），用 `rmsnorm_fwd_kernel_0.run` 启动。在你预期一个 kernel 的地方出现两个，就说明边界花掉了例题中的 0.202 GB。
+按 PyTorch 2.16 的 Inductor 源代码的写法，在那份输出中应当看到（这里没有运行）：对用 PyTorch 写成的这一步，一个名字以 `triton_per_fused_` 开头的 kernel，即对每行 768 个元素的持久化归约；对自定义算子，一个做加法的逐点 kernel，以及一次通过 `torch.ops` 对算子的调用；对 `triton_op`，同样的加法 kernel，以及 `user_autotune` 之下 kernel 自己的源代码，它的 `def` 被改名为 `rmsnorm_fwd_kernel_0`（`codegen/wrapper.py` 中的 `_rename_kernel_module_globals`），用 `rmsnorm_fwd_kernel_0.run` 启动。kernel 名称和融合选择会变化。先核对实际读写和保存的输出，再判断边界是否真的增加了例题中的 0.202 GB 流量。
 
 ## 本站相关内容 {#elsewhere}
 
@@ -811,9 +825,9 @@ TORCH_LOGS=output_code python step.py 2>&1 | grep -E "def (triton_|rmsnorm)|\.ru
 ## 练习 {#exercises}
 
 :::: exercise 评估中变化的大小 {#ex-10-1} ★
-一个评估循环在 batch 上运行编译后的模型，每个 batch 有 4 个序列，长度有 16 种：64、128、……、1,024，其他一切固定。(a) `dynamic=False`、默认值和 `dynamic=True` 时，Dynamo 各编译多少张图？`dynamic=False` 时，带与不带 `fullgraph=True`，后面的长度会怎样？(b) 训练时，每个微批量有 64 个序列，只有一轮（epoch）中的最后一个微批量有 23 个。默认设置编译多少张图？哪个维度变成符号化的？(c) 为什么你可能会用 `torch._dynamo.mark_dynamic` 指定那个维度，而不是用 `dynamic=True` 编译？
+一个评估循环在 batch 上运行下方编译后的 softmax 示例，每个 batch 有 4 个序列，长度有 16 种：64、128、……、1,024，其他一切固定。(a) `dynamic=False`、默认值和 `dynamic=True` 时，Dynamo 各编译多少张图？`dynamic=False` 时，带与不带 `fullgraph=True`，后面的长度会怎样？(b) 训练时，每个微批量有 64 个序列，只有一轮（epoch）中的最后一个微批量有 23 个。默认设置编译多少张图？哪个维度变成符号化的？(c) 为什么你可能会用 `torch._dynamo.mark_dynamic` 指定那个维度，而不是用 `dynamic=True` 编译？
 ::: solution
-(a) `dynamic=False` 时，每种长度都是一张新图，直到 `recompile_limit`，即 8：前八种长度编译，其余八种以 eager 模式运行，不经编译，日志中有一条警告；在 `fullgraph=True` 下则抛出 `FailOnRecompileLimitHit`。默认设置时为两张图：第一张恰好针对长度 64，第二张在 128 时编译，长度是符号化的，它服务其余十四种长度。`dynamic=True` 时为一张。(b) 两张：第一张针对 64 个序列，第二张在 23 时编译，batch 维度是符号化的；长度保持固定。(c) `dynamic=True` 让每个大小都变成符号化的，也让每个 Python 浮点数变成符号化的，包括那些从不改变的，正如[步长与大小](#boundary)一节所说；所以动手计算把 `eps` 作为字面量传入。`mark_dynamic` 只指定那个会变的维度，它的文档字符串承诺，如果这个维度最后只允许一个值，就会报错。下面的运行用一个 softmax 代替模型，打印这些计数。
+(a) `dynamic=False` 时，每种长度都是一张新图，直到 `recompile_limit`，即 8：前八种长度编译，其余八种以 eager 模式运行，不经编译，日志中有一条警告；在 `fullgraph=True` 下则抛出 `FailOnRecompileLimitHit`。默认设置时为两张图：第一张恰好针对长度 64，第二张在 128 时编译，长度是符号化的，它服务其余十四种长度。`dynamic=True` 时为一张。(b) 两张：第一张针对 64 个序列，第二张在 23 时编译，batch 维度是符号化的；长度保持固定。(c) `dynamic=True` 可能把更多维度和 Python 浮点参数符号化，包括那些从不改变的，正如[步长与大小](#boundary)一节所说；所以动手计算把 `eps` 作为字面量传入。`mark_dynamic` 只指定那个会变的维度，它的文档字符串承诺，如果这个维度最后只允许一个值，就会报错。下面的运行用一个 softmax 代替模型，打印这些计数。
 
 ```python
 import logging
@@ -873,9 +887,9 @@ same(16 - 2, 14)
 ::::
 
 :::: exercise 不复制的启动器 {#ex-10-2} ★★
-像 `qkv[:, :C]` 这样的切片，沿每一行步长为 1，行与行相隔 $3C$ 个元素，kernel 可以按原样读取这种布局。(a) 修改前向 kernel 及其启动器，使它们读取 $x$ 时使用它自己的行步长，并写出连续的 $y$，只在 $x$ 的最后一个步长不为 1 时才复制它。fake 实现必须改变吗？(b) 对 bf16 下 124M 模型的微批量，这样每次调用节省多少字节？前向传播此时搬运多少？(c) 为什么这个改动对 `transpose(1, 2)` 之后的头没有帮助？什么办法有帮助？
+像 `qkv[:, :C]` 这样的切片，沿每一行步长为 1，行与行相隔 $3C$ 个元素，kernel 可以按原样读取这种布局。(a) 修改前向 kernel 及其启动器，使它们读取 $x$ 时使用它自己的行步长，并写出连续的 $y$，当 $x$ 可视作最后一个步长为 1 的矩阵时免去复制。fake 实现必须改变吗？(b) 对 bf16 下 124M 模型的微批量，这样每次调用节省多少字节？前向传播此时搬运多少？(c) 为什么这个改动对 `transpose(1, 2)` 之后的头没有帮助？什么办法有帮助？
 ::: solution
-(a) kernel 接受两个行步长 `x_stride` 和 `y_stride`，启动器保留 `x.reshape(-1, C)`，对更宽矩阵的切片来说它是一个视图，只在它的最后一个步长不为 1 时才复制；$y$ 像以前一样分配为连续的。fake 实现不变：它描述的是输出，而输出和原来一样，$y$ 是连续的，1/rms 是 float32。下面的运行发现切片没有被复制。(b) 节省的是复制，$2RC\times2=201{,}326{,}592$ 字节，以 3.35 TB/s 计为 60 µs；前向传播只搬运它自己的 201,590,272 字节，即 0.202 GB，是带复制时的一半。(c) `transpose(1, 2)` 之后，同一个头的相邻两行 $(b,h,t)$ 和 $(b,h,t+1)$ 相隔 $d$ 个元素，而相邻两个头的第一行相隔 $d_h$ 个元素，所以没有一个统一的步长能走遍所有行，`reshape` 仍然必须复制：这次运行复制了全部 12,288 字节。接受三个步长、由每行的三个索引算出其地址的 kernel，可以就地读取各个头；把归一化融合进产生或使用它们的 kernel 也可以。
+(a) kernel 接受两个行步长 `x_stride` 和 `y_stride`，启动器保留 `x.reshape(-1, C)`，对更宽矩阵的切片来说它是一个视图，只在它的最后一个步长不为 1 时才复制；$y$ 像以前一样分配为连续的。fake 实现不变：它描述的是输出，而输出和原来一样，$y$ 是连续的，本练习限于 fp16、bf16 或 fp32 输入，1/rms 是 float32。下面的运行发现切片没有被复制。(b) 节省的是复制，$2RC\times2=201{,}326{,}592$ 字节，以 3.35 TB/s 计为 60 µs；前向传播只搬运它自己的 201,590,272 字节，即 0.202 GB，是带复制时的一半。(c) `transpose(1, 2)` 之后，同一个头的相邻两行 $(b,h,t)$ 和 $(b,h,t+1)$ 相隔 $d$ 个元素，而相邻两个头的第一行相隔 $d_h$ 个元素，所以没有一个统一的步长能走遍所有行，`reshape` 仍然必须复制：这次运行复制了全部 12,288 字节。接受三个步长、由每行的三个索引算出其地址的 kernel，可以就地读取各个头；把归一化融合进产生或使用它们的 kernel 也可以。
 
 ```python
 import os
@@ -960,11 +974,11 @@ same(2*4*16*24*4, 12288)
 :::: exercise 让边界把融合包在里面 {#ex-10-3} ★★★
 设计一个算子 `add_rmsnorm(h, a, w, eps) -> (h_new, y, rstd)`，在一个 kernel 中加上残差并做归一化。(a) 它的 fake 实现返回什么？`setup_context` 必须保存什么？(b) 给定新 $h$ 的梯度 $g_h$ 和 $y$ 的梯度 $dy$，推导 $h$、$a$ 和 $w$ 的梯度，并说明反向算子需要哪些 kernel。(c) 对 float32 下 124M 模型的一个微批量，统计前向传播的字节数，与动手计算中的两个版本比较，并按模型的 24 个归一化计算。这个算子值得写吗？
 ::: solution
-(a) 三个新的连续张量：两次 `h.new_empty(h.shape)`，分别给和与 $y$；以及每行一个 float32 的 1/rms，`h.new_empty(rows, dtype=torch.float32)`，其中 rows 像以前一样由大小算出。`setup_context` 保存和、增益与 1/rms；反向传播既不需要单独的 $h$，也不需要单独的 $a$，因为归一化只看到它们的和 $s=h+a$。
+(a) 假定输入为 float32，残差相加的两个张量形状一致。返回三个新的连续张量：两次 `h.new_empty(h.shape)`，分别给和与 $y$；以及每行一个 float32 的 1/rms，`h.new_empty(rows, dtype=torch.float32)`，其中 rows 像以前一样由大小算出。`setup_context` 保存和、增益与 1/rms，并将 1/rms 标为不可求导。反向传播既不需要单独的 $h$，也不需要单独的 $a$，因为归一化只看到它们的和 $s=h+a$。
 
-(b) 新的 $h$ 就是 $s$ 本身，$y=\mathrm{RMSNorm}(s)$，所以到达 $s$ 的梯度是 $g_s=g_h+dx$，其中 $dx=r\,(g-\hat s\,\overline{g\odot\hat s})$，$g=dy\odot w$，取自模块 5，在 $s$ 处求值。由于 $s=h+a$，两个输入都得到它：$dh=da=g_s$。增益的梯度不变，$dw=\sum_{\text{行}}dy\odot\hat s$。模块 5 的反向 kernel 需要多一个指针 $g_h$，在存储之前把它加到 $dx$ 上，求 $dw$ 的第二遍保持不变；反向函数为 $h$ 和 $a$ 返回同一个张量 $g_s$。
+(b) 新的 $h$ 就是 $s$ 本身，$y=\mathrm{RMSNorm}(s)$，所以到达 $s$ 的梯度是 $g_s=g_h+dx$，其中 $dx=r\,(g-\hat s\,\overline{g\odot\hat s})$，$g=dy\odot w$，取自模块 5，在 $s$ 处求值。由于 $s=h+a$，两个输入都得到它：$dh=da=g_s$。增益的梯度不变，$dw=\sum_{\text{行}}dy\odot\hat s$。先处理可能不连续的上游梯度。模块 5 的反向 kernel 需要多一个指针 $g_h$，在存储之前把它加到 $dx$ 上，求 $dw$ 的第二遍保持不变；反向函数为 $h$ 和 $a$ 返回同一个张量 $g_s$。
 
-(c) 这个算子读取 $h$、$a$ 和增益，写出和、$y$ 与 1/rms：$(4RC+C)\times4+4R=805{,}571{,}584$ 字节，即 0.806 GB，在 H100 上需 240 µs。加法之后接归一化算子搬运 1,006,898,176 字节，所以融合的算子每一对节省 $4RC=201{,}326{,}592$ 字节，即归一化读回的和；一个微批量的前向传播中有 24 对，共节省 4.83 GB，1.44 ms。与 Inductor 为用 PyTorch 写成的同一步写出的代码相比（805,309,440 字节），它只多搬运 1/rms，262,144 字节，而这是它的反向传播可以利用的。所以在前向传播上，它比编译器自己的融合没有任何收益：这个算子值得写的场合，是模型无法编译的时候，或者它的反向 kernel 胜过 Inductor 生成的代码的时候，而后者只有在 GPU 上测量才能看出（模块 9）。
+(c) 这个算子读取 $h$、$a$ 和增益，写出和、$y$ 与 1/rms：$(4RC+C)\times4+4R=805{,}571{,}584$ 字节，即 0.806 GB，在 H100 上需 240 µs。加法之后接归一化算子搬运 1,006,898,176 字节，所以融合的算子每一对节省 $4RC=201{,}326{,}592$ 字节，即归一化读回的和；一个微批量的前向传播中有 24 对，共节省 4.83 GB，1.44 ms。与假设的融合实现相比（805,309,440 字节），它只多搬运 1/rms，262,144 字节，而这是它的反向传播可以利用的。只看这个流量模型，它在前向传播上没有优势：这个算子值得写的场合，是模型无法编译的时候，或者它的反向 kernel 胜过 Inductor 生成的代码的时候，而后者只有在 GPU 上测量才能看出（模块 9）。
 ```check
 R_, C_ = 65536, 768
 bw_ = Rational(335, 100)*10**12
@@ -986,11 +1000,11 @@ same(op_ - (4*R_*C_ + C_)*4, 262144)
 ## 自测 {#quiz}
 
 ```quiz
-? 在 GPU 上，PyTorch 2.16 编译一个调用模块 5 的 `RMSNormFunction` 的步骤，该 Function 的前向方法启动一个 `@triton.jit` kernel。Dynamo 会怎样做？
+? 在 GPU 上，PyTorch 2.16 在需要梯度并允许图中断时，编译一个调用模块 5 的 `RMSNormFunction` 的步骤，该 Function 的前向方法启动一个 `@triton.jit` kernel。Dynamo 会怎样做？
 - [ ] 它总是在 `.apply` 处中断图，因为 Triton 启动是不透明的
-- [x] 它追踪 Function 的前向和反向方法，把启动记录为一个 `triton_kernel_wrapper_mutation` 节点；如果其中有任何一行无法追踪，就退回到以 eager 模式运行整个 Function
+- [x] 它追踪 Function 的前向和反向方法，把启动记录为一个 `triton_kernel_wrapper_mutation` 节点；若出现可恢复的追踪失败，可以在整个 Function 周围中断图
 - [ ] 它在 fake 张量上运行 kernel，以求出输出的形状
-> Dynamo 会记录 `JITFunction` 的启动；只有启动器中它无法追踪的某一行，才会把整个 Function 送回 eager 模式。在解释器中，kernel 是 `InterpretedFunction`，Dynamo 对它没有规则，编译以内部错误失败。
+> Dynamo 会记录 `JITFunction` 的启动；有些追踪失败可以回退到 eager 模式，另一些错误则会中止编译。在解释器中，kernel 是 `InterpretedFunction`，Dynamo 对它没有规则，编译以内部错误失败。
 
 ? `torch.library.opcheck` 的 `test_faketensor` 比较什么？
 - [ ] fake 实现的输出与真实输出，逐个值比较
@@ -998,7 +1012,7 @@ same(op_ - (4*R_*C_ + C_)*4, 262144)
 - [ ] schema 的修改标注与函数写入的参数
 > fake 张量不带可供比较的值。编译下的数值由 `test_aot_dispatch_dynamic` 负责，修改由 `test_schema` 负责。
 
-? 一个步骤用默认的 `dynamic=None` 编译，并以 37、64、100 和 128 行调用。Dynamo 编译多少张图？
+? 本课实验中的步骤用默认的 `dynamic=None` 编译，并以 37、64、100 和 128 行调用。Dynamo 编译多少张图？
 - [ ] 1
 - [x] 2
 - [ ] 4

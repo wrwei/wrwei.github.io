@@ -133,4 +133,4 @@ template: formal-methods-zh.html
 
 **12 个模块** · [English](../../triton/index.html) · [中文](../../triton/index_ZH.html)
 
-编写用于矩阵乘法、softmax、归一化和 FlashAttention 的核函数。与 PyTorch 的结果对照，研究编译器输出并测量性能。最后把核函数集成到一次训练中。
+先把[一行 softmax 输入分成两块](../../triton/module_02_ZH.html#online-lab)，再逐步跟踪 FlashAttention。通过 [CPU 实验](../../triton/index_ZH.html#setup)将核函数的计算结果与 PyTorch 对照，查看 GPU 指令。综合项目将评估把核函数集成到训练步中的开销。

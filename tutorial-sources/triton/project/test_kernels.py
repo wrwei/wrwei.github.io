@@ -16,7 +16,7 @@ import torch.nn.functional as F
 import triton
 import triton.language as tl
 
-torch.set_num_threads(1)   # the references' float sums depend on the thread count; one thread reproduces anywhere
+torch.set_num_threads(1)   # the references' float sums depend on the thread count; one thread fixes this variable on the current CPU
 failures = []
 QUICK = "--quick" in sys.argv
 ALL_TARGETS = "--all-targets" in sys.argv   # compile every kernel for sm_80 and gfx942 too, not only sm_90
@@ -52,13 +52,17 @@ def timed(fn, *args, **kwargs):
 
 def err(out, ref):
     out, ref = out.double(), ref.double()
-    return ((out - ref).abs().max() / ref.abs().max().clamp_min(1e-30)).item()
+    diff, scale = (out - ref).abs().max(), ref.abs().max()
+    return (diff / scale if scale else diff).item() if torch.isfinite(diff) else float("inf")
 
 
 def err_all(outs, refs):
     """err over several tensors together (dq, dk, dv), relative to the largest reference value among them."""
     top = max(r.double().abs().max().item() for r in refs)
-    return max((o.double() - r.double()).abs().max().item() for o, r in zip(outs, refs)) / max(top, 1e-30)
+    errors = [(o.double() - r.double()).abs().max() for o, r in zip(outs, refs, strict=True)]
+    if not all(torch.isfinite(e) for e in errors):
+        return float("inf")
+    return max(errors).item() / (top or 1.0)
 
 
 def randn(*shape, dtype=F32, scale=1.0):
@@ -179,6 +183,21 @@ check("fusing the three kernels moves 3/8 of the bytes", fused * 8 == eager_b * 
 
 # ------------------------------------------------------------------------------------------- Lesson 2
 section("Lesson 2: softmax, RMSNorm, LayerNorm")
+
+
+def rejects(name, operation):
+    try:
+        operation()
+    except ValueError:
+        check(name, True)
+    else:
+        check(name, False, "expected ValueError before launch")
+
+
+row = torch.zeros(2, 4)
+rejects("RMSNorm rejects a short gain", lambda: K.rmsnorm_forward(row, torch.ones(3)))
+rejects("LayerNorm rejects a short bias", lambda: K.layernorm_forward(row, torch.ones(4), torch.zeros(2)))
+
 for shape in ((1, 1), (37, 300), (64, 781), (5, 1024), (3, 4097)):
     for dt in (F32, F16, BF16):
         x = randn(*shape, dtype=dt, scale=3.0)
@@ -284,7 +303,7 @@ else:
                      aligned=aligned)
         facts[target] = f = K.compiled_facts(c, mm_count)
         print(f"  matmul fp16 128x128x64, 8 warps, 3 stages, {target}: {f['count']}, {f['registers']} registers, "
-              f"shared {f['shared']:,} bytes, spilled {f['spill_bytes']} ({s:.2f} s)")
+              f"shared {f['shared']:,} bytes, stack/scratch {f['spill_bytes']} ({s:.2f} s)")
         TIMES.append((SECTION[0], f"compile matmul {target}", s))
     check("matmul sm_80: mma.sync tensor cores fed by cp.async and ldmatrix", facts["sm_80"]["count"]["mma.sync"] > 0
           and facts["sm_80"]["count"]["cp.async"] > 0 and facts["sm_80"]["count"]["ldmatrix"] > 0
@@ -315,7 +334,7 @@ else:
                      aligned=("T",))
         f = K.compiled_facts(c, ("mma.sync", "wgmma.mma_async", "ex2.approx", "cp.async", "ldmatrix"))
         print(f"  flash forward fp16, D 64, BM 128, BN 64, causal, {target}: {f['count']}, {f['registers']} "
-              f"registers, shared {f['shared']:,} bytes, spilled {f['spill_bytes']} ({s:.2f} s)")
+              f"registers, shared {f['shared']:,} bytes, stack/scratch {f['spill_bytes']} ({s:.2f} s)")
         check(f"flash forward compiles for {target} with tensor-core instructions",
               f["count"]["mma.sync"] + f["count"]["wgmma.mma_async"] > 0)
     targets = ("sm_80", "sm_90", "gfx942") if ALL_TARGETS else ("sm_90",)
@@ -329,7 +348,7 @@ else:
                 f = K.compiled_facts(c, amd if target == "gfx942" else nv)
                 counts = ", ".join(f"{k} {v}" for k, v in f["count"].items() if v)
                 print(f"    {name:28s} {target:6s} {f['num_warps']:2d} warps: {f['registers']:3d} registers, "
-                      f"{f['spill_bytes']:3d} B spilled, {f['shared']:7,} B shared; {counts} ({s:.2f} s)")
+                      f"{f['spill_bytes']:3d} B stack/scratch, {f['shared']:7,} B shared; {counts} ({s:.2f} s)")
                 TIMES.append((SECTION[0], f"compile {name} {target}", s))
             except RuntimeError as e:
                 check(f"{name} compiles for {target}", False, str(e)[-300:])
@@ -426,8 +445,35 @@ nbytes_ref, _ = K.saved_bytes(K.swiglu_ref, randn(1000).requires_grad_(), randn(
 check("SwiGLU saves nothing beyond its inputs; the eager chain saves two more tensors", nbytes == 0
       and nbytes_ref == 2 * 1000 * 4, f"{nbytes} against {nbytes_ref} bytes")
 
+zeros = torch.zeros(2)
+check("zero reference uses absolute error", err(zeros, zeros) == 0 and err(torch.ones(2), zeros) == 1)
+check("NaN in a later gradient fails comparison",
+      err_all((zeros, zeros + float("nan")), (zeros, zeros)) == float("inf"))
+
 # ------------------------------------------------------------------------------------------- Lesson 6
 section("Lesson 6: fused cross-entropy and fused linear cross-entropy")
+# Scaling these precomputed fp16 gradients should neither overflow the scale nor produce 0 * inf.
+for fused_loss in (False, True):
+    sample = torch.zeros(2, 2, dtype=torch.float16, requires_grad=True)
+    labels = torch.tensor([0, -100])
+    if fused_loss:
+        loss, _ = K.fused_linear_cross_entropy(sample, torch.eye(2, dtype=sample.dtype), labels)
+    else:
+        loss, _ = K.cross_entropy(sample, labels, inplace=False)
+    (loss * 65536).backward()
+    check(f"fp16 loss scale 65536 (fused linear={fused_loss})",
+          torch.equal(sample.grad, torch.tensor([[-32768., 32768.], [0., 0.]])))
+
+fixture = torch.arange(6, dtype=F32).reshape(2, 3)
+for reason, bad in (("empty mean", [-100, -100]), ("short targets", [1]),
+                    ("wrong dtype", [0., 1.]), ("negative id", [0, -1]), ("large id", [0, 3])):
+    rejects("cross-entropy rejects " + reason,
+            lambda: K.cross_entropy_forward(fixture, torch.tensor(bad)))
+check("invalid targets leave logits unchanged", torch.equal(fixture, torch.arange(6).view(2, 3)))
+rejects("overlapping logit rows", lambda: K.cross_entropy_forward(fixture[:1].expand(2, 3), torch.tensor([0, 1])))
+rejects("chunked loss rejects a bad target before processing chunks",
+        lambda: K.fused_linear_cross_entropy_forward(fixture, torch.eye(3), torch.tensor([2, 3]), chunk=1))
+
 for (N, V), block in (((1, 10), None), ((16, 1000), 256), ((37, 5000), 1024), ((8, 50304), None)):
     for dt in (F32, F16, BF16):
         for z in (0.0, 1e-4):
@@ -502,6 +548,21 @@ print(f"  cross-entropy kernel traffic, 8 x 1024 tokens, V 50304, bf16: "
 # ------------------------------------------------------------------------------------------- Lessons 7-8
 section("Lessons 7 and 8: FlashAttention forward and backward")
 
+
+# Separate document ids that would alias if narrowed to int32. Deliberately
+# pass strided buffers to the public backward routine as well as to forward.
+q_view = torch.arange(32, dtype=F32).reshape(1, 1, 16, 2).transpose(-1, -2) / 32
+packed = torch.tensor([[1, 2**32 + 1]], dtype=torch.int64)
+rejects("attention checks the document layout",
+        lambda: K.flash_attention_forward(q_view, q_view, q_view, doc=packed[:, :1]))
+out_view, logsum = K.flash_attention_forward(q_view, q_view, q_view, False, doc=packed, BM=16, BN=16)
+check("64-bit document ids remain distinct", torch.equal(out_view, q_view))
+stride_grads = K.flash_attention_backward(q_view, q_view, q_view, q_view, out_view, logsum,
+                                          False, doc=packed, BM=16, BN=16)
+check("strided attention backward with one token per document",
+      torch.allclose(stride_grads[0], torch.zeros_like(q_view), atol=1e-5)
+      and torch.allclose(stride_grads[1], torch.zeros_like(q_view), atol=1e-5)
+      and torch.allclose(stride_grads[2], q_view, atol=1e-5))
 
 def doc_of(B, T):
     """Document ids for B (at most 2) packed rows: three documents in the first row, one in the second."""

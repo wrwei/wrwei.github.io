@@ -3,18 +3,18 @@ title: "Capstone: a faster 124M model"
 part: 3
 minutes: 95
 needs: this series' Modules 5–10; Pretraining in Practice, Modules 3 and 12
-lead: Put the series' kernels into Pretraining in Practice's 124M model behind one switch, prove the swap from each operator up to three training steps, and work out from the roofline what it gains on an H100 before renting one.
+lead: Put the series' kernels into Pretraining in Practice's 124M model behind one switch, test the swap from each operator up to three training steps, and estimate the trade-offs with a roofline model on an H100 before renting one.
 goals:
-  - Register each kernel pair as a `torch.library.custom_op` with a fake implementation, a backward that is itself an operator and an autocast rule where autocast would cast, behind a `use_triton` switch that keeps every parameter's name, so that `torch.compile` traces the model as one graph and a checkpoint loads into either version
-  - Prove the swap from the bottom up in fp32, each operator against PyTorch and `torch.library.opcheck`, then the model's loss and all 20 gradients within 1e-5 at the same weights, then three AdamW steps with the same losses to four decimals, and know which checks only a GPU can make
+  - Register each kernel pair as a `torch.library.custom_op` with a fake implementation, a traceable backward rule and an autocast rule where autocast would cast, behind a `use_triton` switch that keeps every parameter's name, so that `torch.compile` traces the model as one graph and a checkpoint loads into either version
+  - Test the swap from the bottom up in fp32, each operator against PyTorch and `torch.library.opcheck`, then the model's loss and all 20 gradients within 1e-5 at the same weights, then three AdamW steps with the same losses to four decimals, and know which checks only a GPU can make
   - Account for one training step of the 124M model on an H100's roofline, part by part, 220 ms eager, 86 ms compiled and 98 ms with the kernels as written, and explain why the kernels gain over compiled PyTorch mainly the loss's memory, 14.8 GB down to 0.36 GB, plus what compile cannot fuse, such as RoPE inside attention
 ---
 
-Eleven lessons wrote kernels and proved each one alone. This one puts four of them to work in the model that Pretraining in Practice trains: its 124M decoder, with 12 layers of width 768, 12 heads of 64, a SwiGLU MLP 2,048 wide, an RMSNorm before each sublayer, RoPE, a context of 1,024 and an output layer tied to the embedding of 50,304 rows ([Pretraining in Practice, Module 4](../pretrain/module_04_EN.html#model)). RMSNorm (Modules 2 and 5), SwiGLU's activation (Modules 1 and 5), FlashAttention forward and backward (Modules 7 and 8) and the fused linear cross-entropy (Module 6) replace their PyTorch counterparts behind one switch. Two questions decide whether a team runs them. Is it still the same model? The checked run answers at toy size, from each operator up to three training steps, and the page lists the checks a GPU must add on the day. Is it faster? The roofline answers for one training step of the full model on an H100, part by part, for eager PyTorch, compiled PyTorch and the kernels. The answer is less flattering than kernel benchmarks usually are. They beat eager PyTorch by a wide margin. As written, they lose to compiled PyTorch, for a reason that every custom kernel inside a compiled model meets. What they win in any case is memory. The page ends with a benchmark for one H100, the change to Pretraining in Practice's training script and a checklist for run day.
+Eleven lessons wrote kernels and tested each in isolation. This one puts four of them to work in the model that Pretraining in Practice trains: its 124M decoder, with 12 layers of width 768, 12 heads of 64, a SwiGLU MLP 2,048 wide, an RMSNorm before each sublayer, RoPE, a context of 1,024 and an output layer tied to the embedding of 50,304 rows ([Pretraining in Practice, Module 4](../pretrain/module_04_EN.html#model)). RMSNorm (Modules 2 and 5), SwiGLU's activation (Modules 1 and 5), FlashAttention forward and backward (Modules 7 and 8) and the fused linear cross-entropy (Module 6) replace their PyTorch counterparts behind one switch. Two questions decide whether a team runs them. Is it still the same model? The checked run answers at toy size, from each operator up to three training steps, and the page lists the checks a GPU must add on the day. Is it faster? We estimate one H100 step of the full model with a roofline model. Under the assumptions below the kernels beat eager PyTorch and save memory, but take longer than an idealised compiled baseline. These are predictions. The page ends with a benchmark for one H100, the change to Pretraining in Practice's training script and a checklist for run day.
 
 ## One switch, four operators {#swap}
 
-The baseline is compiled code. Pretraining in Practice's recipe compiles the model and the loss with `torch.compile` ([Module 12](../pretrain/module_12_EN.html#recipe)), so a kernel must enter the model without stopping the compiler, and must then beat what the compiler would have generated. Module 10 showed the way in: a **custom operator**. `torch.library.custom_op` turns a Python function into an operator that PyTorch dispatches like one of its own. The compiler does not look inside it; it traces around it, in one graph. Three registrations complete it. `register_fake` gives the shapes, dtypes and strides of the outputs, computed from those of the inputs, so that `torch.compile` can trace the operator with **fake tensors**, which carry metadata and no data, without launching anything. `register_autograd` gives the backward formula, and its `setup_context` decides what the forward pass keeps. And the backward formula calls a second custom operator, the backward kernel's, so that the compiler can trace the backward pass with fake tensors too, instead of meeting a kernel launch on a tensor that holds no data. For RMSNorm, as the compute block defines it:
+The baseline is compiled code. Pretraining in Practice's recipe compiles the model and the loss with `torch.compile` ([Module 12](../pretrain/module_12_EN.html#recipe)), so a kernel must enter the model without stopping the compiler, and must then beat what the compiler would have generated. Module 10 showed the way in: a **custom operator**. `torch.library.custom_op` turns a Python function into an operator that PyTorch dispatches like one of its own. The compiler does not look inside it; it traces around it, in one graph. Three registrations complete it. `register_fake` gives the shapes, dtypes and strides of the outputs, computed from those of the inputs, so that `torch.compile` can trace the operator with **fake tensors**, which carry metadata and no data, without launching anything. `register_autograd` gives the backward formula, and its `setup_context` decides what the forward pass keeps. For the first three operators, the backward formula calls a second custom operator, the backward kernel's, so that the compiler can trace the backward pass with fake tensors too, instead of meeting a kernel launch on a tensor that holds no data. For RMSNorm, as the compute block defines it:
 
 ```python norun
 @torch.library.custom_op("triton_course::rmsnorm_fwd", mutates_args=())
@@ -41,6 +41,7 @@ def _(dy, x, weight, rstd):
 
 def _rmsnorm_setup(ctx, inputs, output):
     x, weight, eps = inputs
+    ctx.mark_non_differentiable(output[1])   # auxiliary inverse RMS
     ctx.save_for_backward(x, weight, output[1])   # x, the gain and 1/rms per row
 
 
@@ -52,7 +53,7 @@ def _rmsnorm_backward(ctx, dy, drstd):
 rmsnorm_fwd_op.register_autograd(_rmsnorm_backward, setup_context=_rmsnorm_setup)
 ```
 
-The library's launchers are called unchanged; the operators wrap them where Module 5 wrapped them in `torch.autograd.Function`s. SwiGLU and attention follow the same pattern:
+The library's launchers are called unchanged; the operators wrap them where Module 5 wrapped them in `torch.autograd.Function`s. The auxiliary inverse RMS and attention log-sum-exp are marked non-differentiable. SwiGLU and attention follow the same pattern:
 
 | Operator | Inputs → outputs | Keeps for backward |
 |---|---|---|
@@ -61,14 +62,18 @@ The library's launchers are called unchanged; the operators wrap them where Modu
 | `flash_fwd` | $Q$, $K$, $V$ → $O$, $L$ | $Q$, $K$, $V$, $O$, $L$ |
 | `linear_cross_entropy` | $x$, $W$, targets → loss, CE, $dx$, $dW$ | $dx$, $dW$ |
 
-The loss needed a choice. Module 6's in-place kernel writes the gradient over the logits. A custom operator can declare that it mutates an input, but then it cannot have an autograd formula: PyTorch 2.16 refuses with "Cannot register autograd formula for non-functional operator" (`torch/_library/custom_ops.py`), and a functional version would have to copy the logits first, which gives the saving back. The fused linear cross-entropy is functional as it stands. It takes the hidden states, the output matrix and the targets, and returns the loss, the cross-entropy and the two gradients it computed on the way, which `setup_context` keeps. `setup_context` also marks those last three outputs as taking no gradient, as the library's Function marks the cross-entropy: otherwise a backward pass started from the cross-entropy would return zeros without an error. The backward formula only scales the two gradients by the incoming gradient. The library's autograd Function skips that multiplication when the incoming gradient is 1, which it learns with `.item()`; a backward that the compiler traces with fake tensors cannot read a value, so the operator always multiplies. Compiled under autocast, Inductor folds the multiplication into the casts of $dx$ and $dW$ back to fp32, which run anyway; uncompiled, it is a pass over both that costs 0.11 ms per step of the full model. Because it needs the hidden states and the matrix rather than the logits, the loss moves into the model: `GPT.forward(idx, targets, z_loss)` returns `(loss, ce)` as `lm_loss` does, and the logits when no targets are given.
+The loss needed a choice. Module 6's in-place kernel writes the gradient over the logits. A custom operator can declare that it mutates an input, but then it cannot have an autograd formula: PyTorch 2.16 refuses with "Cannot register autograd formula for non-functional operator" (`torch/_library/custom_ops.py`), and a functional version would have to copy the logits first, which gives the saving back. The fused linear cross-entropy is functional as it stands. It takes the hidden states, the output matrix and the targets, and returns the loss, the cross-entropy and the two gradients it computed on the way, which `setup_context` keeps. `setup_context` also marks those last three outputs as taking no gradient, as the library's Function marks the cross-entropy: otherwise a backward pass started from the cross-entropy would return zeros without an error. The backward formula only scales the two gradients by the incoming gradient. The library's autograd Function skips that multiplication when the incoming gradient is 1, which it learns with `.item()`; a backward that the compiler traces with fake tensors cannot read a value, so the operator always multiplies. Compiled under autocast, we assume Inductor folds the multiplication into the casts of $dx$ and $dW$ back to fp32, which run anyway; uncompiled, it is a pass over both estimated at 0.11 ms per step of the full model. Because it needs the hidden states and the matrix rather than the logits, the loss moves into the model: `GPT.forward(idx, targets, z_loss)` returns `(loss, ce)` as `lm_loss` does, and the logits when no targets are given.
 
-The switch is one field. `GPTConfig` gains `use_triton`. With it set, each norm is a small `RMSNorm` module that keeps its gain as `weight`, the name `nn.RMSNorm` uses; `Attention` calls the attention operator in place of `scaled_dot_product_attention`; `MLP` calls the SwiGLU operator; and `forward` calls the loss operator. No parameter is added, removed or renamed, so `load_state_dict` moves weights between the two versions, and a checkpoint written by either loads into the other. The PyTorch path stays one flag away as a **fallback path**, which is what makes the kernels safe to try in a real run.
+The launcher checks target shape, storage, device and range before using any target as an address offset. It accepts int32 or int64 and raises `ValueError` if every target is ignored. Reading a device flag and the valid count synchronises the host with the GPU. For timed training, validate on the CPU during batching and pass the checked count to the kernel, or include that cost in the timing.
 
-Two things need care where PyTorch hands a tensor to a kernel. The first is the dtype. Autocast casts an operation's inputs only if the operation is on one of its lists, and a custom operator is on none: inside an autocast region it runs in whatever dtypes arrive. On CUDA, PyTorch 2.16's autocast puts `linear` and `scaled_dot_product_attention` on its lower-precision list (`autocast_mode.h`), so the PyTorch model's output layer and attention run in bf16, even though RoPE's fp32 tables have promoted the queries and keys to fp32 ([Pretraining in Practice, Module 3](../pretrain/module_03_EN.html#kernels)). `register_autocast`, also in `torch.library`, gives the attention and loss operators the same **autocast rule**: in an autocast region, their floating-point inputs are cast to bf16 before the operator runs, with autocast switched off inside. The norms need no rule, since PyTorch runs them in fp32 as well, and SwiGLU's inputs arrive in bf16 from the products. The second is the layout. The library's attention kernels take and return contiguous tensors of shape (B, H, T, D). The values leave their projection as a transposed view, so the model copies them; the output's gradient arrives transposed, so the backward operator copies it; and the values' gradient leaves the backward kernel contiguous, where the projection's backward pass needs the transposed layout, so autograd copies it back: three **layout copies** per layer. Of the layout, PyTorch's fused attention asks only that the last dimension be contiguous, a check in PyTorch 2.16's `sdp_utils.cpp` that the transposed views pass as they are, and its backward pass returns each gradient in its input's layout (`empty_like` in the meta functions of `torch/_meta_registrations.py`); the third section counts what the three copies cost. Three settings matter only on a GPU: the cross-entropy kernel runs with 32 warps, Liger's choice on Hopper (Module 6); RMSNorm's backward kernel runs with one program per multiprocessor, as Liger launches it (Module 5); and the fused loss adds each chunk's bf16 share of $dW$ into its fp32 sum in place, with `torch.addmm` and `out_dtype=torch.float32`, as Liger does on a GPU (Module 6), where a plain addition would make a bf16 and an fp32 temporary of $V\times d$ per chunk. The interpreter ignores the first two, and PyTorch 2.16 implements the third only on CUDA.
+The switch is one field. `GPTConfig` gains `use_triton`. With it set, each norm is a small `RMSNorm` module that keeps its gain as `weight`, the name `nn.RMSNorm` uses; `Attention` calls the attention operator in place of `scaled_dot_product_attention`; `MLP` calls the SwiGLU operator; and `forward` calls the loss operator. No parameter is added, removed or renamed, so `load_state_dict` moves weights between the two versions. Resuming a full checkpoint also requires compatible configuration and optimiser state. Test the **fallback path** on the intended batch size. This comparison uses a bias-free output layer and no ignored targets.
+
+Two things need care where PyTorch hands a tensor to a kernel. The first is the dtype. Autocast casts an operation's inputs only if the operation is on one of its lists, and a custom operator is on none: inside an autocast region it runs in whatever dtypes arrive. On CUDA, PyTorch 2.16's autocast puts `linear` and `scaled_dot_product_attention` on its lower-precision list (`autocast_mode.h`), so the PyTorch model's output layer and attention run in bf16, even though RoPE's fp32 tables have promoted the queries and keys to fp32 ([Pretraining in Practice, Module 3](../pretrain/module_03_EN.html#kernels)). [`register_autocast`](https://docs.pytorch.org/docs/2.16/library.html#torch.library.register_autocast), also in `torch.library`, gives the attention and loss operators the same **autocast rule**: in an autocast region, their floating-point inputs are cast to bf16 before the operator runs, with autocast switched off inside. The rule fixes bf16 even if the surrounding region requests fp16. The norms need no rule, since PyTorch runs them in fp32 as well, and SwiGLU's inputs arrive in bf16 from the products. The second is the layout. The library's attention kernels take and return contiguous tensors of shape (B, H, T, D). The values leave their projection as a transposed view, so the model copies them; the output's gradient arrives transposed, so the backward operator copies it; and the values' gradient leaves the backward kernel contiguous, where the projection's backward pass needs the transposed layout, so we budget a copy back. That makes three **layout copies** per layer. For the selected fused PyTorch path we assume that the last dimension is contiguous, a check in PyTorch 2.16's `sdp_utils.cpp` that the transposed views pass as they are, and that its backward pass returns each gradient in its input's layout (`empty_like` in the meta functions of `torch/_meta_registrations.py`); the third section counts what the three copies cost. Three settings matter only on a GPU: the cross-entropy kernel runs with 32 warps, Liger's choice on Hopper (Module 6); RMSNorm's backward kernel runs with one program per multiprocessor, as Liger launches it (Module 5); and the fused loss accumulates each chunk's contribution to $dW$ in place using bf16 operands and an fp32 accumulator, with `torch.addmm` and `out_dtype=torch.float32`, as Liger does on a GPU (Module 6), where a plain addition would make a bf16 and an fp32 temporary of $V\times d$ per chunk. The interpreter ignores the first two, and PyTorch 2.16 implements the third only on CUDA.
 
 ::: example What the switch frees
 For one micro-batch of the 124M model, $b=64$ sequences of 1,024 tokens, 65,536 in all, the eager loss with the z-loss holds $22V$ bytes per token at its peak, 72.5 GB, and the loss compiled with the model held about $4.5V$ on a CPU, 14.8 GB (Pretraining in Practice, Module 12). The fused linear cross-entropy takes the tokens in chunks of $2^{\lceil\log_2\lceil65{,}536/66\rceil\rceil}=1{,}024$, 64 chunks, so it holds one chunk's logits, $1{,}024\times50{,}304\times2$ bytes, 103.0 MB, beside $dx$ in bf16, 100.7 MB, and $dW$ accumulated in fp32 in place, 154.5 MB: 0.358 GB in all, where the library's branch for mixed dtypes would add 0.232 GB of temporaries. With Pretraining in Practice's count for the compiled blocks, 27,704 bytes per token per layer, and 18 bytes per parameter for the weights, gradients, Adam's moments and autocast's bf16 copies, the step's peak is 96.5 GB with the eager loss, 38.8 GB compiled and 24.4 GB with the kernel. Under Pretraining in Practice's limit of 72 GB a GPU then fits 47, 121 and 202 sequences, so micro-batches of 32, 64 and 128 as powers of two. One GPU accumulating the recipe's batch of 512 sequences takes 4 micro-batches of 128 instead of 8 of 64. Uncompiled, the scaling pass of the operator's backward reads and writes $dx$ and $dW$ in bf16, 356 MB, 0.11 ms at 3.35 TB/s.
+
+Recompute the chunk size at each candidate batch. At 202 and 203 sequences each chunk holds 4,096 tokens, giving peaks of 71.875 and 72.217 GB. These are estimates for the listed buffers. Actual peaks depend on tensor lifetimes, temporary casts, workspaces, allocator behaviour and distributed training buffers. The CPU measurements extrapolate to the target shapes and dtypes. Profile before raising the batch size.
 ```check
 N_, V_, d_, L_, P_ = 65536, 50304, 768, 12, 123587328
 same(64*1024, N_)
@@ -92,7 +97,15 @@ rounds((base_ + Rational(9, 2)*V_*N_)/Float(10**9), "38.8")
 rounds((base_ + fused_)/Float(10**9), "24.4")
 same(floor((72*10**9 - 18*P_)/Rational(1024*(L_*blk_ + 22*V_))), 47)
 same(floor((72*10**9 - 18*P_)/Rational(1024*(L_*blk_) + 1024*Rational(9, 2)*V_)), 121)
-same(floor((72*10**9 - 18*P_ - V_*d_*4)/(1024*(L_*blk_ + Rational(1024*V_*2 + N_*d_*2, N_)))), 202)
+def fused_peak_(b_):
+    n_ = 1024*b_
+    c_ = 2**ceiling(log(ceiling(Rational(n_, 66)), 2))
+    return 18*P_ + n_*(L_*blk_ + 2*d_) + 4*V_*d_ + 2*V_*c_
+same([2**ceiling(log(ceiling(Rational(b_*1024, 66)), 2)) for b_ in (202, 203)], [4096, 4096])
+holds(fused_peak_(202) <= 72*10**9)
+holds(fused_peak_(203) > 72*10**9)
+rounds(fused_peak_(202)/Float(10**9), "71.875")
+rounds(fused_peak_(203)/Float(10**9), "72.217")
 same([2**floor(log(n_, 2)) for n_ in (47, 121, 202)], [32, 64, 128])
 rounds(Float(fused_)/10**9, "0.36")
 rounds((base_ + fused_)/Float(10**9), "24")
@@ -107,26 +120,31 @@ rounds(2*(N_*d_*2 + V_*d_*2)/(Rational(335, 100)*10**12)*1000, "0.11")
 
 ## A suite from operators to training {#suite}
 
-A swap is proved from the bottom up, so that a failure points at one piece. First each operator against PyTorch at the model's shapes, then the whole model at the same weights, then the compiled model, then a few training steps. Everything runs in fp32, where each kernel computes in fp32 like its reference and only the order of additions differs, so the tolerance is Module 5's: within $10^{-5}$ of the largest entry of each output and each gradient. The checked run uses a toy configuration of the same architecture, $L=2$, $d=64$, four heads of 16, $d_{\rm ff}=192$, $V=512$, $T=64$ and micro-batches of 2, because the interpreter runs each program instance in Python, one after another (Module 1).
+Test the swap from the bottom up, so that a failure points at one piece. First each operator against PyTorch at the model's shapes, then the whole model at the same weights, then the compiled model, then a few training steps. The main tests use fp32. Reduction order, rounding and elementary function implementations can differ, so the tolerance is Module 5's: within $10^{-5}$ of the largest entry of each output and each gradient. The checked run uses a toy configuration of the same architecture, $L=2$, $d=64$, four heads of 16, $d_{\rm ff}=192$, $V=512$, $T=64$ and micro-batches of 2, because the interpreter runs each program instance in Python, one after another (Module 1).
 
-The operators come first. RMSNorm, SwiGLU, attention and the loss each agree with PyTorch's output and input gradients within $5\times10^{-7}$ of the largest entry. Attention is tested at $T=100$, so that the second block of queries streams two blocks of 64 keys, the second partly past the end: the online softmax rescales and the masks act, where the model's own $T=64$ fills one block. Then `torch.library.opcheck` tests each operator's registration, with inputs that require gradients. Its four tests, as PyTorch 2.16's docstring lists them: `test_schema` checks that the operator does what its schema declares, here that it mutates nothing and returns new tensors; `test_autograd_registration` that its autograd formula is registered through `register_autograd`; `test_faketensor` that the fake implementation gives the same sizes, strides, dtypes and devices as the real one; and `test_aot_dispatch_dynamic` that outputs and gradients agree between eager mode and compilation with dynamic shapes, backward pass included. All four pass for all four operators. SwiGLU's case passes transposed inputs, on which a fake implementation that copied its input's strides, while the real operator returns a contiguous tensor, fails `test_faketensor`; on contiguous inputs the same mistake passes all four tests. The fakes here ask for `torch.contiguous_format`.
+The operators come first. RMSNorm, SwiGLU, attention and the loss agree with PyTorch on the tested outputs and input gradients. The largest relative error rounds to $5\times10^{-7}$ when normalised by the largest absolute entry in its reference tensor. Attention is tested at $T=100$, so that the second block of queries streams two blocks of 64 keys, the second partly past the end: the online softmax rescales and the masks act, where the model's own $T=64$ fills one block. Then `torch.library.opcheck` tests each operator's registration, with inputs that require gradients. Its four tests, as PyTorch 2.16's docstring lists them: `test_schema` checks that the operator does what its schema declares, here that it mutates nothing and returns new tensors; `test_autograd_registration` that its autograd formula is registered through `register_autograd`; `test_faketensor` that the fake implementation gives the same sizes, strides, dtypes and devices as the real one; and `test_aot_dispatch_dynamic` that outputs and gradients agree between eager mode and compilation with dynamic shapes, backward pass included. All four pass for all four operators. SwiGLU's case passes transposed inputs, on which a fake implementation that copied its input's strides, while the real operator returns a contiguous tensor, fails `test_faketensor`; on contiguous inputs the same mistake passes all four tests. The fakes here ask for `torch.contiguous_format`.
 
-The model comes next. The two versions are built from the same seed and the Triton one loads the PyTorch one's `state_dict`, so they hold the same weights. Their losses agree to the printed digits, and their 20 gradients, one per parameter tensor with the tied matrix counted once, agree within $10^{-6}$ of each tensor's largest entry, the largest error being $5.2\times10^{-7}$. `torch._dynamo.explain` then traces the Triton version, loss included, as 1 graph with no graph break, holding 10 custom operators: 5 norms, 2 attentions, 2 activations and the loss. Compiled with the `aot_eager` backend and `fullgraph=True`, so that any break would be an error, its forward and backward passes give PyTorch's gradients again. `aot_eager` runs AOTAutograd, the stage that traces the backward pass with fake tensors, and then executes the graph without generating code. Inductor's code generation is for the GPU run: compiling the default model's step took 26 to 39 s on this CPU (Pretraining in Practice, Module 3).
+The model comes next. The two versions are built in a single seeded run and the Triton one loads the PyTorch one's `state_dict`, so they hold the same weights. Their losses agree to the printed digits, and their 20 gradients, one per parameter tensor with the tied matrix counted once, agree within $10^{-6}$ of each tensor's largest entry, the largest error being $5.2\times10^{-7}$. `torch._dynamo.explain` then traces the Triton version, loss included, as 1 graph with no graph break, holding 10 custom operators: 5 norms, 2 attentions, 2 activations and the loss. Compiled with the `aot_eager` backend and `fullgraph=True`, so that any break would be an error, its forward and backward passes again match PyTorch's gradients within tolerance. `aot_eager` runs AOTAutograd, the stage that traces the backward pass with fake tensors, and then executes the graph without generating code. Inductor's code generation is for the GPU run: compiling the default model's step took 26 to 39 s on this CPU (Pretraining in Practice, Module 3).
 
-Training last. From the same weights, on the same three batches, with AdamW at a learning rate of $3\times10^{-3}$ and the recipe's z-loss and clipping, both versions report the same cross-entropy to four decimals at every step. Their weights agree less closely than their gradients did: within $8\times10^{-4}$ of a tensor's largest entry, the largest difference being 1.1% of the learning rate, in the second block's last projection, `w2` (example below). Its size depends on the seed, since it comes from the few entries whose gradients are near AdamW's $\epsilon$. That is why Pretraining in Practice compares bf16 with fp32 by the loss, not the weights, and why this suite does the same. Last, a forward pass under CPU autocast checks the autocast rules: the two models' losses agree within 0.01, as bf16 attention allows. That run tests the casts and not bf16 arithmetic, which the interpreter gets wrong; the kernels widen bf16 to fp32 after loading, and Module 11 shows the bugs.
+Training last. From the same weights, on the same three batches, with AdamW at a learning rate of $3\times10^{-3}$ and the recipe's z-loss and clipping, both versions report the same cross-entropy to four decimals at every step. Their weights agree less closely than their gradients did: a maximum relative error of about $8\times10^{-4}$ using each tensor's largest absolute entry, the largest difference being 1.1% of the learning rate, in the second block's last projection, `w2` (example below). Its size can depend on the seed. One possible explanation is the few entries whose gradients are near AdamW's $\epsilon$. That is why Pretraining in Practice compares bf16 with fp32 by the loss, not the weights, and why this suite does the same. Last, a forward pass under CPU autocast checks the autocast rules: using the two sets of weights after training, the observed losses differ by less than 0.01. That run tests the casts and not bf16 arithmetic, which the interpreter gets wrong; the kernels widen bf16 to fp32 after loading, and Module 11 shows the bugs.
 
-What the interpreter cannot check, a GPU must, before the run and in its first steps. bf16 itself: the interpreter's bf16 arithmetic is wrong and its stores truncate (Module 11). TF32: on an H100, `tl.dot` on fp32 operands rounds them to TF32 unless told otherwise, so an fp32 test of the attention kernels there needs a tolerance near $10^{-3}$, not $10^{-5}$ (Module 4). Races and atomics: the interpreter runs one program at a time (Module 5); none of these kernels uses an atomic in this configuration, since RMSNorm's weight gradient is reduced in two stages and the attention backward needs no atomics (Module 8). Masks against real memory: the interpreter checks no bounds, so the forward kernels' masks were tested against poisoned buffers when they were written (Modules 1, 2, 6 and 7), but the backward kernels' only by comparison at lengths that fill no whole block, as here. And speed, which the third section predicts and only a GPU measures. The run-day checklist after the compute block turns these into steps.
+What the interpreter cannot check, a GPU must, before the run and in its first steps. bf16 itself: the interpreter's bf16 arithmetic is wrong and its stores truncate (Module 11). TF32: on an H100, `tl.dot` on fp32 operands can reduce precision to TF32, possibly by truncation, unless told otherwise, so an fp32 test of the attention kernels there may need a tolerance near $10^{-3}$, not $10^{-5}$ (Module 4). Races and atomics: the interpreter runs one program at a time (Module 5); none of these kernels uses an atomic in this configuration, since RMSNorm's weight gradient is reduced in two stages and the attention backward needs no atomics (Module 8). Masks against real memory: the interpreter checks no bounds, so the forward kernels' masks were tested against poisoned buffers when they were written (Modules 1, 2, 6 and 7), but the backward kernels' only by comparison at lengths that leave a partial block, as here. And speed, which the third section predicts and only a GPU measures. The run-day checklist after the compute block turns these into steps.
 
 ::: example Why the weights drift more than the gradients
-AdamW's first update of an entry, with the moments' bias corrected, is $-\eta\,\hat m/(\sqrt{\hat v}+\epsilon)$ with $\hat m=g$ and $\hat v=g^2$:
+For the first step of [AdamW](https://docs.pytorch.org/docs/2.16/generated/torch.optim.AdamW.html), the bias-corrected moments are $\hat m=g$ and $\hat v=g^2$ for the gradient $g$ after clipping. With initial weight $w_0$ and decay coefficient $\lambda=0.1$ in this test, the full update is
 $$
-\Delta w=-\eta\,\frac{g}{\lvert g\rvert+\epsilon}.
+\Delta w=-\eta\lambda w_0-\eta\,\frac{g}{\lvert g\rvert+\epsilon}.
 $$
-For $\lvert g\rvert\gg\epsilon=10^{-8}$ that is $-\eta$ times the sign of $g$, whatever its size, so gradients that differ by under $10^{-6}$ of their largest entry give the same step almost everywhere. Not where a gradient is tiny. An entry whose gradient is $10^{-8}$ in one version and $1.1\times10^{-8}$ in the other, as rounding can make it when the terms of a sum nearly cancel, moves by $0.5\,\eta$ in one and $0.524\,\eta$ in the other: a difference of 2.4% of the learning rate, $7.1\times10^{-5}$ at $\eta=3\times10^{-3}$. The compute block's largest difference after three steps, $3.4\times10^{-5}$, is 1.1% of the learning rate. Later steps divide by a running average of $g^2$, which damps the effect, but the two trajectories do not stay identical: compare losses.
+The decay terms cancel when both versions start from the same weights. For $\lvert g\rvert\gg\epsilon=10^{-8}$ the adaptive term is approximately $-\eta$ times the sign of $g$. A small error relative to a tensor's largest entry, even below $10^{-6}$, can still matter for a tiny gradient. An entry whose gradient is $10^{-8}$ in one version and $1.1\times10^{-8}$ in the other, as rounding can make it when the terms of a sum nearly cancel, has an adaptive displacement of $0.5\,\eta$ in one and $0.524\,\eta$ in the other: a difference of 2.4% of the learning rate, $7.1\times10^{-5}$ at $\eta=3\times10^{-3}$. The compute block's largest difference after three steps, $3.4\times10^{-5}$, is 1.1% of the learning rate. Later steps divide the bias-corrected first moment by the square root of the bias-corrected moving average of $g^2$ plus $\epsilon$ outside the root. This can damp the effect. Compare the loss trajectories too.
 ```check
 eta_, eps_ = Rational(3, 1000), Rational(1, 10**8)
 g1_, g2_ = Rational(1, 10**8), Rational(11, 10**9)
 same(g1_/(g1_ + eps_), Rational(1, 2))
+w0_, decay_ = Rational(1, 5), Rational(1, 10)
+step1_ = -eta_*decay_*w0_ - eta_*g1_/(g1_ + eps_)
+step2_ = -eta_*decay_*w0_ - eta_*g2_/(g2_ + eps_)
+same(step1_, Rational(-156, 100000))
+same(step1_ - step2_, eta_*(g2_/(g2_ + eps_) - g1_/(g1_ + eps_)))
 rounds(g2_/(g2_ + eps_), "0.524")
 rounds((g2_/(g2_ + eps_) - g1_/(g1_ + eps_))*100, "2.4")
 rounds((g2_/(g2_ + eps_) - g1_/(g1_ + eps_))*eta_, "7.1e-5")
@@ -142,15 +160,17 @@ same(100 - 64, 36)
 ```
 :::
 
+**What should repeat?** On Linux arm64 with Python 3.12 the largest scaled error across the 20 parameter gradients was $6.9\times10^{-7}$, on a different parameter from the run below. The largest weight difference after three steps was $2.4\times10^{-5}$, or 0.8% of the learning rate. Both runs passed the same gradient tolerance and matched all three printed cross-entropies. Compare those checks before comparing the last digits.
+
 ## What the kernels can gain {#speed}
 
-Take one training step of the recipe on one of its eight H100s: a micro-batch of 64 sequences of 1,024 tokens under bf16 autocast, forward and backward passes, the optimiser step, with DDP's all-reduce overlapped and left out. Put each part on the roofline, its bytes at 3.35 TB/s or its FLOPs at 989 TFLOP/s, whichever takes longer, and add the parts. The sum is a floor: real kernels reach a fraction of either rate (Module 9), and nothing overlaps here. Three versions run the step. **Eager PyTorch** runs each operator as PyTorch dispatches it. **Compiled PyTorch** is Inductor at its best: each run of elementwise work between two matrix products fused into one kernel that reads its inputs and writes its outputs once. PyTorch 2.16 has the two features this needs switched on by default, `online_softmax`, which finds a softmax's maximum and sum in one pass, and `mix_order_reduction`, which fuses reductions of one tensor along different dimensions, such as a norm's per-row and per-column sums in its backward pass, into one kernel (`torch/_inductor/config.py` and `scheduler.py`). The **Triton version** is the model with this lesson's switch, compiled, so that Inductor fuses what lies between the custom operators. The parts:
+Take one training step of the recipe on one of its eight H100s: a micro-batch of 64 sequences of 1,024 tokens under bf16 autocast, forward and backward passes, the optimiser step, with DDP's all-reduce overlapped and left out. Put each part on the roofline, its bytes at 3.35 TB/s or its FLOPs at 989 TFLOP/s, whichever takes longer, and add the parts. This is an optimistic estimate under a serial cost model (Module 9). Real kernels can overlap, reuse cached data, move extra bytes or lose time to launches. The sum is no universal lower bound. We model three versions. **Eager PyTorch** runs each operator as PyTorch dispatches it. **Compiled PyTorch** is Inductor at its best: each run of elementwise work between two matrix products fused into one kernel that reads its inputs and writes its outputs once. Two relevant PyTorch 2.16 options are `online_softmax`, which finds a softmax's maximum and sum in one pass, and `mix_order_reduction`, which can fuse reductions of one tensor along different dimensions, such as a norm's per-row and per-column sums in its backward pass, into one kernel (`torch/_inductor/config.py` and `scheduler.py`). The **Triton version** is the model with this lesson's switch, compiled, so that Inductor fuses what lies between the custom operators. The parts:
 
-- **Weight products.** Six FLOPs per weight that multiplies, per token: Pretraining in Practice's 854,654,976 FLOPs per token less attention's 113,246,208, so 741,408,768. They run in cuBLAS in all three versions: 49.13 ms.
-- **Attention.** Module 8's counts for one layer: forward 405.8 MB and 103.2 GFLOP, backward 1,324.4 MB and 361.1 GFLOP with the library's seven products. Both directions are bound by memory at this length, 121.1 µs and 395.3 µs, so FlashAttention-2's five products in the backward pass would change nothing: 6.20 ms for 12 layers, whichever kernel runs. (On an H100, PyTorch 2.16 runs cuDNN's attention rather than FlashAttention-2 when its cuDNN is newer than 9.15: `check_prefer_cudnn_attention` in `sdp_utils.cpp`.)
-- **Norms**, 25 of them: two per block and one before the head. On CUDA, PyTorch 2.16's `F.rms_norm` calls the fused `_fused_rms_norm` when the input and the gain share a dtype (`rms_norm_symint` in `layer_norm.cpp`), as they do in fp32 here: the forward pass reads $x$ and writes $y$ and $1/\mathrm{rms}$, $8d+4$ bytes per token, and the backward pass computes $dx$ in one kernel and the gain's gradient in another, each reading $dy$ and $x$ (`layer_norm_kernel.cu`), $20d+8$. The six operators forward and fourteen backward that Modules 2 and 5 counted are the CPU's decomposition. Compiled, each norm joins the residual addition before it and the cast to bf16 after it, and in the backward pass the sum of the gradients from the $k$ products that read its output and the addition into the residual stream's gradient. The Triton version keeps the norm kernels and lets Inductor make the additions and casts around them, as separate kernels.
-- **Other elementwise work.** Eager: what the compute block counts on this CPU for one block, 87 operators and 329,728 bytes per token, $429.33d$: RoPE, SwiGLU's activation, the residual additions, autocast's casts each way, the additions that accumulate the residual stream's gradient, and three layout copies. Apart from the norms and attention, which are fused on CUDA and counted separately, these are the operators PyTorch runs there too. Compiled: SwiGLU's activation, $16d_{\rm ff}$ bytes per token forward and backward (Module 5); RoPE, reading and writing $q$ and $k$ each way, $16d$ (Module 8); and one copy that no fusion removes, $4d$: attention writes its output in the layout of the queries, which RoPE's `torch.stack` leaves contiguous as (B, H, T, D) (`alloc_with_matching_layout` in `torch/_meta_registrations.py`), and the output projection reads it as (B, T, d), a copy between two external kernels that is also one of the eager count's three. Triton: the same, plus the three copies of the first section, $12d$.
-- **Loss.** Eager: `lm_loss`'s 22 operators, 76 bytes per logit (the counter finds 84.04, but `nll_loss` and its backward are handed all the log-probabilities and touch one per row). Compiled at best, and with the kernel: three passes over the bf16 logits, 6 bytes per logit, 5.90 ms (Module 6).
+- **Weight products.** Six FLOPs per weight that multiplies, per token: Pretraining in Practice's 854,654,976 FLOPs per token less attention's 113,246,208, so 741,408,768. The model charges all three versions 49.13 ms at peak throughput. This assumes equally efficient products even when the output projection is split into chunks. The MFU convention counts the full attention square, while the attention FLOP estimate below uses causal pairs.
+- **Attention.** Module 8's counts for one layer: forward 405.8 MB and 103.2 GFLOP, backward 1,324.4 MB and 361.1 GFLOP with the library's seven products. At the assumed byte counts, bandwidth sets both times, 121.1 µs and 395.3 µs. Holding traffic fixed while reducing the backward pass to five products as in FlashAttention-2 leaves the estimate at 6.20 ms for 12 layers. Real kernels can move different amounts of data. [PyTorch selects the attention backend](https://docs.pytorch.org/docs/2.16/generated/torch.nn.functional.scaled_dot_product_attention.html) according to device, software versions, settings and input constraints. A cuDNN preference in `check_prefer_cudnn_attention` in `sdp_utils.cpp` does not guarantee that backend runs.
+- **Norms**, 25 of them: two per block and one before the head. On CUDA, PyTorch 2.16's `F.rms_norm` calls the fused `_fused_rms_norm` when the input and the gain share a dtype (`rms_norm_symint` in `layer_norm.cpp`), as they do in fp32 here: the forward pass reads $x$ and writes $y$ and $1/\mathrm{rms}$, $8d+4$ bytes per token, and the backward pass computes $dx$ in one kernel and the gain's gradient in another, each reading $dy$ and $x$ (`layer_norm_kernel.cu`), $20d+8$. The six operators forward and fourteen backward that Modules 2 and 5 counted are the CPU's decomposition. Compiled, each norm joins the residual addition before it and the cast to bf16 after it, and in the backward pass the sum of the gradients from the $k$ products that read its output and the addition into the residual stream's gradient. The Triton version keeps the norm kernels and lets Inductor make the additions and casts around them, as separate kernels. For simplicity we use the same pattern for all 25 norms. The first has no preceding residual addition and the last has no direct residual bypass. We omit small auxiliary reductions and workspace costs.
+- **Other elementwise work.** Eager: what the compute block counts on this CPU for one block, 87 operators and 329,728 bytes per token, $429.33d$: RoPE, SwiGLU's activation, the residual additions, autocast's casts each way, the additions that accumulate the residual stream's gradient, and three layout copies. These CPU counts serve as a proxy for the corresponding CUDA work, whose dispatches may differ. Compiled: SwiGLU's activation, $16d_{\rm ff}$ bytes per token forward and backward (Module 5); RoPE, reading and writing $q$ and $k$ each way, $16d$ (Module 8); and one copy retained in this model, $4d$: attention writes its output in the layout of the queries, which RoPE's `torch.stack` leaves contiguous as (B, H, T, D) (`alloc_with_matching_layout` in `torch/_meta_registrations.py`), and the output projection reads it as (B, T, d), a copy between two external kernels that is also one of the eager count's three. Triton: the same, plus the three copies of the first section, $12d$.
+- **Loss.** Eager: `lm_loss`'s 22 operators, 76 bytes per logit (the counter finds 84.04, but `nll_loss` and its backward are handed all the log-probabilities and touch one per row). Compiled at best, and with the kernel: three passes over the bf16 logits, 6 bytes per logit, 5.90 ms (Module 6). That 5.90 ms covers the loss passes only. The matrix products are counted separately. Chunking can require repeated reads of the output weights and repeated updates of the fp32 weight gradient.
 - **AdamW and the weights' casts.** Fused AdamW moves 28 bytes per parameter (Pretraining in Practice, Module 3), and autocast casts each weight to bf16 and its gradient back, 12 bytes per weight: 1.48 ms in all three.
 
 | Part (ms) | Eager | Compiled | Triton |
@@ -163,11 +183,11 @@ Take one training step of the recipe on one of its eight H100s: a micro-batch of
 | AdamW, casts | 1.48 | 1.48 | 1.48 |
 | Step | 219.74 | 85.61 | 98.29 |
 
-(Compiled and Triton count each norm with its addition and casts; eager counts those among the other elementwise work.) Against eager PyTorch the kernels take 55.3% off the step, almost all of it from the loss and the elementwise chains. That is the comparison Liger Kernel's paper makes (below). Against compiled PyTorch, the Pretraining recipe's actual baseline, they add 14.8%. The norms explain most of it: 22.12 ms against 11.60. A custom operator is a **fusion wall**: Inductor runs it as an external kernel that it neither looks into nor fuses with anything, so the residual addition before each norm and the cast after it, which compiled code folds into the norm's own kernel, become kernels of their own, and the norm writes its output in fp32 for the cast to read back. The three attention copies add 2.16 ms. Module 10 counted one part of this, the sum written by the addition and read back by the norm in the forward pass, 1.44 ms per micro-batch; the casts and the backward pass bring the wall's cost to 10.52 ms. Its `triton_op` lets Inductor see the kernel inside an operator, but Inductor still fuses nothing into a user kernel unless an option that is off by default is switched on, and then only an operation on the output of a kernel with a single store (Module 10); a `custom_op` stays opaque. The compiled column is Inductor's best case. Where real compiled code makes extra passes, the gap narrows, and only the benchmark below can say by how much.
+(Compiled and Triton count each norm with its addition and casts; eager counts those among the other elementwise work.) In this model, relative to eager PyTorch the kernels take 55.3% off the step, almost all of it from the loss and the elementwise chains. They add 14.8% to the idealised compiled step time. These are changes in elapsed time. For throughput at a fixed batch, invert the time ratios. The original recipe compiles the loss separately, while this benchmark compiles it with the model. The norms explain most of it: 22.12 ms against 11.60. A custom operator is a **fusion wall**: Inductor runs it as an external kernel that it neither looks into nor fuses with anything, so the residual addition before each norm and the cast after it, which compiled code folds into the norm's own kernel, become kernels of their own, and the norm writes its output in fp32 for the cast to read back. The three attention copies add 2.16 ms. Module 10 counted one part of this, the sum written by the addition and read back by the norm in the forward pass, 1.44 ms per micro-batch; the casts and the backward pass bring the wall's cost to 10.52 ms. Its `triton_op` lets Inductor see the kernel inside an operator, but Inductor still fuses nothing into a user kernel unless an option that is off by default is switched on, and then only an operation on the output of a kernel with a single store (Module 10); a `custom_op` stays opaque. The compiled column is Inductor's best case. Where real compiled code makes extra passes, the gap narrows, and only the benchmark below can say by how much.
 
-What would make the kernels win? Three changes, each counted in the compute block. One operator that takes the residual addition and the norm together and writes its output in bf16 removes 9.07 ms; it cannot match compiled code exactly, because an operator receives the gradients of the products that read its output already summed, a sum that Inductor folds into its own norm kernel (Exercise 12.2). Attention kernels that read $V$ and $dO$ through their strides and write $dV$ in $V$'s layout remove the copies, 2.16 ms, and bring the step to 87.05 ms, 1.7% above compiled PyTorch: what is left is Exercise 12.2's sums of gradients, 1.44 ms. Only the third goes beyond what compile can do: RoPE inside the attention kernels, Module 8's variant, which the library does not include, removes the separate rotation, 2.88 ms, if the kernels also read $Q$ and $K$ and write their gradients in the projections' layout, and takes the step to 84.17 ms, 1.7% below compiled PyTorch. For this model, at this context, the kernels' clear gain is memory: the loss's 14.8 GB down to 0.36 GB, room for twice the micro-batch (first section). The step on the roofline also shows where the time is: 49.13 ms of a step of 85.61 are matrix products, which a kernel library leaves to cuBLAS, as Liger Kernel does (Module 6), and attention is 7.2% of it.
+What would make the kernels win? Three changes, each counted in the compute block. One operator that takes the residual addition and the norm together and writes its output in bf16 removes 9.07 ms; it cannot match compiled code exactly, because an operator receives the gradients of the products that read its output already summed, a sum that Inductor folds into its own norm kernel (Exercise 12.2). Attention kernels that read $V$ and $dO$ through their strides and write $dV$ in $V$'s layout remove the copies, 2.16 ms, and bring the step to 87.05 ms, 1.7% above compiled PyTorch: what is left is Exercise 12.2's sums of gradients, 1.44 ms. Only the third changes the work inside the external attention kernel: RoPE inside the attention kernels, Module 8's variant, which the library does not include, removes the separate rotation, 2.88 ms, if the kernels also read $Q$ and $K$ and write their gradients in the projections' layout, and takes the step to 84.17 ms, 1.7% below compiled PyTorch. For this model, at this context, the clearest predicted gain is memory: the loss's 14.8 GB down to 0.36 GB, room for twice the micro-batch (first section). The step on the roofline also shows where the time is: 49.13 ms of a step of 85.61 are matrix products, which a kernel library leaves to cuBLAS, as Liger Kernel does (Module 6), and attention is 7.2% of it.
 
-Published results agree once their baselines are read. Liger Kernel's authors fine-tuned five models on 4 A100 80 GB GPUs with Alpaca, in bf16 with AdamW, at sequences of 512 tokens, and measured after 20 steps, with the standard error over 5 runs: LLaMA 3-8B at a batch of 64 gained "a 42.8% increase in throughput, coupled with a 54.8% reduction in GPU memory usage"; Qwen2 at 48 gained 25.5% and 56.8%, Gemma at 48 11.9% and 51.8%, Mistral at 128 27% and 21%, and Phi3 at 128 17% and 13% (Hsu and others, 2024). Their comparison is with Hugging Face's implementations; the paper names `torch.compile` only among related work and reports no compiled baseline. For attention the same pattern holds across context lengths. On 8 A100s, FlashAttention-2's Table 1 has a GPT-3-shaped model of 1.3 billion parameters training at 142 TFLOP/s per GPU without FlashAttention, 189 with the first FlashAttention and 196 with FlashAttention-2 at a context of 2,048; at 8,192 the three are 72, 170 and 220 (Dao, 2023). At 2,048 the better kernel adds 3.7% to the first one's speed, because the rest of the step dominates; at 8,192 it adds 29% (Exercise 12.3 works out such a context for the 124M model). On an H100 80GB SXM5 in fp16, FlashAttention-3 reaches "up to 740 TFLOPs/s, 75% of the theoretical maximum", and up to 1.5 times the speed of FlashAttention-2 in Triton (Shah and others, 2024): for plain causal attention, PyTorch's own kernels are the ones to beat, and Module 8's untuned tiles will not.
+Published results use different baselines. Liger Kernel's authors fine-tuned five models on 4 A100 80 GB GPUs with Alpaca, in bf16 with AdamW, at sequences of 512 tokens, and measured after 20 steps, with the standard error over 5 runs: LLaMA 3-8B at a batch of 64 gained "a 42.8% increase in throughput, coupled with a 54.8% reduction in GPU memory usage"; Qwen2 at 48 gained 25.5% and 56.8%, Gemma at 48 11.9% and 51.8%, Mistral at 128 27% and 21%, and Phi3 at 128 17% and 13% ([Hsu and others, 2024](https://arxiv.org/pdf/2410.10989#page=10)). Their comparison is with Hugging Face's implementations; the paper names `torch.compile` only among related work and reports no compiled baseline. For attention the same pattern holds across context lengths. On 8 A100s, FlashAttention-2's Table 1 has a GPT-3-shaped model of 1.3 billion parameters training at 142 TFLOP/s per GPU without FlashAttention, 189 with the first FlashAttention and 196 with FlashAttention-2 at a context of 2,048; at 8,192 the three are 72, 170 and 220 ([Dao, 2023](https://arxiv.org/pdf/2307.08691#page=12)). At 2,048 the better kernel adds 3.7% to the first one's speed, because the rest of the step dominates; at 8,192 it adds 29% (Exercise 12.3 works out such a context for the 124M model). On an H100 80GB SXM5 in fp16, FlashAttention-3 reaches "up to 740 TFLOPs/s, 75% of the theoretical maximum", and up to 1.5 times the speed of FlashAttention-2 in Triton ([Shah and others, 2024](https://arxiv.org/pdf/2407.08608#page=9)). That fp16 kernel result cannot predict a bf16 training step. Benchmark the actual PyTorch backend against Module 8’s tiles.
 
 ::: example The step in numbers
 The weight products are $65{,}536\times741{,}408{,}768=4.86\times10^{13}$ FLOPs, 49.13 ms at 989 TFLOP/s, and attention $12\times(121.1+395.3)$ µs, 6.20 ms. Per token, a norm with $k$ readers moves $28d+12$ bytes eager, $(12d+4)+((2k+14)d+4)$ compiled and $(24d+4)+((2k+30)d+4)$ with the kernels; over 12 blocks with $k=3$ and $k=2$ and the final norm with $k=1$, that is 35.3, 38.9 and 74.1 GB per step: 10.52, 11.60 and 22.12 ms. The other elementwise work is $12\times329{,}728$ bytes per token eager, with $12d$ more for the final norm's casts, against $12\times(16d_{\rm ff}+20d)$ compiled and $12\times(16d_{\rm ff}+32d)$ with the kernels: 77.59, 11.30 and 13.46 ms. The loss moves $76.04\times50{,}304$ bytes per token eager, 74.83 ms, and $6\times50{,}304+16$ in the kernel, 5.90 ms. AdamW's $28\times123{,}587{,}328$ bytes and the casts' $12\times123{,}568{,}128$ take 1.48 ms. The steps total 219.74, 85.61 and 98.29 ms, and the model's own FLOPs, 854,654,976 per token, need 56.63 ms, so the roofline caps MFU at 25.8%, 66.2% and 57.6%. A fused addition and norm saves $24d$ per norm with $k\ge2$ and $28d$ for the final one, 9.07 ms; reading $V$ and $dO$ and writing $dV$ through strides saves $12\times12d$ per token, 2.16 ms; RoPE in the attention kernels, $12\times16d$, 2.88 ms, leaving 84.17 ms.
@@ -324,6 +344,9 @@ def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK
 def rmsnorm_forward(x, weight, eps=1e-5):
     """Returns y and 1/rms per row (float32, or float64 for float64 inputs). Normalises over the last axis."""
     shape, n_cols = x.shape, x.shape[-1]
+    if weight.shape != (n_cols,) or weight.device != x.device or n_cols == 0:
+        raise ValueError("expected a gain vector matching the nonempty last dimension on the input device")
+
     x = x.reshape(-1, n_cols).contiguous()
     weight = weight.contiguous()   # the kernel reads the gain at unit stride; a slice such as w[::2] is copied
     y = torch.empty_like(x)
@@ -381,6 +404,12 @@ def rmsnorm_backward(dy, x, weight, rstd, dw_mode="two-stage", programs=None):
     """dx and dweight; dweight summed over rows by atomics (dw_mode="atomic") or by two kernels ("two-stage"),
     or not at all (None, for a frozen gain). On a GPU, `programs` would be a few per SM; here fewer run faster."""
     shape, n_cols = x.shape, x.shape[-1]
+    if weight.shape != (n_cols,) or weight.device != x.device or n_cols == 0:
+        raise ValueError("expected a gain vector matching the nonempty last dimension on the input device")
+
+    if dy.shape != shape or dy.device != x.device or rstd.device != x.device or rstd.numel() != x.numel() // n_cols:
+        raise ValueError("expected one gradient per element and one inverse RMS per row on the input device")
+    rstd = rstd.contiguous()
     x, dy = x.reshape(-1, n_cols).contiguous(), dy.reshape(-1, n_cols).contiguous()   # strides of dy are not ours
     weight = weight.contiguous()   # read at unit stride, as in rmsnorm_forward
     n_rows = x.shape[0]
@@ -473,6 +502,28 @@ def cross_entropy_kernel(logits_ptr, stride, targets_ptr, loss_ptr, lse_ptr, n_c
     tl.store(lse_ptr + row, lse)
 
 
+def _scale_grad(grad, dloss):
+    # A scale of 65536 would overflow if cast directly to fp16.
+    if grad.dtype == torch.float16:
+        return (grad.float() * dloss.float()).to(grad.dtype)
+    return grad * dloss.to(grad.dtype)
+
+
+def _valid_targets(targets, n, vocab, device, ignore_index):
+    """Validate once per batch, before any program uses a target as a pointer offset."""
+    if targets.shape != (n,) or targets.dtype not in (torch.int32, torch.int64):
+        raise ValueError("expected one int32 or int64 target per row")
+    if targets.device != device or not targets.is_contiguous():
+        raise ValueError("targets must be contiguous on the input device")
+    valid = targets != ignore_index
+    if (valid & ((targets < 0) | (targets >= vocab))).any():
+        raise ValueError("a non-ignored target is outside the vocabulary")
+    count = int(valid.sum())
+    if count == 0:
+        raise ValueError("mean loss requires at least one non-ignored target")
+    return count
+
+
 def _cross_entropy_rows(logits, targets, loss_rows, lse_rows, n_valid, z_loss, ignore_index, block):
     n_rows, n_cols = logits.shape
     assert logits.stride(1) == 1 and targets.is_contiguous()
@@ -492,7 +543,9 @@ def fused_linear_cross_entropy_forward(x, weight, targets, z_loss=0.0, ignore_in
     v = weight.shape[0]
     if chunk is None:   # Liger's rule: chunk x V logits about as large as the n x h input
         chunk = min(triton.next_power_of_2(triton.cdiv(n, triton.cdiv(v, h))), n)
-    n_valid = int((targets != ignore_index).sum())
+    if chunk < 1:
+        raise ValueError("chunk must be positive")
+    n_valid = _valid_targets(targets, n, v, x.device, ignore_index)
     acc = torch_dtype(acc_type(x))
     loss_rows, lse_rows = x.new_empty(n, dtype=acc), x.new_empty(n, dtype=acc)
     dx = torch.empty_like(x)
@@ -575,10 +628,17 @@ def flash_fwd_kernel(q_ptr, k_ptr, v_ptr, o_ptr, lse_ptr, doc_ptr, n_heads, grou
 
 def _attention_args(q, k, v, sm_scale, doc):
     B, H, T, D = q.shape
-    assert k.shape == v.shape == (B, k.shape[1], T, D) and H % k.shape[1] == 0
+    if k.ndim != 4 or k.shape[1] < 1 or k.shape != v.shape or k.shape != (B, k.shape[1], T, D) or H % k.shape[1]:
+        raise ValueError("K and V must match and their head count must divide the query head count")
     assert D >= 16 and D & (D - 1) == 0, "the head width must be a power of 2, at least 16"
     sm_scale = 1 / math.sqrt(D) if sm_scale is None else sm_scale
-    doc = None if doc is None else doc.to(torch.int32).contiguous()
+    if q.device != k.device or q.device != v.device or q.dtype != k.dtype or q.dtype != v.dtype:
+        raise ValueError("Q, K and V must share a device and dtype")
+    if doc is not None and (doc.shape != (B, T) or doc.device != q.device or
+                            doc.dtype not in (torch.int32, torch.int64)):
+        raise ValueError("expected one integer document id per token on the input device")
+
+    doc = None if doc is None else doc.contiguous()
     return B, H, T, D, H // k.shape[1], sm_scale, doc
 
 
@@ -707,6 +767,12 @@ def flash_bwd_dq_kernel(q_ptr, k_ptr, v_ptr, do_ptr, lse_ptr, delta_ptr, dq_ptr,
 
 def flash_attention_backward(do, q, k, v, o, lse, causal=True, sm_scale=None, doc=None, BM=64, BN=64):
     B, H, T, D, group, sm_scale, doc = _attention_args(q, k, v, sm_scale, doc)
+    if do.shape != q.shape or o.shape != q.shape or lse.shape != (B, H, T):
+        raise ValueError("attention outputs and gradients must match the forward pass")
+    if any(x.device != q.device for x in (o, do, lse)):
+        raise ValueError("attention outputs and gradients must be on the input device")
+    q, k, v, o, lse = (x.contiguous() for x in (q, k, v, o, lse))
+
     do = do.contiguous()
     flags = dict(D=D, BM=BM, BN=BN, CAUSAL=causal, HAS_DOC=doc is not None, ACC=acc_type(q), DOT=dot_type(q))
     delta = torch.empty_like(lse)
@@ -748,6 +814,7 @@ def _(dy, x, weight, rstd):
 
 def _rmsnorm_setup(ctx, inputs, output):
     x, weight, eps = inputs
+    ctx.mark_non_differentiable(output[1])   # auxiliary inverse RMS
     ctx.save_for_backward(x, weight, output[1])   # x, the gain and 1/rms per row
 
 
@@ -814,6 +881,7 @@ def _(do, q, k, v, o, lse):
 
 
 def _flash_setup(ctx, inputs, output):
+    ctx.mark_non_differentiable(output[1])   # auxiliary log-sum-exp
     ctx.save_for_backward(*inputs, *output)   # q, k, v, o and the log-sum-exp: the scores are recomputed
 
 
@@ -844,7 +912,7 @@ def _lce_setup(ctx, inputs, output):
 
 def _lce_backward(ctx, dloss, dce, ddx, ddweight):
     dx, dweight = ctx.saved_tensors   # no .item(): torch.compile traces this with fake tensors
-    return dx * dloss.to(dx.dtype), dweight * dloss.to(dweight.dtype), None, None
+    return _scale_grad(dx, dloss), _scale_grad(dweight, dloss), None, None
 
 
 linear_cross_entropy_op.register_autograd(_lce_backward, setup_context=_lce_setup)
@@ -1044,7 +1112,8 @@ def lm_loss(logits, targets, z_loss=0.0):
 
 def worst(out, ref):
     """As in Module 1: the largest error of out against a reference, relative to the reference's largest value."""
-    return ((out.double() - ref.double()).abs().max() / ref.double().abs().max()).item()
+    diff, scale = (out.double() - ref.double()).abs().max(), ref.double().abs().max()
+    return (diff / scale if scale else diff).item() if torch.isfinite(diff) else float("inf")
 ```
 ```python
 from collections import Counter
@@ -1382,9 +1451,9 @@ print(f"   chunks of {chunk:,} tokens: {chunk * V * 2 / 1e6:.1f} MB of logits at
 ```
 :::
 
-The kernels are the same model, as far as fp32 on a CPU can show. Each operator agrees with PyTorch within $5\times10^{-7}$ of the largest entry and passes all four of `opcheck`'s tests; the model's loss agrees to the printed digits and its 20 gradients within $10^{-6}$; `torch.compile` traces it as one graph with its 10 operators and gives the same gradients; and three training steps give the same losses to four decimals, while AdamW lets the weights differ by up to 1.1% of the learning rate. Counted at the 124M model's widths, a block of eager PyTorch runs 87 operators besides its products, attention and norms, and its loss 76 bytes per logit. On the roofline the kernels take 55.3% off an eager step and add 14.8% to a compiled one, and the loss's memory falls from 14.8 GB to 0.36 GB whichever way the step is timed.
+The toy CPU tests support the swap in fp32. Each operator agrees with PyTorch within about $5\times10^{-7}$ of the largest absolute entry and passes all four of `opcheck`'s tests; the model's loss agrees to the printed digits and its 20 gradients within $10^{-6}$; `torch.compile` traces it as one graph with its 10 operators and gives gradients within tolerance; and three training steps give the same losses to four decimals, while AdamW lets the weights differ by up to 1.1% of the learning rate. Counted at the 124M model's widths, a block of eager PyTorch runs 87 operators besides its products, attention and norms, and its loss moves an estimated 76 bytes per logit. On the roofline the kernels take 55.3% off an eager step and add 14.8% to a compiled one, and estimated loss storage falls from 14.8 GB to 0.36 GB.
 
-Only a GPU says how fast. The harness below runs the 124M model's forward and backward passes on one H100 in the three versions, at the same weights. It first checks that the kernels give the same model in bf16, then times each version with `triton.testing.do_bench` over about three seconds of runs, since its default of 100 ms would time a single step at 64 sequences, and reports the median with its 20% and 80% quantiles, as Module 9 recommends, with `grad_to_none` so that gradients do not accumulate between timed runs; the eager version is left out at 64 sequences, where its loss alone would hold 72.5 GB. It needs the compute block's first block saved as `kernels124m.py`, and it was not run here. Compare its medians at 64 sequences with the table's steps less AdamW's 1.03 ms, and with each other.
+Only a GPU says how fast. The harness below runs the 124M model's forward and backward passes on one H100 in the three versions, at the same weights. It first compares the losses and measures the norm of the gradient difference under bf16 autocast, then times each version with `triton.testing.do_bench` over about three seconds of runs, so that even long steps can run repeatedly, and reports the median with its 20% and 80% quantiles, as Module 9 recommends, clearing gradients inside `run` during warm-up and timing. The eager version is left out at 64 sequences, where its loss alone would hold 72.5 GB. It needs the compute block's first block saved as `kernels124m.py`, and it was not run here. Compare its medians at 64 sequences with the table's steps less AdamW's 1.03 ms, and with each other. The reported peak covers allocations tracked by PyTorch across the process, including two sets of weights and benchmark buffers. There is no optimiser state in this harness.
 
 ```python norun
 # bench_124m.py: the 124M model on one H100, eager and compiled PyTorch against the series' kernels, compiled, at
@@ -1414,6 +1483,7 @@ def tokens(b):
 
 def step(model, x, y):
     def run():
+        model.zero_grad(set_to_none=True)      # clear for the estimate and warm-up iterations too
         with torch.autocast("cuda", dtype=torch.bfloat16):
             total, _ = model(x, y, Z)
         total.backward()
@@ -1428,7 +1498,13 @@ for m in (base, fast):
 ga, gb = (torch.cat([p.grad.float().flatten() for p in m.parameters()]) for m in (base, fast))
 with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
     la, lb = base(x, y, Z)[0].item(), fast(x, y, Z)[0].item()
-print(f"loss {la:.4f} against {lb:.4f}; gradients differ by {((ga - gb).norm() / ga.norm()).item():.2%} of their norm")
+rel = ((ga - gb).norm() / ga.norm()).item()
+print(f"loss {la:.4f} against {lb:.4f}; gradients differ by {rel:.2%} of the reference norm")
+if not (abs(la - lb) <= 0.01 and rel <= 0.01):
+    raise RuntimeError("Inspect loss and gradients tensor by tensor before timing")
+del ga, gb
+for m in (base, fast):
+    m.zero_grad(set_to_none=True)
 
 # 2. Time and peak memory of a forward and backward pass (no optimiser): do_bench's median and 20%/80% quantiles
 versions = {"eager": base, "compiled": torch.compile(base), "Triton, compiled": torch.compile(fast)}
@@ -1440,8 +1516,8 @@ for b in (16, 64):
         run = step(model, x, y)
         run()                                  # compiles; do_bench's first call would too, but outside its timing
         torch.cuda.reset_peak_memory_stats()
-        lo, mid, hi = triton.testing.do_bench(run, warmup=500, rep=3000, quantiles=[0.2, 0.5, 0.8],   # 15+ runs
-                                              grad_to_none=list(model.parameters()))
+        lo, mid, hi = triton.testing.do_bench(run, warmup=500, rep=3000, quantiles=[0.2, 0.5, 0.8])
+        model.zero_grad(set_to_none=True)
         rate, peak = b * 1024 / (mid / 1e3), torch.cuda.max_memory_allocated() / 1e9
         print(f"b {b:2d} {name:17s} {mid:7.2f} ms ({lo:.2f} to {hi:.2f}), {rate:9,.0f} tokens/s, "
               f"MFU {rate * base.flops_per_token() / 989e12:.1%}, peak {peak:.1f} GB")
@@ -1452,7 +1528,7 @@ To train with the kernels, Pretraining in Practice's `train_124m.py` changes in 
 ```diff
 --- train_124m.py
 +++ train_124m.py
-@@ -2,6 +2,7 @@
+@@ -2,9 +2,11 @@
  #   torchrun --standalone --nproc-per-node=8 --max-restarts=3 train_124m.py
  # capstone.py is this lesson's compute block saved under that name (the page's Python download): the script
  # imports its functions, and the rehearsal at its end runs only when capstone.py itself is run.
@@ -1460,20 +1536,23 @@ To train with the kernels, Pretraining in Practice's `train_124m.py` changes in 
  import datetime
  import json
  import os
-@@ -14,8 +15,10 @@
++os.environ["TRITON_INTERPRET"] = "0"   # set before importing torch or triton
+
+
+ import numpy as np
+@@ -14,8 +16,9 @@
  from torch.distributed.elastic.multiprocessing.errors import record
  from torch.nn.parallel import DistributedDataParallel as DDP
- 
+
 -from capstone import (EOT, GPT, EpochLoader, GPTConfig, SpikeRule, TrainConfig, Watch, evaluate, export, fast_step,
 -                      lm_loss, make_optimizer, model_card, multiple_choice, resume, save_next, wilson)
 +from capstone import (EOT, EpochLoader, SpikeRule, TrainConfig, Watch, evaluate, export, learning_rate,
 +                      make_optimizer, model_card, multiple_choice, resume, save_next, wilson)
-+os.environ["TRITON_INTERPRET"] = "0"   # before kernels124m imports triton, which would interpret every kernel
 +from kernels124m import GPT, GPTConfig   # GPU Kernels with Triton, Module 12: its compute block's first Python block
- 
+
  RUN = os.environ.get("RUN_DIR", "run")              # checkpoints/, metrics.jsonl, rollback.json, release/
  STOP = int(os.environ.get("STOP_AT", 19_073))       # a smoke test stops early, on the real schedule
-@@ -23,12 +26,36 @@
+@@ -23,10 +26,34 @@
  EVAL_EVERY = int(os.environ.get("EVAL_EVERY", 250)) # held-out bits per byte (a smoke test shortens both)
  HELLA_EVERY = int(os.environ.get("HELLA_EVERY", 1_000))
  KEEP, GRACE, PEAK = 3, 100, 989e12
@@ -1484,11 +1563,11 @@ To train with the kernels, Pretraining in Practice's `train_124m.py` changes in 
  tc = TrainConfig(steps=19_073, batch_size=512, accum=1,        # b x W = 64 x 8 per micro-batch, m = 1: B = 512
                   lr=6e-4, warmup=715, decay_frac=0.2,          # GPT-3 Small's rate; WSD decays from step 15,258
                   clip=1.0, z_loss=1e-4, bf16=True, fused=True)
- 
- 
++
++
 +def fused_step(model, opt, loader, tc, step, device):
 +    """capstone's fast_step with the loss computed inside the model, under autocast: lm_loss on the PyTorch path,
-+    compiled with the model; the fused linear cross-entropy on the Triton path, which never holds the logits."""
++    compiled with the model; the fused linear cross-entropy on the Triton path, which never holds all logits at once."""
 +    for group in opt.param_groups:
 +        group["lr"] = learning_rate(step, tc)
 +    loss = torch.zeros((), device=device)
@@ -1506,11 +1585,9 @@ To train with the kernels, Pretraining in Practice's `train_124m.py` changes in 
 +    opt.step()
 +    opt.zero_grad(set_to_none=True)
 +    return loss, grad_norm
-+
-+
+
+
  @record                                             # a failed rank's traceback goes into torchrun's error summary
- def main():
-     local_rank, attempt = int(os.environ["LOCAL_RANK"]), int(os.environ["TORCHELASTIC_RESTART_COUNT"])
 @@ -51,7 +78,6 @@
      torch.manual_seed(0)                                # the same model on every rank
      raw = GPT(cfg).to(device)
@@ -1519,26 +1596,26 @@ To train with the kernels, Pretraining in Practice's `train_124m.py` changes in 
      opt = make_optimizer(raw, tc)                       # fused AdamW, decay on the matrices only
      loader = EpochLoader(tokens["train"], tc.batch_size, cfg.context, seed=1, rank=rank, world_size=world)
      group = dist.new_group(backend="gloo")              # the asynchronous saves' own collectives (Module 6)
-@@ -60,7 +86,7 @@
-     watch = Watch(RUN, rule, tc, rank, attempt, start, skipped, GRACE)
-     eot, gpu, saving, pending, clock = tok.token_to_id(EOT), dict(device=device, bf16=True), None, None, time.perf_counter()
+@@ -71,7 +97,7 @@
      for step in range(start, STOP):
+         begin = torch.cuda.Event(enable_timing=True)
+         begin.record()
 -        loss, grad_norm = fast_step(model, opt, loader, tc, step, device, loss_fn)
 +        loss, grad_norm = fused_step(model, opt, loader, tc, step, device)
-         if pending:                                     # the previous step's numbers: its kernels have finished
-             now = time.perf_counter()
-             rate = tc.batch_size * tc.accum * cfg.context / (now - clock)
+         host = slots[step % 2]                  # don't overwrite the preceding step's copy
+         host.copy_(torch.stack((loss, grad_norm)), non_blocking=True)
+         ready = torch.cuda.Event(enable_timing=True)
 ```
 
 On run day, treat the kernels as a change to test, not a setting:
 
-1. **Before the run, on one GPU,** run the harness's first part. The losses should agree to about 0.01 and the gradients within about 1% of their norm, the size of the difference that bf16 itself makes: Pretraining in Practice, Module 3, measured 0.6% between bf16 and fp32 at initialisation. A wrong kernel misses by far more. This is the first time these kernels compute in bf16 on a GPU; the interpreter could not test it (Module 11).
-2. **Smoke test both paths.** Run the recipe's 200-step smoke test once with `USE_TRITON=1` and twice with `USE_TRITON=0`, from the same seed. The curves will not match step for step, since PyTorch's attention may be non-deterministic on CUDA and the arithmetic differs; the gap between the two PyTorch runs is the yardstick, and the Triton run should stay within it.
-3. **Watch memory.** `memory_gb` should land near 24 GB instead of the compiled loss's 39 GB (first example). Near 39 GB, the loss did not switch; an out-of-memory error means something holds the logits.
-4. **Watch throughput.** Compare `tokens_per_s` and `mfu` with the PyTorch path's. As written, the roofline predicts the kernels 15% slower than compiled PyTorch; keep them on for the memory, or for a variant that compile cannot write, and decide by the benchmark, not by the prediction.
-5. **Check the graph.** With `TORCH_LOGS` set to `graph_breaks,recompiles`, PyTorch should report no graph break, and no recompilation after the first step.
-6. **Keep the fallback one flag away.** If a check fails mid-run, stop, set `USE_TRITON=0`, and resume from the newest checkpoint: the same weights, the PyTorch path.
-7. **One host wait remains.** The library's launcher for the fused loss counts the targets that are not ignored with `int(...)`, which makes the host wait for the GPU once per step (Pretraining in Practice, Module 3); with no ignored targets, as in this recipe, the count is the number of tokens and can be passed in.
+1. **Before the run, on one GPU,** run the harness's first part. Use the loss gap of 0.01 and relative gradient-difference norm of 1% as initial investigation thresholds. Pretraining in Practice, Module 3, measured a 0.6% bf16 versus fp32 gradient difference at initialisation. Small aggregate errors can hide a bad tensor. Compare individual gradients and test edge shapes on GPU too (Module 11).
+2. **Smoke test both paths.** Run the recipe's 200-step smoke test once with `USE_TRITON=1` and twice with `USE_TRITON=0`, from the same seed. The curves will not match step for step, since PyTorch's attention may be non-deterministic on CUDA and the arithmetic differs; two PyTorch runs give a reference for variability, not a bound. Investigate persistent divergence using additional seeds and per-layer checks.
+3. **Watch memory.** Compare `memory_gb` with the estimates of 24 GB and 39 GB (first example). If the gap is small or memory runs out, verify the loss path and inspect live tensors, workspaces, evaluation and communication buffers before drawing conclusions.
+4. **Watch throughput.** Compare `tokens_per_s` and `mfu` with the PyTorch path's. As written, the roofline predicts about 15% more time per step than compiled PyTorch; keep them on for the memory, or for a variant that compile cannot write, and decide by the benchmark, not by the prediction.
+5. **Check the graph.** With `TORCH_LOGS` set to `graph_breaks,recompiles`, check for unexpected breaks inside the model or repeated compilation at fixed shapes. DDP can partition graphs even when the toy model traces as one.
+6. **Keep the fallback one flag away.** If a check fails mid-run, stop, set `USE_TRITON=0`, check that the batch still fits and resume from the latest validated checkpoint. This disables the custom operators. Inductor can still generate Triton code.
+7. **Account for host waits.** In the fused loss launcher, `int(...)` applied to the count of valid CUDA targets requires a host read. Target validation can add synchronisation too. Profile both. With a validated data pipeline and no ignored targets, as here, the count can be passed in as the token count. Keep checks for out-of-range labels.
 
 ## Elsewhere on this site {#elsewhere}
 
@@ -1553,7 +1630,7 @@ Give the 124M model Llama 3's tokenizer, $V=128{,}256$, still tied, and keep $b=
 
 (b) Eager, $22V$ bytes per token: 184.9 GB. Compiled, $4.5V$: 37.8 GB. Fused: $\lceil128{,}256/768\rceil=167$ and $\lceil65{,}536/167\rceil=393$, so chunks of 512 tokens, whose logits take 131.3 MB, beside $dx$ in bf16, 100.7 MB, and $dW$ in fp32, 394.0 MB: 0.626 GB. The output matrix's gradient is now the largest piece.
 
-(c) The state is $18\times183{,}454{,}464$ bytes, 3.30 GB, and the blocks keep 21.79 GB. With the compiled loss the peak is 62.9 GB and a GPU fits 73 sequences under 72 GB, so $b=64$, with little to spare; with the fused loss, 25.7 GB and 198 sequences, so $b=128$.
+(c) The state is $18\times183{,}454{,}464$ bytes, 3.30 GB, and the blocks keep 21.79 GB. With the compiled loss the peak is 62.9 GB and a GPU fits 73 sequences under 72 GB, so $b=64$, with little to spare; with the fused loss, 25.7 GB and 198 sequences, so $b=128$. Recompute the chunk size when changing the batch. At both 198 and 199 sequences it is 2,048 tokens, giving 71.937 and 72.279 GB respectively.
 
 (d) It reads the logits twice and writes the gradient once in bf16, 50.4 GB, 15.05 ms, 2.55 times the 50,304-row model's 5.90 ms. The model's FLOPs grow too, to $6\times183{,}435{,}264+113{,}246{,}208=1{,}213{,}857{,}792$ per token, 80.44 ms of tensor-core time per micro-batch, of which the output layer's $6\times128{,}256\times768$ per token are 48.7%.
 ```check
@@ -1577,7 +1654,15 @@ rounds(Float(N_*L_*27704)/10**9, "21.79")
 rounds((18*P1_ + N_*L_*27704 + Rational(9, 2)*V1_*N_)/Float(10**9), "62.9")
 rounds((18*P1_ + N_*L_*27704 + fu1_)/Float(10**9), "25.7")
 same(floor((72*10**9 - 18*P1_)/(1024*(L_*27704 + Rational(9, 2)*V1_))), 73)
-same(floor((72*10**9 - 18*P1_ - V1_*d_*4)/(1024*(L_*27704 + Rational(512*V1_*2 + N_*d_*2, N_)))), 198)
+def fused_peak1_(b_):
+    n_ = 1024*b_
+    c_ = 2**ceiling(log(ceiling(Rational(n_, 167)), 2))
+    return 18*P1_ + n_*(L_*27704 + 2*d_) + 4*V1_*d_ + 2*V1_*c_
+same([2**ceiling(log(ceiling(Rational(b_*1024, 167)), 2)) for b_ in (198, 199)], [2048, 2048])
+holds(fused_peak1_(198) <= 72*10**9)
+holds(fused_peak1_(199) > 72*10**9)
+rounds(fused_peak1_(198)/Float(10**9), "71.937")
+rounds(fused_peak1_(199)/Float(10**9), "72.279")
 rounds(Float(3*N_*V1_*2 + 16*N_)/10**9, "50.4")
 rounds((3*N_*V1_*2 + 16*N_)/(Rational(335, 100)*10**12)*1000, "15.05")
 rounds(Rational(3*N_*V1_*2 + 16*N_, 3*N_*50304*2 + 16*N_), "2.55")
@@ -1596,7 +1681,7 @@ Module 10's Exercise 10.3 designed an operator that adds the residual and normal
 
 (b) Forward: read $x$ ($4d$) and the branch ($2d$), write $x'$ ($4d$), $y$ ($2d$) and $1/\mathrm{rms}$ (4): $12d+4$, the compiled region's count, against $24d+4$ now. Backward: autograd hands the operator one gradient of $y$, so when $k\ge2$ products read $y$ their $k$ gradients are summed first, by a kernel that reads $2kd$ and writes $2d$, where Inductor's own norm kernel reads the $k$ gradients directly. The operator then reads that sum ($2d$), the stream's gradient ($4d$), $x'$ ($4d$) and $1/\mathrm{rms}$ (4), and writes two gradients ($4d$ and $2d$): $(2k+2)d+16d+4=(2k+18)d+4$ against $(2k+14)d+4$ compiled and $(2k+30)d+4$ now. With $k=1$ no sum is needed and the backward pass reads the one gradient itself: $16d+4$, as compiled.
 
-(c) Each of the 24 norms inside the blocks saves $24d$ and the final one $28d$: $604d=463{,}872$ bytes per token, 30.4 GB per micro-batch, 9.07 ms on an H100. The sums of the gradients leave $4d$ per norm with $k\ge2$, $8d$ per block, 4.83 GB and 1.44 ms per step, between this operator and compiled code. The operator could read the $k$ gradients itself only if each product read its own copy of $y$, which costs more than the sum; Inductor, which sees the whole region, reads them inside its norm kernel.
+(c) Each of the 24 norms inside the blocks saves $24d$ and the final one $28d$: $604d=463{,}872$ bytes per token, 30.4 GB per micro-batch, 9.07 ms on an H100. The sums of the gradients leave $4d$ per norm with $k\ge2$, $8d$ per block, 4.83 GB and 1.44 ms per step, between this operator and compiled code. With a single shared output $y$, this backward receives the sum. To expose the $k$ gradients separately one could change the operator boundary. Inductor may already see the whole region.
 ```check
 d_, N_, L_ = 768, 65536, 12
 bw_ = Rational(335, 100)*10**12
@@ -1623,11 +1708,11 @@ Train the 124M model at a context of $T=8{,}192$ with micro-batches of 8 sequenc
 ::: solution
 (a) Per layer, $B=8$, $H=12$, $D=64$: the causal pairs are $8{,}192\times8{,}193/2$ per head, so the forward pass does $4\times96\times33{,}558{,}528\times64$ FLOPs, 824.7 G, 833.9 µs at 989 TFLOP/s, and moves the same 405.8 MB as at $T=1{,}024$, 121.1 µs: bound by arithmetic, seven times over. The backward pass moves 1,324.4 MB, 395.3 µs, and does 2,886.6 GFLOP with seven products, 2,918.7 µs, or 2,061.8 GFLOP with five, 2,084.8 µs: bound by arithmetic too.
 
-(b) Forward 10.01 ms; backward 35.02 ms with seven products, 25.02 ms with five. With PyTorch's kernel the two take 35.02 ms together, as long as the library's backward pass alone, in a compiled step of $85.61-6.20+35.02=114.43$ ms: 30.6%, against 7.2% at 1,024.
+(b) Forward 10.01 ms; backward 35.02 ms with seven products, 25.02 ms with five. With the assumed five-product baseline the two take 35.02 ms together, as long as the library's backward pass alone, in a compiled step of $85.61-6.20+35.02=114.43$ ms: 30.6%, against 7.2% at 1,024.
 
-(c) The library's split backward recomputes $S$ and $dP$ in its $dQ$ kernel: 10.01 ms per step more than FlashAttention-2's five products, 8.7% of the step. RoPE inside the kernels still saves 2.88 ms, since its passes depend on the tokens, not the context. So the swap would cost about 7 ms per step even with RoPE fused, before the untuned tiles.
+(c) The library's split backward recomputes $S$ and $dP$ in its $dQ$ kernel: 10.01 ms per step more than FlashAttention-2's five products, 8.7% of the baseline step. RoPE inside the kernels still saves 2.88 ms, since its passes depend on the tokens, not the context. So the swap would cost about 7 ms per step even with RoPE fused, before the untuned tiles.
 
-(d) No, not for plain causal attention: at long contexts attention is arithmetic, and PyTorch's FlashAttention kernels do fewer products and are tuned; on an H100, FlashAttention-3 runs at up to 1.5 times the speed of FlashAttention-2 in Triton, in fp16 (Shah and others, 2024). The library's attention earns its place for attention that PyTorch's kernels do not offer, such as Module 8's document masks or RoPE inside the kernels, and even then its backward pass would need FlashAttention-2's single kernel, which computes $S$ and $dP$ once and adds $dQ$ with atomics (Module 8). The FLOP count for MFU grows to $741{,}408{,}768+12\times12\times768\times8{,}192=1{,}647{,}378{,}432$ per token, so a step at the same MFU takes 1.93 times as long.
+(d) Keep the five-product baseline for plain causal attention until a benchmark shows a gain. An fp16 FlashAttention-3 speedup on H100 does not predict bf16 here. Module 8’s document masks or RoPE inside attention may justify specialised kernels if the selected backend handles them inefficiently. One way to reduce recomputation is a joint backward kernel that computes $S$ and $dP$ once and adds $dQ$ with atomics (Module 8). The FLOP count for MFU grows to $741{,}408{,}768+12\times12\times768\times8{,}192=1{,}647{,}378{,}432$ per token, so a step at the same MFU takes 1.93 times as long.
 ```check
 B_, H_, T_, D_ = 8, 12, 8192, 64
 bw_, fl_ = Rational(335, 100)*10**12, 989*10**12
@@ -1672,13 +1757,13 @@ rounds(Rational(1647378432, 854654976), "1.93")
 - [ ] `torch.autograd.Function` cannot save tensors for the backward pass
 > The test is `torch._dynamo.explain`: one graph and no break, with the 10 operators inside it, and `opcheck`'s four tests passing.
 
-? Compiled, the model with the series' RMSNorm kernel moves more bytes per norm than compiled PyTorch. Why?
+? In the roofline estimate, the series' RMSNorm kernel and its surrounding operations move more bytes per norm than ideal compiled PyTorch. Why?
 - [ ] The kernel reads its input twice
 - [x] Inductor cannot fuse across a custom operator, so the residual addition before it and the cast after it become separate kernels
 - [ ] The kernel keeps more for the backward pass
 > Per token, $24d+4$ bytes forward against $12d+4$ compiled. An operator that takes the addition and writes bf16 recovers most of it.
 
-? For the 124M model at a context of 1,024, what does the fused linear cross-entropy gain over the loss compiled with the model?
+? Under this memory model, for the 124M model at a context of 1,024, what does the fused linear cross-entropy gain over the loss compiled with the model?
 - [ ] About half the step's time
 - [ ] Nothing at all
 - [x] Memory: the loss's 14.8 GB fall to 0.36 GB per micro-batch, room for micro-batches of 128, at about the same three passes over the logits

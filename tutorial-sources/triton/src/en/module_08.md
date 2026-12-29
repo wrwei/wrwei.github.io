@@ -3,14 +3,14 @@ title: "FlashAttention: the backward pass and variants"
 part: 2
 minutes: 95
 needs: this series' Modules 3, 5 and 7; Systems for AI, Module 5, and Foundation Models, Modules 17 and 19, help
-lead: Derive attention's gradients, compute them without keeping the T × T probabilities, share the work between programs with atomic additions or without them, and add what training on real data needs, from documents packed into one row and sliding windows to RoPE inside the kernel.
+lead: Derive attention gradients without saving a T × T probability matrix. Compare atomic updates with a second pass, then add document boundaries, sliding windows and RoPE to the kernels.
 goals:
   - Derive dV, dP, dS, dQ and dK, form dS with D = rowsum(dO ∘ O) without a second pass over the keys, and say why the backward pass recomputes the scores instead of keeping P, which for the 124M model would take 24,576 bytes per token and layer against 48 for the log-sum-exp
-  - Split the backward pass into a dK/dV kernel over key blocks and a dQ pass, or one kernel with atomic additions, and count what each costs; on an H100's roofline, one layer of the 124M model's attention takes 395 µs backward against 121 µs forward
-  - Add a document mask, a sliding window and RoPE to the kernels, check each against a dense mask or against RoPE applied first, and read in the compiled code what fusing costs; at head width 128 the A100's dK/dV kernel spills 64 bytes outside its loop, and 1,016 bytes, partly inside it, with RoPE fused
+  - Compare a dK/dV kernel over key blocks and a dQ pass with one kernel using atomic additions, and count what each costs; under an ideal H100 roofline with useful pairs and cached tile re-reads, one layer of the 124M model's attention takes 395 µs backward against 121 µs forward
+  - Add a document mask, a sliding window and RoPE to the kernels, check each against a dense mask or against RoPE applied first, and read in the compiled code what fusing costs; in one A100 dK/dV build at head width 128, fusing RoPE increases the per-thread stack from 64 to 1,016 bytes and introduces local-memory accesses in the inner loop
 ---
 
-Module 7's forward pass kept two things beside its inputs: the output $O$ and one number per query, the log-sum-exp $L$. Training needs more. Given $dO$, the gradient of the loss with respect to the output, the backward pass must return the gradients with respect to $Q$, $K$ and $V$, and it must find them without the $T\times T$ probabilities that the forward pass took care never to write. The backward pass is where FlashAttention spends most of its time. It does two and a half times the forward pass's matrix arithmetic, in FlashAttention-2's count, and it is harder to make fast: Dao (2023) found the first FlashAttention's forward pass reaching 30–50% of an A100's peak and its backward pass only 25–35%. This lesson derives the gradients and the identity that lets them stream through blocks, shares the work between programs with or without atomic additions, counts the FLOPs and bytes, and reads what the compiler made of it. Then it adds three things that real training needs: a mask for documents packed into one row, a sliding window, and RoPE applied inside the kernel instead of in a separate pass over memory. The checked run compares every gradient with PyTorch's autograd, in fp32 and fp16, causal or not, with grouped-query attention and a length that is not a multiple of the block, checks each mask against a dense one, and compiles the kernels for an A100 and an H100.
+Module 7's forward pass kept two things beside its inputs: the output $O$ and one number per query, the log-sum-exp $L$. Training needs more. Given $dO$, the gradient of the loss with respect to the output, the backward pass must return the gradients with respect to $Q$, $K$ and $V$, and it must find them without the $T\times T$ probabilities that the forward pass took care never to write. The backward pass can dominate training time within the attention operation. It does two and a half times the forward pass's matrix arithmetic, in FlashAttention-2's count, and it is harder to make fast: [Dao (2023)](https://arxiv.org/pdf/2307.08691#page=2) found the first FlashAttention's forward pass reaching 30–50% of an A100's peak and its backward pass only 25–35%. This lesson derives the gradients and the identity that lets them stream through blocks, shares the work between programs with or without atomic additions, counts the FLOPs and bytes, and reads what the compiler made of it. Then it adds three common training options: a mask for documents packed into one row, a sliding window, and RoPE applied inside the kernel instead of in a separate pass over memory. The checked run compares every gradient with PyTorch's autograd, in fp32 and fp16, causal or not, with grouped-query attention and a length that is not a multiple of the block, checks each mask against a dense one, and compiles the kernels for an A100 and an H100.
 
 ## Recomputing instead of storing {#recompute}
 
@@ -18,9 +18,9 @@ Take one head. With $\tau=1/\sqrt{d_h}$, the forward pass computed
 $$
 S=\tau QK^\top,\qquad O=PV,
 $$
-with $P=\mathrm{softmax}(S)$ taken along each row, and kept $L_i=\log\sum_j e^{S_{ij}}$ for each query $i$. That one number rebuilds any probability from its score, $P_{ij}=e^{S_{ij}-L_i}$, with no running maximum and no rescaling. The first FlashAttention kept the maximum and the sum of exponentials separately; FlashAttention-2 keeps only "the row-wise logsumexp $L$" (Dao, 2023, Section 3.1.2).
+with $P=\mathrm{softmax}(S)$ taken along each row, and kept $L_i=\log\sum_j e^{S_{ij}}$ for each query $i$. That one number rebuilds any probability from its score, $P_{ij}=e^{S_{ij}-L_i}$, with no running maximum and no rescaling. The first FlashAttention kept the maximum and the sum of exponentials separately; FlashAttention-2 keeps only "the row-wise logsumexp $L$" (Dao, 2023, Section 3.1.2). For masked attention take disallowed scores as $-\infty$ and their probabilities as zero. We assume at least one allowed finite score per query and no dropout.
 
-The alternative is to keep $P$, as attention written out in PyTorch does. Its $T^2$ entries per head cost memory, which grows with the square of the context, and bytes: the forward pass would write $P$ and the backward pass read it back, a pass over a $T\times T$ matrix each way. Recomputing it costs one extra matrix product per tile, $QK^\top$ again, on tiles that never leave the chip. The second example counts both sides for the 124M model, and the trade is lopsided.
+The alternative is to keep $P$, as attention written out in PyTorch does. Its $T^2$ entries per head cost memory, which grows with the square of the context, and bytes: the forward pass would write $P$ and the backward pass read it back, a pass over a $T\times T$ matrix each way. Each reconstruction needs another matrix product per tile, $QK^\top$, followed by exponentiation. Our two main backward kernels each reconstruct it. The second example counts both sides for the 124M model, and the trade is lopsided.
 
 The gradients follow from the chain rule, one product at a time, as FlashAttention-2's Section 2.2 lists them. $O=PV$ gives
 $$
@@ -40,14 +40,14 @@ dQ=\tau\,dS\,K,\qquad dK=\tau\,dS^\top Q .
 $$
 Each row of $dS$ sums to zero, because adding a constant to a row of scores leaves its probabilities unchanged, a property the first example uses as a check.
 
-Everything here works tile by tile except $D_i$. It is a sum over the whole row, and the very first tile's $dS$ needs it. Computed as written, it needs every tile of the row first: one pass over the keys to add it up and a second to use it, or the whole row held at once, which is what tiling exists to avoid. Appendix B of the first FlashAttention paper removes the pass. Since $dP_{ij}=dO_i\cdot v_j$,
+Everything here works tile by tile except $D_i$. It is a sum over the whole row, and the very first tile's $dS$ needs it. Computed as written, it needs every tile of the row first: one pass over the keys to add it up and a second to use it, or the whole row held at once, which is what tiling exists to avoid. [Appendix B of the first FlashAttention paper](https://arxiv.org/pdf/2205.14135) removes the pass. Since $dP_{ij}=dO_i\cdot v_j$,
 $$
 \begin{aligned}
 D_i&=\textstyle\sum_j P_{ij}\,(dO_i\cdot v_j)\\
 &=dO_i\cdot\textstyle\sum_j P_{ij}\,v_j=dO_i\cdot o_i ,
 \end{aligned}
 $$
-the dot product of two vectors of $d_h$ numbers that are already in memory: "we can rewrite $D_i = do_i^\top o_i$ and compute the dot product between vectors of size $d$" (Dao and others, 2022). A small kernel computes $D$ for every query before the main loops, reading $O$ and $dO$ once, as tutorial 06's `_attn_bwd_preprocess` does; after it, the backward pass never needs $O$ again. In the code $D$ is `delta`, since `D` is the head width there. (FlashAttention-2's Algorithm 2 gives $D$ the size $\mathbb{R}^d$ in its line 4; it holds one number per query, so $\mathbb{R}^N$ in the paper's notation.)
+a dot product of two vectors of $d_h$ numbers. A small kernel like [Triton tutorial 06](https://triton-lang.org/main/getting-started/tutorials/06-fused-attention.html)'s `_attn_bwd_preprocess` computes $D$ from $O$ and $dO$ once. Our main loops need no further reads of $O$. The code calls $D$ `delta` because `D` denotes the head width. Line 4 of [FlashAttention-2, Algorithm 2](https://arxiv.org/pdf/2307.08691#page=7) prints $\mathbb{R}^d$ for $D$, but a row sum gives one entry per query, hence $\mathbb{R}^N$. In finite precision the saved output has already been rounded, so the identity need not hold bit for bit.
 
 ```python norun
 @triton.jit
@@ -82,7 +82,7 @@ same(sum(dS_), 0)
 :::
 
 ::: example What keeping P would cost
-The 124M model has $h=12$ heads and a context of $T=1{,}024$. Kept in bf16, $P$ takes $2hT=24{,}576$ bytes per token and layer; the log-sum-exp takes $4h=48$, a factor of $T/2=512$ less. Pretraining in Practice counts 24,576 bytes per token and layer for what a block of this model keeps, 0.302 GB through the 12 layers for a sequence of 1,024 tokens ([Module 9](../pretrain/module_09_EN.html#memory-layout)): keeping $P$ would double that. At $T=8{,}192$ the same heads would need $12\times12\times8{,}192^2\times2$ bytes, 19.3 GB per sequence. The bytes moved are worse. For one layer of a micro-batch of 64 sequences, the size Pretraining in Practice plans for each H100, $P$ is $64\times12\times1{,}024^2\times2$ bytes, exactly 1.5 GiB; writing it in the forward pass and reading it back takes 961.6 µs at 3.35 TB/s, 2.4 times the 395.3 µs that this lesson's whole backward pass needs on the roofline (second section). Recomputing it costs one product of 51.6 GFLOP, 52.2 µs at 989 TFLOP/s. Dao and others (2022) measured the trade on an A100 for GPT-2 medium at 1,024 tokens, with 16 heads of 64 and batches of 64, close to the 124M model: their forward and backward passes did 75.2 GFLOP against the standard implementation's 66.6, 13% more, but moved 4.4 GB to and from memory against 40.3, about a ninth, and took 7.3 ms against 41.7.
+The 124M model has $h=12$ heads and a context of $T=1{,}024$. Kept in bf16, $P$ takes $2hT=24{,}576$ bytes per token and layer; the log-sum-exp takes $4h=48$, a factor of $T/2=512$ less. The simplified planning model in Pretraining in Practice counts 24,576 bytes per token and layer for what a block of this model keeps, 0.302 GB through the 12 layers for a sequence of 1,024 tokens ([Module 9](../pretrain/module_09_EN.html#memory-layout)): keeping $P$ as well would double that estimate. At $T=8{,}192$ the same heads would need $12\times12\times8{,}192^2\times2$ bytes, 19.3 GB per sequence. The bytes moved are worse. For one layer of a micro-batch of 64 sequences, the size Pretraining in Practice plans for each H100, $P$ is $64\times12\times1{,}024^2\times2$ bytes, exactly 1.5 GiB; writing it in the forward pass and reading it back takes 961.6 µs at 3.35 TB/s, 2.4 times the 395.3 µs that this lesson's whole backward pass needs on the roofline (second section). Counting only allowed causal pairs, one score reconstruction needs 51.6 GFLOP, ideally 52.2 µs at 989 TFLOP/s, before softmax work. The two-pass design below performs this product twice. In a separate A100 experiment on GPT-2 medium (1,024 tokens, 16 heads of width 64, batch size 64), [Dao et al., Figure 2](https://arxiv.org/pdf/2205.14135#page=6) report 4.4 GB of HBM traffic and 7.3 ms for FlashAttention forward plus backward, versus 40.3 GB and 41.7 ms for the baseline. The figure’s GFLOP labels, 75.2 versus 66.6 (13% more), are not directly comparable to our full-batch matrix counts. For instance, just one dense score product at their stated dimensions already requires 137.4 GFLOP under our convention.
 ```check
 h_, T_ = 12, 1024
 same(2*h_*T_, 24576)
@@ -101,33 +101,36 @@ rounds(4*64*12*524800*64/2/(989*Float(10)**12)*10**6, "52.2")
 rounds((Rational(752, 10)/Rational(666, 10) - 1)*100, "13")
 rounds(Rational(403, 44), "9")
 holds(Rational(73, 10) < Rational(417, 10))
+rounds(2*64*16*1024**2*64/Float(10)**9, "137.4")
 ```
 :::
 
 ## Splitting the work {#split}
 
-FlashAttention-2's Algorithm 2 turns the loops of the forward pass inside out. Each program takes one block of keys, loads $K_j$ and $V_j$ once, and walks over every block of queries. For each it recomputes the tile of scores from $Q_i$ and $L_i$, and adds that tile's contributions to $dV_j$ and $dK_j$, which stay in its registers until the end. Here is the heart of `flash_bwd_dkdv_kernel`, working on the transposed tile, keys by queries, so that the products land in the shape of $dK_j$ and $dV_j$:
+FlashAttention-2’s Algorithm 2 exchanges the loops. Program $j$ takes one key block, loads $K_j$ and $V_j$, then visits the relevant query blocks. It recomputes scores using $Q_i$ and $K_j$, reconstructs probabilities using $L_i$, and accumulates $dV_j$ and $dK_j$ locally. In `flash_bwd_dkdv_kernel` the tile is transposed, keys by queries, so both gradients have one row per key. Here is the inner-loop excerpt.
 
 ```python norun
-            s_t = tl.dot(k, tl.trans(q)).to(ACC) * qk_scale              # scores transposed: (BN keys, BM queries)
-            p_t = tl.exp2(s_t - lse[None, :] * 1.4426950408889634)        # P from the saved log-sum-exp, rebuilt
-            p_t = tl.where(valid, p_t, 0.0)                               # the masks, as in the forward pass
-            dv += tl.dot(p_t.to(DOT), do).to(ACC)                         # dV = P^T dO
-            dp_t = tl.dot(v, tl.trans(do)).to(ACC)                        # dP = dO V^T, transposed
-            ds_t = p_t * (dp_t - delta[None, :])                          # dS = P (dP - D)
-            dk += tl.dot(ds_t.to(DOT), q).to(ACC)                         # dK = dS^T Q, times the scale at the end
+s_t = tl.dot(k, tl.trans(q)).to(ACC) * qk_scale              # scores transposed: (BN keys, BM queries)
+p_t = tl.exp2(s_t - lse[None, :] * 1.4426950408889634)        # P from the saved log-sum-exp, rebuilt
+p_t = tl.where(valid, p_t, 0.0)                               # the masks, as in the forward pass
+dv += tl.dot(p_t.to(DOT), do).to(ACC)                         # dV = P^T dO
+dp_t = tl.dot(v, tl.trans(do)).to(ACC)                        # dP = dO V^T, transposed
+ds_t = p_t * (dp_t - delta[None, :])                          # dS = P (dP - D)
+dk += tl.dot(ds_t.to(DOT), q).to(ACC)                         # dK = dS^T Q, times the scale at the end
 ```
 
-$dK_j$ and $dV_j$ belong to the key block, so no other program touches them. $dQ_i=\tau\sum_j dS_{ij}K_j$ is the problem: every key block contributes to it, from a different program. There are two ways to add the contributions up. FlashAttention-2 lets each program add its share into $dQ$ in memory: "We use atomic adds to communicate between different thread blocks to update dQ" (Dao, 2023, Section 3.2). FlashAttention-3 does the same on the H100, with a warp of its own for the purpose, which "using a semaphore, atomically add[s]" each program's contribution (Shah and others, 2024, Algorithm 3). That costs no extra arithmetic: five products per tile pair, $S$, $dV$, $dP$, $dQ$ and $dK$. The other way is a second pass, one program per block of queries, which recomputes $S$, $P$ and $dP$ for its row of tiles and keeps $dQ_i$ in registers, as the forward pass keeps $O_i$. No two programs write the same memory, but $S$ and $dP$ are computed twice: seven products instead of five. Triton's tutorial 06 does this inside one launch: each program first accumulates $dK$ and $dV$ for a block of 128 keys over query blocks of 32, then $dQ$ for a block of 128 queries over key blocks of 32 (its `BLOCK_M1` and `BLOCK_N1` are 32 and 128, its `BLOCK_M2` and `BLOCK_N2` 128 and 32, at v3.9.0). PyTorch 2.16's FlexAttention template also computes all three in one launch, but each program does one job: those numbered past the key blocks compute $dQ$, the others $dK$ and $dV$ (`flex_backwards.py.jinja`). The series' library uses two kernels, `flash_bwd_dkdv_kernel` and `flash_bwd_dq_kernel`, which are easier to read and to compile one at a time. The tutorial's backward pass also assumes fp16, a length that is a multiple of 128 and as many key-value heads as query heads; the library's kernels mask any length, take bf16 through `DOT` and handle grouped-query attention.
+$dK_j$ and $dV_j$ belong to the key block, so no other program touches them. $dQ_i=\tau\sum_j dS_{ij}K_j$ is the problem: several key blocks can contribute to it, from a different program. There are two ways to add the contributions up. FlashAttention-2 adds each contribution into $dQ$ with atomics. [FlashAttention-3](https://arxiv.org/pdf/2407.08608#page=18) dedicates a warp to these updates and uses a semaphore. Counting only the matrix multiplications gives five products per tile pair, $S$, $dV$, $dP$, $dQ$ and $dK$. The other way is a second pass, one program per block of queries, which recomputes $S$, $P$ and $dP$ for its row of tiles and keeps $dQ_i$ in registers, as the forward pass keeps $O_i$. No two programs write the same memory, but $S$ and $dP$ are computed twice: seven products instead of five. After preprocessing, Triton’s tutorial 06 does this inside one main launch: each program first accumulates $dK$ and $dV$ for a block of 128 keys over query blocks of 32, then $dQ$ for a block of 128 queries over key blocks of 32 (its `BLOCK_M1` and `BLOCK_N1` are 32 and 128, its `BLOCK_M2` and `BLOCK_N2` 128 and 32, at v3.9.0, with smaller slices in the masked region). PyTorch 2.16's FlexAttention template also computes all three in one launch, but each program does one job: those numbered past the key blocks compute $dQ$, the others $dK$ and $dV$ ([`flex_backwards.py.jinja`](https://github.com/pytorch/pytorch/blob/main/torch/_inductor/kernel/flex/templates/flex_backwards.py.jinja)). The series' library uses two kernels, `flash_bwd_dkdv_kernel` and `flash_bwd_dq_kernel`, which are easier to read and to compile one at a time. The tutorial's backward pass also assumes fp16, a length that is a multiple of 128 and as many key-value heads as query heads; the library's kernels mask any length, take bf16 through `DOT` and handle grouped-query attention.
 
-What the second pass buys is determinism. Additions in floating point depend on their order, and the order in which programs finish on a GPU changes from run to run, so atomic additions make the last bits of $dQ$ change too, as Module 5 found for RMSNorm's weight gradient. Here the effect is large: the compute block adds the eight contributions of one head's $dQ$ in two orders, and 62% of the entries differ. Triton's interpreter runs programs one at a time, in order, so its atomics repeat exactly and cannot show this; on a GPU they would not. A run that must reproduce bit for bit, to bisect a loss spike or compare two versions of a model, needs the second pass or an ordered accumulation: PyTorch 2.16's FlexAttention can precompute a write order for this, "dQ write-order metadata needed by deterministic block-sparse FLASH backward" (`compute_dq_write_order` in `create_block_mask`). What the second pass costs is two products in seven, which matters only when the backward pass is limited by arithmetic: not for the 124M model at 1,024 tokens, as the next example finds, but at longer contexts (Exercise 8.2).
+A second pass fixes the accumulation order for a given binary and launch configuration. Atomic updates to one address can arrive in different orders, changing the low bits of $dQ$, as in Module 5. The lab adds eight dense partial products in two orders. This uses a synthetic unmasked score gradient and omits the final scale. Of the entries, 62% differ, but the largest absolute difference is only $2.4\times10^{-7}$. These are simulated orders. The interpreter serialises programs and cannot tell us whether actual GPU runs will differ. For reproducibility one can also impose a write order. PyTorch 2.16's [FlexAttention](https://github.com/pytorch/pytorch/blob/main/torch/nn/attention/flex_attention.py) can prepare order metadata for deterministic block-sparse FLASH backward using `compute_dq_write_order` in `create_block_mask`. The second pass adds two matrix products to five and changes memory traffic. Exercise 8.2 separates the arithmetic effect from the cost of atomics.
 
-Grouped-query attention adds a second sum. Each key-value head serves `group` query heads, so its $dK$ and $dV$ add up the contributions of all of them: "In the backward pass, we need to sum the gradients dK and dV across different heads that were implicitly duplicated" (Dao, 2023). The library's dK/dV program loops over the query heads of its group, `for g in range(group)`, and accumulates them all in the same registers, so the sum needs no atomics; FlexAttention's template does the same, looping `off_g` over `GQA_SHARED_HEADS` query heads. The price is parallelism. The dK/dV launch has `group` times fewer programs, each doing `group` times the work. For Llama 3 8B, with 32 query heads sharing 8 key-value heads of 128 ([Foundation Models, Module 17](../llm/module_17_EN.html#mlp-attention)), a sequence of 1,024 tokens in blocks of 128 keys gives 64 programs, fewer than an H100's 132 SMs; the batch must hold 3 sequences before every SM has one. A program per query head with atomic additions into $dK$ and $dV$ would give four times as many, and lose determinism again.
+Grouped-query attention adds a second sum. Each key-value head serves `group` query heads, so its $dK$ and $dV$ add up the contributions of all of them (Dao, 2023). The library's dK/dV program loops over the query heads of its group, `for g in range(group)`, and accumulates them all in the same registers, so the sum needs no atomics; FlexAttention's template does the same, looping `off_g` over `GQA_SHARED_HEADS` query heads. The price is parallelism. The dK/dV launch has `group` times fewer programs, each doing `group` times the work. For Llama 3 8B, with 32 query heads sharing 8 key-value heads of 128 ([Foundation Models, Module 17](../llm/module_17_EN.html#mlp-attention)), a sequence of 1,024 tokens in blocks of 128 keys gives 64 programs, fewer than an H100's 132 SMs; the batch needs at least 3 sequences for there to be enough programs to cover all SMs. A program per query head with atomic additions into $dK$ and $dV$ would give four times as many, but leave the accumulation order unspecified again.
 
-The work of each pass follows from its products. The forward pass does two per tile pair and the library's backward pass seven, four in the dK/dV kernel and three in the dQ kernel: 3.5 times the forward pass's FLOPs. FlashAttention-2 counts five, "since there are 2 matmuls in the forward pass and 5 matmuls in the backward pass, due to recomputation", and multiplies the forward FLOPs by 2.5 for its benchmarks; [Pretraining in Practice, Module 3](../pretrain/module_03_EN.html#measure) sets it beside the other counts in use. The compute block counts the `tl.dot` calls in the kernels' source, and reads the same 2, 4 and 3 from the instructions compiled for an A100. Bytes are counted as Module 7 counts compulsory traffic, each kernel reading its inputs once: the best case, in which the L2 cache serves the blocks that programs read again ([Systems for AI, Module 5](../ai-systems/module_05_EN.html#flash)). The preprocess reads $O$ and $dO$ and writes $D$; the dK/dV kernel reads $Q$, $dO$, $K$, $V$, $L$ and $D$ and writes $dK$ and $dV$; the dQ kernel reads $Q$, $dO$, $K$, $V$, $L$ and $D$ and writes $dQ$. With as many key-value heads as query heads, that is 13 tensors of $T\times d_h$ per head, against the forward pass's 4, plus five fp32 numbers per query against one.
+The work of each pass follows from its products. The forward pass does two per tile pair and the library's backward pass seven, four in the dK/dV kernel and three in the dQ kernel: 3.5 times the forward matrix FLOPs for the same set of query–key pairs. FlashAttention-2 counts five, and multiplies the forward FLOPs by 2.5 for its benchmarks; [Pretraining in Practice, Module 3](../pretrain/module_03_EN.html#measure) sets it beside the other counts in use. The compute block counts the `tl.dot` calls in the kernels' source, and reads the same 2, 4 and 3 from the instructions compiled for an A100. Bytes are counted as Module 7 counts compulsory traffic, each kernel reading its inputs once: the best case, in which the L2 cache serves the blocks that programs read again ([Systems for AI, Module 5](../ai-systems/module_05_EN.html#flash)). The preprocess reads $O$ and $dO$ and writes $D$; the dK/dV kernel reads $Q$, $dO$, $K$, $V$, $L$ and $D$ and writes $dK$ and $dV$; the dQ kernel reads $Q$, $dO$, $K$, $V$, $L$ and $D$ and writes $dQ$. With as many key-value heads as query heads, that is 13 tensors of $T\times d_h$ per head, against the forward pass's 4, plus five fp32 numbers per query against one.
 
 ::: example One layer of the 124M model
-One layer's attention over the plan's micro-batch of 64 sequences of 1,024 tokens, 12 heads of 64, causal, in bf16. Each tensor of $T\times d_h$ per head is $64\times12\times1{,}024\times64\times2$ bytes, 96 MiB, and the causal mask keeps $1{,}024\times1{,}025/2=524{,}800$ pairs per head. The forward pass does $4\times64\times12\times524{,}800\times64$ FLOPs, 103.2 G, and moves $4\times96$ MiB plus 3 MiB of log-sum-exp, 405.8 MB: 254 FLOP per byte, just below the H100's ridge of 295, so its roofline time is set by memory, 121.1 µs, against 104.3 µs of arithmetic. The backward pass does 361.1 GFLOP, 3.5 times as much, and moves 1,324.4 MB, 3.26 times as much: 273 FLOP per byte, still below the ridge, 395.3 µs of memory against 365.1 µs of arithmetic. At this size the two extra products of the second pass cost nothing on the roofline; FlashAttention-2's five products would need 260.8 µs. These FLOPs count the pairs the mask allows, so that they do not depend on the blocks; Module 7 counted the tiles its kernel executes, 116.0 GFLOP forward with its blocks of 128 by 64. Each of the two backward kernels also rebuilds $P$, $2\times768\times524{,}800$ exponentials in all, 806 million, 206.7 µs at the 3.9 TFLOP/s of the H100's special-function units (Shah and others, 2024): below the bytes as well. The intensity grows in proportion to $T$, and the backward pass crosses the ridge near 1,100 tokens and the forward pass near 1,200. The 12 layers take 6.20 ms forward and backward, 4.4% of the plan's step of 0.142 s at 40% MFU. With atomics and blocks of 128, each entry of $dQ$ receives 4.5 additions on average: the causal mask leaves 36 of the 64 tile pairs per head, and each adds to 128 of the 1,024 rows.
+One layer's attention over the plan's micro-batch of 64 sequences of 1,024 tokens, 12 heads of 64, causal, in bf16. Each tensor of $T\times d_h$ per head is $64\times12\times1{,}024\times64\times2$ bytes, 96 MiB, and the causal mask keeps $1{,}024\times1{,}025/2=524{,}800$ pairs per head. The forward pass does $4\times64\times12\times524{,}800\times64$ FLOPs, 103.2 G, and moves $4\times96$ MiB plus 3 MiB of log-sum-exp, 405.8 MB: 254 FLOP per byte, just below the H100's ridge of 295, so its roofline time is set by memory, 121.1 µs, against 104.3 µs of arithmetic. The backward pass does 361.1 GFLOP, 3.5 times as much, and moves 1,324.4 MB, 3.26 times as much: 273 FLOP per byte, still below the ridge, 395.3 µs of memory against 365.1 µs of arithmetic. Holding this byte count fixed, the aggregate roofline hides the extra arithmetic of the second pass. Five products would need 260.8 µs of compute. These FLOPs count the pairs the mask allows, so that they do not depend on the blocks; Module 7 counted the tiles its kernel executes, 116.0 GFLOP forward with its blocks of 128 by 64. Each main backward kernel also rebuilds $P$. Counting just the allowed pairs gives $2\times768\times524{,}800$ exponentials in all, 806 million, 206.7 µs at the 3.9 TFLOP/s of the H100's special-function units (Shah and others, 2024): below the bytes as well. The intensity grows in proportion to $T$, and the backward pass crosses the ridge near 1,100 tokens and the forward pass near 1,200. The aggregated ideal estimates for all 12 layers total 6.20 ms forward and backward, 4.4% of the plan's step of 0.142 s at 40% MFU. With atomics and blocks of 128, each entry of $dQ$ receives 4.5 additions on average: the causal mask leaves 36 of the 64 tile pairs per head, and each adds to 128 of the 1,024 rows.
+
+This ratio compares estimates, not a measured share of step time. The actual kernels do extra work on masked entries. For instance, with square tiles of 128 in both backward loops, counting all visited tiles gives $7\times2\times768\times36\times128^2\times64$ matrix FLOPs, or 410.4 µs at peak, already above the 395.3 µs bandwidth estimate. Repeated loads, separate launches, preprocessing and atomics require their own analysis.
 ```check
 x_ = 64*12*1024*64*2
 same(Rational(x_, 2**20), 96)
@@ -170,16 +173,17 @@ same(8*9//2, 36)
 same(Rational(36*128, 1024), Rational(9, 2))
 same(1024//128*8, 64)
 holds(64 < 132 and 2*64 < 132 and 3*64 >= 132)
+rounds(7*2*768*36*128**2*64/pk_*10**6, "410.4")
 same(32//8, 4)
 ```
 :::
 
-How do the kernels compile? The compute block builds them for the A100 and the H100 at head width 128 in bf16, with the tiles of tutorial 06's backward pass, blocks of 32 queries by 128 keys for dK/dV and 128 by 32 for dQ, and 8 warps where the tutorial uses 4. The products come out as `mma.sync` instructions of shape `m16n8k16` on the A100, 16 × 8 × 16 multiply-adds per warp, and their number gives the products per tile pair: 128 per thread in 8 warps for a 32 × 128 tile at width 128 is four products, as in the source. That holds when each warp has its own share of every product. At blocks of 64 keys the count is 96, not 64: the compiler lays the 8 warps side by side along the 32 queries (`warpsPerCTA = [1, 8]` in the Triton GPU IR), so each warp's share of a 64 × 32 tile is 4 columns wide, half of an instruction's 8, and the two products with 32-column outputs issue twice the instructions their arithmetic needs. The dK/dV kernel is the hungriest: it keeps $K_j$ and $V_j$ in bf16 and the accumulators $dK_j$ and $dV_j$ in fp32, 128 × 128 each, while computing four products, and the two accumulators alone take $2\times128\times128/256=128$ registers per thread. On the A100 it uses 255 registers per thread, the most ptxas gives, and spills 64 bytes. On the H100 it uses 251 and spills nothing: there 16 of its 20 `wgmma` instructions read both operands from shared memory through descriptors and the other 4 read one, while the A100's `mma.sync` reads every operand from registers, which `ldmatrix` fills. The H100's version uses more shared memory instead, 115,200 bytes against 98,816. At the 124M model's head width of 64, or with blocks of 64 keys, nothing spills on the A100 either.
+How do the kernels compile? The compute block builds them for the A100 and the H100 at head width 128 in bf16, using the nominal tile sizes of tutorial 06’s backward pass, blocks of 32 queries by 128 keys for dK/dV and 128 by 32 for dQ, and 8 warps where the tutorial uses 4. The products come out as `mma.sync` instructions of shape `m16n8k16` on the A100, 16 × 8 × 16 multiply-adds per warp, and their number gives the products per tile pair: 128 static instructions in the warp code, executed collectively by each of 8 warps, for a 32 × 128 tile at width 128 is four products, as in the source. That holds when each warp has its own share of every product. At blocks of 64 keys the count is 96, not 64: the compiler lays the 8 warps side by side along the 32 queries (`warpsPerCTA = [1, 8]` in the Triton GPU IR), so an even split of a 64 × 32 tile would give each warp 4 columns, half of an instruction’s 8, and the two products with 32-column outputs issue twice the instructions their arithmetic needs. The dK/dV kernel is the hungriest: it keeps $K_j$ and $V_j$ in bf16 and the accumulators $dK_j$ and $dV_j$ in fp32, 128 × 128 each, while computing four products, and the two accumulators alone take $2\times128\times128/256=128$ registers per thread. On the A100 it uses 255 registers per thread, the most ptxas gives, and reports 64 stack bytes per thread. On the H100 it uses 251 and reports zero stack bytes: there 16 of its 20 `wgmma` instructions read both operands from shared memory through descriptors and the other 4 read one, while the A100's `mma.sync` reads every operand from registers, which `ldmatrix` fills. The H100's version uses more shared memory instead, 115,200 bytes against 98,816. At the 124M model's head width of 64, or with blocks of 64 keys, the A100 build also reports a zero stack size.
 
-What does a spill cost? It depends on where the spilled values live. As Module 3 explained, each spilled value costs a store to local memory (`STL`) and a load back (`LDL`) where a register would cost nothing. The compute block finds the innermost loop in the dK/dV kernel's machine code, the stretch between a backward branch and its target, and counts the spill instructions in it: none. The 16 stores come before the loops and the 16 loads after them, values computed at the start and used only at the end, parked out of the way. Fusing RoPE into the same kernel changes that, as the third section shows.
+The `spilled` column uses `cuobjdump`’s `STACK` field. A nonzero stack frame may indicate register pressure, but its size does not tell us how frequently local memory is accessed. Look at the [SASS instructions](https://docs.nvidia.com/cuda/cuda-binary-utilities/index.html) too. The lab counts local-memory stores (`STL`) and loads (`LDL`) and uses the shortest backward branch span as an estimate of the inner loop. The plain A100 build has 16 of each, all outside that span. This static check cannot determine execution frequency, cache hits or latency.
 
 ::: example Where the spill sits
-The 64 bytes per thread are 16 values of 4 bytes, each stored with one `STL` before the loops and loaded with one `LDL` after them; over a program's 256 threads, 16 KiB written once and read once. The inner loop holds 477 instructions and runs once for each block of 32 queries the key block can see, up to 32 times per query head at $T=1{,}024$: the 32 spill instructions cost less than a tenth of one pass through it. With RoPE fused, 80 stores and 101 loads sit inside the loop, 181 of its 1,691 instructions, 10.7% of every pass. Either way the kernel holds one program per SM. On the A100, 255 registers make a warp's allocation $32\times255=8{,}160$, rounded up to 8,192, so each sub-partition's 16,384 registers hold 2 warps and the SM 8, one program of 8 warps, 12.5% occupancy; its 98,816 bytes of shared memory plus the driver's 1,024, 99,840, also fit only once in 167,936. On the H100, 251 registers round up to the same 8,192, and 116,224 bytes of shared memory would allow 2 programs: registers bind.
+A 64-byte frame per thread corresponds to 16 four-byte slots, 16 KiB across 256 threads. If every slot is written and read once, that is 16 KiB each way. At $T=1{,}024$ the first key block can visit 32 blocks of 32 queries per query head. The 32 local-memory instructions outside the estimated loop are less than a tenth of its 477 static instructions by count. With RoPE fused, 80 stores and 101 loads appear inside the loop, 181 of its 1,691 instructions, 10.7%. These percentages are not time shares. For the plain A100 build, 255 registers give $32\times255=8{,}160$ per warp, rounded to 8,192. Each sub-partition’s 16,384 registers hold two warps, hence eight per SM, one program or 12.5% theoretical occupancy. Its 98,816 shared bytes plus the driver’s 1,024, a total of 99,840, also fit only once in 167,936. On H100, 251 registers round to the same 8,192 per warp, but 116,224 shared bytes fit twice. Registers alone limit residency.
 ```check
 same(Rational(64, 4), 16)
 same(2*128*128//256, 128)
@@ -210,29 +214,30 @@ same(228*1024 // 116224, 2)
 :::
 
 ::: widget name=occupancy
-Enter the A100's dK/dV kernel: 255 registers per thread, 98,816 bytes of shared memory and 8 warps. Which limits bind, and how many programs run at once on the GPU's 108 SMs? Switch to the H100 and enter its version, 251 registers and 115,200 bytes: which limit is left? Then try the dK/dV kernel at blocks of 64 keys, 202 registers and 70,144 bytes, on the A100. How few registers would a second program of 8 warps need?
+Enter the A100's dK/dV kernel: 255 registers per thread, 98,816 bytes of shared memory and 8 warps. Which limits bind, and how many programs could be resident at once on the GPU's 108 SMs? Switch to the H100 and enter its version, 251 registers and 115,200 bytes: which limit is left? Then try the dK/dV kernel at blocks of 64 keys, 202 registers and 70,144 bytes, on the A100. How few registers would a second program of 8 warps need?
 :::
 
 ## Documents, windows and positions {#variants}
 
-A training run packs documents into rows of $T$ tokens, and a **document mask** keeps each token from attending to the documents before it in the row: a block-diagonal causal mask ([Foundation Models, Module 19](../llm/module_19_EN.html#packing)). The library's kernels took a document id per token and compared ids for every pair. This lesson's kernels take **spans** instead: for each token, the position of its document's first token and one past its last, which `doc_spans` builds from the ids, refusing a document whose tokens are not one run. A query $i$ then sees key $j$ when $\mathrm{start}_i\le j<\mathrm{end}_i$, and, if causal, $j\le i$. Spans give more than the mask. Because documents are runs, the keys that any query of a block can see lie between the start of the earliest document among its queries and the end of the latest, so the loop over key blocks can begin and end there, and key blocks wholly in other documents are never loaded. The dK/dV kernel bounds its loop over queries the same way, from its keys' spans. The forward pass:
+A training run packs documents into rows of $T$ tokens, and a **document mask** keeps each token from attending to the documents before it in the row: a block-diagonal causal mask ([Foundation Models, Module 19](../llm/module_19_EN.html#packing)). The base library kernels take a document id per token and compare ids for every pair. This lesson's kernels take **spans** instead: for each token, the position of its document's first token and one past its last, which `doc_spans` builds from the ids, refusing a document whose tokens are not one run. A query $i$ then sees key $j$ when $\mathrm{start}_i\le j<\mathrm{end}_i$, and, if causal, $j\le i$. Spans give more than the mask. Because documents are runs, the keys that any query of a block can see lie between the start of the earliest document among its queries and the end of the latest, so the loop over key blocks can begin and end there, and key blocks wholly in other documents are never loaded. The dK/dV kernel bounds its loop over queries the same way, from its keys' spans. The forward pass:
 
 ```python norun
-    lo = 0
-    hi = T
-    if CAUSAL:
-        hi = tl.minimum((pid_m + 1) * BM, T)   # key blocks wholly above the diagonal are skipped
-    if WINDOW > 0:
-        lo = tl.maximum(pid_m * BM - WINDOW + 1, 0)   # and those wholly before the first query's window
-    if HAS_DOC:
-        start = tl.load(span_ptr + b * 2 * T + offs_m, mask=offs_m < T, other=T)
-        end = tl.load(span_ptr + (b * 2 + 1) * T + offs_m, mask=offs_m < T, other=0)
-        lo = tl.maximum(lo, tl.min(start, axis=0))   # and those wholly in other documents
-        hi = tl.minimum(hi, tl.max(end, axis=0))
-    for start_n in range(lo // BN * BN, hi, BN):
+lo = 0
+hi = T
+if CAUSAL:
+    hi = tl.minimum((pid_m + 1) * BM, T)   # key blocks wholly above the diagonal are skipped
+if WINDOW > 0:
+    lo = tl.maximum(pid_m * BM - WINDOW + 1, 0)   # and those wholly before the first query's window
+if HAS_DOC:
+    start = tl.load(span_ptr + b * 2 * T + offs_m, mask=offs_m < T, other=T)
+    end = tl.load(span_ptr + (b * 2 + 1) * T + offs_m, mask=offs_m < T, other=0)
+    lo = tl.maximum(lo, tl.min(start, axis=0))   # and those wholly in other documents
+    hi = tl.minimum(hi, tl.max(end, axis=0))
+for start_n in range(lo // BN * BN, hi, BN):
+    ...  # load this tile, then apply the per-pair mask and update the running state
 ```
 
-The skipping works in whole tiles, so a tile that holds a single visible pair is computed whole, with the mask applied inside it. PyTorch's FlexAttention, which takes the mask as a Python function and, compiled for a GPU, can generate Triton kernels from it, keeps the same distinction in its `BlockMask`: tiles of 128 × 128 by default are empty and skipped, "full" and computed without a mask, or partial and masked. A **sliding window** is the same idea along the diagonal. Mistral 7B attends only to the last 4,096 positions in every layer ([Foundation Models, Module 17](../llm/module_17_EN.html#ex-17-1)); here query $i$ sees key $j$ when $0\le i-j<W$, $W$ keys including itself (conventions for where a window ends differ, so check against the model's own reference). The forward pass starts at the first key its first query can see, and the dK/dV kernel stops at the last query that can see its last key, $j+W-1$; with both bounds and square blocks, a block of queries visits at most $W/B_N+1$ key blocks, and the cost grows as $TW$ instead of $T^2$.
+The skipping works in whole tiles, so a tile that holds a single visible pair is computed whole, with the mask applied inside it. PyTorch's FlexAttention, which takes the mask as a Python function and, compiled for a GPU, can generate Triton kernels from it, keeps the same distinction in its `BlockMask`: tiles of 128 × 128 by default are empty and skipped, "full" and computed without a mask, or partial and masked. A **sliding window** is the same idea along the diagonal. The original [Mistral 7B](https://arxiv.org/pdf/2310.06825#page=2) uses a sliding window of 4,096 in each layer ([Foundation Models, Module 17](../llm/module_17_EN.html#ex-17-1)); here query $i$ sees key $j$ when $0\le i-j<W$, at most $W$ keys including itself (conventions for where a window ends differ, so check against the model's own reference). The forward loop rounds the first visible key down to a tile boundary. For a key at $j$, the last possible query is $j+W-1$, clipped to the sequence and document, and dK/dV still computes a whole final tile. For aligned square tiles of side $B_N$, at most $1+\lceil(W-1)/B_N\rceil$ key tiles are needed per query tile. The number of allowed pairs grows as $TW$ for $W\le T$, compared with dense $T^2$. Incomplete tiles still cost work.
 
 ::: example Four documents and a window
 A row of 1,024 tokens holds documents of 300, 200, 400 and 124 tokens. Of the row's 524,800 causal pairs, $\sum_j\ell_j(\ell_j+1)/2=153{,}200$ lie inside a document, 29.2%. In blocks of 128 the causal mask alone leaves 36 tile pairs, and the kernel with the document mask computes 22 of them, 61.1%. The third block of queries, tokens 256 to 383, holds the end of the first document and the start of the second, so its keys run from 0, where the first document starts, to 383, its last query: three tiles. The 22 are exactly the tiles that hold a visible pair, and FlexAttention's `BlockMask` for the same mask counts 18 partial tiles and 4 full ones, 22 as well. Tiles straddle the boundaries, so they save less than the pairs do; blocks of 64 bring the share to 61 of 136, 44.9%. A window of 4,096 over 32,768 tokens, in blocks of 128, keeps 23.4% of the causal pairs. The first 32 blocks of queries visit 1, 2, … 32 key blocks, 528 in all, and each of the other 224 visits 33, the most a window of 4,096 allows: 7,920 tile pairs of 32,896, 24.1%.
@@ -252,6 +257,8 @@ rounds(Rational(Wp_, 32768*32769//2)*100, "23.4")
 same(sum(range(1, 33)), 528)
 same(32768//128 - 32, 224)
 same(4096//128 + 1, 33)
+same(1 + ceiling(Rational(4096 - 1, 128)), 33)
+same(1 + ceiling(Rational(24 - 1, 32)), 2)
 same(528 + 224*33, 7920)
 same(256*257//2, 32896)
 rounds(Rational(7920, 32896)*100, "24.1")
@@ -260,7 +267,7 @@ same(3*128 - 1, 383)
 ```
 :::
 
-RoPE turns each query and key by an angle that depends on its position ([Foundation Models, Module 17](../llm/module_17_EN.html#positions)), and a model usually applies it as a separate step between the projections and attention. A separate kernel reads $q$ and $k$ and writes them turned, and its backward pass reads $dq$ and $dk$ and writes them turned back: two passes over memory that fused code does not need. Inside the attention kernels, $q$ and $k$ are turned as they are loaded, with the cosines and sines of the angles read from two small tables. The series' 124M model turns the pairs $(x_{2i},x_{2i+1})$, as Pretraining in Practice's core does, and Triton turns a whole block at once by reshaping it into pairs and splitting them:
+[RoPE](https://arxiv.org/pdf/2104.09864) rotates coordinate pairs in each query and key by angles that depend on position and pair index ([Foundation Models, Module 17](../llm/module_17_EN.html#positions)), and a model usually applies it as a separate step between the projections and attention. A separate kernel reads $q$ and $k$ and writes them turned, and its backward pass reads $dq$ and $dk$ and writes them turned back: two passes over memory that fused code does not need. Inside the attention kernels, $q$ and $k$ are turned as they are loaded, with the cosines and sines of the angles read from two small tables. The series' 124M model turns the pairs $(x_{2i},x_{2i+1})$, as Pretraining in Practice's core does, and Triton turns a whole block at once by reshaping it into pairs and splitting them:
 
 ```python norun
 @triton.jit
@@ -271,10 +278,10 @@ def rope(x, cos, sin):
     return tl.reshape(tl.join(x1 * cos - x2 * sin, x1 * sin + x2 * cos), x.shape)
 ```
 
-The backward pass needs one more step. The gradient arrives at the turned vectors $q'=R_tq$, and since $R_t$ is a rotation, $dq=R_t^\top dq'$, the same rotation by $-t\theta$. So the dQ kernel turns $q$ once, each block of $k$ as it loads it and $dq$ back before storing it, and the dK/dV kernel turns its $k$ once, every block of $q$ inside its loop and $dk$ back at the end. The checked run compares the result with RoPE applied first, through PyTorch's autograd, and `gradcheck` tests it in float64 together with a document mask and a window. The saving is real, but the compiled code shows its price. At head width 128 the dK/dV kernel with RoPE needs 139,776 bytes of shared memory instead of 98,816 and spills 1,016 bytes per thread on the A100, with 80 stores and 101 loads inside the inner loop, where every block of $q$ is turned again on every pass. Fusing put more values in a kernel whose registers were already full. This is a sketch, not a tuned kernel: a tuned one would choose its tiles for the work it now does, and only a GPU can say which version is faster.
+The backward pass needs one more step. The gradient arrives at the turned vectors $q'=R_tq$, and since $R_t$ is a rotation, $dq=R_t^\top dq'$, the same rotation by $-t\theta$. So the dQ kernel turns $q$ once, each block of $k$ as it loads it and $dq$ back before storing it, and the dK/dV kernel turns its $k$ once, every block of $q$ inside its loop and $dk$ back at the end. The checked run compares the result with RoPE applied first, through PyTorch's autograd, and `gradcheck` tests it in float64 together with a document mask and a window. Removing a separate pass can increase register pressure. At head width 128 the dK/dV kernel with RoPE needs 139,776 bytes of shared memory instead of 98,816 and reports 1,016 stack bytes per thread on the A100, with 80 stores and 101 loads inside the inner loop, where every block of $q$ is turned again on every pass. Fusing put more values in a kernel whose registers were already full. This is a sketch, not a tuned kernel: a tuned one would choose its tiles for the work it now does, and only a GPU can say which version is faster.
 
 ::: example What fusing RoPE saves
-For one layer of the 124M model over the micro-batch of 64 sequences, $q$ and $k$ are 96 MiB each in bf16. A separate RoPE kernel reads both and writes both, 384 MiB, 120.2 µs at 3.35 TB/s, and its backward pass the same again. Over 12 layers, forward and backward, that is 24 passes, 2.88 ms, 47% of the 6.20 ms that attention's own kernels need on the roofline. The fused kernels read the tables instead: 1,024 positions × 32 angles × 4 bytes, for the cosines and the sines, 262,144 bytes, a 1,536th of one separate pass. The extra arithmetic is a few operations per element of $q$ and $k$, nothing beside the products.
+For one layer of the 124M model over the micro-batch of 64 sequences, $q$ and $k$ are 96 MiB each in bf16. A separate RoPE kernel reads both and writes both, 384 MiB, 120.2 µs at 3.35 TB/s, and its backward pass the same again. Over 12 layers, forward and backward, that is 24 passes, 2.88 ms, 47% of the 6.20 ms that attention's own kernels need on the roofline. Both designs read the tables. Their unique storage is: 1,024 positions × 32 angles × 4 bytes, for the cosines and the sines, 262,144 bytes, a 1,536th of one separate pass. The fused version can repeat the table reads and rotations of $q$ and $k$ across tiles. The estimated traffic of the separate passes is not a prediction of the net time saved.
 ```check
 x_ = 64*12*1024*64*2
 same(Rational(x_, 2**20), 96)
@@ -291,7 +298,11 @@ same(Rational(4*x_, 262144), 1536)
 :::
 
 ::: compute Gradients, masks, counts and compiled code
-The first block copies from `kernels.py` this module's part of the library: `acc_type`, `dot_type`, `torch_dtype`, the FlashAttention kernels of Module 7 and this module with their launchers, `FlashAttentionFunction`, `attention_mask`, `attention_ref`, `attention_flops`, `attention_bytes`, `flash_block_pairs` and `saved_bytes`. It changes three things. The document mask comes as spans (`doc_spans`) instead of ids, and the kernels skip blocks outside them; a sliding window (`WINDOW`) and RoPE inside the kernels (`ROPE` and the helper `rope`) are new, with Pretraining in Practice's `rope_tables` and `rotate` as the reference; `attention_mask` and `flash_block_pairs` follow the new options. Also new are `explicit_attention`, `nonempty_tiles` and `attention_bwd_bytes`. It prints (1) the gradients against PyTorch's autograd through `scaled_dot_product_attention`, in fp32 and fp16, causal or not, with 4 query heads sharing 2 key-value heads and $T=100$, which is not a multiple of the block, and the bytes each version keeps for the backward pass; (2) `gradcheck` in float64 in fast mode; (3) the masks against a dense mask, and the tile pairs computed, with FlexAttention's count beside them; and (4) RoPE inside the kernels against RoPE applied first. The second block adds `GPUS` and `roofline` and prints (5) the FLOPs, bytes and roofline times of one layer of the 124M model, and two orders of adding $dQ$. The third adds the compile helpers (`TARGETS`, `compile_for`, `count_instructions`, `compiled_facts`) and, from Module 3, `sass`, `SM` and `programs_per_sm`, with `spills_in_inner_loop` new, and prints (6) the kernels compiled for the A100 and the H100. It prints no timings, and takes about 20 seconds alone: about 12 in the interpreter and seven compiles of one to two seconds each, four at a time.
+The first block adapts this module’s part of `kernels.py` for a standalone demonstration, with fewer input checks. It includes `acc_type`, `dot_type`, `torch_dtype`, the FlashAttention kernels of Module 7 and this module with their launchers, `FlashAttentionFunction`, `attention_mask`, `attention_ref`, `attention_flops`, `attention_bytes`, `flash_block_pairs` and `saved_bytes`. It changes three things. The document mask comes as spans (`doc_spans`) instead of ids, and the kernels skip blocks outside them; a sliding window (`WINDOW`) and RoPE inside the kernels (`ROPE` and the helper `rope`) are new, with Pretraining in Practice's `rope_tables` and `rotate` as the reference; `attention_mask` and `flash_block_pairs` follow the new options. Also new are `explicit_attention`, `nonempty_tiles` and `attention_bwd_bytes`. It prints (1) the gradients against PyTorch's autograd through `scaled_dot_product_attention`, in fp32 and fp16, causal or not, with 4 query heads sharing 2 key-value heads and $T=100$, which is not a multiple of the block, and the bytes each version keeps for the backward pass; (2) `gradcheck` in float64 in fast mode; (3) the masks against a dense mask, and the tile pairs computed, with FlexAttention's count beside them; and (4) RoPE inside the kernels against RoPE applied first. The second block adds `GPUS` and `roofline` and prints (5) the FLOPs, bytes and roofline times of one layer of the 124M model, and two orders of adding $dQ$. The third adds the compile helpers (`TARGETS`, `compile_for`, `count_instructions`, `compiled_facts`) and, from Module 3, `sass`, `SM` and `programs_per_sm`, with `spills_in_inner_loop` new, and prints (6) the kernels compiled for the A100 and the H100. It prints no timings, and takes about 20 seconds alone: about 12 in the interpreter and seven compiles of one to two seconds each, four at a time.
+
+**Before launching this standalone variant**, use nonempty `q` of shape `(B,H,T,D)` and `k,v` of shape `(B,H_kv,T,D)` with `H` divisible by `H_kv`, a common supported floating dtype and device, and the demonstrated power-of-two `BM, BN, D` of at least 16. Keep padded offsets in signed 32-bit range. The autograd wrapper makes contiguous copies as needed. Direct kernel calls assume contiguous storage, including the saved output and log-normalizer. These examples do not validate every shape or stride.
+
+Use integer `doc` of shape `(B,T)` with one contiguous run per document id in each row. A positive integer `window` counts the current token in causal attention (0 disables it). Supply contiguous cosine and sine tables of shape `(T,D//2)` on the same device (move the CPU tables for CUDA). Treat the mask metadata and rotation tables as immutable constants through backward. The wrapper keeps these options on the context without the saved-tensor version checks or gradients for the tables.
 ```python
 import os
 
@@ -439,10 +450,21 @@ def doc_spans(doc):
 
 def _attention_args(q, k, v, sm_scale, doc, window, causal, rope):
     B, H, T, D = q.shape
-    assert k.shape == v.shape == (B, k.shape[1], T, D) and H % k.shape[1] == 0
+    if k.ndim != 4 or k.shape[1] < 1 or k.shape != v.shape or k.shape != (B, k.shape[1], T, D) or H % k.shape[1]:
+        raise ValueError("K and V must match and their head count must divide the query head count")
     assert D >= 16 and D & (D - 1) == 0, "the head width must be a power of 2, at least 16"
     assert window == 0 or causal, "a sliding window here looks back only: it needs the causal mask"
     sm_scale = 1 / math.sqrt(D) if sm_scale is None else sm_scale
+    if q.device != k.device or q.device != v.device or q.dtype != k.dtype or q.dtype != v.dtype:
+        raise ValueError("Q, K and V must share a device and dtype")
+    if doc is not None and (doc.shape != (B, T) or doc.device != q.device or
+                            doc.dtype not in (torch.int32, torch.int64)):
+        raise ValueError("expected one integer document id per token on the input device")
+
+    if not isinstance(window, int) or window < 0:
+        raise ValueError("window must be a nonnegative integer")
+    if rope is not None and (len(rope) != 2 or any(t.shape != (T, D // 2) or t.device != q.device for t in rope)):
+        raise ValueError("expected two rotation tables of shape (T, D // 2) on the input device")
     span = None if doc is None else doc_spans(doc)
     cos, sin = (None, None) if rope is None else (t.to(torch_dtype(acc_type(q))).contiguous() for t in rope)
     return B, H, T, D, H // k.shape[1], sm_scale, span, cos, sin
@@ -618,6 +640,12 @@ def flash_bwd_dq_kernel(q_ptr, k_ptr, v_ptr, do_ptr, lse_ptr, delta_ptr, dq_ptr,
 def flash_attention_backward(do, q, k, v, o, lse, causal=True, sm_scale=None, doc=None, window=0, rope=None,
                              BM=64, BN=64):
     B, H, T, D, group, sm_scale, span, cos, sin = _attention_args(q, k, v, sm_scale, doc, window, causal, rope)
+    if do.shape != q.shape or o.shape != q.shape or lse.shape != (B, H, T):
+        raise ValueError("attention outputs and gradients must match the forward pass")
+    if any(x.device != q.device for x in (o, do, lse)):
+        raise ValueError("attention outputs and gradients must be on the input device")
+    q, k, v, o, lse = (x.contiguous() for x in (q, k, v, o, lse))
+
     do = do.contiguous()
     flags = dict(D=D, BM=BM, BN=BN, CAUSAL=causal, HAS_DOC=span is not None, WINDOW=window, ROPE=cos is not None,
                  ACC=acc_type(q), DOT=dot_type(q))
@@ -690,7 +718,7 @@ def rotate(x, cos, sin):
 
 
 def explicit_attention(q, k, v, causal=True):
-    """Attention written out: the scores and the probabilities P are whole tensors, which autograd keeps."""
+    """Materialize both scores and P. Backward saves P and, in the causal case, the Boolean mask."""
     s = q @ k.transpose(-1, -2) / math.sqrt(q.shape[-1])
     if causal:
         s = s.masked_fill(~attention_mask(q.shape[2], True, device=q.device), -float("inf"))
@@ -773,7 +801,10 @@ def grads(fn, dout, *inputs):
 def worst(got, ref):
     """The largest error of several tensors against their references, relative to the largest reference value."""
     scale = max(r.abs().max().item() for r in ref)
-    return max((g.double() - r.double()).abs().max().item() for g, r in zip(got, ref)) / scale
+    errors = [(g.double() - r.double()).abs().max() for g, r in zip(got, ref, strict=True)]
+    if not all(torch.isfinite(e) for e in errors):
+        return float("inf")
+    return max(errors).item() / (scale or 1.0)
 
 
 torch.manual_seed(0)
@@ -1036,7 +1067,7 @@ def count_instructions(code, mnemonic):
 
 def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async", "cp.async", "ldmatrix")):
     """Facts about compiled code that do not need a GPU to read: the stages, instruction counts, the shared
-    memory Triton allocates per program (metadata.shared), and registers and spilled bytes per thread,
+    memory Triton allocates per program (metadata.shared), and registers and stack or scratch bytes per thread,
     from cuobjdump -res-usage on the cubin (NVIDIA) or the assembler's notes in the AMDGCN text (AMD)."""
     m = compiled.metadata
     facts = {"target": compiled.target, "stages": list(compiled.asm), "num_warps": m.num_warps,
@@ -1050,7 +1081,7 @@ def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async
             f.flush()
             usage = subprocess.run([tool, "-res-usage", f.name], capture_output=True, text=True, check=True).stdout
         facts["registers"] = int(re.search(r"REG:(\d+)", usage).group(1))
-        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # spilled registers live on the stack
+        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # stack frame size, a spill indicator
     else:
         facts["registers"] = int(re.search(r"; NumVgprs: (\d+)", code).group(1))
         facts["spill_bytes"] = int(re.search(r"; ScratchSize: (\d+)", code).group(1))
@@ -1133,7 +1164,7 @@ with ThreadPoolExecutor(4) as pool:
     built = {job: future.result() for job, future in futures.items()}
 
 print("6. The kernels compiled for the A100 (sm_80) and the H100 (sm_90): bf16, D 128 unless stated, 8 warps, 3 stages")
-print("   kernel, BM x BN     target  registers  spilled  shared bytes  tensor-core instructions  STL  LDL  in loop")
+print("   kernel, BM x BN     target  registers  stack B  shared bytes  tensor-core instructions  STL  LDL  in loop")
 facts = {}
 for (label, target), c in built.items():
     f = facts[label, target] = compiled_facts(c)
@@ -1162,7 +1193,7 @@ for gpu, target in (("A100", "sm_80"), ("H100", "sm_90")):
 ```
 ```output
 6. The kernels compiled for the A100 (sm_80) and the H100 (sm_90): bf16, D 128 unless stated, 8 warps, 3 stages
-   kernel, BM x BN     target  registers  spilled  shared bytes  tensor-core instructions  STL  LDL  in loop
+   kernel, BM x BN     target  registers  stack B  shared bytes  tensor-core instructions  STL  LDL  in loop
    forward 128 x 64    sm_80         209        0        98,304  128 mma.sync                0    0  0+0 of 780
    dK/dV 32 x 128      sm_80         255       64        98,816  128 mma.sync               16   16  0+0 of 477
    dK/dV 32 x 128      sm_90         251        0       115,200  20 wgmma                    0    0  0+0 of 366
@@ -1181,12 +1212,12 @@ for gpu, target in (("A100", "sm_80"), ("H100", "sm_90")):
 ```
 :::
 
-The gradients agree with PyTorch's within what the arithmetic allows: about $10^{-6}$ of the largest gradient in fp32, where only the order of additions differs, and within $2^{-9}$ in fp16, where the kernels round three things to fp16 that the reference keeps in fp32 ($P$ before $dV$, $dS$ before $dQ$ and $dK$, and the results), each by at most $2^{-11}$ of itself. The kernel keeps 52,800 bytes for the backward pass where explicit attention keeps 170,000, of which 160,000 are $P$, and PyTorch's own kernel on this CPU keeps the same 52,800. `gradcheck` passes with every option at once. The masks match the dense mask while the kernels skip the tiles the masks leave empty, exactly the tiles a dense count finds empty and FlexAttention counts as neither partial nor full, and the counts show why skipping whole tiles saves less than the mask removes. In the compiled code, the products per tile pair are the 2, 4 and 3 of the source, the A100's dK/dV kernel spills only outside its loop, and RoPE fused moves its spill inside it.
+Here the largest absolute gradient discrepancy across the three tensors is divided by the largest absolute reference gradient across all three. The interpreter gives about $10^{-6}$ in fp32 and below $2^{-9}$ in fp16. These are observations, not elementwise error bounds. Reduction order, exponentiation and rounding matter, including the saved output, $P$ before $dV$ and $dS$ before $dQ$ and $dK$. GPU dot products can have different precision. For equal head counts, both our kernel and this CPU's SDPA save 52,800 extra bytes (51,200 for the output and 1,600 for the log-normalizer). Explicit attention saves 170,000 (160,000 for $P$ and 10,000 for the Boolean mask). Scores are temporary. Fast `gradcheck` tests projections, including a case combining the mask options and RoPE. The tile counts agree with the dense count and FlexAttention in these examples. The compiled products per tile pair match the source's 2, 4 and 3. The A100 instruction scan finds local accesses inside the dK/dV loop only with RoPE fused.
 
-What none of this shows is speed. The harness below times this lesson's kernels and PyTorch's fused attention, forward and backward, on the 124M model's shapes. It needs the definitions of the compute block's first two blocks, a GPU, and `TRITON_INTERPRET=0` set before running; it was not run here, and Module 9 explains what can go wrong in timing kernels. The tiles are the interpreter's and untuned, so expect PyTorch's kernels to be faster; Module 9 tunes them.
+The optional harness below times forward and backward on a batch of eight sequences with the 124M model’s dimensions. In a fresh process on a CUDA GPU supporting bf16, set `TRITON_INTERPRET=0` before importing Triton and copy only the definitions and imports from the first block, up to the run section. PyTorch selects its SDPA backend at runtime. The harness reuses the graph, clears input gradients and reports backward throughput at the common 2.5× count, even though our implementation does 3.5× the forward products. These tiles are untuned. We did not run the timings here. See Module 9 for measurement and tuning.
 
 ```python norun
-# Run with TRITON_INTERPRET=0 on a machine with a GPU, after the definitions of the compute block's first two blocks.
+# Run with TRITON_INTERPRET=0 after the imports and definitions of the first block, before its run section.
 import torch
 import triton
 
@@ -1196,8 +1227,8 @@ q, k, v = (torch.randn(B, H, T, D, device="cuda", dtype=torch.bfloat16, requires
 do = torch.randn_like(q)
 fwd = attention_flops(B, H, T, D)
 for label, fn in (("this lesson's kernels", lambda: flash_attention(q, k, v, True, BM=64, BN=64)),
-                  ("PyTorch's fused kernel", lambda: torch.nn.functional.scaled_dot_product_attention(
-                      q, k, v, is_causal=True))):
+                  ("PyTorch SDPA", lambda: torch.nn.functional.scaled_dot_product_attention(
+            q, k, v, is_causal=True))):
     o = fn()
     ms_f = triton.testing.do_bench(fn, return_mode="median")
     ms_b = triton.testing.do_bench(lambda: o.backward(do, retain_graph=True), grad_to_none=(q, k, v),
@@ -1208,7 +1239,7 @@ for label, fn in (("this lesson's kernels", lambda: flash_attention(q, k, v, Tru
 
 ## Elsewhere on this site {#elsewhere}
 
-[Systems for AI, Module 5](../ai-systems/module_05_EN.html#flash) counts what FlashAttention saves in memory traffic, and [its Module 4](../ai-systems/module_04_EN.html#occupancy) computes occupancy. [Pretraining in Practice, Module 3](../pretrain/module_03_EN.html#measure) counts attention's FLOPs in an MFU, FlashAttention-2's 2.5 times for the backward pass included, and [puts fused attention into a training step](../pretrain/module_03_EN.html#kernels); [its Module 9](../pretrain/module_09_EN.html#memory-layout) counts what a block of the 124M model keeps for the backward pass. [Foundation Models, Module 19](../llm/module_19_EN.html#packing) packs documents into rows and weighs the evidence for the document mask; [its Module 17](../llm/module_17_EN.html#positions) introduces RoPE and [grouped-query attention](../llm/module_17_EN.html#mlp-attention), and [Exercise 17.1](../llm/module_17_EN.html#ex-17-1) sizes Mistral's window. [Maths for AI and LLMs, Module 15](../ai-maths/module_15_EN.html#rope) proves RoPE's offset property, and [AI Module 6](../ai/module_06_EN.html#s10) derives the online softmax. In this series, Module 3 reads registers, spills and occupancy; Module 5 explains why atomics make a GPU's results non-deterministic; Module 7 writes the forward pass; Module 9 times these kernels on a GPU; Module 10 registers them with PyTorch; and Module 12 puts them into the 124M model.
+[Systems for AI, Module 5](../ai-systems/module_05_EN.html#flash) counts what FlashAttention saves in memory traffic, and [its Module 4](../ai-systems/module_04_EN.html#occupancy) computes occupancy. [Pretraining in Practice, Module 3](../pretrain/module_03_EN.html#measure) counts attention's FLOPs in an MFU, FlashAttention-2's 2.5 times for the backward pass included, and [puts fused attention into a training step](../pretrain/module_03_EN.html#kernels); [its Module 9](../pretrain/module_09_EN.html#memory-layout) counts what a block of the 124M model keeps for the backward pass. [Foundation Models, Module 19](../llm/module_19_EN.html#packing) packs documents into rows and weighs the evidence for the document mask; [its Module 17](../llm/module_17_EN.html#positions) introduces RoPE and [grouped-query attention](../llm/module_17_EN.html#mlp-attention), and [Exercise 17.1](../llm/module_17_EN.html#ex-17-1) sizes Mistral's window. [Maths for AI and LLMs, Module 15](../ai-maths/module_15_EN.html#rope) proves RoPE's offset property, and [AI Module 6](../ai/module_06_EN.html#s10) derives the online softmax. In this series, Module 3 reads registers, spills and occupancy; Module 5 explains why floating-point atomics can change a GPU’s results between runs; Module 7 writes the forward pass; Module 9 times these kernels on a GPU; Module 10 registers them with PyTorch; and Module 12 puts them into the 124M model.
 
 ## Exercises {#exercises}
 
@@ -1242,15 +1273,15 @@ same(Rational(8192, 2), 4096)
 ::::
 
 :::: exercise Atomics or a second pass? {#ex-8-2} ★★
-FlashAttention-2's benchmarks use batches of 16,384 tokens with a hidden width of 2,048 and heads of 128. Take $T=8{,}192$, so 2 sequences of 16 heads, causal, in bf16, on an H100's roofline, with bytes counted as in the second section. (a) What are the forward pass's FLOPs, bytes and roofline time, and what limits it? (b) The same for the backward pass with seven products and with five. (c) What does the second pass cost, and how does that compare with the 124M model at 1,024 tokens? (d) With atomics and blocks of 128, how many additions does each entry of $dQ$ receive on average, and what would you give up by using them?
+FlashAttention-2's benchmarks use batches of 16,384 tokens with a hidden width of 2,048 and heads of 128. Take $T=8{,}192$, so 2 sequences of 16 heads, causal, in bf16, on an H100's roofline, with bytes counted as in the second section. (a) What are the forward pass's FLOPs, bytes and roofline time, and what limits it? (b) The same for the backward pass with seven products and with five, holding the seven-product byte count fixed to isolate the arithmetic. (c) What does the second pass cost, and how does that compare with the 124M model at 1,024 tokens? (d) With atomics and blocks of 128, how many additions does each entry of $dQ$ receive on average, and what would you give up by using them?
 ::: solution
 (a) The causal mask keeps $8{,}192\times8{,}193/2=33{,}558{,}528$ pairs per head, so the forward pass does $4\times2\times16\times33{,}558{,}528\times128=549{,}822{,}922{,}752$ FLOPs, 555.9 µs at 989 TFLOP/s. Each tensor of $T\times d_h$ per head is 67,108,864 bytes, and the pass moves four of them plus 1,048,576 bytes of log-sum-exp, 269,484,032 bytes, 80.4 µs. At 2,040 FLOP per byte, about 7 times the ridge, it is limited by arithmetic.
 
-(b) Seven products: 1,924.4 GFLOP, 1,945.8 µs. Five: 1,374.6 GFLOP, 1,389.8 µs. Both move $13\times67{,}108{,}864+5\times1{,}048{,}576=877{,}658{,}112$ bytes, 262.0 µs, so both are limited by arithmetic.
+(b) Seven products: 1,924.4 GFLOP, 1,945.8 µs. Five: 1,374.6 GFLOP, 1,389.8 µs. For both we assume $13\times67{,}108{,}864+5\times1{,}048{,}576=877{,}658{,}112$ bytes, 262.0 µs, so both are limited by arithmetic.
 
-(c) 555.9 µs, 40% more backward time: at long contexts the two recomputed products are paid in full. For the 124M model at 1,024 tokens the backward pass is limited by memory, 395.3 µs against 365.1 µs of arithmetic for seven products, and the extra products cost nothing on the roofline.
+(c) Subtract before rounding to get 555.9 µs, 40% more backward time in this useful-pair model. For the 124M model at 1,024 tokens, memory takes 395.3 µs against 365.1 µs of arithmetic for seven products. The extra products therefore add no time in that model. Neither prediction includes work on masked entries within tiles or changes to traffic.
 
-(d) 64 blocks of keys leave $64\times65/2=2{,}080$ tile pairs per head under the causal mask, each adding to 128 rows of $dQ$, so each entry receives $2{,}080\times128/8{,}192=32.5$ additions on average, in an order that changes from run to run: the gradients would no longer repeat bit for bit. A deterministic run keeps the second pass, or accumulates in a fixed order, which FlexAttention's write order arranges.
+(d) 64 blocks of keys leave $64\times65/2=2{,}080$ tile pairs per head under the causal mask, each adding to 128 rows of $dQ$, so each entry receives $2{,}080\times128/8{,}192=32.5$ additions on average, in an order that can vary and change the low bits. A deterministic run keeps the second pass, or accumulates in a fixed order, which FlexAttention's write order arranges. A real five-product variant removes a pass but adds atomic traffic. Counting one fp32 read and write per update gives $2\times16\times8192\times128\times32.5\times8\approx8.72$ GB of logical traffic for these updates alone. Cache reuse, contention, initialization and final conversion matter for actual cost.
 ```check
 pr_ = 8192*8193//2
 same(pr_, 33558528)
@@ -1279,6 +1310,7 @@ rounds(Rational(2*ff_, 2)/pk_*10**6, "555.9")
 rounds(Rational(2, 5)*100, "40")
 same(64*65//2, 2080)
 same(Rational(2080*128, 8192), Rational(65, 2))
+rounds(Rational(2*16*8192*128*65*8, 2*10**9), "8.72")
 ```
 :::
 ::::
@@ -1290,9 +1322,9 @@ A row of $T=8{,}192$ tokens holds five documents of 4,096, 2,048, 1,024, 512 and
 
 (b) Every document starts and ends on a block boundary, so each is a causal triangle of tiles of its own, $n(n+1)/2$ for $n=32$, 16, 8, 4 and 4 blocks: $528+136+36+10+10=720$ tile pairs, 34.6% of 2,080, almost exactly the share of pairs.
 
-(c) The pairs fall to 11,055,328, 32.9%, but the kernel computes 757 tile pairs, 36.4%.
+(c) The pairs fall to 11,055,328, 32.9%, but the kernel computes 757 tile pairs, 36.4%. The documents touch 32, 17, 10, 5 and 4 blocks. At each of the four unaligned boundaries, the two adjacent triangles share a diagonal tile, giving $528+153+55+15+10-4=757$.
 
-(d) A block of queries that straddles a boundary must start its keys at the start of its earliest document, so it computes the tiles of both documents, most of them only partly visible, and every shifted boundary makes such blocks. Smaller blocks waste less at each boundary: in blocks of 64 the aligned row needs 2,816 of 8,256 tile pairs, 34.1%, and the shifted row 2,859, 34.6%.
+(d) A block of queries that straddles a boundary must start its keys at the start of its earliest document, so it computes the tiles of both documents, most of them only partly visible, and every shifted boundary makes such blocks. Smaller blocks narrow the gap between tile and token percentages here: in blocks of 64 the aligned row needs 2,816 of 8,256 tile pairs, 34.1%, and the shifted row 2,859, 34.6%.
 ```check
 def tiles_(lengths_, T_, bs_):
     span_ = []
@@ -1336,7 +1368,7 @@ rounds(Rational(2859, 8256)*100, "34.6")
 ## Check yourself {#quiz}
 
 ```quiz
-? Why can the dK/dV kernel form $dS$ for its first block of keys before any program has seen the rest of the row?
+? Why can the dK/dV kernel form $dS$ for its first block of keys without first scanning all keys for this query in backward?
 - [ ] Because $dS$ does not depend on the other keys
 - [x] Because $D_i=dO_i\cdot o_i$ is computed beforehand from $O$ and $dO$, so the sum over the row is already known
 - [ ] Because the forward pass saved $P$
@@ -1346,11 +1378,11 @@ rounds(Rational(2859, 8256)*100, "34.6")
 - [x] $dQ$ accumulated by atomic additions from the programs of the dK/dV kernel
 - [ ] A second pass over blocks of queries for $dQ$
 - [ ] The dK/dV kernel looping over the query heads of its group
-> Atomic additions happen in the order programs finish, which changes from run to run; a second pass keeps $dQ_i$ in one program's registers and adds in a fixed order.
+> Concurrent atomic updates to one address can arrive in different orders. The second pass assigns $dQ_i$ to one program and sums in a fixed order.
 
-? Compiled for an A100 at head width 128, the dK/dV kernel spills 64 bytes per thread. Why does that cost almost nothing?
+? Compiled for an A100 at head width 128, the dK/dV kernel has a 64-byte per-thread stack frame. What suggests that local-memory accesses may be relatively inexpensive here?
 - [ ] Spilled values stay in registers on the A100
-- [x] The 16 stores come before the loops and the 16 loads after them; none of the inner loop's instructions touch local memory
+- [x] The scan finds all 16 local stores and 16 local loads outside the identified inner loop
 - [ ] The kernel runs at full occupancy
-> What a spill costs depends on where the spilled values are used. Fused with RoPE, the same kernel spills inside its loop, 181 of every pass's 1,691 instructions.
+> Loop placement affects how often instructions execute. With RoPE fused, the scan finds 181 local-memory instructions among 1,691 instructions in the loop span. These static counts cannot determine the runtime cost.
 ```

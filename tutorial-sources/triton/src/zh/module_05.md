@@ -3,18 +3,18 @@ title: 反向传播与自动求导
 part: 2
 minutes: 90
 needs: 模块 1 和 2；预训练实战，模块 3 会有帮助
-lead: 把 Triton kernel 接入 PyTorch 的自动求导。决定前向传播保留什么，推导并编写 RMSNorm 和 SwiGLU 的反向传播，用原子操作或分两个阶段对权重的梯度按行求和，并用 gradcheck 证明每个梯度。
+lead: 把 Triton kernel 接入 PyTorch 的自动求导。决定前向传播保留什么，推导并编写 RMSNorm 和 SwiGLU 的反向传播，用原子操作或分两个阶段对权重的梯度按行求和，并用 gradcheck 检验各个梯度。
 goals:
-  - 把一个前向 kernel 和一个反向 kernel 包装在 `torch.autograd.Function` 中：用 `ctx.save_for_backward` 保存张量，每个输入返回一个梯度（其余返回 None），根据 `ctx.needs_input_grad` 跳过冻结增益的梯度，并把传入的梯度变成连续的；然后在 float64 下用 `gradcheck` 测试它，并知道它运行了什么、float32 为什么通不过
-  - 推导 RMSNorm 的反向传播，即 $dx=r\,(g-\hat x\,\overline{g\odot\hat x})$，其中 $g=dy\odot w$，以及按行求和的 $dw=\sum dy\odot\hat x$，再推导 SwiGLU 的反向传播，并只保留它们需要的东西：RMSNorm 每行 4 字节，而写成 eager 算子的 RMSNorm 在宽度 768 时每行保留 3,076 字节，因此对 124M 模型一个微批量的 25 个 RMSNorm，是 6.55 MB 而不是 5.04 GB
-  - 用 `tl.atomic_add`，或者用部分和加第二遍，对权重的梯度按行求和；解释为什么原子操作让 GPU 的结果每次运行都在最后几位上不同，而解释器总是按程序顺序相加；并给出差异的界：对 float32 下的 132 个部分和，至多为它们绝对值之和的 $2\gamma_{131}=1.56\times10^{-5}$
+  - 把一个前向 kernel 和一个反向 kernel 包装在 `torch.autograd.Function` 中：用 `ctx.save_for_backward` 保存张量，每个输入返回一个梯度（其余返回 None），根据 `ctx.needs_input_grad` 跳过冻结增益的梯度，并把传入的梯度变成连续的；然后在 float64 下用 `gradcheck` 测试它，并知道它运行了什么、默认参数为什么不适合 float32
+  - 推导 RMSNorm 的反向传播，即 $dx=r\,(g-\hat x\,\overline{g\odot\hat x})$，其中 $g=dy\odot w$，以及按行求和的 $dw=\sum dy\odot\hat x$，再推导 SwiGLU 的反向传播，并只保留它们需要的东西：在 float32 下，除输入外，RMSNorm 每行多保留 4 字节，而写成 eager 算子的 RMSNorm 在宽度 768 时每行保留 3,076 字节，因此对 124M 模型一个微批量的 25 个 RMSNorm，是 6.55 MB 而不是 5.04 GB
+  - 用 `tl.atomic_add`，或者用部分和加第二遍，对权重的梯度按行求和；解释为什么原子操作可能让 GPU 多次运行的结果在末几位上出现差异，而解释器总是按程序顺序相加；并给出差异的界：对 float32 下的 132 个部分和，至多为它们绝对值之和的 $2\gamma_{131}=1.56\times10^{-5}$
 ---
 
-第 1 部分的 kernel 计算的是前向传播。训练还需要它们的梯度，而 PyTorch 的自动求导（autograd）只对它记录下来的运算求导。Triton kernel 不在其中：自动求导看到的只是一个被某次启动写入的张量，没有任何关于如何写入的记录；即使输入需要梯度，模块 2 的 RMSNorm kernel 返回的结果也是 `requires_grad` 为假。所以每个训练用的 kernel 都成对出现：一个前向 kernel 和一个反向 kernel，由一个 `torch.autograd.Function` 连接起来，它告诉自动求导前向传播保留什么，以及怎样把输出的梯度变成输入的梯度。本课为 RMSNorm（它的前向 kernel 由模块 2 编写）和模块 1 中 SwiGLU 的激活编写这样的 kernel 对。它手工推导两个反向传播，并决定前向传播应当保留什么，融合 kernel 节省的内存很大一部分就在这里。然后，它遇到本系列中第一个需要各程序合并结果的计算：增益的梯度，即对 batch 中每一行的求和。原子加法和两阶段归约给出的答案在舍入误差之内相同，但在 GPU 上，只有后者每次运行都给出相同的位；解释器无法显示这一差别，因为它一次只运行一个程序。梯度经过两次证明：`torch.autograd.gradcheck` 在 float64 下把反向 kernel 与有限差分比较，float32 和 float16 下的运行则与 PyTorch 自己的自动求导比较。
+第 1 部分的 kernel 计算的是前向传播。训练还需要它们的梯度，而 PyTorch 的自动求导（autograd）只对它记录下来的运算求导。Triton kernel 不在其中：自动求导看到的只是一个被某次启动写入的张量，没有任何关于如何写入的记录；即使输入需要梯度，模块 2 的 RMSNorm kernel 返回的结果也是 `requires_grad` 为假。这里用一对 kernel 支持一阶求导：一个前向 kernel 和一个反向 kernel，由一个 `torch.autograd.Function` 连接起来，它告诉自动求导前向传播保留什么，以及怎样把输出的梯度变成输入的梯度。本课为 RMSNorm（它的前向 kernel 由模块 2 编写）和模块 1 中 SwiGLU 的激活编写这样的 kernel 对。它手工推导两个反向传播，并决定前向传播应当保留什么，融合 kernel 节省的内存很大一部分就在这里。然后，它遇到本系列中第一个需要各程序合并结果的计算：增益的梯度，即对 batch 中每一行的求和。原子加法和两阶段归约给出的答案在舍入误差之内相同，但对给定的 GPU 二进制和启动配置，只有后者固定了加法顺序；解释器无法显示这一差别，因为它一次只运行一个程序。用两种方式检验梯度：`torch.autograd.gradcheck` 在 float64 下把反向 kernel 与有限差分比较，float32 和 float16 下的运行则与 PyTorch 自己的自动求导比较。
 
 ## 接入自动求导的 kernel {#function}
 
-`torch.autograd.Function` 有两个静态方法。`forward(ctx, *inputs)` 计算输出（这里通过启动 kernel），并把反向传播将需要的东西留在 `ctx` 上。`backward(ctx, *grad_outputs)` 接收损失对每个输出的梯度，返回对每个输入的梯度。这就是**向量-雅可比积**（vector–Jacobian product）：传入的梯度（一个行向量）乘以输出对输入的雅可比矩阵，计算时从不构造出雅可比矩阵本身，反向模式自动微分对每个运算都是这样做的（[AI 系列模块 2](../ai/module_02_ZH.html#s4)）。Function 通过 `.apply` 调用，自动求导像对待任何内置运算一样把它记录在计算图中。本项目的 RMSNorm 如下：
+这里为 `torch.autograd.Function` 定义两个静态方法。`forward(ctx, *inputs)` 计算输出（这里通过启动 kernel），并把反向传播将需要的东西留在 `ctx` 上。`backward(ctx, *grad_outputs)` 接收损失对每个输出的梯度，返回对每个输入的梯度。这就是**向量-雅可比积**（vector–Jacobian product）：传入的梯度（一个行向量）乘以输出对输入的雅可比矩阵，计算时从不构造出雅可比矩阵本身，反向模式自动微分对每个运算都是这样做的（[AI 系列模块 2](../ai/module_02_ZH.html#s4)）。Function 通过 `.apply` 调用，开启梯度跟踪且有输入需要梯度时，自动求导就把它记录在计算图中。本项目的 RMSNorm 如下：
 
 ```python norun
 class RMSNormFunction(torch.autograd.Function):
@@ -37,17 +37,17 @@ def rmsnorm(x, weight, eps=1e-5, dw_mode="two-stage"):
     return RMSNormFunction.apply(x, weight, eps, dw_mode)
 ```
 
-有四条规则来自 PyTorch 2.16 的 `torch/autograd/function.py` 中的文档字符串，动手计算故意逐一违反它们，看看会发生什么。
+使用 [PyTorch 的 Function 接口](https://github.com/pytorch/pytorch/blob/main/torch/autograd/function.py) 时有四点值得注意。下面用 PyTorch 2.16 逐一实验。
 
-- **每个输入一个梯度。** `backward`“返回的张量个数应与 forward 的输入个数相同”，对不是张量或不需要梯度的输入返回 None。`eps` 和 `dw_mode` 分别是浮点数和字符串，所以最后两个是 None。只返回两个值，自动求导就会以“returned an incorrect number of gradients (expected 4, got 2)”停下；为 `eps` 返回一个张量，它会抱怨“the corresponding forward input was not a Variable”。
-- **张量经由 `save_for_backward` 保存，其余一切放在 `ctx` 上。** `save_for_backward` 至多调用一次，而且只接受张量，`backward` 从 `ctx.saved_tensors` 读回它们。这不只是记账。在交还一个保存的张量之前，自动求导会检查自前向传播以来没有什么原地修改过它；而下面的字节计数所依赖的保存张量钩子（saved-tensor hooks），也只能看到以这种方式保存的张量。文档字符串要求这样做，“以防止错误的梯度和内存泄漏”。在两遍传播之间原地修改输入，反向传播就拒绝运行：张量“is at version 1; expected version 0 instead”。如果作为 `ctx.x` 保存，同一个张量会一声不响地给出错误的梯度：在动手计算中，$dx$ 偏离了其最大条目的 81%。
-- **`ctx.needs_input_grad`** 是一个布尔值元组，每个输入一个。当增益被冻结时（例如只训练部分权重的微调），它的梯度就是白费的工作：一次对 batch 中每一行的求和。反向 kernel 有一个 `COMPUTE_DW` 开关，当 `needs_input_grad[1]` 为假时，Function 传入 `dw_mode=None`，Liger Kernel（Hsu 等，2024）的 RMSNorm 在提交 b8acbbe 的源代码中也是这样做的。为 H100 编译时，不做这次求和的 kernel 需要 40 个寄存器而不是 56 个，需要 16 字节共享内存而不是 4,096 字节。
-- **连续性。** 文档字符串写道：“传给 backward 的梯度的步长是未定义的：不保证它们是连续的，也不保证与对应的前向输出的步长一致。”最常见的情况正是测试最先遇到的那一种：`y.sum().backward()` 传回的是一个广播成 `y` 的形状的单个 1，即一个步长为 (0, 0) 的张量。反向 kernel 把 `dy` 当作彼此相隔 `stride` 个元素的行来读，所以拿到这个张量时，它会读到远远越过只有一个元素的存储之外的地方，而解释器没有边界检查来抓住这一点（模块 1）。`rmsnorm_backward` 对 `dy` 调用 `.contiguous()`，对增益也这样做，因为 kernel 同样以单位步长读取增益；它只在必要时才复制。Liger 把两个方法都包在一个 `ensure_contiguous` 装饰器中，对每个张量参数做同样的事。
+- **每个输入对应一个返回值。** 对非张量输入必须返回 `None`，对已冻结的张量也可返回 `None`。`eps` 和 `dw_mode` 分别是浮点数和字符串，所以最后两个位置都填 `None`。只返回两个值，自动求导会报告梯度数量不符。给 `eps` 返回张量，则会报告非张量输入不应有梯度。
+- **用 `save_for_backward` 保存张量，其他值放在 `ctx` 上。** 至多调用一次，只传张量或 `None`，反向传播时从 `ctx.saved_tensors` 读回。实验中，两次传播之间用 PyTorch 原地修改输入会触发版本错误。直接保存为 `ctx.x` 会绕过检查，$dx$ 的最大绝对误差达到参考梯度最大绝对值的 81%，却没有报错。请勿改动保存的数据。使用下文字节计数器这类保存张量钩子时会跳过[版本检查](https://github.com/pytorch/pytorch/blob/main/torch/csrc/autograd/saved_variable.cpp)，而直接通过指针写入也未必会更新张量的版本号。
+- **`ctx.needs_input_grad`** 是一个布尔值元组，每个输入一个。当增益被冻结时（例如只训练部分权重的微调），它的梯度就是白费的工作：一次对 batch 中每一行的求和。反向 kernel 有一个 `COMPUTE_DW` 开关，当 `needs_input_grad[1]` 为假时，Function 传入 `dw_mode=None`，Liger Kernel（Hsu 等，2024）的 RMSNorm 在提交 b8acbbe 的源代码中也是这样做的。为 H100 编译时，不做这次求和的 kernel 在下文块宽为 1,024 的配置下，每线程占用的寄存器从 56 个减至 40 个，每个程序的共享内存从 4,096 字节减至 16 字节。
+- **连续性。** 传入梯度的步长可能与输出不同。例如，`y.sum().backward()` 传回的是一个广播成 `y` 的形状的单个 1，即一个步长为 (0, 0) 的张量。反向 kernel 把 `dy` 当作彼此相隔 `stride` 个元素的行来读，所以拿到这个张量时，它会读到远远越过只有一个元素的存储之外的地方，而解释器没有边界检查来抓住这一点（模块 1）。`rmsnorm_backward` 对 `dy` 调用 `.contiguous()`，对增益也这样做，因为 kernel 同样以单位步长读取增益；它只在必要时才复制。Liger 把两个方法都包在一个 `ensure_contiguous` 装饰器中，对每个张量参数做同样的事。
 
-前向传播应当保留什么？每个保存的张量都要在前向传播中写到内存，在那里一直保存到反向传播，再读回来，所以规则是：保留重算昂贵而保存便宜的东西，其余的重计算。RMSNorm 的反向传播需要归一化后的行 $\hat x=x\,r$，其中 $r=1/\mathrm{rms}$。它可以保留 $\hat x$，每行 $C$ 个数；可以只保留 $x$，用第二次归约重新算出 $r$；也可以保留 $x$ 和 $r$，每行多一个数。模块 2 的前向 kernel 已经写出 $r$，Liger 在同一处存储旁边的注释解释了原因：$r$“is much smaller compared to X_row”，缓存它可以为反向传播省下“4 operations (*, sum, /, sqrt)”。PyTorch 2.16 的 `F.rms_norm` 经过一个同样设计的融合算子 `aten._fused_rms_norm`，它返回输出和 $r$（`torch/_decomp` 中的 `decompositions.py`），它在 GPU 上的自动求导节点保留输入、增益和 $r$（PyTorch 生成的 `Functions.h` 中的 `FusedRmsNormBackward0`）；在本机的 CPU 版本上，这个算子只有它分解成的模块 2 的六个 eager 算子，它们保留 $\hat x$。SwiGLU 的激活需要 $\sigma(a)$，库只保留输入 $a$ 和 $b$，并重计算它：在一个反正要等待内存的 kernel 中，每个元素多一次指数运算（模块 1）。Liger 做了同样的选择，报告在一块 A100 上、序列长度 16,384 时，速度与其基线相同，峰值内存约为后者的 1/1.6，这是“通过在反向传播中重新计算 SiLU(·) ……的输出”做到的（Hsu 等，2024）。
+保存输入可以只延长它的生命周期，无须复制。保存中间结果则可能让一块新分配的内存一直占用到反向传播。除了增益，RMSNorm 还需要 $\hat x=x\,r$ 和 $r=1/\mathrm{rms}$。可以保存 $\hat x$ 和 $r$，也可以只保存 $x$，再做一次归约重算 $r$。这里保存 $x$ 和模块 2 前向 kernel 已经写出的 $r$。PyTorch 的融合算子 `aten._fused_rms_norm` 也返回均方根的倒数。具体执行路径取决于后端和输入。下面实测的 CPU 配置走的是 eager 分解路径，除了输入和每行的统计量，还保存了 $\hat x$。对 SwiGLU，只保留 $a$ 和 $b$，并重算 $\sigma(a)$。[Hsu 等人](https://arxiv.org/pdf/2410.10989#page=9) 在自己的基准测试中报告，序列长度为 16,384 时速度与基线相近，峰值内存约为基线的 1/1.6。
 
 ::: example RMSNorm 保留什么
-对 64 行、每行 768 个 float32 数，Function 在输入之外只保留 256 字节，即每行一个 $r$。在这个 CPU 版本上，`F.rms_norm` 作为六个 eager 算子保留 196,864 字节：$\hat x$，即 $64\times768\times4=196{,}608$ 字节，加上同样的 256 字节的 $r$。按每行算是 $4C+4=3{,}076$ 字节对 4 字节，是后者的 769 倍。预训练实战的 124M 模型有 25 个 RMSNorm，12 个块中每块两个，输出层之前一个，即使在自动混合精度（autocast）下，它们也以 float32 运行（[预训练实战，模块 3](../pretrain/module_03_ZH.html#memory)）。对 65,536 个词元（token）的一个微批量，写成 eager 算子的 RMSNorm（Hugging Face 的 `LlamaRMSNorm` 就是这样写的，模型的 `nn.RMSNorm` 在这个 CPU 版本上也是这样运行的）保留 $25\times65{,}536\times3{,}076$ 字节，即 5.04 GB，而 Function 与 GPU 上 PyTorch 的融合算子一样，保留 $25\times65{,}536\times4$ 字节，即 6.55 MB。SwiGLU 的激活无论哪种写法都要保留 $a$ 和 $b$，但 `F.silu(a) * b` 还保留 $\mathrm{silu}(a)$：在 $d_{\rm ff}=2{,}048$、bf16 下，这是 12 层中每层每个词元 4,096 字节，每个微批量 3.22 GB，融合 kernel 则改为重计算它。
+对 64 行、每行 768 个 float32 数，Function 在输入之外只保留 256 字节，即每行一个 $r$。在这个 CPU 版本上，`F.rms_norm` 作为六个 eager 算子保留 196,864 字节：$\hat x$，即 $64\times768\times4=196{,}608$ 字节，加上同样的 256 字节的 $r$。按每行算是 $4C+4=3{,}076$ 字节对 4 字节，是后者的 769 倍。预训练实战的 124M 模型有 25 个 RMSNorm，12 个块中每块两个，输出层之前一个，即使在自动混合精度（autocast）下，它们也以 float32 运行（[预训练实战，模块 3](../pretrain/module_03_ZH.html#memory)）。对 65,536 个词元（token）的一个微批量，按这个 CPU 版本上观察到的 `nn.RMSNorm` 的 eager 实现计算，会保留 $25\times65{,}536\times3{,}076$ 字节，即 5.04 GB，而 Function 保留 $25\times65{,}536\times4$ 字节，即 6.55 MB。SwiGLU 的激活无论哪种写法都要保留 $a$ 和 $b$，但 `F.silu(a) * b` 还保留 $\mathrm{silu}(a)$：在 $d_{\rm ff}=2{,}048$、bf16 下，这是 12 层中每层每个词元 4,096 字节，每个微批量 3.22 GB，融合 kernel 则改为重计算它。这里统计的是不做激活检查点重算时额外保存的中间结果，并非总内存或峰值内存。
 ```check
 same(64*768*4, 196608)
 same(196608 + 64*4, 196864)
@@ -76,7 +76,7 @@ dx&=r\,\big(g-\hat x\;\overline{g\odot\hat x}\,\big),\\
 dw&=\textstyle\sum_{\text{行}}dy\odot\hat x,
 \end{aligned}
 $$
-其中横线表示对行中 $C$ 个条目取平均。这是 Liger 论文的式 (2)，Triton 的教程 05 对 LayerNorm 给出同样的公式，只是为均值多了一项（练习 5.2）。其中有两种形状的计算。$dx$ 每行需要一次归约 $\sum_j g_j\hat x_j$，然后是逐元素的工作：这是模块 2 的模式，每个程序一行。$dw$ 是对所有行的求和，而这些行位于不同的程序中；下一节讲的就是这个求和。被减去的那一项有它的含义。RMSNorm 对 $x$ 和 $cx$ 给出相同的输出，所以让 $x$ 沿自身方向移动什么也不改变；$\epsilon=0$ 时，梯度在 $x$ 方向上没有分量：$x\cdot dx=0$（练习 5.1）。kernel 在一遍中同时计算两者，每个程序负责一串连续的行：
+其中横线表示对行中 $C$ 个条目取平均。这是 Liger 论文的式 (2)，Triton 的教程 05 对 LayerNorm 给出同样的公式，只是为均值多了一项（练习 5.2）。其中有两种形状的计算。$dx$ 每行需要一次归约 $\sum_j g_j\hat x_j$，然后是逐元素的工作：这是模块 2 的模式，每个程序一行。$dw$ 是对所有行的求和，而这些行位于不同的程序中；下一节讲的就是这个求和。被减去的那一项有它的含义。当稳定项为零、输入行非零且 $c>0$ 时，RMSNorm 对 $x$ 和 $cx$ 给出相同的输出，所以让 $x$ 沿自身方向移动什么也不改变；$\epsilon=0$ 时，梯度在 $x$ 方向上没有分量：$x\cdot dx=0$（练习 5.1）。kernel 在一遍中同时计算两者，每个程序负责一串连续的行：
 
 ```python norun
 @triton.jit
@@ -104,7 +104,7 @@ def rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_ptr, stride, n
             tl.store(dw_ptr + pid * n_cols + cols, dw, mask=mask)
 ```
 
-这里被屏蔽的通道不需要特别处理：它们加载 $x=0$ 和 $dy=0$，所以那里的 $\hat x$、$g$ 及其乘积都是 0，不给行的和添加任何东西。每个程序为它的所有行只加载一次 $w$，并把它那一份 $dw$ 保存在寄存器中，类型为 `ACC`：训练时为 float32，`gradcheck` 测试同一份代码时为 float64。$dx$ 在存储时舍入到输入的类型，只舍入一次。与模块 2 的行 kernel 和 Liger 的 kernel 一样，程序编号被加宽为 int64，使 `row * stride` 不会溢出。
+在行统计量和权重有限时，这里只需使用带掩码的加载：它们加载 $x=0$ 和 $dy=0$，所以那里的 $\hat x$、$g$ 及其乘积都是 0，不给行的和添加任何东西。每个程序为它的所有行只加载一次 $w$，并把它那一份 $dw$ 保存在寄存器中，类型为 `ACC`：训练时为 float32，`gradcheck` 测试同一份代码时为 float64。$dx$ 在存储时舍入到输入的类型，只舍入一次。与模块 2 的行 kernel 和 Liger 的 kernel 一样，程序编号被加宽为 int64，使 `row * stride` 不会发生 32 位整数溢出。
 
 SwiGLU 的激活 $\mathrm{out}=\mathrm{silu}(a)\odot b$（其中 $\mathrm{silu}(a)=a\,\sigma(a)$）是逐元素的，所以它的反向传播也是逐元素的。由 $\sigma'=\sigma(1-\sigma)$，乘积法则给出 $\mathrm{silu}'(a)=\sigma(a)+a\,\sigma(a)(1-\sigma(a))$；记传入的梯度为 $d_{\rm out}$，则：
 $$
@@ -113,7 +113,7 @@ db&=d_{\rm out}\odot\mathrm{silu}(a),\\
 da&=d_{\rm out}\odot b\odot\sigma(a)\big(1+a(1-\sigma(a))\big).
 \end{aligned}
 $$
-Liger 的式 (9) 把括号写成 $\sigma+\mathrm{silu}\,(1-\sigma)$，这是同一个东西；基础模型与预训练，模块 17 的 NumPy 模型在它的[门控 MLP](../llm/module_17_ZH.html#mlp-attention) 中使用的正是这个导数。`swiglu_bwd_kernel` 读取 $a$、$b$ 和 $d_{\rm out}$，重新计算 $\sigma(a)$，并在一遍中写出两个梯度。
+Liger 的式 (9) 把 SiLU 的导数写成 $\sigma+\mathrm{silu}\,(1-\sigma)$，这是同一个东西；基础模型与预训练，模块 17 的 NumPy 模型在它的[门控 MLP](../llm/module_17_ZH.html#mlp-attention) 中使用的正是这个导数。`swiglu_bwd_kernel` 读取 $a$、$b$ 和 $d_{\rm out}$，重新计算 $\sigma(a)$，并在一遍中写出两个梯度。
 
 ::: example 手算一行
 取 $x=(1,3,-1,5)$，即[基础模型与预训练，模块 17](../llm/module_17_ZH.html#norm) 中的向量，以及 $w=(2,1,1,1)$、$dy=(1,-2,0,1)$ 和 $\epsilon=0$。均方为 9，所以 $r=1/3$，$\hat x=(1/3,1,-1/3,5/3)$。于是 $g=(2,-2,0,1)$，$g\odot\hat x=(2/3,-2,0,5/3)$，其均值为 $1/12$，而
@@ -157,16 +157,16 @@ same(simplify(diff(t/(1 + exp(-t)), t) - (1/(1 + exp(-t)))*(1 + t*(1 - 1/(1 + ex
 ```
 :::
 
-怎样知道一个反向 kernel 是对的？`torch.autograd.gradcheck` 把它与有限差分比较。在 PyTorch 2.16 的 `gradcheck.py` 中，它用两种方法构建雅可比矩阵。**数值**雅可比矩阵逐列构建：依次把每个输入元素扰动 $\pm h$（默认 $h=10^{-6}$），每个输出的**中心差分**（central difference）
+怎样知道一个反向 kernel 是对的？`torch.autograd.gradcheck` 把它与有限差分比较。在 PyTorch 2.16 的 [`gradcheck.py`](https://github.com/pytorch/pytorch/blob/main/torch/autograd/gradcheck.py) 中，它用两种方法构建雅可比矩阵。**数值**雅可比矩阵逐列构建：依次把每个输入元素扰动 $\pm h$（默认 $h=10^{-6}$），每个输出的**中心差分**（central difference）
 $$
 \frac{f(x+h)-f(x-h)}{2h}
 $$
-给出一列，每个输入元素需要两次前向传播。**解析**雅可比矩阵由反向传播逐行构建，每个输出元素调用一次，输出梯度是独热（one-hot）的。它要构建两次，两次结果必须完全一致，除非给出了 `nondet_tol`，否则 gradcheck 会报告“backward is not reentrant”，即反向传播不可重入。然后用 `torch.allclose` 比较两个雅可比矩阵：对解析值 $a$ 和数值 $n$，每个条目都必须满足 $|a-n|\le10^{-5}+10^{-3}|n|$。之后还有两次反向调用，一次用全零的输出梯度，它必须给出全零的梯度；另一次用未定义的输出梯度。对带增益的 $3\times20$ 输入上的 RMSNorm，有 80 个输入元素和 60 个输出，这就是 $1+160+1=162$ 次前向传播（最后一次是为使用未定义梯度的那次调用做的），以及 $120+2=122$ 次反向传播，动手计算统计了这些次数。这项检查能立刻抓住看似合理的错误导数：一个把 $\mathrm{silu}'(a)$ 当作 $\sigma(a)$、忘了乘积法则的 SwiGLU 反向传播，会以“Jacobian mismatch for output 0 with respect to input 0”停下。设置 `fast_mode=True` 时，gradcheck 只比较雅可比矩阵的一个随机投影 $v^\top Ju$，而不是整个矩阵，模块 8 对注意力需要这样做：即使是一个很小的分组查询注意力，也有 1,536 个输入元素，完整检查要运行 3,072 次前向传播。
+给出一列，每个输入元素需要两次前向传播。**解析**雅可比矩阵由反向传播逐行构建，每个输出元素调用一次，输出梯度是独热（one-hot）的。它要构建两次，两次结果必须完全一致，除非给出了 `nondet_tol`，否则 gradcheck 会报告“backward is not reentrant”，即反向传播不可重入。然后用 `torch.allclose` 比较两个雅可比矩阵：对解析值 $a$ 和数值 $n$，每个条目都必须满足 $|a-n|\le10^{-5}+10^{-3}|n|$。之后还有两次反向调用，一次用全零的输出梯度，它必须给出全零的梯度；另一次用未定义的输出梯度。对带增益的 $3\times20$ 输入上的 RMSNorm，有 80 个输入元素和 60 个输出，这就是 $1+160+1=162$ 次前向传播（最后一次是为使用未定义梯度的那次调用做的），以及 $120+2=122$ 次反向传播，动手计算统计了这些次数。这项检查能立刻抓住看似合理的错误导数：一个把 $\mathrm{silu}'(a)$ 当作 $\sigma(a)$、忘了乘积法则的 SwiGLU 反向传播，会以“Jacobian mismatch for output 0 with respect to input 0”停下。设置 `fast_mode=True` 时，gradcheck 对每对实数输入、输出张量只比较相应雅可比矩阵的一个随机投影 $v^\top Ju$，而不是整个矩阵，模块 8 对注意力需要这样做：即使是一个很小的分组查询注意力，也有 1,536 个输入元素，完整检查仅计算差分就要运行 3,072 次前向传播。
 
-gradcheck 需要 float64。它的文档字符串说，默认参数“是为双精度输入设计的”，否则检查“很可能会失败”，原因在于舍入。kernel 在 `ACC` 中计算，输入为 float64 时它就是 float64，所以 gradcheck 测试的正是以 float32 训练的那份源代码。它测不了的是 kernel 训练时所用的精度，所以动手计算还在 float32 和 float16 下，把梯度与由同样输入在 float32 下算出的 PyTorch 自动求导结果比较：float32 下在最大梯度的 $10^{-5}$ 以内，float16 下在 $2^{-10}$ 以内，即 float16 的一个间距：kernel 在 float32 下计算并只舍入一次，这至多花去半个间距。
+默认容差是为 float64 设计的。将 `ACC` 设为 float64，检验的是相同源码在另一种精度下的结果。我们还把 float32 和 float16 梯度与 PyTorch 自动求导在相同舍入输入上用 float32 算出的梯度比较。误差指标是最大绝对误差除以参考梯度的最大绝对值，阈值分别取 $10^{-5}$ 和 $2^{-10}$。后者是 1 附近 float16 的间距，并不保证每个元素只差一个间距。最终类型转换前，float32 运算本身也会舍入。
 
-::: example 为什么 gradcheck 需要 float64
-3 附近的输入位于 2 和 4 之间，那里的 float32 数相距 $2^{-22}=2.38\times10^{-7}$。$x\pm10^{-6}$ 各自最多被舍入这个间距的一半，所以实际采用的步长（名义上为 $2\times10^{-6}$）可能偏差 $2.38\times10^{-7}$，即它的 11.9%，这还没算上两个输出也要舍入。gradcheck 允许 0.1% 加上 $10^{-5}$。在 float64 下，那里的数相距 $2^{-51}=4.44\times10^{-16}$，步长的偏差至多是它自身的 $2.2\times10^{-10}$。中心差分本身忽略的部分，即 $h^2|f'''|/6=1.7\times10^{-13}|f'''|$，还要更小。动手计算在 SwiGLU 上测量了它：float32 下的中心差分偏差最多达最大导数的十分之一，20 个条目中有 18 个通不过 gradcheck 的检验；在 float64 下偏差为 $2\times10^{-10}$，没有一个通不过。
+::: example 为什么用 float64 做 gradcheck
+3 附近的输入位于 2 和 4 之间，那里的 float32 数相距 $2^{-22}=2.38\times10^{-7}$。$x\pm10^{-6}$ 各自最多被舍入这个间距的一半，所以实际采用的步长（名义上为 $2\times10^{-6}$）偏差的保守上界是 $2.38\times10^{-7}$，即它的 11.9%，这还没算上两个输出也要舍入。gradcheck 允许 0.1% 加上 $10^{-5}$。在 float64 下，那里的数相距 $2^{-51}=4.44\times10^{-16}$，步长的偏差至多是它自身的 $2.2\times10^{-10}$。中心差分本身忽略的部分，即 $h^2|f'''|/6=1.7\times10^{-13}|f'''|$，其中三阶导数取区间内某一点的值。这个导数不大时，截断误差也很小。动手计算在两组 SwiGLU 样本上分别测量总误差：float32 下的中心差分偏差最多达最大导数的十分之一，20 个条目中有 18 个通不过 gradcheck 的检验；在 float64 下偏差为 $2\times10^{-10}$，没有一个通不过。
 ```check
 same(floor(log(3, 2)), 1)
 same(Float(2)**(floor(log(3, 2)) - 23), Float(2)**-22)
@@ -187,12 +187,12 @@ same(2*1536, 3072)
 
 ## 按行求和：原子操作还是两个阶段 {#reduce}
 
-增益的梯度是对 batch 中每一行的求和，124M 模型的一个微批量有 65,536 行，而这些行分散在许多程序中，没有哪个程序能看到另一个程序的寄存器。合并它们的份额有两种方法。**原子操作**：`tl.atomic_add(pointer, val, mask)` 读取每个被寻址的元素，加上值，再把和写回，这作为一个不可分割的步骤完成，所以其他程序的更新不可能插在中间；它返回旧值。它默认的内存语义是 `"acq_rel"`，默认作用域是整个 GPU（v3.9.0 中 `triton/language/core.py` 里它的文档字符串）。`ATOMIC=True` 时，每个程序把它的部分行加进同一行清零的 float32 数中。**两个阶段**：每个程序把它的部分行写到一个 `programs` × $C$ 的 float32 缓冲区的第 `pid` 行，再由第二个 kernel `sum_rows_kernel` 逐列把各行相加，就像教程 05 的 `_layer_norm_bwd_dwdb`。对于像 124M 模型那样宽的行，Liger 在反向传播中为每个流式多处理器启动一个程序，给每个程序 $\lceil R/\text{SM 数}\rceil$ 个连续的行，最后用 PyTorch 的 `_dW.sum(dim=0)` 收尾。它的论文对三种求和方法做了基准测试：PyTorch 中的普通聚合、取自 FlashAttention 的 Triton LayerNorm 的两阶段聚合，以及教程 05 中基于原子操作的聚合。后两种“性能好得多”，Liger 采用了两阶段的那种（Hsu 等，2024，脚注 8）。教程 05 本身用一把锁守护它的 64 到 256 个部分缓冲区中的每一个，即在 `tl.atomic_cas` 上自旋，这样一次只有一个程序把它的行加进缓冲区，然后在第二个 kernel 中对各缓冲区求和。
+增益的梯度是对 batch 中每一行的求和，124M 模型的一个微批量有 65,536 行，而这些行分散在许多程序中，没有哪个程序能看到另一个程序的寄存器。合并它们的份额有两种方法。**原子操作**：[`tl.atomic_add(pointer, val, mask)`](https://triton-lang.org/main/python-api/generated/triton.language.atomic_add.html) 读取每个被寻址的元素，加上值，再把和写回，这作为一个不可分割的步骤完成，所以其他程序的更新不可能插在中间；它返回旧值。它默认的内存语义是 `"acq_rel"`，默认作用域是整个 GPU（v3.9.0 中 `triton/language/core.py` 里它的文档字符串）。`ATOMIC=True` 时，每个程序把它的部分行加进同一行清零的 float32 数中。**两个阶段**：每个程序把它的部分行写到一个 `programs` × $C$ 的 float32 缓冲区的第 `pid` 行，再由第二个 kernel `sum_rows_kernel` 逐列把各行相加，就像教程 05 的 `_layer_norm_bwd_dwdb`。对于像 124M 模型那样宽的行，Liger 在反向传播中按流式多处理器的个数确定网格大小，给每个程序至多 $\lceil R/\text{SM 数}\rceil$ 个连续的行，最后用 PyTorch 的 `_dW.sum(dim=0)` 收尾。它的论文对三种求和方法做了基准测试：PyTorch 中的普通聚合、取自 FlashAttention 的 Triton LayerNorm 的两阶段聚合，以及教程 05 中基于原子操作的聚合。后两种“性能好得多”，Liger 采用了两阶段的那种（Hsu 等，2024，脚注 8）。[教程 05 本身](https://triton-lang.org/main/getting-started/tutorials/05-layer-norm.html)用一把锁守护它的 64 到 256 个部分缓冲区中的每一个，即在 `tl.atomic_cas` 上自旋，这样一次只有一个程序把它的行加进缓冲区，然后在第二个 kernel 中对各缓冲区求和。
 
-代价在于次数。对同一地址的加法不能重叠，因为每次加法都必须读取前一次写入的结果，所以**争用**（contention）随着向同一地址累加的程序数增长。每行一个程序时，每一行的加法都落在每个地址上；每个程序负责一串行时，次数就除以每个程序的行数。两阶段版本则改为付出一个缓冲区的代价，它要写出一次、读回一次。为 H100（`sm_90`）编译，$d=768$、bf16、4 个线程束时，原子操作在每个线程中变成两条后缀为 `.add.v4.f32` 的 `atom.global.gpu.acq_rel` 指令：Hopper 在一条 PTX 指令中加四个 float32 值，Triton 从计算能力 9.0 起使用这种向量原子操作（`TargetInfo.cpp`）。对 A100（`sm_80`），同一行代码在每个线程中变成八条后缀为 `.add.f32` 的标量原子操作。默认语义使它成为 `atom`，返回旧值；当 `sem="relaxed"` 或 `"release"` 且不使用结果时，Triton 的 NVIDIA 后端发出 `red`，一种不返回任何东西的归约（`LoadStoreOpToLLVM.cpp`）。两个版本都让累加的行经过 4,096 字节的共享内存（一行 1,024 个 float32 和，写出之前重新排列），都使用 56 个寄存器。
+多个程序更新同一地址时会发生**争用**（contention）。更新必须按某个顺序生效。每个程序先在本地合并若干行，就能减少更新次数。两阶段版本则需要单独的缓冲区。取 $d=768$、bf16、块宽 1,024、4 个线程束，并满足下文的对齐假设时，`sm_90` PTX 的线程代码中有两条 `atom.global.gpu.acq_rel.add.v4.f32` 指令。每条处理四个 float32 元素，[逐元素保证原子性](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#parallel-synchronization-and-communication-instructions-atom)，整个 128 位向量并不作为一个整体原子更新。`sm_80` 版本则有八条标量 `.add.f32` 指令。这是静态计数，掩码会屏蔽超出行尾的更新。两个原子版本每个程序都预留 4,096 字节共享内存，每线程分别使用 56 和 48 个寄存器。`sm_90` 上两阶段版本的第一个 kernel 也使用 56 个寄存器和 4,096 字节共享内存。若不使用返回值且内存语义为 relaxed 或 release，[NVIDIA 后端](https://github.com/triton-lang/triton/blob/main/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/LoadStoreOpToLLVM.cpp) 还可用 `red` 代替 `atom`。
 
 ::: example 一个微批量中的争用
-124M 模型的一个微批量有 $R=65{,}536$ 行，每行 $C=768$。用原子操作、每行一个程序时，要做 $65{,}536\times768=50{,}331{,}648$ 次原子加法，$dw$ 的每个地址上 65,536 次。像 Liger 那样每个 H100 多处理器一个程序时，每个程序取 $\lceil65{,}536/132\rceil=497$ 行，需要 $\lceil65{,}536/497\rceil=132$ 个程序：每个地址 132 次加法而不是 65,536 次，共 101,376 次，少了 496.5 倍。两阶段版本写出 $132\times768\times4=405{,}504$ 字节的部分和再读回，共 811,008 字节，是 float32 下反向传播 605 MB 的 0.13%（动手计算）；按同样方式统计，101,376 次原子加法读写的也是这 811,008 字节。在 A100 的 108 个多处理器上，每个程序是 607 行。
+124M 模型的一个微批量有 $R=65{,}536$ 行，每行 $C=768$。用原子操作、每行一个程序时，要做 $65{,}536\times768=50{,}331{,}648$ 次原子加法，$dw$ 的每个地址上 65,536 次。按 H100 SXM 的 132 个 SM 确定网格大小时，每个程序最多取 $\lceil65{,}536/132\rceil=497$ 行，需要 $\lceil65{,}536/497\rceil=132$ 个程序：每个地址 132 次加法而不是 65,536 次，共 101,376 次，约为原来的 1/496.5。两阶段版本写出 $132\times768\times4=405{,}504$ 字节的部分和再读回，共 811,008 字节，是 float32 下反向传播 605 MB 的 0.13%（动手计算）；按同样方式统计，101,376 次原子加法读写的也是这 811,008 字节。在 A100 的 108 个多处理器上，每个程序最多取 607 行。这里 H100 和 A100 的最后一个程序分别处理 429 和 587 行。网格大小并不保证每个 SM 恰好调度到一个程序，逻辑字节数也不是实测的 HBM 流量。
 ```check
 R_, C_ = 65536, 768
 same(R_*C_, 50331648)
@@ -213,19 +213,19 @@ same(ceiling(Rational(R_, 108)), 607)
 ```
 :::
 
-原子操作还带来第二个代价：结果每次运行都会变。每次加法都不可分割，所以不会丢失任何一次，但各程序的加法到达一个地址的顺序，取决于每个程序何时运行、何时完成，而这由硬件在每次启动时重新决定。浮点加法不满足结合律（[AI 系统，模块 2](../ai-systems/module_02_ZH.html#ai)），所以和会在最后几位上变化。解释器把这一点完全掩盖了。它按网格顺序一次运行一个程序（`interpreter.py` 在网格的三个轴上循环），所以它的原子操作总是按程序顺序相加：动手计算中原子版本的两次运行逐位一致，并且等于把部分行按程序顺序逐一相加的结果。两阶段版本按代码固定的顺序相加，所以在同一块 GPU 上、程序数相同时，每次运行都给出相同的位，但不一定是解释器的那些位：GPU 上的 `tl.sum` 遵循编译器的归约树，而不是 NumPy 的，编译出的代码还会融合乘加。PyTorch 的 `use_deterministic_algorithms` 的文档把 CUDA 上的 `scatter_add_` 和 `nn.Embedding` 的反向传播列为“通常不确定的”运算，`gradcheck` 的 `nondet_tol` 也正是为这类反向传播而设的；[预训练实战，模块 1](../pretrain/module_01_ZH.html#determinism) 讲了可复现性的价值。
+原子操作还带来第二个代价：各次运行的结果可能不同。每次加法都不可分割，所以不会丢失任何一次，但各程序的加法到达一个地址的顺序，取决于每个程序何时运行、何时完成，而这由硬件在每次启动时重新决定。浮点加法不满足结合律（[AI 系统，模块 2](../ai-systems/module_02_ZH.html#ai)），所以和的末几位可能变化。解释器把这一点完全掩盖了。它按网格顺序一次运行一个程序（`interpreter.py` 在网格的三个轴上循环），所以它的原子操作总是按程序顺序相加：动手计算中原子版本的两次运行逐位一致，并且等于把部分行按程序顺序逐一相加的结果。两阶段版本按代码固定的顺序相加，所以输入、二进制、设备和启动配置固定时，预期可以逐位复现，但不一定是解释器的那些位：GPU 上的 `tl.sum` 遵循编译器的归约树，而不是 NumPy 的，编译出的代码还会融合乘加。PyTorch 的 `use_deterministic_algorithms` 的文档把 CUDA 上的 `scatter_add_` 和 `nn.Embedding` 的反向传播列为“通常不确定的”运算，`gradcheck` 的 `nondet_tol` 也正是为这类反向传播而设的；[预训练实战，模块 1](../pretrain/module_01_ZH.html#determinism) 讲了可复现性的价值。PyTorch 的确定性开关无法保证自定义 Triton 原子归约的确定性。
 
-为了看看 GPU 可能返回什么，动手计算取 kernel 自己为 264 行生成的 132 个部分行，在 float32 下逐一相加，就像按那个顺序到达的原子操作那样：按程序顺序、按逆序，以及按 1,000 种随机顺序。结果最多能相差多远？每次加法都把结果舍入到最近的 float32，误差至多为结果的 $u=2^{-24}$（[AI 与大语言模型的数学基础，模块 7](../ai-maths/module_07_ZH.html#precision)），而无论按什么顺序，一项至多经过 $n-1$ 次加法，所以
+为了单独考察顺序的影响，动手计算取 kernel 自己为 264 行生成的 132 个部分行，在 float32 下逐一相加，就像按那个顺序到达的原子操作那样：按程序顺序、按逆序，以及按 1,000 种随机顺序。结果最多能相差多远？假设部分和固定，$(n-1)u<1$，没有溢出，输入和结果都不含次正规数（全局内存上的 float32 原子加法可能将其清零）。每次加法都把结果舍入到最近的 float32，误差至多为结果的 $u=2^{-24}$（[AI 与大语言模型的数学基础，模块 7](../ai-maths/module_07_ZH.html#precision)），而无论按什么顺序，一项至多经过 $n-1$ 次加法，所以
 $$
 \begin{aligned}
 |\hat s-s|&\le\gamma_{n-1}\sum_i|p_i|,\\
 \gamma_m&=\frac{mu}{1-mu},
 \end{aligned}
 $$
-因为 $(1+u)^m-1\le e^{mu}-1\le mu/(1-mu)$。任意两种顺序之差至多是它的两倍。这个界是相对于各项绝对值之和而言的，而不是相对于和本身，因为在各项几乎相消的地方，和很小，它的最后几位全是舍入误差。
+因为 $(1+u)^m-1\le e^{mu}-1\le mu/(1-mu)$。任意两种顺序之差至多是它的两倍。这个界是相对于各项绝对值之和而言的，而不是相对于和本身，因为在各项几乎相消的地方，和很小，舍入误差可能主导末几位。
 
 ::: example 在 float32 下顺序很重要
-float32 有 24 位有效位，所以在 $2^{24}=16{,}777{,}216$ 之上，相邻的数相距 2。$(2^{24}+1)+1$ 在第一次加法时把 $16{,}777{,}217$ 舍入到偶数邻居 $16{,}777{,}216$，第二次加法时又是如此，而 $2^{24}+(1+1)=16{,}777{,}218$ 是精确的：同样三个数，两个和。对动手计算中的 132 个部分和，$\gamma_{131}=131u/(1-131u)=7.81\times10^{-6}$，所以两种顺序至多相差一列的 $\sum_i|p_i|$ 的 $1.56\times10^{-5}$；动手计算观察到的至多为 $6.2\times10^{-7}$，小 25 倍，因为各次舍入会部分抵消。
+float32 有 24 位有效位，所以从 $2^{24}=16{,}777{,}216$ 到 $2^{25}$，相邻的数相距 2。$(2^{24}+1)+1$ 在第一次加法时把 $16{,}777{,}217$ 舍入到有效数最低位为 0 的相邻值 $16{,}777{,}216$，第二次加法时又是如此，而 $2^{24}+(1+1)=16{,}777{,}218$ 是精确的：同样三个数，两个和。对动手计算中的 132 个部分和，$\gamma_{131}=131u/(1-131u)=7.81\times10^{-6}$，所以两种顺序至多相差一列的 $\sum_i|p_i|$ 的 $1.56\times10^{-5}$；动手计算观察到的至多为 $6.2\times10^{-7}$，小 25 倍，因为各次舍入会部分抵消。
 ```check
 import struct
 def f32_(v_):
@@ -247,6 +247,8 @@ rounds(Rational(156, 10**7)/Rational(62, 10**8), "25")
 
 ::: compute 两个反向传播：测试、求和与编译
 第一个代码块是本项目 `kernels.py` 中本课需要的部分：`acc_type`、屋顶线模型和 `saved_bytes`；模块 1 中 SwiGLU 的前向 kernel 和模块 2 中 RMSNorm 的前向 kernel；以及库中本课的部分，包括反向 kernel、启动器、Function 和字节计数；`rmsnorm_bwd_kernel` 带有 `COMPUTE_DW` 开关，`rmsnorm_backward` 接受 `dw_mode=None`，`RMSNormFunction.backward` 会查看 `ctx.needs_input_grad`。来自模块 1 的有误差度量 `worst`，以及 `Traffic` 和它所用的 `tensor_bytes`：这个计数器统计每个 eager 算子读写的字节数，它不计视图，并且按存储的大小统计广播视图（自动求导对均值的梯度就会生成这种视图）：这两点在反向传播中都很重要。新增的有 `counted`，统计一个 Function 的前向和反向传播次数；以及 `ordered_sum`，按给定顺序逐一相加 float32 行。第二个代码块打印：(1) `autograd.Function` 的约定，并故意违反它；(2) 在 float32 和 float16 下与 PyTorch 自动求导对照的梯度，以及例题中的那一行；(3) float64 下的 gradcheck，包括它的次数统计、它拒绝的一个错误导数，以及 float32 为什么通不过。第三个代码块加入库中的 `compile_for` 和 `compiled_facts`（模块 1），并打印：(4) $dw$ 的两种归约，以及求和的顺序；(5) 与 eager 模式的 PyTorch 对照的保留字节数和搬运字节数，以及 H100 上 124M 模型一个微批量的屋顶线时间；(6) 编译出的反向 kernel。解释器中的张量都保持很小；运行约需 25 秒，其中三分之一用于编译，不打印计时。
+
+请使用同一设备上非空且数值有限的浮点输入。SwiGLU 的两个输入要连续，形状和类型相同。RMSNorm 的一维增益向量长度应等于列数。除非每一行的范数都非零，否则稳定项应取正值。SwiGLU 补齐后的扁平索引和部分和缓冲区索引都应在有符号 32 位整数范围内。启动器未检查所有这些条件。离线编译假设指针按 16 字节对齐，带偏移量的视图未必满足。输出中的溢出字段取自栈大小（AMD 上为暂存空间大小），并非寄存器溢出引起的读写次数。
 ```python
 import os
 
@@ -353,6 +355,9 @@ def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK
 def rmsnorm_forward(x, weight, eps=1e-5):
     """Returns y and 1/rms per row (float32, or float64 for float64 inputs). Normalises over the last axis."""
     shape, n_cols = x.shape, x.shape[-1]
+    if weight.shape != (n_cols,) or weight.device != x.device or n_cols == 0:
+        raise ValueError("expected a gain vector matching the nonempty last dimension on the input device")
+
     x = x.reshape(-1, n_cols).contiguous()
     weight = weight.contiguous()   # the kernel reads the gain at unit stride; a slice such as w[::2] is copied
     y = torch.empty_like(x)
@@ -420,6 +425,12 @@ def rmsnorm_backward(dy, x, weight, rstd, dw_mode="two-stage", programs=None):
     """dx and dweight; dweight summed over rows by atomics (dw_mode="atomic") or by two kernels ("two-stage"),
     or not at all (None, for a frozen gain). On a GPU, `programs` would be a few per SM; here fewer run faster."""
     shape, n_cols = x.shape, x.shape[-1]
+    if weight.shape != (n_cols,) or weight.device != x.device or n_cols == 0:
+        raise ValueError("expected a gain vector matching the nonempty last dimension on the input device")
+
+    if dy.shape != shape or dy.device != x.device or rstd.device != x.device or rstd.numel() != x.numel() // n_cols:
+        raise ValueError("expected one gradient per element and one inverse RMS per row on the input device")
+    rstd = rstd.contiguous()
     x, dy = x.reshape(-1, n_cols).contiguous(), dy.reshape(-1, n_cols).contiguous()   # strides of dy are not ours
     weight = weight.contiguous()   # read at unit stride, as in rmsnorm_forward
     n_rows = x.shape[0]
@@ -571,7 +582,8 @@ def ordered_sum(rows, order):
 
 def worst(out, ref):
     """The largest error of out against a reference, relative to the reference's largest value, in float64."""
-    return ((out.double() - ref).abs().max() / ref.abs().max()).item()
+    diff, scale = (out.double() - ref.double()).abs().max(), ref.double().abs().max()
+    return (diff / scale if scale else diff).item() if torch.isfinite(diff) else float("inf")
 
 
 TOL = {torch.float32: 1e-5, torch.float16: 2 ** -10}   # fp16: within one rounding of the fp32 result
@@ -860,7 +872,7 @@ def count_instructions(code, mnemonic):
 
 def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async", "cp.async", "ldmatrix")):
     """Facts about compiled code that do not need a GPU to read: the stages, instruction counts, the shared
-    memory Triton allocates per program (metadata.shared), and registers and spilled bytes per thread,
+    memory Triton allocates per program (metadata.shared), and registers and stack or scratch bytes per thread,
     from cuobjdump -res-usage on the cubin (NVIDIA) or the assembler's notes in the AMDGCN text (AMD)."""
     m = compiled.metadata
     facts = {"target": compiled.target, "stages": list(compiled.asm), "num_warps": m.num_warps,
@@ -874,7 +886,7 @@ def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async
             f.flush()
             usage = subprocess.run([tool, "-res-usage", f.name], capture_output=True, text=True, check=True).stdout
         facts["registers"] = int(re.search(r"REG:(\d+)", usage).group(1))
-        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # spilled registers live on the stack
+        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # stack frame size, a spill indicator
     else:
         facts["registers"] = int(re.search(r"; NumVgprs: (\d+)", code).group(1))
         facts["spill_bytes"] = int(re.search(r"; ScratchSize: (\d+)", code).group(1))
@@ -973,20 +985,20 @@ for target, block, warps, mode in (("sm_90", 1024, 4, "atomic"), ("sm_90", 1024,
     f = compiled_facts(c, count)
     atoms = Counter(re.findall(r"\b(atom\.global\.[\w.]+)", c.asm["ptx"]))
     print(f"   rmsnorm_bwd_kernel {target} BLOCK {block:4d} x {warps} warps, {mode or 'no dweight':9s}: "
-          f"{f['registers']:3d} registers, {f['spill_bytes']} spilled, {f['shared']:5,} B shared; "
+          f"{f['registers']:3d} registers, {f['spill_bytes']} B stack, {f['shared']:5,} B shared; "
           f"{f['count']['ld.global.v4']} ld.global.v4, "
           f"{f['count']['st.global']} st.global, {f['count']['st.shared']} st.shared"
           + "".join(f"; {k} x {v}" for k, v in atoms.items()))
 c = compile_for(sum_rows_kernel, "sm_90", {"in_ptr": "*fp32", "out_ptr": "*fp32", "n_rows": "i32", "n_cols": "i32"},
                 {"BLOCK_R": 16, "BLOCK_C": 128}, aligned=("n_cols",))
 f = compiled_facts(c, count)
-print(f"   sum_rows_kernel 16 x 128: {f['registers']} registers, {f['spill_bytes']} spilled, {f['shared']:,} B shared, "
+print(f"   sum_rows_kernel 16 x 128: {f['registers']} registers, {f['spill_bytes']} B stack, {f['shared']:,} B shared, "
       f"{f['count']['ld.global.v4']} ld.global.v4 per thread")
 c = compile_for(swiglu_bwd_kernel, "sm_90", {"a_ptr": "*bf16", "b_ptr": "*bf16", "dout_ptr": "*bf16", "da_ptr": "*bf16",
                                              "db_ptr": "*bf16", "n": "i32"}, {"BLOCK": 1024, "ACC": tl.float32},
                 aligned=("n",))
 f = compiled_facts(c, ("ld.global.v4", "st.global.v4", "ex2.approx", "fma.rn.f32"))
-print(f"   swiglu_bwd_kernel BLOCK 1024: {f['registers']} registers, {f['spill_bytes']} spilled; per thread "
+print(f"   swiglu_bwd_kernel BLOCK 1024: {f['registers']} registers, {f['spill_bytes']} B stack; per thread "
       f"{f['count']['ld.global.v4']} ld.global.v4, {f['count']['st.global.v4']} st.global.v4, "
       f"{f['count']['ex2.approx']} ex2.approx, {f['count']['fma.rn.f32']} fma.rn.f32")
 ```
@@ -1016,19 +1028,19 @@ print(f"   swiglu_bwd_kernel BLOCK 1024: {f['registers']} registers, {f['spill_b
       SwiGLU bf16, Triton backward    1.342 GB   400.6 us
    dweight: one program per row puts 65,536 atomic adds on each of 768 addresses (50,331,648 in all); 132 programs put 132 (101,376); two-stage partials 405,504 bytes
 6. Compiled for an H100 (sm_90), bf16 data and fp32 arithmetic
-   rmsnorm_bwd_kernel sm_90 BLOCK 1024 x 4 warps, atomic   :  56 registers, 0 spilled, 4,096 B shared; 3 ld.global.v4, 1 st.global, 3 st.shared; atom.global.gpu.acq_rel.add.v4.f32 x 2
-   rmsnorm_bwd_kernel sm_90 BLOCK 1024 x 4 warps, two-stage:  56 registers, 0 spilled, 4,096 B shared; 3 ld.global.v4, 3 st.global, 3 st.shared
-   rmsnorm_bwd_kernel sm_90 BLOCK 1024 x 4 warps, no dweight:  40 registers, 0 spilled,    16 B shared; 3 ld.global.v4, 1 st.global, 1 st.shared
-   rmsnorm_bwd_kernel sm_80 BLOCK 1024 x 4 warps, atomic   :  48 registers, 0 spilled, 4,096 B shared; 3 ld.global.v4, 1 st.global, 3 st.shared; atom.global.gpu.acq_rel.add.f32 x 8
-   rmsnorm_bwd_kernel sm_90 BLOCK 4096 x 8 warps, atomic   : 104 registers, 0 spilled, 8,192 B shared; 6 ld.global.v4, 2 st.global, 5 st.shared; atom.global.gpu.acq_rel.add.v4.f32 x 4
-   sum_rows_kernel 16 x 128: 40 registers, 0 spilled, 2,048 B shared, 4 ld.global.v4 per thread
-   swiglu_bwd_kernel BLOCK 1024: 32 registers, 0 spilled; per thread 3 ld.global.v4, 2 st.global.v4, 8 ex2.approx, 8 fma.rn.f32
+   rmsnorm_bwd_kernel sm_90 BLOCK 1024 x 4 warps, atomic   :  56 registers, 0 B stack, 4,096 B shared; 3 ld.global.v4, 1 st.global, 3 st.shared; atom.global.gpu.acq_rel.add.v4.f32 x 2
+   rmsnorm_bwd_kernel sm_90 BLOCK 1024 x 4 warps, two-stage:  56 registers, 0 B stack, 4,096 B shared; 3 ld.global.v4, 3 st.global, 3 st.shared
+   rmsnorm_bwd_kernel sm_90 BLOCK 1024 x 4 warps, no dweight:  40 registers, 0 B stack,    16 B shared; 3 ld.global.v4, 1 st.global, 1 st.shared
+   rmsnorm_bwd_kernel sm_80 BLOCK 1024 x 4 warps, atomic   :  48 registers, 0 B stack, 4,096 B shared; 3 ld.global.v4, 1 st.global, 3 st.shared; atom.global.gpu.acq_rel.add.f32 x 8
+   rmsnorm_bwd_kernel sm_90 BLOCK 4096 x 8 warps, atomic   : 104 registers, 0 B stack, 8,192 B shared; 6 ld.global.v4, 2 st.global, 5 st.shared; atom.global.gpu.acq_rel.add.v4.f32 x 4
+   sum_rows_kernel 16 x 128: 40 registers, 0 B stack, 2,048 B shared, 4 ld.global.v4 per thread
+   swiglu_bwd_kernel BLOCK 1024: 32 registers, 0 B stack; per thread 3 ld.global.v4, 2 st.global.v4, 8 ex2.approx, 8 fma.rn.f32
 ```
 :::
 
-每个梯度都在其容差之内与 PyTorch 一致：在 float32 下约为 $10^{-7}$，在 float16 下在一次舍入之内，测试覆盖了长度不规整的行、每个程序三行以及三维输入。gradcheck 在 float64 下对两种归约、冻结增益的情形和 SwiGLU 都通过；它拒绝了忘记乘积法则的版本，并且在 float32 下判正确的 SwiGLU 不通过，正如步长的算术所预言的。$dw$ 的两种归约在 768 列中的 671 列的最后几位上不同，至多相差一列的 $\sum_i|p_i|$ 的 $3.4\times10^{-7}$，在界之内；同样的部分和按 1,000 种顺序相加，每列给出 10 到 328 个不同的 float32 结果。在 GPU 上，原子版 kernel 的每次运行返回其中之一；解释器总是返回按程序顺序的那一个。
+各组样本梯度均通过与 PyTorch 的对照，按上述指标衡量，float32 下误差为 $10^{-7}$ 量级，float16 下至多为 0.0004，测试覆盖了长度不规整的行、每个程序三行以及三维输入。gradcheck 在 float64 下对两种归约、冻结增益的情形和 SwiGLU 都通过；它拒绝了忘记乘积法则的版本，并且在 float32 下判正确的 SwiGLU 不通过，正如步长的算术所预言的。$dw$ 的两种归约在 768 列中的 671 列的最后几位上不同，至多相差一列的 $\sum_i|p_i|$ 的 $3.4\times10^{-7}$，在界之内；同样的部分和按 1,000 种顺序相加，每列给出 10 到 328 个不同的 float32 结果。解释器按程序顺序相加。GPU 上不同列的相加顺序也可能不同，算出的部分和本身也可能有差异。这 1,000 种排列既没有穷尽所有可能结果，也没有实测 GPU 上的波动。
 
-字节计数在反向传播中最偏向 kernel。写成 eager 算子的 RMSNorm 反向传播（Hugging Face 的 `LlamaRMSNorm` 和这个 CPU 版本都这样运行；在 GPU 上，PyTorch 的融合算子不是这样）运行 14 个算子，搬运 $21RC+12R+2C$ 个元素，对 124M 模型的一个微批量是 4.23 GB，是 kernel 的 0.605 GB 的七倍：按 H100 的带宽是 1,263 µs 对 181 µs，加上前向传播则是 1,684 µs 对 301 µs。对 SwiGLU 的激活，eager 的 `F.silu(a) * b` 前向搬运 $5n$ 个元素，反向搬运 $9n$ 个，kernel 则为 $3n$ 和 $5n$：3.76 GB 对 2.15 GB，1,122 µs 对 641 µs；写成三个算子时，激活搬运 $26n$ 个。编译之后，反向 kernel 中的原子操作在 H100 上是向量原子操作；在宽度 4,096、8 个线程束时，kernel 持有 104 个寄存器而不溢出（spill）；SwiGLU 的反向 kernel 每个元素计算一次指数，每个线程 8 条 `ex2.approx`，用 32 个寄存器。
+这里估算的是逻辑流量和理想带宽下的时间，假设所有程序合计读取一次增益且无布局复制。写成 eager 算子的 RMSNorm 反向传播在这里的 CPU 配置下运行 14 个算子，搬运 $21RC+12R+2C$ 个元素，对 124M 模型的一个微批量是 4.23 GB，是 kernel 的 0.605 GB 的七倍：按 H100 的带宽是 1,263 µs 对 181 µs，加上前向传播则是 1,684 µs 对 301 µs。对 SwiGLU 的激活，eager 的 `F.silu(a) * b` 前向搬运 $5n$ 个元素，反向搬运 $9n$ 个，kernel 则为 $3n$ 和 $5n$：3.76 GB 对 2.15 GB，1,122 µs 对 641 µs；写成三个算子时，激活搬运 $26n$ 个。编译之后，反向 kernel 中的原子操作在 H100 上是向量原子操作；在宽度 4,096、8 个线程束时，原子版 kernel 报告每线程使用 104 个寄存器、栈大小为零；SwiGLU 的反向 kernel 每个元素计算一次指数，每个线程 8 条 `ex2.approx`，用 32 个寄存器。
 ```check
 rounds(Rational(4231, 605), "7.0")
 R_, C_, P_ = 65536, 768, 132
@@ -1051,7 +1063,7 @@ same(8 + 18, 26)
 same(Rational(1024, 4*32), 8)
 ```
 
-解释器证明梯度是对的；只有 GPU 能表明原子操作是否可重复，以及哪种归约更快。在 GPU 上，在第一个代码块运行之前设置 `TRITON_INTERPRET=0`，下面的代码就会在 124M 模型的一个微批量上把原子版反向传播运行二十次，并为两种归约计时。本页没有运行它；模块 9 讲解如何正确地为 kernel 计时。
+解释器检验样本梯度。要考察可重复性并为归约计时，需要 GPU。在支持 CUDA 的新进程中选定设备 0，在导入前设置 `TRITON_INTERPRET=0`，只运行第一个定义代码块和下面的可选代码。CPU 测试请另行运行。本页未运行这段示例。即使原子版本运行二十次都得到相同结果，也不能保证确定性。两组测试都调用了包含输出分配等工作的启动器，并用同一个 H100 两阶段版本的理想带宽耗时作参照。基准测试方法见模块 9。
 
 ```python norun
 torch.manual_seed(0)
@@ -1069,14 +1081,14 @@ for mode in ("atomic", "two-stage"):
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系列模块 2](../ai/module_02_ZH.html#s4) 解释反向模式自动微分，Function 提供的正是它所用的向量-雅可比积；[预训练实战，模块 1](../pretrain/module_01_ZH.html#tensors) 解释 `loss.backward()` 在训练循环中做什么。[基础模型与预训练，模块 5](../llm/module_05_ZH.html#training) 用有限差分检查手写的梯度，[它的模块 17](../llm/module_17_ZH.html#norm) 解释 RMSNorm 和 [SwiGLU](../llm/module_17_ZH.html#mlp-attention)，并用 NumPy 计算两者的反向传播。[预训练实战，模块 3](../pretrain/module_03_ZH.html#memory) 用保存张量钩子统计一个块为反向传播保留的每个张量，[AI 系统，模块 8](../ai-systems/module_08_ZH.html#memory) 根据一个块保存的激活值规划集群的内存。[AI 系统，模块 2](../ai-systems/module_02_ZH.html#ai) 说明为什么求和的顺序会改变结果，以及原子操作对它有什么影响；[预训练实战，模块 1](../pretrain/module_01_ZH.html#determinism) 说明逐位可复现的价值，以及线程怎样破坏它；[AI 与大语言模型的数学基础，模块 7](../ai-maths/module_07_ZH.html#precision) 说明舍入怎样运作。在本系列中，模块 1 编写了 SwiGLU 的前向 kernel，模块 2 编写了 RMSNorm 的前向 kernel；模块 3 阅读寄存器和共享内存；模块 6 在交叉熵的前向传播中计算它的梯度，此外什么也不保留；模块 8 编写 FlashAttention 的反向传播，其中分组查询注意力不需要原子操作；模块 10 把这样的 Function 注册为 `torch.compile` 能够追踪的自定义算子（custom op）；模块 12 把它们放进 124M 模型。
+[AI 系列模块 2](../ai/module_02_ZH.html#s4) 解释反向模式自动微分，Function 提供的正是它所用的向量-雅可比积；[预训练实战，模块 1](../pretrain/module_01_ZH.html#tensors) 解释 `loss.backward()` 在训练循环中做什么。[基础模型与预训练，模块 5](../llm/module_05_ZH.html#training) 用有限差分检查手写的梯度，[它的模块 17](../llm/module_17_ZH.html#norm) 解释 RMSNorm 和 [SwiGLU](../llm/module_17_ZH.html#mlp-attention)，并用 NumPy 计算两者的反向传播。[预训练实战，模块 3](../pretrain/module_03_ZH.html#memory) 用保存张量钩子统计一个块为反向传播保留的每个张量，[AI 系统，模块 8](../ai-systems/module_08_ZH.html#memory) 根据一个块保存的激活值规划集群的内存。[AI 系统，模块 2](../ai-systems/module_02_ZH.html#ai) 说明为什么求和的顺序会改变结果，以及原子操作对它有什么影响；[预训练实战，模块 1](../pretrain/module_01_ZH.html#determinism) 说明逐位可复现的价值，以及线程怎样破坏它；[AI 与大语言模型的数学基础，模块 7](../ai-maths/module_07_ZH.html#precision) 说明舍入怎样运作。在本系列中，模块 1 编写了 SwiGLU 的前向 kernel，模块 2 编写了 RMSNorm 的前向 kernel；模块 3 阅读寄存器和共享内存；模块 6 可以在前向传播时算出并缓存交叉熵的梯度；模块 8 编写 FlashAttention 的反向传播，其中分组查询注意力不需要原子操作；模块 10 把这样的 Function 注册为 `torch.compile` 能够追踪的自定义算子（custom op）；模块 12 把它们放进 124M 模型。
 
 ## 练习 {#exercises}
 
 :::: exercise RMSNorm 忽略的方向 {#ex-5-1} ★
 (a) 证明 RMSNorm 的输入梯度满足 $x\cdot dx=\epsilon\,r^2\sum_jg_j\hat x_j$，因而 $\epsilon=0$ 时它与 $x$ 正交，并说明为什么必然如此。(b) 对例题中的那一行，即 $x=(1,3,-1,5)$、$w=(2,1,1,1)$、$dy=(1,-2,0,1)$，取 $\epsilon=10^{-5}$，计算 $x\cdot dx$。(c) 一位同事的 kernel 丢掉了均值项，返回 $dx=r\,g$。本课的哪些测试能抓住它？对例题中的那一行、取 $\epsilon=0$ 时，$x\cdot dx$ 是多少？
 ::: solution
-(a) 记 $m=\overline{g\odot\hat x}=\tfrac1C\sum_jg_j\hat x_j$，并利用 $r\,x_j=\hat x_j$。于是 $x\cdot dx=\sum_jr\,x_jg_j-m\sum_jr\,x_j\hat x_j=Cm-m\sum_j\hat x_j^2$。由于 $\sum_j\hat x_j^2=C\,r^2\,\overline{x^2}=C\,r^2(r^{-2}-\epsilon)=C(1-\epsilon r^2)$，它等于 $Cm\,\epsilon r^2=\epsilon r^2\sum_jg_j\hat x_j$。$\epsilon=0$ 时，对任意 $c>0$，RMSNorm 对 $cx$ 给出与 $x$ 相同的输出，所以 $x$ 沿自身方向移动时损失不变，在这个方向上的导数 $x\cdot dx$ 为 0。$\epsilon$ 稍稍打破了这种不变性，梯度也随之改变。
+(a) 记 $m=\overline{g\odot\hat x}=\tfrac1C\sum_jg_j\hat x_j$，并利用 $r\,x_j=\hat x_j$。于是 $x\cdot dx=\sum_jr\,x_jg_j-m\sum_jr\,x_j\hat x_j=Cm-m\sum_j\hat x_j^2$。由于 $\sum_j\hat x_j^2=C\,r^2\,\overline{x^2}=C\,r^2(r^{-2}-\epsilon)=C(1-\epsilon r^2)$，它等于 $Cm\,\epsilon r^2=\epsilon r^2\sum_jg_j\hat x_j$。$\epsilon=0$ 时，对任意 $c>0$，RMSNorm 对 $cx$ 给出与 $x$ 相同的输出，所以 $x$ 沿自身方向移动时损失不变，在这个方向上的导数 $x\cdot dx$ 为 0。取正的 $\epsilon$ 会打破这种不变性，行均方较小时尤其明显。
 
 (b) 均方为 9，所以 $r^2=1/(9+10^{-5})$。$\sum_jg_j\hat x_j=r\sum_jg_jx_j=r\,(2-6+0+5)=r$，所以 $x\cdot dx=\epsilon r^3=10^{-5}\times(9.00001)^{-3/2}=3.70\times10^{-7}$。
 
@@ -1127,7 +1139,7 @@ $$
 
 给 $x$ 的每个条目加上同一个常数，LayerNorm 的输出不变，所以沿 $(1,1,\dots,1)$ 的导数，即 $dx$ 各条目之和，为零。与 RMSNorm 一样，$\epsilon=0$ 时 $(x-\mu)\cdot dx=0$。
 
-(c) $\mu$ 和 $r$，每行 8 字节，模块 2 的前向 kernel 已经写出它们。kernel 每行需要两次归约，即 $\sum_jg_j$ 和 $\sum_jg_j\hat x_j$，还需要两个按行求和的权重梯度，所以每个程序要有两行部分和，或者两行原子操作。现在被屏蔽的通道很重要：$x$ 在那里加载 0，所以 $\hat x=-\mu r\neq0$。如果 $g$ 在这些通道上为 0，它就什么也不加；但教程 05 加载 $w$ 时没有给 `other=`，得到的是未定义的值，所以它用 `tl.where` 在被屏蔽的通道上把 $\hat x$ 和 $w\odot dy$ 都清零。RMSNorm 的 $\hat x$ 在那里自然就是 0。
+(c) 为避免重算，除输入外再保存 $\mu$ 和 $r$，用 float32 时每行 8 字节，模块 2 的前向 kernel 已经写出它们。kernel 每行需要两次归约，即 $\sum_jg_j$ 和 $\sum_jg_j\hat x_j$，还需要两个按行求和的权重梯度，所以每个程序要有两行部分和，或者两行原子操作。现在被屏蔽的通道很重要：$x$ 在那里加载 0，所以 $\hat x=-\mu r$ 可能非零。如果 $g$ 在这些通道上为 0，它就什么也不加；但教程 05 加载 $w$ 时没有给 `other=`，得到的是未定义的值，所以它用 `tl.where` 在被屏蔽的通道上把 $\hat x$ 和 $w\odot dy$ 都清零。RMSNorm 的 $\hat x$ 在那里自然就是 0。
 ```check
 y0_, y1_, y2_, y3_ = symbols('y0_ y1_ y2_ y3_', real=True)
 ys_ = [y0_, y1_, y2_, y3_]
@@ -1156,17 +1168,19 @@ same(4 + 4, 8)
 :::
 ::::
 
-:::: exercise 在任何 GPU 上都得到相同的位 {#ex-5-3} ★★★
-Liger 的 RMSNorm 反向传播为每个多处理器启动一个程序，并用 `_dW.sum(dim=0)` 对部分行求和。(a) 对 124M 模型的一个微批量，即 65,536 行、每行 768 个数，每个程序在 A100（108 个多处理器）和 H100（132 个）上各取多少行？为什么每块 GPU 都能逐位重复它自己的 $dw$，而两块 GPU 在最后几位上却不一致？(b) 设计一个两阶段方案，使相加的顺序不依赖于多处理器的数目，并统计在 float32 下每组 512 行和每组 64 行时它的额外流量。你会选哪一种？(c) 在动手计算中，原子版本的各次运行至多相差 $\sum_i|p_i|$ 的 $10^7$ 分之几，远低于 bf16 的间距。为什么一个团队仍可能愿意为确定性付出代价？
+:::: exercise 让归约顺序不依赖 SM 数 {#ex-5-3} ★★★
+Liger 的 RMSNorm 反向传播为每个多处理器启动一个程序，并用 `_dW.sum(dim=0)` 对部分行求和。(a) 对 124M 模型的一个微批量，即 65,536 行、每行 768 个数，每个程序在 A100（108 个多处理器）和 H100（132 个）上各取多少行？为什么每块 GPU 都可能逐位复现自己的 $dw$，两块 GPU 的结果却可能有差别？(b) 设计一个两阶段方案，使相加的顺序不依赖于多处理器的数目，并统计在 float32 下每组 512 行和每组 64 行时它的额外流量。你会选哪一种？(c) 在动手计算中，模拟的不同相加顺序之间至多相差 $\sum_i|p_i|$ 的 $10^7$ 分之几，这个比例很小。为什么一个团队仍可能愿意为确定性付出代价？
 ::: solution
-(a) 在 A100 上，每个程序 $\lceil65{,}536/108\rceil=607$ 行，共 108 个程序；在 H100 上，497 行，132 个程序。在一块 GPU 上，行到部分和的分组和第二阶段的顺序都是固定的，所以每次运行都按同样的顺序加同样的数。两块 GPU 对行的分组不同，所以它们的部分和是不同的数，它们的总和是同一组项的不同 float32 和：在界之内相等，而不是逐位相等。
+(a) 在 A100 上每个程序最多 $\lceil65{,}536/108\rceil=607$ 行，最后一个程序处理 587 行。H100 上最多 497 行，最后一个程序处理 429 行。若二进制和第二阶段的归约树固定，每块 GPU 都可以复现自己的求和结果。两块 GPU 的分组不同，舍入结果也可能不同。前面针对 132 个部分和的界以部分和相同为前提，不能直接用于这两个网格之间的比较。
 
-(b) 把分组绑定到数据上，而不是绑定到 GPU 上：每个程序取固定的行数，因而部分行的数目也固定，再由一个其顺序完全由代码固定的第二阶段把它们相加，例如 `BLOCK_R=1` 的 `sum_rows_kernel`，它把每列的部分和严格地一个接一个相加（一次 16 行时，它最后的 `tl.sum` 遵循编译器构建的任何树）。每组 512 行给出 128 个部分行：写出再读回 $128\times768\times4=393{,}216$ 字节，共 786,432 字节，是反向传播 605 MB 的 0.13%。每组 64 行给出 1,024 个部分行和 6,291,456 字节，即 1.0%。取 512 时，128 个程序让 H100 的 132 个多处理器中有 4 个空闲，在 A100 的 108 个多处理器上则需要第二个几乎是空的波次（wave）；取 64 时，1,024 个程序分几个波次均匀地分布在任何一块 GPU 上，多 1% 的流量是公道的代价。它的第二阶段更长，每列 1,024 项，所以它的界是 $\gamma_{1023}$ 而不是 $\gamma_{127}$；两者都是确定的。
+(b) 把分组绑定到数据上，而不是绑定到 GPU 上：每个程序取固定的行数，因而部分行的数目也固定，再由一个其顺序完全由代码固定的第二阶段把它们相加，例如 `BLOCK_R=1` 的 `sum_rows_kernel`，它把每列的部分和严格地一个接一个相加（一次 16 行时，它最后的 `tl.sum` 遵循编译器构建的任何树）。每组 512 行给出 128 个部分行：写出再读回 $128\times768\times4=393{,}216$ 字节，共 786,432 字节，是反向传播 605 MB 的 0.13%。每组 64 行给出 1,024 个部分行和 6,291,456 字节，即 1.0%。128 个程序在这里的 H100 上至少会让 4 个 SM 闲置。在 A100 上，至少 20 个程序需要与别的程序共用 SM，可能并发执行。我会优先测试每组 64 行的方案，看看更高的并行度是否值得。它的第二阶段更长，每列 1,024 项，所以它的界是 $\gamma_{1023}$ 而不是 $\gamma_{127}$；这个界只涵盖第二阶段。仅固定顺序无法保证跨编译器、跨设备逐位一致。
 
-(c) 因为训练把每个结果送入下一步，小差异会增长：预训练实战，模块 1 发现，同一个模型跑完 30 步时，用一个线程的损失为 7.38393，用两个线程为 7.38499。没有逐位一致的重跑，就无法相对于基线测量小于这种噪声的变化，无法把恢复后的运行与未中断的运行对照检验，一个出现过一次的缺陷也可能再也不出现。这里的界，即 $\sum_i|p_i|$ 的 $1.56\times10^{-5}$，比 bf16 至少 $2^{-8}$ 的相对间距小约 250 倍，所以确定性换来的是可复现性，而不是精度。
+(c) 逐位复现便于调试，也方便比较断点续训与连续训练。小差别会在训练中传递。预训练实战模块 1 中，单线程和双线程训练 30 步后的损失分别为 7.38393 和 7.38499。这里的界是 $\sum_i|p_i|$ 的 $1.56\times10^{-5}$ 倍，系数约为 bf16 正规数相对间距下界 $2^{-8}$ 的 1/250。但各项相消时，两者使用的尺度不同。即使很小的扰动也可能跨过舍入边界。可复现并不意味着更准确。
 ```check
 same(ceiling(Rational(65536, 108)), 607)
 same(ceiling(Rational(65536, 607)), 108)
+same(65536 - 107*607, 587)
+same(65536 - 131*497, 429)
 same(ceiling(Rational(65536, 132)), 497)
 same(65536//512, 128)
 same(128*768*4, 393216)
@@ -1195,11 +1209,11 @@ rounds(Rational(1, 2**8)/Rational(156, 10**7), "250")
 - [ ] 原子版本在 GPU 上也是确定的
 - [x] 什么也说明不了：解释器按网格顺序一次运行一个程序，所以它的原子操作总是按程序顺序相加
 - [ ] 对这些值，float32 加法满足结合律
-> 在 GPU 上，各程序的加法到达的顺序每次运行都会变；同样 132 个部分和按 1,000 种顺序相加，在一列中给出多达 328 个不同的 float32 结果。
+> 在 GPU 上，各程序的加法到达的顺序可能随运行而变；同样 132 个部分和按 1,000 种顺序相加，在一列中给出多达 328 个不同的 float32 结果。
 
 ? gradcheck 为什么在 float64 下运行？
 - [ ] 反向 kernel 只能在 float64 下计算
-- [x] 在 float32 下，它步长为 $10^{-6}$ 的中心差分被舍入误差淹没
+- [x] 在 float32 下，它步长为 $10^{-6}$ 的中心差分可能有很大舍入误差
 - [ ] PyTorch 的自动求导无法构建 float32 的雅可比矩阵
-> 在 3 附近，float32 数相距 $2.4\times10^{-7}$，所以步长本身就可能偏差 12%；gradcheck 只允许 0.1%。
+> 在 3 附近，float32 数相距 $2.4\times10^{-7}$，仅输入舍入带来的间距偏差上界就约为 12%。默认容差是 0.1% 的相对误差加 0.00001 的绝对误差。
 ```

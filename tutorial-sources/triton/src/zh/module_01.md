@@ -3,20 +3,20 @@ title: 第一个 kernel
 part: 1
 minutes: 90
 needs: Python 和 PyTorch；AI 系统，模块 4 和 5 会有帮助
-lead: 编写一个 Triton kernel，在网格上启动它，在没有 GPU 的计算机上对照 PyTorch 测试它，读懂 GPU 将运行的指令，并在租用 GPU 之前就知道一个逐元素 kernel 能有多快。
+lead: 编写 Triton kernel，在网格上启动多个程序，在 CPU 上对照 PyTorch 验证结果，再通过离线编译和字节计数预估 GPU 上的性能瓶颈。
 goals:
-  - 把 kernel 写成由程序组成的网格，每个程序在掩码下加载一个偏移块，块大小是 `tl.constexpr`；用 `triton.cdiv` 或启动参数的函数给出网格来启动它
+  - 把 kernel 写成由程序组成的网格，每个程序根据偏移和掩码加载一块数据，块大小是 `tl.constexpr`；用 `triton.cdiv` 或启动参数的函数给出网格来启动它
   - 在 Triton 的解释器中对照 PyTorch 测试 kernel：算术允许时要求精确一致，不允许时使用由数值格式推导出的容差；并抓出解释器看不到的缺失掩码
-  - 统计逐元素 kernel 搬运的字节数，并换算成屋顶线时间；对 Llama 3 8B 的 4,096 个词元，SwiGLU 的激活融合后搬运 336 MiB，作为三个 eager kernel 则搬运 896 MiB，在 H100 上分别为 105 µs 和 280 µs
+  - 统计逐元素 kernel 搬运的字节数，并换算成屋顶线时间；对 Llama 3 8B 的 4,096 个词元，SwiGLU 的激活融合后搬运 336 MiB，作为三个 eager kernel 则搬运 896 MiB，按 H100 SXM 的峰值显存带宽估算，分别约需 105 µs 和 280 µs
 ---
 
-PyTorch 中每个在 GPU 上计算的运算都要运行一个 **kernel**，即 GPU 在成千上万个线程上同时执行的函数（[AI 系统，模块 4](../ai-systems/module_04_ZH.html#execution)）。PyTorch 为每个运算调用一个现成的 kernel，`torch.compile` 则生成新的 kernel，把一串运算融合起来。本系列用 Triton 手写 kernel，而 `torch.compile` 自己为 GPU 生成的正是 Triton 代码。一个 Triton kernel 描述一个*程序*（program）对张量的一个*块*（block）做什么，由编译器决定 GPU 的线程怎样执行它。本课编写两个 kernel：Triton 第一个教程中的向量加法，以及 SwiGLU 的激活 $\mathrm{silu}(a)\cdot b$，eager 模式的 PyTorch 要遍历三遍，它一遍完成。本课在没有 GPU 的计算机上运行它们，对照 PyTorch 测试它们，统计它们搬运的字节数（对这类 kernel，字节数决定速度），并读懂 H100 将运行的指令。编写、证明、计数和阅读贯穿本系列的每一课，本课为这四件事搭好工具。
+GPU **kernel**（核函数）是由许多线程并行执行的函数（[AI 系统，模块 4](../ai-systems/module_04_ZH.html#execution)）。一个 PyTorch 运算可能启动多个 kernel。反过来，`torch.compile` 也能把多个运算融合为一个 kernel。本系列用 Triton 手写 kernel。我们描述一个*程序*（program）如何处理一*块*（block）张量元素，编译器再把这些工作分配给线程。本课从向量加法和 SwiGLU 层的激活函数 $\mathrm{silu}(a)\cdot b$ 开始。对于后者，一次遍历就能替代 eager 模式下的三个运算。我们在 CPU 上测试这两个 kernel，阅读为 H100 编译的代码，并通过统计字节数判断何时融合可能带来收益。实际速度还需在 GPU 上测量。
 
 ## 程序、块和掩码 {#grid}
 
-自己写 kernel 应当放在最后，先试 `torch.compile`。它的代码生成器 TorchInductor 会把一串逐元素运算，以及归约连同其前后的逐元素工作，融合成单个 kernel，在 GPU 上用 Triton 编写它们：`"triton"` 是 PyTorch 2.16 默认的 `cuda_backend`。[预训练实战，模块 3](../pretrain/module_03_ZH.html#kernels) 展示了它在一个训练步中融合了什么。在本机的 CPU 上，`torch.compile` 把 `a * torch.sigmoid(a) * b` 这三个 eager kernel 变成一个生成的 kernel `cpp_fused_mul_sigmoid_0`，本课的融合 kernel 做的也不过如此。自己写的 kernel 在三种情况下才值得。编译出的代码搬运的字节可能仍远多于计算所需，这一点性能剖析（profile）会显示出来（[AI 系统，模块 6](../ai-systems/module_06_ZH.html#mfu)）。快的版本可能是另一种算法，任何编译器都无法从 eager 代码推导出来，例如 FlashAttention 在键的各个块上做的在线 softmax（本系列模块 7 和 8）：Inductor 自己能识别完整写出的注意力，把它交给 PyTorch 的融合注意力 kernel，而那些 kernel 是人手写的。或者，这个运算是新的，还没有哪个库提供它。每个 kernel 都是要测试、要移植到下一代 GPU、要维护的代码，所以写之前先测量，写之后再测量一次。
+自己写 kernel 应当放在最后，先试 `torch.compile`。它的代码生成器 TorchInductor 可以把一串逐元素运算，以及归约连同其前后的逐元素工作，融合成单个 kernel，在 GPU 上用 Triton 编写它们：`"triton"` 是 PyTorch 2.16 默认的 [`cuda_backend`](https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_inductor/config.py)。[预训练实战，模块 3](../pretrain/module_03_ZH.html#kernels) 展示了它在一个训练步中融合了什么。在原实验的 CPU 上，`torch.compile` 把 `a * torch.sigmoid(a) * b` 这三个 eager kernel 变成一个生成的 kernel `cpp_fused_mul_sigmoid_0`，本课的融合 kernel 做的也不过如此。下面三种情况值得考虑手写 kernel。编译出的代码搬运的字节可能仍远多于计算所需，这一点性能剖析（profile）会显示出来（[AI 系统，模块 6](../ai-systems/module_06_ZH.html#mfu)）。更快的实现可能需要另一种算法，通用的融合优化未必能从 eager 代码中推导出来，例如 FlashAttention 在键的各个块上做的在线 softmax（本系列模块 7 和 8）：Inductor 能识别某些注意力计算模式，把它们交给 PyTorch 的融合注意力 kernel，而那些 kernel 是人手写的。或者，这个运算是新的，还没有哪个库提供它。每个 kernel 都是要测试、要移植到下一代 GPU、要维护的代码，所以写之前先测量，写之后再测量一次。
 
-Triton 的工作单位是**程序**，即 kernel 的一个运行实例。一次启动（launch）开始一个由程序组成的**网格**（grid），程序沿一个、两个或三个轴编号，`tl.program_id(axis)` 给出一个程序的编号。在 NVIDIA GPU 上，一个程序作为一个线程块在一个流式多处理器（SM）上运行，这个线程块有 `num_warps` 个线程束（warp），默认 4 个。程序在**块**上计算：块是保存在程序寄存器中的值组成的张量，它的形状在编译 kernel 时就已固定，每个轴的长度都是 2 的幂，元素至多 $2^{20}=1{,}048{,}576$ 个（Triton 3.9.0 的 `validate_block_shape`）。在 CUDA C++ 中，你写的是每个线程做什么。在 Triton 中，你写的是每个程序对它的块做什么，由编译器把每个块分摊到程序的各个线程上，挑选向量指令，并把值保存在寄存器中。下面是加法 kernel，与 Triton 的教程 `01-vector-add.py` 中的相同；动手计算运行的正是这段代码：
+**程序**是 kernel 的一个执行实例。一次启动（launch）会创建一个由程序组成的**网格**（grid），有一到三个轴。`tl.program_id(axis)` 给出本程序沿指定轴的索引。本课的 NVIDIA 示例中，每个程序以一个线程块的形式在一个流式多处理器（SM）上运行，包含 `num_warps` 个线程束（warp），默认为 4 个。Triton 中的**块**是编译时就确定形状的张量。这里用到的普通块每个维度的长度必须是 2 的幂，元素总数至多 $2^{20}=1{,}048{,}576$ 个（见 [Triton 3.9.0 的 `validate_block_shape`](https://github.com/triton-lang/triton/blob/v3.9.0/python/triton/_utils.py)）。在 CUDA C++ 中通常描述单个线程的工作。在 Triton 中我们描述整块数据的处理方式，由编译器决定如何分配和存放各个值。下面的示例参照了 [Triton 的 `01-vector-add.py`](https://triton-lang.org/main/getting-started/tutorials/01-vector-add.html)。
 
 ```python norun
 @triton.jit
@@ -38,7 +38,7 @@ def add(x, y, block=1024):
     return out
 ```
 
-传给 kernel 的张量以指向其第一个元素的**指针**到达，所以 `x_ptr + offs` 是由 1,024 个指针组成的块，`tl.load` 一次读取全部这些地址。程序 `pid` 负责的**偏移**是 `pid * BLOCK + tl.arange(0, BLOCK)`：程序 0 负责元素 0 到 1,023，程序 1 负责接下来的 1,024 个，依此类推。偏移索引的是张量的内存，所以 `add` 要求张量是连续的。当 $n$ 不是块大小的倍数时，最后一个程序的偏移会越过末尾。**掩码**（mask）`offs < n` 关掉这些**通道**（lane）：被掩码屏蔽的通道既不加载也不存储。被屏蔽的加载返回 `other=` 给出的值；按 Triton 文档的说法，不给这个参数时，值是未定义的。这里没有什么会读它，但归约会读（模块 2）。`BLOCK` 是一个 **`tl.constexpr`**，即编译 kernel 时就已知的值，`tl.arange` 的长度必须是这样的值。`BLOCK` 的每个取值都编译出一个单独的 kernel，块的大小写死在它的指令里。
+传给 kernel 的张量以指向其第一个元素的**指针**到达，所以 `x_ptr + offs` 是由 1,024 个指针组成的块，`tl.load` 描述整块数据的加载，实际可能需要多条指令。程序 `pid` 负责的**偏移**是 `pid * BLOCK + tl.arange(0, BLOCK)`：程序 0 负责元素 0 到 1,023，程序 1 负责接下来的 1,024 个，依此类推。偏移索引的是张量的内存，所以 `add` 要求张量是连续的。当 $n$ 不是块大小的倍数时，最后一个程序的偏移会越过末尾。**掩码**（mask）`offs < n` 关掉这些**通道**（lane）：被掩码屏蔽的通道既不加载也不存储。被屏蔽的加载返回 `other=` 给出的值；若省略该参数，[返回值未定义](https://triton-lang.org/main/python-api/generated/triton.language.load.html)。这里它会参与加法，但对应的和不会写回。归约则可能把它混入最终结果（模块 2）。`BLOCK` 是一个 **`tl.constexpr`**，即编译 kernel 时就已知的值，`tl.arange` 的长度必须是这样的值。改变 `BLOCK` 会选用另一个编译版本。这里的通道指块中的元素位置，一个硬件线程可以处理多个这样的位置。
 
 启动 kernel 的方法是用网格对它做索引，然后调用它。网格是由程序数组成的元组，这里是 `(triton.cdiv(n, block),)`，其中 `triton.cdiv(a, b)` 即 $\lceil a/b\rceil$；网格也可以是返回这样一个元组的函数。Triton 调用这个函数时，把启动的参数放在一个字典里传给它，这个字典按惯例命名为 `meta`，这样网格就能跟随在别处选定的块大小，自动调优（autotuning）时必须如此（模块 4）：
 
@@ -47,14 +47,14 @@ grid = lambda meta: (triton.cdiv(n, meta["BLOCK"]),)
 add_kernel[grid](x, y, out, n, BLOCK=256)   # 385 programs for n = 98,432
 ```
 
-按教程的要求，用关键字传递 `tl.constexpr` 参数。在 GPU 上，这个调用在 kernel 进入队列后立即返回，那时 kernel 还没有运行，所以只能按 [AI 系统，模块 6](../ai-systems/module_06_ZH.html#timers) 讲的方法为它计时。
+用关键字传递 `tl.constexpr` 参数便于阅读。这里要求输入是同一设备上形状和浮点类型相同、非空且连续的张量，块大小为合法的 2 的幂。教学示例假设计算偏移时不会超出 32 位有符号整数范围。处理更大的缓冲区时，应先扩宽索引类型再做乘法，并显式检查尺寸。Python 的断言可以被禁用。GPU 启动通常是异步的，计时方法见 [AI 系统，模块 6](../ai-systems/module_06_ZH.html#timers)。
 
 ::: widget name=grid
-在 A 部分，保留默认的 7 × 40 张量和一维划分，BLOCK 为 64：网格为 (5,)，共 320 个通道，其中 40 个（12.5%）被关掉，全都在最后一个程序中，那个程序有 24 个活跃通道。试试 BLOCK 16，再试 512。为什么只有最后一个程序需要掩码？哪个块大小浪费的通道最多？然后切换到二维划分：默认的 32 × 64 块用一个程序覆盖整个张量，关掉了它 2,048 个通道中的 1,768 个；试试 8 × 8 的块。B 部分是矩阵乘积的各个程序的运行顺序，模块 4 会再回到它。
+在 A 部分，保留默认的 7 × 40 张量和一维划分，BLOCK 为 64：网格为 (5,)，共 320 个通道，其中 40 个（12.5%）被关掉，全都在最后一个程序中，那个程序有 24 个活跃通道。试试 BLOCK 16，再试 512。为什么只有最后一个程序需要掩码？哪个块大小浪费的通道最多？然后切换到二维划分：默认的 32 × 64 块用一个程序覆盖整个张量，关掉了它 2,048 个通道中的 1,768 个；试试 8 × 8 的块。B 部分是矩阵乘积的程序编号与输出分块之间的映射，模块 4 会再回到它。
 :::
 
 ::: example 覆盖长度不规整的向量
-Triton 的教程把含 $n=98{,}432$ 个元素的向量相加。BLOCK 为 1,024 时，网格有 $\lceil98{,}432/1{,}024\rceil=97$ 个程序、$97\times1{,}024=99{,}328$ 个通道，其中 896 个（0.9%）被屏蔽，全都在最后一个程序中，那个程序有 128 个活跃通道。BLOCK 为 4,096 时，有 25 个程序和 3,968 个被屏蔽的通道，占 3.9%。对 $n=4{,}097$，即比四个 1,024 的块多一个元素，第五个程序有 1 个活跃通道和 1,023 个被屏蔽的通道：全部通道中有五分之一什么也不做。有 4 个线程束、每个线程束 32 个线程时，BLOCK 为 1,024 的程序中每个线程处理 8 个元素。而 97 个程序最多只能占用 H100 的 132 个流式多处理器中的 97 个：这么小的向量会让 GPU 部分空闲，无论 kernel 写得多好。
+Triton 的教程把含 $n=98{,}432$ 个元素的向量相加。BLOCK 为 1,024 时，网格有 $\lceil98{,}432/1{,}024\rceil=97$ 个程序、$97\times1{,}024=99{,}328$ 个通道，其中 896 个（0.9%）被屏蔽，全都在最后一个程序中，那个程序有 128 个活跃通道。BLOCK 为 4,096 时，有 25 个程序和 3,968 个被屏蔽的通道，占 3.9%。对 $n=4{,}097$，即比四个 1,024 的块多一个元素，第五个程序有 1 个活跃通道和 1,023 个被屏蔽的通道：近五分之一的通道没有有效元素。有 4 个线程束、每个线程束 32 个线程时，BLOCK 为 1,024 的程序中每个线程处理 8 个元素。而 97 个程序最多只能占用 H100 SXM 的 132 个流式多处理器中的 97 个：这么小的向量会让 GPU 部分空闲，无论 kernel 写得多好。
 ```check
 same(ceiling(Rational(98432, 1024)), 97)
 same(97*1024, 99328)
@@ -84,7 +84,7 @@ same(ceiling(Rational(7, 8))*ceiling(Rational(40, 8)), 5)
 
 ## 没有 GPU 时的测试 {#testing}
 
-本系列在普通计算机上检验每个 kernel，方法有两种，本节一次性为每一课搭好。第一种是 Triton 的**解释器**。设置环境变量 `TRITON_INTERPRET=1` 后，启动一个 `@triton.jit` kernel 会在 Python 中运行同一份源代码，而不是在 GPU 上运行：Triton 把每个张量参数的内存复制到主机，按网格顺序一次运行一个程序，由 NumPy 完成每个块的算术，再把内存复制回去。CPU 张量可以直接使用。这个变量必须在导入 `triton` 之前设置，因为 Triton 本身用 Triton 写成的库函数，例如 `tl.sum`、`tl.max` 和 `tl.sigmoid`，会在导入时为其中一种模式准备好；之后再打开解释器，任何调用它们的 kernel 都会失败。所以每一课检验的运行，第一个代码块都以这几行开头：
+本系列在 Linux 上使用 CPU 版 PyTorch 2.16.0 和 Triton 3.9.0 做两类检查。第一类使用 [Triton 的**解释器**](https://triton-lang.org/main/programming-guide/chapter-3/debugging.html)。设置环境变量 `TRITON_INTERPRET=1` 后，启动一个 `@triton.jit` kernel 会在 Python 中运行同一份源代码，而不是在 GPU 上运行：Triton 把每个张量参数的内存复制到主机，按网格顺序一次运行一个程序，由 NumPy 完成每个块的算术，再把内存复制回去。CPU 张量可以直接使用。这个变量必须在导入 `triton` 之前设置，因为 Triton 本身用 Triton 写成的库函数，例如 `tl.sum`、`tl.max` 和 `tl.sigmoid`，会在导入时为其中一种模式准备好；之后再切换模式，可能让这些辅助函数仍处于原来的模式。所以每一课检验的运行，第一个代码块都以这几行开头：
 
 ```python norun
 import os
@@ -92,18 +92,18 @@ os.environ.setdefault("TRITON_INTERPRET", "1")          # before importing trito
 os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")  # keep 3.9's default; it changes in 3.10
 ```
 
-第二行保留 Triton 3.9 的默认做法，即在编译出的代码中把一次乘法和一次加法融合成一条指令，并消除“这一默认做法将在 Triton 3.10 中改变”的警告。`setdefault` 不会改动在外部设置的值：设为 `TRITON_INTERPRET=0`，在有 GPU 的机器上、张量也在 GPU 上时，同样的 kernel 就在 GPU 上运行。解释器很慢，所以检验的运行让张量小、块大。
+第二次调用 `setdefault` 保留了 [Triton 3.9 的默认设置](https://github.com/triton-lang/triton/blob/v3.9.0/python/triton/knobs.py)，允许编译时融合乘加运算，并消除有关未来变更的警告。外部已设置的环境变量优先。CPU 检验使用 `TRITON_INTERPRET=1`。测试 GPU 时，另起一个进程，使用 `TRITON_INTERPRET=0`、支持 GPU 的 PyTorch 和目标设备上的张量。在这个进程中只运行相关定义和 GPU 测试代码。页面上带输出的示例会创建 CPU 张量。
 
-解释器运行你的 kernel，但它不是 GPU，会漏掉 GPU 会惩罚的错误。它不检查边界：加载或存储会去往程序算出的任何地址。程序之间从不重叠，所以数据竞争和缺失的同步都无法显现。`num_warps` 和其他启动选项被忽略；没有 `other=` 的被屏蔽加载返回零，而在 GPU 上这个值是未定义的；乘法和加法也从不融合。在 Triton 3.9.0 中，它还会算错 bfloat16 的算术，因为它把 bf16 值存成原始的 16 位整数，再对这些整数做加法或乘法：动手计算中 64 对 bf16 数相加，64 个和全错。bf16 转换为 fp32 是精确的，所以本系列中接受 bf16 的 kernel 在加载后立即把它加宽，测试在 fp32 和 fp16 下运行，模块 11 会展示这个缺陷，以及如何诚实地测试低精度。
+解释器不做通用的边界检查，不能指望越界访问一定会报错。顺序执行无法重现并发竞争，也不能验证同步是否正确。`num_warps` 等 GPU 调优参数在此不起调度作用。即使省略 `other=` 时被屏蔽的加载恰好得到零，语言仍规定这个值未定义。舍入也可能有所不同。[Triton 3.9.0 的解释器](https://github.com/triton-lang/triton/blob/v3.9.0/python/triton/runtime/interpreter.py) 把 bf16 存为原始的 16 位整数。这里直接做加法，抽取的 64 对数全部算错。在运算前把 bf16 扩宽到 fp32 可以避开这个问题。低精度运算及类型转换还应在 GPU 上复测（模块 11）。
 
-测试把 kernel 与一个参照比较，这里的参照是 PyTorch 自己的结果；凡是算术允许的地方，比较都应当是精确的。加法允许：IEEE 加法把精确的和舍入到最近的可表示数，fp16 和 fp32 都是如此，所以 kernel 与 `x + y` 必须逐位一致，动手计算在两种类型、三种长度下检查 `torch.equal`。SwiGLU 的激活则不然。kernel 在 fp32 下计算 $a/(1+e^{-a})\cdot b$，而 PyTorch 用它自己的指数函数计算 $a\,\sigma(a)\,b$，所以在 fp32 下，三分之一的输出与 PyTorch 的结果在最后几位上不同，最多相差 4 个末位单位（ulp）。在 GPU 上，编译出的 kernel 又用另一种指数函数，即一条近似的硬件指令（第三节）。测试这样的 kernel 需要一个容差，还需要一个理由。把两个结果都与由同样输入算出的 float64 参照比较，就得到这个理由：各自相对于最大值的误差。
+对本例的有限 fp16 和 fp32 样本，我们期望加法结果与 `x + y` 完全相等。[`torch.equal`](https://docs.pytorch.org/docs/stable/generated/torch.equal.html) 检查形状和元素值，无法区分正负零，也不要求数据类型相同。SwiGLU 则不同。kernel 在 fp32 下计算 $a/(1+e^{-a})\cdot b$。PyTorch 计算 $a\,\sigma(a)\,b$，运算顺序和指数函数实现有所不同。在这组 fp32 样本中，33% 的输出存在差异，最多相差 4 个可表示数的间距。评估各自误差时，用最大绝对误差除以相同输入下 float64 参照结果的最大绝对值。这个尺度针对整个张量。若关心接近零的输出，还应逐项检查。参照结果全为零时改用绝对误差。
 
 ::: example 多接近才算够接近
-fp16 在二进制小数点后保留 10 位（[AI 与大语言模型的数学基础，模块 19](../ai-maths/module_19_ZH.html#formats)），所以 $2^e$ 与 $2^{e+1}$ 之间的数彼此相距 $2^{e-10}$，舍入到最近的数会让值 $v$ 移动至多 $2^{e-11}$：
+fp16 在二进制小数点后保留 10 位（[AI 与大语言模型的数学基础，模块 19](../ai-maths/module_19_ZH.html#formats)），所以在 $2^e\le |v|<2^{e+1}$ 的正规数范围内，若无溢出，相邻数值的间距为 $2^{e-10}$，舍入到最近的数会让值 $v$ 移动至多 $2^{e-11}$：
 $$
 \lvert\mathrm{fl}(v)-v\rvert\le2^{-11}\lvert v\rvert.
 $$
-$2^{-11}$ 等于 $4.88\times10^{-4}$。kernel 在 fp32 下计算，只在存储时舍入一次，所以它的误差不超过最大值的 $2^{-11}$ 再加上 fp32 自身的误差（约 $10^{-7}$）：动手计算测得 $2.7\times10^{-4}$。PyTorch 的 eager 运算链在它的三个 kernel 之后各舍入一次，所以误差可能接近这个界的三倍，即 $1.46\times10^{-3}$；实测为 $7.7\times10^{-4}$，几乎是 kernel 的三倍。在 fp32 下，一次舍入让值移动至多其自身的 $2^{-24}\approx5.96\times10^{-8}$，kernel 和 PyTorch 都测得 $8.7\times10^{-8}$。测试由这些界得出：在 fp16 下，误差在最大值的 $2^{-11}+10^{-6}$ 以内；在 fp32 下，在 $10^{-6}$ 以内。靠不断放宽、直到测试通过而找到的容差，也会放过下一个缺陷。
+对正规数，fp16 舍入一次的相对误差上限为 $2^{-11}\approx4.88\times10^{-4}$。kernel 用 fp32 计算，存储时才转回 fp16，实测的归一化误差为 $2.7\times10^{-4}$。eager 模式下的 PyTorch 分三次转回 fp16。三次舍入带来的相对误差一阶估计为 $3\times2^{-11}\approx1.46\times10^{-3}$，实测为 $7.7\times10^{-4}$。fp32 对应的单次舍入误差上限为 $2^{-24}\approx5.96\times10^{-8}$，两种实现在 fp32 下都测得 $8.7\times10^{-8}$。我们给 fp32 运算和函数近似预留 $10^{-6}$，若存为 fp16 则再加 $2^{-11}$。这些是针对本组输入的测试阈值。极端输入可能导致指数函数溢出或中间值下溢，这些情况和 GPU 实现都需要单独验证。
 ```check
 rounds(Float(2)**-11, "4.88e-4")
 rounds(3*Float(2)**-11, "1.46e-3")
@@ -115,22 +115,22 @@ holds(Rational(87, 10**9) < Rational(1, 10**6))
 ```
 :::
 
-掩码需要专门的测试，因为解释器抓不到缺失的掩码。让 kernel 的输入在末尾之后的内存中接着放毒值，让输出后面跟着金丝雀值（canary），然后检查结果和金丝雀值。动手计算中的 `padded` 把一个张量放在一个缓冲区的开头，缓冲区的长度向上取整到整块：每个输入后面跟着 NaN，输出后面跟着 $-7$。当 $n=4{,}097$ 时，kernel 没有碰全部 1,023 个金丝雀值中的任何一个。同一个 kernel 去掉掩码后，仍然正确地算出全部 4,097 个和，所以只比较 `out` 与 `x + y` 的测试会通过；但它在每个输入的末尾之后读取了 1,023 个毒值，并把 1,023 个 NaN 写到金丝雀值上。在 GPU 上，这些写入会落到张量后面的任何东西上。PyTorch 的 GPU 分配器把每次分配向上取整到 512 字节的倍数，并把不超过 1 MiB 的小分配打包进 2 MiB 的块中（PyTorch 2.16 的 `c10/core/AllocatorConfig.h` 中的 `kMinBlockSize`、`kSmallSize` 和 `kSmallBuffer`），所以短距离的越界通常留在分配器的内存之内，在那里悄无声息地破坏填充区或相邻的张量，而不会让程序停下来。
+测试缺失掩码的情形时，务必显式分配足够大的缓冲区。动手计算中的 `padded` 把底层存储的长度向上补到整块，再返回一个较短的视图。输入的额外位置填入 NaN，输出的额外位置填入哨兵值 $-7$。取 $n=4{,}097$ 时，带掩码的 kernel 保留了全部 1,023 个哨兵值。去掉掩码后，所需的 4,097 个和仍全部正确，但哨兵值被 NaN 覆盖。哨兵值改变可以揭示多余的写入，保持不变却不能排除多余的读取。若未显式分配填充区，缺失掩码可能破坏无关内存或导致进程崩溃。在 NVIDIA 硬件上还应使用 [Compute Sanitizer](https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html) 检查实际运行。
 
-在没有 GPU 时检验 kernel 的第二种方法，是为某种 GPU 编译它。给定 kernel 的源代码和一个 `GPUTarget`，`triton.compile` 为一种受支持的 GPU 运行 Triton 的整条流水线：Triton IR、带有布局（layout）的 Triton GPU IR、LLVM IR，然后是 NVIDIA 的汇编语言 PTX，以及由 Triton 的 wheel 包中附带的 `ptxas` 汇编出的 cubin；对 AMD，则是 AMDGCN 汇编和一个二进制文件。本系列使用 `sm_80`（A100）、`sm_90`（H100）、`sm_100`（B200）和 `gfx942`（MI300X）。这里什么也不运行，所以它对时间毫无说明。它准确地说明 GPU 会得到哪些指令、多少寄存器和多少共享内存，每次编译都一样。一个进程不能既解释又编译调用 Triton 库函数的 kernel，所以本系列的辅助函数 `compile_for` 把 kernel 的源代码写到一个文件中，在一个不设 `TRITON_INTERPRET` 的新 Python 进程中编译它，并绕过 Triton 的磁盘缓存，否则缓存可能返回旧的结果，掩盖一次失败。然后 `compiled_facts` 统计指令，并用同样在 wheel 包中的 `cuobjdump` 读取寄存器和溢出（spill）。有一个细节决定了这是否真是 GPU 会运行的代码。真正启动时，Triton 的启动器会检查参数：对齐到 16 字节的指针，或是 16 的倍数的整数，被标记为可被 16 整除；等于 1 的整数变成常量（Triton 3.9.0 的 `python/src/specialize.cc`）。它为遇到的每种模式编译一个单独的 kernel 版本。`compile_for` 标记每个指针，因为 PyTorch 会对齐新张量，并标记 `aligned=` 中列出的整数；漏掉它们，编译出的代码就不是 GPU 会运行的代码。
+第二类检查是**离线编译**。给定 `GPUTarget`，`triton.compile` 可以为支持的 GPU 生成代码，无需实际运行 kernel。对于 NVIDIA，产物包括虚拟指令集 PTX 和由 `ptxas` 汇编出的 cubin。对于 AMD，则包括 AMDGCN 汇编和二进制文件。本系列使用 `sm_80`（A100）、`sm_90`（H100）、`sm_100`（B200）和 `gfx942`（MI300X）。辅助函数 `compile_for` 将可信的 kernel 源码写入临时文件，在未设置 `TRITON_INTERPRET` 的新 Python 进程中请求重新编译。`compiled_facts` 统计静态指令并读取元数据。在 NVIDIA 平台，`cuobjdump` 报告寄存器数和栈大小。标为 `spill_bytes` 的字段表示栈或暂存区大小，不能用作寄存器溢出流量的实测值。结果取决于编译器、目标硬件、选项以及参数特化方式。[Triton 3.9.0 的启动器](https://github.com/triton-lang/triton/blob/v3.9.0/python/src/specialize.cc) 可以标记按 16 字节对齐的指针和可被 16 整除的整数，并把整数 1 特化为常量。这里假设所有指针均已对齐，并用 `aligned=` 指定可被 16 整除的整数。即使视图连续，切片的起始地址仍可能未对齐。
 
 ## 字节、屋顶线模型和编译出的代码 {#roofline}
 
-逐元素 kernel 对每个元素只做几次运算，却必须把每个输入至少读一次、每个输出至少写一次。加法对每个元素做 1 次浮点运算，在 fp32 下搬运 12 字节，**算术强度**（arithmetic intensity）为 $1/12\approx0.083$ FLOP/字节，比 295 FLOP/字节低约 3,500 倍；在 H100 上，算术强度达到 295 FLOP/字节时，成为限制的才是算术而不是内存（[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#roofline)）。它的时间由字节数决定：
+一次 fp32 加法读取两个各占 4 字节的输入，写入一个 4 字节的输出，**算术强度**为 $1/12\approx0.083$ FLOP/字节。[H100 SXM 的规格](https://www.nvidia.com/en-us/data-center/h100/)给出的普通 fp32 算力为 67 TFLOP/s，显存带宽为 3.35 TB/s。即使采用乐观的 fp32 峰值，屋顶线转折点也只有约 20 FLOP/字节。动手计算中的 295 FLOP/字节使用的是矩阵乘法的稠密 bf16 张量核心峰值 989 TFLOP/s。两种比较都把加法放在[屋顶线](../ai-maths/module_20_ZH.html#roofline)的带宽受限一侧。对于给定的存储层级，
 $$
 t\ \ge\ \frac{\text{搬运的字节数}}{\text{带宽}},
 $$
-其中带宽取 H100 的 3.35 TB/s 显存带宽（Shah 等，2024）。这个**屋顶线时间**（roofline time）是一个下界。真实的 kernel 只能达到带宽的一部分，很小的 kernel 则主要受公式没有计入的代价支配，例如启动它的代价；模块 9 测量 kernel 能接近到什么程度。屋顶线模型（roofline）还说明该优化什么。在这里，浮点运算几乎是免费的，字节却不是，而单个逐元素 kernel 必须搬运的字节由它的输入和输出决定。要少搬运字节，就得在每次遍历内存时多做些事：这就是**融合**（fusion），见 [AI 系统，模块 5](../ai-systems/module_05_ZH.html#fusion)。
+式中的字节数和带宽必须对应同一层级。估算 HBM 时间时，假定全部逻辑读写都经过 HBM，带宽为 3.35 TB/s。缓存命中可能减少 HBM 流量，额外传输、启动开销和利用率不足则可能增加耗时。这些估计用于在给定模型下比较方案，模块 9 再测量实际运行时间。[融合](../ai-systems/module_05_ZH.html#fusion)可以省去中间结果的写回和再次读取。
 
-SwiGLU 的激活 $\mathrm{silu}(a)\cdot b=a\,\sigma(a)\,b$ 位于每个 SwiGLU MLP 的矩阵乘积之间（[基础模型与预训练，模块 17](../llm/module_17_ZH.html#mlp-attention)）。写成 `a * torch.sigmoid(a) * b` 时，它作为三个 eager kernel 运行。`sigmoid` 读取 $a$、写出 $\sigma(a)$；第一次乘法读取 $a$ 和 $\sigma(a)$、写出它们的乘积；第二次乘法读取这个乘积和 $b$、写出结果：为 $n$ 个输出搬运了 $8n$ 个元素。动手计算通过观察 PyTorch 分派的运算来统计它们。`F.silu(a) * b` 运行两个 kernel，因为 PyTorch 有自己的 SiLU kernel，搬运 $5n$ 个元素。融合 kernel 读取 $a$ 和 $b$、写出输出，共 $3n$ 个，是三 kernel 运算链的八分之三；它的中间值从不离开寄存器。它在加载后把 16 位输入加宽到 fp32（`.to(ACC)`），因为 `tl.exp` 只接受 fp32 和 fp64，并只在存储时舍入一次。
+SwiGLU 的激活 $\mathrm{silu}(a)\cdot b=a\,\sigma(a)\,b$ 位于每个 SwiGLU MLP 的矩阵乘积之间（[基础模型与预训练，模块 17](../llm/module_17_ZH.html#mlp-attention)）。写成 `a * torch.sigmoid(a) * b` 时，按三个 eager kernel 估算。`sigmoid` 读取 $a$、写出 $\sigma(a)$；第一次乘法读取 $a$ 和 $\sigma(a)$、写出它们的乘积；第二次乘法读取这个乘积和 $b$、写出结果：为 $n$ 个输出搬运了 $8n$ 个元素。动手计算通过观察 PyTorch 分派的运算来统计它们。`F.silu(a) * b` 运行两个 kernel，因为 PyTorch 有自己的 SiLU kernel，搬运 $5n$ 个元素。融合 kernel 读取 $a$ 和 $b$、写出输出，共 $3n$ 个，是三 kernel 运算链的八分之三；无需额外存放中间张量。它在加载后把 16 位输入加宽到 fp32（`.to(ACC)`），因为 `tl.exp` 只接受 fp32 和 fp64，并只在存储时转回输出类型。
 
 ::: example Llama 3 8B 中 SwiGLU 的激活
-Llama 3 8B 的 MLP 宽 14,336，是模型宽度 4,096 的 3.5 倍，所以 4,096 个词元（token）给出 $n=4{,}096\times14{,}336=58{,}720{,}256$ 个激活值，在 bf16 下每个 2 字节。融合 kernel 搬运 $3n\times2=352{,}321{,}536$ 字节，即 336 MiB，在 H100 上至少需要 105.2 µs。`F.silu(a) * b` 搬运 560 MiB，需要 175.3 µs；三 kernel 运算链搬运 896 MiB，需要 280.5 µs。对这些词元做前向传播时，在模型的 32 层上，融合比三个 kernel 节省 5.6 ms，比 `F.silu` 节省 2.2 ms。kernel 还对每个元素执行两次特殊函数运算：指数，以及除法在机器码中变成的倒数（`MUFU.EX2` 和 `MUFU.RCP`，模块 2 会读到它们）。按 H100 上这类特殊函数 3.9 TFLOP/s 的速率（Shah 等，2024），这 1.174 亿次运算需要 30.1 µs，不到字节所需时间的三分之一：即使融合之后，这个激活仍受限于内存带宽。
+Llama 3 8B 的 MLP 宽 14,336，是模型宽度 4,096 的 3.5 倍，所以 4,096 个词元（token）给出 $n=4{,}096\times14{,}336=58{,}720{,}256$ 个激活值，在 bf16 下每个 2 字节。融合 kernel 搬运 $3n\times2=352{,}321{,}536$ 字节，即 336 MiB，按 H100 SXM 模型估算约需 105.2 µs。`F.silu(a) * b` 搬运 560 MiB，需要 175.3 µs；三 kernel 运算链搬运 896 MiB，需要 280.5 µs。对这些词元做前向传播时，在模型的 32 层上，模型预计融合比三个 kernel 节省 5.6 ms，比 `F.silu` 节省 2.2 ms。kernel 还对每个元素执行两次特殊函数运算：指数，以及除法在机器码中变成的倒数（`MUFU.EX2` 和 `MUFU.RCP`，模块 2 会读到它们）。按 H100 上这类特殊函数 3.9 TFLOP/s 的速率（[Shah 等](https://arxiv.org/pdf/2407.08608#page=5)），这 1.174 亿次运算需要 30.1 µs，不到字节所需时间的三分之一：模型预测融合之后的瓶颈仍是显存带宽。
 ```check
 n_ = 4096*14336
 same(Rational(14336, 4096), Rational(7, 2))
@@ -150,16 +150,16 @@ rounds(2*n_/(Rational(39, 10)*10**12)*10**6, "30.1")
 holds(2*n_/(Rational(39, 10)*10**12) < (3*n_*2/bw_)/3)
 same(Rational(3, 8), Rational(375, 1000))
 rounds(Rational(989, 335)*100, "295")
-rounds(Rational(989, 335)*100*12, "3.5e3")
+same(Rational(67, 1)/Rational(335, 100), 20)
 ```
 :::
 
-GPU 会运行什么？动手计算为 H100 编译加法 kernel，与启动器为 $n=98{,}432$（16 的倍数）构建的版本相同。一个程序有 128 个线程，所以每个线程处理块中 1,024 个元素里的 8 个。编译器给每个线程两段、每段四个相邻的浮点数，每段用一条 16 字节的指令 `ld.global.v4.b32` 加载：每个线程为 $x$ 和 $y$ 共做 4 次这样的加载，再做 2 次同样宽度的存储，使用 26 个寄存器，不用共享内存。在一个线程束中，一次这样的加载读取 512 个连续字节，是完美的合并访存（coalesced access）（[AI 系统，模块 4](../ai-systems/module_04_ZH.html#coalescing)）。对 A100（`sm_80`），指令数和寄存器数都相同。掩码让每个线程付出两次比较，每段四个元素一次：因为 $n$ 是 16 的倍数，每段又都从 4 的倍数开始，所以一段要么完全在张量之内，要么完全越过了末尾，一个谓词就能守住一次向量加载。
+GPU 会运行什么？动手计算为 H100 编译加法 kernel，与启动器为 $n=98{,}432$（16 的倍数）构建的版本相同。一个程序有 128 个线程，所以每个线程处理块中 1,024 个元素里的 8 个。编译器给每个线程两段、每段四个相邻的浮点数，每段用一条 16 字节的指令 `ld.global.v4.b32` 加载：每个线程为 $x$ 和 $y$ 共做 4 次这样的加载，再做 2 次同样宽度的存储，使用 26 个寄存器，不用共享内存。若基址适当对齐且线程束全部活跃，一次这样的加载读取 512 个连续字节，形成合并访存（coalesced access）（[AI 系统，模块 4](../ai-systems/module_04_ZH.html#coalescing)）。对 A100（`sm_80`），指令数和寄存器数都相同。掩码让每个线程付出两次比较，每段四个元素一次：因为 $n$ 是 16 的倍数，每段又都从 4 的倍数开始，所以一段要么完全在张量之内，要么完全越过了末尾，一个谓词就能守住一次向量加载。
 
-缺少这一信息，代码就会改变。对 $n=4{,}097$，启动器无法标记 $n$，编译器也就无法证明一段中的四个通道共享同一个掩码值，于是把每个向量拆成单个的 32 位访问，每次访问前都有自己的比较：每个线程 16 次加载和 8 次存储，而不是 4 次和 2 次；8 次比较，而不是 2 次。字节数相同，搬运它们的指令却是原来的四倍，这是否耗费时间取决于 GPU，留给模块 9 去测量。完全不用掩码时，加载又变回向量加载，比较也消失了，但这样的 kernel 只在 BLOCK 整除 $n$ 时才正确。因为启动器为每种模式编译一个版本，同一个 `add` 在 98,432 个元素上运行向量代码，在 4,097 个元素上运行标量代码。在 MI300X 上，波前（wavefront）有 64 个线程，4 个线程束的程序中 256 个线程各负责 4 个元素，每个输入用一条 16 字节的 `global_load_dwordx4` 加载，使用 10 个向量寄存器；没有对齐提示时则是 8 次单个加载。融合的 SwiGLU 编译出同样的向量加载，外加每个线程 8 条 `ex2.approx.f32` 指令和 8 条 `div.full.f32`。对 fp32，Triton 在 NVIDIA GPU 上用那条近似的硬件指数指令，把 $e^x$ 算成 $2^{x\log_2e}$，它自己的测试要求 `div.full.f32` 的误差在 2 个末位单位以内。这就是第二节的容差在 GPU 上也必须成立的原因：在那里，同一个公式运行在不同的指令上。
+缺少这一信息，代码就会改变。对 $n=4{,}097$，启动器无法标记 $n$，编译器也就无法证明一段中的四个通道共享同一个掩码值，于是把每个向量拆成单个的 32 位访问，每次访问前都有自己的比较：每个线程 16 次加载和 8 次存储，而不是 4 次和 2 次；8 次比较，而不是 2 次。字节数相同，搬运它们的指令却是原来的四倍，这是否耗费时间取决于 GPU，留给模块 9 去测量。完全不用掩码时，加载又变回向量加载，比较也消失了，但这样的 kernel 只在 BLOCK 整除 $n$ 时才正确。因为启动器为每种模式编译一个版本，同一个 `add` 在 98,432 个元素上运行向量代码，在 4,097 个元素上运行标量代码。在 MI300X 上，波前（wavefront）有 64 个线程，4 个线程束的程序中 256 个线程各负责 4 个元素，每个输入用一条 16 字节的 `global_load_dwordx4` 加载，使用 10 个向量寄存器；没有对齐提示时则是 8 次单个加载。融合的 SwiGLU 编译出同样的向量加载，外加每个线程 8 条 `ex2.approx.f32` 指令和 8 条 `div.full.f32`。对 fp32，Triton 在 NVIDIA GPU 上用那条近似的硬件指数指令，把 $e^x$ 算成 $2^{x\log_2e}$，[PTX 规范](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#floating-point-instructions-div)给出 `div.full.f32` 的误差上限为 2 个末位单位。这个上限只适用于除法，完整表达式还需在 GPU 上复测。
 
 ::: example 启动器告诉了编译器什么
-$98{,}432=16\times6{,}152$，所以启动器标记 $n$；$4{,}097=16\times256+1$，所以无法标记。每个线程在一个输入中的 8 个元素共 32 字节，即两个 16 字节的向量，所以两个输入需要 4 次加载，输出需要 2 次存储；一条加载指令在一个线程束的 32 个线程上覆盖 $32\times16=512$ 字节。不做标记时，每个元素各是一次访问：16 次加载和 8 次存储，指令数是原来的四倍。比较则从每个元素一次降为每四个元素一次。无论运行哪个版本，每个满的程序都搬运 $1{,}024\times12=12{,}288$ 字节，整个启动搬运 1,181,184 字节，H100 的内存 0.35 µs 就能搬完：工作量太少，远不足以占满一块 GPU，正如第一个例题所发现的。在 MI300X 上，$1{,}024/(4\times64)=4$ 个 4 字节的元素构成每个输入的一次 16 字节加载。
+$98{,}432=16\times6{,}152$，所以启动器标记 $n$；$4{,}097=16\times256+1$，所以无法标记。每个线程在一个输入中的 8 个元素共 32 字节，即两个 16 字节的向量，所以两个输入需要 4 次加载，输出需要 2 次存储；一条加载指令在一个线程束的 32 个线程上覆盖 $32\times16=512$ 字节。不做标记时，每个元素各是一次访问：16 次加载和 8 次存储，指令数是原来的四倍。有了标记，比较从每个元素一次降为每四个元素一次。对 98,432 个元素的启动，每个满的程序都搬运 $1{,}024\times12=12{,}288$ 字节，整个启动搬运 1,181,184 字节，按 H100 SXM 的峰值带宽估算为 0.35 µs：工作量太少，远不足以占满一块 GPU，正如第一个例题所发现的。在 MI300X 上，$1{,}024/(4\times64)=4$ 个 4 字节的元素构成每个输入的一次 16 字节加载。
 ```check
 same(16*6152, 98432)
 same(16*256 + 1, 4097)
@@ -179,7 +179,7 @@ same(4*4, 16)
 :::
 
 ::: compute 两个 kernel：测试、计数和编译
-第一个代码块是本项目 `kernels.py` 中属于本模块的部分：`add_kernel` 和 `swiglu_fwd_kernel`，连同它们的启动器、PyTorch 参照实现和字节计数，以及 `acc_type`。这里新增的有：`add_kernel_nomask`，即去掉掩码的加法；`padded`，用来构建投毒的缓冲区；`tensor_bytes` 和 `Traffic`，记录 eager 模式的 PyTorch 分派的运算及其读写的字节数；以及误差度量 `worst`。它打印：(1) 两个 kernel 在三种长度、fp32 和 fp16 下与 PyTorch 的对照，一次从 `meta` 读取网格的启动，以及解释器的 bf16 缺陷；(2) 被投毒的缓冲区抓到的缺失掩码。第二个代码块加入库中的 `GPUS` 和 `roofline`，打印 (3) SwiGLU 激活三个版本的 kernel 和字节数，以及 (4) H100 上的屋顶线时间。第三个代码块加入 `TARGETS`、`compile_for`、`count_instructions` 和 `compiled_facts`，打印 (5) 为 `sm_90`、`sm_80` 和 `gfx942` 编译的加法和 SwiGLU 的各项事实。它不打印计时，运行约需 10 秒：在解释器中不到一秒，另有七次编译，每次约一秒。
+第一个代码块是本项目 `kernels.py` 中属于本模块的部分：`add_kernel` 和 `swiglu_fwd_kernel`，连同它们的启动器、PyTorch 参照实现和字节计数，以及 `acc_type`。这里新增的有：`add_kernel_nomask`，即去掉掩码的加法；`padded`，用来构建投毒的缓冲区；`tensor_bytes` 和 `Traffic`，记录 eager 模式的 PyTorch 分派的运算及其读写的字节数；以及误差度量 `worst`。它打印：(1) 两个 kernel 在三种长度、fp32 和 fp16 下与 PyTorch 的对照，一次根据 `meta` 计算网格大小的单独启动，以及解释器的 bf16 缺陷；(2) 被投毒的缓冲区抓到的缺失掩码。第二个代码块加入库中的 `GPUS` 和 `roofline`，打印 (3) SwiGLU 激活三个版本的 kernel 和字节数，以及 (4) H100 上的屋顶线时间。第三个代码块加入 `TARGETS`、`compile_for`、`count_instructions` 和 `compiled_facts`，打印 (5) 为 `sm_90`、`sm_80` 和 `gfx942` 编译的加法和 SwiGLU 的各项事实。其中包括七次离线编译，没有测量 GPU 耗时。
 ```python
 import os
 
@@ -318,8 +318,8 @@ class Traffic(TorchDispatchMode):
 
 
 def worst(out, ref):
-    """The largest error of out against a reference, relative to the reference's largest value, in float64."""
-    return ((out.double() - ref).abs().max() / ref.abs().max()).item()
+    diff, scale = (out.double() - ref.double()).abs().max(), ref.double().abs().max()
+    return (diff / scale if scale else diff).item() if torch.isfinite(diff) else float("inf")
 
 
 print("1. The kernels in Triton's interpreter against PyTorch, BLOCK 1,024")
@@ -390,8 +390,8 @@ GPUS = {   # H100 SXM: HBM3 bandwidth (bytes/s) and dense bf16 tensor-core FLOP/
 
 
 def roofline(nbytes, flops=0, gpu="H100"):
-    """The least time a kernel can take: its bytes at full memory bandwidth or its FLOPs at the full tensor-core
-    rate, whichever is longer. Elementwise FLOPs run on the ordinary cores, but such kernels are memory-bound."""
+    """Idealized roofline time for the supplied traffic and dense tensor-core work, where applicable.
+    Pass zero FLOPs for the memory-only estimate used for elementwise kernels."""
     g = GPUS[gpu]
     memory, compute = nbytes / g["bandwidth"], flops / g["flops"]
     return {"seconds": max(memory, compute), "memory_s": memory, "compute_s": compute,
@@ -466,8 +466,8 @@ def compile_for(kernel, target, signature, constexprs=None, num_warps=4, num_sta
     tl.constexpr arguments and any other argument to fix at compile time; helpers are the @triton.jit functions
     the kernel calls. Triton's launcher fixes an integer argument equal to 1 (a unit stride, say) at compile time
     and marks one that is a multiple of 16, which lets it vectorise: pass the first in constexprs and name the
-    second in `aligned` to get the code a GPU would run. Pointers are taken to be 16-byte aligned, as PyTorch's
-    tensors are. Returns .asm (each stage's text; the binary as bytes) and .metadata (shared memory, warps, ...).
+    second in `aligned` to model the same launch. Pointers are assumed 16-byte aligned. Check offset
+    views first. Returns .asm (each stage's text; the binary as bytes) and .metadata (shared memory, warps, ...).
 
     The compiler runs in a fresh Python process without TRITON_INTERPRET: Triton builds its own library functions
     (tl.sum, tl.max, tl.zeros) for the interpreter or for the compiler when it is imported, not both. That process
@@ -512,7 +512,7 @@ def count_instructions(code, mnemonic):
 
 def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async", "cp.async", "ldmatrix")):
     """Facts about compiled code that do not need a GPU to read: the stages, instruction counts, the shared
-    memory Triton allocates per program (metadata.shared), and registers and spilled bytes per thread,
+    memory Triton allocates per program (metadata.shared), and registers and stack or scratch bytes per thread,
     from cuobjdump -res-usage on the cubin (NVIDIA) or the assembler's notes in the AMDGCN text (AMD)."""
     m = compiled.metadata
     facts = {"target": compiled.target, "stages": list(compiled.asm), "num_warps": m.num_warps,
@@ -526,7 +526,7 @@ def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async
             f.flush()
             usage = subprocess.run([tool, "-res-usage", f.name], capture_output=True, text=True, check=True).stdout
         facts["registers"] = int(re.search(r"REG:(\d+)", usage).group(1))
-        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # spilled registers live on the stack
+        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # stack frame size, a spill indicator
     else:
         facts["registers"] = int(re.search(r"; NumVgprs: (\d+)", code).group(1))
         facts["spill_bytes"] = int(re.search(r"; ScratchSize: (\d+)", code).group(1))
@@ -574,9 +574,9 @@ print(f"   SwiGLU fp32, sm_90  loads {c['ld.global.v4']} v4, {c['ex2.approx.f32'
 ```
 :::
 
-在应当精确一致的地方，kernel 与 PyTorch 精确一致：加法在 fp32 和 fp16 下逐位一致，在长度为一、长度使最后一个程序只剩一个通道以及教程的长度下都是如此，网格以元组给出或从 `meta` 读取都一样。SwiGLU 在为它推导出的界之内一致，而且在 fp16 下比 eager 模式的 PyTorch 更接近精确结果，因为它只舍入一次。投毒的缓冲区表明，带掩码的 kernel 没有碰末尾之后的任何东西，不带掩码的 kernel 通过了普通的比较，却覆盖了每一个金丝雀值。字节计数来自 PyTorch 实际分派的运算；编译出的事实则表明，只有当启动器能保证 16 的倍数时，向量加载才会出现。
+对抽取的有限输入，加法与 PyTorch 的结果完全相等，包括从 `meta` 读取网格的那次启动。SwiGLU 满足所选阈值。带掩码的加法保留了全部哨兵值，去掉掩码后虽然仍通过常规比较，却覆盖了全部哨兵值。根据分派的操作计数，可以估算逻辑流量。在本例的带掩码加法中，针对长度可被 16 整除这一条件编译的版本使用了向量加载。
 
-下面的基准测试工具测量本页检验的运行测不了的东西：两个 kernel 和 eager 模式的 PyTorch 在 GPU 上达到的带宽，与 H100 的 3.35 TB/s 对比。它需要动手计算前两个代码块中的定义（kernel、启动器、字节计数和 `roofline`，但不包括它们的检查，那些检查使用 CPU 张量）、一块 GPU，并要在运行之前设置 `TRITON_INTERPRET=0`。本页没有运行它；模块 9 讲解 `triton.testing.do_bench`，以及为 kernel 计时时可能出什么错。
+下面的基准测试工具测量本页检验的运行测不了的东西：GPU 上的有效带宽（估算的逻辑字节数除以实测时间），与 H100 的 3.35 TB/s 对比。它需要动手计算前两个代码块中的定义（kernel、启动器、字节计数和 `roofline`，但不包括它们的检查，那些检查使用 CPU 张量）、一块 GPU，并要在运行之前设置 `TRITON_INTERPRET=0`。本页没有运行它；模块 9 讲解 `triton.testing.do_bench`，以及为 kernel 计时时可能出什么错。
 
 ```python norun
 # Run with TRITON_INTERPRET=0 on a machine with a GPU, after the definitions of the compute block's first two blocks.
@@ -599,12 +599,12 @@ for label, fn, nbytes in (("add, Triton, fp32", lambda: add(x, y), add_bytes(n, 
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系统，模块 4](../ai-systems/module_04_ZH.html#execution) 跟随一个 kernel 走过 GPU 的多处理器、线程束和各级内存，解释[合并访存](../ai-systems/module_04_ZH.html#coalescing)，并计算[占用率](../ai-systems/module_04_ZH.html#occupancy)；[它的模块 5](../ai-systems/module_05_ZH.html#fusion) 统计融合节省了什么，并[对矩阵乘积分块](../ai-systems/module_05_ZH.html#tiling)；[它的模块 6](../ai-systems/module_06_ZH.html#timers) 诚实地为 GPU 代码计时。[预训练实战，模块 3](../pretrain/module_03_ZH.html#kernels) 在训练步中打开 `torch.compile` 和融合 kernel。[基础模型与预训练，模块 17](../llm/module_17_ZH.html#mlp-attention) 介绍 SwiGLU 和 Llama 3 的各个宽度。[AI 与大语言模型的数学基础，模块 19](../ai-maths/module_19_ZH.html#formats) 讲解容差背后的数值格式，[它的模块 20](../ai-maths/module_20_ZH.html#roofline) 讲解屋顶线模型。在本系列中，模块 2 编写归约，那里被屏蔽的通道需要 `other=`；模块 3 详细阅读编译器的各个阶段和布局；模块 4 编写矩阵乘积，它的输出可以免费附带一个逐元素步骤；模块 9 在 GPU 上测量 kernel；模块 11 回到解释器的 bf16 缺陷。
+[AI 系统，模块 4](../ai-systems/module_04_ZH.html#execution) 跟随一个 kernel 走过 GPU 的多处理器、线程束和各级内存，解释[合并访存](../ai-systems/module_04_ZH.html#coalescing)，并计算[占用率](../ai-systems/module_04_ZH.html#occupancy)；[它的模块 5](../ai-systems/module_05_ZH.html#fusion) 统计融合节省了什么，并[对矩阵乘积分块](../ai-systems/module_05_ZH.html#tiling)；[它的模块 6](../ai-systems/module_06_ZH.html#timers) 介绍 GPU 代码的计时方法。[预训练实战，模块 3](../pretrain/module_03_ZH.html#kernels) 在训练步中打开 `torch.compile` 和融合 kernel。[基础模型与预训练，模块 17](../llm/module_17_ZH.html#mlp-attention) 介绍 SwiGLU 和 Llama 3 的各个宽度。[AI 与大语言模型的数学基础，模块 19](../ai-maths/module_19_ZH.html#formats) 讲解容差背后的数值格式，[它的模块 20](../ai-maths/module_20_ZH.html#roofline) 讲解屋顶线模型。在本系列中，模块 2 编写归约，那里被屏蔽的通道需要 `other=`；模块 3 详细阅读编译器的各个阶段和布局；模块 4 编写矩阵乘积，可以在输出阶段融合逐元素运算；模块 9 在 GPU 上测量 kernel；模块 11 回到解释器的 bf16 缺陷。
 
 ## 练习 {#exercises}
 
 :::: exercise 覆盖一百万个元素 {#ex-1-1} ★
-一个含 $n=1{,}000{,}000$ 个元素的 fp32 向量以 BLOCK 1,024 经过 `add`。(a) 运行多少个程序？多少个通道被屏蔽？最后一个程序有多少个活跃通道？(b) 启动器选用的版本用 16 字节的向量加载，还是用单个的 32 位加载？(c) 这次启动搬运多少字节？它在 H100 上的屋顶线时间是多少？(d) 对 $n=1{,}000{,}001$ 再回答 (a) 和 (b)。
+假设各指针按 16 字节对齐，编译设置与本课相同。一个含 $n=1{,}000{,}000$ 个元素的 fp32 向量以 BLOCK 1,024 经过 `add`。(a) 运行多少个程序？多少个通道被屏蔽？最后一个程序有多少个活跃通道？(b) 启动器选用的版本用 16 字节的向量加载，还是用单个的 32 位加载？(c) 这次启动搬运多少字节？它在 H100 上的屋顶线时间是多少？(d) 对 $n=1{,}000{,}001$ 再回答 (a) 和 (b)。
 ::: solution
 (a) $\lceil1{,}000{,}000/1{,}024\rceil=977$ 个程序、$977\times1{,}024=1{,}000{,}448$ 个通道，所以 448 个被屏蔽，全都在最后一个程序中，它有 $1{,}000{,}000-976\times1{,}024=576$ 个活跃通道。
 
@@ -630,15 +630,15 @@ holds((10**6 + 1) % 16 != 0)
 ::::
 
 :::: exercise 放过缺失掩码的测试 {#ex-1-2} ★★
-一位同事为了省掉比较，从 `add_kernel` 中删去了掩码。同事的测试，即在解释器中对 $n=98{,}432$ 个 fp32 元素检查 `torch.equal(add(x, y), x + y)`，通过了。(a) 这次启动在每个输入的末尾之后读取多少个元素？在 `out` 的末尾之后写入多少字节？(b) 测试为什么通过？在 GPU 上，这些字节会落在哪里？(c) 对哪些长度，不带掩码的 kernel 永远不会碰到末尾之后的内存？为什么只允许这些长度是个糟糕的修补？(d) 什么样的测试会失败？在这个长度下，掩码付出了什么代价？
+一位同事为了省掉比较，从 `add_kernel` 中删去了掩码。像动手计算中那样给输入和输出都分配填充区，视图逻辑上包含 $n=98{,}432$ 个 fp32 元素，BLOCK 为 1,024。在解释器中用 `torch.equal(out, x + y)` 检查前 `n` 个和，结果通过。(a) 这次启动在每个输入的末尾之后读取多少个元素？在 `out` 的末尾之后写入多少字节？(b) 测试为什么通过？若在 GPU 上没有显式分配填充区，可能发生什么？(c) 对哪些长度，不带掩码的 kernel 永远不会碰到末尾之后的内存？为什么只允许这些长度是个糟糕的修补？(d) 什么样的测试会失败？在这个长度下，掩码付出了什么代价？
 ::: solution
 (a) 97 个程序覆盖 99,328 个偏移，所以这次启动在 $x$ 和 $y$ 的末尾之后各读取 $99{,}328-98{,}432=896$ 个元素，各 3,584 字节，并在 `out` 的末尾之后写入 3,584 字节。
 
-(b) 前 $n$ 个和只取决于前 $n$ 个输入，所以它们是对的；解释器不检查边界，测试也从不看 `out` 末尾之后的内容。在 GPU 上，`out` 占 $98{,}432\times4=393{,}728$ 字节，恰好是 512 的 769 倍，所以分配器不加填充：全部 3,584 字节都落在分配器的 2 MiB 块中紧随其后的东西上：空闲空间，或另一个张量。
+(b) 前 $n$ 个和只依赖有效输入，比较时也没有检查填充区。`out` 占 $98{,}432\times4=393{,}728$ 字节，恰好是 512 的 769 倍。即使按 512 的倍数向上取整，也不会多出空间。若没有显式分配填充区，额外写入的 3,584 字节可能破坏无关数据或触发非法访问。
 
-(c) BLOCK 的倍数，例如 $96\times1{,}024=98{,}304$。但那样的话，只有每个调用者都记得这条规则，kernel 才正确；改变 BLOCK 的调用者（自动调优就会这样做）会悄无声息地打破它。如果确实需要这条规则，启动器必须用断言来强制执行。
+(c) BLOCK 的倍数，例如 $96\times1{,}024=98{,}304$。但那样的话，只有每个调用者都记得这条规则，kernel 才正确；自动调优时改变 BLOCK 可能在不知不觉中破坏这个条件。应保留掩码，或在每次启动候选配置前显式检查整除条件。
 
-(d) 动手计算中的测试：输入后面跟着 NaN，输出后面跟着金丝雀值，并检查没有哪个金丝雀值被改变；不带掩码的 kernel 覆盖了其中 896 个。掩码几乎是免费的：在这个长度下，启动器标记 $n$，无论有没有掩码，编译出的代码都用同样的向量指令加载，掩码只给每个处理 8 个元素的线程增加 2 次比较。
+(d) 动手计算中的测试：输入后面跟着 NaN，输出后面跟着金丝雀值，并检查没有哪个金丝雀值被改变；不带掩码的 kernel 覆盖了其中 896 个。可以统计额外的 PTX 指令。在这个长度下，启动器标记 $n$，无论有没有掩码，编译出的代码都用同样的向量指令加载，掩码只给每个处理 8 个元素的线程增加 2 次比较。
 ```check
 same(97*1024, 99328)
 same(99328 - 98432, 896)
@@ -653,13 +653,13 @@ same(Rational(1024, 128), 8)
 ::::
 
 :::: exercise 融合的 SwiGLU 值得写吗？ {#ex-1-3} ★★★
-Liger Kernel 的作者在一块 A100 80 GB 上测得，他们的融合 SwiGLU 速度与 Hugging Face 的实现持平，而在序列长度 16,384 时峰值内存约为后者的 1/1.6，因为反向传播重新计算 SiLU，而不是保存它（Hsu 等，2024）。他们的基准测试脚本为整个 MLP 计时，矩阵乘积也包括在内。用屋顶线模型检验这一点：H100 上，bf16，4,096 个词元，Llama 3 8B 的 MLP（宽 4,096，隐藏宽度 14,336）。(a) MLP 的三个矩阵乘积的浮点运算次数（FLOPs）和屋顶线时间各是多少？它们受限于计算吗？(b) 激活写成 `F.silu(a) * b` 和写成融合 kernel 时，屋顶线时间各是多少？融合节省了 MLP 屋顶线时间的多大比例？(c) 假设改为由一个矩阵乘积同时计算 $a$ 和 $b$（把 $W_1$ 和 $W_3$ 堆叠起来），并在写出结果之前对它们施加 $\mathrm{silu}(a)\cdot b$。这能节省什么？
+[Liger Kernel 的作者](https://arxiv.org/pdf/2410.10989#page=9)在一块 A100 80 GB 上测得，他们的融合 SwiGLU 速度与 Hugging Face 的实现持平，而在序列长度 16,384 时峰值内存约为后者的 1/1.6，因为反向传播重新计算 SiLU，而不是保存它（Hsu 等，2024）。他们的基准测试脚本为整个 MLP 计时，矩阵乘积也包括在内。用屋顶线模型估算影响的量级：H100 上，bf16，4,096 个词元，Llama 3 8B 的 MLP（宽 4,096，隐藏宽度 14,336）。(a) MLP 的三个矩阵乘积的浮点运算次数（FLOPs）和屋顶线时间各是多少？它们受限于计算吗？(b) 激活写成 `F.silu(a) * b` 和写成融合 kernel 时，屋顶线时间各是多少？融合节省了 MLP 屋顶线时间的多大比例？(c) 假设改为由一个矩阵乘积同时计算 $a$ 和 $b$（把 $W_1$ 和 $W_3$ 堆叠起来），并在写出结果之前对它们施加 $\mathrm{silu}(a)\cdot b$。这能节省什么？
 ::: solution
-(a) 每个乘积需要 $2\times4{,}096\times4{,}096\times14{,}336$ 次浮点运算，三个合计 $1{,}443{,}109{,}011{,}456\approx1.44\times10^{12}$ 次，在 989 TFLOP/s 下需 1.459 ms。它们至少要搬运的字节：读取 $x$ 以及堆叠的 $W_1$ 和 $W_3$，写出 $a$ 和 $b$；再读取激活的输出和 $W_2$，写出结果；共 771,751,936 字节，在 3.35 TB/s 下需 0.230 ms。所以它们受限于计算，相差约 6 倍。
+(a) 每个乘积需要 $2\times4{,}096\times4{,}096\times14{,}336$ 次浮点运算，三个合计 $1{,}443{,}109{,}011{,}456\approx1.44\times10^{12}$ 次，在 989 TFLOP/s 下需 1.459 ms。共享输入只读一次时，读取 $x$ 以及堆叠的 $W_1$ 和 $W_3$，写出 $a$ 和 $b$；再读取激活的输出和 $W_2$，写出结果；共 771,751,936 字节，在 3.35 TB/s 下需 0.230 ms。若将输入读两次，会多搬运 33,554,432 字节。两种情况下模型都预测计算是瓶颈，两项时间相差约 6 倍。
 
-(b) `F.silu(a) * b` 搬运 $5n$ 个元素，需 175.3 µs；融合 kernel 搬运 $3n$ 个，需 105.2 µs。用 `F.silu` 时，MLP 至少需要 1,634.4 µs，融合节省其中的 70.1 µs，即 4.3%。这么小的收益很容易淹没在达不到屋顶线的 kernel 和基准测试的噪声中，这与 Liger 测得的速度持平相符。Liger 的收益在内存。
+(b) `F.silu(a) * b` 搬运 $5n$ 个元素，需 175.3 µs；融合 kernel 搬运 $3n$ 个，需 105.2 µs。用 `F.silu` 时，MLP 的屋顶线估计为 1,634.4 µs，融合节省其中的 70.1 µs，即 4.3%。这个估计说明了为何加速激活运算对端到端时间的影响可能很小。用 H100 的峰值无法预测那组 A100 实测结果。
 
-(c) 激活 kernel 消失了。乘积写出 $n$ 个元素而不是 $2n$ 个，也没有谁再读回 $a$ 和 $b$；它为每个元素增加的几次浮点运算，与乘积的 1.44 万亿次相比微不足道。因为乘积受限于计算，少写字节不改变它的屋顶线时间，而激活的整整 175.3 µs 都省掉了：占 MLP 屋顶线时间的 10.7%，是单独的融合 kernel 所节省的 2.5 倍。训练时，反向传播还需要 $a$ 和 $b$，所以这样的乘积仍要写出它们（或者由反向传播重新计算它们）；激活的 kernel 和它的 175.3 µs 照样省掉。逐元素步骤的最佳位置，往往是在产生其输入的那个 kernel 内部，自己写的矩阵乘积就能做到这一点（模块 4）。
+(c) 激活 kernel 消失了。乘积写出 $n$ 个元素而不是 $2n$ 个，也没有谁再读回 $a$ 和 $b$；它为每个元素增加的几次浮点运算，与乘积的 1.44 万亿次相比微不足道。因为乘积受限于计算，少写字节不改变它的屋顶线时间，而激活的整整 175.3 µs 都省掉了：占 MLP 屋顶线时间的 10.7%，是单独的融合 kernel 所节省的 2.5 倍。训练时，反向传播还需要 $a$ 和 $b$，所以这样的乘积仍要写出它们（或者由反向传播重新计算它们）；额外工作和寄存器压力可能改变矩阵乘法的速度。上述节省的前提是同一个程序能拿到两部分结果，融合后也能保持原有吞吐量（模块 4）。
 ```check
 nn_ = 4096*14336
 f_ = 3*2*4096*4096*14336
@@ -694,11 +694,11 @@ rounds((5*nn_*2/bw_)/(2*nn_*2/bw_), "2.5")
 - [ ] 没有：网格向下取整为四个程序
 > $\lceil4{,}097/1{,}024\rceil=5$ 个程序；只有最后一个越过末尾。
 
-? 一个 kernel 在 Triton 的解释器中通过了所有测试。它还可能有哪种缺陷？
-- [ ] fp32 输入的和算错
+? 已为缓冲区分配填充区，输入均为有限数。要求的每个和都正确，所有输出元素都已写入。这项比较可能漏掉哪种缺陷？
+- [ ] 需要计算的 fp32 和当中有一个算错了
 - [x] 缺失的掩码，导致读写越过张量末尾
-- [ ] 网格中的程序太少
-> 解释器不检查边界。要用末尾之后放有毒值的内存来测试掩码；网格太小会让一些输出没有写出，普通的比较就能抓到。
+- [ ] 网格太小，所需的最后一个元素没有写入
+> 写入可能改变逻辑视图以外的哨兵值，同时所有需要的和都正确。因此还要检查填充区。
 
 ? 为 H100 编译时，`add_kernel` 在 $n=98{,}432$ 时用 16 字节的 `ld.global.v4` 指令加载，在 $n=4{,}097$ 时却用单个的 32 位加载。为什么？
 - [ ] 4,097 个元素填不满整数个线程束

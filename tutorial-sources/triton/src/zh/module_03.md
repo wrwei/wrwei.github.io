@@ -6,15 +6,15 @@ needs: 本系列模块 1 和 2；AI 系统，模块 4
 lead: 跟随一个 kernel，从 Python 出发，经过 Triton 的各级中间语言，直到 PTX 和机器码；读懂每个阶段做出的决定，并把编译器报告的寄存器和共享内存换算成 A100 和 H100 上的占用率。
 goals:
   - 跟随一个 kernel 经过 Triton IR、Triton GPU IR、LLVM IR、PTX 和 cubin；读懂布局，说出哪个线程持有哪个元素，以及一次加载为什么变成了一条 16 字节的指令或四条 4 字节的指令
-  - 从编译后的代码中读出寄存器、溢出和共享内存，并按 NVIDIA `cuda_occupancy.h` 的规则换算成每个 SM 的程序数；对含 50,304 项的词表做的单块 softmax 在每一种 `num_warps` 下都会溢出，在 A100 上取 16 个线程束时每个线程溢出 312 字节，因为单是它的一行就会填满一个 SM 的 65,536 个寄存器
+  - 按 NVIDIA 的 `cuda_occupancy.h` 估算每个 SM 能驻留的程序数，解释 `num_warps` 对寄存器溢出的影响。在 A100 上用 16 个线程束对 50,304 项做单块 softmax，每个线程的栈占 312 字节。光是填充后的一行就足以占满一个 SM 的 65,536 个寄存器
   - 为 A100、H100、B200 和 MI300 编译同一个 kernel，说出哪些东西变了（从汇编器到归约指令，再到线程束的宽度），哪些保持不变
 ---
 
-模块 1 和 2 在 Triton 的解释器（interpreter）中运行 kernel。解释器显示 kernel 算出什么，却完全不显示 GPU 会怎样运行它：它忽略 `num_warps`，没有寄存器，把一个块当作一个 NumPy 数组来处理。这些选择属于编译器，它们决定一个 kernel 能有多快。本课读懂这些选择。在去往 NVIDIA GPU 的路上，一个 Triton kernel 要经过五个阶段：Triton IR、Triton GPU IR、LLVM IR、PTX 和 cubin，即 GPU 的机器码。每个阶段都可以打印出来，每个阶段都回答一个问题：哪个线程持有哪个元素，一次加载搬运 4 字节还是 16 字节，一个掩码（mask）有什么代价，一个程序（program）需要多少寄存器（register）和多少共享内存（shared memory），从而一个流式多处理器（SM）同时能容纳多少个程序。这些都不需要 GPU。本系列的 `compile_for` 在一个单独的 Python 进程中为 A100、H100、B200 或 MI300 构建 kernel，带上 Triton 的启动器（launcher）在那块 GPU 上会添加的提示（hint），并返回每个阶段。本页检验的运行把模块 1、2 和 4 的加法、softmax 和矩阵乘法 kernel 编译十一次，读出指令数、寄存器、溢出和共享内存，再按 NVIDIA 自己的规则换算成占用率。
+模块 1 和 2 在 Triton 的解释器（interpreter）中运行 kernel。我们可以用它测试选定的输入。解释器在 NumPy 数组上运算，即使设置了 `num_warps`，也不会模拟寄存器分配或线程束调度。本课分析编译器如何做出这些选择，以及它们可能怎样影响性能。在去往 NVIDIA GPU 的路上，一个 Triton kernel 要经过五个阶段：Triton IR、Triton GPU IR、LLVM IR、PTX 和 cubin，即 GPU 的机器码。每个阶段都可以打印出来，每个阶段都回答一个问题：哪个线程持有哪个元素，一次加载搬运 4 字节还是 16 字节，一个掩码（mask）有什么代价，一个程序（program）需要多少寄存器（register）和多少共享内存（shared memory），从而一个流式多处理器（SM）同时能容纳多少个程序。这些都不需要 GPU。本系列的 `compile_for` 在一个单独的 Python 进程中为 A100、H100、B200 或 MI300 构建 kernel，显式指定指针对齐和参数取值方面的假设，并返回每个阶段。本页检验的运行把模块 1、2 和 4 的加法、softmax 和矩阵乘法 kernel 编译十一次，读出指令数、寄存器、溢出和共享内存，再据此估算理论占用率。
 
 ## 从 Python 到 PTX {#stages}
 
-在 GPU 上调用 `add_kernel[grid](x, y, out, n, BLOCK=1024)` 时，首先要对参数分类，如模块 1 所述：Triton 的启动器（v3.9.0 中的 `python/src/specialize.cc`）把按 16 字节对齐的指针和是 16 的倍数的整数标记为可被 16 整除，并把等于 1 的整数变成常量。这些标记是缓存键的一部分，所以分别用 `n = 4096` 和 `n = 1000` 调用同一个 kernel，会编译两次，得到不同的代码；下一节说明原因。编译器随后运行五个阶段，每个阶段都由前一个阶段生成（NVIDIA 后端中的 `add_stages`）：`ttir`、`ttgir`、`llir`、`ptx` 和 `cubin`；对 AMD 的 MI300，最后两个阶段是 `amdgcn` 和 `hsaco`。编译好的 kernel 把每个阶段都保存在它的 `asm` 字典中，`compile_for` 返回的就是这个字典。动手计算的第 2 部分打印模块 1 的加法 kernel 每个阶段的片段，该 kernel 以 fp32 为 H100 编译，BLOCK = 1,024，4 个线程束（warp）；下面的片段就是它的输出，去掉了 MLIR 的位置注释。
+在 GPU 上调用 `add_kernel[grid](x, y, out, n, BLOCK=1024)` 时，首先要对参数分类，如模块 1 所述：Triton 的启动器（v3.9.0 中的 [`python/src/specialize.cc`](https://github.com/triton-lang/triton/blob/v3.9.0/python/src/specialize.cc)）把按 16 字节对齐的指针和是 16 的倍数的整数标记为可被 16 整除，并把等于 1 的整数变成常量。这些标记是缓存键的一部分，所以分别用 `n = 4096` 和 `n = 1000` 调用同一个 kernel，会编译两次，得到不同的代码；下一节说明原因。编译器随后运行五个阶段，每个阶段都由前一个阶段生成（NVIDIA 后端中的 [`add_stages`](https://github.com/triton-lang/triton/blob/v3.9.0/third_party/nvidia/backend/compiler.py)）：`ttir`、`ttgir`、`llir`、`ptx` 和 `cubin`；对 AMD 的 MI300，最后两个阶段是 `amdgcn` 和 `hsaco`。编译好的 kernel 把每个阶段都保存在它的 `asm` 字典中，`compile_for` 返回的就是这个字典。动手计算的第 2 部分打印模块 1 的加法 kernel 每个阶段的片段，该 kernel 以 fp32 为 H100 编译，BLOCK = 1,024，4 个线程束（warp）；下面的片段就是它的输出，去掉了 MLIR 的位置注释。
 
 **Triton IR**（TTIR）把 kernel 的 Python 函数体表示为对整个块的运算，用 MLIR 写成；MLIR 是 Triton 所基于的编译器框架：
 
@@ -33,7 +33,7 @@ goals:
 %9 = tt.load %8, %6 : tensor<1024x!tt.ptr<f32>, #blocked>
 ```
 
-从里往外读。每个线程持有 4 个连续的元素；一个线程束的 32 个线程持有 32 组连续的 4 个元素；一个程序的 4 个线程束依次排列（Triton 把一个程序的线程块称为 CTA）；`order = [0]` 让第 0 轴（这里唯一的轴）变化最快。这个模式铺一遍覆盖 512 个元素，更大的张量就重复这个模式，所以 1,024 的块被覆盖两遍，每个线程持有 8 个元素，每一半中 4 个。合并访存 pass（`CoalesceUtils.cpp`）选了 4：在指针已知的对齐和连续性允许的范围内，取一次 128 位访问所能容纳的连续元素数，但不超过块分给每个线程的元素数 BLOCK/(32 · `num_warps`)。于是相邻的线程访问内存中相邻的 16 字节片段，这正是 [AI 系统，模块 4](../ai-systems/module_04_ZH.html#coalescing) 中的合并访存模式。
+从里往外读。每个线程持有 4 个连续的元素；一个线程束的 32 个线程持有 32 组连续的 4 个元素；一个程序的 4 个线程束依次排列（Triton 把一个程序的线程块称为 CTA）；`order = [0]` 让第 0 轴（这里唯一的轴）变化最快。这个模式铺一遍覆盖 512 个元素，更大的张量就重复这个模式，所以 铺两遍才能覆盖 1,024 个元素，每个线程持有 8 个元素，每一半中 4 个。合并访存 pass（`CoalesceUtils.cpp`）选了 4：在指针已知的对齐和连续性允许的范围内，取一次 128 位访问所能容纳的连续元素数，但不超过块分给每个线程的元素数 BLOCK/(32 · `num_warps`)。于是相邻的线程访问内存中相邻的 16 字节片段，这正是 [AI 系统，模块 4](../ai-systems/module_04_ZH.html#coalescing) 中的合并访存模式。
 
 矩阵乘积还需要另外两种布局。模块 4 的矩阵乘法以 64 × 64 的 C 分块（tile）、BK = 32、4 个线程束和 3 级流水线为 A100 编译，具有下面这些布局（第 8 部分）：
 
@@ -74,9 +74,9 @@ setp.lt.s32 %p2, %r32, %r27;
 @%p2 ld.global.v4.b32 { %r5, %r6, %r7, %r8 }, [ %rd2 + 0 ];
 ```
 
-`setp.lt.s32` 把一组的第一个索引与 `n` 比较并设置一个谓词，`@%p1` 让加载只在谓词为真时执行。这就是**谓词执行**（predication）：掩码变成单条指令上的条件，而不是分支。`ld.global.v4.b32` 是一次**向量加载**（vector load），一条指令搬运四个 32 位字，即 16 字节；布局分给该线程的每组 4 个元素各用一条。在 SASS 中，每条都是一条 `LDG.E.128`，即 128 位的加载，受 ptxas 自己算出的谓词控制（`@!P0` 在 P0 为假时执行）。只有四个通道对掩码的取值一致，一个谓词才能管住它们。Triton 的轴分析跟踪张量中有多少相邻元素相等，即它们的**恒定性**（constancy）；加载在降级（lowering）时，把向量宽度限制在掩码的恒定性之内（`LoadStoreOpToLLVM.cpp`）。`n` 是 16 的倍数时，`offs < n` 在每段从 16 的倍数开始的 16 个相邻元素上都是常量；对 `n` 一无所知时，分析只能保证长度为 1 的段。所以没有标记时（第 3 部分），布局不变，仍是 `sizePerThread = [4]`，但每个向量都拆成单个的 32 位访问：每个线程 16 次加载、8 次存储，受 8 个谓词而不是 2 个控制。布局说明一个线程持有哪些元素；掩码的恒定性说明它一条指令能搬运多少个。
+`setp.lt.s32` 把一组的第一个索引与 `n` 比较并设置一个谓词，`@%p1` 让加载只在谓词为真时执行。这就是**谓词执行**（predication）：掩码变成单条指令上的条件，而不是分支。`ld.global.v4.b32` 是一次**向量加载**（vector load），一条指令搬运四个 32 位字，即 16 字节；布局分给该线程的每组 4 个元素各用一条。在 SASS 中，每条都是一条 `LDG.E.128`，即 128 位的加载，受 ptxas 自己算出的谓词控制（`@!P0` 在 P0 为假时执行）。线程要用同一个谓词控制四个元素，这四个元素的掩码值必须一致。Triton 的轴分析跟踪张量中有多少相邻元素相等，即它们的**恒定性**（constancy）；在把加载转换为低层指令（lowering）时，把向量宽度限制在掩码的恒定性之内（`LoadStoreOpToLLVM.cpp`）。`n` 是 16 的倍数时，`offs < n` 在每段从 16 的倍数开始的 16 个相邻元素上都是常量；对 `n` 一无所知时，分析只能保证长度为 1 的段。所以没有标记时（第 3 部分），布局不变，仍是 `sizePerThread = [4]`，但每个向量都拆成单个的 32 位访问：每个线程 16 次加载、8 次存储，受 8 个谓词而不是 2 个控制。布局说明一个线程持有哪些元素；掩码的恒定性说明它一条指令能搬运多少个。
 
-`num_warps` 决定一个程序的大小，即 32 · `num_warps` 个线程（`.reqntid`），从而决定每个线程分到的块的份额，BLOCK/(32 · `num_warps`) 个元素。模块 2 的 softmax 用 8 个线程束处理一行 4,096 个 fp32 值，每个线程分到 16 个：4 次向量加载和 16 次指数运算。模块 2 读过归约（reduction）变成了什么：每个线程先在寄存器中合并自己的值，一个线程束用 5 次蝶形 warp 洗牌（shuffle，`shfl.sync.bfly`）合并它的 32 个部分结果；有不止一个线程束时，每个线程束把结果写入共享内存，各线程束在屏障处等待，再用 $\log_2 w$ 次洗牌合并 $w$ 个结果。所以 `num_warps` 也决定了一次归约的洗牌次数 $5+\log_2 w$，以及它使用的共享内存，每个线程束 4 字节。第 5 部分对三种大小的 softmax 统计所有这些数；下面的例题按规则检验这些计数。
+在这些 NVIDIA 示例中，`num_warps` 决定一个程序的大小，即 32 · `num_warps` 个线程（`.reqntid`），从而决定每个线程分到的块的份额，BLOCK/(32 · `num_warps`) 个元素。模块 2 的 softmax 用 8 个线程束处理一行 4,096 个 fp32 值，每个线程分到 16 个：4 次向量加载和 16 次指数运算。模块 2 读过归约（reduction）变成了什么：每个线程先在寄存器中合并自己的值，一个线程束用 5 次蝶形 warp 洗牌（shuffle，`shfl.sync.bfly`）合并它的 32 个部分结果；有不止一个线程束时，每个线程束把结果写入共享内存，各线程束在屏障处等待，再用 $\log_2 w$ 次洗牌合并 $w$ 个结果。所以在 A100 的这个 fp32 softmax 中，`num_warps` 也决定了一次归约的洗牌次数 $5+\log_2 w$，以及它使用的共享内存，每个线程束 4 字节。第 5 部分对三种大小的 softmax 统计所有这些数；下面的例题按规则检验这些计数。
 
 ::: example 每个线程的加载、指数运算和洗牌
 每个线程持有 BLOCK/(32 · `num_warps`) 个值，一次 16 字节的加载搬运 4 个 fp32 值，在 $w>1$ 个线程束上的归约需要 $5+\log_2 w$ 次洗牌。对 A100 上的 softmax，BLOCK = 4,096、8 个线程束时，每个线程 $4{,}096/256=16$ 个值，4 次加载、16 次指数运算和 $2(5+3)=16$ 次洗牌。BLOCK = 65,536、16 个线程束时，每个线程 128 个值、32 次加载和 $2(5+4)=18$ 次洗牌；32 个线程束时，64 个值、16 次加载和 20 次洗牌。共享内存是每个线程束 4 字节：32、64 和 128 字节。这些就是第 5 部分表格的各行。对没有提示的加法 kernel，向量宽度降为 1，所以每个输入在每个线程上的 8 个值需要 8 次加载，x 和 y 共 16 次，而有提示时是 4 次；8 次存储需要 8 条指令。
@@ -98,24 +98,24 @@ same(Rational(16, 4), 4)
 ```
 :::
 
-cubin 是二进制文件；`cuobjdump -sass`（或 `nvdisasm`）打印它的 SASS，动手计算中的 `sass` 就是这样做的。这里编译出的代码是确定的：加法 kernel 编译两次，得到相同的 PTX 和相同的 cubin（第 4 部分）。尽管如此，本站的检验只比较指令数和资源数字，从不比较整个文件。打开行号信息时（这是 Triton 的默认设置），PTX 在一行 `.file` 中用绝对路径写出 kernel 的源文件，并用 `.loc` 行指向其中的位置，所以从另一个文件夹编译同一个 kernel，或从 `compile_for` 新建的临时文件夹编译，得到的文本就不同；`compile_for` 设置了 `TRITON_DISABLE_LINE_INFO=1`，它的 PTX 中没有这样的行。此外，文本还记录了无关紧要的选择，即寄存器编号和指令顺序，汇编器的另一个版本可能改变它们；而指令数或寄存器总数只有在代码改变时才会改变。
+cubin 是二进制文件；`cuobjdump -sass`（或 `nvdisasm`）打印它的 SASS，动手计算中的 `sass` 就是这样做的。第 4 部分比较两次编译加法 kernel 得到的 PTX 和 cubin 是否相同。即使两次完全一样，跨环境比较时也更值得看指令数和资源用量。打开行号信息时（这是 Triton 的默认设置），PTX 在一行 `.file` 中用绝对路径写出 kernel 的源文件，并用 `.loc` 行指向其中的位置，所以从另一个文件夹编译同一个 kernel，或从 `compile_for` 新建的临时文件夹编译，得到的文本就不同；`compile_for` 设置了 `TRITON_DISABLE_LINE_INFO=1`，它的 PTX 中没有这样的行。新版本的编译器可能改变 PTX 中的寄存器名或指令顺序，汇编器也可能生成不同的 SASS。连指令数都可能改变，所以要记下工具链版本。
 
-从一块 GPU 换到另一块，什么会变？第 7 部分为全部四种 GPU 编译 BLOCK = 4,096、8 个线程束的 softmax。从 A100 换成 H100，寄存器（32 个）、共享内存（32 字节）和第 7 部分统计的指令都不变；变的是汇编器，从 CUDA 12.9 的 `ptxas` 换成 CUDA 13.4 的 `ptxas-blackwell`，PTX 版本也随之从 8.8 变成 9.4。两个汇编器的选择不同：BLOCK = 65,536、16 个线程束时，H100 的 cubin 每个线程溢出 368 字节，而 A100 的溢出 312 字节。B200（`sm_100`）改变的是代码本身。正如模块 2 所发现的，Triton 3.9.0 只在计算能力 10 上用一条 `redux.sync` 指令在线程束内归约 fp32 最大值（NVIDIA 后端中的 `matchReduxKind`），所以求最大值不需要洗牌：剩下 8 条 `shfl.sync`，全部用于求和，另有 2 条 `redux.sync`。此外，有 23 条指令处理保存在 64 位寄存器中的成对 fp32 值（`mul.f32x2`、`sub.f32x2`、`add.f32x2`）。寄存器和共享内存不变，仍是 32 个寄存器和 32 字节。MI300（`gfx942`）改变的是形状。它的线程束（AMD 称为波前，wavefront）有 64 个线程，模块 1 在加法 kernel 上已经发现了这一点（Triton 的 AMD 后端对 gfx10 以下的架构设为 64），所以布局写成 `threadsPerWarp = [64]`，8 个线程束是 512 个线程，每个线程持有 8 个值：2 条 16 字节的 `buffer_load_dwordx4` 和 8 条 `v_exp_f32`。AMD 编译器报告 22 个向量寄存器（VGPR）和 32 字节共享内存（AMD 称为 LDS），它的各阶段以 `amdgcn` 汇编和 `hsaco` 二进制文件结束。变化最大的是矩阵乘积：模块 4 和 11 跟踪从 A100 上的 `mma.sync` 到 H100 上的 `wgmma`，再到 B200 自己的张量核心指令。
+从一块 GPU 换到另一块，什么会变？第 7 部分为全部四种 GPU 编译 BLOCK = 4,096、8 个线程束的 softmax。从 A100 换成 H100，寄存器（32 个）、共享内存（32 字节）和第 7 部分统计的指令都不变；变的是汇编器，从 CUDA 12.9 的 `ptxas` 换成 CUDA 13.4 的 `ptxas-blackwell`，PTX 版本也随之从 8.8 变成 9.4。两个汇编器的选择不同：BLOCK = 65,536、16 个线程束时，H100 的 cubin 报告每线程栈大小为 368 字节，A100 的则为 312 字节。B200（`sm_100`）改变的是代码本身。正如模块 2 所发现的，Triton 3.9.0 只在计算能力 10 上用一条 `redux.sync` 指令在线程束内归约 fp32 最大值（NVIDIA 后端中的 `matchReduxKind`），所以求最大值不需要洗牌：剩下 8 条 `shfl.sync`，全部用于求和，另有 2 条 `redux.sync`。此外，有 23 条指令处理保存在 64 位寄存器中的成对 fp32 值（`mul.f32x2`、`sub.f32x2`、`add.f32x2`）。寄存器和共享内存不变，仍是 32 个寄存器和 32 字节。MI300（`gfx942`）改变的是形状。它的线程束（AMD 称为波前，wavefront）有 64 个线程，模块 1 在加法 kernel 上已经发现了这一点（Triton 的 AMD 后端对 gfx10 以下的架构设为 64），所以布局写成 `threadsPerWarp = [64]`，8 个线程束是 512 个线程，每个线程持有 8 个值：2 条 16 字节的 `buffer_load_dwordx4` 和 8 条 `v_exp_f32`。AMD 编译器报告 22 个向量寄存器（VGPR）和 32 字节共享内存（AMD 称为 LDS），它的各阶段以 `amdgcn` 汇编和 `hsaco` 二进制文件结束。变化最大的是矩阵乘积：模块 4 和 11 跟踪从 A100 上的 `mma.sync` 到 H100 上的 `wgmma`，再到 B200 自己的张量核心指令。
 
 ## 寄存器、共享内存与占用率 {#occupancy}
 
-一个 SM 同时能容纳多少个程序，由三个数决定：每个线程的寄存器数、每个程序的共享内存和每个程序的线程束数。寄存器数来自 cubin：`cuobjdump -res-usage` 打印 `REG` 和 `STACK`，后者是每个线程在本地内存（local memory）中的栈的字节数；放不进寄存器的值，ptxas 就放在那里，这叫**溢出**（spill）。共享内存是 `metadata.shared`。线程束数是 `num_warps`。`compiled_facts` 读出这三个数。
+分析这些 kernel，先要读出每个线程的寄存器数、每个程序的共享内存和线程束数。[`cuobjdump -res-usage`](https://docs.nvidia.com/cuda/cuda-binary-utilities/index.html) 打印 `REG` 和 `STACK`。后者是一个线程在本地内存（local memory）中栈帧的字节数。寄存器放不下时，ptxas 可能把值暂存到本地内存，这叫**溢出**（spill）。栈帧还有其他用途，所以辅助函数里的 `spill_bytes` 只是线索。在这里，还要看 SASS 中是否有本地内存的存取指令。每个程序的共享内存用量见 `metadata.shared`，线程束数见 `num_warps`。`compiled_facts` 会读出这些数。
 
-模块 2 发现，它的单块 softmax 处理 124M 模型一行 50,304 个 logits 时会溢出；这里说明为什么它必然溢出。每个程序处理一行，需要 BLOCK = 65,536。从加载经过求最大值和求和直到存储，整行都要同时用到，所以程序的所有线程合起来要持有 65,536 个 fp32 值，能放进寄存器就放进寄存器。一个 SM 总共有 65,536 个寄存器。用 16 个线程束即 512 个线程时，每个线程持有 128 个值；ptxas 从 `.reqntid 512` 得知每个程序有 512 个线程，于是恰好给每个线程 128 个寄存器，这是 512 个线程还能放进一个 SM 的上限。其余的进入栈：每个线程 312 字节，由 80 条 `STL` 指令写入，再由 113 条 `LDL` 指令读回（对本地内存的存储和加载，地址相对于寄存器 R1 偏移，例如 `STL.64 [R1], R8`）。用 32 个线程束时，每个线程持有 64 个值，得到 64 个寄存器，溢出 136 字节。用 8 个线程束时，一个线程要持有 256 个值，超过一个线程可用的 255 个寄存器（`cuda_occupancy.h` 最多分配 256 个），再没有寄存器留给地址。无论 `num_warps` 取什么都躲不开：一个线程分到的行的份额是 $65{,}536/(32w)$ 个值，它分到的 SM 寄存器份额是 $65{,}536/(32w)$ 个寄存器，两者是同一个数。溢出不是错误。kernel 能编译、能运行，结果也正确：在第 1 部分中，没有寄存器的解释器在这个 BLOCK 下与 PyTorch 一致。但每个溢出的值都要付出一次写入内存和一次读回的代价，而用寄存器本来不花任何代价；Dao（2023）发现，块大小超过某个值之后，溢出会让 FlashAttention-2 明显变慢。模块 2 的循环版 kernel 每次只持有长行中的一个块，避开了这个问题。
+看模块 2 中处理 124M 模型一行 50,304 个 logits 的单块 softmax。填充到 BLOCK = 65,536 后，寄存器压力就很明显了。这种实现要把输入值保留到最大值归约结束，再把指数值保留到求和结束。用 16 个线程束时，`.reqntid 512` 表示有 512 个线程，每个负责 128 个 fp32 值。每个线程恰好分到 128 个寄存器，已经到了整个线程块能放进 SM 的上限。地址和临时变量放在哪儿？为 A100 编译时，每个线程的栈帧占 312 字节。SASS 中有 80 条 `STL` 和 113 条 `LDL` 指令，以 R1 为基址访问本地内存，例如 `STL.64 [R1], R8`。静态指令数不能直接当作访存字节数。用 32 个线程束时，每个线程负责 64 个值，分到 64 个寄存器，栈帧占 136 字节。用 8 个线程束时，光是 256 个值就已超过每个线程能用的 255 个寄存器（`cuda_occupancy.h` 将分配量向上取整到 256 个）。只调 `num_warps` 无法把填充后的一整行和其他状态都放进寄存器。每个线程分到的元素数和它所能分到的 SM 寄存器份额相同，都是 $65{,}536/(32w)$。换成模块 2 的小块循环等方法可以降低压力。寄存器溢出可能拖慢执行。第 1 部分只在解释器中检验运算，解释器既不模拟寄存器，也不模拟溢出的代价。
 
-**占用率**（occupancy）是一个 SM 上驻留的线程束数占它最多能容纳的线程束数的比例。[AI 系统，模块 4](../ai-systems/module_04_ZH.html#occupancy) 只根据寄存器计算它，并提到了两条更细的规则；这里给出全部规则。NVIDIA 自己的规则以头文件 `cuda_occupancy.h` 的形式随 Triton 发布，位于 wheel 包的 `backends/nvidia/include` 文件夹中；动手计算中的 `programs_per_sm` 依照该头文件中计算每个多处理器上活跃线程块数的函数，一个程序就是一个含 $w$ 个线程束的线程块：
+**占用率**（occupancy）是一个 SM 上驻留的线程束数占它最多能容纳的线程束数的比例。[AI 系统，模块 4](../ai-systems/module_04_ZH.html#occupancy) 只根据寄存器计算它，并提到了两条更细的规则；这里估算普通单线程块程序的理论上限，假设共享内存划分取最大值，且有足够多的独立任务。NVIDIA 自己的规则以头文件 `cuda_occupancy.h` 的形式随 Triton 发布，位于 wheel 包的 `backends/nvidia/include` 文件夹中；动手计算中的 `programs_per_sm` 依照该头文件中计算每个多处理器上活跃线程块数的函数，一个程序就是一个含 $w$ 个线程束的线程块：
 
 - **寄存器**以 256 个为单位分配给整个线程束，这是头文件中的分配粒度；所以线程各用 $r$ 个寄存器的线程束占 $256\lceil r/8\rceil$ 个。一个 SM 的 65,536 个寄存器分布在 4 个子分区中，每个 16,384 个，一个线程束的寄存器全部来自其中一个子分区。需要超过 65,536 个寄存器的程序无法运行。
-- **共享内存**：从 Ampere 起，除了程序申请的 $s$ 字节，驱动还为每个线程块预留 1,024 字节（头文件中写道：“Starting Ampere, CUDA driver reserves additional shared memory per block”），两者之和向上取整到 128 字节的倍数。在最大的共享内存划分（carveout）下，一个 SM 的 $S_{\rm SM}$ 在 A100 上为 164 KB，在 H100 上为 228 KB（见头文件中的划分表）；一个程序最多可用 166,912 或 232,448 字节（CUTLASS 的容量表：$(164-1)\times1{,}024$ 和 $(228-1)\times1{,}024$）。
-- **线程束**：每个 SM 最多 64 个，即 2,048 个线程。A100 上的这个数字来自 PyTorch 的 Inductor 中的一条注释，H100 上的来自 Siavashi 等（2026）对 H100 NVL 的报告，H100 NVL 和 H100 SXM 一样是 `sm_90`。从这里无法访问 NVIDIA 自己的表格。
+- **共享内存**：从 Ampere 起，除了程序申请的 $s$ 字节，驱动还为每个线程块预留 1,024 字节（头文件中写道：“Starting Ampere, CUDA driver reserves additional shared memory per block”），两者之和向上取整到 128 字节的倍数。在最大的共享内存划分（carveout）下，一个 SM 的 $S_{\rm SM}$ 在 A100 上为 164 KiB，在 H100 上为 228 KiB（见头文件中的划分表）；一个程序最多可用 166,912 或 232,448 字节（CUTLASS 的容量表：$(164-1)\times1{,}024$ 和 $(228-1)\times1{,}024$）。
+- **线程束**。A100 和 H100（H100 为 `sm_90`）每个 SM 最多容纳 64 个线程束，即 2,048 个线程。上述上限和共享内存容量见 NVIDIA 的 [Ampere](https://docs.nvidia.com/cuda/ampere-tuning-guide/index.html) 和 [Hopper](https://docs.nvidia.com/cuda/hopper-tuning-guide/index.html) 调优指南。
 - **线程块**：按头文件中的表格，两种 GPU 上每个 SM 都最多 32 个。
 
-寄存器允许的程序数为
+这里假设启动配置合法，且寄存器用量为正。寄存器允许的程序数为
 $$
 P_{\rm reg}=\left\lfloor\frac{4\,\lfloor 64/\lceil r/8\rceil\rfloor}{w}\right\rfloor
 $$
@@ -123,7 +123,7 @@ $$
 $$
 P_{\rm smem}=\left\lfloor\frac{S_{\rm SM}}{128\lceil(s+1{,}024)/128\rceil}\right\rfloor .
 $$
-SM 容纳 $P=\min(P_{\rm reg},P_{\rm smem},\lfloor64/w\rfloor,32)$ 个程序，占用率为 $Pw/64$。第 6 部分把这些规则用于编译好的 kernel。BLOCK = 4,096 的 softmax 在两种 GPU 上都能填满 SM：8 个程序，64 个线程束，100%。词表 softmax 每个 SM 只容纳一个程序，受寄存器限制：16 个线程束时，两种 GPU 上都是 25%，因为它们每个 SM 的寄存器数和线程束数相同（H100 更大的共享内存对一个只用 64 字节共享内存的 kernel 无关紧要）；32 个线程束时，A100 上是 50%。加法 kernel 用 16 个各含 4 个线程束的程序填满 H100 的一个 SM。
+按模型，一个 SM 最多容纳 $P=\min(P_{\rm reg},P_{\rm smem},\lfloor64/w\rfloor,32)$ 个程序，占用率为 $Pw/64$。第 6 部分把这些规则用于编译好的 kernel。BLOCK = 4,096 的 softmax 在两种 GPU 上理论上都能达到满占用率：8 个程序，64 个线程束，100%。词表 softmax 每个 SM 只容纳一个程序，受寄存器限制：16 个线程束时，两种 GPU 上都是 25%，因为它们每个 SM 的寄存器数和线程束数相同（H100 更大的共享内存对一个只用 64 字节共享内存的 kernel 无关紧要）；32 个线程束时，A100 上是 50%。加法 kernel 用 16 个各含 4 个线程束的程序填满 H100 的一个 SM。
 
 ::: example SM 上的词表 softmax
 16 个线程束时，一个程序有 $16\times32=512$ 个线程，每个线程 $65{,}536/512=128$ 个寄存器是它还能放进 SM 的上限，ptxas 给的正是这么多。于是一个线程束占 $32\times128=4{,}096$ 个寄存器，已经是 256 的倍数；一个子分区的 16,384 个寄存器能放 4 个这样的线程束，整个 SM 能放 16 个，即一个 16 个线程束的程序：占用率 25%。共享内存为 $64+1{,}024=1{,}088$ 字节，向上取整为 1,152，在 A100 上可以容纳 145 个程序。32 个线程束时，上限是 $65{,}536/1{,}024=64$ 个寄存器；每个线程束 2,048 个寄存器，一个子分区放 8 个，整个 SM 放 32 个，同样是一个程序，50%。8 个线程束时，一个线程的份额将是 $65{,}536/256=256$ 个值。BLOCK = 4,096、8 个线程束的 softmax 需要 32 个寄存器：每个线程束 1,024 个，一个子分区放 16 个，整个 SM 放 64 个，所以是 8 个程序，而线程束上限恰好也允许 $64/8=8$ 个：100%。
@@ -178,14 +178,14 @@ same(64*32, 2048)
 ```
 :::
 
-占用率不等于速度。更多驻留的线程束有助于靠切换线程束来隐藏内存延迟的 kernel，而只把它的行流式读一遍的 softmax 正是这样的 kernel。好的矩阵乘积有意以低占用率运行，把大的分块保存在寄存器和共享内存中（[AI 系统，模块 4](../ai-systems/module_04_ZH.html#occupancy)）；模块 4 计算更大的分块能换来什么，以及要付出多少寄存器。Triton 的教程 02 根据同样的数字，即 `kernel.n_regs` 和 `kernel.metadata.shared`，来确定它的持久化 softmax 的网格（grid）大小，用的是一条更简短的规则，练习 3.3 检验这条规则。
+占用率不等于速度。更多驻留的线程束有助于靠切换线程束来隐藏内存延迟的 kernel，而只把它的行流式读一遍的 softmax 正是这样的 kernel。高效的矩阵乘法 kernel 有时会主动降低占用率，把大的分块保存在寄存器和共享内存中（[AI 系统，模块 4](../ai-systems/module_04_ZH.html#occupancy)）；模块 4 计算更大的分块能换来什么，以及要付出多少寄存器。[Triton 的教程 02](https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html) 根据同样的数字，即 `kernel.n_regs` 和 `kernel.metadata.shared`，来确定它的持久化 softmax 的网格（grid）大小，用的是一条更简短的规则，练习 3.3 检验这条规则。
 
 ::: widget name=occupancy
 小部件打开时设为 A100 上每个线程 178 个寄存器、65,536 字节共享内存和 8 个线程束，接近模块 4 中 128 × 128 × 64 的矩阵乘法分块，后者编译后用 185 个寄存器：哪个限制起作用？输入第 6 部分中 BLOCK = 4,096 的 softmax（32 个寄存器、32 字节、8 个线程束），再多给它一个寄存器，看两个程序就此消失。输入 16 个线程束的词表 softmax（128 个寄存器、64 字节），在 A100 和 H100 之间切换：什么变了？B 部分把一个 kernel 的字节数和浮点运算次数（FLOPs）放到屋顶线模型（roofline）上。
 :::
 
 ::: compute 三个 kernel 的十一次编译
-这段代码从 `kernels.py` 复制了为本机没有的 GPU 编译的辅助函数（`TARGETS`、`compile_for`、`count_instructions`、`compiled_facts`，以及 `dot_type`），和三个 kernel 及其启动器：模块 1 的 `add_kernel`、模块 2 的 `softmax_kernel` 和模块 4 的 `matmul_kernel`。它新增了 `sass`（用 Triton wheel 包中的 `cuobjdump` 反汇编 cubin）、`count_sass`、`excerpt`（从一个阶段中挑出若干行），以及 `programs_per_sm`（`cuda_occupancy.h` 的占用率规则），A100 和 H100 的限制放在 `SM` 中。它 (1) 在解释器中运行这三个 kernel 并与 PyTorch 对照，加法 kernel 的输出缓冲区在 `n` 之后填满 −1，这样掩码本应阻止的写入就会显现出来；然后编译十一次，每次并行四个，并打印 (2) 为 H100 编译的加法 kernel 的各阶段，(3) 没有“`n` 是 16 的倍数”这一提示的同一个 kernel，(4) 两次相同编译的比较，(5) A100 上三种大小的 softmax 的指令数、寄存器、溢出和共享内存，(6) A100 和 H100 上每个 SM 的程序数，(7) 四种 GPU 上的 softmax，以及 (8) 矩阵乘法的布局。它不打印任何计时，单独运行约需 7 秒，在同样的四个核心上同时检验其他页面时最多约需 40 秒。
+这段代码从 `kernels.py` 复制了为手边未必有的 GPU 编译的辅助函数（`TARGETS`、`compile_for`、`count_instructions`、`compiled_facts`，以及 `dot_type`），和三个 kernel 及其启动器：模块 1 的 `add_kernel`、模块 2 的 `softmax_kernel` 和模块 4 的 `matmul_kernel`。它新增了 `sass`（用 Triton wheel 包中的 `cuobjdump` 反汇编 cubin）、`count_sass`、`excerpt`（从一个阶段中挑出若干行），以及 `programs_per_sm`（`cuda_occupancy.h` 的占用率规则），A100 和 H100 的限制放在 `SM` 中。它 (1) 在解释器中运行这三个 kernel 并与 PyTorch 对照，加法 kernel 的输出缓冲区在 `n` 之后填满 −1，若哨兵值改变，就能发现越界写入；然后编译十一次，每次并行四个，并打印 (2) 为 H100 编译的加法 kernel 的各阶段，(3) 没有“`n` 是 16 的倍数”这一提示的同一个 kernel，(4) 两次相同编译的比较，(5) A100 上三种大小的 softmax 的指令数、寄存器、溢出和共享内存，(6) A100 和 H100 上每个 SM 的程序数，(7) 四种 GPU 上的 softmax，以及 (8) 矩阵乘法的布局。softmax 参考值直接保留 `torch.softmax(x.double(), dim=-1)` 的 fp64 结果。处理长行时，在某些 CPU 上用 fp32 求和，参考值自身的误差就可能超出容差。我们用整个张量中的最大绝对误差除以参考值绝对值的最大值。这里没有测量 GPU 耗时。
 ```python
 import os
 
@@ -214,7 +214,7 @@ INTERPRET = triton.knobs.runtime.interpret   # read only: setting it would also 
 
 def dot_type(t):
     """The dtype tl.dot's operands are cast to: the tensor's own, except bfloat16 in the interpreter, where
-    Triton 3.9.0 multiplies bf16's raw 16-bit patterns as integers; its fp32 products are exact."""
+    the interpreter stores bf16 as raw bits; widen to fp32 before passing the operands to NumPy."""
     if t.dtype == torch.bfloat16 and INTERPRET:
         return tl.float32
     return {torch.float16: tl.float16, torch.bfloat16: tl.bfloat16, torch.float32: tl.float32,
@@ -255,8 +255,8 @@ def compile_for(kernel, target, signature, constexprs=None, num_warps=4, num_sta
     tl.constexpr arguments and any other argument to fix at compile time; helpers are the @triton.jit functions
     the kernel calls. Triton's launcher fixes an integer argument equal to 1 (a unit stride, say) at compile time
     and marks one that is a multiple of 16, which lets it vectorise: pass the first in constexprs and name the
-    second in `aligned` to get the code a GPU would run. Pointers are taken to be 16-byte aligned, as PyTorch's
-    tensors are. Returns .asm (each stage's text; the binary as bytes) and .metadata (shared memory, warps, ...).
+    second in `aligned` to model the same launch. Pointers are assumed 16-byte aligned. Check offset
+    views first. Returns .asm (each stage's text; the binary as bytes) and .metadata (shared memory, warps, ...).
 
     The compiler runs in a fresh Python process without TRITON_INTERPRET: Triton builds its own library functions
     (tl.sum, tl.max, tl.zeros) for the interpreter or for the compiler when it is imported, not both. That process
@@ -301,7 +301,7 @@ def count_instructions(code, mnemonic):
 
 def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async", "cp.async", "ldmatrix")):
     """Facts about compiled code that do not need a GPU to read: the stages, instruction counts, the shared
-    memory Triton allocates per program (metadata.shared), and registers and spilled bytes per thread,
+    memory Triton allocates per program (metadata.shared), and registers and stack or scratch bytes per thread,
     from cuobjdump -res-usage on the cubin (NVIDIA) or the assembler's notes in the AMDGCN text (AMD)."""
     m = compiled.metadata
     facts = {"target": compiled.target, "stages": list(compiled.asm), "num_warps": m.num_warps,
@@ -315,7 +315,7 @@ def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async
             f.flush()
             usage = subprocess.run([tool, "-res-usage", f.name], capture_output=True, text=True, check=True).stdout
         facts["registers"] = int(re.search(r"REG:(\d+)", usage).group(1))
-        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # spilled registers live on the stack
+        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # stack frame size, a spill indicator
     else:
         facts["registers"] = int(re.search(r"; NumVgprs: (\d+)", code).group(1))
         facts["spill_bytes"] = int(re.search(r"; ScratchSize: (\d+)", code).group(1))
@@ -428,7 +428,7 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K, stride_am, stride_ak, stride_bk,
                   BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, GROUP_M: tl.constexpr, DOT: tl.constexpr):
     # As tutorial 03-matrix-multiplication (without autotuning). C = A @ B, one BM x BN tile of C per program.
     # Grouped ordering: programs walk down GROUP_M rows of tiles before moving right, so tiles of A and B that
-    # neighbouring programs share are still in L2 when they are needed again.
+    # neighbouring programs share may still be in L2 when they are needed again.
     pid = tl.program_id(0)
     num_pid_m = tl.cdiv(M, BM)
     num_pid_n = tl.cdiv(N, BN)
@@ -462,7 +462,7 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K, stride_am, stride_ak, stride_bk,
 
 def matmul(a, b, BM=64, BN=64, BK=32, group_m=8):
     """A @ B in a's dtype, accumulated in fp32. In Triton 3.9.0 tl.dot needs BK of at least 16 for 16-bit
-    inputs and 8 for fp32 (min_dot_size); BM and BN have no minimum."""
+    inputs and 8 for fp32 (min_dot_size); the minimum for BM and BN is 1."""
     (M, K), (K2, N) = a.shape, b.shape
     assert K == K2 and a.dtype == b.dtype
     c = torch.empty(M, N, dtype=a.dtype, device=a.device)
@@ -488,7 +488,7 @@ for n in (1000, 4096):
     print(f"   add, n = {n:,}: exact {torch.equal(out[:n], x + y)}; nothing written past n {bool((out[n:] == -1).all())}")
 for rows, cols in ((37, 300), (3, 50304)):
     x = 4 * torch.randn(rows, cols)
-    ref = softmax_ref(x)
+    ref = torch.softmax(x.double(), dim=-1)
     err = ((softmax(x) - ref).abs().max() / ref.abs().max()).item()
     print(f"   softmax, {rows} rows of {cols:,} (BLOCK {triton.next_power_of_2(cols):,}): within 1e-5 of the largest value {err < 1e-5}")
 a, b = torch.randn(100, 80).half(), torch.randn(80, 70).half()
@@ -666,9 +666,9 @@ print(f"   in the PTX: {count_instructions(c.asm['ptx'], 'mma.sync')} mma.sync, 
 ```
 :::
 
-三个 kernel 在解释器中都与 PyTorch 一致，包括词表 softmax，而且加法 kernel 在 `n` 之后什么也没写：无论编译器之后把它变成什么，代码本身是正确的。编译得到的事实则说出了正确性说不出的东西。同一个加法 kernel，取决于启动器对 `n` 知道多少，用 4 条向量指令或 16 条标量指令加载；能把 4,096 长的一行放进寄存器的 softmax 用 8 个程序填满一个 SM，而 65,536 长的一行在每一种 `num_warps` 下都会溢出，一个 SM 只剩一个程序；B200 和 MI300 把同一份源代码编译成不同的指令，而 A100 和 H100 的代码只因汇编器不同而有差别。
+在这些解释器测试中，三个 kernel 的结果都在给定容差内与 PyTorch 一致，加法输出中从下标 `n` 起的哨兵值保持不变。这只检验了给定输入，尚未在 GPU 上运行编译后的代码。离线编译还说明了另一点。启动器对 `n` 的了解决定了加载用四条向量指令还是十六条标量指令。处理 4,096 个元素的 softmax 每个 SM 可以驻留 8 个程序。BLOCK = 65,536 时，测试的 16 和 32 线程束配置都出现了本地内存存取指令，每个 SM 只能驻留一个程序。B200 和 MI300 使用的指令不同，A100 和 H100 在 BLOCK = 4,096 时列出的指令计数则一致。
 
-在 GPU 上，同样的数字来自 Triton 在那里构建的 kernel。`warmup` 只编译不启动，教程 02 就是这样读取寄存器和共享内存的：
+要查看 GPU 上的编译结果，请新开一个进程，跳过 CPU 代码块开头启用解释器的设置，定义相同的 kernel。实际结果取决于编译器版本和启动参数。`warmup` 只编译不启动，教程 02 就是这样读取寄存器和共享内存的：
 
 ```python norun
 # On a machine with an NVIDIA GPU, TRITON_INTERPRET unset: the kernel Triton built and loaded for it
@@ -680,15 +680,15 @@ print(k.n_regs, k.n_spills, k.metadata.shared)  # registers; local memory per th
 print(k.asm["ttgir"][:300])                     # every stage is in k.asm, as in compile_for
 ```
 
-`n_spills` 是 CUDA 驱动报告的每个线程的本地内存除以 4（Triton 的 NVIDIA 驱动 `driver.c` 中的 `loadBinary`）。各个阶段也保存在磁盘上：
+`n_spills` 是 CUDA 驱动报告的每个线程的本地内存除以 4（Triton 的 NVIDIA 驱动 [`driver.c`](https://github.com/triton-lang/triton/blob/v3.9.0/third_party/nvidia/backend/driver.c) 中的 `loadBinary`）。它衡量的是空间，不能当作溢出次数。使用默认缓存时，从下列命令列出的文件中选一个 cubin，把 `CUBIN` 设为该文件的路径。最后一条命令假设已有本地训练脚本，并强制重新编译。
 
 ```bash norun
 # Triton's cache keeps every stage of every kernel it compiles; the wheel's NVIDIA tools read the cubins
 ls ~/.triton/cache/*/softmax_kernel.*            # .source .ttir .ttgir .llir .ptx .cubin .json
 BIN=$(python -c "import os, triton; print(os.path.join(os.path.dirname(triton.__file__), 'backends', 'nvidia', 'bin'))")
-$BIN/cuobjdump -res-usage softmax_kernel.cubin   # REG, STACK (spilled bytes), SHARED
-$BIN/cuobjdump -sass softmax_kernel.cubin        # SASS with encodings; $BIN/nvdisasm -c prints it without
-TRITON_KERNEL_DUMP=1 TRITON_DUMP_DIR=dump python train.py   # every stage and the SASS of each kernel, in dump/
+"$BIN/cuobjdump" -res-usage "$CUBIN"   # REG, STACK (stack frame bytes per thread), SHARED
+"$BIN/cuobjdump" -sass "$CUBIN"        # SASS with encodings
+TRITON_ALWAYS_COMPILE=1 TRITON_KERNEL_DUMP=1 TRITON_DUMP_DIR=dump python train.py
 ```
 
 ## 本站相关内容 {#elsewhere}
@@ -698,7 +698,7 @@ TRITON_KERNEL_DUMP=1 TRITON_DUMP_DIR=dump python train.py   # every stage and th
 ## 练习 {#exercises}
 
 :::: exercise 读布局 {#ex-3-1} ★
-以 fp16 输入编译时，模块 2 中 BLOCK = 4,096、8 个线程束的 softmax 用这个布局加载它的行：
+假设指针对齐，行长和行跨度都标记为 16 的倍数，以 fp16 输入编译时，模块 2 中 BLOCK = 4,096、8 个线程束的 softmax 用这个布局加载它的行：
 ```text
 #blocked = #ttg.blocked<{sizePerThread = [8], threadsPerWarp = [32], warpsPerCTA = [8], order = [0]}>
 ```
@@ -724,7 +724,7 @@ same([128 // 32, 128 // 16], [4, 8])
 :::: exercise 多一个寄存器 {#ex-3-2} ★★
 一个为 A100 编译的 kernel，每个程序 8 个线程束、20,000 字节共享内存。如果 ptxas 给它每个线程 32 个寄存器，一个 SM 能容纳多少个程序，占用率是多少，受什么限制？如果给 33 个呢？再对 H100 回答一遍。
 ::: solution
-用 32 个寄存器时，一个线程束占 $32\times32=1{,}024$ 个；一个子分区能放 16 个这样的线程束，整个 SM 能放 64 个，所以寄存器允许 8 个程序，线程束上限也允许 8 个。共享内存占 $20{,}000+1{,}024=21{,}024$ 字节，向上取整为 21,120，A100 的 167,936 字节能放 7 个。所以是 7 个程序、56 个线程束、87.5%，受共享内存限制。用 33 个寄存器时，一个线程束占 $32\times33=1{,}056$ 个，向上取整为 1,280；一个子分区放 12 个线程束，整个 SM 放 48 个：6 个程序、48 个线程束、75%，受寄存器限制。多一个寄存器，少一个程序。在 H100 上，233,472 字节能放 11 个程序，所以共享内存不再起限制作用：32 个寄存器时 8 个程序、100%，33 个时 6 个、75%，一个寄存器换掉两个程序。只要寄存器数刚好比 8 的倍数多 1，就会碰到这样的断崖；小部件展示了这两种情况。
+用 32 个寄存器时，一个线程束占 $32\times32=1{,}024$ 个；一个子分区能放 16 个这样的线程束，整个 SM 能放 64 个，所以寄存器允许 8 个程序，线程束上限也允许 8 个。共享内存占 $20{,}000+1{,}024=21{,}024$ 字节，向上取整为 21,120，A100 的 167,936 字节能放 7 个。所以是 7 个程序、56 个线程束、87.5%，受共享内存限制。用 33 个寄存器时，一个线程束占 $32\times33=1{,}056$ 个，向上取整为 1,280；一个子分区放 12 个线程束，整个 SM 放 48 个：6 个程序、48 个线程束、75%，受寄存器限制。多一个寄存器，少一个程序。在 H100 上，233,472 字节能放 11 个程序，所以共享内存不再起限制作用：32 个寄存器时 8 个程序、100%，33 个时 6 个、75%，一个寄存器换掉两个程序。每次刚超过 8 的倍数，寄存器分配量都会增加，但只有在各项上限的最小值随之减小时，占用率才会下降。两种 GPU 都可以在小部件里查看。
 ```check
 same(32*32, 1024)
 same(16384 // 1024, 16)
@@ -748,17 +748,17 @@ same(8 - 6, 2)
 ::::
 
 :::: exercise 教程 02 的简便算法 {#ex-3-3} ★★★
-Triton 的教程 02（v3.9.0 中的 `02-fused-softmax.py`）启动一个持久化 softmax：NUM_SM × occupancy 个程序，每个程序循环处理多行。在 NVIDIA GPU 上，它先计算 `occupancy = NUM_REGS // (n_regs * WARP_SIZE * num_warps)`，再取 `min(occupancy, SIZE_SMEM // size_smem)`，其中 `NUM_REGS` 是一个线程块可用的寄存器数 65,536，`SIZE_SMEM` 是每个线程块可以显式申请（opt-in）的共享内存，在 H100 上为 232,448 字节。对一块有 132 个 SM 的 H100，比较它算出的每个 SM 的程序数与按 `cuda_occupancy.h` 算出的程序数：(a) 动手计算中 BLOCK = 4,096、8 个线程束、32 个寄存器和 32 字节的 softmax；(b) 一个 4 个线程束、26 个寄存器和 16 字节的程序；(c) 8 个线程束、33 个寄存器和 20,000 字节；(d) 8 个线程束、32 个寄存器和 116,224 字节。两者不同时，简便算法漏掉了哪条规则？放不下的程序会怎样？
+Triton 的教程 02（v3.9.0 中的 [`02-fused-softmax.py`](https://github.com/triton-lang/triton/blob/v3.9.0/python/tutorials/02-fused-softmax.py)）启动一个持久化 softmax：最多 NUM_SM × occupancy 个程序，总数也不能超过行数，每个程序循环处理多行。在 NVIDIA GPU 上，它先计算 `occupancy = NUM_REGS // (n_regs * WARP_SIZE * num_warps)`，再取 `min(occupancy, SIZE_SMEM // size_smem)`，其中 `NUM_REGS` 是一个线程块可用的寄存器数 65,536，`SIZE_SMEM` 是每个线程块可以显式申请（opt-in）的共享内存，在 H100 上为 232,448 字节。假设行数足够多，对一块有 132 个 SM 的 H100，比较它算出的每个 SM 的程序数与按 `cuda_occupancy.h` 算出的程序数：(a) 动手计算中 BLOCK = 4,096、8 个线程束、32 个寄存器和 32 字节的 softmax；(b) 一个 4 个线程束、26 个寄存器和 16 字节的程序；(c) 8 个线程束、33 个寄存器和 20,000 字节；(d) 8 个线程束、32 个寄存器和 116,224 字节。两者不同时，简便算法漏掉了哪条规则？放不下的程序会怎样？
 ::: solution
-(a) $65{,}536/(32\cdot32\cdot8)=8$，$232{,}448/32$ 得 7,264，所以每个 SM 8 个；规则给出的也是 8，全部 1,056 个程序同时驻留。
+(a) $65{,}536/(32\cdot32\cdot8)=8$，$232{,}448/32$ 得 7,264，所以每个 SM 8 个；规则给出的也是 8，全部 1,056 个程序有可能同时驻留。
 
-(b) $65{,}536/(26\cdot32\cdot4)$ 向下取整为 19，共享内存允许 14,528 个：每个 SM 19 个，共 2,508 个程序。但 26 个寄存器按 32 个分配（一个线程束占 1,024 个），所以寄存器允许 16 个 4 线程束的程序，线程束上限也允许 $64/4=16$ 个：驻留 2,112 个。简便算法漏掉了每个 SM 64 个线程束的上限（19 个 4 线程束的程序共 76 个线程束，会超过它），也漏掉了分配粒度。
+(b) $65{,}536/(26\cdot32\cdot4)$ 向下取整为 19，共享内存允许 14,528 个：每个 SM 19 个，共 2,508 个程序。但 26 个寄存器按 32 个分配（一个线程束占 1,024 个），所以寄存器允许 16 个 4 线程束的程序，线程束上限也允许 $64/4=16$ 个：最多驻留 2,112 个。简便算法漏掉了每个 SM 64 个线程束的上限（19 个 4 线程束的程序共 76 个线程束，会超过它），也漏掉了分配粒度。
 
 (c) $65{,}536/(33\cdot32\cdot8)$ 向下取整为 7，共享内存允许 11 个：取 7。规则给出 6，正如练习 3.2 所得：又是分配粒度。
 
 (d) $65{,}536/(32\cdot32\cdot8)=8$，$232{,}448/116{,}224=2$：取 2。加上驱动预留的 1,024 字节，一个程序占 117,248 字节，H100 的 233,472 字节只放得下一个。简便算法漏掉了这部分预留。
 
-放不下的程序要等驻留的程序处理完它们所有的行，所以 kernel 最后会有第二个不完整的波，其间 GPU 的大部分处于空闲：(b) 中，在最初的 2,112 个之后还有 396 个程序；(c) 中，在 792 个之后还有 132 个。持久化网格的意义就在于让每个程序从头到尾都驻留，所以要像 `programs_per_sm` 那样按完整的规则确定它的大小。（教程中针对 AMD GPU 的分支确实按一个计算单元能容纳的线程束数设了上限。）
+多出的程序需要等空位。(b) 中网格比驻留容量多出 396 个程序（2,508 对 2,112），(c) 中多出 132 个（924 对 792），(d) 中则多出完整一轮的 132 个。一个驻留程序处理完自己负责的行就能腾出位置，各轮之间没有全网格屏障。若最后只剩少量任务，GPU 可能大部分闲置。若希望所有程序能在一轮内驻留，可用 `programs_per_sm` 这样的资源估算方法，再上机验证。（教程的 AMD 分支也考虑了计算单元的线程束数上限。）
 ```check
 same(65536 // (32*32*8), 8)
 same(232448 // 32, 7264)
@@ -791,19 +791,19 @@ same(924 - 792, 132)
 ```quiz
 ? `n` 被标记为 16 的倍数时，编译出的加法 kernel 每个线程用 4 条 `ld.global.v4.b32` 加载；没有标记时，用 16 条 `ld.global.b32`。为什么？
 - [ ] 没有标记时，布局分给每个线程的元素更少
-- [x] 一次 16 字节的加载要求一组中的全部 4 个通道对掩码的取值一致，只有当 `n` 是 16 的倍数时编译器才能证明这一点
+- [x] 一次 16 字节的加载要求同一组 4 个元素的掩码值一致。这里 `n` 的标记足以证明这一点。
 - [ ] 没有标记时，指针不再对齐
-> 两次编译的布局相同；限制向量宽度的是掩码的恒定性。
+> 两次编译的布局相同；限制向量宽度的是掩码的恒定性。对这里按组对齐的访问，已知长度是 4 的倍数就够了，启动器实际检验的是能否被 16 整除。
 
 ? 对 A100 上 BLOCK = 65,536、16 个线程束的 softmax，`cuobjdump -res-usage` 报告 `REG:128 STACK:312`。发生了什么？
 - [ ] kernel 编译失败，退而使用本地内存
 - [x] ptxas 把 512 个线程中的每一个都限制在 128 个寄存器（这是一个程序还能放进 SM 的上限），并把其余的值溢出到本地内存
 - [ ] kernel 每个线程使用 312 字节共享内存
-> $65{,}536/512=128$；一个线程的 128 个值加上它的地址放不下，所以每个线程有 312 字节进入栈。
+> $65{,}536/512=128$；一个线程的 128 个值加上它的地址放不下，每个线程的栈帧占 312 字节，SASS 也显示了本地内存的加载和存储。
 
-? 本站的检验为什么比较指令数和寄存器，而不比较整个 PTX 文件？
+? 为什么要重点比较指令数和寄存器用量，而不能只比较整个 PTX 文件？
 - [ ] 编译出的 PTX 每次运行都会随机变化
-- [x] 打开行号信息时，PTX 会写出源文件的路径；而且文本记录了寄存器编号和指令顺序，汇编器的另一个版本可能改变它们，却不改变代码的代价
+- [x] 打开行号信息时，PTX 会写出源文件的路径；而且文本记录了寄存器编号和指令顺序，编译器的另一个版本可能改变它们，却不改变代码的代价
 - [ ] 没有 GPU 就无法读取 PTX
-> 这里两次编译得到了相同的 PTX 和 cubin；在不同机器和版本之间保持有意义的是计数。
+> 这里两次编译得到了相同的 PTX 和 cubin；比较计数更容易定位具体的变化。
 ```

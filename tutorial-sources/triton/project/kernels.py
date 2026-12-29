@@ -129,7 +129,7 @@ def count_instructions(code, mnemonic):
 
 def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async", "cp.async", "ldmatrix")):
     """Facts about compiled code that do not need a GPU to read: the stages, instruction counts, the shared
-    memory Triton allocates per program (metadata.shared), and registers and spilled bytes per thread,
+    memory Triton allocates per program (metadata.shared), and registers and stack or scratch bytes per thread,
     from cuobjdump -res-usage on the cubin (NVIDIA) or the assembler's notes in the AMDGCN text (AMD)."""
     m = compiled.metadata
     facts = {"target": compiled.target, "stages": list(compiled.asm), "num_warps": m.num_warps,
@@ -143,7 +143,7 @@ def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async
             f.flush()
             usage = subprocess.run([tool, "-res-usage", f.name], capture_output=True, text=True, check=True).stdout
         facts["registers"] = int(re.search(r"REG:(\d+)", usage).group(1))
-        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # spilled registers live on the stack
+        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # stack frame size, a spill indicator
     else:
         facts["registers"] = int(re.search(r"; NumVgprs: (\d+)", code).group(1))
         facts["spill_bytes"] = int(re.search(r"; ScratchSize: (\d+)", code).group(1))
@@ -322,6 +322,8 @@ def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK
 def rmsnorm_forward(x, weight, eps=1e-5):
     """Returns y and 1/rms per row (float32, or float64 for float64 inputs). Normalises over the last axis."""
     shape, n_cols = x.shape, x.shape[-1]
+    if weight.shape != (n_cols,) or weight.device != x.device or n_cols == 0:
+        raise ValueError("expected a gain vector matching the nonempty last dimension on the input device")
     x = x.reshape(-1, n_cols).contiguous()
     weight = weight.contiguous()   # the kernel reads the gain at unit stride; a slice such as w[::2] is copied
     y = torch.empty_like(x)
@@ -354,7 +356,11 @@ def layernorm_fwd_kernel(x_ptr, w_ptr, b_ptr, y_ptr, mean_ptr, rstd_ptr, stride,
 
 def layernorm_forward(x, weight, bias, eps=1e-5):
     shape, n_cols = x.shape, x.shape[-1]
+    if weight.shape != (n_cols,) or weight.device != x.device or n_cols == 0:
+        raise ValueError("expected a gain vector matching the nonempty last dimension on the input device")
     x = x.reshape(-1, n_cols).contiguous()
+    if bias.shape != (n_cols,) or bias.device != x.device:
+        raise ValueError("expected a bias vector matching the last dimension on the input device")
     weight, bias = weight.contiguous(), bias.contiguous()   # read at unit stride, like the gain of RMSNorm
     y = torch.empty_like(x)
     mean = torch.empty(x.shape[0], dtype=torch.float32, device=x.device)
@@ -527,6 +533,11 @@ def rmsnorm_backward(dy, x, weight, rstd, dw_mode="two-stage", programs=None):
     """dx and dweight; dweight summed over rows by atomics (dw_mode="atomic") or by two kernels ("two-stage"),
     or not at all (None, for a frozen gain). On a GPU, `programs` would be a few per SM; here fewer run faster."""
     shape, n_cols = x.shape, x.shape[-1]
+    if weight.shape != (n_cols,) or weight.device != x.device or n_cols == 0:
+        raise ValueError("expected a gain vector matching the nonempty last dimension on the input device")
+    if dy.shape != shape or dy.device != x.device or rstd.device != x.device or rstd.numel() != x.numel() // n_cols:
+        raise ValueError("expected one gradient per element and one inverse RMS per row on the input device")
+    rstd = rstd.contiguous()
     x, dy = x.reshape(-1, n_cols).contiguous(), dy.reshape(-1, n_cols).contiguous()   # strides of dy are not ours
     weight = weight.contiguous()   # read at unit stride, as in rmsnorm_forward
     n_rows = x.shape[0]
@@ -661,6 +672,28 @@ def cross_entropy_kernel(logits_ptr, stride, targets_ptr, loss_ptr, lse_ptr, n_c
     tl.store(lse_ptr + row, lse)
 
 
+def _scale_grad(grad, dloss):
+    # A scale of 65536 would overflow if cast directly to fp16.
+    if grad.dtype == torch.float16:
+        return (grad.float() * dloss.float()).to(grad.dtype)
+    return grad * dloss.to(grad.dtype)
+
+
+def _valid_targets(targets, n, vocab, device, ignore_index):
+    """Validate once per batch, before any program uses a target as a pointer offset."""
+    if targets.shape != (n,) or targets.dtype not in (torch.int32, torch.int64):
+        raise ValueError("expected one int32 or int64 target per row")
+    if targets.device != device or not targets.is_contiguous():
+        raise ValueError("targets must be contiguous on the input device")
+    valid = targets != ignore_index
+    if (valid & ((targets < 0) | (targets >= vocab))).any():
+        raise ValueError("a non-ignored target is outside the vocabulary")
+    count = int(valid.sum())
+    if count == 0:
+        raise ValueError("mean loss requires at least one non-ignored target")
+    return count
+
+
 def _cross_entropy_rows(logits, targets, loss_rows, lse_rows, n_valid, z_loss, ignore_index, block):
     n_rows, n_cols = logits.shape
     assert logits.stride(1) == 1 and targets.is_contiguous()
@@ -672,7 +705,10 @@ def _cross_entropy_rows(logits, targets, loss_rows, lse_rows, n_valid, z_loss, i
 def cross_entropy_forward(logits, targets, z_loss=0.0, ignore_index=-100, block=None):
     """Mean cross-entropy over the tokens whose target is not ignore_index, plus z_loss x mean(lse^2) over the
     same tokens (PaLM's z-loss). Returns (loss, cross-entropy); afterwards `logits` holds d loss / d logits."""
-    n_valid = int((targets != ignore_index).sum())
+    n, vocab = logits.shape
+    if logits.stride(1) != 1 or (n > 1 and logits.stride(0) < vocab):
+        raise ValueError("logit rows must be disjoint and contiguous within a row")
+    n_valid = _valid_targets(targets, n, vocab, logits.device, ignore_index)
     acc = torch_dtype(acc_type(logits))
     loss_rows = logits.new_empty(logits.shape[0], dtype=acc)
     lse_rows = torch.empty_like(loss_rows)
@@ -694,7 +730,7 @@ class CrossEntropyFunction(torch.autograd.Function):
     @staticmethod
     def backward(ctx, dloss, dce):
         (grad,) = ctx.saved_tensors
-        return (grad if dloss.item() == 1.0 else grad * dloss.to(grad.dtype)), None, None, None, None
+        return (grad if dloss.item() == 1.0 else _scale_grad(grad, dloss)), None, None, None, None
 
 
 def cross_entropy(logits, targets, z_loss=0.0, ignore_index=-100, inplace=True):
@@ -721,7 +757,9 @@ def fused_linear_cross_entropy_forward(x, weight, targets, z_loss=0.0, ignore_in
     v = weight.shape[0]
     if chunk is None:   # Liger's rule: chunk x V logits about as large as the n x h input
         chunk = min(triton.next_power_of_2(triton.cdiv(n, triton.cdiv(v, h))), n)
-    n_valid = int((targets != ignore_index).sum())
+    if chunk < 1:
+        raise ValueError("chunk must be positive")
+    n_valid = _valid_targets(targets, n, v, x.device, ignore_index)
     acc = torch_dtype(acc_type(x))
     loss_rows, lse_rows = x.new_empty(n, dtype=acc), x.new_empty(n, dtype=acc)
     dx = torch.empty_like(x)
@@ -755,7 +793,7 @@ class FusedLinearCrossEntropyFunction(torch.autograd.Function):
     def backward(ctx, dloss, dce):
         dx, dweight = ctx.saved_tensors
         if dloss.item() != 1.0:
-            dx, dweight = dx * dloss.to(dx.dtype), dweight * dloss.to(dweight.dtype)
+            dx, dweight = _scale_grad(dx, dloss), _scale_grad(dweight, dloss)
         return dx, dweight, None, None, None, None
 
 
@@ -830,10 +868,16 @@ def flash_fwd_kernel(q_ptr, k_ptr, v_ptr, o_ptr, lse_ptr, doc_ptr, n_heads, grou
 
 def _attention_args(q, k, v, sm_scale, doc):
     B, H, T, D = q.shape
-    assert k.shape == v.shape == (B, k.shape[1], T, D) and H % k.shape[1] == 0
+    if k.ndim != 4 or k.shape[1] < 1 or k.shape != v.shape or k.shape != (B, k.shape[1], T, D) or H % k.shape[1]:
+        raise ValueError("K and V must match and their head count must divide the query head count")
     assert D >= 16 and D & (D - 1) == 0, "the head width must be a power of 2, at least 16"
     sm_scale = 1 / math.sqrt(D) if sm_scale is None else sm_scale
-    doc = None if doc is None else doc.to(torch.int32).contiguous()
+    if q.device != k.device or q.device != v.device or q.dtype != k.dtype or q.dtype != v.dtype:
+        raise ValueError("Q, K and V must share a device and dtype")
+    if doc is not None and (doc.shape != (B, T) or doc.device != q.device or
+                            doc.dtype not in (torch.int32, torch.int64)):
+        raise ValueError("expected one integer document id per token on the input device")
+    doc = None if doc is None else doc.contiguous()
     return B, H, T, D, H // k.shape[1], sm_scale, doc
 
 
@@ -962,6 +1006,11 @@ def flash_bwd_dq_kernel(q_ptr, k_ptr, v_ptr, do_ptr, lse_ptr, delta_ptr, dq_ptr,
 
 def flash_attention_backward(do, q, k, v, o, lse, causal=True, sm_scale=None, doc=None, BM=64, BN=64):
     B, H, T, D, group, sm_scale, doc = _attention_args(q, k, v, sm_scale, doc)
+    if do.shape != q.shape or o.shape != q.shape or lse.shape != (B, H, T):
+        raise ValueError("attention outputs and gradients must match the forward pass")
+    if any(x.device != q.device for x in (o, do, lse)):
+        raise ValueError("attention outputs and gradients must be on the input device")
+    q, k, v, o, lse = (x.contiguous() for x in (q, k, v, o, lse))
     do = do.contiguous()
     flags = dict(D=D, BM=BM, BN=BN, CAUSAL=causal, HAS_DOC=doc is not None, ACC=acc_type(q), DOT=dot_type(q))
     delta = torch.empty_like(lse)

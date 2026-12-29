@@ -135,6 +135,4 @@ Trace a lost update, step through a collective and [choose a layout for 32 GPUs]
 
 **12 modules** · [English](../triton/index.html) · [中文](../triton/index_ZH.html)
 
-Write kernels for matrix multiplication, softmax, normalisation and FlashAttention. Check results
-against PyTorch, study the compiler output and measure performance. The capstone integrates the
-kernels into a training run.
+Split a [softmax row into two blocks](../triton/module_02_EN.html#online-lab), then trace FlashAttention. Use the [CPU labs](../triton/index.html#setup) to compare kernels with PyTorch and inspect GPU instructions. The capstone weighs the cost of integrating the kernels into a training step.

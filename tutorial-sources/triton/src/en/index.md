@@ -1,18 +1,22 @@
 ---
 title: GPU Kernels with Triton
-lead: Write GPU kernels in Triton, prove them correct, read what the compiler made of them, and know how fast they can be.
+lead: Write a kernel, check its arithmetic against PyTorch and read what the compiler produced for a specific GPU.
 ---
 
 ## Start here {#start}
 
-Systems for AI explains why tiling, fusion and FlashAttention make a GPU fast; Pretraining in Practice switches them on. This series writes them. Part 1 teaches Triton's programming model: a grid of programs over blocks of a tensor, reductions, what the compiler produces, and matrix multiplication on tensor cores. Part 2 writes the kernels that training a transformer needs: backward passes, a fused cross-entropy that never holds all the logits, and FlashAttention's forward and backward passes. Part 3 measures kernels on a GPU, plugs them into PyTorch and `torch.compile`, handles low precision and new hardware, and ends by speeding up the 124M model of Pretraining in Practice with kernels of your own.
+Suppose a softmax row is too wide to hold on chip. Can you split it into pieces without changing any probabilities? Try the [two-block experiment](module_02_EN.html#online-lab). Carry the same idea into [FlashAttention](module_07_EN.html), where it saves writing an entire matrix of scores to memory. In the [capstone](module_12_EN.html), work out why a faster kernel in isolation can still make a training step slower.
 
-Every checked example runs on an ordinary computer. Triton's interpreter runs the same kernel source that a GPU would, on CPU tensors, so each kernel is tested against PyTorch here; and Triton compiles each kernel for a named GPU (A100, H100, Blackwell) without one, so the lessons can read and check the instructions, registers and shared memory it produced. Speeds come from counting the bytes and arithmetic a kernel needs, and from published measurements, never from a stopwatch on this machine. Each module has worked examples whose numbers are checked, three exercises with solutions and a short self-check.
+You will need Python, PyTorch and some familiarity with tensor shapes and strides. Review [Systems for AI](../ai-systems/index.html), especially Modules 4–6, or [the cost of a training step](../pretrain/module_03_EN.html). No CUDA C++ is required. The [AI study path](../artificial-intelligence/study-path/#systems) connects these courses.
 
-You need Python and PyTorch, and [Systems for AI](../ai-systems/index.html), at least Modules 4 to 6, or [Pretraining in Practice, Module 3](../pretrain/module_03_EN.html). No CUDA C++ is assumed.
+## Running the examples {#setup}
+
+The browser experiments need no installation. For the [Python labs](triton-code.zip), unzip the download and follow the instructions in `README.txt`. We tested the scripts on Linux with Python 3.12, NumPy 2.4.6, CPU PyTorch 2.16.0 and [Triton 3.9.0](https://pypi.org/project/triton/3.9.0/). Run each script in a fresh process so the [interpreter setting](module_01_EN.html#testing) takes effect before import. Start with `python module_01.py`.
+
+The interpreter runs programs in sequence on the CPU. Offline compilation reveals instructions and resource use for the selected target. Small numerical differences across CPUs are normal. Neither check can establish how parallel writes interact on a GPU or how long a kernel takes there. [Module 9](module_09_EN.html) explains how to measure that time on hardware.
 
 <!-- modules -->
 
 ## Reference {#reference}
 
-Use the [formula sheet](formulas_EN.html), [glossary](glossary_EN.html) and [guide to common mistakes](mistakes_EN.html) while solving the exercises.
+Keep the [formula sheet](formulas_EN.html), [bilingual glossary](glossary_EN.html) and [guide to common mistakes](mistakes_EN.html) nearby while solving the exercises.

@@ -4,13 +4,26 @@ Measured 27 December 2026 on the same machine as Pretraining in Practice: a 4-co
 15 GB RAM, Linux 6.18, **no GPU**. Kernels run in Triton's interpreter; GPU code is compiled but never run.
 Interpreter timings vary by about ±30% from run to run; treat them as guides.
 
-## Files
+## Reproducing the checks
 
-| File | What it is |
-|---|---|
-| `kernels.py` | The library: 1,041 lines, 741 of them code (not blank, comment or docstring). Sections in lesson order. |
-| `test_kernels.py` | Tests and timings, 222 checks: `python3 -s test_kernels.py` (96 s; `--quick` 71 s without the compiled-code section; `--all-targets` compiles every kernel for sm_80 and gfx942 as well as sm_90; `--bench` adds timings at lesson sizes; both flags together 185 s). |
-| `NOTES.md` | This file. |
+See [the course README](../README.md) for a second environment using Linux arm64 and Python 3.12.
+The timing tables below describe the original Intel run. Compare results with numerical tolerances.
+The CPU math libraries can change the last few bits, the entry with the largest error and the number
+of entries that change when summands are reordered.
+
+The library in `kernels.py` follows the lesson order. Run `python3 -sB test_kernels.py --all-targets`
+for interpreter tests and offline builds for sm_80, sm_90 and gfx942. Use `--quick` to omit the
+compiled-code section or `--bench` for additional CPU measurements at lesson sizes.
+
+The launchers check shapes and devices before computing pointer offsets. The loss rejects invalid
+targets and empty means before writing the logits. It multiplies fp16 gradients by the upstream scale
+in fp32 to avoid overflowing a scale of 65,536. The attention kernels preserve int64 document IDs.
+The tests cover short normalisation vectors, overlapping rows, strided tensors, wide IDs, ignored
+targets and large loss scales.
+
+The legacy field `spill_bytes` records the per-thread stack frame on NVIDIA and the reported scratch
+size on AMD. Neither measures dynamic spill traffic. Use the disassembly to locate local accesses and a
+hardware profiler to count transactions.
 
 ## Versions and sources
 
@@ -61,10 +74,10 @@ This was the hardest part to get right, and every lesson depends on it.
   compile without these hints (the prototype agent traced this).
 - `compiled_facts` counts instructions by opcode prefix (a predicate `@%p1` is skipped), reads `metadata.shared` (the
   dynamic shared memory requested at launch) and runs `cuobjdump -res-usage` on the cubin for registers and `STACK`
-  (spilled registers live on the stack; `LOCAL` stays 0) or parses `; NumVgprs`, `; ScratchSize` and `; Occupancy`
+  (the stack frame size in bytes) or parses `; NumVgprs`, `; ScratchSize` and `; Occupancy`
   from the AMDGCN text.
-- **Compiled artefacts are deterministic:** three fresh compiles each of the dkdv, matmul and cross-entropy kernels
-  for sm_80, sm_90 and gfx942 gave identical PTX/AMDGCN hashes, registers, spills and shared memory; the test checks
+- **Repeatability in this environment.** Three fresh compiles each of the dkdv, matmul and cross-entropy kernels
+  for sm_80, sm_90 and gfx942 gave identical PTX/AMDGCN hashes, registers, stack or scratch sizes and shared memory; the test checks
   that two compiles of the add kernel give identical PTX and cubin.
 - `kernels.py` also sets `OPENBLAS_NUM_THREADS=1`: the interpreter's `tl.dot` is NumPy's `matmul`, which by default
   starts a thread per core. Alone that makes a big attention kernel faster (3.6 s against 4.6 s forward), but four
@@ -99,7 +112,7 @@ This was the hardest part to get right, and every lesson depends on it.
   kernels and cross-entropy, as Liger does; attention, as the tutorial's backward does): 65,536 rows of 50,304 logits
   put `row * stride` past 2^31. The cast adds three integer instructions to the softmax's PTX (fp16, BLOCK 1,024,
   4 warps, sm_90: 131 instead of 128) and changes none of its loads, reductions, exponentials, registers or shared
-  memory on sm_80, sm_90, sm_100 or gfx942; one spill figure moves, 376 to 368 bytes on sm_90 at BLOCK 65,536 with
+  memory on sm_80, sm_90, sm_100 or gfx942; one stack size moves, 376 to 368 bytes on sm_90 at BLOCK 65,536 with
   16 warps. The add, SwiGLU and matmul kernels keep the tutorials' int32 offsets, which overflow once a tensor
   passes 2^31 elements.
 
@@ -206,8 +219,8 @@ This was the hardest part to get right, and every lesson depends on it.
   skips key and query blocks outside them, and adds a sliding window, `WINDOW`, and RoPE applied inside the kernels,
   `ROPE` with the helper `rope`; with all three off its compiled facts match the table below). The library keeps the
   id-per-token document mask of Lesson 7's kernel, which that lesson prints; Lesson 12 should take Lesson 8's copy if
-  it needs windows or fused RoPE, and note that fused RoPE spills 1,016 bytes per thread inside the dK/dV kernel's
-  loop on sm_80 at head width 128. Also not included: fp8 attention, persistent and warp-specialised variants,
+  it needs windows or fused RoPE, and account for the 1,016-byte stack frame and local accesses in the dK/dV
+  loop on sm_80 at head width 128 with fused RoPE. Also not included: fp8 attention, persistent and warp-specialised variants,
   LayerNorm's backward, `triton.autotune` (with more than one config it fails without a GPU, "0 active drivers",
   unless given a cost model; the prototype agent's finding).
 
@@ -350,7 +363,7 @@ Not handled, or different from a GPU:
 
 Every kernel compiles for sm_80, sm_90 and gfx942 at training sizes (bf16 data, fp32 arithmetic, head width 128):
 
-| Kernel (options) | sm_80: regs, spill, shared | sm_90: regs, spill, shared | gfx942: VGPRs, spill, LDS | Instructions |
+| Kernel (options) | sm_80: regs, stack, shared | sm_90: regs, stack, shared | gfx942: VGPRs, scratch, LDS | Instructions |
 |---|---|---|---|---|
 | add, fp32, BLOCK 1024, 4 warps | 26, 0, 0 | 26, 0, 0 | 10, 0, 0 | 4 × `ld.global.v4`; gfx942 2 × `global_load_dwordx4` |
 | swiglu forward, BLOCK 1024 | 28, 0, 0 | 26, 0, 0 | 36, 0, 0 | 2 × v4, 8 × `ex2.approx` |
@@ -368,7 +381,7 @@ Every kernel compiles for sm_80, sm_90 and gfx942 at training sizes (bf16 data, 
 | flash dK/dV, BM 32, BN 128, 8 warps | **255, 64**, 98,816 | 251, 0, 115,200 | 256, **864**, 49,152 | sm_80 128 `mma.sync`; sm_90 20 `wgmma` |
 | flash dQ, BM 128, BN 32, 8 warps | 200, 0, 98,304 | 159, 0, 114,688 | 248, 0, 40,960 | sm_80 96 `mma.sync`; sm_90 18 `wgmma` |
 
-So the dK/dV kernel at head width 128 spills on A100 (64 bytes) and heavily on MI300X (864 bytes), a ready example
+So the dK/dV kernel at head width 128 uses 64 bytes of stack on A100 and 864 bytes of scratch on MI300X, a ready example
 for Lesson 3; the FlashAttention forward pass asks for 128 KiB of shared memory per program on sm_90 at these tiles.
 
 Lesson 3 facts from the default run (dtype stated per kernel; the add kernel is fp32):
@@ -382,10 +395,10 @@ Lesson 3 facts from the default run (dtype stated per kernel; the add kernel is 
 - matmul fp16 128 × 128 × 64, 8 warps, 3 stages: sm_80 64 `mma.sync`, 35 `cp.async`, 30 `ldmatrix`, 185 registers,
   65,536 bytes shared (two buffered stages of the 32 KiB A and B tiles); sm_90 4 `wgmma.mma_async`, 124 registers,
   98,304 bytes (three stages); sm_100 8 `tcgen05.mma`, 98 registers, 98,320 bytes; gfx942 (2 stages) 48 `v_mfma`,
-  128 VGPRs, 32,768 bytes. No spills.
+  128 VGPRs, 32,768 bytes. No stack or scratch allocation reported.
 - matmul fp32 64 × 64 × 32 on sm_80: all 32 `mma.sync` are `m16n8k8.row.col.f32.tf32.tf32.f32` (TF32).
 - flash forward fp16, D 64, BM 128, BN 64, 4 warps, causal: sm_80 128 `mma.sync`, 68 `ex2.approx`, 255 registers,
-  49,152 bytes; sm_90 16 `wgmma.mma_async`, 228 registers, 65,536 bytes. No spills.
+  49,152 bytes; sm_90 16 `wgmma.mma_async`, 228 registers, 65,536 bytes. No stack or scratch allocation reported.
 - A kernel that calls `tl.sigmoid` and a user helper runs in the interpreter and compiles with `helpers=`.
 
 ## Bugs and surprises, for the lessons and for upstream
@@ -412,7 +425,7 @@ Lesson 3 facts from the default run (dtype stated per kernel; the add kernel is 
    If anything imported triton earlier in the same process, it is too late.
 2. Never call `triton.compile` in the interpreting process; use `compile_for`. Pass unit strides in `constexprs` and
    multiples of 16 in `aligned`, or the compiled code is not what a GPU would run.
-3. Check registers, spills, shared memory and instruction counts; they reproduced exactly. Do not print PTX without
+3. Check registers, stack sizes, shared memory and instruction counts; they reproduced exactly. Do not print PTX without
    line info off (`compile_for` turns it off) and never print cubin hashes in checked output.
 4. Test 16-bit kernels in fp32 and fp16 first; for bf16, widen after the load, compare with a one-step tolerance
    (2^-7 relative to the largest value), and say why.
@@ -430,10 +443,10 @@ Lesson 3 facts from the default run (dtype stated per kernel; the add kernel is 
   marked as a multiple of 16. The row kernels computed `row * stride` in int32, which overflows past 2^31
   elements; the review made them cast the row to int64.
 - Lesson 3: ptxas caps a thread at 65,536 / (32 · num_warps) registers, so a one-block softmax over 50,304 entries
-  spills at every num_warps (312 bytes per thread at 16 warps on sm_80, 368 on sm_90; 376 with int32 rows).
+  has a stack frame at every tested num_warps (312 bytes per thread at 16 warps on sm_80, 368 on sm_90; 376 with int32 rows).
 - Lesson 4: if K is not a multiple of 16, only A's loads lose `cp.async` pipelining, even with A's row stride
   marked (the mask along K is no longer constant over 8 neighbours), so padding A's storage alone does not help;
-  128 × 256 tiles with 4 warps spill 1,584 bytes on sm_80 and 816 on sm_90, none on sm_100; `matmul` registers at 8 warps and 3 stages are 185
+  128 × 256 tiles with 4 warps allocate 1,584 bytes of stack on sm_80 and 816 on sm_90, none on sm_100; `matmul` registers at 8 warps and 3 stages are 185
   (sm_80), 124 (sm_90) and 98 (sm_100).
 - Lesson 5: gradcheck (slow mode, PyTorch 2.16) runs 1 + 2 per input element + 1 forward passes (the last for the
   undefined-gradient check) and 2 per output element + 2 backward passes: 162 and 122 for RMSNorm on 3 × 20 with its
@@ -447,8 +460,8 @@ Lesson 3 facts from the default run (dtype stated per kernel; the add kernel is 
 - Lesson 7: at head width 256 with BM = BN = 64 and 3 stages the forward kernel asks for 172,032 bytes of shared memory
   on sm_80, above the A100's 166,912 per block (it compiles; the launch would raise `OutOfResources`); BN 32 needs
   102,400, and sm_90 229,376, under the H100's 232,448.
-- Lesson 8: at head width 128 the sm_80 dK/dV kernel's 64 spilled bytes are 16 `STL` before the loops and 16 `LDL`
-  after them (none in either loop); with RoPE fused it spills 1,016 bytes, 80 `STL` and 101 `LDL` inside the
+- Lesson 8: at head width 128 the sm_80 dK/dV kernel uses a 64-byte frame with 16 `STL` before the loops and 16 `LDL`
+  after them (none in either loop). With RoPE fused it uses a 1,016-byte frame and has 80 `STL` and 101 `LDL` inside the
   innermost loop of 1,691 instructions.
 
 - Lesson 9: Triton 3.9.0's `do_bench` makes one call first (compilation stays out of the timing), flushes a 256 MiB

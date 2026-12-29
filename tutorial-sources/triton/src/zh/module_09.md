@@ -5,31 +5,31 @@ minutes: 90
 needs: 本系列模块 1 到 8；AI 系统，模块 6
 lead: 像 Triton 的 do_bench 那样为 kernel 计时，并知道它的每一步防范的是什么；对照 A100、H100 和 B200 的屋顶线，解读第 1 和第 2 部分每个 kernel 的结果；用 Proton 和 Nsight Compute 找出时间花在哪里；并算清楚自动调优的代价。
 goals:
-  - 用 `triton.testing.do_bench` 为 kernel 计时，并知道 Triton 3.9.0 做了什么：在任何计时之前先调用一次，编译就藏在这次调用里；预热和重复次数以毫秒给出；每次计时运行之前清空 256 MiB 的 L2，在 H100 上需 80.1 µs，它决定短小的 kernel 能运行多少次，没有它，至多 440 万个元素的 fp32 加法就可能在 L2 仍然是热的时候被计时
-  - 根据字节数和浮点运算次数的精确计数，在三种 GPU 的屋顶线上预测第 1 和第 2 部分的每个 kernel，把测量结果读成这一预测的一个比例，并知道什么算好：流式 kernel 约为数据手册带宽的 90%，最好的注意力和矩阵乘积为张量核心峰值的 75% 到 90%
+  - 用 `triton.testing.do_bench` 为 kernel 计时，并知道 Triton 3.9.0 做了什么：在任何计时之前先调用一次，编译就藏在这次调用里；预热和重复次数以毫秒给出；每次计时运行之前写入 256 MiB 数据以冲刷 L2，按 H100 峰值带宽估算需 80.1 µs，它决定短小的 kernel 能运行多少次，没有它，至多 440 万个元素的 fp32 加法就可能在 L2 仍然是热的时候被计时
+  - 根据字节数和浮点运算次数的估计值，在三种 GPU 的屋顶线上预测第 1 和第 2 部分的每个 kernel，把测量结果读成这一预测的一个比例，并知道什么算好：流式 kernel 约为数据手册带宽的 90%，最好的注意力和矩阵乘积为张量核心峰值的 75% 到 90%
   - 用中位数和分位数而不是 `do_bench` 默认的均值来概括重复计时，用 Proton 和 Nsight Compute 做性能分析，并算清楚自动调优的代价：每个配置、每个键约 0.12 s 的 GPU 时间，以及哪些缓存让你不必付两次
 ---
 
-第 1 和第 2 部分证明了每个 kernel 是正确的，并统计了它需要的字节数和浮点运算次数（FLOPs），这两个数限定了它最快能有多快。本课让这些 kernel 面对 GPU 的时钟，这也是最容易把数字弄错的地方。启动（launch）在 kernel 运行之前就返回；第一次调用要编译；能放进 L2 缓存的 kernel 在第二次调用时会在那里找到自己的数据，而在模型内部它往往没有这个机会；时钟忽高忽低，其他进程会插进来，一次慢的运行就能拉动均值。`triton.testing.do_bench` 处理了其中的大部分问题，第一节逐条读懂它在 Triton 3.9.0 中究竟做了什么。第二节在 A100、H100 和 B200 的屋顶线（roofline）上预测第 1 和第 2 部分的每个 kernel，把可比 kernel 的已发表测量结果放到同一条屋顶线上，以说明怎样的比例算好，并展示 Proton 和 Nsight Compute 如何找出一个慢 kernel 的时间花在了哪里。第三节概括重复计时，统计自动调优（autotuning）的代价和它缓存的东西，并列出让测量难以复现的因素。本机没有 GPU。本页检验的运行打印不需要 GPU 的东西：各项预测；对着一个 GPU 模型运行的 Triton 自己的 `do_bench` 和自动调优器，从中可以看出它们运行多少次、它们的统计量起什么作用、跳过清空会怎样，其中的时间都标明是模型的时间；以及换算成屋顶线比例的已发表数据。在你自己的 GPU 上运行的脚本也一并给出。本页的计时没有一个是在这里测得的。
+第 1 和第 2 部分检验了各个 kernel 的正确性，并用各自的字节流量和浮点运算次数（FLOPs）估算了速度上限。本课让这些 kernel 面对 GPU 的时钟，这也是最容易把数字弄错的地方。启动（launch）可能在 kernel 完成之前就返回。首次调用可能要编译，重复调用又可能命中 L2 缓存。时钟忽高忽低，其他进程会插进来，一次慢的运行就能拉动均值。`triton.testing.do_bench` 处理了其中的大部分问题，第一节逐条读懂它在 Triton 3.9.0 中究竟做了什么。第二节在 A100、H100 和 B200 的屋顶线（roofline）上预测第 1 和第 2 部分的每个 kernel，把可比 kernel 的已发表测量结果放到同一条屋顶线上，以说明怎样的比例算好，并展示 Proton 和 Nsight Compute 如何找出一个慢 kernel 的时间花在了哪里。第三节概括重复计时，统计自动调优（autotuning）的代价和它缓存的东西，并列出让测量难以复现的因素。本机没有 GPU。本页检验的运行打印不需要 GPU 的东西：各项预测；对着一个 GPU 模型运行的 Triton 自己的 `do_bench` 和自动调优器，从中可以看出它们运行多少次、它们的统计量起什么作用、跳过清空会怎样，其中的时间都标明是模型的时间；以及换算成屋顶线比例的已发表数据。在你自己的 GPU 上运行的脚本也一并给出。本页的计时没有一个是在这里测得的。
 
 ## `do_bench` 测量什么 {#bench}
 
-一次 Triton 启动，`kernel[grid](...)`，把 kernel 放进一个 GPU 工作队列，即**流**（stream），然后返回。在它前后读取主机时钟，测到的是启动而不是 kernel，除非先用 `torch.cuda.synchronize()` 等待队列清空（[AI 系统，模块 6](../ai-systems/module_06_ZH.html#timers) 给出这种写法及其陷阱）。**CUDA 事件**（CUDA event）把主机时钟排除在外：带 `enable_timing=True` 的 `torch.cuda.Event` 创建一个事件，`.record()` 把它放进流中，GPU 到达它时给它打上时间戳；两个事件都到达之后，`start.elapsed_time(end)` 返回两个时间戳之间的毫秒数。`triton.testing.do_bench` 接受 `fn`，即一个启动这项工作的无参数函数，以及关键字参数 `warmup=25`、`rep=100`、`grad_to_none=None`、`quantiles=None` 和 `return_mode="mean"`。它用事件计时，在 Triton 3.9.0 中（`python/triton/testing.py`），它这样做：
+一次 Triton 启动，`kernel[grid](...)`，把 kernel 放进一个 GPU 工作队列，即**流**（stream），然后返回。用主机时钟测量总耗时时，先调用 `torch.cuda.synchronize()` 等待当前设备完成先前的工作，再开始计时。停止计时之前还要同步一次，以免漏掉尚未完成的工作（[AI 系统，模块 6](../ai-systems/module_06_ZH.html#timers) 给出这种写法及其陷阱）。**CUDA 事件**（CUDA event）把主机时钟排除在外：带 `enable_timing=True` 的 `torch.cuda.Event` 创建一个事件，`.record()` 把它放进流中，GPU 到达它时给它打上时间戳；两个事件都到达之后，`start.elapsed_time(end)` 返回两个时间戳之间的毫秒数。`triton.testing.do_bench` 接受 `fn`，即一个启动这项工作的无参数函数，以及关键字参数 `warmup=25`、`rep=100`、`grad_to_none=None`、`quantiles=None` 和 `return_mode="mean"`。它用事件计时，在 Triton 3.9.0 中（[`python/triton/testing.py`](https://github.com/triton-lang/triton/blob/v3.9.0/python/triton/testing.py#L266-L333)），它这样做：
 
-1. 它调用 `fn()` 一次并同步。如果 kernel 的这种特化（specialisation）是新的（模块 3），这次调用就会编译它，从而把比这里任何 kernel 都慢得多的编译排除在每个数字之外。
-2. 它分配一个 256 MiB 的 int32 缓冲区，用来清空（flush）L2。NVIDIA 驱动中的 `get_empty_cache_for_benchmark` 说明了原因：“我们维护一个 256 MB 的缓冲区，在每次调用 kernel 之前把它清零，以确保运行之前 L2 缓存中不含任何输入数据”。
+1. 它调用 `fn()` 一次并同步。只要后续工作负载不变，这次调用就能在计时前完成当前特化（specialisation，模块 3）所需的编译。
+2. Triton 的 [NVIDIA 后端](https://github.com/triton-lang/triton/blob/v3.9.0/third_party/nvidia/backend/driver.py#L370-L379) 用 `get_empty_cache_for_benchmark` 分配一个 256 MiB 的 int32 缓冲区。写入这个缓冲区是为了尽可能逐出 L2 里的输入数据。
 3. 它用一对包住五次运行的事件估计一次运行的时间，每次运行都是先清空（`cache.zero_()`），再调用 `fn()`。估计值 $\hat t$ 包含清空。
 4. `warmup` 和 `rep` 是毫秒数，而不是次数。它做 $n_\text{w}=\max(1,\lfloor25/\hat t\rfloor)$ 次预热运行和 $n_\text{r}=\max(1,\lfloor100/\hat t\rfloor)$ 次计时运行，$\hat t$ 以毫秒计。
 5. 它运行 `fn()` $n_\text{w}$ 次，不做清空。
 6. 每次计时运行，它把 `grad_to_none` 中各张量的 `.grad` 设为 `None`，清空 L2，记录一个开始事件，调用 `fn()`，再记录一个结束事件。清空位于这对事件之外，所以不被计时。
 7. 它同步一次，读出 $n_\text{r}$ 个时间；给了 `quantiles` 时，返回这些时间的相应分位数（quantile），按线性插值计算，否则按 `return_mode` 返回：默认为 `"mean"`，也可以是 `"median"`、`"min"`、`"max"` 或 `"all"`。没有任何时间被当作离群值（outlier）丢弃。
 
-每一步防范一种错误。第一次调用要为编译付出代价，此后凡是数据类型、对齐或 constexpr 构成新特化的调用也是如此：一个整数参数不再是 16 的倍数就足够了（模块 3）。Triton 把编译好的 kernel 按设备保存在内存中，以特化为键，也保存在磁盘上的 `TRITON_CACHE_DIR` 中（默认为 `~/.triton/cache`），使新进程不必再编译；`kernel.warmup` 接受一次启动的参数和 `grid=`，只编译而不启动。你自己在第一次调用前后放的计时器，测到的是编译器。预热运行吸收 AI 系统列出的其他一次性代价。由于估计值包含清空，短小 kernel 的预热远不到 25 ms：在下面第一个例题中，预热中的 kernel 时间约为一毫秒。
+每一步防范一种错误。缓存未命中时，第一次调用可能要付出编译代价，此后凡是数据类型、对齐或 constexpr 构成新特化的调用也是如此：一个整数参数不再是 16 的倍数就足够了（模块 3）。Triton 把编译好的 kernel 按设备保存在内存中，以特化为键，也保存在磁盘上的 `TRITON_CACHE_DIR` 中（默认为 `~/.triton/cache`），使新进程不必再编译；`kernel.warmup` 接受一次启动的参数和 `grid=`，只编译而不启动。你自己在第一次调用前后放的计时器，也可能把编译时间算进去。预热运行吸收 AI 系统列出的其他一次性代价。由于估计值包含清空，短小 kernel 的预热远不到 25 ms：在下面第一个例题中，预热中的 kernel 时间约为一毫秒。
 
-清空最为要紧。一个触及的字节少于 L2 容量的 kernel 会把它的张量留在那里，在同样的张量上再次运行时，就以 L2 的带宽而不是 HBM 的带宽读取它们。在模型内部，它很少有这样的机会，因为它之前的 kernel 会用自己的数据填满 L2。把 256 MiB 清零，比三种 GPU 中任何一种的 L2 都大，会逐出所有数据，所以每次计时运行都从冷缓存开始。在 H100 上，这在屋顶线上需要 80.1 µs，比许多 kernel 都长，所以对短小的 kernel，`do_bench` 的 100 ms 大部分花在清空上，清空决定了它得到多少次计时运行。
+在同一批张量上反复运行，可能让通常要从 HBM 读取的数据命中 L2。在模型里，其他 kernel 可能逐出这些数据，但刚生成的数据也可能还在缓存里。计时前把 256 MiB 缓冲区清零，写入量超过这里任一种 GPU 的 L2 容量，可以减少重复命中，却不能保证缓存完全冷却。下面的模型假定所有数据都被逐出，按 H100 峰值带宽估算这一步要 80.1 µs。对很短的 kernel，它在估计值中占主导地位，因而左右了运行次数。
 
 ::: example `do_bench` 运行多少次
-在 H100 上，清空写入 $256\times2^{20}=268{,}435{,}456$ 字节，以 3.35 TB/s 计需 80.1 µs。$2^{20}$ 个元素的 fp32 加法搬运 $12\times2^{20}$ 字节，在屋顶线上需 3.76 µs，所以 $\hat t=83.89$ µs：$\lfloor25/0.08389\rfloor=298$ 次预热运行，合 1.12 ms 的 kernel 时间；$\lfloor100/0.08389\rfloor=1{,}192$ 次计时运行，连同各自的清空，占满 100.0 ms 的 GPU 时间，其中 95.5 ms 用于清空。$2^{26}$ 个元素的加法需要 240.4 µs，所以得到 77 次预热运行和 311 次计时运行，清空占每次的 25.0%。同样的清空在 A100 上需 131.7 µs，在 B200 上需 34.9 µs。在动手计算的 H100 模型中（它加入了噪声），`do_bench` 本身为两种加法选出的恰好是这些次数；对一个 4,096³ 的矩阵乘积，它选出 113 和 455，而公式给出 114 和 456：估计值本身也是测出来的。
+在 H100 带宽模型中，清空写入 $256\times2^{20}=268{,}435{,}456$ 字节，以 3.35 TB/s 计需 80.1 µs。$2^{20}$ 个元素的 fp32 加法搬运 $12\times2^{20}$ 字节，在屋顶线上需 3.76 µs，所以 $\hat t=83.89$ µs：$\lfloor25/0.08389\rfloor=298$ 次预热运行，合 1.12 ms 的 kernel 时间；$\lfloor100/0.08389\rfloor=1{,}192$ 次计时运行，连同各自的清空，占满 100.0 ms 的 GPU 时间，其中 95.5 ms 用于清空。$2^{26}$ 个元素的加法需要 240.4 µs，所以得到 77 次预热运行和 311 次计时运行，清空占每次的 25.0%。同样的清空在 A100 上需 131.7 µs，在 B200 上需 34.9 µs。在动手计算的 H100 模型中（它加入了噪声），`do_bench` 本身为两种加法选出的恰好是这些次数；对一个 4,096³ 的矩阵乘积，它选出 113 和 455，而公式给出 114 和 456：估计值本身也是测出来的。
 ```check
 fl_ = Rational(268435456)/(Rational(335, 100)*10**12)
 same(256*2**20, 268435456)
@@ -57,10 +57,10 @@ same([floor(25/e3_), floor(100/e3_)], [114, 456])
 ```
 :::
 
-热的 L2 会美化哪些 kernel？字节能放进 L2 的那些。fp32 加法触及 $12n$ 字节，fp16 方阵乘积触及 $6N^2$ 字节，而 L2 在 A100 上容纳 40 MiB，在 H100 上容纳 50 MiB，在 B200 上容纳 126.5 MiB（A100 的容量，Luo 等（2025）给出的是 40 MB，与 Hopper 的 50 MB 并列，而 FlashAttention-3 的表 1 把后者写作 50 MiB，所以这里两者都按 MiB 理解；B200 的为 132,644,864 字节，出自 Li 等（2026））。纸面上的容量是一个上限。Li 等在 B200 上为一个模型解码步的矩阵乘积计时，发现数据量达到标称容量的一半到全部之间时，数据就开始失去它在 L2 中的位置；他们还引用了一些测量，把 B200 的有效容量定为物理容量的 64.7%，因为为 L2 另一半保存的缓存行副本占用了空间。
+热的 L2 会美化哪些 kernel？最明显的是输入都能放进 L2 的那些，部分复用也可能有帮助。fp32 加法触及 $12n$ 字节，fp16 方阵乘积触及 $6N^2$ 字节，而 L2 在 A100 上容纳 40 MiB，在 H100 上容纳 50 MiB，在 B200 上容纳 126.5 MiB（A100 的容量，Luo 等（2025）给出的是 40 MB，与 Hopper 的 50 MB 并列，而 FlashAttention-3 的表 1 把后者写作 50 MiB，所以这里两者都按 MiB 理解；B200 的为 132,644,864 字节，出自 Li 等（2026））。纸面上的容量是一个上限。Li 等在 B200 上为一个模型解码步的矩阵乘积计时，发现数据量达到标称容量的一半到全部之间时，数据就开始失去它在 L2 中的位置；他们还引用了一些测量，把 B200 的有效容量定为物理容量的 64.7%，因为为 L2 另一半保存的缓存行副本占用了空间。
 
 ::: example kernel 何时能放进 L2
-fp32 加法在 $n\le\lfloor L_2/12\rfloor$ 时能放下：在 A100 上至多 3,495,253 个元素，在 H100 上 4,369,066 个，在 B200 上 11,053,738 个。fp16 方阵乘积在 $N\le\lfloor\sqrt{L_2/6}\rfloor$ 时能放下：分别为 2,643、2,956 和 4,701。4,096³ 乘积的三个矩阵占 96 MiB，所以只有 B200 能留住它们；按其容量的 64.7%，即 81.8 MiB 计，连 B200 也不能。Li 等测量了这会带来什么，用的是放在 CUDA 图（CUDA graph）中的 vLLM kernel，SM 时钟始终保持在标称的 1,965 MHz。Llama 3.1 8B 的门控投影和上投影组成一个 $2\times14{,}336\times4{,}096$ 个元素的权重：bf16 下为 224 MiB，NVFP4 下连同缩放因子为 63 MiB。用 32 个词元（token）乘这个权重，在同一个权重上反复调用时，NVFP4 乘积需要 7.09 µs；让权重轮流使用多于 L2 所能容纳的副本时，需要 12.64 µs，是前者的 1.78 倍。bf16 乘积无论如何都放不进 L2，两种情况分别需要 36.28 µs 和 36.73 µs。快的那个 NVFP4 数字露出了马脚：7.09 µs 搬运 66,060,288 字节就是 9.32 TB/s，超过 B200 的 7.7 TB/s HBM 带宽，所以这些字节来自 L2。
+fp32 加法在 $n\le\lfloor L_2/12\rfloor$ 时能放下：在 A100 上至多 3,495,253 个元素，在 H100 上 4,369,066 个，在 B200 上 11,053,738 个。fp16 方阵乘积在 $N\le\lfloor\sqrt{L_2/6}\rfloor$ 时能放下：分别为 2,643、2,956 和 4,701。4,096³ 乘积的三个矩阵占 96 MiB，所以只有 B200 在标称容量下可能同时容纳它们；按其容量的 64.7%，即 81.8 MiB 计，连 B200 也不能。[Li 等](https://arxiv.org/pdf/2612.19167#page=32)测量了这会带来什么，用的是放在 CUDA 图（CUDA graph）中的 vLLM kernel，SM 时钟始终保持在标称的 1,965 MHz。Llama 3.1 8B 的门控投影和上投影组成一个 $2\times14{,}336\times4{,}096$ 个元素的权重：bf16 下为 224 MiB，NVFP4 下连同缩放因子为 63 MiB。用 32 个词元（token）乘这个权重，在同一个权重上反复调用时，NVFP4 乘积需要 7.09 µs；让权重轮流使用多于 L2 所能容纳的副本时，需要 12.64 µs，是前者的 1.78 倍。bf16 乘积无论如何都放不进 L2，两种情况分别需要 36.28 µs 和 36.73 µs。快的那个 NVFP4 数字露出了马脚：7.09 µs 搬运 66,060,288 字节就是 9.32 TB/s，超过 B200 的 7.7 TB/s HBM 带宽，说明发生了缓存复用。这个等效带宽只统计权重和缩放因子。
 ```check
 L2_ = [40*2**20, 50*2**20, Rational(253, 2)*2**20]
 same(L2_[2], 132644864)
@@ -81,9 +81,11 @@ holds(66060288/(Rational(709, 100)/10**6) > Rational(77, 10)*10**12)
 ```
 :::
 
-清空还有第二个作用。GPU 执行清空时，Python 继续往下记录开始事件并启动 kernel，所以 kernel 可以在 GPU 到达开始事件之前就进入队列，这样启动在计时中就不花任何代价。但如果启动 `fn()` 所需的时间比 GPU 队列中的工作还长，GPU 就会给开始事件打上时间戳然后等待，这对事件测到的就是启动。Li 等发现，对那些 32 个词元的乘积，Triton 的 `do_bench`（3.7.1 版，其代码与 3.9.0 版相同）“受限于启动，约为 84 µs”，而这些乘积在 CUDA 图中自身的时间是 4 到 37 µs。对这样的 kernel，`do_bench_cudagraph` 把 `rep` 毫秒（默认为 20）内能容纳的 `fn` 调用捕获到一个 **CUDA 图**中，重放十次，返回每次调用的时间，所以计时期间不从 Python 启动任何东西；它不做清空，所以能放进 L2 的 kernel 在热缓存上运行。`do_bench_proton` 用 Proton 只为 kernel 本身计时，两次运行之间做清空，它的文档字符串说，对“受 CPU 开销影响的短小 kernel”，它“通常比 `do_bench` 更准确”。
+清空还有第二个作用。GPU 执行清空时，Python 继续往下记录开始事件并启动 kernel，所以 kernel 可以在 GPU 到达开始事件之前就进入队列，这样启动在计时中就不花任何代价。但如果启动 `fn()` 所需的时间比 GPU 队列中的工作还长，GPU 就会给开始事件打上时间戳然后等待，这对事件测得的时间就包含了这段等待。Li 等发现，对那些 32 个词元的乘积，Triton 的 `do_bench`（3.7.1 版，计时循环与 3.9.0 版相似）“受限于启动，约为 84 µs”，而这些乘积在 CUDA 图中自身的时间是 4 到 37 µs。对这样的 kernel，`do_bench_cudagraph` 把 `rep` 毫秒（默认为 20）内能容纳的 `fn` 调用捕获到一个 **CUDA 图**中，重放十次，返回每次调用的时间，从而把提交图的开销分摊到多次调用上。它不清空缓存，所以输入可能留在 L2 中。`do_bench_proton` 用 Proton 只为 kernel 本身计时，两次运行之间做清空，它的文档字符串说，对“受 CPU 开销影响的短小 kernel”，它“通常比 `do_bench` 更准确”。
 
 在 GPU 上，下面的测试脚本按下一节表格中的大小，为本系列的八个 kernel 及其 PyTorch 对应实现计时，并为每一个打印：中位数（median）及其第 20 和第 80 百分位数（percentile），与 Triton 的教程报告的方式相同；达到的带宽或 FLOP/s；以及它达到的屋顶线比例，下一节会解释这个比例。最后，它用两种方式为一个小的加法计时。这里没有运行它。
+
+请使用支持 CUDA 的软件环境和显存充足的 GPU（完整示例面向至少 80 GB 显存的设备），并核对具体型号及其峰值。两边都用同一套参考计数，包括把注意力反向传播计为五个矩阵乘积，因此得到的是等效速率。交叉熵的 `K.cross_entropy_forward` 会覆盖输入，还会为了统计有效目标数而同步。为使输入可比，下面两种实现每次调用前都先复制一份原始输入。这次复制也计入了时间，报告时要注明。若只想测 kernel，就在每个计时区间之外恢复输入并计算有效目标数。
 
 ```python norun
 # bench.py. Run on a GPU as TRITON_INTERPRET=0 python bench.py, with the project's kernels.py importable and the
@@ -99,8 +101,11 @@ N_ADD, N_SWIGLU, R, V, d = 2**26, 4096 * 14336, 65536, 50304, 768
 x, y = torch.randn(N_ADD, device=cuda), torch.randn(N_ADD, device=cuda)
 a, b = (torch.randn(N_SWIGLU, device=cuda, dtype=bf16) for _ in range(2))
 logits, targets = torch.randn(R, V, device=cuda, dtype=bf16), torch.randint(0, V, (R,), device=cuda)
-ce_logits = logits.clone()                       # the cross-entropy kernel overwrites its logits with the gradient
-lg = logits.detach().requires_grad_()
+# cross_entropy_forward overwrites its input, so the case below supplies a new copy each time
+def torch_ce_grad():
+    lg = logits.clone().requires_grad_()
+    return torch.autograd.grad(F.cross_entropy(lg.float(), targets), lg)
+
 h, w = torch.randn(R, d, device=cuda), torch.ones(d, device=cuda)
 A, Bm = (torch.randn(4096, 4096, device=cuda, dtype=fp16) for _ in range(2))
 q, k, v = (torch.randn(4, 16, 4096, 128, device=cuda, dtype=fp16) for _ in range(3))
@@ -117,9 +122,9 @@ cases = [   # name, Triton, PyTorch doing the same work, the counters' bytes and
     ("RMSNorm fwd", lambda: K.rmsnorm_forward(h, w), lambda: F.rms_norm(h, (d,), w, 1e-5), norm_bytes(R, d, 4), 0),
     ("matmul", lambda: K.matmul(A, Bm, 128, 128, 64), lambda: A @ Bm, matmul_bytes(4096, 4096, 4096, 2),
      matmul_flops(4096, 4096, 4096)),
-    # PyTorch's loss and gradient peak near 40 GB beside the 13.2 GB of bf16 logits: an 80 GB GPU, not a 40 GB A100
-    ("cross-entropy", lambda: K.cross_entropy_forward(ce_logits, targets),           # loss and gradient
-     lambda: torch.autograd.grad(F.cross_entropy(lg.float(), targets), lg), cross_entropy_bytes(R, V, 2), 0),
+    # PyTorch's loss and gradient need tens of GB in addition to the bf16 logits. Use an 80 GB GPU or reduce R.
+    ("cross-entropy", lambda: K.cross_entropy_forward(logits.clone(), targets),           # loss and gradient
+     torch_ce_grad, cross_entropy_bytes(R, V, 2), 0),
     ("attention fwd", lambda: K.flash_attention_forward(q, k, v),
      lambda: F.scaled_dot_product_attention(q, k, v, is_causal=True),
      attention_bytes(4, 16, 16, 4096, 128, 2), attention_flops(4, 16, 4096, 128)),
@@ -151,9 +156,9 @@ t_\text{roof}&=\max(Q/\beta,\ W/\pi),\\
 f&=t_\text{roof}/t.
 \end{aligned}
 $$
-$f$ 是**屋顶线比例**（fraction of the roofline）：以极限速度运行的 kernel 为 1，每一种浪费都使它变小（[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#roofline) 推导屋顶线模型）。按本系列计数函数的方式统计 $Q$：算法需要的每一遍都把每个张量读或写一次，所以循环版 softmax 和交叉熵把它们的行读两次，注意力的 dK/dV kernel 和 dQ kernel 各读一次 $Q$、$K$、$V$ 和 $dO$（模块 2、6 和 8）。这样，一个比这更频繁地读取张量、或者丢掉 L2 中的分块（tile）又重新取回的 kernel，就要为此付出代价，而 $f$ 显示一项优化最多能挽回多少。
+$f$ 是**屋顶线比例**（fraction of the roofline）：达到模型假定的极限时为 1（[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#roofline) 推导屋顶线模型）。按本系列计数函数的方式统计 $Q$：算法需要的每一遍都把每个张量读或写一次，所以循环版 softmax 和交叉熵把它们的行读两次，注意力的 dK/dV kernel 和 dQ kernel 各读一次 $Q$、$K$、$V$ 和 $dO$（模块 2、6 和 8）。额外的流量可能使 $f$ 降低。命中缓存则可能让实际 HBM 流量小于 $Q$，甚至使 $f$ 超过 1。判断还有多少优化空间前，要核实流量和峰值的假设。
 
-动手计算的第一张表在三种 GPU 上预测第 1 和第 2 部分的每个 kernel，大小取自本系列贯穿始终的例子。十三行中有八行明显受限于内存带宽。逐元素 kernel、归一化、softmax 和交叉熵在普通核心上每个元素只做几次浮点运算；普通核心在三种 GPU 上的脊点为每字节 9.6、20.0 和 9.7 FLOP（FP32 分别为 19.5、67 和 75 TFLOP/s，取自 PyTorch 2.16 中 Inductor 的 `device_info.py` 里的设备表），而这些 kernel 需要的远少于此。就连它们的指数运算也至多占内存时间的 28.9%（循环版 softmax 和交叉熵每个元素算两次）；指数运算在特殊函数单元上运行，在 H100 上为 3.86 TFLOP/s（每个 SM 每个时钟周期 16 次，Shah 等，2024）。所以表中只统计它们的字节数。它们的下限只随带宽变化，B200 上的下限是 H100 上的 1/2.3：对 Llama 3 8B 的 4,096 个词元，SwiGLU 激活在 A100 上至少需要 172.8 µs，在 H100 上 105.2 µs，在 B200 上 45.8 µs；对 124M 模型一个微批量（micro-batch）的 logits，循环版 softmax 和交叉熵在 H100 上各需 5.90 ms。矩阵乘积和注意力受限于计算：4,096³ 乘积为每字节 1,365 FLOP，FlashAttention-2 基准测试形状（batch 为 4，16 个头，$T=4{,}096$，$d_h=128$）下的因果注意力前向传播为 1,020，而三种 GPU 的脊点为 153、295 和 292。模块 8 的反向传播所做的浮点运算是前向的 3.5 倍，因为它的 dQ kernel 重新计算 dK/dV kernel 已经算过的分数和 dP；FlashAttention-2 计为五个乘积，而库做七个；五个乘积是前向的 2.5 倍，按这个计数，H100 上的下限是 695.0 µs，而按库的计数是 973.0 µs。
+动手计算的第一张表在三种 GPU 上估算第 1 和第 2 部分有代表性的 kernel 的耗时，大小取自本系列贯穿始终的例子。十三行中有八行明显受限于内存带宽。逐元素 kernel、归一化、softmax 和交叉熵在普通核心上每个元素只做几次浮点运算；普通核心在三种 GPU 上的脊点为每字节 9.6、20.0 和 9.7 FLOP（FP32 分别为 19.5、67 和 75 TFLOP/s，取自 PyTorch 2.16 中 Inductor 的 `device_info.py` 里的设备表），而这些 kernel 需要的远少于此。按峰值估算，主要的逐元素指数运算耗时最多相当于访存时间的 28.9%（循环版 softmax 和交叉熵每个元素算两次，忽略分块间重新缩放的标量运算）；指数运算在特殊函数单元上运行，在 H100 上为 3.86 TFLOP/s（每个 SM 每个时钟周期 16 次，Shah 等，2024）。所以表中只统计它们的字节数。它们的下限只随带宽变化，B200 上的下限是 H100 上的 1/2.3：对 Llama 3 8B 的 4,096 个词元，SwiGLU 激活在 A100 上至少需要 172.8 µs，在 H100 上 105.2 µs，在 B200 上 45.8 µs；对 124M 模型一个微批量（micro-batch）的 logits，循环版 softmax 和交叉熵在 H100 上各需 5.90 ms。矩阵乘积和注意力受限于计算：4,096³ 乘积为每字节 1,365 FLOP，FlashAttention-2 基准测试形状（batch 为 4，16 个头，$T=4{,}096$，$d_h=128$）下的因果注意力前向传播为 1,020，而三种 GPU 的脊点为 153、295 和 292。模块 8 的反向传播所做的浮点运算是前向的 3.5 倍，因为它的 dQ kernel 重新计算 dK/dV kernel 已经算过的分数和 dP；FlashAttention-2 计为五个乘积，而库做七个；五个乘积是前向的 2.5 倍，按这个计数，H100 上的下限是 695.0 µs，而按库的计数是 973.0 µs。
 
 可比 kernel 的已发表测量结果说明怎样的比例算好。下表把每个结果换算成其 GPU 峰值的比例（动手计算第 6 部分）；FA-2 和 FA-3 指 FlashAttention-2 和 -3。
 
@@ -172,7 +177,7 @@ $f$ 是**屋顶线比例**（fraction of the roofline）：以极限速度运行
 另一些已发表的数据比较的是两种实现，而不是 kernel 与它的屋顶线。Liger Kernel 的 Triton kernel 在一块 A100 80GB 上计时，取十次运行的中位数，并给出第 20 和第 80 百分位数（Hsu 等，2024）：词表为 163,840 时，交叉熵的速度约为其基线的 3 倍；隐藏维度为 16,384 时，RMSNorm 约为 7 倍；LayerNorm 少用约 30% 的时间；SwiGLU 则持平。在 A100 上，FlashAttention-2 前向传播的速度是“Triton 中的 FlashAttention”的 1.3 到 1.5 倍，反向传播约为两倍；在 H100 上，FlashAttention-3 的速度最高是用 Triton 实现、并使用 H100 专有指令的 FlashAttention-2 的 1.5 倍。加速比说明不了任何一方离自己的屋顶线有多近。能换算时，把两边都换算成比例。
 
 ::: example 661 TFLOP/s 的 FlashAttention-3
-Shah 等（2024）对 FlashAttention-3 做消融实验：batch 为 4，8,448 个词元，16 个头，$d_h=128$，非因果，fp16，在时钟固定为 1,830 MHz 的 H100 SXM5 上。前向传播做 $4\times4\times16\times8{,}448^2\times128=2{,}338{,}609{,}692{,}672$ 次浮点运算，至少搬运 555,810,816 字节：以 3.35 TB/s 计需 165.9 µs，强度为每字节 4,208 FLOP，所以它受限于计算，以 989 TFLOP/s 计下限为 2.36 ms。他们的 3.538 ms 合 661 TFLOP/s，$f=66.8\%$。不用线程束特化（warp specialisation）时，同一个 kernel 需要 4.105 ms，即 570 TFLOP/s，$f=57.6\%$；不让矩阵乘积与 softmax 重叠时需要 4.021 ms，即 582 TFLOP/s。论文把从 570 到 661 TFLOP/s 的提升归功于这两项：浮点运算次数相同，速度提高 16%，全部来自时间的花法。
+Shah 等（2024）对 FlashAttention-3 做消融实验：batch 为 4，8,448 个词元，16 个头，$d_h=128$，非因果，fp16，在时钟固定为 1,830 MHz 的 H100 SXM5 上。前向传播做 $4\times4\times16\times8{,}448^2\times128=2{,}338{,}609{,}692{,}672$ 次浮点运算，至少搬运 555,810,816 字节：以 3.35 TB/s 计需 165.9 µs，强度为每字节 4,208 FLOP，所以它受限于计算，以 989 TFLOP/s 计下限为 2.36 ms。他们的 3.538 ms 合 661 TFLOP/s，$f=66.8\%$。不用线程束特化（warp specialisation）时，同一个 kernel 需要 4.105 ms，即 570 TFLOP/s，$f=57.6\%$；不让矩阵乘积与 softmax 重叠时需要 4.021 ms，即 582 TFLOP/s。[消融实验](https://arxiv.org/pdf/2407.08608#page=11)显示，相比有流水线但没有线程束特化的版本，完整版本的吞吐量高了 16%。两组比较都以完整版本作参照，收益不能直接相加。
 ```check
 fa_ = 4*4*16*8448**2*128
 same(fa_, 2338609692672)
@@ -218,15 +223,15 @@ rounds(df_/Rational(10)**9, "7.52")
 :::
 
 ::: widget name=occupancy
-B 部分根据 kernel 的字节数和浮点运算次数把它放到屋顶线上。它打开时是 A100 上的 4,096³ fp16 矩阵乘法：受限于计算，每字节 1,365 FLOP，最多 312 TFLOP/s，至少 441 µs；教程 03 在 A100 上的 245 TFLOP/s 是这个屋顶的 78.5%。切换到 H100 和 B200，看下限降到 139 µs 和 61.1 µs。选择因果 FlashAttention 前向传播：每字节 1,020 FLOP，它在三种 GPU 上都受限于计算。然后选择“自定义”，输入 B200 上解码步的乘积，237.0 MB 和 7.52 GFLOP。它落在哪里？Li 等的 36.73 µs 是它下限的多大比例？
+B 部分根据 kernel 的字节数和浮点运算次数把它放到屋顶线上。它打开时是 A100 上的 4,096³ fp16 矩阵乘法：受限于计算，每字节 1,365 FLOP，最多 312 TFLOP/s，至少 441 µs；教程 03 在 A100 上的 245 TFLOP/s 是这个屋顶的 78.5%。切换到 H100 和 B200，看下限降到 139 µs 和 61.1 µs。选择因果 FlashAttention 前向传播：每字节 1,020 FLOP，它在三种 GPU 上都受限于计算。然后选择“自定义”，输入 B200 上解码步的乘积，237.0 MB 和 7.52 GFLOP。它落在哪里？Li 等的 36.73 µs 对应的屋顶线比例是多少？
 :::
 
-当 kernel 只达到很低的比例时，性能分析器（profiler）能说明它的时间花在哪里。**Proton** 是 Triton 自己的性能分析器，即 `triton.profiler`，随 Triton 一起提供，需要 GPU。它记录每个 kernel 的时间，按你命名的作用域（scope）分组；它的查看器 `proton-viewer` 根据你附上的字节数和浮点运算次数，算出达到的带宽（`tbyte/s`）和 FLOP/s（16 位运算为 `tflop16/s`）。如果把它们附在 kernel 本身上，即把一个函数作为 `launch_metadata` 传给 `@triton.jit`，并给 `proton.start` 传 `hook="triton"`，它们还会给出 `util`：查看器把它定义为浮点运算次数除以峰值 FLOP/s 与字节数除以峰值带宽两者中的较大者，再除以时间，也就是 $f$，所用的峰值由 Proton 根据设备属性推出（它的 `specs.py`）。用 `backend="cupti"` 和 `mode="pcsampling"` 时，Proton 对正在运行的线程束的程序计数器采样，并为 kernel 的每一行统计线程束处于停顿状态的样本数及停顿原因：`stalled_long_scoreboard`、`stalled_barrier`、`stalled_math_pipe_throttle` 等，这是它对 NVIDIA 的 CUPTI 所报告的停顿原因的命名。收集到最多样本的那些行就是 kernel 等待的地方，而原因说明它在等什么。**Nsight Compute**（`ncu`）是 NVIDIA 的 kernel 性能分析器，为选定的启动收集硬件计数器，按计数器的需要多次重放一个 kernel。用 `--set full` 时，它报告内存和计算吞吐量占 GPU 峰值的比例，内存层次结构每一级的流量和命中率（Triton 的 Gluon 教程引用了它的“L2 Hit Rate”一行），实际达到的占用率（occupancy）以及模块 3 计算的理论占用率，还有线程束停顿的原因；给出 `--import-source yes` 且 kernel 带有行号信息时，这些原因按源代码行列出，Triton 默认包含行号信息，除非设置了 `TRITON_DISABLE_LINE_INFO=1`。性能分析器会拖慢它观察的东西：Li 等看到，一个被分析的推理服务引擎损失了 28% 到 54% 的吞吐量。用性能分析器找出时间花在哪里，用 `do_bench` 计时。
+当 kernel 只达到很低的比例时，性能分析器（profiler）能说明它的时间花在哪里。**Proton** 是 Triton 自己的性能分析器，即 `triton.profiler`，随 Triton 一起提供，需要 GPU。它记录每个 kernel 的时间，按你命名的作用域（scope）分组；它的查看器 `proton-viewer` 根据你附上的字节数和浮点运算次数，算出达到的带宽（`tbyte/s`）和 FLOP/s（16 位运算为 `tflop16/s`）。如果把它们附在 kernel 本身上，即把一个函数作为 `launch_metadata` 传给 `@triton.jit`，并给 `proton.start` 传 `hook="triton"`，它们还会给出 `util`：查看器把它定义为浮点运算次数除以峰值 FLOP/s 与字节数除以峰值带宽两者中的较大者，再除以时间，也就是 $f$，所用的峰值由 Proton 根据设备属性推出（它的 `specs.py`）。用 `backend="cupti"` 和 `mode="pcsampling"` 时，Proton 对正在运行的线程束的程序计数器采样，并为 kernel 的每一行统计线程束处于停顿状态的样本数及停顿原因：`stalled_long_scoreboard`、`stalled_barrier`、`stalled_math_pipe_throttle` 等，这是它对 NVIDIA 的 CUPTI 所报告的停顿原因的命名。先排查停顿样本多的行。执行次数多也会带来更多样本，所以要结合停顿原因和实测的优化效果来判断瓶颈。**Nsight Compute**（`ncu`）是 NVIDIA 的 kernel 性能分析器，为选定的启动收集硬件计数器，按计数器的需要多次重放一个 kernel。用 `--set full` 时，它报告内存和计算吞吐量占 GPU 峰值的比例，内存层次结构每一级的流量和命中率（Triton 的 Gluon 教程引用了它的“L2 Hit Rate”一行），实际达到的占用率（occupancy）以及模块 3 计算的理论占用率，还有线程束停顿的原因；给出 `--import-source yes` 且 kernel 带有行号信息时，这些原因按源代码行列出，Triton 默认包含行号信息，除非设置了 `TRITON_DISABLE_LINE_INFO=1`。性能分析器会拖慢它观察的东西：Li 等看到，一个被分析的推理服务引擎损失了 28% 到 54% 的吞吐量。用性能分析器找出时间花在哪里，用 `do_bench` 计时。
 
-在 Proton 下运行同样的用例，并给每个作用域附上字节数和浮点运算次数（这里没有运行）：
+另起进程，用 Proton 运行同样的用例，并给每个作用域附上计数。单独用命令行采样时，省去脚本里的 `proton.start` 和 `proton.finalize` 调用，让命令行工具管理会话。这里没有运行这些分析。
 
 ```python norun
-# profile.py: bench.py's definitions (everything above its timing loop), then this, on a GPU.
+# bench_profile.py: bench.py's definitions (everything above its timing loop), then this, on a GPU.
 import triton.profiler as proton
 
 session = proton.start("lesson9")           # writes lesson9.hatchet; on NVIDIA GPUs the backend is cupti
@@ -239,12 +244,12 @@ for name, triton_fn, torch_fn, nbytes, flops in cases:
 proton.finalize(session)
 ```
 
-然后在 shell 中运行查看器、Proton 的指令采样和 Nsight Compute。`ncu` 的参数取自 Triton 3.9.0 自己的 Gluon 示例和 PyTorch 2.16 中 Inductor 的基准测试包装器：
+先用 `TRITON_INTERPRET=0 python bench_profile.py` 运行一次脚本生成报告。然后用查看器查看，另行运行命令行采样和 Nsight Compute。`ncu` 的参数取自 Triton 3.9.0 自己的 Gluon 示例和 PyTorch 2.16 中 Inductor 的基准测试包装器：
 
 ```bash norun
 proton-viewer -m time/us,tbyte/s lesson9.hatchet                  # time and achieved bandwidth per scope
 proton-viewer -m time/us,tflop16/s -i ".*(matmul|attention).*" lesson9.hatchet
-TRITON_INTERPRET=0 proton -n samples -b cupti -m pcsampling profile.py   # program-counter samples
+TRITON_INTERPRET=0 proton -n samples -b cupti -m pcsampling bench_profile.py   # program-counter samples
 proton-viewer --list samples.hatchet                              # the metrics recorded, stall reasons among them
 proton-viewer -m num_samples/%,stalled_long_scoreboard -f function_line samples.hatchet
 TRITON_INTERPRET=0 ncu --target-processes all --set full --import-source yes \
@@ -254,7 +259,7 @@ ncu --import matmul.ncu-rep | grep "L2 Hit Rate"
 
 ## 重复计时、自动调优与可复现性 {#variation}
 
-一次计时运行是从一个右尾很长的分布中抽取的一个样本：一次中断、另一个进程或较低的时钟都能让一次运行变慢，却没有什么能让它快很多。均值，即 `do_bench` 的默认值，会随每一次慢的运行而移动；中位数不会；第 20 和第 80 百分位数显示离散程度。正因如此，Triton 的教程和它的自动调优器都要求 `quantiles=[0.5, 0.2, 0.8]`，Liger 的基准测试也报告这三个数。（Triton 3.7.1 的文档字符串仍然承诺返回“中位运行时间”，而当时的代码同样返回均值。）`_quantile` 被它的注释称为 `np.quantile` 的纯 Python 实现，它把时间排序，并在 $q(n-1)$ 处线性插值。它和 `_summarize_statistics` 都是普通的 Python，可以在这里运行。最小值是受干扰最少的一次运行：用来比较两个 kernel 的最佳表现是公平的，用作做计划的时间则过于乐观。要比较两个版本，就在同一次会话中交替为它们计时，并概括各对的比值（[AI 系统，模块 6](../ai-systems/module_06_ZH.html#variation)）。
+多次计时得到的分布往往有很长的右尾：一次中断、另一个进程或较低的时钟都能让一次运行变慢，却没有什么能让它快很多。均值，即 `do_bench` 的默认值，会随每一次慢的运行而移动；中位数受影响较小；第 20 和第 80 百分位数显示离散程度。正因如此，Triton 的教程和它的自动调优器都要求 `quantiles=[0.5, 0.2, 0.8]`，Liger 的基准测试也报告这三个数。（Triton 3.7.1 的文档字符串仍然承诺返回“中位运行时间”，而当时的代码同样返回均值。）`_quantile` 被它的注释称为 `np.quantile` 的纯 Python 实现，它把时间排序，并在 $q(n-1)$ 处线性插值。它和 `_summarize_statistics` 都是普通的 Python，可以在这里运行。最小值可能是受干扰最少的一次运行：用来比较两个 kernel 的最佳表现是公平的，用作做计划的时间则过于乐观。要比较两个版本，就在同一次会话中交替为它们计时，并概括各对的比值（[AI 系统，模块 6](../ai-systems/module_06_ZH.html#variation)）。
 
 ::: example 八次计时，一个离群值
 以毫秒计的八次计时，其中一次受到干扰：0.110、0.104、0.103、0.105、0.250、0.104、0.106 和 0.103。排序后，中位数位于第四个和第五个的正中间，$(0.104+0.105)/2=0.1045$。第 20 百分位数位于点 $0.2\times7=1.4$ 处，即从 0.103 到 0.104 的十分之四处：0.1034；第 80 百分位数位于 $0.8\times7=5.6$ 处，即从 0.106 到 0.110 的十分之六处：0.1084。均值为 0.123125，比中位数高 17.8%，高于八次计时中的七次。去掉离群值后，均值为 0.105，中位数为 0.104：中位数移动了 0.0005，均值移动了 0.018。动手计算用 Triton 自己的函数得到同样的数。
@@ -274,9 +279,9 @@ rounds(sum(s_)/8 - Rational(105, 1000), "0.018")
 ```
 :::
 
-动手计算中的 GPU 模型让每 100 次运行中有一次慢一半，在那里，`do_bench` 的均值在每种大小下都比中位数高 0.4% 到 0.8%：即离群值所占的份额乘以它们超出的幅度，平均为 0.5%。一次会话中得到的中位数，只能在 GPU 本身可复现的程度上复现。峰值 FLOP/s 与时钟成正比。A100 的 312 TFLOP/s 是 108 个 SM 乘以每个时钟周期 2,048 次浮点运算，再乘以 1,410 MHz（每个时钟周期的速率来自 `triton.testing.set_gpu_clock` 中的公式，时钟取自 Luo 等对 A100 PCIe 的表格，两者是同一款芯片）：311.9。H100 的 989 是 1,830 MHz 下的数字（Shah 等，2024），即 132 个 SM 乘以每个时钟周期 4,096 次浮点运算：989.4。生产环境中的 kernel“在受功耗限制时常常运行在标称时钟频率以下”（Li 等，2026），所以受限于计算的 kernel 的时间可能在一次长时间的基准测试中漂移。FlashAttention-3 的基准测试把时钟固定在 1,830 MHz，“以减小波动”，并对 100 次重复取平均。Triton 在 `triton.testing` 中提供 `set_gpu_clock`，这是一个上下文管理器，用 `nvidia-smi --lock-gpu-clocks` 和 `--lock-memory-clocks` 锁定 SM 时钟和显存时钟，默认为 1,350 MHz 和 1,215 MHz，之后再把它们重置；它的公式假定 A100 的 108 个 SM，对此 1,350 MHz 给出 298.6 TFLOP/s。锁定时钟换来的是可复现性，而不是真实性。在 B200 上，Li 等发现 L2 的带宽随锁定的 SM 时钟成比例下降，在 1,005 MHz 时低 49%，并得出结论：低精度的基准测试“因此应当再现 kernel 在部署中将会遇到的工作集和时钟”。他们自己的数据给出了应当预期的离散程度：每个点的五次测量彼此相差在 0.6% 以内，同型号的第二块 GPU 相差在 5.3% 以内。在完整的训练运行上，差异更大：FlashAttention 的 BERT-large 运行用了 17.4 ± 1.4 分钟，而基线为 20.0 ± 1.5 分钟，各自在 8 块 A100 上取 10 次运行的平均（Dao 等，2022）。像这些来源那样，为每个数字报告 GPU、它的时钟策略、软件版本和所用的统计量。
+动手计算中的 GPU 模型让每次运行都有 1% 的概率耗时增加 50%，在那里，`do_bench` 的均值在每种大小下都比中位数高 0.4% 到 0.8%：即离群值所占的份额乘以它们超出的幅度，平均为 0.5%。一次会话中得到的中位数，只能在 GPU 本身可复现的程度上复现。峰值 FLOP/s 与时钟成正比。A100 的 312 TFLOP/s 是 108 个 SM 乘以每个时钟周期 2,048 次浮点运算，再乘以 1,410 MHz（每个时钟周期的速率来自 `triton.testing.set_gpu_clock` 中的公式，时钟取自 Luo 等对 A100 PCIe 的表格，两者是同一款芯片）：311.9。H100 的 989 是 1,830 MHz 下的数字（Shah 等，2024），即 132 个 SM 乘以每个时钟周期 4,096 次浮点运算：989.4。实际运行频率可能受功耗限制而下降（Li 等，2026），所以受限于计算的 kernel 的时间可能在一次长时间的基准测试中漂移。FlashAttention-3 的基准测试把时钟固定在 1,830 MHz，“以减小波动”，并对 100 次重复取平均。Triton 在 `triton.testing` 中提供 `set_gpu_clock`，这是一个上下文管理器，用 `nvidia-smi --lock-gpu-clocks` 和 `--lock-memory-clocks` 锁定 SM 时钟和显存时钟，默认为 1,350 MHz 和 1,215 MHz，之后再把它们重置；它的公式假定 A100 的 108 个 SM，对此 1,350 MHz 给出 298.6 TFLOP/s。这个[辅助函数](https://github.com/triton-lang/triton/blob/v3.9.0/python/triton/testing.py#L682-L707)针对物理编号为 0 的 GPU，还会更改持久化模式，退出时重置设置，并不恢复先前的值。不要在共享设备上使用它。应记录时钟策略，并在部署条件下比较。在 B200 上，Li 等发现 L2 的带宽随锁定的 SM 时钟成比例下降，在 1,005 MHz 时低 49%，建议低精度基准测试采用与部署时相同的工作集和时钟。他们自己的数据给出了应当预期的离散程度：每个点的五次测量彼此相差在 0.6% 以内，同型号的第二块 GPU 相差在 5.3% 以内。在完整的训练运行上，差异更大：FlashAttention 的 BERT-large 运行用了 17.4 ± 1.4 分钟，而基线为 20.0 ± 1.5 分钟，各自在 8 块 A100 上取 10 次运行的平均（Dao 等，2022）。像这些来源那样，为每个数字报告 GPU、它的时钟策略、软件版本和所用的统计量。
 
-自动调优把这一切都放大了。在 GPU 上，`triton.autotune` 用默认参数的 `do_bench` 为每个配置（config）计时，要求 `quantiles=(0.5, 0.2, 0.8)`，并保留这些列表中最小的那个配置，比较时先比中位数。因此每个配置要付出一次编译（在 `do_bench` 内的第一次调用时），以及约十分之一秒的 GPU 时间：五次估计用的运行、至多 25 ms 的预热，以及连同清空在内 100 ms 的计时运行。自动调优器在进程的整个生命周期内把它的选择记在内存中，每个键一个（`Autotuner.cache`）；键由 `key` 参数的值和张量参数的数据类型组成。在动手计算的模型中，重复的键只启动一次缓存的配置，什么也不计时；新的键则把八个配置全部重新计时。跨进程时，编译好的 kernel 来自 `TRITON_CACHE_DIR` 中的缓存，计时结果却不是，除非给 `triton.autotune` 传 `cache_results=True`，或者设置 `TRITON_CACHE_AUTOTUNING=1`。这时，计时结果写入同一目录下的文件 `<kernel>.autotune.json`，以 Triton 的版本、后端、kernel 的源代码、改变编译的环境变量、键和配置列表的哈希为索引，所以其中任何一项变化都会重新调优。如果有任何配置带有 `pre_hook`，由于它无法保存，就什么也不写，每次调优都重新计时；在解释器（interpreter）下也什么都不写。`TRITON_PRINT_AUTOTUNING=1` 打印每次调优的挂钟时间，包括编译。选择的可靠程度取决于计时：中位数之差小于中位数本身离散程度的配置，会在一次次调优之间互换位置（练习 9.3）。
+自动调优把这一切都放大了。在 GPU 上，`triton.autotune` 用默认参数的 `do_bench` 为每个配置（config）计时，要求 `quantiles=(0.5, 0.2, 0.8)`，并保留这些列表中最小的那个配置，比较时先比中位数。缓存未命中时，每个配置可能需要编译一次（在 `do_bench` 内的第一次调用时）。此外还要花约十分之一秒的 GPU 时间，包括五次估计用的运行和按 25 ms、100 ms 的预算安排的预热及计时运行。若单次耗时很长，运行一次就可能超出预算。自动调优器在进程的整个生命周期内把它的选择记在内存中，每个键一个（`Autotuner.cache`）；键由 `key` 参数的值和张量参数的数据类型组成。在动手计算的模型中，重复的键只启动一次缓存的配置，什么也不计时；新的键则把八个配置全部重新计时。跨进程时，编译好的 kernel 来自 `TRITON_CACHE_DIR` 中的缓存，计时结果却不是，除非给 `triton.autotune` 传 `cache_results=True`，或者设置 `TRITON_CACHE_AUTOTUNING=1`。这时，若调优键非空，[自动调优器](https://github.com/triton-lang/triton/blob/v3.9.0/python/triton/runtime/autotuner.py#L174-L211)把计时结果写入同一目录下的文件 `<kernel>.autotune.json`，以 Triton 的版本、后端、kernel 的源代码、改变编译的环境变量、键和配置列表的哈希为索引，所以其中任何一项变化都会重新调优。如果有任何配置带有 `pre_hook`，由于它无法保存，就什么也不写，每次调优都重新计时；在解释器（interpreter）下也什么都不写。`TRITON_PRINT_AUTOTUNING=1` 打印每次调优的挂钟时间，包括编译。选择的可靠程度取决于计时：中位数之差小于中位数本身离散程度的配置，会在一次次调优之间互换位置（练习 9.3）。
 
 ::: example 调优的代价
 在 H100 上，一个运行 180 µs 的配置得到 $\hat t=260.1$ µs，所以有 96 次预热运行和 384 次计时运行，花费 0.119 s 的 GPU 时间；运行 5 µs 的配置花费 0.102 s，运行 2 ms 的花费 0.136 s。十六个各运行约 180 µs 的配置，不算任何编译，每个键就要花 1.9 s；一个以十种不同形状调用这个 kernel 的模型，在每个新进程中都要付十次，共 19 s，除非把计时结果缓存起来。在动手计算的模型中，`triton.autotune` 为一个 4,096³ 乘积的八个配置计时，用了 0.962 s 的 GPU 时间，公式给出 0.957 s，并选出了最快的那个。
@@ -794,14 +799,14 @@ print(f"   triton.testing.set_gpu_clock() defaults (1,350 and 1,215 MHz): "
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系统，模块 6](../ai-systems/module_06_ZH.html#timers) 讲解适用于任何计时的同步、预热和重复运行，[用中位数和配对区间概括它们](../ai-systems/module_06_ZH.html#variation)，并[把每步时间换算成模型浮点运算利用率（MFU）](../ai-systems/module_06_ZH.html#mfu)，即整个模型的屋顶线比例；[它的模块 4](../ai-systems/module_04_ZH.html#occupancy) 定义了 Nsight Compute 报告的占用率。[预训练实战，模块 3](../pretrain/module_03_ZH.html#measure) 测量一个训练步的吞吐量和 MFU，并像 PaLM 那样统计浮点运算次数。[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#roofline) 推导屋顶线模型及其脊点，[它的模块 18](../ai-maths/module_18_ZH.html#paired) 推导加速比区间背后的配对比较。在本系列中，模块 3 计算理论占用率，并让打印出的 PTX 不带行号信息；模块 4 用代价模型（cost model）代替 GPU 的时钟，为矩阵乘法做自动调优；模块 7 和 8 编写注意力的各遍，表中给出了它们的下限；模块 10 把 kernel 放进 PyTorch 和 `torch.compile`；模块 11 转向 FP8 和 Blackwell；模块 12 用本系列的 kernel 为 124M 模型做基准测试。
+[AI 系统，模块 6](../ai-systems/module_06_ZH.html#timers) 讲解适用于任何计时的同步、预热和重复运行，[用中位数和配对区间概括它们](../ai-systems/module_06_ZH.html#variation)，并[把每步时间换算成模型浮点运算利用率（MFU）](../ai-systems/module_06_ZH.html#mfu)，即整个模型的有效 FLOP/s 占计算峰值的比例；[它的模块 4](../ai-systems/module_04_ZH.html#occupancy) 定义了 Nsight Compute 报告的占用率。[预训练实战，模块 3](../pretrain/module_03_ZH.html#measure) 测量一个训练步的吞吐量和 MFU，并像 PaLM 那样统计浮点运算次数。[AI 与大语言模型的数学基础，模块 20](../ai-maths/module_20_ZH.html#roofline) 推导屋顶线模型及其脊点，[它的模块 18](../ai-maths/module_18_ZH.html#paired) 推导加速比区间背后的配对比较。在本系列中，模块 3 计算理论占用率，并让打印出的 PTX 不带行号信息；模块 4 用代价模型（cost model）代替 GPU 的时钟，为矩阵乘法做自动调优；模块 7 和 8 编写注意力的各遍，表中给出了它们的下限；模块 10 把 kernel 放进 PyTorch 和 `torch.compile`；模块 11 转向 FP8 和 Blackwell；模块 12 用本系列的 kernel 为 124M 模型做基准测试。
 
 ## 练习 {#exercises}
 
 :::: exercise A100 上的 `do_bench` {#ex-9-1} ★
 (a) 在 A100 上，以它的 2,039 GB/s 计，`do_bench` 的清空需要多长时间？它给一个 20 µs 的 kernel 多少次预热运行和计时运行？(b) 计时循环的 GPU 时间有多大份额用于清空？(c) 对哪些 fp16 方阵乘积，$A$、$B$ 和 $C$ 能一起放进 A100 40 MiB 的 L2？不做清空的 `do_bench_cudagraph` 会大大美化一个 2,048³ 乘积吗？
 ::: solution
-(a) 以 2,039 GB/s 计，268,435,456 字节需要 131.7 µs，所以 $\hat t=151.7$ µs：$\lfloor25/0.1517\rfloor=164$ 次预热运行和 $\lfloor100/0.1517\rfloor=659$ 次计时运行，与动手计算第 3 部分打印的一致。(b) 每次计时运行是 131.7 µs 的清空加 20 µs 的 kernel：循环的 86.8% 用于清空。(c) 由 $6N^2\le41{,}943{,}040$ 得 $N\le2{,}643$。2,048³ 乘积触及 24 MiB，能放下，所以不做清空时，它的输入会来自 L2。但它受限于计算：强度为每字节 683 FLOP，远高于 A100 的脊点 153，它的浮点运算以 312 TFLOP/s 计需要 55.1 µs，而字节以 2,039 GB/s 计只需 12.3 µs。热的 L2 加快的是本来就不构成限制的加载，所以它美化的是受限于内存带宽的 kernel，对这个乘积几乎没有影响。
+(a) 以 2,039 GB/s 计，268,435,456 字节需要 131.7 µs，所以 $\hat t=151.7$ µs：$\lfloor25/0.1517\rfloor=164$ 次预热运行和 $\lfloor100/0.1517\rfloor=659$ 次计时运行，与动手计算第 3 部分打印的一致。(b) 每次计时运行是 131.7 µs 的清空加 20 µs 的 kernel：循环的 86.8% 用于清空。(c) 由 $6N^2\le41{,}943{,}040$ 得 $N\le2{,}643$。2,048³ 乘积触及 24 MiB，能放下，所以不做清空时，它的输入可能来自 L2。但它受限于计算：强度为每字节 683 FLOP，远高于 A100 的脊点 153，它的浮点运算以 312 TFLOP/s 计需要 55.1 µs，而字节以 2,039 GB/s 计只需 12.3 µs。在这个理想模型中，加快加载并不改变计算时间下限。实际实现是否如此，还要测量。
 ```check
 fA_ = Rational(268435456)/(Rational(2039, 1000)*10**12)
 rounds(fA_*10**6, "131.7")
@@ -822,7 +827,7 @@ rounds(Rational(6*2048**2)/(Rational(2039, 1000)*10**12)*10**6, "12.3")
 :::: exercise 带宽的单位 {#ex-9-2} ★★
 Triton 的 Gluon 教程 01 在 GB200 上复制 $2^{31}$ 个 fp32 数，打印“Throughput: 666.24 GB/s”，其中的吉字节是把字节数右移 30 位算出的；教程 02 中最好的复制打印“6.590 TB/s”，即字节数除以 $2^{40}$。(a) 把两者换算成十进制单位，以及教程所引的 8 TB/s 的比例。(b) Triton 的向量加法教程把 GB/s 算作 $3\,n\,e\times10^{-9}$ 除以以秒计的时间，`triton.testing.get_dram_gbps` 则根据 GPU 的显存时钟和总线宽度，以十进制 GB/s 算出峰值。哪种约定可以除以数据手册上的峰值？(c) 两个复制为什么相差这么远？
 ::: solution
-(a) 第一个复制读写 $2\times2^{31}\times4=17{,}179{,}869{,}184$ 字节，即 16 GiB。666.24 GiB/s 就是每秒 $666.24\times2^{30}=715.4\times10^9$ 字节，为 8 TB/s 的 8.9%。第二个，每秒 $6.590\times2^{40}$ 字节，即 7.25 TB/s，为 90.6%。(b) 十进制单位，如向量加法教程和 `get_dram_gbps` 所用的；二进制的数字必须先乘以 $2^{30}/10^9=1.074$ 或 $2^{40}/10^{12}=1.100$，否则会把比例低估 7% 或 9%。(c) 不是单位的缘故。第一个 kernel 每个程序运行一个线程束，并一次一个元素地循环遍历它的块，正如教程接下来所说（“each CTA copies 1 element at a time”，即每个 CTA 一次复制 1 个元素）；第二个以为它们选定的布局加载和存储整个分块（教程 02）。两者的屋顶线相同，比例说明各自离它有多远。
+(a) 第一个复制读写 $2\times2^{31}\times4=17{,}179{,}869{,}184$ 字节，即 16 GiB。666.24 GiB/s 就是每秒 $666.24\times2^{30}\approx 715.4\times10^9$ 字节，为 8 TB/s 的 8.9%。第二个，每秒 $6.590\times2^{40}$ 字节，即 7.25 TB/s，为 90.6%。(b) 十进制单位，如向量加法教程和 `get_dram_gbps` 所用的；二进制的数字必须先乘以 $2^{30}/10^9\approx 1.074$ 或 $2^{40}/10^{12}\approx 1.100$，否则会把比例低估 7% 或 9%。(c) 不是单位的缘故。第一个 kernel 每个程序运行一个线程束，并一次一个元素地循环遍历它的块，正如教程接下来所说（“each CTA copies 1 element at a time”，即每个 CTA 一次复制 1 个元素）；第二个以为它们选定的布局加载和存储整个分块（教程 02）。两者的屋顶线相同，比例说明各自离它有多远。
 ```check
 same(2*2**31*4, 17179869184)
 same(Rational(17179869184, 2**30), 16)
@@ -839,9 +844,9 @@ rounds((1 - Rational(10**12, 2**40))*100, "9")
 ::::
 
 :::: exercise 当噪声替你选配置 {#ex-9-3} ★★★
-4,096³ 乘积的两个配置在 H100 上分别需要 178.2 µs 和 $178.2(1+\delta)$ µs。(a) `do_bench` 给每个配置多少次计时运行？(b) 如果每次运行都是真实时间乘以一个 $\sigma=1\%$ 的对数正态因子，$n$ 次运行的中位数的标准误约为 $1.2533\,\sigma/\sqrt n$。$\delta$ 为多少时，较慢的配置会在 5% 的调优中胜出？(c) 在 $\delta$ 为 0.05%、0.1%、0.15% 和 0.5% 时各模拟 400 次调优，并作比较。(d) 假设 GPU 的时钟在两个配置的计时之间下降了 1%，就像受限于计算的 kernel 让 GPU 发热时那样。如果第二个配置实际上快 0.5%，会发生什么？怎样解决？
+4,096³ 乘积的两个配置在 H100 上分别需要 178.2 µs 和 $178.2(1+\delta)$ µs。(a) `do_bench` 给每个配置多少次计时运行？(b) 如果每次运行都是真实时间乘以一个独立的、对数均值为零且对数标准差为 $\sigma=1\%$ 的对数正态因子，$n$ 次运行的中位数的相对标准误约为 $1.2533\,\sigma/\sqrt n$。$\delta$ 为多少时，较慢的配置会在 5% 的调优中胜出？(c) 在 $\delta$ 为 0.05%、0.1%、0.15% 和 0.5% 时各模拟 400 次调优，并作比较。(d) 假设 GPU 的时钟在两个配置的计时之间下降了 1%，就像受限于计算的 kernel 让 GPU 发热时那样。如果第二个配置实际上快 0.5%，会发生什么？怎样解决？
 ::: solution
-(a) $\hat t=80.1+178.2=258.3$ µs，所以每个配置有 $\lfloor100/0.2583\rfloor=387$ 次计时运行。(b) 每个中位数的标准误为 $1.2533\times1\%/\sqrt{387}=0.064\%$，两者之差的标准误是它的 $\sqrt2$ 倍，即 0.090%。当两个中位数之差的符号反了时，较慢的配置胜出；$\delta=1.645\times0.090\%=0.148\%$ 时，这在 5% 的情况下发生。(c) 在 400 次调优中，较慢的配置分别有 30.0%、11.0%、4.2% 和 0% 的时候被保留，而正态近似给出 28.9%、13.4%、4.8% 和 0.0%：差别在模拟本身的噪声之内，400 次调优时约为 2 个百分点。更多的运行按 $1/\sqrt n$ 缩小这些数：把一个 `rep=400` 的 `do_bench` 作为 `triton.autotune` 的 `do_bench` 传给它，会使阈值减半。(d) 时钟低 1% 使第二个配置的每次运行都慢约 1%，超过它 0.5% 的优势，所以它在每次调优中都输，更多的运行也无济于事：这是系统误差。锁定时钟，或者像 AI 系统对待不同版本那样，交错地为各个配置计时。
+(a) 在理想模型下，第一个配置有 $\lfloor100/0.2583\rfloor=387$ 次计时运行。清空时间为 $u=2^{28}/(3.35\times10^6)$ µs，第二个配置有 $\lfloor100000/(u+178.2(1+\delta))\rfloor$ 次，对四种差距分别是 386、386、386、385 次。为单独研究计时噪声，模拟把两者都固定在 387 次。(b) 每个中位数的相对标准误为 $1.2533\times1\%/\sqrt{387}\approx0.064\%$。两者之比取对数后，标准误约为它的 $\sqrt2$ 倍，即 0.090%。差距很小时，$\log(1+\delta)\approx\delta$，正态分布单侧尾部概率为 5% 时，$\delta\approx1.645\times0.090\%=0.148\%$。(c) 在各 400 次调优中，较慢配置的胜率分别为 30.0%、11.0%、4.2% 和 0%，而预测值为 28.9%、13.4%、4.8% 和 0.0%。胜率约为 13% 时，模拟噪声约为 2 个百分点。阈值按 $1/\sqrt n$ 缩小。把一个 `rep=400` 的 `do_bench` 作为 `triton.autotune` 的 `do_bench` 传给它，阈值大致减半。(d) 时钟降低 1% 使计算时间增加约 1%（模拟采用 1.01 倍），抵消了第二个配置 0.5% 的优势。它在模拟中每次都输。增加重复次数无法消除系统性漂移，应该交错计时并改变比较顺序。
 ```python
 import math
 import statistics
@@ -903,15 +908,15 @@ holds(Rational(1, 100) > Rational(5, 1000))
 ```quiz
 ? 不带其他参数时，`triton.testing.do_bench(fn)` 返回什么？
 - [ ] 25 次预热运行之后 100 次计时运行的中位数
-- [x] 在约 25 ms 的预热运行之后，约 100 ms 内能容纳的所有清空过的运行的均值，以毫秒计
+- [x] 预热后的平均调用时间，以毫秒计。预热和计时次数按 25 ms 和 100 ms 的预算估算，估算时包含清空时间
 - [ ] 计时运行中最快的一次
-> `warmup` 和 `rep` 是毫秒数，`return_mode` 默认为 `"mean"`。如果不能让一次慢的运行拉动结果，就要求 `quantiles=[0.5, 0.2, 0.8]` 或 `return_mode="median"`。
+> `warmup` 和 `rep` 是毫秒数，`return_mode` 默认为 `"mean"`。若要降低一次慢运行对结果的影响，就要求 `quantiles=[0.5, 0.2, 0.8]` 或 `return_mode="median"`。
 
 ? 在 H100 上，一个张量合计 12 MiB 的 kernel 在 `do_bench_cudagraph` 下看起来比在 `do_bench` 下快得多。最可能的原因是什么？
 - [ ] CUDA 图让 kernel 运行得更快
-- [x] `do_bench_cudagraph` 不清空 L2，而 12 MiB 能放进 H100 的 50 MiB，所以它的各次运行从 L2 读取输入
+- [x] `do_bench_cudagraph` 不清空 L2，而 12 MiB 能放进 H100 的 50 MiB，因此重复运行时可能从 L2 读取输入
 - [ ] `do_bench` 把编译计入了它的第一次计时运行
-> `do_bench` 在每次计时运行之前把 256 MiB 清零，并在任何计时之前的一次调用中完成编译。CUDA 图还把启动排除在计时之外，这对比启动还短的 kernel 很重要。
+> `do_bench` 在每次计时运行之前把 256 MiB 清零，并在任何计时之前的一次调用中完成编译。CUDA 图还把提交开销分摊到多次调用上，这对比启动还短的 kernel 很重要。
 
 ? 一个受限于内存带宽的 kernel 必须搬运 1.0 GB，在 H100 上需要 0.37 ms。这个结果有多好？
 - [ ] 很差：2.7 TB/s 只是 989 TFLOP/s 的一个零头

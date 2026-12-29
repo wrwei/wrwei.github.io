@@ -3,14 +3,14 @@ title: FlashAttention：反向传播与变体
 part: 2
 minutes: 95
 needs: 本系列模块 3、5 和 7；AI 系统，模块 5，以及基础模型与预训练，模块 17 和 19，会有帮助
-lead: 推导注意力的梯度，在不保存 T × T 概率的情况下计算它们，用或不用原子加法在程序之间分配工作，并加上在真实数据上训练所需的东西：从打包进一行的多篇文档、滑动窗口，到 kernel 内部的 RoPE。
+lead: 推导注意力梯度，在不保存 T × T 概率矩阵的情况下计算反向传播。比较原子更新和额外遍历两种方案，再为 kernel 加上文档边界、滑动窗口和旋转位置编码。
 goals:
   - 推导 dV、dP、dS、dQ 和 dK，用 D = rowsum(dO ∘ O) 构成 dS，而不必对键再遍历一遍，并说明为什么反向传播重新计算分数而不保存 P：对 124M 模型，P 每个词元每层要占 24,576 字节，而 log-sum-exp 只占 48 字节
-  - 把反向传播拆成一个遍历键块的 dK/dV kernel 和一遍 dQ，或者写成一个使用原子加法的 kernel，并计算各自的代价；在 H100 的屋顶线上，124M 模型一层的注意力反向需要 395 µs，而前向需要 121 µs
-  - 给 kernel 加上文档掩码、滑动窗口和 RoPE，把每一项与稠密掩码或先施加 RoPE 的结果对照检验，并在编译后的代码中读出融合的代价：头宽度为 128 时，A100 上的 dK/dV kernel 在循环之外溢出 64 字节；融合 RoPE 后溢出 1,016 字节，其中一部分在循环之内
+  - 比较两种反向传播方案，一种用遍历键块的 dK/dV kernel 和一遍 dQ，另一种在同一个主 kernel 内使用原子加法，并计算各自的代价；在只计有效对且缓存命中分块重复读取的 H100 理想屋顶线模型中，124M 模型一层的注意力反向需要 395 µs，而前向需要 121 µs
+  - 给 kernel 加上文档掩码、滑动窗口和 RoPE，把每一项与稠密掩码或先施加 RoPE 的结果对照检验，并在编译后的代码中读出融合的代价：在头宽度为 128 的一组 A100 dK/dV 编译配置中，融合 RoPE 使每线程栈大小从 64 字节增至 1,016 字节，内层循环中也出现了本地内存访问
 ---
 
-模块 7 的前向传播除了输入，还保留了两样东西：输出 $O$，以及每个查询一个数，即 log-sum-exp $L$。训练需要更多。给定 $dO$，即损失对输出的梯度，反向传播必须返回对 $Q$、$K$ 和 $V$ 的梯度，而且必须在没有 $T\times T$ 概率的情况下求出它们，前向传播正是小心地从不写出这些概率。FlashAttention 的大部分时间花在反向传播上。按 FlashAttention-2 的计数，它的矩阵运算量是前向传播的两倍半，而且更难做快：Dao（2023）发现，第一版 FlashAttention 的前向传播能达到 A100 峰值的 30–50%，反向传播只有 25–35%。本课推导梯度，以及让它们能逐块流式计算的恒等式，用或不用原子加法（atomic add）在程序（program）之间分配工作，统计浮点运算次数（FLOPs）和字节数，并读出编译器把它变成了什么。然后加上真实训练需要的三样东西：针对打包进一行的多篇文档的掩码、滑动窗口，以及在 kernel 内部施加、而不是在单独一遍内存遍历中施加的 RoPE。本页检验的运行把每个梯度与 PyTorch 的 autograd 比较，涵盖 fp32 和 fp16、因果与非因果、分组查询注意力（grouped-query attention），以及不是块大小倍数的长度；把每种掩码与稠密掩码对照检验；并为 A100 和 H100 编译这些 kernel。
+模块 7 的前向传播除了输入，还保留了两样东西：输出 $O$，以及每个查询一个数，即 log-sum-exp $L$。训练需要更多。给定 $dO$，即损失对输出的梯度，反向传播必须返回对 $Q$、$K$ 和 $V$ 的梯度，而且必须在没有 $T\times T$ 概率的情况下求出它们，前向传播正是小心地从不写出这些概率。训练时，注意力运算的耗时可能主要来自反向传播。按 FlashAttention-2 的计数，它的矩阵运算量是前向传播的两倍半，而且更难做快：[Dao（2023）](https://arxiv.org/pdf/2307.08691#page=2)发现，第一版 FlashAttention 的前向传播能达到 A100 峰值的 30–50%，反向传播只有 25–35%。本课推导梯度，以及让它们能逐块流式计算的恒等式，用或不用原子加法（atomic add）在程序（program）之间分配工作，统计浮点运算次数（FLOPs）和字节数，并读出编译器把它变成了什么。然后加上训练中常见的三个选项：针对打包进一行的多篇文档的掩码、滑动窗口，以及在 kernel 内部施加、而不是在单独一遍内存遍历中施加的 RoPE。本页检验的运行把每个梯度与 PyTorch 的 autograd 比较，涵盖 fp32 和 fp16、因果与非因果、分组查询注意力（grouped-query attention），以及不是块大小倍数的长度；把每种掩码与稠密掩码对照检验；并为 A100 和 H100 编译这些 kernel。
 
 ## 重计算而不存储 {#recompute}
 
@@ -18,9 +18,9 @@ goals:
 $$
 S=\tau QK^\top,\qquad O=PV,
 $$
-其中 $P=\mathrm{softmax}(S)$ 沿每一行计算，并为每个查询 $i$ 保留了 $L_i=\log\sum_j e^{S_{ij}}$。这一个数就能从分数重建任何概率，$P_{ij}=e^{S_{ij}-L_i}$，既不需要运行最大值，也不需要重新缩放。第一版 FlashAttention 分别保存最大值和指数之和；FlashAttention-2 只保存“逐行的 logsumexp $L$”（Dao，2023，第 3.1.2 节）。
+其中 $P=\mathrm{softmax}(S)$ 沿每一行计算，并为每个查询 $i$ 保留了 $L_i=\log\sum_j e^{S_{ij}}$。这一个数就能从分数重建任何概率，$P_{ij}=e^{S_{ij}-L_i}$，既不需要运行最大值，也不需要重新缩放。第一版 FlashAttention 分别保存最大值和指数之和；FlashAttention-2 只保存“逐行的 logsumexp $L$”（Dao，2023，第 3.1.2 节）。有掩码时，把不可见位置的分数视为 $-\infty$，对应概率为零。假设每个查询至少有一个可见且有限的分数，不使用 dropout。
 
-另一种做法是保存 $P$，用 PyTorch 逐步写出的注意力就是这样做的。它每个头有 $T^2$ 个条目，既占内存（随上下文长度的平方增长），又耗字节：前向传播要写出 $P$，反向传播再读回来，两个方向各对一个 $T\times T$ 矩阵遍历一遍。重计算（recomputation）它的代价是每个分块多一个矩阵乘积，即再算一次 $QK^\top$，而这些分块从不离开芯片。第二个例题针对 124M 模型计算两边的代价，这笔交换是一边倒的。
+另一种做法是保存 $P$，用 PyTorch 逐步写出的注意力就是这样做的。它每个头有 $T^2$ 个条目，既占内存（随上下文长度的平方增长），又耗字节：前向传播要写出 $P$，反向传播再读回来，两个方向各对一个 $T\times T$ 矩阵遍历一遍。每次重建概率，每个分块都要多做一次 $QK^\top$ 矩阵乘法和相应的指数运算。本课的两个反向主 kernel 各重建一次。第二个例题针对 124M 模型计算两边的代价，这笔交换是一边倒的。
 
 梯度由链式法则逐个乘积地得出，FlashAttention-2 的第 2.2 节就是这样列出它们的。由 $O=PV$ 得
 $$
@@ -40,14 +40,14 @@ dQ=\tau\,dS\,K,\qquad dK=\tau\,dS^\top Q .
 $$
 $dS$ 的每一行之和为零，因为给一行分数加上一个常数不改变它的概率；第一个例题用这个性质做检验。
 
-这里的一切都能逐个分块地进行，只有 $D_i$ 例外。它是对整行的求和，而第一个分块的 $dS$ 就需要它。照写出的样子计算，它需要先得到这一行的每个分块：一遍遍历键把它加起来，第二遍再使用它；或者一次保存整行，而分块的目的正是避免这样做。第一篇 FlashAttention 论文的附录 B 消去了这一遍。由于 $dP_{ij}=dO_i\cdot v_j$，
+这里的一切都能逐个分块地进行，只有 $D_i$ 例外。它是对整行的求和，而第一个分块的 $dS$ 就需要它。照写出的样子计算，它需要先得到这一行的每个分块：一遍遍历键把它加起来，第二遍再使用它；或者一次保存整行，而分块的目的正是避免这样做。[第一篇 FlashAttention 论文的附录 B](https://arxiv.org/pdf/2205.14135) 消去了这一遍。由于 $dP_{ij}=dO_i\cdot v_j$，
 $$
 \begin{aligned}
 D_i&=\textstyle\sum_j P_{ij}\,(dO_i\cdot v_j)\\
 &=dO_i\cdot\textstyle\sum_j P_{ij}\,v_j=dO_i\cdot o_i ,
 \end{aligned}
 $$
-即两个已在内存中的、各含 $d_h$ 个数的向量的点积：“我们可以把它改写为 $D_i = do_i^\top o_i$，并计算大小为 $d$ 的向量之间的点积”（Dao 等，2022）。一个小 kernel 在主循环之前为每个查询算出 $D$，把 $O$ 和 $dO$ 各读一次，与教程 06 的 `_attn_bwd_preprocess` 一样；此后，反向传播再也不需要 $O$。在代码中，$D$ 叫作 `delta`，因为 `D` 在那里是头宽度（head width）。（FlashAttention-2 的算法 2 在第 4 行给 $D$ 的大小是 $\mathbb{R}^d$；它每个查询只有一个数，所以按论文的记号应为 $\mathbb{R}^N$。）
+即两个各含 $d_h$ 个数的向量的点积。与 [Triton 教程 06](https://triton-lang.org/main/getting-started/tutorials/06-fused-attention.html) 的 `_attn_bwd_preprocess` 一样，一个小 kernel 从 $O$ 和 $dO$ 一次算出 $D$，此后的主循环不再读取 $O$。代码中 $D$ 叫作 `delta`，因为 `D` 表示头宽度。[FlashAttention-2 的算法 2](https://arxiv.org/pdf/2307.08691#page=7) 第 4 行把 $D$ 的空间写成 $\mathbb{R}^d$，但逐行求和每个查询只得到一个数，应为 $\mathbb{R}^N$。有限精度下，保存的输出已经舍入，等式两边的计算结果未必逐位相同。
 
 ```python norun
 @triton.jit
@@ -82,7 +82,7 @@ same(sum(dS_), 0)
 :::
 
 ::: example 保存 P 的代价
-124M 模型有 $h=12$ 个头，上下文长度 $T=1{,}024$。以 bf16 保存时，$P$ 每个词元每层占 $2hT=24{,}576$ 字节；log-sum-exp 占 $4h=48$ 字节，只有前者的 $T/2=512$ 分之一。预训练实战算出，这个模型的一个块为每个词元每层保留 24,576 字节，一个 1,024 个词元的序列经过 12 层共 0.302 GB（[它的模块 9](../pretrain/module_09_ZH.html#memory-layout)）：保存 $P$ 会让这个数翻倍。在 $T=8{,}192$ 时，同样的头需要 $12\times12\times8{,}192^2\times2$ 字节，每个序列 19.3 GB。搬运的字节更糟。预训练实战为每块 H100 计划的规模是 64 个序列的微批量，对这样一个微批量的一层，$P$ 为 $64\times12\times1{,}024^2\times2$ 字节，恰好 1.5 GiB；在前向传播中写出它、再读回来，以 3.35 TB/s 计需 961.6 µs，是本课整个反向传播在屋顶线（roofline）上所需的 395.3 µs 的 2.4 倍（第二节）。重计算它的代价是一个 51.6 GFLOP 的乘积，以 989 TFLOP/s 计需 52.2 µs。Dao 等（2022）在 A100 上针对 GPT-2 medium 测量了这笔交换：1,024 个词元，16 个宽 64 的头，batch 为 64，与 124M 模型相近。他们的前向和反向传播做了 75.2 GFLOP，标准实现为 66.6，多 13%；但与内存之间往返搬运的只有 4.4 GB，标准实现为 40.3 GB，约为九分之一；耗时 7.3 ms，标准实现为 41.7 ms。
+124M 模型有 $h=12$ 个头，上下文长度 $T=1{,}024$。以 bf16 保存时，$P$ 每个词元每层占 $2hT=24{,}576$ 字节；log-sum-exp 占 $4h=48$ 字节，只有前者的 $T/2=512$ 分之一。按预训练实战的简化规划模型估算，这个模型的一个块为每个词元每层保留 24,576 字节，一个 1,024 个词元的序列经过 12 层共 0.302 GB（[它的模块 9](../pretrain/module_09_ZH.html#memory-layout)）：额外保存 $P$ 会让这一估算值翻倍。在 $T=8{,}192$ 时，同样的头需要 $12\times12\times8{,}192^2\times2$ 字节，每个序列 19.3 GB。搬运的字节更糟。预训练实战为每块 H100 计划的规模是 64 个序列的微批量，对这样一个微批量的一层，$P$ 为 $64\times12\times1{,}024^2\times2$ 字节，恰好 1.5 GiB；在前向传播中写出它、再读回来，以 3.35 TB/s 计需 961.6 µs，是本课整个反向传播在屋顶线（roofline）上所需的 395.3 µs 的 2.4 倍（第二节）。只统计因果掩码允许的对，一次分数重算的矩阵乘法需要 51.6 GFLOP，以 989 TFLOP/s 计理想耗时 52.2 µs，尚未计入 softmax。下文两遍方案要做两次这个乘法。另一个实验在 A100 上测试 GPT-2 medium，序列长度 1,024，16 个宽度为 64 的头，批量为 64。[Dao 等人的图 2](https://arxiv.org/pdf/2205.14135#page=6) 报告，FlashAttention 前向加反向的 HBM 流量为 4.4 GB，耗时 7.3 ms，基线则为 40.3 GB 和 41.7 ms。图中标注的 75.2 与 66.6 GFLOP（多 13%）不能直接与这里整批矩阵运算的计数比较。按本课约定，光是按图中尺寸做一次稠密分数矩阵乘法就需 137.4 GFLOP。
 ```check
 h_, T_ = 12, 1024
 same(2*h_*T_, 24576)
@@ -101,33 +101,36 @@ rounds(4*64*12*524800*64/2/(989*Float(10)**12)*10**6, "52.2")
 rounds((Rational(752, 10)/Rational(666, 10) - 1)*100, "13")
 rounds(Rational(403, 44), "9")
 holds(Rational(73, 10) < Rational(417, 10))
+rounds(2*64*16*1024**2*64/Float(10)**9, "137.4")
 ```
 :::
 
 ## 分配工作 {#split}
 
-FlashAttention-2 的算法 2 把前向传播的循环里外翻转。每个程序负责一个键块，加载一次 $K_j$ 和 $V_j$，然后走过每个查询块。对每个查询块，它从 $Q_i$ 和 $L_i$ 重新计算分数分块，并把这个分块对 $dV_j$ 和 $dK_j$ 的贡献加进去，$dV_j$ 和 $dK_j$ 一直留在它的寄存器中，直到最后。下面是 `flash_bwd_dkdv_kernel` 的核心，它处理转置的分块，即键 × 查询，使乘积直接落成 $dK_j$ 和 $dV_j$ 的形状：
+FlashAttention-2 的算法 2 交换了内外循环。程序 $j$ 负责一个键块，加载 $K_j$ 和 $V_j$，然后遍历相关的查询块。它用 $Q_i$ 和 $K_j$ 重算分数，借助 $L_i$ 重建概率，在程序内累加 $dV_j$ 和 $dK_j$。`flash_bwd_dkdv_kernel` 处理转置后的分块，即键 × 查询，因此两个梯度都是每个键一行。下面节选内层循环的计算。
 
 ```python norun
-            s_t = tl.dot(k, tl.trans(q)).to(ACC) * qk_scale              # scores transposed: (BN keys, BM queries)
-            p_t = tl.exp2(s_t - lse[None, :] * 1.4426950408889634)        # P from the saved log-sum-exp, rebuilt
-            p_t = tl.where(valid, p_t, 0.0)                               # the masks, as in the forward pass
-            dv += tl.dot(p_t.to(DOT), do).to(ACC)                         # dV = P^T dO
-            dp_t = tl.dot(v, tl.trans(do)).to(ACC)                        # dP = dO V^T, transposed
-            ds_t = p_t * (dp_t - delta[None, :])                          # dS = P (dP - D)
-            dk += tl.dot(ds_t.to(DOT), q).to(ACC)                         # dK = dS^T Q, times the scale at the end
+s_t = tl.dot(k, tl.trans(q)).to(ACC) * qk_scale              # scores transposed: (BN keys, BM queries)
+p_t = tl.exp2(s_t - lse[None, :] * 1.4426950408889634)        # P from the saved log-sum-exp, rebuilt
+p_t = tl.where(valid, p_t, 0.0)                               # the masks, as in the forward pass
+dv += tl.dot(p_t.to(DOT), do).to(ACC)                         # dV = P^T dO
+dp_t = tl.dot(v, tl.trans(do)).to(ACC)                        # dP = dO V^T, transposed
+ds_t = p_t * (dp_t - delta[None, :])                          # dS = P (dP - D)
+dk += tl.dot(ds_t.to(DOT), q).to(ACC)                         # dK = dS^T Q, times the scale at the end
 ```
 
-$dK_j$ 和 $dV_j$ 属于这个键块，所以没有其他程序会碰它们。问题在于 $dQ_i=\tau\sum_j dS_{ij}K_j$：每个键块都对它有贡献，而且来自不同的程序。把这些贡献加起来有两种办法。FlashAttention-2 让每个程序把自己的那份加进内存中的 $dQ$：“我们用原子加法在不同线程块之间通信，以更新 dQ”（Dao，2023，第 3.2 节）。FlashAttention-3 在 H100 上也这样做，并专门为此安排一个线程束（warp），它“使用信号量，以原子方式加上”每个程序的贡献（Shah 等，2024，算法 3）。这不需要额外的算术：每个分块对五个乘积，即 $S$、$dV$、$dP$、$dQ$ 和 $dK$。另一种办法是第二遍：每个查询块一个程序，为它那一行分块重新计算 $S$、$P$ 和 $dP$，并把 $dQ_i$ 保存在寄存器中，就像前向传播保存 $O_i$ 那样。没有两个程序写同一块内存，但 $S$ 和 $dP$ 要算两次：七个乘积而不是五个。Triton 的教程 06 在一次启动中完成这些：每个程序先在大小为 32 的查询块上为一个含 128 个键的块累加 $dK$ 和 $dV$，再在大小为 32 的键块上为一个含 128 个查询的块累加 $dQ$（在 v3.9.0 中，它的 `BLOCK_M1` 和 `BLOCK_N1` 为 32 和 128，`BLOCK_M2` 和 `BLOCK_N2` 为 128 和 32）。PyTorch 2.16 的 FlexAttention 模板也在一次启动中算出全部三个梯度，但每个程序只做一件事：编号排在键块之后的程序计算 $dQ$，其余程序计算 $dK$ 和 $dV$（`flex_backwards.py.jinja`）。本系列的库使用两个 kernel，`flash_bwd_dkdv_kernel` 和 `flash_bwd_dq_kernel`，它们更容易阅读，也更容易逐个编译。教程的反向传播还假定 fp16、长度是 128 的倍数、键值头与查询头一样多；库中的 kernel 能为任意长度加掩码，通过 `DOT` 接受 bf16，并能处理分组查询注意力。
+$dK_j$ 和 $dV_j$ 属于这个键块，所以没有其他程序会碰它们。问题在于 $dQ_i=\tau\sum_j dS_{ij}K_j$：多个键块都可能对它有贡献，而且来自不同的程序。把这些贡献加起来有两种办法。FlashAttention-2 用原子加法把每个程序的贡献累加到 $dQ$ 中。[FlashAttention-3](https://arxiv.org/pdf/2407.08608#page=18) 为此专门安排一个线程束，并使用信号量。只计矩阵乘法，每个分块对共五个乘积，即 $S$、$dV$、$dP$、$dQ$ 和 $dK$。另一种办法是第二遍：每个查询块一个程序，为它那一行分块重新计算 $S$、$P$ 和 $dP$，并把 $dQ_i$ 保存在寄存器中，就像前向传播保存 $O_i$ 那样。没有两个程序写同一块内存，但 $S$ 和 $dP$ 要算两次：七个乘积而不是五个。预处理后，Triton 的教程 06 在一次主 kernel 启动中完成这些：每个程序先在大小为 32 的查询块上为一个含 128 个键的块累加 $dK$ 和 $dV$，再在大小为 32 的键块上为一个含 128 个查询的块累加 $dQ$（在 v3.9.0 中，它的 `BLOCK_M1` 和 `BLOCK_N1` 为 32 和 128，`BLOCK_M2` 和 `BLOCK_N2` 为 128 和 32，在需要掩码的区域会进一步细分）。PyTorch 2.16 的 FlexAttention 模板也在一次启动中算出全部三个梯度，但每个程序只做一件事：编号排在键块之后的程序计算 $dQ$，其余程序计算 $dK$ 和 $dV$（[`flex_backwards.py.jinja`](https://github.com/pytorch/pytorch/blob/main/torch/_inductor/kernel/flex/templates/flex_backwards.py.jinja)）。本系列的库使用两个 kernel，`flash_bwd_dkdv_kernel` 和 `flash_bwd_dq_kernel`，它们更容易阅读，也更容易逐个编译。教程的反向传播还假定 fp16、长度是 128 的倍数、键值头与查询头一样多；库中的 kernel 能为任意长度加掩码，通过 `DOT` 接受 bf16，并能处理分组查询注意力。
 
-第二遍换来的是确定性（determinism）。浮点加法的结果取决于加法的顺序，而 GPU 上程序完成的顺序每次运行都会变，所以原子加法也会让 $dQ$ 的最后几位跟着变，正如模块 5 在 RMSNorm 的权重梯度上发现的那样。这里的影响很大：动手计算把一个头的 $dQ$ 的八份贡献按两种顺序相加，62% 的条目不同。Triton 的解释器（interpreter）按顺序一次运行一个程序，所以它的原子操作每次都完全一样，显示不出这一点；在 GPU 上就不是这样了。必须逐位复现的运行，例如为了二分定位一次损失尖峰，或者比较一个模型的两个版本，需要第二遍或者有序的累加：PyTorch 2.16 的 FlexAttention 可以为此预先计算一个写入顺序，即“dQ write-order metadata needed by deterministic block-sparse FLASH backward”（确定性块稀疏 FLASH 反向传播所需的 dQ 写入顺序元数据；`create_block_mask` 中的 `compute_dq_write_order`）。第二遍的代价是七个乘积中的两个，只有当反向传播受限于计算时才要紧：正如下一个例题所发现的，对 1,024 个词元的 124M 模型并非如此，在更长的上下文下才是这样（练习 8.2）。
+对固定的二进制和启动配置，第二遍遍历能固定累加顺序。对同一地址的原子更新可能按不同顺序到达，使 $dQ$ 的末几位发生变化，原理同模块 5。动手计算把八个稠密部分乘积按两种顺序相加。这里用的是未加掩码的模拟分数梯度，略去最后的缩放。62% 的分量不同，但最大绝对差仅为 $2.4\times10^{-7}$。这些顺序是模拟的。解释器串行执行各个程序，无法告诉我们实际在 GPU 上重复运行是否会产生差异。也可通过规定写入顺序来提高可复现性。PyTorch 2.16 的 [FlexAttention](https://github.com/pytorch/pytorch/blob/main/torch/nn/attention/flex_attention.py) 可通过 `create_block_mask` 中的 `compute_dq_write_order`，为确定性的块稀疏 FLASH 反向传播准备写入顺序元数据。额外遍历使矩阵乘法从五次增至七次，也会改变内存流量。练习 8.2 将额外算术的影响与原子操作的代价分开分析。
 
-分组查询注意力又加了一重求和。每个键值头服务于 `group` 个查询头，所以它的 $dK$ 和 $dV$ 要把所有这些查询头的贡献加起来：“在反向传播中，我们需要把被隐式复制的不同头上的梯度 dK 和 dV 加起来”（Dao，2023）。库中的 dK/dV 程序遍历它所在组的各个查询头，`for g in range(group)`，把它们全都累加在同一组寄存器中，所以这个求和不需要原子操作；FlexAttention 的模板也是这样做的，让 `off_g` 遍历 `GQA_SHARED_HEADS` 个查询头。代价是并行度。dK/dV 的启动少了 `group` 倍的程序，每个程序做 `group` 倍的工作。对 Llama 3 8B 而言，32 个查询头共享 8 个宽 128 的键值头（[基础模型与预训练，模块 17](../llm/module_17_ZH.html#mlp-attention)），一个 1,024 个词元的序列按 128 个键分块，只给出 64 个程序，少于 H100 的 132 个 SM；batch 要有 3 个序列，每个 SM 才能分到一个程序。每个查询头一个程序、用原子加法加进 $dK$ 和 $dV$，能给出四倍的程序，但又会失去确定性。
+分组查询注意力又加了一重求和。每个键值头服务于 `group` 个查询头，所以它的 $dK$ 和 $dV$ 要把所有这些查询头的贡献加起来（Dao，2023）。库中的 dK/dV 程序遍历它所在组的各个查询头，`for g in range(group)`，把它们全都累加在同一组寄存器中，所以这个求和不需要原子操作；FlexAttention 的模板也是这样做的，让 `off_g` 遍历 `GQA_SHARED_HEADS` 个查询头。代价是并行度。dK/dV 的启动少了 `group` 倍的程序，每个程序做 `group` 倍的工作。对 Llama 3 8B 而言，32 个查询头共享 8 个宽 128 的键值头（[基础模型与预训练，模块 17](../llm/module_17_ZH.html#mlp-attention)），一个 1,024 个词元的序列按 128 个键分块，只给出 64 个程序，少于 H100 的 132 个 SM；批量至少要有 3 个序列，程序数才够覆盖所有 SM。每个查询头一个程序、用原子加法加进 $dK$ 和 $dV$，能给出四倍的程序，但累加顺序又无法保证。
 
-每一遍的工作量由它的乘积决定。前向传播每个分块对做两个乘积，库中的反向传播做七个，dK/dV kernel 中四个，dQ kernel 中三个：浮点运算次数是前向传播的 3.5 倍。FlashAttention-2 计为五个，“因为前向传播中有 2 个矩阵乘法，而由于重计算，反向传播中有 5 个矩阵乘法”，并在基准测试中把前向的浮点运算次数乘以 2.5；[预训练实战，模块 3](../pretrain/module_03_ZH.html#measure) 把它与其他常用的计数方法放在一起比较。动手计算统计 kernel 源代码中的 `tl.dot` 调用，并从为 A100 编译的指令中读出同样的 2、4 和 3。字节数按模块 7 统计必需流量的方式计算，即每个 kernel 把自己的输入读一次：这是最好的情况，此时程序重复读取的块由 L2 缓存提供（[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash)）。预处理读 $O$ 和 $dO$，写 $D$；dK/dV kernel 读 $Q$、$dO$、$K$、$V$、$L$ 和 $D$，写 $dK$ 和 $dV$；dQ kernel 读 $Q$、$dO$、$K$、$V$、$L$ 和 $D$，写 $dQ$。键值头与查询头一样多时，每个头共 13 个 $T\times d_h$ 的张量，而前向传播为 4 个；另外每个查询有五个 fp32 数，前向传播为一个。
+每一遍的工作量由它的乘积决定。前向传播每个分块对做两个乘积，库中的反向传播做七个，dK/dV kernel 中四个，dQ kernel 中三个：若查询与键的配对集合相同，矩阵运算的 FLOP 数是前向传播的 3.5 倍。FlashAttention-2 计为五个，并在基准测试中把前向的浮点运算次数乘以 2.5；[预训练实战，模块 3](../pretrain/module_03_ZH.html#measure) 把它与其他常用的计数方法放在一起比较。动手计算统计 kernel 源代码中的 `tl.dot` 调用，并从为 A100 编译的指令中读出同样的 2、4 和 3。字节数按模块 7 统计必需流量的方式计算，即每个 kernel 把自己的输入读一次：这是最好的情况，此时程序重复读取的块由 L2 缓存提供（[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash)）。预处理读 $O$ 和 $dO$，写 $D$；dK/dV kernel 读 $Q$、$dO$、$K$、$V$、$L$ 和 $D$，写 $dK$ 和 $dV$；dQ kernel 读 $Q$、$dO$、$K$、$V$、$L$ 和 $D$，写 $dQ$。键值头与查询头一样多时，每个头共 13 个 $T\times d_h$ 的张量，而前向传播为 4 个；另外每个查询有五个 fp32 数，前向传播为一个。
 
 ::: example 124M 模型的一层
-按计划，一个微批量为 64 个 1,024 个词元的序列，12 个宽 64 的头，带因果掩码（causal mask），bf16，计算其上一层的注意力。每个头一个 $T\times d_h$ 的张量合计 $64\times12\times1{,}024\times64\times2$ 字节，即 96 MiB，因果掩码在每个头上保留 $1{,}024\times1{,}025/2=524{,}800$ 对。前向传播做 $4\times64\times12\times524{,}800\times64$ 次浮点运算，即 103.2 G，搬运 $4\times96$ MiB 外加 3 MiB 的 log-sum-exp，共 405.8 MB：254 FLOP/字节，恰好低于 H100 的脊点 295，所以它的屋顶线时间由内存决定，为 121.1 µs，而算术只需 104.3 µs。反向传播做 361.1 GFLOP，是前向的 3.5 倍，搬运 1,324.4 MB，是前向的 3.26 倍：273 FLOP/字节，仍低于脊点，内存需 395.3 µs，算术需 365.1 µs。在这个规模下，第二遍多出的两个乘积在屋顶线上不花任何代价；按 FlashAttention-2 的五个乘积计，则需要 260.8 µs。这些浮点运算计的是掩码允许的那些对，因而与块大小无关；模块 7 计的是它的 kernel 实际执行的分块，用 128 × 64 的块时前向为 116.0 GFLOP。两个反向 kernel 也各自重建 $P$，共 $2\times768\times524{,}800$ 次指数运算，即 8.06 亿次，以 H100 特殊函数单元的 3.9 TFLOP/s 计需 206.7 µs（Shah 等，2024）：同样低于字节所需的时间。强度与 $T$ 成正比增长，反向传播在约 1,100 个词元处越过脊点，前向传播在约 1,200 处。12 层的前向和反向共需 6.20 ms，是计划中在 40% 模型浮点运算利用率（MFU）下 0.142 s 训练步的 4.4%。使用原子加法、块大小为 128 时，$dQ$ 的每个条目平均接受 4.5 次加法：因果掩码在每个头的 64 个分块对中留下 36 个，每个分块对加到 1,024 行中的 128 行上。
+按计划，一个微批量为 64 个 1,024 个词元的序列，12 个宽 64 的头，带因果掩码（causal mask），bf16，计算其上一层的注意力。每个头一个 $T\times d_h$ 的张量合计 $64\times12\times1{,}024\times64\times2$ 字节，即 96 MiB，因果掩码在每个头上保留 $1{,}024\times1{,}025/2=524{,}800$ 对。前向传播做 $4\times64\times12\times524{,}800\times64$ 次浮点运算，即 103.2 G，搬运 $4\times96$ MiB 外加 3 MiB 的 log-sum-exp，共 405.8 MB：254 FLOP/字节，恰好低于 H100 的脊点 295，所以它的屋顶线时间由内存决定，为 121.1 µs，而算术只需 104.3 µs。反向传播做 361.1 GFLOP，是前向的 3.5 倍，搬运 1,324.4 MB，是前向的 3.26 倍：273 FLOP/字节，仍低于脊点，内存需 395.3 µs，算术需 365.1 µs。若固定这个字节数，按整个反向传播合计的屋顶线估算，额外一遍的算术耗时被访存掩盖。只算五个乘积时，理想计算耗时为 260.8 µs。这些浮点运算计的是掩码允许的那些对，因而与块大小无关；模块 7 计的是它的 kernel 实际执行的分块，用 128 × 64 的块时前向为 116.0 GFLOP。两个反向主 kernel 也各自重建 $P$，仅对有效配对就需 $2\times768\times524{,}800$ 次指数运算，即 8.06 亿次，以 H100 特殊函数单元的 3.9 TFLOP/s 计需 206.7 µs（Shah 等，2024）：同样低于字节所需的时间。强度与 $T$ 成正比增长，反向传播在约 1,100 个词元处越过脊点，前向传播在约 1,200 处。12 层的前向和反向理想耗时估算合计为 6.20 ms，是计划中在 40% 模型浮点运算利用率（MFU）下 0.142 s 训练步的 4.4%。使用原子加法、块大小为 128 时，$dQ$ 的每个条目平均接受 4.5 次加法：因果掩码在每个头的 64 个分块对中留下 36 个，每个分块对加到 1,024 行中的 128 行上。
+
+这个比例比较的是两项估算，并非训练步的实测时间占比。实际 kernel 对分块中被屏蔽的元素也做了计算。例如，反向的两个循环都用边长 128 的正方形分块，按所有访问的分块计，矩阵运算为 $7\times2\times768\times36\times128^2\times64$ FLOP。以峰值速率计需 410.4 µs，已经超过前面按带宽估算的 395.3 µs。重复加载、分次启动、预处理和原子操作还要分别分析。
 ```check
 x_ = 64*12*1024*64*2
 same(Rational(x_, 2**20), 96)
@@ -170,16 +173,17 @@ same(8*9//2, 36)
 same(Rational(36*128, 1024), Rational(9, 2))
 same(1024//128*8, 64)
 holds(64 < 132 and 2*64 < 132 and 3*64 >= 132)
+rounds(7*2*768*36*128**2*64/pk_*10**6, "410.4")
 same(32//8, 4)
 ```
 :::
 
-这些 kernel 怎样编译？动手计算在头宽度 128、bf16 下为 A100 和 H100 构建它们，使用教程 06 反向传播的分块：dK/dV 为 32 个查询 × 128 个键的块，dQ 为 128 × 32，线程束数为 8（教程用 4）。在 A100 上，乘积变成形状为 `m16n8k16` 的 `mma.sync` 指令，即每个线程束一次 16 × 8 × 16 的乘加，它们的条数给出每个分块对的乘积数：宽度 128 时，对一个 32 × 128 的分块，8 个线程束下每个线程 128 条，就是四个乘积，与源代码一致。这在每个线程束都分得每个乘积的一份时才成立。用 64 个键的块时，条数是 96 而不是 64：编译器把 8 个线程束沿 32 个查询并排摆放（Triton GPU IR 中的 `warpsPerCTA = [1, 8]`），所以每个线程束在一个 64 × 32 分块中分得的部分只有 4 列宽，是一条指令的 8 列的一半，于是输出为 32 列的两个乘积发出的指令是其算术所需的两倍。dK/dV kernel 最吃资源：它在计算四个乘积的同时，以 bf16 保存 $K_j$ 和 $V_j$，以 fp32 保存累加器 $dK_j$ 和 $dV_j$，各为 128 × 128，仅这两个累加器每个线程就要占 $2\times128\times128/256=128$ 个寄存器。在 A100 上，它每个线程用 255 个寄存器，这是 ptxas 给的最大值，并溢出（spill）64 字节。在 H100 上，它用 251 个，没有溢出：那里它的 20 条 `wgmma` 指令中，16 条通过描述符从共享内存读取两个操作数，另外 4 条读取一个；而 A100 的 `mma.sync` 从寄存器读取每个操作数，这些寄存器由 `ldmatrix` 填充。H100 的版本则用更多的共享内存，115,200 字节，而 A100 为 98,816 字节。在 124M 模型的头宽度 64 下，或者用 64 个键的块时，A100 上也没有溢出。
+这些 kernel 怎样编译？动手计算在头宽度 128、bf16 下为 A100 和 H100 构建它们，使用教程 06 反向传播的标称分块大小：dK/dV 为 32 个查询 × 128 个键的块，dQ 为 128 × 32，线程束数为 8（教程用 4）。在 A100 上，乘积变成形状为 `m16n8k16` 的 `mma.sync` 指令，即每个线程束一次 16 × 8 × 16 的乘加，它们的条数给出每个分块对的乘积数：宽度 128 时，对一个 32 × 128 的分块，8 个线程束各自协同执行 128 条这样的指令，就是四个乘积，与源代码一致。这在每个线程束都分得每个乘积的一份时才成立。用 64 个键的块时，条数是 96 而不是 64：编译器把 8 个线程束沿 32 个查询并排摆放（Triton GPU IR 中的 `warpsPerCTA = [1, 8]`），所以若把一个 64 × 32 的分块平均分配，每个线程束只分到 4 列，是一条指令的 8 列的一半，于是输出为 32 列的两个乘积发出的指令是其算术所需的两倍。dK/dV kernel 最吃资源：它在计算四个乘积的同时，以 bf16 保存 $K_j$ 和 $V_j$，以 fp32 保存累加器 $dK_j$ 和 $dV_j$，各为 128 × 128，仅这两个累加器每个线程就要占 $2\times128\times128/256=128$ 个寄存器。在 A100 上，它每个线程用 255 个寄存器，这是 ptxas 给的最大值，每线程报告 64 字节栈空间。在 H100 上，它用 251 个寄存器，报告的栈大小为零：那里它的 20 条 `wgmma` 指令中，16 条通过描述符从共享内存读取两个操作数，另外 4 条读取一个；而 A100 的 `mma.sync` 从寄存器读取每个操作数，这些寄存器由 `ldmatrix` 填充。H100 的版本则用更多的共享内存，115,200 字节，而 A100 为 98,816 字节。在 124M 模型的头宽度 64 下，或者用 64 个键的块时，A100 构建报告的栈大小也为零。
 
-一次溢出代价多大？这取决于溢出的值在哪里被使用。正如模块 3 所讲，每个溢出的值要付出一次到本地内存的存储（`STL`）和一次读回（`LDL`），而寄存器不花任何代价。动手计算在 dK/dV kernel 的机器码中找到最内层的循环，即一条向后的分支与其目标之间的那一段，并统计其中的溢出指令：一条也没有。16 次存储在循环之前，16 次加载在循环之后，这些值在开始时算出、只在最后使用，被暂放到一边。把 RoPE 融合进同一个 kernel 会改变这一点，第三节会展示。
+`spilled` 一栏取自 `cuobjdump` 的 `STACK` 字段。栈帧非零可能表示寄存器压力较大，但其大小不能说明访问本地内存的频率，还要看 [SASS 指令](https://docs.nvidia.com/cuda/cuda-binary-utilities/index.html)。实验统计本地内存的存储（`STL`）和加载（`LDL`），并用最短的向后跳转所跨越的代码段估计内层循环。普通 A100 版本两类指令各 16 条，全部在这段代码之外。静态检查不能确定实际执行频率、缓存命中情况或延迟。
 
 ::: example 溢出在哪里
-每个线程的 64 字节是 16 个 4 字节的值，每个值在循环之前用一条 `STL` 存储，在循环之后用一条 `LDL` 加载；一个程序的 256 个线程合起来，就是 16 KiB 写一次、读一次。内层循环含 477 条指令，键块能看到的每个含 32 个查询的块都要运行它一次，在 $T=1{,}024$ 时每个查询头最多 32 次：这 32 条溢出指令的代价还不到走一遍循环的十分之一。融合 RoPE 后，循环内有 80 次存储和 101 次加载，占它 1,691 条指令中的 181 条，即每一遍的 10.7%。无论哪种情况，这个 kernel 在每个 SM 上都只放一个程序。在 A100 上，255 个寄存器使一个线程束的分配量为 $32\times255=8{,}160$，向上取整为 8,192，所以每个子分区的 16,384 个寄存器放 2 个线程束，整个 SM 放 8 个，即一个 8 个线程束的程序，占用率（occupancy）12.5%；它的 98,816 字节共享内存加上驱动的 1,024 字节，即 99,840 字节，在 167,936 字节中也只能放一份。在 H100 上，251 个寄存器向上取整为同样的 8,192，而 116,224 字节的共享内存允许 2 个程序：起限制作用的是寄存器。
+每线程 64 字节的栈帧相当于 16 个 4 字节的槽位。256 个线程合计 16 KiB。若每个槽位各读写一次，两个方向的流量各为 16 KiB。取 $T=1{,}024$ 时，对每个查询头，第一个键块可访问 32 个各含 32 个查询的块。所估计的循环体有 477 条静态指令，循环体外的 32 条本地内存指令按条数计不到它的十分之一。融合 RoPE 后，循环体内有 80 条存储和 101 条加载指令，占 1,691 条指令中的 181 条，即 10.7%。这些比例并非耗时占比。普通 A100 版本每线程用 255 个寄存器，每个线程束为 $32\times255=8{,}160$ 个，向上取整到 8,192 个。每个子分区的 16,384 个寄存器能放两个线程束，整个 SM 放八个，即一个程序，理论占用率 12.5%。共享内存 98,816 字节加驱动预留的 1,024 字节为 99,840 字节，在 167,936 字节中也只能放一份。H100 上 251 个寄存器同样取整到每个线程束 8,192 个，但 116,224 字节共享内存可放两份，驻留数量只受寄存器限制。
 ```check
 same(Rational(64, 4), 16)
 same(2*128*128//256, 128)
@@ -210,29 +214,30 @@ same(228*1024 // 116224, 2)
 :::
 
 ::: widget name=occupancy
-输入 A100 上的 dK/dV kernel：每个线程 255 个寄存器，98,816 字节共享内存，8 个线程束。哪些限制起作用？GPU 的 108 个 SM 上同时运行多少个程序？切换到 H100，输入它的版本，251 个寄存器和 115,200 字节：还剩下哪个限制？然后在 A100 上试试用 64 个键的块的 dK/dV kernel，202 个寄存器和 70,144 字节。要再放下第二个 8 个线程束的程序，寄存器需要减少到多少？
+输入 A100 上的 dK/dV kernel：每个线程 255 个寄存器，98,816 字节共享内存，8 个线程束。哪些限制起作用？GPU 的 108 个 SM 上理论上能同时驻留多少个程序？切换到 H100，输入它的版本，251 个寄存器和 115,200 字节：还剩下哪个限制？然后在 A100 上试试用 64 个键的块的 dK/dV kernel，202 个寄存器和 70,144 字节。要再放下第二个 8 个线程束的程序，寄存器需要减少到多少？
 :::
 
 ## 文档、窗口与位置 {#variants}
 
-训练时把文档打包成每行 $T$ 个词元，而**文档掩码**（document mask）阻止每个词元关注同一行中排在它前面的其他文档：这是一种块对角的因果掩码（[基础模型与预训练，模块 19](../llm/module_19_ZH.html#packing)）。库中的 kernel 为每个词元接受一个文档 id，并对每一对比较 id。本课的 kernel 则接受**区间**（span）：对每个词元，给出它所在文档第一个词元的位置，以及最后一个词元之后一位的位置；`doc_spans` 从 id 构建区间，并拒绝词元不连续的文档。于是查询 $i$ 在 $\mathrm{start}_i\le j<\mathrm{end}_i$ 时能看到键 $j$，若是因果的，还要 $j\le i$。区间给出的不只是掩码。由于文档是连续的，一个块中任何查询能看到的键，都位于这些查询所在的最早一篇文档的开头与最晚一篇文档的结尾之间，所以遍历键块的循环可以从那里开始、到那里结束，完全属于其他文档的键块根本不会被加载。dK/dV kernel 以同样的方式，从它的键的区间出发，确定遍历查询的循环的边界。前向传播：
+训练时把文档打包成每行 $T$ 个词元，而**文档掩码**（document mask）阻止每个词元关注同一行中排在它前面的其他文档：这是一种块对角的因果掩码（[基础模型与预训练，模块 19](../llm/module_19_ZH.html#packing)）。基础库的 kernel 为每个词元读取一个文档编号，并逐对比较编号。本课的 kernel 则接受**区间**（span）：对每个词元，给出它所在文档第一个词元的位置，以及最后一个词元之后一位的位置；`doc_spans` 根据编号构建区间，并拒绝词元不连续的文档。于是查询 $i$ 在 $\mathrm{start}_i\le j<\mathrm{end}_i$ 时能看到键 $j$，若是因果的，还要 $j\le i$。区间给出的不只是掩码。由于文档是连续的，一个块中任何查询能看到的键，都位于这些查询所在的最早一篇文档的开头与最晚一篇文档的结尾之间，所以遍历键块的循环可以从那里开始、到那里结束，完全属于其他文档的键块根本不会被加载。dK/dV kernel 以同样的方式，从它的键的区间出发，确定遍历查询的循环的边界。前向传播：
 
 ```python norun
-    lo = 0
-    hi = T
-    if CAUSAL:
-        hi = tl.minimum((pid_m + 1) * BM, T)   # key blocks wholly above the diagonal are skipped
-    if WINDOW > 0:
-        lo = tl.maximum(pid_m * BM - WINDOW + 1, 0)   # and those wholly before the first query's window
-    if HAS_DOC:
-        start = tl.load(span_ptr + b * 2 * T + offs_m, mask=offs_m < T, other=T)
-        end = tl.load(span_ptr + (b * 2 + 1) * T + offs_m, mask=offs_m < T, other=0)
-        lo = tl.maximum(lo, tl.min(start, axis=0))   # and those wholly in other documents
-        hi = tl.minimum(hi, tl.max(end, axis=0))
-    for start_n in range(lo // BN * BN, hi, BN):
+lo = 0
+hi = T
+if CAUSAL:
+    hi = tl.minimum((pid_m + 1) * BM, T)   # key blocks wholly above the diagonal are skipped
+if WINDOW > 0:
+    lo = tl.maximum(pid_m * BM - WINDOW + 1, 0)   # and those wholly before the first query's window
+if HAS_DOC:
+    start = tl.load(span_ptr + b * 2 * T + offs_m, mask=offs_m < T, other=T)
+    end = tl.load(span_ptr + (b * 2 + 1) * T + offs_m, mask=offs_m < T, other=0)
+    lo = tl.maximum(lo, tl.min(start, axis=0))   # and those wholly in other documents
+    hi = tl.minimum(hi, tl.max(end, axis=0))
+for start_n in range(lo // BN * BN, hi, BN):
+    ...  # load this tile, then apply the per-pair mask and update the running state
 ```
 
-跳过以整个分块为单位，所以只含一个可见对的分块也要整块计算，并在其中施加掩码。PyTorch 的 FlexAttention 以 Python 函数的形式接受掩码，为 GPU 编译时能从中生成 Triton kernel；它在 `BlockMask` 中保留了同样的区分：分块（默认 128 × 128）要么为空，被跳过；要么是“满”的，不加掩码地计算；要么是部分的，加掩码计算。**滑动窗口**（sliding window）是沿对角线的同一思路。Mistral 7B 在每一层中只关注最近的 4,096 个位置（[基础模型与预训练，模块 17](../llm/module_17_ZH.html#ex-17-1)）；这里，查询 $i$ 在 $0\le i-j<W$ 时能看到键 $j$，即包括它自己在内的 $W$ 个键（关于窗口在哪里结束，约定各不相同，所以要对照模型自己的参考实现检查）。前向传播从它的第一个查询能看到的第一个键开始，dK/dV kernel 在能看到它最后一个键的最后一个查询处停止，即 $j+W-1$；有了这两个边界，并且块是正方形时，一个查询块至多访问 $W/B_N+1$ 个键块，代价按 $TW$ 而不是 $T^2$ 增长。
+跳过以整个分块为单位，所以只含一个可见对的分块也要整块计算，并在其中施加掩码。PyTorch 的 FlexAttention 以 Python 函数的形式接受掩码，为 GPU 编译时能从中生成 Triton kernel；它在 `BlockMask` 中保留了同样的区分：分块（默认 128 × 128）要么为空，被跳过；要么是“满”的，不加掩码地计算；要么是部分的，加掩码计算。**滑动窗口**（sliding window）是沿对角线的同一思路。初版 [Mistral 7B](https://arxiv.org/pdf/2310.06825#page=2) 在每层使用大小为 4,096 的滑动窗口（[基础模型与预训练，模块 17](../llm/module_17_ZH.html#ex-17-1)）；这里，查询 $i$ 在 $0\le i-j<W$ 时能看到键 $j$，即包括自己在内至多 $W$ 个键（关于窗口在哪里结束，约定各不相同，所以要对照模型自己的参考实现检查）。前向循环把首个可见键的位置向下取整到分块边界。对位置 $j$ 的键，最晚可见它的查询为 $j+W-1$，还要受序列和文档边界限制。dK/dV 仍会计算整个末块。对边长为 $B_N$ 的对齐正方形分块，每个查询块至多访问 $1+\lceil(W-1)/B_N\rceil$ 个键块。当 $W\le T$ 时，可见配对数按 $TW$ 增长，稠密计算则按 $T^2$ 增长。不满的分块仍有开销。
 
 ::: example 四篇文档和一个窗口
 一行 1,024 个词元中装着 300、200、400 和 124 个词元的四篇文档。在这一行的 524,800 个因果对中，有 $\sum_j\ell_j(\ell_j+1)/2=153{,}200$ 个位于同一篇文档之内，即 29.2%。按 128 分块，仅因果掩码就留下 36 个分块对，而带文档掩码的 kernel 计算其中的 22 个，即 61.1%。第三个查询块，即词元 256 到 383，含有第一篇文档的结尾和第二篇文档的开头，所以它的键从第一篇文档开始的 0 一直到它最后一个查询 383：三个分块。这 22 个恰好就是含有可见对的那些分块，而 FlexAttention 对同一掩码的 `BlockMask` 计出 18 个部分分块和 4 个满分块，同样是 22 个。分块跨在边界上，所以它们省下的比例小于对的节省；用 64 的块，这个比例降到 136 个中的 61 个，即 44.9%。在 32,768 个词元上用 4,096 的窗口、按 128 分块，保留 23.4% 的因果对。前 32 个查询块分别访问 1、2、……、32 个键块，共 528 个，其余 224 个查询块每个访问 33 个，这是 4,096 的窗口所允许的最大值：共 32,896 个分块对中的 7,920 个，即 24.1%。
@@ -252,6 +257,8 @@ rounds(Rational(Wp_, 32768*32769//2)*100, "23.4")
 same(sum(range(1, 33)), 528)
 same(32768//128 - 32, 224)
 same(4096//128 + 1, 33)
+same(1 + ceiling(Rational(4096 - 1, 128)), 33)
+same(1 + ceiling(Rational(24 - 1, 32)), 2)
 same(528 + 224*33, 7920)
 same(256*257//2, 32896)
 rounds(Rational(7920, 32896)*100, "24.1")
@@ -260,7 +267,7 @@ same(3*128 - 1, 383)
 ```
 :::
 
-旋转位置编码（RoPE）把每个查询和键旋转一个取决于其位置的角度（[基础模型与预训练，模块 17](../llm/module_17_ZH.html#positions)），模型通常把它作为投影与注意力之间的一个单独步骤来施加。一个单独的 kernel 读取 $q$ 和 $k$，写出旋转后的结果，它的反向传播读取 $dq$ 和 $dk$，写出转回去的结果：这是融合的代码不需要的两遍内存遍历。在注意力 kernel 内部，$q$ 和 $k$ 在加载时就被旋转，角度的余弦和正弦从两张小表中读取。本系列的 124M 模型旋转坐标对 $(x_{2i},x_{2i+1})$，与预训练实战的核心代码一样；Triton 把一整块重塑为坐标对再拆开，一次旋转整个块：
+[旋转位置编码（RoPE）](https://arxiv.org/pdf/2104.09864) 旋转每个查询和键中的坐标对，角度取决于位置和坐标对的编号（[基础模型与预训练，模块 17](../llm/module_17_ZH.html#positions)），模型通常把它作为投影与注意力之间的一个单独步骤来施加。一个单独的 kernel 读取 $q$ 和 $k$，写出旋转后的结果，它的反向传播读取 $dq$ 和 $dk$，写出转回去的结果：这是融合的代码不需要的两遍内存遍历。在注意力 kernel 内部，$q$ 和 $k$ 在加载时就被旋转，角度的余弦和正弦从两张小表中读取。本系列的 124M 模型旋转坐标对 $(x_{2i},x_{2i+1})$，与预训练实战的核心代码一样；Triton 把一整块重塑为坐标对再拆开，一次旋转整个块：
 
 ```python norun
 @triton.jit
@@ -271,10 +278,10 @@ def rope(x, cos, sin):
     return tl.reshape(tl.join(x1 * cos - x2 * sin, x1 * sin + x2 * cos), x.shape)
 ```
 
-反向传播还需要多一步。梯度到达的是旋转后的向量 $q'=R_tq$，由于 $R_t$ 是旋转，$dq=R_t^\top dq'$，也就是转过 $-t\theta$ 的同一种旋转。所以 dQ kernel 把 $q$ 旋转一次，把 $k$ 的每个块在加载时旋转，并在存储前把 $dq$ 转回去；dK/dV kernel 把它的 $k$ 旋转一次，在循环内旋转 $q$ 的每个块，最后把 $dk$ 转回去。本页检验的运行通过 PyTorch 的 autograd，把结果与先施加 RoPE 的结果比较，`gradcheck` 则在 float64 下连同文档掩码和窗口一起测试它。节省是实实在在的，但编译后的代码显示了它的代价。头宽度为 128 时，带 RoPE 的 dK/dV kernel 需要 139,776 字节共享内存，而不是 98,816 字节，在 A100 上每个线程溢出 1,016 字节，内层循环中有 80 次存储和 101 次加载，而 $q$ 的每个块在每一遍中都要重新旋转。融合把更多的值放进了一个寄存器本已用满的 kernel。这只是一个示意实现，而不是调优过的 kernel：调优过的 kernel 会针对它现在做的工作选择分块，而哪个版本更快，只有 GPU 说了算。
+反向传播还需要多一步。梯度到达的是旋转后的向量 $q'=R_tq$，由于 $R_t$ 是旋转，$dq=R_t^\top dq'$，也就是转过 $-t\theta$ 的同一种旋转。所以 dQ kernel 把 $q$ 旋转一次，把 $k$ 的每个块在加载时旋转，并在存储前把 $dq$ 转回去；dK/dV kernel 把它的 $k$ 旋转一次，在循环内旋转 $q$ 的每个块，最后把 $dk$ 转回去。本页检验的运行通过 PyTorch 的 autograd，把结果与先施加 RoPE 的结果比较，`gradcheck` 则在 float64 下连同文档掩码和窗口一起测试它。省去单独一遍读写也可能加大寄存器压力。头宽度为 128 时，带 RoPE 的 dK/dV kernel 需要 139,776 字节共享内存，而不是 98,816 字节，在 A100 上报告的每线程栈大小为 1,016 字节，内层循环中有 80 次存储和 101 次加载，而 $q$ 的每个块在每一遍中都要重新旋转。融合把更多的值放进了一个寄存器本已用满的 kernel。这只是一个示意实现，而不是调优过的 kernel：调优过的 kernel 会针对它现在做的工作选择分块，而哪个版本更快，只有 GPU 说了算。
 
 ::: example 融合 RoPE 节省了什么
-对 124M 模型在 64 个序列的微批量上的一层，bf16 下 $q$ 和 $k$ 各 96 MiB。一个单独的 RoPE kernel 读取两者并写出两者，共 384 MiB，以 3.35 TB/s 计需 120.2 µs，它的反向传播还要再来一次。12 层的前向和反向共 24 遍，需 2.88 ms，是注意力自身的 kernel 在屋顶线上所需的 6.20 ms 的 47%。融合的 kernel 改为读取两张表：1,024 个位置 × 32 个角度 × 4 字节，余弦和正弦各一张，共 262,144 字节，只有单独一遍的 1,536 分之一。额外的算术是对 $q$ 和 $k$ 的每个元素做几次运算，与乘积相比微不足道。
+对 124M 模型在 64 个序列的微批量上的一层，bf16 下 $q$ 和 $k$ 各 96 MiB。一个单独的 RoPE kernel 读取两者并写出两者，共 384 MiB，以 3.35 TB/s 计需 120.2 µs，它的反向传播还要再来一次。12 层的前向和反向共 24 遍，需 2.88 ms，是注意力自身的 kernel 在屋顶线上所需的 6.20 ms 的 47%。两种实现都要读取这两张表。按每个值只计一次，两张表的存储量为：1,024 个位置 × 32 个角度 × 4 字节，余弦和正弦各一张，共 262,144 字节，只有单独一遍的 1,536 分之一。不同分块可能重复读表并重复旋转 $q$ 和 $k$。不能把按单独遍历流量估算的耗时当作融合后的净节省时间。
 ```check
 x_ = 64*12*1024*64*2
 same(Rational(x_, 2**20), 96)
@@ -291,7 +298,11 @@ same(Rational(4*x_, 262144), 1536)
 :::
 
 ::: compute 梯度、掩码、计数与编译后的代码
-第一个代码块从 `kernels.py` 中复制库里属于本模块的部分：`acc_type`、`dot_type`、`torch_dtype`，模块 7 和本模块的 FlashAttention kernel 及其启动器（launcher），`FlashAttentionFunction`、`attention_mask`、`attention_ref`、`attention_flops`、`attention_bytes`、`flash_block_pairs` 和 `saved_bytes`。它改了三处。文档掩码以区间（`doc_spans`）而不是 id 的形式给出，kernel 跳过区间之外的块；滑动窗口（`WINDOW`）和 kernel 内部的 RoPE（`ROPE` 和辅助函数 `rope`）是新增的，以预训练实战的 `rope_tables` 和 `rotate` 作为参照；`attention_mask` 和 `flash_block_pairs` 也随新选项而改。另外新增的有 `explicit_attention`、`nonempty_tiles` 和 `attention_bwd_bytes`。它打印：(1) 在 fp32 和 fp16 下、因果与非因果、4 个查询头共享 2 个键值头、$T=100$（不是块大小的倍数）时，梯度与经由 `scaled_dot_product_attention` 的 PyTorch autograd 的对照，以及每个版本为反向传播保留的字节数；(2) float64 下快速模式的 `gradcheck`；(3) 各种掩码与稠密掩码的对照，以及计算的分块对数，旁边列出 FlexAttention 的计数；(4) kernel 内部的 RoPE 与先施加 RoPE 的对照。第二个代码块加入 `GPUS` 和 `roofline`，打印 (5) 124M 模型一层的浮点运算次数、字节数和屋顶线时间，以及相加 $dQ$ 的两种顺序。第三个代码块加入编译辅助函数（`TARGETS`、`compile_for`、`count_instructions`、`compiled_facts`），以及来自模块 3 的 `sass`、`SM` 和 `programs_per_sm`，新增 `spills_in_inner_loop`，并打印 (6) 为 A100 和 H100 编译的 kernel。它不打印计时，单独运行约需 20 秒：解释器中约 12 秒，另有七次各需一到两秒的编译，每次并行四个。
+第一个代码块将 `kernels.py` 中与本模块有关的部分改写为独立演示，省略了部分输入检查。其中包括`acc_type`、`dot_type`、`torch_dtype`，模块 7 和本模块的 FlashAttention kernel 及其启动器（launcher），`FlashAttentionFunction`、`attention_mask`、`attention_ref`、`attention_flops`、`attention_bytes`、`flash_block_pairs` 和 `saved_bytes`。它改了三处。文档掩码以区间（`doc_spans`）而不是 id 的形式给出，kernel 跳过区间之外的块；滑动窗口（`WINDOW`）和 kernel 内部的 RoPE（`ROPE` 和辅助函数 `rope`）是新增的，以预训练实战的 `rope_tables` 和 `rotate` 作为参照；`attention_mask` 和 `flash_block_pairs` 也随新选项而改。另外新增的有 `explicit_attention`、`nonempty_tiles` 和 `attention_bwd_bytes`。它打印：(1) 在 fp32 和 fp16 下、因果与非因果、4 个查询头共享 2 个键值头、$T=100$（不是块大小的倍数）时，梯度与经由 `scaled_dot_product_attention` 的 PyTorch autograd 的对照，以及每个版本为反向传播保留的字节数；(2) float64 下快速模式的 `gradcheck`；(3) 各种掩码与稠密掩码的对照，以及计算的分块对数，旁边列出 FlexAttention 的计数；(4) kernel 内部的 RoPE 与先施加 RoPE 的对照。第二个代码块加入 `GPUS` 和 `roofline`，打印 (5) 124M 模型一层的浮点运算次数、字节数和屋顶线时间，以及相加 $dQ$ 的两种顺序。第三个代码块加入编译辅助函数（`TARGETS`、`compile_for`、`count_instructions`、`compiled_facts`），以及来自模块 3 的 `sass`、`SM` 和 `programs_per_sm`，新增 `spills_in_inner_loop`，并打印 (6) 为 A100 和 H100 编译的 kernel。它不打印计时，单独运行约需 20 秒：解释器中约 12 秒，另有七次各需一到两秒的编译，每次并行四个。
+
+**启动这个独立版本前**，请确认 `q` 的形状为 `(B,H,T,D)`，`k,v` 的形状为 `(B,H_kv,T,D)`，各维非空，`H` 能被 `H_kv` 整除，三者使用同一种受支持的浮点类型且位于同一设备。沿用示例中不小于 16 且为 2 的幂的 `BM, BN, D`，确保填充后的偏移量仍在有符号 32 位整数范围内。自动微分封装会按需复制出连续张量。直接调用 kernel 时须保证存储连续，包括保存的输出和对数归一化常数。示例没有逐一检查形状和步幅。
+
+整数张量 `doc` 的形状为 `(B,T)`，每行中同一文档 id 只能连续出现一段。在因果注意力中，正整数 `window` 表示含当前词元的窗口长度，0 表示禁用窗口。余弦表和正弦表应当连续，形状为 `(T,D//2)`，且位于同一设备（使用 CUDA 时须搬移 CPU 上生成的表）。在反向传播结束前不要修改掩码元数据或旋转表。封装把这些选项直接放在上下文中，因而没有保存张量的版本检查，也不对旋转表求梯度。
 ```python
 import os
 
@@ -439,10 +450,21 @@ def doc_spans(doc):
 
 def _attention_args(q, k, v, sm_scale, doc, window, causal, rope):
     B, H, T, D = q.shape
-    assert k.shape == v.shape == (B, k.shape[1], T, D) and H % k.shape[1] == 0
+    if k.ndim != 4 or k.shape[1] < 1 or k.shape != v.shape or k.shape != (B, k.shape[1], T, D) or H % k.shape[1]:
+        raise ValueError("K and V must match and their head count must divide the query head count")
     assert D >= 16 and D & (D - 1) == 0, "the head width must be a power of 2, at least 16"
     assert window == 0 or causal, "a sliding window here looks back only: it needs the causal mask"
     sm_scale = 1 / math.sqrt(D) if sm_scale is None else sm_scale
+    if q.device != k.device or q.device != v.device or q.dtype != k.dtype or q.dtype != v.dtype:
+        raise ValueError("Q, K and V must share a device and dtype")
+    if doc is not None and (doc.shape != (B, T) or doc.device != q.device or
+                            doc.dtype not in (torch.int32, torch.int64)):
+        raise ValueError("expected one integer document id per token on the input device")
+
+    if not isinstance(window, int) or window < 0:
+        raise ValueError("window must be a nonnegative integer")
+    if rope is not None and (len(rope) != 2 or any(t.shape != (T, D // 2) or t.device != q.device for t in rope)):
+        raise ValueError("expected two rotation tables of shape (T, D // 2) on the input device")
     span = None if doc is None else doc_spans(doc)
     cos, sin = (None, None) if rope is None else (t.to(torch_dtype(acc_type(q))).contiguous() for t in rope)
     return B, H, T, D, H // k.shape[1], sm_scale, span, cos, sin
@@ -618,6 +640,12 @@ def flash_bwd_dq_kernel(q_ptr, k_ptr, v_ptr, do_ptr, lse_ptr, delta_ptr, dq_ptr,
 def flash_attention_backward(do, q, k, v, o, lse, causal=True, sm_scale=None, doc=None, window=0, rope=None,
                              BM=64, BN=64):
     B, H, T, D, group, sm_scale, span, cos, sin = _attention_args(q, k, v, sm_scale, doc, window, causal, rope)
+    if do.shape != q.shape or o.shape != q.shape or lse.shape != (B, H, T):
+        raise ValueError("attention outputs and gradients must match the forward pass")
+    if any(x.device != q.device for x in (o, do, lse)):
+        raise ValueError("attention outputs and gradients must be on the input device")
+    q, k, v, o, lse = (x.contiguous() for x in (q, k, v, o, lse))
+
     do = do.contiguous()
     flags = dict(D=D, BM=BM, BN=BN, CAUSAL=causal, HAS_DOC=span is not None, WINDOW=window, ROPE=cos is not None,
                  ACC=acc_type(q), DOT=dot_type(q))
@@ -690,7 +718,7 @@ def rotate(x, cos, sin):
 
 
 def explicit_attention(q, k, v, causal=True):
-    """Attention written out: the scores and the probabilities P are whole tensors, which autograd keeps."""
+    """Materialize both scores and P. Backward saves P and, in the causal case, the Boolean mask."""
     s = q @ k.transpose(-1, -2) / math.sqrt(q.shape[-1])
     if causal:
         s = s.masked_fill(~attention_mask(q.shape[2], True, device=q.device), -float("inf"))
@@ -773,7 +801,10 @@ def grads(fn, dout, *inputs):
 def worst(got, ref):
     """The largest error of several tensors against their references, relative to the largest reference value."""
     scale = max(r.abs().max().item() for r in ref)
-    return max((g.double() - r.double()).abs().max().item() for g, r in zip(got, ref)) / scale
+    errors = [(g.double() - r.double()).abs().max() for g, r in zip(got, ref, strict=True)]
+    if not all(torch.isfinite(e) for e in errors):
+        return float("inf")
+    return max(errors).item() / (scale or 1.0)
 
 
 torch.manual_seed(0)
@@ -1036,7 +1067,7 @@ def count_instructions(code, mnemonic):
 
 def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async", "cp.async", "ldmatrix")):
     """Facts about compiled code that do not need a GPU to read: the stages, instruction counts, the shared
-    memory Triton allocates per program (metadata.shared), and registers and spilled bytes per thread,
+    memory Triton allocates per program (metadata.shared), and registers and stack or scratch bytes per thread,
     from cuobjdump -res-usage on the cubin (NVIDIA) or the assembler's notes in the AMDGCN text (AMD)."""
     m = compiled.metadata
     facts = {"target": compiled.target, "stages": list(compiled.asm), "num_warps": m.num_warps,
@@ -1050,7 +1081,7 @@ def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async
             f.flush()
             usage = subprocess.run([tool, "-res-usage", f.name], capture_output=True, text=True, check=True).stdout
         facts["registers"] = int(re.search(r"REG:(\d+)", usage).group(1))
-        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # spilled registers live on the stack
+        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # stack frame size, a spill indicator
     else:
         facts["registers"] = int(re.search(r"; NumVgprs: (\d+)", code).group(1))
         facts["spill_bytes"] = int(re.search(r"; ScratchSize: (\d+)", code).group(1))
@@ -1133,7 +1164,7 @@ with ThreadPoolExecutor(4) as pool:
     built = {job: future.result() for job, future in futures.items()}
 
 print("6. The kernels compiled for the A100 (sm_80) and the H100 (sm_90): bf16, D 128 unless stated, 8 warps, 3 stages")
-print("   kernel, BM x BN     target  registers  spilled  shared bytes  tensor-core instructions  STL  LDL  in loop")
+print("   kernel, BM x BN     target  registers  stack B  shared bytes  tensor-core instructions  STL  LDL  in loop")
 facts = {}
 for (label, target), c in built.items():
     f = facts[label, target] = compiled_facts(c)
@@ -1162,7 +1193,7 @@ for gpu, target in (("A100", "sm_80"), ("H100", "sm_90")):
 ```
 ```output
 6. The kernels compiled for the A100 (sm_80) and the H100 (sm_90): bf16, D 128 unless stated, 8 warps, 3 stages
-   kernel, BM x BN     target  registers  spilled  shared bytes  tensor-core instructions  STL  LDL  in loop
+   kernel, BM x BN     target  registers  stack B  shared bytes  tensor-core instructions  STL  LDL  in loop
    forward 128 x 64    sm_80         209        0        98,304  128 mma.sync                0    0  0+0 of 780
    dK/dV 32 x 128      sm_80         255       64        98,816  128 mma.sync               16   16  0+0 of 477
    dK/dV 32 x 128      sm_90         251        0       115,200  20 wgmma                    0    0  0+0 of 366
@@ -1181,12 +1212,12 @@ for gpu, target in (("A100", "sm_80"), ("H100", "sm_90")):
 ```
 :::
 
-梯度在算术所允许的范围内与 PyTorch 一致：fp32 下约为最大梯度的 $10^{-6}$，此时只有加法顺序不同；fp16 下在 $2^{-9}$ 之内，此时 kernel 把参照实现保留在 fp32 中的三样东西舍入到 fp16（$dV$ 之前的 $P$，$dQ$ 和 $dK$ 之前的 $dS$，以及结果），每一样至多改变自身的 $2^{-11}$。kernel 为反向传播保留 52,800 字节，而显式写出的注意力保留 170,000 字节，其中 160,000 字节是 $P$；PyTorch 自己的 kernel 在本机 CPU 上保留的也是 52,800 字节。打开全部选项时 `gradcheck` 也能通过。各种掩码与稠密掩码一致，而 kernel 跳过了掩码留空的分块，这些分块恰好是稠密计数判为空、FlexAttention 既不算作部分也不算作满的分块；计数也说明了为什么跳过整个分块所省的少于掩码去掉的。在编译后的代码中，每个分块对的乘积数正是源代码中的 2、4 和 3，A100 的 dK/dV kernel 只在循环之外溢出，而融合 RoPE 后溢出移到了循环之内。
+这里用三个梯度张量中的最大绝对误差除以三个参照梯度的绝对值最大值。解释器下，fp32 的比值约为 $10^{-6}$，fp16 则小于 $2^{-9}$。这些观测值不能作为逐元素的误差界。归约顺序、指数运算和舍入都会影响结果，包括保存输出时、计算 $dV$ 前对 $P$ 以及计算 $dQ$ 和 $dK$ 前对 $dS$ 的舍入。GPU 上点积的精度还可能不同。各类头数相等时，本课 kernel 和这台 CPU 上的 SDPA 都额外保存 52,800 字节（输出 51,200，对数归一化常数 1,600）。显式注意力保存 170,000 字节（$P$ 占 160,000，布尔掩码占 10,000），分数矩阵只是临时量。快速模式的 `gradcheck` 检查投影，其中一例同时使用了掩码选项和 RoPE。示例的分块计数与稠密计数和 FlexAttention 一致。编译后每个分块对的乘积数与源码中的 2、4、3 相符。扫描 A100 指令时，只有融合 RoPE 的 dK/dV 版本在循环内发现了本地内存访问。
 
-这些都没有说明速度。下面的测试脚本在 124M 模型的形状上为本课的 kernel 和 PyTorch 的融合注意力计时，前向和反向都计。它需要动手计算前两个代码块中的定义、一块 GPU，以及在运行前设置 `TRITON_INTERPRET=0`；这里没有运行它，模块 9 解释为 kernel 计时时可能出什么错。分块是解释器用的，没有调优，所以预计 PyTorch 的 kernel 会更快；模块 9 对它们做调优。
+下面的可选脚本按 124M 模型的维度，对一批 8 个序列的前向和反向传播计时。请使用支持 bf16 的 CUDA GPU，在新进程中先设置 `TRITON_INTERPRET=0` 再导入 Triton，只复制第一个代码块运行部分之前的导入语句和定义。PyTorch 在运行时选择 SDPA 后端。脚本复用计算图，清空输入梯度，按统一的 2.5 倍口径报告反向吞吐量，尽管本实现的反向乘积数为前向的 3.5 倍。这里的分块尚未调优，也没有实际运行计时脚本。测量和调优见模块 9。
 
 ```python norun
-# Run with TRITON_INTERPRET=0 on a machine with a GPU, after the definitions of the compute block's first two blocks.
+# Run with TRITON_INTERPRET=0 after the imports and definitions of the first block, before its run section.
 import torch
 import triton
 
@@ -1196,8 +1227,8 @@ q, k, v = (torch.randn(B, H, T, D, device="cuda", dtype=torch.bfloat16, requires
 do = torch.randn_like(q)
 fwd = attention_flops(B, H, T, D)
 for label, fn in (("this lesson's kernels", lambda: flash_attention(q, k, v, True, BM=64, BN=64)),
-                  ("PyTorch's fused kernel", lambda: torch.nn.functional.scaled_dot_product_attention(
-                      q, k, v, is_causal=True))):
+                  ("PyTorch SDPA", lambda: torch.nn.functional.scaled_dot_product_attention(
+            q, k, v, is_causal=True))):
     o = fn()
     ms_f = triton.testing.do_bench(fn, return_mode="median")
     ms_b = triton.testing.do_bench(lambda: o.backward(do, retain_graph=True), grad_to_none=(q, k, v),
@@ -1208,7 +1239,7 @@ for label, fn in (("this lesson's kernels", lambda: flash_attention(q, k, v, Tru
 
 ## 本站相关内容 {#elsewhere}
 
-[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash) 计算 FlashAttention 在内存流量上节省了什么，[它的模块 4](../ai-systems/module_04_ZH.html#occupancy) 计算占用率。[预训练实战，模块 3](../pretrain/module_03_ZH.html#measure) 在 MFU 中计入注意力的浮点运算次数，包括 FlashAttention-2 为反向传播所取的 2.5 倍，并[把融合注意力放进训练步](../pretrain/module_03_ZH.html#kernels)；[它的模块 9](../pretrain/module_09_ZH.html#memory-layout) 计算 124M 模型的一个块为反向传播保留了什么。[基础模型与预训练，模块 19](../llm/module_19_ZH.html#packing) 把文档打包进行中，并权衡支持文档掩码的证据；[它的模块 17](../llm/module_17_ZH.html#positions) 介绍 RoPE 和[分组查询注意力](../llm/module_17_ZH.html#mlp-attention)，[练习 17.1](../llm/module_17_ZH.html#ex-17-1) 计算 Mistral 窗口的规模。[AI 与大语言模型的数学基础，模块 15](../ai-maths/module_15_ZH.html#rope) 证明 RoPE 的偏移性质，[AI 系列模块 6](../ai/module_06_ZH.html#s10) 推导在线 softmax。在本系列中，模块 3 读取寄存器、溢出和占用率；模块 5 解释为什么原子操作使 GPU 的结果不确定；模块 7 编写前向传播；模块 9 在 GPU 上为这些 kernel 计时；模块 10 把它们注册到 PyTorch；模块 12 把它们放进 124M 模型。
+[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash) 计算 FlashAttention 在内存流量上节省了什么，[它的模块 4](../ai-systems/module_04_ZH.html#occupancy) 计算占用率。[预训练实战，模块 3](../pretrain/module_03_ZH.html#measure) 在 MFU 中计入注意力的浮点运算次数，包括 FlashAttention-2 为反向传播所取的 2.5 倍，并[把融合注意力放进训练步](../pretrain/module_03_ZH.html#kernels)；[它的模块 9](../pretrain/module_09_ZH.html#memory-layout) 计算 124M 模型的一个块为反向传播保留了什么。[基础模型与预训练，模块 19](../llm/module_19_ZH.html#packing) 把多篇文档打包到同一行，并权衡支持文档掩码的证据；[它的模块 17](../llm/module_17_ZH.html#positions) 介绍 RoPE 和[分组查询注意力](../llm/module_17_ZH.html#mlp-attention)，[练习 17.1](../llm/module_17_ZH.html#ex-17-1) 计算 Mistral 窗口的规模。[AI 与大语言模型的数学基础，模块 15](../ai-maths/module_15_ZH.html#rope) 证明 RoPE 的偏移性质，[AI 系列模块 6](../ai/module_06_ZH.html#s10) 推导在线 softmax。在本系列中，模块 3 读取寄存器、溢出和占用率；模块 5 解释为什么浮点原子操作可能使 GPU 在不同次运行中产生不同结果；模块 7 编写前向传播；模块 9 在 GPU 上为这些 kernel 计时；模块 10 把它们注册到 PyTorch；模块 12 把它们放进 124M 模型。
 
 ## 练习 {#exercises}
 
@@ -1242,15 +1273,15 @@ same(Rational(8192, 2), 4096)
 ::::
 
 :::: exercise 原子加法还是第二遍？ {#ex-8-2} ★★
-FlashAttention-2 的基准测试使用每个 batch 16,384 个词元、隐藏维度 2,048、头宽度 128 的设置。取 $T=8{,}192$，即 2 个序列、每个 16 个头，带因果掩码，bf16，在 H100 的屋顶线上，字节数按第二节的方式计算。(a) 前向传播的浮点运算次数、字节数和屋顶线时间各是多少？是什么限制了它？(b) 对七个乘积和五个乘积的反向传播回答同样的问题。(c) 第二遍的代价是多少？与 1,024 个词元的 124M 模型相比如何？(d) 使用原子加法、块大小为 128 时，$dQ$ 的每个条目平均接受多少次加法？使用原子加法会让你放弃什么？
+FlashAttention-2 的基准测试使用每个 batch 16,384 个词元、隐藏维度 2,048、头宽度 128 的设置。取 $T=8{,}192$，即 2 个序列、每个 16 个头，带因果掩码，bf16，在 H100 的屋顶线上，字节数按第二节的方式计算。(a) 前向传播的浮点运算次数、字节数和屋顶线时间各是多少？是什么限制了它？(b) 对七个乘积和五个乘积的反向传播回答同样的问题。为单独考察计算量的影响，统一采用七个乘积版本的字节数。(c) 第二遍的代价是多少？与 1,024 个词元的 124M 模型相比如何？(d) 使用原子加法、块大小为 128 时，$dQ$ 的每个条目平均接受多少次加法？使用原子加法会让你放弃什么？
 ::: solution
 (a) 因果掩码在每个头上保留 $8{,}192\times8{,}193/2=33{,}558{,}528$ 对，所以前向传播做 $4\times2\times16\times33{,}558{,}528\times128=549{,}822{,}922{,}752$ 次浮点运算，以 989 TFLOP/s 计需 555.9 µs。每个头一个 $T\times d_h$ 的张量合计 67,108,864 字节，这一遍搬运四个这样的张量，外加 1,048,576 字节的 log-sum-exp，共 269,484,032 字节，需 80.4 µs。强度为 2,040 FLOP/字节，约为脊点的 7 倍，它受限于计算。
 
-(b) 七个乘积：1,924.4 GFLOP，1,945.8 µs。五个乘积：1,374.6 GFLOP，1,389.8 µs。两者都搬运 $13\times67{,}108{,}864+5\times1{,}048{,}576=877{,}658{,}112$ 字节，需 262.0 µs，所以都受限于计算。
+(b) 七个乘积：1,924.4 GFLOP，1,945.8 µs。五个乘积：1,374.6 GFLOP，1,389.8 µs。两者都假设搬运 $13\times67{,}108{,}864+5\times1{,}048{,}576=877{,}658{,}112$ 字节，需 262.0 µs，所以都受限于计算。
 
-(c) 555.9 µs，反向时间多 40%：在长上下文下，两个重计算的乘积要全额付出。对 1,024 个词元的 124M 模型，反向传播受限于内存带宽，需 395.3 µs，而七个乘积的算术只需 365.1 µs，多出的乘积在屋顶线上不花任何代价。
+(c) 先相减再舍入，得到 555.9 µs。按有效词元对估算，反向时间增加 40%。对于 1,024 个词元的 124M 模型，内存传输需 395.3 µs，而七个乘积的计算需 365.1 µs，在这个模型中额外的乘积因而没有增加时间。两种预测都忽略了分块内被掩盖位置的运算以及流量变化。
 
-(d) 64 个键块在因果掩码下给每个头留下 $64\times65/2=2{,}080$ 个分块对，每个分块对加到 $dQ$ 的 128 行上，所以每个条目平均接受 $2{,}080\times128/8{,}192=32.5$ 次加法，而且顺序每次运行都会变：梯度将不再逐位重复。确定性的运行要保留第二遍，或者按固定顺序累加，FlexAttention 的写入顺序安排的正是这一点。
+(d) 64 个键块在因果掩码下给每个头留下 $64\times65/2=2{,}080$ 个分块对，每个分块对加到 $dQ$ 的 128 行上，所以每个条目平均接受 $2{,}080\times128/8{,}192=32.5$ 次加法，顺序可能随运行而变，导致梯度的低位不同。确定性的运行要保留第二遍，或者按固定顺序累加，FlexAttention 的写入顺序安排的正是这一点。实际的五乘积版本少一次遍历，却增加了原子操作的流量。每次更新按一次 fp32 读和一次写计算，仅这些更新的逻辑流量就有 $2\times16\times8192\times128\times32.5\times8\approx8.72$ GB。实际代价还取决于缓存复用、争用、初始化和最终的类型转换。
 ```check
 pr_ = 8192*8193//2
 same(pr_, 33558528)
@@ -1279,6 +1310,7 @@ rounds(Rational(2*ff_, 2)/pk_*10**6, "555.9")
 rounds(Rational(2, 5)*100, "40")
 same(64*65//2, 2080)
 same(Rational(2080*128, 8192), Rational(65, 2))
+rounds(Rational(2*16*8192*128*65*8, 2*10**9), "8.72")
 ```
 :::
 ::::
@@ -1290,9 +1322,9 @@ same(Rational(2080*128, 8192), Rational(65, 2))
 
 (b) 每篇文档都在块边界上开始和结束，所以每篇都自成一个由分块组成的因果三角形，$n=32$、16、8、4 和 4 个块时各有 $n(n+1)/2$ 个分块对：共 $528+136+36+10+10=720$ 个分块对，占 2,080 的 34.6%，几乎恰好等于对的比例。
 
-(c) 对数降到 11,055,328，即 32.9%，但 kernel 计算 757 个分块对，即 36.4%。
+(c) 有效词元对的数量降到 11,055,328，即 32.9%，但 kernel 计算 757 个分块对，即 36.4%。各篇文档分别涉及 32、17、10、5、4 个块。四处未对齐的边界各使两个相邻的三角形共用一个对角分块，故有 $528+153+55+15+10-4=757$。
 
-(d) 跨在边界上的查询块必须从它最早那篇文档的开头开始取键，所以它要计算两篇文档的分块，其中大部分只是部分可见，而每一条移动过的边界都会产生这样的块。更小的块在每条边界上浪费得更少：块大小为 64 时，对齐的那一行需要 8,256 个分块对中的 2,816 个，即 34.1%，移动过的那一行需要 2,859 个，即 34.6%。
+(d) 跨在边界上的查询块必须从它最早那篇文档的开头开始取键，所以它要计算两篇文档的分块，其中大部分只是部分可见，而每一条移动过的边界都会产生这样的块。这里用更小的块能缩小分块对占比与词元对占比之间的差距：块大小为 64 时，对齐的那一行需要 8,256 个分块对中的 2,816 个，即 34.1%，移动过的那一行需要 2,859 个，即 34.6%。
 ```check
 def tiles_(lengths_, T_, bs_):
     span_ = []
@@ -1336,7 +1368,7 @@ rounds(Rational(2859, 8256)*100, "34.6")
 ## 自测 {#quiz}
 
 ```quiz
-? 为什么在任何程序看到这一行的其余部分之前，dK/dV kernel 就能为它的第一个键块构成 $dS$？
+? 为什么在反向传播中，dK/dV kernel 无需先扫描这个查询对应的所有键，就能为第一个键块算出 $dS$？
 - [ ] 因为 $dS$ 不依赖于其他键
 - [x] 因为 $D_i=dO_i\cdot o_i$ 事先已经由 $O$ 和 $dO$ 算出，所以整行的和已经知道了
 - [ ] 因为前向传播保存了 $P$
@@ -1346,11 +1378,11 @@ rounds(Rational(2859, 8256)*100, "34.6")
 - [x] 由 dK/dV kernel 的各个程序用原子加法累加 $dQ$
 - [ ] 为 $dQ$ 在各个查询块上做第二遍
 - [ ] dK/dV kernel 遍历它所在组的各个查询头
-> 原子加法按程序完成的顺序进行，而这个顺序每次运行都会变；第二遍把 $dQ_i$ 保存在一个程序的寄存器中，按固定顺序相加。
+> 对同一地址的并发原子更新可能以不同顺序到达。第二遍把 $dQ_i$ 交给一个程序，按固定顺序求和。
 
-? 在头宽度 128 下为 A100 编译时，dK/dV kernel 每个线程溢出 64 字节。为什么这几乎不花代价？
+? 头宽度为 128 时，针对 A100 编译的 dK/dV kernel 每线程有 64 字节栈帧。什么迹象表明这里访问本地内存的代价可能较小？
 - [ ] 在 A100 上，溢出的值留在寄存器中
-- [x] 16 次存储在循环之前，16 次加载在循环之后；内层循环中没有一条指令访问本地内存
+- [x] 扫描发现 16 条本地存储指令和 16 条本地加载指令都在识别出的内层循环之外
 - [ ] 这个 kernel 以满占用率运行
-> 溢出的代价取决于溢出的值在哪里被使用。融合 RoPE 后，同一个 kernel 在循环内溢出，每一遍的 1,691 条指令中有 181 条与溢出有关。
+> 指令在循环内外的位置影响执行次数。融合 RoPE 后，在扫描识别的循环范围内，1,691 条指令中有 181 条访问本地内存。静态计数不能确定实际运行代价。
 ```

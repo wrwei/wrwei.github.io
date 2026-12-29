@@ -1,3 +1,3 @@
-{"id": "triton", "pythonRequirements": ["numpy", "torch", "triton==3.9.0"],
+{"id": "triton", "pythonRequirements": ["numpy==2.4.6", "torch==2.16.0", "triton==3.9.0"],
  "en": {"title": "GPU Kernels with Triton", "parts": ["The programming model", "Kernels for training", "Kernels in production"]},
  "zh": {"title": "用 Triton 编写 GPU kernel", "parts": ["编程模型", "训练用的 kernel", "生产中的 kernel"]}}

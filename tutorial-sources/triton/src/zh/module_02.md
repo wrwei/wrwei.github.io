@@ -3,14 +3,14 @@ title: 归约：softmax 与归一化
 part: 1
 minutes: 90
 needs: 模块 1；AI 系统，模块 5 会有帮助
-lead: 让每个程序负责一整行，用 `tl.max` 和 `tl.sum` 归约它，写出 Transformer 运行的 softmax、RMSNorm 和 LayerNorm；然后算清楚为什么一遍完成的融合 kernel 搬运的字节只有用 eager 模式 PyTorch 算子写成的同一个 softmax 的四分之一，并读懂编译器为归约生成的 warp 洗牌。
+lead: 让每个程序负责一整行，用 `tl.max` 和 `tl.sum` 归约它，写出 Transformer 运行的 softmax、RMSNorm 和 LayerNorm；然后算清楚为何按逻辑读写量估算，融合后只需搬运 PyTorch eager 模式下逐算子实现同一 softmax 所需字节数的约四分之一，并读懂编译器为归约生成的 warp 洗牌。
 goals:
   - 编写每个程序一行的数值稳定的 softmax，用各个归约所忽略的值填充被屏蔽的通道（最大值用 −inf，求和用 0），并用运行最大值和经过重新缩放的运行和，分段流式处理比一个块更长的行，例如 124M 模型的 50,304 个 logits
   - 编写 RMSNorm 和 LayerNorm 的前向传播，为反向传播保存 1/rms，或者均值和 1/std，并在 fp32 和 fp16 下、在长度不规整的行上对照 PyTorch 测试全部四个 kernel
-  - 逐个算子统计流量：写成五个 eager 算子的 softmax 搬运 $8RC+4R$ 个元素，融合后为 $2RC$ 个，对 124M 模型一个微批量的 logits，在 H100 上分别是 15.7 ms 和 3.9 ms；并读懂编译出的归约：4 个线程束时，14 次 warp 洗牌和 16 字节共享内存
+  - 逐个算子统计流量：写成五个 eager 算子的 softmax 搬运 $8RC+4R$ 个元素，融合后为 $2RC$ 个，对 124M 模型一个微批量的 logits，在 H100 SXM 上的屋顶线估计分别是 15.7 ms 和 3.9 ms；并读懂编译出的归约：4 个线程束时，14 次 warp 洗牌和 16 字节共享内存
 ---
 
-模块 1 的 kernel 给每个元素一个自己的通道（lane），没有哪个通道会去看另一个通道。softmax 不能这样工作：每个输出都通过行的最大值和总和依赖于整行。Transformer 中的归一化也是如此，它们通过行的均方，或者均值和方差，依赖于整行。这些运算是**归约**（reduction），Triton 把每个归约变成一次调用，即对程序（program）保存在寄存器中的一个块（block）调用 `tl.max` 或 `tl.sum`。本课让每个程序负责一行。它编写 softmax 并使其数值稳定；用各个归约所忽略的值填充长度不规整的行中被屏蔽的通道；用在线 softmax 分段流式处理一个块装不下的长行，FlashAttention 在模块 7 中会再次用到它；并编写均方根归一化（RMSNorm）和层归一化（LayerNorm），保留模块 5 的反向传播需要的东西。然后，它算清楚为什么一个融合 kernel 胜过用 eager 模式的 PyTorch 算子写成的同一计算（每个算子都把结果写到内存，供下一个算子读回），并读懂编译器把 `tl.max` 变成了什么：每个线程内部的一棵树，线程束（warp）内各线程之间的洗牌（shuffle），以及线程束之间的共享内存。与模块 1 一样，kernel 在 Triton 的解释器中运行并对照 PyTorch 检验，编译出的代码则是为本机所没有的 A100、H100 和 B200 构建的。
+模块 1 的 kernel 给每个元素一个自己的通道（lane），没有哪个通道会去看另一个通道。softmax 不能这样工作：每个输出都通过行的最大值和总和依赖于整行。Transformer 中的归一化也是如此，它们通过行的均方，或者均值和方差，依赖于整行。这些运算是**归约**（reduction），Triton 把每个归约变成一次调用，即对程序（program）处理的一个块（block）调用 `tl.max` 或 `tl.sum`。本课让每个程序负责一行。它编写 softmax 并使其数值稳定；用各个归约所忽略的值填充长度不规整的行中被屏蔽的通道；用在线 softmax 分段流式处理一个块装不下的长行，FlashAttention 在模块 7 中会再次用到它；并编写均方根归一化（RMSNorm）和层归一化（LayerNorm），保留模块 5 的反向传播需要的东西。然后，我们比较融合 kernel 和用 eager 模式的 PyTorch 算子写成的同一计算的读写量（每个算子都把结果写到内存，供下一个算子读回），并读懂编译器把 `tl.max` 变成了什么：每个线程内部的一棵树，线程束（warp）内各线程之间的洗牌（shuffle），以及线程束之间的共享内存。与模块 1 一样，kernel 在 Triton 的解释器中运行并对照 PyTorch 检验，编译出的代码则是为本机所没有的 A100、H100 和 B200 构建的。
 
 ## 每个程序一行 {#softmax}
 
@@ -18,9 +18,9 @@ softmax 把含 $C$ 个数的行 $x$ 变成概率：
 $$
 y_j=\frac{e^{x_j-m}}{\sum_k e^{x_k-m}},\qquad m=\max_k x_k .
 $$
-在精确算术中，减去最大值什么也不改变，因为分子和分母都乘上了 $e^{-m}$。在浮点运算中，正是它让 softmax **数值稳定**（numerically stable）：每个指数都不超过 0，所以没有哪一项溢出；最大的一项恰好是 1，所以和至少为 1。不减去最大值时，$x$ 超过 88.72 时 $e^x$ 就会溢出 float32，超过 11.09 时溢出 float16，这两个数是最大有限值的对数（[AI 与大语言模型的数学基础，模块 19](../ai-maths/module_19_ZH.html#formats)）。PyTorch 的 `torch.exp` 在 float16 下对 11 给出 59,872，对 12 给出无穷大。动手计算把约为 100 的 logits 行喂给不做减法的 softmax：每一行都带着 NaN 回来，即无穷大除以无穷大，而稳定的 kernel 与 PyTorch 的差在 $2\times10^{-7}$ 以内。
+假设 $C>0$ 且所有 logits 在计算类型中都是有限数。若整行都是负无穷大，相减就没有定义。对有限输入，在精确算术中减去最大值什么也不改变，因为分子和分母都乘上了 $e^{-m}$。在浮点运算中，正是它让 softmax **数值稳定**（numerically stable）：每个指数函数的自变量都不大于 0，所以指数函数不会溢出；最大的一项恰好是 1，所以和至少为 1。不减去最大值时，$x$ 超过约 88.72 时 $e^x$ 就会溢出 float32，超过约 11.09 时溢出 float16，这两个数是最大有限值的对数（[AI 与大语言模型的数学基础，模块 19](../ai-maths/module_19_ZH.html#formats)）。PyTorch 的 `torch.exp` 在 float16 下对 11 给出 59,872，对 12 给出无穷大。动手计算用不减去最大值的 softmax 处理约为 100 的 logits，每一行的输出都出现 NaN，即无穷大除以无穷大，而稳定的 kernel 与 PyTorch 的差在 $2\times10^{-7}$ 以内。
 
-kernel 把矩阵的一行交给程序 `row`，并把整行放在一个块中。块的长度必须是 2 的幂，所以 `BLOCK` 取不小于 $C$ 的最小的 2 的幂，并像模块 1 那样，用掩码（mask）关掉越过末尾的通道：
+kernel 把矩阵的一行交给程序 `row`，并把整行放在一个块中。这里的启动器要求列步长为 1，行数和列数均为正。块的长度必须是 2 的幂，所以 `BLOCK` 取不小于 $C$ 的最小的 2 的幂，并像模块 1 那样，用掩码（mask）关掉越过末尾的通道：
 
 ```python norun
 @triton.jit
@@ -35,12 +35,12 @@ def softmax_kernel(out_ptr, in_ptr, in_stride, out_stride, n_cols, BLOCK: tl.con
     tl.store(out_ptr + row * out_stride + cols, y.to(out_ptr.dtype.element_ty), mask=mask)
 ```
 
-`tl.max(x, axis=0)` 和 `tl.sum(x, axis=0)` 把块归约成一个数，这个数随后在 `x - ...` 和 `num / ...` 中广播回整个块。两者都用 Triton 本身写成，建立在带组合函数（`tl.maximum` 或 `+`）的 `tl.reduce` 之上，它们在一个值得了解的细节上有所不同：`tl.max` 在归约之前把 16 位浮点数加宽为 float32，而 `tl.sum` 除非给出 `dtype=`，否则以输入自身的类型相加（Triton v3.9.0 的 `standard.py`）。kernel 在加载行时就把它转换为 float32，这也合乎 `tl.exp` 的要求：它只接受 float32 和 float64。Triton 还有 `tl.softmax(x, dim=0)`，它的轴默认为 0，而不是最后一个轴；`torch.softmax` 没有默认值，必须给出 `dim`。
+`tl.max(x, axis=0)` 和 `tl.sum(x, axis=0)` 把块归约成一个数，这个数随后在 `x - ...` 和 `num / ...` 中广播回整个块。两者都用 Triton 本身写成，建立在带组合函数（`tl.maximum` 或 `+`）的 `tl.reduce` 之上，它们在一个值得了解的细节上有所不同：`tl.max` 在归约之前把 16 位浮点数加宽为 float32，而 `tl.sum` 对浮点输入按原类型求和，除非给出 `dtype=`（见 [Triton 3.9.0 的 `standard.py`](https://github.com/triton-lang/triton/blob/v3.9.0/python/triton/language/standard.py)）。kernel 在加载行时就把它转换为 float32，这也合乎 `tl.exp` 的要求：它只接受 float32 和 float64。Triton 还有 `tl.softmax(x, dim=0)`，它的轴默认为 0，而不是最后一个轴；`torch.softmax` 没有默认值，必须给出 `dim`。
 
-`tl.load` 的 `other=` 参数是被屏蔽的通道得到的值；用 `tl.load` 文档的话说，没有它时，“被屏蔽的值是未定义的”。正确的值是归约所忽略的值：对最大值是 −inf，因为它永远不会胜出；对求和是 0，因为它什么也不加。softmax 需要从同一次加载中同时得到这两种值，而 −inf 两者都能满足：它不影响最大值，减去最大值之后又在求和中变成 $e^{-\infty}=0$。用 0 填充是常见的错误，而且容易漏掉，因为最大值为正的行几乎能把它完全掩盖。解释器根本抓不到缺失的掩码，所以与模块 1 一样，动手计算用毒值测试掩码：每一行放在一个更宽的缓冲区中，缓冲区的填充区在输入时放 NaN，在输出时放金丝雀值（canary）−7。一次越界读取会把一行变成 NaN，一次越界写入会覆盖一个金丝雀值。
+`tl.load` 用 `other=` 为被屏蔽的通道指定填充值。若省略它，[这些通道的返回值未定义](https://triton-lang.org/main/python-api/generated/triton.language.load.html)。应选用归约的单位元，求最大值用 −inf，求和用 0。对于 softmax，−inf 不影响最大值，在指数和中又只贡献 $e^{-\infty}=0$。若填 0，每个填充位置都会给指数和增加一项正数。只有当最大值相对于填充数量足够大时，这种影响才可能很小。动手计算显式分配了填充区，在输入端放入 NaN，在输出端放入哨兵值（−7），借此发现影响归约结果的多余读取和改变填充内容的写入。
 
 ::: example 被屏蔽的通道加进了什么
-取 logits $(-1,-3,-2,-5,-4)$：$C=5$，所以 `BLOCK` 为 8，有三个通道被屏蔽。用 −inf 填充时，被屏蔽的通道消失，kernel 返回 PyTorch 的概率 $(0.6364, 0.0861, 0.2341, 0.0117, 0.0317)$。用 0 填充时，它们先把最大值从 −1 提高到 0，这无害，因为任何平移都给出同样的 softmax；然后每个通道给和加上 $e^{0}=1$：和变成 $0.5781+3=3.5781$，而不是 $0.5781$。每个概率都按同一比例缩小，它们的和为 0.1616，正如动手计算所打印的。对正的 logits $(1,3,2,5,4)$，同样的错误给 1.5713 的和加上 $3e^{-5}=0.0202$，每个输出都小 1.27%：错了，但近得足以混过宽松的测试。
+取 logits $(-1,-3,-2,-5,-4)$：$C=5$，所以 `BLOCK` 为 8，有三个通道被屏蔽。用 −inf 填充时，被屏蔽的通道消失，kernel 返回 PyTorch 的概率 $(0.6364, 0.0861, 0.2341, 0.0117, 0.0317)$。用 0 填充时，它们先把最大值从 −1 提高到 0，在精确算术中仅改变平移量不会影响概率；然后每个通道给和加上 $e^{0}=1$：和变成 $0.5781+3=3.5781$，而不是 $0.5781$。每个概率都按同一比例缩小，它们的和为 0.1616，正如动手计算所打印的。对正的 logits $(1,3,2,5,4)$，同样的错误给 1.5713 的和加上 $3e^{-5}=0.0202$，每个输出都小 1.27%：错了，但近得足以混过宽松的测试。
 ```check
 s_ = sum(exp(v_) for v_ in (-1, -3, -2, -5, -4))
 rounds(s_, "0.5781")
@@ -58,7 +58,7 @@ rounds((1 - sp_/(sp_ + 3*exp(-5)))*100, "1.27")
 ```
 :::
 
-块存在寄存器中，所以行不能任意长。124M 模型的词表有 $V=50{,}304$ 个条目，一行 bf16 logits 用一个块装下需要 65,536 个通道。为 H100 编译、使用 32 个线程束时，1,024 个线程共享多处理器的 65,536 个寄存器，因而每个线程至多用 64 个，这个 kernel 每个线程有 184 字节溢出（spill）到慢速的本地内存（模块 3 会读到溢出）。比一个合适的块更长的行，改为分段流式处理。三遍就够了：一遍求最大值，一遍求和，一遍写出。Milakov 和 Gimelshein（2018）称之为安全 softmax（safe softmax），每个元素访问内存 4 次；他们还证明了最大值和总和可以在一遍中求出，把访问次数降到 3 次。在已经看过的元素上维护一个运行最大值 $m$ 和一个运行和 $d=\sum e^{x_j-m}$。一个块 $B$ 到来时，它最大的元素可能提高最大值，于是按旧最大值计算的旧和要重新缩放到新最大值：
+过大的块会给寄存器带来压力。124M 模型的词表有 $V=50{,}304$ 个条目，一行 bf16 logits 用一个块装下需要 65,536 个通道。为 H100 编译、使用 32 个线程束时，1,024 个线程共享多处理器的 65,536 个寄存器，因而每个线程至多用 64 个，编译结果显示每个线程的栈大小为 184 字节，提示可能存在寄存器溢出（spill，见模块 3）。比一个合适的块更长的行，改为分段流式处理。三遍就够了：一遍求最大值，一遍求和，一遍写出。[Milakov 和 Gimelshein（2018）](https://arxiv.org/pdf/1805.02867)称之为安全 softmax（safe softmax），每个元素访问内存 4 次；他们还证明了最大值和总和可以在一遍中求出，把访问次数降到 3 次。在已经看过的元素上维护一个运行最大值 $m$ 和一个运行和 $d=\sum e^{x_j-m}$。一个块 $B$ 到来时，它最大的元素可能提高最大值，于是按旧最大值计算的旧和要重新缩放到新最大值：
 $$
 \begin{aligned}
 m'&=\max\big(m,\ \max_{j\in B}x_j\big),\\
@@ -78,12 +78,12 @@ $$
         m = m_new
 ```
 
-重新缩放因子 $e^{m-m'}$ 不超过 1，所以这里同样不会溢出。在 Tesla V100 上，以 float32、每批 4,000 行，在每行 4,000 个条目时，一遍的版本达到安全 softmax 约 1.3 倍的速度，接近二者内存访问次数之比 4/3（Milakov 和 Gimelshein，2018）。kernel 把 $m$ 和 $d$ 保存为标量，每个块都立即归约。逐通道的运行值会把归约推迟到最后，但一个在每个块中都被屏蔽的通道会始终保持 $m=-\infty$，并计算 $e^{-\infty-(-\infty)}$，结果是 NaN。Triton 的 LayerNorm 教程确实保留逐通道的部分和 `_mean += a`，在循环结束后才归约一次：对单纯的求和，这是安全的。模块 7 把同样的重新缩放用于输出累加器，使 FlashAttention 从不写出分数矩阵（[AI 系列模块 6](../ai/module_06_ZH.html#s10) 证明它是精确的；[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash) 计算它节省了什么），模块 6 则用这个运行的数对计算交叉熵的 log-sum-exp。
+重新缩放因子 $e^{m-m'}$ 不超过 1，所以缩放不会让旧和变大。在 Tesla V100 上，以 float32、每批 4,000 行，在每行 4,000 个条目时，论文中两遍完成的在线 softmax 达到安全 softmax 约 1.3 倍的速度，接近二者内存访问次数之比 4/3（Milakov 和 Gimelshein，2018）。kernel 把 $m$ 和 $d$ 保存为标量，每个块都立即归约。逐通道的运行值会把归约推迟到最后，但一个在每个块中都被屏蔽的通道会始终保持 $m=-\infty$，并计算 $e^{-\infty-(-\infty)}$，结果是 NaN。Triton 的 LayerNorm 教程确实保留逐通道的部分和 `_mean += a`，在循环结束后才归约一次：对单纯的求和，这是安全的。模块 7 把同样的重新缩放用于输出累加器，使 FlashAttention 从不写出分数矩阵（[AI 系列模块 6](../ai/module_06_ZH.html#s10) 证明了精确算术下的等价性；[AI 系统，模块 5](../ai-systems/module_05_ZH.html#flash) 计算它节省了什么），模块 6 则用这个运行的数对计算交叉熵的 log-sum-exp。
 
-在这样的规模下，还有一个细节很重要：本课的每个行 kernel 都在把行索引乘以行步长之前，先把它转换为 int64，Liger Kernel 的行 kernel 也是这样做的。在 124M 模型的 65,536 行、每行 50,304 个 logits 上，偏移达到 $3.3\times10^9$，超出 int32 算术能容纳的 $2^{31}-1\approx2.1\times10^9$，乘积会回绕：教程 02 的 kernel 使用 int32 偏移，它会读写这样一个矩阵的错误行，而不报任何错误。这次转换只花几条整数指令，在编译出的代码中看不到其他代价：对 BLOCK 为 1,024 的 H100 版本，softmax 的加载、洗牌、指数运算、寄存器和共享内存都不变。
+在这个规模下，还有一个重要细节。四个主要 kernel 在将行索引乘以步长之前，先把它转换为 int64。124M 模型有 65,536 行、每行 50,304 个 logits，偏移达到 $3.3\times10^9$，超过有符号 int32 的上限 $2^{31}-1\approx2.1\times10^9$。即使指针本身是 64 位，偏移计算溢出也可能导致非法读写。用于小规模诊断的辅助 kernel 假设偏移能用 int32 表示。若扩大示例规模，也要先扩宽偏移计算的类型。
 
 ::: example 一行的两个块
-以大小为 2 的块流式处理行 $(1,3,2,5)$。第一个块之后，$m=3$，$d=e^{1-3}+e^{3-3}=1.1353$。第二个块把最大值提高到 5，所以旧和乘以 $e^{3-5}=0.1353$，新块再加上 $e^{2-5}+e^{5-5}$：$d=0.1537+0.0498+1=1.2034$，恰好是整行上的 $\sum_j e^{x_j-5}$。第二遍写出 $(0.0152, 0.1125, 0.0414, 0.8310)$。
+以大小为 2 的块流式处理行 $(1,3,2,5)$。第一个块之后，$m=3$，$d=e^{1-3}+e^{3-3}\approx1.1353$。新的最大值为 5，因此把旧和乘以 $e^{3-5}\approx0.1353$，得到约 0.1537。再加上第二个块的 $e^{2-5}+e^{5-5}$。各项先保留精度，最后才舍入，得到 $d=e^{-4}+e^{-2}+e^{-3}+1\approx1.2034$，这与对整行计算 $\sum_j e^{x_j-5}$ 的表达式完全相同。第二遍写出的结果约为 $(0.0152, 0.1125, 0.0414, 0.8310)$。
 ```check
 d1_ = exp(1 - 3) + exp(3 - 3)
 rounds(d1_, "1.1353")
@@ -100,9 +100,17 @@ rounds(exp(5 - 5)/d2_, "0.8310")
 ```
 :::
 
+### 如果直接沿用旧和会怎样？ {#online-lab}
+
+::: widget name=online-softmax
+先让最后一个分数保持为 5，选择**直接沿用旧和**。分子以 5 为基准，但分母中第一块的贡献仍以 3 为基准。预测输出之和会往哪个方向变化。接着把最后一个分数降到 3，解释为什么这时看不出错误。最后将所有分数同时加上 1,000。哪些数值应当保持不变？
+:::
+
+[模块 7](module_07_ZH.html) 将在更新分母和加权值向量时用到同样的修正。
+
 ## RMSNorm 和 LayerNorm {#norms}
 
-[基础模型与预训练，模块 17](../llm/module_17_ZH.html#norm) 中的归一化是归约加上随后的逐元素工作。**RMSNorm** 把一行除以它的均方根，再乘以可学习的增益 $w$；**LayerNorm** 先减去行的均值 $\mu$，除以标准差，再加上可学习的偏置 $b$：
+[基础模型与预训练，模块 17](../llm/module_17_ZH.html#norm) 中的归一化是归约加上随后的逐元素工作。**RMSNorm** 把一行乘以加了稳定项的均方根倒数，再乘以可学习的增益 $w$；**LayerNorm** 先减去行的均值 $\mu$，乘以加了稳定项的标准差倒数和增益，再加上可学习的偏置 $b$：
 $$
 \begin{aligned}
 \text{RMSNorm: }&y=x\,r\,w,\ \ r=\big(\overline{x^2}+\epsilon\big)^{-1/2},\\
@@ -110,7 +118,7 @@ $$
 &r=\big(\sigma^2+\epsilon\big)^{-1/2},
 \end{aligned}
 $$
-其中 $\overline{x^2}$ 是平方的均值，$\sigma^2$ 是行上的方差。每个 kernel 都让每个程序负责一行，用 `other=0.0`（求和所忽略的值）加载它，并在 float32 下计算：
+其中 $\overline{x^2}$ 是平方的均值，$\sigma^2$ 是按全部 $C$ 个元素计算的总体方差。取 $\epsilon>0$。增益和偏置向量都应长为 $C$，且与输入位于同一设备。这里的封装函数假设长度正确，按单位步长加载。每个 kernel 都让每个程序负责一行，用 `other=0.0`（求和所忽略的值）加载它，并在 float32 下计算：
 
 ```python norun
 @triton.jit
@@ -125,7 +133,7 @@ def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK
     tl.store(y_ptr + row * stride + cols, (x * rstd * w).to(y_ptr.dtype.element_ty), mask=mask)
 ```
 
-`ACC` 是 kernel 计算所用的类型：float32，或者在模块 5 用 `gradcheck` 测试 kernel 时为 float64。值得注意的是 `tl.store(rstd_ptr + row, rstd)` 这一行：kernel 为反向传播保留 $r$，每行一个 float32 数。对 $x$ 的梯度需要归一化后的行 $\hat x=x\,r$；$x$ 本来就作为这一层的输入保留着，于是 $r$ 以每行 4 字节的代价重建 $\hat x$，而不必保存行的第二份副本。LayerNorm 的 kernel 仿照 Triton 的教程 05，把整行放在一个块中，保留 $\mu$ 和 $r$：每行两个数。PyTorch 自己的 `native_layer_norm`，即 `F.layer_norm` 背后的单个算子，在输出之外也返回同样这一对数，正如动手计算所打印的。模块 5 编写使用它们的反向传播。
+`ACC` 是 kernel 计算所用的类型：float32，或者在模块 5 用 `gradcheck` 测试 kernel 时为 float64。值得注意的是 `tl.store(rstd_ptr + row, rstd)` 这一行：kernel 为反向传播保留 $r$，本课的 fp16 和 fp32 实验中每行一个 float32 数。对 $x$ 的梯度需要归一化后的行 $\hat x=x\,r$；$x$ 本来就作为这一层的输入保留着，于是 $r$ 以每行 4 字节的代价重建 $\hat x$，而不必保存行的第二份副本。LayerNorm 的 kernel 仿照 Triton 的教程 05，把整行放在一个块中，保留 $\mu$ 和 $r$：每行两个数。PyTorch 自己的 `native_layer_norm`，即 `F.layer_norm` 背后的单个算子，在输出之外也返回同样这一对数，正如动手计算所打印的。模块 5 编写使用它们的反向传播。
 
 在 LayerNorm 中，掩码还需要多想一步。被屏蔽的通道加载 0，这对均值是正确的；但减去均值之后，它保存的是 $-\mu$，它的平方会给平方和加上 $\mu^2$。kernel 在求平方之前把这些通道清零，与教程 05 的做法相同：
 
@@ -138,7 +146,7 @@ def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK
 没有 `tl.where` 时，$\text{BLOCK}-C$ 个被屏蔽的通道各加上 $\mu^2$，所以方差会大出 $(\text{BLOCK}-C)\,\mu^2/C$。行宽为 2 的幂的测试看不到这一点，因为没有通道被屏蔽。124M 模型的宽度 $d=768$ 不是 2 的幂：它的行放在大小为 1,024 的块中，有 256 个通道被屏蔽，方差会大出 $\mu^2/3$，动手计算在均值接近 1、宽为 768 的行上测得的正是这个超出量。先减去均值再求平方，而不是一遍算出 $\overline{x^2}-\mu^2$，还能保护方差免受相消（cancellation）之害（练习 2.3）；行保存在寄存器中，第二次归约不增加任何内存流量。
 
 ::: example 长度不规整的一行
-取[基础模型与预训练，模块 17](../llm/module_17_ZH.html#norm) 中的向量 $(1,3,-1,5)$，在末尾添上一个 2。这一行的均值为 2，均方为 $40/5=8$，所以 RMSNorm 保存 $r=1/\sqrt8=0.3536$。中心化后，它是 $(-1,1,-3,3,0)$，方差为 $20/5=4$，所以 LayerNorm 保存 $\mu=2$ 和 $r=0.5000$（$10^{-5}$ 的 $\epsilon$ 让 $r$ 移动 $6\times10^{-7}$）。有五个条目时，`BLOCK` 为 8，有三个通道被屏蔽。如果减去均值后不把它们清零，每个通道都加上 $(0-2)^2=4$，方差变成 $(20+12)/5=6.4$，$r$ 降到 0.3953，归一化的每个输出都小 21%。RMSNorm 不需要这样小心：它被屏蔽的通道加载 0，而 $0^2$ 什么也不加。原来的四个条目恰好填满大小为 4 的块，在那里这个错误是看不见的。
+取[基础模型与预训练，模块 17](../llm/module_17_ZH.html#norm) 中的向量 $(1,3,-1,5)$，在末尾添上一个 2。这一行的均值为 2，均方为 $40/5=8$，因此忽略很小的稳定项后，RMSNorm 保存 $r=1/\sqrt8\approx0.3536$。中心化后，它是 $(-1,1,-3,3,0)$，方差为 $20/5=4$，所以 LayerNorm 保存 $\mu=2$ 和 $r=0.5000$（$10^{-5}$ 的 $\epsilon$ 让 $r$ 移动 $6\times10^{-7}$）。有五个条目时，`BLOCK` 为 8，有三个通道被屏蔽。如果减去均值后不把它们清零，每个通道都加上 $(0-2)^2=4$，方差变成 $(20+12)/5=6.4$，$r$ 降到 0.3953，施加增益和偏置之前，各个非零中心化分量的归一化结果在绝对值上都比正确值小约 21%。RMSNorm 不需要这样小心：它被屏蔽的通道加载 0，而 $0^2$ 什么也不加。原来的四个条目恰好填满大小为 4 的块，在那里这个错误是看不见的。
 ```check
 x_ = [1, 3, -1, 5, 2]
 mu_ = Rational(sum(x_), 5)
@@ -163,12 +171,12 @@ eager 模式的 PyTorch 一次运行一个算子，每个算子返回一个完�
 $$
 \text{eager: }8RC+4R,\qquad\text{融合: }2RC .
 $$
-融合 kernel 把每个元素读一次、写一次；循环版 kernel 读两次，共 $3RC$。动手计算逐个算子确认 eager 的计数，用的是挂在 PyTorch 分派器上的一个计数器，它把每个算子接收和返回的每个张量的字节数加起来。这个计数器是一个模型：它把每个操作数都算作一次往返 GPU 内存的访问，当张量大于缓存时这是成立的。H100 的 L2 能容纳 50 MiB，而下面的张量有数百兆字节甚至更大。PyTorch 自己的 `torch.softmax` 是单个算子 `aten._softmax`，在 PyTorch 的 C++ 和 CUDA 代码中实现；它读取一行多少次，无法从安装好的包中统计出来，因为包里不含那些源代码，所以这里与教程一样，同五个算子的分解作比较。[AI 系统，模块 5](../ai-systems/module_05_ZH.html#fusion) 论证了融合的一般道理；模块 10 考察 `torch.compile` 为这样的运算链生成什么。
+融合 kernel 对每个元素读一次、写一次。循环版读两次，总读写量为 $3RC$ 个元素。动手计算在 PyTorch 分派器处统计张量输入和输出。缓存复用和额外传输都能改变实际 HBM 流量。一个算子也可能在内部遍历多次，例如 `torch.softmax`（这里为 `aten._softmax`）。本课参照 [Triton 教程 02](https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html) 与五个算子的分解版本比较，其中只求最大值，不额外写出每行的索引。[AI 系统，模块 5](../ai-systems/module_05_ZH.html#fusion) 讨论了融合的原理。模块 10 考察 `torch.compile` 为这样的运算链生成什么。
 
-归一化也有同样的差距。在本机 PyTorch 2.16 的 CPU 版本上，`F.rms_norm` 作为六个算子运行：一次求幂、一次求均值、一次加 $\epsilon$、一次平方根倒数和两次乘法，共搬运 $7RC+6R+C$ 个元素；融合 kernel 搬运 $2RC+C$ 个元素外加每行 4 字节，在 float32 下字节数约为前者的 1/3.5。这个计数针对用 eager 算子写成的 RMSNorm，即 Hugging Face 的 `LlamaRMSNorm` 的写法。`F.rms_norm` 本身经过 `aten::_fused_rms_norm`，它在这个 CPU 版本上只有那个六算子的分解，在 GPU 上则有自己的融合 CUDA kernel（PyTorch 2.16 的 `_fused_rms_norm_cuda`）。`F.layer_norm` 在任何地方都是单个算子。已发表的 GPU 数据指向同一方向。Liger Kernel 的 RMSNorm 把归一化和增益融合进一个 Triton kernel，并为反向传播保留 RMS，在一块 A100 上、隐藏维度为 16,384 时，耗时约为其基线的七分之一，它的 LayerNorm 则少用约 30% 的时间（Hsu 等，2024）。在 Liger 的基准测试脚本中（2026 年 12 月的 main 分支），第一条基线是 Hugging Face 的 Llama RMSNorm，由与上面很相似的 eager 算子组成，第二条基线是 `torch.nn.LayerNorm`，即单个算子。
+在本课使用的 PyTorch 2.16 CPU 版本中，`F.rms_norm` 对样例分派了六个运算，按上述方法共计 $7RC+6R+C$ 个元素。融合 kernel 计为 $2RC+C$ 个元素外加每行 4 字节。这里假设各行复用增益向量时能命中缓存，因此增益向量只计一次。使用 float32 时，估算流量降至原来的约 1/3.5。在本例中 `F.layer_norm` 只分派了一个算子。设备、版本和数据类型都可能改变分派路径。在 [Liger Kernel 的 A100 实验](https://arxiv.org/pdf/2410.10989#page=9)中，隐藏维度为 16,384 时，RMSNorm 的耗时约为其基线的七分之一。论文还报告 LayerNorm 耗时下降约 30%。两者的基线不同，不能单凭对比就分离出融合本身的影响。
 
 ::: example 一个微批量的 logits
-[预训练实战](../pretrain/module_03_ZH.html#memory)为 124M 模型做计划时，微批量（micro-batch）为 $b=64$ 个序列，每个序列 $T=1{,}024$ 个词元（token）：$R=65{,}536$ 行，每行 $V=50{,}304$ 个 bf16 logits，共 6.59 GB。五个 eager 算子搬运 $(8RV+4R)\times2$ 字节，即 52.7 GB，在 H100 的 3.35 TB/s 下至少需要 15.7 ms。把每行放在一个块中的 kernel 搬运 $4RV$ 字节，即 13.2 GB，需 3.94 ms，只有前者的四分之一；循环版 kernel 每行读两次，搬运 19.8 GB，需 5.90 ms，仍只有 eager 的 1/2.67。决定速度的不是算术：$RV=3.30\times10^9$ 次指数运算在特殊函数单元上运行，Shah 等（2024）给出的速率是每个多处理器每个时钟周期 16 次，在 132 个多处理器、1,830 MHz 下为 3.9 TFLOP/s，共需 0.85 ms；循环版 kernel 每个指数算两次，需 1.7 ms，仍远低于它的 5.90 ms。对同样这些词元的 float32 激活值做 RMSNorm（$d=768$，201 MB），作为六个 eager 算子搬运 1.41 GB，融合后搬运 0.403 GB：421 µs 对 120 µs。
+[预训练实战](../pretrain/module_03_ZH.html#memory)为 124M 模型做计划时，微批量（micro-batch）为 $b=64$ 个序列，每个序列 $T=1{,}024$ 个词元（token）：$R=65{,}536$ 行，每行 $V=50{,}304$ 个 bf16 logits，共 6.59 GB。五个 eager 算子搬运 $(8RV+4R)\times2$ 字节，即 52.7 GB，若这些读写全都经过 HBM，按 H100 SXM 的 3.35 TB/s 估计为 15.7 ms。把每行放在一个块中的 kernel 搬运 $4RV$ 字节，即 13.2 GB，需 3.94 ms，只有前者的四分之一；循环版 kernel 每行读两次，搬运 19.8 GB，需 5.90 ms，仍只有 eager 的 1/2.67。再单独估计指数运算的开销。$RV=3.30\times10^9$ 次指数运算在特殊函数单元上运行，[Shah 等（2024）](https://arxiv.org/pdf/2407.08608#page=5)给出的速率是每个多处理器每个时钟周期 16 次，在 132 个多处理器、1,830 MHz 下为 3.9 TFLOP/s，共需 0.85 ms；循环版 kernel 两遍都要计算指数，暂不计缩放，估计时间加倍至 1.7 ms，仍远低于它的 5.90 ms。对同样这些词元的 float32 激活值做 RMSNorm（$d=768$，201 MB），作为六个 eager 算子搬运 1.41 GB，融合后搬运 0.403 GB：421 µs 对 120 µs。
 ```check
 R_, V_, dm_ = 65536, 50304, 768
 same(64*1024, R_)
@@ -208,9 +216,9 @@ rounds(Rational(re_, rf_), "3.5")
 2. **线程束内**：5 条 `shfl.sync.bfly` 指令，即偏移为 16、8、4、2 和 1 的蝶形洗牌，每条之后跟一条 `max.f32`；通道 $i$ 与通道 $i$ XOR 偏移交换值，所以五步之后线程束的每个通道都持有线程束的最大值；
 3. **线程束之间**：每个线程束把结果写到共享内存，一个 `bar.sync` 屏障等待所有线程束写完，然后每个线程读回 4 个线程束的值中的一个，再用两次洗牌（偏移 2 和 1）合并。总共 14 条 `max.f32`：先 7 条，再 5 条，最后 2 条。
 
-接下来是指数：每个元素乘以 `0f3FB8AA3B`，即舍入到 float32 的 $\log_2e=1.4426950$，再交给 `ex2.approx.f32`，因为 $e^x=2^{x\log_2e}$。这是 Triton 的 NVIDIA 后端对每个 float32 的 `tl.exp` 采用的降级方式（lowering）（float64 则调用库函数）；教程 02 提醒说，Triton 的指数“快速但近似”。解释器用 NumPy 的 `exp` 计算，所以 GPU 上的结果在最后几位上不同；容差考虑到了这一点。第二个屏障在求和重用共享内存之前保护它，求和以 `add.f32` 走同样的三级。最后是八条 `div.full.f32`（在 Triton 中，`/` 对 float32 就是这个意思；`tl.fdiv` 加上 `ieee_rounding=True` 才要求正确舍入的除法）、转换为 float16，以及一次以掩码为谓词的 128 位存储。在 `ptxas` 由此生成的机器码中，指数运算变成多功能单元上的 `MUFU.EX2` 指令，八次除以同一个和的除法共用一次倒数运算 `MUFU.RCP`。
+接下来是指数：每个元素乘以 `0f3FB8AA3B`，即舍入到 float32 的 $\log_2e\approx1.4426950$，再交给 `ex2.approx.f32`，因为 $e^x=2^{x\log_2e}$。本例中，Triton 的 NVIDIA 后端这样实现 float32 的 `tl.exp`（float64 则调用库函数）；教程 02 提醒说，Triton 的指数“快速但近似”。解释器用 NumPy 的 `exp` 计算，所以 GPU 上的结果可能不同。应在硬件上复核容差。第二个屏障在求和重用共享内存之前保护它，求和以 `add.f32` 走同样的三级。最后是八条 `div.full.f32`（在 Triton 中，`/` 对 float32 就是这个意思；`tl.fdiv` 加上 `ieee_rounding=True` 才要求正确舍入的除法）、转换为 float16，以及一次以掩码为谓词的 128 位存储。在 `ptxas` 由此生成的机器码中，指数运算变成多功能单元上的 `MUFU.EX2` 指令，八次除以同一个和的除法共用一次倒数运算 `MUFU.RCP`。
 
-`num_warps` 决定工作在这几级之间怎样分配。有 $w$ 个线程束时，每个线程保存 $1{,}024/(32w)$ 个元素，每次归约需要 $\log_2 32+\log_2 w$ 次洗牌，每个线程束需要 4 字节共享内存。一个线程束时不需要共享内存，也不需要屏障，但它的线程各保存 32 个元素，需要 50 个寄存器；16 个线程束时，每个线程保存 2 个元素，用 15 个寄存器，洗牌 18 次。A100（`sm_80`）得到与 H100 相同的指令，只是顺序不同。B200（`sm_100`）则不然：Triton 的后端把 float32 最大值的洗牌换成 `redux.sync.max.f32`，每级一条指令，而求和仍然用洗牌。哪个 `num_warps` 最快，取决于还有什么限制多处理器，模块 3 从寄存器和共享内存推算这一点，模块 9 则测量它；教程 02 用的是 8。
+`num_warps` 决定工作在这几级之间怎样分配。为 H100 编译、使用 $w$ 个线程束时，每个线程保存 $1{,}024/(32w)$ 个元素，每次归约需要 $\log_2 32+\log_2 w$ 次洗牌，$w>1$ 时每个线程束需要 4 字节共享内存。一个线程束时不需要共享内存，也不需要屏障，但它的线程各保存 32 个元素，需要 50 个寄存器；16 个线程束时，每个线程保存 2 个元素，用 15 个寄存器，洗牌 18 次。A100（`sm_80`）和 H100 的 4 线程束版本中，PTX 操作码计数相同。B200（`sm_100`）则不然：Triton 的后端把 float32 最大值的洗牌换成 `redux.sync.max.f32`，每级一条指令，而求和仍然用洗牌。哪个 `num_warps` 最快，取决于还有什么限制多处理器，模块 3 从寄存器和共享内存推算这一点，模块 9 则测量它；教程 02 用的是 8。
 
 ::: example 数一数洗牌
 4 个线程束时，一次归约需要 $5+2=7$ 次洗牌，softmax 的两次归约需要 14 次，外加 16 字节共享内存和三个屏障。16 个线程束时是 $2\times(5+4)=18$ 次洗牌和 64 字节；1 个线程束时是 $2\times5=10$ 次洗牌，没有共享内存，也没有屏障。在 B200 上、4 个线程束时，最大值用 2 条 `redux.sync` 代替 7 次洗牌，只剩下求和的 7 次。在每种情况下，每个线程都计算 $1{,}024/(32w)$ 次指数：4 个线程束时 8 次，1 个线程束时 32 次。
@@ -353,7 +361,7 @@ def cuobjdump(cubin, flag):
 
 def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async", "cp.async", "ldmatrix")):
     """Facts about compiled code that do not need a GPU to read: the stages, instruction counts, the shared
-    memory Triton allocates per program (metadata.shared), and registers and spilled bytes per thread,
+    memory Triton allocates per program (metadata.shared), and registers and stack or scratch bytes per thread,
     from cuobjdump -res-usage on the cubin (NVIDIA) or the assembler's notes in the AMDGCN text (AMD)."""
     m = compiled.metadata
     facts = {"target": compiled.target, "stages": list(compiled.asm), "num_warps": m.num_warps,
@@ -363,7 +371,7 @@ def compiled_facts(compiled, count=("ld.global.v4", "mma.sync", "wgmma.mma_async
     if "cubin" in compiled.asm:
         usage = cuobjdump(compiled.asm["cubin"], "-res-usage")
         facts["registers"] = int(re.search(r"REG:(\d+)", usage).group(1))
-        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # spilled registers live on the stack
+        facts["spill_bytes"] = int(re.search(r"STACK:(\d+)", usage).group(1))   # stack frame size, a spill indicator
     else:
         facts["registers"] = int(re.search(r"; NumVgprs: (\d+)", code).group(1))
         facts["spill_bytes"] = int(re.search(r"; ScratchSize: (\d+)", code).group(1))
@@ -385,8 +393,8 @@ GPUS = {   # H100 SXM: HBM3 bandwidth (bytes/s) and dense bf16 tensor-core FLOP/
 
 
 def roofline(nbytes, flops=0, gpu="H100"):
-    """The least time a kernel can take: its bytes at full memory bandwidth or its FLOPs at the full tensor-core
-    rate, whichever is longer. Elementwise FLOPs run on the ordinary cores, but such kernels are memory-bound."""
+    """Idealized roofline time for the supplied traffic and dense tensor-core work, where applicable.
+    Pass zero FLOPs for the memory-only estimate used for elementwise kernels."""
     g = GPUS[gpu]
     memory, compute = nbytes / g["bandwidth"], flops / g["flops"]
     return {"seconds": max(memory, compute), "memory_s": memory, "compute_s": compute,
@@ -472,6 +480,9 @@ def rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, stride, n_cols, eps, BLOCK
 def rmsnorm_forward(x, weight, eps=1e-5):
     """Returns y and 1/rms per row (float32, or float64 for float64 inputs). Normalises over the last axis."""
     shape, n_cols = x.shape, x.shape[-1]
+    if weight.shape != (n_cols,) or weight.device != x.device or n_cols == 0:
+        raise ValueError("expected a gain vector matching the nonempty last dimension on the input device")
+
     x = x.reshape(-1, n_cols).contiguous()
     weight = weight.contiguous()   # the kernel reads the gain at unit stride; a slice such as w[::2] is copied
     y = torch.empty_like(x)
@@ -504,7 +515,12 @@ def layernorm_fwd_kernel(x_ptr, w_ptr, b_ptr, y_ptr, mean_ptr, rstd_ptr, stride,
 
 def layernorm_forward(x, weight, bias, eps=1e-5):
     shape, n_cols = x.shape, x.shape[-1]
+    if weight.shape != (n_cols,) or weight.device != x.device or n_cols == 0:
+        raise ValueError("expected a gain vector matching the nonempty last dimension on the input device")
+
     x = x.reshape(-1, n_cols).contiguous()
+    if bias.shape != (n_cols,) or bias.device != x.device:
+        raise ValueError("expected a bias vector matching the last dimension on the input device")
     weight, bias = weight.contiguous(), bias.contiguous()   # read at unit stride, like the gain of RMSNorm
     y = torch.empty_like(x)
     mean = torch.empty(x.shape[0], dtype=torch.float32, device=x.device)
@@ -589,11 +605,11 @@ class Traffic(TorchDispatchMode):
 
 
 def worst(out, ref):
-    """The largest error of out against a reference, relative to the reference's largest value, in float64."""
-    return ((out.double() - ref).abs().max() / ref.abs().max()).item()
+    diff, scale = (out.double() - ref.double()).abs().max(), ref.double().abs().max()
+    return (diff / scale if scale else diff).item() if torch.isfinite(diff) else float("inf")
 
 
-TOL = {torch.float32: 1e-5, torch.float16: 2 ** -10}   # fp16: within one rounding of the fp32 result
+TOL = {torch.float32: 1e-5, torch.float16: 2 ** -10}   # fp16: twice the unit roundoff for normal values
 ```
 ```python
 g = torch.Generator().manual_seed(0)
@@ -842,9 +858,9 @@ for kernel, block, warps in ((softmax_kernel, 65536, 32), (softmax_looped_kernel
 ```
 :::
 
-每个 kernel 都在其容差之内与 PyTorch 一致：在 float32 下约为 $10^{-7}$，50,304 列上的循环版 softmax 为 $10^{-6}$，因为它累加指数的顺序与 PyTorch 不同；在 float16 下，与 float32 结果相差不超过一次舍入。掩码使每一行都不出现 NaN，也没有碰任何金丝雀值。用 0 填充被屏蔽的通道，得到的概率和为 0.1616；省掉 `tl.where`，LayerNorm 的方差恰好大出代数所预言的 $\mu^2/3$。分派器对 eager 算子的计数精确到字节，编译出的代码恰好具有三级归约所需的洗牌、屏障和共享内存；对 50,304 宽的行，单块 kernel 会溢出，循环版则不会。
+对这些样本，单块 kernel 的 fp32 最大归一化误差为 $10^{-7}$ 量级，循环版 softmax 为 $10^{-6}$ 量级。fp16 测试以参照输出的最大绝对值为尺度，容差取 $2^{-10}$，约为 fp16 正规数单次舍入误差上限的两倍。结果全部通过。输入填充没有让输出出现 NaN，输出哨兵值也保持不变。在五个 logits 的例子中，错误地用零填充使输出之和变为 0.1616。在 768 列的例子中，省略 `tl.where` 使方差增加 $\mu^2/3$。对 50,304 列的行，单块版本编译结果中的每线程栈大小为 184 字节，循环版为零。输出中将其标为“spilled”。栈大小可以提示寄存器压力，不能直接当作传输的字节数。
 
-解释器表明 kernel 是对的；只有 GPU 能表明它们有多快。在 GPU 上，在第一个代码块运行之前设置 `TRITON_INTERPRET=0`，下面的代码就会按无法避免的流量（$2RC$ 个元素）折算带宽，比较三种 softmax，正如教程 02 报告结果的方式。本页没有运行它，模块 9 讲解如何正确地为 kernel 计时。
+解释器只检查选定的样例。另起一个 GPU 进程，在导入前设置 `TRITON_INTERPRET=0`，只运行第一个代码块中的定义。计时之前先在 GPU 上验证结果。下面的代码按无法避免的流量（$2RC$ 个元素）折算带宽，比较三种 softmax，正如教程 02 报告结果的方式。本页没有运行它，模块 9 讲解如何正确地为 kernel 计时。
 
 ```python norun
 x = torch.randn(4096, 50304, device="cuda", dtype=torch.bfloat16)   # 4,096 rows of logits
@@ -886,13 +902,13 @@ rounds(s3_/w3_, "0.9174")
 :::: exercise 两个程序分担一行 {#ex-2-2} ★★
 logits $(2,5,1,7,3,6)$ 分给两个程序，每个程序像循环版 kernel 的第一遍那样，为自己的一半返回运行的数对 $(m,d)$。(a) 算出这两个数对。(b) 写出得到整行数对的合并公式，应用它，并与直接求和对照。(c) 模块 6 的交叉熵需要这一行的 log-sum-exp，即 $\ln\sum_je^{x_j}$，它是多少？(d) 为什么部分数对可以按任意顺序合并？把合并作为一次 `tl.reduce` 来运行需要什么？
 ::: solution
-(a) 前一半有 $m_1=5$，$d_1=e^{-3}+1+e^{-4}=1.0681$；后一半有 $m_2=7$，$d_2=1+e^{-4}+e^{-1}=1.3862$。
+(a) 前一半有 $m_1=5$，$d_1=e^{-3}+1+e^{-4}\approx1.0681$；后一半有 $m_2=7$，$d_2=1+e^{-4}+e^{-1}\approx1.3862$。
 
-(b) 把两个和都重新缩放到较大的最大值，然后相加：$m=\max(m_1,m_2)=7$，$d=d_1e^{m_1-m}+d_2e^{m_2-m}=1.0681\times0.1353+1.3862=1.5307$，正是全部六个 logits 上的 $\sum_je^{x_j-7}$。循环版 kernel 的更新就是这个合并，其中第二部分是一个块。
+(b) 把两个和都重新缩放到较大的最大值，然后相加：$m=\max(m_1,m_2)=7$，$d=d_1e^{m_1-m}+d_2e^{m_2-m}\approx1.5307$，正是全部六个 logits 上的 $\sum_je^{x_j-7}$。循环版 kernel 的更新就是这个合并，其中第二部分是一个块。
 
-(c) $\ln\sum_je^{x_j}=m+\ln d=7+0.4258=7.4258$。
+(c) $\ln\sum_je^{x_j}=m+\ln d\approx7.4258$。
 
-(d) 一个数对代表一件确定的东西：一个集合的最大值，以及这个集合上 $e^{x-\max}$ 之和；合并返回的是两个集合之并上的同一件东西。所以结果不可能取决于元素怎样分组或排序：合并满足结合律和交换律，任何合并树在舍入误差之内都给出同样的数对。`tl.reduce` 接受一个张量元组和一个 `@triton.jit` 组合函数，所以每个通道可以携带自己的数对，从 $(x_j,1)$ 开始，以合并作为组合函数：整个在线 softmax 就是一次归约。被屏蔽的通道会从 $(-\infty,0)$ 开始，合并两个这样的数对要计算 $e^{-\infty-(-\infty)}$，所以组合函数必须防范这种情况，而 kernel 的标量运行值永远不会遇到它。
+(d) 合并的对象是互不重叠的位置组，数值相同的元素也要分别计入。在精确算术下，最大值与平移后的指数和只取决于这些位置，所以合并满足结合律和交换律。浮点运算的次序会影响舍入。在同一个程序中，`tl.reduce` 可以用 `@triton.jit` 组合函数归约元组。有效通道从 $(x_j,1)$ 开始，被屏蔽的通道从 $(-\infty,0)$ 开始。要显式处理空组，避免计算 $e^{-\infty-(-\infty)}$。两个独立程序需要先把各自的数对交给共同的归约步骤，例如第二个 kernel。得到归一化因子后，还要计算并写出各个概率。
 ```check
 m1_, m2_ = 5, 7
 dd1_ = exp(2 - 5) + exp(5 - 5) + exp(1 - 5)
@@ -913,7 +929,7 @@ rounds(log(sum(exp(v_) for v_ in (2, 5, 1, 7, 3, 6))), "7.4258")
 :::: exercise 一遍求方差？ {#ex-2-3} ★★★
 对一个块装不下的长行，循环版 LayerNorm 像 Triton 的教程 05 那样把每行读三遍：一遍求均值，一遍求中心化后的值的方差，一遍做归一化。一位同事提议只读一遍行就得到两个统计量：对 $x$ 和 $x^2$ 求和，取 $\sigma^2=\overline{x^2}-\mu^2$。(a) 对宽 768、均值 1,000、标准差 1 的 float32 行，$\overline{x^2}$ 附近的 float32 数彼此相距多远？这对 1 的方差意味着什么？在这样的行上运行两个公式，再在标准差为 0.1 的行上运行。(b) 一行的两个块分别有 $n_a$ 和 $n_b$ 个元素，均值为 $\mu_a$、$\mu_b$，离差平方和为 $M_a$、$M_b$。证明整行有 $M=M_a+M_b+\delta^2n_an_b/(n_a+n_b)$，其中 $\delta=\mu_b-\mu_a$，并在块 $(1,3,-1)$ 和 $(5,2)$ 上检验它。(c) 对长度为 $C$ 的行，每种方案每行搬运多少个元素？你会用哪一种？
 ::: solution
-(a) $\overline{x^2}$ 约为 $10^6+1$，位于 $2^{19}$ 和 $2^{20}$ 之间，那里的 float32 数彼此相距 $2^{19-23}=0.0625$。对 $\overline{x^2}$ 和 $\mu^2$ 各舍入一次，每次就可能已经损失多达 0.03，占真实方差 1 的百分之几，这还没算上把 768 个百万量级的项相加带来的任何误差。二者之差把两项共有的部分全部相消，只留下它们的误差。下面的运行在本机上用 PyTorch 的 float32 计算，发现标准差为 1 时，一遍法的方差最多错 28%。标准差为 0.1 时，真实方差 0.01 低于数的间距，64 行中有 37 行得到零或负值，此时 $1/\sqrt{\sigma^2+\epsilon}$ 要么毫无用处，要么是 NaN。像本课的 kernel 那样先减去均值，误差保持在 $10^{-4}$ 以内。
+(a) $\overline{x^2}$ 约为 $10^6+1$，位于 $2^{19}$ 和 $2^{20}$ 之间，那里的 float32 数彼此相距 $2^{19-23}=0.0625$。对 $\overline{x^2}$ 和 $\mu^2$ 各舍入一次，每次就可能已经损失多达 0.03125，占真实方差 1 的百分之几，这还没算上把 768 个百万量级的项相加带来的任何误差。二者之差把两项共有的部分全部相消，只留下它们的误差。下方实验将 float32 计算结果与原始 float64 样本的方差比较，误差包含输入转换的影响。结果显示标准差为 1 时，一遍法的方差最多错 28%。标准差为 0.1 时，总体方差 0.01 低于数的间距，64 行中有 37 行得到零或负值，此时 $1/\sqrt{\sigma^2+\epsilon}$ 可能严重失准或没有定义。像本课的 kernel 那样先减去均值，误差保持在 $10^{-4}$ 以内。
 
 ```python
 import torch
@@ -933,9 +949,9 @@ std 1.0: one pass worst relative error 0.28, rows <= 0: 0; centred first 4e-06
 std 0.1: one pass worst relative error 31.22, rows <= 0: 37; centred first 3e-05
 ```
 
-(b) 记 $n=n_a+n_b$，整行的均值为 $\mu=(n_a\mu_a+n_b\mu_b)/n$，所以 $\mu_a-\mu=-n_b\delta/n$，$\mu_b-\mu=n_a\delta/n$。在块 $a$ 上，$\sum(x-\mu)^2=\sum\big((x-\mu_a)+(\mu_a-\mu)\big)^2=M_a+n_a(\mu_a-\mu)^2$，因为交叉项之和为零；块 $b$ 同理。相加得 $M=M_a+M_b+(n_an_b^2+n_bn_a^2)\delta^2/n^2=M_a+M_b+\delta^2n_an_b/n$。对 $(1,3,-1)$，$n_a=3$，$\mu_a=1$，$M_a=0+4+4=8$；对 $(5,2)$，$n_b=2$，$\mu_b=3.5$，$M_b=4.5$；$\delta=2.5$，$M=8+4.5+6.25\times6/5=20$：这正是 $(1,3,-1,5,2)$ 的离差平方和，本课的例题求出它的方差为 $20/5=4$。每一项都是平方和或平方，所以没有相消。
+(b) 记 $n=n_a+n_b$，整行的均值为 $\mu=(n_a\mu_a+n_b\mu_b)/n$，所以 $\mu_a-\mu=-n_b\delta/n$，$\mu_b-\mu=n_a\delta/n$。在块 $a$ 上，$\sum(x-\mu)^2=\sum\big((x-\mu_a)+(\mu_a-\mu)\big)^2=M_a+n_a(\mu_a-\mu)^2$，因为交叉项之和为零；块 $b$ 同理。相加得 $M=M_a+M_b+(n_an_b^2+n_bn_a^2)\delta^2/n^2=M_a+M_b+\delta^2n_an_b/n$。对 $(1,3,-1)$，$n_a=3$，$\mu_a=1$，$M_a=0+4+4=8$；对 $(5,2)$，$n_b=2$，$\mu_b=3.5$，$M_b=4.5$；$\delta=2.5$，$M=8+4.5+6.25\times6/5=20$：这正是 $(1,3,-1,5,2)$ 的离差平方和，本课的例题求出它的方差为 $20/5=4$。最终相加的各项均非负，避免了两个很大的二阶量相减。
 
-(c) 三次读取加一次写入，每行搬运 $4C$ 个元素。像 (b) 那样合并各块的 $(n,\mu,M)$，只需一次读取就得到统计量，就像在线 softmax 一样：两次读取加一次写入，共 $3C$，而且没有相消。一遍公式也只搬运 $3C$，但只要均值相对于离散程度很大，它就是错的。长行用合并的方法；只要行能放进一个块，就用单个块，搬运 $2C$，124M 模型宽 768 的行就是这样。
+(c) 只计输入和输出元素时，三次读取加一次写入，每行搬运 $4C$ 个元素。像 (b) 那样合并各块的 $(n,\mu,M)$，只需一次读取就得到统计量，就像在线 softmax 一样：两次读取加一次写入，共 $3C$，而且没有相消。一遍公式也只搬运 $3C$，但当均值远大于标准差时，它可能损失精度。长行用合并的方法；只要行能放进一个块，就用单个块，搬运 $2C$，124M 模型宽 768 的行就是这样。
 ```check
 holds(2**19 <= 10**6 + 1)
 holds(10**6 + 1 < 2**20)
@@ -976,11 +992,11 @@ same(2 + 1, 3)   # two reads and a write
 - [ ] 为了防止和溢出，代价是一点小误差
 - [x] 旧的项是按 $e^{x-m}$ 算的，而和必须像新项一样按 $e^{x-m'}$ 计入它们
 - [ ] 为了让较早的块比较晚的块权重更小
-> 重新缩放是精确的：每个块之后，在已看过的元素上都有 $d=\sum e^{x_j-m}$。
+> 在精确算术下，每个块之后，在已看过的元素上都有 $d=\sum e^{x_j-m}$。
 
 ? 编译出的 softmax 在 `ex2.approx.f32` 之前把每个元素乘以 `0f3FB8AA3B`。为什么？
 - [ ] 为了把 float16 转换为 float32
 - [x] GPU 计算的是 $2^x$，而 $e^x=2^{x\log_2e}$；这个常数是 float32 下的 $\log_2e$
 - [ ] 为了缩放 logits，以求数值稳定
-> Triton 把每个 float32 的 `tl.exp` 都这样降级到特殊函数单元上。
+> 在这个 NVIDIA 编译版本中，float32 的 `tl.exp` 先做上述换算，再通过特殊函数单元计算以 2 为底的指数。
 ```
