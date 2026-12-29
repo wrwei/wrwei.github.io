@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import {fileURLToPath} from 'node:url'
+import {checkProbability} from './experiment_probability.mjs'
 import {checkGeometry} from './experiment_geometry.mjs'
 import {checkAlgebra} from './experiment_algebra.mjs'
 import {checkAnalysis} from './experiment_analysis.mjs'
@@ -224,6 +225,7 @@ function research(lang) {
 }
 
 for (const lang of ['en','zh']) {
+  checkProbability(load, lang)
   checkGeometry(load, lang)
   checkAlgebra(load, lang)
   checkAnalysis(load, lang)

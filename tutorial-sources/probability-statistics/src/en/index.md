@@ -9,7 +9,7 @@ A monitor reports too many slow requests. How much evidence does one alarm provi
 
 Start with fractions, sets and algebra. From Module 2 you will use basic [calculus](../calculus/index.html) and from Module 4 a little [linear algebra](../linear-algebra/index.html). For an introductory review, try [Mathematical Foundations, Modules 21–26](../math/module_21_EN.html).
 
-Each lesson includes a worked calculation, three exercises with solutions and a quiz. Six interactive experiments let you vary the assumptions. The [Python examples](probability-statistics-code.zip) use only the standard library in Python 3.8 or later.
+Each lesson includes a worked calculation, three exercises with solutions and a quiz. Each of the eight interactive experiments changes one part of the model. Compare the [probability of ever slowing down](module_04_EN.html#timeline) with a current reading, or [edit a benchmark response](module_08_EN.html#leverage) and watch a forecast move. The [Python examples](probability-statistics-code.zip) use only the standard library in Python 3.8 or later.
 
 <!-- modules -->
 

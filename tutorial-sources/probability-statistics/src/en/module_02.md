@@ -16,9 +16,11 @@ One log can answer “How many requests arrived this minute?” and “How long 
 
 Subtracting nested events gives $P(a<X\le b)=F_X(b)-F_X(a)$ for $a\le b$. A jump at $x$ has size $P(X=x)$. A discrete law lists these masses $p_x$. An absolutely continuous law has a density $f$ and $F_X(x)=\int_{-\infty}^{x}f(u)\,du$. Only areas give probabilities for such a density.
 
-::: widget name=distributions
-In binomial mode move the threshold from 2 to 2.75 and then to 3. Next choose the uniform law on $(0,0.5)$ and set the threshold to 0.25. Its density is 2 and the area to the left is 0.5.
+::: widget name=mass-or-density
+In binomial mode move the threshold from 2 to 2.75 and then to 3. Next choose the uniform law on $(0,0.5)$ and set the threshold to 0.25. Its density is 2 and the area to the left is 0.5. In the cache delay model studied below, move across zero and compare the jump in the CDF with the point mass.
 :::
+
+To read a discontinuity, approach $x$ from below. The events $\{X\le x-1/n\}$ increase to $\{X<x\}$. Summing the probabilities of their disjoint increments shows that their probabilities increase to $P(X<x)$. This is the left limit $F_X(x^-)$. Subtract it from $F_X(x)$ to recover the atom at $x$. Approaching from above gives $P(X\le x)$ by applying the same argument to complements. This is why a cumulative distribution function is right-continuous.
 
 The **expectation** $E[X]$ averages values using these weights. It is $\sum_x x p_x$ for a discrete law or $\int x f(x)\,dx$ over the support of a density. For a finite mean require $E[|X|]<\infty$. The **variance** $E[(X-E[X])^2]$ measures spread. Expanding gives $E[X^2]-E[X]^2$ for finite second moments.
 
@@ -94,6 +96,16 @@ same(integrate(-diff(surv_,t),(t,0,oo)),Rational(3,10))
 same(60*integrate(surv_,(t,0,oo)),9)
 ```
 :::
+
+### Does memorylessness survive a cache hit? {#conditional-wait}
+
+For a positive elapsed time $s$, knowing $W>s$ tells us a miss has occurred. Now $P(W>s+t\mid W>s)=e^{-2t}$ for $t\ge0$. The unconditional tail is $0.3e^{-2t}$. The mixture has lost the memoryless property even though its positive component retains it. This distinction also appears in [Poisson arrival times](../stochastic-processes/module_04_EN.html#clocks), where an exponential survival law arises from independent increments.
+
+We can compute the variance as well. Apply the same area argument to $W^2=\int_0^W2t\,dt$. Then $E[W^2]=\int_0^\infty 2t(0.3e^{-2t})\,dt=0.15$ in square minutes. The variance is $0.15-0.15^2=0.1275$ in square minutes. Changing to seconds multiplies the variance by $60^2$.
+```check
+same(integrate(2*t*surv_,(t,0,oo)),Rational(3,20))
+same(Rational(3,20)-Rational(3,20)**2,Rational(1275,10000))
+```
 
 ## Exercises {#exercises}
 

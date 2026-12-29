@@ -71,9 +71,13 @@ same(between_/(within_+between_),Rational(1,45))
 ```
 :::
 
-::: widget name=jointmoments
-Start with $c=0.125$. Inspect both columns and reproduce the calculation. Then select the independent table. Which component disappears even though the total variance stays fixed?
+Write the same table for 32 requests by multiplying every cell count by four. There are twenty with an empty queue, twelve with two jobs and eight late requests in total. Let $j$ of the eight late requests have a queue of two. The group means become $(8-j)/20$ and $j/12$. Moving late requests between the groups keeps both marginal laws fixed.
+
+::: widget name=queue-variance
+Start at four late requests in the second group. Move that count to three, then to eight. Compare the orange predictions for the group means, the constant rule and the rule predicting lateness whenever there is a queue. Which rule's error stays fixed?
 :::
+
+At $j=3$ both conditional probabilities equal $1/4$. Since $X$ is binary, that equality fixes both probabilities in each column, giving independence. At $j=8$ all late requests see a queue but four requests with a queue are still on time. Predicting lateness with certainty in that group is too strong.
 
 ## Why the conditional mean predicts best {#prediction}
 
@@ -109,6 +113,15 @@ for rule in ({0: F(1, 4), 2: F(1, 4)},
 ## Covariance and dependence {#covariance}
 
 For variables of finite variance, $\operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y]$. This follows by expanding the expectation of the product of centred values. Our table gives $2/8-(1/4)(3/4)=1/16$. Independence makes the joint law factor, so $E[XY]=E[X]E[Y]$. The reverse can fail when the relation is curved, as Exercise 2 shows.
+
+### When a squared error and a decision disagree {#decision}
+
+If the output must be a yes-or-no alarm, predicting the conditional probability is no longer an allowed action. In a group with late probability $q$, an alarm incurs expected cost $1-q$ if a false positive costs one. Silence costs $4q$ if a missed delay costs four. Therefore alarm for $q>1/5$, remain silent for $q<1/5$ and allow either action at equality. The original two-job queue calls for an alarm under these costs, even though its conditional late probability is below one half. The [decision lesson](../bayesian-statistics/module_04_EN.html#actions) develops this idea with more general losses.
+```check
+same(solve(1-x-4*x,x),[Rational(1,5)])
+same(1-m_[1],Rational(2,3))
+same(4*m_[1],Rational(4,3))
+```
 
 ## Exercises {#exercises}
 

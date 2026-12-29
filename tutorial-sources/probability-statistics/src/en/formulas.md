@@ -43,4 +43,4 @@ $$
 
 **[Upper-tail test](module_07_EN.html#tests).** For a fixed sample size and $H_0:p\le p_0$, use the p-value $P_{p_0}(K\ge k)$. If the cutoff is $c$, power at $p$ is $P_p(K\ge c)$.
 
-**[Simple regression](module_08_EN.html#prediction).** For a fixed nonconstant design with independent equal-variance errors and $n>2$, let $s^2=\sum_i e_i^2/(n-2)$ and $h_0=1/n+(x_0-\bar x)^2/S_{xx}$. The estimated standard errors for slope, fitted mean and prediction of a new independent response are respectively $s/\sqrt{S_{xx}}$, $s\sqrt{h_0}$ and $s\sqrt{1+h_0}$. Exact t intervals in the lesson assume Gaussian errors.
+**[Simple regression](module_08_EN.html#prediction).** For a fixed nonconstant design with a linear mean and independent, zero-mean errors of equal positive variance and $n>2$, let $s^2=\sum_i e_i^2/(n-2)$ and $h_0=1/n+(x_0-\bar x)^2/S_{xx}$. The estimated standard errors for slope, fitted mean and prediction of a new independent response are respectively $s/\sqrt{S_{xx}}$, $s\sqrt{h_0}$ and $s\sqrt{1+h_0}$. Exact t intervals in the lesson assume Gaussian errors.

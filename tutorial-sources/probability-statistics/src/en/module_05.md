@@ -12,7 +12,7 @@ goals:
 
 ## What changes if we repeat the experiment? {#sampling}
 
-Imagine drawing $n$ requests at random with replacement from a large fixed log. Write $X_i=1$ for a late request and $0$ otherwise. The late fraction $p$ of the full log is fixed. The sample fraction $\bar X_n=(X_1+\cdots+X_n)/n$ varies from sample to sample. Its distribution over these repetitions is a **sampling distribution**.
+Imagine drawing $n$ requests at random with replacement from a large fixed log. For request $i$ write $X_i=1$ if it is late and $0$ otherwise. The late fraction $p$ of the full log is fixed. The sample fraction $\bar X_n=(X_1+\cdots+X_n)/n$ varies from sample to sample. Its distribution over these repetitions is a **sampling distribution**.
 
 More generally, let $X_i$ be independent and identically distributed (iid) with finite mean $\mu$ and finite variance $\sigma^2$. Linearity gives $E[\bar X_n]=\mu$ even without independence. Expanding the variance gives
 
@@ -39,7 +39,7 @@ This is **convergence in probability** of $\bar X_n$ to $\mu$.
 :::
 
 ::: proof
-For nonnegative $Y$ and $a>0$, $Y\ge a\mathbf1_{\{Y\ge a\}}$. Taking expectations gives Markov's inequality $P(Y\ge a)\le E[Y]/a$. Apply this to $Y=(\bar X_n-\mu)^2$ and $a=\varepsilon^2$. Its expectation is the variance computed above. Let $n$ grow.
+For nonnegative $Y$ and $a>0$, $Y\ge a\mathbf1_{\{Y\ge a\}}$. Taking expectations gives Markov's inequality $P(Y\ge a)\le E[Y]/a$. Apply this to $Y=(\bar X_n-\mu)^2$ and $a=\varepsilon^2$. The expectation of $Y$ is the variance computed above. Let $n$ grow.
 :::
 
 ::: example Planning a sample without knowing the rate
@@ -50,9 +50,19 @@ same(1/(4*Rational(1,20)**3),2000)
 ```
 :::
 
-::: widget name=sampling
-Set $p$ to 50% and compare sample sizes 20 and 80. Then switch to copies of one draw. Explain the two spikes using the covariance formula.
+### Count the independent units {#blocks}
+
+Suppose each of $m$ independent observations $Z_i$ is recorded $r$ times, so there are $n=mr$ rows. The recorded mean is $(r/n)\sum_i Z_i=m^{-1}\sum_i Z_i$. Its variance is $\sigma^2/m$, a factor $r$ larger than under independence of all rows. The effective sample size here is exactly the number of distinct draws. If copy counts vary, the mean instead weights each draw by its copy count and the variance needs a new calculation.
+
+::: widget name=sampling-copies
+Set $p$ to 50% and compare 20 with 80 independent rows. Next give each draw five copies, then use a single repeated draw. Compare the probability of absolute error at least $\varepsilon$ with Chebyshev's bound, capped at one. Explain why a tolerance equal to a possible error counts that outcome.
 :::
+
+At $p=1/2$ with 20 independent rows and $\varepsilon=0.20$, the tail includes at most six or at least fourteen late requests. Symmetry and the binomial formula give probability about $0.11532$. With five copies per draw there are four independent readings. Now only the outcome of exactly two late readings lies strictly inside the tolerance. The tail rises to $1-\binom42/16=5/8$.
+```check
+rounds(2*sum(binomial(20,j_) for j_ in range(7))/2**20,"0.11532")
+same(1-binomial(4,2)/16,Rational(5,8))
+```
 
 ## What shape do the errors have? {#clt}
 
@@ -64,10 +74,10 @@ P\left(\frac{\sqrt n(\bar X_n-\mu)}{\sigma}\le z\right)
 \Phi(z)=\int_{-\infty}^z \frac{e^{-u^2/2}}{\sqrt{2\pi}}\,du.
 $$
 
-Here $\Phi$ is the standard normal CDF. We use the theorem without proof. This convergence in distribution concerns a rescaled statistic. Individual measurements can stay binary forever. At finite $n$ the normal law gives an approximation whose accuracy depends on the distribution and the event.
+Here $\Phi$ is the standard normal CDF. The [characteristic function proof](../measure-probability/module_07_EN.html#clt) explains why the second moment suffices. This convergence in distribution concerns a rescaled statistic. Individual measurements can stay binary forever. At finite $n$ the normal law gives an approximation whose accuracy depends on the distribution and the event.
 
 ::: example At least fourteen successes
-For $K\sim\operatorname{Binomial}(20,1/2)$, the mean is 10 and variance 5. The exact probability of $K\ge14$ is $2^{-20}\sum_{j=14}^{20}\binom{20}{j}\approx0.057659$. Associate each integer $j$ with a unit-width cell centred at $j$. The first included cell begins at $13.5$. The **continuity correction** gives $1-\Phi((13.5-10)/\sqrt5)\approx0.058762$.
+For $K\sim\operatorname{Binomial}(20,1/2)$, the mean is 10 and variance 5. The exact probability of $K\ge14$ is $2^{-20}\sum_{j=14}^{20}\binom{20}{j}\approx0.057659$. Associate each integer $j$ with a unit-width cell centred on that integer. The first included cell begins at $13.5$. The **continuity correction** gives $1-\Phi((13.5-10)/\sqrt5)\approx0.058762$.
 ```check
 rounds(sum(binomial(20,j_) for j_ in range(14,21))/2**20,"0.057659")
 rounds(erfc(Rational(7,2)/sqrt(10))/2,"0.058762")

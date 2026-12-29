@@ -100,6 +100,20 @@ same(1-P_[0,0]**2-(P_**2)[0,1],P_[0,1]*P_[1,0])
 
 For a nonnegative integer waiting time the tail sum follows by counting one unit for every integer $n\ge0$ with $n<T_A$. This is the discrete counterpart of [Module 2's area identity](module_02_EN.html#mixed).
 
+### Compare a snapshot with an entire history {#timeline}
+
+Start fast and replace the two transition probabilities by $a=P_{FS}$ and $b=P_{SF}$. Then $q_{n+1}=a+(1-a-b)q_n$. For $a+b>0$ the fixed point is $a/(a+b)$. Subtract it and iterate as before. To avoid a first slowdown one must stay fast every step. Hence
+
+$$
+P(X_n=S)=\frac a{a+b}\big(1-(1-a-b)^n\big),\qquad P(T_{\{S\}}\le n)=1-(1-a)^n.
+$$
+
+::: widget name=service-timeline
+Keep the fast-to-slow probability at 25%. Change the recovery probability from 0% to 100% and compare the two traces. Which trace stays fixed? Finally set both probabilities to 100% to see a period-two chain.
+:::
+
+The gap is the probability that the service slowed earlier and is fast again at minute $n$. Recovery cannot change whether the **first** visit has already occurred. When $a=b=0$ both states are absorbing and any starting distribution is stationary. Starting fast we never visit the slow state, so the first-step equation for a finite mean would read $h_F=1+h_F$. Before solving such equations, check that reaching the target has finite mean. [Stochastic Processes](../stochastic-processes/module_02_EN.html#equations) gives a block argument and a counterexample.
+
 ## Exercises {#exercises}
 
 :::: exercise Returning rather than hitting {#ex-4-1} ★

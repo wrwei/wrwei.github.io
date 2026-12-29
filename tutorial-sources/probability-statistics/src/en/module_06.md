@@ -27,7 +27,7 @@ $$
 \ell''(p)=-\frac{k}{p^2}-\frac{n-k}{(1-p)^2}<0.
 $$
 
-The unique interior maximum is $k/n$. If $k=0$, $(1-p)^n$ decreases to zero, so the maximum is at $0$. If $k=n>0$, it is at $1$. Thus for $n\ge1$ the **maximum likelihood estimator** (MLE) is the statistic $\hat p=K/n$. Its realised value is an **estimate**.
+The unique interior maximum is $k/n$. If $n>0$ and $k=0$, $(1-p)^n$ decreases to zero, so the maximum is at $0$. If $k=n>0$, it is at $1$. Thus for $n\ge1$ the **maximum likelihood estimator** (MLE) is the statistic $\hat p=K/n$. Its realised value is an **estimate**.
 
 ::: example Compare two proposed rates
 For $k=5,n=20$ the estimate is $1/4$. The ratio $L(0.25)/L(0.10)$ is about $6.34$. It compares how often these two models produce the observed count. Posterior odds would also require prior odds.
@@ -72,9 +72,21 @@ For a $\operatorname{Beta}(u,v)$ distribution, $E[p]=B(u+1,v)/B(u,v)=u/(u+v)$. T
 
 Conditional on $p$, suppose the next trial is independent of the data with success probability $p$. Averaging that probability over the posterior gives $(a+k)/(a+b+n)$. With a uniform prior ($a=b=1$), our five late requests give a predictive rate of $6/22=3/11$.
 
-::: widget name=estimation
-Set $n=20,k=5,a=b=1$. Compare the posterior mode and mean. Then change $k$ to zero. Does the next request now have zero predicted probability of lateness?
+### Average or peak? {#mode}
+
+Write $A=a+k$ and $B=b+n-k$. For $A,B>1$, the derivative of the posterior log density is $(A-1)/p-(B-1)/(1-p)$. It vanishes at the **mode** $(A-1)/(A+B-2)$. The density increases up to this point and decreases afterwards. With $A=1<B$ its continuous extension peaks at zero, with $B=1<A$ at one and with $A=B=1$ the density is constant. A density peak gives a different summary from the predictive mean. Neither endpoint has positive probability under these continuous priors.
+
+::: widget name=rate-posterior
+Start with five late and fifteen on-time requests under a uniform prior. Keep the total at twenty by moving the counts to zero and twenty. Compare the two curve heights using their own scales, and the positions of the posterior mode and mean. What would remain if both observed counts were zero?
 :::
+
+The shaded interval leaves $2.5\%$ posterior probability on either side. For positive integer shapes the beta CDF at $u$ is $\sum_{j=A}^{A+B-1}\binom{A+B-1}{j}u^j(1-u)^{A+B-1-j}$. Differentiate the sum. Adjacent terms cancel, leaving the beta density, and both CDFs start at zero. The experiment inverts this formula by bisection. The resulting [credible interval](../bayesian-statistics/module_04_EN.html#sets) describes posterior probability under a prior. The next module checks a different guarantee under repeated sampling at a fixed true rate.
+```check
+cdf_=sum(binomial(21,j_)*x**j_*(1-x)**(21-j_) for j_ in range(6,22))
+same(diff(cdf_,x),6*binomial(21,6)*x**5*(1-x)**15)
+same(cdf_.subs(x,0),0)
+same(cdf_.subs(x,1),1)
+```
 
 ## Compare risks under repeated sampling {#risk}
 

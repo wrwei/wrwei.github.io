@@ -30,7 +30,7 @@ $$
 P(A\mid B)=\frac{P(A\cap B)}{P(B)}.
 $$
 
-Suppose $H_1,\ldots,H_m$ are disjoint, cover $\Omega$ and have positive probability. Each outcome in $B$ belongs to exactly one $B\cap H_j$. Add these contributions and use the definition twice to obtain **total probability** and **Bayes' rule**.
+For $P(B)>0$, suppose $H_1,\ldots,H_m$ are disjoint, cover $\Omega$ and have positive probability. Each outcome in $B$ belongs to exactly one $B\cap H_j$. Add these contributions and use the definition twice to obtain **total probability** and **Bayes' rule**.
 
 $$
 \begin{aligned}
@@ -55,9 +55,11 @@ same(Rational(9,10)*100+Rational(1,20)*9900,585)
 ```
 :::
 
-::: widget name=bayes
-Keep sensitivity at 90% and the false alarm rate at 5%. Raise the prior from 1% to 10%. Predict whether the posterior will pass 50%, then compare the two sources of alarms.
+::: widget name=alarm-sources
+With one monitor keep sensitivity at 90% and the false alarm rate at 5%. Raise the late rate from 1% to 10%. Predict whether the fraction late among alarms will pass 50%. After studying independence below, compare requiring two alarms with copying the first signal.
 :::
+
+The first bar shows the composition of the log. The second keeps the same denominator and shows only the requests that trigger the rule. The third expands those triggers to fill the bar. Switching denominators is exactly what conditioning does. The displayed counts are expectations per ten thousand requests and can be fractional. A dash means the rule never triggers.
 
 ## When can we multiply? {#independence}
 
@@ -95,6 +97,17 @@ for m in (1, 2, 3):
 ::: pitfall
 If a second screen displays a copy of the first alarm, their intersection is exactly the first alarm. No evidence has been added. Before using a power such as $0.05^m$, identify which errors the monitors might share.
 :::
+
+### What is the price of requiring agreement? {#agreement}
+
+Write $s=P(A\mid L)$ and $f=P(A\mid L^c)$ for one monitor. If two monitors with the same rates are independent within each class, requiring **both** signals changes their class rates to $s^2,f^2$. Triggering on **either** gives $1-(1-s)^2,1-(1-f)^2$ by taking complements. At the original rates the first rule misses $1-0.9^2=19\%$ of late requests. The second misses only $1\%$ but triggers on $9.75\%$ of on-time requests. Which cost dominates depends on the consequences of a missed delay and a false alarm.
+
+For three or more events, **pairwise independence** checks every pair. **Mutual independence** requires the probability of the intersection of every nonempty subcollection to equal the product of its probabilities. The calculation for three independent monitors uses this stronger property inside each class. Exercise 3 shows why it matters.
+```check
+same(1-s_**2,Rational(19,100))
+same((1-s_)**2,Rational(1,100))
+same(1-(1-f_)**2,Rational(975,10000))
+```
 
 ## Exercises {#exercises}
 

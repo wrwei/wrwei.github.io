@@ -104,6 +104,27 @@ for u in (2, 4, 6):
 The calculation at six extra jobs extrapolates. Its interval accounts for uncertainty under the line model. It cannot protect against a new bottleneck at five jobs.
 :::
 
+### How much influence does the final point have? {#leverage}
+
+A fitted value at $x_0$ is a weighted sum of all responses. Substitute the formula for the slope into the fitted mean to get the coefficient of $Y_i$ as
+
+$$
+c_i(x_0)=\frac1n+\frac{(x_i-\bar x)(x_0-\bar x)}{S_{xx}}.
+$$
+
+In particular, $c_i(x_i)$ is the point's **leverage**, the amount its own fitted value changes for a one-unit change in the response. In our example the two endpoints have leverage $0.6$ each. The middle point has leverage $0.2$. If the last reading rises from 14 to 19 milliseconds, the line's prediction at the centre rises by $5/5=1$ millisecond. At six jobs its coefficient is $1/5+2(6-2)/10=1$, so the prediction rises by the entire five milliseconds.
+```check
+H_=X_*(X_.T*X_).inv()*X_.T
+same([H_[i,i] for i in [0,2,4]],[Rational(3,5),Rational(1,5),Rational(3,5)])
+same((Matrix([[1,6]])*(X_.T*X_).inv()*X_.T)[0,4],1)
+```
+
+::: widget name=benchmark-prediction
+Compare the two intervals at two and six jobs. Change the last response from 14 to 19 ms. Check the predicted shifts and watch the widths change with the residual variance. The two interval markers are offset slightly to show both at one selected load.
+:::
+
+The calculation uses the same rounded critical value as the program. The plotted data here are editable for sensitivity analysis. In an actual experiment, modifying observations after seeing the fitted line would invalidate the sampling argument for the intervals.
+
 ## Design a more informative benchmark {#diagnostics}
 
 If the original runs were ordered by increasing load, load and elapsed time changed together. A warming cache could conceal part of the cost. Randomise the order within repeated blocks of all five loads. Restore the same starting conditions where possible, and record time, machine and block. Jobs in a shared block can be correlated, so plan the independent replications at the block level.

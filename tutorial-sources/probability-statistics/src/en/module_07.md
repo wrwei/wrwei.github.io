@@ -98,9 +98,17 @@ With five late requests the one-sided 95% interval is approximately $[0.104081,1
 
 A common two-sided 95% approximation is $\hat p\pm1.96\sqrt{\hat p(1-\hat p)/n}$, called the Wald interval. It estimates its own standard error from the sample and collapses to a point at counts zero and $n$. At small positive $p$ this can miss frequently. A conservative alternative from Hoeffding's inequality for independent Bernoulli trials uses radius $\sqrt{\log(2/\alpha)/(2n)}$.
 
-::: widget name=inference
-Compare these two-sided procedures at $n=20$ and true $p=5\%$. Inspect the interval for zero successes, then switch methods. The coverage calculation averages over all counts, weighting them by probability.
+For a concrete failure of the Wald interval, set $p=0.05,n=20$. Observing zero successes has probability $0.95^{20}\approx0.3585$. On every such sample the interval is $[0,0]$. Its true coverage at this parameter is at most $1-0.95^{20}\approx0.6415$, even before considering any misses at other counts.
+```check
+rounds(Rational(19,20)**20,"0.3585")
+rounds(1-Rational(19,20)**20,"0.6415")
+```
+
+::: widget name=coverage-audit
+At $n=20$ and true $p=5\%$, inspect the interval for zero late requests. Compare the two-sided Wald and Hoeffding intervals. Then select the one-sided exact lower limit from the preceding proof. The dashed line marks the fixed true rate. Each row has weight $P_p(K=k)$ in the coverage calculation.
 :::
+
+All displayed intervals are intersected with $[0,1]$. This leaves coverage unchanged because the parameter is known to lie in this range. A selected count greater than $n$ has probability zero and no corresponding row. Changing the highlighted count leaves coverage unchanged. Changing the true rate moves the dashed line **and** changes the probability weights. The one-sided interval answers a directional question, so compare methods serving the same purpose when judging interval length.
 
 ::: pitfall
 Repeatedly inspecting a growing sample and stopping at the first small p-value changes the sampling plan. A fixed-sample guarantee does not automatically cover that procedure.
