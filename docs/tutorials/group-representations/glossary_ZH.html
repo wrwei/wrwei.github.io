@@ -1,0 +1,159 @@
+<!doctype html>
+  <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>双语术语表 · 有限群表示论</title>
+  <meta name="description" content="以下定义均针对有限群和有限维复表示。">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="assets/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/linear-algebra.css"></head>
+  <body data-series="group-representations" data-lessons="8" class="reference">
+  <div id="progress-bar"></div>
+  <header id="topbar"><a class="brand" href="../../tutorials/">Ran <span>Wei</span></a><span class="sep">/</span>
+  <a class="crumb" href="index_ZH.html">有限群表示论</a>
+  <div id="moduleDropdown" class="module-dropdown"><button class="badge" type="button" aria-expanded="false" aria-haspopup="true">参考</button>
+  <div class="dropdown-menu"><a href="module_01_ZH.html"><span class="dd-n">1</span>用矩阵表示群作用<span class="dd-done" data-lesson="1"></span></a><a href="module_02_ZH.html"><span class="dd-n">2</span>不变子空间与马施克定理<span class="dd-done" data-lesson="2"></span></a><a href="module_03_ZH.html"><span class="dd-n">3</span>交织映射与舒尔引理<span class="dd-done" data-lesson="3"></span></a><a href="module_04_ZH.html"><span class="dd-n">4</span>特征标与正交性<span class="dd-done" data-lesson="4"></span></a><a href="module_05_ZH.html"><span class="dd-n">5</span>正则表示与特征标的完备性<span class="dd-done" data-lesson="5"></span></a><a href="module_06_ZH.html"><span class="dd-n">6</span>三角形对称群的特征标表<span class="dd-done" data-lesson="6"></span></a><a href="module_07_ZH.html"><span class="dd-n">7</span>张量积与两种平方<span class="dd-done" data-lesson="7"></span></a><a href="module_08_ZH.html"><span class="dd-n">8</span>旋转立方体的八个顶点<span class="dd-done" data-lesson="8"></span></a><div class="dd-sep"></div><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a></div></div><a class="lang-switch" href="glossary_EN.html" hreflang="en">English</a></header><div id="layout">
+  <aside id="sidebar"><div class="sidebar-label">本页内容</div><nav><a href="#maps"><span class="num">1</span><span class="side-t">作用与映射</span></a><a href="#characters"><span class="num">2</span><span class="side-t">特征标与分解</span></a></nav>
+  <div class="sidebar-label">参考</div><div class="side-links"><a href="formulas_ZH.html">公式表</a><a href="glossary_ZH.html">双语术语表</a><a href="mistakes_ZH.html">常见错误</a><a href="group-representations-code.zip">全部 Python 代码（ZIP）</a></div></aside>
+  <main id="main"><div class="module-hero"><div class="series">有限群表示论 · 参考</div>
+  <h1 class="module-title">双语术语表</h1>
+  <p class="module-lead">以下定义均针对有限群和有限维复表示。</p></div>
+  <div class="content"><span class="section-anchor" id="maps"></span>
+<div class="section-header"><span class="section-num">1</span><h2>作用与映射</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Representation</td>
+<td>表示</td>
+<td>从群到向量空间的可逆线性映射群的同态。</td>
+</tr>
+<tr>
+<td>Faithful representation</td>
+<td>忠实表示</td>
+<td>只有幺元作用为恒等映射。</td>
+</tr>
+<tr>
+<td>Permutation representation</td>
+<td>置换表示</td>
+<td>作用置换一组以某个集合为指标的基。</td>
+</tr>
+<tr>
+<td>Trivial representation</td>
+<td>平凡表示</td>
+<td>这里指每个群元素都作用为乘以 1 的一维表示。</td>
+</tr>
+<tr>
+<td>Sign representation</td>
+<td>符号表示</td>
+<td>置换作用的行列式，取值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo separator="true">,</mo><mo>−</mo><mn>1</mn><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">1,-1\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">1</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Standard representation of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">S_n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>对称群的标准表示</td>
+<td>在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个字母上的置换表示中坐标和为零的部分。</td>
+</tr>
+<tr>
+<td>Invariant subspace</td>
+<td>不变子空间</td>
+<td>每个群元素都把它映入自身的子空间。</td>
+</tr>
+<tr>
+<td>Fixed vector</td>
+<td>不动向量</td>
+<td>每个群元素都保持不动的向量。</td>
+</tr>
+<tr>
+<td>Irreducible representation</td>
+<td>不可约表示</td>
+<td>没有非零真不变子空间的非零表示。</td>
+</tr>
+<tr>
+<td>Intertwiner</td>
+<td>交织映射</td>
+<td>与两边作用相容的线性映射，满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>g</mi><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><mi>g</mi><mi>T</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo lspace="0em" rspace="0em"><mtext>。</mtext></mo></mrow><annotation encoding="application/x-tex">T(gv)=gT(v)\mathclose{\text{。}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mclose">)</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">。</span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Unitary representation</td>
+<td>酉表示</td>
+<td>保持给定厄米内积的作用。</td>
+</tr>
+</tbody>
+</table></div>
+<span class="section-anchor" id="characters"></span>
+<div class="section-header"><span class="section-num">2</span><h2>特征标与分解</h2></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>English</th>
+<th>中文</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conjugacy class</td>
+<td>共轭类</td>
+<td>固定 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo lspace="0em" rspace="0em"><mtext>，</mtext></mo></mrow><annotation encoding="application/x-tex">g\mathclose{\text{，}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mclose"><span class="mord text"><span class="mord cjk_fallback">，</span></span></span></span></span></span>让 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span> 遍历全群所得的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi>g</mi><msup><mi>h</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">hgh^{-1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">h</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span></span> 的集合。</td>
+</tr>
+<tr>
+<td>Centraliser</td>
+<td>中心化子</td>
+<td>与某个固定元素交换的所有元素构成的子群。</td>
+</tr>
+<tr>
+<td>Class function</td>
+<td>类函数</td>
+<td>在每个共轭类上为常数的函数。</td>
+</tr>
+<tr>
+<td>Character</td>
+<td>特征标</td>
+<td>将作用的迹看作群元素的函数。</td>
+</tr>
+<tr>
+<td>Character table</td>
+<td>特征标表</td>
+<td>每种不可约类型一行，每个共轭类一列。</td>
+</tr>
+<tr>
+<td>Multiplicity</td>
+<td>重数</td>
+<td>分解中某种不可约类型的副本个数。</td>
+</tr>
+<tr>
+<td>Isotypic component</td>
+<td>等型分量</td>
+<td>某个固定类型的所有不可约子空间之和。</td>
+</tr>
+<tr>
+<td>Left regular representation</td>
+<td>左正则表示</td>
+<td>在由群本身标号的基上作左乘。</td>
+</tr>
+<tr>
+<td>Tensor product</td>
+<td>张量积</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span> 同时作用于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>⊗</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">v\otimes w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 的每个因子的表示。</td>
+</tr>
+<tr>
+<td>Symmetric square</td>
+<td>对称平方</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>⊗</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">V\otimes V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 上交换算子的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">+</span><span class="mord">1</span></span></span></span> 特征空间。</td>
+</tr>
+<tr>
+<td>Exterior square</td>
+<td>外平方</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>⊗</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">V\otimes V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 上交换算子的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span> 特征空间。</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="module-nav"><a class="mnav prev" href="index_ZH.html"><span class="mnav-label">全部模块</span><span class="mnav-title">有限群表示论</span></a>
+  </nav></main></div>
+  <footer class="site-footer"><p>Ran Wei · <a href="../../tutorials/">教程</a></p></footer>
+  <script src="assets/tutorial.js" defer></script>
+  </body></html>

@@ -447,6 +447,37 @@ ul.rw-pub-list li:last-child {
   margin: 0 0 .35rem .9rem;
 }
 
+/* ---- Mathematics study path ---- */
+.md-typeset details.rw-path-check {
+  margin: .8rem 0 1.5rem;
+  padding: 0 .8rem;
+  font-size: inherit;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-inline-start: .15rem solid var(--md-typeset-a-color);
+  border-radius: .2rem;
+  box-shadow: none;
+}
+
+.md-typeset .rw-path-check summary {
+  display: list-item;
+  padding: .55rem 0;
+  margin: 0;
+  background: transparent;
+  color: var(--md-typeset-a-color);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.md-typeset .rw-path-check summary::before,
+.md-typeset .rw-path-check summary::after {
+  display: none;
+}
+
+.md-typeset .rw-path-check summary:focus-visible {
+  outline: .1rem solid currentColor;
+  outline-offset: .12rem;
+}
+
 /* ---- Bilingual mathematics index ---- */
 .rw-topics .rw-topic-key {
   font-size: .75rem;

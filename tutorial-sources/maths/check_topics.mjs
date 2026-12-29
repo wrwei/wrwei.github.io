@@ -9,9 +9,46 @@ const errors = []
 try {
   const tab = await localTab(browser, site, errors)
   let baseline
+  let studyOutline
   for (const width of [390,1360]) {
     await tab.setViewport({width, height:900})
     for (const lang of ['en','zh']) {
+      const suffix = lang === 'zh' ? 'zh/' : ''
+      await tab.goto(origin + '/tutorials/mathematics/study-path/' + suffix, {waitUntil:'load'})
+      const outline = await tab.evaluate(async lang => {
+        await document.fonts.ready
+        const article = document.querySelector('article')
+        const problems = [...article.querySelectorAll('.rw-path-check')]
+        const routes = [...article.querySelectorAll('h3')]
+        const courseLinks = [...article.querySelectorAll('a')].map(a=>new URL(a.href))
+          .filter(url=>url.origin===location.origin && /^\/tutorials\/(?!mathematics\/|maths-topics\/)[\w-]+\/(?:[\w-]+\.html)?$/.test(url.pathname))
+        function check(condition, note) { if (!condition) throw new Error(note) }
+        check(routes.length > 0 && problems.length === routes.length + 1, 'missing entry task or route')
+        for (const heading of routes) {
+          check(heading.id && article.querySelector('a:not(.headerlink)[href="#'+heading.id+'"]'), heading.id)
+        }
+        for (const item of problems) {
+          const summary = item.querySelector('summary')
+          const answer = item.querySelector('p')
+          check(summary?.textContent.trim() && answer?.textContent.trim(), 'empty worked answer')
+          check(!item.open && !answer.checkVisibility(), 'answer already visible')
+          summary.click()
+          check(item.open && answer.checkVisibility() && answer.offsetHeight && document.documentElement.scrollWidth <= innerWidth + 1,
+                summary.textContent)
+          summary.click()
+          check(!item.open && !answer.checkVisibility(), 'could not close the solution')
+        }
+        for (const url of courseLinks) {
+          check(url.pathname.endsWith('_ZH.html') === (lang === 'zh'), url.href)
+        }
+        return {
+          routes: routes.map(h=>h.id),
+          lessons: courseLinks.map(url=>url.pathname.replace(/\/$/, '/index.html').replace(/_(ZH|EN)\.html$/, '.html') + url.hash).sort()
+        }
+      }, lang)
+      studyOutline ??= outline
+      assert.deepEqual(outline, studyOutline)
+      console.log(lang, width, outline.routes.length, 'routes,', outline.lessons.length, 'study links')
       const url = origin + '/tutorials/maths-topics/' + (lang==='zh'?'zh/':'')
       await tab.goto(url, {waitUntil:'load'})
       const result = await tab.evaluate(async () => {

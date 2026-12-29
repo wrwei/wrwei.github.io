@@ -36,6 +36,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Linear Algebra](../linear-algebra/index.html) | <span data-alias="线性代数">Linear Algebra</span> |
 | [Abstract Algebra](../abstract-algebra/index.html) | <span data-alias="抽象代数">Abstract Algebra</span> |
 | [Field Extensions and Galois Theory](../galois-theory/index.html) | <span data-alias="域扩张与伽罗瓦理论">Galois Theory</span> |
+| [Representations of Finite Groups](../group-representations/index.html) | <span data-alias="有限群表示论">Group Representations</span> |
 | [Commutative Algebra](../commutative-algebra/index.html) | <span data-alias="交换代数">Commutative Algebra</span> |
 | [Algebraic Geometry](../algebraic-geometry/index.html) | <span data-alias="代数几何">Algebraic Geometry</span> |
 | [Category Theory](../category-theory/index.html) | <span data-alias="范畴论">Category Theory</span> |
@@ -44,6 +45,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | [Differential Geometry](../differential-geometry/index.html) | <span data-alias="微分几何">Differential Geometry</span> |
 | [Algebraic Topology](../algebraic-topology/index.html) | <span data-alias="代数拓扑">Algebraic Topology</span> |
 | [Smooth Manifolds](../smooth-manifolds/index.html) | <span data-alias="光滑流形">Manifolds</span> |
+| [Differential Forms and Integration](../differential-forms/index.html) | <span data-alias="微分形式与积分">Differential Forms</span> |
 | [Matrix Lie Groups](../lie-groups/index.html) | <span data-alias="矩阵李群">Lie Groups</span> |
 | [Probability and Mathematical Statistics](../probability-statistics/index.html) | <span data-alias="概率论与数理统计">Probability and Statistics</span> |
 | [Measure-Theoretic Probability](../measure-probability/index.html) | <span data-alias="测度概率论">Probability Theory</span> |
@@ -400,7 +402,7 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="群、对称与子群">Groups, symmetries and subgroups</span> | Abstract Algebra [1](../abstract-algebra/module_01_EN.html), [2](../abstract-algebra/module_02_EN.html) |
 | <span data-alias="陪集与拉格朗日定理">Cosets and Lagrange’s theorem</span> | Abstract Algebra [3](../abstract-algebra/module_03_EN.html) |
 | <span data-alias="同态与商群">Homomorphisms and quotient groups</span> | Abstract Algebra [4](../abstract-algebra/module_04_EN.html) |
-| <span data-alias="群作用与计数">Group actions and counting</span> | Abstract Algebra [5](../abstract-algebra/module_05_EN.html) |
+| <span data-alias="群作用与计数">Group actions and counting</span> | Group Representations [1](../group-representations/module_01_EN.html), [6](../group-representations/module_06_EN.html) · Abstract Algebra [5](../abstract-algebra/module_05_EN.html) |
 | <span data-alias="环、单位、理想与商环">Rings, units, ideals and quotient rings</span> | Commutative Algebra [1](../commutative-algebra/module_01_EN.html), [3](../commutative-algebra/module_03_EN.html) · Abstract Algebra [6](../abstract-algebra/module_06_EN.html), [7](../abstract-algebra/module_07_EN.html) |
 | <span data-alias="多项式与扩域">Polynomials and field extensions</span> | Galois Theory [1](../galois-theory/module_01_EN.html) · Abstract Algebra [8](../abstract-algebra/module_08_EN.html) |
 
@@ -420,6 +422,23 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="伽罗瓦对应">The Galois correspondence</span> | Galois Theory [6](../galois-theory/module_06_EN.html) |
 | <span data-alias="三次多项式分裂域的所有中间域">Every subfield of a cubic splitting field</span> | Galois Theory [7](../galois-theory/module_07_EN.html) |
 | <span data-alias="尺规作图">Straightedge and compass constructions</span> | Galois Theory [8](../galois-theory/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="有限群表示论" markdown="1">
+
+## Representations of finite groups
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="用矩阵表示群作用">Group actions by matrices</span> | Group Representations [1](../group-representations/module_01_EN.html) |
+| <span data-alias="不变子空间与马施克定理">Invariant subspaces and Maschke’s theorem</span> | Group Representations [2](../group-representations/module_02_EN.html) |
+| <span data-alias="交织映射与舒尔引理">Intertwiners and Schur’s lemma</span> | Group Representations [3](../group-representations/module_03_EN.html) |
+| <span data-alias="特征标与正交性">Characters and orthogonality</span> | Group Representations [4](../group-representations/module_04_EN.html) |
+| <span data-alias="正则表示与特征标的完备性">The regular representation and completeness</span> | Group Representations [5](../group-representations/module_05_EN.html) |
+| <span data-alias="三角形对称群的特征标表">The triangle character table</span> | Group Representations [6](../group-representations/module_06_EN.html) |
+| <span data-alias="张量积与两种平方">Tensor products and squares</span> | Group Representations [7](../group-representations/module_07_EN.html) |
+| <span data-alias="旋转立方体的八个顶点">Eight vertices of a rotating cube</span> | Group Representations [8](../group-representations/module_08_EN.html) |
 
 </section>
 
@@ -552,7 +571,24 @@ Select a module number to open the lesson. If you’re unsure where to start, tr
 | <span data-alias="余切向量与微分形式">Covectors and differential forms</span> | Manifolds [5](../smooth-manifolds/module_05_EN.html) |
 | <span data-alias="外微分">Exterior differentiation</span> | Manifolds [6](../smooth-manifolds/module_06_EN.html) |
 | <span data-alias="定向与积分">Orientation and integration</span> | Manifolds [7](../smooth-manifolds/module_07_EN.html) |
-| <span data-alias="流形上的斯托克斯定理">Stokes’ theorem on manifolds</span> | Manifolds [8](../smooth-manifolds/module_08_EN.html) |
+| <span data-alias="流形上的斯托克斯定理">Stokes’ theorem on manifolds</span> | Differential Forms [3](../differential-forms/module_03_EN.html), [5](../differential-forms/module_05_EN.html) · Manifolds [8](../smooth-manifolds/module_08_EN.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="微分形式与积分" markdown="1">
+
+## Differential forms and integration
+
+| Topic | Where it is taught |
+|---|---|
+| <span data-alias="功、通量与霍奇星算子">Work, flux and the Hodge star</span> | Differential Forms [1](../differential-forms/module_01_EN.html) |
+| <span data-alias="参数化胞腔上的积分">Integrals over parametrised cells</span> | Differential Forms [2](../differential-forms/module_02_EN.html) |
+| <span data-alias="边界与立方体上的斯托克斯公式">Boundaries and cubical Stokes</span> | Differential Forms [3](../differential-forms/module_03_EN.html) |
+| <span data-alias="同伦与庞加莱引理">Homotopies and the Poincaré lemma</span> | Differential Forms [4](../differential-forms/module_04_EN.html) |
+| <span data-alias="周期与德拉姆上同调">Periods and de Rham cohomology</span> | Differential Forms [5](../differential-forms/module_05_EN.html) |
+| <span data-alias="边数据与离散上链">Edge data and discrete cochains</span> | Differential Forms [6](../differential-forms/module_06_EN.html) |
+| <span data-alias="三角形上的惠特尼形式">Whitney forms on triangles</span> | Differential Forms [7](../differential-forms/module_07_EN.html) |
+| <span data-alias="缺失网格单元周围的环流">Circulation around a missing cell</span> | Differential Forms [8](../differential-forms/module_08_EN.html) |
 
 </section>
 

@@ -10,6 +10,7 @@ Start with the [entry diagnostic](../math/diagnostic_EN.html). For a quick revie
 
 - **Plan your studies** with [A path through mathematics](study-path/index.md) or
   [数学学习路线](study-path/zh/index.md), from writing your first proof to choosing a research area.
+  Try a [sample problem in each field](study-path/index.md#directions) or [按方向试做例题](study-path/zh/index.md#directions).
 - **Find a lesson** in [Mathematics by topic](../maths-topics/index.md) or
   [数学主题索引](../maths-topics/zh/index.md), including examples from computer science and AI.
 
@@ -182,6 +183,12 @@ polynomials. You will need functions, equivalence relations and some proof exper
 
 Find the symmetries of the roots of a cubic and use the degrees of field extensions to explain why a cube cannot be doubled with straightedge and compass. Start after [Abstract Algebra](../abstract-algebra/index.html).
 
+### Representations of Finite Groups
+
+**8 modules** · [English](../group-representations/index.html) · [中文](../group-representations/index_ZH.html)
+
+Study finite symmetries using matrices, prove character orthogonality and [resolve patterns on the eight vertices of a rotating cube](../group-representations/module_08_EN.html#patterns). Start with [Linear Algebra](../linear-algebra/index.html) and the group actions in [Abstract Algebra](../abstract-algebra/index.html).
+
 ### Commutative Algebra
 
 **8 modules** · [English](../commutative-algebra/index.html) · [中文](../commutative-algebra/index_ZH.html)
@@ -233,6 +240,12 @@ Study the loops on a circle and a torus, then compute the homology of triangulat
 **8 modules** · [English](../smooth-manifolds/index.html) · [中文](../smooth-manifolds/index_ZH.html)
 
 Follow a velocity between coordinate charts, integrate differential forms and prove Stokes’ theorem. Review [Differential Geometry](../differential-geometry/index.html) and [changes of variables](../calculus/module_19_EN.html#change-of-variables) first.
+
+### Differential Forms and Integration
+
+**8 modules** · [English](../differential-forms/index.html) · [中文](../differential-forms/index_ZH.html)
+
+Learn how orientation governs integration, prove Stokes’ formula on a cube and [reconstruct a vortex from edge measurements](../differential-forms/module_08_EN.html#periods). Review [Linear Algebra](../linear-algebra/index.html) and [vector calculus](../calculus/module_20_EN.html) first.
 
 ### Matrix Lie Groups
 

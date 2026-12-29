@@ -36,6 +36,7 @@ lang: zh-CN
 | [线性代数](../../linear-algebra/index_ZH.html) | <span data-alias="Linear Algebra">线性代数</span> |
 | [抽象代数](../../abstract-algebra/index_ZH.html) | <span data-alias="Abstract Algebra">抽象代数</span> |
 | [域扩张与伽罗瓦理论](../../galois-theory/index_ZH.html) | <span data-alias="Field Extensions and Galois Theory">伽罗瓦理论</span> |
+| [有限群表示论](../../group-representations/index_ZH.html) | <span data-alias="Representations of Finite Groups">群表示</span> |
 | [交换代数](../../commutative-algebra/index_ZH.html) | <span data-alias="Commutative Algebra">交换代数</span> |
 | [代数几何](../../algebraic-geometry/index_ZH.html) | <span data-alias="Algebraic Geometry">代数几何</span> |
 | [范畴论](../../category-theory/index_ZH.html) | <span data-alias="Category Theory">范畴论</span> |
@@ -44,6 +45,7 @@ lang: zh-CN
 | [微分几何](../../differential-geometry/index_ZH.html) | <span data-alias="Differential Geometry">微分几何</span> |
 | [代数拓扑](../../algebraic-topology/index_ZH.html) | <span data-alias="Algebraic Topology">代数拓扑</span> |
 | [光滑流形](../../smooth-manifolds/index_ZH.html) | <span data-alias="Smooth Manifolds">光滑流形</span> |
+| [微分形式与积分](../../differential-forms/index_ZH.html) | <span data-alias="Differential Forms and Integration">微分形式</span> |
 | [矩阵李群](../../lie-groups/index_ZH.html) | <span data-alias="Matrix Lie Groups">李群</span> |
 | [概率论与数理统计](../../probability-statistics/index_ZH.html) | <span data-alias="Probability and Mathematical Statistics">概率与统计</span> |
 | [测度概率论](../../measure-probability/index_ZH.html) | <span data-alias="Measure-Theoretic Probability">测度概率</span> |
@@ -400,7 +402,7 @@ lang: zh-CN
 | <span data-alias="Groups, symmetries and subgroups">群、对称与子群</span> | 抽象代数 [1](../../abstract-algebra/module_01_ZH.html), [2](../../abstract-algebra/module_02_ZH.html) |
 | <span data-alias="Cosets and Lagrange’s theorem">陪集与拉格朗日定理</span> | 抽象代数 [3](../../abstract-algebra/module_03_ZH.html) |
 | <span data-alias="Homomorphisms and quotient groups">同态与商群</span> | 抽象代数 [4](../../abstract-algebra/module_04_ZH.html) |
-| <span data-alias="Group actions and counting">群作用与计数</span> | 抽象代数 [5](../../abstract-algebra/module_05_ZH.html) |
+| <span data-alias="Group actions and counting">群作用与计数</span> | 群表示 [1](../../group-representations/module_01_ZH.html), [6](../../group-representations/module_06_ZH.html) · 抽象代数 [5](../../abstract-algebra/module_05_ZH.html) |
 | <span data-alias="Rings, units, ideals and quotient rings">环、单位、理想与商环</span> | 交换代数 [1](../../commutative-algebra/module_01_ZH.html), [3](../../commutative-algebra/module_03_ZH.html) · 抽象代数 [6](../../abstract-algebra/module_06_ZH.html), [7](../../abstract-algebra/module_07_ZH.html) |
 | <span data-alias="Polynomials and field extensions">多项式与扩域</span> | 伽罗瓦理论 [1](../../galois-theory/module_01_ZH.html) · 抽象代数 [8](../../abstract-algebra/module_08_ZH.html) |
 
@@ -420,6 +422,23 @@ lang: zh-CN
 | <span data-alias="The Galois correspondence">伽罗瓦对应</span> | 伽罗瓦理论 [6](../../galois-theory/module_06_ZH.html) |
 | <span data-alias="Every subfield of a cubic splitting field">三次多项式分裂域的所有中间域</span> | 伽罗瓦理论 [7](../../galois-theory/module_07_ZH.html) |
 | <span data-alias="Straightedge and compass constructions">尺规作图</span> | 伽罗瓦理论 [8](../../galois-theory/module_08_ZH.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="Representations of finite groups" markdown="1">
+
+## 有限群表示论 { #representations-of-finite-groups }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Group actions by matrices">用矩阵表示群作用</span> | 群表示 [1](../../group-representations/module_01_ZH.html) |
+| <span data-alias="Invariant subspaces and Maschke’s theorem">不变子空间与马施克定理</span> | 群表示 [2](../../group-representations/module_02_ZH.html) |
+| <span data-alias="Intertwiners and Schur’s lemma">交织映射与舒尔引理</span> | 群表示 [3](../../group-representations/module_03_ZH.html) |
+| <span data-alias="Characters and orthogonality">特征标与正交性</span> | 群表示 [4](../../group-representations/module_04_ZH.html) |
+| <span data-alias="The regular representation and completeness">正则表示与特征标的完备性</span> | 群表示 [5](../../group-representations/module_05_ZH.html) |
+| <span data-alias="The triangle character table">三角形对称群的特征标表</span> | 群表示 [6](../../group-representations/module_06_ZH.html) |
+| <span data-alias="Tensor products and squares">张量积与两种平方</span> | 群表示 [7](../../group-representations/module_07_ZH.html) |
+| <span data-alias="Eight vertices of a rotating cube">旋转立方体的八个顶点</span> | 群表示 [8](../../group-representations/module_08_ZH.html) |
 
 </section>
 
@@ -552,7 +571,24 @@ lang: zh-CN
 | <span data-alias="Covectors and differential forms">余切向量与微分形式</span> | 光滑流形 [5](../../smooth-manifolds/module_05_ZH.html) |
 | <span data-alias="Exterior differentiation">外微分</span> | 光滑流形 [6](../../smooth-manifolds/module_06_ZH.html) |
 | <span data-alias="Orientation and integration">定向与积分</span> | 光滑流形 [7](../../smooth-manifolds/module_07_ZH.html) |
-| <span data-alias="Stokes’ theorem on manifolds">流形上的斯托克斯定理</span> | 光滑流形 [8](../../smooth-manifolds/module_08_ZH.html) |
+| <span data-alias="Stokes’ theorem on manifolds">流形上的斯托克斯定理</span> | 微分形式 [3](../../differential-forms/module_03_ZH.html), [5](../../differential-forms/module_05_ZH.html) · 光滑流形 [8](../../smooth-manifolds/module_08_ZH.html) |
+
+</section>
+
+<section class="rw-topic-group" data-alias="Differential forms and integration" markdown="1">
+
+## 微分形式与积分 { #differential-forms-and-integration }
+
+| 主题 | 讲授位置 |
+|---|---|
+| <span data-alias="Work, flux and the Hodge star">功、通量与霍奇星算子</span> | 微分形式 [1](../../differential-forms/module_01_ZH.html) |
+| <span data-alias="Integrals over parametrised cells">参数化胞腔上的积分</span> | 微分形式 [2](../../differential-forms/module_02_ZH.html) |
+| <span data-alias="Boundaries and cubical Stokes">边界与立方体上的斯托克斯公式</span> | 微分形式 [3](../../differential-forms/module_03_ZH.html) |
+| <span data-alias="Homotopies and the Poincaré lemma">同伦与庞加莱引理</span> | 微分形式 [4](../../differential-forms/module_04_ZH.html) |
+| <span data-alias="Periods and de Rham cohomology">周期与德拉姆上同调</span> | 微分形式 [5](../../differential-forms/module_05_ZH.html) |
+| <span data-alias="Edge data and discrete cochains">边数据与离散上链</span> | 微分形式 [6](../../differential-forms/module_06_ZH.html) |
+| <span data-alias="Whitney forms on triangles">三角形上的惠特尼形式</span> | 微分形式 [7](../../differential-forms/module_07_ZH.html) |
+| <span data-alias="Circulation around a missing cell">缺失网格单元周围的环流</span> | 微分形式 [8](../../differential-forms/module_08_ZH.html) |
 
 </section>
 

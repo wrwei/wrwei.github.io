@@ -21,11 +21,11 @@ node tutorial-sources/maths/check_courses.mjs site/tutorials
 
 * `check_tables.py` checks pipe-delimited tables in both editions. Within a formula in a table use `\lVert x\rVert` for a norm and `\mid` for a conditioning bar. Markdown can split a formula at a pipe or consume an escape before KaTeX sees it.
 * `make_topics.py` resolves module and section references against the published HTML. Add course names to `MATHS` and lesson references to `TABLE`, then regenerate both indexes.
-* `check_site.py` follows local links and fragments, compares the topic map to the published lessons, checks paired answer keys and exercise counts, and inspects download archives.
+* `check_site.py` compares the catalogue headings with the rendered menu, follows local links and fragments, compares the topic map to the published lessons, checks paired answer keys and exercise counts, and inspects download archives.
 * `check_examples.py` runs each shared course's standard-library-only Python scripts from the ZIP in a temporary directory and compares their output to the English and Chinese pages. Courses with numerical dependencies use their own checkers below.
 
 * `check_experiments.mjs` independently checks the results of the interactive examples at different settings and in both languages.
-* `check_topics.mjs` checks that both editions of the topic index find English and Chinese keywords. It tests each course filter, direct section links and clearing the search. Keep the published Chinese fragment identifiers in `OLD_ZH_IDS` stable when adding sections.
+* `check_topics.mjs` opens and closes the study problems, compares both editions’ routes and lesson links and checks that both topic indexes find English and Chinese keywords. It tests each course filter, direct section links and clearing the search. Keep the published Chinese fragment identifiers in `OLD_ZH_IDS` stable when adding sections.
 * `check_courses.mjs` checks mobile and desktop layouts, quiz feedback, resets, the language switch and shared progress for courses built with the Linear Algebra tools. Set `CHROME_PATH` if needed. To limit the run, append course folder names after `site/tutorials`.
 
 A successful run tests the files and the calculations encoded in the examples. Review theorem hypotheses, counterexamples, numerical tolerances, alternative quiz answers and translated claims separately. When editing examples, decide whether the calculation demonstrates a general identity, checks a particular case or illustrates a sampling claim. Make that distinction clear to readers.
