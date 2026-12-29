@@ -122,13 +122,13 @@ CalcWidgets.register('riemann-sums', function (root, api) {
     if (!(a < b)) { out.msg = t('Choose a < b.', '请使 a < b。'); return out }
     var an = analyse(f, a, b), sc = an.scan
     if (sc.bad !== undefined) {
-      out.msg = t('f(x) is not a finite number at x ≈ ' + num(sc.bad, 4) + ', inside [a, b], so its Riemann sums are not defined. Choose an interval where f is defined.',
-        'f(x) 在 [a, b] 内的 x ≈ ' + num(sc.bad, 4) + ' 处不是有限的数，所以它的黎曼和没有定义。请选择 f 有定义的区间。')
+      out.msg = t('f(x) is not a finite number at x ≈ ' + num(sc.bad, 4) + ', inside [a, b], so the widget stopped. Check the domain and the values at your sample points.',
+        'f(x) 在 [a, b] 内的 x ≈ ' + num(sc.bad, 4) + ' 处不是有限的数，程序已停止计算。请检查函数的定义域和各采样点的函数值。')
       return out
     }
     if (sc.pole !== null) {
-      out.msg = t('f seems to have a vertical asymptote near x ≈ ' + num(sc.pole, 4) + ': it is not bounded on [a, b], so it is not integrable there, and its sums approach no number.',
-        'f 在 x ≈ ' + num(sc.pole, 4) + ' 附近似乎有竖直渐近线：它在 [a, b] 上无界，因而不可积，它的和不趋于任何数。')
+      out.msg = t('A sharp spike suggests a possible vertical asymptote near x ≈ ' + num(sc.pole, 4) + '. Check whether f is bounded on [a, b]. A very narrow, finite peak can also trigger this warning.',
+        'f 在 x ≈ ' + num(sc.pole, 4) + ' 附近有尖峰，可能存在竖直渐近线。请检查 f 在 [a, b] 上是否有界。很窄的有限峰值也会触发这条提示。')
       return out
     }
     out.scan = sc
